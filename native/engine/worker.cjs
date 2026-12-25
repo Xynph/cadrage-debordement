@@ -253,7 +253,17 @@ function createBridge(options={}){
  let profileError='',recoveryBackup=null,loadedProfile=null;
  // Sauvegarde principale refusée : la précédente (donnees-precedentes.json), si elle est lisible, est proposée
  // (meta.previousSave) et reprise par la commande `restore_previous` (profil-secours.cjs). Lue une seule fois.
- let previousSeen;const previousSave=(absent=false)=>profileError||absent?(previousSeen===undefined?(previousSeen=profilSecours.precedente(dataDir)):previousSeen):null;
+ let previousSeen;const previousSave=(absent=false)=>profileError||absent?(previousSeen??=profilSecours.precedente(dataDir)):null;
+ // Carrière contenue dans `donnees.json` et `donnees-precedentes.json`, par fichier (numéro, taille, date : gardés par un
+ // renommage ou un lien) : la sauvegarde précédente n'est lue qu'à la première écriture de la partie.
+ let contenus=new Map();const secoursCouverts=new Set();
+ const signatureFichier=cible=>{const s=fs.lstatSync(cible,{bigint:true});return [s.dev,s.ino,s.size,s.mtimeNs].join(':');};
+ const contenuDe=cible=>{try{return contenus.get(signatureFichier(cible))??profilSecours.etat(dataDir,path.basename(cible));}catch{return {etat:'verrouillee',identite:null};}};
+ const contenuEnMemoire=()=>typeof store['bdt-v1']==='string'?{etat:'lisible',identite:profilSecours.identite(store['bdt-v1'])}:{etat:'sans-carriere',identite:null};
+ const noterContenu=(cible,contenu)=>{try{contenus.set(signatureFichier(cible),contenu);}catch{}};
+ // L'ancienne sauvegarde précédente ne s'efface que si le fichier qui la remplace contient la même carrière (ou si elle n'en
+ // contient aucune, ou qu'une copie de sécurité vient d'en être faite). Au moindre doute, elle est gardée.
+ const remplacable=(ancien,nouveau)=>ancien.etat==='sans-carriere'||ancien.etat==='lisible'&&(nouveau.etat==='lisible'&&ancien.identite===nouveau.identite||secoursCouverts.has(ancien.identite));
  // Profil tel qu'il est sur disque (lu au chargement ou écrit par persistNow) : graine, horloge, magasin et identité du
  // fichier. Sert à `handle.publieIntact` (career-slots.cjs) : la carrière en mémoire est exactement celle du disque,
  // la sauvegarde complète avant un changement de carrière n'écrirait rien de nouveau.
@@ -328,16 +338,20 @@ function createBridge(options={}){
  }
  const deferredReadError=new Error('Lecture storage pendant une délégation différée.');
  try{
+  // Rangement ou réouverture d'une carrière coupés au milieu : finis avant de lire le profil (career-slots.cjs).
+  try{require('./career-slots.cjs').finirRangements(dataDir);}catch{}
   if(fs.existsSync(file)){
    // Empreinte du fichier tel qu'il est sur disque (la lecture peut rendre une copie d'avant import compactée).
-   try{const hash=journalMode?createHash('sha256'):null;loadedProfile=profileSafety.readProfile(file,hash);if(hash)loadedSha=hash.digest('hex');const saved=JSON.parse(loadedProfile.toString('utf8'));
+   try{const hash=journalMode?createHash('sha256'):null;loadedProfile=profilSecours.patienter(()=>profileSafety.readProfile(file,hash));if(hash)loadedSha=hash.digest('hex');const saved=JSON.parse(loadedProfile.toString('utf8'));
    if(saved.protocol!==1||!Number.isInteger(saved.seed)||!Number.isFinite(saved.clock)||!saved.store||typeof saved.store!=='object'||Array.isArray(saved.store))throw Error('le fichier ne contient pas de carrière reconnue.');
-   store=saved.store;seed=saved.seed>>>0;clock=saved.clock;
+   store=saved.store;seed=saved.seed>>>0;clock=saved.clock;noterContenu(file,contenuEnMemoire());
    // Lecture compactée (copie d'avant import écartée) : la mémoire n'est pas le fichier, la sauvegarde restera due.
    if(loadedProfile.length===fs.statSync(file).size)noterPublie();}catch(e){profileError=profilSecours.profilIllisible(e);store={};}
   // Fichier principal disparu, sauvegarde précédente intacte : elle est proposée, au lieu d'un accueil vide dont la
   // première carrière créée finirait par l'effacer.
+  // Secours présent mais illisible (tenu par un autre programme, abîmé) : même arrêt, il est peut-être la seule copie.
   }else if(previousSave(true))profileError='Sauvegarde introuvable : le fichier principal a disparu.';
+  else if(['verrouillee','abimee'].includes(profilSecours.etat(dataDir).etat))profileError='Sauvegarde introuvable : le fichier principal a disparu et la sauvegarde précédente ne se lit pas pour le moment. Relance le jeu pour réessayer.';
   class EngineDate extends Date{constructor(...args){super(...(args.length?args:[clock]));}static now(){return clock;}}
   const storage={offline:true,directory:dataDir,getItem:key=>{if(deferredDelegateActive){deferredDelegateRead=true;throw deferredReadError;}if(savesDeferred&&key==='bdt-v1'&&realSave)realSave();return store[key]??null;},setItem:(key,value)=>{store[key]=String(value);},removeItem:key=>{delete store[key];}};
   const memoDomains=options.memoDomains!==false&&process.env.CD_MEMO_DOMAINES!=='0';
@@ -642,6 +656,9 @@ function createBridge(options={}){
    }))run('S=null;loadedSaveText=null;');
    run("if(S){if(S.lnrMode)throw Error('Cette édition de carrière n’est pas prise en charge.');if(!nativeLegacyModes&&CDWorldEditions.forState(S)?.mode!=='world-champ')throw Error(nativeLegacyCareerMessage);if(normalizeAcademyPotential(S))validateCareer(S);nativeStadesDuJeu(S);nativeFeuilleReprise();nativeReprendreOffresVente(S);nativeProfessionalDepth.fill(S);nativeAttributeStore.complete(S);if(S.live&&!S.live.finished)S.live.paused=true;if(S.national?.role?.club!==false)nativeSystems.domain('press').observeInvitation();}");validateCalendarState(calendarState());run("{const clubWorld=nativeSystems.domain('clubWorld');if(clubWorld.recoverHistory(S))clubWorld.validate(S);}");
   }catch(e){profileError=profilSecours.profilIllisible(e);run('S=null;');}
+  // Sauvegarde principale sans carrière (réglages seuls, ancien mode retiré) alors que la précédente en contient une : elle
+  // est proposée, au lieu d'un accueil vide.
+  if(loadedProfile&&!profileError&&!peek('!!S')&&previousSave(true))profileError='La sauvegarde principale ne contient plus de carrière ; la sauvegarde précédente en contient une.';
   // Harnais de test (07/12/2026) : une carrière de test (createBridge sans `partieJoueur`, ou `posteDirect: true`) prend
   // encore un poste libre de sélectionneur sans offre ; le jeu (partieJoueur) passe toujours par une candidature.
   const national=makeNational(run,ctx,nationalFacts,options.internationalCareer===true,peek,
@@ -679,6 +696,8 @@ function createBridge(options={}){
    // Pendant un match, la copie décrit la carrière d'avant le coup d'envoi (celle du profil sur le disque).
    if(preMatch){replaySeed=preMatch.seed;replayClock=preMatch.clock;}
    profileSafety.checkpoint({profile:profileSafety.readProfile(file),replaySeed,replayClock,text,reason,...JSON.parse(run('JSON.stringify({club:S.clubs[S.club].name,season:S.season,round:S.round??0})'))});
+   // Cette carrière est gardée en entier : sa sauvegarde précédente pourra être remplacée par celle de la suivante.
+   secoursCouverts.add(profilSecours.identite(store['bdt-v1']));
    return text;
   };
   const legacyDatabase=JSON.parse(run('JSON.stringify(CDCommonRosters)')),packs=mediaPacks.createStore(dataDir,legacyDatabase,worldRegistry,pacificRegistry,japanRegistry,nationaleRegistry,champRegistry,pressIdentities.catalogue(JSON.parse(run('JSON.stringify(CDPressQuestionBank.journalists)'))),options.testVm===true&&options.venueRegistry?require('./venue-identities.cjs').catalogue(options.venueRegistry):null,Object.assign(()=>peek("({directions:S?.clubDirections?.clubs,people:S?.staffCareer?.people,firstDismissal:nativeClubDirections.firstDismissal})"),{nomsNationalite:()=>peek("S?.nomsNationaliteVersion===1")}));
@@ -1250,10 +1269,11 @@ function createBridge(options={}){
    const token=randomUUID(),text=profileChunks(),temp=path.join(dataDir,'donnees.tmp-'+token),backupTemp=path.join(dataDir,'donnees-precedentes.tmp-'+token),rollback=path.join(dataDir,'donnees-precedentes.rollback-'+token);
    const write=(target,content)=>{const fd=fs.openSync(target,'wx');try{if(Array.isArray(content))for(const chunk of content)fs.writeFileSync(fd,chunk);else fs.writeFileSync(fd,content);fs.fsyncSync(fd);}finally{fs.closeSync(fd);}};
    const ordinary=target=>{const s=fs.lstatSync(target);if(!s.isFile()||s.isSymbolicLink())throw Error('Fichier de sauvegarde ou de secours non ordinaire.');};
-   let stashed=false,published=false,digest=null;
+   let stashed=false,published=false,digest=null,conserve=null,remplace=null;
    try{
     mark('profil_texte');write(temp,text);mark('ecriture_fsync');
-    profileSafetyFactory.checkProfileSize(temp);
+    const principal=fs.existsSync(file)?contenuDe(file):null;
+    profileSafetyFactory.checkProfileSize(temp,'',!!principal&&principal.etat!=='sans-carriere');
     if(resumeCheckpoint){
      const {state,...checkpoint}=resumeCheckpoint;
      // Garder le point de reprise d'avant le journal et les décisions du manager.
@@ -1264,8 +1284,8 @@ function createBridge(options={}){
     if(journal){const hash=createHash('sha256');for(const chunk of text)hash.update(chunk,'utf8');digest=hash.digest('hex');journal.markPublication(digest);mark('journal');}
     if(fs.existsSync(file)){
      ordinary(file);backupFrom(file,backupTemp,write);mark('secours');
-     if(fs.existsSync(backup)){ordinary(backup);fs.renameSync(backup,rollback);stashed=true;}
-     fs.renameSync(backupTemp,backup);published=true;
+     if(fs.existsSync(backup)){ordinary(backup);const ancien=contenuDe(backup);if(!remplacable(ancien,principal))conserve=path.join(dataDir,profilSecours.nomConserve());fs.renameSync(backup,rollback);stashed=true;}
+     fs.renameSync(backupTemp,backup);published=true;remplace=principal;
     }
     fs.renameSync(temp,file);
    }catch(e){
@@ -1275,7 +1295,9 @@ function createBridge(options={}){
     const failure=Error('Écriture de sauvegarde impossible : '+profilSecours.causeClaire(e)+retained);failure.storageFailure=true;throw failure;
    }
    // A cleanup failure cannot turn an already published career into a failure.
-   if(stashed){try{fs.unlinkSync(rollback);}catch{}}
+   // Sauvegarde précédente d'une autre carrière : gardée à part, jamais recouverte.
+   if(stashed){try{if(conserve)fs.renameSync(rollback,conserve);else fs.unlinkSync(rollback);}catch{}}
+   contenus=new Map();if(remplace)noterContenu(backup,remplace);noterContenu(file,contenuEnMemoire());
    committedFiles=profileFilesVersion();resumeCheckpoint=null;noterPublie();
    // Profil publié : nouveau journal vide lié à lui. Un échec ici ne perd rien (marque de publication déjà écrite).
    if(journal){try{journal.reset(digest);}catch{}loadedSha=digest;pauseReprise=false;lastSavedKey=dateKey();savedNow=true;if(journalNotice&&!journalNotice.alert)journalNotice=null;if(filetAvis)garderAvis(filetAvis.text);}
@@ -1297,7 +1319,7 @@ function createBridge(options={}){
   // lui, le même contrôle, et un rejeu qui garde la plus longue suite d'actions enregistrable. Au moindre doute, tout reste.
   // `filetReporte` : contrôle remis après la prochaine commande. `filetSain` : faux quand la carrière était déjà refusée
   // avant toute action notée (rien à annuler : le refus ne vient pas d'elles).
-  const filetDiagnostic=process.env.CD_FILET!=='0'&&!leanModel,filetActif=journalMode&&filetDiagnostic;let filetBase=null,filetPose=false,filetReporte=false,filetSain=true,filetAvis=null;
+  const filetDiagnostic=process.env.CD_FILET!=='0'&&!leanModel,filetActif=journalMode&&filetDiagnostic;let filetBase=null,filetPose=false,filetReporte=false,filetSain=true,filetAvis=null,filetDit=null;
   // Annulation pas encore dite au joueur : gardée sur disque jusqu'à la réponse qui la dit (handle), sinon montrée à la relance.
   const garderAvis=text=>{filetAvis={text,profil:loadedSha};filetAntiBlocage.garderAvis(dataDir,filetAvis);};
   const filetNoter=(prior,at=null)=>{
@@ -1334,7 +1356,7 @@ function createBridge(options={}){
      const lieu=filetAntiBlocage.localiser(peek,message),phrase=filetAntiBlocage.phrase(lieu.lieu);
      const rapport={version:1,quand:new Date().toISOString(),origine,carriere:dateKey(),message,pile:String(error.stack||'').split('\n').slice(0,8),...lieu,phrase};
      const fichier=filetAntiBlocage.ecrire(dataDir,rapport);
-     error.filet={rapport,fichier};error.message=message+' '+phrase+(fichier?' Détail : '+fichier+'.':'');
+     error.filet={rapport,fichier};error.message=[origine==='sauvegarde'?'Ta partie ne peut pas être enregistrée en l’état.':'Ta partie ne pourrait plus être enregistrée.',phrase].filter(Boolean).join(' ');
     }catch{}
    }
    throw error;
@@ -1378,10 +1400,38 @@ function createBridge(options={}){
    poser(bon);filetBase=null;pendingCommit=null;unvalidated=false;cleanSave=null;
    const retirees=lignes.slice(bon.k).map(l=>({c:l.a.c,p:l.a.p}));error.filetActions=retirees;
    if(retirees.length)try{journal.truncate(bon.k?lignes[bon.k-1].fin:base.journalAt.offset,base.journalAt.count+bon.k);}catch{/* retrait refait avant le prochain ajout (action-journal.cjs) */}
-   if(retirees.length>1)error.message+=' Retour au dernier état enregistrable : '+retirees.length+' actions annulées.';
-   if(retirees.length&&error.filet?.fichier)filetAntiBlocage.ecrire(dataDir,{...error.filet.rapport,retour:{actionsGardees:bon.k,actionsAnnulees:retirees}},error.filet.fichier);
-   if(retirees.length)garderAvis(filetAntiBlocage.resume(retirees,error.filet?.rapport?.lieu??null));
+   if(!retirees.length)return {annulees:0,doute:false};
+   const lieu=error.filet?.rapport?.lieu??null,jour=retirees[0].c==='advance_day',tirage=jour?filetAutreTirage(bon,lignes[bon.k].a):0;
+   if(error.filet?.fichier)filetAntiBlocage.ecrire(dataDir,{...error.filet.rapport,retour:{actionsGardees:bon.k,actionsAnnulees:retirees,...(jour?{autreTirage:tirage||'refusé'}:{})}},error.filet.fichier);
+   const dit=filetAntiBlocage.annonce(retirees,{rejouee:tirage>0,butee:jour&&tirage===0,lieu});
+   error.message=dit.phrases.join(' ');filetDit={titre:dit.titre,erreur:error.message,texte:dit.phrases.join('\n\n')};
+   garderAvis(filetAntiBlocage.resume(retirees,lieu,{rejouee:tirage>0}));
    return {annulees:retirees.length,doute:false};
+  }
+  // Journée toujours refusée : le même calcul reviendrait au même refus à chaque appui (même graine). Elle est rejouée depuis
+  // l'état enregistrable `depart` avec un autre tirage au sort, contrôlée en entier comme les autres, et notée au journal avec
+  // sa graine : la relance la rejoue à l'identique, sans marque. Aucune valeur n'est retouchée. Renvoie le numéro du tirage
+  // accepté, ou 0 : aucun (la cause ne vient pas du hasard), la carrière reste à `depart`.
+  function filetAutreTirage(depart,a){
+   const poser=p=>restorePrior({...p,state:()=>({state:JSON.parse(p.text),playback:null,saveError:false})});
+   let pris=0;
+   for(let n=1;n<=filetAntiBlocage.TIRAGES&&!pris;n++){
+    let etat='refus',s=0;
+    try{
+     poser(depart);poserProgramme(a);s=seed=filetAntiBlocage.autreGraine(a.s,n);peek('nativeSectionsFresh=false');projectionCache.clear();
+     handleCommand({id:'tirage-'+n,command:a.c,payload:a.p},false,a);
+     const e=seed;etat=filetEtat();
+     if(etat==='bon'){
+      const bon={seed,clock,store:copyStore(store),text:store['bdt-v1'],fromSave:false};
+      try{journal.append({...a,s,e});}catch{break;}
+      poser(bon);pris=n;
+     }
+    }catch{/* journée impossible avec ce tirage : le suivant */}
+    if(etat==='doute')break;
+   }
+   if(!pris)poser(depart);
+   undoPending=false;dropWarm();if(sectionsOn)versionsSynced=false;pendingCommit=null;unvalidated=false;cleanSave=null;
+   return pris;
   }
   // Ligne du journal pour la commande qui vient de réussir (graine avant/après, horloge utilisée).
   // Séances de la semaine (nativeProgrammeEffets) : posées dans la VM au début de chaque commande d'après la carrière
@@ -1527,7 +1577,7 @@ function createBridge(options={}){
    }catch(error){
     if(error?.validation!==true){filetReporte=true;return;}
     const n=filetRetour(error)?.annulees;if(!n)return;
-    const failure=Error(filetAntiBlocage.annonce(error.filetActions)+' et cette nouvelle action n’a pas été appliquée. '+error.message);failure.storageFailure=true;
+    const failure=Error(error.message);failure.storageFailure=true;
     pendingFailure=failure;
    }
   }
@@ -1579,7 +1629,7 @@ function createBridge(options={}){
     if(retour&&!retour.annulees)return true;
     const failure=Error('Ta dernière journée n’a pas pu être enregistrée ; elle est annulée et cette nouvelle action n’a pas été appliquée. '+error.message);failure.command=pending.command;failure.storageFailure=true;
     // Filet : actions notées depuis le dernier état validé déjà reprises jusqu'à la dernière enregistrable.
-    if(retour)failure.message=filetAntiBlocage.annonce(error.filetActions)+' et cette nouvelle action n’a pas été appliquée. '+error.message;
+    if(retour)failure.message=error.message;
     else{
     try{restorePrior({...pending.prior,state:()=>({...pending.prior.state(),saveError:true})});}catch(restore){failure.message+=' Restauration impossible : '+restore.message;}
     if(journal){try{journal.truncate(pending.journalAt.offset,pending.journalAt.count);}catch(e){failure.message+=' Journal non raccourci : '+e.message;}}
@@ -1672,7 +1722,7 @@ function createBridge(options={}){
      }}catch{}
      const model=snapshotRaw();model.meta.checkpointRoom=room;return {id,ok:true,model:projectKnowledge(model)};
     }
-    if(command==='recover_profile'){if(!profileError)throw Error('Aucun profil à récupérer.');if(payload.confirmed!==true)throw Error('Confirmation requise pour préserver puis remplacer le profil illisible.');/* Le fichier refusé quitte sa place (renommé, octets inchangés) : la sauvegarde suivante ne le fait donc pas passer pour la sauvegarde précédente. Celle-ci, peut-être la seule copie saine, est rangée à côté et n'est plus jamais recouverte. */const recoveryId=randomUUID(),backup=path.join(dataDir,'donnees-endommagees-'+recoveryId+'.json'),previous=path.join(dataDir,'donnees-precedentes.json');if(fs.existsSync(backup))throw Error('Copie du profil déjà présente.');const present=fs.existsSync(file);if(present)fs.renameSync(file,backup);try{if(fs.existsSync(previous))fs.renameSync(previous,path.join(dataDir,'donnees-precedentes-conservees-'+recoveryId+'.json'));}catch{}recoveryBackup=present?backup:null;profileError='';store={};cleanSave=null;run('S=null;loadSaveFailure="";lastSaveError=false;nativeSaveSections=null;');return {id,ok:true,model:snapshot()};}
+    if(command==='recover_profile'){if(!profileError)throw Error('Aucun profil à récupérer.');if(payload.confirmed!==true)throw Error('Confirmation requise pour préserver puis remplacer le profil illisible.');/* Le fichier refusé quitte sa place (renommé, octets inchangés) : la sauvegarde suivante ne le fait donc pas passer pour la sauvegarde précédente. Celle-ci, peut-être la seule copie saine, est rangée à côté et n'est plus jamais recouverte. */const recoveryId=randomUUID(),backup=path.join(dataDir,'donnees-endommagees-'+recoveryId+'.json'),previous=path.join(dataDir,'donnees-precedentes.json');if(fs.existsSync(backup))throw Error('Copie du profil déjà présente.');const present=fs.existsSync(file);/* Tenue par un autre programme à l'ouverture, la sauvegarde précédente se lit de nouveau : elle est proposée d'abord. */if(!present&&!previousSeen&&previousSave())throw Error('La sauvegarde précédente se lit de nouveau : tu peux la reprendre.');/* Journal des décisions : à l'abri avant toute nouvelle carrière. */if(present)fs.renameSync(file,backup);try{if(journal?.exists()){const kept=journal.preserve('conserve');journalNotice={alert:true,text:'Journal de sauvegarde conservé sans reprise ('+kept+') : le profil a été récupéré.'};}}catch(e){if(present)fs.renameSync(backup,file);throw Error('Récupération impossible : '+profilSecours.causeClaire(e));}try{if(fs.existsSync(previous))fs.renameSync(previous,path.join(dataDir,profilSecours.nomConserve()));}catch{}recoveryBackup=present?backup:null;profileError='';store={};cleanSave=null;run('S=null;loadSaveFailure="";lastSaveError=false;nativeSaveSections=null;');return {id,ok:true,model:snapshot()};}
     if(profileError&&!['snapshot','shutdown'].includes(command))throw Error(profileError+' Confirme la récupération du profil.');
     if(command==='national_edition'){
      if(typeof payload.editionId!=='string'||Object.keys(payload).some(k=>k!=='editionId'))throw Error('Paramètres d’édition internationale invalides.');
@@ -2738,7 +2788,10 @@ function createBridge(options={}){
   let remplacement=null;
   function handle(request){
    if(['new_career','import','restore_checkpoint','recover_profile'].includes(request?.command))remplacement=null;
-   const response=handleFrontiere(request);
+   let response=handleFrontiere(request);
+   // Annulation dite par ce refus : titre et texte de la fenêtre (main_moteur.gd, failed). Copie : le modèle peut être gardé.
+   if(filetDit&&response?.ok===false&&response.error===filetDit.erreur&&response.model?.meta)response={...response,model:{...response.model,meta:{...response.model.meta,annulation:filetDit}}};
+   filetDit=response?.ok===false?null:filetDit;
    if(filetAvis&&response?.ok===false){filetAvis=null;filetAntiBlocage.retirerAvis(dataDir);}
    if(remplacement===null&&!leanModel&&!closed){
     const textes=JSON.parse(peek('JSON.stringify('+staff.TEXTES_ENREGISTRES+')'));
@@ -2810,15 +2863,18 @@ function createBridge(options={}){
   function resumeJournal(){
    if(!journal)return;
    const hasProfile=fs.existsSync(file);
-   if(profileError||!hasProfile){
-    if(journal.exists()){const kept=journal.preserve('conserve');journalNotice={alert:true,text:'Journal de sauvegarde conservé sans reprise ('+kept+') : '+(profileError?'le profil doit d’abord être récupéré.':'aucun profil auquel l’appliquer.')};}
+   // Profil à récupérer (abîmé, ou tenu un instant par un autre programme) : le journal reste en place. Relancé avec un
+   // profil de nouveau lisible, le jeu le rejoue ; « Repartir de zéro » le met à l'abri (recover_profile).
+   if(profileError)return;
+   if(!hasProfile){
+    if(journal.exists()){const kept=journal.preserve('conserve');journalNotice={alert:true,text:'Journal de sauvegarde conservé sans reprise ('+kept+') : aucun profil auquel l’appliquer.'};}
     return;
    }
    lastSavedKey=dateKey();
    const read=journal.read(loadedSha);
    if(read.status==='absent'||read.status==='vide'){journal.reset(loadedSha);return;}
    if(read.status!=='rejouer'){
-    const kept=journal.preserve(read.status==='etranger'?'ecarte':'illisible');journal.reset(loadedSha);
+    const kept=journal.remplacer(read.status==='etranger'?'ecarte':'illisible',loadedSha);
     journalNotice={alert:true,text:read.status==='etranger'?'Journal de sauvegarde d’un autre état du profil, non repris ; il est conservé ('+kept+').':'Journal de sauvegarde illisible (ligne '+read.line+'), non repris ; il est conservé ('+kept+').'};
     return;
    }
@@ -3034,13 +3090,15 @@ function createBridge(options={}){
      else{applied=bon;reprisePartielle=true;if(matchCut!==null){matchCut=null;matchResumeNotice=null;}filetCause=refus;}
     }
    }
-   const kept=reprisePartielle?journal.preserve('non-rejoue'):matchCut!==null?journal.preserve('avant-match'):null;
-   journal.reset(loadedSha,actions.slice(0,applied).map((a,i)=>{
+   const reprises=actions.slice(0,applied).map((a,i)=>{
     // vMarche et vRecrue restent absentes sur une ligne de main : absente vaut 0 au rejeu suivant.
     const ligne={...a,vDettes:versionAction(a)};
     if(utilise[i]!==undefined)ligne.w=utilise[i];
     return ligne;
-   }));
+   });
+   // Un seul geste : une écriture impossible (disque plein) laisse le journal d'origine en place pour le lancement suivant.
+   const raison=reprisePartielle?'non-rejoue':matchCut!==null?'avant-match':null,kept=raison?journal.remplacer(raison,loadedSha,reprises):null;
+   if(!raison)journal.reset(loadedSha,reprises);
    // Une reprise journalisée peut avoir relancé un ancien direct : après une panne, le manager reprend la main.
    pauseReprise=mettreDirectReprisEnPause();
    // Texte de la carrière reprise en mémoire (copie d'annulation de la prochaine commande, profil d'une écriture directe).
@@ -3050,12 +3108,13 @@ function createBridge(options={}){
    // Avis du filet : court (une ligne en pied d'écran), sans nom technique ; `stockage:false` : la sauvegarde, elle, marche.
    if(filetCause){
     const annulees=actions.length-applied;
-    journalNotice={alert:true,stockage:false,replayed:applied,total:actions.length,ms,journal:kept,diagnostic:filetCause.filet?.fichier??null,text:annulees+' action'+(annulees>1?'s annulées':' annulée')+' sur '+actions.length+' : '+filetAntiBlocage.phrase(filetCause.filet?.rapport?.lieu??null)};
+    journalNotice={alert:true,stockage:false,replayed:applied,total:actions.length,ms,journal:kept,diagnostic:filetCause.filet?.fichier??null,text:(annulees+' action'+(annulees>1?'s annulées':' annulée')+' sur '+actions.length+'. '+filetAntiBlocage.phrase(filetCause.filet?.rapport?.lieu??null)).trim()};
    }else journalNotice=kept&&matchCut===null?{alert:true,replayed:applied,total:actions.length,ms,text:applied+' action'+(applied>1?'s':'')+' sur '+actions.length+' reprise'+(applied>1?'s':'')+' depuis le journal de sauvegarde ; la suite n’a pas pu être rejouée ('+reason+' ; journal conservé : '+kept+').'}
     :{alert:false,replayed:applied,total:actions.length,ms,text:applied+' action'+(applied>1?'s':'')+' reprise'+(applied>1?'s':'')+' depuis le journal de sauvegarde après un arrêt imprévu.'};
    return true;
   }
-  if(!resumeJournal()){reprendreFinances();if(run('nativeCorrigerContrats()'))run('save()');}
+  let reprise=false;try{reprise=resumeJournal();}catch(e){throw e.syscall===undefined?e:Error('Ta sauvegarde ne peut pas être reprise pour le moment : '+profilSecours.causeClaire(e)+' Rien n’est perdu : relance le jeu ensuite.');}
+  if(!reprise){reprendreFinances();if(run('nativeCorrigerContrats()'))run('save()');}
   // Annulation faite en quittant (ou juste avant) : dite maintenant.
   if(filetActif&&!profileError){const avis=filetAntiBlocage.lireAvis(dataDir,loadedSha);if(avis){filetAntiBlocage.retirerAvis(dataDir);if(!journalNotice?.alert)journalNotice={alert:true,stockage:false,text:avis.text};}}
   // Le jalon influe sur l'humeur des tribunes. Rejouer d'abord les actions avec l'objectif qu'elles avaient.

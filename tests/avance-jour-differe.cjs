@@ -31,6 +31,8 @@ const lignes = dir => {
   try { return fs.readFileSync(path.join(dir, 'PrototypeGodot', J.FILE), 'utf8').split('\n').filter(Boolean).length; }
   catch (error) { if (error.code === 'ENOENT') return 0; throw error; }
 };
+// Dernier fichier de diagnostic du filet anti-blocage (filet-anti-blocage.cjs).
+const diagnostic = dir => { const d = path.join(dir, 'PrototypeGodot'); return JSON.parse(fs.readFileSync(path.join(d, fs.readdirSync(d).filter(f => f.startsWith('diagnostic-blocage-')).sort().at(-1)), 'utf8')); };
 // Veille de clôture : le prochain jour clôt la semaine (worker.cjs, advancesWithinWeek).
 const veille = jeu => jeu.bridge.vm.run('!CDPreseason.pending(S)&&(nativeDailyStatus()?.day??6)>=6');
 const etat = jeu => ({ carriere: sha(jeu.bridge.vm.run('JSON.stringify(S)')), graine: jeu.bridge.vm.seed() });
@@ -122,7 +124,10 @@ test('Validation en échec après la réponse : journée annulée, journal racco
     assert.equal(lignes(jeu.dataDir), notees, 'ligne de la journée retirée du journal');
     const refus = jeu.brut('snapshot');
     assert.equal(refus.ok, false);
-    assert.match(refus.error, /dernière journée n’a pas pu être enregistrée.*contrôle simulé/);
+    assert.match(refus.error, /dernière journée n’a pas pu être enregistrée ; elle est annulée/);
+    // La raison technique reste au fichier de diagnostic, pas à l'écran (25/12/2026).
+    assert.doesNotMatch(refus.error, /contrôle simulé/);
+    assert.equal(diagnostic(jeu.dataDir).message, 'contrôle simulé');
     assert.equal(refus.model.meta.calendarToday, date);
     model = jeu.call('advance_day', { fromDate: date });
     assert.notEqual(model.meta.calendarToday, date, 'la journée se rejoue ensuite');
@@ -183,7 +188,7 @@ test('Sauvegarde en arrière-plan : le moteur signale persist started puis done 
         // Travail en plusieurs étapes : le début est signalé dès la première (avant l'écriture) ; en une seule, début et fin
         // tombent dans le même appel, dans cet ordre (contrôlé ci-dessus).
         if (etapes.length) assert.equal(etapes[0], 'started', 'début signalé dès la première étape, avant l’écriture');
-        if (echec) assert.match(evenements[1].message, /dernière journée n’a pas pu être enregistrée.*contrôle simulé/);
+        if (echec) assert.match(evenements[1].message, /dernière journée n’a pas pu être enregistrée ; elle est annulée/);
       }
       // Jour calme suivant : rien à écrire, aucun signal.
       const avant = evenements.length;

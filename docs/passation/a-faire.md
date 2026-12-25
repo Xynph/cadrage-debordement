@@ -98,27 +98,25 @@ Source détaillée : [moteur-match.md](moteur-match.md). Toujours : calage réel
 - Contexte : K2 (#1351, fusionnée) et K3 (#1350, en CI). Références mesurées dans [moteur-match.md](moteur-match.md). Restent : ailiers, centres et arrière ont un effet encore faible (à peine −0,4 à −1,6 point à −15 au poste) ; une marge de test étroite (`match-remplacants` 36,7 % pour 35).
 - Critère de fin : élargir l'échantillon de `match-remplacants` à même seuil si le test est instable ; mesurer les 6 saisons Monde après fusion des deux.
 
-### P1-11. Sauvegardes : pertes du dernier secours (lot découpé le 03/12/2026)
-- Contexte : le lot « sauvegardes » (branche `claude/atelier-sauvegardes-suites-20261203`, non fusionnée) a eu quatre relectures NO-GO. Seule sa partie sûre est partie en PR à part (ponctuation, carrière Monde abîmée gardée au démarrage, lecture des anciennes copies d'avant import). Le reste (nettoyage des temporaires, suppression d'emplacements et de doublons, récupération du profil et du journal) attend sur la branche. Dernière relecture : 6 défauts sans outil extérieur, listés ci-dessous, pertes du dernier secours en tête.
-- Pertes du dernier secours :
-  1. Disque plein pendant le rangement après la réouverture d'un club : le jeu annonce la réussite ; après une décision sauvegardée, le doublon apparaît et sa suppression emporte le seul secours du club actif (chemin nouveau sur la branche, `career-slots.cjs` ~l.333).
-  2. Ancien doublon : « Nouvelle carrière », retour avant de choisir un club, puis suppression du doublon : le secours passe de 1 à 0 (**déjà sur `main`**, `career-slots.cjs` ~l.319).
-  3. (Fichier principal absent, secours lisible : corrigé le 24/12/2026, #2049 ; reste le secours illisible.) Principal absent et seul secours illisible un instant : le jeu laisse créer un autre club, dont les sauvegardes effacent le dernier secours du premier (**déjà sur `main`**, même avec un secours lisible ; `worker.cjs` ~l.530).
-- Mauvaise décision reprise :
-  4. Après un recul de l'horloge, le journal identifie la bonne sauvegarde mais le jeu reprend une décision plus ancienne et écarte le journal (`worker.cjs` ~l.525).
-  5. Ancien journal de match, disque plein après son archivage : au second clic, le jeu reprend une décision plus ancienne ; la dernière ne reste que dans l'archive (`worker.cjs` ~l.1988).
-- Affichage :
-  6. Rangement interrompu puis préférence restaurée hors du jeu : après une décision sauvegardée, le même club apparaît à la fois actif et rangé (`career-slots.cjs` ~l.128).
-- Relevés par la relecture de la petite PR (**déjà sur `main`**) :
-  7. Ancienne carrière au principal, club Monde 102 seulement dans le secours : accueil vide, et créer le club 103 fait passer les copies du 102 de une à zéro (`worker.cjs` ~l.896, écriture du secours).
-  8. Toute première écriture au-delà du plafond : « La dernière sauvegarde est conservée. » s'affiche alors qu'aucune sauvegarde n'existe (`profile-safety.cjs` ~l.14).
-- Relevés par atelier-ecrans (**déjà sur `main`**, non mesurés) :
-  9. (Corrigé le 24/12/2026, #2049 : tout ou rien.) Sauvegarde de secours verrouillée pendant un changement de carrière : le changement reste partiel, le moteur charge la carrière B alors que l'écran montre A ; une action pourrait alors débiter B.
-  10. Coupure pendant le rangement d'une carrière : un doublon reste.
-- Risques rares avec un outil extérieur qui restaure un fichier dans une fenêtre étroite : principal remplacé entre la comparaison et la suppression du temporaire (`profile-safety.cjs` ~l.222) ; carrière restaurée juste après le dernier contrôle de confirmation (`worker.cjs` ~l.1233).
+### P1-11. Sauvegardes : pertes du dernier secours (traité le 25/12/2026)
+- Contexte : la branche `claude/atelier-sauvegardes-suites-20261203` du 03/12 n'existe plus ; chaque point a été revérifié sur `main`. Points 3 (en partie) et 9 : #2049 (24/12). Le reste : branche `claude/sauvegardes-pertes-20261225`.
+- Règle posée : une sauvegarde précédente ne s'efface que si le fichier qui la remplace contient la **même carrière**. Sinon elle est gardée sous `donnees-precedentes-conservees-*.json`.
+- État de chaque point :
+  1. (Le défaut décrit n'existait que sur la branche.) Sur `main`, un dossier rangé qui ne partait pas laissait un doublon : il sort maintenant de la liste.
+  2. Corrigé : supprimer une copie de la carrière ouverte lui laisse toujours un secours (celui de la copie, ou la copie elle-même). Même cas trouvé avec une sauvegarde nommée identique à la carrière ouverte.
+  3. Corrigé : principal absent et secours illisible un instant, le jeu s'arrête sur la récupération au lieu d'un accueil vide.
+  4. (La reprise par date n'existait que sur la branche.) Équivalents corrigés sur `main` : profil tenu un instant au lancement, le journal reste en place ; sauvegarde précédente reprise, le journal rend les décisions qui la suivent quand il les a.
+  5. Corrigé : disque plein pendant la reprise du journal, l'ancien journal ne quitte plus sa place avant que le nouveau soit écrit.
+  6. et 10. Corrigés : rangement ou réouverture coupés à n'importe quel moment, chaque carrière apparaît une seule fois avec son secours (`.rangement-<id>`, `career-slots.cjs`).
+  7. Corrigé : principal sans carrière et secours qui en contient une, elle est proposée, puis gardée si le joueur repart de zéro.
+  8. Corrigé : le message ne promet plus une sauvegarde qui n'existe pas.
+- Tests : `tests/sauvegardes-pertes.cjs` (dont une coupure simulée avant chaque écriture), `tests/sauvegardes-pertes-moteur.cjs`.
+- Reste ouvert :
+  - Décision de Léo : aucun fichier laissé par une coupure n'est effacé (`donnees.tmp-*`, `donnees-precedentes.rollback-*`, `.preparation-*`, `.remplacee-*`, `.doublon-*`, copies `conservees`). Ils prennent environ 25 Mo chacun. Les nettoyer demande son accord.
+  - Horloge reculée entre le démarrage du jeu et la pose de son verrou (quelques secondes) : une seconde fenêtre peut croire le verrou abandonné et ouvrir la même carrière. Noter l'heure de démarrage du processus dans le verrou coûterait environ 1 s à chaque lancement sous Windows : non forcé.
+  - Accueil : la ligne « Sauvegarde abîmée. » s'affiche aussi quand le fichier a disparu ou ne contient plus de carrière (`accueil_canvas.gd`) ; texte seul.
+  - Outil extérieur qui remplace un fichier dans une fenêtre étroite : principal remplacé entre la lecture et l'écriture. Non traité.
 - Texte à ne pas reprendre tel quel : « Reprendre la dernière sauvegarde lisible ? » promet un ordre que le moteur ne garantit pas.
-- Faire : petites PR, **une perte à la fois**, en commençant par 1 à 3 ; pour chacune, un test rouge sur `main` (ou sur la branche) puis vert, et une contre-relecture. Rapport complet : relecture n°4 du 03/12/2026 (atelier Codex).
-- Critère de fin : les 6 scénarios sont couverts par des tests verts et aucune contre-relecture ne trouve de perte du dernier secours sans outil extérieur.
 
 ## P2 — Écrans, charte, résolutions
 
