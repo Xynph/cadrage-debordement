@@ -13,9 +13,8 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const assert = require('node:assert/strict');
-const { spawnSync } = require('node:child_process');
-const { lancer: enParallele, deuxALaFois } = require('./helpers/deux-a-la-fois.cjs');
-const { test } = require('node:test');
+const { lancer: enParallele } = require('./helpers/deux-a-la-fois.cjs');
+const { describe, test } = require('node:test');
 
 const godot = process.env.CD_GODOT_EXECUTABLE;
 const arguments_ = script => ['--headless', '--audio-driver', 'Dummy', '--max-fps', '120', '--path', path.resolve(__dirname, '../native/godot'), '--script', path.resolve(__dirname, script)];
@@ -25,24 +24,17 @@ const controler = (result, output) => {
   assert.equal(result.status, 0, (result.signal ? 'signal ' + result.signal + '\n' : '') + output.slice(-6000));
   assert.doesNotMatch(output, /SCRIPT ERROR|Parse Error/);
 };
-const lancer = (script, env = {}, timeout = 120000) => {
-  const result = spawnSync(godot, arguments_(script), { env: environnement(env), encoding: 'utf8', windowsHide: true, timeout });
-  const output = (result.stdout || '') + (result.stderr || '');
-  journal(output);
+const lancer = async (script, env = {}, timeout = 120000) => {
+  const result = await enParallele(godot, arguments_(script), { env: environnement(env), timeout });
+  journal(result.output);
   if (result.error) throw result.error;
-  controler(result, output);
-  return output;
+  controler(result, result.output);
+  return result.output;
 };
-
-test('Bouton principal « Continuer » et « Jour suivant » (règles d’interface)', { skip: !godot && 'SDK Godot requis : CD_GODOT_EXECUTABLE absent' }, () => {
-  const output = lancer('godot-career-progression.gd');
-  assert.match(output, /Parcours quotidien Godot · \d+ contrôles réussis/);
-});
-
-test('Arrivée de « Continuer » : arrêts obligatoires intacts, du neuf seulement, choix déterministe, mémoire', { skip: !godot && 'SDK Godot requis : CD_GODOT_EXECUTABLE absent' }, () => {
-  const output = lancer('godot-continuer-arrivee.gd');
-  assert.match(output, /Arrivée de Continuer · contrôles réussis/);
-});
+const profilNeuf = async travail => {
+  const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'cd-continuer-'));
+  try { await travail(profile); } finally { fs.rmSync(profile, { recursive: true, force: true }); }
+};
 
 // Huit clubs indépendants (une carrière neuve chacun), partagés entre deux jeux simultanés, chacun avec son profil : mêmes clubs, mêmes
 // contrôles, deux cœurs au lieu d'un (25/12/2026 : ≈ 30 min l'un après l'autre). Le balayage des écrans se fait une fois, sur le club 29.
@@ -60,10 +52,40 @@ async function parcours(clubs, rang, racine) {
   return JSON.parse(fs.readFileSync(arrivees, 'utf8'));
 }
 
-test('« Continuer » dans le vrai jeu : arrivées variées, libellé fixe, arrêts obligatoires intacts', { skip: !godot && 'SDK Godot requis : CD_GODOT_EXECUTABLE absent', timeout: 4900000 }, async () => {
-  const racine = fs.mkdtempSync(path.join(os.tmpdir(), 'cd-continuer-'));
-  try {
-    const tous = (await deuxALaFois(MOITIES, (clubs, rang) => parcours(clubs, rang, racine))).flat(), occasionnelles = tous.filter(e => e !== 'Bureau'), ailleurs = occasionnelles.filter(e => e !== 'Réception');
+// Deux tests à la fois : les autres contrôles passent pendant que la moitié la plus longue finit.
+describe('Continuer', { concurrency: 2 }, () => {
+  const moities = MOITIES.map(() => { const m = {}; m.arrivees = new Promise((resolve, reject) => Object.assign(m, { resolve, reject })); m.arrivees.catch(() => {}); return m; });
+  for (const [rang, clubs] of MOITIES.entries()) test(`« Continuer » dans le vrai jeu, clubs ${clubs} : arrivées variées, libellé fixe, arrêts obligatoires intacts`, { skip: !godot && 'SDK Godot requis : CD_GODOT_EXECUTABLE absent', timeout: 4900000 }, () => profilNeuf(async racine => {
+    try { moities[rang].resolve(await parcours(clubs, rang, racine)); } catch (e) { moities[rang].reject(e); throw e; }
+  }));
+
+  test('Bouton principal « Continuer » et « Jour suivant » (règles d’interface)', { skip: !godot && 'SDK Godot requis : CD_GODOT_EXECUTABLE absent' }, async () => {
+    const output = await lancer('godot-career-progression.gd');
+    assert.match(output, /Parcours quotidien Godot · \d+ contrôles réussis/);
+  });
+
+  test('Arrivée de « Continuer » : arrêts obligatoires intacts, du neuf seulement, choix déterministe, mémoire', { skip: !godot && 'SDK Godot requis : CD_GODOT_EXECUTABLE absent' }, async () => {
+    const output = await lancer('godot-continuer-arrivee.gd');
+    assert.match(output, /Arrivée de Continuer · contrôles réussis/);
+  });
+
+  test('Courrier obligatoire : bouton rouge « ACTION À FAIRE », aucune avance tant que l’action n’est pas faite', { skip: !godot && 'SDK Godot requis : CD_GODOT_EXECUTABLE absent', timeout: 600000 }, () => profilNeuf(async profile => {
+    const output = await lancer('godot-action-obligatoire.gd', { CD_GODOT_DATA_DIR: profile }, 480000);
+    assert.match(output, /Action obligatoire Godot · \d+ contrôles réussis/);
+  }));
+
+  test('Bulle de Gabi : jamais sur le bouton rouge « ACTION À FAIRE » (2560, 1920, 1280)', { skip: !godot && 'SDK Godot requis : CD_GODOT_EXECUTABLE absent', timeout: 900000 }, () => profilNeuf(async profile => {
+    const output = await lancer('godot-bulle-bouton-rouge.gd', { CD_GODOT_DATA_DIR: profile }, 720000);
+    assert.match(output, /Bulle et bouton rouge Godot · \d+ contrôles réussis/);
+  }));
+
+  test('« Continuer » dans le jeu : panneau, arrêt motivé, « Arrêter », « Jour suivant » encore là', { skip: !godot && 'SDK Godot requis : CD_GODOT_EXECUTABLE absent', timeout: 600000 }, () => profilNeuf(async profile => {
+    const output = await lancer('godot-continuer.gd', { CD_GODOT_DATA_DIR: profile }, 480000);
+    assert.match(output, /Continuer Godot · \d+ contrôles réussis/);
+  }));
+
+  test('« Continuer » dans le vrai jeu : répartition des arrivées sur les huit clubs', { skip: !godot && 'SDK Godot requis : CD_GODOT_EXECUTABLE absent', timeout: 4900000 }, async () => {
+    const tous = (await Promise.all(moities.map(m => m.arrivees))).flat(), occasionnelles = tous.filter(e => e !== 'Bureau'), ailleurs = occasionnelles.filter(e => e !== 'Réception');
     const part = (n, total) => n / Math.max(1, total), pct = v => Math.round(v * 100) + ' %';
     const bureau = part(tous.length - occasionnelles.length, tous.length), reception = part(occasionnelles.length - ailleurs.length, occasionnelles.length);
     const autres = [...new Set(occasionnelles)];
@@ -72,29 +94,5 @@ test('« Continuer » dans le vrai jeu : arrivées variées, libellé fixe, arr�
     assert.ok(reception <= 0.45, `Réception : ${pct(reception)} des ${occasionnelles.length} arrivées occasionnelles (≤ 45 %)`);
     assert.ok(autres.length >= 5, 'Au moins 5 écrans occasionnels différents : ' + autres);
     assert.ok(part(ailleurs.length, tous.length) >= 0.25, `Au moins 25 % des clics ailleurs qu'au Bureau ou à la Réception : ${pct(part(ailleurs.length, tous.length))}`);
-  } finally { fs.rmSync(racine, { recursive: true, force: true }); }
-});
-
-test('Courrier obligatoire : bouton rouge « ACTION À FAIRE », aucune avance tant que l’action n’est pas faite', { skip: !godot && 'SDK Godot requis : CD_GODOT_EXECUTABLE absent', timeout: 600000 }, () => {
-  const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'cd-continuer-'));
-  try {
-    const output = lancer('godot-action-obligatoire.gd', { CD_GODOT_DATA_DIR: profile }, 480000);
-    assert.match(output, /Action obligatoire Godot · \d+ contrôles réussis/);
-  } finally { fs.rmSync(profile, { recursive: true, force: true }); }
-});
-
-test('Bulle de Gabi : jamais sur le bouton rouge « ACTION À FAIRE » (2560, 1920, 1280)', { skip: !godot && 'SDK Godot requis : CD_GODOT_EXECUTABLE absent', timeout: 900000 }, () => {
-  const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'cd-continuer-'));
-  try {
-    const output = lancer('godot-bulle-bouton-rouge.gd', { CD_GODOT_DATA_DIR: profile }, 720000);
-    assert.match(output, /Bulle et bouton rouge Godot · \d+ contrôles réussis/);
-  } finally { fs.rmSync(profile, { recursive: true, force: true }); }
-});
-
-test('« Continuer » dans le jeu : panneau, arrêt motivé, « Arrêter », « Jour suivant » encore là', { skip: !godot && 'SDK Godot requis : CD_GODOT_EXECUTABLE absent', timeout: 600000 }, () => {
-  const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'cd-continuer-'));
-  try {
-    const output = lancer('godot-continuer.gd', { CD_GODOT_DATA_DIR: profile }, 480000);
-    assert.match(output, /Continuer Godot · \d+ contrôles réussis/);
-  } finally { fs.rmSync(profile, { recursive: true, force: true }); }
+  });
 });
