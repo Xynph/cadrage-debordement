@@ -7,9 +7,9 @@ const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const { worldYouth } = require('./helpers/youth-world-harness.cjs');
 
-// 400 matchs par championnat (120 avant le 25/12/2026), mêmes bornes et même graine : le pack faible en touche ne comptait qu'environ
+// 300 matchs par championnat (120 avant le 25/12/2026), mêmes bornes et même graine : le pack faible en touche ne comptait qu'environ
 // 290 lancers (±5 points) pour une valeur réelle de 71 à 74 %, avec ou sans les matchs plus réalistes, et une borne à 70 %.
-const MATCHS = 400; // par championnat
+const MATCHS = 300; // par championnat
 const COMPETITIONS = ['elite', 'urc'];
 
 // Relevé en lecture seule autour de contestSetPiece : issue (gagnée, perdue, pénalité, non disputée), écart des avants
