@@ -61,6 +61,7 @@ test('Au jour le jour : une carrière déjà bloquée ce jour-là repart, journa
   const racine = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-rdv-parti-'));
   t.after(() => fs.rmSync(racine, { recursive: true, force: true }));
   const dossier = nom => path.join(racine, nom), journal = nom => fs.readFileSync(path.join(dossier(nom), 'PrototypeGodot', FILE), 'utf8').split('\n').filter(Boolean).slice(1).map(l => JSON.parse(l));
+  const diagnostic = nom => { const d = path.join(dossier(nom), 'PrototypeGodot'); return JSON.parse(fs.readFileSync(path.join(d, fs.readdirSync(d).filter(f => f.startsWith('diagnostic-blocage-')).sort().at(-1)), 'utf8')).message; };
   // Copie du disque, comme après une coupure brutale (verrou du processus disparu retiré).
   const copier = (de, vers) => { fs.cpSync(dossier(de), dossier(vers), { recursive: true }); fs.rmSync(path.join(dossier(vers), 'PrototypeGodot', 'profil.lock'), { force: true }); };
   // Comme le jeu : calendrier au jour le jour, journal d'actions, écriture après la réponse.
@@ -82,7 +83,9 @@ test('Au jour le jour : une carrière déjà bloquée ce jour-là repart, journa
     copier('partie', 'coupure');
     for (let i = 0; i < 2; i++) {
       const refus = jeu.brut('snapshot');
-      assert.equal(refus.ok, false, 'journée refusée'); assert.match(refus.error, REFUS);
+      assert.equal(refus.ok, false, 'journée refusée');
+      // Faute sans hasard : aucun autre tirage n'est accepté, le joueur le lit ; la raison technique est au fichier de diagnostic.
+      assert.match(refus.error, /bloque encore après 3 autres essais/); assert.match(diagnostic('partie'), REFUS);
       assert.equal(jour(jeu), dernier, 'toujours au même jour');
       if (!i) assert.equal(avancer(jeu).ok, true);
     }
