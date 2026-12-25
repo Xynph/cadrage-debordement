@@ -1,7 +1,7 @@
 'use strict';
 // Tous les écrans du jeu à des tailles choisies, 16:10 compris (1440 × 900, 1920 × 1200) : captures et liste des défauts
 // de mise en page, avec les vues et les règles de tests/godot-plancher-tous-ecrans.gd. Outil à la demande, pas une suite :
-//   bash ci/en-ligne.sh --captures ecrans               (tous les écrans, le direct et l'après-match en 16:10)
+//   bash ci/en-ligne.sh --captures ecrans               (écrans principaux, le direct et l'après-match en 16:10)
 //   bash ci/en-ligne.sh --captures finances-recrutement (Finances et Recrutement en 1280 × 720, 1440 × 900, 1920 × 1080)
 // En 16:10, les défauts déjà relevés aux tailles 16:9 voisines ne sont pas répétés : la liste dit ce que le 16:10 ajoute.
 // CD_ECRANS_TAILLE=720|900|1080|1200|1440, CD_ECRANS_VUES=nom,nom (vide : toutes), CD_ECRANS_OUTPUT=<dossier>.
