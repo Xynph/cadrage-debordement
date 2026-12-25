@@ -20,7 +20,7 @@ const EtoileSuivi = preload("res://ui/immersive08/etoile_suivi.gd")
 const TOUS := 1000000
 const LARGEUR := 2248.0
 const HAUTEUR := 1240.0
-const ECART := 21.0
+const ECART := 24.0
 const TETE := 78.0
 const PIED := 68.0
 const BLEU := Color("64aefc")
@@ -208,7 +208,7 @@ static func _famille_entiere(app: Control, page: Control, contexte: Dictionary, 
 static func _panneau(page: Control, zone: Rect2, famille: Array, nombre: int) -> Panel:
 	var panneau := D.panel(page, zone, "", "", "", "SearchColumn_" + str(famille[0]))
 	var couleur: Color = famille[3]
-	D.rect(panneau, Rect2(22, 16, 48, 48), Color(couleur, .17), 13)
+	D.rect(panneau, Rect2(24, 16, 48, 48), Color(couleur, .17), 13)
 	_icone(panneau, Rect2(32, 26, 28, 28), str(famille[2]), couleur)
 	var titre := D.text(panneau, 84, 52, str(famille[0]).to_upper(), 32, couleur, 800)
 	titre.name = "SearchFamily_" + str(famille[0])
@@ -235,7 +235,7 @@ static func _pied(app: Control, page: Control, panneau: Control, famille: Array,
 	var nom: String = famille[0]
 	if nom == "Joueurs":
 		var croissant := bool(_etat(app).croissant)
-		var tri := _pilule(panneau, Rect2(18, haut + 8, 180, 52), "Niveau %s" % ("▲" if croissant else "▼"), Charte.IVOIRE_2, false, "SearchSort", func(): _changer(app, page, {"croissant":not croissant, "page":0}, "SearchSort"))
+		var tri := _pilule(panneau, Rect2(16, haut + 8, 180, 52), "Niveau %s" % ("▲" if croissant else "▼"), Charte.IVOIRE_2, false, "SearchSort", func(): _changer(app, page, {"croissant":not croissant, "page":0}, "SearchSort"))
 		tri.accessibility_name = "Trier par niveau, %s d’abord" % ("les plus forts" if croissant else "les plus faibles")
 		tri.tooltip_text = tri.accessibility_name
 	if reste <= 0: return
@@ -283,7 +283,7 @@ static func _joueur(app: Control, ligne: Control, taille: Vector2, contexte: Dic
 	# Étoile de suivi en tête de ligne, dans la marge gauche (aucune colonne décalée) ; Button enfant : la ligne ne s'ouvre pas.
 	if not p.is_empty() and not str(entry.id).is_empty():
 		EtoileSuivi.poser(app, ligne, str(entry.id), str(p.get("name", "")), "cibles", Rect2(0, 0, 22, taille.y))
-	_visage(ligne, Rect2(22, milieu - cote / 2.0, cote, cote), p)
+	_visage(ligne, Rect2(24, milieu - cote / 2.0, cote, cote), p)
 	var x := 22.0 + cote + 16.0
 	var droite := taille.x - 22.0
 	var place := droite - 180.0 - x
@@ -304,7 +304,7 @@ static func _club(app: Control, ligne: Control, taille: Vector2, contexte: Dicti
 	var club: Dictionary = fiche.get("club", {})
 	var milieu := taille.y / 2.0
 	var cote := minf(62.0, taille.y - 24.0)
-	_ecusson(ligne, Rect2(22, milieu - cote / 2.0, cote, cote), club)
+	_ecusson(ligne, Rect2(24, milieu - cote / 2.0, cote, cote), club)
 	var x := 22.0 + cote + 18.0
 	var rang := int(fiche.get("rang", 0))
 	var place := taille.x - x - (110.0 if rang > 0 else 22.0)
@@ -346,7 +346,7 @@ static func _staff(ligne: Control, taille: Vector2, contexte: Dictionary, entry:
 	var logement := _loger(role.to_upper(), taille.x - x - 90.0, taille.x - x - 22.0, taille.x - 44.0, taille.y)
 	# Intitulé hors normes : la pastille prend toute la rangée, sans portrait.
 	if logement.sans_visage: x = 22.0
-	else: _visage(ligne, Rect2(22, milieu - cote / 2.0, cote, cote), identite)
+	else: _visage(ligne, Rect2(24, milieu - cote / 2.0, cote, cote), identite)
 	var place := taille.x - x - 90.0
 	var lignes: PackedStringArray = logement.lignes
 	var double := lignes.size() > 1
@@ -418,7 +418,7 @@ static func _destination(ligne: Control, taille: Vector2, contexte: Dictionary, 
 	var milieu := taille.y / 2.0
 	var cote := minf(58.0, taille.y - 24.0)
 	var teinte := CITRON if str(entry.kind) == "action" else ORANGE
-	D.rect(ligne, Rect2(22, milieu - cote / 2.0, cote, cote), Color(teinte, .15), 13)
+	D.rect(ligne, Rect2(24, milieu - cote / 2.0, cote, cote), Color(teinte, .15), 13)
 	_icone(ligne, Rect2(22 + (cote - 30) / 2.0, milieu - 15, 30, 30), _icone_ecran(entry), teinte)
 	var x := 22.0 + cote + 18.0
 	var place := taille.x - x - 56.0
@@ -601,7 +601,7 @@ static func _pilule(parent: Control, zone: Rect2, texte: String, couleur: Color,
 		bouton.icon = C.icon_texture(icone, encre)
 		bouton.expand_icon = true
 		bouton.add_theme_constant_override("icon_max_width", C.px(24))
-		bouton.add_theme_constant_override("h_separation", C.px(10))
+		bouton.add_theme_constant_override("h_separation", C.px(8))
 		if icone == "arrow": bouton.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	var fonds := {"normal":Charte.IVOIRE if active else Color(Charte.PANNEAU, .9), "hover":Charte.IVOIRE if active else Charte.PANNEAU_3,
 		"pressed":Charte.IVOIRE if active else Charte.PANNEAU_3, "disabled":Color(Charte.PANNEAU, .5)}

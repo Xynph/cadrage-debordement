@@ -571,7 +571,7 @@ static func _puces(ctx: Dictionary, y: float, h: float) -> void:
 	var flux := HFlowContainer.new()
 	flux.name = str(d.get("flux", "RencontrePastilles"))
 	flux.alignment = FlowContainer.ALIGNMENT_CENTER
-	flux.add_theme_constant_override("h_separation", roundi(10 * float(ctx.m)))
+	flux.add_theme_constant_override("h_separation", roundi(8 * float(ctx.m)))
 	flux.add_theme_constant_override("v_separation", roundi(6 * float(ctx.m)))
 	(ctx.contenu as Control).add_child(flux)
 	_place(ctx, flux, Rect2(g.x, y, g.w - 2 * g.x, h))

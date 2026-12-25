@@ -416,7 +416,7 @@ func _open() -> void:
 	dialog.add_child(scroll)
 	var content := VBoxContainer.new()
 	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	content.add_theme_constant_override("separation",14)
+	content.add_theme_constant_override("separation",12)
 	scroll.add_child(content)
 	var note := Label.new()
 	note.text = "Dix dernières décisions de cette session.\nRelis les engagements et les suites annoncées pour chaque décision."

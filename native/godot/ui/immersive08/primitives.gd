@@ -187,8 +187,8 @@ static func button(parent: Node, rectangle: Rect2, caption: String, callback: Ca
 	for state in ["normal","hover","pressed","disabled","focus"]:
 		var style := control.get_theme_stylebox(state) as StyleBoxFlat
 		if style == null: continue
-		style.content_margin_left = C.px(18)
-		style.content_margin_right = C.px(18)
+		style.content_margin_left = C.px(16)
+		style.content_margin_right = C.px(16)
 	if not icon_id.is_empty():
 		control.icon = C.icon_texture(icon_id,C.Charte.PANNEAU if primary else C.MUTED)
 		control.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -219,8 +219,8 @@ static func tab_state(control: Button, dimensions: Vector2, selected: bool, icon
 		"pressed": C.IVORY if selected else C.SELECTED, "hover_pressed": C.IVORY if selected else C.SELECTED}
 	for state_name: String in states:
 		var style := C.box(states[state_name], Color.TRANSPARENT, C.Charte.RAYON_PILULE, 18)
-		style.content_margin_top = C.px(7)
-		style.content_margin_bottom = C.px(7)
+		style.content_margin_top = C.px(6)
+		style.content_margin_bottom = C.px(6)
 		control.add_theme_stylebox_override(state_name, style)
 	for key in ["font_color", "font_focus_color"]: control.add_theme_color_override(key, C.Charte.PANNEAU if selected else C.MUTED)
 	for key in ["font_hover_color", "font_pressed_color", "font_hover_pressed_color"]: control.add_theme_color_override(key, C.Charte.PANNEAU if selected else C.IVORY)

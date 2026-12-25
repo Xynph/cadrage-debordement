@@ -168,7 +168,7 @@ static func render(app: Control) -> bool:
 	Raccourcis.installer(app)
 	var inset := C.margin(32)
 	app.workspace_inset = inset
-	inset.add_theme_constant_override("margin_top", C.px(22))
+	inset.add_theme_constant_override("margin_top", C.px(24))
 	if hors_coque:
 		for edge in ["left", "top", "right", "bottom"]: inset.add_theme_constant_override("margin_" + edge, 0)
 	inset.item_rect_changed.connect(app._layout_coach)
@@ -401,7 +401,7 @@ const RAIL_ICON := 80.0 / 3.0
 ## Dans la pilule : 12 px avant l'icône, 9 px entre l'icône et le libellé.
 const RAIL_PAD := 16.0
 const RAIL_LABEL := RAIL_PAD + RAIL_ICON + 12.0
-const RAIL_GAP := 23.0
+const RAIL_GAP := 24.0
 const RAIL_DOCK := 252.0
 const RAIL_TEXT := 29.0
 ## Rayon 6 px de la charte (pastilles, touches, cases) en unités de référence.

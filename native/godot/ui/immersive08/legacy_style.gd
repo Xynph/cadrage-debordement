@@ -72,7 +72,7 @@ static func theme(accent: Color) -> Theme:
 ## texte au corps des onglets de la coque (Barlow Condensed SemiBold, `C.px(22)`).
 const TAB_HEIGHT := 53.0
 const TAB_PADDING := 24
-const TAB_GAP := 11
+const TAB_GAP := 12
 const TAB_FONT := 22
 
 static func tab_font_size() -> int:

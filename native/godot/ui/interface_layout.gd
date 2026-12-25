@@ -44,7 +44,7 @@ func _settle_layout() -> void:
 		search.get_parent().add_theme_constant_override("separation",4)
 	var slot := app.find_child("LineupSlot01",true,false)
 	if slot != null and slot.get_parent().get_parent() is BoxContainer:
-		slot.get_parent().get_parent().add_theme_constant_override("separation",3 if compact else 8)
+		slot.get_parent().get_parent().add_theme_constant_override("separation",2 if compact else 8)
 	# Keep the live nodes (including generic field names, modal contents, drafts,
 	# camera and journal) instead of serializing/rebuilding their transient state.
 	await tree.process_frame

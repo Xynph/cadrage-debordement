@@ -151,8 +151,8 @@ static func onglet(caption: String, active: bool, callback: Callable) -> Button:
 		"pressed": C.IVORY if active else C.SELECTED, "hover_pressed": C.IVORY if active else C.SELECTED, "disabled": Color.TRANSPARENT}
 	for state: String in fills:
 		var style := Outils._style(fills[state], Charte.RAYON_PILULE)
-		style.content_margin_left = C.px(21)
-		style.content_margin_right = C.px(21)
+		style.content_margin_left = C.px(24)
+		style.content_margin_right = C.px(24)
 		tab.add_theme_stylebox_override(state, style)
 	var focus := Outils._style(Color.TRANSPARENT, Charte.RAYON_PILULE, C.OR, 2)
 	focus.set_expand_margin_all(2)

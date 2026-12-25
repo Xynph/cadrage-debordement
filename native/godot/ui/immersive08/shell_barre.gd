@@ -569,7 +569,7 @@ static func _habiller_action(button: Button, label: Label, rouge: bool, nombre: 
 		enveloppe.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		enveloppe.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		button.add_child(enveloppe)
-	D.place(enveloppe, Rect2(20.0, (hauteur - taille) / 2.0, taille, taille))
+	D.place(enveloppe, Rect2(24.0, (hauteur - taille) / 2.0, taille, taille))
 	# Point d'exclamation : petit disque sombre au coin de l'enveloppe.
 	var alerte := button.get_node_or_null("ContinueAlert") as Control
 	if alerte == null:
