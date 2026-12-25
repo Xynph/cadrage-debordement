@@ -278,13 +278,20 @@ func _corps_a(colonne: VBoxContainer, o: Dictionary, d: Dictionary) -> void:
 
 # ---- Revirement et suivi ------------------------------------------------------------------------------------------
 
-## Coût annoncé du revirement (pastilles ▼) : visible avant de cliquer.
+## Coût annoncé du revirement (pastilles ▼) : visible avant de cliquer ; à droite, « Fermer » garde le choix fait.
 func _revirement(o: Dictionary) -> Control:
 	var rangee := C.h(14)
 	rangee.name = NOM + "Revirement"
 	rangee.add_child(_texte("REVENIR SUR SON CHOIX", 24, Charte.IVOIRE_2, 700))
 	for e: Variant in o.get("revirementCout", []):
 		if e is Dictionary: rangee.add_child(_pastille("▼ " + str(e.axeLibelle), Charte.PERTE))
+	# Le choix est fait : la sortie se voit (avant le 25/12/2026, seuls Échap et un clic à côté fermaient, sans le dire).
+	rangee.add_child(_vide())
+	var sortie := C.button("Fermer", fermer, true)
+	sortie.name = NOM + "Fermer"
+	sortie.accessibility_name = "Fermer · Échap"
+	sortie.custom_minimum_size = Vector2(C.px(260), C.px(62))
+	rangee.add_child(sortie)
 	return rangee
 
 ## Décisions de la saison : titre, ce qui a été choisi, état en pastille (mot + couleur).

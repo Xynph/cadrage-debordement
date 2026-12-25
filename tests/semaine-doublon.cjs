@@ -88,6 +88,27 @@ test('absents poste par poste : relais proposé, autres choix, arrêt tant que l
  assert.equal(h.run('S.semaineDoublon.relais.length'), 0);
 });
 
+test('XV type au poste : une 3e ligne et un centre partis avant toute feuille ne sont pas dits 2e lignes', () => {
+ // Saison jouée du 25/12/2026 : la feuille faite pendant leur sélection ne les contient pas, seule la place du XV type compte.
+ const places = ancien => {
+  const h = world();
+  h.ctx.nativeAncienDoublonPostes = ancien;
+  try {
+   return JSON.parse(h.run(`JSON.stringify((()=>{const club=S.clubs[S.club],best=f=>club.players.filter(p=>p.fam===f&&!p.injury).sort((a,b)=>b.rating-a.rating||(a.id<b.id?-1:1))[0];
+    const partis=[best(3),best(7)];
+    for(const p of partis){p.rating=95;S.lineup=S.lineup.map(x=>x===p.id?null:x);S.reserves=S.reserves.map(x=>x===p.id?null:x);}
+    S.national.career.callups.push({nation:'FRA',competitionId:'nations-championship-2026',from:fixture.date,through:fixture.date,playerIds:partis.map(p=>p.id)});
+    return SD.project().absents.map(a=>({fam:club.players.find(p=>p.id===a.id).fam,slot:a.slot,titulaire:a.titulaire}));})())`));
+  } finally { h.ctx.nativeAncienDoublonPostes = false; }
+ };
+ const familles = [0, 1, 0, 2, 2, 3, 3, 3, 4, 5, 6, 7, 7, 6, 8];
+ const nouveau = places(false);
+ assert.equal(nouveau.length, 2);
+ for (const a of nouveau) { assert.equal(a.titulaire, true); assert.equal(familles[a.slot], a.fam, `famille ${a.fam} en ${a.slot + 1}`); }
+ // Ligne de journal d'avant la marque : l'ancienne place, à l'identique.
+ assert.ok(places(true).some(a => familles[a.slot] !== a.fam), 'ancien XV type gardé au rejeu');
+});
+
 test('relais choisi à l’avance : posé seulement la semaine de son match', () => {
  const h = world();
  call(h, 4);

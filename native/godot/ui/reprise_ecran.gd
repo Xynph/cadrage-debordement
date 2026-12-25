@@ -109,7 +109,7 @@ func _onglets(actif: String) -> void:
 	lignes.append(["date", "Date de reprise  " + _court(date), not date.is_empty() and date <= str(r.get("calendarToday", ""))])
 	var programme := _decision("amicaux")
 	var texte := "Matchs amicaux  %d" % ((amicaux as Dictionary).get("matches", []) as Array).size() if amicaux is Dictionary else "Matchs amicaux"
-	if bool(programme.get("pending", false)) and programme.get("due") != null: texte += "  · avant le " + _court(str(programme.due))
+	if bool(programme.get("pending", false)) and programme.get("due") != null: texte += "  · à valider aujourd’hui" if str(programme.due) == str(r.get("calendarToday", "")) else "  · avant le " + _court(str(programme.due))
 	lignes.append(["amicaux", texte, false])
 	var stage := _decision("stage")
 	texte = "Stage"
@@ -168,6 +168,12 @@ func _amicaux() -> void:
 	for i in matchs.size():
 		_colonne(bloc, Rect2(i * (large + ecart), 104, large, hauteur - 104), matchs[i], i, matchs.size() >= 4)
 
+## Programme des amicaux pas encore arrêté : tout ce qui est affiché n'est qu'une proposition. Rien n'est donc coché ni
+## allumé, et un clic sur la proposition retenue par défaut la valide (avant le 25/12/2026, elle était déjà cochée et son
+## clic ne faisait rien : « Continuer » ramenait ici sans fin).
+func _a_valider() -> bool:
+	return bool(_decision("amicaux").get("pending", false))
+
 ## Sélecteur du programme (Rodage / Équilibré / Relevé).
 func _programme(parent: Control, retenu: String) -> void:
 	var decision := _decision("amicaux")
@@ -181,7 +187,7 @@ func _programme(parent: Control, retenu: String) -> void:
 		var id := str(PROGRAMMES[i][0])
 		var bouton := _bouton(barre, Rect2(6 + i * 145.0, 4, 142, 50), str(PROGRAMMES[i][1]), func():
 			if editable and not app.waiting and str(decision.get("selected", "")) != id: app._command("reprise_decide", {"decision": "amicaux", "option": id}),
-			"choix", "", "RepriseDecisionOption_amicaux_" + id, id == selection)
+			"choix", "", "RepriseDecisionOption_amicaux_" + id, id == selection and not _a_valider())
 		bouton.alignment = HORIZONTAL_ALIGNMENT_CENTER
 		bouton.add_theme_font_override("font", Charte.TITRE_GRAS)
 		bouton.add_theme_font_size_override("font_size", C.font_px(22))
@@ -285,7 +291,8 @@ func _colonne(parent: Control, rectangle: Rect2, m: Dictionary, i: int, etroit: 
 
 	# Propositions.
 	var propositions: Array = m.get("proposals", [])
-	_etiquette(carte, 24, 386, "Propositions · %d" % propositions.size(), w - 48)
+	if _a_valider() and bool(m.get("editable", false)): _pill(carte, 24, 378, "À valider", ATTAQUE, "", "AmicalAValider_%d" % i, 18)
+	else: _etiquette(carte, 24, 386, "Propositions · %d" % propositions.size(), w - 48)
 	var bas := h - 82.0
 	var pas := (bas - 398.0) / 4.0
 	for k in propositions.size():
@@ -357,22 +364,25 @@ func _ligne(carte: Control, zone: Rect2, m: Dictionary, p: Dictionary, i: int, k
 	var club := {"id": int(p.get("adv", -1)), "name": str(p.get("name", ""))}
 	for autre: Dictionary in app.model.get("meta", {}).get("catalogue", []):
 		if int(autre.get("id", -1)) == int(club.id): club = autre
-	var fond := D.rect(carte, zone, Color(PRET, .16) if retenu else Color.TRANSPARENT)
+	# Pas encore validé : la proposition par défaut est cerclée, jamais cochée ; son clic la valide.
+	var propose := retenu and _a_valider() and editable
+	var teinte := ATTAQUE if propose else PRET
+	var fond := D.rect(carte, zone, Color(teinte, .07 if propose else .16) if retenu else Color.TRANSPARENT)
 	fond.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	D.rect(carte, Rect2(zone.position.x, zone.end.y - 1, zone.size.x, 1), Color(Charte.IVOIRE, .1))
-	if retenu: D.rect(carte, Rect2(zone.position.x, zone.position.y, 6, zone.size.y), PRET)
+	if retenu: D.rect(carte, Rect2(zone.position.x, zone.position.y, 6, zone.size.y), teinte)
 	var choisir := _zone(carte, zone, func():
-		if editable and not retenu: _commande({"date": str(m.date), "adv": int(p.adv)}), "AmicalProposition_%d_%d" % [i, k], "")
-	choisir.accessibility_name = ("Retenu · " if retenu else "Choisir · ") + str(p.get("name", ""))
+		if editable and (not retenu or propose): _commande({"date": str(m.date), "adv": int(p.adv)}), "AmicalProposition_%d_%d" % [i, k], "")
+	choisir.accessibility_name = ("Proposé, à valider · " if propose else "Retenu · " if retenu else "Choisir · ") + str(p.get("name", ""))
 	choisir.add_theme_stylebox_override("hover", _style(Color(Charte.IVOIRE, .07)))
 	Ferme.si(choisir, not editable, "trop_tard", "", Ferme.ECRAN)
 	choisir.add_theme_stylebox_override("disabled", StyleBoxEmpty.new())
 	var y := zone.position.y + zone.size.y / 2.0
 	var rond := 26.0 if etroit else 32.0
 	var marge := 14.0 if etroit else 24.0
-	var pastille := D.rect(carte, Rect2(marge, y - rond / 2.0, rond, rond), PRET if retenu else Color.TRANSPARENT, 999, PRET if retenu else Charte.IVOIRE_3)
+	var pastille := D.rect(carte, Rect2(marge, y - rond / 2.0, rond, rond), PRET if retenu and not propose else Color.TRANSPARENT, 999, teinte if retenu else Charte.IVOIRE_3)
 	pastille.name = "AmicalRond_%d_%d" % [i, k]
-	if retenu: _icone(carte, marge + 5, y, rond - 10.0, "check", Charte.PANNEAU)
+	if retenu and not propose: _icone(carte, marge + 5, y, rond - 10.0, "check", Charte.PANNEAU)
 	var blason := 38.0 if etroit else 46.0
 	var xb := marge + rond + (8.0 if etroit else 28.0)
 	_crest(carte, club, Rect2(xb, y - blason / 2.0, blason, blason))

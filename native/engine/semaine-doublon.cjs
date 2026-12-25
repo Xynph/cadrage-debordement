@@ -74,8 +74,13 @@ function factory(){
  // ------------------------------------------------------------------ aller : absents et relais
  function xvType(club){
   const taken=new Set(),xv=[];
+  // Au poste (naturalSlot) et non eligibleAt, qui admet tout joueur partout hors première ligne : la 3e ligne star et le centre
+  // partis en sélection étaient dits titulaires en 5 et en 4, et le relais proposé était un 2e ligne (saison jouée du 25/12/2026).
+  // Faute de joueur au poste : le meilleur à ce poste. Une ligne de journal sans la marque `doublonPostes` garde l'ancien XV type.
+  const ancien=globalThis.nativeAncienDoublonPostes===true||typeof naturalSlot!=='function';
   for(let slot=0;slot<15;slot++){
-   const best=club.players.filter(p=>!p.injury&&!(Number(p.suspension)>0)&&!taken.has(p.id)&&eligibleAt(p,slot)).sort((a,b)=>niveau(b)-niveau(a)||(a.id<b.id?-1:1))[0];
+   const libres=club.players.filter(p=>!p.injury&&!(Number(p.suspension)>0)&&!taken.has(p.id)&&eligibleAt(p,slot)).sort((a,b)=>niveau(b)-niveau(a)||(a.id<b.id?-1:1));
+   const best=ancien?libres[0]:libres.find(p=>naturalSlot(p,slot))??[...libres].sort(parNote(slot))[0];
    xv.push(best?best.id:null);if(best)taken.add(best.id);
   }
   return xv;

@@ -1,4 +1,5 @@
 'use strict';
+const HEURE_AMICAL='18:00';
 function worldSchedule(){
  const countryTimezones={FR:'Europe/Paris',GB:'Europe/London',IE:'Europe/Dublin',IT:'Europe/Rome',ZA:'Africa/Johannesburg',
   GE:'Asia/Tbilisi',JP:'Asia/Tokyo',NZ:'Pacific/Auckland',FJ:'Pacific/Fiji'};
@@ -17,7 +18,8 @@ function worldSchedule(){
    f.neutral&&f.venueRegion==='Europe'?'Europe/Paris':pacificTimezones[home?.key]??countryTimezones[home?.country]??'Europe/Paris');
   const kickoffUtc=f.kickoffUtc??null;
   const weekday=new Date(f.date+'T00:00:00Z').getUTCDay();
-  const kickoffLocal=f.kickoffLocal??(kickoffUtc?localTime(kickoffUtc,timezone):({0:'15:00',6:'16:00'}[weekday]??'19:30'));
+  // Amical : l'heure annoncée des semaines avant (section `amicaux`) reste celle du jour du match (25/12/2026 : 18:00 puis 16:00).
+  const kickoffLocal=f.kickoffLocal??(kickoffUtc?localTime(kickoffUtc,timezone):f.competitionId==='amical'?HEURE_AMICAL:({0:'15:00',6:'16:00'}[weekday]??'19:30'));
   const kickoffSource=f.kickoffSource??(f.kickoffLocal||kickoffUtc?'published':'simulated-not-official');
   const source=f.scheduleSource??'generated-game';
   const dateSource=f.dateStatus??f.dateSource??(source==='official-snapshot-provisional'?'published-provisional':
@@ -239,7 +241,7 @@ module.exports=function worldModel(base,fixtureVenue,clubHistory,rotationPremier
   const amicaux=typeof CDReprise!=='undefined'?CDReprise.amicauxVus(S):[];
   // Météo annoncée (world-career.cjs fixerMeteo, dès la veille) : celle de l'amical pas encore disputé.
   const meteoAmical=a=>{const k=S.worldMode.meteo;if(a.score||k?.fixtureId!=='amical-'+a.date)return {};const x=base({meteoAffiche:{meteo:k,pair:a.dom?[S.club,a.adv]:[a.adv,S.club]}});return x?{meteo:x}:{};};
-  if(amicaux.length)m.amicaux=amicaux.map(a=>{const dom=a.dom?S.club:a.adv,ext=a.dom?a.adv:S.club;return {...meteoAmical(a),id:'amical:'+a.date,competitionId:'amical',phase:'amical',label:'Amical '+a.numero+'/'+a.total,numero:a.numero,total:a.total,date:a.date,kickoffLocal:'18:00',home:clubSummary(dom),away:clubSummary(ext),neutral:false,venue:S.clubs[dom]?.stadium??null,score:a.score?(a.dom?a.score:[a.score[1],a.score[0]]):null,played:!!a.score};});
+  if(amicaux.length)m.amicaux=amicaux.map(a=>{const dom=a.dom?S.club:a.adv,ext=a.dom?a.adv:S.club;return {...meteoAmical(a),id:'amical:'+a.date,competitionId:'amical',phase:'amical',label:'Amical '+a.numero+'/'+a.total,numero:a.numero,total:a.total,date:a.date,kickoffLocal:HEURE_AMICAL,home:clubSummary(dom),away:clubSummary(ext),neutral:false,venue:S.clubs[dom]?.stadium??null,score:a.score?(a.dom?a.score:[a.score[1],a.score[0]]):null,played:!!a.score};});
   // Prochain match de chaque club des tableaux publiés (mini-carte club au survol d'un écusson) : la première rencontre non
   // jouée du calendrier mondial, toutes compétitions confondues ; {opponent, home, neutral, date, week} par id de club.
   {const joues=new Set(S.history.map(r=>r.fixtureId));if(confirmedResult?.worldContext)joues.add(confirmedResult.worldContext.id);

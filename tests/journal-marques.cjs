@@ -67,6 +67,7 @@ const ANCIEN = [
   ["nativeAncienNomsBlessures", "replay.nomsBlessures!==true"],
   ["nativeAncienEnfantsPays", "replay.enfantsPays!==true&&replay.c!=='set_tactics'"],
   ["nativeAncienRelaisSuspendu", "replay.relaisSuspendu!==true&&replay.c!=='set_tactics'"],
+  ["nativeAncienDoublonPostes", "replay.doublonPostes!==true&&replay.c!=='set_tactics'"],
   ["nativeAncienDilemmeSalaires", "replay.dilemmeSalaires!==true&&replay.c!=='set_tactics'"],
   ["nativeAncienGroupeSelection", "replay.c==='national_set_groupe'&&replay.groupeSelection!==true"],
   ["nativeAncienBerceaux", "replay.berceaux!==true&&replay.c!=='set_tactics'"],
