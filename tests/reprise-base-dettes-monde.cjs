@@ -50,14 +50,14 @@ test('Monde : une partie de l’ancien moteur reprend son journal à l’identiq
     let jeu = ouvrir(coupure);
     try {
       verifierReprise(jeu, fixture.continue1, notees);
-      // Témoin enregistré avant attributionMatch (fautes et transformations nommées) : la suite se joue avec l'attribution d'alors.
-      jeu.bridge.vm.run('globalThis.nativeAncienAttribution=true');
+      // Témoin enregistré avant attributionMatch et realismeMatchs : la suite se joue avec l'attribution d'alors.
+      jeu.bridge.vm.run('globalThis.nativeAncienAttribution=true;globalThis.nativeAncienRealisme=true');
       for (const { command, payload } of fixture.suite) jeu.call(command, payload);
       assert.deepEqual(etat(jeu), fixture.continue2, 'la suite de la partie suit la partie continue');
       copier(coupure, seconde);
       // … et son journal se rejoue de même : la marque, posée d'office par le moteur, est retirée des lignes de la suite.
       const journalSuite = path.join(profil(seconde), FILE);
-      fs.writeFileSync(journalSuite, fs.readFileSync(journalSuite, 'utf8').replaceAll(',"attributionMatch":true', ''));
+      fs.writeFileSync(journalSuite, fs.readFileSync(journalSuite, 'utf8').replaceAll(',"attributionMatch":true', '').replaceAll(',"realismeMatchs":true', ''));
     } finally { jeu.bridge.close(); }
     // Une sauvegarde complète a pu intervenir pendant la suite : le journal reprend depuis elle.
     const suiteNotee = fs.readFileSync(path.join(profil(seconde), FILE), 'utf8').trim().split('\n').length - 1;

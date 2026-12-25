@@ -105,6 +105,14 @@ function attributionRules(l){return l?.attributionVersion===ATTRIBUTION_VERSION}
 // `perteNommee`, ou avant le lot : pas de `perteVersion`, journal d'avant. Aucun tirage, même match.
 const PERTE_VERSION=1;
 function perteRules(l){return attributionRules(l)&&l.perteVersion===PERTE_VERSION}
+// Matchs plus réalistes (docs/realisme-matchs-20261225.md) : plus de renvois aux 22 m et sur la ligne d'essai
+// (JEU_PIED.renvois), un peu plus de cartons jaunes (CARTONS_REALISTES). Toute rencontre créée par une action marquée
+// `realismeMatchs` ; ligne de journal sans la marque, ou match commencé avant : réglages d'avant, même match.
+const REALISME_VERSION=1;
+function realismeRules(l){return l?.realismeVersion===REALISME_VERSION}
+// Pendant un match du manager commencé avant, les autres rencontres du jour gardent aussi les réglages d'avant : le multiplex
+// repris après la mise à jour montre les scores déjà vus.
+function ancienRealisme(l){return globalThis.nativeAncienRealisme===true||l.userSide<0&&!!S.live?.worldContext&&!realismeRules(S.live)}
 // Fautif d'une pénalité (marque `attributionMatch`) : choisi parmi les joueurs sur le terrain, poids par maillot (1 à 15)
 // et par cause détaillée de l'arbitrage (dist/arbitrage.js), pesé par la discipline du joueur ; le carton éventuel est
 // pour lui. Poids : ordres de grandeur des relevés par poste du rugby professionnel (avants ~70 % des pénalités ;
@@ -139,7 +147,7 @@ function penaltyOffender(l,foul,cause,u){
  // Plus aucun joueur des postes visés (exclusions) : un avant, sinon n'importe quel joueur.
  return tirer((p,poste)=>poids[poste]*(1.5-skill(p,'discipline')/110)*(p.id===porteur?5:1))??tirer((p,poste)=>poste<8?1:0)??tirer(()=>1);
 }
-function initializeMatchRules(l){if(globalThis.nativeAncienAttribution!==true)l.attributionVersion=ATTRIBUTION_VERSION;if(l.userSide>=0&&attributionRules(l)&&globalThis.nativeAncienPerteNommee!==true){l.perteVersion=PERTE_VERSION;globalThis.nativePerteCree=true}if(bancRegime()===BANC_VERSION)l.bancVersion=BANC_VERSION;l.frontRowVersion=1;l.uncontestedScrums=[0,0];l.rulesProfile=MATCH_RULES;for(const sh of l.sheets){sh.nominated=[...sh.on,...sh.bench].filter(Boolean);sh.tacticalReturns=0;sh.redCards=[];sh.front={exclusions:[],held:[],uncontested:false,prepared:false}}}
+function initializeMatchRules(l){if(globalThis.nativeAncienAttribution!==true)l.attributionVersion=ATTRIBUTION_VERSION;if(l.userSide>=0&&attributionRules(l)&&globalThis.nativeAncienPerteNommee!==true){l.perteVersion=PERTE_VERSION;globalThis.nativePerteCree=true}if(!ancienRealisme(l))l.realismeVersion=REALISME_VERSION;if(bancRegime()===BANC_VERSION)l.bancVersion=BANC_VERSION;l.frontRowVersion=1;l.uncontestedScrums=[0,0];l.rulesProfile=MATCH_RULES;for(const sh of l.sheets){sh.nominated=[...sh.on,...sh.bench].filter(Boolean);sh.tacticalReturns=0;sh.redCards=[];sh.front={exclusions:[],held:[],uncontested:false,prepared:false}}}
 function replacementRed(l,side,slot){return l.sheets[side].redCards?.find(c=>c.slot===slot&&!c.filled&&c.until!==null&&c.until<=l.minute)}
 // Protocole commotion (native/engine/club-support.cjs, carrière Monde) : choc à la tête pendant le match (HIA1 avec
 // remplacement temporaire, ou sortie définitive sur signes évidents), puis diagnostic après la rencontre.
@@ -431,13 +439,16 @@ function selectDisciplineIncident(roll=Math.random()){
 // répétées 0,17 → 0,02, plaquage dangereux 0,5 → 0,46 ; terme de discipline retiré (0,0005 → 0) : la discipline joue déjà sur le
 // nombre de fautes, et la fatigue de carrière l'entame (plus de fautes, plus de plaquages dangereux). Carrière ~1,45 jaune par match.
 const CARTONS={dangereux:.46,rouge:.14,base:.0385,discipline:0,repetees:.02};
+// Rencontres `realismeVersion` (25/12/2026, docs/realisme-matchs-20261225.md) : 1,09 jaune par match sur trois saisons Monde, sous le
+// plancher réel (1,1 à 1,5). Les fautes répétées comptent de nouveau, et une faute ordinaire vaut un peu plus souvent un carton.
+const CARTONS_REALISTES={...CARTONS,base:.045,repetees:.05};
 function disciplineDecision(l,foul,incident){
- const discipline=unit(l,foul,'discipline');
+ const discipline=unit(l,foul,'discipline'),C=realismeRules(l)?CARTONS_REALISTES:CARTONS;
  const history=l.disciplineHistory?.[foul]||{count:0,recent:0};
  const repeated=history.recent>=3;
  const carte=typeof pilotageCard==='function'?pilotageCard(l):1,u=Math.random();
- if(incident.serious){const p=CARTONS.dangereux*carte;return {sanction:u<p*CARTONS.rouge?'red':u<p?'yellow':null,repeated,u}}
- const risk=clamp((CARTONS.base+(65-discipline)*CARTONS.discipline+(repeated?CARTONS.repetees:0)+(derbyRules(l)?DERBYS.match.carton:0))*carte,.005,.3);
+ if(incident.serious){const p=C.dangereux*carte;return {sanction:u<p*C.rouge?'red':u<p?'yellow':null,repeated,u}}
+ const risk=clamp((C.base+(65-discipline)*C.discipline+(repeated?C.repetees:0)+(derbyRules(l)?DERBYS.match.carton:0))*carte,.005,.3);
  return {sanction:u<risk?'yellow':null,repeated,u};
 }
 /* `options.incident` (pénalités réalistes) : faute de mêlée, de touche ou de l'attaquant au sol, au lieu de l'incident tiré ; `options.phase` sert à la mesure. Le bénéficiaire reprend le ballon s'il ne l'avait pas. */

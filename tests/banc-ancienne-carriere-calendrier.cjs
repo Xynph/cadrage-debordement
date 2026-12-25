@@ -34,8 +34,8 @@ test('Ancienne carrière continuée sur le lot : ancien banc pour son calendrier
     const notice = jeu.call('snapshot').meta.autosave.notice;
     assert.equal(notice?.alert, false, notice?.text);
     assert.equal(jeu.bridge.vm.seed(), fixture.continue1.graine, 'journal du jeu de base repris à l’identique');
-    // Témoin enregistré avant attributionMatch : la suite se joue avec l'attribution d'alors.
-    jeu.bridge.vm.run('globalThis.nativeAncienAttribution=true');
+    // Témoin enregistré avant attributionMatch et realismeMatchs : la suite se joue avec l'attribution d'alors.
+    jeu.bridge.vm.run('globalThis.nativeAncienAttribution=true;globalThis.nativeAncienRealisme=true');
     const depart = marques(jeu);
     assert.equal(depart.marquees, 0, 'calendrier d’avant le lot sans version du banc');
     // Suite de la partie d'origine : le match du club, déjà au calendrier, part avec l'ancien banc.
