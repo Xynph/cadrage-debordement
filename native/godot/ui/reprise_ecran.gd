@@ -169,7 +169,7 @@ func _stage() -> void:
 	rangee.name = "RepriseDecisionOptions_stage"
 	rangee.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bloc.add_child(rangee)
-	var h := minf(620.0, hauteur - 104 - pied)
+	var h := hauteur - 104 - pied
 	D.place(rangee, Rect2(0, 104, 2248, h))
 	var ecart := 24.0
 	var w := (2248.0 - ecart * (options.size() - 1)) / maxf(1.0, options.size())
@@ -180,33 +180,35 @@ func _stage() -> void:
 		var choisi := id == retenu
 		var carte := _panneau(rangee, Rect2(i * (w + ecart), 0, w, h), "", "RepriseStage_" + id)
 		D.rect(carte, Rect2(14, 0, w - 28, 6), style[1], 3).mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var zone := _zone(carte, Rect2(0, 0, w, h), choisir.bind(id), "RepriseDecisionOption_stage_" + id, "")
+		# Posée dans la rangée, sur la carte : l'option est un enfant direct des options, comme pour les autres décisions.
+		var zone := _zone(rangee, Rect2(i * (w + ecart), 0, w, h), choisir.bind(id), "RepriseDecisionOption_stage_" + id, "")
 		zone.accessibility_name = ("Retenu · " if choisi else "Choisir · ") + str(o.get("label", ""))
 		zone.add_theme_stylebox_override("hover", _style(Color(Charte.IVOIRE, .06)))
 		Ferme.si(zone, not editable and not choisi, "trop_tard", "", Ferme.ECRAN)
 		_icone(carte, 24, 60, 44, str(style[0]), style[1])
 		var titre := D.text(carte, 84, 72, str(o.get("label", "")), 34, Charte.IVOIRE, 800, w - 108)
 		titre.add_theme_font_override("font", Charte.TITRE_EXTRA)
-		var detail := C.label(str(o.get("detail", "")), 21, Charte.IVOIRE_2, false, 500)
+		var detail := C.label(str(o.get("detail", "")), 24, Charte.IVOIRE_2, false, 500)
 		detail.name = "RepriseStageDetail_" + id
 		detail.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		carte.add_child(detail)
-		D.place(detail, Rect2(24, 104, w - 48, 92))
+		D.place(detail, Rect2(24, 108, w - 48, 104))
+		detail.clip_text = true
 		detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		detail.custom_minimum_size = Vector2.ZERO
-		detail.size = Vector2(C.px(w - 48), C.px(92))
-		_etiquette(carte, 24, 222, "Effets", w - 48)
-		var y := 256.0
+		detail.size = Vector2(C.px(w - 48), C.px(104))
+		_etiquette(carte, 24, 252, "Effets", w - 48)
+		var y := 296.0
 		for effet: String in str(o.get("summary", "")).trim_suffix(".").split(", ", false):
 			var mot := effet.left(1).to_upper() + effet.substr(1)
 			var couleur := _couleur_effet(effet)
-			var taille := 20
+			var taille := 25
 			while taille > 14 and R.largeur(mot, taille) > w - 78.0: taille -= 1
 			D.rect(carte, Rect2(26, y - 6, 12, 12), couleur, 999).mouse_filter = Control.MOUSE_FILTER_IGNORE
 			_texte(carte, 52, y + 7, mot, taille, Charte.IVOIRE if couleur == Charte.IVOIRE_2 else couleur, w - 72).name = "RepriseStageEffet_%s_%d" % [id, roundi(y)]
-			y += 38.0
-		if choisi: _pill(carte, 24, h - 44, "Confié à Gabi" if bool(decision.get("staff", false)) else "Retenu", PRET, "check", "RepriseStageRetenu", 21)
-		elif str(conseil.get("option", "")) == id and editable: _pill(carte, 24, h - 44, "Conseillé par Gabi", AVOIR, "star", "RepriseStageConseil", 21)
+			y += 52.0
+		if choisi: _pill(carte, 24, h - 44, "Confié à Gabi" if bool(decision.get("staff", false)) else "Retenu", PRET, "check", "RepriseStageRetenu", 24)
+		elif str(conseil.get("option", "")) == id and editable: _pill(carte, 24, h - 44, "Conseillé par Gabi", AVOIR, "star", "RepriseStageConseil", 24)
 	if pied > 0.0:
 		var bande := _panneau(bloc, Rect2(0, 104 + h + 24, 2248, 94), "", "RepriseDecisionGabi_stage")
 		Delegation._visage_gabi(D.rect(bande, Rect2(20, 12, 70, 70), Charte.PANNEAU_3, 999), float(C.px(70)))
@@ -217,6 +219,7 @@ func _stage() -> void:
 		bande.add_child(parole)
 		D.place(parole, Rect2(112, 10, 1760 if avis else 2110, 74))
 		parole.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		parole.clip_text = true
 		parole.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		parole.custom_minimum_size = Vector2.ZERO
 		parole.size = Vector2(C.px(1760 if avis else 2110), C.px(74))
@@ -384,7 +387,6 @@ func _colonne(parent: Control, rectangle: Rect2, m: Dictionary, i: int, etroit: 
 	_niveau(bande, 0, 32, (w - 36) * .42, int(choisi.get("level", 0)), "AmicalNiveauAffiche_%d" % i, 19, true)
 	_recette(bande, (w - 36) * .56, 32, int(choisi.get("receipts", 0)), 24, "AmicalRecetteAffiche_%d" % i)
 	_fatigue(bande, w - 36 - 16, 32, int(choisi.get("fatigue", 0)), 20, "AmicalFatigueAffiche_%d" % i, not etroit and C.density >= .6)
-	if etroit or C.density < .6: _etiquette(bande, w - 36 - 16 - 160, 14, "Fatigue", 160, HORIZONTAL_ALIGNMENT_RIGHT).name = "AmicalFatigueTitreAffiche_%d" % i
 
 	# Propositions.
 	var propositions: Array = m.get("proposals", [])

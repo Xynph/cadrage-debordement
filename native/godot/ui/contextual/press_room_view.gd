@@ -52,10 +52,7 @@ func _ready() -> void:
 ## Fenêtre redimensionnée pendant la conférence : la page se redessine à la nouvelle échelle, réponses et objectif gardés.
 var _taille := Vector2.ZERO
 func _a_la_taille() -> void:
-	if not is_inside_tree() or size == _taille: return
-	var premiere := _taille == Vector2.ZERO
-	_taille = size
-	if premiere or data.is_empty(): return
+	if not is_inside_tree() or size == _taille or data.is_empty(): return
 	var fenetre := get_viewport_rect().size
 	C.configure(roundi(fenetre.y), roundi(fenetre.x))
 	_render_ui()
@@ -129,6 +126,7 @@ func _current_outcome() -> Dictionary:
 
 func _render_ui() -> void:
 	if not is_instance_valid(ui): return
+	_taille = size
 	S.clear(ui)
 	if _available():
 		Fm.construire(self)
