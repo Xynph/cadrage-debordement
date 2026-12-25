@@ -15,9 +15,10 @@ const DAMAGED = 'empreinte différente : copie endommagée, profil actuel conser
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 const refusal = message => { throw Error('Copie de sécurité : ' + message); };
 
-function checkProfileSize(file, errorPrefix = '') {
+// `gardee` : une sauvegarde de carrière existe déjà (faux pour la toute première écriture).
+function checkProfileSize(file, errorPrefix = '', gardee = true) {
   if (fs.statSync(file).size > LIMITS.profile) {
-    throw Error(errorPrefix + 'la carrière est trop volumineuse. La dernière sauvegarde est conservée.');
+    throw Error(errorPrefix + 'la carrière est trop volumineuse. ' + (gardee ? 'La dernière sauvegarde est conservée.' : 'Elle n’a pas encore de sauvegarde.'));
   }
 }
 

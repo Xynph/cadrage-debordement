@@ -253,7 +253,17 @@ function createBridge(options={}){
  let profileError='',recoveryBackup=null,loadedProfile=null;
  // Sauvegarde principale refusée : la précédente (donnees-precedentes.json), si elle est lisible, est proposée
  // (meta.previousSave) et reprise par la commande `restore_previous` (profil-secours.cjs). Lue une seule fois.
- let previousSeen;const previousSave=(absent=false)=>profileError||absent?(previousSeen===undefined?(previousSeen=profilSecours.precedente(dataDir)):previousSeen):null;
+ let previousSeen;const previousSave=(absent=false)=>profileError||absent?(previousSeen??=profilSecours.precedente(dataDir)):null;
+ // Carrière contenue dans `donnees.json` et `donnees-precedentes.json`, par fichier (numéro, taille, date : gardés par un
+ // renommage ou un lien) : la sauvegarde précédente n'est lue qu'à la première écriture de la partie.
+ let contenus=new Map();const secoursCouverts=new Set();
+ const signatureFichier=cible=>{const s=fs.lstatSync(cible,{bigint:true});return [s.dev,s.ino,s.size,s.mtimeNs].join(':');};
+ const contenuDe=cible=>{try{return contenus.get(signatureFichier(cible))??profilSecours.etat(dataDir,path.basename(cible));}catch{return {etat:'verrouillee',identite:null};}};
+ const contenuEnMemoire=()=>typeof store['bdt-v1']==='string'?{etat:'lisible',identite:profilSecours.identite(store['bdt-v1'])}:{etat:'sans-carriere',identite:null};
+ const noterContenu=(cible,contenu)=>{try{contenus.set(signatureFichier(cible),contenu);}catch{}};
+ // L'ancienne sauvegarde précédente ne s'efface que si le fichier qui la remplace contient la même carrière (ou si elle n'en
+ // contient aucune, ou qu'une copie de sécurité vient d'en être faite). Au moindre doute, elle est gardée.
+ const remplacable=(ancien,nouveau)=>ancien.etat==='sans-carriere'||ancien.etat==='lisible'&&(nouveau.etat==='lisible'&&ancien.identite===nouveau.identite||secoursCouverts.has(ancien.identite));
  // Profil tel qu'il est sur disque (lu au chargement ou écrit par persistNow) : graine, horloge, magasin et identité du
  // fichier. Sert à `handle.publieIntact` (career-slots.cjs) : la carrière en mémoire est exactement celle du disque,
  // la sauvegarde complète avant un changement de carrière n'écrirait rien de nouveau.
@@ -328,18 +338,20 @@ function createBridge(options={}){
  }
  const deferredReadError=new Error('Lecture storage pendant une délégation différée.');
  try{
+  // Rangement ou réouverture d'une carrière coupés au milieu : finis avant de lire le profil (career-slots.cjs).
+  try{require('./career-slots.cjs').finirRangements(dataDir);}catch{}
   if(fs.existsSync(file)){
    // Empreinte du fichier tel qu'il est sur disque (la lecture peut rendre une copie d'avant import compactée).
-   try{const hash=journalMode?createHash('sha256'):null;loadedProfile=profileSafety.readProfile(file,hash);if(hash)loadedSha=hash.digest('hex');const saved=JSON.parse(loadedProfile.toString('utf8'));
+   try{const hash=journalMode?createHash('sha256'):null;loadedProfile=profilSecours.patienter(()=>profileSafety.readProfile(file,hash));if(hash)loadedSha=hash.digest('hex');const saved=JSON.parse(loadedProfile.toString('utf8'));
    if(saved.protocol!==1||!Number.isInteger(saved.seed)||!Number.isFinite(saved.clock)||!saved.store||typeof saved.store!=='object'||Array.isArray(saved.store))throw Error('le fichier ne contient pas de carrière reconnue.');
-   store=saved.store;seed=saved.seed>>>0;clock=saved.clock;
+   store=saved.store;seed=saved.seed>>>0;clock=saved.clock;noterContenu(file,contenuEnMemoire());
    // Lecture compactée (copie d'avant import écartée) : la mémoire n'est pas le fichier, la sauvegarde restera due.
    if(loadedProfile.length===fs.statSync(file).size)noterPublie();}catch(e){profileError=profilSecours.profilIllisible(e);store={};}
   // Fichier principal disparu, sauvegarde précédente intacte : elle est proposée, au lieu d'un accueil vide dont la
   // première carrière créée finirait par l'effacer.
+  // Secours présent mais illisible (tenu par un autre programme, abîmé) : même arrêt, il est peut-être la seule copie.
   }else if(previousSave(true))profileError='Sauvegarde introuvable : le fichier principal a disparu.';
-  // Rangement ou réouverture d'une carrière coupés au milieu : finis avant de lire le profil (career-slots.cjs).
-  try{require('./career-slots.cjs').finirRangements(dataDir);}catch{}
+  else if(['verrouillee','abimee'].includes(profilSecours.etat(dataDir).etat))profileError='Sauvegarde introuvable : le fichier principal a disparu et la sauvegarde précédente ne se lit pas pour le moment. Relance le jeu pour réessayer.';
   class EngineDate extends Date{constructor(...args){super(...(args.length?args:[clock]));}static now(){return clock;}}
   const storage={offline:true,directory:dataDir,getItem:key=>{if(deferredDelegateActive){deferredDelegateRead=true;throw deferredReadError;}if(savesDeferred&&key==='bdt-v1'&&realSave)realSave();return store[key]??null;},setItem:(key,value)=>{store[key]=String(value);},removeItem:key=>{delete store[key];}};
   const memoDomains=options.memoDomains!==false&&process.env.CD_MEMO_DOMAINES!=='0';
@@ -644,6 +656,9 @@ function createBridge(options={}){
    }))run('S=null;loadedSaveText=null;');
    run("if(S){if(S.lnrMode)throw Error('Cette édition de carrière n’est pas prise en charge.');if(!nativeLegacyModes&&CDWorldEditions.forState(S)?.mode!=='world-champ')throw Error(nativeLegacyCareerMessage);if(normalizeAcademyPotential(S))validateCareer(S);nativeStadesDuJeu(S);nativeFeuilleReprise();nativeReprendreOffresVente(S);nativeProfessionalDepth.fill(S);nativeAttributeStore.complete(S);if(S.live&&!S.live.finished)S.live.paused=true;if(S.national?.role?.club!==false)nativeSystems.domain('press').observeInvitation();}");validateCalendarState(calendarState());run("{const clubWorld=nativeSystems.domain('clubWorld');if(clubWorld.recoverHistory(S))clubWorld.validate(S);}");
   }catch(e){profileError=profilSecours.profilIllisible(e);run('S=null;');}
+  // Sauvegarde principale sans carrière (réglages seuls, ancien mode retiré) alors que la précédente en contient une : elle
+  // est proposée, au lieu d'un accueil vide.
+  if(loadedProfile&&!profileError&&!peek('!!S')&&previousSave(true))profileError='La sauvegarde principale ne contient plus de carrière ; la sauvegarde précédente en contient une.';
   // Harnais de test (07/12/2026) : une carrière de test (createBridge sans `partieJoueur`, ou `posteDirect: true`) prend
   // encore un poste libre de sélectionneur sans offre ; le jeu (partieJoueur) passe toujours par une candidature.
   const national=makeNational(run,ctx,nationalFacts,options.internationalCareer===true,peek,
@@ -681,6 +696,8 @@ function createBridge(options={}){
    // Pendant un match, la copie décrit la carrière d'avant le coup d'envoi (celle du profil sur le disque).
    if(preMatch){replaySeed=preMatch.seed;replayClock=preMatch.clock;}
    profileSafety.checkpoint({profile:profileSafety.readProfile(file),replaySeed,replayClock,text,reason,...JSON.parse(run('JSON.stringify({club:S.clubs[S.club].name,season:S.season,round:S.round??0})'))});
+   // Cette carrière est gardée en entier : sa sauvegarde précédente pourra être remplacée par celle de la suivante.
+   secoursCouverts.add(profilSecours.identite(store['bdt-v1']));
    return text;
   };
   const legacyDatabase=JSON.parse(run('JSON.stringify(CDCommonRosters)')),packs=mediaPacks.createStore(dataDir,legacyDatabase,worldRegistry,pacificRegistry,japanRegistry,nationaleRegistry,champRegistry,pressIdentities.catalogue(JSON.parse(run('JSON.stringify(CDPressQuestionBank.journalists)'))),options.testVm===true&&options.venueRegistry?require('./venue-identities.cjs').catalogue(options.venueRegistry):null,Object.assign(()=>peek("({directions:S?.clubDirections?.clubs,people:S?.staffCareer?.people,firstDismissal:nativeClubDirections.firstDismissal})"),{nomsNationalite:()=>peek("S?.nomsNationaliteVersion===1")}));
@@ -1252,10 +1269,11 @@ function createBridge(options={}){
    const token=randomUUID(),text=profileChunks(),temp=path.join(dataDir,'donnees.tmp-'+token),backupTemp=path.join(dataDir,'donnees-precedentes.tmp-'+token),rollback=path.join(dataDir,'donnees-precedentes.rollback-'+token);
    const write=(target,content)=>{const fd=fs.openSync(target,'wx');try{if(Array.isArray(content))for(const chunk of content)fs.writeFileSync(fd,chunk);else fs.writeFileSync(fd,content);fs.fsyncSync(fd);}finally{fs.closeSync(fd);}};
    const ordinary=target=>{const s=fs.lstatSync(target);if(!s.isFile()||s.isSymbolicLink())throw Error('Fichier de sauvegarde ou de secours non ordinaire.');};
-   let stashed=false,published=false,digest=null;
+   let stashed=false,published=false,digest=null,conserve=null,remplace=null;
    try{
     mark('profil_texte');write(temp,text);mark('ecriture_fsync');
-    profileSafetyFactory.checkProfileSize(temp);
+    const principal=fs.existsSync(file)?contenuDe(file):null;
+    profileSafetyFactory.checkProfileSize(temp,'',!!principal&&principal.etat!=='sans-carriere');
     if(resumeCheckpoint){
      const {state,...checkpoint}=resumeCheckpoint;
      // Garder le point de reprise d'avant le journal et les décisions du manager.
@@ -1266,8 +1284,8 @@ function createBridge(options={}){
     if(journal){const hash=createHash('sha256');for(const chunk of text)hash.update(chunk,'utf8');digest=hash.digest('hex');journal.markPublication(digest);mark('journal');}
     if(fs.existsSync(file)){
      ordinary(file);backupFrom(file,backupTemp,write);mark('secours');
-     if(fs.existsSync(backup)){ordinary(backup);fs.renameSync(backup,rollback);stashed=true;}
-     fs.renameSync(backupTemp,backup);published=true;
+     if(fs.existsSync(backup)){ordinary(backup);const ancien=contenuDe(backup);if(!remplacable(ancien,principal))conserve=path.join(dataDir,profilSecours.nomConserve());fs.renameSync(backup,rollback);stashed=true;}
+     fs.renameSync(backupTemp,backup);published=true;remplace=principal;
     }
     fs.renameSync(temp,file);
    }catch(e){
@@ -1277,7 +1295,9 @@ function createBridge(options={}){
     const failure=Error('Écriture de sauvegarde impossible : '+profilSecours.causeClaire(e)+retained);failure.storageFailure=true;throw failure;
    }
    // A cleanup failure cannot turn an already published career into a failure.
-   if(stashed){try{fs.unlinkSync(rollback);}catch{}}
+   // Sauvegarde précédente d'une autre carrière : gardée à part, jamais recouverte.
+   if(stashed){try{if(conserve)fs.renameSync(rollback,conserve);else fs.unlinkSync(rollback);}catch{}}
+   contenus=new Map();if(remplace)noterContenu(backup,remplace);noterContenu(file,contenuEnMemoire());
    committedFiles=profileFilesVersion();resumeCheckpoint=null;noterPublie();
    // Profil publié : nouveau journal vide lié à lui. Un échec ici ne perd rien (marque de publication déjà écrite).
    if(journal){try{journal.reset(digest);}catch{}loadedSha=digest;pauseReprise=false;lastSavedKey=dateKey();savedNow=true;if(journalNotice&&!journalNotice.alert)journalNotice=null;if(filetAvis)garderAvis(filetAvis.text);}
@@ -1674,7 +1694,7 @@ function createBridge(options={}){
      }}catch{}
      const model=snapshotRaw();model.meta.checkpointRoom=room;return {id,ok:true,model:projectKnowledge(model)};
     }
-    if(command==='recover_profile'){if(!profileError)throw Error('Aucun profil à récupérer.');if(payload.confirmed!==true)throw Error('Confirmation requise pour préserver puis remplacer le profil illisible.');/* Le fichier refusé quitte sa place (renommé, octets inchangés) : la sauvegarde suivante ne le fait donc pas passer pour la sauvegarde précédente. Celle-ci, peut-être la seule copie saine, est rangée à côté et n'est plus jamais recouverte. */const recoveryId=randomUUID(),backup=path.join(dataDir,'donnees-endommagees-'+recoveryId+'.json'),previous=path.join(dataDir,'donnees-precedentes.json');if(fs.existsSync(backup))throw Error('Copie du profil déjà présente.');const present=fs.existsSync(file);if(present)fs.renameSync(file,backup);try{if(fs.existsSync(previous))fs.renameSync(previous,path.join(dataDir,'donnees-precedentes-conservees-'+recoveryId+'.json'));}catch{}recoveryBackup=present?backup:null;profileError='';store={};cleanSave=null;run('S=null;loadSaveFailure="";lastSaveError=false;nativeSaveSections=null;');return {id,ok:true,model:snapshot()};}
+    if(command==='recover_profile'){if(!profileError)throw Error('Aucun profil à récupérer.');if(payload.confirmed!==true)throw Error('Confirmation requise pour préserver puis remplacer le profil illisible.');/* Le fichier refusé quitte sa place (renommé, octets inchangés) : la sauvegarde suivante ne le fait donc pas passer pour la sauvegarde précédente. Celle-ci, peut-être la seule copie saine, est rangée à côté et n'est plus jamais recouverte. */const recoveryId=randomUUID(),backup=path.join(dataDir,'donnees-endommagees-'+recoveryId+'.json'),previous=path.join(dataDir,'donnees-precedentes.json');if(fs.existsSync(backup))throw Error('Copie du profil déjà présente.');const present=fs.existsSync(file);/* Tenue par un autre programme à l'ouverture, la sauvegarde précédente se lit de nouveau : elle est proposée d'abord. */if(!present&&!previousSeen&&previousSave())throw Error('La sauvegarde précédente se lit de nouveau : tu peux la reprendre.');/* Journal des décisions : à l'abri avant toute nouvelle carrière. */if(present)fs.renameSync(file,backup);try{if(journal?.exists()){const kept=journal.preserve('conserve');journalNotice={alert:true,text:'Journal de sauvegarde conservé sans reprise ('+kept+') : le profil a été récupéré.'};}}catch(e){if(present)fs.renameSync(backup,file);throw Error('Récupération impossible : '+profilSecours.causeClaire(e));}try{if(fs.existsSync(previous))fs.renameSync(previous,path.join(dataDir,profilSecours.nomConserve()));}catch{}recoveryBackup=present?backup:null;profileError='';store={};cleanSave=null;run('S=null;loadSaveFailure="";lastSaveError=false;nativeSaveSections=null;');return {id,ok:true,model:snapshot()};}
     if(profileError&&!['snapshot','shutdown'].includes(command))throw Error(profileError+' Confirme la récupération du profil.');
     if(command==='national_edition'){
      if(typeof payload.editionId!=='string'||Object.keys(payload).some(k=>k!=='editionId'))throw Error('Paramètres d’édition internationale invalides.');
