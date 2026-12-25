@@ -138,12 +138,15 @@ function factory(){
    }
    let ret;
    try{ret=train.apply(this,arguments);}finally{g.developmentTraining=dev;g.facteurFragilite=fragilite;}
+   // Pré-saison : un international qui rentre de tournée a un programme allégé (programme-presaison.cjs).
+   const ps=g.nativeProgrammeEffets.preparation&&g.CDPreSaison?.actif(s)?g.CDPreSaison:null,ctx=ps?.contexte(s,s.club);
+   const retour=ctx?p=>ps.partRetour(s,p,Math.floor(Date.parse(g.nativeProgrammeEffets.weekStart+'T00:00:00Z')/DAY),ctx):null;
    if(s.trained&&(e.camps||e.fatigue||e.condition))for(const p of joueurs){
     const {fatigue,condition}=duCamp(p);
     if(p.injury||(!fatigue&&!condition))continue;
-    const charge=typeof g.ensurePhysicalLoad==='function'?g.ensurePhysicalLoad(p):null;
-    if(charge&&fatigue)charge.fatigue=borne(charge.fatigue+fatigue,0,100);
-    if(condition)p.condition=borne(p.condition+condition,20,100);
+    const charge=typeof g.ensurePhysicalLoad==='function'?g.ensurePhysicalLoad(p):null,part=retour?retour(p):1;
+    if(charge&&fatigue)charge.fatigue=borne(charge.fatigue+Math.round(fatigue*part),0,100);
+    if(condition)p.condition=borne(p.condition+Math.round(condition*part),20,100);
    }
    if(s.trained&&Number.isFinite(e.moral)&&e.moral)s.morale=borne((Number.isFinite(s.morale)?s.morale:70)+borne(e.moral,-2,2),25,98);
    return ret;

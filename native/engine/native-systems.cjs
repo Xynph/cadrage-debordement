@@ -36,6 +36,7 @@ function bootstrap(){
  ${domains.fragilite.prelude}
  const nativeProgressionAge=${JSON.stringify(require('./progression-age.json'))};
  ${require('./choix-formation.cjs').prelude}
+ ${domains.preSaison.prelude}
  ${domains.jaugeConseil.prelude}
  ${domains.renvoiManager.prelude}
  ${domains.negoDonnant.prelude}
@@ -289,4 +290,6 @@ domains.renvoiManager=require('./renvoi-manager.cjs');
 // Enfants du pays (lot 2 des origines) : moral au derby, bassin visé par les recruteurs, noms et portraits des territoires ;
 // inactif sans S.enfantsPays, posé à la création (native/engine/enfants-pays.cjs).
 domains.enfantsPays=require('./enfants-pays.cjs');
+// Programme de pré-saison du jour de reprise à la 1re journée, pour tous les clubs ; inactif sans S.preSaison (native/engine/programme-presaison.cjs).
+domains.preSaison=require('./programme-presaison.cjs');
 module.exports={files:allFiles,commands:Object.freeze([...commandesPrets,...domains.listeEurope.commands,...domains.negoDonnant.commands,...domains.renvoiManager.commands,...domains.memeSemaine.commands,...domains.listeSuivi.commands,...domains.rechercheCiblee.commands,...domains.consignesCapitaine.commands,...domains.enfantsPays.commands]),bootstrap};

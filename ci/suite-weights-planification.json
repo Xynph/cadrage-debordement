@@ -829,6 +829,7 @@
     "tests/profile-purge-sans-journal.cjs": 43,
     "tests/profile-safety-adaptation-quota.cjs": 2,
     "tests/profile-safety.cjs": 2,
+    "tests/programme-presaison.cjs": 200,
     "tests/progression-multiseed-audit.cjs": 2,
     "tests/progression-summary.cjs": 2,
     "tests/projection-hot-paths.cjs": 2,
