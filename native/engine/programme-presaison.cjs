@@ -82,7 +82,8 @@ function factory(){
  const repetition=s=>g.CDChoixFormation?.actif(s)?g.CDChoixFormation.REGLES.entrainement.repetition:null;
  const enPreparation=(ctx,l)=>!!ctx&&l+6>=dayOf(ctx.rep)&&l<dayOf(ctx.fm);
  // Semaines d'entraînement ajoutées avant l'ouverture : la progression de la saison est répartie sur elles aussi, le total
- // annuel d'un joueur ne bouge pas (46 semaines de travail, étalées sur 46 + n).
+ // annuel d'un joueur ne bouge pas (46 semaines de travail, étalées sur 46 + n) ; `semainesAmicaux` y compte les minutes
+ // d'amical que les clubs gérés gagnent désormais comme le manager.
  let memo={cle:'',n:new Map()};
  function semainesEte(s,id){
   const cle=s.season+':'+s.club+':'+s.reprise.choice;if(memo.cle!==cle||memo.s!==s)memo={s,cle,n:new Map()};
@@ -202,7 +203,7 @@ function factory(){
   if(typeof dev==='function'){
    const enveloppe=function(p,mode,ci){
     const s=state();if(!Number.isInteger(ci)||!actif(s))return dev.apply(this,arguments);
-    const f=SAISON/(SAISON+semainesEte(s,ci))*(facteurs?.get(ci)??facteurs?.get(ci+':'+(p.fam<=3))??1);
+    const f=SAISON/(SAISON+semainesEte(s,ci)+Plan().REGLES.semainesAmicaux)*(facteurs?.get(ci)??facteurs?.get(ci+':'+(p.fam<=3))??1);
     if(f===1)return dev.apply(this,arguments);
     const grow=g.growPlayer;
     g.growPlayer=function(q,xp,...reste){return grow.call(this,q,q===p&&Number.isFinite(xp)?xp*f:xp,...reste);};
