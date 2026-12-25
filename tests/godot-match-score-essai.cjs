@@ -7,18 +7,9 @@ const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),asse
 const {spawnSync}=require('node:child_process');
 const godot=process.env.CD_GODOT_EXECUTABLE||process.env.CD_GODOT_EXE;
 if(!godot||!fs.existsSync(godot)){console.log('SKIP godot-match-score-essai : SDK Godot absent (CD_GODOT_EXECUTABLE/CD_GODOT_EXE).');process.exit(0);}
-const {createBridge}=require('../native/engine/worker.cjs'),{settleClubMeetings}=require('./helpers/club-meetings.cjs');
 const directory=fs.mkdtempSync(path.join(os.tmpdir(),'cd-score-essai-'));
 {
- const dataDir=fs.mkdtempSync(path.join(directory,'carriere-'));
- const bridge=createBridge({dataDir,seed:7,now:1700000000000,dailyCalendar:true,mandatoryPress:true,internationalCareer:true});
- let id=0;const call=(command,payload={})=>{const r=bridge.handle({id:++id,command,payload});assert.equal(r.ok,true,command+' : '+r.error);return r.model;};
- let model=call('new_career',{mode:'world-champ',club:0});
- for(let day=0;day<120;day++){model=settleClubMeetings(model,call);if(model.meta.calendarCadence?.matchReady)break;model=call('advance_day',{fromDate:model.meta.calendarToday});}
- model=settleClubMeetings(model,call);model=call('auto_lineup');if(!model.selection?.valid)call('promote_cover',{confirmed:true});
- // Pas de reprise en plein match (décision du 16/11/2026) : export le jour du match, le test lance begin_match après l'import.
- fs.writeFileSync(path.join(directory,'monde.json'),call('export').meta.exportText);
- bridge.close?.();fs.rmSync(dataDir,{recursive:true,force:true});
+  require('./helpers/carrieres-godot.cjs').copier('direct', 'monde.json', path.join(directory, 'monde.json'));
 }
 // Préparation seule pour rejouer exactement cette carrière avec la sonde graphique.
 if(process.env.CD_SCORE_EXPORT){

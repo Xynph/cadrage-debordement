@@ -10,7 +10,7 @@ function run(shared){
  const resizing=shared==='resize';
  const destination=path.join(output,resizing?'open-contract-resize':(shared?'shared':'contracts'));fs.mkdirSync(destination,{recursive:true});
  const graphics=process.env.CD_SMALL_CONTRACT_GRAPHICS==='1';
- const args=[...(graphics?['--display-driver','x11','--rendering-method','gl_compatibility','--windowed']:['--headless']),'--audio-driver','Dummy','--max-fps','30','--path','native/godot','--script',path.resolve(__dirname,'small-window-contracts.gd')];
+ const args=[...(graphics?['--display-driver','x11','--rendering-method','gl_compatibility','--windowed']:['--headless','--fixed-fps','30']),'--audio-driver','Dummy','--max-fps','30','--path','native/godot','--script',path.resolve(__dirname,'small-window-contracts.gd')];
  const result=spawnSync('flock',['/tmp/rg27-godot-sdk.lock','timeout','90',godot,...args],{cwd:path.resolve(__dirname,'..'),encoding:'utf8',timeout:600000,env:{...process.env,CD_SMALL_CONTRACT_OUTPUT:destination,CD_SMALL_CONTRACT_RESIZE:resizing?'1':'0',CD_SMALL_CONTRACT_SHARED:shared?'1':'0',CD_SMALL_CONTRACT_ONLY_SHARED:shared?'1':'0',CD_GODOT_DATA_DIR:fs.mkdtempSync(path.join(os.tmpdir(),'small-contract-profile-'))}});
  const log=(result.stdout||'')+(result.stderr||'');fs.writeFileSync(path.join(destination,'godot.log'),log);
  console.log('Preuves petits écrans : '+destination);

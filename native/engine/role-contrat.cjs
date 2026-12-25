@@ -320,7 +320,9 @@ function factory(){
  function installHooks(){
   globalThis.roleContratJoueur=p=>vue(p);
   globalThis.roleContratPoser=(p,role,deduit)=>poser(p,role,deduit);
-  globalThis.roleContratDeduire=p=>deduire(p,clubDe(typeof S==='undefined'?null:S)?.players);
+  // Notre effectif : lu une fois par passe de lecture (recrueMemoAvec).
+  const notreEffectif=()=>clubDe(typeof S==='undefined'?null:S)?.players;
+  globalThis.roleContratDeduire=p=>deduire(p,typeof recrueMemoValeur==='function'?recrueMemoValeur('roleContrat:effectif',notreEffectif):notreEffectif());
   globalThis.roleContratRefus=(p,role)=>refus(p,role);
   globalThis.roleContratAvec=(p,role,fn)=>avec(p,role,fn);
   globalThis.roleContratRoles=(p,kind)=>roles(p,kind);

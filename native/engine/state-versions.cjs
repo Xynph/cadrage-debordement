@@ -161,7 +161,7 @@ const SOURCE = `const nativeStateVersions=(()=>{
   if(others){
    // Textes de la sauvegarde qui vient d'être assemblée (worker.cjs, nativeSaveText) : même carrière, même texte.
    const saved=savedSections(s);
-   if(saved&&saved.clubs&&saved.clubs.length===s.clubs.length){const list=saved.clubs.slice();list[o]='0';out.set('clubs~others','['+list.join(',')+']');}
+   if(saved&&saved.clubs&&saved.clubs.length===s.clubs.length){const list=saved.clubs.slice();list[o]='0';out.set('clubs~others','['+list.join(',')+']');saved.clubs=null;/* servi une fois : ~30 Mo rendus */}
    else out.set('clubs~others',JSON.stringify(s.clubs.map((x,i)=>i===o?0:x)));
   }
   const shell={};for(const k of Object.keys(c))shell[k]=k==='players'?0:c[k];

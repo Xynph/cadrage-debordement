@@ -161,7 +161,8 @@ function factory(){
    for(let i=0;i<slots.length;i++){
     if(!rest.has(slots[i]))continue;
     const out=byId.get(slots[i]);
-    const options=c.players.filter(q=>!q.injury&&!used.has(q.id)&&!rest.has(q.id)&&!released(s,q,fixture.date)&&eligibleAt(q,i+offset));
+    // Un suspendu ne relaie personne (25/12/2026) : le coup d'envoi refusait la feuille du staff. Ligne sans la marque : avant.
+    const options=c.players.filter(q=>!q.injury&&(!(q.suspension>0)||globalThis.nativeAncienRelaisSuspendu===true)&&!used.has(q.id)&&!rest.has(q.id)&&!released(s,q,fixture.date)&&eligibleAt(q,i+offset));
     if(!options.length)continue;
     options.sort((a,b)=>(Number(jiff(b)===jiff(out))-Number(jiff(a)===jiff(out)))||value(b)-value(a)||(a.id<b.id?-1:1));
     used.delete(slots[i]);used.add(options[0].id);slots[i]=options[0].id;
@@ -182,7 +183,7 @@ function factory(){
   slots.forEach((pid,slot)=>{
    if(!pid||!rest.has(pid))return;
    starters.push({slot,playerId:pid});
-   const options=club.players.filter(q=>!q.injury&&!on.has(q.id)&&!used.has(q.id)&&!rest.has(q.id)&&!released(s,q,fixture.date)&&eligibleAt(q,slot)&&q.age>=18);
+   const options=club.players.filter(q=>!q.injury&&!(q.suspension>0)&&!on.has(q.id)&&!used.has(q.id)&&!rest.has(q.id)&&!released(s,q,fixture.date)&&eligibleAt(q,slot)&&q.age>=18);
    options.sort((a,b)=>value(b)-value(a)||(a.id<b.id?-1:1));
    if(options.length){used.add(options[0].id);changes.push({slot,playerId:options[0].id,sortant:pid,condition:Math.round(conditionOf(byId.get(pid))),entrantCondition:Math.round(conditionOf(options[0]))});}
   });

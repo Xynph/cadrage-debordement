@@ -185,6 +185,10 @@
 // clubs, poste pris le lundi ; sans ce champ, candidatures à l'intersaison seulement (dist/manager-mobility.js).
 // "preContratQuitte":true : un pré-contrat signé par un club que le manager a quitté en cours de saison est honoré au 1er juillet
 // (calendrier-mutations.cjs, 24/12/2026) ; sans ce champ, il tombe et la prime est perdue.
+// "relaisSuspendu":true : la feuille du staff ne remplace plus un international au repos par un joueur suspendu
+// (doublons.cjs, 25/12/2026) ; sans ce champ, le suspendu peut y entrer comme avant.
+// "dilemmeSalaires":true : l'argent d'un dilemme de gestion compte en vraies semaines de salaires du club (dilemmes.cjs,
+// 25/12/2026) ; sans ce champ, montants d'avant, 19 fois trop forts.
 // "attributionMatch":true : un match créé nomme dans son journal le tireur de la transformation et le fautif (en-avant,
 // pénalité, ballon perdu), lus par le récit, la feuille et la note (dist/rugby.js, 22/12/2026) ; sans ce champ, attribution d'avant.
 // "perteNommee":true : seulement sur la ligne qui a créé le match du manager : ballon perdu sur une pénalité jouée vite ou un
@@ -193,7 +197,7 @@
 // sans ce champ, la carrière se rejoue sans avertissement ni demande de départ.
 // "niveauClassique":true : la commande joue au niveau Classique, quel que soit le niveau enregistré (choix de difficulté
 // retiré du jeu, 23/12/2026, worker.cjs) ; sans ce champ, le niveau choisi alors reste en vigueur.
-// Journal léger : `vRegion`, `niveauClassique`, `attributionMatch`, `vedettes`, `berceaux`, `enfantsPays`, `vedettesEcart`, `resteNote`, `blessuresLongues`, `blessuresReelles`, `nomsBlessures`, `enveloppeBudget`, `plafondRecit`, `plaintesSuivantes`, `prolongeTitulaires`, `primeLibreValeur`, `surcoutTitulaire`, `clubsGeresLibres`, `jaugeConseil`, `renvoiManager`, `courbeAge`, `formulationDepots`, `riviereCentre`, `prodigesSansContrat` et `semaineDoublon` sont absents des lignes set_tactics (aucun effet sur elles).
+// Journal léger : `vRegion`, `niveauClassique`, `attributionMatch`, `vedettes`, `berceaux`, `enfantsPays`, `relaisSuspendu`, `dilemmeSalaires`, `vedettesEcart`, `resteNote`, `blessuresLongues`, `blessuresReelles`, `nomsBlessures`, `enveloppeBudget`, `plafondRecit`, `plaintesSuivantes`, `prolongeTitulaires`, `primeLibreValeur`, `surcoutTitulaire`, `clubsGeresLibres`, `jaugeConseil`, `renvoiManager`, `courbeAge`, `formulationDepots`, `riviereCentre`, `prodigesSansContrat` et `semaineDoublon` sont absents des lignes set_tactics (aucun effet sur elles).
 // La marque « publication » est écrite avant le renommage du nouveau profil : si l'application s'arrête entre ce
 // renommage et la remise à zéro du journal, les actions qui précèdent la marque sont déjà dans le profil publié.
 // Une dernière ligne incomplète (coupure pendant l'ajout) n'a jamais été confirmée au joueur : elle est ignorée.

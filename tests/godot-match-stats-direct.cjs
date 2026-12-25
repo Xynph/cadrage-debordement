@@ -8,17 +8,16 @@ const fs = require('node:fs'), os = require('node:os'), path = require('node:pat
 const {spawnSync} = require('node:child_process');
 const godot = process.env.CD_GODOT_EXECUTABLE || process.env.CD_GODOT_EXE;
 if (!godot || !fs.existsSync(godot)) { console.log('SKIP godot-match-stats-direct : SDK Godot absent (CD_GODOT_EXECUTABLE/CD_GODOT_EXE).'); process.exit(0); }
-const {ouvrir, creer, jusquAuMatch} = require('./helpers/carriere-monde.cjs');
+const {ouvrir} = require('./helpers/carriere-monde.cjs');
 const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'cd-match-stats-direct-'));
 const dossier = process.env.CD_CAPTURES_STATS || path.join(directory, 'captures');
 fs.mkdirSync(dossier, {recursive: true});
 {
   const jeu = ouvrir({seed: 7});
   try {
-    let model = jusquAuMatch(jeu, creer(jeu, 0));
-    if (!model.selection.valid) model = jeu.call('auto_lineup');
-    if (!model.selection.valid) model = jeu.call('promote_cover', {confirmed: true});
-    fs.writeFileSync(path.join(directory, 'monde.json'), jeu.call('export').meta.exportText);
+    const monde = path.join(directory, 'monde.json');
+    require('./helpers/carrieres-godot.cjs').copier('direct-2026', 'monde.json', monde);
+    jeu.call('import', {text: fs.readFileSync(monde, 'utf8')});
     // La fiche du club adverse, demandée en plein match par la fenêtre, est une lecture : la partie ne change pas.
     const direct = jeu.call('begin_match').live;
     const avant = jeu.call('export').meta.exportText;

@@ -174,6 +174,25 @@ declare -A suite_limits=(
   [tests/godot-selection-direct.cjs]=1800
   [tests/godot-phases.cjs]=600
 )
+# Carrières Monde partagées (25/12/2026, tests/helpers/carrieres-godot.cjs) : préparées une fois pour le lot, avant les suites et
+# hors de leur délai, deux à la fois, sous la règle de composition des suites qui les lisent. Dossier propre à ce lancement.
+# Un échec n'arrête rien : la suite refait alors sa carrière elle-même.
+export CD_CARRIERES_GODOT="$work/carrieres"
+preparer_carriere() { # <groupe> <une suite du groupe>
+  local t="$SECONDS"
+  cd_feuille_harnais "$2"
+  if timeout --kill-after=10s 900s node "$root/tests/helpers/carrieres-godot.cjs" --preparer "$1" "$CD_CARRIERES_GODOT"; then
+    echo "CD_PREPARATION groupe=$1 wall_s=$((SECONDS-t))"
+  else echo "::warning::Carrière partagée « $1 » non préparée : les suites la referont."; fi
+}
+printf '%s\n' "${suites[@]}" > "$work/suites.txt"
+debut_preparation=$SECONDS; en_cours=0
+while IFS=$'\t' read -r groupe temoin; do
+  (( en_cours >= 2 )) && { wait -n || true; en_cours=$((en_cours-1)); }
+  preparer_carriere "$groupe" "$temoin" < /dev/null & en_cours=$((en_cours+1))
+done < <(node "$root/tests/helpers/carrieres-godot.cjs" --liste "$work/suites.txt")
+wait
+[[ ! -d "$CD_CARRIERES_GODOT" ]] || echo "Carrières partagées du lot : $((SECONDS-debut_preparation)) s"
 # Suites INFORMATIVES : exécutées et journalisées, mais un échec n'empêche pas le job (avertissement + ligne
 # « informatif » dans le résumé). Une suite n'y reste que tant qu'elle est instable ; à retirer dès qu'elle est stabilisée.
 # Aucune pour l'instant : native-club-support-ui, informative le 14/11 (rouge par intermittence), est stabilisée et

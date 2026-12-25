@@ -18,14 +18,7 @@ const TIRS = ['goal', 'miss', 'transformation'];
   let exportText = process.env.CD_MATCH_PELOUSE_EXPORT ? fs.readFileSync(process.env.CD_MATCH_PELOUSE_EXPORT, 'utf8') : '';
   if (!exportText) {
     // Carrière Monde arrêtée le jour du match (même préparation que godot-match-arrets-ecran.cjs).
-    const dataDir = fs.mkdtempSync(path.join(directory, 'carriere-'));
-    const bridge = createBridge({dataDir, seed: 7, now: 1700000000000, dailyCalendar: true, mandatoryPress: true, internationalCareer: true});
-    let id = 0; const call = (command, payload = {}) => { const r = bridge.handle({id: ++id, command, payload}); assert.equal(r.ok, true, command + ' : ' + r.error); return r.model; };
-    let model = call('new_career', {mode: 'world-champ', club: 0});
-    for (let day = 0; day < 120; day++) { model = settleClubMeetings(model, call); if (model.meta.calendarCadence?.matchReady) break; model = call('advance_day', {fromDate: model.meta.calendarToday}); }
-    model = settleClubMeetings(model, call); model = call('auto_lineup'); if (!model.selection?.valid) call('promote_cover', {confirmed: true});
-    exportText = call('export').meta.exportText;
-    bridge.close?.(); fs.rmSync(dataDir, {recursive: true, force: true});
+    exportText = require('./helpers/carrieres-godot.cjs').texte('direct');
   }
   fs.writeFileSync(path.join(directory, 'monde.json'), exportText);
   // Vrai match de cette carrière joué par le moteur (temps forts projetés par match-direct.cjs, comme dans le jeu) :

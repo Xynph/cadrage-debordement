@@ -11,7 +11,8 @@ const { test } = require('node:test');
 test('Bureau C2 : mise en page, destinations, survol, états', { skip: !process.env.CD_GODOT_EXECUTABLE && 'SDK Godot requis : CD_GODOT_EXECUTABLE absent' }, () => {
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'cd-bureau-c2-'));
   const result = spawnSync(process.env.CD_GODOT_EXECUTABLE, [
-    '--headless', '--audio-driver', 'Dummy', '--max-fps', '120', '--path', path.resolve(__dirname, '../native/godot'),
+    // --fixed-fps : chaque image dure le même temps de jeu qu'à 120 images par seconde, sans attendre entre deux (25/12/2026).
+    '--headless', '--audio-driver', 'Dummy', '--fixed-fps', '120', '--path', path.resolve(__dirname, '../native/godot'),
     '--script', path.resolve(__dirname, 'godot-bureau-c2.gd'),
   ], {
     env: { ...process.env, CD_NODE_EXECUTABLE: process.execPath, CD_GODOT_SEED: '777', CD_GODOT_SELF_TEST: '0', CD_GODOT_DATA_DIR: profile },
