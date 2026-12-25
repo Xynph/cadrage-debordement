@@ -106,7 +106,7 @@ function attributionRules(l){return l?.attributionVersion===ATTRIBUTION_VERSION}
 const PERTE_VERSION=1;
 function perteRules(l){return attributionRules(l)&&l.perteVersion===PERTE_VERSION}
 // Matchs plus réalistes (docs/realisme-matchs-20261225.md) : plus de renvois aux 22 m et sur la ligne d'essai
-// (JEU_PIED.renvois). Toute rencontre créée par une action marquée
+// (JEU_PIED.renvois), un peu plus de cartons jaunes (CARTONS_REALISTES). Toute rencontre créée par une action marquée
 // `realismeMatchs` ; ligne de journal sans la marque, ou match commencé avant : réglages d'avant, même match.
 const REALISME_VERSION=1;
 function realismeRules(l){return l?.realismeVersion===REALISME_VERSION}
@@ -436,13 +436,16 @@ function selectDisciplineIncident(roll=Math.random()){
 // répétées 0,17 → 0,02, plaquage dangereux 0,5 → 0,46 ; terme de discipline retiré (0,0005 → 0) : la discipline joue déjà sur le
 // nombre de fautes, et la fatigue de carrière l'entame (plus de fautes, plus de plaquages dangereux). Carrière ~1,45 jaune par match.
 const CARTONS={dangereux:.46,rouge:.14,base:.0385,discipline:0,repetees:.02};
+// Rencontres `realismeVersion` (25/12/2026, docs/realisme-matchs-20261225.md) : 1,09 jaune par match sur trois saisons Monde, sous le
+// plancher réel (1,1 à 1,5). Les fautes répétées comptent de nouveau, et une faute ordinaire vaut un peu plus souvent un carton.
+const CARTONS_REALISTES={...CARTONS,base:.05,repetees:.08};
 function disciplineDecision(l,foul,incident){
- const discipline=unit(l,foul,'discipline');
+ const discipline=unit(l,foul,'discipline'),C=realismeRules(l)?CARTONS_REALISTES:CARTONS;
  const history=l.disciplineHistory?.[foul]||{count:0,recent:0};
  const repeated=history.recent>=3;
  const carte=typeof pilotageCard==='function'?pilotageCard(l):1,u=Math.random();
- if(incident.serious){const p=CARTONS.dangereux*carte;return {sanction:u<p*CARTONS.rouge?'red':u<p?'yellow':null,repeated,u}}
- const risk=clamp((CARTONS.base+(65-discipline)*CARTONS.discipline+(repeated?CARTONS.repetees:0)+(derbyRules(l)?DERBYS.match.carton:0))*carte,.005,.3);
+ if(incident.serious){const p=C.dangereux*carte;return {sanction:u<p*C.rouge?'red':u<p?'yellow':null,repeated,u}}
+ const risk=clamp((C.base+(65-discipline)*C.discipline+(repeated?C.repetees:0)+(derbyRules(l)?DERBYS.match.carton:0))*carte,.005,.3);
  return {sanction:u<risk?'yellow':null,repeated,u};
 }
 /* `options.incident` (pénalités réalistes) : faute de mêlée, de touche ou de l'attaquant au sol, au lieu de l'incident tiré ; `options.phase` sert à la mesure. Le bénéficiaire reprend le ballon s'il ne l'avait pas. */
