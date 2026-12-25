@@ -76,7 +76,24 @@ encore de la place, le second attend. Le contrôle vérifie que la page tient da
 
 ### À trancher par Léo : le moral du vestiaire (point 3)
 
-@@MORAL@@
+Mesuré sur quatre débuts de saison (septembre à décembre, matchs confiés au staff), rien n'est changé :
+
+| Carrière | Réponses à la presse | Bilan | Moral moyen | Plus bas |
+| --- | --- | --- | --- | --- |
+| Castres | prudentes | 7 V, 1 N, 6 D | 92 | 84 |
+| Castres | les meilleures pour le moral | 6 V, 1 N, 5 D | 95 | 90 |
+| Castres | au hasard | 5 V, 7 D | 93 | 88 |
+| Béziers Orb XV | au hasard | 6 V, 7 D | 93 | 85 |
+
+Les conférences ne sont qu'une partie du sujet : même avec des réponses prudentes (+2 à +6), le vestiaire est presque toujours au-dessus
+de 85. Une défaite coûte 5 points, une victoire en rend 6, et chaque match en redonne environ 2, même perdu. Rien ne ramène le moral
+vers les résultats.
+
+- **A : la conférence plafonnée à +3.** Simple, mais le moral resterait autour de 95 (calcul sur les mêmes séries de résultats).
+- **B : chaque lundi, le moral revient d'un quart vers ce que disent les cinq derniers matchs.** Autour de 80 pour ces clubs, 67 après
+  une mauvaise série, 95 quand tout gagne. Les conférences et les causeries comptent toujours, mais s'usent en quelques semaines.
+
+Conseil : B. C'est un calcul, à confirmer par de vraies saisons si Léo la choisit, car le moral joue sur les matchs.
 
 ## Ce qui donne envie de continuer
 
