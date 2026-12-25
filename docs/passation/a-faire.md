@@ -71,24 +71,24 @@ Rappel d'économie : un chantier = une conversation ou un agent ; en cas de lot 
 Source détaillée : [moteur-match.md](moteur-match.md). Toujours : calage réel par championnat tenu (favori, matchs serrés, points, essais), une PR par lot, chiffres avant/après dans la PR, jamais l'effet exact montré au joueur.
 
 ### P1-6. Remontées tardives par championnat
-- **Mesuré le 25/12/2026** ([mesure](../realisme-matchs-20261225.md), 3 saisons) : 18 à 19 % sur les six championnats ; trop peu de cas pour juger chacun. Rien changé.
+- **Mesuré le 25/12/2026** ([mesure](../realisme-matchs-20261225.md), 3 saisons) : 15 à 19 % selon la série, sous la cible ; trop peu de cas pour juger chaque championnat. Rien changé, options à trancher par Léo.
 - Contexte : mené de 11 à 14 points à la 75e puis écart ≤ 7 à la fin : 34 % en saison Monde avant #1356 pour une cible de 20 à 25 %. Depuis #1356 : 16,9 % sur main, 20,9 % avec K3 (2 × 600 matchs Top 14 en IA contre IA). Pas refait pour tous les championnats.
 - Fichiers : `dist/rugby.js`, `dist/opposition.js` (défense regroupée en fin de match), `scripts/mesure-essais-monde.cjs`, scripts de calage décrits dans [moteur-match.md](moteur-match.md).
 - Critère de fin : tableau « remontées tardives » pour Top 14, Premiership, URC, Pro D2, Super Rugby, Japon sur 6 saisons Monde, tous dans 20 à 25 % (ou écart justifié) ; `match-realite-championnats` vert.
 
 ### P1-7. Matchs serrés par championnat (URC et autres)
-- **Mesuré le 25/12/2026** ([mesure](../realisme-matchs-20261225.md)) : Top 14 39,7, URC 38,2, Pro D2 41,5, Super Rugby 34,2, Japon 29,3 %. Reste à revoir : Premiership 31,5 pour 36.
+- **Mesuré le 25/12/2026** ([mesure](../realisme-matchs-20261225.md)) : 36 % sur l'ensemble ; Premiership, Pro D2, Super Rugby et Japon à moins de 3 points du réel. À revoir : Top 14 35,5 et URC 36,1.
 - Contexte : Top 14 ≈ 40 % (tenu) ; URC 34 à 38,8 % pour un réel de 41 % ; Japon 29,6 à 34,9 % (réel 30). À re-mesurer à chaque lot du moteur.
 - Critère de fin : tous les championnats à ±3 points du réel sur 6 saisons.
 
 ### P1-8. Cartons jaunes en baisse d'environ 15 % : à examiner
-- **Fait le 25/12/2026** ([mesure](../realisme-matchs-20261225.md)) : 1,09 jaune par match, remonté à 1,39.
+- **Fait le 25/12/2026** ([mesure](../realisme-matchs-20261225.md)) : 1,09 jaune par match, remonté à 1,24.
 - Contexte : l'anomalie 11 donnait 1,8 jaune par match pour un réel de 1,1 à 1,5 ; une baisse d'environ 15 % a été signalée après les derniers lots de lois (valeur non rejouée dans cette passation).
 - Fichiers : `dist/rugby.js` (fautes, cartons), `tests/cartons-realistes.cjs`, `tests/incidents-match.cjs`.
 - Critère de fin : mesure sur 150 matchs par championnat ; si on passe sous 1,1 par match, remonter ; sinon documenter.
 
 ### P1-9. Restes de la liste d'anomalies (`ANOMALIES.md` du chantier)
-- **Avancé le 25/12/2026** ([mesure](../realisme-matchs-20261225.md)) : récit relu sur 150 matchs sans incohérence ; mêlées à 11,9 ; renvois aux 22 m et sur la ligne 1,9 → 2,95. Restent les divers rares.
+- **Avancé le 25/12/2026** ([mesure](../realisme-matchs-20261225.md)) : récit relu sur 150 matchs sans incohérence ; mêlées à 11,9 ; renvois aux 22 m et sur la ligne 1,9 → 2,9. Restent les divers rares.
 - Fautes de main et avantage : fait en partie (#1308, #1353) ; **relancer l'audit du journal sur 150 matchs** (cohérence de l'avantage, deux récupérations de suite sans course racontée, renvoi repris par l'équipe qui botte) pour confirmer qu'il ne reste rien.
 - Mêlées et lois secondaires : mêlées un peu rares (10 pour un réel de 12 à 15), renvois aux 22 m rares (0,8 pour un réel d'environ 3), mauls hors touche-pénalité (aucun), possessions très courtes (65 % s'arrêtent après une action).
 - Divers rares : 9e remplacement, talonneur remplacé par un ailier (K3 l'a traité côté IA : à confirmer), joueur sorti qui revient remplacer un blessé (peut être légal), mi-temps qui déborde jusqu'à 5 min.
