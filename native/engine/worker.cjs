@@ -2832,15 +2832,18 @@ function createBridge(options={}){
   function resumeJournal(){
    if(!journal)return;
    const hasProfile=fs.existsSync(file);
-   if(profileError||!hasProfile){
-    if(journal.exists()){const kept=journal.preserve('conserve');journalNotice={alert:true,text:'Journal de sauvegarde conservé sans reprise ('+kept+') : '+(profileError?'le profil doit d’abord être récupéré.':'aucun profil auquel l’appliquer.')};}
+   // Profil à récupérer (abîmé, ou tenu un instant par un autre programme) : le journal reste en place. Relancé avec un
+   // profil de nouveau lisible, le jeu le rejoue ; « Repartir de zéro » le met à l'abri (recover_profile).
+   if(profileError)return;
+   if(!hasProfile){
+    if(journal.exists()){const kept=journal.preserve('conserve');journalNotice={alert:true,text:'Journal de sauvegarde conservé sans reprise ('+kept+') : aucun profil auquel l’appliquer.'};}
     return;
    }
    lastSavedKey=dateKey();
    const read=journal.read(loadedSha);
    if(read.status==='absent'||read.status==='vide'){journal.reset(loadedSha);return;}
    if(read.status!=='rejouer'){
-    const kept=journal.preserve(read.status==='etranger'?'ecarte':'illisible');journal.reset(loadedSha);
+    const kept=journal.remplacer(read.status==='etranger'?'ecarte':'illisible',loadedSha);
     journalNotice={alert:true,text:read.status==='etranger'?'Journal de sauvegarde d’un autre état du profil, non repris ; il est conservé ('+kept+').':'Journal de sauvegarde illisible (ligne '+read.line+'), non repris ; il est conservé ('+kept+').'};
     return;
    }
@@ -3056,13 +3059,15 @@ function createBridge(options={}){
      else{applied=bon;reprisePartielle=true;if(matchCut!==null){matchCut=null;matchResumeNotice=null;}filetCause=refus;}
     }
    }
-   const kept=reprisePartielle?journal.preserve('non-rejoue'):matchCut!==null?journal.preserve('avant-match'):null;
-   journal.reset(loadedSha,actions.slice(0,applied).map((a,i)=>{
+   const reprises=actions.slice(0,applied).map((a,i)=>{
     // vMarche et vRecrue restent absentes sur une ligne de main : absente vaut 0 au rejeu suivant.
     const ligne={...a,vDettes:versionAction(a)};
     if(utilise[i]!==undefined)ligne.w=utilise[i];
     return ligne;
-   }));
+   });
+   // Un seul geste : une écriture impossible (disque plein) laisse le journal d'origine en place pour le lancement suivant.
+   const raison=reprisePartielle?'non-rejoue':matchCut!==null?'avant-match':null,kept=raison?journal.remplacer(raison,loadedSha,reprises):null;
+   if(!raison)journal.reset(loadedSha,reprises);
    // Une reprise journalisée peut avoir relancé un ancien direct : après une panne, le manager reprend la main.
    pauseReprise=mettreDirectReprisEnPause();
    // Texte de la carrière reprise en mémoire (copie d'annulation de la prochaine commande, profil d'une écriture directe).
@@ -3077,7 +3082,8 @@ function createBridge(options={}){
     :{alert:false,replayed:applied,total:actions.length,ms,text:applied+' action'+(applied>1?'s':'')+' reprise'+(applied>1?'s':'')+' depuis le journal de sauvegarde après un arrêt imprévu.'};
    return true;
   }
-  if(!resumeJournal()){reprendreFinances();if(run('nativeCorrigerContrats()'))run('save()');}
+  let reprise=false;try{reprise=resumeJournal();}catch(e){throw e.syscall===undefined?e:Error('Ta sauvegarde ne peut pas être reprise pour le moment : '+profilSecours.causeClaire(e)+' Rien n’est perdu : relance le jeu ensuite.');}
+  if(!reprise){reprendreFinances();if(run('nativeCorrigerContrats()'))run('save()');}
   // Annulation faite en quittant (ou juste avant) : dite maintenant.
   if(filetActif&&!profileError){const avis=filetAntiBlocage.lireAvis(dataDir,loadedSha);if(avis){filetAntiBlocage.retirerAvis(dataDir);if(!journalNotice?.alert)journalNotice={alert:true,stockage:false,text:avis.text};}}
   // Le jalon influe sur l'humeur des tribunes. Rejouer d'abord les actions avec l'objectif qu'elles avaient.

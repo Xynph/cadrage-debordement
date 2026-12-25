@@ -266,12 +266,16 @@ function createJournal(dataDir) {
   let aRetirer = null;
   const exists = () => fs.existsSync(file);
   const size = () => { try { return fs.statSync(file).size; } catch { return 0; } };
-  function writeWhole(lines) {
+  function ecrireTemp(lines) {
     const temp = path.join(dataDir, 'journal-actions.tmp-' + randomUUID());
     const fd = fs.openSync(temp, 'wx');
     try { fs.writeFileSync(fd, lines.map(line => JSON.stringify(line) + '\n').join('')); fs.fsyncSync(fd); }
     catch (error) { fs.closeSync(fd); try { fs.unlinkSync(temp); } catch {} throw error; }
     fs.closeSync(fd);
+    return temp;
+  }
+  function writeWhole(lines) {
+    const temp = ecrireTemp(lines);
     try { fs.renameSync(temp, file); } catch (error) { try { fs.unlinkSync(temp); } catch {} throw error; }
   }
   // Un ajout qui échoue ne laisse rien derrière lui : la décision est refusée, sa ligne (entière ou coupée) aussi.
@@ -329,6 +333,32 @@ function createJournal(dataDir) {
     }
     return lignes;
   }
+  // Remplace le journal en gardant l'ancien sous un autre nom, sans jamais quitter sa place : le nouveau est écrit en entier,
+  // l'ancien reçoit son second nom, puis le nouveau prend la place. Disque plein ou coupure : le journal d'origine est
+  // toujours là, et le lancement suivant le reprend de même. Renvoie le nom donné à l'ancien.
+  function remplacer(reason, base, kept = []) {
+    const temp = ecrireTemp([{ journal: 1, base }, ...kept]);
+    const target = path.join(dataDir, 'journal-' + reason + '-' + randomUUID() + '.jsonl');
+    try {
+      try { fs.linkSync(file, target); } catch { fs.copyFileSync(file, target, fs.constants.COPYFILE_EXCL); fsyncFile(target); }
+      fs.renameSync(temp, file);
+    } catch (error) { try { fs.unlinkSync(temp); } catch {} throw error; }
+    entries = kept.length; aRetirer = null;
+    return path.basename(target);
+  }
+  // Retour à la sauvegarde d'empreinte `current`, plus ancienne que la dernière publiée (profil-secours.cjs) : le journal est
+  // coupé à la première publication qui la suit. Au-delà, un match a pu être enregistré sans être noté ici : ces lignes ne
+  // se rejouent pas sans lui. Journal d'une autre sauvegarde, ou rien à couper : inchangé.
+  function jusquaPublication(current) {
+    if (!exists()) return null;
+    let lignes;
+    try { lignes = fs.readFileSync(file, 'utf8').split('\n').slice(0, -1).map(line => JSON.parse(line)); } catch (error) { if (error?.code) throw error; return null; }
+    let start = -1;
+    for (let i = lignes.length - 1; i > 0; i--) if (lignes[i]?.publication === current) { start = i; break; }
+    if (start < 0) { if (lignes[0]?.base !== current) return null; start = 0; }
+    const suite = lignes.slice(start + 1), fin = suite.findIndex(line => typeof line?.publication === 'string');
+    return fin < 0 ? null : remplacer('avant-reprise', current, suite.slice(0, fin));
+  }
   // Conserve le journal tel quel sous un autre nom (jamais supprimé) ; renvoie le nom donné.
   function preserve(reason) {
     if (!exists()) return null;
@@ -370,7 +400,7 @@ function createJournal(dataDir) {
     entries = actions.length;
     return { status: actions.length ? 'rejouer' : 'vide', actions, torn, published };
   }
-  return { file, reset, append, markPublication, position, truncate, depuis, preserve, read, size, exists, count: () => entries };
+  return { file, reset, append, markPublication, position, truncate, depuis, preserve, remplacer, jusquaPublication, read, size, exists, count: () => entries };
 }
 
 module.exports = { FILE, TRANSFERTS, POLICIES, DEFAULT_POLICY, createJournal, readPolicy, due, monday, sha256 };

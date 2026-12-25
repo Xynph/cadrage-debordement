@@ -11,6 +11,7 @@ const { randomUUID } = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const profileSafetyFactory = require('./profile-safety.cjs');
+const { createJournal, sha256 } = require('./action-journal.cjs');
 
 const PRINCIPAL = 'donnees.json', PRECEDENTE = 'donnees-precedentes.json';
 // Écart toléré entre l'heure de démarrage lue auprès du système et l'heure d'écriture du verrou.
@@ -80,14 +81,27 @@ function identite(text) {
 function etat(dataDir, nom = PRECEDENTE) {
   const file = path.join(dataDir, nom);
   try {
-    const stat = fs.lstatSync(file);
-    if (!stat.isFile()) return null;
-    const saved = JSON.parse(profileSafetyFactory.createStore(dataDir).readProfile(file).toString('utf8'));
+    const stat = patienter(() => fs.lstatSync(file));
+    if (!stat.isFile()) return { etat: 'abimee', identite: null };
+    const saved = JSON.parse(patienter(() => profileSafetyFactory.createStore(dataDir).readProfile(file)).toString('utf8'));
     if (saved.protocol !== 1 || !Number.isInteger(saved.seed) || !Number.isFinite(saved.clock) || !saved.store
-      || typeof saved.store !== 'object' || Array.isArray(saved.store) || typeof saved.store['bdt-v1'] !== 'string') return null;
-    return { savedAt: Math.round(stat.mtimeMs) };
-  } catch { return null; }
+      || typeof saved.store !== 'object' || Array.isArray(saved.store)) return { etat: 'abimee', identite: null };
+    if (typeof saved.store['bdt-v1'] !== 'string') return { etat: 'sans-carriere', identite: null };
+    return { etat: 'lisible', identite: identite(saved.store['bdt-v1']), savedAt: Math.round(stat.mtimeMs) };
+  } catch (error) {
+    if (error?.code === 'ENOENT') return { etat: 'absente', identite: null };
+    return { etat: typeof error?.code === 'string' ? 'verrouillee' : 'abimee', identite: null };
+  }
 }
+
+// Sauvegarde précédente lisible : { savedAt } (heure de son écriture), sinon null.
+function precedente(dataDir) {
+  const vue = etat(dataDir);
+  return vue.etat === 'lisible' ? { savedAt: vue.savedAt } : null;
+}
+
+// Nom sous lequel une sauvegarde précédente est mise à l'abri : plus jamais recouverte par la carrière ouverte.
+const nomConserve = () => 'donnees-precedentes-conservees-' + randomUUID() + '.json';
 
 // Cause d'un échec de lecture ou d'écriture, en français clair. Les textes du système et du moteur JavaScript (« ENOSPC: no
 // space left on device », « Unexpected end of JSON input ») ne sont jamais montrés ; un message déjà écrit pour le joueur
@@ -119,6 +133,8 @@ function command(request, host) {
     host.bridge.close();
     let deplace = false;
     try {
+      // Décisions notées après cette sauvegarde : le journal les rend au relancement, jusqu'à la sauvegarde abîmée.
+      createJournal(dataDir).jusquaPublication(sha256(fs.readFileSync(secours)));
       if (fs.existsSync(principal)) { fs.renameSync(principal, garde); deplace = true; }
       fs.renameSync(secours, principal);
     } catch (error) {
