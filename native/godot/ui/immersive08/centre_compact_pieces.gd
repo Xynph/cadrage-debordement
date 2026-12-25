@@ -44,9 +44,9 @@ static func _panneau(parent: Node, titre: String, icone_id: String, id: String, 
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var s := C.box(Charte.PANNEAU, Color.TRANSPARENT, Charte.RAYON_PANNEAU, 0)
-	s.content_margin_left = 14
-	s.content_margin_right = 14
-	s.content_margin_top = 10
+	s.content_margin_left = 12
+	s.content_margin_right = 12
+	s.content_margin_top = 8
 	s.content_margin_bottom = 12
 	p.add_theme_stylebox_override("panel", s)
 	parent.add_child(p)
@@ -177,7 +177,7 @@ static func _tuile(parent: Node, id: String, titre: String, valeur: String, suff
 	b.custom_minimum_size.x = maxf(104.0, 22.0 + _mesure(titre, PETIT, C.BOLD))
 	var m := MarginContainer.new()
 	m.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	for cote: String in ["left", "right"]: m.add_theme_constant_override("margin_" + cote, 10)
+	for cote: String in ["left", "right"]: m.add_theme_constant_override("margin_" + cote, 12)
 	m.add_theme_constant_override("margin_top", 4)
 	m.add_theme_constant_override("margin_bottom", 4)
 	b.add_child(m)

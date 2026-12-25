@@ -272,7 +272,7 @@ func _reglages(r: Rect2, bandeau: bool) -> void:
 	# Les commandes gardent leur taille de base et grandissent d'un bloc au-delà de 1080p.
 	var echelle := 1.0 if bandeau else maxf(1.0, _taille.y / 1080.0)
 	var boite: BoxContainer = HBoxContainer.new() if bandeau else VBoxContainer.new()
-	boite.add_theme_constant_override("separation", 12 if bandeau else 10)
+	boite.add_theme_constant_override("separation", 12 if bandeau else 8)
 	panneau.add_child(boite)
 	boite.position = Vector2(10, 8 if bandeau else 12)
 	boite.scale = Vector2(echelle, echelle)

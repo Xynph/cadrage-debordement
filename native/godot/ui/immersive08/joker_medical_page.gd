@@ -225,7 +225,7 @@ static func _compteurs(page: Control, v: Dictionary) -> void:
 	for i in blocs.size():
 		var l: float = blocs[i][2]
 		var f := _fond(page, Rect2(x, 8, l, 104), Charte.PANNEAU, Charte.RAYON_CARTE, Color.TRANSPARENT, blocs[i][0])
-		_texte(f, 20, 34, blocs[i][1], 17, Charte.IVOIRE_2, 800, l - 30)
+		_texte(f, 24, 34, blocs[i][1], 17, Charte.IVOIRE_2, 800, l - 30)
 		match i:
 			0:
 				var dx := 20.0 + _ronds(f, 20, 72, int(k.utilises), int(k.max))
@@ -234,14 +234,14 @@ static func _compteurs(page: Control, v: Dictionary) -> void:
 			1:
 				var masse := _millions(v.masse)
 				var plein: bool = v.plafond != null and float(v.masse) > float(v.plafond)
-				_texte(f, 20, 85, masse, 36, ROUGE if plein else Charte.IVOIRE, 800, 130)
+				_texte(f, 24, 85, masse, 36, ROUGE if plein else Charte.IVOIRE, 800, 130)
 				_texte(f, 26 + Kit.largeur(masse, 36), 85, "/ %s M€" % _millions(v.plafond), 20, Charte.IVOIRE_2, 700, 170)
 			2:
 				var utilises := int(places.get("utilises", 0))
-				_texte(f, 20, 85, str(utilises), 36, ROUGE if utilises > int(places.get("max", 0)) else ORANGE, 800, 70)
+				_texte(f, 24, 85, str(utilises), 36, ROUGE if utilises > int(places.get("max", 0)) else ORANGE, 800, 70)
 				_texte(f, 26 + Kit.largeur(str(utilises), 36), 85, "/ %d" % int(places.get("max", 0)), 20, Charte.IVOIRE_2, 700, 80)
 			3:
-				_texte(f, 20, 85, _jour(limite), 36, Charte.IVOIRE, 800, 130)
+				_texte(f, 24, 85, _jour(limite), 36, Charte.IVOIRE, 800, 130)
 				_texte(f, 32 + Kit.largeur(_jour(limite), 36), 85, "J-%d" % reste if reste >= 0 else "CLOS", 20, ORANGE, 700, 100)
 		x += l + 12.0
 
@@ -254,7 +254,7 @@ static func _absents(page: Control, app: Control, v: Dictionary, liste: Array, b
 	var h_cases := 48.0 + cases * 86.0
 	var panneau := _fond(page, Rect2(0, 196, 560, 1030), Charte.PANNEAU, Charte.RAYON_PANNEAU, Color.TRANSPARENT, "JokerAbsents")
 	panneau.mouse_filter = Control.MOUSE_FILTER_PASS
-	_texte(panneau, 20, 36, "ABSENTS 3 MOIS ET PLUS", 18, Charte.IVOIRE_2, 800, 520)
+	_texte(panneau, 24, 36, "ABSENTS 3 MOIS ET PLUS", 18, Charte.IVOIRE_2, 800, 520)
 	var scroll := ScrollContainer.new()
 	scroll.name = "JokerAbsentsListe"
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -290,7 +290,7 @@ static func _absents(page: Control, app: Control, v: Dictionary, liste: Array, b
 		if not p.is_empty(): Notation.pastille_note(ligne, 478, 40, Notation.lettre_niveau(app.model, p, true), 44)
 		_texte(ligne, 544, 102, _jour(str(a.retour)), 24, ROUGE, 800, 124, HORIZONTAL_ALIGNMENT_RIGHT)
 	var y := 1030.0 - h_cases
-	_texte(panneau, 20, y + 28, "JOKERS ENGAGÉS", 18, Charte.IVOIRE_2, 800, 520)
+	_texte(panneau, 24, y + 28, "JOKERS ENGAGÉS", 18, Charte.IVOIRE_2, 800, 520)
 	var pris: Array = []
 	pris.append_array(ordinaires)
 	for i in places - ordinaires.size(): pris.append({})
@@ -300,13 +300,13 @@ static func _absents(page: Control, app: Control, v: Dictionary, liste: Array, b
 		var zone := Rect2(14, y + 44 + i * 86.0, 532, 76)
 		var carte := _fond(panneau, zone, Charte.PANNEAU_2, 10, Color(VERT, .35) if c.is_empty() else Color(BLEU, .6), "JokerCase_%d" % i)
 		if c.is_empty():
-			_fond(carte, Rect2(18, 16, 44, 44), Color.TRANSPARENT, 22, VERT)
+			_fond(carte, Rect2(16, 16, 44, 44), Color.TRANSPARENT, 22, VERT)
 			_texte(carte, 40, 48, "+", 30, VERT, 800, 44, HORIZONTAL_ALIGNMENT_CENTER)
 			_texte(carte, 80, 47, "Joker %d" % (i + 1), 24, Charte.IVOIRE, 700, 300)
 			continue
 		var fini: bool = c.get("termine") != null
-		_texte(carte, 18, 33, Kit.casse(str(c.get("nom", "—"))), 23, Charte.IVOIRE, 700, 330)
-		_texte(carte, 18, 62, "↔ " + Kit.casse(str(c.get("blesseNom", "—"))), 18, Charte.IVOIRE_2, 600, 330)
+		_texte(carte, 16, 33, Kit.casse(str(c.get("nom", "—"))), 23, Charte.IVOIRE, 700, 330)
+		_texte(carte, 16, 62, "↔ " + Kit.casse(str(c.get("blesseNom", "—"))), 18, Charte.IVOIRE_2, 600, 330)
 		var texte := "TERMINÉ" if fini else "→ " + _jour(str(c.fin))
 		_pilule(carte, 532 - _largeur_pilule(texte) - 14, 22, texte, Charte.IVOIRE_3 if fini else BLEU)
 		_zone(panneau, zone, _fiche.bind(app, str(c.playerId)), "JokerContrat_" + _cle(str(c.playerId)), str(c.get("nom", "")))

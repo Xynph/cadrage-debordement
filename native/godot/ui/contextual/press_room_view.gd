@@ -180,7 +180,7 @@ func _render_promise_banner(column: VBoxContainer) -> void:
 	if active.is_empty(): return
 	var row := HFlowContainer.new()
 	row.name = "PressPromiseBanner"
-	row.add_theme_constant_override("h_separation", 10)
+	row.add_theme_constant_override("h_separation", 8)
 	column.add_child(row)
 	row.add_child(S.label("TES PROMESSES PUBLIQUES", 12, S.GOLD))
 	for promise: Dictionary in active:

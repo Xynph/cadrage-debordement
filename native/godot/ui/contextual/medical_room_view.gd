@@ -171,7 +171,7 @@ func _draw() -> void:
 	S.full(ui)
 	add_child(ui)
 	var column := S.frame(ui, px(16))
-	column.add_theme_constant_override("separation", px(10))
+	column.add_theme_constant_override("separation", px(8))
 	_entete(column)
 	var content := S.G.h(px(14))
 	S.G.fill(content, true)
@@ -456,7 +456,7 @@ func _dossier(parent: Control) -> void:
 	shell.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	parent.add_child(shell)
 	var list := S.G.scroll(shell)
-	list.add_theme_constant_override("separation", px(10))
+	list.add_theme_constant_override("separation", px(8))
 	var player := _player()
 	if player.is_empty():
 		list.add_child(_pastille("●", "JOUEUR PARTI", Charte.PERTE, px(13)))
@@ -536,14 +536,14 @@ func _duel_reprise(list: VBoxContainer, player: Dictionary) -> void:
 	list.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	list.add_theme_constant_override("separation", px(12))
 	var person := HBoxContainer.new()
-	person.add_theme_constant_override("separation", px(14))
+	person.add_theme_constant_override("separation", px(12))
 	list.add_child(person)
 	var portrait := S.G.portrait(int(player.get("portraitIndex", 0)), px(132), player)
 	portrait.name = "MedicalPlayerPortrait"
 	portrait.set_meta("person_id", selected_id)
 	person.add_child(portrait)
 	var words := VBoxContainer.new()
-	words.add_theme_constant_override("separation", px(5))
+	words.add_theme_constant_override("separation", px(4))
 	words.alignment = BoxContainer.ALIGNMENT_CENTER
 	S.G.fill(words)
 	person.add_child(words)
@@ -553,7 +553,7 @@ func _duel_reprise(list: VBoxContainer, player: Dictionary) -> void:
 	if suivi != null: words.add_child(suivi)
 	var duel := HBoxContainer.new()
 	duel.name = "MedicalReturnDuel"
-	duel.add_theme_constant_override("separation", px(10))
+	duel.add_theme_constant_override("separation", px(8))
 	S.G.fill(duel, true)
 	list.add_child(duel)
 	var cond: Variant = player.get("condition")
@@ -594,7 +594,7 @@ func _carte_reprise(retour: Array, valeurs: Array) -> Button:
 	var marge := MarginContainer.new()
 	marge.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	S.full(marge)
-	for cote in ["left", "right", "top", "bottom"]: marge.add_theme_constant_override("margin_" + cote, px(14))
+	for cote in ["left", "right", "top", "bottom"]: marge.add_theme_constant_override("margin_" + cote, px(12))
 	b.add_child(marge)
 	var col := VBoxContainer.new()
 	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -666,7 +666,7 @@ func _option(nom_noeud: String, libelle: String, enjeux: Array, retenu: bool, ac
 	marge.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	S.full(marge)
 	for cote in ["left", "right"]: marge.add_theme_constant_override("margin_" + cote, px(12))
-	for cote in ["top", "bottom"]: marge.add_theme_constant_override("margin_" + cote, px(7))
+	for cote in ["top", "bottom"]: marge.add_theme_constant_override("margin_" + cote, px(8))
 	b.add_child(marge)
 	var col := S.G.v(px(5))
 	col.mouse_filter = Control.MOUSE_FILTER_IGNORE

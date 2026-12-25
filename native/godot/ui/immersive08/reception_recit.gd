@@ -40,7 +40,7 @@ static func bloc_mail(app: Control, mail: Variant, largeur: float, sujet: String
 	texte.name = "RecitPhrase"
 	texte.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	bulle.add_child(texte)
-	D.place(texte, Rect2(30, 6, largeur - 228 - 60, bulle_h - 12))
+	D.place(texte, Rect2(24, 6, largeur - 228 - 48, bulle_h - 12))
 	_souvenir(app, bloc, mail, recit, Rect2(0, y + bulle_h + 24, largeur, 200))
 	if not id.is_empty(): _fiche(app, bloc, recit, id, Rect2(0, y + bulle_h + 24 + 200 + 18, largeur, 92))
 	Recit.sans_infobulle(bloc)

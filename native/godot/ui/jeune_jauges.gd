@@ -128,8 +128,8 @@ static func pastille(texte: String, couleur: Color = Charte.IVOIRE_2, icone: Str
 	var cadre := PanelContainer.new()
 	# Voile opaque (couleur à 14 % sur la carte), comme VOILE_DORE / VOILE_VERT de la charte.
 	var style := Charte.sans_ombre(C.box(Charte.PANNEAU_2.lerp(couleur, .14) if fond else Color(Charte.PANNEAU_2, 0.0), Color.TRANSPARENT, Charte.RAYON_PETIT, 0))
-	style.content_margin_left = C.px(10); style.content_margin_right = C.px(10)
-	style.content_margin_top = C.px(3); style.content_margin_bottom = C.px(3)
+	style.content_margin_left = C.px(12); style.content_margin_right = C.px(12)
+	style.content_margin_top = C.px(2); style.content_margin_bottom = C.px(2)
 	cadre.add_theme_stylebox_override("panel", style)
 	_marque(cadre)
 	var ligne := C.h(6)

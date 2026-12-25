@@ -176,7 +176,7 @@ func _ready() -> void:
 	add_child(card)
 	_marge.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	card.add_child(_marge)
-	_pile.add_theme_constant_override("separation", 10)
+	_pile.add_theme_constant_override("separation", 8)
 	_pile.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_marge.add_child(_pile)
 	_pile.add_child(_tete())
@@ -219,13 +219,13 @@ func _tete() -> Control:
 	tete.add_child(vide)
 	var comptes := HBoxContainer.new()
 	comptes.name = "ContinueProgressCounts"
-	comptes.add_theme_constant_override("separation", 14)
+	comptes.add_theme_constant_override("separation", 12)
 	tete.add_child(comptes)
 	for compte: Array in [["ContinueProgressCountSessions", Charte.CONDITION, "Séance", "Séances"],
 		["ContinueProgressCountInjured", Charte.PERTE, "Blessé", "Blessés"],
 		["ContinueProgressCountMails", Charte.CONFIANCE, "Courrier", "Courriers"]]:
 		var h := HBoxContainer.new()
-		h.add_theme_constant_override("separation", 5)
+		h.add_theme_constant_override("separation", 4)
 		comptes.add_child(h)
 		var n := Label.new()
 		_style_label(n, "0", 28, compte[1], Charte.TITRE_EXTRA)
@@ -387,7 +387,7 @@ func _bouton_arret() -> Control:
 	var dedans := HBoxContainer.new()
 	dedans.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	dedans.alignment = BoxContainer.ALIGNMENT_CENTER
-	dedans.add_theme_constant_override("separation", 10)
+	dedans.add_theme_constant_override("separation", 8)
 	dedans.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	halt_button.add_child(dedans)
 	_halt_carre.custom_minimum_size = Vector2(13, 13)
@@ -436,7 +436,7 @@ func _croix(tete: HBoxContainer) -> void:
 func _fil() -> Control:
 	var corps := VBoxContainer.new()
 	corps.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	corps.add_theme_constant_override("separation", 10)
+	corps.add_theme_constant_override("separation", 8)
 	corps.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var tete := HBoxContainer.new()
 	tete.add_theme_constant_override("separation", 12)
@@ -1449,7 +1449,7 @@ func _repos_une(a: Dictionary) -> Control:
 	carte.clip_contents = true
 	carte.add_theme_stylebox_override("panel", Charte.sans_ombre(Charte.style_panneau(Charte.PANNEAU_2, 16, 0)))
 	var rangee := HBoxContainer.new()
-	rangee.add_theme_constant_override("separation", 18)
+	rangee.add_theme_constant_override("separation", 16)
 	rangee.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	carte.add_child(rangee)
 	var image := _image(actus.texture(str(a.get("image", ""))), TextureRect.STRETCH_KEEP_ASPECT_COVERED)
@@ -1567,12 +1567,12 @@ func _repos_ligne(e: Dictionary) -> Control:
 	var fond := StyleBoxFlat.new()
 	fond.bg_color = RIEN
 	fond.content_margin_left = 12
-	fond.content_margin_right = 14
+	fond.content_margin_right = 12
 	fond.content_margin_top = 4
 	fond.content_margin_bottom = 4
 	ligne.add_theme_stylebox_override("panel", fond)
 	var rangee := HBoxContainer.new()
-	rangee.add_theme_constant_override("separation", 14)
+	rangee.add_theme_constant_override("separation", 12)
 	rangee.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ligne.add_child(rangee)
 	var p := _parts(d)
@@ -1657,12 +1657,12 @@ func _ligne(e: Dictionary) -> Control:
 	fond.border_color = Charte.OR
 	fond.border_width_left = 3 if du_jour else 0
 	fond.content_margin_left = 12
-	fond.content_margin_right = 14
-	fond.content_margin_top = 5
-	fond.content_margin_bottom = 5
+	fond.content_margin_right = 12
+	fond.content_margin_top = 4
+	fond.content_margin_bottom = 4
 	ligne.add_theme_stylebox_override("panel", fond)
 	var rangee := HBoxContainer.new()
-	rangee.add_theme_constant_override("separation", 14)
+	rangee.add_theme_constant_override("separation", 12)
 	rangee.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ligne.add_child(rangee)
 	var h := str(c.get("heure", ""))

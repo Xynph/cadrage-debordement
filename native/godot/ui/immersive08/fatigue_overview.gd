@@ -183,7 +183,7 @@ static func build(app: Control, parent: Control, state: Dictionary) -> void:
 	elif display_rows.is_empty():
 		display_rows = overview(app.model, FILTERS[4], key, descending).rows
 		note = "Aucun profil « %s »" % selected
-	if not note.is_empty(): D.text(panel, 18, 87, note, 17, C.MUTED, 500, 2100).name = "FatigueEmpty" if data.rows.is_empty() else "FatigueReadingGuide"
+	if not note.is_empty(): D.text(panel, 16, 87, note, 17, C.MUTED, 500, 2100).name = "FatigueEmpty" if data.rows.is_empty() else "FatigueReadingGuide"
 	Pastilles.poser_a_droite(panel, Pastilles.info(regle, "i", "FatigueRuleInfo"), 2215, 14)
 	var header_height := C.reach(30)
 	var header_top := 95.0 if header_height <= 30 else 93.0

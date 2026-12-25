@@ -122,7 +122,7 @@ func _filtres() -> void:
 		recherche.placeholder_text = "Rechercher"
 		for etat: StyleBoxFlat in [champ, champ_actif]:
 			etat.content_margin_left = C.px(40)
-			etat.content_margin_right = C.px(14)
+			etat.content_margin_right = C.px(12)
 		l_rech = _largeur("Rechercher", 19) + 40.0 + 14.0 + 6.0
 		l_poste = maxf(_largeur("Poste : Tous", 19) + 2.0 * marge_champ + 44.0, libre - l_rech)
 	elif l_rech + l_poste > libre:

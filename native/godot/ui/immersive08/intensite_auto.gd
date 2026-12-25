@@ -284,7 +284,7 @@ static func build(app: Control, page: Control, state: Dictionary, squad: Array, 
 	var liste := D.panel(page, Rect2(4, 472, 1740, 738), "", "", "", "IntensiteListe")
 	var colonnes := [["JOUEUR", 66, 330, "nom"], ["POSTE", 404, 170, ""], ["FORME", 586, 150, "forme"], ["CHARGE", 748, 150, "charge"], ["FRAGILITÉ", 912, 140, "fragilite"], ["RISQUE", 1068, 170, "risque"], ["KINÉ", 1252, 160, ""], ["INTENSITÉ", 1428, 290, ""]]
 	for col: Array in colonnes: _entete(app, liste, col[1], 40, col[2], col[0], col[3], state)
-	D.line(liste, Vector2(18, 54), Vector2(1722, 54), Charte.FILET)
+	D.line(liste, Vector2(16, 54), Vector2(1724, 54), Charte.FILET)
 	var joueurs := squad.filter(func(p: Dictionary): return filtre < 0 or niveau_risque(app, p) == filtre)
 	_lignes(app, page, liste, Rect2(10, 60, 1720, 670), _trier(app, joueurs, str(state.get("intensite_tri", "risque"))), func(ligne: Control, p: Dictionary, h: float):
 		var m := h / 2.0

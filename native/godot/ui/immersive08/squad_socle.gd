@@ -97,8 +97,8 @@ func _refresh(_reveal: bool) -> void:
 ## Champ de la charte : pilule, contour fin, jamais d'ombre.
 static func _champ(fond: Color, bord: Color) -> StyleBoxFlat:
 	var style := _plat(fond, bord, 1, Charte.RAYON_PILULE)
-	style.content_margin_left = C.px(18)
-	style.content_margin_right = C.px(18)
+	style.content_margin_left = C.px(16)
+	style.content_margin_right = C.px(16)
 	return style
 
 static func _plat(fond: Color, bord: Color = Color.TRANSPARENT, epaisseur: int = 0, rayon: int = Charte.RAYON_PETIT) -> StyleBoxFlat:

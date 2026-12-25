@@ -45,7 +45,7 @@ static func bascule(app: Control) -> Control:
 	s.border_color = Charte.PANNEAU_3
 	s.set_border_width_all(1)
 	s.set_corner_radius_all(Charte.RAYON_PILULE)
-	s.set_content_margin_all(C.px(3))
+	s.set_content_margin_all(C.px(2))
 	cadre.add_theme_stylebox_override("panel", s)
 	cadre.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var rang := C.h(4)
@@ -120,10 +120,10 @@ static func panneau(app: Control, row: HBoxContainer, ctx: Dictionary, screen: V
 	s.border_color = Charte.OR
 	s.set_border_width_all(maxi(1, C.px(3)))
 	s.set_corner_radius_all(Charte.RAYON_PANNEAU)
-	s.content_margin_left = C.px(30)
-	s.content_margin_right = C.px(30)
-	s.content_margin_top = C.px(22)
-	s.content_margin_bottom = C.px(22)
+	s.content_margin_left = C.px(32)
+	s.content_margin_right = C.px(32)
+	s.content_margin_top = C.px(24)
+	s.content_margin_bottom = C.px(24)
 	cadre.add_theme_stylebox_override("panel", s)
 	cadre.custom_minimum_size.x = roundf(screen.x * .2375)
 	cadre.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -192,8 +192,8 @@ static func _liser(app: Control, champ: LineEdit) -> void:
 		f.border_color = Charte.OR if valide else Charte.PERTE
 		f.set_border_width_all(maxi(1, C.px(3 if look == "focus" else 2)))
 		f.set_corner_radius_all(Charte.RAYON_PETIT)
-		f.content_margin_left = C.px(20)
-		f.content_margin_right = C.px(20)
+		f.content_margin_left = C.px(24)
+		f.content_margin_right = C.px(24)
 		champ.add_theme_stylebox_override(look, f)
 
 static func _carte(app: Control, ctx: Dictionary) -> Control:
@@ -203,10 +203,10 @@ static func _carte(app: Control, ctx: Dictionary) -> Control:
 	var s := StyleBoxFlat.new()
 	s.bg_color = Charte.SELECTION
 	s.set_corner_radius_all(Charte.RAYON_PETIT)
-	s.content_margin_left = C.px(18)
-	s.content_margin_right = C.px(18)
-	s.content_margin_top = C.px(10)
-	s.content_margin_bottom = C.px(10)
+	s.content_margin_left = C.px(16)
+	s.content_margin_right = C.px(16)
+	s.content_margin_top = C.px(8)
+	s.content_margin_bottom = C.px(8)
 	carte.add_theme_stylebox_override("panel", s)
 	var rang := C.h(14)
 	carte.add_child(rang)

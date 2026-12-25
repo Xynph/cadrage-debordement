@@ -14,7 +14,7 @@ const Charte = preload("res://ui/charte.gd")
 const R = preload("res://ui/immersive08/reperes.gd")
 const Fenetre = preload("res://ui/immersive08/fenetre_visuelle.gd")
 
-const MARGE := 28.0                ## même retrait que le titre de la fenêtre ; les lignes (14 + 14) s'y alignent
+const MARGE := 24.0                ## même retrait que le titre de la fenêtre ; les lignes (12 + 12) s'y alignent
 const NOM_FENETRE := "BassinFenetre"
 const C_VISE := Charte.MORAL
 const C_CLUB := Charte.VERT_CLAIR
@@ -163,23 +163,23 @@ static func _prix_large(d: Dictionary) -> float:
 ## Mesures de la fenêtre (unités) : la largeur suit les textes (le prix reste près du nom), jamais plus que la toile.
 static func mesures(d: Dictionary) -> Dictionary:
 	var lp := _prix_large(d)
-	var colonne := 14.0 + large("Tout le pays", T_NOM) + 28.0 + lp + 14.0
+	var colonne := 12.0 + large("Tout le pays", T_NOM) + 24.0 + lp + 12.0
 	var long := ""
 	for b: Dictionary in d.bassins:
 		var t := str(b.nom)
 		if large(t, 30, 800) > large(long, 30, 800): long = t
-		colonne = maxf(colonne, 14.0 + large(t, T_NOM) + (12.0 + large("Notre bassin", T_ETIQUETTE) if str(b.id) == str(d.bassin) else 0.0) + 28.0 + lp + 14.0)
+		colonne = maxf(colonne, 12.0 + large(t, T_NOM) + (12.0 + large("Notre bassin", T_ETIQUETTE) if str(b.id) == str(d.bassin) else 0.0) + 24.0 + lp + 12.0)
 	var legende := 0.0
 	for t: String in [long, "Notre bassin", "Reste du pays"]: legende += 20.0 + large(t, T_ETIQUETTE, 600) + 4.0 + large("100 %", T_ETIQUETTE, 800) + 22.0
 	var l_enfants := maxf(large("ENFANTS DU PAYS", T_ETIQUETTE), large("100 %", 30, 800))
 	var l_prix := maxf(large("PAR SAISON", T_ETIQUETTE), large(V.euros(999000), 26, 800))
 	var tete := maxf(large("PROCHAINE GÉNÉRATION", T_ETIQUETTE), large(long, 30, 800)) + 40.0 + l_enfants + 48.0 + l_prix
-	var w := minf(maxf(2.0 * colonne + 12.0 + 28.0, maxf(legende, tete) + 2.0 * MARGE), V.LARGEUR - 80.0)
+	var w := minf(maxf(2.0 * colonne + 12.0 + 24.0, maxf(legende, tete) + 2.0 * MARGE), V.LARGEUR - 80.0)
 	var rangs := ceili(((d.bassins as Array).size() + 1) / 2.0)
-	var ha := 10.0 + fh(T_ETIQUETTE) + fh(30) + 8.0 + 14.0 + 10.0 + fh(T_ETIQUETTE) + 10.0 + 6.0 + fh(22) + 8.0
+	var ha := 10.0 + fh(T_ETIQUETTE) + fh(30) + 8.0 + 12.0 + 10.0 + fh(T_ETIQUETTE) + 10.0 + 6.0 + fh(22) + 8.0
 	var h_liste := fh(T_ETIQUETTE) + 4.0 + rangs * (h_ligne() + 4.0) + 10.0
 	var x_enfants := w - MARGE - l_prix - 48.0
-	return {"w": w, "wc": (w - 28.0 - 12.0) / 2.0, "lp": lp, "x_enfants": x_enfants, "l_tete": x_enfants - l_enfants - 40.0 - MARGE, "ha": ha, "h_liste": h_liste, "haut": H_TITRE + ha + 8.0 + h_liste + 14.0}
+	return {"w": w, "wc": (w - 24.0 - 12.0) / 2.0, "lp": lp, "x_enfants": x_enfants, "l_tete": x_enfants - l_enfants - 40.0 - MARGE, "ha": ha, "h_liste": h_liste, "haut": H_TITRE + ha + 8.0 + h_liste + 12.0}
 
 ## Ligne d'un bassin (ou « Tout le pays », id "") : nom, « Notre bassin » sur celui du club (vert du segment de la barre),
 ## prix par saison ; un clic choisit. Le choix en cours : ligne sélectionnée de la charte (fond SELECTION, repère crème,
@@ -202,11 +202,11 @@ static func ligne(st: Dictionary, parent: Control, zone: Rect2, id: String) -> B
 	var t := nom(d, id)
 	var notre := id == str(d.bassin)
 	var l_notre := 12.0 + large("Notre bassin", T_ETIQUETTE) if notre else 0.0
-	var place := w - 14.0 - float(st.lp) - 20.0 - l_notre - 14.0
+	var place := w - 12.0 - float(st.lp) - 20.0 - l_notre - 12.0
 	var l_nom := tenu(t, T_NOM, graisse, maxf(place, 1.0))   # nom plus long que la colonne (autres pays) : coupé proprement
-	mot(b, 14, base, t, T_NOM, Charte.IVOIRE, graisse, HORIZONTAL_ALIGNMENT_LEFT, "", maxf(place, 1.0))
-	if notre: mot(b, 14.0 + l_nom + 12.0, base, "Notre bassin", T_ETIQUETTE, C_CLUB, 700, HORIZONTAL_ALIGNMENT_LEFT, "BassinNotre")
-	mot(b, w - 14, base, prix_txt(d, id), T_PRIX, Charte.IVOIRE_2 if prix(d, id) == 0 else Charte.INTENSIF, 700, HORIZONTAL_ALIGNMENT_RIGHT, "BassinPrix")
+	mot(b, 12, base, t, T_NOM, Charte.IVOIRE, graisse, HORIZONTAL_ALIGNMENT_LEFT, "", maxf(place, 1.0))
+	if notre: mot(b, 12.0 + l_nom + 12.0, base, "Notre bassin", T_ETIQUETTE, C_CLUB, 700, HORIZONTAL_ALIGNMENT_LEFT, "BassinNotre")
+	mot(b, w - 12, base, prix_txt(d, id), T_PRIX, Charte.IVOIRE_2 if prix(d, id) == 0 else Charte.INTENSIF, 700, HORIZONTAL_ALIGNMENT_RIGHT, "BassinPrix")
 	_survol(st, b, id)
 	return b
 
@@ -223,12 +223,12 @@ static func liste(st: Dictionary, parent: Control, zone: Rect2) -> void:
 		var x := zone.position.x + col * (wc + 12.0)
 		var y := zone.position.y
 		if col * par_col >= ids.size(): break
-		mot(parent, x + wc - 14.0, y + fh(T_ETIQUETTE) * .76, "PAR SAISON", T_ETIQUETTE, Charte.IVOIRE_3, 700, HORIZONTAL_ALIGNMENT_RIGHT, "BassinEntete%d" % col)
+		mot(parent, x + wc - 12.0, y + fh(T_ETIQUETTE) * .76, "PAR SAISON", T_ETIQUETTE, Charte.IVOIRE_3, 700, HORIZONTAL_ALIGNMENT_RIGHT, "BassinEntete%d" % col)
 		y += fh(T_ETIQUETTE) + 4.0
 		for i in range(col * par_col, mini(ids.size(), (col + 1) * par_col)):
 			var id: String = ids[i]
 			if i > col * par_col and lointain(d, id) and not lointain(d, ids[i - 1]):
-				D.line(parent, Vector2(x + 14.0, y + 3.0), Vector2(x + wc - 14.0, y + 3.0), Charte.FILET).name = "BassinSeparateur"
+				D.line(parent, Vector2(x + 12.0, y + 3.0), Vector2(x + wc - 12.0, y + 3.0), Charte.FILET).name = "BassinSeparateur"
 				y += 10.0
 			ligne(st, parent, Rect2(x, y, wc, h), id)
 			y += h + 4.0

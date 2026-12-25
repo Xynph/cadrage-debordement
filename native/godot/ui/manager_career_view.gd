@@ -113,7 +113,7 @@ static func _confirm(app: Control, context: Dictionary, offer: Dictionary, refus
 	# Avec `refuser` : trois boutons ; « Refuser l'offre » au milieu, en rouge, distinct de « Rester sur le carnet ».
 	var trois := refuser.is_valid()
 	var lb := 300.0 if trois else 450.0
-	D.button(fond, Rect2(28, 430, lb, 62), "Annuler" if seul else "Rester sur le carnet", func():
+	D.button(fond, Rect2(24, 430, lb, 62), "Annuler" if seul else "Rester sur le carnet", func():
 		Fenetre.fermer(page, FENETRE_OFFRE), false, "", false, Color("176e49"), "CareerOfferAnnuler")
 	if trois:
 		var rouge := Color("e0605a")
@@ -166,8 +166,8 @@ static func _attente(app: Control, parent: Node, data: Dictionary) -> void:
 	# Une colonne au départ : la grille ne réclame jamais plus que la largeur de la colonne de gauche.
 	grille.columns = 1
 	grille.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	grille.add_theme_constant_override("h_separation", C.px(10))
-	grille.add_theme_constant_override("v_separation", C.px(10))
+	grille.add_theme_constant_override("h_separation", C.px(8))
+	grille.add_theme_constant_override("v_separation", C.px(8))
 	parent.add_child(grille)
 	for c: Dictionary in vitrine:
 		grille.add_child(_carte_club(app, c))
@@ -189,7 +189,7 @@ static func _carte_club(app: Control, c: Dictionary) -> Control:
 	cadre.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var marge := MarginContainer.new()
 	marge.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	for cote in ["left", "right", "top", "bottom"]: marge.add_theme_constant_override("margin_" + cote, C.px(10))
+	for cote in ["left", "right", "top", "bottom"]: marge.add_theme_constant_override("margin_" + cote, C.px(12))
 	cadre.add_child(marge)
 	var colonne := C.v(6)
 	colonne.mouse_filter = Control.MOUSE_FILTER_IGNORE

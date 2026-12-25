@@ -320,7 +320,7 @@ static func ouvrir(app: Control, joueur: Dictionary, ancre: Control) -> Control:
 	var visage := G.portrait(int(joueur.get("portraitIndex", 0)), C.px(56), joueur)
 	visage.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panneau.add_child(visage)
-	D.place(visage, Rect2(18, 16, 56, 56))
+	D.place(visage, Rect2(16, 16, 56, 56))
 	var nom := Kit.casse(str(joueur.get("name", "")), false)
 	var lien := Button.new()
 	lien.name = "SanteFiche"
@@ -366,9 +366,9 @@ static func detail(app: Control, id: String) -> void:
 static func _section(app: Control, panneau: Control, joueur: Dictionary, cle: String, y: float, largeur: float) -> float:
 	var id := str(joueur.get("id", ""))
 	if cle in ["rep", "fat"] and panneau.has_node("SanteRaisons"): return y
-	D.line(panneau, Vector2(18, y), Vector2(largeur - 18, y), Charte.FILET)
+	D.line(panneau, Vector2(16, y), Vector2(largeur - 16, y), Charte.FILET)
 	y += 12.0
-	var tete := pastille(panneau, 18, y + 4, cle, "SanteTitre_" + cle)
+	var tete := pastille(panneau, 16, y + 4, cle, "SanteTitre_" + cle)
 	var x := 18.0 + tete.size.x / C.density + 12.0
 	_texte(panneau, x, y + 22, mot(cle), 24, Charte.IVOIRE, largeur - x - 70, "SanteMot_" + cle, true)
 	# Blessure (commotion comprise) : la flèche ouvre la fenêtre détaillée (silhouette, retour, jauges).
@@ -425,7 +425,7 @@ static func _raisons(app: Control, parent: Control, joueur: Dictionary, y: float
 	parent.add_child(bloc)
 	if cles.is_empty(): return y
 	var l := (largeur - 36.0) / 4.0
-	D.place(bloc, Rect2(18, y, largeur - 36.0, 80))
+	D.place(bloc, Rect2(16, y, largeur - 32.0, 80))
 	var couleur: Color = ETATS[liste[0]][2]
 	for i in cles.size():
 		var raison: Array = RAISONS[cles[i]]
@@ -471,7 +471,7 @@ static func _commotion(app: Control, parent: Control, joueur: Dictionary, y: flo
 		barre.tooltip_text = "%d · %s · %s" % [i + 1, str(etapes[i].get("nom", "")), _jj_mm(str(etapes[i].get("debut", "")))]
 	y += 26.0
 	if etape >= 1 and etape <= etapes.size():
-		_texte(parent, 18, y + 26, "%d · %s" % [etape, str(etapes[etape - 1].get("nom", ""))], 24, Charte.INTENSIF, largeur - 36, "SanteEtapeCourante", true)
+		_texte(parent, 16, y + 26, "%d · %s" % [etape, str(etapes[etape - 1].get("nom", ""))], 24, Charte.INTENSIF, largeur - 32, "SanteEtapeCourante", true)
 		y += 38.0
 	var possible: Variant = prot.get("possible")
 	var faits: Array = [["RETOUR", _jj_mm(retour_blesse(app, joueur)), "SanteRetour"]]

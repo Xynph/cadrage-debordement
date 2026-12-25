@@ -77,7 +77,7 @@ static func bloc(page: Control, app: Control, player: Dictionary, zone: Rect2) -
 				var y := 112.0 + i * 50.0
 				_libelle(carte, 28, y, str(rangs[i][0]), 22, Charte.IVOIRE_2, 500, 262)
 				_libelle(carte, 300, y, str(rangs[i][1]), 22, Charte.IVOIRE, 600, l - 328).name = str(rangs[i][2])
-				if i < rangs.size() - 1: D.line(carte, Vector2(28, y + 18), Vector2(l - 28, y + 18), Color(Charte.FILET, 0.9))
+				if i < rangs.size() - 1: D.line(carte, Vector2(24, y + 18), Vector2(l - 24, y + 18), Color(Charte.FILET, 0.9))
 		"2":
 			var colonne := (l - 56.0) / float(rangs.size())
 			for i in rangs.size():

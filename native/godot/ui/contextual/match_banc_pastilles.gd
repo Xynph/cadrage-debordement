@@ -184,7 +184,7 @@ static func _pilule(couleur: Color, k: float) -> PanelContainer:
 	style.bg_color = Color(couleur, 0.4)
 	style.set_corner_radius_all(Charte.RAYON_PILULE)
 	style.content_margin_left = 4.0 * k
-	style.content_margin_right = 5.0 * k
+	style.content_margin_right = 6.0 * k
 	style.content_margin_top = 0.0
 	style.content_margin_bottom = 0.0
 	pilule.add_theme_stylebox_override("panel", style)
@@ -197,7 +197,7 @@ static func pastille_dispo(joueur: Dictionary, live: Dictionary = {}, k: float =
 	var pilule := _pilule(e.couleur, k)
 	pilule.name = "BancDispo"
 	var rangee := HBoxContainer.new()
-	rangee.add_theme_constant_override("separation", roundi(3.0 * k))
+	rangee.add_theme_constant_override("separation", roundi(2.0 * k))
 	rangee.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	rangee.add_child(_icone(str(e.icone), e.couleur, roundi(13.0 * k)))
 	rangee.add_child(_etiquette(ecrit, Charte.IVOIRE, k))
@@ -256,7 +256,7 @@ static func fraicheur(joueur: Dictionary, k: float = 1.0, largeur_jauge: float =
 	var rangee := HBoxContainer.new()
 	rangee.name = "BancFraicheur"
 	rangee.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	rangee.add_theme_constant_override("separation", roundi(3.0 * k))
+	rangee.add_theme_constant_override("separation", roundi(2.0 * k))
 	rangee.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var jauge := jauge_fraicheur(joueur, k, largeur_jauge * k)
 	var condition := int(jauge.get_meta("condition"))
@@ -303,7 +303,7 @@ static func marqueur_poste(niveau: int, k: float = 1.0, avec_mot: bool = true) -
 		racine = _pilule(couleur, k)
 		var rangee := HBoxContainer.new()
 		rangee.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		rangee.add_theme_constant_override("separation", roundi(3.0 * k))
+		rangee.add_theme_constant_override("separation", roundi(2.0 * k))
 		rangee.add_child(_icone(icone_poste(niveau), couleur, roundi(13.0 * k)))
 		if avec_mot: rangee.add_child(_etiquette(mot_poste(niveau), Charte.IVOIRE, k))
 		racine.add_child(rangee)

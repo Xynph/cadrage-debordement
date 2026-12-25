@@ -194,7 +194,7 @@ static func build(app: Control, page: Control, kind: String) -> void:
 		return
 	var hote := _hote(app, kind)
 	if hote == null:
-		D.text(cadre, 28, 60, "Cet écran n’est pas disponible pour le moment.", 22, Charte.IVOIRE_2, 600, 1200)
+		D.text(cadre, 24, 60, "Cet écran n’est pas disponible pour le moment.", 22, Charte.IVOIRE_2, 600, 1200)
 		return
 	var fenetre := hote.get_meta("fenetre") as AcceptDialog
 	var contenu: Array = hote.get_meta("contenu", [])
@@ -327,13 +327,13 @@ static func _dossier(app: Control, cadre: Control, titre: Label, courant: Dictio
 	var id := str(courant.get("id", ""))
 	var personne: Dictionary = Prospect.projected_person(app, source, id)
 	if personne.is_empty():
-		D.text(cadre, 28, 60, "Ce dossier n’est plus disponible.", 22, Charte.IVOIRE_2, 600, 1200)
+		D.text(cadre, 24, 60, "Ce dossier n’est plus disponible.", 22, Charte.IVOIRE_2, 600, 1200)
 		return
 	titre.text = ("Dossier · " + str(personne.get("name", ""))).to_upper()
 	var portrait: Control = G.portrait(0, C.px(96), personne)
 	portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	cadre.add_child(portrait)
-	D.place(portrait, Rect2(28, 24, 96, 96))
+	D.place(portrait, Rect2(24, 24, 96, 96))
 	var sur_le_marche: bool = not load("res://ui/immersive08/fiche_commune.gd").trouver(app, id, "market").is_empty()
 	var nom_texte := str(personne.get("name", "—"))
 	if sur_le_marche:

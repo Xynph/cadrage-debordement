@@ -168,7 +168,7 @@ class Carrieres extends VBoxContainer:
 	func _init(app: Control) -> void:
 		_app = app
 		name = "AccueilCarrieres"
-		add_theme_constant_override("separation", C.px(14))
+		add_theme_constant_override("separation", C.px(12))
 	func _ready() -> void:
 		_app.bridge.career_slots_changed.connect(_on_slots)
 		_app.bridge.command_failed.connect(_on_failure)

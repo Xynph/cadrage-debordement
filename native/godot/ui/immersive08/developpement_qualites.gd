@@ -47,7 +47,7 @@ static func _titre(parent: Control, x: float, texte: String, largeur: float) -> 
 
 ## Titre, bilan des tendances, puis Niveau (lettre et tendance) vers Potentiel.
 static func _entete(carte: Control, app: Control, player: Dictionary, e: Dictionary, donnees: Dictionary, crans: Dictionary) -> void:
-	_titre(carte, 20, "ENTRAÎNEMENT INDIVIDUEL", 380)
+	_titre(carte, 24, "ENTRAÎNEMENT INDIVIDUEL", 380)
 	if not crans.is_empty():
 		Tendances.bilan(carte, 412, 33, crans.values().map(func(q: Dictionary) -> int: return int(q.cran)))
 	var ouvrir := func(): _p()._vue(app, e, "niveau")
@@ -158,7 +158,7 @@ static func _lignes(carte: Control, largeur: float, y0: float, groupes: Array, v
 
 ## Courbe 12 mois en petit : légende (qualité, valeur, pastille) à gauche, tracé à droite.
 static func _courbe(carte: Control, app: Control, player: Dictionary, liste: Array, plages: Dictionary, crans: Dictionary, e: Dictionary) -> void:
-	_titre(carte, 20, "PROGRESSION · 12 MOIS", 400)
+	_titre(carte, 24, "PROGRESSION · 12 MOIS", 400)
 	_p()._pilule(carte, Rect2(520, 14, 140, 40), "Qualités", true, "ProgressionVue_qualites", func(): _p()._vue(app, e, "qualites"))
 	_p()._pilule(carte, Rect2(668, 14, 140, 40), "Niveau", false, "ProgressionVue_niveau", func(): _p()._vue(app, e, "niveau"))
 	var courbe := Trace.new()
@@ -175,7 +175,7 @@ static func _courbe(carte: Control, app: Control, player: Dictionary, liste: Arr
 		var cle := str(q.cle)
 		var ligne: Button = _p()._ligne_bouton(carte, Rect2(10, y, 324, 40), "ProgressionSuivie_" + cle, false, func(): _p()._basculer(app, e, cle), "%s · retirer de la courbe" % q.libelle)
 		ligne.accessibility_name = str(q.libelle)
-		D.rect(carte, Rect2(18, y + 13, 14, 14), teinte, 7)
+		D.rect(carte, Rect2(16, y + 13, 14, 14), teinte, 7)
 		var retrait := 0.0 if crans.is_empty() else 44.0
 		var large := 334.0 - 40 - retrait - (0.0 if courbe.sans_chiffres else 34.0)
 		var nom := D.text(carte, 40, y + 27, str(q.libelle), 19, Charte.IVOIRE, 500, large, HORIZONTAL_ALIGNMENT_LEFT, true)

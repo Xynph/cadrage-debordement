@@ -157,7 +157,7 @@ static func _tableau(page: Control, zone: Rect2, h: float, fixture: Dictionary, 
 		var icone := C.icon(str(v[1]), 28, v[2])
 		icone.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		ligne.add_child(icone)
-		D.place(icone, Rect2(26, (h - 2) / 2.0 - 14, 28, 28))
+		D.place(icone, Rect2(24, (h - 2) / 2.0 - 14, 28, 28))
 		var titre := D.text(ligne, 66, (h - 2) / 2.0 + 11, str(v[0]).to_upper(), 27, Charte.IVOIRE, 700, 166)
 		titre.add_theme_font_override("font", Charte.TITRE_FICHE)
 		titre.mouse_filter = Control.MOUSE_FILTER_IGNORE

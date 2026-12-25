@@ -94,7 +94,7 @@ static func build(app: Control, page: Control, kind: String) -> void:
 		return
 	var hote := _hote(app, kind)
 	if hote == null:
-		D.text(cadre, 28, 60, "Cet écran n’est pas disponible pour le moment.", 22, Charte.IVOIRE_2, 600, 1200)
+		D.text(cadre, 24, 60, "Cet écran n’est pas disponible pour le moment.", 22, Charte.IVOIRE_2, 600, 1200)
 		return
 	var fenetre := hote.get_meta("fenetre") as AcceptDialog
 	var zone := Control.new()
@@ -169,7 +169,7 @@ static func _revue(app: Control, cadre: Control) -> void:
 	var academie: Array = app.model.get("decisions", {}).get("development", {}).get("academy", [])
 	if not donnees.get("available", false):
 		app.management_ui.erase("academy_intake_draft")
-		D.text(cadre, 28, 60, "Aucune nouvelle génération à examiner pour le moment.", 22, Charte.IVOIRE_2, 600, 1400)
+		D.text(cadre, 24, 60, "Aucune nouvelle génération à examiner pour le moment.", 22, Charte.IVOIRE_2, 600, 1400)
 		return
 	var candidats: Array = donnees.get("players", [])
 	var generation := [donnees.get("season"), donnees.get("context", {}).get("club")]
@@ -188,11 +188,11 @@ static func _revue(app: Control, cadre: Control) -> void:
 	var crabos_maintenant := int(donnees.get("juniors", 0))
 	var plafond := int(donnees.get("juniorsCap", 35))
 	var capacite := int(donnees.get("capacity", 75))
-	var texte_effectif := D.text(cadre, 28, 52, "", 20, Charte.IVOIRE, 700, 1500)
+	var texte_effectif := D.text(cadre, 24, 52, "", 20, Charte.IVOIRE, 700, 1500)
 	texte_effectif.name = "AcademyIntakeCounter"
-	D.text(cadre, 28, 84, "Garde ceux que tu veux former. Les autres quittent le centre. Sans décision avant la première journée, le responsable de la formation choisira pour toi.", 17, Charte.IVOIRE_2, 500, 1500)
+	D.text(cadre, 24, 84, "Garde ceux que tu veux former. Les autres quittent le centre. Sans décision avant la première journée, le responsable de la formation choisira pour toi.", 17, Charte.IVOIRE_2, 500, 1500)
 	var envoi: Array = [Callable()]
-	var valider: Button = Kit.bouton_ivoire(cadre, Rect2(28, 112, 420, 46), "Valider le choix", func(): envoi[0].call(), "AcademyIntakeValider")
+	var valider: Button = Kit.bouton_ivoire(cadre, Rect2(24, 112, 428, 46), "Valider le choix", func(): envoi[0].call(), "AcademyIntakeValider")
 	var info_blocage := D.text(cadre, 470, 142, "", 17, Charte.D, 600, 1000)
 	var defilement := ScrollContainer.new()
 	defilement.name = "AcademyIntakeScroll"

@@ -170,7 +170,7 @@ static func remplir(app: Control, scene: Control) -> void:
 	_clubs(app, scene, gauche)
 	var droite := VBoxContainer.new()
 	droite.name = "ClubCreeApercu"
-	droite.add_theme_constant_override("separation", Identite._ri(.9))
+	droite.add_theme_constant_override("separation", Identite._ri(1))
 	Identite._poser(scene, droite, 64, 7, 53.5, 51.4)
 	_apercu(app, scene, droite)
 	_gabi(scene)
@@ -225,7 +225,7 @@ static func _bande(parent: Node, fond: Color, hauteur: float) -> HBoxContainer:
 	bande.custom_minimum_size.y = Identite._r(hauteur)
 	parent.add_child(bande)
 	var rang := HBoxContainer.new()
-	rang.add_theme_constant_override("separation", Identite._ri(.6))
+	rang.add_theme_constant_override("separation", Identite._ri(.5))
 	bande.add_child(rang)
 	return rang
 
@@ -259,14 +259,14 @@ static func _formulaire(app: Control, scene: Control, parent: VBoxContainer) -> 
 	var couleurs := _bande(col, Color.TRANSPARENT, 5.0)
 	_etiquette(couleurs, "Couleurs", 8.0)
 	var lignes := VBoxContainer.new()
-	lignes.add_theme_constant_override("separation", Identite._ri(.4))
+	lignes.add_theme_constant_override("separation", Identite._ri(.375))
 	lignes.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	couleurs.add_child(lignes)
 	var e := Cadre.etat(app)
 	for k: Array in [["color", "Première"], ["color2", "Seconde"]]:
 		var cle: String = k[0]
 		var rang := HBoxContainer.new()
-		rang.add_theme_constant_override("separation", Identite._ri(.3))
+		rang.add_theme_constant_override("separation", Identite._ri(.25))
 		lignes.add_child(rang)
 		var pastille := Panel.new()
 		pastille.custom_minimum_size = Vector2.ONE * Identite._r(1.1)
@@ -337,22 +337,22 @@ static func _clubs(app: Control, scene: Control, parent: VBoxContainer) -> void:
 	col.add_theme_constant_override("separation", 0)
 	cadre.add_child(col)
 	var tete := MarginContainer.new()
-	for cote in ["left", "right"]: tete.add_theme_constant_override("margin_" + cote, Identite._ri(1.2))
-	for cote in ["top", "bottom"]: tete.add_theme_constant_override("margin_" + cote, Identite._ri(.4))
+	for cote in ["left", "right"]: tete.add_theme_constant_override("margin_" + cote, Identite._ri(1))
+	for cote in ["top", "bottom"]: tete.add_theme_constant_override("margin_" + cote, Identite._ri(.375))
 	col.add_child(tete)
 	# Deux lignes : le titre et les pays, puis les divisions du pays.
 	var filtres := VBoxContainer.new()
-	filtres.add_theme_constant_override("separation", Identite._ri(.35))
+	filtres.add_theme_constant_override("separation", Identite._ri(.375))
 	tete.add_child(filtres)
 	var haut := HBoxContainer.new()
-	haut.add_theme_constant_override("separation", Identite._ri(.35))
+	haut.add_theme_constant_override("separation", Identite._ri(.375))
 	filtres.add_child(haut)
 	var titre := Identite._sur("Prend la place de")
 	titre.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	haut.add_child(titre)
 	var divisions := HBoxContainer.new()
 	divisions.name = "ClubCreeDivisions"
-	divisions.add_theme_constant_override("separation", Identite._ri(.35))
+	divisions.add_theme_constant_override("separation", Identite._ri(.375))
 	divisions.alignment = BoxContainer.ALIGNMENT_END
 	filtres.add_child(divisions)
 	var catalogue := Cadre.clubs(app)
@@ -481,7 +481,7 @@ static func _ligne(app: Control, scene: Control, club: Dictionary, index: int, c
 			rang.add_child(l)
 			continue
 		var pile := VBoxContainer.new()
-		pile.add_theme_constant_override("separation", Identite._ri(.2))
+		pile.add_theme_constant_override("separation", Identite._ri(.25))
 		pile.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		pile.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var p := Lignes._palier(club)
@@ -530,7 +530,7 @@ static func _puce(texte: String, drapeau: Texture2D = null) -> PanelContainer:
 	var p := PanelContainer.new()
 	p.add_theme_stylebox_override("panel", Identite._boite(Color(Charte.PANNEAU_2, .9), 99, Charte.FILET, 1, .8, .2))
 	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", Identite._ri(.4))
+	h.add_theme_constant_override("separation", Identite._ri(.375))
 	p.add_child(h)
 	if drapeau != null:
 		var r := Identite._icone_rect(drapeau, Identite._r(.9), "Drapeau")
@@ -561,7 +561,7 @@ static func _apercu(app: Control, scene: Control, droite: VBoxContainer) -> void
 	var sigle := str(e.sigle).strip_edges().to_upper()
 	_hero(droite, e, b, club, affiche)
 	var bloc := HBoxContainer.new()
-	bloc.add_theme_constant_override("separation", Identite._ri(.9))
+	bloc.add_theme_constant_override("separation", Identite._ri(1))
 	droite.add_child(bloc)
 	_maillots(app, scene, bloc, e, b)
 	_en_match(app, scene, bloc, b, club, affiche, sigle if not sigle.is_empty() else "XV")
@@ -578,7 +578,7 @@ static func _hero(droite: VBoxContainer, e: Dictionary, b: Dictionary, club: Dic
 	cadre.add_child(col)
 	var marge := MarginContainer.new()
 	for cote in ["left", "right"]: marge.add_theme_constant_override("margin_" + cote, Identite._ri(1.5))
-	for cote in ["top", "bottom"]: marge.add_theme_constant_override("margin_" + cote, Identite._ri(.8))
+	for cote in ["top", "bottom"]: marge.add_theme_constant_override("margin_" + cote, Identite._ri(.75))
 	col.add_child(marge)
 	var rang := HBoxContainer.new()
 	rang.add_theme_constant_override("separation", Identite._ri(1.5))
@@ -592,7 +592,7 @@ static func _hero(droite: VBoxContainer, e: Dictionary, b: Dictionary, club: Dic
 	ecu.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	rang.add_child(ecu)
 	var textes := VBoxContainer.new()
-	textes.add_theme_constant_override("separation", Identite._ri(.2))
+	textes.add_theme_constant_override("separation", Identite._ri(.25))
 	textes.alignment = BoxContainer.ALIGNMENT_CENTER
 	textes.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	rang.add_child(textes)
@@ -607,8 +607,8 @@ static func _hero(droite: VBoxContainer, e: Dictionary, b: Dictionary, club: Dic
 		textes.add_child(s)
 	var puces := HFlowContainer.new()
 	puces.name = "ClubCreePuces"
-	puces.add_theme_constant_override("h_separation", Identite._ri(.45))
-	puces.add_theme_constant_override("v_separation", Identite._ri(.35))
+	puces.add_theme_constant_override("h_separation", Identite._ri(.5))
+	puces.add_theme_constant_override("v_separation", Identite._ri(.375))
 	textes.add_child(puces)
 	var ville := str(e.ville).strip_edges()
 	var drapeau := str(club.get("country", "")).to_lower()
@@ -634,18 +634,18 @@ static func _maillots(app: Control, scene: Control, bloc: HBoxContainer, e: Dict
 	cadre.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bloc.add_child(cadre)
 	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", Identite._ri(.3))
+	col.add_theme_constant_override("separation", Identite._ri(.25))
 	cadre.add_child(col)
 	var titre := _bloc_titre(col, "Maillots")
 	if Cadre.ouvert("maillots"): titre.add_child(_lien("Modifier  →", func(): Cadre.ouvrir(app, scene, "maillots"), "ClubCreeVersMaillots"))
 	var rang := HBoxContainer.new()
 	rang.alignment = BoxContainer.ALIGNMENT_CENTER
-	rang.add_theme_constant_override("separation", Identite._ri(1.2))
+	rang.add_theme_constant_override("separation", Identite._ri(1))
 	col.add_child(rang)
 	var jeux := Cadre.maillots(e)
 	for j: Array in [["domicile", "Domicile"], ["exterieur", "Extérieur"]]:
 		var pile := VBoxContainer.new()
-		pile.add_theme_constant_override("separation", Identite._ri(.2))
+		pile.add_theme_constant_override("separation", Identite._ri(.25))
 		rang.add_child(pile)
 		var m := TextureRect.new()
 		m.name = "ClubCreeMaillot_" + str(j[0])
@@ -677,7 +677,7 @@ static func _en_match(app: Control, scene: Control, bloc: HBoxContainer, b: Dict
 	var carte := _carte("ClubCreeCarteMenu")
 	col.add_child(carte)
 	var ligne := HBoxContainer.new()
-	ligne.add_theme_constant_override("separation", Identite._ri(.7))
+	ligne.add_theme_constant_override("separation", Identite._ri(.75))
 	carte.add_child(ligne)
 	ligne.add_child(Blason.controle(b, Identite._r(2.4)))
 	var textes := VBoxContainer.new()
@@ -696,7 +696,7 @@ static func _en_match(app: Control, scene: Control, bloc: HBoxContainer, b: Dict
 	var score := _carte("ClubCreeScore")
 	col.add_child(score)
 	var ls := HBoxContainer.new()
-	ls.add_theme_constant_override("separation", Identite._ri(.55))
+	ls.add_theme_constant_override("separation", Identite._ri(.5))
 	score.add_child(ls)
 	ls.add_child(Blason.controle(b, Identite._r(1.9)))
 	ls.add_child(Identite._t(sigle, 1.3, Charte.CREME, Charte.TITRE_EXTRA))
@@ -713,7 +713,7 @@ static func _stade(droite: VBoxContainer, e: Dictionary, club: Dictionary) -> vo
 	cadre.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	droite.add_child(cadre)
 	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", Identite._ri(.4))
+	col.add_theme_constant_override("separation", Identite._ri(.375))
 	cadre.add_child(col)
 	var stade := str(e.stade).strip_edges()
 	var titre := _bloc_titre(col, stade if not stade.is_empty() else "Stade")
@@ -761,13 +761,13 @@ static func dessin_stade(c1: String, c2: String, nom: String, largeur: int) -> T
 static func _repris(app: Control, droite: VBoxContainer, b: Dictionary, club: Dictionary) -> void:
 	var rang := HBoxContainer.new()
 	rang.name = "ClubCreeRepris"
-	rang.add_theme_constant_override("separation", Identite._ri(.45))
+	rang.add_theme_constant_override("separation", Identite._ri(.5))
 	droite.add_child(rang)
 	var passage := PanelContainer.new()
 	passage.add_theme_stylebox_override("panel", Identite._boite(FOND_CELLULE, .7, Color.TRANSPARENT, 1, .6, .35))
 	rang.add_child(passage)
 	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", Identite._ri(.3))
+	h.add_theme_constant_override("separation", Identite._ri(.25))
 	passage.add_child(h)
 	if not club.is_empty():
 		h.add_child(_ecusson(app, club, Identite._ri(2.1)))

@@ -23,10 +23,10 @@ func _consignes() -> void:
 	var section := _panneau(_boite(C.PANEL, Color.TRANSPARENT, 15, 0, 0, true))
 	section.name = "TeamConsignes"
 	var style := section.get_theme_stylebox("panel") as StyleBoxFlat
-	style.content_margin_left = px(18)
-	style.content_margin_right = px(18)
+	style.content_margin_left = px(16)
+	style.content_margin_right = px(16)
 	style.content_margin_top = px(12)
-	style.content_margin_bottom = px(10)
+	style.content_margin_bottom = px(8)
 	_poser(section, 24, 96, large_gauche, 708)
 	var axes := Pilotage.axes(vue).filter(func(a: Variant) -> bool: return a is Dictionary)
 	# Zone de sécurité : tout tient dès 1280×720, elle ne défile pas.

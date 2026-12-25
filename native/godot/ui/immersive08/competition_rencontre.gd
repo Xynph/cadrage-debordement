@@ -486,7 +486,7 @@ func _face_a_face() -> void:
 		var milieu := pas / 2.0 + 7
 		var saison := SeasonLabel.label(d.get("saison"))
 		if saison.length() == 9: saison = saison.substr(2, 2) + "-" + saison.substr(7, 2)
-		_texte(ligne, 22, milieu, saison, 19, C.MUTED, 600, 62)
+		_texte(ligne, 24, milieu, saison, 19, C.MUTED, 600, 62)
 		var journee: Variant = d.get("journee")
 		var date := str(d.get("date", "")) if d.get("date") != null else ""
 		_texte(ligne, 90, milieu, "J%d" % int(journee) if journee != null else (date.substr(8, 2) + "/" + date.substr(5, 2) if date.length() >= 10 else "—"), 19, C.MUTED, 600, 48)
@@ -523,7 +523,7 @@ func _joueurs() -> void:
 		_vide(panneau, "—", "FixtureNoPlayer")
 		return
 	var chiffres: bool = camps.any(func(camp: Dictionary): return camp.get("source") == "statistiques")
-	_texte(panneau, largeur - 22, 42, "Saison" if chiffres else "XV probable", 18, C.MUTED, 600, 150, HORIZONTAL_ALIGNMENT_RIGHT)
+	_texte(panneau, largeur - 24, 42, "Saison" if chiffres else "XV probable", 18, C.MUTED, 600, 150, HORIZONTAL_ALIGNMENT_RIGHT)
 	var own_id := int(page.own.get("id", -1))
 	var y := 62.0
 	for cote in 2:
@@ -532,7 +532,7 @@ func _joueurs() -> void:
 		var places := 2 if C.dense() and (int(club.get("id", -1)) == own_id or (page._side(fixture, own_id) < 0 and cote == 1)) else 3
 		page._crest(panneau, club, Rect2(22, y + 2, 28, 28))
 		_texte(panneau, 58, y + 24, G.club_name(club).to_upper(), 19, C.MUTED, 800, largeur - 80)
-		_zone(panneau, Rect2(18, y, largeur - 36, 32), {"kind": "club", "id": str(club.get("id", ""))}, "FixturePlayersClub_%d" % cote, "Ouvrir le club · " + G.club_name(club))
+		_zone(panneau, Rect2(16, y, largeur - 32, 32), {"kind": "club", "id": str(club.get("id", ""))}, "FixturePlayersClub_%d" % cote, "Ouvrir le club · " + G.club_name(club))
 		y += 36
 		var liste: Array = camps[cote].get("joueurs", [])
 		var forme: Array = data.get("forme", [[], []])[cote]
@@ -569,7 +569,7 @@ func _joueur(panneau: Control, lu: Dictionary, notre: bool, y: float, pas: float
 	var visage := G.portrait(0, C.px(66), p)
 	visage.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ligne.add_child(visage)
-	D.place(visage, Rect2(20, (pas - 66) / 2.0, 66, 66))
+	D.place(visage, Rect2(24, (pas - 66) / 2.0, 66, 66))
 	_texte(ligne, 98, pas / 2.0 - 4, str(p.get("name", "")), 24, C.IVORY, 700, 300, HORIZONTAL_ALIGNMENT_LEFT, "FixturePlayerName")
 	var poste := str(lu.get("poste", ""))
 	_texte(ligne, 98, pas / 2.0 + 24, poste.left(1).to_upper() + poste.substr(1), 18, C.MUTED, 600, 300)

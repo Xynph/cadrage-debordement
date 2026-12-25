@@ -74,7 +74,7 @@ func _draw() -> void:
 	S.full(ui)
 	add_child(ui)
 	var column := S.frame(ui, px(16))
-	column.add_theme_constant_override("separation", px(10))
+	column.add_theme_constant_override("separation", px(8))
 	var sujet: Array = SUJETS.get(str(invitation.get("topic", "")), [])
 	# En-tête : écusson, le type d'entretien (Anton) et le sujet en titre court.
 	var head := S.G.h(px(14))
@@ -94,7 +94,7 @@ func _draw() -> void:
 	center.add_child(room_space)
 	var surface := S.panel(center, px(16))
 	surface.name = "ConversationPanel"
-	surface.add_theme_constant_override("separation", px(10))
+	surface.add_theme_constant_override("separation", px(8))
 	surface.get_parent().get_parent().custom_minimum_size.x = px(500)
 	# Au plus ~40 % de la largeur : la salle reste visible à gauche.
 	surface.get_parent().get_parent().size_flags_horizontal = Control.SIZE_SHRINK_END

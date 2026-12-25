@@ -357,13 +357,13 @@ static func _ordre(parent: Control, app: Control, v: Dictionary, zone: Rect2) ->
 	fond.name = "CapitainesOrdre"
 	fond.mouse_filter = Control.MOUSE_FILTER_PASS
 	var w := zone.size.x
-	D.text(fond, 28, 50, "CAPITAINES", 32, Charte.IVOIRE, 800, 400).add_theme_font_override("font", Charte.TITRE_FICHE)
+	D.text(fond, 24, 50, "CAPITAINES", 32, Charte.IVOIRE, 800, 400).add_theme_font_override("font", Charte.TITRE_FICHE)
 	var y := 76.0
 	y = _titulaire(fond, app, v, "capitaine", "Capitaine", Rect2(16, y, w - 32, 112)) + 10.0
 	y = _titulaire(fond, app, v, "vice", "Vice-capitaine", Rect2(16, y, w - 32, 112))
 	y = _jauge(fond, app, v, Rect2(16, y + 6, w - 32, 78)) + 12.0
 	var suppleants: Array = v.get("suppleants", [])
-	D.text(fond, 28, y + 24, "SUPPLÉANTS", 22, Charte.IVOIRE_3, 700, 200)
+	D.text(fond, 24, y + 24, "SUPPLÉANTS", 22, Charte.IVOIRE_3, 700, 200)
 	D.text(fond, 28 + _mesure("SUPPLÉANTS", 22) + 30.0, y + 24, "%d / %d" % [suppleants.size(), int(v.get("maxSuppleants", 8))], 22, Charte.IVOIRE_2, 700, 120).name = "CapitainesCompte"
 	if not suppleants.is_empty(): D.text(fond, w - 16 - COTE_BOUTON - 24.0, y + 24, "LEADERSHIP", 21, Charte.IVOIRE_3, 700, 200, HORIZONTAL_ALIGNMENT_RIGHT)
 	y += 40.0

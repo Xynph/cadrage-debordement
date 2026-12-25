@@ -110,10 +110,10 @@ static func _habiller_charte(racine: Node) -> void:
 				style.border_color = Charte.OR if etat == "focus" else Charte.FILET
 				style.set_border_width_all(2 if etat == "focus" else 1)
 				if etat == "focus": style.set_expand_margin_all(2)
-				style.content_margin_left = 14
-				style.content_margin_right = 14
-				style.content_margin_top = 5
-				style.content_margin_bottom = 5
+				style.content_margin_left = 12
+				style.content_margin_right = 12
+				style.content_margin_top = 4
+				style.content_margin_bottom = 4
 				(noeud as Control).add_theme_stylebox_override(etat, style)
 			for cle in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: (noeud as Control).add_theme_color_override(cle, Charte.IVOIRE)
 			(noeud as Control).add_theme_color_override("font_disabled_color", Charte.IVOIRE_3)

@@ -41,7 +41,7 @@ static func badge(text: String, role: String, description: String, width: int = 
  panel.tooltip_text = description
  panel.accessibility_name = description
  var style := T.box(colors.fill, 3, colors.border)
- style.content_margin_left = 3; style.content_margin_right = 3
+ style.content_margin_left = 4; style.content_margin_right = 4
  style.content_margin_top = 1; style.content_margin_bottom = 1
  panel.add_theme_stylebox_override("panel", style)
  var label := Label.new()
@@ -73,7 +73,7 @@ static func outcome_badge(value: Variant, width: int = 20) -> PanelContainer:
 static func recent_form(values: Variant, limit: int = 6) -> HBoxContainer:
  var row := HBoxContainer.new()
  row.name = "RecentForm"
- row.add_theme_constant_override("separation", 3)
+ row.add_theme_constant_override("separation", 2)
  row.tooltip_text = "Résultats de championnat conservés · du plus ancien au plus récent"
  var recent: Array = values.slice(maxi(0, values.size() - maxi(0, limit))) if values is Array else []
  if recent.is_empty():
@@ -88,7 +88,7 @@ static func legend(compact: bool = true) -> HBoxContainer:
  row.add_theme_constant_override("separation", 8)
  for code in ["V", "N", "D"]:
   var item := HBoxContainer.new()
-  item.add_theme_constant_override("separation", 3)
+  item.add_theme_constant_override("separation", 2)
   item.add_child(outcome_badge(code, 18))
   var label := Label.new()
   label.text = str(RESULTS[code].label if compact else RESULTS[code].plural)

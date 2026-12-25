@@ -8,8 +8,8 @@ var _paper := StyleBoxFlat.new()
 func _ready() -> void:
 	name = "GuideSpeechBalloon"
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_theme_constant_override("margin_left", 15)
-	add_theme_constant_override("margin_right", 30)
+	add_theme_constant_override("margin_left", 16)
+	add_theme_constant_override("margin_right", 32)
 	add_theme_constant_override("margin_top", 12)
 	add_theme_constant_override("margin_bottom", 12)
 	_paper.bg_color = PAPER

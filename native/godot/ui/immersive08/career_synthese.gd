@@ -28,7 +28,7 @@ const ENTETE := 62.0
 const HAUT := 88.0
 ## Largeurs des trois colonnes (fiche, centre, droite) et écart.
 const COTE := 520.0
-const ECART := 20.0
+const ECART := 16.0
 
 ## Couleur franche par donnée (palette commune), toujours avec un chiffre ou un mot.
 const OCCUPEES := Charte.MORAL
@@ -238,7 +238,7 @@ static func _mandats(app: Control, canvas: Control, data: Dictionary, zone: Rect
 	var moves: Array = data.get("history", [])
 	if moves.is_empty():
 		R.pastille(p, 250, 40, "Premier mandat", Charte.INTENSIF, "", "CareerPremierMandat")
-	_lien(p, zone.size.x - 20, 13, "Archives →", _vers(app, "details", "CareerTab_details"), "CareerOpenHistoryLien")
+	_lien(p, zone.size.x - 24, 13, "Archives →", _vers(app, "details", "CareerTab_details"), "CareerOpenHistoryLien")
 	for col: Array in [["CLUB", 34], ["SAISONS", 454], ["BILAN", 682], ["RANG", 896], ["OBJECTIF", 978]]:
 		_texte(p, col[1], 90, col[0], 19, Charte.IVOIRE_3, 130, 700, false)
 	var lignes := _liste(p, Rect2(14, 104, zone.size.x - 28, 208), "CareerMandat")
@@ -287,7 +287,7 @@ static func _mandats(app: Control, canvas: Control, data: Dictionary, zone: Rect
 		var vide := Pointilles.new()
 		vide.name = "CareerMandatVide"
 		lignes.add_child(vide)
-		D.place(vide, Rect2(18, 126, 62, 62))
+		D.place(vide, Rect2(16, 126, 62, 62))
 		for barre: Array in [[100, 220], [440, 150], [668, 190], [964, 140]]:
 			D.rect(lignes, Rect2(barre[0], 152, barre[1], 10), Color(Charte.IVOIRE, .08), Charte.RAYON_PILULE).mouse_filter = Control.MOUSE_FILTER_IGNORE
 		return
@@ -309,7 +309,7 @@ static func _ligne_mandat(ligne: Control, club: Dictionary, nom: String, divisio
 		var ecusson := G.crest(club, C.px(60))
 		ecusson.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		ligne.add_child(ecusson)
-		D.place(ecusson, Rect2(18, 18, 60, 66))
+		D.place(ecusson, Rect2(16, 16, 60, 66))
 	var titre := _texte(ligne, 96, 50, nom, 30, Charte.IVOIRE, 340, 700, false)
 	D.fit_title(titre, 340, 38, 1, 20)
 	# Corps relevé au plancher (1280 × 720) : la division, plus large, passe sous la pastille des saisons au lieu de la frôler.
@@ -413,8 +413,8 @@ static func _palmares(app: Control, canvas: Control, data: Dictionary, zone: Rec
 ## Une ligne par saison (mène à l'onglet Plan, sur cette saison).
 static func _plan(app: Control, canvas: Control, data: Dictionary, zone: Rect2) -> void:
 	var p := _panneau(canvas, zone, "Plan sur trois saisons", "tactic", "CareerPlanSummary")
-	_lien(p, zone.size.x - 20, 13, "Poste par poste →", _vers(app, "plan", "CareerTab_plan"), "CareerOpenPlan")
-	for col: Array in [["SAISON", 34], ["POSTES", 254], ["MASSE", 640], ["CONNUES", 820], ["FRAGILES", 962]]:
+	_lien(p, zone.size.x - 24, 13, "Poste par poste →", _vers(app, "plan", "CareerTab_plan"), "CareerOpenPlan")
+	for col: Array in [["SAISON", 38], ["POSTES", 254], ["MASSE", 640], ["CONNUES", 820], ["FRAGILES", 962]]:
 		_texte(p, col[1], 90, col[0], 19, Charte.IVOIRE_3, 160, 700, false)
 	var plans: Array = data.get("plan", [])
 	var lw := zone.size.x - 28
@@ -433,7 +433,7 @@ static func _plan(app: Control, canvas: Control, data: Dictionary, zone: Rect2) 
 			app.management_ui[PLAN_KEY] = index
 			U.select(app, KEY, "plan", "CareerTab_plan"), "CareerYear" + annee, aide)
 		var base := h / 2.0 + 10.0
-		_chiffre(ligne, 20, base, G.season_label(entry.year), 30, Charte.IVOIRE, 215)
+		_chiffre(ligne, 24, base, G.season_label(entry.year), 30, Charte.IVOIRE, 215)
 		_chiffre(ligne, 240, base + 1, "%d / 15" % covered, 32, couleur, 112)
 		_barre(ligne, Rect2(366, h / 2.0 - 6, 240, 10), covered / 15.0, couleur)
 		_chiffre(ligne, 626, base, U.amount(entry.get("payroll")), 30, Charte.IVOIRE, 170)
@@ -471,7 +471,7 @@ static func _interet(app: Control, canvas: Control, data: Dictionary, zone: Rect
 		if i >= clubs.size():
 			var vide := Pointilles.new()
 			lignes.add_child(vide)
-			D.place(vide, Rect2(18, i * 84 + 12, 52, 58))
+			D.place(vide, Rect2(16, i * 84 + 12, 52, 58))
 			D.rect(lignes, Rect2(90, i * 84 + 36, 220, 10), Color(Charte.IVOIRE, .08), Charte.RAYON_PILULE).mouse_filter = Control.MOUSE_FILTER_IGNORE
 			continue
 		var id := int(clubs[i].get("clubId", -1))
@@ -484,7 +484,7 @@ static func _interet(app: Control, canvas: Control, data: Dictionary, zone: Rect
 			var ecusson := G.crest(club, C.px(52))
 			ecusson.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			ligne.add_child(ecusson)
-			D.place(ecusson, Rect2(18, 12, 52, 58))
+			D.place(ecusson, Rect2(16, 12, 52, 58))
 		D.fit_title(_texte(ligne, 90, 38, nom, 28, Charte.IVOIRE, lw - 104, 700, false), lw - 104, 36, 1, 19)
 		_texte(ligne, 90, 70, Views.competition_name(str(clubs[i].get("leagueId", "")), app.model), 20, Charte.IVOIRE_2, lw - 104, 500)
 	_filet(p, 392, zone.size.x)
@@ -548,7 +548,7 @@ static func _recrutement(app: Control, canvas: Control, data: Dictionary, zone: 
 		var ligne := _ligne(app, p, Rect2(14, 178 + i * h, lw, h - 2), i + 1, _vers(app, "details", "CareerTab_details"), "CareerMetricLien" + str(i + 1), "%s %s" % [rang[0], rang[1]])
 		var nul := str(rang[1]) == "0"
 		D.rect(ligne, Rect2(12, h / 2.0 - 25, 48, 48), Color(rang[2], .15), 10).mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_icone(ligne, Rect2(22, h / 2.0 - 15, 28, 28), rang[3], rang[2])
+		_icone(ligne, Rect2(24, h / 2.0 - 15, 28, 28), rang[3], rang[2])
 		_texte(ligne, 78, h / 2.0 + 10, rang[0], 28, Charte.IVOIRE, 290, 700, false)
 		var n := _chiffre(ligne, lw - 130, h / 2.0 + 13, rang[1], 38, Charte.IVOIRE_3 if nul else rang[2], 118)
 		n.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -594,7 +594,7 @@ static func _barre(parent: Node, zone: Rect2, part: float, couleur: Color) -> vo
 ## Panneau de l'Effectif : fond PANNEAU, pictogramme et titre Anton.
 static func _panneau(parent: Control, zone: Rect2, titre: String, icone_id: String, id: String) -> Panel:
 	var p := D.panel(parent, zone, "", "", "", id)
-	_icone(p, Rect2(20, (ENTETE - 26) / 2.0, 26, 26), icone_id, Charte.IVOIRE_2)
+	_icone(p, Rect2(24, (ENTETE - 26) / 2.0, 26, 26), icone_id, Charte.IVOIRE_2)
 	var t := D.text(p, 58, ENTETE / 2.0 + 12, titre.to_upper(), 30, Charte.IVOIRE, 700, minf(zone.size.x - 220, 420))
 	t.add_theme_font_override("font", Charte.TITRE_FICHE)
 	t.mouse_filter = Control.MOUSE_FILTER_IGNORE

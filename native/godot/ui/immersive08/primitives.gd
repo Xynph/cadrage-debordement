@@ -48,11 +48,11 @@ static func panel(parent: Node, rectangle: Rect2, title: String = "", icon_id: S
 		if not icon_id.is_empty():
 			var symbol := C.icon(icon_id, 24, C.GOLD)
 			control.add_child(symbol)
-			place(symbol, Rect2(19,17,24,24))
-		var heading := text(control, 55 if not icon_id.is_empty() else 20, 39, title.to_upper(), 26, C.IVORY, 700, rectangle.size.x-90)
+			place(symbol, Rect2(24,17,24,24))
+		var heading := text(control, 60 if not icon_id.is_empty() else 24, 39, title.to_upper(), 26, C.IVORY, 700, rectangle.size.x-96)
 		heading.name = "CardTitle"
-		line(control, Vector2(18,56), Vector2(rectangle.size.x-18,56), Color(C.LINE,.7))
-		if not badge.is_empty(): text(control, rectangle.size.x-20, 38, badge, 18, C.MUTED, 500, 200, HORIZONTAL_ALIGNMENT_RIGHT)
+		line(control, Vector2(16,56), Vector2(rectangle.size.x-16,56), Color(C.LINE,.7))
+		if not badge.is_empty(): text(control, rectangle.size.x-24, 38, badge, 18, C.MUTED, 500, 200, HORIZONTAL_ALIGNMENT_RIGHT)
 	return control
 
 static func rect(parent: Node, rectangle: Rect2, color: Color, radius: int = 0, border: Color = Color.TRANSPARENT) -> Panel:
@@ -187,8 +187,8 @@ static func button(parent: Node, rectangle: Rect2, caption: String, callback: Ca
 	for state in ["normal","hover","pressed","disabled","focus"]:
 		var style := control.get_theme_stylebox(state) as StyleBoxFlat
 		if style == null: continue
-		style.content_margin_left = C.px(18)
-		style.content_margin_right = C.px(18)
+		style.content_margin_left = C.px(16)
+		style.content_margin_right = C.px(16)
 	if not icon_id.is_empty():
 		control.icon = C.icon_texture(icon_id,C.Charte.PANNEAU if primary else C.MUTED)
 		control.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -219,8 +219,8 @@ static func tab_state(control: Button, dimensions: Vector2, selected: bool, icon
 		"pressed": C.IVORY if selected else C.SELECTED, "hover_pressed": C.IVORY if selected else C.SELECTED}
 	for state_name: String in states:
 		var style := C.box(states[state_name], Color.TRANSPARENT, C.Charte.RAYON_PILULE, 18)
-		style.content_margin_top = C.px(7)
-		style.content_margin_bottom = C.px(7)
+		style.content_margin_top = C.px(6)
+		style.content_margin_bottom = C.px(6)
 		control.add_theme_stylebox_override(state_name, style)
 	for key in ["font_color", "font_focus_color"]: control.add_theme_color_override(key, C.Charte.PANNEAU if selected else C.MUTED)
 	for key in ["font_hover_color", "font_pressed_color", "font_hover_pressed_color"]: control.add_theme_color_override(key, C.Charte.PANNEAU if selected else C.IVORY)

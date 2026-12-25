@@ -272,8 +272,8 @@ static func _pilule(page: Control, zone: Rect2, texte: String, choisi: bool, act
 		style.anti_aliasing = true
 		style.border_color = Charte.OR
 		if etat == "focus": style.set_border_width_all(2)
-		style.content_margin_left = C.px(14)
-		style.content_margin_right = C.px(14)
+		style.content_margin_left = C.px(12)
+		style.content_margin_right = C.px(12)
 		b.add_theme_stylebox_override(etat, style)
 	for cle in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
 		b.add_theme_color_override(cle, Charte.PANNEAU if choisi else Charte.IVOIRE_2)
@@ -669,8 +669,8 @@ static func _historique(page: Control, ctx: Dictionary) -> float:
 	sc.border_color = Color(ENCRE, 0.32)
 	sc.set_border_width_all(maxi(1, C.px(2)))
 	sc.set_corner_radius_all(Charte.RAYON_PILULE)
-	sc.content_margin_left = C.px(22)
-	sc.content_margin_right = C.px(14)
+	sc.content_margin_left = C.px(24)
+	sc.content_margin_right = C.px(12)
 	var sf := sc.duplicate() as StyleBoxFlat
 	sf.border_color = ENCRE
 	champ.add_theme_stylebox_override("normal", sc)
@@ -1299,8 +1299,8 @@ static func _ouvrir_journaliste(ctx: Dictionary, jn: Dictionary) -> void:
 		var ry := ay + k * 74.0
 		var carte := D.rect(fond, Rect2(36, ry, lw - 72, 64), Charte.PANNEAU_3, Charte.RAYON_CARTE)
 		carte.name = "JournalisteArticle%d" % k
-		_t(carte, 20, 8, 700, str(a.titre), _police_titre(700), 22, Charte.IVOIRE, HORIZONTAL_ALIGNMENT_LEFT, 1, 1.15)
-		_t(carte, 20, 36, 700, ("%s · %s" % [str(a.rubrique), str(a.date_courte)]).to_upper(), C.BOLD, 15, Charte.IVOIRE_2, HORIZONTAL_ALIGNMENT_LEFT, 1, 1.2)
+		_t(carte, 24, 8, 700, str(a.titre), _police_titre(700), 22, Charte.IVOIRE, HORIZONTAL_ALIGNMENT_LEFT, 1, 1.15)
+		_t(carte, 24, 36, 700, ("%s · %s" % [str(a.rubrique), str(a.date_courte)]).to_upper(), C.BOLD, 15, Charte.IVOIRE_2, HORIZONTAL_ALIGNMENT_LEFT, 1, 1.2)
 		var cible := a
 		var lecture := siens
 		var ouvrir := func(): _article(ctx, cible, lecture)

@@ -228,7 +228,7 @@ static func euros(n: Variant) -> String:
 ## Panneau de l'Effectif : fond PANNEAU, titre Anton avec pictogramme, flèche vers un écran ou un onglet à droite.
 static func panneau(parent: Control, zone: Rect2, titre: String, icone_id: String, id: String, fleche: Callable = Callable(), compte: String = "", couleur_compte: Color = Charte.IVOIRE) -> Panel:
 	var p := D.panel(parent, zone, "", "", "", id)
-	icone(p, Rect2(20, (ENTETE - 26) / 2.0, 26, 26), icone_id, Charte.IVOIRE_2)
+	icone(p, Rect2(24, (ENTETE - 26) / 2.0, 26, 26), icone_id, Charte.IVOIRE_2)
 	var t := D.text(p, 58, ENTETE / 2.0 + 12, titre.to_upper(), 30, Charte.IVOIRE, 700, zone.size.x - 200)
 	t.add_theme_font_override("font", Charte.TITRE_FICHE)
 	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -236,7 +236,7 @@ static func panneau(parent: Control, zone: Rect2, titre: String, icone_id: Strin
 		chiffre(p, 58 + R.largeur(titre.to_upper(), 30) + 18, ENTETE / 2.0 + 13, compte, 30, couleur_compte, 160)
 	if fleche.is_valid():
 		var b := zone_cliquable(p, Rect2(zone.size.x - 76, 11, 58, ENTETE - 22), fleche, id + "Fleche", titre)
-		icone(b, Rect2(18, (ENTETE - 22 - 22) / 2.0, 22, 22), "arrow", Charte.IVOIRE)
+		icone(b, Rect2(16, (ENTETE - 22 - 22) / 2.0, 22, 22), "arrow", Charte.IVOIRE)
 	return p
 
 ## Bouton plat couvrant `zone` : voile clair au survol, main, focus.
@@ -454,7 +454,7 @@ static func liste(ctx: Dictionary, zone: Rect2, haut_filtres: float, colonnes: A
 		var vide := Control.new()
 		vide.custom_minimum_size = Vector2(C.px(zone.size.x - 14), C.px(80))
 		lignes.add_child(vide)
-		chiffre(vide, 20, 56, "0", 40, Charte.IVOIRE_3, 200)
+		chiffre(vide, 24, 56, "0", 40, Charte.IVOIRE_3, 200)
 	return table
 
 static func restaurer_defilement(defile: ScrollContainer, position: int) -> void:
@@ -474,7 +474,7 @@ static func _groupe(lignes: VBoxContainer, largeur: float, titre: String, n: int
 	g.custom_minimum_size = Vector2(C.px(largeur), C.px(40))
 	lignes.add_child(g)
 	D.rect(g, Rect2(0, 10, 6, 24), couleur, 3)
-	var t := D.text(g, 18, 32, titre.to_upper(), 22, Charte.IVOIRE, 800, 600)
+	var t := D.text(g, 16, 32, titre.to_upper(), 22, Charte.IVOIRE, 800, 600)
 	t.add_theme_font_override("font", Charte.TITRE_EXTRA)
 	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	chiffre(g, 18 + R.largeur(titre.to_upper(), 22, 800) + 12, 32, str(n), 22, couleur, 80)

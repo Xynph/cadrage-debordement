@@ -224,7 +224,7 @@ static func _fenetre(page: Control, data: Dictionary, date: String, rang: int, a
 		var ic := C.icon(m[2], 24, Charte.ENCRE if ouvert else m[1])
 		ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		onglet.add_child(ic)
-		D.place(ic, Rect2(20, 14, 24, 24))
+		D.place(ic, Rect2(24, 14, 24, 24))
 		D.text(onglet, 54, 35, mot, 22, Charte.ENCRE if ouvert else Charte.IVOIRE, 800, largeur - 60).mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var choix := f
 		Pieces.rendre_cliquable(onglet, Vector2(largeur, 52), func():
@@ -233,7 +233,7 @@ static func _fenetre(page: Control, data: Dictionary, date: String, rang: int, a
 		x += largeur + 12
 	# Liste de la famille (gauche), façon Effectif : une ligne par séance, rayures, fatigue et risque en chiffres
 	# colorés ; clic = la séance remplace celle du jour, tout de suite.
-	var liste := D.rect(fond, Rect2(30, 378, 760, 700), Color(Charte.PANNEAU_3, .45), Charte.RAYON_CARTE)
+	var liste := D.rect(fond, Rect2(24, 378, 772, 700), Color(Charte.PANNEAU_3, .45), Charte.RAYON_CARTE)
 	liste.name = "TrainingSessionList"
 	var couleur_f: Color = Mois.FAMILLES[famille][1]
 	var entete := D.rect(liste, Rect2(0, 0, 760, 44), Charte.BANDEAU_ENTETE, Charte.RAYON_CARTE)
@@ -261,7 +261,7 @@ static func _fenetre(page: Control, data: Dictionary, date: String, rang: int, a
 		var icone: TextureRect = Mois.icone_seance(s.kind, 36)
 		icone.modulate = couleur_f
 		ligne.add_child(icone)
-		D.place(icone, Rect2(22, 13, 36, 36))
+		D.place(icone, Rect2(24, 13, 36, 36))
 		D.text(ligne, 74, 40, s.label, 26, Charte.IVOIRE, 700, 290).add_theme_font_override("font", Charte.TITRE_FICHE)
 		if en_place: Pieces.pastille(ligne, 384, 14, "En place", "check", "TrainingSessionInPlace", "", couleur_f)
 		var effets: Dictionary = data.par_seance.get(s.kind, {})
@@ -285,7 +285,7 @@ static func _fenetre(page: Control, data: Dictionary, date: String, rang: int, a
 	var grande: TextureRect = Mois.icone_seance(str(affichee.get("kind", "")), 60)
 	grande.modulate = fam_a[1]
 	fiche.add_child(grande)
-	D.place(grande, Rect2(26, 18, 60, 60))
+	D.place(grande, Rect2(24, 18, 60, 60))
 	var nom_affiche := ("Aperçu · " if apercu else "") + str(affichee.get("label", ""))
 	var titre := D.text(fiche, 104, 64, nom_affiche.to_upper(), 44, Charte.IVOIRE, 800, 640)
 	titre.add_theme_font_override("font", Charte.TITRE_FICHE)
@@ -387,6 +387,6 @@ static func _bulle_qualites(titre: String, groupe: Dictionary, couleur: Color) -
 	bulle.custom_minimum_size = taille * C.density
 	bulle.size = bulle.custom_minimum_size
 	D.rect(bulle, Rect2(0, 0, 8, taille.y), couleur, 4).mouse_filter = Control.MOUSE_FILTER_IGNORE
-	D.text(bulle, 28, 38, titre.to_upper(), 20, Charte.IVOIRE, 800, 860).add_theme_font_override("font", Charte.TITRE_FICHE)
-	_qualites(bulle, Rect2(28, 62, 950, 184), groupe, "TrainingSessionHoverQualities")
+	D.text(bulle, 24, 38, titre.to_upper(), 20, Charte.IVOIRE, 800, 860).add_theme_font_override("font", Charte.TITRE_FICHE)
+	_qualites(bulle, Rect2(24, 62, 958, 184), groupe, "TrainingSessionHoverQualities")
 	return bulle

@@ -151,9 +151,9 @@ func _career() -> void:
 		var crest: Control = Selections.nation_badge(nation, _u(72)) if national else G.crest(club, _u(72))
 		crest.name = "PauseCrest"
 		add_child(crest)
-		_place(crest, Rect2(26, 28, 74, 90))
+		_place(crest, Rect2(24, 28, 74, 90))
 		for node in [crest] + crest.find_children("*", "Control", true, false): (node as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var x := 116.0 if has_crest else 26.0
+	var x := 116.0 if has_crest else 24.0
 	var room := LEFT - x - 20.0
 	_text(self, Rect2(x, 24, room, 20), "TA CARRIÈRE", 14, Charte.DORE, C.BOLD)
 	var identity := Selections.nom_poste(model) if national else (G.club_name(club) if not club.is_empty() else "Profil de jeu")
@@ -181,7 +181,7 @@ func _career() -> void:
 	var tiles := _tiles(model, club, national)
 	for i in tiles.size():
 		var tile: Array = tiles[i]
-		var rect := Rect2(26 + (i % 2) * 188, 140 + (i / 2) * 80, 178, 70)
+		var rect := Rect2(24 + (i % 2) * 190, 140 + (i / 2) * 80, 180, 70)
 		var panel := _box(self, rect, Color(0, 0, 0, .22), 10)
 		panel.name = "PauseTile_" + str(tile[0])
 		var value := str(tile[1])
@@ -194,18 +194,18 @@ func _career() -> void:
 		var legend := _text(panel, Rect2(12, 45, 154, 16), caption, 12, Charte.GRIS_VERT, C.BOLD)
 		legend.name = "PauseTileCaption"
 
-	_error = _text(self, Rect2(26, 302, LEFT - 52, 72), "", 14, Charte.PERTE, C.BODY)
+	_error = _text(self, Rect2(24, 302, LEFT - 48, 72), "", 14, Charte.PERTE, C.BODY)
 	_error.name = "PauseError"
 	_error.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_error.max_lines_visible = 4
 	_error.mouse_filter = Control.MOUSE_FILTER_PASS
-	_place(_error, Rect2(26, 302, LEFT - 52, 72))
+	_place(_error, Rect2(24, 302, LEFT - 48, 72))
 
 	_save_icon = TextureRect.new()
 	_save_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_save_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_save_icon)
-	_place(_save_icon, Rect2(26, 386, 18, 18))
+	_place(_save_icon, Rect2(24, 386, 18, 18))
 	_save_line = _text(self, Rect2(52, 384, 290, 22), "", 15, Charte.CREME, C.BOLD)
 	_save_line.name = "PauseSaveLine"
 	_save_line.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -214,7 +214,7 @@ func _career() -> void:
 
 	var live: Dictionary = _app._live()
 	if _app.match_in_progress() and not live.get("finished", false) and live.get("paused", false):
-		_pill(self, Vector2(26, 428), "MATCH EN PAUSE", Charte.INTENSIF).name = "PauseMatchPill"
+		_pill(self, Vector2(24, 428), "MATCH EN PAUSE", Charte.INTENSIF).name = "PauseMatchPill"
 	var notebook: Variant = model.get("clubLife", {}).get("coachNotebook")
 	if not national and not _app.match_in_progress() and notebook is Dictionary and not notebook.is_empty():
 		var link := _button("PauseNotebook", "Mon carnet →", 15, Charte.DORE, Color.TRANSPARENT, 6)

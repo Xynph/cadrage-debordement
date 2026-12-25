@@ -56,7 +56,7 @@ static func _carte(app: Control, bloc: Control, s: Dictionary, largeur: float) -
 	_pilule(cadre, 28 + 200, 24, "S%d" % (int(s.get("semaine", 0)) + 1), Charte.IVOIRE_2)
 	var genre := str(s.get("genre", ""))
 	var etiquette: Variant = {"victoire": "PLUS LARGE VICTOIRE", "debut": str(s.get("moment", "")).to_upper(), "arrivee": "SIGNATURE", "depart": "DÉPART"}.get(genre, "")
-	D.text(cadre, largeur - 28, 52, etiquette, 22, Charte.VERT_CLAIR, 800, 560, HORIZONTAL_ALIGNMENT_RIGHT)
+	D.text(cadre, largeur - 24, 52, etiquette, 22, Charte.VERT_CLAIR, 800, 560, HORIZONTAL_ALIGNMENT_RIGHT)
 	var milieu := largeur / 2.0
 	if genre == "victoire":
 		TK.ecusson(app, cadre, Rect2(milieu - 600, 160, 150, 150), club.get("id", 0), str(club.get("name", "")))

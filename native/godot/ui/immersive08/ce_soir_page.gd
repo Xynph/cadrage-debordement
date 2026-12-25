@@ -97,7 +97,7 @@ static func _score(card: Panel, app: Control, w: float, y: float, h: float, ce: 
 ## Gabi : portrait rond, une ligne (sa voix), jamais un titre.
 static func _gabi(card: Panel, w: float, y: float, ce: Dictionary, grand: bool = false) -> float:
 	var d := 64.0 if grand else 52.0
-	var rond := D.rect(card, Rect2(20, y, d, d), Charte.PANNEAU_2, 999)
+	var rond := D.rect(card, Rect2(24, y, d, d), Charte.PANNEAU_2, 999)
 	rond.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
 	rond.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var portrait := PORTRAIT_GABI.new()
@@ -114,7 +114,7 @@ static func _ensuite(card: Panel, app: Control, w: float, h: float, ce: Dictiona
 	var p: Dictionary = ce.get("prochain", {}) if ce.get("prochain") is Dictionary else {}
 	var y := tete_h() + 8.0
 	if p.is_empty():
-		_t(card, 20, y + 30.0, TIRET, 24, Charte.IVOIRE_3)
+		_t(card, 24, y + 30.0, TIRET, 24, Charte.IVOIRE_3)
 		return
 	var next := prochain_match(app.model)
 	var adv := adversaire_de(app.model, next) if not next.is_empty() else {}
@@ -151,7 +151,7 @@ static func _ensuite(card: Panel, app: Control, w: float, h: float, ce: Dictiona
 		b.add_theme_stylebox_override("pressed", Charte.style_pilule(Charte.PANNEAU_3, Charte.IVOIRE, 24, 8))
 		b.add_theme_stylebox_override("focus", Charte.style_pilule(Color.TRANSPARENT, Charte.DORE, 24, 8))
 		card.add_child(b)
-		D.place(b, Rect2(20, h - bh - 18.0, w - 40.0, bh))
+		D.place(b, Rect2(24, h - bh - 18.0, w - 48.0, bh))
 		b.pressed.connect(func(): app._navigate("Accueil"))
 
 ## Tableau des joueurs du match (portrait, nom, poste, note), lignes cliquables.
@@ -159,9 +159,9 @@ static func _joueurs_soir(card: Panel, app: Control, w: float, h: float, ce: Dic
 	var liste: Array = _notes_soir(app)
 	var pas := maxf(48.0, lh(18, 800) + 14.0)
 	var y := tete_h()
-	_t(card, 20, y + asc(14, 600) + 6.0, str(ce.get("libelles", {}).get("col_joueur", "")).to_upper(), 14, Charte.IVOIRE_3, 600, 200)
+	_t(card, 24, y + asc(14, 600) + 6.0, str(ce.get("libelles", {}).get("col_joueur", "")).to_upper(), 14, Charte.IVOIRE_3, 600, 200)
 	_t(card, w * .55, y + asc(14, 600) + 6.0, str(ce.get("libelles", {}).get("col_poste", "")).to_upper(), 14, Charte.IVOIRE_3, 600, 200)
-	_t(card, w - 20, y + asc(14, 600) + 6.0, str(ce.get("libelles", {}).get("col_note", "")).to_upper(), 14, Charte.IVOIRE_3, 600, 120, HORIZONTAL_ALIGNMENT_RIGHT)
+	_t(card, w - 24, y + asc(14, 600) + 6.0, str(ce.get("libelles", {}).get("col_note", "")).to_upper(), 14, Charte.IVOIRE_3, 600, 120, HORIZONTAL_ALIGNMENT_RIGHT)
 	y += 32.0
 	var n := mini(liste.size(), int((h - y - 6.0) / pas))
 	for i in n:
@@ -170,7 +170,7 @@ static func _joueurs_soir(card: Panel, app: Control, w: float, h: float, ce: Dic
 		if i > 0: D.line(card, Vector2(16, ry), Vector2(w - 16, ry), Color(Charte.FILET, .7))
 		_ligne(card, Rect2(10, ry + 1, w - 20, pas - 2), func(): ouvrir_joueur(app, str(p.id)), "CeSoirJoueur%d" % (i + 1), str(p.get("name", "")))
 		var cote := minf(40.0, pas - 8.0)
-		_portrait_cercle(card, Rect2(20, ry + (pas - cote) / 2.0, cote, cote), p)
+		_portrait_cercle(card, Rect2(24, ry + (pas - cote) / 2.0, cote, cote), p)
 		_t(card, 20.0 + cote + 14.0, ry + (pas - lh(18, 800)) / 2.0 + asc(18, 800), str(p.get("name", "")), 18, Charte.IVOIRE, 800, w * .55 - 90.0 - cote)
 		_t(card, w * .55, ry + (pas - lh(16, 600)) / 2.0 + asc(16, 600), _poste_joueur(p, false), 16, Charte.IVOIRE_2, 600, w * .3)
 		_note_match(card, Rect2(w - 20 - 60, ry + (pas - 32.0) / 2.0, 60, 32), float(liste[i].note))

@@ -192,7 +192,7 @@ static func _panneau(page: Control, zone: Rect2, titre: String, id: String) -> P
 	var p := D.rect(page, zone, Charte.PANNEAU, Charte.RAYON_PANNEAU)
 	p.name = id
 	p.mouse_filter = Control.MOUSE_FILTER_PASS
-	Kit.titre(p, 28, 52, titre, 24, zone.size.x - 56)
+	Kit.titre(p, 24, 52, titre, 24, zone.size.x - 48)
 	return p
 
 static func _bandeau(app: Control, page: Control, d: Dictionary) -> void:
@@ -240,8 +240,8 @@ static func _veut(app: Control, page: Control, d: Dictionary, b: Dictionary) -> 
 		var couleur := Charte.IVOIRE_3 if fini else Charte.IVOIRE
 		var texte := valeur(sujet, s.get("valeur"), d)
 		if sujet == "clause" and bool(s.get("finSaison", false)): texte += " · fin de saison"
-		D.text(ligne, 20, 44, texte, 26, couleur, 700, 380)
-		T.legende(ligne, 20, 78, str(LIBELLES.get(sujet, sujet)), 300)
+		D.text(ligne, 24, 44, texte, 26, couleur, 700, 380)
+		T.legende(ligne, 24, 78, str(LIBELLES.get(sujet, sujet)), 300)
 		var x := COL_G.size.x - 52.0
 		if fini:
 			var mot := "✓ Acquis" if etat == "acquis" else "✓ Lâché"
@@ -400,13 +400,13 @@ static func _echanges(app: Control, page: Control, d: Dictionary, b: Dictionary)
 		var carte := D.rect(p, Rect2(16, y, w - 32, 112), Charte.PANNEAU_2, Charte.RAYON_CARTE)
 		carte.name = "NegoDonnantTour_%d" % i
 		carte.mouse_filter = Control.MOUSE_FILTER_PASS
-		Kit.etiquette(carte, 18, 32, "Tour %d" % int(e.get("tour", 0)), 140)
+		Kit.etiquette(carte, 16, 32, "Tour %d" % int(e.get("tour", 0)), 140)
 		if e.has("question"):
 			Pieces.pastille(carte, 150, 8, "? " + str(LIBELLES.get(str(e.question), "")).to_upper(), "", "", "", Charte.IVOIRE)
 		elif e.has("issue"):
 			var iss: Array = ISSUES.get(str(e.issue), ["", Charte.IVOIRE])
 			Pieces.pastille(carte, 150, 8, str(iss[0]).to_upper(), "", "NegoDonnantIssue_%d" % i, "", iss[1])
-			if e.has("donne"): T.texte(carte, 18, 74, _resume(e), Charte.IVOIRE, 18, w - 70)
+			if e.has("donne"): T.texte(carte, 16, 74, _resume(e), Charte.IVOIRE, 18, w - 70)
 		var rep := str(e.get("replique", ""))
 		if not rep.is_empty(): T.texte(carte, 18, 102, "« " + rep + " »", Charte.IVOIRE_2, 18, w - 70)
 		# Sa contre-proposition : la reprendre en un clic.
@@ -423,7 +423,7 @@ static func _echanges(app: Control, page: Control, d: Dictionary, b: Dictionary)
 	var hy := 548.0
 	var carte_a := D.rect(p, Rect2(16, hy, w - 32, 300), Charte.PANNEAU_3, Charte.RAYON_CARTE)
 	carte_a.name = "NegoDonnantAccord"
-	Kit.titre(carte_a, 18, 38, "Accord actuel", 20, 400)
+	Kit.titre(carte_a, 16, 38, "Accord actuel", 20, 400)
 	var lignes: Array = [["Salaire", Salary.exact(int(a.get("salaire", 0)))], ["Durée", valeur("saisons", a.get("saisons", 1))], ["Rôle", valeur("role", a.get("role", ""))]]
 	var av: Array = []
 	for k: String in ["logement", "primeMatch", "primeSelection", "hausse"]:
@@ -434,7 +434,7 @@ static func _echanges(app: Control, page: Control, d: Dictionary, b: Dictionary)
 	if int(a.get("prime", 0)) > 0: lignes.append([LF.libelle("prime_signature"), G.euros(int(a.prime))])
 	var ly := 76.0
 	for l: Array in lignes.slice(0, 6):
-		T.legende(carte_a, 18, ly, str(l[0]), 200)
+		T.legende(carte_a, 16, ly, str(l[0]), 200)
 		var lab := D.text(carte_a, 220, ly, str(l[1]), 20, Charte.IVOIRE, 700, w - 290)
 		lab.name = "NegoDonnantAccord_" + str(l[0]).validate_node_name()
 		if str(l[0]) == "Salaire" and int(d.get("ouverture", 0)) > int(a.get("salaire", 0)):

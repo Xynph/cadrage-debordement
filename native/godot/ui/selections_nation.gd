@@ -298,7 +298,7 @@ static func _tuile(legende: String, couleur: Color, contenu: Control, id: String
 	style.shadow_size = 0
 	style.border_color = Color(Charte.IVOIRE, .14)
 	style.border_width_left = 1
-	style.content_margin_left = C.px(20 if C.dense() else 30)
+	style.content_margin_left = C.px(24 if C.dense() else 32)
 	style.content_margin_right = C.px(6)
 	carte.add_theme_stylebox_override("panel", style)
 	carte.size_flags_vertical = Control.SIZE_SHRINK_CENTER

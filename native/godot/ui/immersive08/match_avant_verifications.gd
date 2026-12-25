@@ -28,7 +28,7 @@ func _feuille(model: Dictionary, etat: Dictionary) -> Control:
 	var rangees: Array[HBoxContainer] = []
 	for r in (2 if deux_rangees else 1):
 		var rangee := HBoxContainer.new()
-		rangee.add_theme_constant_override("separation", M(3))
+		rangee.add_theme_constant_override("separation", M(2))
 		rangee.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		rangee.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		barres.add_child(rangee)
@@ -219,7 +219,7 @@ func _meteo(model: Dictionary, next: Dictionary, nous: int, data: Dictionary) ->
 func _jauge_vent(level: int) -> Control:
 	var gauge := HBoxContainer.new()
 	gauge.name = "MeteoForceVent"
-	gauge.add_theme_constant_override("separation", M(3))
+	gauge.add_theme_constant_override("separation", M(2))
 	gauge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	gauge.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for i in 3:

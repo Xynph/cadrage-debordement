@@ -125,7 +125,7 @@ static func construire(app: Control, player: Dictionary, source: String) -> Pane
 	fiche.add_theme_stylebox_override("panel", fond)
 	fiche.size = Vector2(LARGEUR, HAUTEUR) * C.density
 	# En-tête : vignette et numéro, nom, poste · statut, drapeau + pays · âge, niveau et potentiel.
-	var vignette := D.rect(fiche, Rect2(20, 20, 128, 120), Charte.PANNEAU_2, 4)
+	var vignette := D.rect(fiche, Rect2(24, 24, 128, 120), Charte.PANNEAU_2, 4)
 	vignette.clip_contents = true
 	if not str(player.get("id", "")).is_empty():
 		var portrait := G.portrait(int(player.get("portraitIndex", 0)), C.px(120), player)
@@ -166,7 +166,7 @@ static func construire(app: Control, player: Dictionary, source: String) -> Pane
 	Notation.pastille_note(fiche, 840 - Notation.largeur_note(note.niveau_note, 54), 82, note.niveau_note, 54, "MiniFicheNiveau")
 	D.text(fiche, 840 - 34, 138, "pot.", 17, Charte.IVOIRE_2, 500, 60, HORIZONTAL_ALIGNMENT_RIGHT)
 	Notation.pastille(fiche, 840 - 28, 132, int(note.potentiel), 28, "MiniFichePotentiel")
-	D.line(fiche, Vector2(20, 158), Vector2(LARGEUR - 20, 158), Charte.FILET)
+	D.line(fiche, Vector2(24, 158), Vector2(LARGEUR - 24, 158), Charte.FILET)
 	# Forme, ou la raison de l'absence (blessé, suspendu, en sélection) avec le retour connu.
 	var dispo: Dictionary = commune.disponibilite(app, player, source)
 	var forme: Variant = commune.condition(player)
@@ -187,11 +187,11 @@ static func construire(app: Control, player: Dictionary, source: String) -> Pane
 	if not contrat.is_empty():
 		D.text(fiche, 26, 228, "Contrat", 20, Charte.IVOIRE_2, 500, 220, HORIZONTAL_ALIGNMENT_LEFT, true)
 		D.text(fiche, 840, 228, " · ".join(contrat), 20, Charte.IVOIRE, 600, 580, HORIZONTAL_ALIGNMENT_RIGHT, true).name = "MiniFicheContrat"
-	D.line(fiche, Vector2(20, 250), Vector2(LARGEUR - 20, 250), Charte.FILET)
+	D.line(fiche, Vector2(24, 250), Vector2(LARGEUR - 24, 250), Charte.FILET)
 	# Les 36 attributs (familles réelles du jeu), « — » s'ils sont inconnus.
 	var valeurs: Dictionary = commune.valeurs(player, source)
-	commune.grille_attributs(fiche, Vector2(26, 262), Vector2(808, 300), valeurs, "MiniFicheAttribut_", {"titre":15, "libelle":17, "valeur":19, "pas":28, "ecart":16, "corps":false, "mot_moyenne":false, "fourchettes":commune.fourchettes(player)})
-	D.line(fiche, Vector2(20, 566), Vector2(LARGEUR - 20, 566), Charte.FILET)
+	commune.grille_attributs(fiche, Vector2(24, 262), Vector2(810, 300), valeurs, "MiniFicheAttribut_", {"titre":15, "libelle":17, "valeur":19, "pas":28, "ecart":16, "corps":false, "mot_moyenne":false, "fourchettes":commune.fourchettes(player)})
+	D.line(fiche, Vector2(24, 566), Vector2(LARGEUR - 24, 566), Charte.FILET)
 	# Aucune phrase d'aide (règle du 21/11) : ni « 36 attributs, note de 1 à 100 », ni « Clic : … », ni « I : aperçu… ».
 	if valeurs.is_empty():
 		D.text(fiche, 26, 596, "À observer", 17, Charte.IVOIRE_3, 500, 380, HORIZONTAL_ALIGNMENT_LEFT, true).name = "MiniFicheLecture"

@@ -421,15 +421,15 @@ static func _meetings(page: Control, pair: Dictionary, duel: Dictionary) -> void
 	var echoes := {}
 	for event: Dictionary in _events(page, pair): echoes[str(event.get("id", ""))] = event
 	if meetings.is_empty():
-		Pieces.pastille(panel, 20, 74, "Aucune rencontre jouée" if games == 0 else "Scores non conservés", "calendar", "RivalryNoMeeting", "", C.IVORY, Charte.PANNEAU_3, Callable(), 22)
+		Pieces.pastille(panel, 24, 74, "Aucune rencontre jouée" if games == 0 else "Scores non conservés", "calendar", "RivalryNoMeeting", "", C.IVORY, Charte.PANNEAU_3, Callable(), 22)
 	var ours := involves(page, pair)
 	# Les rencontres sont rangées du point de vue du plus petit identifiant (clé du duel).
 	var low_left := float(duel.left) < float(duel.right)
 	for i in mini(5, meetings.size()):
 		var meeting: Array = meetings[i]
 		var y := 60.0 + 56 * i
-		if i > 0: D.line(panel, Vector2(20, y), Vector2(SIDE - 20, y), Color(Charte.IVOIRE, .08))
-		D.text(panel, 20, y + 36, G.season_label(meeting[0]), 22, C.MUTED, 600, 128)
+		if i > 0: D.line(panel, Vector2(24, y), Vector2(SIDE - 24, y), Color(Charte.IVOIRE, .08))
+		D.text(panel, 24, y + 36, G.season_label(meeting[0]), 22, C.MUTED, 600, 128)
 		D.text(panel, 156, y + 36, fixture_label(page, meeting[2]), 23, C.IVORY, 600, 300)
 		var mine: int = int(meeting[3] if low_left else meeting[4])
 		var theirs: int = int(meeting[4] if low_left else meeting[3])
@@ -448,7 +448,7 @@ static func _next_strip(page: Control, panel: Panel, pair: Dictionary, duel: Dic
 	if not fixture is Dictionary: return
 	var strip := D.rect(panel, Rect2(16, 362, SIDE - 32, 124), Color("163428"), 14)
 	strip.name = "RivalryNextFixture"
-	D.text(strip, 18, 34, "PROCHAINE AFFICHE", 22, Charte.DORE, 700, 240)
+	D.text(strip, 16, 34, "PROCHAINE AFFICHE", 22, Charte.DORE, 700, 240)
 	var ours := involves(page, pair)
 	var where := ""
 	if fixture.get("neutral", false): where = "Terrain neutre"
@@ -461,9 +461,9 @@ static func _next_strip(page: Control, panel: Panel, pair: Dictionary, duel: Dic
 		and (same(next.get("home", {}).get("id"), duel.right) or same(next.get("away", {}).get("id"), duel.right))
 	var action: Button
 	if is_next:
-		action = _pill(strip, Rect2(18, 62, 220, 46), "Préparer  →", false, func(): page.app._navigate("Préparation"), "RivalryPrepare", 24, true)
+		action = _pill(strip, Rect2(16, 62, 220, 46), "Préparer  →", false, func(): page.app._navigate("Préparation"), "RivalryPrepare", 24, true)
 	else:
-		action = _pill(strip, Rect2(18, 62, 220, 46), "Voir l’affiche  →", false, func(): open_next(page, pair), "RivalryOpenFixture", 24, true)
+		action = _pill(strip, Rect2(16, 62, 220, 46), "Voir l’affiche  →", false, func(): open_next(page, pair), "RivalryOpenFixture", 24, true)
 	_gold(action)
 	if Link.available(page.app, "club", duel.right):
 		var opponent := _pill(strip, Rect2(250, 62, 240, 46), "Dossier adverse", false, func(): pass, "RivalryOpponent", 24, true)
@@ -481,7 +481,7 @@ static func _last_echo(page: Control, pair: Dictionary) -> void:
 	var panel := D.panel(page.workspace, Rect2(SIDE_X, 928, SIDE, 150), "Dernier écho", "mail", "", "RivalryLastEcho")
 	var events := _events(page, pair)
 	if events.is_empty():
-		Pieces.pastille(panel, 20, 86, "Aucun écho conservé", "mail", "RivalryNoEcho", "", C.IVORY, Charte.PANNEAU_3, Callable(), 22)
+		Pieces.pastille(panel, 24, 86, "Aucun écho conservé", "mail", "RivalryNoEcho", "", C.IVORY, Charte.PANNEAU_3, Callable(), 22)
 		return
 	var event: Dictionary = events[0]
 	D.text(panel, SIDE - 20, 38, G.season_label(event.get("season")) + " · " + fixture_label(page, event.get("fixtureId", "")).replace("Championnat · ", ""), 22, C.MUTED, 600, 330, HORIZONTAL_ALIGNMENT_RIGHT)

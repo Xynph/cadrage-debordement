@@ -17,10 +17,10 @@ const TURQUOISE := Color("4fb3a9")  ## repère neutre vivant (jalon, potentiel, 
 static func pastille(texte: String, couleur: Color = BLEU, icone: String = "", bulle: String = "", taille: int = 18, id: String = "", action: Callable = Callable()) -> Control:
 	var cadre := PanelContainer.new()
 	var fond := C.box(Color(couleur, .15), Color.TRANSPARENT, Charte.RAYON_PETIT, 8)
-	fond.content_margin_left = C.px(10)
-	fond.content_margin_right = C.px(10)
-	fond.content_margin_top = C.px(3)
-	fond.content_margin_bottom = C.px(3)
+	fond.content_margin_left = C.px(12)
+	fond.content_margin_right = C.px(12)
+	fond.content_margin_top = C.px(2)
+	fond.content_margin_bottom = C.px(2)
 	cadre.add_theme_stylebox_override("panel", fond)
 	if not id.is_empty(): cadre.name = id
 	var rangee := C.h(6)

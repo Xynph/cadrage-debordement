@@ -226,8 +226,8 @@ func _puce(parent: Control, x: float, y: float, texte: String, nombre: String, c
 	b.toggle_mode = false
 	b.set_meta("active", active)
 	b.accessibility_name = texte + (" " + nombre if not nombre.is_empty() else "")
-	_texte(b, 18, 24, texte, 22, Charte.ENCRE if active else Charte.IVOIRE)
-	if not nombre.is_empty(): _texte(b, large - 18, 24, nombre, 22, Charte.ENCRE if active else couleur, 800, 0, HORIZONTAL_ALIGNMENT_RIGHT)
+	_texte(b, 16, 24, texte, 22, Charte.ENCRE if active else Charte.IVOIRE)
+	if not nombre.is_empty(): _texte(b, large - 16, 24, nombre, 22, Charte.ENCRE if active else couleur, 800, 0, HORIZONTAL_ALIGNMENT_RIGHT)
 	return large
 
 # --- En-tête ------------------------------------------------------------------------------------------------------------
@@ -670,7 +670,7 @@ func _dessiner_barre() -> void:
 	var fond := D.rect(barre, Rect2(0, 0, large_barre, 92), Charte.ARDOISE, 16, Color(Charte.OR, 0.55))
 	fond.name = "YouthDevelopmentBar"
 	var n := choisis.size()
-	var chiffre := _texte(barre, 22, 46, str(n), 34, Charte.OR if n > 0 else Charte.IVOIRE_3, 800)
+	var chiffre := _texte(barre, 24, 46, str(n), 34, Charte.OR if n > 0 else Charte.IVOIRE_3, 800)
 	chiffre.name = "YouthSelectionCount"
 	var x := 30.0 + _mesure(str(n), 34, 800)
 	var mot := "SÉLECTIONNÉS" if n > 1 else "SÉLECTIONNÉ"
@@ -824,7 +824,7 @@ func _detail(p: Dictionary) -> void:
 	droite.custom_minimum_size.x = C.px(640)
 	colonnes.add_child(droite)
 	var actions := HFlowContainer.new()
-	actions.add_theme_constant_override("h_separation", C.px(10))
+	actions.add_theme_constant_override("h_separation", C.px(8))
 	var statut := C.h(6)
 	gauche.add_child(statut)
 	vue._review(gauche, p, actions, statut)

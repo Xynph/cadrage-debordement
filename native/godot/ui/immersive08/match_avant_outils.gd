@@ -101,13 +101,13 @@ func _tuile(id: String, titre: String, legende: String = "") -> VBoxContainer:
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(Charte.PANNEAU, .94)
 	style.set_corner_radius_all(Charte.RAYON_PANNEAU)
-	style.content_margin_left = M(18)
-	style.content_margin_right = M(18)
+	style.content_margin_left = M(16)
+	style.content_margin_right = M(16)
 	style.content_margin_top = M(12)
 	style.content_margin_bottom = M(12)
 	tile.add_theme_stylebox_override("panel", Charte.ombrer(style))
 	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", M(5))
+	column.add_theme_constant_override("separation", M(4))
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tile.add_child(column)
 	var tete := HBoxContainer.new()
@@ -169,7 +169,7 @@ func _valeur(texte_: String, size: float = 13, couleur: Color = Charte.IVOIRE, m
 ## Ligne de liens en bas d'une tuile.
 func _liens(column: VBoxContainer, liens: Array) -> HBoxContainer:
 	var ligne := HBoxContainer.new()
-	ligne.add_theme_constant_override("separation", M(14))
+	ligne.add_theme_constant_override("separation", M(12))
 	ligne.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for entree: Array in liens:
 		var lien := _bouton_lien(str(entree[0]), entree[1], str(entree[2]), 14)

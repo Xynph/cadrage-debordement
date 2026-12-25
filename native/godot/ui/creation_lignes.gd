@@ -120,7 +120,7 @@ static func _rangee(parent: Node, id: String, hauteur: int, index: int, fond: Co
 	var ligne := PanelContainer.new()
 	ligne.name = id
 	var s := Visuel._boite(fond if fond.a > 0 else (Color(Charte.CREME, .045) if index % 2 == 0 else Color.TRANSPARENT), Color.TRANSPARENT, Charte.RAYON_PETIT, 0)
-	s.content_margin_left = C.px(10); s.content_margin_right = C.px(10)
+	s.content_margin_left = C.px(12); s.content_margin_right = C.px(12)
 	s.content_margin_top = C.px(4); s.content_margin_bottom = C.px(4)
 	ligne.add_theme_stylebox_override("panel", s)
 	ligne.custom_minimum_size.y = maxi(25, C.px(C.reach(hauteur)))
@@ -236,7 +236,7 @@ static func _bouton_or(texte: String, action: Callable, id: String, actif: bool,
 	b.add_theme_font_size_override("font_size", maxi(15, C.px(taille)))
 	for look in ["normal", "hover", "pressed", "focus", "disabled"]:
 		var s := Visuel._boite(Charte.OR if look in ["normal", "pressed", "focus"] else (Charte.OR_VIF if look == "hover" else Charte.PANNEAU_3), Color.TRANSPARENT, Charte.RAYON_PILULE, 8)
-		s.content_margin_left = C.px(26); s.content_margin_right = C.px(26)
+		s.content_margin_left = C.px(24); s.content_margin_right = C.px(24)
 		if look == "focus":
 			s.border_color = Charte.IVOIRE
 			s.set_border_width_all(2)
@@ -544,8 +544,8 @@ static func cadre2(app: Control, page: Control) -> Control:
 	fond.add_theme_stylebox_override("panel", sf)
 	var marge := C.margin(0)
 	for bord in ["left", "right"]: marge.add_theme_constant_override("margin_" + bord, C.px(40 if taille.x >= 1600 else 24))
-	marge.add_theme_constant_override("margin_top", C.px(18))
-	marge.add_theme_constant_override("margin_bottom", C.px(18))
+	marge.add_theme_constant_override("margin_top", C.px(16))
+	marge.add_theme_constant_override("margin_bottom", C.px(16))
 	fond.add_child(marge)
 	var col := C.v(14)
 	marge.add_child(col)
@@ -553,7 +553,7 @@ static func cadre2(app: Control, page: Control) -> Control:
 	var barre := PanelContainer.new()
 	barre.name = "CreationTopbar"
 	var sb := Visuel._boite(Charte.PANNEAU, Color.TRANSPARENT, Charte.RAYON_PANNEAU, 8)
-	sb.content_margin_left = C.px(18); sb.content_margin_right = C.px(24)
+	sb.content_margin_left = C.px(16); sb.content_margin_right = C.px(24)
 	barre.add_theme_stylebox_override("panel", Charte.ombrer(sb, Charte.RAYON_PANNEAU))
 	col.add_child(barre)
 	var rangee := C.h(22)
@@ -768,7 +768,7 @@ static func _bloc_president(app: Control, parent: Node, selected: Dictionary, da
 		var objectif := PanelContainer.new()
 		objectif.name = "CreationPresidentGoal"
 		var s := Visuel._boite(Charte.PANNEAU_3.lerp(_conseil_couleur(but), .2), Color.TRANSPARENT, Charte.RAYON_PETIT, 4)
-		s.content_margin_left = C.px(10); s.content_margin_right = C.px(10)
+		s.content_margin_left = C.px(12); s.content_margin_right = C.px(12)
 		objectif.add_theme_stylebox_override("panel", s)
 		objectif.add_child(C.label(_conseil_court(but), 17, _conseil_couleur(but).lerp(Charte.IVOIRE, .2), true, 700))
 		objectif.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1144,7 +1144,7 @@ static func _bloc_gabi(app: Control, parent: Node, start: String) -> void:
 	medaillon.disc.add_child(load("res://guide/coach_portrait.gd").new())
 	var bulle_gabi := bulle(mot_gabi(start), "CreationGabiSpeech", 18)
 	r.add_child(bulle_gabi)
-	r.add_theme_constant_override("separation", C.px(10))
+	r.add_theme_constant_override("separation", C.px(8))
 	# Contre le médaillon : la séparation de la rangée est reprise sur la marge de la bulle.
 	bulle_gabi.add_theme_constant_override("margin_left", maxi(0, bulle_gabi.get_theme_constant("margin_left") - C.px(10)))
 
@@ -1161,8 +1161,8 @@ static func bulle(texte: String, id: String, taille: int = 18) -> Control:
 	var b := Bulle.new()
 	b.name = id + "Bubble"
 	var s := Visuel._boite(Charte.CREME, Color.TRANSPARENT, Charte.RAYON_CARTE, 0)
-	s.content_margin_left = C.px(14); s.content_margin_right = C.px(14)
-	s.content_margin_top = C.px(7); s.content_margin_bottom = C.px(7)
+	s.content_margin_left = C.px(12); s.content_margin_right = C.px(12)
+	s.content_margin_top = C.px(6); s.content_margin_bottom = C.px(6)
 	b.add_theme_stylebox_override("panel", s)
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -1212,7 +1212,7 @@ static func _bascule(texte_oui: String, texte_non: String, actif: bool, couleur:
 	var peindre := func(oui: bool) -> void:
 		b.text = texte_oui if oui else texte_non
 		var fond := Visuel._boite(Charte.PANNEAU_3.lerp(couleur, .45 if oui else .12), Color.TRANSPARENT, Charte.RAYON_PILULE, 8)
-		fond.content_margin_left = C.px(12); fond.content_margin_right = C.px(14)
+		fond.content_margin_left = C.px(12); fond.content_margin_right = C.px(12)
 		fond.content_margin_top = C.px(4); fond.content_margin_bottom = C.px(4)
 		if oui:
 			fond.border_color = Charte.IVOIRE

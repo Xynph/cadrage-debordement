@@ -517,7 +517,7 @@ static func _vue_joueurs(page, st: Dictionary, etat: Dictionary) -> float:
 		colonne.add_child(tete)
 		D.place(tete, Rect2(0, 0, largeur, 48))
 		_titre(tete, 16, 34, str(spec[1]), largeur - 70, 24).add_theme_color_override("font_color", spec[3])
-		D.text(tete, largeur - 18, 33, "▾", 22, spec[3], 800, 30, HORIZONTAL_ALIGNMENT_RIGHT)
+		D.text(tete, largeur - 16, 33, "▾", 22, spec[3], 800, 30, HORIZONTAL_ALIGNMENT_RIGHT)
 		_menu_colonne(page, tete, i, etat)
 		var liste := classement_joueurs(joueurs, cle, _minimum_matchs(st))
 		var maxi_v: float = liste[0][1] if not liste.is_empty() else 0.0
@@ -912,7 +912,7 @@ static func _barre_domaine(page, parent: Node, zone: Rect2, spec: Array, st: Dic
 	D.place(ligne, zone)
 	var mi := zone.size.y / 2.0
 	D.rect(ligne, Rect2(8, mi - 6, 12, 12), spec[2], 3)
-	D.text(ligne, 30, mi + 7, str(spec[1]), 19, C.IVORY, 700, zone.size.x * 0.36)
+	D.text(ligne, 24, mi + 7, str(spec[1]), 19, C.IVORY, 700, zone.size.x * 0.36)
 	var bx := zone.size.x * 0.38
 	var bw := zone.size.x * 0.36
 	var echelle_max: float = r.max if spec[4] != "pc" else 100.0

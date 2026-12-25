@@ -204,7 +204,7 @@ static func _habiller(b: Button, texte: String, icone_seule: bool) -> void:
 	b.add_theme_font_override("font", C.font(700))
 	b.add_theme_font_size_override("font_size", taille)
 	b.add_theme_constant_override("icon_max_width", taille + (4 if grand else 2))
-	b.add_theme_constant_override("h_separation", C.px(7))
+	b.add_theme_constant_override("h_separation", C.px(6))
 	b.icon = C.icon_texture("lock", encre)
 	b.text = "" if icone_seule else texte
 	b.alignment = HORIZONTAL_ALIGNMENT_CENTER if icone_seule else HORIZONTAL_ALIGNMENT_LEFT
@@ -271,10 +271,10 @@ static func entete(parent: Node, zone: Rect2, cle: String, id: String = "", deta
 	var style := StyleBoxFlat.new()
 	style.bg_color = Charte.PANNEAU_3.lerp(couleur, .16)
 	style.set_corner_radius_all(Charte.RAYON_PILULE)
-	style.content_margin_left = C.px(14)
-	style.content_margin_right = C.px(14)
-	style.content_margin_top = C.px(5)
-	style.content_margin_bottom = C.px(5)
+	style.content_margin_left = C.px(12)
+	style.content_margin_right = C.px(12)
+	style.content_margin_top = C.px(4)
+	style.content_margin_bottom = C.px(4)
 	cadre.add_theme_stylebox_override("panel", style)
 	cadre.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	cadre.name = id if not id.is_empty() else "FermeEntete_" + cle.validate_node_name()
@@ -295,7 +295,7 @@ static func _marquer(noeud: Control, cle: String, detail: String) -> void:
 
 static func _rang(texte: String, couleur: Color) -> HBoxContainer:
 	var rang := HBoxContainer.new()
-	rang.add_theme_constant_override("separation", C.px(7))
+	rang.add_theme_constant_override("separation", C.px(6))
 	rang.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var taille := corps()
 	var cadenas := TextureRect.new()

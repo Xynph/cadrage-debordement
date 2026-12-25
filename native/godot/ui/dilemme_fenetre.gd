@@ -248,8 +248,8 @@ func _corps_a(colonne: VBoxContainer, o: Dictionary, d: Dictionary) -> void:
 		b.custom_minimum_size = Vector2(0, C.px(400 if str(opt.libelle).length() < 26 else 480))
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var marge := MarginContainer.new()
-		for cote in ["left", "right"]: marge.add_theme_constant_override("margin_" + cote, C.px(26))
-		for cote in ["top", "bottom"]: marge.add_theme_constant_override("margin_" + cote, C.px(20))
+		for cote in ["left", "right"]: marge.add_theme_constant_override("margin_" + cote, C.px(24))
+		for cote in ["top", "bottom"]: marge.add_theme_constant_override("margin_" + cote, C.px(24))
 		marge.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		b.add_child(marge)
 		marge.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)

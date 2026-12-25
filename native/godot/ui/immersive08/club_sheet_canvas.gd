@@ -314,7 +314,7 @@ func _compare() -> void:
 	var grid := GridContainer.new()
 	grid.columns = 3
 	grid.add_theme_constant_override("h_separation", C.px(36))
-	grid.add_theme_constant_override("v_separation", C.px(10))
+	grid.add_theme_constant_override("v_separation", C.px(8))
 	dialog.add_child(grid)
 	var mine := _own_figures()
 	var theirs := _figures(data)
@@ -416,7 +416,7 @@ func _rivalry_panel() -> void:
 	var played := int(h2h.get("played", 0))
 	var upcoming: Variant = h2h.get("upcoming")
 	var en_cours := _match_en_cours()
-	D.rect(panel, Rect2(20, 72, 624, 258), Charte.PANNEAU_2, 14)
+	D.rect(panel, Rect2(24, 72, 616, 258), Charte.PANNEAU_2, 14)
 	if played == 0 and not en_cours.is_empty(): Carte._direct(self, panel, en_cours)
 	elif played == 0: _upcoming_meeting(panel, upcoming)
 	else: Carte._duel(self, panel, upcoming)
@@ -479,7 +479,7 @@ func _squad() -> void:
 		header.alignment = [HORIZONTAL_ALIGNMENT_LEFT, HORIZONTAL_ALIGNMENT_CENTER, HORIZONTAL_ALIGNMENT_RIGHT][column[4]]
 		header.tooltip_text = "Trier par " + str(column[0]).to_lower()
 		header.pressed.connect(_sort.bind(str(column[1])))
-	D.line(panel, Vector2(18, 112), Vector2(WIDTH - 18, 112), Color(C.LINE, .7))
+	D.line(panel, Vector2(16, 112), Vector2(WIDTH - 16, 112), Color(C.LINE, .7))
 	var scroll := ScrollContainer.new()
 	scroll.name = "ClubSheetSquadScroll"
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -693,16 +693,16 @@ func _leaderboard(rect: Rect2, board: Array, control_name: String) -> void:
 		return v != null and float(v) > 0 and int(p.get("matches", 0)) >= minimum)
 	players.sort_custom(func(a: Dictionary, b: Dictionary): return float(a[key]) > float(b[key]) or (float(a[key]) == float(b[key]) and str(a.id) < str(b.id)))
 	if players.is_empty():
-		_paragraph(panel, Rect2(20, 76, rect.size.x - 40, 80), "Aucune donnée pour l’instant." if minimum == 0 else "Trois matchs notés au moins.", 22, control_name + "Empty")
+		_paragraph(panel, Rect2(24, 76, rect.size.x - 48, 80), "Aucune donnée pour l’instant." if minimum == 0 else "Trois matchs notés au moins.", 22, control_name + "Empty")
 		return
 	for i in mini(players.size(), 8):
 		var p: Dictionary = players[i]
 		var y := 76 + i * 72
-		D.text(panel, 20, y + 34, "%d" % (i + 1), 24, C.GOLD, 800, 30)
+		D.text(panel, 24, y + 34, "%d" % (i + 1), 24, C.GOLD, 800, 30)
 		_player_link(panel, Rect2(56, y + 2, 260, 40), p, 24, "%sPlayer%d" % [control_name, i])
 		D.text(panel, 58, y + 62, str(p.get("pos", "")), 18, C.MUTED, 500, 250)
 		var value := Notes.texte_note(p[key]) if key == "average" else G.n(p[key])
-		D.text(panel, rect.size.x - 20, y + 34, value + ("" if str(board[2]).is_empty() else (" " + str(board[2]) if str(board[2]) == "m" else "")), 28, C.IVORY, 800, 110, HORIZONTAL_ALIGNMENT_RIGHT)
+		D.text(panel, rect.size.x - 24, y + 34, value + ("" if str(board[2]).is_empty() else (" " + str(board[2]) if str(board[2]) == "m" else "")), 28, C.IVORY, 800, 110, HORIZONTAL_ALIGNMENT_RIGHT)
 
 ## Paragraphe à largeur fixe (retour à la ligne dans le cadre donné, jamais au-delà).
 func _paragraph(parent: Control, rect: Rect2, value: String, font_size: int, control_name: String) -> Label:

@@ -50,8 +50,8 @@ static func _panneau(parent: Container, nom: String) -> VBoxContainer:
 	cadre.name = nom
 	C.fill(cadre)
 	var style := C.box(Charte.PANNEAU, Color.TRANSPARENT, Charte.RAYON_PANNEAU, 22)
-	style.content_margin_top = C.px(14)
-	style.content_margin_bottom = C.px(14)
+	style.content_margin_top = C.px(12)
+	style.content_margin_bottom = C.px(12)
 	cadre.add_theme_stylebox_override("panel", style)
 	parent.add_child(cadre)
 	var colonne := C.v(10)
@@ -132,8 +132,8 @@ class Pointillee extends PanelContainer:
 		size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		var vide := StyleBoxEmpty.new()
-		vide.content_margin_left = C.px(18)
-		vide.content_margin_right = C.px(18)
+		vide.content_margin_left = C.px(16)
+		vide.content_margin_right = C.px(16)
 		vide.content_margin_top = C.px(4)
 		vide.content_margin_bottom = C.px(4)
 		add_theme_stylebox_override("panel", vide)
@@ -172,8 +172,8 @@ static func _pleine(o: Dictionary, couleur: Color, compacte: bool = false, conto
 	cadre.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var style := C.box(Color.TRANSPARENT if contour else teinte, teinte if contour else Color.TRANSPARENT, Charte.RAYON_PILULE, 0)
 	style.set_border_width_all(maxi(1, C.px(2)) if contour else 0)
-	style.content_margin_left = C.px(10 if compacte else 14)
-	style.content_margin_right = C.px(10 if compacte else 16)
+	style.content_margin_left = C.px(12 if compacte else 12)
+	style.content_margin_right = C.px(12 if compacte else 16)
 	style.content_margin_top = C.px(4)
 	style.content_margin_bottom = C.px(4)
 	cadre.add_theme_stylebox_override("panel", Charte.sans_ombre(style))
@@ -289,7 +289,7 @@ static func _frise(app: Control, card: VBoxContainer, data: Dictionary, plan: Ar
 				pilule.name = "PlanActuel_%s_0" % genre
 				cellule.add_child(pilule)
 				if trouve.has("deadline"):
-					cellule.add_theme_constant_override("separation", C.px(10))
+					cellule.add_theme_constant_override("separation", C.px(8))
 					var semaine := C.label("S%d" % int(trouve.deadline), 18, Charte.IVOIRE_2, true, 700)
 					semaine.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 					cellule.add_child(semaine)
@@ -398,7 +398,7 @@ class Regle extends Control:
 static func _jalon_bloc(app: Control, card: VBoxContainer, data: Dictionary, locked: bool, appliquer: Callable) -> void:
 	var cadre := PanelContainer.new()
 	var style := C.box(Charte.PANNEAU_2, Color.TRANSPARENT, 16, 16)
-	style.content_margin_top = C.px(10)
+	style.content_margin_top = C.px(8)
 	style.content_margin_bottom = C.px(6)
 	cadre.add_theme_stylebox_override("panel", Charte.sans_ombre(style))
 	card.add_child(cadre)

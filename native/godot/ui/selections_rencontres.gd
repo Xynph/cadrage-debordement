@@ -180,7 +180,7 @@ static func _score(r: Dictionary, taille: int, largeur: int) -> Control:
 	cadre.add_child(rang)
 	if bool(r.joue):
 		var s := Visuel._boite(Charte.PANNEAU_3, Color.TRANSPARENT, Charte.RAYON_PETIT, 0)
-		s.content_margin_left = C.px(10); s.content_margin_right = C.px(10)
+		s.content_margin_left = C.px(12); s.content_margin_right = C.px(12)
 		s.content_margin_top = C.px(2); s.content_margin_bottom = C.px(2)
 		cadre.add_theme_stylebox_override("panel", s)
 		var nul := str(r.gagnant).is_empty()

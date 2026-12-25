@@ -84,10 +84,10 @@ static func build(app: Control, page: Control) -> void:
 	var combo := K.active(app)
 	# Colonne gauche : phases (segments), scénario, combinaisons enregistrées en lignes.
 	var gauche := _panneau(page, Rect2(0, HAUT, 770, BAS - HAUT), "CombiListeB")
-	K.segments(gauche, 20, 20, _phases_options(), e.phase, couleur, "CombiPhase", func(v: String): K.choisir_phase(app, v), 46, 20)
-	K.segments(gauche, 20, 80, [["attaque", "Attaque"], ["defense", "Défense"]], e.scenario, K.ATTAQUE if e.scenario == "attaque" else K.DEFENSE, "CombiScenario", func(v: String): K.choisir_scenario(app, v), 40, 18)
-	_titre(gauche, 20, 172, "Combinaisons", 28)
-	D.line(gauche, Vector2(20, 190), Vector2(750, 190), Charte.FILET)
+	K.segments(gauche, 24, 20, _phases_options(), e.phase, couleur, "CombiPhase", func(v: String): K.choisir_phase(app, v), 46, 20)
+	K.segments(gauche, 24, 80, [["attaque", "Attaque"], ["defense", "Défense"]], e.scenario, K.ATTAQUE if e.scenario == "attaque" else K.DEFENSE, "CombiScenario", func(v: String): K.choisir_scenario(app, v), 40, 18)
+	_titre(gauche, 24, 172, "Combinaisons", 28)
+	D.line(gauche, Vector2(24, 190), Vector2(746, 190), Charte.FILET)
 	var combos := K.liste(app)
 	var actif := K.index_actif(app)
 	var y := 200.0
@@ -95,7 +95,7 @@ static func build(app: Control, page: Control) -> void:
 		_ligne_combo(app, gauche, Rect2(10, y, 750, 104), i, combos[i], i == actif, couleur)
 		y += 110
 	if combos.size() < int(K.donnees(app).get("max", 8)):
-		_bouton(gauche, Rect2(20, y + 6, 220, 46), "+  Nouvelle", Charte.IVOIRE, func(): K.ajouter_combo(app), "CombiAjout")
+		_bouton(gauche, Rect2(24, y + 6, 220, 46), "+  Nouvelle", Charte.IVOIRE, func(): K.ajouter_combo(app), "CombiAjout")
 	# Centre : grand schéma.
 	var centre := Rect2(790, HAUT, 860, BAS - HAUT)
 	_panneau(page, centre, "CombiTerrainCadre")
@@ -110,7 +110,7 @@ static func build(app: Control, page: Control) -> void:
 	var choix: Dictionary = combo.get("choix", {})
 	for pv: Dictionary in K.pivots(app):
 		var cle := str(pv.get("id", ""))
-		Kit.puce(droite, Rect2(20, dy + 4, 32, 30), str(n), couleur, Charte.ENCRE)
+		Kit.puce(droite, Rect2(24, dy + 4, 32, 30), str(n), couleur, Charte.ENCRE)
 		_titre(droite, 64, dy + 30, str(pv.get("label", "")), 24)
 		dy += 44
 		var options: Array = pv.get("options", [])
@@ -127,15 +127,15 @@ static func build(app: Control, page: Control) -> void:
 	# Effets en barres divergentes (tables du moteur).
 	var effets: Array = combo.get("effets", [])
 	if not effets.is_empty():
-		_titre(droite, 20, dy + 30, "Effet sur le match", 24)
+		_titre(droite, 24, dy + 30, "Effet sur le match", 24)
 		dy += 50
 		for i in effets.size():
-			_barre_effet(droite, Rect2(20, dy, 540, 40), effets[i], "CombiBarre%d" % i)
+			_barre_effet(droite, Rect2(24, dy, 532, 40), effets[i], "CombiBarre%d" % i)
 			dy += 46
 		dy += 14
 	# Qui fait quoi : jeton, visage, nom (fiche), rôle déduit des choix, qualité colorée.
 	if dy < BAS - HAUT - 140:
-		_titre(droite, 20, dy + 30, "Qui fait quoi", 24)
+		_titre(droite, 24, dy + 30, "Qui fait quoi", 24)
 		dy += 48
 		for g: Dictionary in K.groupes(e.phase, e.scenario):
 			var cg: Color = K.GROUPES.get(g.lettre, Charte.IVOIRE)
@@ -153,7 +153,7 @@ static func _ligne_combo(app: Control, parent: Control, rect: Rect2, i: int, com
 	var index := i
 	b.pressed.connect(func(): K.choisir_combo(app, index))
 	if actif: Kit.marqueur(b, Rect2(0, 8, 5, rect.size.y - 16), couleur)
-	Kit.puce(b, Rect2(18, 16, 36, 32), str(i + 1), couleur if actif else Charte.PANNEAU_3, Charte.ENCRE if actif else Charte.IVOIRE)
+	Kit.puce(b, Rect2(16, 16, 36, 32), str(i + 1), couleur if actif else Charte.PANNEAU_3, Charte.ENCRE if actif else Charte.IVOIRE)
 	var t := D.text(b, 70, 42, str(combo.get("nom", "")).to_upper(), 26, couleur if actif else Charte.IVOIRE, 700, 440)
 	t.add_theme_font_override("font", Charte.TITRE_FICHE)
 	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -238,7 +238,7 @@ static func _ligne_qui(app: Control, parent: Control, rect: Rect2, l: Dictionary
 	b.add_theme_stylebox_override("panel", C.box(Color.TRANSPARENT, Color.TRANSPARENT, 0, 0))
 	parent.add_child(b)
 	D.place(b, rect)
-	K.jeton(b, Vector2(30, 26), l.id, couleur, 19)
+	K.jeton(b, Vector2(24, 26), l.id, couleur, 19)
 	var p := K.joueur(app, int(l.numero))
 	var portrait := Vertical._portrait(p, 40)
 	b.add_child(portrait)

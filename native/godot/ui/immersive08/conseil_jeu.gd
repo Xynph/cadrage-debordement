@@ -161,7 +161,7 @@ static func _compteurs(d: Dictionary) -> Array:
 ## Bandeau : lettre, titre, humeur des dirigeants, identité du club (ses attentes), plan de jeu, ▲ / ▼, matchs.
 static func _bandeau(app: Control, panneau: Control, d: Dictionary) -> void:
 	var largeur := 2248.0
-	var bandeau := D.rect(panneau, Rect2(18, 18, largeur - 36, 132), Lettre.couleur(d.note).darkened(.62), 18)
+	var bandeau := D.rect(panneau, Rect2(16, 16, largeur - 32, 132), Lettre.couleur(d.note).darkened(.62), 18)
 	bandeau.name = "ConseilJeuBandeau"
 	bandeau.mouse_filter = Control.MOUSE_FILTER_PASS
 	_bouton_lettre(app, bandeau, Rect2(18, 16, 100, 100), d, 64)

@@ -174,7 +174,7 @@ func _build() -> void:
 	_expanded = VBoxContainer.new(); _expanded.mouse_filter = Control.MOUSE_FILTER_IGNORE; _echelle_noeud.add_child(_expanded)
 	# Aide ou visite en grand (visible seulement ouverte) : 1 à 9 et Espace muets sur l'écran derrière.
 	preload("res://ui/petite_fenetre.gd").rendre_muet(_expanded, self)
-	_expanded.add_theme_constant_override("separation", 3)
+	_expanded.add_theme_constant_override("separation", 2)
 	var top := HBoxContainer.new(); top.mouse_filter = Control.MOUSE_FILTER_IGNORE; _expanded.add_child(top)
 	_title = _label(top, "GABI", 14); _title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -220,7 +220,7 @@ func _build() -> void:
 	_settings_panel.minimum_size_changed.connect(func():
 		if _settings_panel.visible: call_deferred("_layout")
 	)
-	_options = VBoxContainer.new(); _options.add_theme_constant_override("separation", 5); _settings_panel.add_child(_options)
+	_options = VBoxContainer.new(); _options.add_theme_constant_override("separation", 4); _settings_panel.add_child(_options)
 	_voice_state = _label(_options, "", 13)
 	_voice_state.visible = _voice_enabled
 	var options := HBoxContainer.new(); _options.add_child(options)

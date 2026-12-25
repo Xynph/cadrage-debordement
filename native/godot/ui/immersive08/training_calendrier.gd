@@ -236,7 +236,7 @@ func _priorites(collectif: Dictionary) -> void:
 	for i in options.size():
 		var o: Dictionary = options[i]
 		var choisi: bool = o.get("id") == collectif.get("selected")
-		_bouton(fond, Rect2(30, 84 + i * 72, 580, 62), str(o.label), "CollectiveFocus_" + str(o.id), Charte.INTENSIF, choisi, "", func():
+		_bouton(fond, Rect2(24, 84 + i * 72, 592, 62), str(o.label), "CollectiveFocus_" + str(o.id), Charte.INTENSIF, choisi, "", func():
 			Fenetre.fermer(page, "TrainingPriorityWindow")
 			if not choisi: app._command("set_collective_focus", {"focus": o.id}))
 
@@ -618,7 +618,7 @@ func _liste(date: String, ligne: String, posee: Dictionary) -> void:
 	var fond := Fenetre.ouvrir(page, "TrainingSlotWindow", titre, "calendar", 1080, maxf(hauteur, 180))
 	var haut := 84.0
 	if not posee.is_empty():
-		_bouton(fond, Rect2(30, haut, 1020, 60), "×  Retirer " + str(posee.label), "TrainingSlotRemove", Charte.PERTE, false, "", func():
+		_bouton(fond, Rect2(24, haut, 1032, 60), "×  Retirer " + str(posee.label), "TrainingSlotRemove", Charte.PERTE, false, "", func():
 			Fenetre.fermer(page, "TrainingSlotWindow")
 			app._command("calendar_session_remove", {"sessionId": posee.id}))
 		haut += 74
@@ -650,7 +650,7 @@ func _bouton(parent: Control, r: Rect2, texte: String, id: String, teinte: Color
 	for e: Array in [["normal", fond], ["hover", fond.lerp(teinte, .18)], ["pressed", fond.lerp(teinte, .3)], ["hover_pressed", fond.lerp(teinte, .3)], ["disabled", fond]]:
 		var boite := _plat(e[1], teinte, 2)
 		boite.set_corner_radius_all(rayon)
-		boite.content_margin_left = C.px(22)
+		boite.content_margin_left = C.px(24)
 		boite.content_margin_right = C.px(16)
 		b.add_theme_stylebox_override(e[0], boite)
 	var focus := _plat(Color.TRANSPARENT, Charte.IVOIRE, 2)

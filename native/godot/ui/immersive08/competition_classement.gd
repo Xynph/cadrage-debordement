@@ -181,7 +181,7 @@ func _division_menu(parent: Control, x: float, y: float, w: float) -> void:
 		style.set_corner_radius_all(Charte.RAYON_PILULE)
 		style.border_color = Charte.IVOIRE if look in ["hover", "focus"] else Charte.FILET
 		style.set_border_width_all(1 if look != "focus" else 2)
-		style.content_margin_left = C.px(14)
+		style.content_margin_left = C.px(12)
 		style.content_margin_right = C.px(40)
 		style.content_margin_top = C.px(4)
 		style.content_margin_bottom = C.px(4)
@@ -251,10 +251,10 @@ func _item_menu(division: Dictionary, own_league: String) -> Button:
 		style.set_corner_radius_all(Charte.RAYON_PETIT)
 		style.border_color = Charte.IVOIRE
 		style.border_width_left = maxi(2, C.px(4)) if selected or look == "focus" else 0
-		style.content_margin_left = C.px(14)
+		style.content_margin_left = C.px(12)
 		style.content_margin_right = C.px(150)
-		style.content_margin_top = C.px(5)
-		style.content_margin_bottom = C.px(5)
+		style.content_margin_top = C.px(4)
+		style.content_margin_bottom = C.px(4)
 		item.add_theme_stylebox_override(look, style)
 	for key in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: item.add_theme_color_override(key, Charte.IVOIRE)
 	item.add_theme_font_override("font", C.BOLD if selected else Charte.texte_moyen())

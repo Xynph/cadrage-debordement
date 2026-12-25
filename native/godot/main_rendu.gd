@@ -120,8 +120,8 @@ static func render_screen(m: Control, remember_ui: bool) -> void:
 	header_style.set_border_width_all(0)
 	header_style.border_width_top=3
 	header_style.border_color=m.accent
-	header_style.content_margin_left=10;header_style.content_margin_right=10
-	header_style.content_margin_top=5;header_style.content_margin_bottom=5
+	header_style.content_margin_left=12;header_style.content_margin_right=12
+	header_style.content_margin_top=4;header_style.content_margin_bottom=4
 	header.add_theme_stylebox_override("panel",header_style)
 	content.add_child(header)
 	var top := G.h(8)
@@ -237,7 +237,7 @@ static func build_subnavigation(m: Control, parent: Container) -> void:
 		band.name="ChapterNavigationBand"
 		var band_style:=G.T.box(Color("1c262b"),3,Color("354249"))
 		band_style.content_margin_left=4;band_style.content_margin_right=4
-		band_style.content_margin_top=3;band_style.content_margin_bottom=3
+		band_style.content_margin_top=2;band_style.content_margin_bottom=2
 		band.add_theme_stylebox_override("panel",band_style)
 		parent.add_child(band)
 		var row := G.h(7)
@@ -326,7 +326,7 @@ static func build_sidebar(m: Control, parent: Node) -> void:
 	var club_style:=G.T.box(Color("202a2e").lerp(Color(m.accent,1),.12),3,Color("445259"))
 	club_style.set_border_width_all(0)
 	club_style.border_width_top=3;club_style.border_color=m.accent
-	club_style.content_margin_top=5;club_style.content_margin_bottom=6
+	club_style.content_margin_top=4;club_style.content_margin_bottom=6
 	club_frame.add_theme_stylebox_override("panel",club_style)
 	left.add_child(club_frame)
 	var club_identity:=G.v(2)

@@ -28,9 +28,9 @@ static func build(app: Control, page: Control, zone: Rect2, adversaire: String, 
 	bloc.name = "TacticsImpact"
 	bloc.mouse_filter = Control.MOUSE_FILTER_PASS
 	var w := zone.size.x
-	var titre_impact := Kit.titre(bloc, 22, 40 if colore else 34, "Impact face à " + adversaire if not adversaire.is_empty() else "Impact face à l’adversaire", 26 if colore else 24, w - 44)
+	var titre_impact := Kit.titre(bloc, 24, 40 if colore else 34, "Impact face à " + adversaire if not adversaire.is_empty() else "Impact face à l’adversaire", 26 if colore else 24, w - 48)
 	if colore: titre_impact.add_theme_font_override("font", Charte.TITRE_FICHE)
-	D.line(bloc, Vector2(22, 52 if colore else 46), Vector2(w - 22, 52 if colore else 46), Charte.FILET)
+	D.line(bloc, Vector2(24, 52 if colore else 46), Vector2(w - 24, 52 if colore else 46), Charte.FILET)
 	var preparation: Variant = app.model.get("decisions", {}).get("preparation")
 	var domaines: Array = preparation.get("domains", []) if preparation is Dictionary else []
 	var valeurs := {}
@@ -40,7 +40,7 @@ static func build(app: Control, page: Control, zone: Rect2, adversaire: String, 
 	var large := w > 1000
 	var colonne := (700.0 if C.dense() else 760.0) if large else w
 	if valeurs.is_empty():
-		var attente := Kit.texte(bloc, 22, y, "Projection livrée la semaine du match", Charte.IVOIRE_2, colonne - 44)
+		var attente := Kit.texte(bloc, 24, y, "Projection livrée la semaine du match", Charte.IVOIRE_2, colonne - 48)
 		attente.name = "TacticsNoReport"
 		y += 30
 	else:
@@ -102,7 +102,7 @@ static func _lignes(app: Control, bloc: Control, y: float, w: float, valeurs: Di
 		var person := Selection.occupant(app.model, slot)
 		var forme: Variant = person.get("condition")
 		if (forme is int or forme is float) and float(forme) < 80: sous.append(person)
-	Kit.etiquette(bloc, 22, y + 22, "Vigilance", 120)
+	Kit.etiquette(bloc, 24, y + 22, "Vigilance", 120)
 	var vigilance := Control.new()
 	vigilance.name = "TacticsVigilance"
 	vigilance.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -119,7 +119,7 @@ static func _lignes(app: Control, bloc: Control, y: float, w: float, valeurs: Di
 		var pose := Kit.flux(app, vigilance, 0, 23, w - 172 - 70, morceaux, 17, 24, 2, "TacticsVigilance")
 		hauteur = 12.0 + maxf(24.0, Kit.hauteur_ligne(17) + 2) * maxi(1, int(pose.lignes))
 		if int(pose.omis) > 0: _autres(app, vigilance, Rect2(w - 172 - 64, 4, 64, 28), sous)
-	D.line(bloc, Vector2(22, y + hauteur), Vector2(w - 22, y + hauteur), Charte.PANNEAU_2)
+	D.line(bloc, Vector2(24, y + hauteur), Vector2(w - 24, y + hauteur), Charte.PANNEAU_2)
 	var lignes: Array = []
 	if not valeurs.is_empty():
 		lignes.append(["Au près", _resume(valeurs, PRES), "TacticsClose"])
@@ -127,9 +127,9 @@ static func _lignes(app: Control, bloc: Control, y: float, w: float, valeurs: Di
 	for i in lignes.size():
 		var entree: Array = lignes[i]
 		var haut := y + hauteur + i * 34
-		Kit.etiquette(bloc, 22, haut + 22, str(entree[0]), 120)
+		Kit.etiquette(bloc, 24, haut + 22, str(entree[0]), 120)
 		Kit.texte(bloc, 150, haut + 23, str(entree[1]), Charte.IVOIRE, w - 172).name = str(entree[2])
-		D.line(bloc, Vector2(22, haut + 32), Vector2(w - 22, haut + 32), Charte.PANNEAU_2)
+		D.line(bloc, Vector2(24, haut + 32), Vector2(w - 24, haut + 32), Charte.PANNEAU_2)
 	var lien := Kit.lien(bloc, Rect2(16, y + hauteur + lignes.size() * 34 + 6, 0, 34), "Voir le dossier adverse →", func(): app.Immersive.open_preparation(app, 0), "TacticsOpponentFile")
 	lien.tooltip_text = "Dossier de préparation : forces et habitudes de l’adversaire"
 
@@ -187,12 +187,12 @@ static func _gabi(app: Control, bloc: Control, zone: Rect2, choisir: Callable) -
 	bulle.name = "TacticsStaffAdvice"
 	bulle.mouse_filter = Control.MOUSE_FILTER_PASS
 	Kit.marqueur(bulle, Rect2(6, 10, 4, 24), Charte.club_trait(app.accent))
-	Kit.etiquette(bulle, 22, 28, "Gabi · avis du staff", 300)
+	Kit.etiquette(bulle, 24, 28, "Gabi · avis du staff", 300)
 	var data: Variant = app.model.get("selection", {}).get("staffAdvice")
 	var conseils: Array = data.get("conseils", []) if data is Dictionary else []
 	var texte_l := largeur - 34
 	if data is Dictionary and conseils.is_empty():
-		Kit.texte(bulle, 22, 58, "Ton staff valide ta feuille.", Charte.IVOIRE, texte_l).name = "TacticsStaffAdviceAgree"
+		Kit.texte(bulle, 24, 58, "Ton staff valide ta feuille.", Charte.IVOIRE, texte_l).name = "TacticsStaffAdviceAgree"
 	elif conseils.is_empty():
 		# Plus de mode d'emploi (règle du 21/11/2026) : seulement la raison du moteur quand la feuille est incomplète.
 		var erreurs: Array = app.model.get("selection", {}).get("errors", [])
@@ -207,7 +207,7 @@ static func _gabi(app: Control, bloc: Control, zone: Rect2, choisir: Callable) -
 		cadre.tooltip_text = str(conseil.get("texte", ""))
 		cadre.set_meta("court", str(conseil.get("court", "")))
 		bulle.add_child(cadre)
-		D.place(cadre, Rect2(22, 36 + i * pas, texte_l, pas))
+		D.place(cadre, Rect2(24, 36 + i * pas, texte_l, pas))
 		var slot := int(conseil.get("slot", -1))
 		var morceaux: Array = []
 		if conseil.has("staffId") and conseil.has("chosenId"):

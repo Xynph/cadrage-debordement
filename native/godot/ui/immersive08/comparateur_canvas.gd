@@ -241,7 +241,7 @@ static func _selecteur(app: Control, i: int, joueur: Dictionary, reserve: Array,
 		style.border_color = Charte.IVOIRE if etat == "focus" else Charte.FILET
 		style.set_border_width_all(1 if etat != "focus" else 2)
 		style.set_corner_radius_all(Charte.RAYON_PILULE)
-		style.content_margin_left = C.px(18)
+		style.content_margin_left = C.px(16)
 		style.content_margin_right = C.px(12)
 		choix.add_theme_stylebox_override(etat, style)
 	var vide := joueur.is_empty()
@@ -257,7 +257,7 @@ static func _selecteur(app: Control, i: int, joueur: Dictionary, reserve: Array,
 		if not vide and id == str(joueur.get("id", "")): courant = choix.item_count - 1
 	choix.select(0 if vide else maxi(0, courant))
 	choix.item_selected.connect(func(index: int): _choisir(app, i, str(choix.get_item_metadata(index))))
-	var mot := D.text(choix, 18, 27, "Changer ▾", 18, Charte.IVOIRE_2, 600, 150, HORIZONTAL_ALIGNMENT_LEFT, true)
+	var mot := D.text(choix, 16, 27, "Changer ▾", 18, Charte.IVOIRE_2, 600, 150, HORIZONTAL_ALIGNMENT_LEFT, true)
 	mot.name = "ComparateurChanger" + str(i)
 	mot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return choix

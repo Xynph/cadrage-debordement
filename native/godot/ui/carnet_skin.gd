@@ -138,7 +138,7 @@ static func chapter(parent: Node, number: String, title: String, subtitle: Strin
 	var band:=PanelContainer.new()
 	var band_style:=Base.box(PAPER.lerp(Color(accent,1),.055),"chip",accent_ink(accent))
 	band_style.set_border_width_all(0);band_style.border_width_left=3
-	band_style.content_margin_left=5;band_style.content_margin_right=5
+	band_style.content_margin_left=6;band_style.content_margin_right=6
 	band_style.content_margin_top=2;band_style.content_margin_bottom=2
 	band.add_theme_stylebox_override("panel",band_style)
 	parent.add_child(band)
@@ -221,7 +221,7 @@ static func photo_note(parent: Node, club: Dictionary, title: String, subtitle: 
 	photo.custom_minimum_size.y = height
 	parent.add_child(photo)
 	var content: VBoxContainer = photo.get_meta("content")
-	content.add_theme_constant_override("separation", 3)
+	content.add_theme_constant_override("separation", 2)
 	for edge in ["left", "right"]: content.get_parent().add_theme_constant_override("margin_" + edge, 8)
 	for edge in ["top", "bottom"]: content.get_parent().add_theme_constant_override("margin_" + edge, 4)
 	var overline := Base.label(title.to_upper(), 12, Base.GOLD)

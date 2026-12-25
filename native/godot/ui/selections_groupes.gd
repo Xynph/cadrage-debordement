@@ -146,7 +146,7 @@ static func bandeau(app: Control, nid: String, nom: String, n: int, du: String, 
 	cadre.set_meta("immersive_style_applied", true)
 	var fond := C.box(Charte.BANDEAU_ENTETE.lerp(couleur, .14), Color.TRANSPARENT, 0, 0)
 	fond.shadow_size = 0
-	fond.content_margin_left = C.px(10); fond.content_margin_right = C.px(14)
+	fond.content_margin_left = C.px(12); fond.content_margin_right = C.px(12)
 	fond.content_margin_top = C.px(4); fond.content_margin_bottom = C.px(4)
 	fond.border_color = couleur
 	fond.border_width_left = maxi(2, C.px(5))
@@ -345,7 +345,7 @@ static func bouton_mode(texte: String, actif: bool, action: Callable, id: String
 	b.add_theme_font_size_override("font_size", maxi(14, C.px(21)))
 	for s in ["normal", "hover", "pressed", "hover_pressed", "focus"]:
 		var style := C.box(Charte.CREME if actif else Charte.PANNEAU_3, Color.TRANSPARENT, Charte.RAYON_PILULE, 6)
-		style.content_margin_left = C.px(18); style.content_margin_right = C.px(18)
+		style.content_margin_left = C.px(16); style.content_margin_right = C.px(16)
 		style.content_margin_top = C.px(4); style.content_margin_bottom = C.px(4)
 		if s == "hover" and not actif: style.bg_color = Charte.PANNEAU_3.lerp(Charte.CREME, .14)
 		if s == "focus": style.draw_center = false; style.border_color = Charte.IVOIRE; style.set_border_width_all(2)

@@ -301,7 +301,7 @@ func _bulle(b: Dictionary, i: int) -> Button:
 	# Une seule rangée : l'icône de la sorte (couleur du liseré), le conseil, ✕ (la sorte et la raison en infobulle).
 	var rangee := HBoxContainer.new()
 	rangee.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	rangee.add_theme_constant_override("separation", px(10))
+	rangee.add_theme_constant_override("separation", px(8))
 	marge.add_child(rangee)
 	var icone := _icone(SORTES[sorte][1], couleur, 26)
 	icone.size_flags_vertical = Control.SIZE_SHRINK_BEGIN

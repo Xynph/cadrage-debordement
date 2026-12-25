@@ -34,7 +34,7 @@ static func build(application: Control) -> Control:
 	page.app = application
 	page.name = "CarnetPreparation"
 	G.fill(page, true)
-	page.add_theme_constant_override("separation", 14)
+	page.add_theme_constant_override("separation", 12)
 	if not application.management_ui.get("preparation") is Dictionary:
 		application.management_ui.preparation = {"tab":0,"outer":[0,0,0],"attack":0,"defense":0,"focus":["","",""]}
 	page.state = application.management_ui.preparation
@@ -146,7 +146,7 @@ func _training(parent: Control) -> void:
 	# The panel takes the whole section height: the club photo fills what the form leaves.
 	G.fill(training.get_parent(), true)
 	# Keep the whole training form and match access above the fold at 720p 1:1.
-	training.add_theme_constant_override("separation", 9)
+	training.add_theme_constant_override("separation", 8)
 	# L'accès au match vit dans la barre d'onglets : toujours visible, sans ligne de plus ici.
 	if MatchContext.match_available(app.model):
 		match_context.match_button = G.button("", match_context.open_match, true)

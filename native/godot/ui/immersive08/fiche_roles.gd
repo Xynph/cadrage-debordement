@@ -340,7 +340,7 @@ static func apprendre(card: Control, app: Control, player: Dictionary, fin: floa
 	var bouton := _bouton(card, Rect2(x, 15, largeur, 34), "PlayerLearnPosition", cible > 0, func(): pass)
 	bouton.pressed.connect(func(): fenetre_apprendre(card.get_parent() as Control, app, player, bouton))
 	bouton.accessibility_name = texte
-	var t := D.text(bouton, 18, 24, texte, 18, Charte.CREME if cible > 0 else Charte.IVOIRE, 700, largeur - 20)
+	var t := D.text(bouton, 16, 24, texte, 18, Charte.CREME if cible > 0 else Charte.IVOIRE, 700, largeur - 20)
 	t.name = "PlayerLearnPositionTexte"
 	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if cible <= 0:

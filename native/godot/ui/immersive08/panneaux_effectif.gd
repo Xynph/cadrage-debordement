@@ -106,7 +106,7 @@ static func _entete(panneau: Control, app: Control, id: String, ouvert: bool, ba
 	poignee.pressed.connect(basculer)
 	var icone := C.icon(ICONES[id], 26, Charte.IVOIRE_2)
 	poignee.add_child(icone)
-	D.place(icone, Rect2(20, (ENTETE - 26) / 2.0, 26, 26))
+	D.place(icone, Rect2(24, (ENTETE - 26) / 2.0, 26, 26))
 	var titre := D.text(poignee, 58, ENTETE / 2.0 + 12, TITRES[id], 30, Charte.IVOIRE, 700, 160)
 	titre.add_theme_font_override("font", Charte.TITRE_FICHE)
 	titre.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -116,7 +116,7 @@ static func _entete(panneau: Control, app: Control, id: String, ouvert: bool, ba
 	var aller := _bouton(panneau, Rect2(LARGEUR - 108, 11, 58, ENTETE - 22), func(): _ecran(app, id), "PanneauEcran_" + id, ECRANS[id])
 	var fleche := C.icon("arrow", 22, Charte.IVOIRE)
 	aller.add_child(fleche)
-	D.place(fleche, Rect2(18, (ENTETE - 22 - 22) / 2.0, 22, 22))
+	D.place(fleche, Rect2(16, (ENTETE - 22 - 22) / 2.0, 22, 22))
 	if ranger and ouvert:
 		var rail := _bouton(panneau, Rect2(LARGEUR - 166, 11, 50, ENTETE - 22), func():
 			var e := etat(app)

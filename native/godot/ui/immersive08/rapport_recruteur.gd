@@ -292,7 +292,7 @@ static func construire(app: Control, cadre: Control, titre: Label, courant: Dict
 	D.place(cadre, Rect2(0, 146, LARGEUR, HAUTEUR))
 	var p := piste(app, str(courant.get("player_id", "")))
 	if p.is_empty():
-		Pieces.pastille(cadre, 28, 40, "Aucune piste", "search", "RapportRecruteurVide")
+		Pieces.pastille(cadre, 24, 40, "Aucune piste", "search", "RapportRecruteurVide")
 		return
 	var r := lire(app, p)
 	titre.text = "RAPPORT DU RECRUTEUR"
@@ -361,7 +361,7 @@ static func _bareme(app: Control, cadre: Control, r: Dictionary, origine: Contro
 		Notation.pastille(fond, x, 136.0, i, taille, "Bareme_" + str(Notation.LETTRES[i]).replace("+", "plus").replace("-", "moins"))
 		x += taille + 8.0
 	# Sans note au poste (jamais observé), la piste n'est pas classée.
-	Pieces.tuile(fond, Rect2(28, 220, 200, 96), "%d / %d" % [r.rang, r.total] if float(r.note) >= 0 else "—", "rang au poste", Charte.IVOIRE, "BaremeRang", 34)
+	Pieces.tuile(fond, Rect2(24, 220, 200, 96), "%d / %d" % [r.rang, r.total] if float(r.note) >= 0 else "—", "rang au poste", Charte.IVOIRE, "BaremeRang", 34)
 	_tuile_lettre(fond, Rect2(244, 220, 200, 96), r.lettre_poste, "note au poste", "BaremeNote", 50.0)
 	if not r.autres.is_empty():
 		var premier: Dictionary = r.autres[0].joueur
@@ -602,7 +602,7 @@ static func _notre_jeu(app: Control, cadre: Control, r: Dictionary, zone: Rect2)
 	fond.name = "RapportRecruteurNotreJeu"
 	var numero := int(r.numero)
 	var titulaire := Style.titulaire(app.model, numero)
-	var titre := D.text(fond, 18, 80, "DANS NOTRE JEU", 27, Charte.IVOIRE, 800, 192)
+	var titre := D.text(fond, 16, 80, "DANS NOTRE JEU", 27, Charte.IVOIRE, 800, 192)
 	titre.add_theme_font_override("font", Charte.TITRE_FICHE)
 	var x_recrue := 272.0
 	var x_titulaire := zone.size.x - 64.0
@@ -629,11 +629,11 @@ static func _notre_jeu(app: Control, cadre: Control, r: Dictionary, zone: Rect2)
 		ligne.name = "RapportJeuLigne_" + str(s.id)
 		D.rect(ligne, Rect2(0, 0, 6, haut), s.couleur)
 		D.line(ligne, Vector2(0, 0), Vector2(zone.size.x, 0), Charte.FILET)
-		var nom := D.text(ligne, 20, haut / 2.0 + (0.0 if s.id == plan else 9.0), str(s.nom).to_upper(), 24, s.couleur, 800, 230)
+		var nom := D.text(ligne, 24, haut / 2.0 + (0.0 if s.id == plan else 9.0), str(s.nom).to_upper(), 24, s.couleur, 800, 230)
 		nom.add_theme_font_override("font", Charte.TITRE_FICHE)
 		if s.id == plan:
 			var l := Kit.largeur("NOTRE PLAN", 15) + 24.0
-			var marque := D.rect(ligne, Rect2(20, haut / 2.0 + 12, l, 28), Charte.CREME, 8)
+			var marque := D.rect(ligne, Rect2(24, haut / 2.0 + 12, l, 28), Charte.CREME, 8)
 			marque.name = "RapportJeuNotrePlan"
 			D.text(marque, l / 2.0, 20, "NOTRE PLAN", 15, Charte.ENCRE, 800, l, HORIZONTAL_ALIGNMENT_CENTER)
 		var recrue := Style.recrue(app.model, r.piste, s.id, numero)
@@ -657,10 +657,10 @@ static func _notre_jeu(app: Control, cadre: Control, r: Dictionary, zone: Rect2)
 # --- Mise en page (option A de la planche) ------------------------------------------------------------------------
 
 static func _avis(cadre: Control, y: float, auteur: String, titre: String, texte: String) -> void:
-	var carte := D.rect(cadre, Rect2(28, y, 470, 154), Charte.PANNEAU_2, Charte.RAYON_CARTE)
+	var carte := D.rect(cadre, Rect2(24, y, 478, 154), Charte.PANNEAU_2, Charte.RAYON_CARTE)
 	carte.name = "RapportRecruteurAvis" + auteur
-	Kit.etiquette(carte, 18, 30, titre, 434)
-	var libelle := D.text(carte, 18, 62, texte, 21, Charte.IVOIRE, 500, 440, HORIZONTAL_ALIGNMENT_LEFT, true)
+	Kit.etiquette(carte, 16, 30, titre, 434)
+	var libelle := D.text(carte, 16, 62, texte, 21, Charte.IVOIRE, 500, 440, HORIZONTAL_ALIGNMENT_LEFT, true)
 	libelle.name = str(carte.name) + "Texte"
 	libelle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	libelle.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
@@ -680,7 +680,7 @@ static func _mise_en_page(app: Control, cadre: Control, r: Dictionary) -> void:
 	_connaissance(app, cadre, r, 160, 124)
 	_tuiles(app, cadre, r, 1366, 28, 205, 112, false)
 	_tuile_potentiel(app, cadre, r, Rect2(1366 + 217, 28, 205, 112))
-	D.line(cadre, Vector2(28, 172), Vector2(LARGEUR - 28, 172), Charte.FILET)
+	D.line(cadre, Vector2(24, 172), Vector2(LARGEUR - 24, 172), Charte.FILET)
 	# Colonne 1 : les deux lectures du staff, puis les qualités clés.
 	_avis(cadre, 192, "Recruteur", "AVIS DU RECRUTEUR", _avis_recruteur(app.model, r))
 	_avis(cadre, 360, "Adjoint", "AVIS DE L’ADJOINT", _avis_adjoint(app.model, r))

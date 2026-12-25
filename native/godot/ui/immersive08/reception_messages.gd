@@ -47,7 +47,7 @@ const CARRE := 76.0
 const ICONE := 46
 ## Marge droite du texte dans la tuile.
 const MARGE_D := 14.0
-const GAP := 14.0
+const GAP := 12.0
 const FAITE_H := 100.0
 
 static func couleur(service: String) -> Color:

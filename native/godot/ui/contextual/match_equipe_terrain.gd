@@ -192,8 +192,8 @@ func _terrain(centre: VBoxContainer) -> void:
 			medaillon.add_child(portrait)
 			var etiquette := _panneau(_plat(Color(C.BG, 0.85)))
 			var style_et := etiquette.get_theme_stylebox("panel") as StyleBoxFlat
-			style_et.content_margin_left = px(7)
-			style_et.content_margin_right = px(7)
+			style_et.content_margin_left = px(8)
+			style_et.content_margin_right = px(8)
 			etiquette.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 			etiquette.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			var ligne := _h(5)

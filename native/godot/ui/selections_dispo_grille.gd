@@ -169,7 +169,7 @@ static func _rangee(hauteur: int, id: String) -> Array:
 	s.bg_color = Color.TRANSPARENT
 	s.border_color = Charte.FILET
 	s.border_width_bottom = 1
-	s.content_margin_left = C.px(26); s.content_margin_right = C.px(26)
+	s.content_margin_left = C.px(24); s.content_margin_right = C.px(24)
 	cadre.add_theme_stylebox_override("panel", s)
 	cadre.custom_minimum_size.y = hauteur
 	var rang := C.h(0)
@@ -627,7 +627,7 @@ static func panneau(app: Control, etat: Dictionary, tous: Array, visibles: Array
 	if rangs.is_empty():
 		var complet: Button = _visuel()._pilule("Groupe au complet", Charte.CONDITION, func(): app._navigate("Composition"), "DispoGroupeComplet", "check", 20)
 		var marge := MarginContainer.new()
-		marge.add_theme_constant_override("margin_left", C.px(26)); marge.add_theme_constant_override("margin_top", C.px(14))
+		marge.add_theme_constant_override("margin_left", C.px(24)); marge.add_theme_constant_override("margin_top", C.px(12))
 		complet.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		marge.add_child(complet)
 		corps.add_child(marge)

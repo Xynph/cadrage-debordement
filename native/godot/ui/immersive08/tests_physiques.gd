@@ -111,7 +111,7 @@ static func page(avant: Control, app: Control, model: Dictionary) -> Control:
 	C.fill(zone, true)
 	zone.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for edge in ["left", "right"]: zone.add_theme_constant_override("margin_" + edge, avant.M(32))
-	zone.add_theme_constant_override("margin_top", avant.M(20))
+	zone.add_theme_constant_override("margin_top", avant.M(16))
 	zone.add_theme_constant_override("margin_bottom", avant.M(8))
 	var ls := lignes(model)
 	var cadre := Panel.new()
@@ -139,7 +139,7 @@ static func page(avant: Control, app: Control, model: Dictionary) -> Control:
 	if not medecin.is_empty(): droite += "  ·  Dr " + medecin
 	D.text(cadre, LARGEUR - 836, 60, droite, 20, Charte.IVOIRE_2, 600, 800, HORIZONTAL_ALIGNMENT_RIGHT).name = "TestsPhysiquesRencontre"
 	var cols := [[36, "JOUEUR"], [500, "BLESSURE"], [930, "CORPS"], [1100, "TEST"], [1320, "MINUTES CONSEILLÉES"], [1800, "FORME"]]
-	D.rect(cadre, Rect2(20, 102, LARGEUR - 40, 46), Charte.BANDEAU_ENTETE, 6)
+	D.rect(cadre, Rect2(24, 102, LARGEUR - 48, 46), Charte.BANDEAU_ENTETE, 6)
 	for col: Array in cols: D.text(cadre, float(col[0]), 133, str(col[1]), 17, Charte.IVOIRE_3, 700, 360)
 	var y := 160.0
 	var i := 0

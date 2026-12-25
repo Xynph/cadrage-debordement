@@ -305,7 +305,7 @@ func ouvrir_menu(avec_joueurs: bool = false) -> void:
 	_deroulant.mouse_filter = Control.MOUSE_FILTER_STOP
 	_calque.add_child(_deroulant)
 	var colonnes := HBoxContainer.new()
-	colonnes.add_theme_constant_override("separation", px(18))
+	colonnes.add_theme_constant_override("separation", px(16))
 	_deroulant.add_child(colonnes)
 	var gauche := _colonne_menu(colonnes, "CRIS")
 	for id: String in CRIS: gauche.add_child(_ligne_menu("FmCri_" + id, crier.bind(id)))
@@ -344,8 +344,8 @@ func _allumer(ouvert: bool) -> void:
 		st.border_color = Charte.OR
 		st.border_width_bottom = maxi(2, px(3))
 		st.set_corner_radius_all(Charte.RAYON_PETIT)
-		st.content_margin_left = px(10)
-		st.content_margin_right = px(10)
+		st.content_margin_left = px(12)
+		st.content_margin_right = px(12)
 		bouton_banc.add_theme_stylebox_override(etat, st)
 	for k: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
 		if ouvert: bouton_banc.add_theme_color_override(k, Charte.OR)
@@ -449,7 +449,7 @@ func _maj_lignes(tout: bool = false) -> void:
 			vieux.queue_free()
 		var h := HBoxContainer.new()
 		h.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		h.add_theme_constant_override("separation", px(10))
+		h.add_theme_constant_override("separation", px(8))
 		h.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		h.offset_left = px(6)
 		h.offset_right = -px(8)
@@ -640,7 +640,7 @@ func _maj_joueurs() -> void:
 func _ligne_joueur(n: int) -> HBoxContainer:
 	var ligne := HBoxContainer.new()
 	ligne.name = "FmCriJoueur_%d" % n
-	ligne.add_theme_constant_override("separation", px(5))
+	ligne.add_theme_constant_override("separation", px(4))
 	ligne.custom_minimum_size.y = px(44)
 	var num := _texte(str(n), 18, PAL.encre2, true)
 	num.custom_minimum_size.x = px(26)
@@ -718,7 +718,7 @@ func _usure(usure: float, allume: bool, vertical: bool) -> Control:
 	h.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	h.alignment = BoxContainer.ALIGNMENT_CENTER
-	h.add_theme_constant_override("separation", px(3))
+	h.add_theme_constant_override("separation", px(2))
 	var restants := 3 if usure <= 0.0 else 2 if usure <= 0.5 else 0
 	for i in 3:
 		var point := ColorRect.new()

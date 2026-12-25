@@ -239,7 +239,7 @@ static func conseil(panneau: Control, app: Control, strategie: Dictionary, large
 		courbe.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		panneau.add_child(courbe)
 		D.place(courbe, Rect2(264, 120, 220, 34))
-	for colonne: Array in [["Domaine", 52.0, 180.0], ["Poids", 230.0, 130.0], ["Aujourd’hui", 450.0, 190.0], ["Tendance", 654.0, 120.0]]:
+	for colonne: Array in [["Domaine", 50.0, 180.0], ["Poids", 228.0, 130.0], ["Aujourd’hui", 448.0, 190.0], ["Tendance", 652.0, 120.0]]:
 		Kit.etiquette(panneau, float(colonne[1]), 198, str(colonne[0]), float(colonne[2]))
 	D.line(panneau, Vector2(24, 208), Vector2(largeur - 24, 208), Charte.FILET)
 	var actions := {"results": func(): app._navigate("Classements"), "finances": func(): app._navigate("Finances"), "youth": func(): app._navigate("Centre"), "supporters": func(): _vers_supporters(app), "jeu": func(): _vers_jeu(app)}
@@ -250,7 +250,7 @@ static func conseil(panneau: Control, app: Control, strategie: Dictionary, large
 		var cle := str(dom[0])
 		var haut := 212.0 + i * LIGNE_DOMAINE
 		if i > 0: D.line(panneau, Vector2(24, haut), Vector2(largeur - 24, haut), Charte.FILET)
-		var rangee := _ligne(panneau, Rect2(18, haut + 2, largeur - 36, LIGNE_DOMAINE - 4), "ConseilDomaine_" + cle, str(dom[1]), actions[cle])
+		var rangee := _ligne(panneau, Rect2(16, haut + 2, largeur - 32, LIGNE_DOMAINE - 4), "ConseilDomaine_" + cle, str(dom[1]), actions[cle])
 		D.rect(rangee, Rect2(10, 20, 12, 12), teintes[cle], 6)
 		var nom := Kit.texte(rangee, 34, 33, str(dom[1]), Charte.IVOIRE, 172, 20)
 		nom.add_theme_font_override("font", Kit.texte_gras())

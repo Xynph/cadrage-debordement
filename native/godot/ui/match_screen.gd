@@ -51,7 +51,7 @@ func _ready() -> void:
 	theme=G.T.paper()
 	size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	size_flags_vertical=Control.SIZE_EXPAND_FILL
-	add_theme_constant_override("separation",10)
+	add_theme_constant_override("separation",8)
 	var score_sheet:=G.panel(self)
 	_score_sheet = score_sheet.get_parent()
 	var scoreboard_style := G.T.box(Color("222a29"), 3, Color("586354"))
@@ -203,8 +203,8 @@ func _ready() -> void:
 			control.add_theme_font_size_override("font_size",12)
 			for state in ["normal","hover","pressed","disabled"]:
 				var style:StyleBoxFlat=control.get_theme_stylebox(state).duplicate()
-				style.content_margin_left=10
-				style.content_margin_right=10
+				style.content_margin_left=12
+				style.content_margin_right=12
 				control.add_theme_stylebox_override(state,style)
 	app.match_view=stage
 	app.pause_button=play
@@ -218,7 +218,7 @@ func _ready() -> void:
 
 func _layout_short_height() -> void:
 	var compact := get_viewport_rect().size.y < 820
-	add_theme_constant_override("separation", 6 if compact else 10)
+	add_theme_constant_override("separation", 6 if compact else 8)
 	_notebook.custom_minimum_size.x = 380 if compact else 310
 	_caption.visible = not compact
 	score.add_theme_font_size_override("font_size", 32 if compact else 42)
@@ -234,8 +234,8 @@ func _layout_short_height() -> void:
 		control.custom_minimum_size.y = 32 if compact else 44
 		for state in ["normal", "hover", "pressed", "disabled"]:
 			var style: StyleBox = control.get_theme_stylebox(state).duplicate()
-			style.content_margin_top = 5 if compact else 12
-			style.content_margin_bottom = 5 if compact else 12
+			style.content_margin_top = 4 if compact else 12
+			style.content_margin_bottom = 4 if compact else 12
 			control.add_theme_stylebox_override(state, style)
 
 ## Match en 2D (match_3d.gd, « plus de décor 3D nulle part ») : la photo d'avant-match (météo et heure, comme l'écran

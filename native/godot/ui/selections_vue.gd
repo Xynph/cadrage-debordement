@@ -253,8 +253,8 @@ static func pastilles_onglets(onglets: TabContainer, sections: Array, titres: Ar
 			var encre := Charte.ENCRE if actif else Charte.IVOIRE
 			for etat in ["normal", "hover", "pressed", "hover_pressed", "focus"]:
 				var s := C.box(fond if etat != "hover" or actif else Charte.PANNEAU_3.lerp(Charte.CREME, .14), Color.TRANSPARENT, Charte.RAYON_PILULE, 8)
-				s.content_margin_left = C.px(22); s.content_margin_right = C.px(22)
-				s.content_margin_top = C.px(7); s.content_margin_bottom = C.px(7)
+				s.content_margin_left = C.px(24); s.content_margin_right = C.px(24)
+				s.content_margin_top = C.px(6); s.content_margin_bottom = C.px(6)
 				if etat == "focus":
 					s.draw_center = false
 					s.border_color = Charte.IVOIRE
@@ -447,7 +447,7 @@ static func _groupe(app: Control, international: Dictionary, donnees: Dictionary
 	rangee.add_child(mots)
 	mots.add_child(_anton("MA LISTE · %d" % Array(liste.get("playerIds", [])).size() if annoncee else "GROUPE AU COMPLET" if vert else "%d CONVOQUÉ%s" % [appeles, "" if appeles == 1 else "S"], 38, Charte.IVOIRE))
 	var pastilles := HFlowContainer.new()
-	pastilles.add_theme_constant_override("h_separation", C.px(10))
+	pastilles.add_theme_constant_override("h_separation", C.px(8))
 	pastilles.add_theme_constant_override("v_separation", C.px(6))
 	mots.add_child(pastilles)
 	# Une pastille drapeau + nombre par sélection (format B) ; sinon le nombre seul.

@@ -25,8 +25,8 @@ static func rangs(parent: VBoxContainer, club: Dictionary) -> void:
 	var comparaison := GridContainer.new()
 	comparaison.name = "CreationComparison"
 	comparaison.columns = 3
-	comparaison.add_theme_constant_override("h_separation", C.px(10))
-	comparaison.add_theme_constant_override("v_separation", C.px(3))
+	comparaison.add_theme_constant_override("h_separation", C.px(8))
+	comparaison.add_theme_constant_override("v_separation", C.px(2))
 	comparaison.add_child(C.fill(Control.new()))
 	for role: String in ["Titulaires", "Remplaçants"]:
 		var entete := C.label(role, 16, C.MUTED, true, 700)

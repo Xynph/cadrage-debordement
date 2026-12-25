@@ -23,7 +23,7 @@ static func ouvrir(canvas: Control, titre: String, couleur: Color, joueurs: Arra
 	D.text(panneau, 66, 56, titre.to_upper(), 32, C.IVORY, 700, largeur - 340)
 	D.chip(panneau, Rect2(largeur - 270, 26, 120, 36), "%d joueur(s)" % joueurs.size(), couleur)
 	var fermer_bouton := D.button(panneau, Rect2(largeur - 134, 22, 110, 44), "Fermer", func(): fermer(canvas), false, "", true, Color.WHITE, "TrainingGroupClose")
-	D.line(panneau, Vector2(18, 78), Vector2(largeur - 18, 78), Color(C.LINE, .7))
+	D.line(panneau, Vector2(16, 78), Vector2(largeur - 16, 78), Color(C.LINE, .7))
 	for i in joueurs.size():
 		var p: Dictionary = joueurs[i]
 		var x := 19.0 + (i % COLONNES) * (TUILE.x + 10.0)

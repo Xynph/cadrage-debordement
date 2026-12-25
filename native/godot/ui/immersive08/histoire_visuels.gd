@@ -226,14 +226,14 @@ static func saisons_frise(saisons: Array) -> Array:
 ## colonne pour son année (`colonnes`), le trophée n'est pas cliquable.
 static func salle(app: Control, page: Control, rangs: Array, coupes: Array, choisir: Callable, colonnes: Array) -> void:
 	var carte := panneau(page, Rect2(0, 0, LARGEUR, SALLE_H), "ClubHistorySummary", Color(OR, .45))
-	titre(carte, 20, 44, "trophy", "Salle des trophées", 320)
+	titre(carte, 24, 44, "trophy", "Salle des trophées", 320)
 	var haut := 60.0
 	var pas := (SALLE_H - haut - 8) / rangs.size()
 	for i in rangs.size():
 		var r: Array = rangs[i]
 		var y := haut + i * pas
 		var couleur: Color = r[3]
-		D.line(carte, Vector2(20, y), Vector2(344, y), Charte.FILET)
+		D.line(carte, Vector2(24, y), Vector2(340, y), Charte.FILET)
 		var rond := D.rect(carte, Rect2(24, y + (pas - 44) / 2.0, 44, 44), Color(couleur, .16), 999)
 		if str(r[2]) == "rang": trait_svg(rond, Rect2(9, 9, 26, 26), "M5 15L12 8L19 15", couleur)
 		else: picto(rond, Rect2(10, 10, 24, 24), str(r[2]), couleur)
@@ -368,7 +368,7 @@ static func _mur(app: Control, carte: Control, coupes: Array, choisir: Callable,
 		competitions.add_theme_stylebox_override(nom, boite)
 	var largeur := largeur_texte("Compétitions", 22) + 78
 	D.place(competitions, Rect2(l - largeur - 14, 12, largeur, 44))
-	picto(competitions, Rect2(18, 10, 24, 24), "trophy", Charte.IVOIRE)
+	picto(competitions, Rect2(16, 10, 24, 24), "trophy", Charte.IVOIRE)
 	competitions.pressed.connect(func(): app._navigate("Classements"))
 
 # --- Frise des saisons -----------------------------------------------------------------------------------------------
@@ -422,7 +422,7 @@ static func _choix_initial(app: Control, saisons: Array) -> int:
 ## Construit la frise et rend `choisir(saison)` pour les trophées de la salle.
 static func frise(app: Control, page: Control, saisons: Array, years: Array) -> Callable:
 	var carte := panneau(page, Rect2(0, FRISE_Y, LARGEUR, FRISE_H), "ClubHistoryTimeline")
-	titre(carte, 20, 46, "calendar", "Les saisons du club", 420)
+	titre(carte, 24, 46, "calendar", "Les saisons du club", 420)
 	var visibles: Array = saisons.slice(maxi(0, saisons.size() - COLONNES)).map(func(s: Dictionary) -> Dictionary: return _ouvrable(s, years))
 	var archives := _archives_frise(app.model, years)
 	var pas := (LARGEUR - 40.0) / COLONNES

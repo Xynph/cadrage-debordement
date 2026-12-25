@@ -121,7 +121,7 @@ func _ligne_classement_v2(r: Dictionary, teintes: Dictionary) -> Control:
 	fond.anti_aliasing = true
 	fond.set_corner_radius_all(Charte.RAYON_PETIT)
 	fond.content_margin_left = px(8)
-	fond.content_margin_right = px(10)
+	fond.content_margin_right = px(12)
 	if nous:
 		fond.bg_color = teinte.lerp(PANNEAU, 0.35)
 		fond.border_width_left = maxi(3, px(8))
@@ -141,7 +141,7 @@ func _ligne_classement_v2(r: Dictionary, teintes: Dictionary) -> Control:
 	ligne.tooltip_text = "%d. %s · %d pts · %d joués · %d-%d-%d · différence %+d%s%s" % [rang_n, nom if not nom.is_empty() else str(r.get("abbr", "")), int(r.get("points", 0)), int(r.get("joues", 0)), int(r.get("gagnes", 0)), int(r.get("nuls", 0)), int(r.get("perdus", 0)), int(r.get("diff", 0)),
 		("" if r.get("rangOfficiel") == null else " · %s au classement officiel" % _rang_texte(int(r.rangOfficiel))), ("\n" + str(zone.get("label", ""))) if not zone.is_empty() else ""]
 	var rangee := S.G.h(px(8))
-	rangee.add_theme_constant_override("separation", px(10))
+	rangee.add_theme_constant_override("separation", px(8))
 	rangee.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ligne.add_child(rangee)
 	var marque := MarqueZone.new()
@@ -230,7 +230,7 @@ func _poser_legende_zones(classement: Array) -> void:
 		var pastille := PanelContainer.new()
 		pastille.name = "MatchBetweenZone_" + str(z.get("kind", ""))
 		var style := _case(RELIEF, Charte.RAYON_PILULE)
-		style.content_margin_left = px(10)
+		style.content_margin_left = px(12)
 		style.content_margin_right = px(12)
 		style.content_margin_top = px(2)
 		style.content_margin_bottom = px(2)
@@ -415,7 +415,7 @@ func _ligne_classement(r: Dictionary, teintes: Dictionary) -> Control:
 	ligne.set_meta("nous", nous)
 	var fond := _case(Charte.SELECTION if nous else Color(0, 0, 0, 0), Charte.RAYON_PETIT if nous else 0)
 	fond.content_margin_left = px(8)
-	fond.content_margin_right = px(10)
+	fond.content_margin_right = px(12)
 	fond.content_margin_top = 0
 	fond.content_margin_bottom = 0
 	if not nous:

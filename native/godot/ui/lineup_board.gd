@@ -24,7 +24,7 @@ func _ready() -> void:
 		b.tooltip_text = name + " · poste %02d"%(slot+1)
 		if slot == app.selected_slot: G.selected(b,app.accent)
 		add_child(b)
-		var inset:=G.margin(3)
+		var inset:=G.margin(2)
 		inset.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		inset.mouse_filter=Control.MOUSE_FILTER_IGNORE
 		b.add_child(inset)

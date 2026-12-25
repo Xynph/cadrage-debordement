@@ -300,7 +300,7 @@ static func _compteurs(page: Control, f: Dictionary) -> void:
 	for i in blocs.size():
 		var l: float = blocs[i][2]
 		var c := _fond(page, Rect2(x, 8, l, 104), Charte.PANNEAU, Charte.RAYON_CARTE, Color.TRANSPARENT, blocs[i][0])
-		_texte(c, 20, 34, blocs[i][1], 22, Charte.IVOIRE_2, 800, l - 30)
+		_texte(c, 24, 34, blocs[i][1], 22, Charte.IVOIRE_2, 800, l - 30)
 		match i:
 			0:
 				var pris := int(quota.get("pris", 0))
@@ -310,12 +310,12 @@ static func _compteurs(page: Control, f: Dictionary) -> void:
 			1:
 				var masse := Pieces._millions(f.get("masse"))
 				var plein: bool = f.get("plafond") != null and float(f.masse) > float(f.plafond)
-				_texte(c, 20, 85, masse, 36, Pieces.ROUGE if plein else Charte.IVOIRE, 800, 130, HORIZONTAL_ALIGNMENT_LEFT, "PretsEntrantsMasseValeur")
+				_texte(c, 24, 85, masse, 36, Pieces.ROUGE if plein else Charte.IVOIRE, 800, 130, HORIZONTAL_ALIGNMENT_LEFT, "PretsEntrantsMasseValeur")
 				if f.get("plafond") != null: _texte(c, 30 + Kit.largeur(masse, 36), 85, "/ %s M€" % Pieces._millions(f.plafond), 22, Charte.IVOIRE_2, 700, 170)
 			2:
 				var limite := str(f.get("limite", ""))
 				var reste := Pieces._jours(str(f.get("jour", "")), limite)
-				_texte(c, 20, 85, _jour(limite), 36, Charte.IVOIRE, 800, 130)
+				_texte(c, 24, 85, _jour(limite), 36, Charte.IVOIRE, 800, 130)
 				_texte(c, 36 + Kit.largeur(_jour(limite), 36), 85, "J-%d" % reste if reste >= 0 else "CLOS", 22, Pieces.ORANGE, 700, 100)
 		x += l + 12.0
 
@@ -327,7 +327,7 @@ static func _panneau(page: Control, app: Control, f: Dictionary, haut: float, li
 	table.mouse_filter = Control.MOUSE_FILTER_PASS
 	var y := 8.0
 	if not titre.is_empty():
-		_texte(table, 30, 40, titre, 26, Charte.IVOIRE_2, 800, LARGEUR - 60, HORIZONTAL_ALIGNMENT_LEFT, "PretsEntrantsTitre")
+		_texte(table, 24, 40, titre, 26, Charte.IVOIRE_2, 800, LARGEUR - 48, HORIZONTAL_ALIGNMENT_LEFT, "PretsEntrantsTitre")
 		y = 54.0
 	if not lignes.any(func(e: Dictionary) -> bool: return e.genre in ["candidat", "notre", "recrue"]):
 		_texte(table, LARGEUR / 2.0, y + 130, "Aucun joueur", 28, Charte.IVOIRE_2, 700, 600, HORIZONTAL_ALIGNMENT_CENTER, "PretsEntrantsVide")

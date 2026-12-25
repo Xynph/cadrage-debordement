@@ -232,7 +232,7 @@ static func _club(app: Control, cle: String) -> void:
 
 static func _board(app: Control, page: Container, data: Dictionary, locked: bool) -> void:
 	# La feuille de route remplit la page (strategy_projet.gd).
-	page.add_theme_constant_override("separation", C.px(14))
+	page.add_theme_constant_override("separation", C.px(12))
 	page.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	(page.get_parent() as Control).size_flags_vertical = Control.SIZE_EXPAND_FILL
 	Projet.construire(app, page, data, locked, func(commande: String, donnees: Dictionary, engage: bool = false): _appliquer(app, commande, donnees, engage), func(): _organisation(app, data.board))

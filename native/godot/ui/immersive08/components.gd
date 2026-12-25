@@ -253,18 +253,18 @@ static func style_bouton_ivoire_plein(bouton: BaseButton, taille: int = 21) -> v
 		style.bg_color = Charte.OR if look != "hover" else Charte.OR_VIF
 		style.set_corner_radius_all(Charte.RAYON_PILULE)
 		style.anti_aliasing = true
-		style.content_margin_left = px(18)
-		style.content_margin_right = px(18)
-		style.content_margin_top = px(7)
-		style.content_margin_bottom = px(7)
+		style.content_margin_left = px(16)
+		style.content_margin_right = px(16)
+		style.content_margin_top = px(6)
+		style.content_margin_bottom = px(6)
 		bouton.add_theme_stylebox_override(look, style)
 	var off := StyleBoxFlat.new()
 	off.bg_color = PANEL
 	off.border_color = LINE
 	off.set_border_width_all(1)
 	off.set_corner_radius_all(Charte.RAYON_PILULE)
-	off.content_margin_left = px(18)
-	off.content_margin_right = px(18)
+	off.content_margin_left = px(16)
+	off.content_margin_right = px(16)
 	bouton.add_theme_stylebox_override("disabled", off)
 	for key in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
 		bouton.add_theme_color_override(key, Charte.PANNEAU)
@@ -280,8 +280,8 @@ static func style_bouton_contour(bouton: BaseButton, taille: int = 21) -> void:
 	var looks := {"normal": [Color.TRANSPARENT, LINE], "hover": [RAISED, FAINT], "pressed": [Charte.SELECTION, IVORY], "disabled": [Color.TRANSPARENT, LINE]}
 	for look: String in looks:
 		var style := box(looks[look][0], looks[look][1], Charte.RAYON_PILULE, 18)
-		style.content_margin_top = px(7)
-		style.content_margin_bottom = px(7)
+		style.content_margin_top = px(6)
+		style.content_margin_bottom = px(6)
 		bouton.add_theme_stylebox_override(look, style)
 	var focus := box(Color.TRANSPARENT, Charte.OR, Charte.RAYON_PILULE, 18)
 	focus.set_border_width_all(2)
@@ -352,8 +352,8 @@ static func button(text: String, callback: Callable, primary: bool = false, acce
 	control.add_theme_stylebox_override("disabled", box(Color.TRANSPARENT, LINE, pill, 18))
 	for state in ["normal", "hover", "pressed", "disabled"]:
 		var style: StyleBoxFlat = control.get_theme_stylebox(state)
-		style.content_margin_top = px(7)
-		style.content_margin_bottom = px(7)
+		style.content_margin_top = px(6)
+		style.content_margin_bottom = px(6)
 	var focus := box(Color.TRANSPARENT, OR, pill, 18)
 	focus.set_border_width_all(2)
 	focus.set_expand_margin_all(2)
@@ -397,8 +397,8 @@ static func chip(text: String, color: Color = MINT) -> PanelContainer:
 	var style := box(Color(color, .15), Color.TRANSPARENT, Charte.RAYON_PETIT, 8)
 	style.content_margin_left = px(12)
 	style.content_margin_right = px(12)
-	style.content_margin_top = px(3)
-	style.content_margin_bottom = px(3)
+	style.content_margin_top = px(2)
+	style.content_margin_bottom = px(2)
 	frame.add_theme_stylebox_override("panel", style)
 	var caption := label(text, 19, color, true, 700)
 	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

@@ -164,9 +164,9 @@ static func _engagements(app: Control, racine: Control, data: Dictionary, lignes
 				U.focus(app, "LockerCarnetTri_" + cle)
 			_zone(carte, Rect2(col[1] - 8, 68, 160, 36), "LockerCarnetTri_" + cle, "Trier : " + str(col[0]), trier)
 		etiquette.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	D.line(carte, Vector2(18, 108), Vector2(1310, 108), Color(C.LINE, .8))
+	D.line(carte, Vector2(16, 108), Vector2(1312, 108), Color(C.LINE, .8))
 	if ranges.is_empty():
-		_vide(carte, Rect2(18, 108, 1292, 560), "calendar", 5)
+		_vide(carte, Rect2(16, 108, 1296, 560), "calendar", 5)
 		return
 	var page := _page(app, carte, "engagements", ranges.size(), LIGNES, Rect2(1180, 112 + (LIGNES - 1) * 70 + 12, 130, 44))
 	for i in page.size():
@@ -220,21 +220,21 @@ static func _ligne_engagement(app: Control, carte: Control, l: Dictionary, y: fl
 	var symbole := C.icon(etat[2], 16, etat[1])
 	symbole.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	puce.add_child(symbole)
-	D.place(symbole, Rect2(22, 9, 16, 16))
+	D.place(symbole, Rect2(24, 9, 16, 16))
 	D.text(puce, 46, 24, str(etat[0]).to_upper(), 18, etat[1], 700, 116)
-	D.line(carte, Vector2(18, y + 68), Vector2(1310, y + 68), Color(C.LINE, .55))
+	D.line(carte, Vector2(16, y + 68), Vector2(1312, y + 68), Color(C.LINE, .55))
 
 # ---- Journal ------------------------------------------------------------------------------------------------------
 
 static func _journal(app: Control, racine: Control, data: Dictionary) -> void:
 	var events: Array = data.get("history", [])
 	var carte := D.panel(racine, Rect2(1344, 561, 904, 683), "Journal du vestiaire", "clock", str(events.size()), "LockerDecisionHistory")
-	D.text(carte, 22, 94, "SEM.", 17, C.MUTED, 700, 80)
+	D.text(carte, 24, 94, "SEM.", 17, C.MUTED, 700, 80)
 	D.text(carte, 126, 94, "DÉCISION · CHOIX · SUITE", 17, C.MUTED, 700, 500)
 	D.text(carte, 882, 94, "JOUEUR", 17, C.MUTED, 700, 120, HORIZONTAL_ALIGNMENT_RIGHT)
-	D.line(carte, Vector2(18, 108), Vector2(886, 108), Color(C.LINE, .8))
+	D.line(carte, Vector2(16, 108), Vector2(888, 108), Color(C.LINE, .8))
 	if events.is_empty():
-		_vide(carte, Rect2(18, 108, 868, 560), "clock", 5)
+		_vide(carte, Rect2(16, 108, 872, 560), "clock", 5)
 		return
 	# Hauteur de ligne selon la vraie hauteur des pastilles (à 1280 × 720 le plancher de police les grandit) : les filets
 	# et le titre suivant ne les touchent jamais ; moins de lignes par page si besoin.
@@ -251,7 +251,7 @@ static func _journal(app: Control, racine: Control, data: Dictionary) -> void:
 		var e: Dictionary = events[page[i]]
 		var y := 112.0 + i * h
 		var sujet: Array = SUJETS.get(str(e.get("kind", "")), ["info", Pastilles.BLEU])
-		var semaine := D.text(carte, 22, y + h / 2.0 + 12, "S%d" % (int(e.get("week", 0)) + 1), 30, sujet[1], 800, 80)
+		var semaine := D.text(carte, 24, y + h / 2.0 + 12, "S%d" % (int(e.get("week", 0)) + 1), 30, sujet[1], 800, 80)
 		semaine.name = "LockerCarnetSemaine_%d" % i
 		semaine.tooltip_text = "Saison %s · semaine %d" % [G.season_label(e.get("season", "—")), int(e.get("week", 0)) + 1]
 		semaine.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -273,7 +273,7 @@ static func _journal(app: Control, racine: Control, data: Dictionary) -> void:
 		nom.name = "LockerCarnetJournalNom_%d" % i
 		_visage(carte, app, id, Vector2(858, y + h / 2.0), 44, Charte.FILET)
 		_lien_fiche(app, carte, Rect2(596, y + 4, 290, h - 8), id, "LockerCarnetJournalJoueur_%d" % i, true)
-		D.line(carte, Vector2(18, y + h - 2), Vector2(886, y + h - 2), Color(C.LINE, .55))
+		D.line(carte, Vector2(16, y + h - 2), Vector2(888, y + h - 2), Color(C.LINE, .55))
 
 ## Choix fait, puis sa suite en ▲ / ▼ ; à 1280 × 720 la flèche seule, le mot en infobulle.
 static func _suite(choix: String, serre: bool) -> HBoxContainer:

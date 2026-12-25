@@ -71,7 +71,7 @@ static func _tuile(page: Control, zone: Rect2, libelle: String, valeur: String, 
 	D.text(t, 28, 104, valeur, 60, couleur, 800, zone.size.x - 56).name = "SouvenirsValeur%d" % k
 
 static func _filet(panneau: Control, y: float) -> void:
-	D.rect(panneau, Rect2(28, y - 1.0, LARGEUR - 56.0, 2), Charte.FILET)
+	D.rect(panneau, Rect2(24, y - 1.0, LARGEUR - 48.0, 2), Charte.FILET)
 
 static func _ligne(app: Control, panneau: Control, y: float, s: Dictionary, i: int) -> void:
 	var genre := str(s.get("genre", "lourde"))

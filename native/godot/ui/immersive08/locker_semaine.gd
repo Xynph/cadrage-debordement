@@ -263,7 +263,7 @@ static func _chiffre(canvas: Control, i: int, largeur_x: Array, icone: String, c
 	var symbole := C.icon(icone, 28, couleur)
 	symbole.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	carte.add_child(symbole)
-	D.place(symbole, Rect2(18, 36, 28, 28))
+	D.place(symbole, Rect2(16, 36, 28, 28))
 	return carte
 
 static func _legende(carte: Panel, texte: String, largeur: float) -> void:
@@ -343,7 +343,7 @@ static func colonnes() -> Dictionary:
 static func _groupe(app: Control, racine: Control, data: Dictionary, demandes: Array) -> void:
 	var carte := D.panel(racine, Rect2(0, HAUT, GAUCHE, BAS - HAUT), "Le groupe", "people", "", "LockerGroup")
 	var total: int = data.get("players", []).size()
-	D.text(carte, GAUCHE - 20, 38, "%d joueurs · %d à voir" % [total, demandes.size()], 22, C.MUTED, 600, 500, HORIZONTAL_ALIGNMENT_RIGHT)
+	D.text(carte, GAUCHE - 24, 38, "%d joueurs · %d à voir" % [total, demandes.size()], 22, C.MUTED, 600, 500, HORIZONTAL_ALIGNMENT_RIGHT)
 	var filtre := str(app.management_ui.get(FILTRE, "tous"))
 	var serre := C.density < .6
 	var x := 16.0
@@ -547,7 +547,7 @@ static func _decision(app: Control, racine: Control, data: Dictionary) -> void:
 	var fermee: bool = not event.get("available", false)
 	var mention := raison_fermee(app).to_upper() if fermee else "CETTE SEMAINE"
 	var large := _largeur(mention, 19) + 30
-	var puce := D.chip(carte, Rect2(DROITE - 20 - large, 14, large, 30), mention, Pastilles.ROUGE if fermee else Pastilles.ORANGE)
+	var puce := D.chip(carte, Rect2(DROITE - 24 - large, 14, large, 30), mention, Pastilles.ROUGE if fermee else Pastilles.ORANGE)
 	puce.name = "LockerUnavailable" if fermee else "LockerEventWeek"
 	if fermee:
 		puce.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -566,7 +566,7 @@ static func _decision(app: Control, racine: Control, data: Dictionary) -> void:
 	if not str(_suivi(data, id).get("pos", "")).is_empty(): suite.append(str(_suivi(data, id).pos))
 	suite.append(str(event.get("trait", "")))
 	D.text(carte, 154, 164, " · ".join(suite), 20, C.MUTED, 600, 380)
-	D.text(carte, DROITE - 20, 164, "Leadership %s" % G.n(event.get("leadership", "—")), 20, C.MUTED, 700, 190, HORIZONTAL_ALIGNMENT_RIGHT)
+	D.text(carte, DROITE - 24, 164, "Leadership %s" % G.n(event.get("leadership", "—")), 20, C.MUTED, 700, 190, HORIZONTAL_ALIGNMENT_RIGHT)
 	var pastilles := C.h(8)
 	pastilles.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	pastilles.add_child(load("res://ui/relationships_view.gd").contexte(app, event))
@@ -599,13 +599,13 @@ static func raison_fermee(app: Control) -> String:
 
 ## Une réponse : bouton à gauche, avis de l'adjoint à droite (visage et deux ou trois mots).
 static func _reponse(app: Control, carte: Panel, y: float, cle: String, libelle: String, action: Callable, id: String, actif: bool, staff: Dictionary, mot: Array) -> void:
-	D.line(carte, Vector2(18, y - 6), Vector2(DROITE - 18, y - 6), Color(C.LINE, .7))
+	D.line(carte, Vector2(16, y - 6), Vector2(DROITE - 16, y - 6), Color(C.LINE, .7))
 	var style: Array = V.REPONSES.get(cle, ["calendar", Charte.OR])
-	var bouton := _bouton(carte, Rect2(20, y + 6, 420, 52), libelle, action, id)
+	var bouton := _bouton(carte, Rect2(24, y + 6, 412, 52), libelle, action, id)
 	bouton.icon = C.icon_texture(str(style[0]), style[1])
 	bouton.expand_icon = true
 	bouton.add_theme_constant_override("icon_max_width", C.px(26))
-	bouton.add_theme_constant_override("h_separation", C.px(10))
+	bouton.add_theme_constant_override("h_separation", C.px(8))
 	bouton.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_serrer(bouton, 24, 16)
 	bouton.disabled = not actif
@@ -651,7 +651,7 @@ static func _sans_decision(app: Control, carte: Panel, data: Dictionary) -> void
 		carte.add_child(icone)
 		D.place(icone, Rect2(DROITE / 2 - 45, 130, 90, 90))
 		D.text(carte, DROITE / 2, 276, "Aucune décision en attente", 28, C.MUTED, 600, DROITE - 40, HORIZONTAL_ALIGNMENT_CENTER)
-	_bouton(carte, Rect2(20, 448, DROITE - 40, 58), "Entretiens et duos ›", func(): U.select(app, "immersive08_locker_tab", "people", "LockerTab_people"), "LockerOpenPeople")
+	_bouton(carte, Rect2(24, 448, DROITE - 48, 58), "Entretiens et duos ›", func(): U.select(app, "immersive08_locker_tab", "people", "LockerTab_people"), "LockerOpenPeople")
 
 # ---- Humeur du groupe et à faire ------------------------------------------------------------------------------------
 
@@ -659,7 +659,7 @@ static func _vie(app: Control, racine: Control, data: Dictionary) -> void:
 	var y0 := HAUT + 544
 	var carte := D.panel(racine, Rect2(DROITE_X, y0, DROITE, BAS - y0), "Humeur du groupe", "heart", "", "LockerMood")
 	var total: int = data.get("players", []).size()
-	D.text(carte, DROITE - 20, 38, str(total), 22, C.MUTED, 700, 100, HORIZONTAL_ALIGNMENT_RIGHT)
+	D.text(carte, DROITE - 24, 38, str(total), 22, C.MUTED, 700, 100, HORIZONTAL_ALIGNMENT_RIGHT)
 	var comptes := [0, 0, 0, 0, 0]
 	for p: Dictionary in data.get("players", []):
 		var h := humeur(p.get("score"))
@@ -667,9 +667,9 @@ static func _vie(app: Control, racine: Control, data: Dictionary) -> void:
 		if k >= 0: comptes[k] += 1
 	var suivis := 0
 	for n: int in comptes: suivis += n
-	var x := 20.0
+	var x := 24.0
 	var presentes := comptes.filter(func(n): return n > 0).size()
-	var libre := DROITE - 40.0 - 36.0 * presentes
+	var libre := DROITE - 48.0 - 36.0 * presentes
 	for k in comptes.size():
 		if comptes[k] == 0 or suivis == 0: continue
 		var largeur: float = 36.0 + libre * comptes[k] / suivis
@@ -677,15 +677,15 @@ static func _vie(app: Control, racine: Control, data: Dictionary) -> void:
 		bloc.name = "LockerMoodPart%d" % k
 		D.text(bloc, (largeur - 2) / 2, 25, str(comptes[k]), 22, Charte.PANNEAU, 800, largeur - 2, HORIZONTAL_ALIGNMENT_CENTER)
 		x += largeur
-	var lx := 20.0
+	var lx := 24.0
 	for h: Array in HUMEURS:
 		D.rect(carte, Rect2(lx, 118, 14, 14), h[2], Charte.RAYON_PILULE)
 		D.text(carte, lx + 20, 132, str(h[1]), 18, C.MUTED, 700, 110)
 		lx += 20 + _largeur(str(h[1]), 18) + 20
 	var icone := C.icon("flag", 24, Charte.OR)
 	carte.add_child(icone)
-	D.place(icone, Rect2(19, 158, 24, 24))
-	D.text(carte, 55, 180, "À FAIRE AU VESTIAIRE", 26, C.IVORY, 700, 600)
+	D.place(icone, Rect2(24, 158, 24, 24))
+	D.text(carte, 60, 180, "À FAIRE AU VESTIAIRE", 26, C.IVORY, 700, 600)
 	_a_faire(app, carte, data, 194.0)
 
 static func _a_faire(app: Control, carte: Panel, data: Dictionary, y0: float) -> void:
@@ -712,11 +712,11 @@ static func _a_faire(app: Control, carte: Panel, data: Dictionary, y0: float) ->
 	for i in lignes.size():
 		var l: Array = lignes[i]
 		var y := y0 + i * pas
-		D.line(carte, Vector2(18, y), Vector2(DROITE - 18, y), Color(C.LINE, .7))
+		D.line(carte, Vector2(16, y), Vector2(DROITE - 16, y), Color(C.LINE, .7))
 		var symbole := C.icon(l[0], 26, l[1])
 		symbole.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		carte.add_child(symbole)
-		D.place(symbole, Rect2(22, y + pas / 2 - 13, 26, 26))
+		D.place(symbole, Rect2(24, y + pas / 2 - 13, 26, 26))
 		var largeur := _largeur(str(l[2]), 24) + 14
 		D.text(carte, 62, y + pas / 2 + 9, str(l[2]), 24, C.IVORY, 700, largeur)
 		if not str(l[3]).is_empty(): D.text(carte, 62 + largeur, y + pas / 2 + 9, str(l[3]), 20, C.MUTED, 600, DROITE - 62 - largeur - 220)

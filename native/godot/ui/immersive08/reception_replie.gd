@@ -19,7 +19,7 @@ static func vide(rows: Control) -> void:
 	boite.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var colonne := VBoxContainer.new()
 	colonne.alignment = BoxContainer.ALIGNMENT_CENTER
-	colonne.add_theme_constant_override("separation", C.px(14))
+	colonne.add_theme_constant_override("separation", C.px(12))
 	colonne.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var coche := C.icon("check", C.px(120), C.Charte.VERT_CLAIR)
 	coche.size_flags_horizontal = Control.SIZE_SHRINK_CENTER

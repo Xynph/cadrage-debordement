@@ -100,7 +100,7 @@ static func pastille(signe_id: String, mot: String, couleur: Color, taille: int 
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	p.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var rangee := HBoxContainer.new()
-	rangee.add_theme_constant_override("separation", 5)
+	rangee.add_theme_constant_override("separation", 4)
 	if not signe_id.is_empty(): rangee.add_child(signe(signe_id, taille, couleur))
 	rangee.add_child(texte(mot, taille, couleur))
 	p.add_child(rangee)
@@ -324,7 +324,7 @@ static func tuile_plan(plan: Dictionary, action: Callable, actif: bool) -> Contr
 		st.set_corner_radius_all(Charte.RAYON_PETIT)
 		pilule.add_theme_stylebox_override("panel", st)
 		var l := HBoxContainer.new()
-		l.add_theme_constant_override("separation", 5)
+		l.add_theme_constant_override("separation", 4)
 		l.add_child(icone(m[2], 14, couleur_mode(m[0])))
 		l.add_child(texte(str(n), 15, Charte.IVOIRE, C.EXTRA_BOLD))
 		l.add_child(texte(m[1], 14, couleur_mode(m[0]), C.BOLD))
@@ -432,7 +432,7 @@ static func bouton_seance(action: Callable, actif: bool) -> Button:
 	b.icon = C.icon_texture("train", Charte.CREME)
 	b.expand_icon = false
 	b.add_theme_constant_override("icon_max_width", 24)
-	b.add_theme_constant_override("h_separation", 10)
+	b.add_theme_constant_override("h_separation", 8)
 	b.custom_minimum_size.y = 54
 	b.focus_mode = Control.FOCUS_ALL
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND

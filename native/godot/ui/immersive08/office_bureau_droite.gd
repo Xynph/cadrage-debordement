@@ -90,10 +90,10 @@ static func _classement(card: Panel, app: Control, w: float, h: float) -> void:
 			continue
 		var nous: bool = row.get("id") == own
 		var eux: bool = adversaire != null and row.get("id") == adversaire
-		if nous: D.rect(card, Rect2(10, ry + 1, w - 20, pc - 2), Color(Charte.SELECTION, .95), 4)
-		elif eux: D.rect(card, Rect2(10, ry + 1, w - 20, pc - 2), Color(Charte.PANNEAU_3, .9), 4)
+		if nous: D.rect(card, Rect2(8, ry + 1, w - 16, pc - 2), Color(Charte.SELECTION, .95), 4)
+		elif eux: D.rect(card, Rect2(8, ry + 1, w - 16, pc - 2), Color(Charte.PANNEAU_3, .9), 4)
 		var club: Dictionary = row
-		_ligne(card, Rect2(10, ry + 1, w - 20, pc - 2), func(): ouvrir_club(app, club), "OfficeStandingRow_%s" % G.n(row.get("id", i)).validate_node_name(), G.club_name(row))
+		_ligne(card, Rect2(8, ry + 1, w - 16, pc - 2), func(): ouvrir_club(app, club), "OfficeStandingRow_%s" % G.n(row.get("id", i)).validate_node_name(), G.club_name(row))
 		var zone := Zones.of(row)
 		if not zone.is_empty(): D.rect(card, Rect2(11, ry + 5, 3, pc - 10), Zones.tint(str(zone.get("kind", ""))), 1)
 		_t(card, cols[0].x + cols[0].w / 2.0, base, str(int(row.get("rank", i + 1))) if _num(row.get("rank")) else str(i + 1), 18, Charte.IVOIRE_2, 800, cols[0].w, HORIZONTAL_ALIGNMENT_CENTER)
@@ -109,7 +109,7 @@ static func _colonnes(w: float, specs: Array) -> Array:
 	var fixe := 0.0
 	for s: Array in specs:
 		if float(s[1]) > 0.0: fixe += float(s[1])
-	var x := 20.0
+	var x := 24.0
 	var sortie: Array = []
 	for s: Array in specs:
 		var l: float = float(s[1]) if float(s[1]) > 0.0 else maxf(60.0, w - 40.0 - fixe - 8.0 * (specs.size() - 1))
@@ -168,15 +168,15 @@ static func _calendrier(card: Panel, app: Control, w: float, h: float) -> void:
 		cols = _colonnes(w, [["DATE", w_date, HORIZONTAL_ALIGNMENT_LEFT], ["CLUB", -1.0, HORIZONTAL_ALIGNMENT_LEFT], ["LIEU", w_lieu, HORIZONTAL_ALIGNMENT_CENTER], ["RÉSULTAT", w_res, HORIZONTAL_ALIGNMENT_CENTER]])
 	_entete(card, cols, y)
 	y += entete_tableau()
-	if liste.is_empty(): _t(card, 20, y + 30, TIRET, 20, Charte.IVOIRE_3)
+	if liste.is_empty(): _t(card, 24, y + 30, TIRET, 20, Charte.IVOIRE_3)
 	for i in liste.size():
 		var f: Dictionary = liste[i]
 		var ry := y + i * pc
 		var base := ry + (pc - lh(17)) / 2.0 + asc(17)
 		var adv := Office.fixture_opponent(app.model, f)
-		if not next.is_empty() and f.get("id") == next.get("id"): D.rect(card, Rect2(10, ry + 1, w - 20, pc - 2), Color(Charte.SELECTION, .95), 4)
+		if not next.is_empty() and f.get("id") == next.get("id"): D.rect(card, Rect2(8, ry + 1, w - 16, pc - 2), Color(Charte.SELECTION, .95), 4)
 		var fixture := f
-		_ligne(card, Rect2(10, ry + 1, w - 20, pc - 2), func(): ouvrir_match(app, fixture), "OfficeCalendrier%d" % (i + 1), G.club_name(adv) + " · " + date_breve(str(f.get("date", ""))))
+		_ligne(card, Rect2(8, ry + 1, w - 16, pc - 2), func(): ouvrir_match(app, fixture), "OfficeCalendrier%d" % (i + 1), G.club_name(adv) + " · " + date_breve(str(f.get("date", ""))))
 		_t(card, cols[0].x, base, date_breve(str(f.get("date", ""))), 16, Charte.IVOIRE_2, 700, cols[0].w)
 		_t(card, cols[1].x, base, G.club_name(adv), 17, Charte.IVOIRE, 700, cols[1].w)
 		var lieu := P.fixture_location_kind(f, own)
@@ -227,15 +227,15 @@ static func _mes_joueurs(card: Panel, app: Control, w: float, h: float, liste: A
 		var p: Dictionary = s.joueur
 		var ry := y + i * ps
 		if i > 0: D.line(card, Vector2(16, ry), Vector2(w - 16, ry), Color(Charte.FILET, .7))
-		_ligne(card, Rect2(10, ry + 1, w - 20, ps - 2), func(): ouvrir_joueur(app, str(p.id)), "OfficeStat%d" % (i + 1), "%s · %s" % [s.libelle, p.get("name", "")])
+		_ligne(card, Rect2(8, ry + 1, w - 16, ps - 2), func(): ouvrir_joueur(app, str(p.id)), "OfficeStat%d" % (i + 1), "%s · %s" % [s.libelle, p.get("name", "")])
 		var cote := minf(40.0, ps - 10.0)
-		_portrait_cercle(card, Rect2(20, ry + (ps - cote) / 2.0, cote, cote), p)
-		var x := 20.0 + cote + 12.0
+		_portrait_cercle(card, Rect2(24, ry + (ps - cote) / 2.0, cote, cote), p)
+		var x := 24.0 + cote + 12.0
 		var vw := lw(str(s.valeur), 26, 800) + 6.0
 		var haut := ry + (ps - lh(14, 600) - lh(18, 800)) / 2.0
-		_t(card, x, haut + asc(14, 600), str(s.libelle), 14, Charte.IVOIRE_3, 600, w - 30 - x - vw)
-		_t(card, x, haut + lh(14, 600) + asc(18, 800), str(p.get("name", "")), 18, Charte.IVOIRE, 800, w - 30 - x - vw)
-		_t(card, w - 20, ry + (ps - lh(26, 800)) / 2.0 + asc(26, 800), str(s.valeur), 26, Charte.IVOIRE, 800, vw, HORIZONTAL_ALIGNMENT_RIGHT)
+		_t(card, x, haut + asc(14, 600), str(s.libelle), 14, Charte.IVOIRE_3, 600, w - 34 - x - vw)
+		_t(card, x, haut + lh(14, 600) + asc(18, 800), str(p.get("name", "")), 18, Charte.IVOIRE, 800, w - 34 - x - vw)
+		_t(card, w - 24, ry + (ps - lh(26, 800)) / 2.0 + asc(26, 800), str(s.valeur), 26, Charte.IVOIRE, 800, vw, HORIZONTAL_ALIGNMENT_RIGHT)
 
 # ---------------------------------------------------------------------------------------------------------
 # Prochain adversaire (ce que le jeu montre déjà : club, lieu, date, rang, forme)
@@ -248,18 +248,18 @@ static func _adversaire(card: Panel, app: Control, w: float, h: float) -> void:
 	var y := tete_h() + 4.0
 	var live := Office.live_match(app.model)
 	if not live.is_empty():
-		var titre := _t(card, 20, y + asc(18), str(live.heading), 18, ORANGE, 800, w - 40)
+		var titre := _t(card, 24, y + asc(18), str(live.heading), 18, ORANGE, 800, w - 48)
 		titre.name = "OfficeLiveHeading"
-		var score := _t(card, 20, y + lh(18) + asc(30, 800), str(live.score), 30, Charte.IVOIRE, 800, w - 40)
+		var score := _t(card, 24, y + lh(18) + asc(30, 800), str(live.score), 30, Charte.IVOIRE, 800, w - 48)
 		score.name = "OfficeLiveScore"
-		var etat := _t(card, 20, y + lh(18) + lh(30, 800) + asc(16, 600), str(live.state), 16, Charte.IVOIRE_2, 600, w - 40)
+		var etat := _t(card, 24, y + lh(18) + lh(30, 800) + asc(16, 600), str(live.state), 16, Charte.IVOIRE_2, 600, w - 48)
 		etat.name = "OfficeLiveState"
-		_ligne(card, Rect2(10, y, w - 20, h - y - 6), func(): app._navigate("Match"), "OfficeLiveOpen", "Match en cours")
+		_ligne(card, Rect2(8, y, w - 16, h - y - 6), func(): app._navigate("Match"), "OfficeLiveOpen", "Match en cours")
 		return
 	var next := prochain_match(app.model)
 	if next.is_empty():
-		_ligne(card, Rect2(10, y, w - 20, pas(40, 20)), func(): app._navigate("Calendrier"), "OfficeCalendarAction", "Calendrier")
-		_t(card, 20, y + pas(40, 20) / 2.0 + asc(20) * .4, TIRET, 20, Charte.IVOIRE_3)
+		_ligne(card, Rect2(8, y, w - 16, pas(40, 20)), func(): app._navigate("Calendrier"), "OfficeCalendarAction", "Calendrier")
+		_t(card, 24, y + pas(40, 20) / 2.0 + asc(20) * .4, TIRET, 20, Charte.IVOIRE_3)
 		return
 	var adv := adversaire_de(app.model, next)
 	var own: Variant = notre_id(app.model, next)
@@ -267,10 +267,10 @@ static func _adversaire(card: Panel, app: Control, w: float, h: float) -> void:
 	var bloc := maxf(64.0, lh(24, 800) + lh(15, 600) + 10.0)
 	# Amical : ni dossier adverse ni avant-match (comme l'ancienne affiche) ; le bloc reste informatif.
 	var match_amical := est_amical(app.model, next) or selection
-	if not match_amical: _ligne(card, Rect2(10, y, w - 20, bloc), func(): ouvrir_club(app, adv), "OfficeOpponentFileAction", G.club_name(adv))
+	if not match_amical: _ligne(card, Rect2(8, y, w - 16, bloc), func(): ouvrir_club(app, adv), "OfficeOpponentFileAction", G.club_name(adv))
 	var ec := minf(56.0, bloc - 8.0)
-	_blason_couleurs(card, adv, Rect2(20, y + (bloc - ec) / 2.0, ec, ec)).name = "OfficeOpponentCrest"
-	var x := 20.0 + ec + 12.0
+	_blason_couleurs(card, adv, Rect2(24, y + (bloc - ec) / 2.0, ec, ec)).name = "OfficeOpponentCrest"
+	var x := 24.0 + ec + 12.0
 	var haut := y + (bloc - lh(24, 800) - lh(15, 600)) / 2.0
 	var lieu: String = {"home": "domicile", "away": "extérieur", "neutral": "terrain neutre"}.get(P.fixture_location_kind(next, own), "")
 	# Derby : la pastille « DERBY » (même élément que partout) se pose à droite du nom, qui lui laisse sa place.
@@ -279,7 +279,7 @@ static func _adversaire(card: Panel, app: Control, w: float, h: float) -> void:
 	var nom := _t(card, x, haut + asc(24, 800), G.club_name(adv), 24, Charte.IVOIRE, 800, w - 24 - x - place_derby)
 	nom.name = "OfficeScheduledOpponent"
 	if derby:
-		var puce := D.derby_chip(card, Rect2(w - 20 - 98, haut + (lh(24, 800) - 30.0) / 2.0, 98, 30))
+		var puce := D.derby_chip(card, Rect2(w - 24 - 98, haut + (lh(24, 800) - 30.0) / 2.0, 98, 30))
 		puce.tooltip_text = ""
 		puce.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var quand := P.fixture_date(next)
@@ -294,21 +294,21 @@ static func _adversaire(card: Panel, app: Control, w: float, h: float) -> void:
 	var row := _ligne_club(app.model, adv.get("id"))
 	var pl := pas(34.0, 17)
 	if not row.is_empty() and bool(row.get("standingsOpen", true)):
-		_ligne(card, Rect2(10, y, w - 20, pl), func(): Office.open_current_standings(app), "OfficeStandingsAction", "Classement")
+		_ligne(card, Rect2(8, y, w - 16, pl), func(): Office.open_current_standings(app), "OfficeStandingsAction", "Classement")
 		var b := y + (pl - lh(17)) / 2.0 + asc(17)
-		_t(card, 20, b, "Classement", 16, Charte.IVOIRE_3, 600, 160)
-		_t(card, w - 20, b, "%se · %s pts" % [G.n(row.get("rank", TIRET)), G.n(row.get("points", 0))], 18, Charte.IVOIRE, 800, 200, HORIZONTAL_ALIGNMENT_RIGHT)
+		_t(card, 24, b, "Classement", 16, Charte.IVOIRE_3, 600, 160)
+		_t(card, w - 24, b, "%se · %s pts" % [G.n(row.get("rank", TIRET)), G.n(row.get("points", 0))], 18, Charte.IVOIRE, 800, 200, HORIZONTAL_ALIGNMENT_RIGHT)
 		y += pl
 		var forme: Array = row.get("form", []) if row.get("form") is Array else []
 		if not forme.is_empty() and not match_amical:
-			_ligne(card, Rect2(10, y, w - 20, pl), func(): ouvrir_club(app, adv), "OfficeOpponentForm", "Forme")
-			_t(card, 20, y + (pl - lh(17)) / 2.0 + asc(17), "Forme", 16, Charte.IVOIRE_3, 600, 120)
+			_ligne(card, Rect2(8, y, w - 16, pl), func(): ouvrir_club(app, adv), "OfficeOpponentForm", "Forme")
+			_t(card, 24, y + (pl - lh(17)) / 2.0 + asc(17), "Forme", 16, Charte.IVOIRE_3, 600, 120)
 			var n := mini(5, forme.size())
 			var d := minf(26.0, pl - 8.0)
 			for i in n:
 				var lettre := str(forme[i])
 				var c: Color = VERT if lettre == "V" else ROUGE if lettre == "D" else Charte.IVOIRE_2
-				var px := w - 20 - (n - i) * (d + 5.0)
+				var px := w - 24 - (n - i) * (d + 5.0)
 				D.rect(card, Rect2(px, y + (pl - d) / 2.0, d, d), c, 999)
 				_t(card, px + d / 2.0, y + (pl - d) / 2.0 + d / 2.0 + asc(14, 800) * .36, lettre, 14, Charte.PANNEAU, 800, d, HORIZONTAL_ALIGNMENT_CENTER)
 
@@ -334,7 +334,7 @@ static func _bloc_infirmerie(card: Panel, app: Control, w: float, h: float, list
 	var pi := pas_infirmerie()
 	var y := tete_h()
 	if liste.is_empty():
-		_t(card, 20, y + pi / 2.0 + asc(18) * .4, TIRET, 18, Charte.IVOIRE_3)
+		_t(card, 24, y + pi / 2.0 + asc(18) * .4, TIRET, 18, Charte.IVOIRE_3)
 		return
 	var place := maxi(1, int((h - y - 4.0) / pi))
 	var nombre := mini(liste.size(), place)
@@ -343,18 +343,18 @@ static func _bloc_infirmerie(card: Panel, app: Control, w: float, h: float, list
 		nombre = place - 1
 		var ry_plus := y + nombre * pi
 		var restants := liste.size() - nombre
-		_ligne(card, Rect2(10, ry_plus, w - 20, pi), func(): app._navigate("Effectif"), "OfficeInfirmeriePlus", "%d autres · Effectif" % restants)
-		_t(card, 20, ry_plus + (pi - lh(17)) / 2.0 + asc(17), "+%d" % restants, 17, Charte.IVOIRE_2, 800, w - 40)
+		_ligne(card, Rect2(8, ry_plus, w - 16, pi), func(): app._navigate("Effectif"), "OfficeInfirmeriePlus", "%d autres · Effectif" % restants)
+		_t(card, 24, ry_plus + (pi - lh(17)) / 2.0 + asc(17), "+%d" % restants, 17, Charte.IVOIRE_2, 800, w - 48)
 	for i in nombre:
 		var p: Dictionary = liste[i]
 		var ry := y + i * pi
 		var e := etat_joueur(p)
 		var valeur := absence(p) if e == "blesse" else condition(p)
-		_ligne(card, Rect2(10, ry, w - 20, pi), func(): ouvrir_joueur(app, str(p.id)), "OfficeInfirmerie%d" % (i + 1), "%s · %s" % [p.get("name", ""), valeur])
+		_ligne(card, Rect2(8, ry, w - 16, pi), func(): ouvrir_joueur(app, str(p.id)), "OfficeInfirmerie%d" % (i + 1), "%s · %s" % [p.get("name", ""), valeur])
 		var b := ry + (pi - lh(17)) / 2.0 + asc(17)
 		var vw := lw(valeur, 17, 800) + 4.0
-		_t(card, w - 20, b, valeur, 17, ROUGE if e == "blesse" else couleur_condition(p), 800, vw, HORIZONTAL_ALIGNMENT_RIGHT)
-		_t(card, 20, b, _nom_court(str(p.get("name", ""))), 17, Charte.IVOIRE, 800, w - 50 - vw)
+		_t(card, w - 24, b, valeur, 17, ROUGE if e == "blesse" else couleur_condition(p), 800, vw, HORIZONTAL_ALIGNMENT_RIGHT)
+		_t(card, 24, b, _nom_court(str(p.get("name", ""))), 17, Charte.IVOIRE, 800, w - 50 - vw)
 
 # ---------------------------------------------------------------------------------------------------------
 # Entraînement : les 7 jours à partir d'aujourd'hui (séances du programme, jour de match)
@@ -388,7 +388,7 @@ static func semaine(model: Dictionary) -> Array:
 static func _entrainement(card: Panel, app: Control, w: float, h: float, jours: Array) -> void:
 	var y := tete_h() + 2.0
 	var th := h - y - 8.0
-	var tw := (w - 28.0 - 4.0 * 6) / 7.0
+	var tw := (w - 32.0 - 4.0 * 6) / 7.0
 	# Mots courts sous la lettre du jour s'ils tiennent tous ; sinon la couleur seule (la séance est dans l'infobulle).
 	var avec_mot := true
 	for j: Dictionary in jours:
@@ -396,7 +396,7 @@ static func _entrainement(card: Panel, app: Control, w: float, h: float, jours: 
 		if lw(mot, 13, 700) > tw - 6.0: avec_mot = false
 	for i in jours.size():
 		var j: Dictionary = jours[i]
-		var r := Rect2(14.0 + i * (tw + 4.0), y, tw, th)
+		var r := Rect2(16.0 + i * (tw + 4.0), y, tw, th)
 		var c: Color = COULEURS_SEANCE.get(str(j.kind), Charte.PANNEAU_3)
 		var fond := D.rect(card, r, Color(c, .35 if j.fait else .9) if not str(j.kind).is_empty() else Charte.PANNEAU_3, 7)
 		fond.name = "OfficeJour%d" % (i + 1)
@@ -455,8 +455,8 @@ static func _club(card: Panel, app: Control, w: float, h: float, lignes: Array) 
 	for i in nombre:
 		var l: Array = lignes[i]
 		var ry := y + i * pc
-		_ligne(card, Rect2(10, ry, w - 20, pc), l[3], str(l[4]), "%s · %s" % [l[0], l[1]])
+		_ligne(card, Rect2(8, ry, w - 16, pc), l[3], str(l[4]), "%s · %s" % [l[0], l[1]])
 		var b := ry + (pc - lh(17)) / 2.0 + asc(17)
 		var vw := lw(str(l[1]), 17, 800) + 4.0
-		_t(card, w - 20, b, str(l[1]), 17, l[2], 800, vw, HORIZONTAL_ALIGNMENT_RIGHT)
-		_t(card, 20, b, str(l[0]), 17, Charte.IVOIRE, 800, w - 50 - vw)
+		_t(card, w - 24, b, str(l[1]), 17, l[2], 800, vw, HORIZONTAL_ALIGNMENT_RIGHT)
+		_t(card, 24, b, str(l[0]), 17, Charte.IVOIRE, 800, w - 50 - vw)

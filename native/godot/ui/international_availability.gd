@@ -53,7 +53,7 @@ static func calendar_summary(app: Control) -> Control:
 	card.name = "InternationalAvailabilitySummary"
 	var content := C.content(card)
 	var flow := HFlowContainer.new()
-	flow.add_theme_constant_override("h_separation", C.px(18))
+	flow.add_theme_constant_override("h_separation", C.px(16))
 	flow.add_theme_constant_override("v_separation", C.px(8))
 	content.add_child(flow)
 	var count := int(state.get("absentCount", 0))

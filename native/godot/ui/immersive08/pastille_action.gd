@@ -60,8 +60,8 @@ static func creer(parent: Node, x: float, y: float, texte: String, icone: String
 		var s := StyleBoxFlat.new()
 		s.set_corner_radius_all(999)
 		s.anti_aliasing = true
-		s.content_margin_left = C.px(12 if avec_icone else 14)
-		s.content_margin_right = C.px(14)
+		s.content_margin_left = C.px(12)
+		s.content_margin_right = C.px(12)
 		if compact:
 			s.content_margin_top = 0
 			s.content_margin_bottom = 0

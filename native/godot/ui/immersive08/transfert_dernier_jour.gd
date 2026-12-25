@@ -79,7 +79,7 @@ static func _bandeau(page: Control, d: Dictionary) -> float:
 	var x_pilule := 34.0 + Charte.TITRE_EXTRA.get_string_size("DERNIÈRE MINUTE", HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(76))).x / C.density + 36.0
 	var pilule := D.rect(fond, Rect2(x_pilule, 34, largeur, 52), Charte.ENCRE, Charte.RAYON_PETIT)
 	pilule.name = "DernierJour_pastille"
-	var texte := D.text(pilule, 18, 38, mot, 30, JAUNE, 800, largeur)
+	var texte := D.text(pilule, 16, 38, mot, 30, JAUNE, 800, largeur)
 	texte.add_theme_font_override("font", Charte.TITRE_EXTRA)
 	texte.name = "DernierJour_pastilleTexte"
 	# Compte à rebours en jours (le jeu n'a pas d'heure) : « MINUIT CE SOIR » le dernier jour, « J-n » avant, « CLOS » après.
@@ -118,7 +118,7 @@ static func _offres(app: Control, page: Control, d: Dictionary, y: float) -> flo
 	var cadre := D.rect(page, Rect2(0, y, LARGEUR, visibles * LIGNE_OFFRE), Charte.PANNEAU, Charte.RAYON_CARTE)
 	cadre.name = "DernierJour_offres"
 	for i in visibles:
-		if i > 0: D.line(cadre, Vector2(20, i * LIGNE_OFFRE), Vector2(LARGEUR - 20, i * LIGNE_OFFRE), Charte.FILET)
+		if i > 0: D.line(cadre, Vector2(24, i * LIGNE_OFFRE), Vector2(LARGEUR - 24, i * LIGNE_OFFRE), Charte.FILET)
 		_offre(app, cadre, i, i * LIGNE_OFFRE, offres[i])
 	return y + visibles * LIGNE_OFFRE
 
@@ -132,7 +132,7 @@ static func _offre(app: Control, cadre: Control, i: int, y: float, o: Dictionary
 	cadre.add_child(ligne)
 	D.place(ligne, Rect2(0, y, LARGEUR, LIGNE_OFFRE))
 	# Visage cerclé d'orange, note du staff, nom (fiche) puis poste · âge · fin de contrat.
-	D.rect(ligne, Rect2(22, 10, 64, 64), Color.TRANSPARENT, Charte.RAYON_PILULE, ORANGE)
+	D.rect(ligne, Rect2(24, 10, 64, 64), Color.TRANSPARENT, Charte.RAYON_PILULE, ORANGE)
 	T.visage(app, ligne, Rect2(26, 14, 56, 56), id, {"nom": str(o.get("nom", ""))})
 	var p := T.personne(app, id)
 	var x := 104.0
@@ -210,7 +210,7 @@ static func _fil(app: Control, page: Control, d: Dictionary, y: float, bas: floa
 		var segment := D.rect(fond_filtres, Rect2(x, 4, l, 36), Charte.IVOIRE if choisi else Color.TRANSPARENT, Charte.RAYON_PILULE)
 		segment.name = "DernierJour_filtre_" + str(f[0])
 		segment.set_meta("actif", choisi)
-		var t := D.text(segment, 18, 27, mot, 22, Charte.ENCRE if choisi else Charte.IVOIRE_2, 800, l)
+		var t := D.text(segment, 16, 27, mot, 22, Charte.ENCRE if choisi else Charte.IVOIRE_2, 800, l)
 		t.add_theme_font_override("font", Charte.TITRE_EXTRA)
 		t.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var cle := str(f[0])

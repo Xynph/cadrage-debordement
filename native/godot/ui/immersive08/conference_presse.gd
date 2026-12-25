@@ -180,7 +180,7 @@ static func _journaliste(view: Control, page: Control, q: Dictionary) -> void:
 	var j: Dictionary = q.get("journalist", {})
 	var cadre := D.rect(page, Rect2(0, 110, 1060, 380), Charte.PANNEAU, Charte.RAYON_PANNEAU)
 	cadre.name = "PressJournalistCard"
-	_rond(cadre, Rect2(28, 30, 120, 120), str(j.get("name", "")), Charte.DORE)
+	_rond(cadre, Rect2(24, 30, 120, 120), str(j.get("name", "")), Charte.DORE)
 	var nom := D.text(cadre, 172, 72, str(j.get("name", "")), 34, Charte.IVOIRE, 800, 520)
 	nom.add_theme_font_override("font", Charte.TITRE_FICHE)
 	nom.name = "PressJournalistName"
@@ -190,10 +190,10 @@ static func _journaliste(view: Control, page: Control, q: Dictionary) -> void:
 	if not str(j.get("styleLabel", "")).is_empty(): Pieces.pastille(cadre, 172, 124, str(j.get("styleLabel", "")), "tactic", "PressStyle", "", Charte.IVOIRE_2)
 	var qui := str(j.get("id", ""))
 	Pieces.rendre_cliquable(cadre, Vector2(1060, 170), func(): _fenetre_journaliste(view, page, qui, q), "PressJournalistOpen", str(j.get("name", "")), "", Charte.RAYON_PANNEAU)
-	var bulle := D.rect(cadre, Rect2(28, 186, 1004, 166), Charte.PANNEAU_3, Charte.RAYON_CARTE, Color(Charte.DORE, .55))
+	var bulle := D.rect(cadre, Rect2(24, 186, 1012, 166), Charte.PANNEAU_3, Charte.RAYON_CARTE, Color(Charte.DORE, .55))
 	bulle.name = "PressQuestionBubble"
 	bulle.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var question := _para(bulle, Rect2(30, 18, 944, 136), str(q.get("question", "")), 27, Charte.IVOIRE, 700)
+	var question := _para(bulle, Rect2(24, 18, 956, 136), str(q.get("question", "")), 27, Charte.IVOIRE, 700)
 	question.name = "PressQuestion"
 
 ## Sujet de la question (thème + sujet du moteur), relance d'une déclaration archivée.
@@ -315,7 +315,7 @@ static func _reponses(view: Control, page: Control, q: Dictionary, choix: Dictio
 	for fam: Array in FAMILLES:
 		var reponses: Array = q.get("answers", []).filter(func(r: Dictionary): return str(r.tone) in fam[2])
 		if reponses.is_empty(): continue
-		D.rect(droite, Rect2(28, y + 4, 6, 30), fam[1], 3)
+		D.rect(droite, Rect2(24, y + 4, 6, 30), fam[1], 3)
 		D.text(droite, 46, y + 30, str(fam[0]), 24, fam[1], 800, 300).add_theme_font_override("font", Charte.TITRE_FICHE)
 		y += 48
 		for r: Dictionary in reponses:
@@ -324,13 +324,13 @@ static func _reponses(view: Control, page: Control, q: Dictionary, choix: Dictio
 			var eteinte := not dite.is_empty() and not retenue
 			# Jusqu'à cinq réponses, la carte a la place de deux lignes aussi à 1280.
 			var h := 196.0 if retenue else (138.0 if q.get("answers", []).size() <= 5 else 120.0)
-			var carte := D.rect(droite, Rect2(28, y, 1102, h), Color(ton[1], .06 if eteinte else .14), Charte.RAYON_CARTE, Charte.IVOIRE if retenue else Color.TRANSPARENT)
+			var carte := D.rect(droite, Rect2(24, y, 1110, h), Color(ton[1], .06 if eteinte else .14), Charte.RAYON_CARTE, Charte.IVOIRE if retenue else Color.TRANSPARENT)
 			carte.name = "PressAnswerCard_" + str(r.id)
 			if eteinte: carte.modulate = Color(1, 1, 1, .45)
 			D.rect(carte, Rect2(0, 0, 6, h), ton[1], 3).mouse_filter = Control.MOUSE_FILTER_IGNORE
-			Pieces.pastille(carte, 22, 14, str(ton[0]), str(ton[2]), "PressAnswerTone_" + str(r.id), "", ton[1])
-			_para(carte, Rect2(22, 54, 1060, 82 if h >= 138.0 else 60), str(r.text), 19, Charte.IVOIRE, 500)
-			if retenue: _fleches(carte, Vector2(22, 140), r.get("effects", {}), 180.0, "PressAnswerReaction_")
+			Pieces.pastille(carte, 24, 14, str(ton[0]), str(ton[2]), "PressAnswerTone_" + str(r.id), "", ton[1])
+			_para(carte, Rect2(24, 54, 1056, 82 if h >= 138.0 else 60), str(r.text), 19, Charte.IVOIRE, 500)
+			if retenue: _fleches(carte, Vector2(24, 140), r.get("effects", {}), 180.0, "PressAnswerReaction_")
 			elif dite.is_empty():
 				var qid := str(q.get("id", ""))
 				var rid := str(r.get("id", ""))
@@ -354,10 +354,10 @@ static func _fenetre_joueur(app: Control, page: Control, p: Dictionary, q: Dicti
 	# Forme : les cinq dernières notes en pastilles colorées.
 	var forme := D.rect(fond, Rect2(36, 240, 420, 190), Charte.PANNEAU_2, Charte.RAYON_CARTE)
 	forme.name = "PressPlayerWindowForm"
-	D.text(forme, 18, 34, "FORME", 18, Charte.IVOIRE_3, 700, 200)
+	D.text(forme, 16, 34, "FORME", 18, Charte.IVOIRE_3, 700, 200)
 	var notes: Array = Notes.forme(Notes.joueur(app.model, str(p.get("id", ""))))
 	if notes.is_empty(): D.text(forme, 18, 110, "Pas encore noté cette saison", 22, Charte.IVOIRE_2, 600, 390)
-	else: Notes.pastilles(forme, Vector2(18, 70), notes, Vector2(70, 44), 8)
+	else: Notes.pastilles(forme, Vector2(16, 70), notes, Vector2(70, 44), 8)
 	var suivi := _vestiaire(app, str(p.get("id", "")))
 	var tuiles := [["score", "Moral", "heart", "PressPlayerWindowMorale"], ["trust", "Confiance", "people", "PressPlayerWindowTrust"]]
 	for k in tuiles.size():
@@ -381,9 +381,9 @@ static func _fenetre_journaliste(view: Control, page: Control, id: String, q: Di
 	# Relation : jauge de −100 à +100 centrée.
 	var jauge := D.rect(fond, Rect2(36, 240, 420, 190), Charte.PANNEAU_2, Charte.RAYON_CARTE)
 	jauge.name = "PressJournalistWindowRelation"
-	D.text(jauge, 18, 34, "RELATION", 18, Charte.IVOIRE_3, 700, 200)
+	D.text(jauge, 16, 34, "RELATION", 18, Charte.IVOIRE_3, 700, 200)
 	var score := clampf(float(relation.get("score", 0)), -100, 100)
-	D.rect(jauge, Rect2(18, 100, 384, 12), Charte.PANNEAU_3, 6).mouse_filter = Control.MOUSE_FILTER_IGNORE
+	D.rect(jauge, Rect2(16, 100, 388, 12), Charte.PANNEAU_3, 6).mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var milieu := 18 + 192.0
 	var largeur := absf(score) / 100.0 * 192.0
 	if largeur > 0: D.rect(jauge, Rect2(milieu if score > 0 else milieu - largeur, 100, largeur, 12), a[0], 6).mouse_filter = Control.MOUSE_FILTER_IGNORE

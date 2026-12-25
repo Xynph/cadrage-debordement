@@ -91,7 +91,7 @@ static func _titre(card: Control, titre: String, badge: String = "") -> Label:
 	var label := _ex(D.text(card, 24, 40, titre, 26, Charte.IVOIRE, 800, largeur * .6))
 	label.name = "CardTitle"
 	if not badge.is_empty(): D.text(card, largeur - 24, 38, badge, 17, Charte.IVOIRE_2, 700, largeur * .4, HORIZONTAL_ALIGNMENT_RIGHT)
-	D.line(card, Vector2(20, 56), Vector2(largeur - 20, 56), Color(Charte.FILET, .9))
+	D.line(card, Vector2(24, 56), Vector2(largeur - 24, 56), Color(Charte.FILET, .9))
 	return label
 
 ## Titre en Barlow Condensed ExtraBold Italic (vraie italique de la charte, 10°).
@@ -123,8 +123,8 @@ static func _principal(parent: Control, rectangle: Rect2, caption: String, actio
 		"pressed": C.box(Charte.SELECTION, Charte.IVOIRE, pilule, 18), "disabled": C.box(Color.TRANSPARENT, C.LINE, pilule, 18)}
 	for mode: String in etats:
 		var style := etats[mode] as StyleBoxFlat
-		style.content_margin_left = C.px(18)
-		style.content_margin_right = C.px(18)
+		style.content_margin_left = C.px(16)
+		style.content_margin_right = C.px(16)
 		bouton.add_theme_stylebox_override(mode, style)
 	var focus := C.box(Color.TRANSPARENT, Charte.OR, pilule, 18)
 	focus.set_border_width_all(2)

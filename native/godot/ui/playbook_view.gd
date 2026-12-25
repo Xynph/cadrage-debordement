@@ -276,7 +276,7 @@ static func _cellule(contenu: Control, largeur: float) -> Control:
 
 static func _rangee(parent: Node) -> HFlowContainer:
 	var rangee := HFlowContainer.new()
-	rangee.add_theme_constant_override("h_separation", 10)
+	rangee.add_theme_constant_override("h_separation", 8)
 	rangee.add_theme_constant_override("v_separation", 8)
 	parent.add_child(rangee)
 	return rangee

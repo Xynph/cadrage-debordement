@@ -65,8 +65,8 @@ func _tip_box() -> StyleBoxFlat:
 	box.border_color = LINE
 	box.set_border_width_all(1)
 	box.set_corner_radius_all(6)
-	box.content_margin_left = 9.0
-	box.content_margin_right = 9.0
+	box.content_margin_left = 8.0
+	box.content_margin_right = 8.0
 	box.content_margin_top = 4.0
 	box.content_margin_bottom = 4.0
 	return box

@@ -46,7 +46,7 @@ static func _gabi(bloc: Control, replique: String, largeur: float, dense: bool) 
 	var portrait := Portrait.new()
 	portrait.name = "CriseGabi"
 	bloc.add_child(portrait)
-	D.place(portrait, Rect2(30, 44, 150, 98) if dense else Rect2(-10, 58, 210, 152))
+	D.place(portrait, Rect2(24, 44, 150, 98) if dense else Rect2(-10, 58, 210, 152))
 	var bulle := D.rect(bloc, Rect2(214, y, largeur - 214, haut), Charte.CREME, 24)
 	bulle.name = "CriseBulle"
 	var pointe := Polygon2D.new()
@@ -89,7 +89,7 @@ static func _ligne(app: Control, bloc: Control, action: Variant, zone: Rect2) ->
 	fond.name = "CriseLigne_" + id
 	var l := zone.size.x
 	var milieu := zone.size.y / 2.0
-	D.text(fond, 18, milieu + 9.0, str(action.get("titre", "")), 27, Charte.CREME, 800, 196)
+	D.text(fond, 16, milieu + 9.0, str(action.get("titre", "")), 27, Charte.CREME, 800, 196)
 	var texte := str(action.get("texte", ""))
 	if etat == "delegue": texte = "Confié au staff"
 	elif etat == "indisponible" and not str(action.get("motif", "")).is_empty(): texte = str(action.motif)

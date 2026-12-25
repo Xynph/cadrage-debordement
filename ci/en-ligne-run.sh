@@ -69,7 +69,7 @@ if [[ "${CD_EL_CAPTURES:-false}" == "true" ]]; then
   # « toutes » = vraiment toutes, sauf match-rendu (57 min sous llvmpipe : à demander à part).
   [[ "$quoi" == *" toutes "* ]] && quoi=" intro finitions fiche-club feuille-espoir reception reception-medicale presse meteo pilotage equipe vestiaire banque-images avis-staff prolongations-staff investissements sante proprietaire regles-financieres dilemmes comparateur creation centre derby audio "
   for q in $quoi; do
-    case "$q" in intro|finitions|fiche-club|feuille-espoir|match-rendu|comparateur|audio|reception|reception-medicale|creation|derby|avis-staff|meteo|presse|banque-images|prolongations-staff|investissements|sante|proprietaire|regles-financieres|equipe|pilotage|vestiaire|dilemmes|centre|centres|mobilite|retour-club|menu-selection|groupe-selection|direct-seul|direct-fin|renvoi|frise-selections|plancher-pot|strategie-finances|mots-finances|precedemment|filet|coque|sauvegardes|ecrans|finances-recrutement|presaison) ;;
+    case "$q" in intro|finitions|fiche-club|feuille-espoir|match-rendu|comparateur|audio|reception|reception-medicale|creation|derby|avis-staff|meteo|presse|banque-images|prolongations-staff|investissements|sante|proprietaire|regles-financieres|equipe|pilotage|vestiaire|dilemmes|centre|centres|mobilite|retour-club|menu-selection|groupe-selection|direct-seul|direct-fin|renvoi|frise-selections|plancher-pot|strategie-finances|mots-finances|precedemment|filet|coque|sauvegardes|ecrans|finances-recrutement|espacements|presaison) ;;
       *) echo "Capture inconnue : $q" >> "$out/echecs.txt"; echo "- ECHEC : capture inconnue $q" >> "$out/resume.md"; failed=1 ;; esac
   done
   veut() { [[ "$quoi" == *" $1 "* ]]; }
@@ -140,6 +140,20 @@ if [[ "${CD_EL_CAPTURES:-false}" == "true" ]]; then
         CD_ECRANS_VUES=finances-summary,finances-cash,finances-wages,finances-transfers,finances-budget,finances-clubs,recrutement-base,recrutement-plan,recrutement-xv,recrutement-recherches,recrutement-encours,recrutement-base-filtres,recrutement-base-vuedetaillee,recrutement-plein-filtres,recrutement-plein-puces,recrutement-plein-recherches \
         node scripts/captures-ecrans.cjs
     done
+  fi
+  if veut espacements; then
+    # Tous les écrans, le direct et l'après-match : planche avant/après des écarts.
+    for t in 720 900 1080; do
+      mkdir -p "$cap/espacements" "$out/positions"
+      phase "captures de tous les écrans (hauteur $t)" "captures-espacements-$t.log" \
+        env CD_ECRANS_TAILLE="$t" CD_ECRANS_OUTPUT="$cap/espacements" CD_PLANCHER_DUMP="$out/positions" node scripts/captures-ecrans.cjs
+      gzip -q "$out"/positions/*-"$t".json
+    done
+    mkdir -p "$cap/espacements-match"
+    phase "captures direct (1280x720, 1440x900, 1920x1080)" captures-espacements-direct.log \
+      env CD_HARNAIS_COURRIER_LU=1 CD_HARNAIS_FEUILLE_HISTORIQUE=1 CD_PLANCHE_MINUTE=77 CD_PLANCHE_JEU=1280x720 CD_PLANCHE_TAILLES=1280x720,1440x900,1920x1080 CD_PLANCHE_DIRECT_2D="$cap/espacements-match" node tests/godot-planche-direct-2d.cjs
+    phase "captures après-match" captures-espacements-apres-match.log \
+      env CD_HARNAIS_COURRIER_LU=1 CD_HARNAIS_FEUILLE_HISTORIQUE=1 CD_APRES_MATCH_BILAN_CAPTURES="$cap/espacements-match" node --test tests/godot-apres-match-bilan.cjs
   fi
   if veut presaison; then
     mkdir -p "$cap/presaison"

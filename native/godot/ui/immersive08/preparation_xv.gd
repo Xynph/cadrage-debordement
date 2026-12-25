@@ -354,7 +354,7 @@ func _sous_externe(section: Control, sous_page: String) -> float:
 	hote.name = "PreparationSubHost"
 	hote.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panneau.add_child(hote)
-	D.place(hote, Rect2(20, 66, 2208, 796))
+	D.place(hote, Rect2(24, 66, 2200, 796))
 	load("res://ui/manager_planning.gd").embed(app, hote)
 	return 66.0 + 880.0
 
@@ -655,7 +655,7 @@ func _fenetre_reperes() -> void:
 	var rail := (largeur - 40.0 - 130.0) / nombre
 	for index in verifs.size():
 		D.rect(fond, Rect2(28 + rail * index, 702, rail - 10, 18), _couleur_repere(verifs[index]), 999)
-	var total := D.text(fond, largeur - 28, 730, "%d/%d" % [en_ordre, verifs.size()], 52, Charte.IVOIRE, 800, 120, HORIZONTAL_ALIGNMENT_RIGHT)
+	var total := D.text(fond, largeur - 24, 730, "%d/%d" % [en_ordre, verifs.size()], 52, Charte.IVOIRE, 800, 120, HORIZONTAL_ALIGNMENT_RIGHT)
 	total.add_theme_font_override("font", Charte.TITRE_EXTRA)
 	total.name = "PreparationAllChecksCount"
 

@@ -169,7 +169,7 @@ static func _bouge(card: Control, app: Control, p: Dictionary, rh: float, w: flo
 	filet.name = "OfficeBougeFilet"
 	var titre := "CE QUI A BOUGÉ"
 	var u := 20.0
-	_t(card, 28.0, cy - lh(17, 800) / 2.0 + asc(17, 800) - decal(17), titre, 17, Charte.IVOIRE_2, 800, lw(titre, 17, 800) + 2.0).name = "OfficeBougeTitre"
+	_t(card, 24.0, cy - lh(17, 800) / 2.0 + asc(17, 800) - decal(17), titre, 17, Charte.IVOIRE_2, 800, lw(titre, 17, 800) + 2.0).name = "OfficeBougeTitre"
 	var x := 28.0 + lw(titre, 17, 800) + 28.0
 	var face := minf(30.0, hb - 10.0)
 	var squad: Array = app.model.get("squad", []) if app.model.get("squad") is Array else []

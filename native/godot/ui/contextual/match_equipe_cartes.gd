@@ -129,8 +129,8 @@ func _carte_staff(parent: Control, p: Dictionary) -> void:
 	var cadre := _panneau(_boite(C.RAISED, Color.TRANSPARENT, 12, 0, 0, true))
 	cadre.name = "TeamStaffNote"
 	var style := cadre.get_theme_stylebox("panel") as StyleBoxFlat
-	style.content_margin_left = px(10)
-	style.content_margin_right = px(10)
+	style.content_margin_left = px(12)
+	style.content_margin_right = px(12)
 	style.content_margin_top = px(6)
 	style.content_margin_bottom = px(6)
 	parent.add_child(cadre)
@@ -192,10 +192,10 @@ func _plan_de_jeu(colonne: VBoxContainer) -> void:
 	var cadre := _panneau(_plat(C.RAISED, Color.TRANSPARENT, 0, "left", 3, true))
 	cadre.name = "TeamGamePlan"
 	var style := cadre.get_theme_stylebox("panel") as StyleBoxFlat
-	style.content_margin_left = px(14)
-	style.content_margin_right = px(14)
-	style.content_margin_top = px(10)
-	style.content_margin_bottom = px(10)
+	style.content_margin_left = px(12)
+	style.content_margin_right = px(12)
+	style.content_margin_top = px(8)
+	style.content_margin_bottom = px(8)
 	colonne.add_child(cadre)
 	var rangee := _h(10)
 	cadre.add_child(rangee)
@@ -218,10 +218,10 @@ func _plan_de_jeu(colonne: VBoxContainer) -> void:
 		choix.add_theme_font_size_override("font_size", fs(16))
 		# Un seul filet bas (charte §3) ; survol : filet ivoire ; focus : filet bas épais.
 		var normal := _boite(C.PANEL, C.LINE, Charte.RAYON_PETIT, 1, 0, true)
-		normal.content_margin_left = px(10)
-		normal.content_margin_right = px(10)
-		normal.content_margin_top = px(5)
-		normal.content_margin_bottom = px(5)
+		normal.content_margin_left = px(12)
+		normal.content_margin_right = px(12)
+		normal.content_margin_top = px(4)
+		normal.content_margin_bottom = px(4)
 		var survol := normal.duplicate() as StyleBoxFlat
 		survol.border_color = C.IVORY
 		var focus := _boite(Color.TRANSPARENT, C.IVORY, Charte.RAYON_PETIT, 2, 0, true)
@@ -296,8 +296,8 @@ func _carte_arbitre(parent: Control, p: Dictionary) -> void:
 		initiales.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 		cadre_photo.add_child(initiales)
 	var marge := MarginContainer.new()
-	for cote: String in ["left", "right"]: marge.add_theme_constant_override("margin_" + cote, px(14))
-	for cote: String in ["top", "bottom"]: marge.add_theme_constant_override("margin_" + cote, px(10))
+	for cote: String in ["left", "right"]: marge.add_theme_constant_override("margin_" + cote, px(12))
+	for cote: String in ["top", "bottom"]: marge.add_theme_constant_override("margin_" + cote, px(12))
 	marge.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	marge.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	rangee.add_child(marge)

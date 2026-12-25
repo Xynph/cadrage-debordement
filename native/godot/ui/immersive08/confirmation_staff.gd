@@ -116,7 +116,7 @@ func _ready() -> void:
 	panneau.custom_minimum_size.x = C.px(860)
 	centre.add_child(panneau)
 	var pile := VBoxContainer.new()
-	pile.add_theme_constant_override("separation", C.px(26))
+	pile.add_theme_constant_override("separation", C.px(24))
 	panneau.add_child(pile)
 	var titre := _texte("LE STAFF MÈNE LE MATCH ?", 40, Charte.IVOIRE, Charte.TITRE_EXTRA_ITALIQUE)
 	titre.name = NOM + "Titre"
@@ -132,7 +132,7 @@ func _ready() -> void:
 	quand.name = NOM + "Date"
 	pile.add_child(quand)
 	var boutons := HBoxContainer.new()
-	boutons.add_theme_constant_override("separation", C.px(22))
+	boutons.add_theme_constant_override("separation", C.px(24))
 	boutons.alignment = BoxContainer.ALIGNMENT_CENTER
 	pile.add_child(boutons)
 	var non := _bouton(NOM + "Non", "NON")

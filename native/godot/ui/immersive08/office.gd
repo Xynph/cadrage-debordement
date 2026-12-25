@@ -260,7 +260,7 @@ static func territory_art(club: Dictionary, horizontal: bool = false) -> BoxCont
 		C.fill(picture, true)
 		cards.add_child(picture)
 		var content: VBoxContainer = picture.get_meta("content")
-		content.add_theme_constant_override("separation", C.px(3))
+		content.add_theme_constant_override("separation", C.px(2))
 		content.add_child(G.spacer())
 		var title := C.label(info[1] + " · " + (place if not place.is_empty() else "—"), 20, C.IVORY, true, 700)
 		title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS

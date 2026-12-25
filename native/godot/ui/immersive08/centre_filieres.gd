@@ -459,7 +459,7 @@ static func _jeunes(st: Dictionary, parent: Control, zone: Rect2, liste: Array) 
 		var vide := Control.new()
 		vide.custom_minimum_size = Vector2(C.px(zone.size.x - 14), C.px(80))
 		lignes.add_child(vide)
-		V.chiffre(vide, 20, 56, "0", 40, Charte.IVOIRE_3, 200)
+		V.chiffre(vide, 24, 56, "0", 40, Charte.IVOIRE_3, 200)
 	var memoire: Dictionary = ctx.state.scroll
 	defile.get_v_scroll_bar().value_changed.connect(func(v: float): memoire.filieres = int(v))
 	V.restaurer_defilement(defile, int(memoire.get("filieres", 0)))
@@ -544,7 +544,7 @@ static func _ligne(st: Dictionary, parent: VBoxContainer, w: float, p: Dictionar
 static func _clubs(st: Dictionary, parent: Control, y: float, h_titre: float, h_club: float, w: float, clubs: Array) -> void:
 	var ctx: Dictionary = st.ctx
 	var partenaires: Array = st.data.get("partners", [])
-	D.text(parent, 18, y + h_titre - 8, "CLUBS FORMATEURS · %d" % clubs.size(), 18, Charte.IVOIRE_3, 700, w - 36)
+	D.text(parent, 16, y + h_titre - 8, "CLUBS FORMATEURS · %d" % clubs.size(), 18, Charte.IVOIRE_3, 700, w - 32)
 	# Huit partenaires : plus de partenariat possible, dit une fois à côté du titre (verrou : dit en tête d'écran).
 	var complet: bool = not st.verrou and partenaires.size() >= PARTENAIRES_MAX and clubs.any(func(c: Dictionary): return not partenaires.has(str(c.id)))
 	if complet: Ferme.etiquette(parent, Rect2(18 + R.largeur("CLUBS FORMATEURS · %d" % clubs.size(), 18, 700) + 16, y, 0, h_titre), "complet", "FilieresPartenairesComplets")
@@ -565,7 +565,7 @@ static func _clubs(st: Dictionary, parent: Control, y: float, h_titre: float, h_
 		_blason(b, Rect2(8, (h_club - lb * 1.1) / 2.0, lb, lb * 1.1), id, nom)
 		var droite := "Partenaire" if ok else V.euros(prix)
 		var ld := R.largeur(droite, 18, 800)
-		V.texte(b, w - 28, h_club / 2.0 + 7, droite, 18, V.PROGRES if ok else (V.DEPENSE if not ferme else Charte.IVOIRE_3), ld + 6, HORIZONTAL_ALIGNMENT_RIGHT, 800, false)
+		V.texte(b, w - 24, h_club / 2.0 + 7, droite, 18, V.PROGRES if ok else (V.DEPENSE if not ferme else Charte.IVOIRE_3), ld + 6, HORIZONTAL_ALIGNMENT_RIGHT, 800, false)
 		if ok: V.icone(b, Rect2(w - 28 - ld - 30, (h_club - 22) / 2.0, 22, 22), "check", V.PROGRES)
 		V.texte(b, 18 + lb, h_club / 2.0 + 7, nom, 18, Charte.IVOIRE, w - 18 - lb - ld - 80)
 

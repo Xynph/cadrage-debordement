@@ -405,8 +405,8 @@ func _bouton_levier(libelle: String, cible: Dictionary, appuye: bool, taille: fl
 		var s := b.get_theme_stylebox(look) as StyleBoxFlat
 		if s == null: continue
 		s = s.duplicate() as StyleBoxFlat
-		s.content_margin_left = _d(14)
-		s.content_margin_right = _d(14)
+		s.content_margin_left = _d(12)
+		s.content_margin_right = _d(12)
 		s.content_margin_top = _d(4)
 		s.content_margin_bottom = _d(4)
 		if appuye and look in ["normal", "disabled"]:

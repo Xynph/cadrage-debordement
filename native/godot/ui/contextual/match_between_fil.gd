@@ -402,7 +402,7 @@ func _ligne_chiffre(parent: Control, rang: Dictionary, nous: int) -> void:
 ## réussis sur plaquages tentés, manqués compris). Une donnée absente : la ligne est omise.
 func _remplir_chiffres(direct: Dictionary, _live: Dictionary) -> void:
 	S.clear(chiffres)
-	chiffres.add_theme_constant_override("separation", px(10))
+	chiffres.add_theme_constant_override("separation", px(8))
 	# Premières minutes : un « 100 % / 0 % » ne dit rien. Les parts restent masquées (« — ») et les
 	# compteurs atténués jusqu'au seuil du moteur ; la précision dit quand la lecture deviendra fiable.
 	echantillon_court = est_court(direct)
@@ -517,8 +517,8 @@ func _poser_phrase_fm(parent: Control) -> void:
 	phrase_fm = PanelContainer.new()
 	phrase_fm.name = "MatchBetweenPlayLine"
 	var style := liserer(_case(PANNEAU, Charte.RAYON_PANNEAU))
-	style.content_margin_left = px(18)
-	style.content_margin_right = px(18)
+	style.content_margin_left = px(16)
+	style.content_margin_right = px(16)
 	style.content_margin_top = px(8)
 	style.content_margin_bottom = px(8)
 	phrase_fm.add_theme_stylebox_override("panel", style)

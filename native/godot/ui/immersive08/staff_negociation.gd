@@ -166,7 +166,7 @@ static func _panneau(page: Control, zone: Rect2, titre: String, id: String) -> P
 	var p := D.rect(page, zone, Charte.PANNEAU, Charte.RAYON_PANNEAU)
 	p.name = id
 	p.mouse_filter = Control.MOUSE_FILTER_PASS
-	if not titre.is_empty(): Kit.titre(p, 22, 40, titre, 28, zone.size.x - 200)
+	if not titre.is_empty(): Kit.titre(p, 24, 40, titre, 28, zone.size.x - 200)
 	return p
 
 static func _bandeau(app: Control, page: Control, person: Dictionary, fiche: Dictionary, dossier: Dictionary, v: Dictionary, statut: String) -> void:
@@ -174,7 +174,7 @@ static func _bandeau(app: Control, page: Control, person: Dictionary, fiche: Dic
 	var h := 116.0 if dense else 136.0
 	var p := _panneau(page, Rect2(0, 0, L, h), "", "StaffNegoBandeau")
 	var cote := h - 28.0
-	_portrait(p, Rect2(22, 14, cote, cote), person, false)
+	_portrait(p, Rect2(24, 14, cote, cote), person, false)
 	var x := 40.0 + cote
 	var renew: bool = bool(fiche.get("renew", dossier.get("renew", false)))
 	var role := str(person.get("roleLabel", person.get("role", "Staff")))
@@ -293,7 +293,7 @@ static func _fil(app: Control, page: Control, zone: Rect2, person: Dictionary, f
 	for i in anciennes:
 		var e: Dictionary = fil[i]
 		var lui := str(e.qui) == "lui"
-		var carte := D.rect(p, Rect2(22, y, largeur, pas - 8), Charte.PANNEAU_2 if lui else Charte.PANNEAU_3, Charte.RAYON_CARTE)
+		var carte := D.rect(p, Rect2(24, y, largeur, pas - 8), Charte.PANNEAU_2 if lui else Charte.PANNEAU_3, Charte.RAYON_CARTE)
 		carte.name = "StaffNegoLigne%d" % i
 		var etiquette := _etiquette(e)
 		var base := 30.0 if grandes else (pas - 8) / 2.0 + 8
@@ -449,17 +449,17 @@ static func _cout(app: Control, page: Control, zone: Rect2, person: Dictionary, 
 		if statut != "accord":
 			# Rien ne change : le budget staff courant seul.
 			var courant: Dictionary = app.model.get("clubLife", {}).get("staffEmployment", {})
-			T.legende(p, 22, 80, "budget staff " + G.salary_period(true), 240)
-			var inchange := T.chiffre(p, zone.size.x - 22, 84, Salary.amount(int(courant.get("displayWeeklyTotal", 0))), Charte.IVOIRE, 34, l - 240, HORIZONTAL_ALIGNMENT_RIGHT)
+			T.legende(p, 24, 80, "budget staff " + G.salary_period(true), 240)
+			var inchange := T.chiffre(p, zone.size.x - 24, 84, Salary.amount(int(courant.get("displayWeeklyTotal", 0))), Charte.IVOIRE, 34, l - 240, HORIZONTAL_ALIGNMENT_RIGHT)
 			inchange.name = "StaffNegoBudget"
 			return
 		o = fil.back()
 		mot = "signé"
-	T.legende(p, zone.size.x - 22, 38, mot, 180, HORIZONTAL_ALIGNMENT_RIGHT)
+	T.legende(p, zone.size.x - 24, 38, mot, 180, HORIZONTAL_ALIGNMENT_RIGHT)
 	var v := vue(app)
 	var etat := compte(v, fiche, o)
-	T.legende(p, 22, 80, "engagement", 220)
-	var total := T.chiffre(p, zone.size.x - 22, 84, T.argent(etat.engagement), Charte.IVOIRE, 34, l - 220, HORIZONTAL_ALIGNMENT_RIGHT)
+	T.legende(p, 24, 80, "engagement", 220)
+	var total := T.chiffre(p, zone.size.x - 24, 84, T.argent(etat.engagement), Charte.IVOIRE, 34, l - 220, HORIZONTAL_ALIGNMENT_RIGHT)
 	total.name = "StaffNegoEngagement"
 	var emploi: Dictionary = app.model.get("clubLife", {}).get("staffEmployment", {})
 	var avant := int(emploi.get("displayWeeklyTotal", 0))
@@ -471,11 +471,11 @@ static func _cout(app: Control, page: Control, zone: Rect2, person: Dictionary, 
 	if statut == "accord": avant = apres - int(o.salaire)
 	else: apres = avant - sien + int(o.salaire)
 	T.legende(p, 22, 124, "budget staff " + G.salary_period(true), 240)
-	var budget := T.chiffre(p, zone.size.x - 22, 128, ("%s → %s" % [Salary.amount(avant), Salary.amount(apres)]) if statut != "accord" else Salary.amount(apres), Pieces.ORANGE if apres > avant else Charte.IVOIRE, 30, l - 240, HORIZONTAL_ALIGNMENT_RIGHT)
+	var budget := T.chiffre(p, zone.size.x - 24, 128, ("%s → %s" % [Salary.amount(avant), Salary.amount(apres)]) if statut != "accord" else Salary.amount(apres), Pieces.ORANGE if apres > avant else Charte.IVOIRE, 30, l - 240, HORIZONTAL_ALIGNMENT_RIGHT)
 	budget.name = "StaffNegoBudget"
 	var maximum := maxf(1.0, float(maxi(avant, apres)))
-	D.rect(p, Rect2(22, 142, l, 8), Charte.PANNEAU_3, 4)
-	D.rect(p, Rect2(22, 142, l * minf(avant, apres) / maximum, 8), Pieces.TURQUOISE, 4)
+	D.rect(p, Rect2(24, 142, l, 8), Charte.PANNEAU_3, 4)
+	D.rect(p, Rect2(24, 142, l * minf(avant, apres) / maximum, 8), Pieces.TURQUOISE, 4)
 	if apres > avant: D.rect(p, Rect2(22 + l * avant / maximum, 142, l * (apres - avant) / maximum, 8), Pieces.ORANGE, 4)
 	var x := 22.0
 	var y := 166.0
@@ -499,8 +499,8 @@ static func _avis(app: Control, page: Control, zone: Rect2, fiche: Dictionary, d
 	for i in mini(avis.size(), conseillers.size()):
 		var membre: Dictionary = StaffView.person_by_id(app.model, str(conseillers[i].staffId))
 		var y := 58.0 + i * pas
-		D.line(p, Vector2(22, y), Vector2(zone.size.x - 22, y), Charte.FILET)
-		_portrait(p, Rect2(22, y + 8, 40, 40), membre)
+		D.line(p, Vector2(24, y), Vector2(zone.size.x - 24, y), Charte.FILET)
+		_portrait(p, Rect2(24, y + 8, 40, 40), membre)
 		D.text(p, 74, y + 28, str(MOT_CONSEILLER.get(str(conseillers[i].cle), "")), 21, Charte.IVOIRE, 700, 200)
 		T.texte(p, 74, y + 50, str(membre.get("name", "")), Charte.IVOIRE_3, 16, zone.size.x - 280)
 		var code := str(avis[i])
@@ -523,8 +523,8 @@ static func _autres(app: Control, page: Control, zone: Rect2, person: Dictionary
 	for i in nombre:
 		var c: Dictionary = liste[i]
 		var y := 52.0 + i * pas
-		D.line(p, Vector2(22, y), Vector2(zone.size.x - 22, y), Charte.FILET)
-		_portrait(p, Rect2(22, y + 6, pas - 12, pas - 12), c)
+		D.line(p, Vector2(24, y), Vector2(zone.size.x - 24, y), Charte.FILET)
+		_portrait(p, Rect2(24, y + 6, pas - 12, pas - 12), c)
 		var lien: Button = StaffView.name_link(app, c, 20)
 		p.add_child(lien)
 		D.place(lien, Rect2(30 + pas, y + 4, zone.size.x - pas - 380, pas - 8))

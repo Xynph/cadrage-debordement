@@ -194,7 +194,7 @@ static func _generations(ctx: Dictionary, parent: Node) -> void:
 		b.custom_minimum_size.x = 210.0
 		var m := MarginContainer.new()
 		m.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		for cote: String in ["left", "right", "top", "bottom"]: m.add_theme_constant_override("margin_" + cote, 10)
+		for cote: String in ["left", "right", "top", "bottom"]: m.add_theme_constant_override("margin_" + cote, 12)
 		b.add_child(m)
 		m.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		var v := VBoxContainer.new()

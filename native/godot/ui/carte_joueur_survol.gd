@@ -535,7 +535,7 @@ static func _corps(carte: Panel, app: Control, player: Dictionary, source: Strin
 	var valeurs: Dictionary = commune.valeurs(player, source)
 	var grille := _panneau(carte, Rect2(24, y, largeur - 48, 384), Charte.PANNEAU)
 	grille.name = "CarteJoueurAttributs"
-	commune.grille_attributs(grille, Vector2(20, 14), Vector2(largeur - 88, 350), valeurs, "CarteJoueurAttribut_", {"titre": 22, "libelle": 19, "valeur": 26, "pas": 36, "ecart": 30, "corps": false, "mot_moyenne": false, "fourchettes": commune.fourchettes(player)})
+	commune.grille_attributs(grille, Vector2(24, 14), Vector2(largeur - 88, 350), valeurs, "CarteJoueurAttribut_", {"titre": 22, "libelle": 19, "valeur": 26, "pas": 36, "ecart": 30, "corps": false, "mot_moyenne": false, "fourchettes": commune.fourchettes(player)})
 	y += 384.0 + 18.0
 	var h := 236.0
 	var w1 := 330.0
@@ -554,20 +554,20 @@ static func _rapport_staff(carte: Panel, app: Control, player: Dictionary, sourc
 	var bloc := _panneau(carte, zone, Charte.PANNEAU)
 	bloc.name = "CarteJoueurRapport"
 	var w := zone.size.x
-	_titre(bloc, 20, 38, "Rapport du staff", w - 40)
+	_titre(bloc, 24, 38, "Rapport du staff", w - 48)
 	var propre: bool = _commune().notre_joueur(source)
 	var note: Dictionary = Notation.resume(app.model, player, propre)
 	for i in 2:
 		var by := 92.0 + i * 78.0
 		var suffixe := "Niveau" if i == 0 else "Potentiel"
-		D.text(bloc, 20, by - 8, "Niveau actuel" if i == 0 else "Potentiel", 19, Charte.IVOIRE_2, 600, w - 100)
+		D.text(bloc, 24, by - 8, "Niveau actuel" if i == 0 else "Potentiel", 19, Charte.IVOIRE_2, 600, w - 100)
 		var l_i: Dictionary = note.niveau_note if i == 0 else {"bas": int(note.potentiel), "haut": int(note.potentiel)}
 		var pastille: Control = Notation.pastille_note(bloc, w - 20 - Notation.largeur_note(l_i, 46), by - 4, l_i, 46, "CarteJoueurTuile" + suffixe)
 		pastille.get_child(0).name = "CarteJoueurChiffre" + suffixe
 		if i == 0:
 			Notation.poser_palier(bloc, 20, by + 22, note.palier, 15, w - 100, "CarteJoueurPalier")
 		else:
-			var phrase := D.text(bloc, 20, by + 28, str(note.phrase.texte), 17, note.phrase.couleur, 700, w - 100)
+			var phrase := D.text(bloc, 24, by + 28, str(note.phrase.texte), 17, note.phrase.couleur, 700, w - 100)
 			phrase.name = "CarteJoueurPhrasePotentiel"
 	# Progression de la saison (suivi individuel du moteur) : pastille d'après les LETTRES montrées (départ de saison et
 	# maintenant : une lettre d'écart ▲ / ▼, deux ou plus ▲▲ / ▼▼), jamais un écart de la valeur cachée ; rien si la
@@ -587,21 +587,21 @@ static func _etat(carte: Panel, app: Control, player: Dictionary, _source: Strin
 	var bloc := _panneau(carte, zone, Charte.PANNEAU)
 	bloc.name = "CarteJoueurEtat"
 	var w := zone.size.x
-	_titre(bloc, 20, 38, "État", w - 40)
+	_titre(bloc, 24, 38, "État", w - 48)
 	var condition: Variant = _commune().condition(player)
-	D.text(bloc, 20, 82, "Condition", 19, Charte.IVOIRE_2, 600, 140)
+	D.text(bloc, 24, 82, "Condition", 19, Charte.IVOIRE_2, 600, 140)
 	if condition != null:
-		D.text(bloc, w - 20, 84, "%d %%" % roundi(float(condition)), 26, Charte.CONDITION, 800, 100, HORIZONTAL_ALIGNMENT_RIGHT).name = "CarteJoueurCondition"
-		D.bar(bloc, Rect2(20, 94, w - 40, 10), float(condition), Charte.CONDITION)
+		D.text(bloc, w - 24, 84, "%d %%" % roundi(float(condition)), 26, Charte.CONDITION, 800, 100, HORIZONTAL_ALIGNMENT_RIGHT).name = "CarteJoueurCondition"
+		D.bar(bloc, Rect2(24, 94, w - 48, 10), float(condition), Charte.CONDITION)
 	var moral: Variant = app.model.get("meta", {}).get("morale")
 	D.text(bloc, 20, 144, "Moral du groupe", 19, Charte.IVOIRE_2, 600, 170)
 	if _nombre(moral):
-		D.text(bloc, w - 20, 146, G.n(roundi(float(moral))), 26, Charte.MORAL, 800, 80, HORIZONTAL_ALIGNMENT_RIGHT).name = "CarteJoueurMoral"
-		D.bar(bloc, Rect2(20, 156, w - 40, 10), float(moral), Charte.MORAL)
+		D.text(bloc, w - 24, 146, G.n(roundi(float(moral))), 26, Charte.MORAL, 800, 80, HORIZONTAL_ALIGNMENT_RIGHT).name = "CarteJoueurMoral"
+		D.bar(bloc, Rect2(24, 156, w - 48, 10), float(moral), Charte.MORAL)
 	D.text(bloc, 20, 208, "Forme", 19, Charte.IVOIRE_2, 600, 100)
 	var forme := NotesMatch.forme(NotesMatch.joueur(app.model, str(player.get("id", ""))))
 	if forme.is_empty():
-		D.text(bloc, w - 20, 210, "—", 24, Charte.IVOIRE_3, 800, 60, HORIZONTAL_ALIGNMENT_RIGHT)
+		D.text(bloc, w - 24, 210, "—", 24, Charte.IVOIRE_3, 800, 60, HORIZONTAL_ALIGNMENT_RIGHT)
 	else:
 		var dernieres := forme.slice(maxi(0, forme.size() - 4))
 		for i in dernieres.size():
@@ -617,10 +617,10 @@ static func _polyvalence(carte: Panel, app: Control, player: Dictionary, zone: R
 	bloc.name = "CarteJoueurPolyvalence"
 	var w := zone.size.x
 	var terrain_l := 138.0
-	_titre(bloc, 20, 38, "Postes", w - terrain_l - 60)
+	_titre(bloc, 24, 38, "Postes", w - terrain_l - 60)
 	var postes := postes_tries(player, app.model)
 	if postes.is_empty():
-		D.text(bloc, 20, 92, str(player.get("pos", "—")), 22, Charte.IVOIRE, 600, w - terrain_l - 60)
+		D.text(bloc, 24, 92, str(player.get("pos", "—")), 22, Charte.IVOIRE, 600, w - terrain_l - 60)
 		D.text(bloc, 20, 130, "À observer", 19, Charte.IVOIRE_3, 600, w - terrain_l - 60)
 		return
 	var liste_l := w - terrain_l - 56.0
@@ -629,7 +629,7 @@ static func _polyvalence(carte: Panel, app: Control, player: Dictionary, zone: R
 		var by := 84.0 + i * 52.0
 		var numeros: Array[String] = []
 		for n: int in p.numeros: numeros.append(str(n))
-		D.text(bloc, 20, by + 8, " · ".join(numeros), 24, Charte.CREME, 800, 70).add_theme_font_override("font", Charte.TITRE_EXTRA)
+		D.text(bloc, 24, by + 8, " · ".join(numeros), 24, Charte.CREME, 800, 70).add_theme_font_override("font", Charte.TITRE_EXTRA)
 		var droite := 20.0 + liste_l
 		# Note au poste + barres de familiarité (sans le mot : le nom du poste garde sa place).
 		var x_note := droite - 100.0

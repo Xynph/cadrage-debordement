@@ -71,20 +71,20 @@ static func _bloc(page: Control, rectangle: Rect2, titre: String, id: String, po
 	# de chaque bloc est dimensionné à la carte (suite godot-bureau-c2 : aucun texte coupé ni hors de sa carte).
 	var w := rectangle.size.x
 	var base := (tete_h() - 6.0) / 2.0 + asc(24, 800) * .5
-	var droite := w - 14.0
+	var droite := w - 24.0
 	if not porte.is_empty() and action.is_valid():
 		var lien := _lien(card, droite, maxf(0.0, (tete_h() - 6.0) / 2.0 - maxf(32, C.reach(32)) / 2.0), porte + " →", action, id + "Porte", 18, true)
 		lien.add_theme_color_override("font_color", ACCENT)
 		lien.accessibility_name = porte
 		droite = lien.position.x / C.density - 8.0
-	var label := _ex(D.text(card, 18, base, titre.to_upper(), 24, Charte.IVOIRE, 800, maxf(40.0, droite - 18.0)))
+	var label := _ex(D.text(card, 24, base, titre.to_upper(), 24, Charte.IVOIRE, 800, maxf(40.0, droite - 24.0)))
 	label.name = "CardTitle"
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_ajuste_texte(label, maxf(40.0, droite - 18.0), 1)
+	_ajuste_texte(label, maxf(40.0, droite - 24.0), 1)
 	if not pastille.is_empty():
-		var x := 18.0 + label.get_theme_font("font").get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size("font_size")).x / C.density + 12.0
+		var x := 24.0 + label.get_theme_font("font").get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size("font_size")).x / C.density + 12.0
 		if x + R.largeur(pastille, 15) + 26.0 < droite: R.pastille(card, x, base - 2.0, pastille, teinte, "", id + "Pastille", 15)
-	D.line(card, Vector2(14, tete_h() - 6.0), Vector2(w - 14, tete_h() - 6.0), Color(Charte.FILET, .9))
+	D.line(card, Vector2(16, tete_h() - 6.0), Vector2(w - 16, tete_h() - 6.0), Color(Charte.FILET, .9))
 	return card
 
 ## Ligne entière cliquable (survol : la ligne s'allume) ; le dessin se pose ensuite sur la carte.

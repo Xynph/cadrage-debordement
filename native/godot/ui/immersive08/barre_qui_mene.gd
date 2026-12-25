@@ -23,11 +23,11 @@ static func creer(app: Control, next: Dictionary, apres: Callable = Callable(), 
 	barre.custom_minimum_size.y = C.px(HAUTEUR)
 	var ligne := HBoxContainer.new()
 	ligne.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	ligne.add_theme_constant_override("separation", C.px(18))
+	ligne.add_theme_constant_override("separation", C.px(16))
 	barre.add_child(ligne)
 	var gauche := _cote()
 	ligne.add_child(gauche)
-	gauche.add_theme_constant_override("separation", C.px(30))
+	gauche.add_theme_constant_override("separation", C.px(32))
 	var titre := _texte("QUI MÈNE LE MATCH ?", 31, Charte.IVOIRE, Charte.TITRE_EXTRA)
 	titre.name = "QuiMeneTitre"
 	gauche.add_child(titre)

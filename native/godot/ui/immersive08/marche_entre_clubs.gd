@@ -193,7 +193,7 @@ static func _nos_postes(app: Control, racine: Control, groupes: Array, e: Dictio
 	panneau.mouse_filter = Control.MOUSE_FILTER_PASS
 	var icone := C.icon("people", 26, Charte.IVOIRE_2)
 	panneau.add_child(icone)
-	D.place(icone, Rect2(22, 22, 26, 26))
+	D.place(icone, Rect2(24, 24, 26, 26))
 	Kit.titre(panneau, 58, 46, "Nos postes", 28, 240).name = "InterclubNosPostesTitre"
 	T.legende(panneau, GAUCHE_L - 24, 44, "Besoin", 108, HORIZONTAL_ALIGNMENT_RIGHT)
 	var y := 70.0
@@ -207,8 +207,8 @@ static func _nos_postes(app: Control, racine: Control, groupes: Array, e: Dictio
 		fond.set_meta("joueurs", int(g.n))
 		fond.set_meta("choisi", choisi)
 		D.rect(fond, Rect2(10, 12, 6, 56), _couleur_poste(i), 3).mouse_filter = Control.MOUSE_FILTER_IGNORE
-		Kit.titre(fond, 30, 36, str(g.mot), 26, zone.size.x - 120).name = "InterclubPosteNom"
-		T.texte(fond, 30, 66, "%d · %s" % [int(g.n), str(g.lettres)] if int(g.n) > 0 else "0", Charte.IVOIRE_2, 18, zone.size.x - 120).name = "InterclubPosteLettres"
+		Kit.titre(fond, 24, 36, str(g.mot), 26, zone.size.x - 120).name = "InterclubPosteNom"
+		T.texte(fond, 24, 66, "%d · %s" % [int(g.n), str(g.lettres)] if int(g.n) > 0 else "0", Charte.IVOIRE_2, 18, zone.size.x - 120).name = "InterclubPosteLettres"
 		var signe := D.text(fond, zone.size.x - 16, 52,BESOINS[int(g.besoin)], 26, _couleur_besoin(int(g.besoin)), 800, 80, HORIZONTAL_ALIGNMENT_RIGHT)
 		signe.name = "InterclubPosteBesoin"
 		var cle := str(g.cle)
@@ -1108,7 +1108,7 @@ static func _entete_calendrier(app: Control, carte: Control, largeur: float, pre
 	var icone := C.icon("calendar", 28, Charte.DORE)
 	icone.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	carte.add_child(icone)
-	D.place(icone, Rect2(28, 24, 28, 28))
+	D.place(icone, Rect2(24, 24, 28, 28))
 	var titre := T.chiffre(carte, 68, 49, "CALENDRIER DES TRANSFERTS", Charte.IVOIRE, 30, 0)
 	titre.name = "PreContractCalendrierTitre"
 	var x := 68.0 + Charte.TITRE_EXTRA_ITALIQUE.get_string_size(titre.text, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(30))).x / C.density + 36.0
@@ -1176,7 +1176,7 @@ static func _frise_mutations(app: Control, carte: Control, zone: Rect2, pre: Dic
 		var fenetre := D.rect(carte, Rect2(x1, y - demi, maxf(8.0, x2 - x1), demi * 2.0), Color(Charte.DORE, .10), 14, Charte.DORE)
 		fenetre.name = "PreContractFenetre"
 		_hachures(fenetre, Color(Charte.DORE, .11))
-		if x2 - x1 > 300: D.text(fenetre, 20, 28, "FENÊTRE DE PRÉ-CONTRAT", 22, Charte.DORE, 800, x2 - x1 - 28)
+		if x2 - x1 > 300: D.text(fenetre, 24, 28, "FENÊTRE DE PRÉ-CONTRAT", 22, Charte.DORE, 800, x2 - x1 - 28)
 		# Ouverture déjà passée : la date reste écrite sous le début de la fenêtre, sans sortir de la carte.
 		_date_frise(carte, x1, y + date_y, zone.size.x, "Ouverture " + str(pre.get("opensLabel", "")), Charte.DORE, "PreContractOuverture")
 	# Écoulé : d'aujourd'hui au début de la frise, en turquoise ; repère « Aujourd'hui ».
@@ -1287,9 +1287,9 @@ static func _infos(app: Control, carte: Control, zone: Rect2, p: Dictionary, pre
 			"poste":
 				var cellule := D.rect(rangee, Rect2(x, 0, l, zone.size.y), Color.TRANSPARENT)
 				cellule.name = "PreContractAuPoste"
-				T.legende(cellule, 28, haut, str(p.get("pos", "Poste")) + " chez nous", lc)
+				T.legende(cellule, 24, haut, str(p.get("pos", "Poste")) + " chez nous", lc)
 				var nos := _nos_au_poste(app, p)
-				if nos.is_empty(): T.pastille(cellule, 28, base - 28, "Aucun", Charte.IVOIRE_3, "people", "PreContractAuPosteVide")
+				if nos.is_empty(): T.pastille(cellule, 24, base - 28, "Aucun", Charte.IVOIRE_3, "people", "PreContractAuPosteVide")
 				var xn := 28.0
 				for n in mini(nos.size(), clampi(int((l - 40.0) / 128.0), 1, 5)):
 					var j: Dictionary = nos[n].joueur
@@ -1391,4 +1391,4 @@ static func _etat_ouvert(app: Control, racine: Control, zone: Rect2, p: Dictiona
 			proposer(app, p, salaire, int(e.annees)), hors, str(CRANS[i][1]) if i == 0 else "+%d %%" % roundi((salaire - salaire_cran(pre, 1.0)) * 100.0 / salaire_cran(pre, 1.0)))
 		carte.set_meta("salaire", salaire)
 		carte.set_meta("prime", cout)
-		if not hors: T.pastille(carte, 18, cadre.size.y - 52, "Prime " + G.euros(cout), Pieces.ORANGE, "money", "PreContractCran_%d_prime" % i)
+		if not hors: T.pastille(carte, 16, cadre.size.y - 52, "Prime " + G.euros(cout), Pieces.ORANGE, "money", "PreContractCran_%d_prime" % i)

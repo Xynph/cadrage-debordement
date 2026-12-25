@@ -248,23 +248,23 @@ static func _tuiles(page: Control, hero: Control) -> void:
 	for i in 4:
 		var tuile := D.rect(hero, zones[i], Color(0.02, 0.05, 0.1, .5), 18)
 		tuile.name = "ClubSheetTile%d" % i
-		D.text(tuile, 20, 38, titres[i], 21, Color(Charte.IVOIRE, .78), 700, zones[i].size.x - 40)
+		D.text(tuile, 24, 38, titres[i], 21, Color(Charte.IVOIRE, .78), 700, zones[i].size.x - 48)
 		tuiles.append(tuile)
-	D.text(tuiles[0], 20, 114, page._rank_text(), 64, Charte.IVOIRE, 800, 170)
-	D.text(tuiles[0], 20, 154, "%s pts · %s J" % [G.n(table.get("points", 0)), G.n(table.get("played", 0))], 24, Color(Charte.IVOIRE, .82), 600, 170)
+	D.text(tuiles[0], 24, 114, page._rank_text(), 64, Charte.IVOIRE, 800, 170)
+	D.text(tuiles[0], 24, 154, "%s pts · %s J" % [G.n(table.get("points", 0)), G.n(table.get("played", 0))], 24, Color(Charte.IVOIRE, .82), 600, 170)
 	_forme(page, tuiles[1], table.get("form", []))
-	D.text(tuiles[1], 20, 154, "5 derniers", 24, Color(Charte.IVOIRE, .82), 600, 230)
+	D.text(tuiles[1], 24, 154, "5 derniers", 24, Color(Charte.IVOIRE, .82), 600, 230)
 	var reputation: Variant = page.data.get("reputation")
 	if reputation is float or reputation is int:
 		var valeur := "%d" % int(reputation)
-		D.text(tuiles[2], 20, 112, valeur, 56, Charte.IVOIRE, 800, 80)
+		D.text(tuiles[2], 24, 112, valeur, 56, Charte.IVOIRE, 800, 80)
 		var mot: String = page._reputation_text().get_slice(" · ", 1)
 		_pilule(tuiles[2], 32 + _large(valeur, 56, 800), 94, mot, Charte.INTENSIF.lightened(.15), 150)
-		D.rect(tuiles[2], Rect2(20, 136, 210, 12), Color(Charte.IVOIRE, .16), 6)
-		D.rect(tuiles[2], Rect2(20, 136, 210 * clampf(float(reputation) / 100.0, .03, 1.0), 12), Charte.INTENSIF.lightened(.15), 6)
-	else: D.text(tuiles[2], 20, 114, "—", 56, Charte.IVOIRE, 800, 200)
-	D.text(tuiles[3], 20, 114, str(int(page.data.get("squadSize", 0))), 64, Charte.IVOIRE, 800, 170)
-	D.text(tuiles[3], 20, 154, "%s ans de moy." % page._decimal(page.data.get("averageAge")), 24, Color(Charte.IVOIRE, .82), 600, 170)
+		D.rect(tuiles[2], Rect2(24, 136, 210, 12), Color(Charte.IVOIRE, .16), 6)
+		D.rect(tuiles[2], Rect2(24, 136, 210 * clampf(float(reputation) / 100.0, .03, 1.0), 12), Charte.INTENSIF.lightened(.15), 6)
+	else: D.text(tuiles[2], 24, 114, "—", 56, Charte.IVOIRE, 800, 200)
+	D.text(tuiles[3], 24, 114, str(int(page.data.get("squadSize", 0))), 64, Charte.IVOIRE, 800, 170)
+	D.text(tuiles[3], 24, 154, "%s ans de moy." % page._decimal(page.data.get("averageAge")), 24, Color(Charte.IVOIRE, .82), 600, 170)
 
 ## Cinq cases : les résultats joués en couleur, les autres en creux.
 static func _forme(page: Control, tuile: Control, forme: Variant) -> void:
@@ -409,9 +409,9 @@ static func _saison(page: Control) -> void:
 	if not ligue.is_empty():
 		var court := Competition.texte(ligue, page.app.model, true)
 		var large := minf(380.0, Competition.largeur(court, 21, 700, 28, 8) + 6.0)
-		Competition.build(panneau, Rect2(800 - large, 12, large, 36), ligue, page.app.model, {"court":true, "taille":21, "logo":28})
+		Competition.build(panneau, Rect2(796 - large, 12, large, 36), ligue, page.app.model, {"court":true, "taille":21, "logo":28})
 	var table: Dictionary = data.get("table", {})
-	var bande := D.rect(panneau, Rect2(20, 72, 780, 102), Charte.PANNEAU_2, 14)
+	var bande := D.rect(panneau, Rect2(24, 72, 772, 102), Charte.PANNEAU_2, 14)
 	var cases := [["RANG", page._rank_text(), Charte.MORAL.lightened(.15)], ["PTS", table.get("points", 0), Charte.IVOIRE], ["J", table.get("played", 0), Charte.IVOIRE], ["V", table.get("won", 0), page.WIN], ["N", table.get("drawn", 0), Charte.INTENSIF], ["D", table.get("lost", 0), page.LOSS], ["PF", table.get("pf", 0), Charte.IVOIRE], ["PC", table.get("pa", 0), Charte.IVOIRE], ["BONUS", table.get("bonus", 0), Charte.CONFIANCE]]
 	for i in cases.size():
 		var x := 6.0 + i * 85.3 + 42.6
@@ -421,12 +421,12 @@ static func _saison(page: Control) -> void:
 	D.text(panneau, 24, 208, "DERNIERS RÉSULTATS", 21, Charte.IVOIRE_2, 700, 400)
 	var resultats: Array = data.get("results", [])
 	for i in mini(resultats.size(), 5):
-		_resultat(page, panneau, Rect2(20, 220 + i * 52, 780, 48), resultats[i], "ClubSheetResult%d" % i)
+		_resultat(page, panneau, Rect2(24, 220 + i * 52, 772, 48), resultats[i], "ClubSheetResult%d" % i)
 	if resultats.size() < 5:
 		# Place du prochain résultat, en creux.
 		var y := 220.0 + resultats.size() * 52.0
-		D.rect(panneau, Rect2(28, y + 7, 34, 34), Color.TRANSPARENT, 7, Color(Charte.IVOIRE, .18))
-		D.text(panneau, 72, y + 34, "—", 28, Charte.IVOIRE_3, 800, 90)
+		D.rect(panneau, Rect2(32, y + 7, 34, 34), Color.TRANSPARENT, 7, Color(Charte.IVOIRE, .18))
+		D.text(panneau, 78, y + 34, "—", 28, Charte.IVOIRE_3, 800, 90)
 	_prochain(page, panneau)
 	var rangees := _classement_utile(page, ligue)
 	if not rangees.is_empty(): _classement(page, panneau, rangees)
@@ -453,7 +453,7 @@ static func _resultat(page: Control, parent: Control, zone: Rect2, resultat: Dic
 static func _prochain(page: Control, panneau: Control) -> void:
 	var en_cours: Dictionary = page._match_en_cours()
 	D.text(panneau, 24, 512, "MATCH EN COURS" if not en_cours.is_empty() else "PROCHAIN MATCH", 21, Charte.IVOIRE_2, 700, 300)
-	var carte := D.rect(panneau, Rect2(20, 524, 780, 86), Charte.PANNEAU_2, 14)
+	var carte := D.rect(panneau, Rect2(24, 524, 772, 86), Charte.PANNEAU_2, 14)
 	carte.mouse_filter = Control.MOUSE_FILTER_PASS
 	var suivant: Variant = page.data.get("next")
 	if not en_cours.is_empty():
@@ -462,26 +462,26 @@ static func _prochain(page: Control, panneau: Control) -> void:
 		var marque: Array = en_cours.get("score", [0, 0])
 		var domicile: bool = ids.size() >= 2 and int(ids[0]) == page.club_id
 		var adversaire := int(ids[1] if domicile else ids[0]) if ids.size() >= 2 else -1
-		_icone(carte, C.fixture_location_icon("home" if domicile else "away"), 18, 28, 30, Charte.INTENSIF)
-		_ecusson(page, carte, adversaire, Rect2(62, 15, 56, 56))
-		D.text(carte, 134, 40, G.club_name(page._identity(adversaire)), 28, Charte.IVOIRE, 800, 620)
-		D.text(carte, 134, 70, "%s · %de minute · %d – %d" % ["Domicile" if domicile else "Extérieur", int(en_cours.get("minute", 0)), int(marque[0]), int(marque[1])], 22, Charte.IVOIRE_2, 600, 630).name = "ClubSheetLiveMatch"
+		_icone(carte, C.fixture_location_icon("home" if domicile else "away"), 16, 28, 30, Charte.INTENSIF)
+		_ecusson(page, carte, adversaire, Rect2(56, 15, 56, 56))
+		D.text(carte, 128, 40, G.club_name(page._identity(adversaire)), 28, Charte.IVOIRE, 800, 612)
+		D.text(carte, 128, 70, "%s · %de minute · %d – %d" % ["Domicile" if domicile else "Extérieur", int(en_cours.get("minute", 0)), int(marque[0]), int(marque[1])], 22, Charte.IVOIRE_2, 600, 630).name = "ClubSheetLiveMatch"
 	elif suivant is Dictionary:
 		var adversaire := int(suivant.get("opponent", -1))
 		var neutre: bool = suivant.get("neutral", false)
 		var domicile: bool = suivant.get("home", false)
 		var lieu := "Terrain neutre" if neutre else "Domicile" if domicile else "Extérieur"
 		var teinte := Charte.IVOIRE_2 if neutre else Charte.GAIN if domicile else Charte.INTENSIF
-		_icone(carte, C.fixture_location_icon("neutral" if neutre else "home" if domicile else "away"), 18, 28, 30, teinte)
-		_ecusson(page, carte, adversaire, Rect2(62, 15, 56, 56))
-		page._club_link(carte, Rect2(130, 10, 630, 38), adversaire, G.club_name(page._identity(adversaire)), 28, Charte.IVOIRE, "ClubSheetNextOpponent")
+		_icone(carte, C.fixture_location_icon("neutral" if neutre else "home" if domicile else "away"), 16, 28, 30, teinte)
+		_ecusson(page, carte, adversaire, Rect2(56, 15, 56, 56))
+		page._club_link(carte, Rect2(124, 10, 622, 38), adversaire, G.club_name(page._identity(adversaire)), 28, Charte.IVOIRE, "ClubSheetNextOpponent")
 		var detail: String = lieu + " · " + page._date(suivant.get("date"), suivant.get("kickoffLocal")) + " · " + Club.competition_name(str(suivant.get("competitionId", "")), page.app.model)
 		var stade: Variant = suivant.get("venue")
 		if stade is String and not stade.is_empty(): detail += " · " + stade
 		# Petite fenêtre (12 px réels) : lieu et année abrégés quand la ligne ne tient pas, pour garder le stade.
-		if C.dense() and C.BODY.get_string_size(detail, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(20))).x / C.density > 632.0:
+		if C.dense() and C.BODY.get_string_size(detail, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(20))).x / C.density > 624.0:
 			detail = detail.replace("Extérieur", "Ext.").replace("Terrain neutre", "Neutre").replace("Domicile", "Dom.").replace(" %d · " % int(str(suivant.get("date", "0")).left(4)), " · ")
-		D.text(carte, 134, 70, detail, 20, Charte.IVOIRE_2, 600, 632)
+		D.text(carte, 128, 70, detail, 20, Charte.IVOIRE_2, 600, 624)
 	else: D.text(carte, 24, 52, "Aucun match programmé", 24, Charte.IVOIRE_3, 600, 700)
 
 ## Quatre lignes du classement : la tête, ce club et le tien. Vide tant que personne n'a joué.
@@ -507,14 +507,14 @@ static func _classement(page: Control, panneau: Control, rangees: Array) -> void
 		var r: Dictionary = rangees[i]
 		var id := int(r.get("id", -1))
 		var rang := int(r.get("rank", 0))
-		var ligne := D.rect(panneau, Rect2(20, 654 + i * 46, 780, 44), Color(teinte, .3) if id == page.club_id else Color.TRANSPARENT, 10)
+		var ligne := D.rect(panneau, Rect2(24, 654 + i * 46, 772, 44), Color(teinte, .3) if id == page.club_id else Color.TRANSPARENT, 10)
 		ligne.name = "ClubSheetStandingRow%d" % i
 		ligne.mouse_filter = Control.MOUSE_FILTER_PASS
-		if id != page.club_id: D.line(ligne, Vector2(4, 0), Vector2(776, 0), Color(C.LINE, .35))
+		if id != page.club_id: D.line(ligne, Vector2(4, 0), Vector2(768, 0), Color(C.LINE, .35))
 		D.text(ligne, 14, 32, "1er" if rang == 1 else "%de" % rang, 24, Charte.IVOIRE, 800, 60)
 		_ecusson(page, ligne, id, Rect2(86, 6, 32, 32))
 		page._club_link(ligne, Rect2(130, 4, 480, 36), id, G.club_name(page._identity(id)), 24, Charte.IVOIRE, "ClubSheetStanding%d" % i)
-		D.text(ligne, 766, 32, "%s pts" % G.n(r.get("points", 0)), 24, Charte.IVOIRE, 800, 120, HORIZONTAL_ALIGNMENT_RIGHT)
+		D.text(ligne, 758, 32, "%s pts" % G.n(r.get("points", 0)), 24, Charte.IVOIRE, 800, 120, HORIZONTAL_ALIGNMENT_RIGHT)
 
 ## Avant la première journée : les matchs suivants à la place d'un classement encore vide.
 static func _a_venir(page: Control, panneau: Control) -> void:
@@ -526,13 +526,13 @@ static func _a_venir(page: Control, panneau: Control) -> void:
 	for i in mini(matchs.size(), 4):
 		var f: Dictionary = matchs[i]
 		var adversaire := int(f.get("opponent", -1))
-		var ligne := D.rect(panneau, Rect2(20, 654 + i * 46, 780, 44), Color.TRANSPARENT, 10)
+		var ligne := D.rect(panneau, Rect2(24, 654 + i * 46, 772, 44), Color.TRANSPARENT, 10)
 		ligne.mouse_filter = Control.MOUSE_FILTER_PASS
-		D.line(ligne, Vector2(4, 0), Vector2(776, 0), Color(C.LINE, .35))
+		D.line(ligne, Vector2(4, 0), Vector2(768, 0), Color(C.LINE, .35))
 		D.chip(ligne, Rect2(8, 7, 84, 30), _lieu_court(f), Charte.IVOIRE_2)
 		_ecusson(page, ligne, adversaire, Rect2(108, 6, 32, 32))
 		page._club_link(ligne, Rect2(152, 4, 440, 36), adversaire, G.club_name(page._identity(adversaire)), 24, Charte.IVOIRE, "ClubSheetUpcoming%d" % i)
-		D.text(ligne, 766, 32, page._date(f.get("date")), 22, Charte.IVOIRE_2, 600, 170, HORIZONTAL_ALIGNMENT_RIGHT)
+		D.text(ligne, 758, 32, page._date(f.get("date")), 22, Charte.IVOIRE_2, 600, 170, HORIZONTAL_ALIGNMENT_RIGHT)
 
 # ---- Face à toi -------------------------------------------------------------------------------------
 

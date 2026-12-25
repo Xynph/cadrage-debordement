@@ -405,7 +405,7 @@ static func _panneau(ctx: Dictionary, zone: Rect2, liste: Array, choix: int) -> 
 	var L := zone.size.x
 	var tete := D.rect(p, Rect2(0, 0, L, 76), teinte, 14)
 	D.rect(tete, Rect2(0, 44, L, 32), teinte)
-	var t := _chiffre(tete, 22, 54, g.libelle, 44, Charte.ENCRE)
+	var t := _chiffre(tete, 24, 54, g.libelle, 44, Charte.ENCRE)
 	t.name = "GenerationsTitre"
 	if g.courante:
 		var l := R.largeur("EN COURS", 20) + 28.0
@@ -437,17 +437,17 @@ static func _panneau(ctx: Dictionary, zone: Rect2, liste: Array, choix: int) -> 
 	var rep_y := partis_y - 58.0
 	_joueurs(ctx, p, Rect2(0, y + 2, L, rep_y - y - 4), g)
 	D.rect(p, Rect2(0, rep_y, L, 2), Charte.FILET)
-	V.texte(p, 22, rep_y + 37, "RÉPUTATION", 19, Charte.IVOIRE_2, 170, HORIZONTAL_ALIGNMENT_LEFT, 700, false)
+	V.texte(p, 24, rep_y + 37, "RÉPUTATION", 19, Charte.IVOIRE_2, 170, HORIZONTAL_ALIGNMENT_LEFT, 700, false)
 	var rail := Rect2(196, rep_y + 25, L - 196 - 90, 10)
 	D.rect(p, rail, Charte.PANNEAU_3, 5)
 	if int(g.reputation) > 0: D.rect(p, Rect2(rail.position, Vector2(maxf(10.0, rail.size.x * clampf(float(g.reputation) / 100.0, 0, 1)), 10)), V.REPUTATION, 5)
-	_chiffre(p, L - 22, rep_y + 42, G.n(g.reputation), 32, V.REPUTATION, 60, HORIZONTAL_ALIGNMENT_RIGHT)
+	_chiffre(p, L - 24, rep_y + 42, G.n(g.reputation), 32, V.REPUTATION, 60, HORIZONTAL_ALIGNMENT_RIGHT)
 	if partis_h > 0: _partis(ctx, p, Rect2(0, partis_y, L, partis_h), g.partis)
 	var saison: int = g.saison
 	var n := (g.espoirs as Array).size()
 	var ouvrir := V.zone_cliquable(p, Rect2(14, bouton_y, L - 28, bouton_h), func(): fenetre(ctx, saison), "GenerationsOuvrirListe", "Les Espoirs de %s" % g.libelle, 12)
 	ouvrir.add_theme_stylebox_override("normal", V.plat(Charte.PANNEAU_2, Charte.FILET, 1, 12))
-	V.icone(ouvrir, Rect2(20, bouton_h / 2.0 - 13, 26, 26), "people", teinte)
+	V.icone(ouvrir, Rect2(24, bouton_h / 2.0 - 13, 26, 26), "people", teinte)
 	# La liste d'une saison passée s'arrête à 35 jeunes : son compte n'est donné qu'avec le total du centre.
 	var libelle := "Les Espoirs"
 	if g.total != null: libelle = "Les %d Espoirs" % int(g.total) if n >= int(g.total) else "%d des %d Espoirs" % [n, int(g.total)]
@@ -469,7 +469,7 @@ static func _joueurs(ctx: Dictionary, p: Control, zone: Rect2, g: Dictionary) ->
 	var y := zone.position.y
 	var L := zone.size.x
 	if gens[0].get("espoir", false):
-		V.texte(p, 22, y + _t(18) + 12.0, "MEILLEURS POTENTIELS", 18, Charte.IVOIRE_3, L - 40, HORIZONTAL_ALIGNMENT_LEFT, 700, false)
+		V.texte(p, 24, y + _t(18) + 12.0, "MEILLEURS POTENTIELS", 18, Charte.IVOIRE_3, L - 40, HORIZONTAL_ALIGNMENT_LEFT, 700, false)
 		y += _t(18) + 20.0
 	var h_min := maxf(104.0, _t(20) + _t(17) * 2.0 + 30.0)
 	var n := clampi(int((zone.end.y - y) / h_min), 1, gens.size())
@@ -491,7 +491,7 @@ static func _joueurs(ctx: Dictionary, p: Control, zone: Rect2, g: Dictionary) ->
 			(ligne as Button).pressed.connect(j.clic)
 		p.add_child(ligne)
 		D.place(ligne, Rect2(0, y + i * h, L, h))
-		V.portrait(ligne, Rect2(18, h / 2.0 - 34, 68, 68), f, g.couleur, true)
+		V.portrait(ligne, Rect2(16, h / 2.0 - 34, 68, 68), f, g.couleur, true)
 		var droite := L - 18.0
 		var pastille := _t(30)
 		if not f.get("parti", false):
@@ -527,10 +527,10 @@ static func _joueurs(ctx: Dictionary, p: Control, zone: Rect2, g: Dictionary) ->
 static func _partis(ctx: Dictionary, p: Control, zone: Rect2, partis: Variant) -> void:
 	D.rect(p, Rect2(0, zone.position.y, zone.size.x, 2), Charte.FILET)
 	if partis == null:
-		_chiffre(p, 22, zone.position.y + 40, "– partis", 28, Charte.IVOIRE_2).name = "GenerationsPartis"
+		_chiffre(p, 24, zone.position.y + 40, "– partis", 28, Charte.IVOIRE_2).name = "GenerationsPartis"
 		return
 	var titre := "%d parti%s" % [partis.size(), "s" if partis.size() > 1 else ""]
-	_chiffre(p, 22, zone.position.y + 40, titre, 28, Charte.IVOIRE).name = "GenerationsPartis"
+	_chiffre(p, 24, zone.position.y + 40, titre, 28, Charte.IVOIRE).name = "GenerationsPartis"
 	if partis.is_empty(): return
 	var clubs: Array = []
 	var sans := 0

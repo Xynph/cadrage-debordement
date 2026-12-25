@@ -178,7 +178,7 @@ static func _profile_tile(parent:Node,id:String,caption:String,prefix:String="Pr
 	style.shadow_color=Color(0,0,0,.07)
 	style.shadow_size=2;style.shadow_offset=Vector2(0,1)
 	style.content_margin_left=8;style.content_margin_right=8
-	style.content_margin_top=3;style.content_margin_bottom=3
+	style.content_margin_top=2;style.content_margin_bottom=2
 	frame.add_theme_stylebox_override("panel",style)
 	parent.add_child(frame)
 	var body:=G.v(2)

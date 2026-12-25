@@ -404,8 +404,8 @@ static func _bandeau(page: Control, app: Control, player: Dictionary, source: St
 		lien.add_theme_color_override("font_hover_color",Charte.IVOIRE)
 		var plat := C.box(Color.TRANSPARENT,Color.TRANSPARENT,0,0)
 		# Marge de 3 px de chaque côté : le nom de l'agent ne touche plus le bord du bouton (jamais rogné).
-		plat.content_margin_left = 3.0
-		plat.content_margin_right = 3.0
+		plat.content_margin_left = 4.0
+		plat.content_margin_right = 4.0
 		for etat in ["normal","hover","pressed","focus"]: lien.add_theme_stylebox_override(etat,plat)
 		var ag := str(agent.get("id",""))
 		var pid := str(player.get("id",""))

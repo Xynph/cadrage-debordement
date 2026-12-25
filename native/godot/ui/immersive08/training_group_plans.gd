@@ -112,7 +112,7 @@ static func _plan(canvas: Control, r: Rect2, plan: Dictionary, disponible: bool,
 		style.set_border_width_all(maxi(2, C.px(3)))
 		tuile.add_theme_stylebox_override("panel", style)
 	tuile.tooltip_text = str(plan.get("detail", ""))
-	D.rect(tuile, Rect2(18, 30, 52, 52), Color(teinte, .18), 10)
+	D.rect(tuile, Rect2(16, 30, 52, 52), Color(teinte, .18), 10)
 	_icone(tuile, str(ICONES.get(cle, "train")), Rect2(29, 41, 30, 30), teinte)
 	var w := r.size.x
 	var titre := D.text(tuile, 86, 46, str(plan.get("label", "")).to_upper(), 26, Charte.IVOIRE, 800, w - 86 - 176)
@@ -181,7 +181,7 @@ static func _liste(canvas: Control, indice: int, r: Rect2) -> void:
 		marque.name = "TrainingGroupSession"
 		var lien: Button = canvas._zone(colonne, C.reach_rect(Rect2(x, 16, l, 36)), "TrainingGroupSessionLink", "Séance collective", func(): canvas._mode_dialog(false))
 		Ferme.si(lien, ete, _motif(canvas), "", Ferme.ECRAN)
-	var total := D.text(colonne, w - 20, 47, str(membres.size()), 40, teinte, 800, 90, HORIZONTAL_ALIGNMENT_RIGHT)
+	var total := D.text(colonne, w - 24, 47, str(membres.size()), 40, teinte, 800, 90, HORIZONTAL_ALIGNMENT_RIGHT)
 	total.name = "TrainingListCount_" + cle
 	# Séance faite, match en cours, saison finie : flèches et plans fermés, la raison est dite une fois ici.
 	if indice == 0 and (canvas.locked or canvas.trained): Ferme.entete(colonne, Rect2(w - 360, 13, 240, 40), _motif(canvas), "TrainingGroupsFerme")
@@ -213,7 +213,7 @@ static func _defiler(canvas: Control, colonne: Control, indice: int, zone: Rect2
 	var deux := indice == 1 and not C.dense()
 	var grille := GridContainer.new()
 	grille.columns = 2 if deux else 1
-	grille.add_theme_constant_override("h_separation", C.px(14))
+	grille.add_theme_constant_override("h_separation", C.px(12))
 	grille.add_theme_constant_override("v_separation", 0)
 	grille.mouse_filter = Control.MOUSE_FILTER_PASS
 	C.fill(grille)

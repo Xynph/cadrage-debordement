@@ -54,7 +54,7 @@ static func _tuile_compacte(page: Control, zone: Rect2, t: Array, id: String) ->
 	carte.name = id
 	carte.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var valeur := str(t[0])
-	var chiffre := D.text(carte, 18, zone.size.y / 2.0 + 15, valeur, 42, couleur, 800, zone.size.x - 60)
+	var chiffre := D.text(carte, 16, zone.size.y / 2.0 + 15, valeur, 42, couleur, 800, zone.size.x - 60)
 	chiffre.add_theme_font_override("font", Charte.TITRE_EXTRA)
 	chiffre.name = id + "Valeur"
 	chiffre.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -98,7 +98,7 @@ static func _bande_semaine(app: Control, page: Control, zone: Rect2) -> void:
 		if aujourdhui: (case_.get_theme_stylebox("panel") as StyleBoxFlat).set_border_width_all(maxi(2, C.px(3)))
 		if bool(j.get("past", false)): case_.modulate = Color(1, 1, 1, .55)
 		D.rect(case_, Rect2(0, 0, 6, zone.size.y), couleur, Charte.RAYON_PETIT).mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var lettre := D.text(case_, 18, zone.size.y / 2.0 + 16, str(j.get("lettre", "")), 40, vif, 500, 40)
+		var lettre := D.text(case_, 16, zone.size.y / 2.0 + 16, str(j.get("lettre", "")), 40, vif, 500, 40)
 		lettre.add_theme_font_override("font", Charte.TITRE_FICHE)
 		var mot: String = P.JOURS.get(kind, ["", kind])[1]
 		var titre := D.text(case_, 54, 34, mot.to_upper(), 20, Charte.IVOIRE if kind != "repos" else Charte.IVOIRE_2, 500, w - 62)

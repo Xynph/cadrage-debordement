@@ -29,8 +29,8 @@ const PAR_X := 1118.0
 const SOLDE_DROITE := 2224.0
 const SOLDE_W := 164.0
 const TUILE_H := 84.0
-const ECART := 10.0
-const MARGE := 14.0
+const ECART := 8.0
+const MARGE := 12.0
 ## Hauteur d'une saison étirée quand la liste ne remplit pas la page.
 const RANGEE_MAX := 190.0
 const JAUNE := Color("e8bd4f")
@@ -104,7 +104,7 @@ static func _filtre(app: Control, carte: Control, saisons: Array, choix: String)
 	var zone := Rect2(PAR_X + COTE_W - l, 12, l, 42)
 	var bouton := V.zone_cliquable(carte, zone, "ClubFormerFilter", "Saison", 999)
 	V.styler(bouton, Charte.PANNEAU_3, Color(Charte.IVOIRE, .16), 999, 1)
-	V.ecrire(bouton, 22, 28, texte, 19, Charte.IVOIRE, 700, l - 66)
+	V.ecrire(bouton, 24, 28, texte, 19, Charte.IVOIRE, 700, l - 66)
 	V.trait_svg(bouton, Rect2(l - 40, 12, 18, 18), "M6 9l6 6 6-6", Charte.IVOIRE)
 	var menu := PopupMenu.new()
 	menu.name = "ClubFormerSeasons"

@@ -10,7 +10,7 @@ const Infrastructures = preload("res://ui/immersive08/club_infrastructures.gd")
 ## Vue d'ensemble, en unités du gabarit : trois colonnes de même hauteur.
 const GAUCHE := 548.0
 const MILIEU := 964.0
-const ECART := 18.0
+const ECART := 16.0
 const BAS := 1096.0
 const H_FICHE := 412.0
 const H_CONSEIL := 500.0

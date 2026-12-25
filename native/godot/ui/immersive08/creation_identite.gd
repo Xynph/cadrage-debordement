@@ -525,7 +525,7 @@ static func _section(parent: Node, id: String, titre: String) -> VBoxContainer:
 	ligne.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	parent.add_child(ligne)
 	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", _ri(.85))
+	col.add_theme_constant_override("separation", _ri(.75))
 	ligne.add_child(col)
 	if not titre.is_empty(): col.add_child(_sur(titre))
 	return col
@@ -653,7 +653,7 @@ static func _page_identite(app: Control, scene: Control, e: Dictionary) -> void:
 	cadre.add_child(col)
 	# Tu es.
 	var genre := HBoxContainer.new()
-	genre.add_theme_constant_override("separation", _ri(.55))
+	genre.add_theme_constant_override("separation", _ri(.5))
 	_section(col, "CreationRowGender", "Tu es").add_child(genre)
 	for g in [["h", "Homme"], ["f", "Femme"]]:
 		var valeur: String = g[0]
@@ -662,11 +662,11 @@ static func _page_identite(app: Control, scene: Control, e: Dictionary) -> void:
 	# Prénom et nom.
 	var noms := _section(col, "CreationRowName", "")
 	var duo := HBoxContainer.new()
-	duo.add_theme_constant_override("separation", _ri(1.4))
+	duo.add_theme_constant_override("separation", _ri(1.5))
 	noms.add_child(duo)
 	for champ in [["prenom", "Prénom", "CreationFirstName"], ["nom", "Nom", "CreationLastName"]]:
 		var bloc := VBoxContainer.new()
-		bloc.add_theme_constant_override("separation", _ri(.85))
+		bloc.add_theme_constant_override("separation", _ri(.75))
 		bloc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		bloc.add_child(_sur(champ[1]))
 		bloc.add_child(_champ(app, champ[0], champ[2]))
@@ -674,7 +674,7 @@ static func _page_identite(app: Control, scene: Control, e: Dictionary) -> void:
 	_ressort(col)
 	# Naissance et âge.
 	var naissance := HBoxContainer.new()
-	naissance.add_theme_constant_override("separation", _ri(.8))
+	naissance.add_theme_constant_override("separation", _ri(.75))
 	_section(col, "CreationRowBirth", "Naissance").add_child(naissance)
 	var jours: Array = []
 	for j in jours_du_mois(int(e.annee), int(e.mois)): jours.append(str(j + 1))
@@ -689,7 +689,7 @@ static func _page_identite(app: Control, scene: Control, e: Dictionary) -> void:
 	naissance.add_child(ecart)
 	# « 45 ANS » : les deux mots sur la même ligne de base.
 	var age_boite := HBoxContainer.new()
-	age_boite.add_theme_constant_override("separation", _ri(.4))
+	age_boite.add_theme_constant_override("separation", _ri(.375))
 	age_boite.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	naissance.add_child(age_boite)
 	var age_l := _t(str(age(e)), 3.0, Charte.CREME, Charte.TITRE_FICHE)
@@ -708,8 +708,8 @@ static func _page_identite(app: Control, scene: Control, e: Dictionary) -> void:
 	_ressort(col)
 	# Nationalité : dix pastilles, les autres dans « + ».
 	var nations := HFlowContainer.new()
-	nations.add_theme_constant_override("h_separation", _ri(.55))
-	nations.add_theme_constant_override("v_separation", _ri(.55))
+	nations.add_theme_constant_override("h_separation", _ri(.5))
+	nations.add_theme_constant_override("v_separation", _ri(.5))
 	_section(col, "CreationRowNation", "Nationalité").add_child(nations)
 	for k in NATIONS_PASTILLES:
 		var n: Array = NATIONS[k]
@@ -720,7 +720,7 @@ static func _page_identite(app: Control, scene: Control, e: Dictionary) -> void:
 	# Club de cœur (facultatif) : quelques écussons, « Aucun », tous les clubs.
 	var ecus := HBoxContainer.new()
 	ecus.name = "CreationHeartClubs"
-	ecus.add_theme_constant_override("separation", _ri(.4))
+	ecus.add_theme_constant_override("separation", _ri(.375))
 	_section(col, "CreationRowHeartClub", "Club de cœur").add_child(ecus)
 	_clubs_de_coeur(app, ecus, e)
 
@@ -874,15 +874,15 @@ static func _case_club(nom: String, actif: bool, visuel: Control, action: Callab
 	b.add_theme_stylebox_override("focus", _boite(Color.TRANSPARENT, .75, Charte.OR, 2))
 	var marge := MarginContainer.new()
 	marge.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	marge.add_theme_constant_override("margin_top", _ri(.7))
-	marge.add_theme_constant_override("margin_bottom", _ri(.55))
-	marge.add_theme_constant_override("margin_left", _ri(.3))
-	marge.add_theme_constant_override("margin_right", _ri(.3))
+	marge.add_theme_constant_override("margin_top", _ri(.75))
+	marge.add_theme_constant_override("margin_bottom", _ri(.5))
+	marge.add_theme_constant_override("margin_left", _ri(.25))
+	marge.add_theme_constant_override("margin_right", _ri(.25))
 	b.add_child(marge)
 	marge.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var col := VBoxContainer.new()
 	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	col.add_theme_constant_override("separation", _ri(.45))
+	col.add_theme_constant_override("separation", _ri(.5))
 	marge.add_child(col)
 	var centre := CenterContainer.new()
 	centre.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -944,10 +944,10 @@ static func _page_visage(app: Control, scene: Control, e: Dictionary) -> void:
 	var cadre := _panneau("CreationFaces", .93, 2.2, 1.8)
 	_poser(scene, cadre, 2.5, 7, 62, 51)
 	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", _ri(1.3))
+	col.add_theme_constant_override("separation", _ri(1.5))
 	cadre.add_child(col)
 	var tete := HBoxContainer.new()
-	tete.add_theme_constant_override("separation", _ri(.55))
+	tete.add_theme_constant_override("separation", _ri(.5))
 	col.add_child(tete)
 	var tranche := Visage.tranche(age(e))
 	var quoi := _sur("%s · %d-%d ans" % [_accord(e, "Homme", "Femme"), tranche, tranche + 9])
@@ -1102,7 +1102,7 @@ static func _page_parcours(app: Control, scene: Control, e: Dictionary) -> void:
 	var passe_vu := choisi(e, "passe")
 	for groupe in [[_accord(e, "Joueur", "Joueuse"), 0, 3], [_accord(e, "Technicien", "Technicienne"), 3, 6]]:
 		var r := HBoxContainer.new()
-		r.add_theme_constant_override("separation", _ri(.55))
+		r.add_theme_constant_override("separation", _ri(.5))
 		passe.add_child(r)
 		var l := _t(str(groupe[0]).to_upper(), .95, Charte.IVOIRE_3, Charte.TITRE_GRAS, .07)
 		l.name = "CreationPastGroup%d" % int(groupe[1])
@@ -1119,10 +1119,10 @@ static func _page_parcours(app: Control, scene: Control, e: Dictionary) -> void:
 	duo.add_theme_constant_override("separation", _ri(2.2))
 	duo_cadre.add_child(duo)
 	var gauche := VBoxContainer.new()
-	gauche.add_theme_constant_override("separation", _ri(.85))
+	gauche.add_theme_constant_override("separation", _ri(.75))
 	# Nom du poste choisi en tête du terrain (sur le terrain, il recouvrait les maillots voisins du 9).
 	var tete := HBoxContainer.new()
-	tete.add_theme_constant_override("separation", _ri(.6))
+	tete.add_theme_constant_override("separation", _ri(.5))
 	tete.add_child(_sur("Ancien poste"))
 	tete.add_child(C.fill(Control.new()))
 	if passe_joueur(str(e.passe)):
@@ -1133,7 +1133,7 @@ static func _page_parcours(app: Control, scene: Control, e: Dictionary) -> void:
 	gauche.add_child(_terrain(app, e))
 	duo.add_child(gauche)
 	var droite := VBoxContainer.new()
-	droite.add_theme_constant_override("separation", _ri(.85))
+	droite.add_theme_constant_override("separation", _ri(.75))
 	droite.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	droite.add_child(_sur("Diplôme"))
 	droite.add_child(_escalier(app, e))
@@ -1142,7 +1142,7 @@ static func _page_parcours(app: Control, scene: Control, e: Dictionary) -> void:
 	# Ton rugby, caractère.
 	for bloc in [["CreationRowRugby", "Ton rugby", "rugby", RUGBY, "CreationRugby_"], ["CreationRowCharacter", "Caractère", "caractere", CARACTERES, "CreationCharacter_"]]:
 		var r := HBoxContainer.new()
-		r.add_theme_constant_override("separation", _ri(.55))
+		r.add_theme_constant_override("separation", _ri(.5))
 		_section(col, bloc[0], bloc[1]).add_child(r)
 		var cle: String = bloc[2]
 		var vu := choisi(e, cle)
@@ -1252,7 +1252,7 @@ static func _escalier(app: Control, e: Dictionary) -> Control:
 		var pile := VBoxContainer.new()
 		pile.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		pile.alignment = BoxContainer.ALIGNMENT_END
-		pile.add_theme_constant_override("separation", _ri(.2))
+		pile.add_theme_constant_override("separation", _ri(.25))
 		marge.add_child(pile)
 		var encre: Color = Charte.ENCRE if etat_ == "on" else (Charte.CREME if etat_ == "av" else Charte.GRIS_VERT)
 		var niv := _t("NIV. %d" % (k + 1), .8, Charte.ENCRE if etat_ == "on" else Charte.IVOIRE_3, Charte.TITRE_GRAS, .06)
@@ -1414,7 +1414,7 @@ static func _nom(app: Control, scene: Control, e: Dictionary, p: String, etroit 
 	_ajuster_nom(nom)
 	var ligne := HBoxContainer.new()
 	ligne.name = "CreationIdentityLine"
-	ligne.add_theme_constant_override("separation", _ri(.9))
+	ligne.add_theme_constant_override("separation", _ri(1))
 	ligne.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	col.add_child(ligne)
 	var nation := _nation(str(e.nation))
@@ -1442,7 +1442,7 @@ static func _nom(app: Control, scene: Control, e: Dictionary, p: String, etroit 
 		var v: Variant = parts[k]
 		if v is Dictionary:
 			var r := HBoxContainer.new()
-			r.add_theme_constant_override("separation", _ri(.4))
+			r.add_theme_constant_override("separation", _ri(.375))
 			var ecu := G.crest(v, _ri(1.5))
 			ecu.custom_minimum_size = Vector2(_r(1.5), _r(1.5))
 			ecu.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -1504,12 +1504,12 @@ static func _atelier(app: Control, scene: Control, e: Dictionary) -> void:
 	var cadre := _panneau("CreationFaceTools", .93, 1.2, 1.2)
 	_poser(scene, cadre, 94, 3.6, 23.5, 49)
 	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", _ri(1.1))
+	col.add_theme_constant_override("separation", _ri(1))
 	cadre.add_child(col)
 	var onglets := HFlowContainer.new()
 	onglets.name = "CreationFaceCategories"
-	onglets.add_theme_constant_override("h_separation", _ri(.4))
-	onglets.add_theme_constant_override("v_separation", _ri(.4))
+	onglets.add_theme_constant_override("h_separation", _ri(.375))
+	onglets.add_theme_constant_override("v_separation", _ri(.375))
 	col.add_child(onglets)
 	var zone := "tete"
 	for c: Array in cats:
@@ -1529,13 +1529,13 @@ static func _atelier(app: Control, scene: Control, e: Dictionary) -> void:
 		var grille := bascules
 		if grille == null:
 			var bloc := VBoxContainer.new()
-			bloc.add_theme_constant_override("separation", _ri(.55))
+			bloc.add_theme_constant_override("separation", _ri(.5))
 			col.add_child(bloc)
 			if not bascule and not str(g[1]).is_empty(): bloc.add_child(_sur(g[1]))
 			grille = GridContainer.new()
 			grille.columns = 3
-			grille.add_theme_constant_override("h_separation", _ri(.55))
-			grille.add_theme_constant_override("v_separation", _ri(.7))
+			grille.add_theme_constant_override("h_separation", _ri(.5))
+			grille.add_theme_constant_override("v_separation", _ri(.75))
 			bloc.add_child(grille)
 			if bascule: bascules = grille
 		for v: Array in valeurs:
@@ -1635,14 +1635,14 @@ static func _fiche(app: Control, scene: Control, e: Dictionary) -> void:
 			tag = _tag(str(l[1]), l[2], l[3], largeur_utile, court, true)
 			var pile := VBoxContainer.new()
 			pile.name = "Pile"
-			pile.add_theme_constant_override("separation", _ri(.2))
+			pile.add_theme_constant_override("separation", _ri(.25))
 			pile.alignment = BoxContainer.ALIGNMENT_CENTER
 			ligne.add_child(pile)
 			pile.add_child(titre)
 			pile.add_child(tag)
 			continue
 		var r := HBoxContainer.new()
-		r.add_theme_constant_override("separation", _ri(.6))
+		r.add_theme_constant_override("separation", _ri(.5))
 		ligne.add_child(r)
 		r.add_child(titre)
 		r.add_child(C.fill(Control.new()))
@@ -1659,7 +1659,7 @@ static func _tag(texte: String, teinte: Color, icone: Control, place: float, cou
 	tag.add_theme_stylebox_override("panel", _boite(Color.TRANSPARENT if vide else Charte.PANNEAU.lerp(teinte, .18), .375, POINTILLE if vide else Color.TRANSPARENT, 1, .8 if not vide else .55, 0))
 	tag.custom_minimum_size.y = maxf(_r(1.9), _fs(.98) + 8.0)
 	var r := HBoxContainer.new()
-	r.add_theme_constant_override("separation", _ri(.4))
+	r.add_theme_constant_override("separation", _ri(.375))
 	tag.add_child(r)
 	var marge := _r(1.6 if not vide else 1.1)
 	if icone != null:

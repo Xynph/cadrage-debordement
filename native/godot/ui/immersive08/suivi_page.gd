@@ -314,10 +314,10 @@ func _barre() -> void:
 	if l.is_empty(): return
 	var id := str(l.id)
 	var dispo: bool = l.get("available", false)
-	D.text(barre, 28, 34, str(l.get("name", "")).to_upper(), 30, Charte.IVOIRE, 800, 900).name = "SuiviChoisi"
+	D.text(barre, 24, 34, str(l.get("name", "")).to_upper(), 30, Charte.IVOIRE, 800, 900).name = "SuiviChoisi"
 	if dispo:
 		var detail := "%s · %d ans%s" % [l.get("pos", ""), int(l.get("age", 0)), " · " + str(l.club) if not str(l.get("club", "")).is_empty() else ""]
-		D.text(barre, 28, 74, detail, 19, Charte.IVOIRE_2, 500, 900)
+		D.text(barre, 24, 74, detail, 19, Charte.IVOIRE_2, 500, 900)
 	var x := LARGEUR - 28.0
 	var actions: Array = []
 	if dispo and not l.get("own", false):

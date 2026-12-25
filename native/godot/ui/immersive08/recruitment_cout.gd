@@ -42,7 +42,7 @@ func _cout() -> void:
 	var nom := D.text(cost, 24, 82, str(player.get("name", "—")).to_upper(), 36, Charte.IVOIRE, 800, 420)
 	nom.add_theme_font_override("font", Charte.TITRE_EXTRA_ITALIQUE)
 	nom.name = "RecruitmentCostName"
-	var bouton_nom := _reading_area(cost, Rect2(20, 44, 430, 50), {"kind":"market", "id":player_id}, "RecruitmentNameLink", str(player.get("name", "Dossier")))
+	var bouton_nom := _reading_area(cost, Rect2(24, 44, 422, 50), {"kind":"market", "id":player_id}, "RecruitmentNameLink", str(player.get("name", "Dossier")))
 	var info_nom := CarteSurvol.lier_info(app, bouton_nom, player_id, "market") if bouton_nom != null else null
 	if info_nom != null:
 		# Le lien se resserre sur le nom réellement affiché (police du Label, taille posée, coupe à 420 unités) : le (i) le suit

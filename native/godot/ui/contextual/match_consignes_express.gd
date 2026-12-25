@@ -62,13 +62,13 @@ static func poser(hote: Control, barre: Control) -> Node:
 	var b: Button = hote._lien("Express", express.basculer_liste, "MatchExpressBouton")
 	b.add_theme_font_size_override("font_size", hote.fpx(22 * float(hote.get_script().get_script_constant_map().get("BARRE_HAUT", 1.28))))
 	b.add_theme_constant_override("icon_max_width", hote.px(24))
-	b.add_theme_constant_override("h_separation", hote.px(5))
+	b.add_theme_constant_override("h_separation", hote.px(4))
 	for etat: String in ETATS:
 		if b.has_theme_stylebox_override(etat): express._styles[etat] = b.get_theme_stylebox(etat)
 	for k: String in ENCRES:
 		if b.has_theme_color_override(k): express._teintes[k] = b.get_theme_color(k)
 	# Un bouton de plus : la bande se resserre un peu pour que l'état du jeu garde sa place.
-	barre.add_theme_constant_override("separation", 9)
+	barre.add_theme_constant_override("separation", 8)
 	b.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.visible = false
 	# Le clic reste pris pendant une minute en route (envoi discret) : jamais grisé.

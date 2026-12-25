@@ -36,8 +36,8 @@ static func _installations(panneau: Panel, app: Control, finance: Dictionary, st
 	for i in rangees.size():
 		var donnees: Dictionary = rangees[i]
 		var haut := 62.0 + i * pas
-		D.line(panneau, Vector2(18, haut), Vector2(largeur - 18, haut), Charte.FILET)
-		var rangee := _rangee(panneau, Rect2(18, haut + 2, largeur - 36, pas - 4), str(donnees.id), str(donnees.nom), donnees.action)
+		D.line(panneau, Vector2(16, haut), Vector2(largeur - 16, haut), Charte.FILET)
+		var rangee := _rangee(panneau, Rect2(16, haut + 2, largeur - 32, pas - 4), str(donnees.id), str(donnees.nom), donnees.action)
 		var milieu := (pas - 4) / 2.0
 		ConseilLettre.picto_ligne(rangee, str(donnees.id), Rect2(6, milieu - 46, 32, 32))
 		var nom := Kit.texte(rangee, 50, milieu - 22, str(donnees.nom), Charte.IVOIRE, 360, 22)
@@ -87,8 +87,8 @@ static func _decider(panneau: Panel, app: Control, finance: Dictionary, board: D
 	for i in mini(3, elements.size()):
 		var element: Dictionary = elements[i]
 		var haut := 62.0 + i * 100.0
-		D.line(panneau, Vector2(18, haut), Vector2(largeur - 18, haut), Charte.FILET)
-		var cadre := D.rect(panneau, Rect2(18, haut + 14, 56, 56), Color(element.teinte, .18), Charte.RAYON_CARTE)
+		D.line(panneau, Vector2(16, haut), Vector2(largeur - 16, haut), Charte.FILET)
+		var cadre := D.rect(panneau, Rect2(16, haut + 14, 56, 56), Color(element.teinte, .18), Charte.RAYON_CARTE)
 		cadre.name = "ClubDecideRow%d" % i
 		U.icon(cadre, str(element.icone), Vector2(13, 13), element.teinte, 30)
 		var titre := _texte_lignes(panneau, 90, haut + 14, largeur - 90 - 230, str(element.titre), 20, Kit.texte_gras(), Charte.IVOIRE, 1)
@@ -168,17 +168,17 @@ static func _vestiaire(panneau: Panel, app: Control) -> void:
 		_rang_absent(panneau, app, absents[i], haut, i, largeur)
 		haut += RANG_VESTIAIRE
 	if montres < absents.size():
-		D.line(panneau, Vector2(18, haut), Vector2(largeur - 18, haut), Charte.FILET)
-		var reste := _rangee(panneau, Rect2(18, haut + 2, largeur - 36, RANG_VESTIAIRE - 4), "ClubAbsentMore", "Autres absents", func(): app._navigate("Effectif"), false)
+		D.line(panneau, Vector2(16, haut), Vector2(largeur - 16, haut), Charte.FILET)
+		var reste := _rangee(panneau, Rect2(16, haut + 2, largeur - 32, RANG_VESTIAIRE - 4), "ClubAbsentMore", "Autres absents", func(): app._navigate("Effectif"), false)
 		Kit.texte(reste, 54, 30, "+ %s" % P.plural(absents.size() - montres, "autre absent", "autres absents"), Charte.IVOIRE, 360, 18)
 		Kit.texte(reste, largeur - 44, 30, "→", Charte.IVOIRE_2, 30, 20, HORIZONTAL_ALIGNMENT_RIGHT)
 		haut += RANG_VESTIAIRE
 	elif absents.is_empty():
-		D.line(panneau, Vector2(18, haut), Vector2(largeur - 18, haut), Charte.FILET)
+		D.line(panneau, Vector2(16, haut), Vector2(largeur - 16, haut), Charte.FILET)
 		Kit.texte(panneau, 24, haut + 32, "Aucun absent", Pastilles.VERT, 400, 19).name = "ClubAbsentNone"
 		haut += RANG_VESTIAIRE
 	for action: Dictionary in actions:
-		D.line(panneau, Vector2(18, haut), Vector2(largeur - 18, haut), Charte.FILET)
+		D.line(panneau, Vector2(16, haut), Vector2(largeur - 16, haut), Charte.FILET)
 		U.icon(panneau, str(action.icone), Vector2(24, haut + 13), action.teinte, 26)
 		var texte := str(action.texte)
 		var large := minf(Kit.largeur(texte, 18) + 4.0, largeur - 62 - 190)
@@ -190,9 +190,9 @@ static func _vestiaire(panneau: Panel, app: Control) -> void:
 
 static func _rang_absent(panneau: Panel, app: Control, joueur: Dictionary, haut: float, i: int, largeur: float) -> void:
 	var id := str(joueur.get("id", ""))
-	D.line(panneau, Vector2(18, haut), Vector2(largeur - 18, haut), Charte.FILET)
+	D.line(panneau, Vector2(16, haut), Vector2(largeur - 16, haut), Charte.FILET)
 	var teinte: Color = Pastilles.BLEU if Etat.indisponibilite(joueur) == "selection" else Pastilles.ROUGE
-	_portrait(panneau, Rect2(22, haut + 5, 42, 42), joueur, teinte)
+	_portrait(panneau, Rect2(24, haut + 5, 42, 42), joueur, teinte)
 	var nom := _nom_avec_info(app, panneau, 72, haut + 9, 168, str(joueur.get("name", "")), id, "ClubAbsentName%d" % i)
 	nom.focus_mode = Control.FOCUS_ALL
 	Kit.focus_clavier(nom)

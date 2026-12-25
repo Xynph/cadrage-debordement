@@ -176,7 +176,7 @@ func _needs() -> void:
 			carte = D.rect(self, Rect2(x, 136, largeur, 90), Charte.PANNEAU, Charte.RAYON_CARTE)
 			carte.mouse_filter = Control.MOUSE_FILTER_PASS
 		carte.name = "MarketNeed_" + str(i)
-		Kit.marqueur(carte, Rect2(18, 16, 8, 58), Charte.IVOIRE if i == 0 else Charte.IVOIRE_2)
+		Kit.marqueur(carte, Rect2(16, 16, 8, 58), Charte.IVOIRE if i == 0 else Charte.IVOIRE_2)
 		var mot := ("PRIORITÉ %d" if need.get("need", false) else "À SURVEILLER %d") % (i + 1)
 		if i == 0 and need.get("need", false): mot += " · URGENT"
 		D.text(carte, 44, 30, mot, 16, Charte.IVOIRE_2, 700, 330)

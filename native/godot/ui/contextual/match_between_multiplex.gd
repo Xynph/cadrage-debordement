@@ -201,7 +201,7 @@ func _cliquable_club(zone: Control, id: Variant, fond_survol: StyleBox = null) -
 func _fond_survol() -> StyleBoxFlat:
 	var style := _case(SURVOL)
 	style.content_margin_left = px(8)
-	style.content_margin_right = px(10)
+	style.content_margin_right = px(12)
 	style.content_margin_top = 0
 	style.content_margin_bottom = 0
 	return style

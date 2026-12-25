@@ -45,7 +45,7 @@ static func ouvrir(app: Control, page: Control) -> void:
 	fond.mouse_filter = Control.MOUSE_FILTER_STOP
 	var icone := C.icon("trophy", 30, Charte.DORE)
 	fond.add_child(icone)
-	D.place(icone, Rect2(28, 26, 30, 30))
+	D.place(icone, Rect2(24, 26, 30, 30))
 	var titre := D.text(fond, 70, 52, "COMPÉTITION JUNIOR", 30, Charte.IVOIRE, 800, 600)
 	titre.add_theme_font_override("font", Charte.TITRE_EXTRA_ITALIQUE)
 	var croix := Button.new()
@@ -66,7 +66,7 @@ static func ouvrir(app: Control, page: Control) -> void:
 	var aller := func():
 		PetiteFenetre.fermer_derniere(calque.get_tree())
 		app._navigate("Suivi des jeunes")
-	Pieces.pastille(fond, 28, HAUTEUR - 64, "Suivi des jeunes", "people", NOM + "Suivi", "", Charte.IVOIRE, Charte.PANNEAU_3, aller)
+	Pieces.pastille(fond, 24, HAUTEUR - 64, "Suivi des jeunes", "people", NOM + "Suivi", "", Charte.IVOIRE, Charte.PANNEAU_3, aller)
 	croix.grab_focus.call_deferred()
 
 static func _colonne(parent: Control, zone: Rect2, donnees: Dictionary, cat: Array) -> void:
@@ -74,7 +74,7 @@ static func _colonne(parent: Control, zone: Rect2, donnees: Dictionary, cat: Arr
 	boite.name = str(cat[2])
 	boite.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var w := zone.size.x
-	D.text(boite, 22, 44, str(cat[3]).to_upper(), 28, Charte.DORE, 800, w - 44).add_theme_font_override("font", Charte.TITRE_EXTRA_ITALIQUE)
+	D.text(boite, 24, 44, str(cat[3]).to_upper(), 28, Charte.DORE, 800, w - 48).add_theme_font_override("font", Charte.TITRE_EXTRA_ITALIQUE)
 	var resultats: Array = donnees.get("results", {}).get(str(cat[1]), [])
 	var bilan := [0, 0, 0]
 	for r: Dictionary in resultats:
@@ -83,7 +83,7 @@ static func _colonne(parent: Control, zone: Rect2, donnees: Dictionary, cat: Arr
 		bilan[0 if pour > contre else 1 if pour == contre else 2] += 1
 	var vide := resultats.is_empty()
 	var tuile := (w - 44.0 - 20.0) / 3.0
-	Pieces.tuile(boite, Rect2(22, 64, tuile, 84), "—" if vide else "▲ %d" % bilan[0], "victoires", Charte.VERT_CLAIR, boite.name + "Victoires", 32)
+	Pieces.tuile(boite, Rect2(24, 64, tuile, 84), "—" if vide else "▲ %d" % bilan[0], "victoires", Charte.VERT_CLAIR, boite.name + "Victoires", 32)
 	Pieces.tuile(boite, Rect2(32 + tuile, 64, tuile, 84), "—" if vide else "= %d" % bilan[1], "nuls", Charte.IVOIRE, boite.name + "Nuls", 32)
 	Pieces.tuile(boite, Rect2(42 + tuile * 2, 64, tuile, 84), "—" if vide else "▼ %d" % bilan[2], "défaites", Charte.PERTE, boite.name + "Defaites", 32)
 	for suffixe: String in ["Victoires", "Nuls", "Defaites"]: _decoller(boite.get_node(boite.name + suffixe) as Control)
@@ -108,7 +108,7 @@ static func _colonne(parent: Control, zone: Rect2, donnees: Dictionary, cat: Arr
 		lettre.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		D.text(case_r, case_l / 2.0, 86, "%d-%d" % [pour, contre], 19, Charte.IVOIRE, 700, case_l, HORIZONTAL_ALIGNMENT_CENTER).mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var rang := _rang(donnees, str(cat[0]))
-	_decoller(Pieces.tuile(boite, Rect2(22, 286, w - 44, 84), "—" if rang.is_empty() else "%de" % int(rang.rang), "classement" if rang.is_empty() else str(rang.competition), Charte.IVOIRE, boite.name + "Rang", 32, "", "trophy"))
+	_decoller(Pieces.tuile(boite, Rect2(24, 286, w - 48, 84), "—" if rang.is_empty() else "%de" % int(rang.rang), "classement" if rang.is_empty() else str(rang.competition), Charte.IVOIRE, boite.name + "Rang", 32, "", "trophy"))
 	var prochain := _prochain(donnees, str(cat[0]))
 	Pieces.pastille(boite, 22, 398, "—" if prochain.is_empty() else _date(str(prochain.date)), "calendar", boite.name + "Prochain", "" if prochain.is_empty() else str(prochain.competition), Charte.IVOIRE_2)
 

@@ -76,7 +76,7 @@ static func _pastilles(carte: Panel, zone: Rect2, traits: Array, vides: int, ouv
 			x = 24.0
 			y += 52.0
 		var fond := D.rect(carte, Rect2(x, y, l, 42), Charte.PANNEAU_3, 21)
-		D.text(fond, 20, 28, mot_genre, 19, couleur(genre), 700, lm + 6)
+		D.text(fond, 24, 28, mot_genre, 19, couleur(genre), 700, lm + 6)
 		var mot := D.text(fond, 20 + lm + 14, 29, texte, 22, Charte.IVOIRE, 600, l - lm - 50)
 		mot.name = "PlayerTraitTexte"
 		if genre == "lien": _lien(carte, Rect2(x, y, l, 42), t, ouvrir)

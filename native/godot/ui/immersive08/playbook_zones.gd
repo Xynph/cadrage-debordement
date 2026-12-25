@@ -191,8 +191,8 @@ static func _bande(app: Control, bande: Control, i: int, zone: Dictionary, data:
 	var sombre := C.box(Color(FOND_SOMBRE, .78), Charte.VERT_CLAIR if active else Color.TRANSPARENT, Charte.RAYON_PILULE, 0)
 	Charte.sans_ombre(sombre)
 	sombre.set_border_width_all(2 if active else 0)
-	sombre.content_margin_left = C.px(22)
-	sombre.content_margin_right = C.px(22)
+	sombre.content_margin_left = C.px(24)
+	sombre.content_margin_right = C.px(24)
 	titre.add_theme_stylebox_override("panel", sombre)
 	rang.add_child(titre)
 	var mots := C.h(12)
@@ -277,8 +277,8 @@ static func _etiquette(texte: String, encre: Color, fond: Color) -> PanelContain
 	var cadre := PanelContainer.new()
 	var style := C.box(fond, Color.TRANSPARENT, Charte.RAYON_PILULE, 0)
 	Charte.sans_ombre(style)
-	style.content_margin_left = C.px(14)
-	style.content_margin_right = C.px(14)
+	style.content_margin_left = C.px(12)
+	style.content_margin_right = C.px(12)
 	style.content_margin_top = C.px(2)
 	style.content_margin_bottom = C.px(2)
 	cadre.add_theme_stylebox_override("panel", style)
@@ -330,12 +330,12 @@ static func _palettes(app: Control, page: Control, data: Dictionary, disponible:
 		x += largeur + 18.0
 		var picto := C.icon("ball" if j == 0 else "shield", 28, Charte.DORE)
 		panneau.add_child(picto)
-		D.place(picto, Rect2(26, 31, 28, 28))
+		D.place(picto, Rect2(24, 31, 28, 28))
 		D.text(panneau, 66, 56, "STYLES D’ATTAQUE" if j == 0 else "STYLES DE DÉFENSE", 31, Charte.IVOIRE, 800, largeur - 90)
 		var rang := C.h(14)
 		rang.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		panneau.add_child(rang)
-		D.place(rang, Rect2(26, 90, largeur - 52, 60))
+		D.place(rang, Rect2(24, 90, largeur - 48, 60))
 		for option: Dictionary in data.get(["attackOptions", "defenceOptions"][j], []):
 			var valeur := str(option.id)
 			if valeur == "inherit": continue

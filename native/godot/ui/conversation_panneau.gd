@@ -931,7 +931,7 @@ static func _bilan(app: Control, c: Dictionary) -> Control:
 	colonne.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var etats := HFlowContainer.new()
 	etats.add_theme_constant_override("h_separation", C.px(12))
-	etats.add_theme_constant_override("v_separation", C.px(10))
+	etats.add_theme_constant_override("v_separation", C.px(8))
 	etats.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	etats.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	etats.size_flags_vertical = Control.SIZE_SHRINK_CENTER

@@ -14,11 +14,11 @@ static func _priorities(card: Panel, app: Control, w: int = 900) -> void:
 		var item: Dictionary = tasks[i]
 		# Rouge si urgent, orange si c'est pour aujourd'hui, bleu sinon (le seul doré de l'écran reste Continuer).
 		var tint: Color = R.ROUGE if item.level == "urgent" else R.ORANGE if str(item.deadline) in ["Aujourd’hui", "Maintenant", "Résultat en attente"] else R.BLEU
-		D.line(card, Vector2(20, y), Vector2(w - 20, y), Color(Charte.FILET, .7))
-		D.rect(card, Rect2(20, y + 10, 4, 66), tint).name = "OfficePriority" + str(i + 1)
+		D.line(card, Vector2(24, y), Vector2(w - 24, y), Color(Charte.FILET, .7))
+		D.rect(card, Rect2(24, y + 10, 4, 66), tint).name = "OfficePriority" + str(i + 1)
 		_ex(D.text(card, 44, y + 60, str(i + 1), 46, Charte.IVOIRE, 800, 44))
 		var echeance_w := _largeur(str(item.deadline), 19, C.font(600)) + 70
-		var action := _zone(card, Rect2(20, y + 2, w - 40, 84), str(item.title), Office.open_priority.bind(app, item), str(item.id), 22, 66, 40)
+		var action := _zone(card, Rect2(24, y + 2, w - 48, 84), str(item.title), Office.open_priority.bind(app, item), str(item.id), 22, 66, 40)
 		action.set_meta("priority_number", i + 1)
 		action.set_meta("inline_number", false)
 		action.tooltip_text = item.title + "\n" + Office.priority_description(item)
@@ -211,7 +211,7 @@ static func _actions(card: Panel, app: Control, largeur: Variant = 740.0, hauteu
 	var rang_obligation := 0
 	for i in nombre:
 		var y := haut + i * pas
-		D.line(card, Vector2(20, y), Vector2(w - 20, y), Color(Charte.FILET, .7))
+		D.line(card, Vector2(24, y), Vector2(w - 24, y), Color(Charte.FILET, .7))
 		if lignes[i].obligation:
 			rang_obligation += 1
 			_ligne_obligation(card, app, lignes[i].item, Rect2(16, y, w - 32, pas), rang_obligation)
@@ -569,7 +569,7 @@ static func _infirmerie(card: Panel, app: Control, blesses: Array, y: float, w: 
 		else: nav.open_roster_group()
 	var teinte: Color = R.ROUGE if not blesses.is_empty() else R.VERT
 	var entete := "✚ INFIRMERIE · %s" % G.n(blesses.size()) if not blesses.is_empty() else "✓ INFIRMERIE · 0"
-	D.line(card, Vector2(20, y + 4), Vector2(w - 20, y + 4), Color(Charte.FILET, .9))
+	D.line(card, Vector2(24, y + 4), Vector2(w - 24, y + 4), Color(Charte.FILET, .9))
 	var titre := D.text(card, 24, y + 30, entete, 17, teinte, 700, w - 60)
 	titre.name = "OfficeInjuredHeading"
 	titre.mouse_filter = Control.MOUSE_FILTER_IGNORE

@@ -245,7 +245,7 @@ func _onglet_prets(x: float, y: float, courant: int) -> void:
 		onglet.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		for etat: String in ["normal", "hover", "pressed", "hover_pressed"]:
 			var style := onglet.get_theme_stylebox(etat) as StyleBoxFlat
-			if style != null: style.content_margin_left = C.px(22)
+			if style != null: style.content_margin_left = C.px(24)
 		var badge := D.rect(onglet, Rect2(largeur - 46, 8, 28, 28), Color("4fd1c5"), 999)
 		badge.name = "PretsBadge"
 		D.text(badge, 14, 21, str(nombre), 17, Charte.ENCRE, 800, 28, HORIZONTAL_ALIGNMENT_CENTER)

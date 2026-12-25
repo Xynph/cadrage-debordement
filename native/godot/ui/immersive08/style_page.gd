@@ -153,7 +153,7 @@ static func _ligne(table: Control, app: Control, i: int, zone: Rect2, colonnes: 
 	var h := zone.size.y
 	load("res://ui/survol_ligne.gd").rayer_ligne(ligne, i)
 	D.line(ligne, Vector2(0, h - 1), Vector2(LARGEUR, h - 1), Color(Charte.FILET, .5))
-	D.text(ligne, 22, h / 2.0 + 8, str(rangee.nom).to_upper(), 22, Charte.IVOIRE, 800, 184)
+	D.text(ligne, 24, h / 2.0 + 8, str(rangee.nom).to_upper(), 22, Charte.IVOIRE, 800, 184)
 	var n: Array = rangee.n
 	var part: float = colonnes.titulaire[1] / 3.0
 	for k in n.size():
@@ -170,7 +170,7 @@ static func _ligne(table: Control, app: Control, i: int, zone: Rect2, colonnes: 
 		ligne.add_child(cellule)
 		D.place(cellule, Rect2(c[0], 0, c[1], h))
 		if lecture.etat == "inconnu":
-			D.text(cellule, 20, h / 2.0 + 8, "—", 20, etat[2], 700, 40)
+			D.text(cellule, 24, h / 2.0 + 8, "—", 20, etat[2], 700, 40)
 			continue
 		var icone := D.rect(cellule, Rect2(14, h / 2.0 - 15, 30, 30), etat[2] if lecture.etat != "correct" else Charte.PANNEAU_3, 8)
 		D.text(icone, 15, 22, str(etat[0]), 18, Charte.ENCRE if lecture.etat != "correct" else Charte.IVOIRE, 800, 30, HORIZONTAL_ALIGNMENT_CENTER)

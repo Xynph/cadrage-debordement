@@ -18,14 +18,14 @@ static func _staff(card: Control, app: Control) -> void:
 		var portrait := G.portrait_lazy(0, C.px(52), visage)
 		portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		card.add_child(portrait)
-		D.place(portrait, Rect2(20, y + 6, 48, 54))
+		D.place(portrait, Rect2(24, y + 6, 48, 54))
 		Kit.texte(card, 84, y + 26, str(person.get("roleLabel", person.get("role", "Encadrement"))), Charte.IVOIRE_2, largeur - 108, 16)
 		var nom := Kit.texte(card, 84, y + 54, Kit.casse(str(person.get("name", "—"))), Charte.IVOIRE, largeur - 300, 19)
 		nom.add_theme_font_override("font", Kit.texte_gras())
 		if person.get("contractEnd") != null: Kit.texte(card, largeur - 24, y + 54, "fin " + G.season_label(person.contractEnd), Charte.IVOIRE_2, 200, 16, HORIZONTAL_ALIGNMENT_RIGHT)
 		var staff_id := str(person.get("id", ""))
 		var target := {"kind": "staff", "id": staff_id}
-		_reading_area(app, card, Rect2(16, y + 4, 56, 58), target, "ClubStaffPortrait_" + staff_id.validate_node_name(), str(person.get("name", "")))
+		_reading_area(app, card, Rect2(20, y + 4, 56, 58), target, "ClubStaffPortrait_" + staff_id.validate_node_name(), str(person.get("name", "")))
 		_reading_area(app, card, Rect2(80, y + 34, largeur - 300, 28), target, "ClubStaffName_" + staff_id.validate_node_name(), str(person.get("name", "")))
 	if people.is_empty():
 		Kit.texte(card, 24, 100, "Annuaire indisponible pour cette carrière.", Charte.IVOIRE, largeur - 48, 19).name = "ClubStaffNone"
@@ -68,7 +68,7 @@ static func _staff_diagnostic(card: Control, app: Control) -> void:
 			valeur.add_theme_font_override("font", Kit.texte_gras())
 		var raison := str(diagnostic.get("reason", ""))
 		if rows.size() < 4 and not raison.is_empty(): _texte_lignes(card, 24, 180, largeur - 48, raison, 16, Charte.TEXTE, Charte.IVOIRE_2, 2).name = "ClubStaffDiagnosticReason"
-	_lien(card, Rect2(18, 258, 0, 34), "Travail du club →", func(): app._navigate("Travail du club"), "ClubStaffWork", 18)
+	_lien(card, Rect2(16, 258, 0, 34), "Travail du club →", func(): app._navigate("Travail du club"), "ClubStaffWork", 18)
 
 ## Contrats et engagements : chaque ligne ouvre la sous-page ou le tableau qui la détaille.
 static func _staff_contrats(card: Control, app: Control) -> void:

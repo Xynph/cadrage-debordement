@@ -391,7 +391,7 @@ static func habiller_bouton(button: Button, label: Label, etat: String, hauteur:
 			rond = Rond.new()
 			button.add_child(rond)
 		rond.set("anime", not mode_calme(app))
-		D.place(rond, Rect2(20.0, (hauteur - taille) / 2.0, taille, taille))
+		D.place(rond, Rect2(24.0, (hauteur - taille) / 2.0, taille, taille))
 		rond.queue_redraw()
 	elif rond != null:
 		button.remove_child(rond)

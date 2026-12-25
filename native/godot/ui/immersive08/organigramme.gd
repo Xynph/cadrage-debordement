@@ -180,7 +180,7 @@ static func _titre(app: Control, corps: Control, carte: Pieces.Carte, s: Array, 
 	b.mouse_exited.connect(func(): carte.surligner(""))
 	carte.add_child(b)
 	D.place(b, zone)
-	var mot := D.text(b, 18, h / 2.0 + C.EXTRA_BOLD.get_height(corps_px) / C.density * .32, texte, 20, s[2], 800, l + 4)
+	var mot := D.text(b, 16, h / 2.0 + C.EXTRA_BOLD.get_height(corps_px) / C.density * .32, texte, 20, s[2], 800, l + 4)
 	mot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if moyenne > 0:
 		var lettre: Dictionary = ConversationFiche.lettre_staff(moyenne)

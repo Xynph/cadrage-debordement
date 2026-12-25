@@ -194,7 +194,7 @@ static func _prochain(card: Panel, app: Control, next: Dictionary, w: int) -> vo
 		badge.name = "OfficeFixtureCompetition"
 		var trophee := C.icon("trophy", 24, encre_ligue)
 		badge.add_child(trophee)
-		D.place(trophee, Rect2(22, 9, 24, 24))
+		D.place(trophee, Rect2(24, 9, 24, 24))
 		D.text(badge, 54, 29, competition, 22, encre_ligue, 700, badge_w - 70)
 	_zone_simple(card, Rect2(x_badge, haut + 21 - atteinte(42) / 2.0, badge_w, atteinte(42)), func(): app._navigate("Calendrier"), "OfficeCalendarAction", "Calendrier · " + competition)
 	# Journée et date en très grand (Anton) : clic sur la date = la date au calendrier.
@@ -721,8 +721,8 @@ static func _bouton_carte_sombre(body: Control, rectangle: Rect2, app: Control) 
 	for mode: String in ["normal", "hover", "pressed", "disabled", "focus"]:
 		var style := bouton.get_theme_stylebox(mode) as StyleBoxFlat
 		if style == null: continue
-		style.content_margin_top = C.px(5)
-		style.content_margin_bottom = C.px(5)
+		style.content_margin_top = C.px(4)
+		style.content_margin_bottom = C.px(4)
 
 static func _live_content(body: Control, app: Control, match_info: Dictionary) -> void:
 	D.text(body, 27, 28, match_info.heading, 22, Charte.IVOIRE, 700, 400).name = "OfficeLiveHeading"

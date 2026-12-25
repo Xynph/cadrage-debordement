@@ -94,7 +94,7 @@ static func _letter(app: Control, message: Dictionary, width: float) -> PanelCon
 	vide.bg_color = Color.TRANSPARENT
 	feuille.add_theme_stylebox_override("panel", vide)
 	var column := C.v(0)
-	column.add_theme_constant_override("separation", C.px(18))
+	column.add_theme_constant_override("separation", C.px(16))
 	feuille.add_child(column)
 	var blocs: Array = []
 	var selection := Tableau.selection(app, message)
@@ -286,7 +286,7 @@ static func _analyse_mail(message: Dictionary) -> bool:
 
 ## Pied du courrier, collé au bas : « Non lu suivant » à droite. Il garde sa place même sous un mail court.
 const CONTEXT_BAR := 56.0
-const CONTEXT_GAP := 26.0
+const CONTEXT_GAP := 24.0
 
 ## Hauteur du pied : au moins celle d'une commande (en petite fenêtre, la cible minimale grandit).
 static func _context_bar() -> float:
@@ -539,10 +539,10 @@ static func _deadline_pill(words: String, urgent: bool = false) -> PanelContaine
 	pill.name = "InboxDeadline"
 	pill.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	var style := C.box(C.Charte.PERTE if urgent else C.Charte.INTENSIF, Color.TRANSPARENT, C.Charte.RAYON_PETIT, 0)
-	style.content_margin_left = C.px(10)
+	style.content_margin_left = C.px(12)
 	style.content_margin_right = C.px(12)
-	style.content_margin_top = C.px(3)
-	style.content_margin_bottom = C.px(3)
+	style.content_margin_top = C.px(2)
+	style.content_margin_bottom = C.px(2)
 	C.Charte.sans_ombre(style)
 	pill.add_theme_stylebox_override("panel", style)
 	var inner := C.h(8)

@@ -116,8 +116,8 @@ func _montrer_mini_adverse(joueur: Dictionary, club: Dictionary, ancre: Control)
 	fond.set_border_width_all(1)
 	fond.set_corner_radius_all(Charte.RAYON_CARTE)
 	for cote in ["left", "right"]: fond.set("content_margin_" + cote, M(18))
-	fond.content_margin_top = M(14)
-	fond.content_margin_bottom = M(14)
+	fond.content_margin_top = M(12)
+	fond.content_margin_bottom = M(12)
 	fiche.add_theme_stylebox_override("panel", Charte.ombrer(fond))
 	var colonne := VBoxContainer.new()
 	colonne.add_theme_constant_override("separation", M(4))
@@ -230,7 +230,7 @@ func _gabi(data: Dictionary) -> Control:
 	for cle: Dictionary in liste:
 		rang += 1
 		var ligne := HBoxContainer.new()
-		ligne.add_theme_constant_override("separation", M(10))
+		ligne.add_theme_constant_override("separation", M(8))
 		ligne.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var numero := italique(texte(str(rang), 17, Charte.IVOIRE, true, 700))
 		numero.custom_minimum_size.x = M(14)

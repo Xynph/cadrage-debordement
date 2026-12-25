@@ -128,8 +128,8 @@ static func _pastille(parent: Node, texte: String, couleur: Color, icone: String
 	var s := V.plat(Color(couleur, .15), Color.TRANSPARENT, 0, 8)
 	s.content_margin_left = 8
 	s.content_margin_right = 8
-	s.content_margin_top = 3
-	s.content_margin_bottom = 3
+	s.content_margin_top = 2
+	s.content_margin_bottom = 2
 	p.add_theme_stylebox_override("panel", s)
 	p.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var h := _rangee(p, 5)

@@ -931,7 +931,7 @@ func _choice_card(option: Dictionary, enabled: bool, rang: int) -> Button:
 	card.custom_minimum_size = Vector2(0, u(170))
 	var margin := MarginContainer.new()
 	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	for side in ["left", "right", "top", "bottom"]: margin.add_theme_constant_override("margin_" + side, maxi(7, u(12)))
+	for side in ["left", "right", "top", "bottom"]: margin.add_theme_constant_override("margin_" + side, maxi(8, u(12)))
 	S.full(margin)
 	card.add_child(margin)
 	var words := S.G.v(u(5))
@@ -1048,8 +1048,8 @@ func _bilan_causerie(parent: Control, decision: Dictionary) -> void:
 			style.border_color = teinte
 			style.border_width_top = maxi(3, u(4))
 			if serre:
-				style.content_margin_left = maxi(3, u(6))
-				style.content_margin_right = maxi(3, u(6))
+				style.content_margin_left = maxi(4, u(6))
+				style.content_margin_right = maxi(4, u(6))
 			tuile.add_theme_stylebox_override("panel", style)
 			S.G.fill(tuile)
 			var column := S.G.v(0)

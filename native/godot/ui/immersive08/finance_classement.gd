@@ -525,7 +525,7 @@ static func _carte(app: Control, canvas: Control, zone: Rect2, liaison: Liaison)
 		var cartouche := _zone_nue(panel, Rect2(zone.size.x - 24 - libre, 14, libre, 36), "FinanceClubsFocus", "Fiche du club")
 		for etat in ["normal", "hover", "pressed", "hover_pressed"]:
 			var pilule := _boite(Color.TRANSPARENT if etat == "normal" else Charte.PANNEAU_2, 18, Charte.IVOIRE, 2)
-			pilule.content_margin_right = C.px(18)
+			pilule.content_margin_right = C.px(16)
 			cartouche.add_theme_stylebox_override(etat, pilule)
 		cartouche.add_theme_font_override("font", Charte.TITRE_GRAS)
 		cartouche.add_theme_font_size_override("font_size", C.font_px(19))

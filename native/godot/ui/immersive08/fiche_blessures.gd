@@ -17,7 +17,7 @@ const Fenetre = preload("res://ui/immersive08/fenetre_visuelle.gd")
 
 const CARTE_L := 384.0
 const CARTE_H := 150.0
-const ECART := 14.0
+const ECART := 12.0
 const HAUT := 76.0
 const CAUSES := {"match": ["Match", R.BLEU, "ball"], "entrainement": ["Entraînement", R.ORANGE, "train"], "rechute": ["Rechute", R.VIOLET, "renew"]}
 ## Gravité lue dans la durée (voir `gravite`).
@@ -155,7 +155,7 @@ static func construire(card: Panel, app: Control, player: Dictionary) -> void:
 	var w := taille.x
 	var hauteur := taille.y
 	# En-tête : nombre de blessures, en cours, légende des gravités.
-	var x := 55.0 + R.largeur("BLESSURES", 26) + 16.0
+	var x := 60.0 + R.largeur("BLESSURES", 26) + 16.0
 	var total := R.pastille(card, x, 38, "%d" % h.size(), Charte.IVOIRE_2, "", "FicheBlessuresTotal", 18)
 	x += total.size.x / C.density + 10.0
 	var en_cours := h.filter(func(e: Variant) -> bool: return e is Dictionary and bool(e.get("enCours", false))).size()
@@ -247,15 +247,15 @@ static func _carte(card: Panel, app: Control, player: Dictionary, c: Dictionary,
 	ligne.name = "FicheBlessuresLigne%d" % i
 	ligne.set_meta("vue", c.vue)
 	D.rect(ligne, Rect2(0, 10, 5, CARTE_H - 20), couleur, 2)
-	D.text(ligne, 20, 36, _date(str(e.get("date", ""))), 19, Charte.IVOIRE_2, 700, 130).name = "FicheBlessuresDate%d" % i
+	D.text(ligne, 24, 36, _date(str(e.get("date", ""))), 19, Charte.IVOIRE_2, 700, 130).name = "FicheBlessuresDate%d" % i
 	# Commotion en cours : la date du protocole, comme dans les listes.
 	var duree := "%d sem." % semaines
 	if actif and type == "commotion": duree = ClubMail.duree_blessure(player, duree)
 	var texte := "%s · %s" % [GRAVITES[g][0], duree]
 	R.pastille(ligne, CARTE_L - 14.0 - (R.largeur(texte, 17) + 26.0), 36, texte, couleur, "", "FicheBlessuresDuree%d" % i, 17)
 	var libelle := ClubMail.injury_label(app.model, {"injuryType": type}) if not type.is_empty() else "Blessure"
-	D.text(ligne, 20, 74, libelle, 23, R.ROUGE if actif else Charte.IVOIRE, 700, CARTE_L - 34).name = "FicheBlessuresType%d" % i
-	D.text(ligne, 20, 100, _zone(type, droite), 18, Charte.IVOIRE_3, 600, CARTE_L - 34).name = "FicheBlessuresZone%d" % i
+	D.text(ligne, 24, 74, libelle, 23, R.ROUGE if actif else Charte.IVOIRE, 700, CARTE_L - 34).name = "FicheBlessuresType%d" % i
+	D.text(ligne, 24, 100, _zone(type, droite), 18, Charte.IVOIRE_3, 600, CARTE_L - 34).name = "FicheBlessuresZone%d" % i
 	var x := 20.0
 	var cause: Array = CAUSES.get(str(e.get("cause", "")), [])
 	if not cause.is_empty(): x += R.pastille(ligne, x, 132, str(cause[0]), cause[1], cause[2], "FicheBlessuresOrigine%d" % i, 17).size.x / C.density + 10.0
@@ -280,7 +280,7 @@ static func liste(page: Control, app: Control, player: Dictionary) -> void:
 	var i := 0
 	for e: Variant in h.slice(0, par_colonne * 3):
 		if not e is Dictionary: continue
-		var x := 28.0 + int(i / par_colonne) * (lw + 20.0)
+		var x := 24.0 + int(i / par_colonne) * (lw + 20.0)
 		var y := 100.0 + (i % par_colonne) * ligne_h
 		i += 1
 		var type := _type(e)
@@ -333,7 +333,7 @@ static func colonne(page: Control, app: Control, player: Dictionary, rect: Rect2
 	if not test.is_empty():
 		var res: Array = Tests.RESULTATS[bool(test.ok)]
 		var mot: String = res[0]
-		R.pastille(panel, w - 20.0 - (R.largeur(mot, 19) + 21.0 + 7.0 + 26.0), 38, mot, res[1], res[2], "FicheBlessuresTestResultat", 19)
+		R.pastille(panel, w - 24.0 - (R.largeur(mot, 19) + 21.0 + 7.0 + 26.0), 38, mot, res[1], res[2], "FicheBlessuresTestResultat", 19)
 		var minutes := int(test.minutes)
 		var couleur := Tests.couleur_minutes(minutes)
 		var diametre := 250.0
@@ -352,13 +352,13 @@ static func colonne(page: Control, app: Control, player: Dictionary, rect: Rect2
 		var tests := Tests.donnees(app.model)
 		var adv := str(tests.get("adversaire", "")) if tests.get("adversaire") is String else ""
 		if not adv.is_empty():
-			D.text(panel, 20, y + 20, "PROCHAIN MATCH", 16, Charte.IVOIRE_3, 700, 200)
+			D.text(panel, 24, y + 20, "PROCHAIN MATCH", 16, Charte.IVOIRE_3, 700, 200)
 			y += 34.0
 			var mm := Tests.mot_minutes(minutes)
 			var lp := R.largeur(mm, 18) + 26.0
-			D.text(panel, 20, y + 30, adv, 22, Charte.IVOIRE, 700, w - 60 - lp).name = "FicheBlessuresTestAdversaire"
-			R.pastille(panel, w - 20.0 - lp, y + 30, mm, couleur, "", "FicheBlessuresTestConseil", 18)
-			D.line(panel, Vector2(20, y + 50), Vector2(w - 20, y + 50), Charte.FILET, 1)
+			D.text(panel, 24, y + 30, adv, 22, Charte.IVOIRE, 700, w - 60 - lp).name = "FicheBlessuresTestAdversaire"
+			R.pastille(panel, w - 24.0 - lp, y + 30, mm, couleur, "", "FicheBlessuresTestConseil", 18)
+			D.line(panel, Vector2(24, y + 50), Vector2(w - 24, y + 50), Charte.FILET, 1)
 			y += 58.0
 	elif int(d.get("semaines", 0)) > 0 or bool(d.get("commotion", false)):
 		D.text(panel, w / 2.0, y + 34, "RETOUR PRÉVU", 17, Charte.IVOIRE_3, 700, 300, HORIZONTAL_ALIGNMENT_CENTER)
@@ -384,9 +384,9 @@ static func colonne(page: Control, app: Control, player: Dictionary, rect: Rect2
 	var bas_tuiles := rect.size.y - 20.0 - 112.0
 	for l: Array in lignes:
 		if y + 50.0 > bas_tuiles - 10.0: break
-		D.line(panel, Vector2(20, y), Vector2(w - 20, y), Charte.FILET, 1)
-		D.text(panel, 20, y + 33, str(l[0]).to_upper(), 16, Charte.IVOIRE_2, 700, w - 220)
-		R.pastille(panel, w - 20.0 - (R.largeur(str(l[1]), 18) + 26.0), y + 32, str(l[1]), l[2], "", str(l[3]), 18)
+		D.line(panel, Vector2(24, y), Vector2(w - 24, y), Charte.FILET, 1)
+		D.text(panel, 24, y + 33, str(l[0]).to_upper(), 16, Charte.IVOIRE_2, 700, w - 220)
+		R.pastille(panel, w - 24.0 - (R.largeur(str(l[1]), 18) + 26.0), y + 32, str(l[1]), l[2], "", str(l[3]), 18)
 		y += 50.0
 	# Compteurs.
 	# Absence : seulement le temps déjà manqué (du début de la blessure à la guérison, ou à aujourd'hui si elle dure).
@@ -410,9 +410,9 @@ static func colonne(page: Control, app: Control, player: Dictionary, rect: Rect2
 	var tuiles := [["%d" % h.size(), "Blessures", R.ROUGE if not h.is_empty() else R.VERT, "FicheBlessuresCompteTotal"],
 		["%d sem." % roundi(jours_manques / 7.0), "Absence", R.ORANGE if jours_manques > 0 else R.VERT, "FicheBlessuresCompteAbsence"],
 		[sans, "Sans blessure", R.ROUGE if actif else R.VERT, "FicheBlessuresCompteSans"]]
-	var tl := (w - 40.0 - 2 * 10.0) / 3.0
+	var tl := (w - 48.0 - 2 * 10.0) / 3.0
 	for t in 3:
-		var tuile := D.rect(panel, Rect2(20 + t * (tl + 10.0), bas_tuiles, tl, 112), Charte.PANNEAU_3, 14)
+		var tuile := D.rect(panel, Rect2(24 + t * (tl + 10.0), bas_tuiles, tl, 112), Charte.PANNEAU_3, 14)
 		tuile.name = tuiles[t][3]
 		var v := D.text(tuile, tl / 2.0, 58, tuiles[t][0], 40, tuiles[t][2], 800, tl - 12, HORIZONTAL_ALIGNMENT_CENTER)
 		v.add_theme_font_override("font", Charte.TITRE_EXTRA_ITALIQUE)

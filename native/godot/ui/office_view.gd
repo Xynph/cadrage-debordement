@@ -95,7 +95,7 @@ static func _card(parent: Node, id: String, accent: Color = RULE) -> VBoxContain
 	style.border_width_left = 3
 	style.border_color = accent
 	style.content_margin_left = 12;style.content_margin_right = 12
-	style.content_margin_top = 11;style.content_margin_bottom = 11
+	style.content_margin_top = 12;style.content_margin_bottom = 12
 	frame.add_theme_stylebox_override("panel",style)
 	parent.add_child(frame)
 	var content := G.v(8)
@@ -247,8 +247,8 @@ static func _summary(parent: Node, app: Control) -> void:
 		tile.name = "OfficeSummaryTile%d" % row.get_child_count()
 		G.fill(tile)
 		var style := G.T.box(Color("252928"), 3, Color("424942"))
-		style.content_margin_left = 9; style.content_margin_right = 9
-		style.content_margin_top = 7; style.content_margin_bottom = 7
+		style.content_margin_left = 8; style.content_margin_right = 8
+		style.content_margin_top = 6; style.content_margin_bottom = 6
 		tile.add_theme_stylebox_override("panel", style)
 		row.add_child(tile)
 		var box := G.v(0)
@@ -272,7 +272,7 @@ static func _fixture(parent: Node, app: Control) -> void:
 	picture.move_child(veil, picture.get_child_count() - 2)
 	parent.add_child(picture)
 	var over: VBoxContainer = picture.get_meta("content")
-	over.add_theme_constant_override("separation", 5)
+	over.add_theme_constant_override("separation", 4)
 	for edge in ["left", "right", "top", "bottom"]:
 		over.get_parent().add_theme_constant_override("margin_" + edge, 16)
 	over.add_child(G.label("LE PROCHAIN RENDEZ-VOUS", 12, G.GOLD))
@@ -445,7 +445,7 @@ static func _table(parent: Node, app: Control) -> void:
 	var grid := GridContainer.new()
 	grid.name = "OfficeStandingsGrid"
 	grid.columns = 7
-	grid.add_theme_constant_override("h_separation", 5)
+	grid.add_theme_constant_override("h_separation", 4)
 	grid.add_theme_constant_override("v_separation", 0)
 	parent.add_child(grid)
 	for text in ["#", "Club", "J", "V", "N", "D", "Pts"]:
@@ -461,7 +461,7 @@ static func _table(parent: Node, app: Control) -> void:
 			if ours:
 				style.border_color = Carnet.accent_ink(app.accent)
 				style.border_width_bottom = 2
-			style.content_margin_left = 3; style.content_margin_right = 3
+			style.content_margin_left = 4; style.content_margin_right = 4
 			style.content_margin_top = 4; style.content_margin_bottom = 4
 			cell.add_theme_stylebox_override("panel", style)
 			grid.add_child(cell)

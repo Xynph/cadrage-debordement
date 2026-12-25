@@ -397,7 +397,7 @@ static func _a_voir(app: Control, racine: Control, data: Dictionary, a_voir: Arr
 				var action := func(): app._command("locker_room_decision", {"context": context, "eventKey": event.key, "choice": cle})
 				var ligne := _reponse(cle, str(CHOIX.get(cle, choice.get("label", ""))), str(choice.get("detail", "")), action, bool(event.get("available", false)) and not app.waiting, "LockerDecision_" + cle, "" if app.waiting or bool(event.get("available", false)) else _motif_decision(app, data))
 				carte.add_child(ligne)
-				D.place(ligne, Rect2(28, y, 476, 58))
+				D.place(ligne, Rect2(24, y, 484, 58))
 				y += 66
 			y += 8
 	if montres < a_voir.size():
@@ -624,7 +624,7 @@ static func _joueur(app: Control, racine: Control, data: Dictionary, id: String)
 	var derniere := int(data.get("promiseLastJourney", 0))
 	var icone := C.icon("clock", 20, C.MUTED)
 	carte.add_child(icone)
-	D.place(icone, Rect2(22, 256, 20, 20))
+	D.place(icone, Rect2(24, 256, 20, 20))
 	D.text(carte, 50, 274, "LUI PROMETTRE · %s" % ("J%d" % derniere if derniere > 0 else "—"), 19, C.MUTED, 700, 360)
 	var context: Dictionary = data.get("context", {})
 	var promise: Variant = p.get("promise")
@@ -649,7 +649,7 @@ static func _joueur(app: Control, racine: Control, data: Dictionary, id: String)
 	var entretien: Control = load("res://ui/conversation_panneau.gd").carte(app, p)
 	if entretien == null: entretien = load("res://ui/discussion_joueur.gd").bouton(app, p)
 	carte.add_child(entretien)
-	D.place(entretien, Rect2(22, 384, 548, 58))
+	D.place(entretien, Rect2(24, 384, 544, 58))
 
 static func _fenetre_echanges(app: Control, id: String, entretiens: Array, evenements: Array) -> void:
 	var blocs: Array = []
@@ -699,7 +699,7 @@ static func _duo(app: Control, racine: Control, data: Dictionary, choisi: String
 	var duo := _duo_choisi(data, choisi, etat)
 	var icone := C.icon("people", 24, Charte.OR)
 	carte.add_child(icone)
-	D.place(icone, Rect2(22, 24, 24, 24))
+	D.place(icone, Rect2(24, 24, 24, 24))
 	D.text(carte, 56, 46, "DUO", 26, C.IVORY, 700, 80)
 	# Règles des duos (celles de l'ancien écran), en infobulle du « i ».
 	var note := Copy.notice("relationships", data.get("notice", ""))
@@ -729,7 +729,7 @@ static func _duo(app: Control, racine: Control, data: Dictionary, choisi: String
 	var lien: Dictionary = {}
 	for l: Dictionary in liens(data):
 		if _meme_duo(duo, l.a, l.b): lien = l
-	D.text(carte, 22, 94, "LIEN", 17, C.MUTED, 700, 60)
+	D.text(carte, 24, 94, "LIEN", 17, C.MUTED, 700, 60)
 	if lien.is_empty():
 		D.bar(carte, Rect2(78, 86, 330, 8), 0.0, Charte.IVOIRE_2)
 		D.chip(carte, Rect2(424, 74, 146, 30), "NON SUIVI", Charte.IVOIRE_2)
@@ -746,7 +746,7 @@ static func _duo(app: Control, racine: Control, data: Dictionary, choisi: String
 		var actif: bool = bool(data.get("duoAvailable", false)) and not app.waiting and action_possible(data, mode, duo, lien)
 		var ligne := _reponse(mode, str(action.get("label", "")), str(action.get("detail", "")), func(): app._command("relationship_duo", {"context": context, "mode": mode, "a": paire[0], "b": paire[1]}), actif, "DuoAction_" + mode, "" if app.waiting or actif else _motif_duo(app, data, duo))
 		carte.add_child(ligne)
-		D.place(ligne, Rect2(22, 116 + i * 68, 548, 58))
+		D.place(ligne, Rect2(24, 116 + i * 68, 544, 58))
 
 # ---- Motifs de fermeture (mot de ui/ferme.gd) ----------------------------------------------------------------------
 

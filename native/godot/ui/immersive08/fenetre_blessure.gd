@@ -235,10 +235,10 @@ static func _bouton(parent: Control, rect: Rect2, action: Callable, id: String, 
 static func _contenu(fond: Panel, page: Control, app: Control, j: Dictionary, d: Dictionary) -> void:
 	var id := str(j.get("id", ""))
 	# Silhouettes face / dos, zone touchée en halo rouge.
-	var cadre := D.rect(fond, Rect2(28, 92, 470, HAUTEUR - 120), Charte.PANNEAU_3, Charte.RAYON_CARTE)
+	var cadre := D.rect(fond, Rect2(24, 92, 478, HAUTEUR - 120), Charte.PANNEAU_3, Charte.RAYON_CARTE)
 	cadre.name = "FenetreBlessureCorps"
 	cadre.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_silhouette(cadre, Rect2(22, 30, 205, 492), d, "F")
+	_silhouette(cadre, Rect2(24, 30, 205, 492), d, "F")
 	_silhouette(cadre, Rect2(243, 30, 205, 492), d, "B")
 	D.text(cadre, 124, 556, "FACE", 18, Charte.IVOIRE_3, 700, 120, HORIZONTAL_ALIGNMENT_CENTER)
 	D.text(cadre, 345, 556, "DOS", 18, Charte.IVOIRE_3, 700, 120, HORIZONTAL_ALIGNMENT_CENTER)

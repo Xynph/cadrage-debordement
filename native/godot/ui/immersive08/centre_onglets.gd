@@ -82,7 +82,7 @@ static func _centre(ctx: Dictionary, zone: Rect2) -> void:
 	V.chiffre(det, 22, 176, V.euros(scout), 54, Charte.IVOIRE_3 if faite else V.DEPENSE, 380)
 	if faite: R.pastille(det, 22, 232, "Faite", V.PROGRES, "check", "CentreDetectionFaite", 20)
 	else: V.pilule(det, 22, 204, "Lancer", V.DEPENSE, true, func(): V.envoyer(ctx, "academy_scout", {}, scout, "Détection annuelle"), "CentreDetectionLancer", "", not verrou)
-	D.line(det, Vector2(22, 278), Vector2(w1 - 22, 278))
+	D.line(det, Vector2(24, 278), Vector2(w1 - 24, 278))
 	var observes: int = data.get("centers", []).filter(func(c: Dictionary): return c.get("scouted", false) and not c.get("own", false)).size()
 	var lignes := [
 		["search", "Centres observés", G.n(observes), V.MINUTES, V.aller(ctx, "Centres")],
@@ -92,13 +92,13 @@ static func _centre(ctx: Dictionary, zone: Rect2) -> void:
 	]
 	for i in lignes.size():
 		var l: Array = lignes[i]
-		_ligne_chiffre(det, Rect2(22, 296 + i * 62, w1 - 44, 56), l[0], l[1], l[2], l[3], l[4], "CentreDetectionLigne%d" % i)
+		_ligne_chiffre(det, Rect2(24, 296 + i * 62, w1 - 48, 56), l[0], l[1], l[2], l[3], l[4], "CentreDetectionLigne%d" % i)
 	# Jeunes repérés par région : barres de couleur (un seul lien vers Filières).
 	var regions: Array = data.get("regions", [])
 	var y_reg := 296 + lignes.size() * 62 + 18
 	var h_reg := h - y_reg - 18
 	if not regions.is_empty() and h_reg > 120:
-		D.line(det, Vector2(22, y_reg - 10), Vector2(w1 - 22, y_reg - 10))
+		D.line(det, Vector2(24, y_reg - 10), Vector2(w1 - 24, y_reg - 10))
 		var prospects: Array = data.get("prospects", [])
 		var max_r := 1
 		for zr: Variant in regions: max_r = maxi(max_r, prospects.filter(func(q: Dictionary): return str(q.region) == str(zr)).size())
@@ -108,7 +108,7 @@ static func _centre(ctx: Dictionary, zone: Rect2) -> void:
 			var teinte: Color = V.COULEURS[i % V.COULEURS.size()]
 			var n := prospects.filter(func(q: Dictionary): return str(q.region) == rg).size()
 			var ry0 := y_reg + 4 + i * pas
-			V.texte(det, 22, ry0 + pas / 2.0 + 6, rg, 16, Charte.IVOIRE_2, 150, HORIZONTAL_ALIGNMENT_LEFT, 600)
+			V.texte(det, 24, ry0 + pas / 2.0 + 6, rg, 16, Charte.IVOIRE_2, 150, HORIZONTAL_ALIGNMENT_LEFT, 600)
 			D.rect(det, Rect2(180, ry0 + pas / 2.0 - 5, w1 - 180 - 70, 10), Charte.PANNEAU_3, Charte.RAYON_PILULE)
 			D.rect(det, Rect2(180, ry0 + pas / 2.0 - 5, maxf(10.0, (w1 - 250) * float(n) / max_r), 10), teinte, Charte.RAYON_PILULE)
 			V.chiffre(det, w1 - 22, ry0 + pas / 2.0 + 9, G.n(n), 22, teinte, 50, HORIZONTAL_ALIGNMENT_RIGHT)
@@ -117,8 +117,8 @@ static func _centre(ctx: Dictionary, zone: Rect2) -> void:
 	x += w1 + fl
 	# 2. Le centre
 	var ctr := V.panneau(racine, Rect2(x, y, w2, h), "Le centre", "school", "CentreLeCentre", V.aller(ctx, "Parcours"), G.n(data.get("players", []).size()), V.PROGRES)
-	_jauge(ctr, Rect2(22, 82, w2 - 44, 50), "heart", "Cohésion", float(data.get("cohesion", 0)), V.COHESION, Callable(), "")
-	_jauge(ctr, Rect2(22, 142, w2 - 44, 50), "star", "Réputation", float(data.get("reputation", 0)), V.REPUTATION, V.aller(ctx, "Générations"), "CentreJaugeReputation")
+	_jauge(ctr, Rect2(24, 82, w2 - 48, 50), "heart", "Cohésion", float(data.get("cohesion", 0)), V.COHESION, Callable(), "")
+	_jauge(ctr, Rect2(24, 142, w2 - 48, 50), "star", "Réputation", float(data.get("reputation", 0)), V.REPUTATION, V.aller(ctx, "Générations"), "CentreJaugeReputation")
 	# Espoirs par étape, comme une rangée de compteurs.
 	var joueurs: Array = data.get("players", [])
 	var we := (w2 - 44 - 2 * 12) / 3.0
@@ -128,24 +128,24 @@ static func _centre(ctx: Dictionary, zone: Rect2) -> void:
 		var r := Rect2(22 + i * (we + 12), 214, we, 96)
 		var c := D.rect(ctr, r, Charte.PANNEAU_2, Charte.RAYON_CARTE)
 		D.rect(c, Rect2(0, 0, 6, 96), e[2], 3)
-		V.chiffre(c, 20, 54, G.n(n), 42, e[2], we - 30)
-		V.texte(c, 20, 82, str(e[1]).to_upper(), 15, Charte.IVOIRE_2, we - 26, HORIZONTAL_ALIGNMENT_LEFT, 700, false)
+		V.chiffre(c, 24, 54, G.n(n), 42, e[2], we - 30)
+		V.texte(c, 24, 82, str(e[1]).to_upper(), 15, Charte.IVOIRE_2, we - 26, HORIZONTAL_ALIGNMENT_LEFT, 700, false)
 		V.zone_cliquable(c, Rect2(Vector2.ZERO, r.size), V.aller(ctx, "Parcours", "etape", str(e[0])), "CentreEtape_" + str(e[0]), str(e[1]), Charte.RAYON_CARTE)
-	D.line(ctr, Vector2(22, 336), Vector2(w2 - 22, 336))
+	D.line(ctr, Vector2(24, 336), Vector2(w2 - 24, 336))
 	var yy := 352.0
 	for k in 2:
 		var kind := "facilities" if k == 0 else "coaches"
 		var niveau := int(data.get(kind, 0))
 		var prix := _cout_niveau(data, kind, niveau, (niveau + 1) * (85000 if k == 0 else 55000)) if niveau < 3 else 0
 		var titre := "Installations" if k == 0 else "Éducateurs"
-		V.icone(ctr, Rect2(22, yy + 16, 24, 24), "home" if k == 0 else "people", V.PROGRES)
+		V.icone(ctr, Rect2(24, yy + 16, 24, 24), "home" if k == 0 else "people", V.PROGRES)
 		V.texte(ctr, 58, yy + 35, titre, 20, Charte.IVOIRE, 170, HORIZONTAL_ALIGNMENT_LEFT, 700, false)
 		V.crans(ctr, 220, yy + 23, niveau, 3, V.PROGRES, 30, 10)
 		if niveau < 3: V.pilule(ctr, w2 - 22 - V.largeur(V.euros(prix), 19) - 58, yy + 8, V.euros(prix), V.DEPENSE, false, func(): V.envoyer(ctx, "academy_upgrade", {"kind": kind}, prix, titre), "CentreAmeliorer_" + kind, "", not verrou)
 		else: R.pastille(ctr, w2 - 120, yy + 35, "3 / 3", V.PROGRES, "check", "CentreMax_" + kind, 19)
 		yy += 64.0
 	var reunion := V.cout(ctx, "meeting", 2000)
-	V.icone(ctr, Rect2(22, yy + 16, 24, 24), "people", V.COHESION)
+	V.icone(ctr, Rect2(24, yy + 16, 24, 24), "people", V.COHESION)
 	V.texte(ctr, 58, yy + 35, "Réunion de cohésion", 20, Charte.IVOIRE, 260, HORIZONTAL_ALIGNMENT_LEFT, 700, false)
 	V.pilule(ctr, w2 - 22 - V.largeur(V.euros(reunion), 19) - 58, yy + 8, V.euros(reunion), V.DEPENSE, false, func(): V.envoyer(ctx, "academy_meeting", {}, reunion, "Réunion de cohésion"), "CentreReunion", "", not verrou)
 	_fleche_droite(racine, x + w2 + 6, y + h / 2.0)
@@ -163,7 +163,7 @@ static func _centre(ctx: Dictionary, zone: Rect2) -> void:
 	resultats.reverse()
 	var club := int(data.get("clubId", -1))
 	var ry := 214.0
-	V.texte(ren, 22, ry, "DERNIERS MATCHS", 17, Charte.IVOIRE_3, 300, HORIZONTAL_ALIGNMENT_LEFT, 700, false)
+	V.texte(ren, 24, ry, "DERNIERS MATCHS", 17, Charte.IVOIRE_3, 300, HORIZONTAL_ALIGNMENT_LEFT, 700, false)
 	ry += 14
 	for i in mini(resultats.size(), 6):
 		var r: Dictionary = resultats[i]
@@ -197,13 +197,13 @@ static func _centre(ctx: Dictionary, zone: Rect2) -> void:
 		for i in 3:
 			var t: Array = tuiles[i]
 			var c := D.rect(ren, Rect2(22 + i * (wt + 12), yb, wt, 92), Charte.PANNEAU_2.lerp(t[2], .12), Charte.RAYON_CARTE)
-			V.chiffre(c, 18, 56, G.n(t[0]), 46, t[2], wt - 30)
-			V.texte(c, 18, 80, t[1], 15, Charte.IVOIRE_2, wt - 30, HORIZONTAL_ALIGNMENT_LEFT, 700, false)
-		_ligne_chiffre(ren, Rect2(22, yb + 104, w3 - 44, 50), "ball", "Points marqués · encaissés", "%d · %d" % [points[0], points[1]], V.MINUTES, Callable(), "")
+			V.chiffre(c, 16, 56, G.n(t[0]), 46, t[2], wt - 30)
+			V.texte(c, 16, 80, t[1], 15, Charte.IVOIRE_2, wt - 30, HORIZONTAL_ALIGNMENT_LEFT, 700, false)
+		_ligne_chiffre(ren, Rect2(24, yb + 104, w3 - 48, 50), "ball", "Points marqués · encaissés", "%d · %d" % [points[0], points[1]], V.MINUTES, Callable(), "")
 		V.zone_cliquable(ren, Rect2(12, yb - 4, w3 - 24, 166), func(): Juniors.ouvrir(ctx.app, ctx.page), "CentreBilanJuniors", "Bilan des matchs juniors", 8)
 	var mode := "developpement" if str(data.get("mode", "")) == "formation" else str(data.get("mode", ""))
 	for m: Array in MODES:
-		if m[0] == mode: R.pastille(ren, 22, h - 30, str(m[1]), m[2], "calendar", "CentrePlanActif", 19)
+		if m[0] == mode: R.pastille(ren, 24, h - 30, str(m[1]), m[2], "calendar", "CentrePlanActif", 19)
 	_fleche_droite(racine, x + w3 + 6, y + h / 2.0)
 	x += w3 + fl
 	# 4. Équipe première
@@ -218,10 +218,10 @@ static func _centre(ctx: Dictionary, zone: Rect2) -> void:
 		(s.get_theme_stylebox("panel") as StyleBoxFlat).set_border_width_all(maxi(1, C.px(2)))
 		V.icone(s, Rect2(14, 14, 24, 24), "people", Color(V.REPUTATION, .8))
 	var y4 := 182 + ceili(places / float(par)) * (cote + 10) + 20
-	D.line(prem, Vector2(22, y4), Vector2(w4 - 22, y4))
-	_ligne_chiffre(prem, Rect2(22, y4 + 14, w4 - 44, 56), "trophy", "Promus", G.n(data.get("promotions", []).size()), V.DEPENSE, V.aller(ctx, "Passerelle pro"), "CentrePromus")
-	_ligne_chiffre(prem, Rect2(22, y4 + 76, w4 - 44, 56), "people", "Effectif pro", "%s / %s" % [G.n(data.get("occupied", 0)), G.n(data.get("capacity", 0))], Charte.IVOIRE, func(): ctx.app._navigate("Effectif"), "CentreEffectifPro")
-	_ligne_chiffre(prem, Rect2(22, y4 + 138, w4 - 44, 56), "bus", "En prêt", G.n(data.get("loans", []).size()), V.COHESION, V.aller(ctx, "Passerelle pro"), "CentrePrets")
+	D.line(prem, Vector2(24, y4), Vector2(w4 - 24, y4))
+	_ligne_chiffre(prem, Rect2(24, y4 + 14, w4 - 48, 56), "trophy", "Promus", G.n(data.get("promotions", []).size()), V.DEPENSE, V.aller(ctx, "Passerelle pro"), "CentrePromus")
+	_ligne_chiffre(prem, Rect2(24, y4 + 76, w4 - 48, 56), "people", "Effectif pro", "%s / %s" % [G.n(data.get("occupied", 0)), G.n(data.get("capacity", 0))], Charte.IVOIRE, func(): ctx.app._navigate("Effectif"), "CentreEffectifPro")
+	_ligne_chiffre(prem, Rect2(24, y4 + 138, w4 - 48, 56), "bus", "En prêt", G.n(data.get("loans", []).size()), V.COHESION, V.aller(ctx, "Passerelle pro"), "CentrePrets")
 	# Réglages du centre : pastilles compactes, la valeur active en aplat de sa couleur.
 	var yr := y + h + ECART
 	var regl := V.panneau(racine, Rect2(0, yr, zone.size.x, h_regl), "Réglages", "settings", "CentreReglages")
@@ -254,8 +254,8 @@ static func _chemin(ctx: Dictionary, zone: Rect2, etapes: Array, actif: String, 
 		var c := D.rect(p, r, Charte.PANNEAU_2.lerp(e[2], .28) if choisi else Charte.PANNEAU_2, Charte.RAYON_CARTE, e[2] if choisi else Color.TRANSPARENT)
 		if choisi: (c.get_theme_stylebox("panel") as StyleBoxFlat).set_border_width_all(maxi(1, C.px(2)))
 		D.rect(c, Rect2(0, 0, 6, hb), e[2], 3)
-		V.texte(c, 22, 34, str(e[1]).to_upper(), 19, Charte.IVOIRE, r.size.x - 150, HORIZONTAL_ALIGNMENT_LEFT, 700, false)
-		V.chiffre(c, r.size.x - 18, 50, str(e[3]), 48, e[2], 130, HORIZONTAL_ALIGNMENT_RIGHT)
+		V.texte(c, 24, 34, str(e[1]).to_upper(), 19, Charte.IVOIRE, r.size.x - 150, HORIZONTAL_ALIGNMENT_LEFT, 700, false)
+		V.chiffre(c, r.size.x - 16, 50, str(e[3]), 48, e[2], 130, HORIZONTAL_ALIGNMENT_RIGHT)
 		var visages: Array = e[4]
 		var par := floori((r.size.x - 36) / 46.0)
 		for k in mini(visages.size(), par * 2):
@@ -270,9 +270,9 @@ static func _chemin(ctx: Dictionary, zone: Rect2, etapes: Array, actif: String, 
 		var r2 := Rect2(16, y, GAUCHE - 32, hb)
 		var c2 := D.rect(p, r2, Charte.PANNEAU_2, Charte.RAYON_CARTE)
 		D.rect(c2, Rect2(0, 0, 6, hb), fin[2], 3)
-		V.texte(c2, 22, 34, str(fin[0]).to_upper(), 19, Charte.IVOIRE, r2.size.x - 150, HORIZONTAL_ALIGNMENT_LEFT, 700, false)
-		V.chiffre(c2, r2.size.x - 18, 50, str(fin[1]), 48, fin[2], 130, HORIZONTAL_ALIGNMENT_RIGHT)
-		V.texte(c2, 22, hb - 22, str(fin[3]), 18, Charte.IVOIRE_2, r2.size.x - 40, HORIZONTAL_ALIGNMENT_LEFT, 700, false)
+		V.texte(c2, 24, 34, str(fin[0]).to_upper(), 19, Charte.IVOIRE, r2.size.x - 150, HORIZONTAL_ALIGNMENT_LEFT, 700, false)
+		V.chiffre(c2, r2.size.x - 16, 50, str(fin[1]), 48, fin[2], 130, HORIZONTAL_ALIGNMENT_RIGHT)
+		V.texte(c2, 24, hb - 22, str(fin[3]), 18, Charte.IVOIRE_2, r2.size.x - 40, HORIZONTAL_ALIGNMENT_LEFT, 700, false)
 		V.zone_cliquable(c2, Rect2(Vector2.ZERO, r2.size), fin[4], id + "Fin", str(fin[0]), Charte.RAYON_CARTE)
 
 static func _par_potentiel(a: Dictionary, b: Dictionary) -> bool:
@@ -375,7 +375,7 @@ static func _fenetre_prospect(ctx: Dictionary, p: Dictionary) -> void:
 	var fond := Fenetre.ouvrir(ctx.page, "FilieresProspectFenetre", str(p.name).to_upper(), "search", L, 330.0)
 	var vu := int(p.scouted) > 0
 	var pt := V.couleur_champ(p, "potential") if vu else Charte.IVOIRE_3
-	V.portrait(fond, Rect2(30, 78, 84, 84), p, pt, true)
+	V.portrait(fond, Rect2(24, 78, 84, 84), p, pt, true)
 	V.texte(fond, 134, 104, "%s · %s ans · %s" % [p.pos, G.n(p.age), p.clubName], 20, Charte.IVOIRE_2, 560)
 	V.crans(fond, 134, 128, int(p.scouted), 3, V.MINUTES, 34, 10)
 	if p.trial: R.pastille(fond, 270, 140, "Essai", V.PROGRES, "check", "", 17)

@@ -340,7 +340,7 @@ static func _lignes_schema(page, zone: Control, pair: Array, options: Array, cho
 				var style := _style_carte(fond, couleur, 2)
 				style.border_width_left = 7
 				bouton.add_theme_stylebox_override(etat, style)
-		var rond := D.rect(tuile, Rect2(18, (h - 44) / 2.0, 44, 44), couleur if choisi else Color(couleur, .2), Charte.RAYON_PILULE)
+		var rond := D.rect(tuile, Rect2(16, (h - 44) / 2.0, 44, 44), couleur if choisi else Color(couleur, .2), Charte.RAYON_PILULE)
 		var icone := C.icon(str(pair[4]), 24, Charte.PANNEAU if choisi else couleur)
 		rond.add_child(icone)
 		D.place(icone, Rect2(10, 10, 24, 24))
@@ -392,7 +392,7 @@ static func _entete_plan(page, panneau: Panel, conseil: Dictionary) -> void:
 	var adjoint: Dictionary = page._adjoint()
 	var x := 28.0
 	if not adjoint.is_empty():
-		page._visage(panneau, Rect2(28, 22, 94, 94), adjoint, Color(Charte.IVOIRE, .18))
+		page._visage(panneau, Rect2(24, 22, 94, 94), adjoint, Color(Charte.IVOIRE, .18))
 		x = 140.0
 	D.text(panneau, x, 46, "LE PLAN DU STAFF", 21, Charte.DORE, 800, 300)
 	var nom := str(adjoint.get("name", "")).to_upper()
@@ -560,7 +560,7 @@ static func _observations(page, section: Control) -> void:
 	var y := 84.0
 	if signaux.is_empty():
 		var cadre := D.rect(droite, Rect2(32, y, large - 64, 116), Charte.PANNEAU.lerp(R.BLEU, .12), 14)
-		var rond := D.rect(cadre, Rect2(18, 28, 60, 60), Color(R.BLEU, .18), 999)
+		var rond := D.rect(cadre, Rect2(16, 28, 60, 60), Color(R.BLEU, .18), 999)
 		page._icone(rond, 15, 30, 30, "target", R.BLEU)
 		page._pill(cadre, 96, 42, "AUCUN SIGNAL NET", R.BLEU, "", "PreparationObservationsVide", 20)
 		R.rond(cadre, 110 + page._largeur_pill("AUCUN SIGNAL NET", "", 20), 42, "Il faut au moins trois matchs et dix phases de conquête observés.", "i", "PreparationObservationsInfo", 30)

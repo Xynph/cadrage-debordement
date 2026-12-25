@@ -318,7 +318,7 @@ static func _centre(page, section: Control, etat: Dictionary, donnees: Dictionar
 			page._cliquable(pastille, func(): Forces._fenetre_style(page, coach, style), "AdversaireCoachStyleLien", str(definition[0]))
 		else:
 			D.text(entraineur, 88, 66, "Entraîneur", 17, Charte.IVOIRE_2, 500, 200, HORIZONTAL_ALIGNMENT_LEFT, true)
-	var pelouse: Panel = page._pelouse(panneau, Rect2(18, 100, 750, 828 + page.supplement), false)
+	var pelouse: Panel = page._pelouse(panneau, Rect2(16, 100, 754, 828 + page.supplement), false)
 	var terrain := Control.new()
 	terrain.name = "RapportAdverseXVPelouse"
 	terrain.mouse_filter = Control.MOUSE_FILTER_IGNORE

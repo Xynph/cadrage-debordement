@@ -351,11 +351,11 @@ static func _journal(card: Panel, app: Control, largeur: Variant = 736.0, hauteu
 		var service := str(reception._service(message))
 		var teinte: Color = Messages.couleur(service) if Messages != null else Charte.IVOIRE_2
 		var non_lu: bool = reception.members(message).any(func(id: String): return not marques.get(id, {}).get("read", false))
-		D.line(card, Vector2(20, y), Vector2(w - 20, y), Color(Charte.FILET, .7))
+		D.line(card, Vector2(24, y), Vector2(w - 24, y), Color(Charte.FILET, .7))
 		var ligne := _zone(card, Rect2(16, y + 1, w - 32, pas - 2), "", open_message.bind(app, str(message.id)), "OfficeJournalMessage" + rang, 21)
 		ligne.tooltip_text = "Ouvrir la lettre · " + titre
 		ligne.accessibility_name = ("Non lu · " if non_lu else "") + str(reception._sender(app, message)) + " · " + service + " · " + titre
-		if non_lu: D.rect(card, Rect2(20, y + pas / 2.0 - 5, 10, 10), teinte, 999).name = "OfficeJournalUnreadDot" + rang
+		if non_lu: D.rect(card, Rect2(24, y + pas / 2.0 - 5, 10, 10), teinte, 999).name = "OfficeJournalUnreadDot" + rang
 		var cote := minf(48.0, pas - 16.0)
 		_expediteur(card, app, message, Rect2(38, y + (pas - cote) / 2.0, cote, cote), teinte, service)
 		var x_texte := 38.0 + cote + 14.0
@@ -538,7 +538,7 @@ static func _timeline(card: Panel, app: Control, _recent: Variant, w: int = GABI
 		var tuile := _zone(card, Rect2(12, y, w - 24, 40), "", ligne, "OfficeTimelineTile" + str(i), 20)
 		tuile.tooltip_text = ("Préparer le match · " if i == 0 else "Ouvrir le calendrier · ") + Office.timeline_period(fixture)
 		tuile.accessibility_name = tuile.tooltip_text
-		var date := D.text(card, 26, y + 29, Office.timeline_period(fixture), 19, Charte.IVOIRE, 600, 220)
+		var date := D.text(card, 24, y + 29, Office.timeline_period(fixture), 19, Charte.IVOIRE, 600, 220)
 		date.name = "OfficeTimelineDate%d" % i
 		var local := P.fixture_date(fixture, true)
 		if not local.is_empty(): Office.describe_fixture(date, local)

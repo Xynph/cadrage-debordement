@@ -12,7 +12,7 @@ const Charte = preload("res://ui/charte.gd")
 const HAUTEUR := 30.0
 ## Corps du texte (unités) : relevé au plancher des corps (12 px) dans les petites fenêtres.
 const CORPS := 24
-const MARGE := 22.0
+const MARGE := 24.0
 
 ## Cap lisible (sens ±1 et lettre) ou {}.
 static func cap(player: Dictionary) -> Dictionary:

@@ -99,8 +99,8 @@ static func _fiche(carte: Panel, app: Control, finance: Dictionary, fans: Dictio
 	if fans.has("subscribers"): lignes.append(["ClubStadium_subscribers", "star", Pastilles.VIOLET, "Abonnés", _milliers(fans.subscribers), Pastilles.VIOLET, "→", vers_public])
 	var haut := 146.0
 	for ligne: Array in lignes:
-		D.line(carte, Vector2(18, haut), Vector2(largeur - 18, haut), Charte.FILET)
-		var rangee := _rangee(carte, Rect2(18, haut + 1, largeur - 36, 50), str(ligne[0]), "%s · %s" % [ligne[3], ligne[4]], ligne[7])
+		D.line(carte, Vector2(16, haut), Vector2(largeur - 16, haut), Charte.FILET)
+		var rangee := _rangee(carte, Rect2(16, haut + 1, largeur - 32, 50), str(ligne[0]), "%s · %s" % [ligne[3], ligne[4]], ligne[7])
 		_remplir_rangee(rangee, 0, largeur - 36, str(ligne[1]), ligne[2], str(ligne[3]), str(ligne[4]), ligne[5], str(ligne[6]))
 		haut += 51.0
 	_footer(carte, app, finance, {}, haut)
@@ -115,8 +115,8 @@ static func _footer(card: Panel, app: Control, finance: Dictionary, _board: Dict
 	for i in lignes.size():
 		var ligne: Array = lignes[i]
 		var haut := depart + i * 51.0
-		D.line(card, Vector2(18, haut), Vector2(largeur - 18, haut), Charte.FILET)
-		var lien := _reading_area(app, card, Rect2(18, haut + 1, largeur - 36, 50), {"kind": "finance", "id": ligne[1]}, str(ligne[0]), str(ligne[3]))
+		D.line(card, Vector2(16, haut), Vector2(largeur - 16, haut), Charte.FILET)
+		var lien := _reading_area(app, card, Rect2(16, haut + 1, largeur - 32, 50), {"kind": "finance", "id": ligne[1]}, str(ligne[0]), str(ligne[3]))
 		var hote: Control = card if lien == null else lien
 		_remplir_rangee(hote, haut if lien == null else 0.0, largeur - 36, str(ligne[2]), ligne[5], str(ligne[3]), str(ligne[4]), ligne[5], "→")
 		# Mini-courbe de la trésorerie au survol (choix de Léo, 21/11/2026).
@@ -156,7 +156,7 @@ static func _objectifs(panneau: Panel, app: Control, finance: Dictionary, board:
 	if P.standings_open(app.model.club) and rang != null:
 		var place := "%s%s" % [G.n(rang), "er" if int(rang) == 1 else "e"]
 		classement = "%s après %s" % [place, P.plural(jouees, "journée", "journées")] if jouees > 0 else place
-	var etat := _rangee(panneau, Rect2(18, 138, largeur - 36, 40), "ClubObjectiveRow0", classement, suivi, false)
+	var etat := _rangee(panneau, Rect2(16, 138, largeur - 32, 40), "ClubObjectiveRow0", classement, suivi, false)
 	var puce := Pastilles.pastille("En cours", Pastilles.BLEU, "", "", 16)
 	puce.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var apres := Pastilles.poser(etat, puce, 6, 6)
@@ -197,7 +197,7 @@ static func _objectifs(panneau: Panel, app: Control, finance: Dictionary, board:
 		var ligne: Dictionary = lignes[i]
 		var haut := 184.0 + i * 64.0
 		D.line(panneau, Vector2(24, haut - 2), Vector2(largeur - 24, haut - 2), Charte.FILET)
-		var rangee := _rangee(panneau, Rect2(18, haut, largeur - 36, 60), "ClubObjectiveRow%d" % (i + 1), str(ligne.texte), suivi, lignes.size() >= 4)
+		var rangee := _rangee(panneau, Rect2(16, haut, largeur - 32, 60), "ClubObjectiveRow%d" % (i + 1), str(ligne.texte), suivi, lignes.size() >= 4)
 		var texte := Kit.texte(rangee, 6, 29, str(ligne.texte), Charte.IVOIRE, 410, 19)
 		texte.add_theme_font_override("font", Kit.texte_gras())
 		if ligne.has("promesse"):

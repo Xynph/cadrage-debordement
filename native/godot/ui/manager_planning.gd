@@ -40,7 +40,7 @@ static func embed(application: Control, parent: Control) -> Control:
 func _build() -> void:
 	name = "ManagerPlanning"
 	var page := VBoxContainer.new()
-	page.add_theme_constant_override("separation", 10)
+	page.add_theme_constant_override("separation", 8)
 	add_child(page)
 	page.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	tabs = TabBar.new()
@@ -56,7 +56,7 @@ func _build() -> void:
 	page.add_child(scroll)
 	content = VBoxContainer.new()
 	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	content.add_theme_constant_override("separation", 10)
+	content.add_theme_constant_override("separation", 8)
 	scroll.add_child(content)
 	app.bridge.model_changed.connect(_model_changed)
 	# La coque redessine la page à chaque modèle reçu : onglet, rencontre, créneau et recherche sont gardés.

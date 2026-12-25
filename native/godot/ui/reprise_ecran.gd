@@ -131,10 +131,10 @@ func _atelier(onglet: String) -> void:
 	scroll.follow_focus = true
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	fond.add_child(scroll)
-	D.place(scroll, Rect2(20, 16, 2208, hauteur - 136))
+	D.place(scroll, Rect2(24, 16, 2200, hauteur - 136))
 	var contenu := VBoxContainer.new()
 	contenu.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	contenu.add_theme_constant_override("separation", 10)
+	contenu.add_theme_constant_override("separation", 8)
 	scroll.add_child(contenu)
 	Reprise.build(app, contenu, onglet)
 
@@ -243,7 +243,7 @@ func _colonne(parent: Control, rectangle: Rect2, m: Dictionary, i: int, etroit: 
 	var h := rectangle.size.y
 	var carte := _panneau(parent, rectangle, "", "AmicalColonne_%d" % i)
 	D.rect(carte, Rect2(14, 0, w - 28, 6), ATTAQUE, 3).mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var jour := D.text(carte, 22, 52, _jour(str(m.date)), 36, Charte.IVOIRE, 800, w * .55)
+	var jour := D.text(carte, 24, 52, _jour(str(m.date)), 36, Charte.IVOIRE, 800, w * .55)
 	jour.add_theme_font_override("font", Charte.TITRE_EXTRA)
 	jour.name = "AmicalDate_%d" % i
 	var numero := "Amical %d/%d" % [int(m.numero), int(m.total)]
@@ -279,7 +279,7 @@ func _colonne(parent: Control, rectangle: Rect2, m: Dictionary, i: int, etroit: 
 	var x := (w - large_lieu - large_stade - 8.0) / 2.0
 	_pill(carte, x, 243, lieu, DOMICILE if dom else EXTERIEUR, "home" if dom else "away", "AmicalLieu_%d" % i, 19)
 	_texte(carte, x + large_lieu + 8.0, 249, stade, corps_stade, Charte.IVOIRE, large_stade)
-	var bande := D.rect(carte, Rect2(18, 274, w - 36, 64), Color(0, 0, 0, .38), 14)
+	var bande := D.rect(carte, Rect2(16, 274, w - 32, 64), Color(0, 0, 0, .38), 14)
 	bande.name = "AmicalBilan_%d" % i
 	if score is Array:
 		_pill(bande, (w - 36 - _largeur_pill("Disputé", "check", 20)) / 2.0, 32, "Disputé", Charte.IVOIRE, "check", "AmicalDispute_%d" % i, 20)

@@ -196,7 +196,7 @@ static func build(app: Control, parent: Control, onglet: String = "date") -> voi
 		var list := GridContainer.new()
 		list.name = "RepriseInternationals"
 		list.columns = 2
-		list.add_theme_constant_override("h_separation", 18)
+		list.add_theme_constant_override("h_separation", 16)
 		panel.add_child(list)
 		for p: Dictionary in internationals.slice(0, 12):
 			var text := "%s · %s · %s" % [str(p.get("name", "")), str(p.get("nation", "")), str(p.get("status", "")).replace(str(p.get("returnDate", "")), day_text(str(p.get("returnDate", "")), false))]

@@ -35,12 +35,12 @@ static func poser(app: Control, page: Control, inter: Dictionary, actif: bool) -
 	var cadre := D.rect(page, ZONE, Charte.PANNEAU, Charte.RAYON_CARTE, Color(Charte.IVOIRE, .22))
 	cadre.name = "NationalGroupCard"
 	cadre.mouse_filter = Control.MOUSE_FILTER_PASS
-	D.text(cadre, 20, 42, "GROUPE", 30, Charte.IVOIRE, 800)
+	D.text(cadre, 24, 42, "GROUPE", 30, Charte.IVOIRE, 800)
 	var nombre := C.label(str(ids.size()), 28, Charte.PANNEAU, true, 800)
 	nombre.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	nombre.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	nombre.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_rond(cadre, Rect2(20, 54, 76, 40)).add_child(nombre)
+	_rond(cadre, Rect2(24, 54, 76, 40)).add_child(nombre)
 	var choisis := _visages(inter, ids)
 	var pas := (ZONE.size.x - 138.0 - 92.0 - COTE) / maxf(1.0, choisis.size() - 1)
 	for i in range(choisis.size() - 1, -1, -1):

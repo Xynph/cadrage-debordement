@@ -13,13 +13,13 @@ const Canvas = preload("res://ui/immersive08/reception_canvas.gd")
 const Messages = preload("res://ui/immersive08/reception_messages.gd")
 const Reading = preload("res://ui/immersive08/reception_reading.gd")
 const AgentJoueur = preload("res://ui/agent_joueur.gd")
-const MARGE_X := 22.0
+const MARGE_X := 24.0
 ## Départ des textes de la ligne : la marge, puis la colonne du point « non lu ».
 const GAUCHE := MARGE_X + 20.0
 ## Service écrit sur la ligne (Léo, 22/12/2026, variante B). false = variante C : le service ne se lit plus que dans le
 ## courrier ouvert (les suites qui contrôlent « InboxRowTagLabel » sont alors à revoir).
 const SERVICE_SUR_LA_LIGNE := true
-const MARGE_Y := 11.0
+const MARGE_Y := 12.0
 const VISAGE := 26.0
 const T_EXPEDITEUR := 18
 const T_OBJET := 25

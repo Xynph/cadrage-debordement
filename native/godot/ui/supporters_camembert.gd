@@ -183,7 +183,7 @@ static func ligne(nom: String, cellules: Array, action: Callable, hauteur: float
 	rangee.add_child(contenu)
 	for cellule: Array in cellules:
 		var boite := HBoxContainer.new()
-		boite.add_theme_constant_override("separation", C.px(10))
+		boite.add_theme_constant_override("separation", C.px(8))
 		boite.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		boite.alignment = BoxContainer.ALIGNMENT_BEGIN
 		if float(cellule[1]) <= 0: boite.size_flags_horizontal = Control.SIZE_EXPAND_FILL
