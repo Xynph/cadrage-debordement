@@ -272,6 +272,8 @@ static func photo_resultat(texte: String) -> String:
 
 static func _category(message: String) -> String:
 	if "blesse" in message or "indisponibilite" in message or "medical" in message: return "Médical"
+	# « Bilan de direction : … formation 10 %… » vient du conseil, pas du centre de formation.
+	if message.begins_with("bilan de direction"): return "Conseil"
 	if "espoir" in message or "formation" in message or "promu" in message: return "Formation"
 	if "recrutement" in message or "mercato" in message or "transfert" in message: return "Transferts"
 	if "contrat" in message or "direction" in message or "president" in message or "tresorerie" in message or "billetterie" in message: return "Conseil"
