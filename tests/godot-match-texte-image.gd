@@ -233,7 +233,7 @@ func run() -> void:
 		{"i": 21, "minute": 20, "horloge": "20′", "kind": "carry", "equipe": 1, "texte": "Visiteurs XV avance.", "scene": {"kind": "carry", "possession": 1, "ballon": [65.0, 30.0], "origine": [60.0, 30.0], "joueurs": []}},
 	]
 	var live_c := {"teams": equipes, "events": events, "minute": 21}
-	var direct_c := {"possession": 1, "zone": {"x": 65.0, "kind": "carry"}, "borne": 22, "reperes": [{"kind": "card", "nom": "Paul DURAND", "minute": 20}]}
+	var direct_c := {"possession": 1, "zone": {"x": 65.0, "kind": "carry"}, "borne": 22, "reperes": [{"kind": "card", "nom": "Paul DURAND", "minute": 20, "equipe": 1}]}
 	ecran._dernier = [{}, live_c, direct_c]
 	var vue_c := func() -> String:
 		var tag := ligne_c.get_node_or_null("MatchBetweenPlayLineTag")
@@ -253,6 +253,10 @@ func run() -> void:
 	var ouvert_c: Array = []
 	rafraichir_c.call(ouvert_c)
 	check(ouvert_c.all(func(t: String) -> bool: return t == "Carton jaune pour Paul DURAND [pastille]"), "Carton, arrêt ouvert : la ligne dit le carton, avec sa pastille (%s)" % str(ouvert_c))
+	# La pastille dit pour qui (même couleur pour les deux équipes).
+	var sigle_c: String = load("res://ui/game_skin.gd").club_abbr(equipes[1])
+	var mots_c: Array = ligne_c.get_node("MatchBetweenPlayLineTag").find_children("*", "Label", true, false).map(func(l: Node) -> String: return (l as Label).text) if ligne_c.has_node("MatchBetweenPlayLineTag") else []
+	check(mots_c == ["CARTON JAUNE · " + sigle_c], "Carton : l'équipe est écrite dans la pastille (%s)" % str(mots_c))
 	ecran._arret = {}
 	var avant_c: Array = []
 	rafraichir_c.call(avant_c)

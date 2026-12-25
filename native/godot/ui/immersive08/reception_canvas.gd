@@ -160,8 +160,15 @@ static func _messages(app: Control) -> Array[Dictionary]:
 			var scene: Dictionary = scenes[index]
 			if scene.get("status") != "pending" or not scene.get("available", false): continue
 			var reason := str(scene.get("reason", "")).strip_edges()
+			# Qui demande à te voir : son nom dans l'objet et dans la phrase (« le joueur veut connaître… » ne le disait pas).
+			var nom := _nom_invite(app.model, scene)
+			var titre := str(scene.get("title", "Invitation du club"))
+			if not nom.is_empty():
+				titre = "Entretien · " + nom
+				if reason.contains("le joueur veut"): reason = reason.replace("le joueur veut", nom + " veut")
+				else: reason += "\n\nEntretien avec " + nom + "."
 			messages.push_front({
-				"id":"invitation:" + str(scene.id), "subject":str(scene.get("title", "Invitation du club")),
+				"id":"invitation:" + str(scene.id), "subject":titre,
 				"text":reason if not reason.is_empty() else "Le club t'invite à un moment de rencontre.",
 				"category":"Club", "route":"Bureau", "position":200000 + index, "scene_invitation":scene
 			})
@@ -811,6 +818,14 @@ static func wrapped_lines(text: String, font_size: int, width: float, font: Font
 ## Actions du mail, en bas, sur une rangée (au-dessus du rappel Espace).
 ## Libellé du bouton d'une invitation du club : « Ouvrir l’entretien » pour un entretien (staff, joueur),
 ## « Ouvrir l’invitation » pour les autres moments au club. Casse normale, style « action » du jeu.
+## Nom de la personne d'un entretien proposé (joueur ou membre du staff) ; "" pour une réunion du groupe ou une personne partie.
+static func _nom_invite(model: Dictionary, scene: Dictionary) -> String:
+	if not str(scene.get("kind", "")) in ["private_player", "private_staff"]: return ""
+	var skin = load("res://ui/contextual/skin.gd")
+	var personne: Dictionary = skin.person(model, scene.get("participantId"))
+	if personne.is_empty() and scene.has("participantSourceId"): personne = skin.person(model, scene.participantSourceId)
+	return str(personne.get("name", "")).strip_edges()
+
 static func scene_invitation_caption(scene: Dictionary) -> String:
 	var title := str(scene.get("title", "")).to_lower()
 	return "Ouvrir l’entretien" if title.contains("entretien") else "Ouvrir l’invitation"

@@ -129,6 +129,14 @@ func ecran_bureau(cle: String, rang: int, prochain: Dictionary) -> void:
 	for l: Label in carte.find_children("*", "Label", true, false):
 		if l.is_visible_in_tree() and not l.is_queued_for_deletion() and not l.text.is_empty():
 			check(cadre.encloses(l.get_global_rect()), "%s : « %s » dans l'affiche" % [cle, l.text])
+	# Le même prochain match partout (25/12/2026) : calendrier du Bureau, titre du XV, barre du haut, et la même heure.
+	var calendrier := vivant(app, "OfficeCalendar") as Control
+	check(calendrier != null and textes(calendrier).contains(adversaire(prochain)), "%s : l'amical dans le calendrier du Bureau (%s)" % [cle, textes(calendrier) if calendrier != null else "absent"])
+	var suite: Dictionary = load("res://ui/barre_temps.gd").prochain(app.model)
+	check(str(suite.get("adversaire", "")) == adversaire(prochain), "%s : la barre du haut annonce l'amical (%s)" % [cle, suite.get("adversaire", "")])
+	var titre: String = load("res://ui/immersive08/office_bureau_terrain.gd").titre_xv(app.model)
+	var proche: bool = load("res://ui/rebours_match.gd").jours(today(), str(prochain.date)) < 7
+	check(titre.contains(str(prochain.date).substr(8, 2) + "/" + str(prochain.date).substr(5, 2)) != proche, "%s : au-delà d'une semaine, le XV porte la date (%s)" % [cle, titre])
 
 func traitement(cle: String, prochain: Dictionary, suivants: int) -> void:
 	app._navigate("Bureau")

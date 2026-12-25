@@ -136,8 +136,9 @@ static func infirmary_rows(model: Dictionary) -> Array[Dictionary]:
 			row.back = "Rétabli"
 			row.status = "Risque" if risky else "Apte"; row.tone = "gold" if risky else "mint"
 		elif condition < Canvas.INCERTAIN:
-			row.injury = "Gêne · condition %d %%" % roundi(condition)
-			row.back = "À évaluer"
+			# Ni blessé ni en reprise : fatigué. « Gêne · À évaluer » sous un courrier « Aucun blessé » se lisait comme une blessure.
+			row.injury = "Fatigue · condition %d %%" % roundi(condition)
+			row.back = "Pas blessé"
 			row.status = "Incertain"; row.tone = "gold"; row.weeks = -1.0
 		else: continue
 		result.append(row)

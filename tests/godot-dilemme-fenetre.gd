@@ -130,6 +130,15 @@ func parcours(reel: Dictionary) -> void:
 	check(str(apres.get("etat", "")) == "grace", "Marge de revirement ouverte après le clic")
 	check(Fenetre.ouvert(app) != null, "La fenêtre reste ouverte pendant la marge")
 	check(ActionObligatoire.en_attente(app.model).filter(func(x): return str(x.type) == "dilemme").is_empty(), "Plus d'action à faire pendant la marge")
+	# Le choix fait, la sortie se voit : « Fermer » dans la fenêtre, entier à l'écran.
+	var sortie := app.find_child("DilemmeFenetreFermer", true, false) as Button
+	check(sortie != null and sortie.is_visible_in_tree() and Rect2(Vector2.ZERO, Vector2(root.size)).grow(1).encloses(sortie.get_global_rect()), "Marge : bouton « Fermer » visible")
+	if sortie != null:
+		sortie.pressed.emit()
+		await settle(12)
+		check(Fenetre.ouvert(app) == null, "« Fermer » ferme la fenêtre")
+		Fenetre.ouvrir(app)
+		await settle(4)
 	# Esc ferme, le Bureau propose de rouvrir.
 	var echap := InputEventKey.new()
 	echap.keycode = KEY_ESCAPE
