@@ -97,7 +97,7 @@ func _construire() -> void:
 	# écrits quand ils tiennent (masqués en dessous, infobulle au survol), ballon cerclé d'un halo.
 	terrain.plancher_pastilles = 0.0
 	terrain.pelouse = true
-	terrain.taille_pastilles = 1.15
+	terrain.taille_pastilles = 1.25
 	terrain.remplir = true
 	# Petite fenêtre : le minimum suit l'échelle, sinon le terrain dessiné dépasse sa tuile (coupé à droite).
 	terrain.custom_minimum_size = Vector2(px(320), px(180)) if _compact() else Vector2(320, 180)
@@ -552,8 +552,8 @@ func _colonne_centre(grille: Control) -> void:
 	# Hauteur du terrain tenue (vérificateur du 24/11 : 63 % de sa tuile en 2560, pastilles de 3,4 px en 1920) : en 1920 il
 	# faut ≈ 208 px pour des pastilles de 4 px et un terrain qui remplit 80 % de sa tuile.
 	# Petite fenêtre : sans le plancher de 150 px (la hauteur de l'écran ne le permet pas, le terrain s'étire quand même).
-	# Le dernier fait écrit en entier (25/12/2026) : ses lignes prennent la marge au-dessus et au-dessous du terrain, dont la
-	# taille est tenue par la largeur.
+	# Le dernier fait écrit en entier (25/12/2026) : ses lignes prennent ≈ 20 px de hauteur au terrain en 1920 ; les pastilles
+	# gardent leur taille d'avant (≥ 4 px) par `taille_pastilles` (1,25 au lieu de 1,15).
 	scene.custom_minimum_size = Vector2(px(420), px(210) if _compact() else maxi(150, px(250)))
 	cadre_terrain.add_child(_bande_momentum())
 	temps_forts = S.G.h(px(8))
