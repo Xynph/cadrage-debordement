@@ -4,6 +4,7 @@ extends RefCounted
 ## « Nouvelle recherche ». Données : clubLife.rechercheCiblee (moteur) ; commandes scout_mission, recherche_ecarter,
 ## recherche_supprimer, observe_player.
 const C = preload("res://ui/immersive08/components.gd")
+const Esp = preload("res://ui/espacements.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const Charte = preload("res://ui/charte.gd")
 const Ferme = preload("res://ui/ferme.gd")
