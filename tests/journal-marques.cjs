@@ -62,6 +62,7 @@ const ANCIEN = [
   ["nativeAncienBlessuresReelles", "replay.blessuresReelles!==true"],
   ["nativeAncienPlaintesSuivantes", "replay.plaintesSuivantes!==true"],
   ["nativeAncienRenvoi", "replay.renvoiManager!==true"],
+  ["nativeAncienAvisMiSaison", "replay.avisMiSaison!==true&&replay.c!=='set_tactics'"],
   ["nativeAncienPreContratQuitte", "replay.preContratQuitte!==true"],
   ["nativeAncienPreContratHerite", "replay.preContratHerite!==true"],
   ["nativeAncienNomsBlessures", "replay.nomsBlessures!==true"],

@@ -15,6 +15,10 @@
     "protection": 10,
     "rappel": 8
   },
+  "miSaison": {
+    "_doc": "Avertissement de la mi-saison (décision de Léo, 25/12/2026) : places de retard sur l'objectif à partir desquelles le conseil écrit, même si la confiance tient.",
+    "placesRetard": 3
+  },
   "matchsRestantsMin": 3,
   "constats": {
     "_doc": "Phrase {constat} des lettres : retard, le club est derrière la place demandée ; tenu, il est à sa place ou mieux et la confiance baisse pour une autre raison.",

@@ -7,6 +7,9 @@
 //    la confiance affichée (jauge-conseil.cjs). Entre deux étapes, il faut au moins un nouveau bilan de direction.
 //  - Une baisse depuis le dernier bilan (caisse dans le rouge, semaine sans match) ne déclenche rien : il juge ce bilan (23/12/2026).
 //  - Objectif de classement tenu : avertissement possible, mais ni ultimatum ni renvoi (22/12/2026).
+//  - À la mi-saison du championnat du club (moitié de ses matchs joués), trois places de retard ou plus sur l'objectif : une lettre
+//    d'avertissement, même si la confiance tient (décision de Léo, 25/12/2026). Elle ne touche ni l'étape, ni la date de la dernière
+//    lettre, ni la confiance : aucun ultimatum ni renvoi n'en dépend. Rien si un avertissement ou un ultimatum court déjà.
 //  - Rien pendant les premières semaines dans un poste, avant le premier bilan de la saison, ni quand il reste trop peu de matchs
 //    de championnat à jouer (donc rien après la dernière journée).
 //  - Renvoyé, le manager est sans club : S.national.role.club passe à false, l'état du sélectionneur seul (sans sélection :
@@ -162,6 +165,17 @@ function factory(){
   if(st.etape==='ultimatum'){if(w>=st.ultimatum.echeance)renvoyer(s,st,'ultimatum');return;}
   if(t<Q.ultimatum&&!st.ultimatumSaison&&restants(s,s.club,w+R().delais.ultimatum)>=R().matchsRestantsMin)ultimer(s,st);
  }
+ // Première réunion après la moitié des matchs de championnat du club, quel que soit le format : une seule semaine par saison.
+ const miSaison=s=>{const w=semaine(s),moitie=restants(s,s.club,0)/2;return moitie>0&&restants(s,s.club,w)<=moitie&&restants(s,s.club,w-1)>moitie;};
+ function avisMiSaison(s,st){
+  if(globalThis.nativeAncienAvisMiSaison===true||sansClub(s)||st.etape!=='serein'||!miSaison(s)||!siege(s,st))return;
+  // Averti il y a peu, puis confiance revenue : la lettre a déjà dit la place et l'objectif.
+  if(st.lettre!==null&&semaine(s)-st.lettre<R().delais.rappel)return;
+  const o=vise(s),r=rang(s,s.club);
+  if(!o||r<1||r-o.target<R().miSaison.placesRetard)return;
+  const f=faits(s);
+  ecrire(s,'renvoi_mi_saison',s.club,{club:f.club,classement:f.classement,objectif:f.objectif,retard:pluriel(r-o.target,'place')});
+ }
  // Sans club : chaque lundi, un club peut écrire.
  function marche(s,st){
   const P=R().postes,w=semaine(s);
@@ -194,7 +208,7 @@ function factory(){
   if(st.club!==s.club){const n=nouveau(s,st);n.semaine=cle(s);s.renvoi=n;return 1;}
   if(st.saison!==s.season){st.saison=s.season;st.lettre=null;st.ultimatumSaison=false;st.offres=[];calmer(st);}
   st.semaine=cle(s);
-  if(!st.detente)reunion(s,st);
+  if(!st.detente){reunion(s,st);avisMiSaison(s,st);}
   return 1;
  }
 
