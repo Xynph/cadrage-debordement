@@ -98,8 +98,8 @@ static func deroulante(parent: Node, zone: Rect2, id: String, valeurs: Array, ch
 	o.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(27)))
 	for etat: String in ["normal", "hover", "pressed", "disabled"]:
 		var boite := C.box(Charte.PANNEAU_2 if etat == "normal" else Charte.PANNEAU_3, Charte.FILET, 14, 0)
-		boite.content_margin_left = C.px(18)
-		boite.content_margin_right = C.px(18)
+		boite.content_margin_left = C.px(16)
+		boite.content_margin_right = C.px(16)
 		o.add_theme_stylebox_override(etat, boite)
 	var focus := C.box(Color.TRANSPARENT, Charte.IVOIRE, 14, 0)
 	focus.set_border_width_all(2)

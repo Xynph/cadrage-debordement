@@ -152,10 +152,10 @@ func _ouvrir_fenetre(titre: String, filtres: Dictionary, teinte: Color, focus: S
 	panneau.add_theme_stylebox_override("panel", C.box(Charte.PANNEAU, teinte, Charte.RAYON_CARTE, 18))
 	centre.add_child(panneau)
 	var boite := VBoxContainer.new()
-	boite.add_theme_constant_override("separation", 14)
+	boite.add_theme_constant_override("separation", 12)
 	panneau.add_child(boite)
 	var tete := HBoxContainer.new()
-	tete.add_theme_constant_override("separation", 14)
+	tete.add_theme_constant_override("separation", 12)
 	boite.add_child(tete)
 	var titre_label := _label(titre, 30, teinte)
 	titre_label.name = "ContractWindowTitle"
@@ -190,7 +190,7 @@ func _ouvrir_fenetre(titre: String, filtres: Dictionary, teinte: Color, focus: S
 
 func _tuile_joueur(joueur: Dictionary, teinte: Color) -> Button:
 	var ligne := HBoxContainer.new()
-	ligne.add_theme_constant_override("separation", 10)
+	ligne.add_theme_constant_override("separation", 8)
 	var portrait: Control = G.portrait(int(joueur.get("portraitIndex", 0)), 60, joueur)
 	portrait.custom_minimum_size = Vector2(60, 60)
 	ligne.add_child(portrait)

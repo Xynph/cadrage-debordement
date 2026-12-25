@@ -231,7 +231,7 @@ func _dessiner_joueurs() -> void:
 	var haut := bas - Y_ZONE
 	var panneau := D.rect(_gauche, Rect2(0, Y_ZONE, LARGEUR_GAUCHE, haut), Charte.PANNEAU, Charte.RAYON_PANNEAU)
 	panneau.name = "PretsListe"
-	D.text(panneau, 20, 52, "À PRÊTER", 32, Charte.IVOIRE, 800, 170)
+	D.text(panneau, 24, 52, "À PRÊTER", 32, Charte.IVOIRE, 800, 170)
 	var pretables: int = (feuille.get("joueurs", []) as Array).filter(func(p: Dictionary) -> bool: return bool(p.get("ok", false))).size()
 	R.pastille(panneau, 20 + R.largeur("À PRÊTER", 32, 800) + 12, 49, str(pretables), Color("4fd1c5"), "", "PretsNombre", 19)
 	var tous := bool(state.get("pret_tous", false))
@@ -246,7 +246,7 @@ func _dessiner_joueurs() -> void:
 	for p: Dictionary in liste.slice(page * par_page, (page + 1) * par_page):
 		_rangee_joueur(panneau, p, y, str(p.id) == str(choisi.get("id", "")))
 		y += HAUT_RANGEE_JOUEUR
-	if liste.is_empty(): D.text(panneau, 20, Y_LISTE + 50, "Aucun joueur", 24, C.MUTED, 600, 300).name = "PretsVide"
+	if liste.is_empty(): D.text(panneau, 24, Y_LISTE + 50, "Aucun joueur", 24, C.MUTED, 600, 300).name = "PretsVide"
 	_pages(panneau, LARGEUR_GAUCHE / 2.0, haut - 52, page, pages, "pret_page_g", "PretsListePage")
 
 func _rangee_joueur(panneau: Control, p: Dictionary, y: float, choisi: bool) -> void:

@@ -208,7 +208,7 @@ static func _carte_conseil(_vue, _toile: Control, parent: Control, ctx: Dictiona
 	var r := recruteur(ctx.app)
 	var cadre := D.rect(parent, Rect2(largeur - 580, 0, 580, 150), Charte.PANNEAU_2, Charte.RAYON_CARTE)
 	cadre.name = "OffreGuideeCarte"
-	_visage(cadre, Rect2(18, 18, 64, 64), r)
+	_visage(cadre, Rect2(16, 16, 64, 64), r)
 	_grand(cadre, 98, 48, str(r.get("name", "Recruteur")).to_upper(), 24, Charte.IVOIRE, 400)
 	_etiquette(cadre, 98, 74, str(r.get("roleLabel", "Recruteur")), Pieces.ORANGE, 400)
 	if not r.is_empty():
@@ -217,7 +217,7 @@ static func _carte_conseil(_vue, _toile: Control, parent: Control, ctx: Dictiona
 		Pieces.rendre_cliquable(cadre.get_node("OffreGuideeVisage"), Vector2(64, 64), func(): app.navigation_controller.open_entity({"kind": "staff", "id": id}), "OffreGuideeRecruteurLien", "Recruteur", "", Charte.RAYON_PILULE)
 	var texte := "Sa suggestion · %s · %d saison%s" % [G.salary(cs.ouverture), int(cs.duree), "s" if int(cs.duree) > 1 else ""]
 	if str(cs.clause) != "sans": texte += " · clause " + str(NOMS[cs.clause]).to_lower()
-	var bouton := Kit.bouton_ivoire(cadre, Rect2(18, 94, 544, 44), texte, func(): suggestion(ctx, cs), "OffreGuideeSuggestion")
+	var bouton := Kit.bouton_ivoire(cadre, Rect2(16, 94, 548, 44), texte, func(): suggestion(ctx, cs), "OffreGuideeSuggestion")
 	bouton.disabled = not ctx.salary.editable
 
 ## Zone d'accord (ouverture → demande) et drapeau d'ouverture sur la règle ; un clic applique l'ouverture.

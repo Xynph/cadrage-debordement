@@ -103,7 +103,7 @@ static func _contexte(app: Control, cadre: Control, zone: Rect2, d: Dictionary, 
 	var centre := (pas - 70.0) / 2.0
 	for i in rangees.size():
 		var y := 6.0 + i * pas
-		if i > 0: D.line(fond, Vector2(20, y), Vector2(zone.size.x - 20, y), Charte.FILET)
+		if i > 0: D.line(fond, Vector2(24, y), Vector2(zone.size.x - 24, y), Charte.FILET)
 		var icone := C.icon(rangees[i][0], 22, Charte.IVOIRE_3)
 		fond.add_child(icone)
 		D.place(icone, Rect2(24, y + centre + 24, 22, 22))

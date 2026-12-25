@@ -96,8 +96,8 @@ static func open(app: Control, player: Dictionary, recruiting: bool, answer: Str
 	var fond := C.box(C.PANEL, Color.TRANSPARENT, 24, 0)
 	fond.content_margin_left = Nego.MARGE_X / 2.0
 	fond.content_margin_right = Nego.MARGE_X / 2.0
-	fond.content_margin_top = 30
-	fond.content_margin_bottom = 30
+	fond.content_margin_top = 32
+	fond.content_margin_bottom = 32
 	dialog.add_theme_stylebox_override("panel", fond)
 	dialog.title = "Offre à " + str(player.name)
 	dialog.dialog_text = ""

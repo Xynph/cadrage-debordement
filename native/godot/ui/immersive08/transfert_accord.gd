@@ -83,7 +83,7 @@ static func construire(app: Control, cadre: Control, titre: Label, courant: Dict
 	fond.set_meta("libre", libre)
 	for i in rangees.size():
 		var y: float = haut.call(i)
-		if i > 0: D.line(fond, Vector2(20, 6.0 + i * pas), Vector2(corps.size.x - 20, 6.0 + i * pas), Charte.FILET)
+		if i > 0: D.line(fond, Vector2(24, 6.0 + i * pas), Vector2(corps.size.x - 24, 6.0 + i * pas), Charte.FILET)
 		var icone := C.icon(str(rangees[i][0]), 22, Charte.IVOIRE_3)
 		fond.add_child(icone)
 		D.place(icone, Rect2(24, y + 24, 22, 22))
@@ -167,7 +167,7 @@ static func _joker(app: Control, cadre: Control, a: Dictionary, accord: Dictiona
 	var haut := func(i: int) -> float: return 6.0 + i * pas + (pas - LIGNE) / 2.0
 	for i in rangees.size():
 		var y: float = haut.call(i)
-		if i > 0: D.line(fond, Vector2(20, 6.0 + i * pas), Vector2(zone.size.x - 20, 6.0 + i * pas), Charte.FILET)
+		if i > 0: D.line(fond, Vector2(24, 6.0 + i * pas), Vector2(zone.size.x - 24, 6.0 + i * pas), Charte.FILET)
 		var icone := C.icon(str(rangees[i][0]), 22, Charte.IVOIRE_3)
 		fond.add_child(icone)
 		D.place(icone, Rect2(24, y + 24, 22, 22))

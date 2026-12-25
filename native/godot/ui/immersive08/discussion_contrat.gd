@@ -183,7 +183,7 @@ static func _agent(app: Control, cadre: Control, parent: Control, zone: Rect2, a
 ## `liste` : [{cle, mot, icone, couleur}] ; `appel(cle)` choisit le sujet. Propositions n / max à droite (meta n, max).
 ## Nœuds : `Transfert_contrat_sujet_<cle>` (meta choisi) et son bouton `…Lien`, `Transfert_contrat_propositions`.
 static func sujets(parent: Control, y: float, W: float, liste: Array, choisi: String, appel: Callable, prop: Dictionary, etape: Dictionary = {}) -> void:
-	if not liste.is_empty(): T.legende(parent, 28, y + 31, "Sujets", 110)
+	if not liste.is_empty(): T.legende(parent, 24, y + 31, "Sujets", 110)
 	var x := 124.0
 	for s: Dictionary in liste:
 		var mot := str(s.mot)

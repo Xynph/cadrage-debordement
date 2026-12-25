@@ -96,12 +96,12 @@ static func _market_rows(app:Control,list:VBoxContainer,count:Label) -> void:
 	var grid:=GridContainer.new()
 	grid.columns=2
 	grid.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	grid.add_theme_constant_override("h_separation",10)
-	grid.add_theme_constant_override("v_separation",10)
+	grid.add_theme_constant_override("h_separation",8)
+	grid.add_theme_constant_override("v_separation",8)
 	list.add_child(grid)
 	for p in players.slice(bounds.x,bounds.y):
 		var card:=G.panel(grid)
-		card.add_theme_constant_override("separation",7)
+		card.add_theme_constant_override("separation",6)
 		G.person(card, p, p.name, p.pos.to_upper(), 40)
 		var summary:=G.h(10)
 		card.add_child(summary)

@@ -143,15 +143,15 @@ static func _pilule_action(parent: Control, zone: Rect2, texte: String, icone: S
 	b.add_theme_color_override("font_disabled_color", Color(couleur, .6))
 	b.icon = C.icon_texture(icone, Charte.ENCRE)
 	b.add_theme_constant_override("icon_max_width", C.px(22))
-	b.add_theme_constant_override("h_separation", C.px(10))
+	b.add_theme_constant_override("h_separation", C.px(8))
 	b.add_theme_color_override("icon_disabled_color", Color(1, 1, 1, .45))
 	var fond := couleur
 	for etat in ["normal", "hover", "pressed", "disabled", "focus"]:
 		var st := StyleBoxFlat.new()
 		st.set_corner_radius_all(999)
 		st.anti_aliasing = true
-		st.content_margin_left = C.px(18)
-		st.content_margin_right = C.px(18)
+		st.content_margin_left = C.px(16)
+		st.content_margin_right = C.px(16)
 		st.bg_color = fond.lerp(Charte.IVOIRE, .12) if etat in ["hover", "pressed"] else Charte.PANNEAU_3.lerp(couleur, .16) if etat == "disabled" else fond
 		if etat == "focus":
 			st.bg_color = Color.TRANSPARENT

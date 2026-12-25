@@ -250,7 +250,7 @@ func _refresh() -> void:
 		if tab == 0 and str(state.get("position", "Tous")) != "Tous": caption = "Aucune piste pour ce poste"
 		Kit.texte(table_rows, 24, 40, caption, Charte.IVOIRE_2, WIDTH - 50, 20)
 		if tab == 0 and str(state.get("position", "Tous")) != "Tous":
-			var tout := _pastille(table_rows, 20, 60, "Tout le marché", "globe", "MarketShowAll", Charte.IVOIRE_2, func():
+			var tout := _pastille(table_rows, 24, 60, "Tout le marché", "globe", "MarketShowAll", Charte.IVOIRE_2, func():
 				state.immersive_tab = 1
 				state.position = "Tous"
 				state.position_libre = true

@@ -110,7 +110,7 @@ static func construire(app: Control, cadre: Control, titre: Label, courant: Dict
 	var rangees := [["shield", "Club acheteur"], ["money", "Offre"], ["rating", "Reviendra au budget"], ["people", "Effectif après"], ["heart", "Climat"], ["calendar", "Transferts"]]
 	for i in rangees.size():
 		var y := 6.0 + i * pas + centre
-		if i > 0: D.line(fond, Vector2(20, y - centre), Vector2(corps.size.x - 20, y - centre), Charte.FILET)
+		if i > 0: D.line(fond, Vector2(24, y - centre), Vector2(corps.size.x - 24, y - centre), Charte.FILET)
 		var icone := C.icon(str(rangees[i][0]), 22, Charte.IVOIRE_3)
 		fond.add_child(icone)
 		D.place(icone, Rect2(24, y + 22, 22, 22))
@@ -343,7 +343,7 @@ static func _actions(app: Control, cadre: Control, zone: Rect2, offre: Dictionar
 		T.envoyer(app, "sale_answer", {"offerId": offre_id, "action": "decline"}))
 	for style_etat in ["normal", "hover", "pressed"]:
 		var style := C.box(Color(Pieces.ROUGE, .10) if style_etat != "normal" else Color.TRANSPARENT, Pieces.ROUGE, Charte.RAYON_PILULE, 18)
-		style.content_margin_top = C.px(7)
-		style.content_margin_bottom = C.px(7)
+		style.content_margin_top = C.px(6)
+		style.content_margin_bottom = C.px(6)
 		refuser.add_theme_stylebox_override(style_etat, Charte.sans_ombre(style))
 	for cle in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: refuser.add_theme_color_override(cle, Pieces.ROUGE)

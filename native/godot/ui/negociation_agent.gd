@@ -598,7 +598,7 @@ static func _bulle_fil(parent: Node, x: float, y: float, largeur_max: float, h: 
 	var fond: Color = K.agent_bulle if couleur == Charte.IVOIRE else K.agent_bulle.lerp(couleur, .22)
 	var bulle := D.rect(parent, Rect2(x + v + 14, y, w, h), fond, Charte.RAYON_CARTE)
 	bulle.name = id
-	var t := D.text(bulle, 18, h / 2.0 + ft * .36, texte, ft, couleur if couleur != Charte.IVOIRE else Charte.IVOIRE, 600, w - 30 if tendance.is_empty() else w - 36 - triangle, HORIZONTAL_ALIGNMENT_LEFT, true)
+	var t := D.text(bulle, 16, h / 2.0 + ft * .36, texte, ft, couleur if couleur != Charte.IVOIRE else Charte.IVOIRE, 600, w - 30 if tendance.is_empty() else w - 32 - triangle, HORIZONTAL_ALIGNMENT_LEFT, true)
 	t.name = id + "Texte"
 	if not tendance.is_empty():
 		var fleche := Polygon2D.new()
@@ -933,26 +933,26 @@ static func _budgets(toile: Control, parent: Control, d: Dictionary, zone: Rect2
 	var clos := bool(d.get("signe", false)) or bool(d.get("retrait", false))
 	# À l'an, le total est plus long : un peu plus petit pour garder le libellé entier en 1280×720.
 	var corps := _ft(26 if Salary.period == "annual" else 30)
-	_titre(masse, 22, 40, LF.intitule("salaires_joueurs") if clos else LF.intitule("salaires_apres"), Charte.IVOIRE_2, _ft(15), w - 50 - Kit.largeur(LF.montant_somme(d.apres), corps))
-	_gros(masse, w - 22, 44, LF.montant_somme(d.apres), Charte.IVOIRE, corps, 220, HORIZONTAL_ALIGNMENT_RIGHT).name = "NegoMasseApres"
+	_titre(masse, 24, 40, LF.intitule("salaires_joueurs") if clos else LF.intitule("salaires_apres"), Charte.IVOIRE_2, _ft(15), w - 50 - Kit.largeur(LF.montant_somme(d.apres), corps))
+	_gros(masse, w - 24, 44, LF.montant_somme(d.apres), Charte.IVOIRE, corps, 220, HORIZONTAL_ALIGNMENT_RIGHT).name = "NegoMasseApres"
 	var total := maxf(maxf(float(d.apres), float(d.masse)) * 1.08, repere * 1.04)
-	_barre(masse, Rect2(22, 62, w - 44, 14), [[d.masse, Pieces.BLEU], [maxi(0, ajout), Pieces.VIOLET]], total, repere)
+	_barre(masse, Rect2(24, 62, w - 48, 14), [[d.masse, Pieces.BLEU], [maxi(0, ajout), Pieces.VIOLET]], total, repere)
 	# Signé ou rompu : rien à ajouter (le modèle compte déjà le contrat signé).
 	if not bool(d.get("signe", false)) and not bool(d.get("retrait", false)):
-		_tag(masse, 22, hm - 48, 32, "Ce contrat " + ("+" if ajout >= 0 else "−") + Salary.exact_amount(absi(ajout)), Pieces.VIOLET if ajout > 0 else Pieces.VERT, "", "NegoMasseAjout", 14)
-	if plafond > 0: D.text(masse, w - 22, hm - 24, "plafond " + LF.montant_ligue(plafond) + ("" if Salary.period == "annual" else " " + LF.unite("plafond")), _ft(15), Charte.IVOIRE_2, 700, 240, HORIZONTAL_ALIGNMENT_RIGHT)
+		_tag(masse, 24, hm - 48, 32, "Ce contrat " + ("+" if ajout >= 0 else "−") + Salary.exact_amount(absi(ajout)), Pieces.VIOLET if ajout > 0 else Pieces.VERT, "", "NegoMasseAjout", 14)
+	if plafond > 0: D.text(masse, w - 24, hm - 24, "plafond " + LF.montant_ligue(plafond) + ("" if Salary.period == "annual" else " " + LF.unite("plafond")), _ft(15), Charte.IVOIRE_2, 700, 240, HORIZONTAL_ALIGNMENT_RIGHT)
 	Pieces.rendre_cliquable(masse, Vector2(w, hm), func(): _fenetre_masse(toile, d), "NegoMasseLien", LF.libelle("salaires_joueurs"), "", Charte.RAYON_PANNEAU)
 	var tresor := D.rect(parent, Rect2(zone.position.x, zone.position.y + hm + 16, w, hm), K.fond_2, Charte.RAYON_PANNEAU, K.trait)
 	tresor.name = "NegoTransferts"
 	var fee := 0 if bool(d.get("prime_payee", false)) else maxi(0, int(d.fee))
 	var cash := float(d.cash) if (d.cash is int or d.cash is float) else 0.0
-	_titre(tresor, 22, 40, LF.libelle("tresorerie") if bool(d.get("prime_payee", false)) else LF.libelle("tresorerie_apres"), Charte.IVOIRE_2, _ft(15), w - 220)
-	_gros(tresor, w - 22, 44, G.euros(cash - fee), Pieces.VERT if cash >= fee else Pieces.ROUGE, _ft(30), 260, HORIZONTAL_ALIGNMENT_RIGHT).name = "NegoTresorerieApres"
-	_barre(tresor, Rect2(22, 62, w - 44, 14), [[maxf(0, cash - fee), Pieces.VERT], [fee, Offre.COULEUR_PRIME]], maxf(1.0, cash))
+	_titre(tresor, 24, 40, LF.libelle("tresorerie") if bool(d.get("prime_payee", false)) else LF.libelle("tresorerie_apres"), Charte.IVOIRE_2, _ft(15), w - 220)
+	_gros(tresor, w - 24, 44, G.euros(cash - fee), Pieces.VERT if cash >= fee else Pieces.ROUGE, _ft(30), 260, HORIZONTAL_ALIGNMENT_RIGHT).name = "NegoTresorerieApres"
+	_barre(tresor, Rect2(24, 62, w - 48, 14), [[maxf(0, cash - fee), Pieces.VERT], [fee, Offre.COULEUR_PRIME]], maxf(1.0, cash))
 	# Signé : la trésorerie du modèle a déjà payé la prime ; rompu : aucune prime ne sera payée.
 	if not bool(d.get("prime_payee", false)):
-		_tag(tresor, 22, hm - 48, 32, "Prime −" + G.euros(fee), Offre.COULEUR_PRIME, "", "NegoTresoreriePrime", 14)
-		D.text(tresor, w - 22, hm - 24, "avant " + G.euros(cash), _ft(15), Charte.IVOIRE_2, 700, 260, HORIZONTAL_ALIGNMENT_RIGHT)
+		_tag(tresor, 24, hm - 48, 32, "Prime −" + G.euros(fee), Offre.COULEUR_PRIME, "", "NegoTresoreriePrime", 14)
+		D.text(tresor, w - 24, hm - 24, "avant " + G.euros(cash), _ft(15), Charte.IVOIRE_2, 700, 260, HORIZONTAL_ALIGNMENT_RIGHT)
 	Pieces.rendre_cliquable(tresor, Vector2(w, hm), func(): Offre._fenetre_budget(toile, d), "NegoTransfertsLien", LF.libelle("tresorerie"), "", Charte.RAYON_PANNEAU)
 
 static func _barre(parent: Node, zone: Rect2, parts: Array, total: float, repere: float = -1.0) -> void:
@@ -1054,7 +1054,7 @@ static func ouvrir_disponibilite(page: Control, app: Control, joueur: Dictionary
 		_avatar_agent(contenu, 28, 84, 64)
 		_titre(contenu, 108, 108, "Agent de " + str(joueur.get("name", "")), Pieces.BLEU, 18, 600)
 	else:
-		AgentJoueur.poser_portrait(contenu, Rect2(28, 84, 64, 64), ag, "NegoAgentAvatar", Pieces.BLEU)
+		AgentJoueur.poser_portrait(contenu, Rect2(24, 84, 64, 64), ag, "NegoAgentAvatar", Pieces.BLEU)
 		AgentJoueur.lien_nom(app, page, contenu, Rect2(108, 76, 600, 40), ag, 20, "NegoDispoAgentNom", Pieces.BLEU, str(joueur.get("id", "")))
 	_bulle(contenu, 108, 122, 760, str(phrase[0]), phrase[1], true, "NegoDispoPhrase")
 	if vue == "clubs":
@@ -1072,7 +1072,7 @@ static func ouvrir_disponibilite(page: Control, app: Control, joueur: Dictionary
 		var actif := bool(l[4])
 		var motif := str(l[5])
 		var couleur: Color = l[3] if motif.is_empty() else Charte.IVOIRE_3
-		var ligne := D.rect(contenu, Rect2(28, y, 844, 74), Charte.SELECTION if actif else Charte.PANNEAU_2, Charte.RAYON_PETIT, couleur if actif else Color.TRANSPARENT)
+		var ligne := D.rect(contenu, Rect2(24, y, 852, 74), Charte.SELECTION if actif else Charte.PANNEAU_2, Charte.RAYON_PETIT, couleur if actif else Color.TRANSPARENT)
 		ligne.name = "NegoDispoChoix_" + cle
 		D.rect(ligne, Rect2(0, 0, 6, 74), couleur, 3)
 		_icone(ligne, Rect2(24, 20, 34, 34), str(l[2]), couleur)

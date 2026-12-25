@@ -177,7 +177,7 @@ func _cellule_echeance(player: Dictionary) -> Control:
 		fond.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		fond.add_theme_stylebox_override("panel", Charte.style_pilule(Charte.PANNEAU.lerp(couleur, 0.22), Color.TRANSPARENT, 10, 2))
 		var interieur := HBoxContainer.new()
-		interieur.add_theme_constant_override("separation", 5)
+		interieur.add_theme_constant_override("separation", 4)
 		fond.add_child(interieur)
 		interieur.add_child(C.icon("hourglass", 16, couleur))
 		var txt := _label(G.contract_year(horizon(player)) + " · " + duree_texte(mois), 16, couleur)

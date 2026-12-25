@@ -50,7 +50,7 @@ func _pastille_observation(row: Control, observation: Array) -> void:
 	image.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	pilule.add_child(image)
 	D.place(image, Rect2(8, 4, 16, 16))
-	var mot := D.text(pilule, 30, 18, texte, 16, observation[2], 700, largeur - 34)
+	var mot := D.text(pilule, 24, 18, texte, 16, observation[2], 700, largeur - 34)
 	mot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 func _row(item: Dictionary, index: int, selected: bool) -> void:

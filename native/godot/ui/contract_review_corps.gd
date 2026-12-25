@@ -5,7 +5,7 @@ const LF = preload("res://ui/libelles_finance.gd")
 
 func _build() -> void:
 	name = "ContractReview"
-	add_theme_constant_override("separation", 10)
+	add_theme_constant_override("separation", 8)
 	if not app.management_ui.roster.has("contract_review"):
 		app.management_ui.roster.contract_review = {"season":0,"status":"Tous","precision":"Toutes","position":"Tous","search":"","scroll":0,"focus":""}
 	state = app.management_ui.roster.contract_review
@@ -18,7 +18,7 @@ func _build() -> void:
 	if delegation is Dictionary and delegation.has("contracts"):
 		_delegation_staff(delegation)
 	var top := HBoxContainer.new()
-	top.add_theme_constant_override("separation", 10)
+	top.add_theme_constant_override("separation", 8)
 	add_child(top)
 	var squad: Array = app.model.get("squad", [])
 	var known_wage := 0.0
@@ -387,7 +387,7 @@ func _haut(top: HBoxContainer, known_wage: float, wage_note: String = "") -> voi
 		var nombre := int(n.tranches.get(id, 0))
 		var choisi := str(state.tranche) == id
 		var ligne := HBoxContainer.new()
-		ligne.add_theme_constant_override("separation", 14)
+		ligne.add_theme_constant_override("separation", 12)
 		var rond := C.icon("hourglass", 34, couleur if nombre > 0 else Charte.GRIS_VERT)
 		rond.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		ligne.add_child(rond)
@@ -407,7 +407,7 @@ func _haut(top: HBoxContainer, known_wage: float, wage_note: String = "") -> voi
 		tuile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		top.add_child(tuile)
 	var ligne_m := HBoxContainer.new()
-	ligne_m.add_theme_constant_override("separation", 14)
+	ligne_m.add_theme_constant_override("separation", 12)
 	ligne_m.add_child(C.icon("money", 34, BLEU))
 	var tm := VBoxContainer.new()
 	tm.add_theme_constant_override("separation", 0)

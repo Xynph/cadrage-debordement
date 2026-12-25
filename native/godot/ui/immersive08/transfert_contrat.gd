@@ -479,7 +479,7 @@ static func _carte_salaire(app: Control, barre: Control, zone: Rect2, d: Diction
 	var reprise := clampi(montant_case({"salaire": int((paliers.back() as Dictionary).get("salaire", 0))}, voulue, true), int(bs.min), int(bs.max))
 	var mot_d := "Demande " + Salary.exact_amount(reprise)
 	var ld := Kit.largeur(mot_d, 19) + 64.0
-	var pd := Dc.choix(carte, Rect2(20, y, ld, 40), mot_d, K.demande, int(c.salaire) == reprise, "Transfert_contrat_demande_colonne", _regler(c, "salaire", reprise, redessiner), true, "", "arrow", 19)
+	var pd := Dc.choix(carte, Rect2(24, y, ld, 40), mot_d, K.demande, int(c.salaire) == reprise, "Transfert_contrat_demande_colonne", _regler(c, "salaire", reprise, redessiner), true, "", "arrow", 19)
 	pd.set_meta("salaire", reprise)
 	var cible := float(voulue.get("salaire", 0)) * .88
 	var meilleur: Dictionary = paliers[0]
@@ -614,7 +614,7 @@ static func _recap(app: Control, cadre: Control, a: Dictionary, d: Dictionary, f
 	var l_statut := Dc.etiquette(R, W - 20, 22, mot, teinte, "Transfert_contrat_statut")
 	D.text(R, 92, 44, "Offre de contrat" if joker.is_empty() else "Joker médical", 16, K.surtitre, 800, W - 120 - l_statut)
 	D.text(R, 92, 78, str(nous.get("name", "")).to_upper(), 24, K.texte, 800, W - 112)
-	D.line(R, Vector2(20, 100), Vector2(W - 20, 100), K.trait)
+	D.line(R, Vector2(24, 100), Vector2(W - 24, 100), K.trait)
 	# Lignes : choix en cours (discussion ouverte), sinon notre dernière proposition (salaire, durée).
 	var lignes: Array = []
 	var Role: Script = load("res://ui/role_contrat.gd")

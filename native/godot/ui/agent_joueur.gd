@@ -219,7 +219,7 @@ static func clients(app: Control, parent: Control, zone: Rect2, a: Dictionary, f
 			if avant_clic.is_valid(): avant_clic.call()
 			ouvrir_client(app, client))
 		var l := zone.size.x
-		D.text(ligne, 18, LIGNE_H * .5 + 5, str(c[2]), 16, Charte.IVOIRE_2, 600, l * .26, HORIZONTAL_ALIGNMENT_LEFT, true)
+		D.text(ligne, 16, LIGNE_H * .5 + 5, str(c[2]), 16, Charte.IVOIRE_2, 600, l * .26, HORIZONTAL_ALIGNMENT_LEFT, true)
 		D.text(ligne, 18 + l * .27, LIGNE_H * .5 + 6, Kit.casse(str(c[1])), 19, Charte.IVOIRE, 700, l * .36, HORIZONTAL_ALIGNMENT_LEFT, true)
 		D.text(ligne, 18 + l * .64, LIGNE_H * .5 + 6, "%s ans" % G.n(c[3]), 17, Charte.IVOIRE_2, 600, l * .1)
 		var ou := _ou(client)

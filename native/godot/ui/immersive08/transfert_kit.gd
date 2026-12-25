@@ -561,7 +561,7 @@ static func bandeau_rival(app: Control, cadre: Control, zone: Rect2, a: Dictiona
 	ecusson_lien(app, fond, Rect2(28, 24, cote, cote), r.get("clubId"), nom_rival, "Transfert_%s_rival_ecusson" % page)
 	pastille(fond, 28 + cote + 20, 24 + (cote - 34) / 2.0, "RIVAL", Pieces.ORANGE, "warning", "Transfert_%s_rival_mot" % page)
 	var nom_l := minf(Kit.largeur(nom_rival, 26) + 16, gauche - 52.0)
-	var lien := Kit.lien(fond, Rect2(28, 24 + cote + 16, nom_l, 52), nom_rival, func(): ouvrir_club(app, r.get("clubId")), "Transfert_%s_rival_nom" % page, 26)
+	var lien := Kit.lien(fond, Rect2(24, 24 + cote + 16, nom_l, 52), nom_rival, func(): ouvrir_club(app, r.get("clubId")), "Transfert_%s_rival_nom" % page, 26)
 	lien.add_theme_color_override("font_color", Charte.IVOIRE)
 	var contrat := str(r.get("etape", "club")) == "contrat"
 	var montants: Dictionary = r.get("montants", {}) if r.get("montants") is Dictionary else {}
@@ -591,7 +591,7 @@ static func bandeau_rival(app: Control, cadre: Control, zone: Rect2, a: Dictiona
 			carte.modulate = Color(1, 1, 1, .72)
 			carte.tooltip_text = sans_mutations(str(bloque))
 			carte.mouse_filter = Control.MOUSE_FILTER_STOP
-			pastille(carte, 18, y_pastille, "Bloqué", Pieces.ROUGE, "lock", nom_carte + "_bloque", Callable(), sans_mutations(str(bloque)))
+			pastille(carte, 16, y_pastille, "Bloqué", Pieces.ROUGE, "lock", nom_carte + "_bloque", Callable(), sans_mutations(str(bloque)))
 	return fond
 
 ## Affaire perdue (le rival a pris le joueur) : état fermé à la façon de `_ferme`, écusson du rival et « Perdu ».
@@ -612,7 +612,7 @@ static func ferme_perdu(app: Control, cadre: Control, zone: Rect2, a: Dictionary
 	lien.add_theme_color_override("font_color", Charte.IVOIRE)
 	var etat := D.rect(fond, Rect2(x_nom, 24 + cote - 64, 220, 64), Charte.PANNEAU_3.lerp(Charte.PERTE, .18), Charte.RAYON_PILULE)
 	etat.name = "Transfert_%s_perdu_etat" % page
-	D.text(etat, 26, 47, "×", 34, Charte.PERTE, 800, 0)
+	D.text(etat, 24, 47, "×", 34, Charte.PERTE, 800, 0)
 	D.text(etat, 62, 46, "PERDU", 32, Charte.PERTE, 800, 150).name = etat.name + "Texte"
 	return fond
 
@@ -696,7 +696,7 @@ static func bandeau_budget(app: Control, cadre: Control, zone: Rect2, rallonge: 
 	var budget := Budget.data(app.model)
 	var icone := C.icon("money", 24, Charte.IVOIRE_2)
 	fond.add_child(icone)
-	D.place(icone, Rect2(20, 17, 24, 24))
+	D.place(icone, Rect2(24, 17, 24, 24))
 	legende(fond, 56, 37, LF.libelle("budget_transferts"), 300)
 	if budget.is_empty():
 		var caisse: Variant = app.model.get("finance", {}).get("cash")
@@ -836,16 +836,16 @@ static func fil(app: Control, cadre: Control, zone: Rect2, a: Dictionary, nom_cl
 	fond.name = "Transfert_commun_fil"
 	var echanges: Array = a.get("echanges", []) if a.get("echanges") is Array else []
 	fond.set_meta("echanges", echanges.size())
-	Kit.titre(fond, 22, 46, "Fil des échanges", 22, 340)
+	Kit.titre(fond, 24, 46, "Fil des échanges", 22, 340)
 	var compte := D.rect(fond, Rect2(zone.size.x - 70, 18, 48, 34), Charte.PANNEAU_3, Charte.RAYON_PILULE)
 	var nombre := D.text(compte, 24, 25, str(echanges.size()), 20, Charte.IVOIRE, 800, 48, HORIZONTAL_ALIGNMENT_CENTER)
 	nombre.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	D.line(fond, Vector2(18, 66), Vector2(zone.size.x - 18, 66), Charte.FILET)
+	D.line(fond, Vector2(16, 66), Vector2(zone.size.x - 16, 66), Charte.FILET)
 	var hauteur_ligne := 92.0
 	var visibles := maxi(1, int((zone.size.y - 90.0) / hauteur_ligne))
 	var debut := maxi(0, echanges.size() - visibles)
 	if echanges.is_empty():
-		pastille(fond, 22, 90, "Aucun échange", Charte.IVOIRE_3, "clock", "Transfert_commun_fil_vide")
+		pastille(fond, 24, 90, "Aucun échange", Charte.IVOIRE_3, "clock", "Transfert_commun_fil_vide")
 		return
 	var y := 80.0
 	if debut > 0: texte(fond, 64, 80, "+ %d plus tôt" % debut, Charte.IVOIRE_3, 16, 300).name = "Transfert_commun_fil_plus"
@@ -860,7 +860,7 @@ static func fil(app: Control, cadre: Control, zone: Rect2, a: Dictionary, nom_cl
 		if kind in ["accord", "signature"]: couleur = Pieces.VERT
 		if kind == "refus": couleur = Pieces.ROUGE
 		# Colonne du fil : trait et point.
-		var point := D.rect(fond, Rect2(30, y + 12, 14, 14), couleur, Charte.RAYON_PILULE)
+		var point := D.rect(fond, Rect2(24, y + 12, 14, 14), couleur, Charte.RAYON_PILULE)
 		point.name = "Transfert_commun_fil_point_%d" % i
 		if i < echanges.size() - 1: D.line(fond, Vector2(36, y + 28), Vector2(37.5, y + hauteur_ligne + 8), Charte.FILET, 1.5)
 		var annonce_rival := kind == "rival" and de != "nous"
@@ -935,7 +935,7 @@ static func carte_palier(parent: Control, zone: Rect2, mot_montant: String, id: 
 	carte.name = id + "_carte"
 	carte.set_meta("indemnite", indemnite)
 	carte.set_meta("accueil", accueil)
-	var somme := chiffre(carte, 22, 76, mot_montant, Charte.IVOIRE if not hors_budget else Charte.IVOIRE_3, 46, zone.size.x - 40)
+	var somme := chiffre(carte, 24, 76, mot_montant, Charte.IVOIRE if not hors_budget else Charte.IVOIRE_3, 46, zone.size.x - 40)
 	somme.name = id + "_montant"
 	if not sous_titre.is_empty(): texte(carte, 24, 104, sous_titre, Charte.IVOIRE_3, 17, zone.size.x - 44)
 	if not indemnite.is_empty(): pastille_indemnite(carte, 18, 118, indemnite, id + "_indemnite")
@@ -956,8 +956,8 @@ static func pied(app: Control, cadre: Control, etape: String, retour: Callable, 
 		rouge.accessibility_name = libelle_abandon
 		for etat in ["normal", "hover", "pressed"]:
 			var style := C.box(Color(Pieces.ROUGE, .10) if etat != "normal" else Color.TRANSPARENT, Pieces.ROUGE, Charte.RAYON_PILULE, 18)
-			style.content_margin_top = C.px(7)
-			style.content_margin_bottom = C.px(7)
+			style.content_margin_top = C.px(6)
+			style.content_margin_bottom = C.px(6)
 			rouge.add_theme_stylebox_override(etat, Charte.sans_ombre(style))
 		for cle in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: rouge.add_theme_color_override(cle, Pieces.ROUGE)
 	return gauche
@@ -969,8 +969,8 @@ static func action(cadre: Control, zone: Rect2, libelle: String, id: String, app
 	if principale:
 		for etat in ["normal", "hover", "pressed"]:
 			var style := C.box(Charte.PANNEAU_3 if etat == "normal" else Charte.SELECTION, Charte.IVOIRE, Charte.RAYON_PILULE, 18)
-			style.content_margin_top = C.px(7)
-			style.content_margin_bottom = C.px(7)
+			style.content_margin_top = C.px(6)
+			style.content_margin_bottom = C.px(6)
 			bouton.add_theme_stylebox_override(etat, Charte.sans_ombre(style))
 	return bouton
 
