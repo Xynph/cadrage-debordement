@@ -100,6 +100,28 @@ static func build_decision(app: Control, panel: Control, decision: Dictionary) -
 		staff.name = "RepriseDecisionStaff_" + key
 		line.add_child(staff)
 
+## Programme de pré-saison proposé par le staff (moteur : calendarPlanning.preSaison) : une carte par phase, celle du jour
+## cerclée, les phases passées estompées ; « Régler les semaines » ouvre le calendrier de l'entraînement.
+static func _phases(app: Control, panel: Control) -> void:
+	var plan: Variant = app.model.get("calendarPlanning", {}).get("preSaison")
+	if not plan is Dictionary or (plan.get("phases", []) as Array).is_empty(): return
+	panel.add_child(G.label("PROGRAMME DE PRÉ-SAISON", 13, G.GOLD, true))
+	var row := HFlowContainer.new()
+	row.name = "ReprisePhases"
+	row.add_theme_constant_override("h_separation", 8)
+	row.add_theme_constant_override("v_separation", 8)
+	panel.add_child(row)
+	for phase: Dictionary in plan.phases:
+		var etat := str(phase.get("etat", ""))
+		var card := G.card(row, app.accent if etat == "encours" else Color.TRANSPARENT)
+		card.name = "ReprisePhase_" + str(phase.get("id", ""))
+		card.add_child(G.label(str(phase.get("nom", "")), 15, G.INK, true))
+		card.add_child(G.label("%s – %s" % [day_text(str(phase.get("debut", "")), false), day_text(str(phase.get("fin", "")), false)], 13, G.MUTED))
+		if etat == "passee": card.modulate = Color(1, 1, 1, .6)
+	var regler := G.button("Régler les semaines", func(): load("res://ui/immersive08/shell.gd").open_training(app))
+	regler.name = "ReprisePhasesTraining"
+	row.add_child(regler)
+
 ## `onglet` : "date" (date de reprise, groupe, avance, bilan) ou "stage" (orientation du stage) ; les amicaux ont leur
 ## propre onglet (reprise_ecran.gd).
 static func build(app: Control, parent: Control, onglet: String = "date") -> void:
@@ -122,6 +144,7 @@ static func build(app: Control, parent: Control, onglet: String = "date") -> voi
 	head.add_child(G.metric("%d / %d" % [int(group.get("atReprise", 0)), int(group.get("total", 0))], "Joueurs à la reprise"))
 	if club.get("habitual") != null:
 		panel.add_child(G.wrap("Date habituelle du club : %s%s." % [day_text(str(club.habitual)), " (une semaine plus tard après la finale)" if bool(club.get("finalShift", false)) else ""], 14))
+	_phases(app, panel)
 	# Lundis proposés.
 	var options: Array = r.get("options", [])
 	if editable and not options.is_empty():

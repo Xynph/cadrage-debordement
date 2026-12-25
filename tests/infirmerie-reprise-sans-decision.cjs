@@ -19,7 +19,9 @@ const E = require('./helpers/effets-simules.cjs');
 const dossiers = [];
 after(() => { for (const d of dossiers) fs.rmSync(d, { recursive: true, force: true }); });
 const dossier = () => { const d = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'rl27-reprise-sans-decision-')); dossiers.push(d); return d; };
-const ouvrir = dataDir => M.ouvrir({ dataDir, testVm: true, hebdomadaire: true, partieJoueur: true, journal: true, deferredCommits: true, savePolicy: 'mois' });
+// `preSaison: false` : la première clôture part du 17 août ; avec le programme de pré-saison, elle joue aussi les semaines
+// d'été et le blessé est déjà passé par sa reprise (suivi vérifié par tests/programme-presaison.cjs).
+const ouvrir = dataDir => M.ouvrir({ dataDir, testVm: true, hebdomadaire: true, partieJoueur: true, preSaison: false, journal: true, deferredCommits: true, savePolicy: 'mois' });
 
 const lire = (jeu, code) => JSON.parse(jeu.bridge.vm.run('JSON.stringify(' + code + ')'));
 const medical = (jeu, id) => lire(jeu, `S.clubs[S.club].players.find(p=>p.id===${JSON.stringify(id)}).medicalV68??null`);

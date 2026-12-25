@@ -93,6 +93,8 @@
 // sans ce champ, rien n'est écrit, comme avant (même règle que "visagesClub").
 // "choixFormation":true (seulement sur la ligne new_career) : entraînement et centre de formation à vrais choix (S.choixFormation,
 // choix-formation.cjs, 22/12/2026) ; sans ce champ, règles d'avant.
+// "preSaison":true (seulement sur les lignes new_career et next_season) : programme de pré-saison dès la reprise du club, pour tous
+// les clubs (S.preSaison, programme-presaison.cjs, 25/12/2026) ; sans ce champ, aucune séance avant l'ouverture du calendrier.
 // "prixFidelisation":true (seulement sur la ligne new_career) : fidéliser un jeune convoité coûte selon ce qu'il pourra valoir
 // (S.prixFidelisation, choix-formation.json `fideliser.valeur`, 24/12/2026) ; sans ce champ, prix d'avant.
 // "consignesCapitaine":true (seulement sur la ligne new_career) : la carrière garde les consignes de match d'une rencontre à l'autre et
@@ -197,6 +199,8 @@
 // champ, les mieux notés du club occupent les premières places libres, relais compris.
 // "dilemmeSalaires":true : l'argent d'un dilemme de gestion compte en vraies semaines de salaires du club (dilemmes.cjs,
 // 25/12/2026) ; sans ce champ, montants d'avant, 19 fois trop forts.
+// "demiEnveloppe":true : « Couper en deux » (dilemme « Formation ou équipe première ») coûte moitié moins que les deux autres choix
+// (dilemmes.json, 25/12/2026) ; sans ce champ, même prix qu'eux.
 // "attributionMatch":true : un match créé nomme dans son journal le tireur de la transformation et le fautif (en-avant,
 // pénalité, ballon perdu), lus par le récit, la feuille et la note (dist/rugby.js, 22/12/2026) ; sans ce champ, attribution d'avant.
 // "perteNommee":true : seulement sur la ligne qui a créé le match du manager : ballon perdu sur une pénalité jouée vite ou un
@@ -205,7 +209,7 @@
 // sans ce champ, la carrière se rejoue sans avertissement ni demande de départ.
 // "niveauClassique":true : la commande joue au niveau Classique, quel que soit le niveau enregistré (choix de difficulté
 // retiré du jeu, 23/12/2026, worker.cjs) ; sans ce champ, le niveau choisi alors reste en vigueur.
-// Journal léger : `vRegion`, `niveauClassique`, `attributionMatch`, `vedettes`, `berceaux`, `enfantsPays`, `relaisSuspendu`, `doublonPostes`, `dilemmeSalaires`, `vedettesEcart`, `resteNote`, `blessuresLongues`, `blessuresReelles`, `nomsBlessures`, `enveloppeBudget`, `plafondRecit`, `plaintesSuivantes`, `prolongeTitulaires`, `primeLibreValeur`, `surcoutTitulaire`, `clubsGeresLibres`, `jaugeConseil`, `renvoiManager`, `avisMiSaison`, `courbeAge`, `formulationDepots`, `riviereCentre`, `prodigesSansContrat` et `semaineDoublon` sont absents des lignes set_tactics (aucun effet sur elles).
+// Journal léger : `vRegion`, `niveauClassique`, `attributionMatch`, `vedettes`, `berceaux`, `enfantsPays`, `relaisSuspendu`, `doublonPostes`, `dilemmeSalaires`, `demiEnveloppe`, `vedettesEcart`, `resteNote`, `blessuresLongues`, `blessuresReelles`, `nomsBlessures`, `enveloppeBudget`, `plafondRecit`, `plaintesSuivantes`, `prolongeTitulaires`, `primeLibreValeur`, `surcoutTitulaire`, `clubsGeresLibres`, `jaugeConseil`, `renvoiManager`, `avisMiSaison`, `courbeAge`, `formulationDepots`, `riviereCentre`, `prodigesSansContrat` et `semaineDoublon` sont absents des lignes set_tactics (aucun effet sur elles).
 // La marque « publication » est écrite avant le renommage du nouveau profil : si l'application s'arrête entre ce
 // renommage et la remise à zéro du journal, les actions qui précèdent la marque sont déjà dans le profil publié.
 // Une dernière ligne incomplète (coupure pendant l'ajout) n'a jamais été confirmée au joueur : elle est ignorée.

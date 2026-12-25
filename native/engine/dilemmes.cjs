@@ -36,6 +36,9 @@ const parNote=s=>[...joueurs(s)].sort((a,b)=>(b.rating||0)-(a.rating||0)||String
 // Semaine de masse salariale : `salary` est un salaire HEBDOMADAIRE en euros (club-budget.cjs, budgetMasse). Jusqu'au
 // 25/12/2026 il était lu en milliers d'euros par an : tout montant était 19 fois trop fort (−15,8 M€ pour un club à 7,5 M€
 // de caisse). Une ligne de journal sans la marque `dilemmeSalaires` se rejoue à l'ancien montant.
+// Option dont le prix a changé (« Couper en deux », moitié moins cher depuis le 25/12/2026) : `avant` garde ses valeurs pour
+// une ligne de journal sans la marque `demiEnveloppe`.
+const reglage=o=>o.avant&&globalThis.nativeAncienDemiEnveloppe===true?{...o,...o.avant}:o;
 const ancienne=()=>globalThis.nativeAncienDilemmeSalaires===true;
 const semaine=s=>Math.max(1,joueurs(s).reduce((n,p)=>n+(Number(p.salary)||0),0)*(ancienne()?1000/52:1));
 const montant=(s,sem)=>{const pas=ancienne()?10000:1000;return Math.round(sem*semaine(s)/pas)*pas;};
@@ -200,7 +203,7 @@ function engager(s,d,date){
  d.suites=suites;
  d.frise.push({etape:'engage',date});
  if(!suites.length){d.etat='clos';d.frise.push({etape:'clos',date});}
- return [{id:d.id,etape:'engage',effets:o.immediat.map(e=>({...e})),courrier:null}];
+ return [{id:d.id,etape:'engage',effets:reglage(o).immediat.map(e=>({...e})),courrier:null}];
 }
 // Décision du manager (ou du temps à l'échéance, `parDefaut`) : un clic ; marge de revirement si l'option en a une.
 function decider(s,id,choix,date,parDefaut=false){
@@ -262,8 +265,8 @@ function vueDossier(s,d){
   revirementCout:d.etat==='grace'?R.revirement.map(e=>({axe:e.k,axeLibelle:R.axes[e.k]})):[],
   acteurs:Object.entries(d.acteurs||{}).map(([role,a])=>({role,...a})),
   options:m.options.map(o=>{
-   const cash=o.immediat.find(e=>e.k==='cash');
-   return {id:o.id,libelle:texte(d,o.libelle),precision:texte(d,o.precision)+(cash?' · '+(cash.sem<0?'−':'+')+' '+kE(montant(s,cash.sem)):''),
+   const r=reglage(o),cash=r.immediat.find(e=>e.k==='cash');
+   return {id:o.id,libelle:texte(d,o.libelle),precision:texte(d,r.precision)+(cash?' · '+(cash.sem<0?'−':'+')+' '+kE(montant(s,cash.sem)):''),
     benefice:{axe:o.benefice.axe,axeLibelle:R.axes[o.benefice.axe],mot:o.benefice.mot},cout:{axe:o.cout.axe,axeLibelle:R.axes[o.cout.axe],mot:o.cout.mot},
     marge:o.grace>0?Math.min(o.grace,R.plafonds.graceJours):0,choisi:d.choisi?.id===o.id,parDefaut:m.defaut===o.id};
   })};
