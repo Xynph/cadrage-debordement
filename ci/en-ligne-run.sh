@@ -133,11 +133,11 @@ if [[ "${CD_EL_CAPTURES:-false}" == "true" ]]; then
       env CD_HARNAIS_COURRIER_LU=1 CD_HARNAIS_FEUILLE_HISTORIQUE=1 CD_APRES_MATCH_BILAN_CAPTURES="$cap/ecrans" node --test tests/godot-apres-match-bilan.cjs
   fi
   if veut finances-recrutement; then
-    for t in 720 900 1080; do
+    for t in 720 900 1080 1440; do
       mkdir -p "$cap/finances-recrutement"
       phase "captures Finances et Recrutement (hauteur $t)" "captures-finances-recrutement-$t.log" \
         env CD_ECRANS_TAILLE="$t" CD_ECRANS_OUTPUT="$cap/finances-recrutement" \
-        CD_ECRANS_VUES=finances-summary,finances-cash,finances-wages,finances-transfers,finances-budget,finances-clubs,recrutement-base,recrutement-plan,recrutement-xv,recrutement-recherches,recrutement-encours,recrutement-base-filtres,recrutement-base-vuedetaillee \
+        CD_ECRANS_VUES=finances-summary,finances-cash,finances-wages,finances-transfers,finances-budget,finances-clubs,recrutement-base,recrutement-plan,recrutement-xv,recrutement-recherches,recrutement-encours,recrutement-base-filtres,recrutement-base-vuedetaillee,recrutement-plein-filtres,recrutement-plein-puces,recrutement-plein-recherches \
         node scripts/captures-ecrans.cjs
     done
   fi

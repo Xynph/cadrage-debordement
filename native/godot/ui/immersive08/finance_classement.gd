@@ -389,7 +389,7 @@ static func _liste(app: Control, canvas: Control, zone: Rect2, liaison: Liaison)
 	panel.set_meta("liaison", liaison)
 	U.icon(panel, "trophy", Vector2(18, 18), Charte.DORE, 28)
 	# Compteurs par état, à droite du titre ; un clic choisit le premier club de cet état.
-	var x := largeur - 18.0
+	var x := largeur - 24.0
 	for i in range(ETATS.size() - 1, -1, -1):
 		var etat: Array = ETATS[i]
 		var membres := liaison.clubs.filter(func(c: Dictionary): return str(c.get("etiquette", "")) == etat[0])
@@ -522,7 +522,7 @@ static func _carte(app: Control, canvas: Control, zone: Rect2, liaison: Liaison)
 	Brique._titre(panel, 56, 42, titre, 28, Charte.IVOIRE, zone.size.x - 74).name = "CardTitle"
 	var libre := zone.size.x - 56.0 - Pieces.largeur_titre(titre, 28) - 40.0
 	if libre >= 250.0:
-		var cartouche := _zone_nue(panel, Rect2(zone.size.x - 18 - libre, 14, libre, 36), "FinanceClubsFocus", "Fiche du club")
+		var cartouche := _zone_nue(panel, Rect2(zone.size.x - 24 - libre, 14, libre, 36), "FinanceClubsFocus", "Fiche du club")
 		for etat in ["normal", "hover", "pressed", "hover_pressed"]:
 			var pilule := _boite(Color.TRANSPARENT if etat == "normal" else Charte.PANNEAU_2, 18, Charte.IVOIRE, 2)
 			pilule.content_margin_right = C.px(18)
@@ -533,7 +533,7 @@ static func _carte(app: Control, canvas: Control, zone: Rect2, liaison: Liaison)
 		cartouche.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		cartouche.pressed.connect(func(): liaison.ouvrir(liaison.montre()))
 		cartouche.alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		cartouche.set_meta("droite", float(C.px(zone.size.x - 18)))
+		cartouche.set_meta("droite", float(C.px(zone.size.x - 24)))
 		cartouche.set_meta("libre", float(C.px(libre)))
 		liaison.cartouche = cartouche
 	var plot := Rect2(56, 66, zone.size.x - 74, zone.size.y - 118)

@@ -15,12 +15,13 @@ const Bandeau = preload("res://ui/bandeau_filtres.gd")
 const Pieces = preload("res://ui/immersive08/petites_pieces.gd")
 const F = preload("res://ui/immersive08/finance_canvas.gd")
 const Brique = preload("res://ui/immersive08/finance_briques.gd")
+const Esp = preload("res://ui/espacements.gd")
 const Colonne = preload("res://ui/immersive08/finance_colonne.gd")
 const Solde = preload("res://ui/immersive08/finance_solde.gd")
 
 const LARGEUR := 2248.0
-const HAUT := 204.0
-const Y_SOLDE := 892.0
+const HAUT := 220.0
+const Y_SOLDE := 924.0
 const TITRE_H := 60.0
 
 ## Couleur franche par poste (palette commune de charte.gd), toujours avec un mot, un chiffre ou un signe.
@@ -40,8 +41,8 @@ static func construire(app: Control, canvas: Control, accounts: Dictionary, fina
 
 static func _colonnes(app: Control, canvas: Control, accounts: Dictionary, finance: Dictionary, ledger: Array, v: Dictionary) -> void:
 	_bandeau_tuiles(app, canvas, Rect2(0, HAUT, LARGEUR, 116), finance, v)
-	var y := HAUT + 132.0
-	var bas := Y_SOLDE - 16.0
+	var y := HAUT + 116.0 + Esp.BORD
+	var bas := Y_SOLDE - Esp.BORD
 	var c1 := 720.0
 	var c2 := 744.0
 	var x2 := c1 + 16.0
@@ -74,13 +75,13 @@ static func _echeances(app: Control, canvas: Control, zone: Rect2, finance: Dict
 	var remaining := int(finance.get("remainingWeeks", 0))
 	var week := int(app.model.meta.get("week", 0)) + 1
 	var p := _panneau(canvas, zone, "Prochaines échéances", "calendar", "FinanceDue", "", Charte.IVOIRE)
-	Pieces.info(p, 58 + _largeur("PROCHAINES ÉCHÉANCES", 28, false, 400, true) + 12, 17, "Chaque ligne se répète jusqu'à la fin de la saison · %d sem." % remaining, "FinanceDueInfo")
-	_etiquette(p, zone.size.x - 22, 40, "semaine %d" % week, 200, HORIZONTAL_ALIGNMENT_RIGHT)
+	Pieces.info(p, 56 + _largeur("PROCHAINES ÉCHÉANCES", 28, false, 400, true) + 12, 17, "Chaque ligne se répète jusqu'à la fin de la saison · %d sem." % remaining, "FinanceDueInfo")
+	_etiquette(p, zone.size.x - Esp.BORD, 40, "semaine %d" % week, 200, HORIZONTAL_ALIGNMENT_RIGHT)
 	var w := zone.size.x
 	if remaining <= 0:
-		_t(p, 22, TITRE_H + 50, "0 paiement restant", 20, Charte.IVOIRE_2, w - 44)
+		_t(p, Esp.BORD, TITRE_H + 50, "0 paiement restant", 20, Charte.IVOIRE_2, w - 44)
 		return
-	_entete_colonnes(p, Rect2(12, TITRE_H, w - 24, 34), [["Date", 22, 100, HORIZONTAL_ALIGNMENT_LEFT], ["Échéance", 130, 300, HORIZONTAL_ALIGNMENT_LEFT], ["Montant", w - 34, 200, HORIZONTAL_ALIGNMENT_RIGHT]])
+	_entete_colonnes(p, Rect2(Esp.CARTE, TITRE_H, w - 24, 34), [["Date", Esp.BORD, 100, HORIZONTAL_ALIGNMENT_LEFT], ["Échéance", 130, 300, HORIZONTAL_ALIGNMENT_LEFT], ["Montant", w - Esp.BORD, 200, HORIZONTAL_ALIGNMENT_RIGHT]])
 	var rows := [[LF.libelle(LF.masse_id(P.payroll(app.model))), finance.get("weeklyWages"), func(): F._open_wages(app, false), "Salaires", "people", SALAIRES, -1.0],
 		["Centre de formation" if finance.get("budget") is Dictionary else "Formation à la séance", F.formation_weekly(finance), func(): F._vers_formation_ou_budget(app), "Formation" if F._onglet_courant(app) == "budget" else "Budget", "school", FORMATION, -1.0],
 		[LF.libelle("recettes") if finance.has("budget") else "Recettes prévues au modèle", finance.get("weeklyIncome"), func(): F._ouvrir_onglet(app, "cash"), "Trésorerie", "money", GAIN, 1.0]]
@@ -88,17 +89,17 @@ static func _echeances(app: Control, canvas: Control, zone: Rect2, finance: Dict
 	for i in rows.size():
 		var item: Array = rows[i]
 		var y := TITRE_H + 40 + i * h
-		_ligne(p, Rect2(12, y, w - 24, h - 2), i, item[2], "FinanceDueRow" + str(i), ("Recettes régulières, hors guichet · " if i == 2 and finance.has("budget") else "") + "Ouvrir · " + str(item[3]))
+		_ligne(p, Rect2(Esp.CARTE, y, w - 24, h - 2), i, item[2], "FinanceDueRow" + str(i), ("Recettes régulières, hors guichet · " if i == 2 and finance.has("budget") else "") + "Ouvrir · " + str(item[3]))
 		var base := y + h / 2.0 + 7.0
-		_t(p, 22, base, "Sem. %02d" % week, 18, Charte.IVOIRE_2, 100)
+		_t(p, Esp.BORD, base, "Sem. %02d" % week, 18, Charte.IVOIRE_2, 100)
 		_icone(p, Rect2(130, y + (h - 24) / 2.0, 24, 24), str(item[4]), item[5])
-		_t(p, 166, base, str(item[0]), 20, Charte.IVOIRE, w - 166 - 170)
-		_t(p, w - 34, base, _signe(item[1], float(item[6])), 22, GAIN if float(item[6]) > 0.0 else PERTE, 210, HORIZONTAL_ALIGNMENT_RIGHT, 800, false)
+		_t(p, 162, base, str(item[0]), 20, Charte.IVOIRE, w - 162 - 160)
+		_t(p, w - Esp.BORD, base, _signe(item[1], float(item[6])), 22, GAIN if float(item[6]) > 0.0 else PERTE, 210, HORIZONTAL_ALIGNMENT_RIGHT, 800, false)
 
 ## Où va l'argent en liste : poste, barre colorée, montant, part ; puis recettes et charges de la semaine.
 static func _ou_va_l_argent(app: Control, canvas: Control, zone: Rect2, finance: Dictionary) -> void:
 	var p := _panneau(canvas, zone, "Où va l'argent", "money", "FinanceAllocation", "", Charte.IVOIRE)
-	_etiquette(p, zone.size.x - 22, 40, "Parts hebdomadaires", 200, HORIZONTAL_ALIGNMENT_RIGHT)
+	_etiquette(p, zone.size.x - Esp.BORD, 40, "Parts hebdomadaires", 200, HORIZONTAL_ALIGNMENT_RIGHT)
 	var w := zone.size.x
 	var rows := F._weekly(finance)
 	var total := float(finance.get("weeklyCosts", 0))
@@ -108,50 +109,50 @@ static func _ou_va_l_argent(app: Control, canvas: Control, zone: Rect2, finance:
 	var couleurs := [SALAIRES, FORMATION, FONCTIONNEMENT]
 	# Colonne « Part » à sa place de toujours ; décalée seulement quand le plancher de 12 px grossit les libellés (1280 × 720).
 	var part_x := 372.0 if C.plancher > C.px(20) else 344.0
-	_entete_colonnes(p, Rect2(12, TITRE_H, w - 24, 34), [["Poste", 22, 240, HORIZONTAL_ALIGNMENT_LEFT], ["Part", part_x, 200, HORIZONTAL_ALIGNMENT_LEFT], ["Montant", w - 112, 160, HORIZONTAL_ALIGNMENT_RIGHT], ["%", w - 34, 70, HORIZONTAL_ALIGNMENT_RIGHT]])
+	_entete_colonnes(p, Rect2(Esp.CARTE, TITRE_H, w - 24, 34), [["Poste", Esp.BORD, 240, HORIZONTAL_ALIGNMENT_LEFT], ["Part", part_x, 200, HORIZONTAL_ALIGNMENT_LEFT], ["Montant", w - 104, 160, HORIZONTAL_ALIGNMENT_RIGHT], ["%", w - Esp.BORD, 70, HORIZONTAL_ALIGNMENT_RIGHT]])
 	var y := TITRE_H + 40.0
 	var rang := 0
 	for i in rows.size():
 		var item: Array = rows[i]
 		var ratio := float(item[2]) * 100.0 / total if total > 0 and item[2] != null else 0.0
 		var reste := "Reste de la saison : %s sur %d sem." % [U.amount(float(item[2]) / float(finance.get("_facteur", 1.0)) * remaining) if item[2] != null else "—", remaining]
-		_ligne(p, Rect2(12, y, w - 24, 52), rang, destinations[i], "FinanceAllocationRow" + str(i), "Ouvrir · %s. %s" % [noms[i], reste])
+		_ligne(p, Rect2(Esp.CARTE, y, w - 24, 52), rang, destinations[i], "FinanceAllocationRow" + str(i), "Ouvrir · %s. %s" % [noms[i], reste])
 		rang += 1
-		_icone(p, Rect2(22, y + 14, 24, 24), str(item[1]), couleurs[i])
+		_icone(p, Rect2(Esp.BORD, y + 14, 24, 24), str(item[1]), couleurs[i])
 		_t(p, 56, y + 33, str(item[0]), 20, Charte.IVOIRE, part_x - 62)
 		_barre(p, Rect2(part_x, y + 22, w - part_x - 300, 9), ratio, couleurs[i])
-		_t(p, w - 112, y + 34, _signe(item[2], -1.0), 22, PERTE, 170, HORIZONTAL_ALIGNMENT_RIGHT, 800, false)
-		_t(p, w - 34, y + 34, "%d %%" % roundi(ratio) if total > 0 else "—", 22, couleurs[i], 70, HORIZONTAL_ALIGNMENT_RIGHT, 800, false)
+		_t(p, w - 104, y + 34, _signe(item[2], -1.0), 22, PERTE, 170, HORIZONTAL_ALIGNMENT_RIGHT, 800, false)
+		_t(p, w - Esp.BORD, y + 34, "%d %%" % roundi(ratio) if total > 0 else "—", 22, couleurs[i], 70, HORIZONTAL_ALIGNMENT_RIGHT, 800, false)
 		y += 54.0
 		# Masse totale = Salaires joueurs + Cotisations : ses deux composantes en sous-lignes.
 		var payroll := P.payroll(app.model)
 		if i == 0 and app.model.has("figures") and LF.masse_id(payroll) == "masse_totale":
 			for part: Array in [[LF.intitule_hebdo("salaires_joueurs"), payroll.paid_weekly, "FinancePlayersPayroll", LF.GRANDEURS["salaires_joueurs"]["def"]],
 				[LF.intitule_hebdo("cotisations"), payroll.contributions_weekly, "FinanceContributions", LF.GRANDEURS["cotisations"]["def"]]]:
-				_ligne(p, Rect2(12, y, w - 24, 40), rang, func(): F._open_wages(app, false), str(part[2]), str(part[3]))
+				_ligne(p, Rect2(Esp.CARTE, y, w - 24, 40), rang, func(): F._open_wages(app, false), str(part[2]), str(part[3]))
 				rang += 1
 				D.rect(p, Rect2(34, y + 6, 2, 28), Charte.FILET)
 				_t(p, 56, y + 27, str(part[0]), 18, Charte.IVOIRE_2, 290)
-				_t(p, w - 112, y + 27, _signe(part[1], -1.0), 20, SALAIRES, 170, HORIZONTAL_ALIGNMENT_RIGHT, 800, false)
+				_t(p, w - 104, y + 27, _signe(part[1], -1.0), 20, SALAIRES, 170, HORIZONTAL_ALIGNMENT_RIGHT, 800, false)
 				y += 42.0
-	y += 10.0
-	D.line(p, Vector2(22, y), Vector2(w - 22, y), Color(Charte.FILET, .9))
-	y += 10.0
+	y += Esp.LIGNE
+	D.line(p, Vector2(Esp.BORD, y), Vector2(w - Esp.BORD, y), Color(Charte.FILET, .9))
+	y += Esp.LIGNE
 	var recettes: Variant = finance.get("weeklyIncome")
 	var charges: Variant = finance.get("weeklyCosts")
 	for k in 2:
 		var gain := k == 0
 		var valeur: Variant = recettes if gain else charges
-		_ligne(p, Rect2(12, y, w - 24, 48), rang, func(): F._vers(app, "budget"), "FinanceMarginIncome" if gain else "FinanceMarginCosts", "Ouvrir · Budget")
+		_ligne(p, Rect2(Esp.CARTE, y, w - 24, 48), rang, func(): F._vers(app, "budget"), "FinanceMarginIncome" if gain else "FinanceMarginCosts", "Ouvrir · Budget")
 		rang += 1
-		_t(p, 22, y + 32, "▲" if gain else "▼", 20, GAIN if gain else PERTE, 30, HORIZONTAL_ALIGNMENT_LEFT, 700, true)
+		_t(p, Esp.BORD, y + 32, "▲" if gain else "▼", 20, GAIN if gain else PERTE, 30, HORIZONTAL_ALIGNMENT_LEFT, 700, true)
 		_t(p, 56, y + 32, LF.intitule_hebdo("recettes") if gain else LF.intitule_hebdo("charges"), 20, Charte.IVOIRE, 240)
-		_t(p, w - 112, y + 33, ("+" if gain else "−") + U.amount(absf(float(valeur))) if valeur != null else "—", 22, GAIN if gain else PERTE, 210, HORIZONTAL_ALIGNMENT_RIGHT, 800, false)
+		_t(p, w - 104, y + 33, ("+" if gain else "−") + U.amount(absf(float(valeur))) if valeur != null else "—", 22, GAIN if gain else PERTE, 210, HORIZONTAL_ALIGNMENT_RIGHT, 800, false)
 		y += 50.0
 	var bas := zone.size.y - 58.0
 	var sur_budget := F._onglet_courant(app) == "budget"
-	Pieces.pastille(p, 22, bas + 6, "%d semaines prévues" % remaining, "clock", "FinanceForecastWeeks", "", TRANSFERTS, Charte.PANNEAU_3, func(): F._vers(app, "budget"))
-	Brique._bouton(p, Rect2(w - 262, bas + 4, 242, 40), "Ajuster le budget" if sur_budget else "AJUSTER LE BUDGET", func(): F._strategy(app), "lien" if sur_budget else "ivoire", "arrow", "FinanceAdjustBudget")
+	Pieces.pastille(p, Esp.BORD, bas + 6, "%d semaines prévues" % remaining, "clock", "FinanceForecastWeeks", "", TRANSFERTS, Charte.PANNEAU_3, func(): F._vers(app, "budget"))
+	Brique._bouton(p, Rect2(w - 266, bas + 4, 242, 40), "Ajuster le budget" if sur_budget else "AJUSTER LE BUDGET", func(): F._strategy(app), "lien" if sur_budget else "ivoire", "arrow", "FinanceAdjustBudget")
 
 # --- Pièces --------------------------------------------------------------------------------
 
@@ -183,20 +184,20 @@ static func _transferts(app: Control, canvas: Control, zone: Rect2, accounts: Di
 		var limite := int(transfer.get("disponible", 0)) < int(transfer.get("reste", transfer.get("disponible", 0)))
 		if limite:
 			var lp := Pieces.largeur_pastille("Limité par la caisse", "warning")
-			Pieces.pastille(p, w - 20 - lp, 13, "Limité par la caisse", "warning", "FinanceTransferLimited", Budget.detail(transfer, cash), Charte.INTENSIF, Charte.PANNEAU_3, func(): F._vers(app, "transfers"))
+			Pieces.pastille(p, w - Esp.BORD - lp, 13, "Limité par la caisse", "warning", "FinanceTransferLimited", Budget.detail(transfer, cash), Charte.INTENSIF, Charte.PANNEAU_3, func(): F._vers(app, "transfers"))
 		elif depenses.is_empty():
 			var lz := Pieces.largeur_pastille("0 € engagé", "check")
-			Pieces.pastille(p, w - 20 - lz, 13, "0 € engagé", "check", "FinanceNothingCommitted", "", GAIN, Charte.PANNEAU_3, func(): F._vers(app, "transfers"))
+			Pieces.pastille(p, w - Esp.BORD - lz, 13, "0 € engagé", "check", "FinanceNothingCommitted", "", GAIN, Charte.PANNEAU_3, func(): F._vers(app, "transfers"))
 	var bulle := (Budget.detail(transfer, cash) + "\n" if not transfer.is_empty() else "") + "%d profils au marché, %d accessibles." % [marche.size(), accessibles.size()]
 	var rh := minf(h, (zone.size.y - TITRE_H - 10) / maxi(1, lignes.size()))
 	for i in lignes.size():
 		var l: Array = lignes[i]
 		var y := TITRE_H + 2 + i * rh
-		var zone_ligne := _ligne(p, Rect2(12, y, w - 24, rh - 2), i, func(): pass, "FinanceTransferRow%d" % i, bulle)
+		var zone_ligne := _ligne(p, Rect2(Esp.CARTE, y, w - 24, rh - 2), i, func(): pass, "FinanceTransferRow%d" % i, bulle)
 		F._lier(app, zone_ligne, cible, "Ouvrir · Recrutement")
 		zone_ligne.tooltip_text = bulle
 		var base := y + rh / 2.0 + 7.0
-		_t(p, 22, base, str(l[0]), 20, Charte.IVOIRE, 180)
+		_t(p, Esp.BORD, base, str(l[0]), 20, Charte.IVOIRE, 180)
 		if float(l[3]) >= 0.0: _barre(p, Rect2(200, y + rh / 2.0 - 4, w - 200 - 250, 9), float(l[3]), FONCTIONNEMENT)
 		var valeur := _t(p, w - 24, base + 1, str(l[1]), 24, l[2], 220, HORIZONTAL_ALIGNMENT_RIGHT, 800, false)
 		valeur.name = str(l[4])
@@ -207,20 +208,20 @@ static func _vigilances(app: Control, canvas: Control, zone: Rect2, finance: Dic
 	var w := zone.size.x
 	var p := _panneau(canvas, zone, "Vigilances", "warning", "FinanceWatch", str(lignes.size()) if not lignes.is_empty() else "", Charte.INTENSIF)
 	if lignes.is_empty():
-		Brique._symbole(p, Rect2(22, TITRE_H + 14, 26, 26), "coche", GAIN)
-		_t(p, 60, TITRE_H + 34, "0 à traiter", 20, GAIN, w - 80, HORIZONTAL_ALIGNMENT_LEFT, 700)
+		Brique._symbole(p, Rect2(Esp.BORD, TITRE_H + 14, 26, 26), "coche", GAIN)
+		_t(p, 58, TITRE_H + 34, "0 à traiter", 20, GAIN, w - 80, HORIZONTAL_ALIGNMENT_LEFT, 700)
 		return
 	var h := minf(56.0, (zone.size.y - TITRE_H - 10) / lignes.size())
 	for i in lignes.size():
 		var ligne: Dictionary = lignes[i]
 		var y := TITRE_H + 2 + i * h
-		var zone_ligne := _ligne(p, Rect2(12, y, w - 24, h - 2), i, ligne.action, str(ligne.id), "%s · %s" % [ligne.titre, ligne.detail])
+		var zone_ligne := _ligne(p, Rect2(Esp.CARTE, y, w - 24, h - 2), i, ligne.action, str(ligne.id), "%s · %s" % [ligne.titre, ligne.detail])
 		zone_ligne.accessibility_name = "%s · %s" % [ligne.titre, ligne.detail]
-		Brique._symbole(p, Rect2(22, y + (h - 24) / 2.0, 24, 24), "exclam", Charte.INTENSIF)
+		Brique._symbole(p, Rect2(Esp.BORD, y + (h - 24) / 2.0, 24, 24), "exclam", Charte.INTENSIF)
 		var titre := str(ligne.titre)
 		var lt := minf(_largeur(titre, 19), w - 300)
-		_t(p, 58, y + h / 2.0 + 7, titre, 19, Charte.IVOIRE, lt + 4)
-		var x := 58 + lt + 16
+		_t(p, 56, y + h / 2.0 + 7, titre, 19, Charte.IVOIRE, lt + 4)
+		var x := 56 + lt + 16
 		var py := y + (h - 34) / 2.0
 		var fleche := w - 46.0
 		if ligne.has("tuiles"):
@@ -264,16 +265,16 @@ static func _tuile(parent: Control, zone: Rect2, d: Array, taille: int) -> void:
 	D.place(tuile, zone)
 	load("res://ui/retour_tuile.gd").brancher(tuile, tuile, C.px(Charte.RAYON_CARTE))
 	D.rect(tuile, Rect2(0, 14, 5, zone.size.y - 28), couleur, 3)
-	var gauche := 22.0
+	var gauche := Esp.BORD
 	_t(tuile, gauche, 36, str(d[1]), 18, Charte.IVOIRE_2, zone.size.x - gauche - 40, HORIZONTAL_ALIGNMENT_LEFT, 700, false)
-	_icone(tuile, Rect2(zone.size.x - 38, 16, 22, 22), str(d[5]), couleur)
+	_icone(tuile, Rect2(zone.size.x - 46, 16, 22, 22), str(d[5]), couleur)
 	var base := zone.size.y - 22.0
 	var v := _t(tuile, gauche, base, str(d[2]), taille, couleur, zone.size.x - gauche - 12, HORIZONTAL_ALIGNMENT_LEFT, 800, false)
 	v.add_theme_font_override("font", Charte.TITRE_EXTRA)
 	v.name = str(d[0]) + "Valeur"
 	if not str(d[3]).is_empty():
 		var l := _largeur(str(d[2]), taille, false, 800)
-		_t(tuile, gauche + l + 10, base - 3, str(d[3]), 18, Charte.IVOIRE_2, zone.size.x - l - gauche - 20)
+		_t(tuile, gauche + l + 8, base - 3, str(d[3]), 18, Charte.IVOIRE_2, zone.size.x - l - gauche - 20)
 	var action: Variant = d[6]
 	if action is Callable: tuile.pressed.connect(action)
 
@@ -285,12 +286,12 @@ static func _lien_carte(app: Control, cible: Dictionary, _libelle: String) -> Ca
 ## Panneau de la Synthèse (rayon des Finances) avec titre Anton, pictogramme et compteur coloré.
 static func _panneau(parent: Control, zone: Rect2, titre: String, icone_id: String, id: String, compte: String, couleur_compte: Color) -> Panel:
 	var p := Brique._panneau(parent, zone, "", id)
-	_icone(p, Rect2(20, 17, 26, 26), icone_id, Charte.IVOIRE_2)
-	var t := _t(p, 58, 42, titre.to_upper(), 28, Charte.IVOIRE, zone.size.x - 260, HORIZONTAL_ALIGNMENT_LEFT, 400, false)
+	_icone(p, Rect2(Esp.BORD, 18, 24, 24), icone_id, Charte.IVOIRE_2)
+	var t := _t(p, 56, 42, titre.to_upper(), 28, Charte.IVOIRE, zone.size.x - 260, HORIZONTAL_ALIGNMENT_LEFT, 400, false)
 	t.add_theme_font_override("font", Charte.TITRE_FICHE)
 	t.name = "CardTitle"
 	if not compte.is_empty():
-		var c := _t(p, 58 + _largeur(titre.to_upper(), 28, false, 400, true) + 14, 43, compte, 28, couleur_compte, 120, HORIZONTAL_ALIGNMENT_LEFT, 800, false)
+		var c := _t(p, 56 + _largeur(titre.to_upper(), 28, false, 400, true) + 14, 43, compte, 28, couleur_compte, 120, HORIZONTAL_ALIGNMENT_LEFT, 800, false)
 		c.add_theme_font_override("font", Charte.TITRE_EXTRA)
 	return p
 

@@ -15,6 +15,8 @@ const PLAN := 7
 const XV := 8
 const RECHERCHES := 9
 const LARGEUR := 2248.0
+## Haut du contenu sous la rangée d’onglets (bas à 59) : espacements.gd SECTION.
+const HAUT := 92.0
 const TAILLE := 27
 
 static func nouveau(onglet: int) -> bool:
