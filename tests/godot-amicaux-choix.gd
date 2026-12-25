@@ -164,7 +164,6 @@ func run() -> void:
 			return
 		await mise_en_page(cle, 3)
 		var habituel := int(m[1].adv)
-		if tour == 0: await a_valider(cle)
 		# Un clic sur une proposition (hors du nom) la choisit et la valide.
 		var voulu := int(m[1].proposals[2].adv)
 		await cliquer("AmicalProposition_1_2", Vector2(.05, .5))
@@ -245,6 +244,8 @@ func toulouse() -> void:
 	await nouvelle_carriere(1)
 	await resolution(Vector2i(1920, 1080))
 	await ouvrir()
+	# Reprise plus tard que l'ouverture de la carrière : le programme n'est pas encore arrêté (l'aide de test ne tranche que l'échéance du jour).
+	await a_valider("Bordeaux")
 	# L'adversaire par défaut dépend des effectifs de la partie : on prend Toulouse là où il est proposé.
 	var i := -1
 	var j := -1
