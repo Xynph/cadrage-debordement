@@ -52,7 +52,7 @@ func monter(r: Dictionary) -> void:
 	marge.add_child(pile)
 	pile.add_child(_tete())
 	var corps := HBoxContainer.new()
-	corps.add_theme_constant_override("separation", 14)
+	corps.add_theme_constant_override("separation", 12)
 	corps.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	pile.add_child(corps)
 	var gauche := _classement()
@@ -88,10 +88,10 @@ func _carte(nom: String) -> PanelContainer:
 	var st := Charte.sans_ombre(Charte.style_panneau(Charte.PANNEAU_2, Charte.RAYON_CARTE, 0))
 	st.border_color = Charte.FILET
 	st.set_border_width_all(1)
-	st.content_margin_left = 14
-	st.content_margin_right = 14
-	st.content_margin_top = 10
-	st.content_margin_bottom = 10
+	st.content_margin_left = 12
+	st.content_margin_right = 12
+	st.content_margin_top = 8
+	st.content_margin_bottom = 8
 	c.add_theme_stylebox_override("panel", st)
 	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return c
@@ -176,7 +176,7 @@ func _poste_age(j: Dictionary) -> String:
 func _tete() -> Control:
 	var t := HBoxContainer.new()
 	t.name = "RecapSoireeTete"
-	t.add_theme_constant_override("separation", 14)
+	t.add_theme_constant_override("separation", 12)
 	t.add_child(_lbl("FIN DE SAISON", 15, Charte.OR, Charte.TITRE_GRAS))
 	t.add_child(_lbl("SAISON " + str(recap.get("label", "")), 30, Charte.IVOIRE, Charte.TITRE_EXTRA))
 	t.add_child(_vide())
@@ -199,7 +199,7 @@ func _bouton() -> Button:
 	var ligne := HBoxContainer.new()
 	ligne.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	ligne.alignment = BoxContainer.ALIGNMENT_CENTER
-	ligne.add_theme_constant_override("separation", 10)
+	ligne.add_theme_constant_override("separation", 8)
 	ligne.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ligne.add_child(_lbl("Continuer", 22, Charte.ENCRE, Charte.TITRE_EXTRA))
 	ligne.add_child(_lbl("ESPACE", 14, Charte.OR_ENCRE, Charte.TITRE_GRAS))
@@ -292,7 +292,7 @@ func _forme() -> Control:
 	var tours: Array = _a(recap, "rounds")
 	var h := HBoxContainer.new()
 	h.name = "RecapSoireeForme"
-	h.add_theme_constant_override("separation", 3)
+	h.add_theme_constant_override("separation", 2)
 	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for r_v: Variant in tours.slice(maxi(0, tours.size() - 10)):
 		var res := str((r_v as Dictionary).get("result", "")) if r_v is Dictionary else ""
@@ -344,13 +344,13 @@ func _rang() -> Control:
 	st.set_border_width_all(1)
 	st.content_margin_left = 16
 	st.content_margin_right = 16
-	st.content_margin_top = 10
-	st.content_margin_bottom = 10
+	st.content_margin_top = 8
+	st.content_margin_bottom = 8
 	c.add_theme_stylebox_override("panel", st)
 	var verdict := _d("verdict")
 	var n := int(verdict.get("regularRank", 0))
 	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 18)
+	h.add_theme_constant_override("separation", 16)
 	c.add_child(h)
 	var colonne := _pile("RecapSoireeRangBloc", 0)
 	colonne.add_child(_etiquette("Rang final", Charte.IVOIRE_2))
@@ -417,7 +417,7 @@ func _objectifs() -> Control:
 		var o: Dictionary = o_v
 		var statut := str(o.get("status", ""))
 		var h := HBoxContainer.new()
-		h.add_theme_constant_override("separation", 10)
+		h.add_theme_constant_override("separation", 8)
 		h.custom_minimum_size = Vector2(0, 26)
 		var marque := "✓" if statut == "met" else ("✕" if statut == "missed" else "•")
 		var couleur := Charte.V if statut == "met" else (Charte.ROUGE if statut == "missed" else Charte.IVOIRE_3)
@@ -453,7 +453,7 @@ func _objectif_valeur(o: Dictionary) -> String:
 func _bande_basse() -> Control:
 	var h := HBoxContainer.new()
 	h.name = "RecapSoireeBas"
-	h.add_theme_constant_override("separation", 14)
+	h.add_theme_constant_override("separation", 12)
 	var s := _d("soiree")
 	var departs := _a(s, "departs")
 	var arrivees := _a(s, "arrivees")
@@ -482,7 +482,7 @@ func _mouvements(titre: String, liste: Array, nom: String, arrivee: bool) -> Con
 	for j_v: Variant in liste.slice(0, LIGNES_BAS):
 		var j: Dictionary = j_v
 		var l := HBoxContainer.new()
-		l.add_theme_constant_override("separation", 10)
+		l.add_theme_constant_override("separation", 8)
 		l.add_child(_portrait(j, 32))
 		var t := _pile(nom + "Joueur", 0)
 		t.size_flags_horizontal = Control.SIZE_EXPAND_FILL

@@ -25,7 +25,7 @@ var _action_defaults: Dictionary = {}
 func _ready() -> void:
 	super._ready()
 	Legacy.apply(self,app.accent)
-	add_theme_constant_override("separation",C.px(13))
+	add_theme_constant_override("separation",C.px(12))
 	_score_sheet.add_theme_stylebox_override("panel",_band(C.RAISED))
 	_bottom_sheet.add_theme_stylebox_override("panel",_band(C.PANEL))
 	_notebook.add_theme_stylebox_override("panel",C.box(C.PANEL,C.LINE,7,12))

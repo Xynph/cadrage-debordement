@@ -175,8 +175,8 @@ func _bouton(texte: String, action: Callable, genre: String = "lien", taille: fl
 		C.style_bouton_ivoire_plein(bouton)
 		for etat: String in ["normal", "hover", "pressed", "focus", "disabled"]:
 			var boite := bouton.get_theme_stylebox(etat) as StyleBoxFlat
-			boite.content_margin_left = px(22)
-			boite.content_margin_right = px(22)
+			boite.content_margin_left = px(24)
+			boite.content_margin_right = px(24)
 			boite.content_margin_top = px(8)
 			boite.content_margin_bottom = px(8)
 		# Éteint : à plat, un seul filet bas (le style commun pose un cadre complet, exclu par la charte §3).
@@ -205,10 +205,10 @@ func _style_segment(bouton: Button, choisi: bool) -> void:
 		# Charte finale : choix et onglets arrondis comme les cases (rayon 6).
 		style.set_corner_radius_all(maxi(2, px(Charte.RAYON_PETIT)))
 		style.anti_aliasing = true
-		style.content_margin_left = px(14)
-		style.content_margin_right = px(14)
-		style.content_margin_top = px(7)
-		style.content_margin_bottom = px(7)
+		style.content_margin_left = px(12)
+		style.content_margin_right = px(12)
+		style.content_margin_top = px(6)
+		style.content_margin_bottom = px(6)
 		bouton.add_theme_stylebox_override(etat, style)
 	for cle: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
 		bouton.add_theme_color_override(cle, C.IVORY)
@@ -268,8 +268,8 @@ func _largeur_texte(texte: String, police: Font, taille: int) -> float:
 func _entete() -> void:
 	var cadre := _panneau(_plat(C.PANEL, C.LINE, 0, "bottom", 1, true))
 	cadre.name = "TeamHeader"
-	(cadre.get_theme_stylebox("panel") as StyleBoxFlat).content_margin_left = px(14)
-	(cadre.get_theme_stylebox("panel") as StyleBoxFlat).content_margin_right = px(20)
+	(cadre.get_theme_stylebox("panel") as StyleBoxFlat).content_margin_left = px(12)
+	(cadre.get_theme_stylebox("panel") as StyleBoxFlat).content_margin_right = px(24)
 	_poser(cadre, 24, 16, 1552, 64)
 	var rangee := _h(18)
 	rangee.alignment = BoxContainer.ALIGNMENT_BEGIN
@@ -301,8 +301,8 @@ func _entete() -> void:
 		rangee.add_child(nom)
 		if n == 0:
 			var cadre_score := _panneau(_plat(C.BG))
-			(cadre_score.get_theme_stylebox("panel") as StyleBoxFlat).content_margin_left = px(14)
-			(cadre_score.get_theme_stylebox("panel") as StyleBoxFlat).content_margin_right = px(14)
+			(cadre_score.get_theme_stylebox("panel") as StyleBoxFlat).content_margin_left = px(12)
+			(cadre_score.get_theme_stylebox("panel") as StyleBoxFlat).content_margin_right = px(12)
 			cadre_score.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 			var score := _titre(_score(), 34, C.IVORY, 800)
 			score.name = "TeamScore"
@@ -364,10 +364,10 @@ func _pied(gauche: Callable, secondaire: Array) -> void:
 func _puce(texte: String, couleur: Color = C.IVORY, bord: Color = C.LINE, taille: float = 13) -> PanelContainer:
 	var puce := _panneau(_plat(C.RAISED, bord, 0, "left", 2))
 	var style := puce.get_theme_stylebox("panel") as StyleBoxFlat
-	style.content_margin_left = px(10)
-	style.content_margin_right = px(10)
-	style.content_margin_top = px(3)
-	style.content_margin_bottom = px(3)
+	style.content_margin_left = px(12)
+	style.content_margin_right = px(12)
+	style.content_margin_top = px(2)
+	style.content_margin_bottom = px(2)
 	puce.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	puce.add_child(_texte(texte, taille, couleur))
 	return puce

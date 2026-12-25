@@ -84,8 +84,8 @@ static func section(ecran, app: Control, model: Dictionary, next: Dictionary, no
 	zone.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	zone.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	for edge in ["left", "right"]: zone.add_theme_constant_override("margin_" + edge, ecran.M(32))
-	zone.add_theme_constant_override("margin_top", ecran.M(14))
-	zone.add_theme_constant_override("margin_bottom", ecran.M(14))
+	zone.add_theme_constant_override("margin_top", ecran.M(12))
+	zone.add_theme_constant_override("margin_bottom", ecran.M(12))
 	var tile := PanelContainer.new()
 	tile.name = "AvantTerrainPanneau"
 	tile.mouse_filter = Control.MOUSE_FILTER_IGNORE

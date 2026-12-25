@@ -78,7 +78,7 @@ func _plaque(club: Dictionary, droite: bool, anneau: bool, ma_couleur: Color) ->
 	var encre := Charte.IVOIRE if anneau or Charte.contraste(Charte.IVOIRE, ma_couleur) >= 3.0 else Charte.NUIT
 	var ligne := HBoxContainer.new()
 	ligne.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	ligne.add_theme_constant_override("separation", M(22))
+	ligne.add_theme_constant_override("separation", M(24))
 	ligne.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	ligne.offset_left = M(26)
 	ligne.offset_right = -M(26)
@@ -119,10 +119,10 @@ func _affiche(model: Dictionary, next: Dictionary, data: Dictionary, nous: int) 
 	zone.name = "MatchAffiche"
 	zone.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for edge in ["left", "right"]: zone.add_theme_constant_override("margin_" + edge, M(32))
-	zone.add_theme_constant_override("margin_top", M(34 if C.density >= .6 else 14))
+	zone.add_theme_constant_override("margin_top", M(34 if C.density >= .6 else 12))
 	var pile := VBoxContainer.new()
 	pile.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	pile.add_theme_constant_override("separation", M(10 if C.density >= .6 else 6))
+	pile.add_theme_constant_override("separation", M(8 if C.density >= .6 else 6))
 	zone.add_child(pile)
 	var venue := Present.fixture_venue(next, false)
 	# Match à élimination : le moteur écrit « Barrage d’accession · Barrage d’accession » (compétition = phase) ; une seule fois.
@@ -223,7 +223,7 @@ func _classement(club: Dictionary, side: int, forme: Array, matchs: Array = [], 
 	var pastilles := HBoxContainer.new()
 	pastilles.name = "MatchPosterForm"
 	pastilles.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	pastilles.add_theme_constant_override("separation", M(5))
+	pastilles.add_theme_constant_override("separation", M(4))
 	for index in forme.size():
 		var resultat: Variant = forme[index]
 		var p := pastille(str(resultat), 24)
@@ -251,10 +251,10 @@ func _pied(en_page: bool) -> Control:
 	marge.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for edge in ["left", "right"]: marge.add_theme_constant_override("margin_" + edge, M(32))
 	marge.add_theme_constant_override("margin_top", M(8))
-	marge.add_theme_constant_override("margin_bottom", M(10))
+	marge.add_theme_constant_override("margin_bottom", M(8))
 	var ligne := HBoxContainer.new()
 	ligne.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	ligne.add_theme_constant_override("separation", M(10))
+	ligne.add_theme_constant_override("separation", M(8))
 	marge.add_child(ligne)
 	# Raccourcis derrière un « ? » (règle du 21/11) : plus de ligne de mode d'emploi au pied de l'écran.
 	var emplacement := Control.new()

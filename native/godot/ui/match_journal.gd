@@ -154,10 +154,10 @@ func habiller_charte() -> void:
 		style.border_color = filet
 		style.set_border_width_all(epaisseur)
 		if epaisseur > 1: style.set_expand_margin_all(2)
-		style.content_margin_left = 14
-		style.content_margin_right = 14
-		style.content_margin_top = 5
-		style.content_margin_bottom = 5
+		style.content_margin_left = 12
+		style.content_margin_right = 12
+		style.content_margin_top = 4
+		style.content_margin_bottom = 4
 		return style
 	for etat in ["normal", "hover", "pressed", "disabled", "read_only"]:
 		var fond: Color = Charte.PANNEAU_2 if etat in ["hover", "pressed"] else Charte.PANNEAU_3
@@ -206,8 +206,8 @@ static func _compact_control(control: Control) -> void:
 	for key in ["normal", "hover", "pressed", "disabled", "focus"]:
 		if not control.has_theme_stylebox(key): continue
 		var style: StyleBox = control.get_theme_stylebox(key).duplicate()
-		style.content_margin_top = 5
-		style.content_margin_bottom = 5
+		style.content_margin_top = 4
+		style.content_margin_bottom = 4
 		style.content_margin_left = 8
 		style.content_margin_right = 8
 		control.add_theme_stylebox_override(key, style)

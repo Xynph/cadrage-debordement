@@ -218,7 +218,7 @@ func _habiller_menu(menu: PopupMenu) -> void:
 	for cle in ["font_color", "font_hover_color", "font_accelerator_color"]: menu.add_theme_color_override(cle, IVOIRE)
 	menu.add_theme_color_override("font_disabled_color", MenuJoueur.PAL.encre3)
 	menu.add_theme_color_override("font_separator_color", MenuJoueur.PAL.encre2)
-	menu.add_theme_constant_override("v_separation", px(10))
+	menu.add_theme_constant_override("v_separation", px(8))
 	menu.transparent_bg = true
 
 ## Réglages en menu déroulant (temps fort 3D) : vitesse de l'horloge (0 à 3) et temps forts montrés (100 et plus),
@@ -438,10 +438,10 @@ func _colonne_xv(grille: Control) -> void:
 			pilule.bg_color = SURVOL if etat_bouton in ["hover", "hover_pressed"] else RELIEF
 			pilule.set_corner_radius_all(Charte.RAYON_PILULE)
 			pilule.anti_aliasing = true
-			pilule.content_margin_left = px(14)
-			pilule.content_margin_right = px(14)
-			pilule.content_margin_top = px(3)
-			pilule.content_margin_bottom = px(3)
+			pilule.content_margin_left = px(12)
+			pilule.content_margin_right = px(12)
+			pilule.content_margin_top = px(2)
+			pilule.content_margin_bottom = px(2)
 			if etat_bouton == "focus": _anneau(pilule)
 			tete_col.add_theme_stylebox_override(etat_bouton, pilule)
 		tete_col.add_theme_font_override("font", TITRES)
@@ -590,7 +590,7 @@ func _colonne_droite(grille: Control) -> void:
 	cadre_chiffres.add_child(defile_chiffres)
 	var marge_defile := MarginContainer.new()
 	# Marge à droite : la barre de défilement ne rogne jamais les valeurs de l'adversaire.
-	marge_defile.add_theme_constant_override("margin_right", px(18))
+	marge_defile.add_theme_constant_override("margin_right", px(16))
 	S.G.fill(marge_defile)
 	defile_chiffres.add_child(marge_defile)
 	var contenu := S.G.v(px(10))
@@ -697,8 +697,8 @@ func _colonne_droite(grille: Control) -> void:
 	tete_multiplex.add_child(multiplex_precision)
 	multiplex_cartes = GridContainer.new()
 	multiplex_cartes.name = "MatchBetweenMultiplexCards"
-	multiplex_cartes.add_theme_constant_override("h_separation", px(14))
-	multiplex_cartes.add_theme_constant_override("v_separation", px(10))
+	multiplex_cartes.add_theme_constant_override("h_separation", px(12))
+	multiplex_cartes.add_theme_constant_override("v_separation", px(8))
 	multiplex_defile = ScrollContainer.new()
 	multiplex_defile.name = "MatchBetweenMultiplexScroll"
 	multiplex_defile.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
@@ -746,7 +746,7 @@ func _colonne_droite(grille: Control) -> void:
 	panneau_delegation = cadre_delegation.get_parent().get_parent()
 	panneau_delegation.name = "MatchBetweenHandOver"
 	S.G.fill(panneau_delegation, true)
-	cadre_delegation.add_theme_constant_override("separation", px(14))
+	cadre_delegation.add_theme_constant_override("separation", px(12))
 	cadre_delegation.add_child(_retour_droite("Confier la fin du match"))
 	cadre_delegation.add_child(_texte("Gabi prend en charge la fin de cette rencontre : il fait ses choix (changements, consignes) et le match se termine sans toi. Le résultat compte comme si tu l’avais joué.", 19, IVOIRE, true))
 	var confirmer := _bouton("Confier la fin à l’adjoint →", func():

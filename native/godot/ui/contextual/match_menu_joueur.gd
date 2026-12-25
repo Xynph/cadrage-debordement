@@ -80,7 +80,7 @@ static func style_satin(ombre: bool, cadre: bool = true) -> FondSatin:
 	m.biseau = 0.22 if cadre else 0.0
 	m.ombre = float(maxi(10, C.px(44))) if ombre else 0.0
 	m.ombre_y = float(C.px(10)) if ombre else 0.0
-	m.set_content_margin_all(18)
+	m.set_content_margin_all(16)
 	return m
 
 ## Dessin du fond satiné : ombre portée, dégradé vertical par bandes (coins arrondis suivis finement), biseau clair en
@@ -633,8 +633,8 @@ static func badge_attente(carte: Control, texte: String, detail: String) -> void
 	var st := StyleBoxFlat.new()
 	st.bg_color = Charte.DORE
 	st.set_corner_radius_all(C.px(Charte.RAYON_PETIT))
-	st.content_margin_left = C.px(7)
-	st.content_margin_right = C.px(7)
+	st.content_margin_left = C.px(8)
+	st.content_margin_right = C.px(8)
 	badge.add_theme_stylebox_override("panel", st)
 	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	badge.tooltip_text = "Prochain arrêt · " + detail
@@ -687,7 +687,7 @@ static func carte_changement(zone: Control, sortant: Dictionary, entrant: Dictio
 	fond.set_anchors_preset(Control.PRESET_FULL_RECT)
 	var rang := HBoxContainer.new()
 	rang.alignment = BoxContainer.ALIGNMENT_CENTER
-	rang.add_theme_constant_override("separation", C.px(18))
+	rang.add_theme_constant_override("separation", C.px(16))
 	rang.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	fond.add_child(rang)
 	for k in 2:
@@ -701,7 +701,7 @@ static func carte_changement(zone: Control, sortant: Dictionary, entrant: Dictio
 		style.set_border_width_all(maxi(2, C.px(3)))
 		style.set_corner_radius_all(C.px(Charte.RAYON_CARTE))
 		style.content_margin_left = C.px(16)
-		style.content_margin_right = C.px(18)
+		style.content_margin_right = C.px(16)
 		style.content_margin_top = C.px(2)
 		style.content_margin_bottom = C.px(2)
 		carte.add_theme_stylebox_override("panel", style)

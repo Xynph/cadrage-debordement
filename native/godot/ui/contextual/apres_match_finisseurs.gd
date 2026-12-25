@@ -101,7 +101,7 @@ func _fin_tranches() -> Control:
 		bande.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		col.add_child(bande)
 		var marge := MarginContainer.new()
-		for bord: String in ["left", "right"]: marge.add_theme_constant_override("margin_" + bord, _d(22))
+		for bord: String in ["left", "right"]: marge.add_theme_constant_override("margin_" + bord, _d(24))
 		for bord: String in ["top", "bottom"]: marge.add_theme_constant_override("margin_" + bord, _d(12))
 		marge.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		col.add_child(marge)
@@ -137,7 +137,7 @@ static func duree_tranche(t: Dictionary) -> float:
 func _fin_barre(score: Array) -> Control:
 	var zone := MarginContainer.new()
 	zone.add_theme_constant_override("margin_top", _d(8))
-	zone.add_theme_constant_override("margin_bottom", _d(10))
+	zone.add_theme_constant_override("margin_bottom", _d(8))
 	var barre := Control.new()
 	barre.name = "Barre"
 	barre.custom_minimum_size.y = _d(14)

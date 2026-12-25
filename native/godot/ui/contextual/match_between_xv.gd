@@ -186,7 +186,7 @@ func _tenir_bonus(place: float, h_banc: float) -> float:
 	if resserrer == resserree: return 0.0
 	bonus_regle.visible = not resserrer
 	bonus_tuile.tooltip_text = bonus_regle.tooltip_text if resserrer else ""
-	style.content_margin_top = px(10 if resserrer else 16)
+	style.content_margin_top = px(8 if resserrer else 16)
 	style.content_margin_bottom = style.content_margin_top
 	return -gain if resserrer else gain
 
@@ -477,8 +477,8 @@ func _remplir_xv(joueurs: Array, direct: Dictionary) -> void:
 	S.clear(xv)
 	# D : Mon XV en tuiles, trois par rangée ; le XV adverse reste un tableau.
 	xv.columns = 5 if vue_xv == "adverse" else 15
-	xv.add_theme_constant_override("h_separation", 0 if vue_xv == "adverse" else px(14))
-	xv.add_theme_constant_override("v_separation", 0 if vue_xv == "adverse" else px(14))
+	xv.add_theme_constant_override("h_separation", 0 if vue_xv == "adverse" else px(12))
+	xv.add_theme_constant_override("v_separation", 0 if vue_xv == "adverse" else px(12))
 	if is_instance_valid(pied_xv): S.clear(pied_xv)
 	var infos := _infos_xv(joueurs, direct)
 	_remplir_changement(infos)

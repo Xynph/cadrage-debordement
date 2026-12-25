@@ -96,9 +96,9 @@ static func pastille_bandeau(avant: Control, model: Dictionary) -> Control:
 	style.bg_color = Color(Charte.PANNEAU_3, .9)
 	style.set_corner_radius_all(_M(20))
 	style.content_margin_left = _M(6)
-	style.content_margin_right = _M(14)
-	style.content_margin_top = _M(3)
-	style.content_margin_bottom = _M(3)
+	style.content_margin_right = _M(12)
+	style.content_margin_top = _M(2)
+	style.content_margin_bottom = _M(2)
 	cadre.add_theme_stylebox_override("panel", style)
 	var ligne := HBoxContainer.new()
 	ligne.mouse_filter = Control.MOUSE_FILTER_IGNORE

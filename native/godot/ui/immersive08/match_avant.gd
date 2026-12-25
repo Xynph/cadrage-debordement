@@ -72,7 +72,7 @@ func _qui_mene(next: Dictionary, play: Button) -> Control:
 	marge.name = "MatchQuiMene"
 	marge.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for edge in ["left", "right"]: marge.add_theme_constant_override("margin_" + edge, M(32))
-	marge.add_theme_constant_override("margin_top", M(10))
+	marge.add_theme_constant_override("margin_top", M(8))
 	# Sélection : pas de page de délégation (ni espoir, ni feuille à 22) ; le grand bouton mène à la confirmation du staff.
 	var lien: Control = null if Amicaux.selection(next) else delegate
 	if lien == null:

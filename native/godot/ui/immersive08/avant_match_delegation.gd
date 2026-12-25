@@ -98,7 +98,7 @@ static func _affiche(ecran, app: Control, next: Dictionary, data: Dictionary, pi
 	colonne.add_child(marge)
 	var pile := VBoxContainer.new()
 	pile.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	pile.add_theme_constant_override("separation", ecran.M(14))
+	pile.add_theme_constant_override("separation", ecran.M(12))
 	marge.add_child(pile)
 	var largeur: float = app.get_viewport_rect().size.x * part() - ecran.M(48 * 2 + 96 + 22 + 8)
 	pile.add_child(_equipe(ecran, next.get("home", {}), "MatchDelegationHome", largeur))
@@ -155,7 +155,7 @@ static func _equipe(ecran, club: Dictionary, nom_noeud: String, largeur: float) 
 	bouton.pressed.connect(func(): ecran._ouvrir_club(club))
 	var ligne := HBoxContainer.new()
 	ligne.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	ligne.add_theme_constant_override("separation", ecran.M(22))
+	ligne.add_theme_constant_override("separation", ecran.M(24))
 	ligne.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	ligne.offset_left = ecran.M(4)
 	bouton.add_child(ligne)
@@ -206,7 +206,7 @@ static func _choix(ecran, app: Control, model: Dictionary, next: Dictionary, pla
 	_espace(ecran, corps, 8)
 	var pastilles := HBoxContainer.new()
 	pastilles.name = "MatchDelegationPastilles"
-	pastilles.add_theme_constant_override("separation", ecran.M(10))
+	pastilles.add_theme_constant_override("separation", ecran.M(8))
 	pastilles.add_child(_pastille(ecran, "people", "L'adjoint joue", Charte.MORAL, "L'adjoint joue la rencontre à ta place, du coup d'envoi au coup de sifflet final"))
 	pastilles.add_child(_pastille(ecran, "rating", "Récit et notes", Charte.CONDITION, "Tu retrouveras le résultat, le récit et les notes du match"))
 	pastilles.add_child(_pastille(ecran, "lock", "Définitif à la validation", Charte.INTENSIF, "Le résultat sera définitif quand tu le valideras au bilan"))
@@ -242,7 +242,7 @@ static func _choix(ecran, app: Control, model: Dictionary, next: Dictionary, pla
 	corps.add_child(apercu)
 	var dedans := VBoxContainer.new()
 	dedans.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	dedans.add_theme_constant_override("separation", ecran.M(20))
+	dedans.add_theme_constant_override("separation", ecran.M(16))
 	apercu.add_child(dedans)
 	var avec: Label = ecran.texte("", 16, Charte.IVOIRE, true, 800)
 	avec.name = "MatchDelegationAvec"
@@ -281,7 +281,7 @@ static func _choix(ecran, app: Control, model: Dictionary, next: Dictionary, pla
 	dedans.add_child(filet)
 	var bas := HBoxContainer.new()
 	bas.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	bas.add_theme_constant_override("separation", ecran.M(18))
+	bas.add_theme_constant_override("separation", ecran.M(16))
 	dedans.add_child(bas)
 	var feuille_titre: Label = ecran.texte("FEUILLE DE MATCH", 14, Charte.IVOIRE_3, true, 700)
 	feuille_titre.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -513,7 +513,7 @@ static func _contenu(ecran, nom: String) -> VBoxContainer:
 	var boite := VBoxContainer.new()
 	boite.name = nom
 	boite.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	boite.add_theme_constant_override("separation", ecran.M(20))
+	boite.add_theme_constant_override("separation", ecran.M(16))
 	return boite
 
 ## Frise du match : qui le mène, du coup d'envoi à la fin.
@@ -567,7 +567,7 @@ static func _recu(ecran, tuiles: Array) -> Control:
 	rangee.name = "MatchDelegationRecu"
 	rangee.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	rangee.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	rangee.add_theme_constant_override("separation", ecran.M(14))
+	rangee.add_theme_constant_override("separation", ecran.M(12))
 	for tuile: Array in tuiles:
 		var couleur: Color = tuile[2]
 		var boite := PanelContainer.new()

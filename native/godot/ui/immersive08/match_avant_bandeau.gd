@@ -53,10 +53,10 @@ func _bandeau(next: Dictionary, play: Button, etat: Dictionary, en_page: bool) -
 	barre.name = "MatchPrematchHeader"
 	barre.mouse_filter = Control.MOUSE_FILTER_PASS
 	for edge in ["left", "right"]: barre.add_theme_constant_override("margin_" + edge, M(32))
-	barre.add_theme_constant_override("margin_top", M(14))
+	barre.add_theme_constant_override("margin_top", M(12))
 	barre.add_theme_constant_override("margin_bottom", M(8))
 	var ligne := HBoxContainer.new()
-	ligne.add_theme_constant_override("separation", M(18))
+	ligne.add_theme_constant_override("separation", M(16))
 	barre.add_child(ligne)
 	# Menu : menu de la carrière (Échap), seule fenêtre de l'écran avec la mini-fiche.
 	# Lien texte ivoire (style commun, sans cadre) avec le pictogramme ☰ dessiné à gauche.
@@ -67,7 +67,7 @@ func _bandeau(next: Dictionary, play: Button, etat: Dictionary, en_page: bool) -
 	C.style_bouton_lien(menu, roundi(15 / .75))
 	menu.add_theme_font_override("font", C.BODY)
 	for look in ["normal", "hover", "pressed", "focus", "disabled"]:
-		(menu.get_theme_stylebox(look) as StyleBoxFlat).content_margin_left = M(28)
+		(menu.get_theme_stylebox(look) as StyleBoxFlat).content_margin_left = M(24)
 	var burger := Burger.new()
 	burger.set_anchors_and_offsets_preset(Control.PRESET_CENTER_LEFT)
 	burger.offset_left = M(6)

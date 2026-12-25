@@ -32,7 +32,7 @@ static func construire(ecran, app: Control, model: Dictionary, page: String, dat
 	style.bg_color = Color(Charte.PANNEAU, .95)
 	style.set_corner_radius_all(Charte.RAYON_PANNEAU)
 	for side in ["left", "right"]: style.set("content_margin_" + side, ecran.M(28))
-	style.content_margin_top = ecran.M(22)
+	style.content_margin_top = ecran.M(24)
 	style.content_margin_bottom = ecran.M(24)
 	cadre.add_theme_stylebox_override("panel", Charte.ombrer(style))
 	zone.add_child(cadre)
@@ -56,7 +56,7 @@ static func _paragraphe(ecran, texte: String, taille: float = 15, couleur: Color
 ## Pied de page : action principale ivoire pleine (la seule de la page) et « Annuler » en lien.
 static func _actions(ecran, corps: VBoxContainer, libelle: String, nom_confirmer: String, nom_annuler: String, confirmer: Callable) -> Button:
 	var ligne := HBoxContainer.new()
-	ligne.add_theme_constant_override("separation", ecran.M(22))
+	ligne.add_theme_constant_override("separation", ecran.M(24))
 	corps.add_child(ligne)
 	var ok := Button.new()
 	ok.name = nom_confirmer
@@ -102,7 +102,7 @@ static func _joueurs_proposes(ecran, app: Control, corps: VBoxContainer, model: 
 	if offre.is_empty(): return
 	var ligne := HFlowContainer.new()
 	ligne.name = "FeuilleJeunesProposes"
-	ligne.add_theme_constant_override("h_separation", ecran.M(28))  # place du bouton (i) à droite de chaque nom
+	ligne.add_theme_constant_override("h_separation", ecran.M(24))  # place du bouton (i) à droite de chaque nom
 	var intro: Label = ecran.texte("Jeunes proposés :", 15, Charte.IVOIRE_2, false, 500)
 	intro.add_theme_font_override("font", C.BODY)
 	ligne.add_child(intro)

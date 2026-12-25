@@ -194,7 +194,7 @@ func _infos() -> Control:
 	var flux := HFlowContainer.new()
 	flux.name = "ApresMatchInfos"
 	flux.alignment = FlowContainer.ALIGNMENT_CENTER
-	flux.add_theme_constant_override("h_separation", _d(14))
+	flux.add_theme_constant_override("h_separation", _d(12))
 	flux.add_theme_constant_override("v_separation", _d(2))
 	flux.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var blocs: Array[Control] = []
