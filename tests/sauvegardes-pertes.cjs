@@ -197,3 +197,91 @@ test('disque plein ou fichier tenu à n’importe quelle écriture : aucune carr
   slots.stash(dir);
   tout(dir, rouvrir);
 });
+
+// Retour à la sauvegarde précédente d'une carrière bloquée (décision de Léo, 25/12/2026) : 7/6 en mémoire, 7/5 enregistrée, 7/4
+// précédente. L'enregistrement qui précède le changement remplace la précédente, comme le vrai (worker.cjs, persistNow).
+const secours = require('../native/engine/profil-secours.cjs');
+function bloquee(t) {
+  const d = dossier(t);
+  d.ecrire(8, 3); slots.stash(d.dir); d.ecrire(7, 5);
+  return d;
+}
+function revenir(dir, { repere = secours.precedenteDe(dir, 'graine:7')?.repere, confirmed = true, refusee = false } = {}) {
+  const poser = (nom, texte) => { const temp = path.join(dir, nom + '.essai'); fs.writeFileSync(temp, texte); fs.renameSync(temp, path.join(dir, nom)); };
+  let relances = 0;
+  const creer = () => {
+    const relance = relances++ > 0;
+    const handle = ({ command }) => {
+      if (command === 'save') {
+        try { poser('donnees-precedentes.json', fs.readFileSync(path.join(dir, 'donnees.json'))); poser('donnees.json', profil(7, 6)); }
+        catch { return { ok: false, model: null, error: 'Écriture de sauvegarde impossible : le disque est plein.' }; }
+      }
+      return { ok: true, model: { meta: { recoveryRequired: refusee && relance && carte(lire(path.join(dir, 'donnees.json')).store) === '7/4' } } };
+    };
+    return { handle, close() {} };
+  };
+  const host = { bridge: creer(), create: creer, options: { dataDir: path.dirname(dir) } };
+  return secours.command({ id: 1, payload: { confirmed, repere, jour: '2026-10-05' } }, host);
+}
+
+test('retour à la sauvegarde précédente : elle s’ouvre, la partie en cours est rangée, un second clic ne fait rien', t => {
+  const { dir } = bloquee(t), repere = secours.precedenteDe(dir, 'graine:7').repere;
+  const r = revenir(dir, { repere });
+  assert.equal(r.ok, true, r.error); assert.equal(r.reopened, true);
+  assert.deepEqual(vue(dir), { ouverte: '7/4', secours: null, liste: ['7/6', '8/3'] });
+  assert.ok(copies(dir).includes('7/5'), 'la dernière sauvegarde suit la partie rangée');
+  const double = revenir(dir, { repere });
+  assert.equal(double.ok, false); assert.match(double.error, /plus disponible/);
+  assert.deepEqual(vue(dir), { ouverte: '7/4', secours: null, liste: ['7/6', '8/3'] });
+  // La partie rangée se rouvre telle quelle, avec son secours.
+  const id = slots.list(dir).find(e => e.round === 6).id;
+  slots.stash(dir); slots.restore(dir, id);
+  assert.deepEqual(vue(dir), { ouverte: '7/6', secours: '7/5', liste: ['7/4', '8/3'] });
+});
+
+test('retour refusé : sans confirmation, autre carrière, fichier changé, illisible ou absent ; rien ne bouge', t => {
+  const { dir } = bloquee(t), file = path.join(dir, 'donnees-precedentes.json');
+  const essai = (nom, options) => { const avant = copies(dir), r = revenir(dir, options); assert.equal(r.ok, false, nom); assert.deepEqual(copies(dir), avant, nom); assert.equal(vue(dir).ouverte, '7/5', nom); assert.deepEqual(vue(dir).liste, ['8/3'], nom); };
+  essai('sans confirmation', { confirmed: false });
+  essai('autre fichier que celui montré', { repere: '1-2-3' });
+  fs.writeFileSync(file, profil(8, 2));
+  assert.equal(secours.precedenteDe(dir, 'graine:7'), null, 'autre carrière : jamais proposée');
+  essai('autre carrière', { repere: secours.precedenteDe(dir, 'graine:8').repere });
+  fs.writeFileSync(file, profil(7, 4).slice(0, 200));
+  assert.equal(secours.precedenteDe(dir, 'graine:7'), null); essai('illisible', {});
+  fs.unlinkSync(file);
+  assert.equal(secours.precedenteDe(dir, 'graine:7'), null); essai('absente', {});
+});
+
+test('retour vers une sauvegarde que le moteur refuse : la partie quittée est rouverte', t => {
+  const { dir } = bloquee(t), r = revenir(dir, { refusee: true });
+  assert.equal(r.ok, false); assert.match(r.error, /ne s’ouvre pas/);
+  assert.deepEqual(vue(dir), { ouverte: '7/6', secours: '7/5', liste: ['7/4', '8/3'] });
+});
+
+test('retour coupé, disque plein ou fichier tenu à n’importe quelle écriture : ni la partie ni la sauvegarde précédente ne manque', t => {
+  const { dir } = bloquee(t), depart = path.join(path.dirname(dir), 'depart', 'PrototypeGodot');
+  fs.cpSync(dir, depart, { recursive: true });
+  const verifier = (d, nom) => {
+    const v = vue(d), toutes = [v.ouverte, ...v.liste];
+    assert.ok(toutes.includes('7/6') || v.ouverte === '7/5', nom + ' : partie en cours ' + JSON.stringify(v));
+    assert.ok(copies(d).includes('7/4'), nom + ' : sauvegarde précédente');
+    assert.ok(copies(d).includes('7/5'), nom + ' : dernière sauvegarde');
+    assert.equal(new Set(toutes).size, toutes.length, nom + ' : aucune partie en double ' + JSON.stringify(v));
+    assert.ok(toutes.includes('8/3'), nom + ' : autre carrière');
+  };
+  for (const r of coupures(dir, () => assert.equal(revenir(dir).ok, true))) verifier(r.dir, 'coupure ' + r.nom);
+  const gestes = ['renameSync', 'unlinkSync', 'rmSync', 'mkdirSync', 'openSync', 'writeFileSync'];
+  for (const code of ['ENOSPC', 'EBUSY']) for (const durable of [false, true]) for (let n = 1, touche = true; touche; n++) {
+    const vers = path.join(path.dirname(dir), 'panne-' + (++numero), 'PrototypeGodot'), originaux = {};
+    fs.cpSync(depart, vers, { recursive: true });
+    touche = false; let vu = 0, reponse;
+    for (const g of gestes) { originaux[g] = fs[g]; fs[g] = (...args) => {
+      if (g !== 'openSync' || args[1] !== 'r' && args[1] !== undefined && typeof args[1] !== 'number') if (++vu === n || durable && vu > n) { touche = true; throw Object.assign(Error(code), { code, syscall: g }); }
+      return originaux[g](...args); }; }
+    try { reponse = revenir(vers); } finally { for (const g of gestes) fs[g] = originaux[g]; }
+    const nom = [code, durable, n].join(' ');
+    verifier(vers, nom);
+    if (!reponse.ok) { assert.ok(reponse.error && !/ENOSPC|EBUSY/.test(reponse.error), nom + ' : ' + reponse.error); assert.notEqual(vue(vers).ouverte, '7/4', nom + ' : refusé, la partie en cours reste ouverte'); }
+  }
+});

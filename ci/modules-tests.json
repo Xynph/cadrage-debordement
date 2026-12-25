@@ -54,6 +54,7 @@
         "tests/courrier-sans-limite-decisions.cjs",
         "tests/courrier-changement-club.cjs",
         "tests/finitions-renvoi.cjs",
+        "tests/conseil-mi-saison.cjs",
         "tests/traitement-courriers.cjs",
         "tests/courriers-dettes-monde.cjs",
         "tests/courrier-mise-au-plancher.cjs",
@@ -187,6 +188,7 @@
         "tests/sauvegarder-sous-match.cjs",
         "tests/sauvegardes-pertes.cjs",
         "tests/sauvegardes-pertes-moteur.cjs",
+        "tests/retour-sauvegarde-precedente.cjs",
         "tests/profile-safety-worker-3.cjs",
         "tests/profile-safety-worker-2.cjs",
         "tests/profile-safety-worker.cjs"

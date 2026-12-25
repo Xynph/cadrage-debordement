@@ -202,6 +202,8 @@ function scenario(club, attendu) {
     run('globalThis.nativeAncienCourbeAge = true');
     // De même, carton tiré au hasard comme avant #2017 (23/12/2026) : le carton au fautif change toute la saison du club 40.
     run('globalThis.nativeAncienAttribution = true');
+    // De même, renvois et cartons d'avant realismeMatchs (25/12/2026) : ils changent toute la saison du club 40.
+    run('globalThis.nativeAncienRealisme = true');
     assert.equal(model.seasonRecap, null, 'pas de récap en début de saison');
     run('while(S.round<15&&S.phase!=="ended")finishRound();""');
     model = jeu.call('snapshot');

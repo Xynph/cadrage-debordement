@@ -41,6 +41,8 @@ Reprise prévue depuis GitHub (Claude Cloud). Ce fichier remplace la passation l
 
 ## 5. Restes
 
+Points 1, 2 et 6 mesurés ou traités le 25/12/2026 : [docs/realisme-matchs-20261225.md](../realisme-matchs-20261225.md).
+
 1. **Cartons jaunes en baisse (à faire, lot suivant).** Top 14 : ≈ 0,546 jaune par équipe et par match sur 3200 matchs, alors que le commentaire de `tests/cartons-realistes.cjs` annonce ≈ 0,65. Pas causé par #1351 (identique avec ou sans). Bissection partielle (2400 affiches, jaunes par équipe et par match) : 0,624 après le jeu au pied (#1307), 0,609 après la gestion du score en fin de match, 0,592 après l'IA de match (#1314), puis 0,532 au commit « lois manquantes » (coups francs, passes en avant, essais de pénalité, #1315) ; les commits plus récents restent à 0,54. Suspect principal : « lois manquantes » (une partie des fautes devient coup franc au lieu de pénalité → moins de jaunes ?). À trancher : conséquence voulue d'une loi plus fidèle, ou défaut à corriger (jaunes pour fautes répétées, plaquages hauts, en-avant volontaires). Une PR seulement si c'est un vrai défaut ; sinon mettre à jour le commentaire et la cible du test.
 2. Matchs serrés en URC ≈ 34-37 % (réel 41) et Premiership un peu bas ; surveiller à chaque lot.
 3. Poids du niveau en URC ≈ 0,23-0,27 pour 0,30 visé (le test tolère l'écart) après les remplaçants : à reprendre si on retouche la fraîcheur.

@@ -13,7 +13,7 @@ courbe d'âge (#1989), blessures (#1996), marché (#1978, #1984), notes (#2048),
    choisi sans regarder les suspensions : coup d'envoi refusé (« Complète la feuille »). Vu dans 2 carrières de Toulouse sur 5.
 3. **Le conseil est patient avec un petit club qui coule.** Valence, 15e sur 16 toute la saison pour un objectif de 12e, garde un
    conseil serein (carrière 7, saison 1) ou reçoit au plus un avertissement (carrière 1, saison 2). Toulouse 12e est, lui,
-   renvoyé à la 24e semaine. Voir « À trancher ».
+   renvoyé à la 24e semaine. Voir « Tranché par Léo ».
 4. **Le club joué a plus de blessés que ses rivaux de championnat** : 5,4 à la fois contre 4,2 en saison 1,
    5,9 contre 4,2 en saison 2 ; au-dessus des rivaux dans 12 saisons sur 15, avec de gros écarts (2,4 à 9,5). Une tendance à confirmer, pas une cause trouvée : le club de test laisse tout au staff.
 5. **Le niveau moyen du monde monte d'environ un point par saison** (66,8 → 67,7 → 68,7). Le haut du panier ne gonfle pas :
@@ -93,9 +93,10 @@ Mêmes carrières, même départ, une saison.
 | Toulouse : renvois | 2 sur 5 (semaine 29) | 0 sur 5 |
 | Valence : plus forte perte en une semaine | 1,6 M€ sur 2,3 (3 carrières sur 5) | moins de 0,05 M€ |
 
-## À trancher par Léo
+## Tranché par Léo le 25/12/2026 : option B
 
-**La patience du conseil avec un petit club** (rien n'est changé) :
+**La patience du conseil avec un petit club.** L'option B est dans le jeu (lettre de la mi-saison, `renvoi-manager.cjs`, `avisMiSaison`) ;
+l'option C est refusée : aucun renvoi ni ultimatum de plus. Les choix étaient :
 - **A. Laisser ainsi.** Un petit club a le droit de couler lentement ; le renvoi reste une affaire de grand club.
 - **B. Avertir sur le classement** : trois places de retard à la mi-saison donnent un avertissement, même si la confiance tient.
   Conseillé : le joueur sait où il en est, sans renvoi de plus.
