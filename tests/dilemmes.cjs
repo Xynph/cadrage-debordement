@@ -262,6 +262,16 @@ test('Écran : bénéfice et coût en mots, jamais d’effet chiffré ; l’arge
   assert.doesNotMatch(v.accroche, /\n/);
 });
 
+test('Argent : une « semaine » est la vraie masse salariale hebdomadaire du club, au millier d’euros', () => {
+  const s = etat();
+  const masse = s.clubs[1].players.reduce((n, p) => n + p.salary, 0); // salaires en euros par semaine, comme budgetMasse
+  assert.equal(D.semaine(s), masse);
+  assert.ok(Math.abs(D.montant(s, -4) + 4 * masse) <= 500, 'quatre semaines de salaires, pas 77');
+  // Ligne de journal d'avant le 25/12/2026 : ancien montant, 19 fois trop fort.
+  globalThis.nativeAncienDilemmeSalaires = true;
+  try { assert.equal(D.montant(s, -4), Math.round(-4 * masse * 1000 / 52 / 10000) * 10000); } finally { delete globalThis.nativeAncienDilemmeSalaires; }
+});
+
 test('Sauvegarde : un seul ouvert, dossiers stricts', () => {
   const s = etat();
   s.pressRelations.fanTrust = 40;
