@@ -17,7 +17,7 @@ const Brique = preload("res://ui/immersive08/finance_briques.gd")
 const PANNEAU_H := 850.0
 const DECISION_H := 142.0
 const HAUT_COURBE := 168.0
-const BAS_COURBE := 718.0
+const BAS_COURBE := 694.0
 
 static func _budget(app: Control, canvas: Control, zone: Rect2, finance: Dictionary) -> void:
 	var panneau := Brique._panneau(canvas, Rect2(zone.position.x, zone.position.y, zone.size.x, PANNEAU_H), "", "FinanceCommitments")
