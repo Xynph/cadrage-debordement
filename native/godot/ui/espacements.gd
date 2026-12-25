@@ -1,6 +1,6 @@
 extends RefCounted
-## Échelle d'espacements proposée le 25/12/2026 (à valider par Léo), en unités du gabarit 2560 × 1440. Finances et Recrutement
-## seulement : une valeur de cette liste, jamais une autre. Repères : jusqu'à LIGNE dans un tableau ou un bouton d'icône ;
+## Échelle d'espacements du jeu (oui de Léo le 25/12/2026), en unités du gabarit 2560 × 1440, d'abord sur Finances et
+## Recrutement : une valeur de cette liste, jamais une autre. Repères : jusqu'à LIGNE dans un tableau ou un bouton d'icône ;
 ## CARTE à BORD dans une carte ; SECTION entre deux parties de la page. FIN et ICONE : réglage d'une icône contre son texte.
 const FIN := 2.0
 const SERRE := 4.0

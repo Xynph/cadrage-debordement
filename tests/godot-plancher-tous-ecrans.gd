@@ -179,6 +179,7 @@ func run() -> void:
 	var petits_total := 0
 	var nouveaux_total := 0
 	var toutes: Array = VUES + Plus.VUES_PLUS
+	if not seules.is_empty(): toutes += Plus.VUES_DEMANDE
 	for i in toutes.size():
 		var morceaux: PackedStringArray = str(toutes[i]).split("|")
 		if not seules.is_empty():
