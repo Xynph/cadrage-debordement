@@ -22,6 +22,8 @@ if (captures) fs.mkdirSync(captures, {recursive: true});
 // ne donne plus aucun arrêt à la mi-temps. Graine 175 jusqu’au 17/12/2026 : son arrêt de la 39′ n’atteignait la mi-temps
 // que parce que le 2D retenait des faits pour un temps fort qui ne venait jamais (chrono bloqué sur « :59 ») ; il s’ouvre
 // maintenant à la 39′. Graine 6 : carton à 40+2′, donc bien au tick de la mi-temps, 6 faits après lui.
+// 25/12/2026 : les matchs plus réalistes (#2061) déplacent ce carton hors de la mi-temps ; ces deux passes rejouent ce match avec
+// les réglages d’alors (helpers/ancien-realisme.cjs), la première joue le match d’aujourd’hui.
 const MI_TEMPS = '6';
 // Passes indépendantes (un jeu et un profil chacune), deux à la fois depuis le 25/12/2026.
 (async () => {
@@ -29,7 +31,7 @@ const sorties = await deuxALaFois([['', '3'], ['mi-temps', MI_TEMPS], ['derniere
   const env = {...process.env, CD_GODOT_SELF_TEST: '0', CD_NODE_EXECUTABLE: process.env.CD_NODE_EXECUTABLE || process.execPath, CD_GODOT_DATA_DIR: path.join(directory, 'jeu-' + (mode || 'match'), 'PrototypeGodot'),
     CD_MATCH_SYNCHRO_ARTIFACTS: directory, CD_MATCH_TEMPS_FORTS: '1', CD_MATCH_TEMPS_FORTS_HORLOGE: 'eclair', CD_MATCH_TEMPS_FORTS_VITESSE: '4', CD_MATCH_TEMPS_FORTS_NIVEAU: 'aucun', CD_GODOT_SEED: graine, CD_SYNCHRO_MODE: mode};
   for (const name of ['CD_MATCH_GESTES', 'CD_MATCH_CHOREGRAPHE', 'CD_MATCH_TEMPS_FORTS_ENTRACTE', 'CD_MATCH_SORTIE']) delete env[name];
-  if (mode) delete env.CD_SYNCHRO_CAPTURES;
+  if (mode) { delete env.CD_SYNCHRO_CAPTURES; env.NODE_OPTIONS = require('./helpers/ancien-realisme.cjs').options(process.env); }
   const affichage = captures && !mode ? ['--rendering-method', 'gl_compatibility', '--resolution', '2560x1440'] : ['--headless'];
   const result = await lancer(godot, [...affichage, '--audio-driver', 'Dummy', '--max-fps', '60', '--path', path.resolve(__dirname, '../native/godot'), '--script', path.resolve(__dirname, 'godot-match-annonces-synchro.gd')],
     {env, timeout: 600000});
