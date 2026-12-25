@@ -14,7 +14,7 @@ test('Création, première carrière à 1280×720 : panneau et options sans déf
   try {
     const captures = process.env.CD_CREATION_TENUE_CAPTURES || '';
     const taille = process.env.CD_CREATION_TENUE_TAILLE || '1280x720';
-    const affichage = captures ? ['--rendering-method', 'gl_compatibility', '--windowed', '--resolution', taille] : ['--headless'];
+    const affichage = captures ? ['--rendering-method', 'gl_compatibility', '--windowed', '--resolution', taille] : ['--headless', '--fixed-fps', '60'];
     const r = spawnSync(godot, [...affichage, '--audio-driver', 'Dummy', '--path', 'native/godot', '--script', path.resolve(__dirname, 'godot-creation-tenue.gd')], {
       cwd: racine, encoding: 'utf8', timeout: 900000,
       env: { ...process.env, CD_GODOT_SELF_TEST: '0', CD_GODOT_GUIDE_MODULE_TEST: '1', CD_NODE_EXECUTABLE: process.execPath, CD_GODOT_DATA_DIR: profil, CD_CREATION_TENUE_CAPTURES: captures ? path.resolve(captures) : '', CD_CREATION_TENUE_TAILLE: taille },

@@ -6,7 +6,6 @@ const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
 const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
 const { test } = require('node:test');
-const Monde = require('./helpers/carriere-monde.cjs');
 const godot = process.env.CD_GODOT_EXECUTABLE || process.env.CD_GODOT_EXE;
 const racine = path.resolve(__dirname, '..');
 
@@ -15,13 +14,7 @@ test('Délégation « Qui mène le match ? » : visages, survol, annulation, cou
   try {
     // Partie à 22 préparée par le vrai moteur (club de Nationale, pilier de remplacement manquant le jour du match).
     const sauvegarde = path.join(profil, 'feuille-a-22.json');
-    const jeu = Monde.ouvrir({ testVm: true });
-    try {
-      Monde.jusquAuMatch(jeu, Monde.creer(jeu, 90));
-      jeu.bridge.vm.run(`(()=>{const c=S.clubs[S.club],starter=S.lineup[0];for(const p of c.players)if(p.id!==starter&&(p.pos==='Pilier gauche'||p.nationaleQualifications?.includes('Pilier gauche')))p.injury=3;S.reserves[1]=null;S.trained=true;})()`);
-      assert.deepEqual(jeu.call('snapshot').selection.reducedBench, { size: 22, vacantNumber: 17 }, 'feuille à 22 au jour du match');
-      fs.writeFileSync(sauvegarde, jeu.call('export').meta.exportText);
-    } finally { jeu.fermer(); }
+    require('./helpers/carrieres-godot.cjs').copier('feuille-a-22', 'monde.json', sauvegarde);
     const captures = process.env.CD_DELEGATION_CAPTURES || '';
     const affichage = captures ? ['--rendering-driver', 'opengl3', '--windowed'] : ['--headless'];
     const r = spawnSync(godot, [...affichage, '--audio-driver', 'Dummy', '--path', 'native/godot', '--script', path.resolve(__dirname, 'godot-delegation-qui-mene.gd')], {

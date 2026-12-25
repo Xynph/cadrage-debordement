@@ -14,22 +14,9 @@ const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),asse
 const {spawnSync}=require('node:child_process');
 const godot=process.env.CD_GODOT_EXECUTABLE||process.env.CD_GODOT_EXE;
 if(!godot||!fs.existsSync(godot)){console.log('SKIP godot-match-liaison-monde : SDK Godot absent (CD_GODOT_EXECUTABLE/CD_GODOT_EXE).');process.exit(0);}
-const {createBridge}=require('../native/engine/worker.cjs'),{settleClubMeetings}=require('./helpers/club-meetings.cjs');
 const directory=fs.mkdtempSync(path.join(os.tmpdir(),'cd-liaison-monde-'));
 {
- const dataDir=fs.mkdtempSync(path.join(directory,'carriere-'));
- const bridge=createBridge({dataDir,seed:7,now:1700000000000,dailyCalendar:true,mandatoryPress:true,internationalCareer:true});
- let id=0;const call=(command,payload={})=>{const r=bridge.handle({id:++id,command,payload});assert.equal(r.ok,true,command+' : '+r.error);return r.model;};
- let model=call('new_career',{mode:'world-champ',club:0});
- // Avant-saison Monde (13/07 → 17/08, cinq semaines) puis semaines jusqu'à la 1re rencontre du club : jusqu'à
- // ~70 jours (même garde que tests/helpers/carriere-monde.cjs, jusquAuMatch). 40 jours ne suffisaient plus.
- for(let day=0;day<150;day++){model=settleClubMeetings(model,call);if(model.meta.calendarCadence?.matchReady)break;model=call('advance_day',{fromDate:model.meta.calendarToday});}
- assert.equal(model.meta.calendarCadence?.matchReady,true,'jour de la 1re rencontre atteint ('+model.meta.calendarToday+')');
- model=settleClubMeetings(model,call);model=call('auto_lineup');if(!model.selection?.valid)call('promote_cover',{confirmed:true});
- // Une carrière n'est jamais reprise en plein match (décision du 16/11/2026) : on exporte le jour du match, avant le
- // coup d'envoi ; le test lance lui-même la rencontre (begin_match) après l'import.
- fs.writeFileSync(path.join(directory,'monde.json'),call('export').meta.exportText);
- bridge.close?.();fs.rmSync(dataDir,{recursive:true,force:true});
+  require('./helpers/carrieres-godot.cjs').copier('direct', 'monde.json', path.join(directory, 'monde.json'));
 }
 // Préparation seule pour rejouer exactement cette carrière avec la sonde graphique.
 if(process.env.CD_LIAISON_EXPORT){

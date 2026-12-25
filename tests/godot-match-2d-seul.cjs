@@ -6,22 +6,14 @@ const fs = require('node:fs'), os = require('node:os'), path = require('node:pat
 const {spawnSync} = require('node:child_process');
 const godot = process.env.CD_GODOT_EXECUTABLE || process.env.CD_GODOT_EXE;
 if (!godot || !fs.existsSync(godot)) { console.log('SKIP godot-match-2d-seul : SDK Godot absent (CD_GODOT_EXECUTABLE/CD_GODOT_EXE).'); process.exit(0); }
-const {createBridge} = require('../native/engine/worker.cjs'), {settleClubMeetings} = require('./helpers/club-meetings.cjs');
 const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'cd-match-2d-seul-'));
 let echec = true;
 try {
   // Carrière Monde arrêtée le jour du match (même préparation que godot-menu-joueur-match.cjs).
-  const carriere = fs.mkdtempSync(path.join(directory, 'carriere-'));
-  const bridge = createBridge({dataDir: carriere, seed: 7, now: 1700000000000, dailyCalendar: true, mandatoryPress: true, internationalCareer: true});
-  let id = 0; const call = (command, payload = {}) => { const r = bridge.handle({id: ++id, command, payload}); assert.equal(r.ok, true, command + ' : ' + r.error); return r.model; };
-  let model = call('new_career', {mode: 'world-champ', club: 0});
-  for (let day = 0; day < 120; day++) { model = settleClubMeetings(model, call); if (model.meta.calendarCadence?.matchReady) break; model = call('advance_day', {fromDate: model.meta.calendarToday}); }
-  model = settleClubMeetings(model, call); model = call('auto_lineup'); if (!model.selection?.valid) call('promote_cover', {confirmed: true});
   const sortie = process.env.CD_MATCH_2D_SEUL || path.join(directory, 'captures');
   fs.mkdirSync(sortie, {recursive: true});
   const monde = path.join(directory, 'monde.json');
-  fs.writeFileSync(monde, call('export').meta.exportText);
-  bridge.close?.(); fs.rmSync(carriere, {recursive: true, force: true});
+  require('./helpers/carrieres-godot.cjs').copier('direct', 'monde.json', monde);
   // Profil dont les réglages du match sont tous « 3D » : match complet, caméra au contact, scène détaillée, soirée.
   const profil = path.join(directory, 'jeu', 'PrototypeGodot');
   fs.mkdirSync(profil, {recursive: true});

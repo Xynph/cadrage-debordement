@@ -50,3 +50,15 @@ Risque accepté : un bug attrapé seulement par une suite longue peut rester jus
 main (une heure avant le 21/12/2026). Poids des suites recalculés le 28/11 sur 8 batteries des 27-28/11 (`ci/suite-weights.cjs`, à refaire
 quand l'équilibre des shards se dégrade) : avant, des suites de 10 min sans poids (ex. l'audit de flux
 financier de l'intersaison) comptaient 1 s et entraient dans le mode rapide (PR à 15-25 min au lieu de 10).
+
+## Batterie de nuit Godot : préparations partagées (25/12/2026)
+
+- **Carrière partagée** (`tests/helpers/carrieres-godot.cjs`) : les suites qui partent de la même carrière (même graine, même club,
+  mêmes commandes) la lisent au lieu de la rejouer. `ci/run-godot-suites.sh` la prépare une fois par lot, avant les suites ; lancée
+  seule, une suite la prépare elle-même. Nouvelle suite de match : prendre `copier('direct', 'monde.json', …)` plutôt que rejouer
+  l'avant-saison (≈ 2 min), et l'ajouter à la liste du groupe.
+- **Parts indépendantes** (`tests/helpers/deux-a-la-fois.cjs`) : plusieurs carrières ou plusieurs jeux sans lien dans une même suite
+  tournent deux à la fois.
+- **Attentes** : en headless, `--fixed-fps N` au lieu de `--max-fps N` garde la même durée de jeu par image sans dormir. Pas pour une
+  suite qui mesure le temps réel ou dont un chien de garde est un `create_timer` (il se déclencherait trop tôt).
+- La répartition à 16 lots regroupe les suites d'une même carrière et compte sa préparation (`planGodotComplet`, `ci/shard-tests.cjs`).
