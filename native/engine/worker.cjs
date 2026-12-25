@@ -1294,7 +1294,7 @@ function createBridge(options={}){
   // lui, le même contrôle, et un rejeu qui garde la plus longue suite d'actions enregistrable. Au moindre doute, tout reste.
   // `filetReporte` : contrôle remis après la prochaine commande. `filetSain` : faux quand la carrière était déjà refusée
   // avant toute action notée (rien à annuler : le refus ne vient pas d'elles).
-  const filetDiagnostic=process.env.CD_FILET!=='0'&&!leanModel,filetActif=journalMode&&filetDiagnostic;let filetBase=null,filetPose=false,filetReporte=false,filetSain=true,filetAvis=null;
+  const filetDiagnostic=process.env.CD_FILET!=='0'&&!leanModel,filetActif=journalMode&&filetDiagnostic;let filetBase=null,filetPose=false,filetReporte=false,filetSain=true,filetAvis=null,filetDit=null;
   // Annulation pas encore dite au joueur : gardée sur disque jusqu'à la réponse qui la dit (handle), sinon montrée à la relance.
   const garderAvis=text=>{filetAvis={text,profil:loadedSha};filetAntiBlocage.garderAvis(dataDir,filetAvis);};
   const filetNoter=(prior,at=null)=>{
@@ -1331,7 +1331,7 @@ function createBridge(options={}){
      const lieu=filetAntiBlocage.localiser(peek,message),phrase=filetAntiBlocage.phrase(lieu.lieu);
      const rapport={version:1,quand:new Date().toISOString(),origine,carriere:dateKey(),message,pile:String(error.stack||'').split('\n').slice(0,8),...lieu,phrase};
      const fichier=filetAntiBlocage.ecrire(dataDir,rapport);
-     error.filet={rapport,fichier};error.message=message+' '+phrase+(fichier?' Détail : '+fichier+'.':'');
+     error.filet={rapport,fichier};error.message=[origine==='sauvegarde'?'Ta partie ne peut pas être enregistrée en l’état.':'Ta partie ne pourrait plus être enregistrée.',phrase].filter(Boolean).join(' ');
     }catch{}
    }
    throw error;
@@ -1375,10 +1375,38 @@ function createBridge(options={}){
    poser(bon);filetBase=null;pendingCommit=null;unvalidated=false;cleanSave=null;
    const retirees=lignes.slice(bon.k).map(l=>({c:l.a.c,p:l.a.p}));error.filetActions=retirees;
    if(retirees.length)try{journal.truncate(bon.k?lignes[bon.k-1].fin:base.journalAt.offset,base.journalAt.count+bon.k);}catch{/* retrait refait avant le prochain ajout (action-journal.cjs) */}
-   if(retirees.length>1)error.message+=' Retour au dernier état enregistrable : '+retirees.length+' actions annulées.';
-   if(retirees.length&&error.filet?.fichier)filetAntiBlocage.ecrire(dataDir,{...error.filet.rapport,retour:{actionsGardees:bon.k,actionsAnnulees:retirees}},error.filet.fichier);
-   if(retirees.length)garderAvis(filetAntiBlocage.resume(retirees,error.filet?.rapport?.lieu??null));
+   if(!retirees.length)return {annulees:0,doute:false};
+   const lieu=error.filet?.rapport?.lieu??null,jour=retirees[0].c==='advance_day',tirage=jour?filetAutreTirage(bon,lignes[bon.k].a):0;
+   if(error.filet?.fichier)filetAntiBlocage.ecrire(dataDir,{...error.filet.rapport,retour:{actionsGardees:bon.k,actionsAnnulees:retirees,...(jour?{autreTirage:tirage||'refusé'}:{})}},error.filet.fichier);
+   const dit=filetAntiBlocage.annonce(retirees,{rejouee:tirage>0,butee:jour&&tirage===0,lieu});
+   error.message=dit.phrases.join(' ');filetDit={titre:dit.titre,erreur:error.message,texte:dit.phrases.join('\n\n')};
+   garderAvis(filetAntiBlocage.resume(retirees,lieu,{rejouee:tirage>0}));
    return {annulees:retirees.length,doute:false};
+  }
+  // Journée toujours refusée : le même calcul reviendrait au même refus à chaque appui (même graine). Elle est rejouée depuis
+  // l'état enregistrable `depart` avec un autre tirage au sort, contrôlée en entier comme les autres, et notée au journal avec
+  // sa graine : la relance la rejoue à l'identique, sans marque. Aucune valeur n'est retouchée. Renvoie le numéro du tirage
+  // accepté, ou 0 : aucun (la cause ne vient pas du hasard), la carrière reste à `depart`.
+  function filetAutreTirage(depart,a){
+   const poser=p=>restorePrior({...p,state:()=>({state:JSON.parse(p.text),playback:null,saveError:false})});
+   let pris=0;
+   for(let n=1;n<=filetAntiBlocage.TIRAGES&&!pris;n++){
+    let etat='refus',s=0;
+    try{
+     poser(depart);poserProgramme(a);s=seed=filetAntiBlocage.autreGraine(a.s,n);peek('nativeSectionsFresh=false');projectionCache.clear();
+     handleCommand({id:'tirage-'+n,command:a.c,payload:a.p},false,a);
+     const e=seed;etat=filetEtat();
+     if(etat==='bon'){
+      const bon={seed,clock,store:copyStore(store),text:store['bdt-v1'],fromSave:false};
+      try{journal.append({...a,s,e});}catch{break;}
+      poser(bon);pris=n;
+     }
+    }catch{/* journée impossible avec ce tirage : le suivant */}
+    if(etat==='doute')break;
+   }
+   if(!pris)poser(depart);
+   undoPending=false;dropWarm();if(sectionsOn)versionsSynced=false;pendingCommit=null;unvalidated=false;cleanSave=null;
+   return pris;
   }
   // Ligne du journal pour la commande qui vient de réussir (graine avant/après, horloge utilisée).
   // Séances de la semaine (nativeProgrammeEffets) : posées dans la VM au début de chaque commande d'après la carrière
@@ -1524,7 +1552,7 @@ function createBridge(options={}){
    }catch(error){
     if(error?.validation!==true){filetReporte=true;return;}
     const n=filetRetour(error)?.annulees;if(!n)return;
-    const failure=Error(filetAntiBlocage.annonce(error.filetActions)+' et cette nouvelle action n’a pas été appliquée. '+error.message);failure.storageFailure=true;
+    const failure=Error(error.message);failure.storageFailure=true;
     pendingFailure=failure;
    }
   }
@@ -1576,7 +1604,7 @@ function createBridge(options={}){
     if(retour&&!retour.annulees)return true;
     const failure=Error('Ta dernière journée n’a pas pu être enregistrée ; elle est annulée et cette nouvelle action n’a pas été appliquée. '+error.message);failure.command=pending.command;failure.storageFailure=true;
     // Filet : actions notées depuis le dernier état validé déjà reprises jusqu'à la dernière enregistrable.
-    if(retour)failure.message=filetAntiBlocage.annonce(error.filetActions)+' et cette nouvelle action n’a pas été appliquée. '+error.message;
+    if(retour)failure.message=error.message;
     else{
     try{restorePrior({...pending.prior,state:()=>({...pending.prior.state(),saveError:true})});}catch(restore){failure.message+=' Restauration impossible : '+restore.message;}
     if(journal){try{journal.truncate(pending.journalAt.offset,pending.journalAt.count);}catch(e){failure.message+=' Journal non raccourci : '+e.message;}}
@@ -2735,7 +2763,10 @@ function createBridge(options={}){
   let remplacement=null;
   function handle(request){
    if(['new_career','import','restore_checkpoint','recover_profile'].includes(request?.command))remplacement=null;
-   const response=handleFrontiere(request);
+   let response=handleFrontiere(request);
+   // Annulation dite par ce refus : titre et texte de la fenêtre (main_moteur.gd, failed). Copie : le modèle peut être gardé.
+   if(filetDit&&response?.ok===false&&response.error===filetDit.erreur&&response.model?.meta)response={...response,model:{...response.model,meta:{...response.model.meta,annulation:filetDit}}};
+   filetDit=response?.ok===false?null:filetDit;
    if(filetAvis&&response?.ok===false){filetAvis=null;filetAntiBlocage.retirerAvis(dataDir);}
    if(remplacement===null&&!leanModel&&!closed){
     const textes=JSON.parse(peek('JSON.stringify('+staff.TEXTES_ENREGISTRES+')'));
@@ -3047,7 +3078,7 @@ function createBridge(options={}){
    // Avis du filet : court (une ligne en pied d'écran), sans nom technique ; `stockage:false` : la sauvegarde, elle, marche.
    if(filetCause){
     const annulees=actions.length-applied;
-    journalNotice={alert:true,stockage:false,replayed:applied,total:actions.length,ms,journal:kept,diagnostic:filetCause.filet?.fichier??null,text:annulees+' action'+(annulees>1?'s annulées':' annulée')+' sur '+actions.length+' : '+filetAntiBlocage.phrase(filetCause.filet?.rapport?.lieu??null)};
+    journalNotice={alert:true,stockage:false,replayed:applied,total:actions.length,ms,journal:kept,diagnostic:filetCause.filet?.fichier??null,text:(annulees+' action'+(annulees>1?'s annulées':' annulée')+' sur '+actions.length+'. '+filetAntiBlocage.phrase(filetCause.filet?.rapport?.lieu??null)).trim()};
    }else journalNotice=kept&&matchCut===null?{alert:true,replayed:applied,total:actions.length,ms,text:applied+' action'+(applied>1?'s':'')+' sur '+actions.length+' reprise'+(applied>1?'s':'')+' depuis le journal de sauvegarde ; la suite n’a pas pu être rejouée ('+reason+' ; journal conservé : '+kept+').'}
     :{alert:false,replayed:applied,total:actions.length,ms,text:applied+' action'+(applied>1?'s':'')+' reprise'+(applied>1?'s':'')+' depuis le journal de sauvegarde après un arrêt imprévu.'};
    return true;

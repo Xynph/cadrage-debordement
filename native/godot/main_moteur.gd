@@ -608,6 +608,11 @@ static func failed(m: Control, message: String) -> void:
 	m._prepare_dialog(d, 590)
 	d.title = "Jeu déjà ouvert" if deja_ouvert else "Moteur arrêté" if decision_unknown else "Ta décision n'a pas été appliquée"
 	d.dialog_text = message
+	# Filet anti-blocage : actions annulées ou journée rejouée par le moteur (meta.annulation, worker.cjs) ; il donne le titre et le texte.
+	var annulation: Variant = m.model.get("meta", {}).get("annulation")
+	if annulation is Dictionary and annulation.get("erreur") == message:
+		d.title = str(annulation.titre)
+		d.dialog_text = str(annulation.texte)
 	if relancer_en_match:
 		d.get_ok_button().text = "Relancer"
 		d.confirmed.connect(m.reconnect)
