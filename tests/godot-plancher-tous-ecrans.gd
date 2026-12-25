@@ -127,7 +127,9 @@ const NOMS_LONGS: Array[String] = ["Jean-Baptiste Etcheverry-Larralde", "Maximil
 const AGGRAVATION := 4.0
 const Plus = preload("helpers/plancher-vues-plus.gd")
 const SEULEMENT_720: Array[String] = ["plus-organigramme-cercle"]
-const TAILLES := {"720": Vector2i(1280, 720), "1080": Vector2i(1920, 1080), "1440": Vector2i(2560, 1440)}
+const TAILLES := {"720": Vector2i(1280, 720), "1080": Vector2i(1920, 1080), "1440": Vector2i(2560, 1440), "900": Vector2i(1440, 900), "1200": Vector2i(1920, 1200)}
+## Tailles 16:10 (scripts/captures-ecrans.cjs, à la demande) : pas de relevé à elles, celui des tailles 16:9 voisines.
+const VOISINES := {"900": ["720", "1080"], "1200": ["1080"]}
 var TAILLE := Vector2i(1280, 720)
 var hauteur := "720"
 var deja_la: Dictionary = {}
@@ -148,6 +150,10 @@ func run() -> void:
 	var reference: String = dossier.path_join("helpers/plancher-deja-la-%s.json" % hauteur)
 	var lu: Variant = JSON.parse_string(FileAccess.get_file_as_string(reference)) if FileAccess.file_exists(reference) else null
 	if lu is Dictionary: deja_la = lu
+	elif VOISINES.has(hauteur):
+		for voisine: String in VOISINES[hauteur]:
+			var connu: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(dossier.path_join("helpers/plancher-deja-la-%s.json" % voisine)))
+			for cle: String in connu: deja_la[cle] = (deja_la.get(cle, []) as Array) + (connu[cle] as Array)
 	else: sans_releve = true
 	var etalon: String = dossier.path_join("helpers/plancher-mesures-%s.json" % hauteur)
 	var mesure_lue: Variant = JSON.parse_string(FileAccess.get_file_as_string(etalon)) if FileAccess.file_exists(etalon) else null

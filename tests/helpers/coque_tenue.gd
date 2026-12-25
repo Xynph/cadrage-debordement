@@ -1,11 +1,11 @@
 extends RefCounted
 ## Tenue de la coque (barre du haut, menu de gauche, lecteur de musique), appelée par tests/godot-coque-commune.gd : à 1280×720,
-## 1366×768, 1920×1080 et 2560×1440, avec les noms de la carrière puis des noms très longs, rien ne sort de la barre ni du menu et
+## 1366×768, 1440×900 (16:10), 1920×1080 et 2560×1440, avec les noms de la carrière puis des noms très longs, rien ne sort de la barre ni du menu et
 ## rien ne se chevauche. Défauts d'origine à 1280 × 720 (24/12/2026) : ligne du prochain match collée à la recherche, division sur
 ## trois lignes contre le liseré, lecteur de musique plus large que le menu.
 ## CD_COQUE_CAPTURES=<dossier> : captures de cinq écrans (fenêtre réelle) ; sinon deux écrans, la coque est la même partout
 ## (Bureau sans compte à rebours, Effectif avec).
-const TAILLES: Array[Vector2i] = [Vector2i(1280, 720), Vector2i(1366, 768), Vector2i(1920, 1080), Vector2i(2560, 1440)]
+const TAILLES: Array[Vector2i] = [Vector2i(1280, 720), Vector2i(1366, 768), Vector2i(1440, 900), Vector2i(1920, 1080), Vector2i(2560, 1440)]
 const ECRANS: Array[String] = ["Bureau", "Effectif", "Composition", "Classements", "Sélections"]
 const ECRANS_RAPIDES: Array[String] = ["Bureau", "Effectif"]
 var app: Control

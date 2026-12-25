@@ -69,7 +69,7 @@ if [[ "${CD_EL_CAPTURES:-false}" == "true" ]]; then
   # « toutes » = vraiment toutes, sauf match-rendu (57 min sous llvmpipe : à demander à part).
   [[ "$quoi" == *" toutes "* ]] && quoi=" intro finitions fiche-club feuille-espoir reception reception-medicale presse meteo pilotage equipe vestiaire banque-images avis-staff prolongations-staff investissements sante proprietaire regles-financieres dilemmes comparateur creation centre derby audio "
   for q in $quoi; do
-    case "$q" in intro|finitions|fiche-club|feuille-espoir|match-rendu|comparateur|audio|reception|reception-medicale|creation|derby|avis-staff|meteo|presse|banque-images|prolongations-staff|investissements|sante|proprietaire|regles-financieres|equipe|pilotage|vestiaire|dilemmes|centre|centres|mobilite|retour-club|menu-selection|groupe-selection|direct-seul|direct-fin|renvoi|frise-selections|plancher-pot|strategie-finances|mots-finances|precedemment|filet|coque|sauvegardes) ;;
+    case "$q" in intro|finitions|fiche-club|feuille-espoir|match-rendu|comparateur|audio|reception|reception-medicale|creation|derby|avis-staff|meteo|presse|banque-images|prolongations-staff|investissements|sante|proprietaire|regles-financieres|equipe|pilotage|vestiaire|dilemmes|centre|centres|mobilite|retour-club|menu-selection|groupe-selection|direct-seul|direct-fin|renvoi|frise-selections|plancher-pot|strategie-finances|mots-finances|precedemment|filet|coque|sauvegardes|ecrans|finances-recrutement) ;;
       *) echo "Capture inconnue : $q" >> "$out/echecs.txt"; echo "- ECHEC : capture inconnue $q" >> "$out/resume.md"; failed=1 ;; esac
   done
   veut() { [[ "$quoi" == *" $1 "* ]]; }
@@ -116,6 +116,26 @@ if [[ "${CD_EL_CAPTURES:-false}" == "true" ]]; then
       env CD_HARNAIS_COURRIER_LU=1 CD_HARNAIS_FEUILLE_HISTORIQUE=1 CD_AMICAUX_DIRECT_GRAPHICS=1 CD_AMICAUX_DIRECT_FIN=1 CD_AMICAUX_DIRECT_CAPTURES="$cap/direct-fin/amical" node tests/godot-amicaux-direct.cjs
     phase "captures direct de championnat en fin de match (720p, 1080p, 1440p)" captures-direct-championnat.log \
       env CD_HARNAIS_COURRIER_LU=1 CD_HARNAIS_FEUILLE_HISTORIQUE=1 CD_PLANCHE_MINUTE=77 CD_PLANCHE_JEU=1280x720 CD_PLANCHE_TAILLES=1280x720,1920x1080,2560x1440 CD_PLANCHE_DIRECT_2D="$cap/direct-fin/championnat" node tests/godot-planche-direct-2d.cjs
+  fi
+  if veut ecrans; then
+    for t in 900 1200; do
+      mkdir -p "$cap/ecrans"
+      phase "captures de tous les écrans en 16:10 (hauteur $t)" "captures-ecrans-$t.log" \
+        env CD_ECRANS_TAILLE="$t" CD_ECRANS_OUTPUT="$cap/ecrans" node scripts/captures-ecrans.cjs
+    done
+    phase "captures direct en 16:10 (1440x900, 1920x1200)" captures-ecrans-direct.log \
+      env CD_HARNAIS_COURRIER_LU=1 CD_HARNAIS_FEUILLE_HISTORIQUE=1 CD_PLANCHE_MINUTE=41 CD_PLANCHE_JEU=1280x720 CD_PLANCHE_TAILLES=1440x900,1920x1200 CD_PLANCHE_DIRECT_2D="$cap/ecrans" node tests/godot-planche-direct-2d.cjs
+    phase "captures après-match (16:10 compris)" captures-ecrans-apres-match.log \
+      env CD_HARNAIS_COURRIER_LU=1 CD_HARNAIS_FEUILLE_HISTORIQUE=1 CD_APRES_MATCH_BILAN_CAPTURES="$cap/ecrans" node --test tests/godot-apres-match-bilan.cjs
+  fi
+  if veut finances-recrutement; then
+    for t in 720 900 1080; do
+      mkdir -p "$cap/finances-recrutement"
+      phase "captures Finances et Recrutement (hauteur $t)" "captures-finances-recrutement-$t.log" \
+        env CD_ECRANS_TAILLE="$t" CD_ECRANS_OUTPUT="$cap/finances-recrutement" \
+        CD_ECRANS_VUES=finances-summary,finances-cash,finances-wages,finances-transfers,finances-budget,finances-clubs,recrutement-base,recrutement-plan,recrutement-xv,recrutement-recherches,recrutement-encours,recrutement-base-filtres,recrutement-base-vuedetaillee \
+        node scripts/captures-ecrans.cjs
+    done
   fi
   if veut coque; then
     mkdir -p "$cap/coque"

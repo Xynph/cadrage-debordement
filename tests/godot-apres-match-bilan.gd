@@ -234,8 +234,8 @@ func run() -> void:
 		if retour != null: await cliquer(retour)
 		await settle(6)
 		check(ecran.find_child("ApresMatchBilan", true, false) != null, "Retour au bilan en chiffres")
-	# 2560 et 1280 : rien hors de l'écran ; à 1280 les leviers passent en puces sous leur libellé.
-	for t: Vector2i in [Vector2i(2560, 1440), Vector2i(1280, 720)]:
+	# 2560, 1280 et les 16:10 : rien hors de l'écran ; à 1280 les leviers passent en puces sous leur libellé.
+	for t: Vector2i in [Vector2i(2560, 1440), Vector2i(1920, 1200), Vector2i(1440, 900), Vector2i(1280, 720)]:
 		await taille_ecran(t)
 		ecran = apres()
 		if ecran == null:
@@ -258,7 +258,7 @@ func run() -> void:
 			for voisin: Control in [infos.get_child(i - 1), infos.get_child(i + 1)]:
 				if absf(voisin.get_rect().get_center().y - point.get_rect().get_center().y) > point.size.y * 0.5: seuls.append(str(point.name))
 		check(infos != null and seuls.is_empty(), "%d×%d : aucun « · » en bout de ligne %s" % [t.x, t.y, str(seuls)])
-		await capture("final-%d" % t.x, t)
+		await capture("final-%dx%d" % [t.x, t.y], t)
 	await taille_ecran(Vector2i(1920, 1080))
 	ecran = apres()
 	if ecran == null: return finish()
