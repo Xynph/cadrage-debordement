@@ -1,4 +1,5 @@
 extends SceneTree
+const Colonne = preload("helpers/direct_colonne.gd")
 ## Planche « écran 2D du direct » (choix visuel ouvert, demande de Léo du 21/11/2026) : la variante
 ## CD_VARIANTE_VISUELLE (D1 « Plateau net », D2 « Portraits et escalier », D3 « Bord de terrain ») capturée en jeu,
 ## entre deux temps forts, aux tailles de CD_PLANCHE_TAILLES (2560 × 1440, référence de Léo, puis 1920 × 1080) ; contrôle que rien ne déborde et
@@ -40,9 +41,13 @@ func until(condition: Callable, limit_ms: int) -> bool:
 ## graine 3 prend un carton dès la 5e minute). Le test fait comme lui : « Valider le choix » s'il y en a un, puis
 ## « Reprendre le match » (même aide que godot-match-direct-da). Rien tant que la pause d'arrêt n'est pas reçue.
 func reprendre_arret() -> void:
+	# Causerie de la mi-temps : passée comme celle d'avant-match (match joué au-delà de la pause, CD_PLANCHE_MINUTE).
+	var scene: Variant = app.model.get("clubLife", {}).get("matchTalks", {}).get("scene")
+	if scene is Dictionary and not app.waiting: await command("match_talk_continue", {"key": scene.key, "phase": scene.phase, "skip": true})
 	var view := surface()
 	if not is_instance_valid(view) or view.regie == null: return
 	var regie: Node = view.regie
+	if scene is Dictionary and not app.waiting and bool(app.model.live.get("paused", false)): await command("pause", {"paused": false})
 	if regie.arret.is_empty() or app.waiting or not bool(app.model.live.get("paused", false)): return
 	var reprendre: Button = regie.between.find_child("MatchBetweenStopResume", true, false) if is_instance_valid(regie.between) else null
 	if reprendre == null or not reprendre.is_visible_in_tree() or reprendre.disabled: return
@@ -77,10 +82,12 @@ func debordements(between: Control) -> Array[String]:
 	return trouves
 
 func vue_2d(view: Control) -> bool:
-	return view.regie != null and view.regie.etat == view.regie.INTER and view.regie.between.is_visible_in_tree() and view.regie.between._journee_montree() and not view.regie.between.panneaux_direct.is_empty() and view.regie.between.panneaux_direct[0].is_visible_in_tree()
+	return is_instance_valid(view) and view.regie != null and view.regie.etat == view.regie.INTER and view.regie.between.is_visible_in_tree() and view.regie.between._journee_montree() and not view.regie.between.panneaux_direct.is_empty() and view.regie.between.panneaux_direct[0].is_visible_in_tree()
 
 func run() -> void:
-	root.size = Vector2i(2560, 1440)
+	# CD_PLANCHE_JEU=1280x720 : le match se joue en petite fenêtre (rendu logiciel lent) avant les captures.
+	var jeu := OS.get_environment("CD_PLANCHE_JEU")
+	root.size = Vector2i(jeu.get_slice("x", 0).to_int(), jeu.get_slice("x", 1).to_int()) if not jeu.is_empty() else Vector2i(2560, 1440)
 	root.content_scale_size = root.size
 	app = load("res://main.tscn").instantiate()
 	root.add_child(app)
@@ -102,10 +109,18 @@ func run() -> void:
 	if app.model.live.get("paused", false): await command("pause", {"paused": false})
 	# En jeu, entre deux temps forts (écran 2D), une fois la journée en direct calculée (après quelques minutes).
 	var minute_voulue := int(OS.get_environment("CD_PLANCHE_MINUTE")) if OS.get_environment("CD_PLANCHE_MINUTE").is_valid_int() else 12
-	await until_en_jouant(func(): return int(app.model.live.get("minute", 0)) >= minute_voulue, 600000)
-	check(await until_en_jouant(func(): return vue_2d(view) and view.regie.arret.is_empty(), 240000), "Écran 2D du direct avec classement et multiplex")
+	await until_en_jouant(func(): return int(app.model.live.get("minute", 0)) >= minute_voulue, 600000 if minute_voulue < 40 else 1500000)
+	check(await until_en_jouant(func(): return vue_2d(surface()) and surface().regie.arret.is_empty(), 240000), "Écran 2D du direct avec classement et multiplex")
+	view = surface()
+	if view == null:
+		await finir()
+		return
 	# Au moins un fait de match affiché avant de figer (en ligne, rendu lent, la 12e minute peut n'en avoir aucun encore).
-	await until_en_jouant(func(): return view.regie.between.find_children("MatchBetweenEvent*", "PanelContainer", true, false).any(func(n: Node): return (n as Control).is_visible_in_tree() and str(n.name).substr(17).is_valid_int()) or view.regie.between.find_children("MatchBetweenHighlight*", "PanelContainer", true, false).any(func(n: Node): return (n as Control).is_visible_in_tree()), 400000)
+	if jeu.is_empty(): await until_en_jouant(func(): return view.regie.between.find_children("MatchBetweenEvent*", "PanelContainer", true, false).any(func(n: Node): return (n as Control).is_visible_in_tree() and str(n.name).substr(17).is_valid_int()) or view.regie.between.find_children("MatchBetweenHighlight*", "PanelContainer", true, false).any(func(n: Node): return (n as Control).is_visible_in_tree()), 400000)
+	if view == null or view.regie == null:
+		check(false, "Le direct est encore ouvert (%s, minute %s)" % [str(app.contextual_director.get("kind")), str(app.model.live.get("minute")) if app.model.get("live") is Dictionary else "match clos"])
+		await finir()
+		return
 	if app.model.live.get("finished", false) == false and not app.model.live.get("paused", false): await command("pause", {"paused": true})
 	await settle(30)
 	var between: Control = view.regie.between
@@ -120,6 +135,8 @@ func run() -> void:
 		await settle(40)
 		check(vue_2d(view), "%s : classement et multiplex à l'écran" % str(taille))
 		check(debordements(between).is_empty(), "%s : rien ne déborde : %s" % [str(taille), str(debordements(between).slice(0, 6))])
+		var colonne := Colonne.defauts(between, taille)
+		check(colonne.is_empty(), "%s : colonne de droite entière (%s)" % [str(taille), str(colonne.slice(0, 6))])
 		# Le banc reste rempli après chaque changement de taille (l'écran reconstruit le recrée vide).
 		check(between.banc.get_children().any(func(n: Node): return str(n.name).begins_with("MatchBetweenBench")), "%s : banc rempli" % str(taille))
 		# Le terrain 2D dessiné tient dans sa tuile (jamais coupé à droite ni en bas).
@@ -150,6 +167,9 @@ func run() -> void:
 		check(defile_chiffres != null and not defile_chiffres.get_v_scroll_bar().visible, "%s : chiffres clés sans ascenseur" % str(taille))
 		print("PLANCHE_DIRECT_2D %s : classement %d lignes, multiplex %d matchs" % [str(taille), lignes, between.multiplex_cartes.get_child_count()])
 		await capture("direct-2d-%dx%d" % [taille.x, taille.y])
+	if minute_voulue >= 40:
+		await finir()
+		return
 	# Plein écran obligatoire : chaque type d'élément ouvre sa petite fenêtre par-dessus le match ; Échap la ferme et
 	# l'on reste dans le direct (2560 × 1440, référence de Léo).
 	root.size = Vector2i(2560, 1440)

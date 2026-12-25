@@ -11,6 +11,7 @@ extends SceneTree
 ## comparaisons (jamais la couleur d'un club), rouge réservé aux cartons.
 const Between = preload("res://ui/contextual/match_between.gd")
 const Charte = preload("res://ui/charte.gd")
+const Colonne = preload("helpers/direct_colonne.gd")
 var checks := 0
 var failures: Array[String] = []
 var signaux: Array = []
@@ -432,6 +433,8 @@ func run() -> void:
 		for i in 2: await process_frame
 		await cas_charge(taille, cadre)
 		await cas_phrase(taille, cadre)
+	# Le dernier fait joué se lit aussi en petite fenêtre.
+	for taille: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(2560, 1440)]: await cas_dernier_fait(taille)
 	print("MATCH_ENTRACTE_DA_CHECKS %d failures=%d" % [checks, failures.size()])
 	quit(0 if failures.is_empty() else 1)
 
@@ -533,6 +536,82 @@ func cas_phrase(taille: Vector2i, cadre: String) -> void:
 		check(phrase.get_visible_line_count() >= phrase.get_line_count(), cadre + " : sans bulle, la phrase est entière, sans « … » (%d lignes sur %d)" % [phrase.get_visible_line_count(), phrase.get_line_count()])
 		check(is_equal_approx(phrase.custom_minimum_size.y, ecran.hauteur_lignes(phrase, 4)) and phrase.size.y + 1.0 >= phrase.custom_minimum_size.y and dans(phrase.get_global_rect(), Vector2(taille)), cadre + " : sans bulle, la phrase a sa hauteur d'origine, dans l'écran")
 		check_banc_entier(ecran, taille, cadre + ", bulles fermées")
+	vue.queue_free()
+	app.queue_free()
+	for i in 2: await process_frame
+
+## Dernier fait sous « Terrain » (25/12/2026 : minute et icône sans texte) : le texte se lit en entier, noms longs compris, le
+## terrain ne bouge pas d'un fait à l'autre, et rien n'est écrit d'un fait que le terrain n'a pas encore joué.
+func cas_dernier_fait(taille: Vector2i) -> void:
+	var cadre := "Dernier fait %dx%d" % [taille.x, taille.y]
+	root.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
+	root.size = taille
+	var app := fausse_app()
+	app.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.add_child(app)
+	var vue := fausse_vue(app)
+	root.add_child(vue)
+	var ecran: Control = Between.new()
+	ecran.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	vue.add_child(ecran)
+	for i in 4: await process_frame
+	ecran.terrain.gel = true
+	var textes := ["AFN commet un en-avant.",
+		"AFN · Saignement : Jean-Baptiste DE LA ROCHEFOUCAULD-MONTAIGNE sort se faire soigner, Maximilian FEATHERSTONEHAUGH le remplace temporairement au poste de deuxième ligne.",
+		"AFN · Essai de Joueur Numéro12, transformé. 17 – 7."]
+	var d := donnees()
+	var live: Dictionary = (d[1] as Dictionary).duplicate(true)
+	var direct: Dictionary = (d[2] as Dictionary).duplicate(true)
+	live.atBreak = false
+	live.events = []
+	direct.borne = 3
+	direct.fil = []
+	direct.deroule = []
+	direct.reperes = []
+	# Amical : ni classement ni autres matchs, la colonne de droite montre le fil du match et les chiffres.
+	direct.journee = {"minute": 40, "classement": [], "matchs": []}
+	for i in 3:
+		var kind: String = ["hand-fault", "carry", "try"][i]
+		live.events.append({"min": 38 + i, "text": textes[i], "scene": {"kind": kind}})
+		direct.fil.append({"i": i, "horloge": "%d′" % (38 + i), "kind": kind, "equipe": 0, "texte": textes[i]})
+		direct.deroule.append({"i": i, "minute": 38 + i, "horloge": "%d′" % (38 + i), "kind": kind, "equipe": 0, "texte": textes[i], "scene": {"kind": kind, "possession": 0, "ballon": [50.0, 35.0], "origine": [45.0, 35.0], "joueurs": []}})
+	ecran.update_frame({}, live, direct, func(_c): pass)
+	for i in 6: await process_frame
+	var ecrits := func() -> String: return " | ".join((ecran.find_child("MatchBetweenPitchTile", true, false) as Node).find_children("*", "Label", true, false).filter(func(l: Label): return l.is_visible_in_tree()).map(func(l: Label): return l.text))
+	check(not textes.any(func(t: String): return ecrits.call().contains(t)), cadre + " : rien d'écrit avant que le terrain ait joué un fait (%s)" % ecrits.call())
+	var scene := ecran.find_child("MatchBetweenScene", true, false) as Control
+	var hauteurs: Array = []
+	for i in 3:
+		# Fait en cours sur le terrain : pas encore annoncé.
+		ecran.terrain.avancer(0.01)
+		for k in 3: await process_frame
+		check(not ecrits.call().contains(textes[i]) and not ecrits.call().contains("%d′" % (38 + i)), cadre + " : fait %d en cours, pas encore annoncé (%s)" % [i, ecrits.call()])
+		ecran.terrain.avancer(20.0)
+		for k in 5: await process_frame
+		var lignes: Array = ecran.fil.find_children("*", "Label", true, false).filter(func(l: Label): return l.text == textes[i])
+		check(lignes.size() == 1, cadre + " : fait %d joué, écrit" % i)
+		if lignes.size() != 1: continue
+		var l: Label = lignes[0]
+		var tuile := (ecran.find_child("MatchBetweenPitchTile", true, false) as Control).get_global_rect()
+		check(l.get_visible_line_count() == l.get_line_count() and l.size.y + 1.0 >= ecran.hauteur_lignes(l, l.get_line_count()), cadre + " : fait %d lisible en entier (%d lignes sur %d, %s)" % [i, l.get_visible_line_count(), l.get_line_count(), str(l.size)])
+		check(l.get_theme_font_size("font_size") >= 12 and tuile.encloses(l.get_global_rect()) and l.get_global_rect().end.y <= scene.get_global_rect().position.y + 1.0, cadre + " : fait %d dans sa tuile, au-dessus du terrain (%s)" % [i, str(l.get_global_rect())])
+		check(ecrits.call().contains("%d′" % (38 + i)), cadre + " : minute du fait %d à côté du titre" % i)
+		check(dans(tuile, Vector2(taille)) and tuile.encloses(scene.get_global_rect()), cadre + " : fait %d, le terrain tient dans sa tuile" % i)
+		check((ecran.get_node("MatchBetweenPage") as Control).get_global_rect().end.y <= taille.y + 1.0, cadre + " : fait %d, la page tient dans l'écran" % i)
+		hauteurs.append(scene.get_global_rect().position)
+		print("DERNIER_FAIT ", cadre, " ", i, " texte ", l.size, " ", l.get_line_count(), " lignes, police ", l.get_theme_font_size("font_size"), ", terrain ", scene.get_global_rect())
+	check(hauteurs.size() == 3 and hauteurs[0] == hauteurs[2], cadre + " : le terrain ne bouge pas entre deux faits courts")
+	var droite := Colonne.defauts(ecran, taille)
+	check(Colonne.panneaux(ecran).size() == 2 and droite.is_empty(), cadre + " : colonne de droite, faits et chiffres entiers (%s)" % str(droite))
+	# Journée de championnat : classement et autres matchs, écussons compris.
+	var championnat: Dictionary = direct.duplicate(true)
+	championnat.journee = {"minute": 40, "classement": [{"rang": 1, "abbr": "TWA", "points": 9, "clubId": 7}, {"rang": 2, "abbr": "AFN", "points": 8, "clubId": 102, "nous": true}],
+		"matchs": [{"id": "m1", "minute": 40, "home": {"abbr": "TWA", "score": 10, "id": 7}, "away": {"abbr": "AFN", "score": 6, "id": 102}}]}
+	ecran.update_frame({}, live, championnat, func(_c): pass)
+	for i in 12: await process_frame
+	droite = Colonne.defauts(ecran, taille)
+	var ecussons := (ecran.find_child("MatchBetweenStandingsColumn", true, false) as Node).find_children("ClubCrestRecolored*", "", true, false).size()
+	check(Colonne.panneaux(ecran).size() == 2 and ecussons >= 2 and droite.is_empty(), cadre + " : colonne de droite, classement et autres matchs entiers (%d écussons, %s)" % [ecussons, str(droite)])
 	vue.queue_free()
 	app.queue_free()
 	for i in 2: await process_frame

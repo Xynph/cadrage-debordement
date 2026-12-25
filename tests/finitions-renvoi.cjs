@@ -3,7 +3,8 @@
 //  1. poste accepté un lundi avant la séance : pris tout de suite, et les textes le disent ; en milieu de semaine : « lundi » ;
 //  2. rythme Express : avertissement, ultimatum et renvoi arrêtent « Continuer » le jour où la lettre arrive (vraie avance) ;
 //  3. pré-contrats du club quitté en cours de saison : honorés entre les deux clubs au 1er juillet, comme dans FM.
-// CD_FINITIONS_TEMOIN=1 : règle d'avant pour le point 3 (témoin).
+//  4. engagements pris par le NOUVEAU club avant l'arrivée du manager : honorés aussi, annoncés, jamais défaits par une prolongation.
+// CD_FINITIONS_TEMOIN=1 : règle d'avant pour les points 3 et 4 (témoin).
 const {test,after}=require('node:test'),assert=require('node:assert/strict');
 const {context}=require('./monde-harness.cjs');
 const M=require('./helpers/carriere-monde.cjs');
@@ -84,6 +85,50 @@ test('pré-contrat du club quitté : joueur prolongé entre-temps, il tombe et l
 test('même club : pré-contrat inchangé',()=>{
  const x=precontrat('arrivee');bascule();
  assert.deepEqual(ou(x.p),[x.ancien]);assert.equal(fiche(x.p,x.ancien)[2],'execute');
+});
+
+// Pré-contrat entre deux clubs gérés, écrit comme calIAPreContrats ; `role` : place du futur club du manager.
+function geres(role,accord=false){
+ c.restore(depart);
+ return lire(`(()=>{const moi=S.club,l=k=>CDWorldCareer.leagueId(S,k.id),[a,b]=S.clubs.filter(k=>k.id!==moi&&l(k)===l(S.clubs[moi])&&managerMobilityOutlook(k.id));
+  const nous='${role}'==='acheteur'?a:b,eux=nous===a?b:a,vend='${role}'==='acheteur'?eux:nous,ach=vend===a?b:a,p=vend.players[20],st=calIAEtat();st.seq++;p.contractEnd=S.season+${accord?1:0};
+  const x={id:'essai-'+st.seq,playerId:p.id,nom:p.name,pos:p.pos,vendeurId:vend.id,vendeur:vend.name,acheteurId:ach.id,acheteur:ach.name,salaire:4000,annees:2,date:calJour(),saison:S.season};
+  if(${accord})st.accordsIA.push({...x,montant:50000,paye:true});else st.ia.push({...x,etat:'signe'});
+  return {p:p.id,nous:nous.id,eux:eux.id,ach:ach.id,nom:ach.name};})()`);
+}
+const basculeGeres=()=>c.run((process.env.CD_FINITIONS_TEMOIN?'globalThis.nativeAncienPreContratHerite=true;':'')+'calIAExecuter();delete globalThis.nativeAncienPreContratHerite');
+const contrat=(id,club)=>lire(`(()=>{const p=S.clubs[${club}].players.find(p=>p.id==='${id}');return p?[p.salary,p.contractEnd-S.season]:null;})()`);
+
+test('nouveau club : le pré-contrat qu’il avait signé avant l’arrivée du manager est annoncé et honoré',()=>{
+ const x=geres('acheteur');rejoindre(x.nous);
+ const vue=c.command('snapshot').mutations.preContracts.arrivals.find(v=>v.playerId===x.p);
+ assert.ok(vue,'arrivée annoncée');assert.match(vue.label,/^Rejoindra .+ le 1er juillet/);assert.equal(vue.clubId,x.eux);
+ const caisse=c.run('S.clubs[S.club].cash');basculeGeres();
+ assert.deepEqual(ou(x.p),[x.nous]);assert.deepEqual(contrat(x.p,x.nous),[4000,2]);
+ assert.equal(c.run('S.clubs[S.club].cash'),caisse,'sans indemnité');
+ basculeGeres();assert.deepEqual(ou(x.p),[x.nous],'une seule fois');
+ assert.doesNotThrow(()=>c.run('validateCareer(S)'));
+});
+test('nouveau club : son joueur déjà engagé ailleurs part à la date prévue, sans prolongation, vente ni seconde approche',()=>{
+ const x=geres('vendeur');rejoindre(x.nous);c.run(`S.lineup[0]='${x.p}'`);
+ for(const f of [`preContratRefusProlongation('${x.p}')`,`venteRaisonListe(player('${x.p}'))`])assert.ok(String(c.run(f)).startsWith('A signé un pré-contrat avec '+x.nom+' : il part libre le '),f);
+ const m=c.command('snapshot');
+ assert.match(m.squad.find(p=>p.id===x.p).preContract.short,/^A signé à .+ : départ le 1er juillet$/);
+ assert.ok(m.mutations.preContracts.departures.some(v=>v.playerId===x.p));
+ basculeGeres();
+ assert.deepEqual(ou(x.p),[x.ach]);assert.equal(c.run(`S.lineup.includes('${x.p}')`),false);
+ assert.doesNotThrow(()=>c.run('validateCareer(S)'));
+});
+test('nouveau club : joueur déjà vendu avant l’arrivée du manager, annoncé partant et jamais prolongé',()=>{
+ const x=geres('vendeur',true);rejoindre(x.nous);
+ assert.ok(String(c.run(`preContratRefusProlongation('${x.p}')`)).startsWith('Transfert conclu avec '+x.nom),'raison');
+ assert.match(c.command('snapshot').squad.find(p=>p.id===x.p).preContract.label,/^Transfert conclu avec /);
+ basculeGeres();assert.deepEqual(ou(x.p),[x.ach]);
+});
+test('nouveau club : joueur déjà acheté avant l’arrivée du manager, annoncé',()=>{
+ const x=geres('acheteur',true);rejoindre(x.nous);
+ const a=c.command('snapshot').mutations.purchases.find(v=>v.playerId===x.p);
+ assert.ok(a);assert.equal(a.fee,50000);basculeGeres();assert.deepEqual(ou(x.p),[x.nous]);
 });
 
 test('Express : « Continuer » s’arrête sur l’avertissement, l’ultimatum et le renvoi',{timeout:1200000},()=>{

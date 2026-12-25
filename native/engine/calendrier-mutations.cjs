@@ -256,12 +256,27 @@ function preContratSigne(id){const x=calPre(id);return x&&x.etat==='signe'?x:nul
 // Prolongation refusée pour un joueur qui a signé ailleurs ('' sinon).
 // Joueur du club joué engagé avec le club que le manager a quitté (il l'avait signé là-bas) : ce pré-contrat, null sinon.
 function preContratAncienClub(id){const x=preContratSigne(id);return x&&!globalThis.nativeAncienPreContratQuitte&&x.sens==='arrivee'&&x.clubId!==S.club&&x.autreId===S.club?x:null;}
-function preContratRefusProlongation(id){const x=preContratSigne(id),y=preContratAncienClub(id);if(y)return 'A signé un pré-contrat avec '+(S.clubs[y.clubId]?.name||'ton ancien club')+' : il part libre le '+calDateFr(y.arrivee)+'.';return x&&x.sens==='depart'&&x.clubId===S.club?'A signé un pré-contrat avec '+x.autre+' : il part libre le '+calDateFr(x.arrivee)+'.':typeof rolePromisDepart==='function'?rolePromisDepart(id):'';}
+// Engagements pris par le club joué AVANT l'arrivée du manager, quand il était un club géré (25/12/2026) : ils tiennent, comme dans
+// FM. Lignes {x, type: 'precontrat' | 'accord'} des listes des clubs gérés (ia, accordsIA) dont le club joué est vendeur ou acheteur.
+function calHerites(){
+ if(globalThis.nativeAncienPreContratHerite)return [];
+ const l=(k,type)=>calIAListe(k).filter(x=>x.saison===S.season&&(type==='accord'||x.etat==='signe')&&(x.vendeurId===S.club||x.acheteurId===S.club)).map(x=>({x,type}));
+ return [...l('ia','precontrat'),...l('accordsIA','accord')];
+}
+const calHeriteDepart=id=>calHerites().find(h=>h.x.playerId===id&&h.x.vendeurId===S.club)||null;
+// Joueur du club joué déjà engagé ailleurs à l'arrivée du manager : la raison, '' sinon.
+function calRaisonHerite(id){
+ const h=calHeriteDepart(id);if(!h)return '';const le=calDateFr(calArrivee());
+ return h.type==='accord'?'Transfert conclu avec '+h.x.acheteur+' avant ton arrivée : départ le '+le+'.':'A signé un pré-contrat avec '+h.x.acheteur+' : il part libre le '+le+'.';
+}
+function preContratRefusProlongation(id){const herite=calRaisonHerite(id);if(herite)return herite;const x=preContratSigne(id),y=preContratAncienClub(id);if(y)return 'A signé un pré-contrat avec '+(S.clubs[y.clubId]?.name||'ton ancien club')+' : il part libre le '+calDateFr(y.arrivee)+'.';return x&&x.sens==='depart'&&x.clubId===S.club?'A signé un pré-contrat avec '+x.autre+' : il part libre le '+calDateFr(x.arrivee)+'.':typeof rolePromisDepart==='function'?rolePromisDepart(id):'';}
 // Joueur d'un autre club : un pré-contrat est-il possible ? '' si oui.
 // Pré-contrats signés par le club joué cette saison (un pré-contrat tombé, annulé ou exécuté ne compte plus).
 function calPreSignesSaison(){return calEtat().preContrats.filter(x=>x.sens==='arrivee'&&x.etat==='signe'&&x.clubId===S.club&&x.saison===S.season).length;}
 function calRaisonPreContrat(c,p){
  const P=calR().preContrats;if(!P.actifs||!calActif())return 'Pré-contrats indisponibles dans cette carrière.';
+ // Déjà signé par le club avant l'arrivée du manager : même phrase que ses propres pré-contrats.
+ const h=calHerites().find(h=>h.type==='precontrat'&&h.x.playerId===p.id&&h.x.acheteurId===S.club);if(h)return 'Pré-contrat signé : il rejoindra ton club le '+calDateFr(calArrivee())+'.';
  const ia=calIAReserve(p.id);if(ia)return ia;
  const x=calPre(p.id);
  if(x)return x.sens==='arrivee'&&x.clubId===S.club?'Pré-contrat signé : il rejoindra ton club le '+calDateFr(x.arrivee)+'.':'Il a déjà signé un pré-contrat avec un autre club.';
@@ -366,7 +381,7 @@ function calSemaine(){
  const semaine=S.worldMode?.week??S.round,graine=venteGraine();
  if(!nativeCalendrierMutations.approcheTiree(graine,S.season,semaine,calR()))return;
  if(calEtat().preContrats.filter(x=>x.sens==='depart'&&x.saison===S.season&&x.clubId===S.club).length>=A.maxParSaison)return;
- const own=club(),cands=own.players.filter(p=>p.contractEnd===S.season&&!(typeof jokerMedicalEst==='function'&&jokerMedicalEst(p.id))&&!(typeof pretEntrantEst==='function'&&pretEntrantEst(p.id))&&!p.espoirLoan&&!calPre(p.id)&&!venteAccord(p.id)&&(typeof careerContractYears!=='function'||careerContractYears(p)>=2)&&(()=>{const d=calPreDates(p);return j>=d.debut&&j<=d.fin;})())
+ const own=club(),cands=own.players.filter(p=>p.contractEnd===S.season&&!(typeof jokerMedicalEst==='function'&&jokerMedicalEst(p.id))&&!(typeof pretEntrantEst==='function'&&pretEntrantEst(p.id))&&!p.espoirLoan&&!calPre(p.id)&&!calHeriteDepart(p.id)&&!venteAccord(p.id)&&(typeof careerContractYears!=='function'||careerContractYears(p)>=2)&&(()=>{const d=calPreDates(p);return j>=d.debut&&j<=d.fin;})())
   .sort((a,b)=>roleNote(b)-roleNote(a)||(a.id<b.id?-1:a.id>b.id?1:0)).slice(0,A.candidats);
  if(!cands.length)return;
  const h=seedHash(graine+':'+S.season+':'+semaine+':precontrat-joueur');
@@ -879,11 +894,15 @@ function calIAExecuter(){
  st.accordsIA=st.accordsIA.filter(a=>a.saison>S.season);
  for(const x of st.ia){
   if(x.saison!==S.season||x.etat!=='signe')continue;
-  const s=S.clubs[x.vendeurId],b=S.clubs[x.acheteurId],p=s&&s.id!==S.club?s.players.find(q=>q.id===x.playerId):null;
+  // Signé avant que le manager rejoigne l'un des deux clubs : honoré quand même (25/12/2026).
+  const tient=!globalThis.nativeAncienPreContratHerite,s=S.clubs[x.vendeurId],b=S.clubs[x.acheteurId],p=s&&(tient||s.id!==S.club)?s.players.find(q=>q.id===x.playerId):null;
   // Pré-contrat honoré même si l'acheteur manque de place (il s'ajuste ensuite, calCapaciteBascule).
-  if(!p||p.contractEnd>S.season||!b||b.id===S.club){x.etat='tombe';continue;}
+  if(!p||p.contractEnd>S.season||!b||b.id===S.club&&!tient){x.etat='tombe';continue;}
   arriver(p,s,b,x.salaire,x.annees,0,true);x.etat='execute';n++;
-  calFil(p.name+' rejoint '+b.name+' libre, comme prévu par son pré-contrat.');
+  const texte=p.name+' rejoint '+b.name+' libre, comme prévu par son pré-contrat.';
+  if(s.id===S.club&&S.economy){delete S.economy.listings[p.id];S.economy.offers=S.economy.offers.filter(o=>o.playerId!==p.id);}
+  if(b.id===S.club){p.condition=100;if(typeof satisfactionActive==='function'&&satisfactionActive()&&typeof ensureSatisfaction==='function')ensureSatisfaction(p);}
+  if([s.id,b.id].includes(S.club))transferEvent(texte);else calFil(texte);
  }
  // Le président d'un club géré tranche désormais à la conclusion de ses accords (calIANouvelAccord), plus à la bascule.
  st.ia=st.ia.filter(x=>x.saison>=S.season);st.rumeurs=st.rumeurs.filter(r=>r.saison>S.season);
@@ -924,8 +943,14 @@ function calLibellePre(x){
  if(x.etat==='approche')return 'Approché par '+x.autre+' : propose-lui une prolongation avant le '+calDateFr(x.echeance)+', sinon il signera là-bas.';
  return 'A signé à '+x.autre+' : il part libre le '+calDateFr(x.arrivee)+'.';
 }
+// Engagement d'avant l'arrivée du manager, sous la forme d'un pré-contrat du club joué (mêmes écrans, mêmes textes).
+function calVueHerite({x,type}){
+ const depart=x.vendeurId===S.club,v=calVuePre({id:x.id,etat:'signe',sens:depart?'depart':'arrivee',clubId:S.club,playerId:x.playerId,nom:x.nom,pos:x.pos,autreId:depart?x.acheteurId:x.vendeurId,autre:depart?x.acheteur:x.vendeur,
+  salaire:x.salaire,annees:x.annees,prime:0,date:x.date,echeance:'',arrivee:calArrivee()});
+ return type==='accord'?{...v,label:calRaisonHerite(x.playerId),short:'Transfert conclu avec '+x.acheteur+' : départ le '+calJourMois(calArrivee())}:v;
+}
 // squad[] : {preContract} pour un joueur du club joué approché ou qui a signé ailleurs ; {} sinon.
-function preContratVueJoueur(p){const x=calActif()&&calEtatValide(S.calendrierMutations)?calPre(p.id):null;return x&&x.clubId===S.club&&x.sens==='depart'?{preContract:calVuePre(x)}:{};}
+function preContratVueJoueur(p){const h=calActif()?calHeriteDepart(p.id):null;if(h)return {preContract:calVueHerite(h)};const x=calActif()&&calEtatValide(S.calendrierMutations)?calPre(p.id):null;return x&&x.clubId===S.club&&x.sens==='depart'?{preContract:calVuePre(x)}:{};}
 // model.mutations : périodes ouvertes ou fermées (raison écrite, date de réouverture), pré-contrats et accords d'achat.
 function calendrierVue(){
  if(!calActif()||!S.economy)return {available:false};
@@ -934,11 +959,15 @@ function calendrierVue(){
  const achats=(typeof venteEtat==='function'?venteEtat().accords:[]).filter(a=>a.sens==='achat'&&a.clubId===S.club)
   .map(a=>({id:a.id,playerId:a.playerId,name:a.joueur,sellerId:a.seller,seller:S.clubs[a.seller]?.name||a.vendeur,fee:a.fee,salary:a.salary,date:a.date,dateLabel:calDateFr(a.date),
    label:'Accord conclu : '+a.joueur+' rejoindra le club le '+calDateFr(a.date)+' ('+nativeVenteJoueurs.euros(a.fee)+' à '+(S.clubs[a.seller]?.name||a.vendeur)+').'}));
+ // Conclus par le club avant l'arrivée du manager : mêmes listes (un achat déjà payé va avec les achats).
+ const herites=calHerites(),pre=herites.filter(h=>h.type==='precontrat').map(calVueHerite),le=calArrivee();
+ for(const {x} of herites.filter(h=>h.type==='accord'&&h.x.acheteurId===S.club))achats.push({id:x.id,playerId:x.playerId,name:x.nom,sellerId:x.vendeurId,seller:x.vendeur,fee:x.montant,salary:x.salaire,date:le,dateLabel:calDateFr(le),
+  label:'Accord conclu : '+x.nom+' rejoindra le club le '+calDateFr(le)+' ('+nativeVenteJoueurs.euros(x.montant)+' à '+x.vendeur+').'});
  const libresVue={open:l.ouverte,supplementary:!!l.supplementaire,remaining:l.restants,max:l.max,until:l.fin,untilLabel:l.fin?calDateFr(l.fin):'',reopens:l.reouverture,reopensLabel:l.reouverture?calDateFr(l.reouverture):'',reason:l.raison,note:l.note||l.raison};
  const inter={open:f.ouverte,reopens:f.reouverture,reopensLabel:f.reouverture?calDateFr(f.reouverture):'',reason:f.raison,note:f.note};
  return {available:true,today:j,summary:l.court||'',detail:[libresVue.note,inter.note].filter(Boolean).join(' '),
   freeAgents:libresVue,interclub:inter,jokers:{open:k.ouverte,reopens:k.reouverture||null},
-  preContracts:{arrivals:vivants.filter(x=>x.sens==='arrivee').map(calVuePre),departures:vivants.filter(x=>x.sens==='depart'&&x.etat==='signe').map(calVuePre),approaches:vivants.filter(x=>x.sens==='depart'&&x.etat==='approche').map(calVuePre)},
+  preContracts:{arrivals:vivants.filter(x=>x.sens==='arrivee').map(calVuePre).concat(pre.filter(v=>v.direction==='arrival')),departures:vivants.filter(x=>x.sens==='depart'&&x.etat==='signe').map(calVuePre).concat(pre.filter(v=>v.direction==='departure')),approaches:vivants.filter(x=>x.sens==='depart'&&x.etat==='approche').map(calVuePre)},
   purchases:achats};
 }
 // Courriers (club-mail.cjs) : « precontrat_approche » (approche en cours, lien vers la prolongation) et

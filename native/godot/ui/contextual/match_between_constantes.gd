@@ -122,5 +122,10 @@ const STATS_FM := ["possession", "occupation", "metres", "zone22", "plaquages_re
 ## Chiffres absents du tableau du bas (STATS_FM), montrés à droite quand il n'y a ni classement ni autres matchs.
 const STATS_DROITE := ["franchissements", "recuperations", "pieds", "plaquages_manques", "en_avant"]
 const FIL_DROITE_LIGNES := 14
+## Taille (px) sous laquelle un écusson dessiné ne porte plus le sigle du club.
+const ECUSSON_SIGLE_MIN := 36
+## Lignes gardées au texte du dernier fait, sous « Terrain » (3 en petite fenêtre) : le terrain ne bouge pas d'un fait à l'autre.
+const FAIT_LIGNES := 2
+const FAIT_LIGNES_COMPACT := 3
 const LIBELLES_FM := {"possession": "Possession", "occupation": "Occupation", "metres": "Mètres", "zone22": "Entrées 22 m",
 	"plaquages_reussis": "Plaquages réussis", "melees": "Mêlées gagnées", "touches": "Touches gagnées", "penalites": "Pénalités"}
