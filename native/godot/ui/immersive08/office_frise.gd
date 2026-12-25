@@ -8,7 +8,7 @@ extends "res://ui/immersive08/office_bureau_socle.gd"
 const VOILE_N := Color("2d2a20")
 const VOILE_D := Color("2d2321")
 const VOILE_SARCELLE := Color("182f2e")
-const PAD := 28.0
+const PAD := 24.0
 const ECART := 24.0
 
 ## Hauteur du bandeau (unités) : 42 px réels en 1280 × 720, jamais sous les deux lignes du prochain match.

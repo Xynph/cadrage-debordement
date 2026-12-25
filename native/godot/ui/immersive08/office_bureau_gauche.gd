@@ -20,7 +20,7 @@ static func _messages(card: Panel, app: Control, w: float, h: float, donnees: Di
 	var liste: Array = donnees.get("liste", [])
 	var y := tete_h()
 	if liste.is_empty():
-		_t(card, 20, y + 40, TIRET, 22, Charte.IVOIRE_3)
+		_t(card, 24, y + 40, TIRET, 22, Charte.IVOIRE_3)
 		return
 	var pas_m := pas_message()
 	var nombre := mini(liste.size(), int((h - y - 6.0) / pas_m))
@@ -185,5 +185,5 @@ static func _budget(card: Panel, app: Control, w: float, h: float, lignes: Array
 		_ligne(card, Rect2(10, ry, w - 20, pas_b), func(): app._navigate("Finances"), "OfficeBudget%d" % (i + 1), "%s : %s" % [l[0], l[1]])
 		var base := ry + (pas_b - lh(19)) / 2.0 + asc(19)
 		var valeur_w := lw(str(l[1]), 20, 800) + 4.0
-		_t(card, w - 20, base, str(l[1]), 20, l[2], 800, valeur_w, HORIZONTAL_ALIGNMENT_RIGHT)
-		_t(card, 20, base, str(l[0]), 19, Charte.IVOIRE_2, 700, w - 50 - valeur_w)
+		_t(card, w - 24, base, str(l[1]), 20, l[2], 800, valeur_w, HORIZONTAL_ALIGNMENT_RIGHT)
+		_t(card, 24, base, str(l[0]), 19, Charte.IVOIRE_2, 700, w - 50 - valeur_w)

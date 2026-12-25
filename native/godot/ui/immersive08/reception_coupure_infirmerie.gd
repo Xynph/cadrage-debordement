@@ -191,10 +191,10 @@ static func _pill(word: String, color: Color, icon: String, caption_name: String
 	var pill := PanelContainer.new()
 	pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var style := C.box(Color(color, .15), Color.TRANSPARENT, Charte.RAYON_PETIT, 0)
-	style.content_margin_left = C.px(10)
+	style.content_margin_left = C.px(12)
 	style.content_margin_right = C.px(12)
-	style.content_margin_top = C.px(3)
-	style.content_margin_bottom = C.px(3)
+	style.content_margin_top = C.px(2)
+	style.content_margin_bottom = C.px(2)
 	Charte.sans_ombre(style)
 	pill.add_theme_stylebox_override("panel", style)
 	var inner := C.h(8)

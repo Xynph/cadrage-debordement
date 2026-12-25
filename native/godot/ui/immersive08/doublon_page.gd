@@ -250,9 +250,9 @@ func _entete(retour: bool) -> void:
 		var t: Array = tuiles[i]
 		var fond := D.rect(self, Rect2(gauche, 0, larges[i], 96), FOND, 20)
 		fond.name = "DoublonTuile%d" % i
-		D.text(fond, 20, 29, str(t[0]), 17, Charte.IVOIRE_3, 700, larges[i] - 26)
+		D.text(fond, 24, 29, str(t[0]), 17, Charte.IVOIRE_3, 700, larges[i] - 26)
 		var valeur := str(t[1])
-		D.text(fond, 20, 79, valeur, 44, t[3], 800, larges[i] - 26)
+		D.text(fond, 24, 79, valeur, 44, t[3], 800, larges[i] - 26)
 		if not str(t[2]).is_empty(): D.text(fond, 28 + Kit.largeur(valeur, 44), 79, str(t[2]), 22, Charte.IVOIRE_2, 700, larges[i] - 34 - Kit.largeur(valeur, 44))
 		gauche += larges[i] + 10.0
 
@@ -385,7 +385,7 @@ func _plaque(carte: Control, nom: String, bord: Color) -> Panel:
 	return plaque
 
 func _numero(carte: Control, slot: int) -> void:
-	var fond := D.rect(carte, Rect2(30, 58, 34, 24), Color("8d3f43"), 12)
+	var fond := D.rect(carte, Rect2(24, 58, 34, 24), Color("8d3f43"), 12)
 	D.text(fond, 17, 19, str(slot + 1), 18, Charte.IVOIRE, 800, 34, HORIZONTAL_ALIGNMENT_CENTER)
 
 func _bas_centre(plaque: Control, texte: String, teinte: Color, nation: String = "") -> void:
@@ -525,7 +525,7 @@ func _liste_absents(absents: Array, cible: Dictionary) -> float:
 		var rang := _zone(liste, Rect2(0, i * ligne, DROITE_L, ligne), action, "DoublonAbsent%d" % i, str(r.name), FOND_CHOISI if choisie else (FOND_2 if i % 2 else FOND))
 		if choisie: D.rect(rang, Rect2(0, 0, 4, ligne), JAUNE, 0)
 		var m := ligne / 2.0
-		D.text(rang, 18, m + 9, str(slot + 1) if slot >= 0 else "—", 24, Charte.IVOIRE, 800, 50)
+		D.text(rang, 16, m + 9, str(slot + 1) if slot >= 0 else "—", 24, Charte.IVOIRE, 800, 50)
 		_visage(rang, Rect2(72, m - 22, 44, 44), p)
 		_drapeau(rang, Rect2(126, m - 11, 32, 22), str(r.get("nation", "")))
 		D.text(rang, 168, m + 9, _court(id), 25, Charte.IVOIRE, 700, 280)
@@ -606,7 +606,7 @@ func _candidats(row: Dictionary, y: float) -> void:
 	var filtre := clampi(int(etat.get("filtre", 0)), 0, filtres.size() - 1)
 	D.rect(panneau, Rect2(0, 0, DROITE_L, 60), FOND_CHOISI, 0)
 	var titre := "%s · N° %d" % [filtres[0], slot + 1]
-	Kit.titre(panneau, 18, 40, titre, 30, 420)
+	Kit.titre(panneau, 16, 40, titre, 30, 420)
 	_pastille(panneau, 34 + Kit.largeur(titre.to_upper(), 30), 30, "%s ABSENT" % _court(str(row.id)).to_upper(), JAUNE)
 	var x := DROITE_L - 14.0
 	for i in range(filtres.size() - 1, -1, -1):
@@ -805,7 +805,7 @@ func _relais_retour() -> void:
 	panneau.mouse_filter = Control.MOUSE_FILTER_PASS
 	panneau.clip_contents = true
 	D.rect(panneau, Rect2(0, 0, DROITE_L, 60), FOND_TETE, 0)
-	Kit.titre(panneau, 18, 40, "Les relais", 30, 300)
+	Kit.titre(panneau, 16, 40, "Les relais", 30, 300)
 	var matchs := int(bloc.get("matchs", 0))
 	_pastille(panneau, 34 + Kit.largeur("LES RELAIS", 30), 30, "%d MATCH%s" % [matchs, "S" if matchs > 1 else ""], BLEU)
 	for i in joueurs.size():

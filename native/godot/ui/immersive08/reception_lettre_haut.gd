@@ -270,7 +270,7 @@ static func carte_partant(message: Dictionary, carte: Dictionary, largeur: float
 	fond.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	C.Charte.sans_ombre(fond.get_theme_stylebox("panel") as StyleBoxFlat)
 	var couleur: Color = Messages.couleur(Canvas._service(message))
-	var visage := D.rect(bloc, Rect2(20, 0, 88, 88), C.Charte.PANNEAU_3, 44, couleur)
+	var visage := D.rect(bloc, Rect2(24, 0, 88, 88), C.Charte.PANNEAU_3, 44, couleur)
 	visage.name = "InboxDepartVisage"
 	visage.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	C.Charte.sans_ombre(visage.get_theme_stylebox("panel") as StyleBoxFlat)
@@ -293,7 +293,7 @@ static func carte_partant(message: Dictionary, carte: Dictionary, largeur: float
 	bloc.custom_minimum_size = Vector2(0, C.px(CARTE_PARTANT))
 	bloc.set_meta("hauteur_px", float(C.px(CARTE_PARTANT)))
 	D.place(fond, Rect2(0, 0, largeur, CARTE_PARTANT))
-	D.place(visage, Rect2(20, (CARTE_PARTANT - 88.0) / 2.0, 88, 88))
+	D.place(visage, Rect2(24, (CARTE_PARTANT - 88.0) / 2.0, 88, 88))
 	nom_label.position = Vector2(C.px(x0), C.px(haut))
 	role.position = Vector2(C.px(x0), C.px(haut + ligne1 + 6.0))
 	var milieu := CARTE_PARTANT / 2.0

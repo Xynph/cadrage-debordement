@@ -9,7 +9,7 @@ const Charte = preload("res://ui/charte.gd")
 const Amicaux = preload("res://ui/amicaux.gd")
 const PLEINE := 262.0
 const COURTE := 194.0
-const ECART := 20.0
+const ECART := 16.0
 
 ## Jours entre deux dates « AAAA-MM-JJ » (-1 si illisibles).
 static func jours(de: String, a: String) -> int:

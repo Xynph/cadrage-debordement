@@ -286,7 +286,7 @@ func _dernier(toile: Control, club: Dictionary, rencontre: Dictionary) -> void:
 		var tw := V.largeur_texte(str(item[0]), 36, 800) + 6
 		var p := D.rect(toile, Rect2(x, y, tw + 102, 76), Color(Charte.NOIR_PANNEAU, .86), 999)
 		p.name = str(item[3])
-		V.picto(p, Rect2(28, 22, 32, 32), str(item[1]), item[2])
+		V.picto(p, Rect2(24, 22, 32, 32), str(item[1]), item[2])
 		V.ecrire(p, 74, 51, str(item[0]), 36, Charte.IVOIRE, 800, tw)
 		x += tw + 102 + 18
 

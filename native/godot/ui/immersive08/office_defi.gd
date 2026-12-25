@@ -135,7 +135,7 @@ static func _compact(card: Control, d: Dictionary, x: float, droite: float, cy: 
 static func _ligne_tenue(card: Control, w: float, h: float, d: Dictionary) -> void:
 	var cy := h / 2.0
 	var dd := minf(h - 12.0, 32.0)
-	D.rect(card, Rect2(28.0, cy - dd / 2.0, dd, dd), Charte.GAIN, 999).name = "OfficeDefiTenuCoche"
+	D.rect(card, Rect2(24.0, cy - dd / 2.0, dd, dd), Charte.GAIN, 999).name = "OfficeDefiTenuCoche"
 	_t(card, 28.0 + dd / 2.0, cy - lh(22, 800) / 2.0 + asc(22, 800), "✓", 22, Charte.PANNEAU, 800, dd, HORIZONTAL_ALIGNMENT_CENTER)
 	var droite := _pilule_etat(card, w - 24.0, cy, "tenu")
 	var libelle := "DÉFI TENU · %s" % str(d.get("titre", ""))

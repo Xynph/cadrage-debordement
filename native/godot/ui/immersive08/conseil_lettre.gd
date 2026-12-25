@@ -250,7 +250,7 @@ static func conseil(panneau: Control, app: Control, strategie: Dictionary, large
 		var cle := str(dom[0])
 		var haut := 212.0 + i * LIGNE_DOMAINE
 		if i > 0: D.line(panneau, Vector2(24, haut), Vector2(largeur - 24, haut), Charte.FILET)
-		var rangee := _ligne(panneau, Rect2(18, haut + 2, largeur - 36, LIGNE_DOMAINE - 4), "ConseilDomaine_" + cle, str(dom[1]), actions[cle])
+		var rangee := _ligne(panneau, Rect2(16, haut + 2, largeur - 32, LIGNE_DOMAINE - 4), "ConseilDomaine_" + cle, str(dom[1]), actions[cle])
 		D.rect(rangee, Rect2(10, 20, 12, 12), teintes[cle], 6)
 		var nom := Kit.texte(rangee, 34, 33, str(dom[1]), Charte.IVOIRE, 172, 20)
 		nom.add_theme_font_override("font", Kit.texte_gras())

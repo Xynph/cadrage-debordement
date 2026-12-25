@@ -267,7 +267,7 @@ static func _derniere_minute(page, y: float, ligues: Array, a: Dictionary) -> fl
 	D.text(carte, x0 + 142, 162, "→", 24, R.ROUGE, 800, 30)
 	_crest(carte, acheteur, Rect2(x0 + 174, 136, 34, 34))
 	D.text(carte, x0 + 218, 162, G.club_name(acheteur), 18, Charte.IVOIRE, 800, lw - x0 - 360)
-	var montant := D.text(carte, lw - 20, 120, A._montant(int(_n(tr.get("montant")))), 40, R.ROUGE, 800, 220, HORIZONTAL_ALIGNMENT_RIGHT)
+	var montant := D.text(carte, lw - 24, 120, A._montant(int(_n(tr.get("montant")))), 40, R.ROUGE, 800, 220, HORIZONTAL_ALIGNMENT_RIGHT)
 	montant.add_theme_font_override("font", Charte.TITRE_EXTRA_ITALIQUE)
 	_signature(carte, x0, 222, a.journaliste, col, 15, lw - x0 - 20)
 	_cliquable(carte, func(): article(page, a, ligues), "MondeDerniereMinuteLien", str(a.titre))
@@ -340,7 +340,7 @@ static func article(page, a: Dictionary, ligues: Array) -> void:
 	var lw := 1180.0
 	var fond := Fenetre.ouvrir(page, "MondeArticle", str(jn.get("outlet", "Dans le monde")).to_upper(), "globe", lw, 900)
 	_image(fond, str(a.image), Rect2(28, 80, lw - 56, 430), 14)
-	D.rect(fond, Rect2(28, 80, 10, 430), col, 4)
+	D.rect(fond, Rect2(24, 80, 10, 430), col, 4)
 	_pastille_ligue(fond, 28, 556, ligues, str(a.ligue), 17)
 	var t := D.text(fond, 28, 618, str(a.titre).to_upper(), 40, Charte.IVOIRE, 800, lw - 56)
 	t.add_theme_font_override("font", Charte.TITRE_EXTRA_ITALIQUE)
@@ -378,7 +378,7 @@ static func article(page, a: Dictionary, ligues: Array) -> void:
 			tete.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			var ic := C.icon("trophy", 34, col)
 			tuile.add_child(ic)
-			D.place(ic, Rect2(18, 44, 34, 34))
+			D.place(ic, Rect2(16, 44, 34, 34))
 			D.text(tuile, 64, 72, _nom_ligue(ligues, d.ligue), 19, Charte.IVOIRE, 800, tw - 76)
 		var cible: Dictionary = d.cible
 		var aller := func():

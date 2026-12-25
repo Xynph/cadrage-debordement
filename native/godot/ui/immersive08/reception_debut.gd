@@ -77,8 +77,8 @@ static func bloc_mail(app: Control, message: Dictionary, largeur: float) -> Cont
 	var trouve := Commune.trouver(app, id)
 	var joueur: Dictionary = trouve.get("joueur", {}) if trouve.get("joueur") is Dictionary else {}
 	# Le moment, sa minute (essai) ou sa semaine, et d'où vient le jeune.
-	_t(bloc, 28, 54, str(MOTS.get(genre, "")).to_upper(), 38, Charte.IVOIRE, 700, 330).name = "DebutMoment"
-	_t(bloc, 28, 90, "%de minute" % int(m.minute) if int(m.minute) >= 0 and genre == 3 else "S%d" % (int(m.semaine) + 1), 24, Charte.IVOIRE_2, 600, 330).name = "DebutQuand"
+	_t(bloc, 24, 54, str(MOTS.get(genre, "")).to_upper(), 38, Charte.IVOIRE, 700, 330).name = "DebutMoment"
+	_t(bloc, 24, 90, "%de minute" % int(m.minute) if int(m.minute) >= 0 and genre == 3 else "S%d" % (int(m.semaine) + 1), 24, Charte.IVOIRE_2, 600, 330).name = "DebutQuand"
 	# « Académie » tant qu'il est au centre (appelé pour un match compris) ; promu sous contrat pro : « Formé au club ».
 	var au_centre := str(trouve.get("source", "")) == "academy" or bool(joueur.get("espoirLoan", false)) or bool(joueur.get("academy", false))
 	_t(bloc, 28, 124, "Académie" if au_centre else "Formé au club", 22, Charte.IVOIRE_2, 500, 330).name = "DebutDetails"

@@ -35,7 +35,7 @@ const PAGE := Vector2(2248, 1124)
 ## Hauteur minimale du gabarit quand la fenêtre est basse.
 const MIN_HEIGHT := 680.0
 const LIST_WIDTH := 744.0
-const GAP := 18.0
+const GAP := 16.0
 ## Largeur du mail ouvert.
 const DETAIL_WIDTH := 2248.0 - 744.0 - 18.0
 ## Marge intérieure du mail et largeur maximale de la colonne de lecture (≈ 700 px de la maquette).

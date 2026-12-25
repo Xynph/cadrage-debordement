@@ -156,7 +156,7 @@ static func _a(app: Control, message: Dictionary, bloc: Control, f: Dictionary, 
 	var papier := D.rect(bloc, Rect2(0, 0, l, hp), Charte.PAPIER, Charte.RAYON_CARTE)
 	papier.name = "VeillePapier"
 	papier.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
-	_gabi(papier, Rect2(18, 6, hp - 6, hp - 6))
+	_gabi(papier, Rect2(16, 6, hp - 6, hp - 6))
 	_lien(papier.get_node("VeilleGabi"), func(): app._navigate("Préparation"), "VeilleGabiLien", "Préparer le match")
 	var x := hp + 34.0
 	_phrase(papier, Rect2(x, 22, l - x - 30, hp * .5), f.gabi, 34, Charte.ENCRE, 700, "VeilleGabiPhrase")
@@ -168,7 +168,7 @@ static func _a(app: Control, message: Dictionary, bloc: Control, f: Dictionary, 
 	bandeau.name = "VeilleBandeau"
 	_lien(bandeau, _rivalites.bind(app, f), "VeilleBandeauLien", "Rivalités")
 	var suivant: Dictionary = f.suivant
-	D.text(bandeau, 28, 42, ("DERNIER DUEL · " + f.date) if f.passe and not str(f.date).is_empty() else "DERNIER DUEL" if f.passe else "", 24, Charte.IVOIRE_2, 700, 520).name = "VeilleSurtitre"
+	D.text(bandeau, 24, 42, ("DERNIER DUEL · " + f.date) if f.passe and not str(f.date).is_empty() else "DERNIER DUEL" if f.passe else "", 24, Charte.IVOIRE_2, 700, 520).name = "VeilleSurtitre"
 	if not suivant.is_empty():
 		var demain := "DEMAIN · " + str(suivant.lieu).to_upper()
 		R.pastille(bandeau, l - 28 - R.largeur(demain, 22) - 26, 42, demain, Charte.IVOIRE, "", "VeilleDemain", 22)
@@ -182,11 +182,11 @@ static func _a(app: Control, message: Dictionary, bloc: Control, f: Dictionary, 
 	_ecusson(app, bandeau, f.eux, f.opp, Rect2(l - 36 - cote, cy, cote, cote), "VeilleEcussonEux")
 	D.text(bandeau, l - 36 - cote - 20, milieu + 11, G.club_name(f.eux), 30, Charte.IVOIRE, 700, 340, HORIZONTAL_ALIGNMENT_RIGHT).name = "VeilleNomEux"
 	var ligne := hb - bas_h
-	D.line(bandeau, Vector2(28, ligne), Vector2(l - 28, ligne), Charte.FILET)
+	D.line(bandeau, Vector2(24, ligne), Vector2(l - 24, ligne), Charte.FILET)
 	var base := ligne + bas_h / 2.0 + 10.0
 	if f.passe:
 		_score(bandeau, l / 2.0, milieu + 34, f, int(clampf(cote * .78, 64, 96)))
-		D.text(bandeau, 28, base, "5 DERNIERS", 24, Charte.IVOIRE_2, 700, 200)
+		D.text(bandeau, 24, base, "5 DERNIERS", 24, Charte.IVOIRE_2, 700, 200)
 		_cinq(bandeau, 196, ligne + (bas_h - 42.0) / 2.0, f.cinq, 42, 12)
 	else:
 		var t := D.text(bandeau, l / 2.0, milieu + 24, "PREMIER DUEL", int(clampf(cote * .6, 48, 72)), Charte.IVOIRE, 800, 600, HORIZONTAL_ALIGNMENT_CENTER)

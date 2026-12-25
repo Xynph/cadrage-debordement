@@ -91,7 +91,7 @@ static func _domaines(page: Control, outcome: Dictionary, y: float) -> float:
 		var v := float(delta[e[0]])
 		var ton := _ton(v, e[2])
 		var carte := _carte(rangee, Rect2(k * (l + 20.0), 0, l, 130), ton, "PressOutcome_" + str(e[0]))
-		D.text(carte, 28, 40, str(e[1]).to_upper(), 22, Charte.IVOIRE_2, 700, l - 56.0)
+		D.text(carte, 24, 40, str(e[1]).to_upper(), 22, Charte.IVOIRE_2, 700, l - 48.0)
 		# Valeur après la conférence si le modèle la donne, sinon le sens en toutes lettres.
 		var ecart := "%+d" % roundi(v) if roundi(v) != 0 else "stable"
 		if apres.has(e[0]):

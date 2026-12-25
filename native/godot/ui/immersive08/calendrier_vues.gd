@@ -263,7 +263,7 @@ static func _vue_liste(page: Control, data: Dictionary) -> void:
 	var entetes: Array = [[24, "J."], [88, "DATE"], [200, "LIEU"], [col.nom, "ADVERSAIRE"], [col.rang, "RANG"], [col.forme, "FORME"], [col.comp, "COMPÉTITION"]]
 	if not compact: entetes.append([788, "STADE"])
 	for spec: Array in entetes: D.text(panneau, spec[0], 90, spec[1], 15, C.MUTED, 700, 190)
-	D.text(panneau, large - 28, 90, "RÉSULTAT", 15, C.MUTED, 700, 160, HORIZONTAL_ALIGNMENT_RIGHT)
+	D.text(panneau, large - 24, 90, "RÉSULTAT", 15, C.MUTED, 700, 160, HORIZONTAL_ALIGNMENT_RIGHT)
 	var defile := ScrollContainer.new()
 	defile.name = "CalendarList"
 	defile.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -305,7 +305,7 @@ static func _vue_liste(page: Control, data: Dictionary) -> void:
 	_colonne(page, data, compact)
 
 static func _intertitre(corps: Control, mois: String, y: float, largeur: float) -> float:
-	D.text(corps, 22, y + 28, MOIS[int(mois.substr(5, 2)) - 1], 18, Charte.OR, 800, 300)
+	D.text(corps, 24, y + 28, MOIS[int(mois.substr(5, 2)) - 1], 18, Charte.OR, 800, 300)
 	D.line(corps, Vector2(8, y + 35), Vector2(largeur, y + 35), Charte.FILET)
 	return y + 38.0
 
@@ -317,7 +317,7 @@ static func _ligne_fenetre(page: Control, data: Dictionary, corps: Control, fene
 	corps.add_child(bande)
 	D.place(bande, Rect2(2, y, largeur - 4, 50))
 	bande.draw.connect(func(): _hachures(bande, Rect2(Vector2.ZERO, bande.size)))
-	D.text(bande, 20, 33, "%s/%s → %s/%s" % [str(fenetre.debut).substr(8, 2), str(fenetre.debut).substr(5, 2), str(fenetre.fin).substr(8, 2), str(fenetre.fin).substr(5, 2)], 19, C.IVORY, 700, 280)
+	D.text(bande, 24, 33, "%s/%s → %s/%s" % [str(fenetre.debut).substr(8, 2), str(fenetre.debut).substr(5, 2), str(fenetre.fin).substr(8, 2), str(fenetre.fin).substr(5, 2)], 19, C.IVORY, 700, 280)
 	D.text(bande, 322, 33, "FENÊTRE INTERNATIONALE", 20, Charte.REPOS.lightened(.2), 800, 300)
 	D.text(bande, 640, 33, str(fenetre.nom), 19, C.IVORY, 600, 420)
 	_bouton(bande, Rect2(largeur - 196, 5, 180, 40), "Absences →", "CalendarWindowOpen", func(): Dispo.open(page.app))
@@ -373,7 +373,7 @@ static func _ligne(page: Control, corps: Control, f: Dictionary, y: float, large
 	corps.add_child(ligne)
 	D.place(ligne, Rect2(2, y, largeur - 4, 60))
 	D.line(ligne, Vector2(9, 59), Vector2(largeur - 12, 59), Color(C.LINE, .75))
-	D.text(ligne, 20, 38, "A%d" % int(f.get("numero", 1)) if amical else page._round_code(f), 21, CompetitionTag.couleur(competition_id, app.model), 800, 62)
+	D.text(ligne, 24, 38, "A%d" % int(f.get("numero", 1)) if amical else page._round_code(f), 21, CompetitionTag.couleur(competition_id, app.model), 800, 62)
 	var court: String = page._short_date(f)
 	var jour := D.text(ligne, 86, 28, court if not court.is_empty() else Socle._fixture_label(f), 21, C.IVORY, 700, 108)
 	jour.name = "CalendarFixtureDate"
@@ -460,7 +460,7 @@ static func _mini(page: Control, data: Dictionary, y: float, hauteur: float) -> 
 	var grille: Control = CalendrierMois.new()
 	grille.name = "CalendarMiniGrid"
 	carte.add_child(grille)
-	D.place(grille, Rect2(18, 54, Socle.RIGHT - 36, hauteur - 68))
+	D.place(grille, Rect2(16, 54, Socle.RIGHT - 32, hauteur - 68))
 	grille.configurer({"mois": mois, "jours": jours(page, data, mois, true, data.toutes), "aujourdhui": data.today, "compact": true})
 	grille.jour_clique.connect(func(date: String):
 		page.state.calendar_day = date
@@ -498,7 +498,7 @@ static func _vue_mois(page: Control, data: Dictionary) -> void:
 		if numero > 12: annee += 1
 		page.state.calendar_month = "%04d-%02d" % [annee, posmod(numero - 1, 12) + 1]
 		page.app._render(false)
-	var precedent := _bouton(carte, Rect2(20, 14, 52, 44), "←", "CalendarMonthPrev", aller.bind(-1), 22)
+	var precedent := _bouton(carte, Rect2(24, 14, 52, 44), "←", "CalendarMonthPrev", aller.bind(-1), 22)
 	precedent.disabled = mois <= premier
 	var titre := D.text(carte, 250, 48, "%s %s" % [MOIS[int(mois.substr(5, 2)) - 1], mois.substr(0, 4)], 34, C.IVORY, 800, 320, HORIZONTAL_ALIGNMENT_CENTER)
 	titre.name = "CalendarMonthTitle"
@@ -627,7 +627,7 @@ static func _fiche_jour(page: Control, data: Dictionary, rencontres: Array, jour
 			var bande := D.rect(carte, Rect2(24, y, large - 48, 52), Color(p.couleur, .16), Charte.RAYON_PETIT)
 			bande.name = "CalendarDayItem_%d" % i
 			D.rect(bande, Rect2(0, 0, 5, 52), p.couleur)
-			D.text(bande, 20, 34, str(p.titre), 22, C.IVORY, 700, large - 90)
+			D.text(bande, 24, 34, str(p.titre), 22, C.IVORY, 700, large - 90)
 			y += 60
 		if du_jour.is_empty(): D.text(carte, 24, 104, "Libre", 28, C.MUTED, 700, large - 48)
 		return

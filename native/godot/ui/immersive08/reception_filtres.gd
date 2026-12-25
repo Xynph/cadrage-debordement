@@ -9,7 +9,7 @@ const U = preload("res://ui/management_state.gd")
 const Canvas = preload("res://ui/immersive08/reception_canvas.gd")
 const Reading = preload("res://ui/immersive08/reception_reading.gd")
 const Champs = preload("res://ui/immersive08/champs_charte.gd")
-const MARGE := 14.0
+const MARGE := 12.0
 const ECART := 8.0
 
 ## Pose la barre en haut du panneau de la liste ; rend sa hauteur (unités du gabarit).

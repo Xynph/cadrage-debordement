@@ -528,7 +528,7 @@ static func _mot_lieu_liste(genre: String) -> String:
 static func _pastille_comp(app: Control, r: Dictionary) -> Control:
 	var p := PanelContainer.new()
 	var s := Visuel._boite(Charte.PANNEAU_2.lerp(r.couleur, .14), Color.TRANSPARENT, Charte.RAYON_PETIT, 3)
-	s.content_margin_left = C.px(10); s.content_margin_right = C.px(12)
+	s.content_margin_left = C.px(12); s.content_margin_right = C.px(12)
 	p.add_theme_stylebox_override("panel", s)
 	p.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	p.size_flags_vertical = Control.SIZE_SHRINK_CENTER

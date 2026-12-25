@@ -77,7 +77,7 @@ static func _bloc(page: Control, rectangle: Rect2, titre: String, id: String, po
 		lien.add_theme_color_override("font_color", ACCENT)
 		lien.accessibility_name = porte
 		droite = lien.position.x / C.density - 8.0
-	var label := _ex(D.text(card, 18, base, titre.to_upper(), 24, Charte.IVOIRE, 800, maxf(40.0, droite - 18.0)))
+	var label := _ex(D.text(card, 16, base, titre.to_upper(), 24, Charte.IVOIRE, 800, maxf(40.0, droite - 18.0)))
 	label.name = "CardTitle"
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_ajuste_texte(label, maxf(40.0, droite - 18.0), 1)

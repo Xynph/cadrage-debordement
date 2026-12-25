@@ -204,7 +204,7 @@ static func table(app: Control, message: Dictionary, titre: String, colonnes: Ar
 	var large_nom := largeur - fixes
 	var bande := D.rect(zone, Rect2(0, 0, largeur, ENTETE), C.Charte.BANDEAU_ENTETE)
 	bande.name = "InboxTableHead"
-	D.text(bande, 20, 31, titre, 16, C.IVORY, 800, large_nom - 24.0).name = "InboxTableTitle"
+	D.text(bande, 24, 31, titre, 16, C.IVORY, 800, large_nom - 24.0).name = "InboxTableTitle"
 	var x := large_nom
 	for colonne: Array in colonnes:
 		D.text(bande, x, 31, str(colonne[1]), 16, C.MUTED, 700, float(colonne[2]) - 6.0)
