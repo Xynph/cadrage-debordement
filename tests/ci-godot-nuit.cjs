@@ -20,7 +20,17 @@ const plan = Array.from({ length: GODOT_SHARD_COUNT_COMPLET }, (_, i) => shard.s
 assert.equal(plan.flat().length, all.length, 'chaque suite Godot planifiée une fois');
 assert.deepEqual([...plan.flat()].sort(), [...all].sort(), 'mêmes suites qu\'à 10 lots');
 assert.ok(plan.every(g => g.length > 0), 'aucun lot vide');
-const pire = Math.max(...plan.map(g => g.reduce((s, f) => s + poids(f), 0))) / 60;
+// La carrière partagée d'un groupe (tests/helpers/carrieres-godot.cjs) se prépare une fois par lot, avant les suites : elle compte
+// dans la charge de chaque lot qui en a besoin (25/12/2026).
+const charges = plan.map(g => shard.chargeGodot(g) / 60);
+plan.forEach((g, i) => assert.ok(charges[i] * 60 >= g.reduce((s, f) => s + poids(f), 0), 'préparations comptées en plus des suites'));
+const pire = Math.max(...charges);
+const { GROUPES } = require('./helpers/carrieres-godot.cjs');
+assert.deepEqual(Object.keys(shard.PREPARATIONS_GODOT_S).sort(), Object.keys(GROUPES).sort(), 'chaque carrière partagée a sa durée de préparation');
+for (const [nom, groupe] of Object.entries(GROUPES)) for (const f of groupe.suites) {
+  assert.ok(all.includes(f), 'carrière « ' + nom + ' » : suite absente des lots Godot : ' + f);
+  assert.ok(fs.readFileSync(path.join(root, f), 'utf8').includes("'" + nom + "'"), f + ' lit la carrière « ' + nom + ' »');
+}
 assert.ok(pire <= 45, 'pire lot Godot planifié à 16 lots : ' + pire.toFixed(1) + ' min');
 // À 10 lots (PR), le plan reste celui d'avant.
 const plan10 = Array.from({ length: GODOT_SHARD_COUNT }, (_, i) => shard.suitesForShard(i + 1, 'godot'));
@@ -37,4 +47,4 @@ for (const f of fichiers) {
 }
 const yml = fs.readFileSync(path.join(root, '.github/workflows/tests.yml'), 'utf8');
 assert.equal(yml.split(GODOT_LOTS_EXPR).length - 1, 2, 'tests.yml : nom du job et LOTS lisent la même expression');
-console.log('ci-godot-nuit PASS : 16 lots Godot en batterie complète (pire lot planifié ' + pire.toFixed(1) + ' min), 10 en PR ; ' + all.length + ' suites');
+console.log('ci-godot-nuit PASS : 16 lots Godot en batterie complète (pire lot planifié ' + pire.toFixed(1) + ' min, préparations comprises), 10 en PR ; ' + all.length + ' suites');

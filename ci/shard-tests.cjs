@@ -8,7 +8,8 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { legacySuites } = require('./legacy-modes.cjs');
-const { SHARD_COUNT, LOTS_ALLEGES, GODOT_SHARD_COUNT, GODOT_GARDE_COUNT, PHYSICAL_CORES, EXCLUSIVE_CAP, EXCLUSIVE_WEIGHT, RAPIDE_MAX_S, RAPIDE_GODOT_MAX_S, MOBILITE_PREPARATION_S, SUITES_DOUBLES } = require('./ci-jobs.cjs');
+const { GROUPES: GROUPES_GODOT } = require('../tests/helpers/carrieres-godot.cjs');
+const { SHARD_COUNT, LOTS_ALLEGES, GODOT_SHARD_COUNT, GODOT_SHARD_COUNT_COMPLET, GODOT_GARDE_COUNT, PHYSICAL_CORES, EXCLUSIVE_CAP, EXCLUSIVE_WEIGHT, RAPIDE_MAX_S, RAPIDE_GODOT_MAX_S, MOBILITE_PREPARATION_S, SUITES_DOUBLES } = require('./ci-jobs.cjs');
 
 const PROFILE = JSON.parse(fs.readFileSync(path.join(__dirname, 'suite-weights.json'), 'utf8'));
 // Mesures locales du 03/12/2026, utilisées pour équilibrer les lots. Le profil
@@ -157,6 +158,33 @@ function planShards(files, weights = WEIGHTS_SECONDS, count = SHARD_COUNT, fallb
   }
   return shards.map(g => g.files.sort(lexical));
 }
+// Batterie complète Godot (25/12/2026) : les suites qui partagent une carrière préparée une fois par lot
+// (tests/helpers/carrieres-godot.cjs, ci/run-godot-suites.sh) vont de préférence dans le même lot. Même glouton : chaque suite va au
+// lot le moins chargé une fois comptée la préparation que ce lot n'aurait pas encore. Poids des suites : sans la préparation.
+const PREPARATIONS_GODOT_S = Object.freeze(JSON.parse(fs.readFileSync(path.join(__dirname, 'suite-weights-planification.json'), 'utf8')).godot.preparations);
+const groupeGodot = f => Object.keys(GROUPES_GODOT).find(g => GROUPES_GODOT[g].suites.includes(f));
+const poidsGodot = f => GODOT_WEIGHTS_SECONDS[f] ?? GODOT_DEFAULT_WEIGHT;
+function chargeGodot(suites) {
+  const groupes = [...new Set(suites.map(groupeGodot).filter(Boolean))];
+  return suites.reduce((s, f) => s + poidsGodot(f), 0) + groupes.reduce((s, g) => s + PREPARATIONS_GODOT_S[g], 0);
+}
+function planGodotComplet(suites, count) {
+  const lots = Array.from({ length: shardCount(count) }, () => ({ charge: 0, files: [], groupes: new Set() }));
+  // Les groupes d'abord (le plus lourd en tête), puis le reste par poids décroissant pour combler les écarts.
+  const total = {};
+  for (const f of suites) { const g = groupeGodot(f); if (g) total[g] = (total[g] || 0) + poidsGodot(f); }
+  const ordre = suites.slice().sort((a, b) => (total[groupeGodot(b)] || 0) - (total[groupeGodot(a)] || 0) || poidsGodot(b) - poidsGodot(a) || lexical(a, b));
+  const plafond = chargeGodot(suites) / count;
+  for (const f of ordre) {
+    const g = groupeGodot(f), p = poidsGodot(f);
+    const cout = l => l.charge + p + (g && !l.groupes.has(g) ? PREPARATIONS_GODOT_S[g] : 0);
+    // Un lot qui a déjà la carrière, tant qu'il reste sous la charge moyenne ; sinon le lot le moins chargé.
+    const dejaPrets = lots.filter(l => g && l.groupes.has(g) && cout(l) <= plafond);
+    const cible = (dejaPrets.length ? dejaPrets : lots).reduce((m, l) => cout(l) < cout(m) || (cout(l) === cout(m) && l.files.length < m.files.length) ? l : m);
+    cible.charge = cout(cible); cible.files.push(f); if (g) cible.groupes.add(g);
+  }
+  return lots.map(l => l.files.sort(lexical));
+}
 function planLoads(groups, weights = WEIGHTS_SECONDS, fallback = DEFAULT_WEIGHT) {
   return groups.map(g => g.reduce((sum, f) =>
     sum + (Object.prototype.hasOwnProperty.call(weights, f) ? weights[f] : fallback), 0));
@@ -249,7 +277,7 @@ function suitesForShard(shard, coverage = 'full', count, files = allTestFiles())
   // Couverture allégée en mode rapide : LOTS_ALLEGES lots remplis, les suivants vides (tests.yml saute leurs étapes).
   const remplis = !godot && rapide && coverage !== 'full' ? Math.min(count, LOTS_ALLEGES) : count;
   if (shard > remplis) return [];
-  const plan = godot ? planShards(suites, GODOT_WEIGHTS_SECONDS, count, GODOT_DEFAULT_WEIGHT) : planJs(suites, remplis);
+  const plan = coverage === 'godot' && !rapide && count === GODOT_SHARD_COUNT_COMPLET ? planGodotComplet(suites, count) : godot ? planShards(suites, GODOT_WEIGHTS_SECONDS, count, GODOT_DEFAULT_WEIGHT) : planJs(suites, remplis);
   // Couverture complète : chaque shard doit recevoir au moins une suite (sauf en mode rapide, sous-ensemble).
   // Garde : aucun job vide (jamais un job vert sans suite).
   if ((coverage === 'full' && !rapide || garde) && plan.some(g => g.length === 0)) throw Error('Il faut au moins une suite par shard');
@@ -339,5 +367,5 @@ if (require.main === module) {
 }
 module.exports = {
   allTestFiles, testFilesOnDisk, legacyTestFiles, godotTestFiles, gardeSuites, parseGarde, planShards, rapideSuites, rapideOptions, planLoads, suitesForShard, shardCount, simulateShard, memoryOf, MEMORY, isExclusive, canStart,
-  WEIGHTS_SECONDS, GODOT_WEIGHTS_SECONDS, DEFAULT_WEIGHT, PLANIF_DEFAUT_S, GODOT_DEFAULT_WEIGHT, MAX_SHARDS, planJs
+  WEIGHTS_SECONDS, GODOT_WEIGHTS_SECONDS, DEFAULT_WEIGHT, PLANIF_DEFAUT_S, GODOT_DEFAULT_WEIGHT, MAX_SHARDS, planJs, chargeGodot, PREPARATIONS_GODOT_S, groupeGodot
 };

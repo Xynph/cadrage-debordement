@@ -19,19 +19,10 @@ const project=process.env.CD_MATCH_PROJECT||path.resolve(__dirname,'../native/go
  assert.equal(run.status,0,output);assert.doesNotMatch(output,/SCRIPT ERROR|Parse Error|ERROR:/);assert.match(output,/MATCH_GRANDS_MOMENTS_CHECKS \d+ failures=0/);
 }
 if(process.env.CD_GRANDS_MOMENTS_PARCOURS==='0'){console.log('Grands moments : parcours Monde non lancé (CD_GRANDS_MOMENTS_PARCOURS=0).');process.exit(0);}
-const {createBridge}=require('../native/engine/worker.cjs'),{settleClubMeetings}=require('./helpers/club-meetings.cjs');
 const directory=fs.mkdtempSync(path.join(os.tmpdir(),'cd-grands-moments-'));
 {
  // Carrière Monde arrêtée à la causerie d'avant-match (même préparation que godot-match-score-essai.cjs).
- const dataDir=fs.mkdtempSync(path.join(directory,'carriere-'));
- const bridge=createBridge({dataDir,seed:7,now:1700000000000,dailyCalendar:true,mandatoryPress:true,internationalCareer:true});
- let id=0;const call=(command,payload={})=>{const r=bridge.handle({id:++id,command,payload});assert.equal(r.ok,true,command+' : '+r.error);return r.model;};
- let model=call('new_career',{mode:'world-champ',club:0});
- for(let day=0;day<120;day++){model=settleClubMeetings(model,call);if(model.meta.calendarCadence?.matchReady)break;model=call('advance_day',{fromDate:model.meta.calendarToday});}
- model=settleClubMeetings(model,call);model=call('auto_lineup');if(!model.selection?.valid)call('promote_cover',{confirmed:true});
- // Pas de reprise en plein match (décision du 16/11/2026) : export le jour du match, le test lance begin_match après l'import.
- fs.writeFileSync(path.join(directory,'monde.json'),call('export').meta.exportText);
- bridge.close?.();fs.rmSync(dataDir,{recursive:true,force:true});
+  require('./helpers/carrieres-godot.cjs').copier('direct', 'monde.json', path.join(directory, 'monde.json'));
 }
 // Horloge éclair et temps forts ×4 : seule la durée du test change (sortie et moment d'essai suivent la vitesse).
 const env={...process.env,CD_GODOT_SELF_TEST:'0',CD_NODE_EXECUTABLE:process.execPath,CD_GODOT_DATA_DIR:path.join(directory,'grands_moments','PrototypeGodot'),CD_MATCH_TEMPS_FORTS_ARTIFACTS:directory,

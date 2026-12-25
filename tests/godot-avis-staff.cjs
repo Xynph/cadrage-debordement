@@ -14,11 +14,11 @@ const racine = path.resolve(__dirname, '..');
 test('Composition : avis du staff affiché sur la feuille', { skip: !godot && 'SDK Godot requis', timeout: 900000 }, () => {
   const profil = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-avis-'));
   try {
+    require('./helpers/carrieres-godot.cjs').copier('jour-de-match', 'profil', profil);
     const jeu = M.ouvrir({ dataDir: profil, mandatoryPress: false });
     let poste;
     try {
-      let m = M.jusquAuMatch(jeu, M.creer(jeu, 102));
-      if (!m.selection.valid) m = jeu.call('auto_lineup');
+      let m = jeu.call('snapshot');
       // Poste 12 (premier centre) : le moins bien noté des remplaçants possibles hors XV.
       poste = 11;
       const xv = new Set(m.lineup), note = id => m.squad.find(p => p.id === id)?.rating ?? 99;

@@ -13,7 +13,7 @@ test('Création, quatre écrans Identité, Visage, Parcours, Personnage : visage
   const profil = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-creation-identite-'));
   try {
     const captures = process.env.CD_CREATION_IDENTITE_CAPTURES || '';
-    const affichage = captures ? ['--rendering-method', 'gl_compatibility', '--windowed', '--resolution', '1920x1080'] : ['--headless'];
+    const affichage = captures ? ['--rendering-method', 'gl_compatibility', '--windowed', '--resolution', '1920x1080'] : ['--headless', '--fixed-fps', '60'];
     const r = spawnSync(godot, [...affichage, '--audio-driver', 'Dummy', '--path', 'native/godot', '--script', path.resolve(__dirname, 'godot-creation-identite.gd')], {
       cwd: racine, encoding: 'utf8', timeout: 900000,
       env: { ...process.env, CD_GODOT_SELF_TEST: '0', CD_GODOT_GUIDE_MODULE_TEST: '1', CD_NODE_EXECUTABLE: process.execPath, CD_GODOT_DATA_DIR: profil, CD_CREATION_IDENTITE_CAPTURES: captures ? path.resolve(captures) : '' },

@@ -10,23 +10,13 @@ const os = require('node:os');
 const path = require('node:path');
 const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
-const Monde = require('./helpers/carriere-monde.cjs');
 const godot = process.env.CD_GODOT_EXE || process.env.CD_GODOT_EXECUTABLE;
 if (!godot) { console.log('SKIP godot-retouches-coherence.cjs : SDK Godot absent (CD_GODOT_EXE ou CD_GODOT_EXECUTABLE).'); process.exit(0); }
 
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'cd-retouches-'));
 const sauvegarde = path.join(root, 'feuille-a-22.json');
 {
-  const jeu = Monde.ouvrir({ testVm: true });
-  try {
-    const model = Monde.jusquAuMatch(jeu, Monde.creer(jeu, 90));
-    // Pilier gauche de remplacement manquant et aucun autre pilier gauche valide : la feuille tombe à 22.
-    jeu.bridge.vm.run(`(()=>{const c=S.clubs[S.club],starter=S.lineup[0];for(const p of c.players)if(p.id!==starter&&(p.pos==='Pilier gauche'||p.nationaleQualifications?.includes('Pilier gauche')))p.injury=3;S.reserves[1]=null;S.trained=true;})()`);
-    const feuille = jeu.call('snapshot');
-    assert.deepEqual(feuille.selection.reducedBench, { size: 22, vacantNumber: 17 }, 'feuille à 22 au jour du match');
-    assert.ok(model.next);
-    fs.writeFileSync(sauvegarde, jeu.call('export').meta.exportText);
-  } finally { jeu.fermer(); }
+  require('./helpers/carrieres-godot.cjs').copier('feuille-a-22', 'monde.json', sauvegarde);
 }
 
 const sortie = process.env.CD_RETOUCHES_OUTPUT || root;
