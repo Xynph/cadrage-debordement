@@ -878,6 +878,7 @@
     "tests/selection-retour-club-validation-6.cjs": 261,
     "tests/selection-retour-club.cjs": 173,
     "tests/selections-tournoi-fenetre.cjs": 21,
+    "tests/semaine-rapide-monde.cjs": 35,
     "tests/signature-libre-prix-accepte.cjs": 26,
     "tests/small-window-contracts.cjs": 2,
     "tests/souvenir-an.cjs": 155,

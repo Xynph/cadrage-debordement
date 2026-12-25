@@ -182,7 +182,9 @@ function calLibres(){return nativeCalendrierMutations.libres(calJour(),calSupp()
 function calInterclub(){return nativeCalendrierMutations.interclub(calJour(),nativeVenteJoueurs.REGLAGES,calBascule()?calArrivee():null);}
 // v2 (décision de Léo du 19/11/2026) : transferts entre clubs conclus toute l'année, effectifs à la bascule de saison
 // (« 1er juillet »), pour tous les clubs. Faux avec le réglage « semaines » (ancien comportement, mesure).
-const calBascule=()=>calActif()&&nativeCalendrierMutations.calendrierClubs(calR())==='mutations';
+// Lue une fois par passe de lecture (club-budget.cjs, recrueMemoAvec : rien ne change dans la carrière pendant la passe).
+const calPasse=(cle,fn)=>typeof recrueMemoValeur==='function'?recrueMemoValeur(cle,fn):fn();
+const calBascule=()=>calPasse('cal:bascule',()=>calActif()&&nativeCalendrierMutations.calendrierClubs(calR())==='mutations');
 const calArrivee=()=>nativeCalendrierMutations.preContratDates(calAnneeFin(S.season),calR()).arrivee;
 // Fenêtre des accords du club joué (vente-joueurs.cjs venteFenetre) : toujours différés jusqu'à la bascule.
 function calFenetreAccords(){

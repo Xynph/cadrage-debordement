@@ -33,9 +33,12 @@ const club=s=>s?.clubs?.[s.club]||null;
 const joueurs=s=>club(s)?.players||[];
 const titulaires=s=>{const ids=new Set(s?.lineup||[]);return joueurs(s).filter(p=>ids.has(p.id));};
 const parNote=s=>[...joueurs(s)].sort((a,b)=>(b.rating||0)-(a.rating||0)||String(a.id).localeCompare(String(b.id)));
-// Semaine de masse salariale : salaires en milliers d'euros par an (hypothèse de jeu, comme club-budget).
-const semaine=s=>Math.max(1,joueurs(s).reduce((n,p)=>n+(Number(p.salary)||0),0)*1000/52);
-const montant=(s,sem)=>Math.round(sem*semaine(s)/10000)*10000;
+// Semaine de masse salariale : `salary` est un salaire HEBDOMADAIRE en euros (club-budget.cjs, budgetMasse). Jusqu'au
+// 25/12/2026 il était lu en milliers d'euros par an : tout montant était 19 fois trop fort (−15,8 M€ pour un club à 7,5 M€
+// de caisse). Une ligne de journal sans la marque `dilemmeSalaires` se rejoue à l'ancien montant.
+const ancienne=()=>globalThis.nativeAncienDilemmeSalaires===true;
+const semaine=s=>Math.max(1,joueurs(s).reduce((n,p)=>n+(Number(p.salary)||0),0)*(ancienne()?1000/52:1));
+const montant=(s,sem)=>{const pas=ancienne()?10000:1000;return Math.round(sem*semaine(s)/pas)*pas;};
 // Forme du club : lettres du jeu (V victoire, N nul, D défaite), plus récente en dernier.
 const forme=s=>club(s)?.form||[];
 const fan=s=>Number(s?.pressRelations?.fanTrust);

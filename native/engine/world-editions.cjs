@@ -34,7 +34,9 @@ function createWorldEditions(base,pacific=null,japan=null,nationale=null,champ=n
  // Recherche par identifiant ou par mode : index (première édition de chaque valeur, comme entries.find).
  const index=key=>{const m=new Map();for(const e of entries)if(!m.has(e[key]))m.set(e[key],e);return m;},indexes={id:index('id'),mode:index('mode')};
  const pick=(key,value)=>(Object.hasOwn(indexes,key)?indexes[key].get(value):entries.find(e=>e[key]===value))||null;
- const forState=s=>{
+ // Édition de la carrière en cours : lue une fois par passe de lecture (club-budget.cjs, recrueMemoAvec ; rien n'y change).
+ const forState=s=>typeof recrueMemoValeur==='function'&&typeof S!=='undefined'&&s===S?recrueMemoValeur('edition',()=>lireEdition(s)):lireEdition(s);
+ const lireEdition=s=>{
   const def=pick('id',s?.worldMode?.catalogue);
   return def&&s.worldMode.version===def.version&&exactMarker(s.commonDatabase,def.id,def.version)&&s.franceMode===undefined&&s.lnrMode===undefined?def:null;
  };

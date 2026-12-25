@@ -875,7 +875,9 @@ const budgetFrance=()=>!!S.franceMode&&typeof CDFranceClubs!=='undefined'&&typeo
 const budgetMonde=()=>!S.franceMode&&typeof CDWorldCareer!=='undefined'&&CDWorldCareer.active(S);
 const budgetReglesDettes=()=>budgetMonde()?(typeof nativeReglesDettesJournal==='undefined'?2:nativeReglesDettesJournal):1;
 const budgetDettesCourantes=()=>budgetReglesDettes()>=2;
-const budgetActif=()=>!!S&&S.startingSalaries!==undefined&&(budgetFrance()||budgetMonde());
+const budgetActifLu=()=>!!S&&S.startingSalaries!==undefined&&(budgetFrance()||budgetMonde());
+// Dans une passe de lecture (recrueMemoAvec) : lus une fois.
+const budgetActif=()=>typeof recrueMemoValeur==='function'?recrueMemoValeur('budget:actif',budgetActifLu):budgetActifLu();
 const budgetCopie=x=>JSON.parse(JSON.stringify(x));
 // Mémoires du budget (budget…Memo) : de simples raccourcis. Une valeur retrouvée doit être celle qu'un calcul frais
 // donnerait à cet instant, sinon les comptes dérivent pendant la partie et une sauvegarde rechargée (mémoires vides) ne
@@ -889,7 +891,8 @@ function budgetMemoRetrouve(nom,valeur,calcul){
  if(budgetMemoVerifier){const n=(budgetMemoRetrouvees.get(nom)||0)+1;budgetMemoRetrouvees.set(nom,n);if((n-1)%budgetMemoVerifier)return valeur;const frais=calcul();if(budgetMemoTexte(frais)!==budgetMemoTexte(valeur)&&budgetMemoEcarts.length<200)budgetMemoEcarts.push({nom,saison:S.season,semaine:S.worldMode?.week??null});}
  return valeur;
 }
-const budgetLigue=id=>budgetFrance()?CDFranceCompetition.leagueId(S,id):CDWorldCareer.leagueId(S,id);
+const budgetLigueLue=id=>budgetFrance()?CDFranceCompetition.leagueId(S,id):CDWorldCareer.leagueId(S,id);
+const budgetLigue=id=>typeof recrueMemoValeur==='function'?recrueMemoValeur('budget:ligue:'+id,()=>budgetLigueLue(id)):budgetLigueLue(id);
 // Carrière Monde : chaque club porte la billetterie annuelle de son stade (budgetBilletterieClub), lue par ses recettes prévues.
 // Statut de chaque club (recettes, nativeClubBudget.recettes) : S.clubStatuts = {id: statut}, avancé une fois par intersaison
 // (budgetStatutsAvancer) ; sans lui, le niveau noté au vote du budget (saison 1, anciennes sauvegardes), sinon le niveau.

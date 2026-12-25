@@ -127,10 +127,16 @@ function familleDe(p) {
 // 36 qualités du joueur : attributesV2 (base de référence) ou nativeAttributesV1 (72 chiffres, joueurs générés).
 function qualites(p) {
   const a = p?.attributesV2;
-  if (a && CLES.every(k => nombre(a[k]))) return a;
+  if (a) {
+    let complet = true;
+    for (let i = 0; i < CLES.length; i++) if (!nombre(a[CLES[i]])) { complet = false; break; }
+    if (complet) return a;
+  }
   const packed = p?.nativeAttributesV1;
   if (typeof packed === 'string' && /^\d{72}$/.test(packed)) {
-    return Object.fromEntries(CLES.map((k, i) => [k, Number(packed.slice(2 * i, 2 * i + 2))]));
+    const q = {};
+    for (let i = 0; i < CLES.length; i++) q[CLES[i]] = (packed.charCodeAt(2 * i) - 48) * 10 + packed.charCodeAt(2 * i + 1) - 48;
+    return q;
   }
   return null;
 }
@@ -143,13 +149,28 @@ function poids(famille) {
   return w;
 }
 
-function rolesDe(famille) { return ROLES.filter(r => r[1] === famille); }
+// Rôles et poids d'une famille : fonctions pures de la famille, calculés une fois (des milliers de joueurs par projection).
+const ROLES_PAR_FAMILLE = new Map(), POIDS_PAR_FAMILLE = new Map();
+function rolesDe(famille) {
+  let r = ROLES_PAR_FAMILLE.get(famille);
+  if (!r) ROLES_PAR_FAMILLE.set(famille, r = Object.freeze(ROLES.filter(x => x[1] === famille)));
+  return r;
+}
+// Poids dans l'ordre de CLES, et leur somme (même ordre d'addition).
+function poidsListe(famille) {
+  let x = POIDS_PAR_FAMILLE.get(famille);
+  if (!x) {
+    const w = poids(famille), liste = CLES.map(k => w[k]);
+    POIDS_PAR_FAMILLE.set(famille, x = { liste, somme: liste.reduce((s, v) => s + v, 0) });
+  }
+  return x;
+}
 
 // Moyenne pondérée des 36 qualités au poste (famille).
 function qualitesPonderees(q, famille) {
-  const w = poids(famille);
-  let total = 0, somme = 0;
-  for (const k of CLES) { total += w[k] * q[k]; somme += w[k]; }
+  const { liste, somme } = poidsListe(famille);
+  let total = 0;
+  for (let i = 0; i < CLES.length; i++) total += liste[i] * q[CLES[i]];
   return total / somme;
 }
 
