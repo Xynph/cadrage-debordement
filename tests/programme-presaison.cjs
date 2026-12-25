@@ -117,6 +117,8 @@ test('carrière neuve : un vrai programme dès la reprise, réglable, avec de vr
     assert.ok(absents.length > 0);
     const etat = Object.fromEntries(lire(jeu, GROUPE).map(x => [x[0], x]));
     for (const id of absents) assert.equal(etat[id][2], 0, 'international en congés : aucune charge');
+    assert.deepEqual(model.clubLife.reprise.options, [], 'le groupe a repris : la date ne se choisit plus');
+    assert.match(jeu.brut('reprise_choose', { date: '2026-08-03' }).error, /ne peut plus être modifiée/);
     // « Effectuer la séance » : la semaine se joue, l'été continue, une seule fois.
     model = jeu.call('train', { mode: 'normal' });
     assert.equal(model.meta.calendarToday, '2026-07-20');

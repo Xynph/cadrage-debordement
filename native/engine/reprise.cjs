@@ -832,6 +832,11 @@ function factory(){
   if(st.season===s.season&&st.plan){const r=planClub(st,s.club);if(r&&!r[4]&&r[1]>today(s))return s.season;}
   return null;
  }
+ // Programme de pré-saison : une fois le groupe à l'entraînement, la date de reprise ne se choisit plus.
+ function reprisFaite(s,t){
+  if(!PS()||t!==s.season)return false;
+  const rep=decide(s,s.club,s.reprise);return rep!==null&&today(s)>rep;
+ }
  // Lundis proposés pour la saison visée, selon la première journée de sa division.
  function targetOptions(s,t=target(s),calendar=null,floor=today(s)){
   if(t===null)return [];
@@ -876,7 +881,7 @@ function factory(){
  }
  function choose(s,payload,replay){
   const st=s.reprise;if(!active(s)||!st)throw Error('Reprise indisponible.');
-  const t=target(s);if(t===null)throw Error('La date de reprise ne peut plus être modifiée.');
+  const t=target(s);if(t===null||reprisFaite(s,t))throw Error('La date de reprise ne peut plus être modifiée.');
   const habitual=payload?.habitual===true&&Object.keys(payload).length===1;
   let choice=null;
   if(replay&&Object.hasOwn(replay,'repriseWeeks')){
@@ -1138,10 +1143,10 @@ function factory(){
   const rowFor=choice=>buildClub(s,s.club,tour,{...own,choice},calendar);
   const row=own.choice===undefined?null:rowFor(own.choice),chosen=row?.rep??null;
   const describe=o=>{const row=rowFor(def?.day===o.day?null:o.weeks);return {date:iso(o.day),weeks:round1((fm-o.day)/WEEK),habitual:!next&&def?.day===o.day,friendlies:row.fx.friendlies,effects:row.fx,away:row.away};};
-  const club=s.clubs[s.club],away=club.players.filter(p=>tour.get(p.id)&&tour.get(p.id).back>chosen).map(p=>{const x=tour.get(p.id);return {id:p.id,name:p.name,pos:p.pos,rating:p.rating,nation:x.nation,returnDate:iso(x.back),weeks:round1((fm-Math.max(x.back,chosen))/WEEK),status:now<x.back?'en congés · retour le '+iso(x.back):'de retour'};}).sort((a,b)=>a.returnDate.localeCompare(b.returnDate)||b.rating-a.rating);
+  const club=s.clubs[s.club],away=club.players.filter(p=>tour.get(p.id)&&tour.get(p.id).back>chosen).map(p=>{const x=tour.get(p.id);return {id:p.id,name:p.name,pos:p.pos,rating:p.rating,nation:x.nation,returnDate:iso(x.back),weeks:round1((fm-Math.max(x.back,chosen))/WEEK),status:now<x.back?'en congés · retour le '+iso(x.back):PS()&&!next&&now<x.back+g.CDPreSaisonPlan.REGLES.retour.jours?'de retour · programme allégé':'de retour'};}).sort((a,b)=>a.returnDate.localeCompare(b.returnDate)||b.rating-a.rating);
   const candidates=youthCandidates(s,s.club),suggested=suggestYouth(s,s.club,tour,next?chosen:undefined).map(p=>p.id);
   const selected=(own.season===st.season&&!next||st.season===t)&&st.youth!==null?st.youth:suggested;
-  const opts=targetOptions(s,t,calendar);
+  const opts=reprisFaite(s,t)?[]:targetOptions(s,t,calendar);
   return {available:true,start:st.start,season:t??st.season,nextSeason:next,today:pending(s)?.today??null,calendarToday:iso(now),auto:st.auto,editable:t!==null&&(!next||opts.length>0),
    club:{date:chosen===null?null:iso(chosen),habitual:def?iso(def.day):null,real:!!def?.real,finalShift:!!def?.finalShift,firstMatch:fm===null?null:iso(fm),reference:ref,weeks:row?.weeks??null,friendlies:row?friendlyDates(row).map(iso):[],effects:row?.fx??null},
    options:opts.map(describe),internationals:away,
