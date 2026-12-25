@@ -53,6 +53,11 @@ diffèrent, les deux sont essayées (jours consécutifs d'une avance : séances 
 au plus 8 retours en arrière ; sinon la plus longue suite confirmée est reprise. Les lignes reprises sont réécrites avec
 leur `w`. Test : `tests/reprise-ancien-journal-semaine.cjs`.
 
+Depuis le 25/12/2026 : le journal mis à part et son remplaçant s'échangent d'un seul geste (disque plein : l'ancien reste en
+place, le lancement suivant le reprend). Profil illisible au lancement : le journal reste en place, il n'est mis à part
+(`journal-conserve-*`) qu'à « Repartir de zéro ». Reprise de la sauvegarde précédente : si le journal part d'elle, ses décisions
+sont rejouées jusqu'à la première sauvegarde complète suivante (journal entier gardé : `journal-avant-reprise-*`).
+
 ## Garanties en cas de plantage
 
 - Décision confirmée à l'écran = ligne déjà sur disque : rien n'est perdu (avant : la dernière décision pouvait
