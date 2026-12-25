@@ -113,9 +113,9 @@ if [[ "${CD_EL_CAPTURES:-false}" == "true" ]]; then
   if veut direct-fin; then
     mkdir -p "$cap/direct-fin/amical" "$cap/direct-fin/championnat"
     phase "captures direct d'un amical jusqu'à la fin (dernier fait, colonne de droite ; 720p, 1080p, 1440p)" captures-direct-amical.log \
-      env CD_AMICAUX_DIRECT_GRAPHICS=1 CD_AMICAUX_DIRECT_FIN=1 CD_AMICAUX_DIRECT_CAPTURES="$cap/direct-fin/amical" node tests/godot-amicaux-direct.cjs
+      env CD_HARNAIS_COURRIER_LU=1 CD_HARNAIS_FEUILLE_HISTORIQUE=1 CD_AMICAUX_DIRECT_GRAPHICS=1 CD_AMICAUX_DIRECT_FIN=1 CD_AMICAUX_DIRECT_CAPTURES="$cap/direct-fin/amical" node tests/godot-amicaux-direct.cjs
     phase "captures direct de championnat en fin de match (720p, 1080p, 1440p)" captures-direct-championnat.log \
-      env CD_PLANCHE_MINUTE=77 CD_PLANCHE_JEU=1280x720 CD_PLANCHE_TAILLES=1280x720,1920x1080,2560x1440 CD_PLANCHE_DIRECT_2D="$cap/direct-fin/championnat" node tests/godot-planche-direct-2d.cjs
+      env CD_HARNAIS_COURRIER_LU=1 CD_HARNAIS_FEUILLE_HISTORIQUE=1 CD_PLANCHE_MINUTE=77 CD_PLANCHE_JEU=1280x720 CD_PLANCHE_TAILLES=1280x720,1920x1080,2560x1440 CD_PLANCHE_DIRECT_2D="$cap/direct-fin/championnat" node tests/godot-planche-direct-2d.cjs
   fi
   if veut coque; then
     mkdir -p "$cap/coque"
