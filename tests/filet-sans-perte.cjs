@@ -102,7 +102,7 @@ test('Décisions en rafale : seule la fautive est annulée', { timeout: 900000 }
     const refus = jeu.brut('snapshot');
     assert.equal(refus.ok, false);
     assert.match(refus.error, /dernière décision n’a pas pu être enregistrée ; elle est annulée/);
-    assert.match(refus.error, /« forme » refusé avec la valeur 250/);
+    assert.match(refus.error, /forme à 250/);
     assert.equal(attaque(jeu), ids[2], 'les trois décisions valides restent');
     assert.equal(actions(dir), notees + 3);
     // « Sauvegarder » refusé avant le contrôle au repos : même garantie.
@@ -192,7 +192,7 @@ test('Journal verrouillé pendant le retrait : décision suivante refusée, puis
     assert.equal(attaque(jeu), ids[2]);
     rendre();
     // Coupure ici : la fautive est encore la dernière ligne, le chargement l'annule et le dit.
-    assert.match(relance(dir, [2], true).text, /^1 action annulée sur 2 : /);
+    assert.match(relance(dir, [2], true).text, /^1 action annulée sur 2\. /);
     // Verrou levé, puis valide et fautive sans repos : seule la fautive est annulée, « Sauvegarder » passe.
     accepte(decider(jeu, 0)); accepte(decider(jeu, 1)); repos(jeu);
     const refus = jeu.brut('snapshot');
@@ -247,7 +247,7 @@ test('Jeu quitté juste après une fautive : l’annulation est dite à la relan
       assert.equal(model.tactics.attack, ids[2], 'la décision valide est gardée');
       assert.ok(avis, 'annulation dite à la relance');
       assert.equal(avis.alert, true); assert.equal(avis.stockage, false);
-      assert.match(avis.text, /^1 action annulée : .+« forme » refusé avec la valeur 250\.$/);
+      assert.match(avis.text, /^1 action annulée\. En cause : .+, forme à 250\.$/);
       accepte(jeu.brut('shutdown')); jeu.bridge.close();
       model = relancer();
       assert.equal(model.meta.autosave.notice?.alert ?? false, false, 'dite une seule fois');
@@ -277,7 +277,7 @@ test('Carrière figée dont une première faute s’était réparée : reprise j
     assert.equal(avis.alert, true);
     assert.equal(avis.stockage, false, 'la sauvegarde marche : pas de voyant d’échec');
     assert.equal(model.meta.saveError, false);
-    assert.match(avis.text, /^1 action annulée sur 5 : .+« forme » refusé avec la valeur 250\.$/);
+    assert.match(avis.text, /^1 action annulée sur 5\. En cause : .+, forme à 250\.$/);
     assert.doesNotMatch(avis.text, /set_tactics|\.json/, 'aucun nom technique');
     assert.ok(avis.text.length <= 130, 'une ligne : ' + avis.text.length);
     accepte(jeu.brut('save'));
@@ -300,7 +300,8 @@ test('« Continuer » avec une faute au troisième jour : la décision d’avant
     const refus = jeu.brut('snapshot');
     assert.equal(refus.ok, false);
     assert.match(refus.error, /^Tes \d+ dernières journées n’ont pas pu être enregistrées/, 'le nombre de journées annulées est dit');
-    assert.match(refus.error, /« forme » refusé avec la valeur 250/);
+    assert.match(refus.error, /forme à 250/);
+    assert.match(refus.error, /La journée du .+ bloque encore après 3 autres essais\. Change une décision/, 'faute qui ne vient pas du hasard : dite');
     assert.equal(refus.model.meta.calendarToday, plus(depart, 2), 'les deux jours valides restent');
     assert.equal(attaque(jeu), ids[2]);
     assert.equal(actions(dir), notees + 3);
@@ -326,7 +327,7 @@ test('Moteur lancé comme par le jeu : contrôle après un moment de calme, sans
     assert.equal(actions(dir), notees + 2, 'fautive retirée du journal sans attendre une autre commande');
     const refus = await envoyer('snapshot');
     assert.equal(refus.ok, false);
-    assert.match(refus.error, /« forme » refusé avec la valeur 250/);
+    assert.match(refus.error, /forme à 250/);
     const suite = await envoyer('snapshot');
     accepte(suite);
     assert.equal(suite.model.tactics.attack, ids[0]);

@@ -81,26 +81,26 @@ function localiserDansLaVM(attendu) {
 }
 const SOURCE = 'globalThis.nativeFiletLocaliser=' + localiserDansLaVM.toString() + ';';
 
-// Grandeur en mots simples d'après les dernières clés du chemin ; sinon la clé telle quelle.
+// Grandeur en mots du club d'après les dernières clés du chemin ; null quand elle n'a pas de nom pour le manager (la clé
+// technique reste au fichier de diagnostic, jamais à l'écran).
 const MOTS = Object.freeze({
-  'satisfaction.score': 'satisfaction', satisfaction: 'satisfaction', condition: 'forme', injury: 'blessure', cash: 'caisse', rating: 'note',
+  'satisfaction.score': 'satisfaction', satisfaction: 'satisfaction', condition: 'forme', injury: 'blessure', cash: 'trésorerie', rating: 'niveau',
   potential: 'potentiel', morale: 'moral', wage: 'salaire', salary: 'salaire', contractEnd: 'fin de contrat', age: 'âge', fatigue: 'fatigue',
-  fanTrust: 'confiance des supporters', mediaTrust: 'relation avec la presse', boardPressure: 'pression du conseil', budget: 'budget',
-  playerId: 'joueur lié', name: 'nom', points: 'points', value: 'valeur'
+  fanTrust: 'confiance des supporters', mediaTrust: 'relation avec la presse', boardPressure: 'pression du conseil', budget: 'budget', points: 'points'
 });
-const VAGUES = new Set(['score', 'value', 'v', 'n', 'id', 'date', 'type', 'state', 'status', 'level', 'count', 'total']);
+const VAGUES = new Set(['score', 'value', 'v', 'n', 'level', 'total']);
 function grandeur(cles) {
   const noms = (cles || []).filter(k => !/^\d+$/.test(k)), cle = noms[noms.length - 1], avant = noms[noms.length - 2];
-  if (cle === undefined) return 'valeur';
-  if (avant !== undefined && MOTS[avant + '.' + cle]) return MOTS[avant + '.' + cle];
-  if (MOTS[cle] && !VAGUES.has(cle)) return MOTS[cle];
-  return avant !== undefined && VAGUES.has(cle) ? (MOTS[avant] || avant) + ' (' + cle + ')' : MOTS[cle] || cle;
+  if (cle === undefined) return null;
+  return MOTS[avant + '.' + cle] ?? MOTS[cle] ?? (VAGUES.has(cle) ? MOTS[avant] : null) ?? null;
 }
-// Phrase courte pour le joueur : qui, quelle grandeur, quelle valeur.
+// Phrase courte pour le joueur : qui, quelle grandeur, quelle valeur. Vide quand rien ne se dit simplement.
 function phrase(lieu) {
-  if (!lieu) return 'Élément en cause non identifié.';
-  const qui = lieu.joueur ? lieu.joueur + (lieu.club ? ' (' + lieu.club + ')' : '') : lieu.club || lieu.nom || null;
-  return (qui ? qui + ' : ' : '') + '« ' + grandeur(lieu.cles) + ' » refusé' + (lieu.valeur === 'absente' ? ', valeur absente.' : ' avec la valeur ' + lieu.valeur + '.');
+  const qui = lieu ? lieu.joueur ? lieu.joueur + (lieu.club ? ' (' + lieu.club + ')' : '') : lieu.club || lieu.nom || null : null;
+  const quoi = lieu ? grandeur(lieu.cles) : null;
+  if (!qui && !quoi) return '';
+  const valeur = /^-?\d+(\.\d+)?$/.test(lieu.valeur) ? ' à ' + String(Math.round(Number(lieu.valeur) * 10) / 10).replace('.', ',').replace('-', '−') : '';
+  return 'En cause : ' + [qui, quoi && quoi + valeur].filter(Boolean).join(', ') + '.';
 }
 
 // Localise le refus (jamais d'exception : un diagnostic impossible ne doit pas aggraver le refus).
@@ -126,16 +126,40 @@ function ecrire(dataDir, rapport, nom = null) {
   } catch { return null; }
 }
 
-// Actions annulées en mots simples : phrase de refus, et avis court.
-const toutesJournees = actions => actions.every(a => a.c === 'advance_day');
-function annonce(actions) {
-  const n = actions.length, jours = toutesJournees(actions);
-  if (n === 1) return 'Ta dernière ' + (jours ? 'journée' : 'décision') + ' n’a pas pu être enregistrée ; elle est annulée';
-  return 'Tes ' + n + ' dernières ' + (jours ? 'journées' : 'actions') + ' n’ont pas pu être enregistrées ; elles sont annulées';
+// Autre tirage au sort d'une journée refusée (worker.cjs, filetAutreTirage) : graine n d'après celle de la journée. Même
+// carrière, même journée, mêmes nouveaux tirages à chaque essai.
+const TIRAGES = 3;
+const autreGraine = (graine, n) => (Math.imul((graine ^ (graine >>> 15)) >>> 0, 0x2c1b3c6d) + Math.imul(n, 0x9e3779b9)) >>> 0;
+
+const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+function jourDit(date) {
+  const m = /^\d{4}-(\d{2})-(\d{2})$/.exec(date ?? '');
+  return m && MOIS[m[1] - 1] ? (Number(m[2]) === 1 ? '1er' : Number(m[2])) + ' ' + MOIS[m[1] - 1] : null;
 }
-function resume(actions, lieu) {
+const toutesJournees = actions => actions.every(a => a.c === 'advance_day');
+const journee = actions => { const j = jourDit(actions[0]?.p?.fromDate); return j ? 'La journée du ' + j : 'Cette journée'; };
+// Ce que le joueur lit après une annulation : titre de la fenêtre, première phrase et suite. `rejouee` : la première journée
+// annulée a été rejouée avec un autre tirage ; `butee` : aucun autre tirage n'est accepté, elle refusera encore.
+function annonce(actions, { rejouee = false, butee = false, lieu = null } = {}) {
+  const n = actions.length, jours = toutesJournees(actions);
+  if (rejouee) {
+    return { titre: 'Journée rejouée', phrases: [
+      journee(actions) + ' n’a pas pu être enregistrée : elle vient d’être rejouée et certains résultats ont pu changer.',
+      (n > 1 ? 'Les journées suivantes restent à jouer. ' : '') + 'Ton dernier clic n’a pas été pris en compte.', 'Le reste de ta partie est intact, tu peux continuer.'
+    ] };
+  }
+  const debut = n === 1 ? 'Ta dernière ' + (jours ? 'journée' : 'décision') + ' n’a pas pu être enregistrée ; elle est annulée'
+    : 'Tes ' + n + ' dernières ' + (jours ? 'journées' : 'actions') + ' n’ont pas pu être enregistrées ; elles sont annulées';
+  return { titre: 'Retour en arrière', phrases: [
+    debut + ' et cette nouvelle action n’a pas été appliquée.', phrase(lieu),
+    butee ? journee(actions) + ' bloque encore après ' + TIRAGES + ' autres essais. Change une décision qui touche à ce point, ou rouvre une sauvegarde plus ancienne dans « Mes carrières ».'
+      : 'Le reste de ta partie est intact, tu peux continuer.'
+  ].filter(Boolean) };
+}
+function resume(actions, lieu, { rejouee = false } = {}) {
+  if (rejouee) return journee(actions) + ' n’avait pas pu être enregistrée : elle a été rejouée.';
   const n = actions.length;
-  return n + (toutesJournees(actions) ? ' journée' : ' action') + (n > 1 ? 's annulées : ' : ' annulée : ') + phrase(lieu);
+  return (n + (toutesJournees(actions) ? ' journée' : ' action') + (n > 1 ? 's annulées. ' : ' annulée. ') + phrase(lieu)).trim();
 }
 
 // Avis d'une annulation que le joueur n'a pas encore lue (jeu quitté juste après) : gardé à côté du profil auquel il
@@ -150,4 +174,4 @@ function lireAvis(dataDir, profil) {
   } catch { return null; }
 }
 
-module.exports = { annonce, resume, garderAvis, retirerAvis, lireAvis, SOURCE, PREFIXE, GARDES, localiser, phrase, grandeur, ecrire };
+module.exports = { TIRAGES, autreGraine, annonce, resume, garderAvis, retirerAvis, lireAvis, SOURCE, PREFIXE, GARDES, localiser, phrase, grandeur, ecrire };
