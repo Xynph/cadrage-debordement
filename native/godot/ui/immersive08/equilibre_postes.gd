@@ -151,7 +151,7 @@ static func _ligne(page: Control, fiche: Control, m: Dictionary, ligne: Dictiona
 	var l: float = m.l
 	var h: float = m.rang
 	D.line(fiche, Vector2(32, y), Vector2(l - 32, y), Color(Charte.IVOIRE, .10))
-	var zone := _bouton(fiche, Rect2(18, y + 2, l - 36, h - 4), "EquilibreLigne%d" % i, "Voir %s dans la liste" % str(ligne.nom).to_lower(), 12)
+	var zone := _bouton(fiche, Rect2(16, y + 2, l - 32, h - 4), "EquilibreLigne%d" % i, "Voir %s dans la liste" % str(ligne.nom).to_lower(), 12)
 	zone.pressed.connect(_filtrer.bind(page, filtre(ligne)))
 	D.rect(fiche, Rect2(32, y + h / 2.0 - 8, 16, 16), ligne.couleur, 8).mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var nom := D.text(fiche, 62, y + h / 2.0 + float(m.t) * .36, ligne.court if petit else ligne.nom, int(m.t), Charte.IVOIRE, 700, float(m.nom) - 36.0)

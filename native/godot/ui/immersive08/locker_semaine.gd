@@ -263,7 +263,7 @@ static func _chiffre(canvas: Control, i: int, largeur_x: Array, icone: String, c
 	var symbole := C.icon(icone, 28, couleur)
 	symbole.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	carte.add_child(symbole)
-	D.place(symbole, Rect2(18, 36, 28, 28))
+	D.place(symbole, Rect2(16, 36, 28, 28))
 	return carte
 
 static func _legende(carte: Panel, texte: String, largeur: float) -> void:
@@ -599,13 +599,13 @@ static func raison_fermee(app: Control) -> String:
 
 ## Une réponse : bouton à gauche, avis de l'adjoint à droite (visage et deux ou trois mots).
 static func _reponse(app: Control, carte: Panel, y: float, cle: String, libelle: String, action: Callable, id: String, actif: bool, staff: Dictionary, mot: Array) -> void:
-	D.line(carte, Vector2(18, y - 6), Vector2(DROITE - 18, y - 6), Color(C.LINE, .7))
+	D.line(carte, Vector2(16, y - 6), Vector2(DROITE - 16, y - 6), Color(C.LINE, .7))
 	var style: Array = V.REPONSES.get(cle, ["calendar", Charte.OR])
-	var bouton := _bouton(carte, Rect2(20, y + 6, 420, 52), libelle, action, id)
+	var bouton := _bouton(carte, Rect2(24, y + 6, 412, 52), libelle, action, id)
 	bouton.icon = C.icon_texture(str(style[0]), style[1])
 	bouton.expand_icon = true
 	bouton.add_theme_constant_override("icon_max_width", C.px(26))
-	bouton.add_theme_constant_override("h_separation", C.px(10))
+	bouton.add_theme_constant_override("h_separation", C.px(8))
 	bouton.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_serrer(bouton, 24, 16)
 	bouton.disabled = not actif
@@ -651,7 +651,7 @@ static func _sans_decision(app: Control, carte: Panel, data: Dictionary) -> void
 		carte.add_child(icone)
 		D.place(icone, Rect2(DROITE / 2 - 45, 130, 90, 90))
 		D.text(carte, DROITE / 2, 276, "Aucune décision en attente", 28, C.MUTED, 600, DROITE - 40, HORIZONTAL_ALIGNMENT_CENTER)
-	_bouton(carte, Rect2(20, 448, DROITE - 40, 58), "Entretiens et duos ›", func(): U.select(app, "immersive08_locker_tab", "people", "LockerTab_people"), "LockerOpenPeople")
+	_bouton(carte, Rect2(24, 448, DROITE - 48, 58), "Entretiens et duos ›", func(): U.select(app, "immersive08_locker_tab", "people", "LockerTab_people"), "LockerOpenPeople")
 
 # ---- Humeur du groupe et à faire ------------------------------------------------------------------------------------
 
@@ -712,11 +712,11 @@ static func _a_faire(app: Control, carte: Panel, data: Dictionary, y0: float) ->
 	for i in lignes.size():
 		var l: Array = lignes[i]
 		var y := y0 + i * pas
-		D.line(carte, Vector2(18, y), Vector2(DROITE - 18, y), Color(C.LINE, .7))
+		D.line(carte, Vector2(16, y), Vector2(DROITE - 16, y), Color(C.LINE, .7))
 		var symbole := C.icon(l[0], 26, l[1])
 		symbole.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		carte.add_child(symbole)
-		D.place(symbole, Rect2(22, y + pas / 2 - 13, 26, 26))
+		D.place(symbole, Rect2(24, y + pas / 2 - 13, 26, 26))
 		var largeur := _largeur(str(l[2]), 24) + 14
 		D.text(carte, 62, y + pas / 2 + 9, str(l[2]), 24, C.IVORY, 700, largeur)
 		if not str(l[3]).is_empty(): D.text(carte, 62 + largeur, y + pas / 2 + 9, str(l[3]), 20, C.MUTED, 600, DROITE - 62 - largeur - 220)

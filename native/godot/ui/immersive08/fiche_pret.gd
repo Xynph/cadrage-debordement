@@ -25,7 +25,7 @@ static func _titre(card: Panel, titre: String) -> void:
 	var texte := D.text(card, 24, 40, titre, 26, Charte.IVOIRE, 800, largeur - 48)
 	texte.add_theme_font_override("font", Charte.TITRE_FICHE)
 	texte.name = "CardTitle"
-	D.line(card, Vector2(20, 56), Vector2(largeur - 20, 56), Color(Charte.FILET, .9))
+	D.line(card, Vector2(24, 56), Vector2(largeur - 24, 56), Color(Charte.FILET, .9))
 
 static func _notes(parent: Control, l: Dictionary, x: float, y: float, maximum: int) -> void:
 	var notes: Array = l.get("notes", [])
@@ -74,7 +74,7 @@ static func performances(page: Control, app: Control, player: Dictionary, top: f
 	if l.is_empty(): return
 	var chez := D.panel(page, Rect2(0, top, 1670, 200), "CHEZ " + str(player.get("club", "")).to_upper(), "trophy", "", "PlayerPretChez")
 	var tuile := (1630.0 - 12.0) / 2.0
-	R.tuile(chez, Rect2(20, 76, tuile, 76), str(int(l.get("matchs", 0))), "matchs", Color("4da3ff"), "PretsMatchs", 36)
+	R.tuile(chez, Rect2(24, 76, tuile, 76), str(int(l.get("matchs", 0))), "matchs", Color("4da3ff"), "PretsMatchs", 36)
 	R.tuile(chez, Rect2(32 + tuile, 76, tuile, 76), str(int(l.get("minutes", 0))), "minutes", R.ORANGE if Prets._peu_joue(l) else Color("3fcf7e"), "PretsMinutes", 36)
 	_notes(chez, l, 24, 162, 30)
 	var tuiles: Array = []

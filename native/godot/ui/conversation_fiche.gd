@@ -197,7 +197,7 @@ static func fiche(model: Dictionary, c: Dictionary, p: Dictionary) -> Control:
 	civil.add_child(ligne_civile)
 	colonne.add_child(civil)
 	var etats := HFlowContainer.new()
-	etats.add_theme_constant_override("h_separation", C.px(10))
+	etats.add_theme_constant_override("h_separation", C.px(8))
 	etats.add_theme_constant_override("v_separation", C.px(8))
 	etats.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	etats.add_child(_caractere(c))
@@ -283,7 +283,7 @@ static func fiche_staff(_model: Dictionary, c: Dictionary, p: Dictionary) -> Con
 	civil.name = "ConversationIdentite"
 	colonne.add_child(civil)
 	var etats := HFlowContainer.new()
-	etats.add_theme_constant_override("h_separation", C.px(10))
+	etats.add_theme_constant_override("h_separation", C.px(8))
 	etats.add_theme_constant_override("v_separation", C.px(8))
 	etats.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var temperament := str(c.get("temperament", ""))
@@ -383,8 +383,8 @@ static func dossier_joueur(model: Dictionary, c: Dictionary, p: Dictionary, grou
 	var grille := GridContainer.new()
 	grille.name = "ConversationFaits"
 	grille.columns = 2
-	grille.add_theme_constant_override("h_separation", C.px(10))
-	grille.add_theme_constant_override("v_separation", C.px(10))
+	grille.add_theme_constant_override("h_separation", C.px(8))
+	grille.add_theme_constant_override("v_separation", C.px(8))
 	grille.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for enfant in rangee.get_children():
 		rangee.remove_child(enfant)

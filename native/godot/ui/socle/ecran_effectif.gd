@@ -272,7 +272,7 @@ func _habiller(bouton: Button, actif_: bool, pilule: bool) -> void:
 	var rayon := float(J.Charte.RAYON_PILULE)
 	var marges := func(style: StyleBoxFlat) -> StyleBoxFlat:
 		style.content_margin_left = J.px(16); style.content_margin_right = J.px(16)
-		style.content_margin_top = J.px(7 if pilule else 8); style.content_margin_bottom = J.px(7 if pilule else 8)
+		style.content_margin_top = J.px(6 if pilule else 8); style.content_margin_bottom = J.px(6 if pilule else 8)
 		return style
 	bouton.add_theme_stylebox_override("normal", marges.call(J.boite(J.TEXTE if actif_ else Color.TRANSPARENT, rayon, 0, Color.TRANSPARENT if actif_ or not pilule else J.TRAIT)))
 	bouton.add_theme_stylebox_override("hover", marges.call(J.boite(J.TEXTE if actif_ else J.SURVOL, rayon)))

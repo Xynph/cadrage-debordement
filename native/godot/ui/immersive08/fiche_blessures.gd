@@ -17,7 +17,7 @@ const Fenetre = preload("res://ui/immersive08/fenetre_visuelle.gd")
 
 const CARTE_L := 384.0
 const CARTE_H := 150.0
-const ECART := 14.0
+const ECART := 12.0
 const HAUT := 76.0
 const CAUSES := {"match": ["Match", R.BLEU, "ball"], "entrainement": ["Entraînement", R.ORANGE, "train"], "rechute": ["Rechute", R.VIOLET, "renew"]}
 ## Gravité lue dans la durée (voir `gravite`).
@@ -247,14 +247,14 @@ static func _carte(card: Panel, app: Control, player: Dictionary, c: Dictionary,
 	ligne.name = "FicheBlessuresLigne%d" % i
 	ligne.set_meta("vue", c.vue)
 	D.rect(ligne, Rect2(0, 10, 5, CARTE_H - 20), couleur, 2)
-	D.text(ligne, 20, 36, _date(str(e.get("date", ""))), 19, Charte.IVOIRE_2, 700, 130).name = "FicheBlessuresDate%d" % i
+	D.text(ligne, 24, 36, _date(str(e.get("date", ""))), 19, Charte.IVOIRE_2, 700, 130).name = "FicheBlessuresDate%d" % i
 	# Commotion en cours : la date du protocole, comme dans les listes.
 	var duree := "%d sem." % semaines
 	if actif and type == "commotion": duree = ClubMail.duree_blessure(player, duree)
 	var texte := "%s · %s" % [GRAVITES[g][0], duree]
 	R.pastille(ligne, CARTE_L - 14.0 - (R.largeur(texte, 17) + 26.0), 36, texte, couleur, "", "FicheBlessuresDuree%d" % i, 17)
 	var libelle := ClubMail.injury_label(app.model, {"injuryType": type}) if not type.is_empty() else "Blessure"
-	D.text(ligne, 20, 74, libelle, 23, R.ROUGE if actif else Charte.IVOIRE, 700, CARTE_L - 34).name = "FicheBlessuresType%d" % i
+	D.text(ligne, 24, 74, libelle, 23, R.ROUGE if actif else Charte.IVOIRE, 700, CARTE_L - 34).name = "FicheBlessuresType%d" % i
 	D.text(ligne, 20, 100, _zone(type, droite), 18, Charte.IVOIRE_3, 600, CARTE_L - 34).name = "FicheBlessuresZone%d" % i
 	var x := 20.0
 	var cause: Array = CAUSES.get(str(e.get("cause", "")), [])
@@ -352,13 +352,13 @@ static func colonne(page: Control, app: Control, player: Dictionary, rect: Rect2
 		var tests := Tests.donnees(app.model)
 		var adv := str(tests.get("adversaire", "")) if tests.get("adversaire") is String else ""
 		if not adv.is_empty():
-			D.text(panel, 20, y + 20, "PROCHAIN MATCH", 16, Charte.IVOIRE_3, 700, 200)
+			D.text(panel, 24, y + 20, "PROCHAIN MATCH", 16, Charte.IVOIRE_3, 700, 200)
 			y += 34.0
 			var mm := Tests.mot_minutes(minutes)
 			var lp := R.largeur(mm, 18) + 26.0
-			D.text(panel, 20, y + 30, adv, 22, Charte.IVOIRE, 700, w - 60 - lp).name = "FicheBlessuresTestAdversaire"
+			D.text(panel, 24, y + 30, adv, 22, Charte.IVOIRE, 700, w - 60 - lp).name = "FicheBlessuresTestAdversaire"
 			R.pastille(panel, w - 20.0 - lp, y + 30, mm, couleur, "", "FicheBlessuresTestConseil", 18)
-			D.line(panel, Vector2(20, y + 50), Vector2(w - 20, y + 50), Charte.FILET, 1)
+			D.line(panel, Vector2(24, y + 50), Vector2(w - 24, y + 50), Charte.FILET, 1)
 			y += 58.0
 	elif int(d.get("semaines", 0)) > 0 or bool(d.get("commotion", false)):
 		D.text(panel, w / 2.0, y + 34, "RETOUR PRÉVU", 17, Charte.IVOIRE_3, 700, 300, HORIZONTAL_ALIGNMENT_CENTER)
@@ -384,8 +384,8 @@ static func colonne(page: Control, app: Control, player: Dictionary, rect: Rect2
 	var bas_tuiles := rect.size.y - 20.0 - 112.0
 	for l: Array in lignes:
 		if y + 50.0 > bas_tuiles - 10.0: break
-		D.line(panel, Vector2(20, y), Vector2(w - 20, y), Charte.FILET, 1)
-		D.text(panel, 20, y + 33, str(l[0]).to_upper(), 16, Charte.IVOIRE_2, 700, w - 220)
+		D.line(panel, Vector2(24, y), Vector2(w - 24, y), Charte.FILET, 1)
+		D.text(panel, 24, y + 33, str(l[0]).to_upper(), 16, Charte.IVOIRE_2, 700, w - 220)
 		R.pastille(panel, w - 20.0 - (R.largeur(str(l[1]), 18) + 26.0), y + 32, str(l[1]), l[2], "", str(l[3]), 18)
 		y += 50.0
 	# Compteurs.

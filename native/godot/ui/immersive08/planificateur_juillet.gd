@@ -185,11 +185,11 @@ static func construire(page: Control, app: Control, zone: Rect2) -> void:
 
 ## Projection pas encore lue (ou refusée) : le cadre et rien d'autre ; « Réessayer » si le moteur n'a pas pu répondre.
 static func _attente(cadre: Control, app: Control, indisponible: bool) -> void:
-	_etiquette(cadre, 28, 52, "APRÈS LE 1ER JUILLET", Charte.IVOIRE, 700, "PlanJuilletTitre", 800, 34)
+	_etiquette(cadre, 24, 52, "APRÈS LE 1ER JUILLET", Charte.IVOIRE, 700, "PlanJuilletTitre", 800, 34)
 	var rate: bool = app.get_meta("plan_juillet_demande", "") == instant(app) and not app.waiting
 	if indisponible: _etiquette(cadre, 28, 120, "—", Charte.IVOIRE_3, 200, "PlanJuilletAbsent", 800, 34)
 	elif rate:
-		var b := _bouton(cadre, Rect2(28, 92, 240, 52), "Réessayer", Charte.IVOIRE, "PlanJuilletReessayer", func() -> void:
+		var b := _bouton(cadre, Rect2(24, 92, 240, 52), "Réessayer", Charte.IVOIRE, "PlanJuilletReessayer", func() -> void:
 			app.remove_meta("plan_juillet_demande")
 			app._render(false))
 		b.name = "PlanJuilletReessayer"
@@ -217,7 +217,7 @@ static func _barre(cadre: Control, p: Dictionary) -> void:
 		var l := R.largeur(texte, 26, 800) + 36.0
 		var pastille := D.rect(cadre, Rect2(x, 24, l, 60), Color(r.couleur, .16), Charte.RAYON_PILULE, Color(r.couleur, .55))
 		pastille.name = "PlanJuilletRepere_" + cle
-		_etiquette(pastille, 18, 30, texte, r.couleur, l - 24.0, "PlanJuilletRepereTexte_" + cle, 800, 26)
+		_etiquette(pastille, 16, 30, texte, r.couleur, l - 24.0, "PlanJuilletRepereTexte_" + cle, 800, 26)
 		x += l + 14.0
 	D.line(cadre, Vector2(16, HAUT_BARRE - 2.0), Vector2(LARGEUR_TABLE - 16.0, HAUT_BARRE - 2.0), Color(Charte.IVOIRE, .12), 1)
 
@@ -370,7 +370,7 @@ static func _visage(parent: Control, zone: Rect2, joueur: Dictionary, nom: Strin
 static func _postes(page: Control, app: Control, p: Dictionary, filtre: int, zone: Rect2) -> void:
 	var panneau := D.rect(page, zone, Charte.PANNEAU, Charte.RAYON_PANNEAU)
 	panneau.name = "PlanJuilletPostes"
-	_etiquette(panneau, 28, 52, "POSTES", Charte.IVOIRE, 300, "PlanJuilletPostesTitre", 800, 30)
+	_etiquette(panneau, 24, 52, "POSTES", Charte.IVOIRE, 300, "PlanJuilletPostesTitre", 800, 30)
 	var postes: Array = p.postes
 	var haut := minf(RANGEE, (zone.size.y - 92.0) / maxf(1.0, float(postes.size())))
 	for k in postes.size():
@@ -381,7 +381,7 @@ static func _postes(page: Control, app: Control, p: Dictionary, filtre: int, zon
 		var fond := D.rect(panneau, Rect2(12, y, zone.size.x - 24.0, haut - 4.0), Charte.PANNEAU_3 if choisi else Color.TRANSPARENT, 12, Color(Charte.IVOIRE, .6) if choisi else Color.TRANSPARENT)
 		fond.name = "PlanJuilletPoste_" + str(q.id)
 		var milieu := (haut - 4.0) / 2.0
-		_etiquette(fond, 18, milieu, str(r.signe), r.couleur, 40, "PlanJuilletPosteSigne", 800)
+		_etiquette(fond, 16, milieu, str(r.signe), r.couleur, 40, "PlanJuilletPosteSigne", 800)
 		_etiquette(fond, 64, milieu, str(q.nom), Charte.IVOIRE, 330, "PlanJuilletPosteNom", 700)
 		_etiquette(fond, 404, milieu, str(r.mot).to_upper(), r.couleur, 150, "PlanJuilletPosteRepere", 800, 22)
 		var partent := (q.partent as Array).size()

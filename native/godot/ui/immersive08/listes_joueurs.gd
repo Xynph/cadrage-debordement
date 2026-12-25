@@ -133,7 +133,7 @@ static func fenetre_match(page: Control, m: Dictionary, joueur: String, origine:
 	var avec_stats := tuiles.any(func(t: Array): return m.get(t[0]) != null)
 	var rendre := func(): if is_instance_valid(origine): origine.grab_focus()
 	var panneau := Fenetre.ouvrir(page, "FormeMatchFenetre", titre, "", 820, 360 if avec_stats else 250, rendre)
-	var pastille := Notes.pastille(panneau, Rect2(30, 92, 150, 104), note, 1.6)
+	var pastille := Notes.pastille(panneau, Rect2(24, 92, 150, 104), note, 1.6)
 	pastille.name = "FormeMatchNote"
 	var x := 206.0
 	D.text(panneau, x, 128, joueur, 26, Charte.IVOIRE, 700, 380).name = "FormeMatchJoueur"
@@ -241,7 +241,7 @@ static func pastilles_postes(parent: Control, origine: Vector2, comptes: Diction
 			b.add_theme_stylebox_override(etat, s)
 		rangee.add_child(b)
 		D.place(b, Rect2(x, 0, l, 40))
-		var t := D.text(b, 18, 27, texte, 19, Charte.PANNEAU if est else Charte.IVOIRE, 600, l)
+		var t := D.text(b, 16, 27, texte, 19, Charte.PANNEAU if est else Charte.IVOIRE, 600, l)
 		t.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var c := D.text(b, 18 + R.largeur(texte, 19, 600) + 12.0, 27, nombre, 19, Charte.PANNEAU if est else Charte.IVOIRE_2, 700, 40)
 		c.mouse_filter = Control.MOUSE_FILTER_IGNORE

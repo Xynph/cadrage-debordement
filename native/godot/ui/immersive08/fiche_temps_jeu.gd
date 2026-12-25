@@ -259,7 +259,7 @@ static func temps(card: Panel, app: Control, player: Dictionary, largeur: float)
 		card.add_child(cible)
 		D.place(cible, Rect2(x + 2, 206, pas - 4, 124))
 		Pieces.rendre_cliquable(cible, Vector2(pas - 4, 124), func(): _ouvrir_historique(app), "TempsJeuPastilleLien" + str(k), "Match", "%s · %s′" % [str(m.get("adversaire", "")), G.n(m.get("minutes", 0))], Charte.RAYON_PETIT)
-	D.line(card, Vector2(18, 344), Vector2(largeur - 18, 344), Color(C.LINE, .7))
+	D.line(card, Vector2(16, 344), Vector2(largeur - 16, 344), Color(C.LINE, .7))
 	for col: Array in [["ADVERSAIRE", 28, 300], ["MIN.", 340, 90], ["PROMIS", 440, 140], ["", 590, 120]]:
 		_t(card, col[1], 376, col[0], 16, Charte.IVOIRE_3, 600, col[2])
 	var liste: Array = pastilles.duplicate()

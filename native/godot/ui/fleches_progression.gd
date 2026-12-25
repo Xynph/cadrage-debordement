@@ -200,8 +200,8 @@ static func courbe(app: Control, serie: Array, titre: String, n: int) -> Control
 	bulle.add_theme_stylebox_override("panel", Charte.ombrer(Charte.style_panneau(Charte.PANNEAU_2, Charte.RAYON_CARTE, 0)))
 	bulle.custom_minimum_size = Vector2(largeur, hauteur) * C.density
 	bulle.size = bulle.custom_minimum_size
-	D.text(bulle, 22, 34, titre.to_upper(), 18, Charte.IVOIRE, 700, 300)
-	D.text(bulle, largeur - 22, 34, "12 MOIS", 16, Charte.IVOIRE_2, 700, 100, HORIZONTAL_ALIGNMENT_RIGHT)
+	D.text(bulle, 24, 34, titre.to_upper(), 18, Charte.IVOIRE, 700, 300)
+	D.text(bulle, largeur - 24, 34, "12 MOIS", 16, Charte.IVOIRE_2, 700, 100, HORIZONTAL_ALIGNMENT_RIGHT)
 	# Niveau (lettre du staff) : jamais de chiffre.
 	var x := 22.0
 	if titre != "Niveau" and serie[-1] != null:
@@ -220,7 +220,7 @@ static func courbe(app: Control, serie: Array, titre: String, n: int) -> Control
 	var etiquettes: Array = _p().etiquettes(_p().mois_courant(app, {}))
 	D.text(bulle, 22, 200, str(etiquettes[1]).to_upper(), 16, Charte.IVOIRE_2, 700, 90)
 	D.text(bulle, 22 + pas * 6.5, 200, str(etiquettes[7]).to_upper(), 16, Charte.IVOIRE_2, 700, 90, HORIZONTAL_ALIGNMENT_CENTER)
-	D.text(bulle, largeur - 22, 200, "AUJ.", 16, Charte.IVOIRE, 700, 80, HORIZONTAL_ALIGNMENT_RIGHT)
+	D.text(bulle, largeur - 24, 200, "AUJ.", 16, Charte.IVOIRE, 700, 80, HORIZONTAL_ALIGNMENT_RIGHT)
 	return bulle
 
 ## La pastille elle-même, dessinée (aucune police du jeu n'a de chevron). `plein` : case d'un mois (fond franc, signe

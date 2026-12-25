@@ -42,7 +42,7 @@ static func construire(p: Dictionary, model: Dictionary) -> Control:
 	var bandes: Array = p.get("bandes", []) if p.get("bandes") is Array else []
 	var rangee := HBoxContainer.new()
 	rangee.name = "EffectifJuilletBandes"
-	rangee.add_theme_constant_override("separation", 10)
+	rangee.add_theme_constant_override("separation", 8)
 	rangee.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	corps.add_child(rangee)
 	var montres := {}
@@ -88,7 +88,7 @@ static func _label(texte: String, taille: int, couleur: Color, police: Font, nom
 static func _totaux(p: Dictionary) -> Control:
 	var ligne := HBoxContainer.new()
 	ligne.name = "EffectifJuilletTotaux"
-	ligne.add_theme_constant_override("separation", 18)
+	ligne.add_theme_constant_override("separation", 16)
 	ligne.alignment = BoxContainer.ALIGNMENT_BEGIN
 	ligne.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var total: Dictionary = p.get("total", {}) if p.get("total") is Dictionary else {}
@@ -128,10 +128,10 @@ static func _bande(poste: Dictionary, p: Dictionary, index: Dictionary, model: D
 	var fond := Charte.style_panneau(FOND_BANDE, 14, 0)
 	fond.border_color = CONTOUR_BANDE
 	fond.set_border_width_all(1)
-	fond.content_margin_left = 14
-	fond.content_margin_right = 14
-	fond.content_margin_top = 10
-	fond.content_margin_bottom = 10
+	fond.content_margin_left = 12
+	fond.content_margin_right = 12
+	fond.content_margin_top = 8
+	fond.content_margin_bottom = 8
 	carte.add_theme_stylebox_override("panel", fond)
 	var pile := VBoxContainer.new()
 	pile.add_theme_constant_override("separation", 8)
@@ -185,7 +185,7 @@ static func _colonne(joueur: Dictionary, nom: String, it: Dictionary, numeros: A
 	var col := VBoxContainer.new()
 	col.name = "EffectifJuilletJoueur_%s_%s" % [poste_id, str(it.id).validate_node_name()]
 	col.custom_minimum_size = Vector2(COLONNE, 0)
-	col.add_theme_constant_override("separation", 3)
+	col.add_theme_constant_override("separation", 2)
 	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var anneau: Color = {"part": Charte.PERTE, "reste": Color(Charte.IVOIRE, 0.0), "arrive": VERT, "jeune": VERT}[etat]
 	var rond := CenterContainer.new()
@@ -296,7 +296,7 @@ static func _trou(poste_id: String, k: int) -> Control:
 	var col := VBoxContainer.new()
 	col.name = "EffectifJuilletTrou_%s_%d" % [poste_id, k]
 	col.custom_minimum_size = Vector2(COLONNE, 0)
-	col.add_theme_constant_override("separation", 3)
+	col.add_theme_constant_override("separation", 2)
 	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var rond := CenterContainer.new()
 	rond.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -338,7 +338,7 @@ static func _aussi(p: Dictionary, index: Dictionary, montres: Dictionary, postes
 	if reste.is_empty() and postes_caches.is_empty(): return null
 	var ligne := HBoxContainer.new()
 	ligne.name = "EffectifJuilletAussi"
-	ligne.add_theme_constant_override("separation", 10)
+	ligne.add_theme_constant_override("separation", 8)
 	ligne.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ligne.add_child(_label("AUSSI", 15, Charte.IVOIRE_3, Charte.TITRE_GRAS))
 	for rang in mini(MAX_NOMS, reste.size()):

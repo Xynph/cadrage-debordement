@@ -42,10 +42,10 @@ static func build(app: Control, page: Control, player: Dictionary) -> void:
 	bloc.name = "FicheChargePage"
 	bloc.mouse_filter = Control.MOUSE_FILTER_PASS
 	var resume := "%s · condition %s %% · charge %s / 100" % [str(player.get("pos", "")), G.n(player.get("condition", 0)), G.n(player.get("physicalLoad", 0))]
-	Kit.texte(bloc, 28, 46, resume, Charte.IVOIRE, 1240, 20)
+	Kit.texte(bloc, 24, 46, resume, Charte.IVOIRE, 1240, 20)
 	var raison: String = app.SquadViews.player_load_unavailable_reason(app)
-	if not raison.is_empty(): Kit.texte(bloc, 28, 84, raison, Charte.D, 1240, 18).name = "PlayerLoadUnavailableReason"
-	D.line(bloc, Vector2(28, 104), Vector2(1272, 104), Charte.FILET)
+	if not raison.is_empty(): Kit.texte(bloc, 24, 84, raison, Charte.D, 1240, 18).name = "PlayerLoadUnavailableReason"
+	D.line(bloc, Vector2(24, 104), Vector2(1276, 104), Charte.FILET)
 	var actuel := str(player.get("loadPlan", "collective"))
 	for i in MODES.size():
 		var mode: Array = MODES[i]
@@ -54,13 +54,13 @@ static func build(app: Control, page: Control, player: Dictionary) -> void:
 		ligne.name = "IndividualLoad_" + str(mode[0])
 		Kit.styler_ligne(ligne, Color.TRANSPARENT, choisi, Charte.SELECTION)
 		bloc.add_child(ligne)
-		D.place(ligne, Rect2(20, 116 + i * 56, 1260, 52))
+		D.place(ligne, Rect2(24, 116 + i * 56, 1252, 52))
 		D.line(ligne, Vector2(0, 51), Vector2(1260, 51), Charte.FILET)
 		if choisi: Kit.marqueur(ligne, Rect2(6, 8, 4, 36))
 		var libelle := str(mode[1])
 		# Auto : l’intensité que donne la règle de sa forme (blessé : repos).
 		if mode[0] == "collective": libelle += "  →  " + str(IntensiteAuto.NOMS_MODE.get(IntensiteAuto.intensite(app, player.merged({"loadPlan":"collective", "loadMode":""}, true)), ""))
-		D.text(ligne, 22, 33, libelle, 20, Charte.IVOIRE, 700, 340, HORIZONTAL_ALIGNMENT_LEFT, true).add_theme_font_override("font", Kit.texte_gras())
+		D.text(ligne, 24, 33, libelle, 20, Charte.IVOIRE, 700, 340, HORIZONTAL_ALIGNMENT_LEFT, true).add_theme_font_override("font", Kit.texte_gras())
 		ligne.tooltip_text = str(mode[2])
 		Kit.texte(ligne, 1240, 33, "actuel" if choisi else "Choisir →", Charte.IVOIRE if choisi else Charte.IVOIRE, 160, 18, HORIZONTAL_ALIGNMENT_RIGHT)
 		ligne.disabled = not raison.is_empty()

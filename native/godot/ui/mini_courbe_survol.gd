@@ -55,8 +55,8 @@ static func construire(app: Control, cle: String, titre: String) -> Control:
 	var dernier := float(s[-1].valeur)
 	var ecart := dernier - premier
 	var teinte := Charte.GAIN if ecart >= 0.0 else Charte.PERTE
-	D.text(bulle, 22, 34, titre.to_upper(), 15, Charte.IVOIRE_3, 700, 200)
-	var chiffre := D.text(bulle, 22, 82, valeur(cle, dernier), 40, Charte.IVOIRE, 800, 230)
+	D.text(bulle, 24, 34, titre.to_upper(), 15, Charte.IVOIRE_3, 700, 200)
+	var chiffre := D.text(bulle, 24, 82, valeur(cle, dernier), 40, Charte.IVOIRE, 800, 230)
 	chiffre.add_theme_font_override("font", Charte.TITRE_EXTRA)
 	chiffre.name = "MiniCourbeValeur"
 	# Écart sur la période : flèche (forme) + couleur + montant.
@@ -64,7 +64,7 @@ static func construire(app: Control, cle: String, titre: String) -> Control:
 	var pastille := D.rect(bulle, Rect2(largeur - 190, 46, 168, 36), Charte.VOILE_VERT if ecart >= 0.0 else Color(Charte.PERTE, 0.16), Charte.RAYON_PILULE)
 	pastille.name = "MiniCourbeEcart"
 	D.text(pastille, 84, 25, mot, 19, teinte, 800, 160, HORIZONTAL_ALIGNMENT_CENTER)
-	D.text(bulle, largeur - 22, 34, "%d SEM." % s.size(), 14, Charte.IVOIRE_3, 700, 120, HORIZONTAL_ALIGNMENT_RIGHT)
+	D.text(bulle, largeur - 24, 34, "%d SEM." % s.size(), 14, Charte.IVOIRE_3, 700, 120, HORIZONTAL_ALIGNMENT_RIGHT)
 	var trace := Trace.new()
 	trace.name = "MiniCourbeTrace"
 	# Couleur de la donnée (moral bleu, condition verte) ; la trésorerie suit le sens de l'écart.
@@ -73,9 +73,9 @@ static func construire(app: Control, cle: String, titre: String) -> Control:
 	for r: Dictionary in s: valeurs.append(float(r.valeur))
 	trace.valeurs = valeurs
 	bulle.add_child(trace)
-	D.place(trace, Rect2(22, 100, largeur - 44, 128))
+	D.place(trace, Rect2(24, 100, largeur - 48, 128))
 	D.text(bulle, 22, 254, date_courte(str(s[0].date)), 14, Charte.IVOIRE_3, 600, 120)
-	D.text(bulle, largeur - 22, 254, date_courte(str(s[-1].date)), 14, Charte.IVOIRE_3, 600, 120, HORIZONTAL_ALIGNMENT_RIGHT)
+	D.text(bulle, largeur - 24, 254, date_courte(str(s[-1].date)), 14, Charte.IVOIRE_3, 600, 120, HORIZONTAL_ALIGNMENT_RIGHT)
 	return bulle
 
 ## Courbe remplie : aire translucide + trait + point final.

@@ -236,9 +236,9 @@ static func ouvrir(page: Control, entrees: Array, occupe: float, basculer: Calla
 		fond.add_child(tuile)
 		D.place(tuile, Rect2(28 + (i % par_rang) * (large_tuile + 10), 82 + floori(i / float(par_rang)) * (haut_tuile + 10), large_tuile, haut_tuile))
 	var y := 82.0 + rangs * (haut_tuile + 10) + 6
-	D.rect(fond, Rect2(28, y, largeur - 56, 8), Charte.PANNEAU_3, Charte.RAYON_PILULE).name = "ColonnesJauge"
-	D.rect(fond, Rect2(28, y, (largeur - 56) * clampf(occupe, 0.0, 1.0), 8), Charte.DORE, Charte.RAYON_PILULE).name = "ColonnesJaugeRemplie"
-	var origine := bouton(fond, Rect2(28, y + 26, 300, haut_tuile), "ColonnesDefaut", func(): defaut.call_deferred())
+	D.rect(fond, Rect2(24, y, largeur - 48, 8), Charte.PANNEAU_3, Charte.RAYON_PILULE).name = "ColonnesJauge"
+	D.rect(fond, Rect2(24, y, (largeur - 48) * clampf(occupe, 0.0, 1.0), 8), Charte.DORE, Charte.RAYON_PILULE).name = "ColonnesJaugeRemplie"
+	var origine := bouton(fond, Rect2(24, y + 26, 308, haut_tuile), "ColonnesDefaut", func(): defaut.call_deferred())
 	origine.text = "↺ Vue par défaut"
 	origine.accessibility_name = "Vue par défaut"
 	return fond
