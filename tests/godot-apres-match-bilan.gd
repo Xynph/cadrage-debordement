@@ -7,7 +7,7 @@ extends SceneTree
 ## - clic sur un levier → son écran (résultat pas validé), clic sur Continuer → retour ; clic « Les N notes » → détail
 ##   avec toutes les notes, clic Retour ; page sans défilement et rien hors de l'écran en 2560, 1920 et 1280 (leviers en
 ##   puces à 1280) ; Espace valide le résultat.
-## CD_APRES_MATCH_BILAN_CAPTURES=<dossier> (rendu fenêtré) : final-2560.png, final-1920.png, final-1280.png.
+## CD_APRES_MATCH_BILAN_CAPTURES=<dossier> (rendu fenêtré) : final-1920.png, puis final-<largeur>x<hauteur>.png.
 const Flow = preload("helpers/contextual_flow.gd")
 const ApresMatch = preload("res://ui/contextual/apres_match.gd")
 var app: Control

@@ -147,6 +147,9 @@ static func render(app: Control) -> bool:
 	Outils._coque_floor = ceili(12.0 / Outils._coque_factor - .001)
 	# Corps de texte des pages : 12 px RÉELS une fois le gabarit réduit par _fit_layout (13 en coque dès 1280 × 720 et 1920 × 1080).
 	C.plancher = maxi(12, Outils._coque_floor)
+	# En 16:10 (1440 × 900, 1920 × 1200) le gabarit n'est pas réduit, mais la zone de contenu l'est (_fit_content) : sans ce
+	# relevé, ses petits textes tombaient à 11,7 px. En 16:9 le corps du gabarit réduit suffit déjà, rien n'y change.
+	if C.density < 1.0: C.plancher = maxi(C.plancher, ceili(12.0 / (Outils._coque_factor * CONTENT_FACTOR) - .001))
 	_fit_layout(app.root_content,layout,reference)
 	app.root_content.resized.connect(_fit_layout.bind(app.root_content,layout,reference))
 	var shell := C.h(0)
@@ -198,7 +201,9 @@ static func render(app: Control) -> bool:
 	app.body_scroll.follow_focus = true
 	app.body_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	C.fill(app.body_scroll, true)
-	_poser_espace_de_travail(content, app.body_scroll)
+	# Page qui descend jusqu'au pied, en 16:10 : elle s'arrête au filet du pied de page, qui remonte de FOOTER_RISE sur elle.
+	var sous_filet := C.px(FOOTER_RISE) if app.route not in ["Bureau", "Match"] and float(physical.x) / float(physical.y) < 1.7 else 0
+	_poser_espace_de_travail(content, app.body_scroll, sous_filet)
 	app.body = C.v(16)
 	C.fill(app.body, true)
 	app.body_scroll.add_child(app.body)
@@ -241,7 +246,7 @@ static func render(app: Control) -> bool:
 ## L'espace de travail défile (ScrollContainer) et rogne la page. Il rognait aussi l'ombre portée des panneaux et tuiles
 ## posés contre ses bords (charte : 4 px, choix de Léo du 20/11/2026). Le rognage passe à un cadre plus grand de
 ## OMBRE_TAILLE de chaque côté ; l'espace de travail garde exactement sa place, sa taille et son défilement.
-static func _poser_espace_de_travail(content: Control, scroll: ScrollContainer) -> void:
+static func _poser_espace_de_travail(content: Control, scroll: ScrollContainer, retrait_bas: int = 0) -> void:
 	var place := Control.new()
 	place.name = "CareerWorkspaceSlot"
 	place.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -255,7 +260,7 @@ static func _poser_espace_de_travail(content: Control, scroll: ScrollContainer) 
 	place.add_child(cadre)
 	var marge := float(Charte.OMBRE_TAILLE)
 	cadre.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	cadre.offset_left = -marge; cadre.offset_top = -marge; cadre.offset_right = marge; cadre.offset_bottom = marge
+	cadre.offset_left = -marge; cadre.offset_top = -marge; cadre.offset_right = marge; cadre.offset_bottom = marge - retrait_bas
 	scroll.clip_contents = false
 	cadre.add_child(scroll)
 	scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -274,6 +279,8 @@ class CadreDeRognage extends Control:
 
 ## Largeur de référence des gabarits de contenu (2560 − rail historique de 248).
 const CONTENT_REFERENCE_WIDTH := 2312.0
+## Réduction de la zone de contenu à côté du rail (309 au lieu de 248) dans une fenêtre de 16:9 ou plus haute : voir _fit_content.
+const CONTENT_FACTOR := (2560.0 - 309.0) / CONTENT_REFERENCE_WIDTH
 
 static func _fit_content(stage: Control, inset: Control) -> void:
 	var width := C.px(CONTENT_REFERENCE_WIDTH)

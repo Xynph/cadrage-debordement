@@ -50,6 +50,7 @@ func _build() -> void:
 	if int(state.get("immersive_tab", 0)) == 2:
 		var review := preload("res://ui/contract_review.gd").build(app)
 		add_child(review)
+		review.set_meta("place", Vector2(LARGEUR, HAUT_PAGE - Y_FILTRES - 40) * C.density)
 		D.place(review, Rect2(0, Y_FILTRES, LARGEUR, HAUT_PAGE - Y_FILTRES - 40))
 		return
 	if int(state.get("immersive_tab", 0)) == 4:

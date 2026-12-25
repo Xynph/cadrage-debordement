@@ -283,6 +283,13 @@ func _adapt() -> void:
 		if not host.has_meta("hauteur_page"): host.set_meta("hauteur_page", host.custom_minimum_size.y)
 		var base := float(host.get_meta("hauteur_page"))
 		host.custom_minimum_size.y = base if wide else maxf(base, position.y + get_combined_minimum_size().y + 40.0)
+	# Mesurée d'abord étroite (panneau sous le tableau), la page grandissait et gardait cette hauteur une fois large : le bas
+	# de la liste et du panneau passait sous le pied de page, sans défilement pour l'atteindre. Elle reprend sa place.
+	if wide and has_meta("place"): _reprendre_place.call_deferred()
+
+func _reprendre_place() -> void:
+	var place: Vector2 = get_meta("place")
+	if size.distance_to(place.max(get_combined_minimum_size())) > .5: size = place
 
 func _button(text: String, id: String, action: Callable) -> Button:
 	var button := Button.new()

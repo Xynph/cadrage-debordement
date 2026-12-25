@@ -123,8 +123,10 @@ if [[ "${CD_EL_CAPTURES:-false}" == "true" ]]; then
       phase "captures de tous les écrans en 16:10 (hauteur $t)" "captures-ecrans-$t.log" \
         env CD_ECRANS_TAILLE="$t" CD_ECRANS_OUTPUT="$cap/ecrans" node scripts/captures-ecrans.cjs
     done
+    phase "capture Contrats (1920x1080, témoin 16:9)" captures-ecrans-1080.log \
+      env CD_ECRANS_TAILLE=1080 CD_ECRANS_VUES=effectif-contrats,preparation-dossier CD_ECRANS_OUTPUT="$cap/ecrans" node scripts/captures-ecrans.cjs
     phase "captures direct en 16:10 (1440x900, 1920x1200)" captures-ecrans-direct.log \
-      env CD_HARNAIS_COURRIER_LU=1 CD_HARNAIS_FEUILLE_HISTORIQUE=1 CD_PLANCHE_MINUTE=41 CD_PLANCHE_JEU=1280x720 CD_PLANCHE_TAILLES=1440x900,1920x1200 CD_PLANCHE_DIRECT_2D="$cap/ecrans" node tests/godot-planche-direct-2d.cjs
+      env CD_HARNAIS_COURRIER_LU=1 CD_HARNAIS_FEUILLE_HISTORIQUE=1 CD_PLANCHE_MINUTE=77 CD_PLANCHE_JEU=1280x720 CD_PLANCHE_TAILLES=1440x900,1920x1200 CD_PLANCHE_DIRECT_2D="$cap/ecrans" node tests/godot-planche-direct-2d.cjs
     phase "captures après-match (16:10 compris)" captures-ecrans-apres-match.log \
       env CD_HARNAIS_COURRIER_LU=1 CD_HARNAIS_FEUILLE_HISTORIQUE=1 CD_APRES_MATCH_BILAN_CAPTURES="$cap/ecrans" node --test tests/godot-apres-match-bilan.cjs
   fi
