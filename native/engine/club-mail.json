@@ -957,6 +957,17 @@
       ],
       "reponses": []
     },
+    "renvoi_mi_saison": {
+      "_doc": "Avertissement de la mi-saison (renvoi-manager.cjs, avisMiSaison) : la place, l’objectif et ce qu’attend le conseil ; la confiance tient, aucun ultimatum n’en dépend.",
+      "categorie": "direction", "declencheur": "suite", "priorite": 3, "nature": "info", "ecran": "Club",
+      "expediteur": "Le président",
+      "formulations": [
+        {"sujet":"Mi-saison : le conseil t’avertit","corps":"Coach, le conseil a fait le point à la moitié du championnat. On est {classement}, et l’objectif, c’est {objectif} : {retard} de retard.\n\nTu gardes notre confiance. Mais le conseil attend une remontée au classement, et {objectif} à la fin de la saison régulière."},
+        {"sujet":"On est trop loin de l’objectif","corps":"Coach, la moitié du championnat est jouée et on est {classement}. On attendait {objectif}, il nous manque {retard}.\n\nPersonne ne remet ton travail en cause. C’est un avertissement quand même : le conseil veut voir l’équipe remonter dès les prochains matchs et finir à {objectif}."},
+        {"sujet":"Le classement inquiète le conseil","corps":"Coach, les administrateurs ont sorti le classement ce matin. {classement} à la mi-saison, pour un objectif fixé à {objectif}. Avec {retard} de retard, je devais te prévenir.\n\nIl reste une moitié de championnat. Le conseil attend que tu ramènes le club à {objectif}."}
+      ],
+      "reponses": []
+    },
     "renvoi_ultimatum": {
       "categorie": "direction", "declencheur": "suite", "priorite": 1, "nature": "action", "ecran": "Club",
       "expediteur": "Le président",

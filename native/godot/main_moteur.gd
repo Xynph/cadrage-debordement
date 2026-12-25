@@ -616,6 +616,7 @@ static func failed(m: Control, message: String) -> void:
 		# Ligne du bas : la première phrase suffit, la fenêtre dit le reste.
 		m.last_error = str(annulation.texte).get_slice("\n\n", 0)
 		if is_instance_valid(m.status): m.status.text = "ACTION NON EFFECTUÉE · " + m.last_error
+		if annulation.get("precedente") is Dictionary: _proposer_precedente(m, d, annulation.precedente)
 	if relancer_en_match:
 		d.get_ok_button().text = "Relancer"
 		d.confirmed.connect(m.reconnect)
@@ -628,6 +629,17 @@ static func failed(m: Control, message: String) -> void:
 	d.confirmed.connect(acquitter)
 	d.canceled.connect(acquitter)
 	if m.route == "Accueil" or not m._has_career(): m._render()
+
+## Carrière bloquée (journée toujours refusée) : retour à la sauvegarde précédente de la même carrière, après confirmation. La partie
+## en cours est rangée dans « Mes carrières » (native/engine/career-slots.cjs, `previous`).
+static func _proposer_precedente(m: Control, d: AcceptDialog, precedente: Dictionary) -> void:
+	var bouton := d.add_button("Revenir à la sauvegarde précédente", false)
+	bouton.name = "RevenirSauvegardePrecedente"
+	bouton.pressed.connect(func():
+		m.set_meta("refus_acquitte", true)
+		d.hide()
+		m.confirm("Revenir à la sauvegarde précédente ?", "Tu reprends ta partie au %s.\n\nTa partie actuelle, au %s, est rangée dans « Mes carrières ». Tu pourras la rouvrir : rien n’est effacé." % [str(precedente.dit), str(precedente.actuel)], func():
+			m._command("restore_previous", {"confirmed": true, "repere": str(precedente.repere), "jour": str(precedente.jour), "apercu": load("res://ui/career_slots_view.gd").apercu(m.model)}), true))
 
 static func reconnect(m: Control) -> void:
 	if m.closing or m.waiting or m.bridge.child_pid > 0: return

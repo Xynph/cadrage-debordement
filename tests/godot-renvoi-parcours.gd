@@ -126,6 +126,12 @@ func run() -> void:
 	if root.focus_entered.is_connected(maximize): root.focus_entered.disconnect(maximize)
 	if is_instance_valid(app.coach) and app.coach.profile != null: app.coach.profile.data.enabled = false
 	var Regle = load("res://ui/regle_courrier.gd")
+	# Mi-saison : la lettre du conseil est vue comme un avertissement, dans tous les rythmes.
+	await charger("mi-saison")
+	app.user_preferences.data["continue_rythme"] = "express"
+	await aller("Bureau")
+	check(Regle.non_lus(app).any(func(m: Dictionary): return str(m.get("club_mail", {}).get("type", "")) == "renvoi_mi_saison"), "Express : la lettre de la mi-saison retient « Continuer »")
+	await lettre("renvoi_mi_saison", "mi-saison", [])
 	# Express : l'avertissement non lu retient « Continuer » et s'ouvre, sans que le temps avance.
 	await charger("avertissement")
 	app.user_preferences.data["continue_rythme"] = "express"
