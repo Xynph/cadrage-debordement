@@ -97,12 +97,17 @@ test('Décision fautive : annulée après sa réponse, retirée du journal, nomm
     assert.equal(refus.ok, false, 'la commande suivante dit le refus');
     assert.match(refus.error, /dernière décision n’a pas pu être enregistrée ; elle est annulée/);
     assert.ok(refus.error.includes(avant.nom), 'le joueur est nommé : ' + refus.error);
-    assert.match(refus.error, /« satisfaction » refusé avec la valeur 97/);
+    assert.match(refus.error, /satisfaction à 97/);
+    // Fenêtre du jeu : titre et texte à part, sans nom de fichier ni mot technique.
+    const { titre, erreur, texte } = refus.model.meta.annulation;
+    assert.equal(titre, 'Retour en arrière');
+    assert.equal(erreur, refus.error);
+    assert.equal(texte.replaceAll('\n\n', ' '), refus.error);
+    assert.doesNotMatch(refus.error, /\.json|incohérent|valeur|données|dilemme_/i);
     assert.equal(refus.model.meta.calendarToday, date);
     // Fichier de diagnostic : lieu exact et action annulée.
     const diagnostics = fichiers(dir, 'diagnostic-blocage-');
     assert.equal(diagnostics.length, 1);
-    assert.ok(refus.error.includes(diagnostics[0]), 'le message cite le fichier');
     const rapport = JSON.parse(fs.readFileSync(path.join(dossier(dir), diagnostics[0]), 'utf8'));
     assert.equal(rapport.lieu.joueur, avant.nom);
     assert.equal(rapport.lieu.club, avant.club);
@@ -110,7 +115,7 @@ test('Décision fautive : annulée après sa réponse, retirée du journal, nomm
     assert.equal(rapport.lieu.valeur, '97');
     assert.deepEqual(rapport.retour.actionsAnnulees.map(a => a.c), ['dilemme_decider']);
     // La carrière continue : une semaine entière, « Sauvegarder », relance.
-    assert.equal(jeu.brut('snapshot').ok, true);
+    assert.equal(jeu.call('snapshot').meta.annulation, undefined, 'dite une seule fois');
     model = avancer(jeu, jeu.regler(jeu.call('snapshot')), 8);
     assert.notEqual(model.meta.calendarToday, date);
     const sauvegarde = jeu.brut('save');
@@ -159,7 +164,7 @@ test('Contrôle fait plus tard (« Sauvegarder », journée suivante) : retour a
     refus = jeu.brut('snapshot');
     assert.equal(refus.ok, false);
     assert.match(refus.error, /n’(a|ont) pas pu être enregistrées? ; elles? (est|sont) annulées?/);
-    assert.match(refus.error, /2 actions annulées/);
+    assert.match(refus.error, /2 dernières actions/);
     assert.ok(refus.error.includes(avant.nom), refus.error);
     assert.equal(refus.model.meta.calendarToday, date, 'retour au jour de départ');
     assert.deepEqual(joueur(jeu), avant);
