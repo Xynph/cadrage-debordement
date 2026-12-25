@@ -30,7 +30,7 @@ const TABS = [["summary","Synthèse"],["cash",LF.GRANDEURS["tresorerie"]["libell
 const LEDGER_PAGE := 12
 ## Zone de contenu sous les onglets chiffrés.
 const LARGEUR := 2248.0
-const HAUT := 204.0
+const HAUT := 220.0       ## barre d’onglets (bas à 188) + espacements.gd SECTION
 const BAS := 1236.0
 const PALIERS := [
 	["Saine", "les recettes couvrent les dépenses"],

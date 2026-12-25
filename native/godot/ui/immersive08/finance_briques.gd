@@ -3,6 +3,7 @@ extends RefCounted
 const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const Charte = preload("res://ui/charte.gd")
+const Esp = preload("res://ui/espacements.gd")
 const SurvolLigne = preload("res://ui/survol_ligne.gd")
 const Pieces = preload("res://ui/immersive08/petites_pieces.gd")
 const Traces = preload("res://ui/immersive08/finance_traces.gd")
@@ -42,10 +43,10 @@ static func _panneau(parent: Node, rectangle: Rect2, titre: String, id: String, 
 	parent.add_child(panel)
 	D.place(panel, rectangle)
 	if not titre.is_empty():
-		var entete := _titre(panel, 20, 40, titre.to_upper(), 26, Charte.IVOIRE, rectangle.size.x - 40)
+		var entete := _titre(panel, Esp.BORD, 40, titre.to_upper(), 26, Charte.IVOIRE, rectangle.size.x - Esp.BORD * 2.0)
 		entete.name = "CardTitle"
 		if not legende.is_empty():
-			var droite := _etiquette(panel, rectangle.size.x - 20, 38, legende, rectangle.size.x * .6, HORIZONTAL_ALIGNMENT_RIGHT)
+			var droite := _etiquette(panel, rectangle.size.x - Esp.BORD, 38, legende, rectangle.size.x * .6, HORIZONTAL_ALIGNMENT_RIGHT)
 			droite.name = "CardCaption"
 	return panel
 
@@ -62,7 +63,7 @@ static func _carte(parent: Node, rectangle: Rect2, couleur: Color, id: String) -
 
 ## Petit « i » juste après le titre d'un panneau (l'explication passe en infobulle).
 static func _info_titre(panel: Panel, titre: String, bulle: String, id: String) -> void:
-	Pieces.info(panel, 20.0 + Pieces.largeur_titre(titre.to_upper(), 26) + 12.0, 18, bulle, id)
+	Pieces.info(panel, Esp.BORD + Pieces.largeur_titre(titre.to_upper(), 26) + 12.0, 18, bulle, id)
 
 static func _bloc(parent: Node, rectangle: Rect2, fond: Color = Charte.PANNEAU_2, bord: Color = Color.TRANSPARENT) -> Panel:
 	var panel := Panel.new()

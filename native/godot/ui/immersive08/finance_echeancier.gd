@@ -276,14 +276,14 @@ static func _jauge(canvas: Control, zone: Rect2, id: String, titre: String, vale
 	var panneau := Brique._panneau(canvas, zone, "", id + "Panel")
 	Brique._zone(panneau, Rect2(4, 4, zone.size.x - 8, zone.size.y - 8), action, id, bulle)
 	var largeur := zone.size.x
-	var etiquette := D.text(panneau, 20, 34, titre.to_upper(), 19, Charte.IVOIRE_2, 700, largeur * .5)
+	var etiquette := D.text(panneau, 24, 34, titre.to_upper(), 19, Charte.IVOIRE_2, 700, largeur * .5)
 	etiquette.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var chiffre := D.text(panneau, largeur - 20, 36, valeur, 24, couleur, 800, largeur * .5 - 20, HORIZONTAL_ALIGNMENT_RIGHT)
+	var chiffre := D.text(panneau, largeur - 24, 36, valeur, 24, couleur, 800, largeur * .5 - 20, HORIZONTAL_ALIGNMENT_RIGHT)
 	chiffre.name = id + "Value"
 	chiffre.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	D.bar(panneau, Rect2(20, 52, largeur - 40, 12), clampf(part, 0.0, 1.0) * 100.0, couleur)
+	D.bar(panneau, Rect2(24, 52, largeur - 48, 12), clampf(part, 0.0, 1.0) * 100.0, couleur)
 	if repere > 0.0: D.rect(panneau, Rect2(20 + (largeur - 40) * clampf(repere, 0.0, 1.0) - 2, 47, 4, 22), Charte.IVOIRE, 2)
-	var legende := D.text(panneau, 20, 90, detail, 17, Charte.IVOIRE_2, 600, largeur - 40)
+	var legende := D.text(panneau, 24, 90, detail, 17, Charte.IVOIRE_2, 600, largeur - 40)
 	legende.name = id + "Detail"
 	legende.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return zone.end.y + ECART
@@ -337,9 +337,9 @@ static func _liberee(app: Control, canvas: Control, origine: Vector2, largeur: f
 	for i in annees.size():
 		var groupe: Dictionary = annees[i]
 		var y := 62.0 + i * 48.0
-		D.line(panneau, Vector2(20, y), Vector2(largeur - 20, y), Charte.FILET)
+		D.line(panneau, Vector2(24, y), Vector2(largeur - 24, y), Charte.FILET)
 		var annee := G.contract_year(groupe.fin) + (" +" if au_dela and i == annees.size() - 1 else "")
-		Brique._titre(panneau, 20, y + 33, annee, 26, couleur_annee(groupe.fin, saison), debut - 28).name = "FinanceFreedYear%d" % i
+		Brique._titre(panneau, 24, y + 33, annee, 26, couleur_annee(groupe.fin, saison), debut - 28).name = "FinanceFreedYear%d" % i
 		var total := maxf(1.0, float(groupe.total))
 		var jour := 2.0 if groupe.joueurs.size() <= 14 else 1.0
 		var place: float = bande - jour * maxi(0, groupe.joueurs.size() - 1)
@@ -348,7 +348,7 @@ static func _liberee(app: Control, canvas: Control, origine: Vector2, largeur: f
 			var part := maxf(2.0, place * float(joueur.get("salary", 0)) / total)
 			_segment(app, panneau, Rect2(x, y + 12, part, 26), joueur)
 			x += part + jour
-		var somme := D.text(panneau, largeur - 20, y + 33, LF.montant_somme(groupe.total), 25, Charte.IVOIRE, 800, 136, HORIZONTAL_ALIGNMENT_RIGHT)
+		var somme := D.text(panneau, largeur - 24, y + 33, LF.montant_somme(groupe.total), 25, Charte.IVOIRE, 800, 136, HORIZONTAL_ALIGNMENT_RIGHT)
 		somme.name = "FinanceFreedTotal%d" % i
 	var bas := 62.0 + maxi(1, annees.size()) * 48.0 + 12.0
 	var colonne := (largeur - 40.0) / 3.0
@@ -405,8 +405,8 @@ static func _portes(app: Control, canvas: Control, zone: Rect2) -> void:
 		var porte: Array = portes[i]
 		var y := 8.0 + i * h
 		var cy := y + h * .5
-		Brique._zone(panneau, Rect2(10, y + 1, zone.size.x - 20, h - 2), porte[5], "FinanceWagesGo_" + str(porte[0]), porte[2])
-		if i > 0: D.line(panneau, Vector2(20, y), Vector2(zone.size.x - 20, y), Charte.FILET)
+		Brique._zone(panneau, Rect2(8, y + 1, zone.size.x - 16, h - 2), porte[5], "FinanceWagesGo_" + str(porte[0]), porte[2])
+		if i > 0: D.line(panneau, Vector2(24, y), Vector2(zone.size.x - 24, y), Charte.FILET)
 		U.icon(panneau, porte[1], Vector2(24, cy - 13), Charte.IVOIRE, 26)
 		var droite := zone.size.x - 58.0
 		if not str(porte[3]).is_empty():

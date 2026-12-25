@@ -4,6 +4,7 @@ extends RefCounted
 ## « Nouvelle recherche ». Données : clubLife.rechercheCiblee (moteur) ; commandes scout_mission, recherche_ecarter,
 ## recherche_supprimer, observe_player.
 const C = preload("res://ui/immersive08/components.gd")
+const Esp = preload("res://ui/espacements.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const Charte = preload("res://ui/charte.gd")
 const Ferme = preload("res://ui/ferme.gd")
@@ -19,6 +20,7 @@ const PlanPage = preload("res://ui/immersive08/recrutement_plan_page.gd")
 const Roles = preload("res://ui/immersive08/fiche_roles.gd")
 
 const LARGEUR := 2248.0
+const HAUT := 92.0       ## même haut que recrutement_onglets.gd HAUT
 const GAUCHE := 720.0
 const COMMANDE := "scout_mission"
 ## [id, mot, couleur, rythme].
@@ -210,15 +212,15 @@ static func construire(page: Control, app: Control) -> void:
 static func _liste(page: Control, app: Control, choisie: Dictionary, bas: float) -> void:
 	var state: Dictionary = app.management_ui.market
 	var toutes := recherches(app)
-	B.intertitre(page, 0, 130, "En cours  %d / %d" % [actives(app), int(donnees(app).get("maxRecherches", 4))]).name = "RecherchesCompte"
+	B.intertitre(page, 0, 124, "En cours  %d / %d" % [actives(app), int(donnees(app).get("maxRecherches", 4))]).name = "RecherchesCompte"
 	var hauteur_nouvelle := 100.0
 	var defile := ScrollContainer.new()
 	defile.name = "RecherchesDefile"
 	defile.follow_focus = true
 	defile.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	page.add_child(defile)
-	var zone_liste := minf(bas - 156 - hauteur_nouvelle - 16, toutes.size() * 232.0)
-	D.place(defile, Rect2(0, 156, GAUCHE, zone_liste))
+	var zone_liste := minf(bas - 148 - hauteur_nouvelle - 16, toutes.size() * 232.0)
+	D.place(defile, Rect2(0, 148, GAUCHE, zone_liste))
 	var corps := Control.new()
 	corps.mouse_filter = Control.MOUSE_FILTER_PASS
 	defile.add_child(corps)
@@ -235,45 +237,47 @@ static func _liste(page: Control, app: Control, choisie: Dictionary, bas: float)
 		if actif:
 			carte.add_theme_stylebox_override("normal", C.box(Color("1f4a34"), Charte.IVOIRE, 18, 0))
 		carte.set_meta("recherche", id)
-		B.texte(carte, 30, 52, nom_poste(int(r.get("maillot", 0))).to_upper(), 36, Charte.IVOIRE, 900, large - 250)
-		B.texte(carte, 30, 86, numeros(maxi(1, int(r.get("maillot", 1)))), 24, Charte.IVOIRE_2, 700, 200)
+		B.texte(carte, 24, 52, nom_poste(int(r.get("maillot", 0))).to_upper(), 36, Charte.IVOIRE, 900, large - 250)
+		B.texte(carte, 24, 86, numeros(maxi(1, int(r.get("maillot", 1)))), 24, Charte.IVOIRE_2, 700, 200)
 		var prio := _priorite(str(r.get("priorite", "standard")))
-		var etiquette := D.rect(carte, Rect2(large - 196, 20, 170, 42), Charte.PANNEAU_2, 21)
+		var etiquette := D.rect(carte, Rect2(large - 194, 20, 170, 42), Charte.PANNEAU_2, 21)
 		B.texte(etiquette, 85, 30, prio[1], 24, prio[2], 800, 170, HORIZONTAL_ALIGNMENT_CENTER)
-		B.texte(carte, 30, 126, criteres_texte(app, r), 22, Charte.IVOIRE_2, 600, large - 60).clip_text = true
+		B.texte(carte, 24, 126, criteres_texte(app, r), 22, Charte.IVOIRE_2, 600, large - 48).clip_text = true
 		var etape := avancement(r)
-		B.texte(carte, 30, 168, etape[0], 29, etape[2], 800, large - 60).name = "RechercheStatut_%d" % i
-		D.rect(carte, Rect2(30, 188, large - 60, 12), Charte.PANNEAU_3, 6)
-		if float(etape[1]) > 0.0: D.rect(carte, Rect2(30, 188, (large - 60) * float(etape[1]), 12), etape[2], 6)
+		B.texte(carte, 24, 168, etape[0], 29, etape[2], 800, large - 48).name = "RechercheStatut_%d" % i
+		D.rect(carte, Rect2(24, 188, large - 48, 12), Charte.PANNEAU_3, 6)
+		if float(etape[1]) > 0.0: D.rect(carte, Rect2(24, 188, (large - 48) * float(etape[1]), 12), etape[2], 6)
 	corps.custom_minimum_size = Vector2(0, C.px(toutes.size() * 232.0))
-	var y := 156 + zone_liste + (4.0 if not toutes.is_empty() else 0.0)
+	var y := 148 + zone_liste + (4.0 if not toutes.is_empty() else 0.0)
 	var nouvelle := B.pilule(page, Rect2(0, y + 8, GAUCHE, 84), "+  Nouvelle recherche", "RechercheNouvelle", func(): ouvrir_fenetre(app), toutes.is_empty(), 32, Charte.PANNEAU, Charte.IVOIRE, Charte.FILET)
-	Ferme.si(nouvelle, pleine(app), "complet")
+	if Ferme.si(nouvelle, pleine(app), "complet"):
+		# Grande commande fermée : le cadenas suit le bord intérieur des cartes, il ne touche pas le cerne de sélection.
+		for etat_style in ["normal", "disabled"]: nouvelle.get_theme_stylebox(etat_style).content_margin_left = C.px(Esp.BORD)
 
 static func _resultats(page: Control, app: Control, r: Dictionary, bas: float) -> void:
 	var state: Dictionary = app.management_ui.market
-	var x := GAUCHE + 28.0
-	var zone := Rect2(x, 96, LARGEUR - x, bas - 96)
+	var x := GAUCHE + 24.0
+	var zone := Rect2(x, HAUT, LARGEUR - x, bas - HAUT)
 	var panneau := D.rect(page, zone, Charte.PANNEAU, Charte.RAYON_PANNEAU)
 	panneau.name = "RechercheResultats"
 	panneau.mouse_filter = Control.MOUSE_FILTER_PASS
-	B.pilule(panneau, Rect2(zone.size.x - 310, zone.size.y - 74, 280, 50), "Anciens rapports", "RechercheRapports", func():
+	B.pilule(panneau, Rect2(zone.size.x - 304, zone.size.y - 74, 280, 50), "Anciens rapports", "RechercheRapports", func():
 		load("res://ui/immersive08/recrutement_onglets.gd").aller(app, 3, "MarketTab3"), false, 23, Color.TRANSPARENT, Charte.IVOIRE_2, Charte.FILET)
 	if r.is_empty():
 		B.texte(panneau, zone.size.x / 2.0, 200, "Aucune recherche", 40, Charte.IVOIRE_2, 800, zone.size.x, HORIZONTAL_ALIGNMENT_CENTER).name = "RechercheVide"
 		return
 	var id := str(r.get("id", ""))
-	B.texte(panneau, 36, 70, nom_poste(int(r.get("maillot", 0))).to_upper(), 46, Charte.IVOIRE, 900, 560).name = "RechercheTitre"
+	B.texte(panneau, 24, 70, nom_poste(int(r.get("maillot", 0))).to_upper(), 46, Charte.IVOIRE, 900, 560).name = "RechercheTitre"
 	var statut := str(r.get("statut", ""))
 	var sous := "Reçu le %s" % date_courte(r.get("recu")) if r.get("recu") != null else "En attente" if statut == "en-attente" else "Retour le %s" % date_courte(r.get("retour"))
-	B.texte(panneau, 36, 110, sous, 26, Charte.IVOIRE_2, 700, 560).name = "RechercheSousTitre"
+	B.texte(panneau, 24, 110, sous, 26, Charte.IVOIRE_2, 700, 560).name = "RechercheSousTitre"
 	var cout := G.euros(int(donnees(app).get("cout", 5000)))
-	B.pilule(panneau, Rect2(zone.size.x - 952, 40, 260, 60), "Modifier", "RechercheModifier", func(): ouvrir_fenetre(app, _depuis_recherche(app, r)), false, 27, Color.TRANSPARENT, Charte.IVOIRE, Charte.FILET)
-	var relancer := B.pilule(panneau, Rect2(zone.size.x - 678, 40, 360, 60), "Relancer · " + cout, "RechercheRelancer", func():
+	B.pilule(panneau, Rect2(zone.size.x - 936, 40, 260, 60), "Modifier", "RechercheModifier", func(): ouvrir_fenetre(app, _depuis_recherche(app, r)), false, 27, Color.TRANSPARENT, Charte.IVOIRE, Charte.FILET)
+	var relancer := B.pilule(panneau, Rect2(zone.size.x - 664, 40, 360, 60), "Relancer · " + cout, "RechercheRelancer", func():
 		_envoyer(app, brouillon_neuf(app, _depuis_recherche(app, r))), false, 27, Color.TRANSPARENT, Charte.IVOIRE, Charte.FILET)
 	Ferme.si(relancer, pleine(app), "complet")
 	Ferme.occupe(relancer, app.waiting)
-	B.pilule(panneau, Rect2(zone.size.x - 304, 40, 268, 60), "✕  Supprimer", "RechercheSupprimer", func():
+	B.pilule(panneau, Rect2(zone.size.x - 292, 40, 268, 60), "✕  Supprimer", "RechercheSupprimer", func():
 		state.recherche_id = ""
 		app._command("recherche_supprimer", {"id": id}), false, 27, Color.TRANSPARENT, Charte.IVOIRE_2, Charte.FILET)
 	var tous: Array = r.get("resultats", [])
@@ -281,7 +285,7 @@ static func _resultats(page: Control, app: Control, r: Dictionary, bas: float) -
 	var voir := bool(state.get("recherche_ecartes", false)) and ecartes > 0
 	var montres: Array = tous.filter(func(q: Dictionary): return bool(q.get("ecarte", false)) == voir)
 	if ecartes > 0:
-		B.pilule(panneau, Rect2(36, zone.size.y - 74, 300, 50), "‹ Retour" if voir else "Écartés  %d" % ecartes, "RechercheEcartes", func():
+		B.pilule(panneau, Rect2(24, zone.size.y - 74, 300, 50), "‹ Retour" if voir else "Écartés  %d" % ecartes, "RechercheEcartes", func():
 			state.recherche_ecartes = not voir
 			state.focus = "RechercheEcartes"
 			app._render(false), false, 23, Color.TRANSPARENT, Charte.IVOIRE_2, Charte.FILET)
