@@ -18,7 +18,7 @@ static func _staff(card: Control, app: Control) -> void:
 		var portrait := G.portrait_lazy(0, C.px(52), visage)
 		portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		card.add_child(portrait)
-		D.place(portrait, Rect2(20, y + 6, 48, 54))
+		D.place(portrait, Rect2(24, y + 6, 48, 54))
 		Kit.texte(card, 84, y + 26, str(person.get("roleLabel", person.get("role", "Encadrement"))), Charte.IVOIRE_2, largeur - 108, 16)
 		var nom := Kit.texte(card, 84, y + 54, Kit.casse(str(person.get("name", "—"))), Charte.IVOIRE, largeur - 300, 19)
 		nom.add_theme_font_override("font", Kit.texte_gras())
@@ -68,7 +68,7 @@ static func _staff_diagnostic(card: Control, app: Control) -> void:
 			valeur.add_theme_font_override("font", Kit.texte_gras())
 		var raison := str(diagnostic.get("reason", ""))
 		if rows.size() < 4 and not raison.is_empty(): _texte_lignes(card, 24, 180, largeur - 48, raison, 16, Charte.TEXTE, Charte.IVOIRE_2, 2).name = "ClubStaffDiagnosticReason"
-	_lien(card, Rect2(18, 258, 0, 34), "Travail du club →", func(): app._navigate("Travail du club"), "ClubStaffWork", 18)
+	_lien(card, Rect2(16, 258, 0, 34), "Travail du club →", func(): app._navigate("Travail du club"), "ClubStaffWork", 18)
 
 ## Contrats et engagements : chaque ligne ouvre la sous-page ou le tableau qui la détaille.
 static func _staff_contrats(card: Control, app: Control) -> void:

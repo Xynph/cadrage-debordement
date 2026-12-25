@@ -21,7 +21,7 @@ const G = preload("res://ui/game_skin.gd")
 ## Hauteurs des trois panneaux de la colonne (unités du gabarit).
 const H_FICHE := 512.0
 const H_SERVICE := 338.0
-const ECART := 14.0
+const ECART := 12.0
 
 static func _panneau(parent: Control, zone: Rect2, nom: String, liseré: Color = Color.TRANSPARENT) -> VBoxContainer:
 	var p := Panel.new()
@@ -36,7 +36,7 @@ static func _panneau(parent: Control, zone: Rect2, nom: String, liseré: Color =
 	var v := C.v(8)
 	v.name = "Contenu"
 	p.add_child(v)
-	D.place(v, Rect2(22, 16, zone.size.x - 44, zone.size.y - 28))
+	D.place(v, Rect2(24, 16, zone.size.x - 48, zone.size.y - 28))
 	return v
 
 static func _ligne(parent: Container, ecart: int = 10) -> HBoxContainer:
@@ -178,7 +178,7 @@ static func _actions(app: Control, v: VBoxContainer, e: Dictionary, fermer: Call
 	var grille := GridContainer.new()
 	grille.name = "OrgaActions"
 	grille.columns = 2
-	grille.add_theme_constant_override("h_separation", C.px(10))
+	grille.add_theme_constant_override("h_separation", C.px(8))
 	grille.add_theme_constant_override("v_separation", C.px(8))
 	v.add_child(grille)
 	var fin := func():

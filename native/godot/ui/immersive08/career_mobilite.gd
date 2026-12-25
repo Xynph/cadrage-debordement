@@ -272,7 +272,7 @@ static func _entete(ctx: Dictionary) -> void:
 	var blason: Control = Selections.nation_badge(nation, C.px(92)) if seul else G.crest(app.model.club, C.px(92))
 	blason.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bandeau.add_child(blason)
-	D.place(blason, Rect2(26, 14, 92, 102))
+	D.place(blason, Rect2(24, 14, 92, 102))
 	var titre := D.text(bandeau, 146, 64, preload("res://ui/accord_manager.gd").a(app.model, "LE PARCOURS DU MANAGER", "LE PARCOURS DE LA MANAGER"), 52, Charte.IVOIRE, 800, 900)
 	titre.add_theme_font_override("font", Charte.TITRE_FICHE)
 	titre.name = "CareerTitre"
@@ -314,7 +314,7 @@ static func _compteur(parent: Control, zone: Rect2, t: Array) -> void:
 	var couleur: Color = t[3]
 	var fond := D.rect(parent, zone, Color(couleur, .16), Charte.RAYON_PILULE)
 	fond.name = "CareerCompte" + str(t[0])
-	V.icone(fond, Rect2(18, (zone.size.y - 22) / 2.0, 22, 22), str(t[4]), couleur)
+	V.icone(fond, Rect2(16, (zone.size.y - 22) / 2.0, 22, 22), str(t[4]), couleur)
 	V.chiffre(fond, 48, zone.size.y / 2.0 + 11, t[1], 30, couleur, R.largeur(str(t[1]), 30, 800) + 6)
 	V.texte(fond, 54 + R.largeur(str(t[1]), 30, 800), zone.size.y / 2.0 + 7, str(t[2]).to_upper(), 19, couleur, R.largeur(str(t[2]).to_upper(), 19, 800) + 6, HORIZONTAL_ALIGNMENT_LEFT, 800, false)
 	R.cliquable(fond, t[6], "CareerMetricLien" + str(t[0]), "%s %s" % [t[5], t[1]])
@@ -651,7 +651,7 @@ static func _candidatures(ctx: Dictionary, zone: Rect2) -> void:
 	var actif: bool = data.get("active", false)
 	var ouvert: bool = actif and data.get("window", false)
 	var cy := zone.size.y / 2.0
-	var bascule := D.rect(p, Rect2(20, cy - 17, 62, 34), Charte.GAIN if actif else Charte.PANNEAU_3, Charte.RAYON_PILULE, Color.TRANSPARENT if actif else Charte.FILET)
+	var bascule := D.rect(p, Rect2(24, cy - 17, 62, 34), Charte.GAIN if actif else Charte.PANNEAU_3, Charte.RAYON_PILULE, Color.TRANSPARENT if actif else Charte.FILET)
 	bascule.name = "MobiliteBascule"
 	D.rect(bascule, Rect2(34 if actif else 4, 4, 26, 26), Charte.NOIR_PANNEAU if actif else Charte.IVOIRE_2, Charte.RAYON_PILULE)
 	if not actif:
@@ -888,7 +888,7 @@ static func _suite(ctx: Dictionary, zone: Rect2) -> void:
 		var plein := covered >= 15
 		var couleur := Charte.GAIN if plein else Charte.INTENSIF
 		var cy := y + 24.0
-		V.chiffre(p, 20, cy + 10, G.season_label(annee.get("year")), 24, Charte.IVOIRE, 130)
+		V.chiffre(p, 24, cy + 10, G.season_label(annee.get("year")), 24, Charte.IVOIRE, 130)
 		# De droite à gauche : postes fragiles, masse salariale, postes couverts, puis la barre.
 		var fx := lw - 62.0
 		var mx := fx - 18.0
@@ -914,7 +914,7 @@ static func _suite(ctx: Dictionary, zone: Rect2) -> void:
 		if fragiles > 0: V.chiffre(fz, 36, 25, str(fragiles), 20, Charte.INTENSIF, 40)
 		R.cliquable(fz, func(): app._navigate("Recrutement"), "ManagerCareerFragiles" + G.n(annee.get("year")), "Postes fragiles %d" % fragiles)
 		y += 48.0
-	D.line(p, Vector2(20, y + 6), Vector2(zone.size.x - 20, y + 6), Charte.FILET)
+	D.line(p, Vector2(24, y + 6), Vector2(zone.size.x - 24, y + 6), Charte.FILET)
 	_profil(ctx, p, Rect2(20, y + 12, lw, 62))
 
 ## Un profil du carnet (le premier suivi, sinon le premier) : nom (fiche), poste, note du dernier rapport, Suivre.
@@ -953,7 +953,7 @@ static func _profil(ctx: Dictionary, parent: Control, zone: Rect2) -> void:
 	var bouton := D.rect(parent, Rect2(droite, cy - 21, bw, 42), Color(Charte.REPOS, .2) if suivi and not ferme else Color.TRANSPARENT, Charte.RAYON_PILULE, Color.TRANSPARENT if suivi or ferme else Charte.FILET)
 	bouton.name = "ManagerRecruitmentWatchFond"
 	if not ferme:
-		V.icone(bouton, Rect2(18, 11, 20, 20), "check" if suivi else "search", Charte.REPOS if suivi else Charte.IVOIRE)
+		V.icone(bouton, Rect2(16, 11, 20, 20), "check" if suivi else "search", Charte.REPOS if suivi else Charte.IVOIRE)
 		V.texte(bouton, 44, 28, lib, 20, Charte.REPOS if suivi else Charte.IVOIRE, bw - 44, HORIZONTAL_ALIGNMENT_LEFT, 700, false)
 	var bs := R.cliquable(bouton, func(): app._command("manager_recruitment_watch", {"context": ctx.context, "playerId": pr.playerId}), "ManagerRecruitmentWatch", lib)
 	Ferme.si(bs, ferme, _motif_suivi(app, data))

@@ -32,7 +32,7 @@ const JALONS := {"wins": "Victoires ≥ ", "points": "Points ≥ ", "rank": "Cla
 
 static func construire(app: Control, page: Container, data: Dictionary, locked: bool, actions: Dictionary) -> void:
 	var f: Dictionary = data.finance
-	page.add_theme_constant_override("separation", C.px(14))
+	page.add_theme_constant_override("separation", C.px(12))
 	page.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	(page.get_parent() as Control).size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_entete(app, page)
@@ -170,8 +170,8 @@ static func _chiffre(parent: Container, nom: String, destination: String, action
 	var cadre := PanelContainer.new()
 	C.fill(cadre)
 	var fond := C.box(Charte.PANNEAU, Color.TRANSPARENT, Charte.RAYON_CARTE, 16)
-	fond.content_margin_top = C.px(10)
-	fond.content_margin_bottom = C.px(10)
+	fond.content_margin_top = C.px(8)
+	fond.content_margin_bottom = C.px(8)
 	cadre.add_theme_stylebox_override("panel", fond)
 	parent.add_child(cadre)
 	var ligne := C.h(12)

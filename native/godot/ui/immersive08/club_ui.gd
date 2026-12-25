@@ -20,8 +20,8 @@ static func tab(parent: Node, rectangle: Rect2, caption: String, selected: bool,
 		else {"normal": [Color.TRANSPARENT, C.LINE], "hover": [C.RAISED, C.FAINT], "pressed": [C.SELECTED, C.IVORY]}
 	for state: String in looks:
 		var style := C.box(looks[state][0], looks[state][1], C.Charte.RAYON_PILULE, 18)
-		style.content_margin_top = C.px(7)
-		style.content_margin_bottom = C.px(7)
+		style.content_margin_top = C.px(6)
+		style.content_margin_bottom = C.px(6)
 		control.add_theme_stylebox_override(state, style)
 	for key in ["font_color", "font_focus_color", "font_hover_color", "font_pressed_color"]:
 		control.add_theme_color_override(key, C.Charte.PANNEAU if selected else (C.IVORY if key in ["font_hover_color", "font_pressed_color"] else C.MUTED))

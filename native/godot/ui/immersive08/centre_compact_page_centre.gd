@@ -171,7 +171,7 @@ static func _centre(ctx: Dictionary, parent: Node) -> void:
 			c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			var sc := V.plat(Charte.PANNEAU_2.lerp(t[2], .12), Color.TRANSPARENT, 0, Charte.RAYON_CARTE)
-			sc.content_margin_left = 10
+			sc.content_margin_left = 12
 			sc.content_margin_top = 4
 			sc.content_margin_bottom = 4
 			c.add_theme_stylebox_override("panel", sc)

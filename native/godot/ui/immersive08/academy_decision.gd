@@ -47,7 +47,7 @@ func _strip() -> void:
 		return
 	var p := selected
 	var pro := _professional(p)
-	D.text(strip, 22, 26, "DÉCISION POUR", 16, Charte.IVOIRE_2, 700, 300)
+	D.text(strip, 24, 26, "DÉCISION POUR", 16, Charte.IVOIRE_2, 700, 300)
 	var nom := Button.new()
 	nom.name = "AcademyDecisionName"
 	nom.text = str(p.name)
@@ -73,7 +73,7 @@ func _strip() -> void:
 	var police_nom := Charte.TITRE_EXTRA_ITALIQUE as Font
 	var largeur_nom := 480.0
 	if police_nom != null: largeur_nom = minf(480.0, police_nom.get_string_size(nom.text, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(32))).x / C.density + 6.0)
-	D.place(nom, Rect2(22, 30, largeur_nom, 44))
+	D.place(nom, Rect2(24, 30, largeur_nom, 44))
 	CarteSurvol.lier_info(app, nom, str(p.id), "squad" if pro else "academy", Callable(), false)
 	# Niveau, tendance du Niveau, potentiel, à droite du nom (bloc « Décision » de la maquette).
 	var tendance: Dictionary = Fleches.donnees(app, p).get("niveau", {})
@@ -88,7 +88,7 @@ func _strip() -> void:
 	# En petite fenêtre, forme courte : la ligne ne doit pas être coupée avant le filet.
 	var mot_contrat := "contrat" if C.dense() else "contrat d’espoir"
 	var contrat := " · %s jusqu’en %s" % [mot_contrat, G.contract_year(fin)] if (fin is int or fin is float) and not pro else ""
-	Kit.texte(strip, 22, 92, "%s · %s ans%s" % [str(p.pos), G.n(p.age), contrat], Charte.IVOIRE_2, 520, 17)
+	Kit.texte(strip, 24, 92, "%s · %s ans%s" % [str(p.pos), G.n(p.age), contrat], Charte.IVOIRE_2, 520, 17)
 	D.line(strip, Vector2(540, 16), Vector2(540, STRIP_H - 16), Charte.FILET)
 	var intake: Dictionary = app.model.get("clubLife", {}).get("academyIntake", {})
 	var intake_dispo: bool = intake.get("available", false)

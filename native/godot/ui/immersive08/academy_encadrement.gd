@@ -31,7 +31,7 @@ func _staff_page() -> void:
 		Kit.marqueur(tuile, Rect2(12, 24, 6, 92), Charte.IVOIRE if i == 0 else Charte.IVOIRE_2)
 		D.text(tuile, 34, 40, str(item[0]).to_upper(), 16, Charte.IVOIRE_2, 700, largeur - 60)
 		D.text(tuile, 34, 108, str(item[1]), 64, Charte.IVOIRE, 800, largeur - 60).add_theme_font_override("font", Charte.TITRE_EXTRA_ITALIQUE)
-		D.text(tuile, largeur - 20, 124, "ouvrir →", 17, Charte.IVOIRE_2, 600, 160, HORIZONTAL_ALIGNMENT_RIGHT)
+		D.text(tuile, largeur - 24, 124, "ouvrir →", 17, Charte.IVOIRE_2, 600, 160, HORIZONTAL_ALIGNMENT_RIGHT)
 		for enfant in tuile.get_children():
 			if enfant is Control: (enfant as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
 	Kit.etiquette(panel, 24, 318, "Encadrement de l’académie", 600)

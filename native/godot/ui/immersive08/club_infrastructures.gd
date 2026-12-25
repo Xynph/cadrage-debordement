@@ -124,7 +124,7 @@ static func _excedents(p: Panel, inv: Dictionary) -> void:
 	var inst: Dictionary = inv.get("installations", {})
 	var acc: Dictionary = inv.get("accueil", {})
 	var staff: Dictionary = inv.get("staff", {})
-	var rangee := _boite(p, Rect2(28, 0, W - 56, H_EXCEDENTS), 16)
+	var rangee := _boite(p, Rect2(24, 0, W - 48, H_EXCEDENTS), 16)
 	_mot(rangee, "Excédents réinvestis · " + G.euros(inv.get("montant", 0)), 22, Charte.IVOIRE, 800)
 	var separer := func():
 		_mot(rangee, "|", 20, Charte.FILET, 500)

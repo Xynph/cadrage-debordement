@@ -249,7 +249,7 @@ static func _affiche(page: Control, panel: Control, tableau: Dictionary, ordres:
 	for j in 2:
 		_camp(page, carte, tableau, ordres, match_, k, i, j, Rect2(6, marge + j * (rang + marge), zone.size.x - 12, rang))
 	if departage:
-		D.text(carte, zone.size.x - 10, zone.size.y - 4, "après départage", 15, Charte.OR, 700, zone.size.x - 20, HORIZONTAL_ALIGNMENT_RIGHT).name = "PlayoffTiebreak_%d_%d" % [k, i]
+		D.text(carte, zone.size.x - 10, zone.size.y - 4, "après départage", 15, Charte.OR, 700, zone.size.x - 24, HORIZONTAL_ALIGNMENT_RIGHT).name = "PlayoffTiebreak_%d_%d" % [k, i]
 
 static func _camp(page: Control, carte: Control, tableau: Dictionary, ordres: Array, match_: Dictionary, k: int, i: int, j: int, zone: Rect2) -> void:
 	var camp: Dictionary = match_.sides[j]
@@ -420,7 +420,7 @@ static func _regle(page: Control, panel: Control, tableau: Dictionary) -> void:
 		D.text(regle, 82, 44, _nom_court(G.club_name(page.own), 206, 23, 800), 23, C.IVORY, 800, 206)
 		var detail: String = "%s · %s pts" % [page._ordinal(int(notre.get("rank", 0))), S.number_text(notre.get("points"))] if ouvert else "—"
 		D.text(regle, 82, 68, detail, 17, C.MUTED, 600, 206)
-		page._entity_area(regle, Rect2(20, 16, 272, 62), {"kind":"club", "id":str(page.own.id)}, "PlayoffOwnClub", "Ouvrir le club · " + G.club_name(page.own))
+		page._entity_area(regle, Rect2(24, 16, 272, 62), {"kind":"club", "id":str(page.own.id)}, "PlayoffOwnClub", "Ouvrir le club · " + G.club_name(page.own))
 		x = 306.0
 	var pastilles := _paliers(page, tableau, notre, ouvert)
 	var reserve := 0.0

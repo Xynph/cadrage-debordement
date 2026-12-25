@@ -411,7 +411,7 @@ static func _echanges(card: Panel, app: Control, infos: Dictionary) -> void:
 	if discuter != null:
 		discuter.name = "StaffProfileDiscuter"
 		card.add_child(discuter)
-		D.place(discuter, Rect2(18, y, DROITE - 36, 66))
+		D.place(discuter, Rect2(16, y, DROITE - 32, 66))
 		y += 76
 	var projection: Variant = app.model.get("clubLife", {}).get("conversationsStaff")
 	var passes: Array = []
@@ -467,7 +467,7 @@ static func _mentorat(card: Panel, app: Control, infos: Dictionary) -> void:
 	D.text(nom, 12, 27, "Jeune suivi", 20, Charte.IVOIRE_2, 500, 300, HORIZONTAL_ALIGNMENT_LEFT, true)
 	D.text(nom, DROITE - 36, 27, str(duo.get("playerName", "")) + " →", 20, Charte.IVOIRE, 700, 440, HORIZONTAL_ALIGNMENT_RIGHT, true)
 	Fiche._ligne(card, 134, "Séances", "%d / 8" % mini(int(duo.get("sessions", 0)), 8), Charte.IVOIRE, "StaffMentoringSessions")
-	Kit.lien(card, Rect2(18, 158, 0, 38), "Mentorat des jeunes →", func(): pages.ouvrir(app, "mentorat"), "StaffProfileMentoringPage", 20)
+	Kit.lien(card, Rect2(16, 158, 0, 38), "Mentorat des jeunes →", func(): pages.ouvrir(app, "mentorat"), "StaffProfileMentoringPage", 20)
 
 static func _contrat_resume(card: Panel, app: Control, infos: Dictionary) -> void:
 	var fin: Variant = infos.p.get("contractEnd")

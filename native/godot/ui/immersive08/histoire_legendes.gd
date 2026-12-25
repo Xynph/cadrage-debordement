@@ -117,8 +117,8 @@ static func mini_fiche(app: Control, controle: Control, l: Dictionary, dedans: b
 		Carte.lier_info(app, controle, str(l.get("id")), "squad", Callable(), dedans)
 
 static func _titre(parent: Control, trace: String, icone: String, texte: String, largeur: float) -> void:
-	if trace.is_empty(): V.picto(parent, Rect2(26, 25, 28, 28), icone, Charte.DORE)
-	else: V.trait_svg(parent, Rect2(26, 25, 28, 28), trace, Charte.DORE)
+	if trace.is_empty(): V.picto(parent, Rect2(24, 25, 28, 28), icone, Charte.DORE)
+	else: V.trait_svg(parent, Rect2(24, 25, 28, 28), trace, Charte.DORE)
 	var t := V.ecrire(parent, 68, 50, texte.to_upper(), 31, Charte.IVOIRE, 700, largeur)
 	t.name = "CardTitle"
 
@@ -146,7 +146,7 @@ static func _xv(app: Control, page: Control, d: Dictionary) -> void:
 	for i in 9:
 		if i % 2 == 1: D.rect(pelouse, Rect2(0, i * zone.size.y / 9.0, zone.size.x, zone.size.y / 9.0), Color("1a402c"))
 	for part: float in [.025, .5, .975]:
-		D.line(pelouse, Vector2(22, zone.size.y * part), Vector2(zone.size.x - 22, zone.size.y * part), Color(Charte.IVOIRE, .22), 2)
+		D.line(pelouse, Vector2(24, zone.size.y * part), Vector2(zone.size.x - 24, zone.size.y * part), Color(Charte.IVOIRE, .22), 2)
 	for i in mini(15, xv.size()):
 		var maillot: Dictionary = xv[i]
 		var centre: Vector2 = Vector2(zone.size.x, zone.size.y) * (PLACES[i] as Vector2)
@@ -378,7 +378,7 @@ static func _hauteur_adieux(adieux: Array) -> float:
 static func _adieux(app: Control, page: Control, d: Dictionary, adieux: Array) -> void:
 	var h := _hauteur_adieux(adieux)
 	var carte := V.panneau(page, Rect2(DROITE_X, HAUTEUR - h, DROITE_W, h), "ClubLegendsFarewells")
-	V.picto(carte, Rect2(26, 25, 28, 28), "clock", Records.ORANGE)
+	V.picto(carte, Rect2(24, 25, 28, 28), "clock", Records.ORANGE)
 	V.ecrire(carte, 68, 50, "BIENTÔT LES ADIEUX", 31, Charte.IVOIRE, 700, 600).name = "CardTitle"
 	if adieux.size() > 2: _pastille(carte, DROITE_W - 22.0, str(adieux.size()), Records.ORANGE, "ClubLegendsFarewellCount")
 	var fond := _liste(carte, Rect2(12, 70, DROITE_W - 16, ADIEU_H * mini(2, adieux.size())), "ClubLegendsFarewellList", ADIEU_H * adieux.size())
@@ -428,7 +428,7 @@ static func _fiche(app: Control, rangee: Control, cible: Dictionary, l: Dictiona
 static func _cadres(app: Control, page: Control, cadres: Array) -> void:
 	var h := _hauteur_adieux(cadres)
 	var carte := V.panneau(page, Rect2(DROITE_X, HAUTEUR - h, DROITE_W, h), "ClubLegendsRegulars")
-	V.picto(carte, Rect2(26, 25, 28, 28), "clock", Records.ORANGE)
+	V.picto(carte, Rect2(24, 25, 28, 28), "clock", Records.ORANGE)
 	V.ecrire(carte, 68, 50, "LES CADRES", 31, Charte.IVOIRE, 700, 600).name = "CardTitle"
 	for i in mini(2, cadres.size()):
 		var l: Dictionary = cadres[i]

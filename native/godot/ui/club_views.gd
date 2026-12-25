@@ -310,7 +310,7 @@ static func _standings_context(app: Control, page: Control) -> Control:
 
 static func tables(app: Control) -> Control:
 	var page := StandingsLayout.new()
-	page.add_theme_constant_override("separation",14)
+	page.add_theme_constant_override("separation",12)
 	page.name = "CarnetStandings"
 	G.fill(page, true)
 	var sheet := G.panel(page)
@@ -321,7 +321,7 @@ static func tables(app: Control) -> Control:
 	var international: bool = app.model.get("meta", {}).get("mode") == "world"
 	var toolbar: HBoxContainer
 	if international:
-		sheet.add_theme_constant_override("separation", 5)
+		sheet.add_theme_constant_override("separation", 4)
 		toolbar = G.h(10)
 		sheet.add_child(toolbar)
 		G.chapter(toolbar,"07","Les classements","",app.accent)
@@ -384,7 +384,7 @@ static func tables(app: Control) -> Control:
 	page.scroll = list.get_parent()
 	page.scroll.name="StandingsScroll"
 	page.total = rows.size()
-	list.add_theme_constant_override("separation",3)
+	list.add_theme_constant_override("separation",2)
 	var pager := G.v(0)
 	sheet.add_child(pager)
 	page.redraw = func(capacity: int):

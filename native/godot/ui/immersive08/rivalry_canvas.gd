@@ -156,11 +156,11 @@ func _echo_detail(event: Dictionary) -> void:
 		var texte := "Départage · " + _club(event.winner)
 		var largeur := Pieces.largeur_pastille(texte, "trophy")
 		Pieces.pastille(fond, 500 - largeur / 2.0, 200, texte, "trophy", "RivalryEchoDepartage", "", Pieces.ORANGE, Charte.PANNEAU_3)
-	var carte := D.rect(fond, Rect2(28, 290, 944, 130), Charte.PANNEAU_2, Charte.RAYON_CARTE)
+	var carte := D.rect(fond, Rect2(24, 290, 952, 130), Charte.PANNEAU_2, Charte.RAYON_CARTE)
 	carte.name = "RivalryEchoReaction"
 	var icone := C.icon("people", 22, Charte.DORE)
 	carte.add_child(icone)
-	D.place(icone, Rect2(22, 18, 22, 22))
+	D.place(icone, Rect2(24, 18, 22, 22))
 	D.text(carte, 54, 36, _club(event.get("clubId")).to_upper(), 22, Charte.DORE, 700, 860)
 	var lignes := D.words("« " + str(event.get("reaction", "")) + " »", 70, 2)
 	for i in lignes.size(): D.text(carte, 24, 78 + i * 30, lignes[i], 25, Charte.IVOIRE, 500, 900, HORIZONTAL_ALIGNMENT_LEFT, true)
@@ -201,7 +201,7 @@ func _archives() -> void:
 	D.photo(context, "trophy", Rect2(17, 69, RIGHT - 34, 302))
 	Pieces.tuile(context, Rect2(24, 400, 230, 92), str(years.size()), "saisons suivies", C.IVORY, "RivalrySeasonCount", 46)
 	_notice(context, Rect2(24, 453, RIGHT - 49, 132), str(data.get("notice", "")))
-	D.button(context, Rect2(22, HEIGHT - 84, RIGHT - 44, 60), "Ouvrir les archives des championnats", func(): app.ClubViews.season_archives(app), false, "arrow", false, PRIMARY, "RivalryOpenSeasonArchives")
+	D.button(context, Rect2(24, HEIGHT - 84, RIGHT - 48, 60), "Ouvrir les archives des championnats", func(): app.ClubViews.season_archives(app), false, "arrow", false, PRIMARY, "RivalryOpenSeasonArchives")
 
 func _world() -> void:
 	var panel := D.panel(workspace, Rect2(0, 0, WIDTH, HEIGHT), "Carnet des territoires", "flag", "", "RivalryWorldNotebook")

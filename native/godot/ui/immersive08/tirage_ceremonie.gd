@@ -246,8 +246,8 @@ static func _chiffres(app: Control, parent: Control, c: Dictionary) -> void:
 	for t: Array in tuiles:
 		var fond := D.rect(parent, Rect2(x, 6, l, 100), Charte.PANNEAU, 12)
 		fond.name = str(t[4])
-		D.text(fond, 18, 30, str(t[0]).to_upper(), 16, Charte.IVOIRE_2, 700, l - 30).name = "Legende"
-		var v := D.text(fond, 18, 86, str(t[1]), 46, t[3], 800, R.largeur(str(t[1]), 46, 800) + 6)
+		D.text(fond, 16, 30, str(t[0]).to_upper(), 16, Charte.IVOIRE_2, 700, l - 30).name = "Legende"
+		var v := D.text(fond, 16, 86, str(t[1]), 46, t[3], 800, R.largeur(str(t[1]), 46, 800) + 6)
 		v.add_theme_font_override("font", Charte.TITRE_EXTRA)
 		v.name = "Valeur"
 		if not str(t[2]).is_empty():
@@ -280,7 +280,7 @@ static func _europe(app: Control, page: Control, c: Dictionary, h: float) -> voi
 		var tete := D.rect(urne, Rect2(0, y, 711, unite * 1.07), Charte.BANDEAU_ENTETE)
 		tete.name = "TirageChapeau%d" % i
 		var bas := unite * 1.07 / 2.0 + 6.5
-		D.text(tete, 18, bas, "CHAPEAU %d" % (i + 1), 17, Charte.IVOIRE, 800, 130)
+		D.text(tete, 16, bas, "CHAPEAU %d" % (i + 1), 17, Charte.IVOIRE, 800, 130)
 		D.text(tete, 150, bas, str(CHAPEAUX.get(str(noms[i]) if i < noms.size() else "", "")).to_upper(), 16, Charte.IVOIRE_2, 700, 300)
 		D.text(tete, 693, bas, "%d/%d" % [ch.filter(func(id: Variant) -> bool: return tire.has(cle(id))).size(), ch.size()], 16, Charte.IVOIRE_2, 700, 80, HORIZONTAL_ALIGNMENT_RIGHT)
 		y += unite * 1.07
@@ -379,15 +379,15 @@ static func _poule_europe(app: Control, page: Control, c: Dictionary, p: int, eq
 	var taille := int(c.get("taille", 6))
 	var hh := zone.size.y * .105
 	D.rect(cadre, Rect2(0, 0, zone.size.x, hh), Charte.PANNEAU.lerp(POULES[p], .22))
-	var t := D.text(cadre, 18, hh / 2.0 + 12, "POULE " + lettre(p), 32, POULES[p], 800, 300)
+	var t := D.text(cadre, 16, hh / 2.0 + 12, "POULE " + lettre(p), 32, POULES[p], 800, 300)
 	t.add_theme_font_override("font", Charte.TITRE_EXTRA)
-	D.text(cadre, zone.size.x - 18, hh / 2.0 + 7, "%d/%d" % [equipes.size(), taille], 16, Charte.IVOIRE_2, 700, 80, HORIZONTAL_ALIGNMENT_RIGHT).name = "TiragePoule%sCompte" % lettre(p)
+	D.text(cadre, zone.size.x - 16, hh / 2.0 + 7, "%d/%d" % [equipes.size(), taille], 16, Charte.IVOIRE_2, 700, 80, HORIZONTAL_ALIGNMENT_RIGHT).name = "TiragePoule%sCompte" % lettre(p)
 	var rh := (zone.size.y - hh) / taille
 	for k in taille:
 		var y := hh + k * rh
 		var fond := D.rect(cadre, Rect2(0, y, zone.size.x, rh), Color("111e20") if k % 2 else Charte.PANNEAU)
 		if k >= equipes.size():
-			D.rect(fond, Rect2(18, rh * .18, zone.size.x - 36, rh * .64), Color.TRANSPARENT, 9, Color("2f4246"))
+			D.rect(fond, Rect2(16, rh * .18, zone.size.x - 32, rh * .64), Color.TRANSPARENT, 9, Color("2f4246"))
 			continue
 		var id := cle(equipes[k])
 		var club: Dictionary = clubs.get(id, {})
@@ -441,7 +441,7 @@ static func _mondial(app: Control, page: Control, c: Dictionary, h: float) -> vo
 		var ch: Array = c.chapeaux[i]
 		var tete := D.rect(liste, Rect2(0, y, 575, unite * .97), Charte.BANDEAU_ENTETE)
 		tete.name = "TirageBande%d" % i
-		D.text(tete, 18, unite * .97 / 2.0 + 6.5, "BANDE %d" % (i + 1), 17, Charte.IVOIRE, 800, 120)
+		D.text(tete, 16, unite * .97 / 2.0 + 6.5, "BANDE %d" % (i + 1), 17, Charte.IVOIRE, 800, 120)
 		D.text(tete, 130, unite * .97 / 2.0 + 6.5, "%de – %de" % [rang + 1, rang + ch.size()], 16, Charte.IVOIRE_2, 700, 200)
 		y += unite * .97
 		for k in ch.size():
@@ -452,7 +452,7 @@ static func _mondial(app: Control, page: Control, c: Dictionary, h: float) -> vo
 			ligne.name = "TirageBandes_" + id
 			var bord := OR if en_cours else (BLEU if id == suivie else Color.TRANSPARENT)
 			if bord != Color.TRANSPARENT: D.rect(ligne, Rect2(0, 0, 4, unite), bord)
-			D.text(ligne, 18, unite / 2.0 + 7, str(rang), 19, Charte.IVOIRE_2, 800, 34)
+			D.text(ligne, 16, unite / 2.0 + 7, str(rang), 19, Charte.IVOIRE_2, 800, 34)
 			var dw := unite * .72
 			var drapeau := _drapeau_nation(c, id)
 			if drapeau != null: _image(ligne, drapeau, Rect2(58, (unite - dw * .68) / 2.0, dw, dw * .68))
@@ -506,9 +506,9 @@ static func _poule_mondial(page: Control, c: Dictionary, p: int, equipes: Array,
 	var taille := int(c.get("taille", 4))
 	var hh := zone.size.y * .13
 	D.rect(cadre, Rect2(0, 0, zone.size.x, hh), Charte.PANNEAU.lerp(POULES[p], .24))
-	var t := D.text(cadre, 18, hh / 2.0 + 13, "POULE " + lettre(p), 34, POULES[p], 800, 300)
+	var t := D.text(cadre, 16, hh / 2.0 + 13, "POULE " + lettre(p), 34, POULES[p], 800, 300)
 	t.add_theme_font_override("font", Charte.TITRE_EXTRA)
-	D.text(cadre, zone.size.x - 18, hh / 2.0 + 7, "%d/%d" % [equipes.size(), taille], 16, Charte.IVOIRE_2, 700, 80, HORIZONTAL_ALIGNMENT_RIGHT).name = "TiragePoule%sCompte" % lettre(p)
+	D.text(cadre, zone.size.x - 16, hh / 2.0 + 7, "%d/%d" % [equipes.size(), taille], 16, Charte.IVOIRE_2, 700, 80, HORIZONTAL_ALIGNMENT_RIGHT).name = "TiragePoule%sCompte" % lettre(p)
 	var rh := (zone.size.y - hh) / taille
 	for k in taille:
 		var y := hh + k * rh
@@ -518,7 +518,7 @@ static func _poule_mondial(page: Control, c: Dictionary, p: int, equipes: Array,
 		if not id.is_empty():
 			for i in (c.chapeaux as Array).size():
 				if (c.chapeaux[i] as Array).has(id): bande = i
-		D.text(fond, 18, rh / 2.0 + 6, "BANDE %d" % (bande + 1), 15, Charte.IVOIRE_2, 700, 90)
+		D.text(fond, 16, rh / 2.0 + 6, "BANDE %d" % (bande + 1), 15, Charte.IVOIRE_2, 700, 90)
 		if id.is_empty():
 			D.rect(fond, Rect2(112, rh * .18, zone.size.x - 130, rh * .64), Color.TRANSPARENT, 9, Color("2f4246"))
 			continue

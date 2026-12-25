@@ -107,7 +107,7 @@ func _prochain(y: float) -> float:
 		var info := _rendez_vous_sans_match() if amical.is_empty() else _rendez_vous_amical(amical)
 		if info.has("amical"):
 			CompetitionTag.build(card, Rect2(250, 70, RIGHT - 274, 34), "amical", app.model, {"texte": str(info.amical), "taille": 19, "poids": 800, "pastille": true, "ajuste": true, "nom": "CompetitionNextTag"})
-			_entity_area(card, Rect2(20, 108, RIGHT - 40, 44), {"kind":"club", "id":str(info.club)}, "CompetitionFriendlyOpponent", "Ouvrir le club · " + str(info.title))
+			_entity_area(card, Rect2(24, 108, RIGHT - 48, 44), {"kind":"club", "id":str(info.club)}, "CompetitionFriendlyOpponent", "Ouvrir le club · " + str(info.title))
 		if not str(info.chip).is_empty(): D.text(card, 24, 92, str(info.chip), 17, C.MUTED, 700, RIGHT - 48)
 		var title := D.text(card, 24, 140, str(info.title), 36, C.IVORY, 800, RIGHT - 48)
 		title.add_theme_font_override("font", Charte.TITRE_GRAS)
@@ -128,7 +128,7 @@ func _prochain(y: float) -> float:
 		var date_label := D.text(card, 24, 118, date, 27, C.IVORY, 700, RIGHT - 48)
 		date_label.name = "CompetitionNextDate"
 		D.line(card, Vector2(24, 124), Vector2(24 + date_label.get_theme_font("font").get_string_size(date, HORIZONTAL_ALIGNMENT_LEFT, -1, date_label.get_theme_font_size("font_size")).x / C.density, 124), Charte.IVOIRE_3)
-		var date_link := _entity_area(card, Rect2(20, 92, RIGHT - 40, 34), {"kind":"date", "id":str(next_fixture.get("date", ""))}, "CompetitionNextDateLink", "Voir la date dans le calendrier · " + date)
+		var date_link := _entity_area(card, Rect2(24, 92, RIGHT - 48, 34), {"kind":"date", "id":str(next_fixture.get("date", ""))}, "CompetitionNextDateLink", "Voir la date dans le calendrier · " + date)
 		if date_link != null: date_link.size.y = maxf(C.px(34), maxf(date_link.size.y, ceilf(date_label.size.y)))
 	var home_plate := _plaque(card, Rect2(24, 138, 290, 64), home, "CompetitionNextHome", false)
 	D.text(card, 362, 176, "CONTRE", 18, C.MUTED, 700, 100, HORIZONTAL_ALIGNMENT_CENTER)
@@ -159,7 +159,7 @@ func _prochain(y: float) -> float:
 		var recorded_id := str(previous.get("fixtureId", ""))
 		var text := "Déjà joué cette saison : %s" % _meeting_text(previous)
 		if target_available(app, "fixture", recorded_id):
-			var meeting := _lien(card, Rect2(18, 322, RIGHT - 36, 36), text, func(): open_target(app, "fixture", recorded_id), "CompetitionLastMeeting", 19, true)
+			var meeting := _lien(card, Rect2(16, 322, RIGHT - 32, 36), text, func(): open_target(app, "fixture", recorded_id), "CompetitionLastMeeting", 19, true)
 			meeting.tooltip_text = "Voir la rencontre"
 		else: D.text(card, 24, 346, text, 19, C.MUTED, 500, RIGHT - 48, HORIZONTAL_ALIGNMENT_LEFT, true)
 	var live: bool = not app._live().is_empty()
@@ -268,8 +268,8 @@ func _opening_strip(y: float) -> void:
 	var tile_w := (LEFT - 48 - 2 * 14) / 3.0
 	for i in facts.size():
 		var tile := D.rect(panel, Rect2(24 + i * (tile_w + 14), 62, tile_w, 134), Charte.PANNEAU_2, Charte.RAYON_CARTE)
-		D.text(tile, 18, 32, facts[i][0], 16, C.MUTED, 700, tile_w - 30)
-		D.text(tile, 18, 76, facts[i][1] if not str(facts[i][1]).is_empty() else "À venir", 34, C.IVORY, 800, tile_w - 30)
+		D.text(tile, 16, 32, facts[i][0], 16, C.MUTED, 700, tile_w - 30)
+		D.text(tile, 16, 76, facts[i][1] if not str(facts[i][1]).is_empty() else "À venir", 34, C.IVORY, 800, tile_w - 30)
 		D.text(tile, 18, 112, facts[i][2], 17, C.MUTED, 500, tile_w - 30, HORIZONTAL_ALIGNMENT_LEFT, true)
 
 func _leader(area: Rect2, title: String, metric: String, caption: String, high: bool) -> void:

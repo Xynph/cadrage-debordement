@@ -368,10 +368,10 @@ static func _entete(app: Control, p: Control, service: Dictionary, largeur: floa
 	var zone := _ligne(p, Rect2(12, 0, largeur - 24, H_TETE), "StaffServiceOuvrir_" + id, func(): _fenetre_service(app, service, par))
 	zone.get_node("Filet").hide()
 	zone.accessibility_name = "%s · %d postes sur %d" % [meta.get("titre", ""), occupes, vises]
-	D.rect(p, Rect2(22, (H_TETE - 36) / 2.0, 36, 36), teinte, Charte.RAYON_PILULE)
+	D.rect(p, Rect2(24, (H_TETE - 36) / 2.0, 36, 36), teinte, Charte.RAYON_PILULE)
 	var icone := C.icon(str(meta.get("icone", "people")), 24, Charte.ENCRE)
 	p.add_child(icone)
-	D.place(icone, Rect2(28, (H_TETE - 24) / 2.0, 24, 24))
+	D.place(icone, Rect2(24, (H_TETE - 24) / 2.0, 24, 24))
 	var rangee := _boite(p, Rect2(70, 0, largeur - 94, H_TETE), 12)
 	var titre := _mot(rangee, str(meta.get("titre", "")).to_upper(), 28, Charte.IVOIRE, 800)
 	titre.add_theme_font_override("font", Charte.TITRE_GRAS)
@@ -391,8 +391,8 @@ static func _effet(parent: Control, service: Dictionary) -> void:
 	cadre.name = "StaffEffet_" + id
 	var fond := C.box(Charte.PANNEAU.lerp(couleur, .14), Color.TRANSPARENT, Charte.RAYON_PILULE, 14)
 	Charte.sans_ombre(fond)
-	fond.content_margin_top = C.px(3)
-	fond.content_margin_bottom = C.px(3)
+	fond.content_margin_top = C.px(2)
+	fond.content_margin_bottom = C.px(2)
 	cadre.add_theme_stylebox_override("panel", fond)
 	cadre.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	cadre.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -547,7 +547,7 @@ static func _pied(app: Control, p: Control, service: Dictionary, par: Dictionary
 	var salaire := int(paie.get("affiche", paie).get("semaine", 0))
 	var avis: Dictionary = service.get("avis", {})
 	var a: Array = AVIS.get(str(avis.get("verdict", "satisfaits")), AVIS.satisfaits)
-	var rangee := _boite(p, Rect2(18, y, largeur - 36, H_PIED), 10)
+	var rangee := _boite(p, Rect2(16, y, largeur - 32, H_PIED), 10)
 	_mot(rangee, _texte_par_poste(service), 18, Charte.IVOIRE_2, 600).name = "StaffSalaireParPoste_" + id
 	_case(rangee, 6)
 	var c := Pastilles.ORANGE if salaire > 0 else Charte.IVOIRE_3
@@ -590,7 +590,7 @@ static func _delegations(app: Control) -> Array:
 static func _responsabilites(app: Control, p: Panel, largeur: float, par: Dictionary) -> void:
 	var items := _delegations(app)
 	var deleguees := items.filter(func(e: Dictionary): return e.delegue).size()
-	var tete := _boite(p, Rect2(22, 16, 280, 44), 10)
+	var tete := _boite(p, Rect2(24, 16, 280, 44), 10)
 	var cadenas := C.icon("lock", 26, Charte.IVOIRE)
 	cadenas.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	tete.add_child(cadenas)
@@ -599,7 +599,7 @@ static func _responsabilites(app: Control, p: Panel, largeur: float, par: Dictio
 	titre.name = "CardTitle"
 	var bloquee: bool = not app._live().is_empty() or not app.model.get("decisions", {}).has("delegation") or app.model.meta.get("phase") == "ended"
 	# Fermé : chaque compteur tient sur une ligne, la raison prend la place du bas sans sortir du panneau.
-	var compteurs := _boite(p, Rect2(22, 68, 280, 56 if bloquee else 106), 26)
+	var compteurs := _boite(p, Rect2(24, 68, 280, 56 if bloquee else 106), 26)
 	for c: Array in [[str(items.size() - deleguees), "SOUS TON CONTRÔLE" if not _serre() else "À TOI", Pastilles.BLEU, "StaffSousControle"], [str(deleguees), "DÉLÉGUÉES", Pastilles.VIOLET, "StaffDeleguees"]]:
 		var bloc: BoxContainer = C.h(8) if bloquee else C.v(0)
 		bloc.name = str(c[3])
@@ -609,7 +609,7 @@ static func _responsabilites(app: Control, p: Panel, largeur: float, par: Dictio
 		var libelle := C.label("À TOI" if bloquee and str(c[3]) == "StaffSousControle" else str(c[1]), 15, Charte.IVOIRE_3, true, 600)
 		libelle.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		bloc.add_child(libelle)
-	if bloquee: Ferme.entete(p, Rect2(22, 132, 280, 46), Ferme.periode(app) if app.model.get("decisions", {}).has("delegation") else "indisponible", "StaffDelegationFerme")
+	if bloquee: Ferme.entete(p, Rect2(24, 132, 280, 46), Ferme.periode(app) if app.model.get("decisions", {}).has("delegation") else "indisponible", "StaffDelegationFerme")
 	var x := 318.0
 	for i in items.size():
 		var e: Dictionary = items[i]
@@ -682,7 +682,7 @@ static func _contrats(app: Control, p: Panel, largeur: float) -> void:
 	var saison := int(app.model.get("meta", {}).get("season", 0))
 	var fin := people.filter(func(x: Dictionary): return x.get("contractEnd") != null and int(x.contractEnd) <= saison).size()
 	var carriere: Dictionary = app.model.get("clubLife", {}).get("staffCareer", {})
-	var tete := _boite(p, Rect2(22, 16, 400, 44), 10)
+	var tete := _boite(p, Rect2(24, 16, 396, 44), 10)
 	var picto := C.icon("news", 26, Charte.IVOIRE)
 	picto.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	tete.add_child(picto)
@@ -690,7 +690,7 @@ static func _contrats(app: Control, p: Panel, largeur: float) -> void:
 	titre.add_theme_font_override("font", Charte.TITRE_GRAS)
 	titre.name = "CardTitle"
 	var moitie := largeur * (.55 if _serre() else .47)
-	var rangee := _boite(p, Rect2(22, 76, moitie - 22, 100), 10)
+	var rangee := _boite(p, Rect2(24, 76, moitie - 22, 100), 10)
 	for t: Array in [[str(people.size()), "Membres", Charte.IVOIRE, "StaffTuileMembres", 0],
 			[str(fin), "Fin de saison", Pastilles.ORANGE if fin > 0 else Charte.IVOIRE, "StaffTuileFin", 0],
 			[str(carriere.get("candidates", []).size()), "Candidats", Pastilles.TURQUOISE, "StaffTuileCandidats", 1]]:

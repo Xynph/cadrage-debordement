@@ -219,8 +219,8 @@ static func _affiche(parent: Container, art: String, voile: float, clic: Button,
 	clic.mouse_default_cursor_shape = Control.CURSOR_ARROW if clic.disabled else Control.CURSOR_POINTING_HAND
 	frame.add_child(clic)
 	var inset := C.margin(24 if serre else 44)
-	inset.add_theme_constant_override("margin_top", C.px(18 if serre else 30))
-	inset.add_theme_constant_override("margin_bottom", C.px(18 if serre else 34))
+	inset.add_theme_constant_override("margin_top", C.px(16 if serre else 32))
+	inset.add_theme_constant_override("margin_bottom", C.px(16 if serre else 34))
 	frame.add_child(inset)
 	var content := C.v(8 if serre else 14)
 	inset.add_child(content)
@@ -249,8 +249,8 @@ static func _pastille(text: String, icone: String, encre: Color, fond: Color, bo
 	var style := C.box(fond, bord, Charte.RAYON_PILULE, 0)
 	Charte.sans_ombre(style)
 	style.set_border_width_all(maxi(1, C.px(2)) if bord.a > 0 else 0)
-	style.content_margin_left = C.px(18)
-	style.content_margin_right = C.px(18)
+	style.content_margin_left = C.px(16)
+	style.content_margin_right = C.px(16)
 	pill.add_theme_stylebox_override("panel", style)
 	pill.custom_minimum_size.y = C.px(hauteur)
 	pill.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -428,7 +428,7 @@ static func _affiche_fichiers(app: Control, parent: Container, preview: Dictiona
 	if preview.is_empty(): clic.pressed.connect(func(): app.pack_manager.select(id, target_scope))
 	var affiche := _affiche(parent, "tribune-pleine-jour", .5, clic, serre)
 	var content: VBoxContainer = affiche.content
-	content.add_theme_constant_override("separation", C.px(6 if serre else 10))
+	content.add_theme_constant_override("separation", C.px(6 if serre else 8))
 	var haut := C.h(14)
 	content.add_child(haut)
 	var etat := "Fichier personnalisé · prêt à installer" if not preview.is_empty() else "Fichier personnalisé · actif" if actif else "Fichier personnalisé · installé"
@@ -560,7 +560,7 @@ static func _inventory(parent: VBoxContainer, pack: Dictionary, playable_clubs: 
 	var grille := GridContainer.new()
 	# Dans les paramètres, deux rubriques par ligne : la fiche complète tient sans défiler.
 	grille.columns = 4 if serre else 2
-	grille.add_theme_constant_override("h_separation", C.px(20))
+	grille.add_theme_constant_override("h_separation", C.px(16))
 	grille.add_theme_constant_override("v_separation", C.px(2))
 	parent.add_child(grille)
 	for item: Array in media:

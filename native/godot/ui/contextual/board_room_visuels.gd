@@ -188,7 +188,7 @@ static func fenetre(vue: Control, titre_texte: String, icone: String, couleur: C
 	colonne.add_theme_constant_override("separation", 16)
 	panneau.add_child(colonne)
 	var haut := HBoxContainer.new()
-	haut.add_theme_constant_override("separation", 10)
+	haut.add_theme_constant_override("separation", 8)
 	haut.add_child(TV.icone(icone, 28, couleur))
 	var t := TV.texte(titre_texte.to_upper(), 24, Charte.IVOIRE, C.EXTRA_BOLD)
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -225,8 +225,8 @@ static func contenu_confiance(confiance: Variant, board: Dictionary, priorites: 
 	r.add_child(anneau(confiance, "Conseil", Charte.CONFIANCE, "BoardWindowTrust", Callable(), 190.0))
 	var tuiles := GridContainer.new()
 	tuiles.columns = 2
-	tuiles.add_theme_constant_override("h_separation", 10)
-	tuiles.add_theme_constant_override("v_separation", 10)
+	tuiles.add_theme_constant_override("h_separation", 8)
+	tuiles.add_theme_constant_override("v_separation", 8)
 	tuiles.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var compte := {"met": 0, "pending": 0, "missed": 0, "unverified": 0}
 	for goal: Dictionary in board.get("objectives", []): compte[str(goal.get("status", "pending"))] = int(compte.get(str(goal.get("status", "pending")), 0)) + 1
@@ -279,8 +279,8 @@ static func contenu_moyens(finance: Dictionary) -> Control:
 	var c := colonne(14)
 	var grille := GridContainer.new()
 	grille.columns = 3
-	grille.add_theme_constant_override("h_separation", 10)
-	grille.add_theme_constant_override("v_separation", 10)
+	grille.add_theme_constant_override("h_separation", 8)
+	grille.add_theme_constant_override("v_separation", 8)
 	var marge: Variant = null
 	if nombre(finance.get("weeklyIncome")) and nombre(finance.get("weeklyCosts")): marge = float(finance.weeklyIncome) - float(finance.weeklyCosts)
 	var signe := ("▲ " if float(marge) >= 0.0 else "▼ ") if nombre(marge) else ""

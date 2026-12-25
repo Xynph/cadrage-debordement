@@ -226,14 +226,14 @@ static func saisons_frise(saisons: Array) -> Array:
 ## colonne pour son année (`colonnes`), le trophée n'est pas cliquable.
 static func salle(app: Control, page: Control, rangs: Array, coupes: Array, choisir: Callable, colonnes: Array) -> void:
 	var carte := panneau(page, Rect2(0, 0, LARGEUR, SALLE_H), "ClubHistorySummary", Color(OR, .45))
-	titre(carte, 20, 44, "trophy", "Salle des trophées", 320)
+	titre(carte, 24, 44, "trophy", "Salle des trophées", 320)
 	var haut := 60.0
 	var pas := (SALLE_H - haut - 8) / rangs.size()
 	for i in rangs.size():
 		var r: Array = rangs[i]
 		var y := haut + i * pas
 		var couleur: Color = r[3]
-		D.line(carte, Vector2(20, y), Vector2(344, y), Charte.FILET)
+		D.line(carte, Vector2(24, y), Vector2(340, y), Charte.FILET)
 		var rond := D.rect(carte, Rect2(24, y + (pas - 44) / 2.0, 44, 44), Color(couleur, .16), 999)
 		if str(r[2]) == "rang": trait_svg(rond, Rect2(9, 9, 26, 26), "M5 15L12 8L19 15", couleur)
 		else: picto(rond, Rect2(10, 10, 24, 24), str(r[2]), couleur)
@@ -368,7 +368,7 @@ static func _mur(app: Control, carte: Control, coupes: Array, choisir: Callable,
 		competitions.add_theme_stylebox_override(nom, boite)
 	var largeur := largeur_texte("Compétitions", 22) + 78
 	D.place(competitions, Rect2(l - largeur - 14, 12, largeur, 44))
-	picto(competitions, Rect2(18, 10, 24, 24), "trophy", Charte.IVOIRE)
+	picto(competitions, Rect2(16, 10, 24, 24), "trophy", Charte.IVOIRE)
 	competitions.pressed.connect(func(): app._navigate("Classements"))
 
 # --- Frise des saisons -----------------------------------------------------------------------------------------------
@@ -422,7 +422,7 @@ static func _choix_initial(app: Control, saisons: Array) -> int:
 ## Construit la frise et rend `choisir(saison)` pour les trophées de la salle.
 static func frise(app: Control, page: Control, saisons: Array, years: Array) -> Callable:
 	var carte := panneau(page, Rect2(0, FRISE_Y, LARGEUR, FRISE_H), "ClubHistoryTimeline")
-	titre(carte, 20, 46, "calendar", "Les saisons du club", 420)
+	titre(carte, 24, 46, "calendar", "Les saisons du club", 420)
 	var visibles: Array = saisons.slice(maxi(0, saisons.size() - COLONNES)).map(func(s: Dictionary) -> Dictionary: return _ouvrable(s, years))
 	var archives := _archives_frise(app.model, years)
 	var pas := (LARGEUR - 40.0) / COLONNES
@@ -456,7 +456,7 @@ static func frise(app: Control, page: Control, saisons: Array, years: Array) -> 
 		carte.add_child(fantome)
 		D.place(fantome, Rect2(20 + v * pas, 62, pas, 322))
 		ecrire(fantome, 0, 214, "—", 44, Color(Charte.IVOIRE, .22), 800, pas, HORIZONTAL_ALIGNMENT_CENTER)
-	var ruban := D.rect(carte, Rect2(20, 392, LARGEUR - 40, 66), Color(OR, .09), 16)
+	var ruban := D.rect(carte, Rect2(24, 392, LARGEUR - 48, 66), Color(OR, .09), 16)
 	ruban.name = "ClubHistoryRibbon"
 	ruban.mouse_filter = Control.MOUSE_FILTER_PASS
 	var peindre := func():
@@ -497,7 +497,7 @@ static func frise(app: Control, page: Control, saisons: Array, years: Array) -> 
 		if saison.get("rang") != null: ratio = clampf((float(saison.rang) - 1.0) / (plus_grand - 1.0), 0.0, 1.0)
 		courbe.points.append([(i + vides + .5) * pas * C.density, ratio, _couleur_rang(saison), bool(saison.get("enCours", false))])
 	carte.add_child(courbe)
-	D.place(courbe, Rect2(20, 140, LARGEUR - 40, 80))
+	D.place(courbe, Rect2(24, 140, LARGEUR - 48, 80))
 	if comparer != null:
 		comparer.button_pressed = etat.compare
 		comparer.toggled.connect(func(actif: bool):

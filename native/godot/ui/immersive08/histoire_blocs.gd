@@ -98,7 +98,7 @@ static func _matchs(app: Control, carte: Control) -> void:
 		var y := i * 30.8
 		var couleur: Color = ligne[2]
 		V.picto(barres, Rect2(4, y + 5, 20, 20), str(ligne[1]), couleur)
-		V.ecrire(barres, 30, y + 23, str(ligne[0]), 22, Charte.IVOIRE, 700, 106)
+		V.ecrire(barres, 24, y + 23, str(ligne[0]), 22, Charte.IVOIRE, 700, 106)
 		var rail := large - 140 - 160
 		D.rect(barres, Rect2(140, y + 11, rail, 9), Charte.PANNEAU_3, 999)
 		if float(ligne[5]) > 0: D.rect(barres, Rect2(140, y + 11, maxf(9.0, rail * float(ligne[5])), 9), couleur, 999)
@@ -443,7 +443,7 @@ static func _detail(app: Control, detail: Control, joueur: Dictionary) -> void:
 		var y := 128 + i * 74.0
 		var case_ := D.rect(detail, Rect2(0, y, 760, 64), Charte.PANNEAU_2, 12)
 		var texte := "%s · %s au total · par 80 min : %s" % [str(mesures[i][1]), Analyse._value(m.get("total")), ratio]
-		V.ecrire(case_, 20, 42, texte, V.taille_pour(texte, 26, 716, 700, 20), mesures[i][2], 700, 724)
+		V.ecrire(case_, 24, 42, texte, V.taille_pour(texte, 26, 716, 700, 20), mesures[i][2], 700, 724)
 	var colonnes := [["SAISON · SEMAINE", 800, 250], ["CLUB", 1060, 380], ["CONTRE", 1450, 380], ["MIN.", 1840, 90], ["ESSAIS", 1940, 110], ["PÉN. +/−", 2060, 140]]
 	for colonne: Array in colonnes: V.ecrire(detail, colonne[1], 28, colonne[0], 20, Charte.IVOIRE_3, 700, colonne[2])
 	for i in matchs.size():

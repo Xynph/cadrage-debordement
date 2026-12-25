@@ -475,7 +475,7 @@ func _table(haut: float) -> void:
 		var bande := D.rect(contenu, Rect2(0, y, LARGEUR, h_groupe), Color(couleur(g), .12))
 		bande.name = "SuccesGroupe_" + g
 		bande.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		ico(bande, Rect2(28, (h_groupe - 22) / 2.0, 22, 22), str(GROUPES[g][1]), couleur(g))
+		ico(bande, Rect2(24, (h_groupe - 22) / 2.0, 22, 22), str(GROUPES[g][1]), couleur(g))
 		txt(bande, Rect2(64, 0, 400, h_groupe), str(GROUPES[g][0]).to_upper(), 20, couleur(g), 800, HORIZONTAL_ALIGNMENT_LEFT, Charte.TITRE_GRAS)
 		txt(bande, Rect2(COL.condition[0], 0, 300, h_groupe), "%d / %d" % [int(gr.obtenus), int(gr.total)], 20, couleur(g), 800, HORIZONTAL_ALIGNMENT_LEFT, Charte.TITRE_GRAS)
 		var gg := C.gauge(100.0 * float(gr.obtenus) / float(gr.total), couleur(g), 8)

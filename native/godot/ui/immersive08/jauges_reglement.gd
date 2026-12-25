@@ -360,7 +360,7 @@ static func _ouvrir(app: Control, source: Button, genre: String, apercu: Diction
 	var titre := "APRÈS SIGNATURE" if not apercu.is_empty() else ("AVEC CE XV" if composition else (LF.libelle("masse_plafond").to_upper() if genre == "masse" else str(quota.label)))
 	var image := C.icon("money" if genre == "masse" and apercu.is_empty() else "shield", 24, Charte.IVOIRE)
 	fond.add_child(image)
-	D.place(image, Rect2(18, 18, 24, 24))
+	D.place(image, Rect2(16, 16, 24, 24))
 	var intitule := Outils._label(fond, Rect2(50, 10, Outils._rw(Charte.TITRE_EXTRA, titre, 28) + 4, 42), titre, 28, Charte.IVOIRE, Charte.TITRE_EXTRA)
 	intitule.name = FENETRE + "Titre"
 	var droite := large - 16.0
@@ -430,7 +430,7 @@ static func _tableau(fond: Control, y: float, large: float, vue: Dictionary, ape
 			raie.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			ligne.add_child(raie)
 			D.place(raie, Rect2(2, 0, large - 4, 48))
-		Outils._label(ligne, Rect2(18, 0, 104, 48), saison_courte(saison.season), 24, Charte.IVOIRE, C.BOLD).name = "GaugeSeasonName"
+		Outils._label(ligne, Rect2(16, 0, 104, 48), saison_courte(saison.season), 24, Charte.IVOIRE, C.BOLD).name = "GaugeSeasonName"
 		var touchee := _touchee(apercu, i)
 		if masse:
 			var valeur := float(saison.wageBill)

@@ -201,8 +201,8 @@ static func entete(parent: Container, salaire: bool) -> void:
 	var tete := rangee()
 	tete.name = "StaffTableHead"
 	var marge := MarginContainer.new()
-	marge.add_theme_constant_override("margin_left", C.px(10))
-	marge.add_theme_constant_override("margin_right", C.px(10))
+	marge.add_theme_constant_override("margin_left", C.px(12))
+	marge.add_theme_constant_override("margin_right", C.px(12))
 	parent.add_child(marge)
 	marge.add_child(tete)
 	for colonne: Array in COLONNES:
@@ -380,8 +380,8 @@ static func _person(app: Control, parent: Container, person: Dictionary, data: D
 	parent.add_child(ligne)
 	var marge := MarginContainer.new()
 	marge.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	marge.add_theme_constant_override("margin_left", C.px(10))
-	marge.add_theme_constant_override("margin_right", C.px(10))
+	marge.add_theme_constant_override("margin_left", C.px(12))
+	marge.add_theme_constant_override("margin_right", C.px(12))
 	ligne.add_child(marge)
 	marge.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var row := rangee()

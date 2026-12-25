@@ -122,7 +122,7 @@ static func _panneau(parent: Control, zone: Rect2, titre: String, id: String, fi
 	panneau.mouse_filter = Control.MOUSE_FILTER_PASS
 	var entete := Kit.titre(panneau, 24, 40, titre, 28, zone.size.x - 300)
 	entete.name = "CardTitle"
-	if filet: D.line(panneau, Vector2(18, 56), Vector2(zone.size.x - 18, 56), Charte.FILET)
+	if filet: D.line(panneau, Vector2(16, 56), Vector2(zone.size.x - 16, 56), Charte.FILET)
 	return panneau
 
 static func _signe(valeur: int) -> String:

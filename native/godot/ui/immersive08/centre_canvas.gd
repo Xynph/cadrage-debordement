@@ -68,7 +68,7 @@ func _hero() -> void:
 	D.fade_photo_edges(banniere)
 	banniere.modulate = Color(1, 1, 1, .42)
 	banniere.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	app.heading = D.text(hero, 28, 86, "CENTRE DE FORMATION", 62, C.IVORY, 800, 1000)
+	app.heading = D.text(hero, 24, 86, "CENTRE DE FORMATION", 62, C.IVORY, 800, 1000)
 	app.heading.add_theme_font_override("font", C.Charte.TITRE_FICHE)
 	var ouvert: bool = data.get("available", false)
 	var etat := Reperes.pastille(hero, 28, 134, _pathway_status(), Reperes.ORANGE if ouvert else Reperes.BLEU, "lock" if ouvert else "calendar", "CentreEtat")
@@ -84,7 +84,7 @@ func _pathway_status() -> String:
 func _preview(surface: Panel) -> void:
 	var open: bool = data.get("available", false)
 	var joueurs: Array = data.get("players", [])
-	D.text(surface, 30, 50, "LES PARCOURS DU CENTRE", 26, C.IVORY, 700, 900)
+	D.text(surface, 24, 50, "LES PARCOURS DU CENTRE", 26, C.IVORY, 700, 900)
 	# Une ligne par parcours : pastille de couleur, nom, état, repère chiffré, « i » ; clic = le parcours.
 	var offers := [
 		["Detection", "Détection", "search", Reperes.BLEU, "Mener la campagne de détection du centre pour préparer la prochaine génération.", "Espoirs"],
@@ -99,7 +99,7 @@ func _preview(surface: Panel) -> void:
 		var ligne := D.rect(surface, Rect2(25, 104 + i * (LIGNE_PARCOURS + 6), 1463, LIGNE_PARCOURS), Color(couleur, .07), 12)
 		ligne.name = "CentreOffer" + str(offer[0])
 		D.rect(ligne, Rect2(0, 10, 5, LIGNE_PARCOURS - 20), couleur, 3)
-		var disque := D.rect(ligne, Rect2(20, 9, 40, 40), Color(couleur, .2), 999)
+		var disque := D.rect(ligne, Rect2(24, 9, 40, 40), Color(couleur, .2), 999)
 		var icon := C.icon(offer[2], 24, couleur)
 		disque.add_child(icon)
 		D.place(icon, Rect2(8, 8, 24, 24))
@@ -182,7 +182,7 @@ func _espoirs(surface: Panel, y: float, joueurs: Array) -> void:
 		return null
 	var zone := Rect2(25, y, 1463, 1223 - Y_CORPS - y - 18)
 	Visuel.liste(ctx, zone, 52, colonnes, joueurs, cellule, cle, func(p: Dictionary, _l: Control): _fiche(str(p.get("id", ""))), func(_p: Dictionary, rang: int): return "CentreEspoir%d" % rang, "CentreEspoirsListe", [], ["pot", true])
-	D.text(surface, 30, y + 36, "ESPOIRS À SURVEILLER", 22, C.IVORY, 700, 600)
+	D.text(surface, 24, y + 36, "ESPOIRS À SURVEILLER", 22, C.IVORY, 700, 600)
 
 ## Fiche complète d'un Espoir (clic sur la ligne ou le nom) : fiche commune de l'académie (Formation › fiche joueur).
 func _fiche(id: String) -> void:
