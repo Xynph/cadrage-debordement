@@ -44,4 +44,14 @@ cours garde ses règles jusqu'à sa prochaine saison ; un ancien journal se rejo
 
 ## Mesure
 
-Sonde : `node scripts/sonde-presaison.cjs --graine 7 [--sans]` (club 6, une saison, matchs délégués). Résultats dans la PR.
+Sonde : `node scripts/sonde-presaison.cjs --graine 7 [--sans]` (club 6, une saison, matchs délégués, programme du staff).
+Sans → avec le programme :
+
+| Graine | Condition à la 1re journée (nous ; clubs de l'Élite) | Blessés par club (nous ; Élite) | Progression sur la saison (nous ; monde) | Victoires sur 5 |
+| --- | --- | --- | --- | --- |
+| 7 | 84,5 → 82,6 ; 97,2 → 96,2 | 2 → 3 ; 0 → 0,9 | 1,52 → 1,52 ; 0,822 → 0,819 | 3 → 1 |
+| 4242 | 84,7 → 82,7 ; 97,2 → 96,1 | 0 → 0 ; 0 → 0,9 | 1,70 → 1,68 ; 0,824 → 0,817 | 2 → 2 |
+| 99 | 84,9 → 82,9 ; 97,2 → 96,1 | 1 → 1 ; 0 → 1,1 | 1,64 → 1,59 ; 0,833 → 0,825 | 3 → 3 |
+
+Le niveau général ne monte pas. Les clubs gérés ont désormais leurs blessés d'amical, comme nous. Notre condition plus basse
+que la leur existait déjà : dernier amical le 29 août, en cadence hebdomadaire. Quinze matchs ne disent rien des résultats.
