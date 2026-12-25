@@ -154,6 +154,7 @@ if [[ "${CD_EL_CAPTURES:-false}" == "true" ]]; then
       env CD_HARNAIS_COURRIER_LU=1 CD_HARNAIS_FEUILLE_HISTORIQUE=1 CD_PLANCHE_MINUTE=77 CD_PLANCHE_JEU=1280x720 CD_PLANCHE_TAILLES=1280x720,1440x900,1920x1080 CD_PLANCHE_DIRECT_2D="$cap/espacements-match" node tests/godot-planche-direct-2d.cjs
     phase "captures après-match" captures-espacements-apres-match.log \
       env CD_HARNAIS_COURRIER_LU=1 CD_HARNAIS_FEUILLE_HISTORIQUE=1 CD_APRES_MATCH_BILAN_CAPTURES="$cap/espacements-match" node --test tests/godot-apres-match-bilan.cjs
+  fi
   if veut presaison; then
     mkdir -p "$cap/presaison"
     phase "captures pré-saison (Entraînement, La reprise ; 1280×720, 1440×900, 1920×1080)" captures-presaison.log \
