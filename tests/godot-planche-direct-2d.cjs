@@ -30,7 +30,7 @@ let echecs = 0;
     CD_PLANCHE_DIRECT_2D: dossier, CD_MATCH_TEMPS_FORTS: '1', CD_MATCH_TEMPS_FORTS_HORLOGE: 'eclair', CD_MATCH_TEMPS_FORTS_VITESSE: '8', CD_MATCH_TEMPS_FORTS_NIVEAU: 'cles', CD_GODOT_SEED: '3'};
   for (const name of ['CD_VARIANTE_VISUELLE', 'CD_MATCH_GESTES', 'CD_MATCH_CHOREGRAPHE', 'CD_MATCH_TEMPS_FORTS_ENTRACTE', 'CD_MATCH_SORTIE']) delete env[name];
   const result = spawnSync(godot, ['--audio-driver', 'Dummy', '--max-fps', '60', '--path', path.resolve(__dirname, '../native/godot'), '--script', path.resolve(__dirname, 'godot-planche-direct-2d.gd')],
-    {env, encoding: 'utf8', windowsHide: true, timeout: 900000});
+    {env, encoding: 'utf8', windowsHide: true, timeout: Number(process.env.CD_PLANCHE_MINUTE) >= 40 ? 2100000 : 900000});
   const output = (result.stdout || '') + (result.stderr || '');
   console.log(output.split(/\r?\n/).filter(l => /PLANCHE_DIRECT_2D|ECHEC|SCRIPT ERROR|^  - /.test(l)).join('\n'));
   fs.rmSync(path.join(dossier, 'monde.json'), {force: true});

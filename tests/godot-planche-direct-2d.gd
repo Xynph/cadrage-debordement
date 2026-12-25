@@ -1,4 +1,5 @@
 extends SceneTree
+const Colonne = preload("helpers/direct_colonne.gd")
 ## Planche « écran 2D du direct » (choix visuel ouvert, demande de Léo du 21/11/2026) : la variante
 ## CD_VARIANTE_VISUELLE (D1 « Plateau net », D2 « Portraits et escalier », D3 « Bord de terrain ») capturée en jeu,
 ## entre deux temps forts, aux tailles de CD_PLANCHE_TAILLES (2560 × 1440, référence de Léo, puis 1920 × 1080) ; contrôle que rien ne déborde et
@@ -80,7 +81,9 @@ func vue_2d(view: Control) -> bool:
 	return view.regie != null and view.regie.etat == view.regie.INTER and view.regie.between.is_visible_in_tree() and view.regie.between._journee_montree() and not view.regie.between.panneaux_direct.is_empty() and view.regie.between.panneaux_direct[0].is_visible_in_tree()
 
 func run() -> void:
-	root.size = Vector2i(2560, 1440)
+	# CD_PLANCHE_JEU=1280x720 : le match se joue en petite fenêtre (rendu logiciel lent) avant les captures.
+	var jeu := OS.get_environment("CD_PLANCHE_JEU")
+	root.size = Vector2i(jeu.get_slice("x", 0).to_int(), jeu.get_slice("x", 1).to_int()) if not jeu.is_empty() else Vector2i(2560, 1440)
 	root.content_scale_size = root.size
 	app = load("res://main.tscn").instantiate()
 	root.add_child(app)
@@ -102,7 +105,7 @@ func run() -> void:
 	if app.model.live.get("paused", false): await command("pause", {"paused": false})
 	# En jeu, entre deux temps forts (écran 2D), une fois la journée en direct calculée (après quelques minutes).
 	var minute_voulue := int(OS.get_environment("CD_PLANCHE_MINUTE")) if OS.get_environment("CD_PLANCHE_MINUTE").is_valid_int() else 12
-	await until_en_jouant(func(): return int(app.model.live.get("minute", 0)) >= minute_voulue, 600000)
+	await until_en_jouant(func(): return int(app.model.live.get("minute", 0)) >= minute_voulue, 600000 if minute_voulue < 40 else 1500000)
 	check(await until_en_jouant(func(): return vue_2d(view) and view.regie.arret.is_empty(), 240000), "Écran 2D du direct avec classement et multiplex")
 	# Au moins un fait de match affiché avant de figer (en ligne, rendu lent, la 12e minute peut n'en avoir aucun encore).
 	await until_en_jouant(func(): return view.regie.between.find_children("MatchBetweenEvent*", "PanelContainer", true, false).any(func(n: Node): return (n as Control).is_visible_in_tree() and str(n.name).substr(17).is_valid_int()) or view.regie.between.find_children("MatchBetweenHighlight*", "PanelContainer", true, false).any(func(n: Node): return (n as Control).is_visible_in_tree()), 400000)
@@ -120,6 +123,8 @@ func run() -> void:
 		await settle(40)
 		check(vue_2d(view), "%s : classement et multiplex à l'écran" % str(taille))
 		check(debordements(between).is_empty(), "%s : rien ne déborde : %s" % [str(taille), str(debordements(between).slice(0, 6))])
+		var colonne := Colonne.defauts(between, taille)
+		check(colonne.is_empty(), "%s : colonne de droite entière (%s)" % [str(taille), str(colonne.slice(0, 6))])
 		# Le banc reste rempli après chaque changement de taille (l'écran reconstruit le recrée vide).
 		check(between.banc.get_children().any(func(n: Node): return str(n.name).begins_with("MatchBetweenBench")), "%s : banc rempli" % str(taille))
 		# Le terrain 2D dessiné tient dans sa tuile (jamais coupé à droite ni en bas).
@@ -150,6 +155,7 @@ func run() -> void:
 		check(defile_chiffres != null and not defile_chiffres.get_v_scroll_bar().visible, "%s : chiffres clés sans ascenseur" % str(taille))
 		print("PLANCHE_DIRECT_2D %s : classement %d lignes, multiplex %d matchs" % [str(taille), lignes, between.multiplex_cartes.get_child_count()])
 		await capture("direct-2d-%dx%d" % [taille.x, taille.y])
+	if minute_voulue >= 40: return finir()
 	# Plein écran obligatoire : chaque type d'élément ouvre sa petite fenêtre par-dessus le match ; Échap la ferme et
 	# l'on reste dans le direct (2560 × 1440, référence de Léo).
 	root.size = Vector2i(2560, 1440)
