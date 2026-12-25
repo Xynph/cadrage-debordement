@@ -84,9 +84,9 @@ static func build(app: Control, page: Control) -> void:
 	var combo := K.active(app)
 	# Colonne gauche : phases (segments), scénario, combinaisons enregistrées en lignes.
 	var gauche := _panneau(page, Rect2(0, HAUT, 770, BAS - HAUT), "CombiListeB")
-	K.segments(gauche, 20, 20, _phases_options(), e.phase, couleur, "CombiPhase", func(v: String): K.choisir_phase(app, v), 46, 20)
-	K.segments(gauche, 20, 80, [["attaque", "Attaque"], ["defense", "Défense"]], e.scenario, K.ATTAQUE if e.scenario == "attaque" else K.DEFENSE, "CombiScenario", func(v: String): K.choisir_scenario(app, v), 40, 18)
-	_titre(gauche, 20, 172, "Combinaisons", 28)
+	K.segments(gauche, 24, 20, _phases_options(), e.phase, couleur, "CombiPhase", func(v: String): K.choisir_phase(app, v), 46, 20)
+	K.segments(gauche, 24, 80, [["attaque", "Attaque"], ["defense", "Défense"]], e.scenario, K.ATTAQUE if e.scenario == "attaque" else K.DEFENSE, "CombiScenario", func(v: String): K.choisir_scenario(app, v), 40, 18)
+	_titre(gauche, 24, 172, "Combinaisons", 28)
 	D.line(gauche, Vector2(24, 190), Vector2(746, 190), Charte.FILET)
 	var combos := K.liste(app)
 	var actif := K.index_actif(app)

@@ -153,7 +153,7 @@ func _career() -> void:
 		add_child(crest)
 		_place(crest, Rect2(24, 28, 74, 90))
 		for node in [crest] + crest.find_children("*", "Control", true, false): (node as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var x := 116.0 if has_crest else 26.0
+	var x := 116.0 if has_crest else 24.0
 	var room := LEFT - x - 20.0
 	_text(self, Rect2(x, 24, room, 20), "TA CARRIÈRE", 14, Charte.DORE, C.BOLD)
 	var identity := Selections.nom_poste(model) if national else (G.club_name(club) if not club.is_empty() else "Profil de jeu")
@@ -181,7 +181,7 @@ func _career() -> void:
 	var tiles := _tiles(model, club, national)
 	for i in tiles.size():
 		var tile: Array = tiles[i]
-		var rect := Rect2(26 + (i % 2) * 188, 140 + (i / 2) * 80, 178, 70)
+		var rect := Rect2(24 + (i % 2) * 190, 140 + (i / 2) * 80, 180, 70)
 		var panel := _box(self, rect, Color(0, 0, 0, .22), 10)
 		panel.name = "PauseTile_" + str(tile[0])
 		var value := str(tile[1])

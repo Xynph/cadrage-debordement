@@ -238,7 +238,7 @@ static func _mandats(app: Control, canvas: Control, data: Dictionary, zone: Rect
 	var moves: Array = data.get("history", [])
 	if moves.is_empty():
 		R.pastille(p, 250, 40, "Premier mandat", Charte.INTENSIF, "", "CareerPremierMandat")
-	_lien(p, zone.size.x - 20, 13, "Archives →", _vers(app, "details", "CareerTab_details"), "CareerOpenHistoryLien")
+	_lien(p, zone.size.x - 24, 13, "Archives →", _vers(app, "details", "CareerTab_details"), "CareerOpenHistoryLien")
 	for col: Array in [["CLUB", 34], ["SAISONS", 454], ["BILAN", 682], ["RANG", 896], ["OBJECTIF", 978]]:
 		_texte(p, col[1], 90, col[0], 19, Charte.IVOIRE_3, 130, 700, false)
 	var lignes := _liste(p, Rect2(14, 104, zone.size.x - 28, 208), "CareerMandat")
@@ -413,8 +413,8 @@ static func _palmares(app: Control, canvas: Control, data: Dictionary, zone: Rec
 ## Une ligne par saison (mène à l'onglet Plan, sur cette saison).
 static func _plan(app: Control, canvas: Control, data: Dictionary, zone: Rect2) -> void:
 	var p := _panneau(canvas, zone, "Plan sur trois saisons", "tactic", "CareerPlanSummary")
-	_lien(p, zone.size.x - 20, 13, "Poste par poste →", _vers(app, "plan", "CareerTab_plan"), "CareerOpenPlan")
-	for col: Array in [["SAISON", 34], ["POSTES", 254], ["MASSE", 640], ["CONNUES", 820], ["FRAGILES", 962]]:
+	_lien(p, zone.size.x - 24, 13, "Poste par poste →", _vers(app, "plan", "CareerTab_plan"), "CareerOpenPlan")
+	for col: Array in [["SAISON", 38], ["POSTES", 254], ["MASSE", 640], ["CONNUES", 820], ["FRAGILES", 962]]:
 		_texte(p, col[1], 90, col[0], 19, Charte.IVOIRE_3, 160, 700, false)
 	var plans: Array = data.get("plan", [])
 	var lw := zone.size.x - 28

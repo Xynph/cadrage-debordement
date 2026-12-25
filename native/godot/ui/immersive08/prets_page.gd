@@ -233,7 +233,7 @@ func _dessiner_joueurs() -> void:
 	panneau.name = "PretsListe"
 	D.text(panneau, 24, 52, "À PRÊTER", 32, Charte.IVOIRE, 800, 170)
 	var pretables: int = (feuille.get("joueurs", []) as Array).filter(func(p: Dictionary) -> bool: return bool(p.get("ok", false))).size()
-	R.pastille(panneau, 20 + R.largeur("À PRÊTER", 32, 800) + 12, 49, str(pretables), Color("4fd1c5"), "", "PretsNombre", 19)
+	R.pastille(panneau, 24 + R.largeur("À PRÊTER", 32, 800) + 12, 49, str(pretables), Color("4fd1c5"), "", "PretsNombre", 19)
 	var tous := bool(state.get("pret_tous", false))
 	var x := _puce(panneau, LARGEUR_GAUCHE - 14, 22, "TOUS", tous, "PretsListeTous", func(): _regler("pret_tous", true, "pret_page_g"), true)
 	_puce(panneau, x - 8, 22, "HORS DES 23", not tous, "PretsListeHors", func(): _regler("pret_tous", false, "pret_page_g"), true)

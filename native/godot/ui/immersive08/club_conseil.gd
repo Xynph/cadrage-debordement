@@ -116,7 +116,7 @@ static func _footer(card: Panel, app: Control, finance: Dictionary, _board: Dict
 		var ligne: Array = lignes[i]
 		var haut := depart + i * 51.0
 		D.line(card, Vector2(16, haut), Vector2(largeur - 16, haut), Charte.FILET)
-		var lien := _reading_area(app, card, Rect2(18, haut + 1, largeur - 36, 50), {"kind": "finance", "id": ligne[1]}, str(ligne[0]), str(ligne[3]))
+		var lien := _reading_area(app, card, Rect2(16, haut + 1, largeur - 32, 50), {"kind": "finance", "id": ligne[1]}, str(ligne[0]), str(ligne[3]))
 		var hote: Control = card if lien == null else lien
 		_remplir_rangee(hote, haut if lien == null else 0.0, largeur - 36, str(ligne[2]), ligne[5], str(ligne[3]), str(ligne[4]), ligne[5], "→")
 		# Mini-courbe de la trésorerie au survol (choix de Léo, 21/11/2026).

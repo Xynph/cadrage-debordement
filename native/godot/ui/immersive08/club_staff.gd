@@ -25,7 +25,7 @@ static func _staff(card: Control, app: Control) -> void:
 		if person.get("contractEnd") != null: Kit.texte(card, largeur - 24, y + 54, "fin " + G.season_label(person.contractEnd), Charte.IVOIRE_2, 200, 16, HORIZONTAL_ALIGNMENT_RIGHT)
 		var staff_id := str(person.get("id", ""))
 		var target := {"kind": "staff", "id": staff_id}
-		_reading_area(app, card, Rect2(16, y + 4, 56, 58), target, "ClubStaffPortrait_" + staff_id.validate_node_name(), str(person.get("name", "")))
+		_reading_area(app, card, Rect2(20, y + 4, 56, 58), target, "ClubStaffPortrait_" + staff_id.validate_node_name(), str(person.get("name", "")))
 		_reading_area(app, card, Rect2(80, y + 34, largeur - 300, 28), target, "ClubStaffName_" + staff_id.validate_node_name(), str(person.get("name", "")))
 	if people.is_empty():
 		Kit.texte(card, 24, 100, "Annuaire indisponible pour cette carrière.", Charte.IVOIRE, largeur - 48, 19).name = "ClubStaffNone"

@@ -426,7 +426,7 @@ static func _duos(app: Control, racine: Control, panneau: Control, data: Diction
 static func _progression(app: Control, panneau: Control, data: Dictionary, y: float) -> void:
 	D.line(panneau, Vector2(16, y), Vector2(GAUCHE - 16, y), Charte.FILET)
 	_titre(panneau, y + 12, "Progression des duos", "rating")
-	ecrire(panneau, GAUCHE - 20, y + 40, "8 dernières semaines", 20, Charte.IVOIRE_2, 300, HORIZONTAL_ALIGNMENT_RIGHT, 500)
+	ecrire(panneau, GAUCHE - 24, y + 40, "8 dernières semaines", 20, Charte.IVOIRE_2, 300, HORIZONTAL_ALIGNMENT_RIGHT, 500)
 	var duos: Array = data.get("assignments", [])
 	if duos.is_empty():
 		_vide(panneau, Rect2(0, y + 56, GAUCHE, 170), "Aucune courbe", "rating", "MentoratAucuneCourbe")
@@ -461,7 +461,7 @@ static func _progression(app: Control, panneau: Control, data: Dictionary, y: fl
 static func _termines(app: Control, panneau: Control, data: Dictionary, y: float) -> void:
 	D.line(panneau, Vector2(16, y), Vector2(GAUCHE - 16, y), Charte.FILET)
 	_titre(panneau, y + 12, "Duos terminés", "clock")
-	ecrire(panneau, GAUCHE - 20, y + 40, "cette saison et la précédente", 20, Charte.IVOIRE_2, 360, HORIZONTAL_ALIGNMENT_RIGHT, 500)
+	ecrire(panneau, GAUCHE - 24, y + 40, "cette saison et la précédente", 20, Charte.IVOIRE_2, 360, HORIZONTAL_ALIGNMENT_RIGHT, 500)
 	var finis: Array = data.get("termines", [])
 	var haut := HAUTEUR - HAUT_PANNEAUX - 4 - (y + 54) - 8
 	if finis.is_empty():
@@ -592,7 +592,7 @@ static func _atelier(app: Control, racine: Control, panneau: Control, data: Dict
 			_depot(app, racine, b, "mentor", id, str(m.name))
 
 	# 2. Jeunes : sans mentor d'abord, par potentiel montré.
-	ecrire(panneau, 20, 418, "2 · JEUNE", 22, Reperes.TURQUOISE, 300, HORIZONTAL_ALIGNMENT_LEFT, 700)
+	ecrire(panneau, 24, 418, "2 · JEUNE", 22, Reperes.TURQUOISE, 300, HORIZONTAL_ALIGNMENT_LEFT, 700)
 	ecrire(panneau, DROITE - 30, 418, "POTENTIEL", 20, Charte.IVOIRE_3, 200, HORIZONTAL_ALIGNMENT_RIGHT, 700)
 	var lettres := {}
 	for j: Dictionary in jeunes: lettres[str(j.id)] = _lettre_potentiel(app, _jeune(app, str(j.id), str(j.name)))
@@ -664,16 +664,16 @@ static func _pilules_qualite(parent: Control, zone: Rect2, jeune: Dictionary, co
 
 static func _qualites(app: Control, racine: Control, panneau: Control, data: Dictionary, sid: String, pid: String) -> void:
 	D.line(panneau, Vector2(16, 774), Vector2(DROITE - 16, 774), Charte.FILET)
-	ecrire(panneau, 20, 806, "3 · QUALITÉ", 22, Reperes.VERT, 180, HORIZONTAL_ALIGNMENT_LEFT, 700)
+	ecrire(panneau, 24, 806, "3 · QUALITÉ", 22, Reperes.VERT, 180, HORIZONTAL_ALIGNMENT_LEFT, 700)
 	var mentor := _entree(data.get("mentors", []), "id", sid)
 	var jeune := _entree(data.get("players", []), "id", pid)
 	if mentor.is_empty() or jeune.is_empty():
 		for i in 8:
-			D.rect(panneau, Rect2(20 + (i % 4) * 194, 826 + (i / 4) * 50, 184, 42), Color(Charte.IVOIRE, .045), 99).name = "MentoratFantome%d" % i
+			D.rect(panneau, Rect2(24 + (i % 4) * 194, 826 + (i / 4) * 50, 184, 42), Color(Charte.IVOIRE, .045), 99).name = "MentoratFantome%d" % i
 		return
 	var duo := "%s → %s" % [Kit.casse(str(mentor.name), true), Kit.casse(str(jeune.name), true)]
 	var courts := "%s → %s" % [_famille(str(mentor.name)), _famille(str(jeune.name))]
-	ecrire(panneau, DROITE - 20, 806, duo.to_upper(), 20, Charte.IVOIRE_2, 560, HORIZONTAL_ALIGNMENT_RIGHT, 700, courts.to_upper())
+	ecrire(panneau, DROITE - 24, 806, duo.to_upper(), 20, Charte.IVOIRE_2, 560, HORIZONTAL_ALIGNMENT_RIGHT, 700, courts.to_upper())
 	var refus := _refus(data, sid, pid)
 	var courant := _entree(data.get("assignments", []), "playerId", pid)
 	_pilules_qualite(panneau, Rect2(24, 822, DROITE - 48, 140), jeune, str(courant.get("focus", "")) if str(courant.get("staffId", "")) == sid else "", refus.is_empty(), "MentoratQualite_", func(cle: String): _affecter(app, data, sid, pid, cle))
@@ -686,7 +686,7 @@ static func _qualites(app: Control, racine: Control, panneau: Control, data: Dic
 		x += pastille(panneau, x, y - 6, "✕ " + Kit.casse(str(ancien.playerName), true), Reperes.ROUGE, "MentoratRompt") + 10
 	if jeune.get("planPrioritaire", false):
 		x += pastille(panneau, x, y - 6, "Plan individuel prioritaire", Reperes.ORANGE, "MentoratPlanPrioritaire") + 10
-		Kit.lien(panneau, Rect2(DROITE - 20, y - 6, 0, 34), "Voir le plan →", func(): _ouvrir_suivi(app, pid), "MentoratVoirPlan", 20, true)
+		Kit.lien(panneau, Rect2(DROITE - 24, y - 6, 0, 34), "Voir le plan →", func(): _ouvrir_suivi(app, pid), "MentoratVoirPlan", 20, true)
 
 # --- Petites fenêtres ------------------------------------------------------------------------------------------------
 

@@ -43,7 +43,7 @@ func _strip() -> void:
 	var fond := D.rect(strip, Rect2(0, 0, WIDTH, STRIP_H), Charte.PANNEAU, Charte.RAYON_PANNEAU)
 	fond.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if selected.is_empty():
-		Pastilles.poser(strip, Pastilles.pastille("Aucun jeune choisi", Charte.IVOIRE_2, "clock", "Choisis un jeune dans la liste pour décider de son avenir.", 20, "AcademyNoSelection"), 22, 34)
+		Pastilles.poser(strip, Pastilles.pastille("Aucun jeune choisi", Charte.IVOIRE_2, "clock", "Choisis un jeune dans la liste pour décider de son avenir.", 20, "AcademyNoSelection"), 24, 34)
 		return
 	var p := selected
 	var pro := _professional(p)

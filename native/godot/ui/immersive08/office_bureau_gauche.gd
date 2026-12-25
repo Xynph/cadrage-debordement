@@ -36,12 +36,12 @@ static func _messages(card: Panel, app: Control, w: float, h: float, donnees: Di
 		var urgent := a_faire.has(m)
 		var ry := y + i * pas_m
 		if i > 0: D.line(card, Vector2(16, ry), Vector2(w - 16, ry), Color(Charte.FILET, .7))
-		_ligne(card, Rect2(10, ry + 1, w - 20, pas_m - 2), open_message.bind(app, str(m.id)), "OfficeJournalMessage" + rang, expediteur + " · " + titre)
+		_ligne(card, Rect2(8, ry + 1, w - 16, pas_m - 2), open_message.bind(app, str(m.id)), "OfficeJournalMessage" + rang, expediteur + " · " + titre)
 		if urgent: D.rect(card, Rect2(10, ry + 8, 4, pas_m - 16), ROUGE, 2).name = "OfficeJournalAFaire" + rang
 		var cote := minf(46.0, pas_m - 18.0)
 		_expediteur(card, app, m, Rect2(22, ry + (pas_m - cote) / 2.0, cote, cote), teinte, service)
 		var x := 22.0 + cote + 12.0
-		var droite := w - 18.0
+		var droite := w - 24.0
 		# Lettre « XV de la journée / de la saison » : sa vignette cliquable ouvre le XV type ; le texte lui laisse sa place.
 		var vw := minf(96.0, (pas_m - 14.0) * 1.5)
 		var vignette: Button = Bas._vignette_xv(app, str(m.get("text", "")), Rect2(w - 16.0 - vw, ry + 7.0, vw, pas_m - 14.0)) if Bas != null else null
@@ -124,29 +124,29 @@ static func _actualites(card: Panel, app: Control, w: float, h: float, liste: Ar
 		var ry := y + i * pas_a
 		var titre := str(a.get("titre", ""))
 		if i > 0: D.line(card, Vector2(16, ry), Vector2(w - 16, ry), Color(Charte.FILET, .7))
-		_ligne(card, Rect2(10, ry + 1, w - 20, pas_a - 2), ouvrir_revue.bind(app), "OfficeActu%d" % (i + 1), titre)
+		_ligne(card, Rect2(8, ry + 1, w - 16, pas_a - 2), ouvrir_revue.bind(app), "OfficeActu%d" % (i + 1), titre)
 		var x := 22.0
 		var texture: Texture2D = Actus.texture(str(a.get("image", ""))) if a.has("image") else null
 		var vh := minf(pas_a - 14.0, 56.0)
 		var vw := vh * 1.55
 		# Titre entier avant tout : la vignette s'efface s'il ne tient plus sur une ligne, puis le titre passe sur deux
 		# lignes (sans sous-titre) ; jamais de titre coupé.
-		var un_avec := lw(titre, 19) <= w - 20 - x - vw - 12.0
-		var un_sans := lw(titre, 19) <= w - 20 - x
+		var un_avec := lw(titre, 19) <= w - 24 - x - vw - 12.0
+		var un_sans := lw(titre, 19) <= w - 24 - x
 		if texture != null and un_avec and _vignette_photo(card, texture, Rect2(x, ry + (pas_a - vh) / 2.0, vw, vh)): x += vw + 12.0
 		if not un_avec and not un_sans:
 			var titre_l := _t(card, x, ry + (pas_a - 2.0 * lh(19)) / 2.0 + asc(19), titre, 19, Charte.IVOIRE, 700, 0.0)
 			titre_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			titre_l.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 			titre_l.max_lines_visible = 2
-			titre_l.size = Vector2(C.px(w - 20 - x), titre_l.get_theme_font("font").get_height(titre_l.get_theme_font_size("font_size")) * 2.0)
+			titre_l.size = Vector2(C.px(w - 24 - x), titre_l.get_theme_font("font").get_height(titre_l.get_theme_font_size("font_size")) * 2.0)
 			continue
 		var b1 := ry + (pas_a - lh(19) - lh(15, 500)) / 2.0 + asc(19)
-		_t(card, x, b1, titre, 19, Charte.IVOIRE, 700, w - 20 - x)
+		_t(card, x, b1, titre, 19, Charte.IVOIRE, 700, w - 24 - x)
 		var rubrique := str(a.get("rubrique", "")).to_lower()
 		if not rubrique.is_empty(): rubrique = rubrique.left(1).to_upper() + rubrique.substr(1)
 		var sous := " · ".join([rubrique, Revue.date_courte(str(a.get("date", "")))].filter(func(t: String): return not t.is_empty()))
-		_t(card, x, b1 - asc(19) + lh(19) + asc(15, 500), sous, 15, Charte.IVOIRE_3, 500, w - 20 - x)
+		_t(card, x, b1 - asc(19) + lh(19) + asc(15, 500), sous, 15, Charte.IVOIRE_3, 500, w - 24 - x)
 
 # ---------------------------------------------------------------------------------------------------------
 # Budget
@@ -182,7 +182,7 @@ static func _budget(card: Panel, app: Control, w: float, h: float, lignes: Array
 	for i in nombre:
 		var l: Array = lignes[i]
 		var ry := y + i * pas_b
-		_ligne(card, Rect2(10, ry, w - 20, pas_b), func(): app._navigate("Finances"), "OfficeBudget%d" % (i + 1), "%s : %s" % [l[0], l[1]])
+		_ligne(card, Rect2(8, ry, w - 16, pas_b), func(): app._navigate("Finances"), "OfficeBudget%d" % (i + 1), "%s : %s" % [l[0], l[1]])
 		var base := ry + (pas_b - lh(19)) / 2.0 + asc(19)
 		var valeur_w := lw(str(l[1]), 20, 800) + 4.0
 		_t(card, w - 24, base, str(l[1]), 20, l[2], 800, valeur_w, HORIZONTAL_ALIGNMENT_RIGHT)

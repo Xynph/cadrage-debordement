@@ -48,11 +48,11 @@ static func panel(parent: Node, rectangle: Rect2, title: String = "", icon_id: S
 		if not icon_id.is_empty():
 			var symbol := C.icon(icon_id, 24, C.GOLD)
 			control.add_child(symbol)
-			place(symbol, Rect2(19,17,24,24))
-		var heading := text(control, 55 if not icon_id.is_empty() else 20, 39, title.to_upper(), 26, C.IVORY, 700, rectangle.size.x-90)
+			place(symbol, Rect2(24,17,24,24))
+		var heading := text(control, 60 if not icon_id.is_empty() else 24, 39, title.to_upper(), 26, C.IVORY, 700, rectangle.size.x-96)
 		heading.name = "CardTitle"
-		line(control, Vector2(18,56), Vector2(rectangle.size.x-18,56), Color(C.LINE,.7))
-		if not badge.is_empty(): text(control, rectangle.size.x-20, 38, badge, 18, C.MUTED, 500, 200, HORIZONTAL_ALIGNMENT_RIGHT)
+		line(control, Vector2(24,56), Vector2(rectangle.size.x-24,56), Color(C.LINE,.7))
+		if not badge.is_empty(): text(control, rectangle.size.x-24, 38, badge, 18, C.MUTED, 500, 200, HORIZONTAL_ALIGNMENT_RIGHT)
 	return control
 
 static func rect(parent: Node, rectangle: Rect2, color: Color, radius: int = 0, border: Color = Color.TRANSPARENT) -> Panel:

@@ -103,7 +103,7 @@ func _monter(joueur: String) -> void:
 	filtres = _calque(cadre, Rect2(0, 0, LARGEUR, 72))
 	liste = _calque(cadre, Rect2(0, 72, LARGEUR, 982))
 	liste.name = "YouthDevelopmentRows"
-	barre = _calque(cadre, Rect2(16, 1060, LARGEUR - 32, 92))
+	barre = _calque(cadre, Rect2(18, 1060, LARGEUR - 36, 92))
 	_dessiner_filtres()
 	_dessiner()
 
@@ -394,7 +394,7 @@ func _echelle(i: float) -> float:
 func _colonnes(montres: Array, pages: int) -> void:
 	var ids := montres.map(func(p: Dictionary): return str(p.id))
 	var tous: bool = not ids.is_empty() and ids.all(func(id: String): return etat.selection.has(id))
-	_case(liste, Rect2(24, 3, 30, 30), tous, "YouthSelectAll", func():
+	_case(liste, Rect2(22, 3, 30, 30), tous, "YouthSelectAll", func():
 		for id: String in ids:
 			if tous: etat.selection.erase(id)
 			else: etat.selection[id] = true
@@ -439,7 +439,7 @@ func _basculer(id: String) -> void:
 func _ligne(p: Dictionary, rang: int, y: float) -> void:
 	var id := str(p.id)
 	var choisi: bool = etat.selection.has(id)
-	var ligne := _calque(liste, Rect2(16, y, LARGEUR - 32, PAS_LIGNE))
+	var ligne := _calque(liste, Rect2(18, y, LARGEUR - 36, PAS_LIGNE))
 	ligne.name = "YouthRow_" + id.validate_node_name()
 	ligne.set_meta("player_id", id)
 	load("res://ui/survol_ligne.gd").rayer_ligne(ligne, rang)

@@ -71,7 +71,7 @@ func _hero() -> void:
 	app.heading = D.text(hero, 24, 86, "CENTRE DE FORMATION", 62, C.IVORY, 800, 1000)
 	app.heading.add_theme_font_override("font", C.Charte.TITRE_FICHE)
 	var ouvert: bool = data.get("available", false)
-	var etat := Reperes.pastille(hero, 28, 134, _pathway_status(), Reperes.ORANGE if ouvert else Reperes.BLEU, "lock" if ouvert else "calendar", "CentreEtat")
+	var etat := Reperes.pastille(hero, 24, 134, _pathway_status(), Reperes.ORANGE if ouvert else Reperes.BLEU, "lock" if ouvert else "calendar", "CentreEtat")
 	D.text(hero, 28 + etat.size.x / C.density + 18, 134, G.club_name(app.model.club), 22, C.MUTED, 500, 700, HORIZONTAL_ALIGNMENT_LEFT, true)
 	var retour := D.button(hero, Rect2(1830, 52, 398, 56), "Revenir à la formation", func(): app._navigate("Formation"), false, "arrow", false, ACCENT, "CentreBackFormation")
 	retour.add_theme_font_override("font", C.BOLD)

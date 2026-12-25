@@ -282,7 +282,7 @@ static func _jauge(canvas: Control, zone: Rect2, id: String, titre: String, vale
 	chiffre.name = id + "Value"
 	chiffre.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	D.bar(panneau, Rect2(24, 52, largeur - 48, 12), clampf(part, 0.0, 1.0) * 100.0, couleur)
-	if repere > 0.0: D.rect(panneau, Rect2(20 + (largeur - 40) * clampf(repere, 0.0, 1.0) - 2, 47, 4, 22), Charte.IVOIRE, 2)
+	if repere > 0.0: D.rect(panneau, Rect2(24 + (largeur - 48) * clampf(repere, 0.0, 1.0) - 2, 47, 4, 22), Charte.IVOIRE, 2)
 	var legende := D.text(panneau, 24, 90, detail, 17, Charte.IVOIRE_2, 600, largeur - 40)
 	legende.name = id + "Detail"
 	legende.mouse_filter = Control.MOUSE_FILTER_IGNORE

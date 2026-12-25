@@ -876,7 +876,7 @@ static func _suite(ctx: Dictionary, zone: Rect2) -> void:
 	var p := V.panneau(ctx.racine, zone, "Construire la suite", "calendar", "MobiliteSuite")
 	var ct := str(carnet.size())
 	var cw := R.largeur(ct, 20, 800) + 58.0
-	var compte := D.rect(p, Rect2(zone.size.x - cw - 20, 14, cw, 36), Color(Charte.INTENSIF, .16), Charte.RAYON_PILULE)
+	var compte := D.rect(p, Rect2(zone.size.x - cw - 24, 14, cw, 36), Color(Charte.INTENSIF, .16), Charte.RAYON_PILULE)
 	compte.name = "MobiliteCarnetCompte"
 	V.icone(compte, Rect2(14, 8, 20, 20), "folder", Charte.INTENSIF)
 	V.chiffre(compte, 40, 27, ct, 20, Charte.INTENSIF, cw - 40)
@@ -915,7 +915,7 @@ static func _suite(ctx: Dictionary, zone: Rect2) -> void:
 		R.cliquable(fz, func(): app._navigate("Recrutement"), "ManagerCareerFragiles" + G.n(annee.get("year")), "Postes fragiles %d" % fragiles)
 		y += 48.0
 	D.line(p, Vector2(24, y + 6), Vector2(zone.size.x - 24, y + 6), Charte.FILET)
-	_profil(ctx, p, Rect2(20, y + 12, lw, 62))
+	_profil(ctx, p, Rect2(24, y + 12, lw, 62))
 
 ## Un profil du carnet (le premier suivi, sinon le premier) : nom (fiche), poste, note du dernier rapport, Suivre.
 static func _profil(ctx: Dictionary, parent: Control, zone: Rect2) -> void:

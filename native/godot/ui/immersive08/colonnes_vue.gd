@@ -203,7 +203,7 @@ static func ouvrir(page: Control, entrees: Array, occupe: float, basculer: Calla
 	var largeur := 900.0
 	var hauteur := 96.0 + rangs * (haut_tuile + 10) + 28 + haut_tuile + 24
 	var fond := Fenetre.ouvrir(page, NOM_FENETRE, "Colonnes", "", largeur, hauteur)
-	var large_tuile := (largeur - 56.0 - 10.0 * (par_rang - 1)) / par_rang
+	var large_tuile := (largeur - 48.0 - 10.0 * (par_rang - 1)) / par_rang
 	for i in entrees.size():
 		var e: Dictionary = entrees[i]
 		var coche: bool = e.coche
@@ -234,7 +234,7 @@ static func ouvrir(page: Control, entrees: Array, occupe: float, basculer: Calla
 		var cle := str(e.cle)
 		tuile.pressed.connect(func(): basculer.call_deferred(cle))
 		fond.add_child(tuile)
-		D.place(tuile, Rect2(28 + (i % par_rang) * (large_tuile + 10), 82 + floori(i / float(par_rang)) * (haut_tuile + 10), large_tuile, haut_tuile))
+		D.place(tuile, Rect2(24 + (i % par_rang) * (large_tuile + 10), 82 + floori(i / float(par_rang)) * (haut_tuile + 10), large_tuile, haut_tuile))
 	var y := 82.0 + rangs * (haut_tuile + 10) + 6
 	D.rect(fond, Rect2(24, y, largeur - 48, 8), Charte.PANNEAU_3, Charte.RAYON_PILULE).name = "ColonnesJauge"
 	D.rect(fond, Rect2(24, y, (largeur - 48) * clampf(occupe, 0.0, 1.0), 8), Charte.DORE, Charte.RAYON_PILULE).name = "ColonnesJaugeRemplie"

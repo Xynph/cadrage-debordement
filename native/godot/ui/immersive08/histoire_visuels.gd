@@ -456,7 +456,7 @@ static func frise(app: Control, page: Control, saisons: Array, years: Array) -> 
 		carte.add_child(fantome)
 		D.place(fantome, Rect2(20 + v * pas, 62, pas, 322))
 		ecrire(fantome, 0, 214, "—", 44, Color(Charte.IVOIRE, .22), 800, pas, HORIZONTAL_ALIGNMENT_CENTER)
-	var ruban := D.rect(carte, Rect2(24, 392, LARGEUR - 48, 66), Color(OR, .09), 16)
+	var ruban := D.rect(carte, Rect2(20, 392, LARGEUR - 40, 66), Color(OR, .09), 16)
 	ruban.name = "ClubHistoryRibbon"
 	ruban.mouse_filter = Control.MOUSE_FILTER_PASS
 	var peindre := func():
@@ -497,7 +497,7 @@ static func frise(app: Control, page: Control, saisons: Array, years: Array) -> 
 		if saison.get("rang") != null: ratio = clampf((float(saison.rang) - 1.0) / (plus_grand - 1.0), 0.0, 1.0)
 		courbe.points.append([(i + vides + .5) * pas * C.density, ratio, _couleur_rang(saison), bool(saison.get("enCours", false))])
 	carte.add_child(courbe)
-	D.place(courbe, Rect2(24, 140, LARGEUR - 48, 80))
+	D.place(courbe, Rect2(20, 140, LARGEUR - 40, 80))
 	if comparer != null:
 		comparer.button_pressed = etat.compare
 		comparer.toggled.connect(func(actif: bool):
