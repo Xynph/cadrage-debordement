@@ -46,7 +46,8 @@ function factory(){
   vendeur:Object.freeze({ouverture:.9,ecart:6,arrondi:1000}),
  });
  // FNV-1a 32 bits, comme seedHash (dist/rugby.js).
- function hash(text){let h=2166136261;for(const ch of String(text)){h^=ch.charCodeAt(0);h=Math.imul(h,16777619);}return h>>>0;}
+ // Un caractère hors du plan de base (paire de substitution) compte une fois, par sa première moitié, comme l'itération d'une chaîne.
+ function hash(text){const s=String(text);let h=2166136261;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);h^=c;h=Math.imul(h,16777619);if(c>=0xD800&&c<=0xDBFF&&i+1<s.length){const d=s.charCodeAt(i+1);if(d>=0xDC00&&d<=0xDFFF)i++;}}return h>>>0;}
  const entier=x=>Number.isSafeInteger(x);
  const arrondiHaut=(x,pas)=>Math.ceil(x/pas)*pas;
  // Montants des trois clauses pour une valeur de joueur.
@@ -121,8 +122,11 @@ function factory(){
  // Copie profonde : transferValue (ensureDevelopment) écrit le développement, et roleNote (ensureSkills) les qualités, d'un joueur qui n'en a pas. Avec les deux déjà posés,
  // il ne modifie rien : lecture directe, sans cloner le joueur (des milliers d'appels par liste « Entre clubs »).
  const valeur=p=>typeof transferValue==='function'?transferValue(p&&typeof p==='object'&&p.dev&&p.skills?p:JSON.parse(JSON.stringify(p))):0;
- // Pays du club joué (registre du monde) ; hors carrière Monde, la France.
+ // Pays du club joué (registre du monde) ; hors carrière Monde, la France. Lu une fois par passe de lecture (recrueMemoAvec).
  function paysClub(s=vm()){
+  return s&&s===vm()&&typeof recrueMemoValeur==='function'?recrueMemoValeur('clauses:pays',()=>paysLu(s)):paysLu(s);
+ }
+ function paysLu(s){
   if(!s)return null;
   try{
    if(typeof CDWorldCareer!=='undefined'&&typeof CDWorldCareer.active==='function'&&CDWorldCareer.active(s)){
@@ -151,6 +155,8 @@ function factory(){
    primeBornes:{min:base,max:base+crans(demande,semainesOffre(),3).at(-1),pas:REGLES.prime.arrondi},
    ...(depart?{clauseDepart:true}:{}),...(interdite?{clauseInterdite:true}:{clauseBornes:bornesClause(v)})};
  }
+ // Partie « clause » de offre() pour une recrue d'un autre club (nego-donnant.cjs) : la prime et ses crans ne s'y négocient pas.
+ function offreClause(p){const v=valeur(p);return {clauses:niveaux(v),...(clauseInterdite(p)?{clauseInterdite:true}:{})};}
  // Clause à montant libre d'une charge (clé clauseMontant) : contrôlée, ou erreur claire.
  // `convenue` : clause déjà acceptée par l'agent (signature après accord, comme primeConvenue) : gardée telle quelle même
  // si la valeur du joueur a bougé depuis ; sa remise est celle du montant ramené dans les bornes du moment.
@@ -247,6 +253,7 @@ function factory(){
  }
  function installHooks(){
   globalThis.clausesOffre=(p,kind)=>offre(p,kind);
+  globalThis.clausesOffreClause=p=>offreClause(p);
   globalThis.clausesPreparer=(p,kind,payload,primeConvenue,clauseConvenue)=>preparer(p,kind,payload,primeConvenue,clauseConvenue);
   globalThis.clausesFin=()=>fin();
   globalThis.clausesPoser=(p,extras)=>poser(p,extras);

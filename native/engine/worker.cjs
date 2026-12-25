@@ -236,12 +236,14 @@ function createBridge(options={}){
   });
  }catch(e){if(lockFd!==undefined)fs.closeSync(lockFd);throw Error(e.code==='EEXIST'?'Le jeu est déjà ouvert sur cet ordinateur. Ferme l’autre fenêtre, puis relance-le.':'Ta sauvegarde est inaccessible pour le moment. Ferme les autres fenêtres du jeu, puis relance-le.');}
  let closed=false,store={},seed=(options.seed??Math.floor(Math.random()*0xffffffff))>>>0,clock=options.now??Date.now();
- let flushBeforeClose=()=>{};
+ let flushBeforeClose=()=>{},libererTextes=()=>{};
  const close=()=>{
   if(closed)return;
   // Écriture différée (voir plus bas) : la dernière décision en attente est écrite avant de rendre le verrou.
   try{flushBeforeClose();}catch{}
   closed=true;
+  // Textes de la dernière sauvegarde (plusieurs dizaines de Mo) : inutiles une fois la carrière fermée.
+  try{libererTextes();}catch{}
   try{exclusive(()=>{
    const current=fs.lstatSync(lock,{bigint:true});
    if(current.isSymbolicLink()||current.dev!==identity.dev||current.ino!==identity.ino||fs.readFileSync(lock,'utf8')!==ownership)throw Error('Le verrou de profil n’appartient plus à ce processus.');
@@ -367,6 +369,7 @@ function createBridge(options={}){
   // Lecture ou bascule immédiate de l'état (aucune boucle, aucun calcul) : sans minuterie de garde. Sa mise en place (un
   // fil par appel) coûtait ~0,1 à 1 ms à chaque appel, soit plusieurs ms par réponse.
   const peek=source=>vm.runInContext(source,ctx);
+  libererTextes=()=>peek('nativeSaveSections=null;nativeSectionsFresh=false;nativeSafeTreeCache.clear()');
   // Lecture sans tirage du flux unique : graine des flux séparés des championnats suivis de loin.
   ctx.nativeRandomPeek=lireGraine;
   ctx.nativeRandomPreview=calculate=>{const before=lireGraine();try{return calculate();}finally{poserGraine(before);}};
@@ -458,7 +461,7 @@ function createBridge(options={}){
      /* Clubs : texte assemblé club par club (identique à JSON.stringify d'un tableau sans toJSON), gardé pour la
         projection (state-versions.cjs, clubs~others) qui n'a alors plus à resérialiser les autres clubs. */
      const v=state[key];
-     if(key==='clubs'&&Array.isArray(v)&&Object.getPrototypeOf(v)===Array.prototype&&typeof v.toJSON!=='function'){clubs=new Array(v.length);for(let i=0;i<v.length;i++)clubs[i]=JSON.stringify(v[i])??'null';text='['+clubs.join(',')+']';}
+     if(key==='clubs'&&Array.isArray(v)&&typeof v.toJSON!=='function'){clubs=new Array(v.length);for(let i=0;i<v.length;i++)clubs[i]=JSON.stringify(v[i])??'null';text='['+clubs.join(',')+']';}
      else text=JSON.stringify(v);
      if(text===undefined)continue;texts.set(key,text);parts.push(JSON.stringify(key)+':'+text);}
     const whole='{'+parts.join(',')+'}';

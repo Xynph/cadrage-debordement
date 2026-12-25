@@ -101,10 +101,12 @@ if(old.history.some(h=>h.season===season&&h.week===week&&(h.club===undefined||h.
 const known=legacy?null:facts(s,slot);
 return bank.pick({season,week,history:old.history,context:{...(known?{allow:q=>allowed(known,q)}:{}),themes:[...new Set([...priorityThemes,...chooseThemes(s)])],...(subjects&&typeof subjects==='object'?{subjects}:{})},count:Number.isInteger(count)&&count>=2&&count<=4?count:2+((week+season)%3),seed:s.club,region:bank.regionFor(s),seasonWeeks:s.franceMode?.version===1?34:29});
 }
+// Clés que la conférence modifie : seules elles sont copiées pour le retour arrière (et non les 25 Mo de la carrière).
+const ROLLBACK_KEYS=['pressConference','pressRelations','pressPeople','morale','trust'];
 function apply(s,selected,priorityThemes=[],count,extra){
 const slot=extra&&extra.slot==='apres'?'apres':null;
 if(!s||s.live&&!(slot&&afterMatch(s))||!Array.isArray(selected)||selected.length<2||selected.length>4)throw Error('Conférence invalide');
-validate(s);const original=JSON.stringify(s),questions=prepare(s,priorityThemes,count,slot,extra&&extra.subjects||null);
+validate(s);const original=JSON.stringify(Object.fromEntries(ROLLBACK_KEYS.filter(k=>Object.prototype.hasOwnProperty.call(s,k)).map(k=>[k,s[k]]))),questions=prepare(s,priorityThemes,count,slot,extra&&extra.subjects||null);
 if(!questions||questions.length!==selected.length)throw Error('Conférence déjà réalisée');
 for(let i=0;i<questions.length;i++)if(!questions[i].answers.some(a=>a.id===selected[i]))throw Error('Réponse invalide');
 try {
@@ -126,7 +128,7 @@ s.pressConference={version:1,history:questions.reduce((hist,q,i)=>{const next=ba
 s.pressRelations=state;s.morale=Math.max(0,Math.min(100,(s.morale??50)+moraleDelta));s.trust=Math.max(0,Math.min(100,(s.trust??50)+Math.max(-4,Math.min(1,trustDelta))));/* 22/11/2026 : les mots pèsent peu sur la confiance du conseil (+1 au plus, −4 au plus par conférence), ce sont les bilans qui la font. */
 validate(s);if(typeof save==='function')save();if(typeof lastSaveError!=='undefined'&&lastSaveError)throw Error('Échec sauvegarde');
 if(typeof render==='function')render();return true;
-}catch(error){const old=JSON.parse(original);for(const k of ['pressConference','pressRelations','pressPeople','morale','trust']){if(Object.prototype.hasOwnProperty.call(old,k))s[k]=old[k];else delete s[k];}throw error;}
+}catch(error){const old=JSON.parse(original);for(const k of ROLLBACK_KEYS){if(Object.prototype.hasOwnProperty.call(old,k))s[k]=old[k];else delete s[k];}throw error;}
 }
 function view(){const s=current();if(!s||!root.managerOffice)return '';if(!pending||pending.season!==s.season||pending.week!==s.round||pending.club!==s.club){pending={season:s.season,week:s.round,club:s.club,questions:prepare(s)};answers=[];}
 const qs=pending.questions;if(!qs)return '<section class="card"><h3>Conférence interactive</h3><p>Conférence déjà tenue cette semaine ou rencontre en cours.</p></section>';

@@ -55,6 +55,15 @@ function factory(){
  const graine=s=>Number.isInteger(s?.careerVariation?.seed)?s.careerVariation.seed:0;
  // Tirage dans [-n, n] pour une clé de la journée.
  const tirage=(cle,n)=>hache(cle)%(2*n+1)-n;
+ // Tirages de la journée (demande, seuil) gardés par joueur : fonctions pures de la clé ; refaits quand la graine ou la semaine change.
+ const tirages=Object.create(null);
+ function tirageJour(id,s,quoi,n){
+  const jour=graine(s)+':'+s.season+':'+semaine(s)+':agent:'+quoi+':';
+  const m=tiragesDuJour(jour,quoi);
+  let h=m.get(id);if(h===undefined){if(m.size>=8000)m.clear();m.set(id,h=hache(jour+id));}
+  return h%(2*n+1)-n;
+ }
+ function tiragesDuJour(jour,quoi){let e=tirages[quoi];if(!e||e.jour!==jour)tirages[quoi]=e={jour,ids:new Map()};return e.ids;}
  // Cran 0..4 d'une relation (Froide, Distante, Neutre, Bonne, Proche).
  function cran(r){const v=Number(r)||0;return v<=CRANS[0]?0:v<=CRANS[1]?1:v<CRANS[2]?2:v<CRANS[3]?3:4;}
  const effet=r=>EFFETS[cran(r)];
@@ -137,8 +146,8 @@ function factory(){
   if(h<2&&hache(cleJour(id,s,'humeur:'+n))%3===0)h++;
   return HUMEURS[h];
  }
- const ecartDemande=(id,s=vm())=>(TONS[ton(id,s)]?.ecart||0)+effet(relation(id,s)).demande+CARACTERES[caractere(id,s)].demande+tirage(cleJour(id,s,'demande'),BRUIT_DEMANDE);
- const ecartSeuil=(id,s=vm())=>effet(relation(id,s)).seuil+CARACTERES[caractere(id,s)].seuil+tirage(cleJour(id,s,'seuil'),BRUIT_SEUIL);
+ const ecartDemande=(id,s=vm())=>(TONS[ton(id,s)]?.ecart||0)+effet(relation(id,s)).demande+CARACTERES[caractere(id,s)].demande+tirageJour(id,s,'demande',BRUIT_DEMANDE);
+ const ecartSeuil=(id,s=vm())=>effet(relation(id,s)).seuil+CARACTERES[caractere(id,s)].seuil+tirageJour(id,s,'seuil',BRUIT_SEUIL);
  // Pistes du marché (joueurs libres, avec un agent) : les joueurs d'autres clubs (marché entre clubs) ne sont pas touchés.
  let pistes={cle:null,n:-1,ids:new Set()};
  function surMarche(id,s=vm()){
