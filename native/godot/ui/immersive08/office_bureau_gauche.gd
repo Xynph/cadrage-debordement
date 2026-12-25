@@ -39,8 +39,8 @@ static func _messages(card: Panel, app: Control, w: float, h: float, donnees: Di
 		_ligne(card, Rect2(8, ry + 1, w - 16, pas_m - 2), open_message.bind(app, str(m.id)), "OfficeJournalMessage" + rang, expediteur + " · " + titre)
 		if urgent: D.rect(card, Rect2(10, ry + 8, 4, pas_m - 16), ROUGE, 2).name = "OfficeJournalAFaire" + rang
 		var cote := minf(46.0, pas_m - 18.0)
-		_expediteur(card, app, m, Rect2(22, ry + (pas_m - cote) / 2.0, cote, cote), teinte, service)
-		var x := 22.0 + cote + 12.0
+		_expediteur(card, app, m, Rect2(24, ry + (pas_m - cote) / 2.0, cote, cote), teinte, service)
+		var x := 24.0 + cote + 12.0
 		var droite := w - 24.0
 		# Lettre « XV de la journée / de la saison » : sa vignette cliquable ouvre le XV type ; le texte lui laisse sa place.
 		var vw := minf(96.0, (pas_m - 14.0) * 1.5)
@@ -116,7 +116,7 @@ static func ouvrir_revue(app: Control) -> void:
 static func _actualites(card: Panel, app: Control, w: float, h: float, liste: Array) -> void:
 	var y := tete_h()
 	var pas_a := pas_actu()
-	var largeur_titre := w - 42.0
+	var largeur_titre := w - 48.0
 	var lisibles: Array = liste.filter(func(a: Dictionary): return lignes_titre(str(a.get("titre", "")), 19, largeur_titre) <= 2)
 	var nombre := mini(lisibles.size(), int((h - y - 4.0) / pas_a))
 	for i in nombre:
@@ -125,7 +125,7 @@ static func _actualites(card: Panel, app: Control, w: float, h: float, liste: Ar
 		var titre := str(a.get("titre", ""))
 		if i > 0: D.line(card, Vector2(16, ry), Vector2(w - 16, ry), Color(Charte.FILET, .7))
 		_ligne(card, Rect2(8, ry + 1, w - 16, pas_a - 2), ouvrir_revue.bind(app), "OfficeActu%d" % (i + 1), titre)
-		var x := 22.0
+		var x := 24.0
 		var texture: Texture2D = Actus.texture(str(a.get("image", ""))) if a.has("image") else null
 		var vh := minf(pas_a - 14.0, 56.0)
 		var vw := vh * 1.55

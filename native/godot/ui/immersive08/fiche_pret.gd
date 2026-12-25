@@ -73,7 +73,7 @@ static func performances(page: Control, app: Control, player: Dictionary, top: f
 	var l := _pret(player)
 	if l.is_empty(): return
 	var chez := D.panel(page, Rect2(0, top, 1670, 200), "CHEZ " + str(player.get("club", "")).to_upper(), "trophy", "", "PlayerPretChez")
-	var tuile := (1630.0 - 12.0) / 2.0
+	var tuile := (1622.0 - 12.0) / 2.0
 	R.tuile(chez, Rect2(24, 76, tuile, 76), str(int(l.get("matchs", 0))), "matchs", Color("4da3ff"), "PretsMatchs", 36)
 	R.tuile(chez, Rect2(32 + tuile, 76, tuile, 76), str(int(l.get("minutes", 0))), "minutes", R.ORANGE if Prets._peu_joue(l) else Color("3fcf7e"), "PretsMinutes", 36)
 	_notes(chez, l, 24, 162, 30)
@@ -83,9 +83,9 @@ static func performances(page: Control, app: Control, player: Dictionary, top: f
 		var valeur: Variant = player.get(cle[0])
 		if (valeur is int or valeur is float) and (int(valeur) > 0 or cle[0] in ["matches", "starts"]): tuiles.append([G.n(int(valeur)), cle[1], Charte.IVOIRE])
 	var saison := D.panel(page, Rect2(0, top + 216, 1670, 250), "SA SAISON", "calendar", "", "PlayerPretSaison")
-	var largeur := (1630.0 - 36.0) / 4.0
+	var largeur := (1622.0 - 36.0) / 4.0
 	for i in tuiles.size():
-		R.tuile(saison, Rect2(20 + (i % 4) * (largeur + 12.0), 76 + (i / 4) * 92.0, largeur, 80), str(tuiles[i][0]), str(tuiles[i][1]), tuiles[i][2], "PretsSaison%d" % i, 34)
+		R.tuile(saison, Rect2(24 + (i % 4) * (largeur + 12.0), 76 + (i / 4) * 92.0, largeur, 80), str(tuiles[i][0]), str(tuiles[i][1]), tuiles[i][2], "PretsSaison%d" % i, 34)
 
 ## Contrat : salaire, échéance, et les termes du prêt (part payée, temps promis, clause de rappel, départ).
 static func contrat(page: Control, app: Control, player: Dictionary, top: float) -> void:

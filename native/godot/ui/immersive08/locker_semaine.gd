@@ -677,15 +677,15 @@ static func _vie(app: Control, racine: Control, data: Dictionary) -> void:
 		bloc.name = "LockerMoodPart%d" % k
 		D.text(bloc, (largeur - 2) / 2, 25, str(comptes[k]), 22, Charte.PANNEAU, 800, largeur - 2, HORIZONTAL_ALIGNMENT_CENTER)
 		x += largeur
-	var lx := 20.0
+	var lx := 24.0
 	for h: Array in HUMEURS:
 		D.rect(carte, Rect2(lx, 118, 14, 14), h[2], Charte.RAYON_PILULE)
 		D.text(carte, lx + 20, 132, str(h[1]), 18, C.MUTED, 700, 110)
 		lx += 20 + _largeur(str(h[1]), 18) + 20
 	var icone := C.icon("flag", 24, Charte.OR)
 	carte.add_child(icone)
-	D.place(icone, Rect2(19, 158, 24, 24))
-	D.text(carte, 55, 180, "À FAIRE AU VESTIAIRE", 26, C.IVORY, 700, 600)
+	D.place(icone, Rect2(24, 158, 24, 24))
+	D.text(carte, 60, 180, "À FAIRE AU VESTIAIRE", 26, C.IVORY, 700, 600)
 	_a_faire(app, carte, data, 194.0)
 
 static func _a_faire(app: Control, carte: Panel, data: Dictionary, y0: float) -> void:
