@@ -69,7 +69,7 @@ if [[ "${CD_EL_CAPTURES:-false}" == "true" ]]; then
   # « toutes » = vraiment toutes, sauf match-rendu (57 min sous llvmpipe : à demander à part).
   [[ "$quoi" == *" toutes "* ]] && quoi=" intro finitions fiche-club feuille-espoir reception reception-medicale presse meteo pilotage equipe vestiaire banque-images avis-staff prolongations-staff investissements sante proprietaire regles-financieres dilemmes comparateur creation centre derby audio "
   for q in $quoi; do
-    case "$q" in intro|finitions|fiche-club|feuille-espoir|match-rendu|comparateur|audio|reception|reception-medicale|creation|derby|avis-staff|meteo|presse|banque-images|prolongations-staff|investissements|sante|proprietaire|regles-financieres|equipe|pilotage|vestiaire|dilemmes|centre|centres|mobilite|retour-club|menu-selection|groupe-selection|direct-seul|renvoi|frise-selections|plancher-pot|strategie-finances|mots-finances|filet|precedemment|coque|sauvegardes) ;;
+    case "$q" in intro|finitions|fiche-club|feuille-espoir|match-rendu|comparateur|audio|reception|reception-medicale|creation|derby|avis-staff|meteo|presse|banque-images|prolongations-staff|investissements|sante|proprietaire|regles-financieres|equipe|pilotage|vestiaire|dilemmes|centre|centres|mobilite|retour-club|menu-selection|groupe-selection|direct-seul|direct-fin|renvoi|frise-selections|plancher-pot|strategie-finances|mots-finances|precedemment|filet|coque|sauvegardes) ;;
       *) echo "Capture inconnue : $q" >> "$out/echecs.txt"; echo "- ECHEC : capture inconnue $q" >> "$out/resume.md"; failed=1 ;; esac
   done
   veut() { [[ "$quoi" == *" $1 "* ]]; }
@@ -109,6 +109,13 @@ if [[ "${CD_EL_CAPTURES:-false}" == "true" ]]; then
     mkdir -p "$cap/precedemment"
     phase "captures Précédemment (ligne du Bureau ; 720p, 1080p, 1440p)" captures-precedemment.log \
       env CD_PREC_CAPTURES="$cap/precedemment" node tests/godot-precedemment.cjs
+  fi
+  if veut direct-fin; then
+    mkdir -p "$cap/direct-fin/amical" "$cap/direct-fin/championnat"
+    phase "captures direct d'un amical jusqu'à la fin (dernier fait, colonne de droite ; 720p, 1080p, 1440p)" captures-direct-amical.log \
+      env CD_HARNAIS_COURRIER_LU=1 CD_HARNAIS_FEUILLE_HISTORIQUE=1 CD_AMICAUX_DIRECT_GRAPHICS=1 CD_AMICAUX_DIRECT_FIN=1 CD_AMICAUX_DIRECT_CAPTURES="$cap/direct-fin/amical" node tests/godot-amicaux-direct.cjs
+    phase "captures direct de championnat en fin de match (720p, 1080p, 1440p)" captures-direct-championnat.log \
+      env CD_HARNAIS_COURRIER_LU=1 CD_HARNAIS_FEUILLE_HISTORIQUE=1 CD_PLANCHE_MINUTE=77 CD_PLANCHE_JEU=1280x720 CD_PLANCHE_TAILLES=1280x720,1920x1080,2560x1440 CD_PLANCHE_DIRECT_2D="$cap/direct-fin/championnat" node tests/godot-planche-direct-2d.cjs
   fi
   if veut coque; then
     mkdir -p "$cap/coque"

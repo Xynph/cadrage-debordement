@@ -5,6 +5,8 @@ extends SceneTree
 # CD_AMICAUX_DIRECT_CAPTURES=<dossier> (et un rendu graphique) : captures.
 const Flow = preload("helpers/contextual_flow.gd")
 const MainMoteur = preload("res://main_moteur.gd")
+## Colonne de droite du direct (tests/helpers/direct_colonne.gd).
+const Colonne = preload("helpers/direct_colonne.gd")
 var app: Control
 var failures: Array[String] = []
 var checks := 0
@@ -232,7 +234,7 @@ func apres_match(cle: String, numero: int) -> void:
 	await capture("amical-bureau-" + cle)
 
 func run() -> void:
-	create_timer(1050.0).timeout.connect(func():
+	create_timer(2000.0 if OS.get_environment("CD_AMICAUX_DIRECT_FIN") == "1" else 1050.0).timeout.connect(func():
 		check(false, "Blocage : test non terminé en 1050 s")
 		finish())
 	root.size = Vector2i(1920, 1080)
@@ -278,8 +280,12 @@ func run() -> void:
 	while noeud("MatchBetweenMore") == null and Time.get_ticks_msec() < limite:
 		if not app.waiting and causerie() is Dictionary: await passer_causerie()
 		await settle(10)
+	if OS.get_environment("CD_AMICAUX_DIRECT_FIN") == "1":
+		await direct_entier()
+		return finish()
 	await create_timer(3.0).timeout
 	sans_championnat(app.contextual_director.view, "direct")
+	if noeud("MatchBetweenStandingsColumn") != null: colonne_entiere("direct", root.size)
 	await capture("amical-direct-moi")
 	var plus := noeud("MatchBetweenMore") as MenuButton
 	check(plus != null, "moi : menu Plus du direct")
@@ -354,3 +360,42 @@ func run() -> void:
 	await wait_idle()
 	check(bool(amicaux()[2].get("played", false)) and not app.model.get("live") is Dictionary, "3e : « Jour suivant » l'a laissé au staff")
 	finish()
+
+func colonne_entiere(moment: String, taille: Vector2i) -> void:
+	var between: Control = app.contextual_director.view.regie.between
+	var defauts := Colonne.defauts(between, taille)
+	check(defauts.is_empty(), "moi : colonne de droite du direct, %s, %s (%s)" % [moment, str(taille), str(defauts)])
+
+## Le direct de l'amical jusqu'à la fin du match, relevé à la 4e minute, après la pause, en fin de match et au coup de sifflet final.
+func direct_entier() -> void:
+	root.size = Vector2i(1280, 720)
+	for minute: int in [4, 44, 78, 200]:
+		var limite := Time.get_ticks_msec() + 600000
+		while Time.get_ticks_msec() < limite:
+			var live: Variant = app.model.get("live")
+			if not live is Dictionary: return
+			if noeud("MatchBetweenStandingsColumn") != null and (int(live.get("minute", 0)) >= minute or bool(live.get("finished", false))): break
+			var reprendre := noeud("MatchBetweenStopResume") as Button
+			if app.waiting: pass
+			elif causerie() is Dictionary: await passer_causerie()
+			elif reprendre != null and not reprendre.disabled: reprendre.pressed.emit()
+			elif noeud("MatchBetweenStandingsColumn") != null and bool(live.get("paused", false)) and not bool(live.get("finished", false)): await basculer_pause(false)
+			await settle(4)
+		if noeud("MatchBetweenStandingsColumn") == null: return check(false, "moi : écran 2D du direct à la %de minute" % minute)
+		var fini := bool(app.model.live.get("finished", false))
+		if not fini and not bool(app.model.live.get("paused", false)): await basculer_pause(true)
+		for taille: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(2560, 1440)]:
+			root.size = taille
+			if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(taille)
+			await settle(40)
+			if noeud("MatchBetweenStandingsColumn") == null: break
+			colonne_entiere("fin du match" if fini else "%de minute" % minute, taille)
+			await capture("amical-direct-%s-%d" % ["fin" if fini else str(minute), taille.y])
+		root.size = Vector2i(1280, 720)
+		if fini: return
+
+## Pause ou reprise ; un arrêt de jeu ou la sirène peut l'avoir devancée dans la même image : la boucle relit alors l'état.
+func basculer_pause(arret: bool) -> void:
+	app._command("pause", {"paused": arret})
+	await wait_idle()
+	await settle(4)
