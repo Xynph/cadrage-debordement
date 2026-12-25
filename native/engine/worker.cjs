@@ -236,12 +236,14 @@ function createBridge(options={}){
   });
  }catch(e){if(lockFd!==undefined)fs.closeSync(lockFd);throw Error(e.code==='EEXIST'?'Le jeu est déjà ouvert sur cet ordinateur. Ferme l’autre fenêtre, puis relance-le.':'Ta sauvegarde est inaccessible pour le moment. Ferme les autres fenêtres du jeu, puis relance-le.');}
  let closed=false,store={},seed=(options.seed??Math.floor(Math.random()*0xffffffff))>>>0,clock=options.now??Date.now();
- let flushBeforeClose=()=>{};
+ let flushBeforeClose=()=>{},libererTextes=()=>{};
  const close=()=>{
   if(closed)return;
   // Écriture différée (voir plus bas) : la dernière décision en attente est écrite avant de rendre le verrou.
   try{flushBeforeClose();}catch{}
   closed=true;
+  // Textes de la dernière sauvegarde (plusieurs dizaines de Mo) : inutiles une fois la carrière fermée.
+  try{libererTextes();}catch{}
   try{exclusive(()=>{
    const current=fs.lstatSync(lock,{bigint:true});
    if(current.isSymbolicLink()||current.dev!==identity.dev||current.ino!==identity.ino||fs.readFileSync(lock,'utf8')!==ownership)throw Error('Le verrou de profil n’appartient plus à ce processus.');
@@ -367,6 +369,7 @@ function createBridge(options={}){
   // Lecture ou bascule immédiate de l'état (aucune boucle, aucun calcul) : sans minuterie de garde. Sa mise en place (un
   // fil par appel) coûtait ~0,1 à 1 ms à chaque appel, soit plusieurs ms par réponse.
   const peek=source=>vm.runInContext(source,ctx);
+  libererTextes=()=>peek('nativeSaveSections=null;nativeSectionsFresh=false;nativeSafeTreeCache.clear()');
   // Lecture sans tirage du flux unique : graine des flux séparés des championnats suivis de loin.
   ctx.nativeRandomPeek=lireGraine;
   ctx.nativeRandomPreview=calculate=>{const before=lireGraine();try{return calculate();}finally{poserGraine(before);}};

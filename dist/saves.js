@@ -109,15 +109,14 @@ function safeTree(root){
    // Case vide d'un tableau creux : sautée, comme forEach.
    for(let i=0,n=v.length;i<n;i++){const x=v[i];if(x!==undefined||i in v)visit(x,depth+1,inKnowledge,inEvolution);}
   }else if(object(v)){
-   const liste=Object.keys(v),keys=liste.length;
+   const keys=Object.keys(v).length;
    if(keys>2000&&notesMaps.has(v))check(keys<=notesCap,'Notes de match : trop de joueurs.');
    else if(keys>2000){
     // Seuls les registres de paires de clubs ont une borne propre à l'édition.
     check(v===pairs||v===duels);
     check(keys<=saveClubPairCap(worldSaveSizing(root).clubCount));
    }
-   for(let i=0;i<keys;i++){
-    const k=liste[i],x=v[k];
+   for(const [k,x] of Object.entries(v)){
     if(depth===0&&sections&&sectionKnown(k,x))continue;
     // Noms de champs déjà contrôlés pendant ce parcours : les mêmes quelques centaines reviennent des millions de fois.
     if(!nomsControles.has(k)){
