@@ -24,7 +24,7 @@ const COLONNES := [["Piliers", [1, 3], 6], ["Talonneurs", [2], 3], ["2e ligne", 
 const LARGEUR := 2248.0
 const HAUT_COLONNES := 248.0
 const BAS := 1244.0
-const ECART := 10.0
+const ECART := 8.0
 const TETE := 84.0   ## en-tête d'une colonne (titre, barre, « NIV. POT. »)
 const PIED := 66.0   ## « Avis du staff »
 var app: Control

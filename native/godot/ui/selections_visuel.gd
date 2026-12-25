@@ -91,8 +91,8 @@ static func _pilule(texte: String, couleur: Color, action: Callable, id: String,
 	b.add_theme_font_override("font", C.BOLD)
 	b.add_theme_font_size_override("font_size", maxi(13, C.px(taille)))
 	var normal := _boite(Charte.PANNEAU_3.lerp(couleur, .22), Color.TRANSPARENT, Charte.RAYON_PILULE, 8)
-	normal.content_margin_left = C.px(14); normal.content_margin_right = C.px(14)
-	normal.content_margin_top = C.px(5); normal.content_margin_bottom = C.px(5)
+	normal.content_margin_left = C.px(12); normal.content_margin_right = C.px(12)
+	normal.content_margin_top = C.px(4); normal.content_margin_bottom = C.px(4)
 	var survol: StyleBoxFlat = normal.duplicate()
 	survol.bg_color = Charte.PANNEAU_3.lerp(couleur, .42)
 	var focus: StyleBoxFlat = normal.duplicate()
@@ -115,7 +115,7 @@ static func _pastille(texte: String, couleur: Color, icone: String = "") -> Pane
 	var p := PanelContainer.new()
 	p.name = "Pastille_" + texte.validate_node_name()
 	var s := _boite(Charte.PANNEAU_3.lerp(couleur, .18), Color.TRANSPARENT, Charte.RAYON_PETIT, 6)
-	s.content_margin_left = C.px(10); s.content_margin_right = C.px(10)
+	s.content_margin_left = C.px(12); s.content_margin_right = C.px(12)
 	p.add_theme_stylebox_override("panel", s)
 	var r := C.h(6)
 	p.add_child(r)
@@ -266,7 +266,7 @@ static func _txt(texte: String, taille: int, couleur: Color, poids: int = 700) -
 static func _puce(texte: String, couleur: Color, icone: String = "", taille: int = 18) -> PanelContainer:
 	var p := PanelContainer.new()
 	var s := _boite(Charte.PANNEAU_3.lerp(couleur, .2), Color.TRANSPARENT, Charte.RAYON_PETIT, 4)
-	s.content_margin_left = C.px(10); s.content_margin_right = C.px(10)
+	s.content_margin_left = C.px(12); s.content_margin_right = C.px(12)
 	p.add_theme_stylebox_override("panel", s)
 	var r := C.h(6)
 	p.add_child(r)
@@ -376,7 +376,7 @@ static func _ligne(ratios: Array) -> Array:
 	var ligne := PanelContainer.new()
 	var s := StyleBoxEmpty.new()
 	s.content_margin_left = C.px(12); s.content_margin_right = C.px(12)
-	s.content_margin_top = C.px(5); s.content_margin_bottom = C.px(5)
+	s.content_margin_top = C.px(4); s.content_margin_bottom = C.px(4)
 	ligne.add_theme_stylebox_override("panel", s)
 	ligne.custom_minimum_size.y = C.px(58)
 	var rang := C.h(8)
@@ -459,7 +459,7 @@ static func _nom_nation(app: Control, nation_id: String, nom: String, id: String
 	if not code.is_empty() and ResourceLoader.exists(chemin):
 		b.icon = load(chemin)
 		b.add_theme_constant_override("icon_max_width", C.px(38))
-		b.add_theme_constant_override("h_separation", C.px(10))
+		b.add_theme_constant_override("h_separation", C.px(8))
 	b.accessibility_name = "Consulter la sélection · " + nom
 	b.tooltip_text = b.accessibility_name
 	b.set_meta("entity_kind", "nation")
@@ -1072,7 +1072,7 @@ static func disponibilites(app: Control) -> Control:
 		view.add_child(_frise(app, state))
 		return marquer(view)
 	# Espacements de la maquette du club ; le sélectionneur sans club garde les siens (au-dessus).
-	view.add_theme_constant_override("separation", C.px(C.px(14)))
+	view.add_theme_constant_override("separation", C.px(C.px(12)))
 	tuiles.add_theme_constant_override("separation", C.px(16))
 	for t: Button in chiffres: _tuile_haute(t)
 	var toutes: Array = Grille.joueurs(app, state)
