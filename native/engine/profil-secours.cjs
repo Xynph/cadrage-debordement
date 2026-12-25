@@ -65,7 +65,8 @@ function identite(text) {
   const cle = '"careerVariation":', at = text.indexOf(cle);
   if (at >= 0 && at === text.lastIndexOf(cle)) {
     const graine = /^\{"version":\d+,"seed":(\d+)/.exec(text.slice(at + cle.length, at + cle.length + 80));
-    if (graine) return 'graine:' + graine[1];
+    // Number : un morceau de texte garderait toute la carrière (22 Mo) en mémoire.
+    if (graine) return 'graine:' + Number(graine[1]);
   }
   try {
     let state = JSON.parse(text);
