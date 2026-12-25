@@ -33,13 +33,15 @@ function factory(){
  // Réglage du renvoi sous lequel les affiches sont jouées (world-career.cjs : rencontre marquée et action du lot) : un
  // déroulé préparé pendant une ligne de journal écrite avant le lot ne sert pas à une action neuve, et inversement.
  const versionAction=()=>typeof versionRenvoiScoreCreation==='undefined'?undefined:versionRenvoiScoreCreation;
+ // Même chose pour les matchs plus réalistes (marque realismeMatchs, dist/rugby.js).
+ const ancienRealisme=()=>globalThis.nativeAncienRealisme===true;
  function withStream(seed,fn){
   let x=seed;const prior=Math.random;
   Math.random=()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296;};
   try{return fn();}finally{Math.random=prior;}
  }
  const keyOf=(s,own)=>[s.season,s.round,s.club,own.id].join('|');
- const cached=(s,key)=>cache&&cache.key===key&&s?.live&&cache.renvoiScoreVersion===versionAction();
+ const cached=(s,key)=>cache&&cache.key===key&&s?.live&&cache.renvoiScoreVersion===versionAction()&&cache.ancienRealisme===ancienRealisme();
  function ownFixture(s){
   if(!world(s)||s.live?.worldContext?.competitionId==='amical')return null;
   try{return CDWorldCareer.userFixture(s);}catch{return null;}
@@ -102,7 +104,7 @@ function factory(){
    }
   }finally{S=real;preparing=false;}
   counters.prepared++;
-  cache={key,renvoiScoreVersion:versionAction(),ownId:own.id,competitionId:own.competitionId,phase:own.phase,matchs};
+  cache={key,renvoiScoreVersion:versionAction(),ancienRealisme:ancienRealisme(),ownId:own.id,competitionId:own.competitionId,phase:own.phase,matchs};
   return cache;
  }
  // Validation : résultat officiel = déroulé affiché ; la rencontre est rejouée sur la vraie

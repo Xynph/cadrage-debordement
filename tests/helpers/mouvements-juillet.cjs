@@ -127,6 +127,7 @@ const MARQUES_APRES_BASE = [
   { marque: 'formulationDepots', date: '2026-12-22' }, // jamais deux fois de suite le même texte d'adieux, de débuts ou de cap
   { marque: 'jaugeConseil', date: '2026-12-22' }, // une seule confiance du conseil : objectif et défis sur celle du jeu
   { marque: 'renvoiManager', date: '2026-12-22' }, // le conseil peut renvoyer le manager : carrières créées avec la règle seulement
+  { marque: 'realismeMatchs', date: '2026-12-25' }, // renvois et cartons des matchs : aucun match pendant la bascule
   { marque: 'preContratHerite', date: '2026-12-25' }, // pré-contrats signés par un club avant l'arrivée du manager : sans effet sur ces bases (même club)
   { marque: 'preContratQuitte', date: '2026-12-24' }, // pré-contrats d'un club quitté en cours de saison : sans effet sur ces bases (même club)
   { marque: 'blessuresReelles', date: '2026-12-22' }, // blessures de match à la durée du rugby pro réel // piste C2 : les clubs gérés repèrent les bons libres pendant la fenêtre

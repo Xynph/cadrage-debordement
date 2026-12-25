@@ -105,6 +105,11 @@ function attributionRules(l){return l?.attributionVersion===ATTRIBUTION_VERSION}
 // `perteNommee`, ou avant le lot : pas de `perteVersion`, journal d'avant. Aucun tirage, même match.
 const PERTE_VERSION=1;
 function perteRules(l){return attributionRules(l)&&l.perteVersion===PERTE_VERSION}
+// Matchs plus réalistes (docs/realisme-matchs-20261225.md) : plus de renvois aux 22 m et sur la ligne d'essai
+// (JEU_PIED.renvois). Toute rencontre créée par une action marquée
+// `realismeMatchs` ; ligne de journal sans la marque, ou match commencé avant : réglages d'avant, même match.
+const REALISME_VERSION=1;
+function realismeRules(l){return l?.realismeVersion===REALISME_VERSION}
 // Fautif d'une pénalité (marque `attributionMatch`) : choisi parmi les joueurs sur le terrain, poids par maillot (1 à 15)
 // et par cause détaillée de l'arbitrage (dist/arbitrage.js), pesé par la discipline du joueur ; le carton éventuel est
 // pour lui. Poids : ordres de grandeur des relevés par poste du rugby professionnel (avants ~70 % des pénalités ;
@@ -139,7 +144,7 @@ function penaltyOffender(l,foul,cause,u){
  // Plus aucun joueur des postes visés (exclusions) : un avant, sinon n'importe quel joueur.
  return tirer((p,poste)=>poids[poste]*(1.5-skill(p,'discipline')/110)*(p.id===porteur?5:1))??tirer((p,poste)=>poste<8?1:0)??tirer(()=>1);
 }
-function initializeMatchRules(l){if(globalThis.nativeAncienAttribution!==true)l.attributionVersion=ATTRIBUTION_VERSION;if(l.userSide>=0&&attributionRules(l)&&globalThis.nativeAncienPerteNommee!==true){l.perteVersion=PERTE_VERSION;globalThis.nativePerteCree=true}if(bancRegime()===BANC_VERSION)l.bancVersion=BANC_VERSION;l.frontRowVersion=1;l.uncontestedScrums=[0,0];l.rulesProfile=MATCH_RULES;for(const sh of l.sheets){sh.nominated=[...sh.on,...sh.bench].filter(Boolean);sh.tacticalReturns=0;sh.redCards=[];sh.front={exclusions:[],held:[],uncontested:false,prepared:false}}}
+function initializeMatchRules(l){if(globalThis.nativeAncienAttribution!==true)l.attributionVersion=ATTRIBUTION_VERSION;if(l.userSide>=0&&attributionRules(l)&&globalThis.nativeAncienPerteNommee!==true){l.perteVersion=PERTE_VERSION;globalThis.nativePerteCree=true}if(globalThis.nativeAncienRealisme!==true)l.realismeVersion=REALISME_VERSION;if(bancRegime()===BANC_VERSION)l.bancVersion=BANC_VERSION;l.frontRowVersion=1;l.uncontestedScrums=[0,0];l.rulesProfile=MATCH_RULES;for(const sh of l.sheets){sh.nominated=[...sh.on,...sh.bench].filter(Boolean);sh.tacticalReturns=0;sh.redCards=[];sh.front={exclusions:[],held:[],uncontested:false,prepared:false}}}
 function replacementRed(l,side,slot){return l.sheets[side].redCards?.find(c=>c.slot===slot&&!c.filled&&c.until!==null&&c.until<=l.minute)}
 // Protocole commotion (native/engine/club-support.cjs, carrière Monde) : choc à la tête pendant le match (HIA1 avec
 // remplacement temporaire, ou sortie définitive sur signes évidents), puis diagnostic après la rencontre.
