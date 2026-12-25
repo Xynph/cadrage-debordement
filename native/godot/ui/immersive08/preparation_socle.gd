@@ -146,6 +146,14 @@ func _lien_entete(parent: Node, droite: float, centre_y: float, texte: String, i
 	bouton.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	bouton.add_theme_constant_override("icon_max_width", C.px(taille + 2))
 	bouton.add_theme_constant_override("h_separation", C.px(8))
+	# Arrondi au pixel : texte, icône et marges arrondis chacun de leur côté dépassaient la place d'un pixel à 1440 × 900 et le
+	# libellé passait en « … ». Le bouton reprend alors ce pixel à gauche ; ailleurs, sa largeur ne change pas.
+	var style := bouton.get_theme_stylebox("normal")
+	var voulu := ceilf(R.largeur(texte, taille) * C.density) + style.get_margin(SIDE_LEFT) + style.get_margin(SIDE_RIGHT) + (float(C.px(taille + 2) + C.px(8)) if not icone.is_empty() else 0.0)
+	if bouton.size.x < voulu:
+		largeur += (voulu + 1.0 - bouton.size.x) / C.density
+		bouton.position.x -= voulu + 1.0 - bouton.size.x
+		bouton.size.x = voulu + 1.0
 	if fleche: _icone(bouton, largeur - float(taille) - 8.0, bouton.size.y / maxf(.01, C.density) / 2.0, float(taille) - 2.0, "arrow", Charte.IVOIRE)
 	return largeur
 

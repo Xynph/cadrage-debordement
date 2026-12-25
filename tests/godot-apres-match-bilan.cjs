@@ -2,7 +2,7 @@
 // Après-match « Bilan en chiffres » dans le vrai jeu (Godot réel + worker réel, carrière Monde) : tests/godot-apres-match-bilan.gd.
 // Données du moteur à l'écran (score, sept barres, notes, fil, ▲▼), vrais clics (levier → son écran, Continuer → retour,
 // « Les N notes » → détail, Retour), 2560 / 1920 / 1280 sans défilement ni coupe, Espace valide le résultat.
-// CD_APRES_MATCH_BILAN_CAPTURES=<dossier> : rendu fenêtré et captures final-2560/1920/1280.png ; ignorée sans SDK.
+// CD_APRES_MATCH_BILAN_CAPTURES=<dossier> : rendu fenêtré et captures final-1920.png et final-<largeur>x<hauteur>.png ; ignorée sans SDK.
 const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
 const fs = require('node:fs'), os = require('node:os'), path = require('node:path');

@@ -141,6 +141,8 @@ func _row(player:Dictionary,index:int) -> void:
 			"poste":
 				var poste := D.text(row,x,base,primary_caption(player),19,C.IVORY,500,l,HORIZONTAL_ALIGNMENT_LEFT,true)
 				poste.name = "RosterPrimaryPosition"
+				# Élargi par le plancher de 12 px, le libellé ne va pas jusqu'à toucher « Autres » (1440 × 900) : place de la colonne, moins 3 px.
+				poste.size.x = minf(poste.size.x, maxf(float(C.px(l)), l * 1.064 * C.density - 3.0))
 				var fitted := fitted_position(primary_caption(player), poste)
 				if fitted != poste.text: poste.text = fitted
 				poste.mouse_filter = Control.MOUSE_FILTER_PASS

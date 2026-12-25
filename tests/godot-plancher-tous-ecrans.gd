@@ -127,7 +127,9 @@ const NOMS_LONGS: Array[String] = ["Jean-Baptiste Etcheverry-Larralde", "Maximil
 const AGGRAVATION := 4.0
 const Plus = preload("helpers/plancher-vues-plus.gd")
 const SEULEMENT_720: Array[String] = ["plus-organigramme-cercle"]
-const TAILLES := {"720": Vector2i(1280, 720), "1080": Vector2i(1920, 1080), "1440": Vector2i(2560, 1440)}
+const TAILLES := {"720": Vector2i(1280, 720), "1080": Vector2i(1920, 1080), "1440": Vector2i(2560, 1440), "900": Vector2i(1440, 900), "1200": Vector2i(1920, 1200)}
+## Tailles 16:10 (scripts/captures-ecrans.cjs, à la demande) : pas de relevé à elles, celui des tailles 16:9 voisines.
+const VOISINES := {"900": ["720", "1080"], "1200": ["1080"]}
 var TAILLE := Vector2i(1280, 720)
 var hauteur := "720"
 var deja_la: Dictionary = {}
@@ -148,6 +150,10 @@ func run() -> void:
 	var reference: String = dossier.path_join("helpers/plancher-deja-la-%s.json" % hauteur)
 	var lu: Variant = JSON.parse_string(FileAccess.get_file_as_string(reference)) if FileAccess.file_exists(reference) else null
 	if lu is Dictionary: deja_la = lu
+	elif VOISINES.has(hauteur):
+		for voisine: String in VOISINES[hauteur]:
+			var connu: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(dossier.path_join("helpers/plancher-deja-la-%s.json" % voisine)))
+			for cle: String in connu: deja_la[cle] = (deja_la.get(cle, []) as Array) + (connu[cle] as Array)
 	else: sans_releve = true
 	var etalon: String = dossier.path_join("helpers/plancher-mesures-%s.json" % hauteur)
 	var mesure_lue: Variant = JSON.parse_string(FileAccess.get_file_as_string(etalon)) if FileAccess.file_exists(etalon) else null
@@ -166,6 +172,8 @@ func run() -> void:
 	root.size = TAILLE
 	if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(TAILLE)
 	await settle(8)
+	# Captures en rendu logiciel : seules les images enregistrées sont dessinées.
+	if not sortie.is_empty() and DisplayServer.get_name() != "headless": RenderingServer.render_loop_enabled = false
 	var seules := OS.get_environment("CD_PLANCHER_VUES")
 	var faites := 0
 	var petits_total := 0
@@ -243,6 +251,11 @@ func vue(nom: String, pas: PackedStringArray) -> Array:
 	if not atteinte:
 		if nom.begins_with("plus-"): Plus.fermer(app, self)
 		return [0, 0]
+	# Contrats en deux colonnes : la page garde sa hauteur, son bas ne passe pas sous le pied de page (25/12/2026).
+	if nom == "effectif-contrats" and TAILLE.x >= 1920:
+		var contrats := app.find_child("ContractReview", true, false) as Control
+		var pied := app.find_child("ImmersiveFooter", true, false) as Control
+		check(contrats != null and pied != null and zone_de(contrats).end.y <= zone_de(pied).position.y, "[%s] : bas des contrats (%s) au-dessus du pied de page (%s)" % [nom, str(zone_de(contrats).end.y) if contrats != null else "?", str(zone_de(pied).position.y) if pied != null else "?"])
 	# Plancher : comme la suite des écrans principaux.
 	var petits: Array[String] = []
 	var presents := 0
@@ -305,7 +318,13 @@ func vue(nom: String, pas: PackedStringArray) -> Array:
 	check(nouveaux.is_empty(), "[%s] : aucun défaut de mise en page nouveau (%d) %s" % [nom, nouveaux.size(), str(nouveaux.slice(0, 1 if sans_releve else 5))])
 	if not OS.get_environment("CD_PLANCHER_DUMP").is_empty(): _dump(nom)
 	if not sortie.is_empty() and DisplayServer.get_name() != "headless":
+		# Guide des premiers pas : il assombrit la page, on le rend transparent (comme helpers/coque_tenue.gd).
+		var guide := app.get_node_or_null("GabiGuidage") as CanvasItem
+		if guide != null: guide.modulate.a = 0.0
+		RenderingServer.render_loop_enabled = true
 		await RenderingServer.frame_post_draw
+		await RenderingServer.frame_post_draw
+		RenderingServer.render_loop_enabled = false
 		root.get_texture().get_image().save_png(sortie.path_join("%s-%dx%d.png" % [nom, TAILLE.x, TAILLE.y]))
 	if nom.begins_with("plus-"):
 		Plus.fermer(app, self)
