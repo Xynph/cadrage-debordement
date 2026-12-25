@@ -1138,7 +1138,9 @@ func choreography(view: Control) -> void:
 	var apres_index := -1
 	var arbitre_attendu := false
 	var arbitre_vu := false
-	while int(app.model.live.minute) < 17 and Time.get_ticks_msec() < deadline:
+	# Le moteur est en avance sur l'image : la 17e minute peut arriver pendant que des pistes se jouent encore. Elles sont
+	# suivies jusqu'à leur fin (matchs réalistes du 25/12/2026 : un coup d'envoi de quatre plans tombe à cet endroit).
+	while (int(app.model.live.minute) < 17 or regie.phase == "choregraphie") and Time.get_ticks_msec() < deadline:
 		await process_frame
 		if app.model.live.paused and not app.waiting and regie.etat != regie.JEU and regie.arret.is_empty():
 			app._command("pause", {"paused": false})

@@ -13,6 +13,8 @@ var failures: Array[String] = []
 var dossier := OS.get_environment("CD_PLANCHE_DIRECT_2D")
 var incoherences := 0
 var relevees := 0
+## Minute du moteur → l'adjoint avait un avis (relevé sur chaque réponse du moteur).
+var avis_par_minute := {}
 
 func _initialize() -> void: call_deferred("run")
 
@@ -70,6 +72,11 @@ func arrets() -> Dictionary:
 	var a: Variant = p.get("arrets") if p is Dictionary else null
 	return a if a is Dictionary else {}
 
+func noter_avis(modele: Dictionary) -> void:
+	if not modele.get("live") is Dictionary: return
+	var minute := int(modele.live.get("minute", 0))
+	avis_par_minute[minute] = bool(avis_par_minute.get(minute, false)) or avis_moteur()
+
 func file_adjoint() -> Array:
 	return (arrets().get("file", []) as Array).filter(func(e: Variant) -> bool: return e is Dictionary and str(e.get("auteur", "")) == "adjoint")
 
@@ -112,10 +119,17 @@ func avis_nouveau() -> Array:
 	return r
 
 ## Rien sans avis : une bulle n'existe que si le moteur a un avis de l'adjoint (relevé à chaque passage).
+## Le moteur a de l'avance sur l'image (match_etat_montre.gd : score, phrase et conseils changent ensemble, quand l'image
+## arrive au fait) : tant que l'écran montre une minute passée, la bulle doit venir d'un avis que le moteur a donné à cette minute.
 func relever(between: Variant) -> void:
 	if not is_instance_valid(between) or not (between as Control).is_visible_in_tree() or live().get("finished", false): return
 	relevees += 1
-	if not bulles_de(between).is_empty() and not avis_moteur(): incoherences += 1
+	if bulles_de(between).is_empty() or avis_moteur(): return
+	var minute := int(live().get("minute", 0))
+	var montree := int(surface().montre_de(live()).get("minute", 0))
+	if montree < minute and bool(avis_par_minute.get(montree, false)): return
+	incoherences += 1
+	print("CONSEIL_ADJOINT bulle sans avis : moteur %d′, écran %d′" % [minute, montree])
 
 func run() -> void:
 	root.size = Vector2i(2560, 1440)
@@ -125,6 +139,8 @@ func run() -> void:
 	var deadline := Time.get_ticks_msec() + 60000
 	while (app.waiting or app.model.is_empty()) and Time.get_ticks_msec() < deadline: await process_frame
 	app.timer.stop()
+	# Après la réception par l'application : `app.model` est déjà celui de la réponse.
+	app.bridge.model_changed.connect(noter_avis)
 	await command("import", {"text": FileAccess.get_file_as_string(dossier.path_join("monde.json"))})
 	await command("begin_match")
 	var limite := Time.get_ticks_msec() + 120000
