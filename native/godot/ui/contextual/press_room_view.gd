@@ -47,6 +47,18 @@ func _ready() -> void:
 	ui.name = "PressRoomInterface"
 	S.full(ui)
 	add_child(ui)
+	resized.connect(_a_la_taille, CONNECT_DEFERRED)
+
+## Fenêtre redimensionnée pendant la conférence : la page se redessine à la nouvelle échelle, réponses et objectif gardés.
+var _taille := Vector2.ZERO
+func _a_la_taille() -> void:
+	if not is_inside_tree() or size == _taille: return
+	var premiere := _taille == Vector2.ZERO
+	_taille = size
+	if premiere or data.is_empty(): return
+	var fenetre := get_viewport_rect().size
+	C.configure(roundi(fenetre.y), roundi(fenetre.x))
+	_render_ui()
 
 func update_frame(value: Dictionary, projection: Dictionary = {}) -> void:
 	model = value

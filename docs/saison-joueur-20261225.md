@@ -38,28 +38,45 @@ n'a été essayé sous Windows ; les durées ressenties ne sont donc pas celles 
   A : tel quel, en écrivant « Préparation » au lieu de « Repos ». B : le staff programme aussi ces semaines dès l'ouverture du
   17 août. C : l'entraînement s'ouvre le jour de la reprise. Conseil : B.
 
-## Reste, du plus gênant au moins gênant
+## Les 18 gênes restantes, reprises le 25/12 au soir
 
-1. Un international se plaint de « 0 minute cette saison » le jour où il rentre de sélection : il était absent.
-2. Le classement reste à zéro du samedi soir au lundi ; la presse du dimanche dit « 3e » après une défaite 47-14 (10e le lundi).
-3. Vestiaire souvent entre 85 et 100 pour un club 12e à 14e : une conférence de presse donne jusqu'à dix points de moral.
-4. À répondre « avant le 11 septembre » pour l'arbitre ou le plan de jeu du match du 5.
-5. Direct en 1280 × 720 : sur les deux petits terrains, noms et notes se recouvrent.
-6. Point avec la direction : recettes 451 k€, charges 584 k€ par semaine, et pourtant une fin de saison en hausse. Les guichets et le
-   soutien (+9 M€) n'y sont pas dits ; ils le sont dans Finances.
-7. La bulle « La feuille » de Gabi couvre « Proposition du staff » et « Valider la feuille » à la première composition.
-8. La ligne du bas répète « Conférence tenue · Moral collectif 73 → 83 » pendant des semaines.
-9. Conférence de presse en 1920 × 1080 : la dernière ligne des objectifs publics sort de son cadre.
-10. Récap de saison en 1280 × 720 : les citations sortent de leur carte.
-11. Jeune du centre : « Signature impossible dans le contexte actuel », sans dire pourquoi, avec six places libres.
-12. « S23 », « S46 » : des numéros de semaine là où une date parlerait.
-13. Stage de préparation : une bande dans un écran vide ; les effets chiffrés n'apparaissent qu'après le choix.
-14. Amicaux : « Faible, Moyenne, Forte » sans dire de quoi (la fatigue).
-15. « Retour des internationaux » et « Retour de tournée » le même jour pour le même joueur ; « Le staff les remet » pour un seul.
-16. « Staff : le directeur sportif a 1 arrivée à son actif » : titre et texte identiques, et rien sur la personne.
-17. Gabi propose « Viens voir ce que le conseil attend » juste après la réunion avec le conseil.
-18. Création : trésoreries positives en rouge ; colonne « Saison passée » vide pour 13 clubs sur 14 ; Gabi parle de maintien pour un
-    club visé top 8. Causerie : « Competiteur » sans accent.
+Chaque point a été revu sur `main` après #2067, #2068, #2069 et #2070 : aucun n'avait disparu. Les numéros sont ceux de la première
+liste. Les corrections du moteur portent la marque de journal `genesSaison` ; une carrière en cours se rejoue comme avant.
+
+### Corrigé
+
+1. **International qui se plaint de « 0 minute ».** Les matchs du club manqués en sélection ne comptent plus, ni dans le courrier
+   « temps de jeu », ni dans l'entretien demandé. Il n'écrit pas non plus tant qu'il est avec sa sélection.
+2. **Classement à zéro du samedi soir au lundi.** Il compte les rencontres déjà jouées dès le résultat validé, match confié au staff
+   compris, et ne change plus à la clôture. La presse et le courrier du week-end lisent le même. Les autres championnats restent mis à
+   jour le lundi.
+4. **« Avant le 11 septembre » pour un match du 5.** Un courrier sur le prochain adversaire se répond « avant le match du 5 sept. ».
+5. **Petits terrains du direct.** En petite fenêtre, six rangées régulières : numéro et note, sans recouvrement. Le nom, déjà coupé à
+   trois lettres, se lit au survol ou d'un clic.
+6. **Point avec la direction.** Le guichet et le soutien attendus ont leur tuile, à côté des recettes et des charges.
+7. **Bulle « La feuille ».** Elle ne couvre plus « Proposition du staff » ni « Valider la feuille ».
+8. **Ligne du bas.** La dernière décision ne s'y affiche que le jour même ; elle reste dans « Dernières décisions ».
+9. **Objectifs publics en conférence de presse.** Les lignes se resserrent et le cadre suit.
+10. **Citations du récap en 1280 × 720.** Carte plus haute, trois lignes, rien ne sort.
+11. **Signature d'un jeune refusée.** La raison est écrite : du coup de sifflet final au lundi, il faut attendre la fin de la journée.
+12. **« S23 ».** Des dates pour les échéances du conseil, les promesses, le carnet du vestiaire, les débuts d'un jeune et les matchs d'un
+    joueur. Restent en semaines : la position dans la saison (« S5 / S46 ») et les axes des courbes.
+13. **Stage.** Quatre grandes cartes, avec leurs effets écrits avant le choix.
+14. **Amicaux.** « Fatigue faible, moyenne, forte ».
+15. **Retours de sélection.** Un seul courrier par joueur et par jour ; « le staff le remet en route » pour un seul.
+16. **Courrier du staff.** Il nomme la personne et son poste.
+17. **Gabi après la réunion.** « Le conseil a parlé. Au Club, tu suis où tu en es. »
+18. **Création.** Une trésorerie positive n'est plus rouge ; « Saison passée » ne se montre que si la moitié des clubs l'ont ; Gabi ne
+    parle de maintien qu'à un club qui le vise. « Compétiteur » avec son accent partout.
+
+**Direct à 1280 × 720, bas de « Mon XV » coupé.** Cause : deux conseils de Gabi, repliés sur quatre lignes, demandent plus de hauteur
+que la colonne de gauche n'en a. La page grandissait et poussait la bande sous l'écran, de 24 à 50 px selon le moment où les lignes se
+repliaient, d'où l'intermittence. En petite fenêtre, chaque conseil tient sur une ligne (la valeur actuelle au survol) ; s'il manque
+encore de la place, le second attend. Le contrôle vérifie que la page tient dans son cadre, avec les conseils les plus longs.
+
+### À trancher par Léo : le moral du vestiaire (point 3)
+
+@@MORAL@@
 
 ## Ce qui donne envie de continuer
 

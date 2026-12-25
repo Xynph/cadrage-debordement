@@ -266,7 +266,11 @@ func run() -> void:
 	for option_stage: Dictionary in app.model.clubLife.reprise.decisions.filter(func(d): return d.key=="stage")[0].options:
 		var carte := app.find_child("RepriseDecisionOption_stage_"+str(option_stage.id),true,false) as Button
 		check(carte!=null and carte.is_visible_in_tree() and carte.size.y>=100.0,"Stage : carte « %s »" % option_stage.label)
-		if carte!=null: check(carte.text.contains(str(option_stage.summary).get_slice(",",0).trim_suffix(".").substr(1)),"Stage : effets de « %s » visibles avant le choix (%s)" % [option_stage.label,carte.text.replace("\n"," / ")])
+		var effets := app.find_children("RepriseStageEffet_"+str(option_stage.id)+"_*","Label",true,false).map(func(l: Label) -> String: return l.text)
+		check(effets.size()==str(option_stage.summary).split(", ",false).size(),"Stage : effets de « %s » écrits avant le choix (%s)" % [option_stage.label,str(effets)])
+		var colonne := app.find_child("RepriseStage_"+str(option_stage.id),true,false) as Control
+		for l: Label in colonne.find_children("*","Label",true,false) if colonne!=null else []:
+			check(colonne.get_global_rect().grow(1).encloses(l.get_global_rect()),"Stage : « %s » dans sa colonne" % l.text)
 	await capture("reprise-stage")
 	var staff := app.find_child("RepriseDecisionStaff_stage",true,false) as Button
 	check(staff!=null,"Stage : confier à Gabi")

@@ -31,8 +31,7 @@ func receipts() -> Array: return _receipts.duplicate(true)
 func status_text() -> String:
 	if _receipts.is_empty(): return ""
 	var app: Control = _app.get_ref() if _app else null
-	var jour: String = str(_receipts.back().get("jour", ""))
-	if is_instance_valid(app) and app.get("model") is Dictionary and _jour(app.model) != jour: return ""
+	if _receipts.back().has("jour") and is_instance_valid(app) and app.get("model") is Dictionary and _jour(app.model) != str(_receipts.back().jour): return ""
 	return str(_receipts.back().summary)
 static func _jour(model: Dictionary) -> String:
 	return str(model.get("meta", {}).get("calendarToday", ""))

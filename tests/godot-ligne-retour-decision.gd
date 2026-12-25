@@ -76,6 +76,13 @@ func run() -> void:
 		republish_status()
 		await settle()
 	check(app.decision_feedback.status_text().begins_with("Conférence tenue"),"reçu « Conférence tenue » enregistré : " + app.decision_feedback.status_text())
+	# Le lendemain, le pied de page ne la répète plus ; le reçu reste dans « Dernières décisions ».
+	var recu: Dictionary = app.decision_feedback._receipts.back()
+	recu["jour"] = str(app.model.meta.calendarToday)
+	check(app.decision_feedback.status_text().begins_with("Conférence tenue"),"le jour même, la décision est au pied de page")
+	recu["jour"] = "2026-01-01"
+	check(app.decision_feedback.status_text().is_empty() and not app.decision_feedback.receipts().is_empty(),"un autre jour, plus de décision au pied de page, reçu gardé")
+	recu.erase("jour")
 	var long_cash := "Conférence tenue · Trésorerie : 123 456 789 € → 123 456 789 € (stable) · Salaires par semaine : 12 345 678 € → 12 345 678 € (stable) · Moral collectif : 100 → 100 / 100 (stable)"
 	for resolution in [Vector2i(1280,720),Vector2i(1920,1080)]:
 		root.size = resolution

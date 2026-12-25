@@ -100,43 +100,6 @@ static func build_decision(app: Control, panel: Control, decision: Dictionary) -
 		staff.name = "RepriseDecisionStaff_" + key
 		line.add_child(staff)
 
-## Stage : une grande carte par orientation, ses effets écrits avant le choix (la bande d'avant laissait l'écran vide et
-## n'annonçait les effets qu'une fois le stage choisi). Mêmes commandes et mêmes noms que les autres décisions.
-static func _stage(app: Control, panel: Control, decision: Dictionary) -> void:
-	build_decision(app, panel, decision)
-	var box := panel.find_child("RepriseDecision_stage", true, false) as Control
-	if box == null: return
-	var ancienne := box.find_child("RepriseDecisionOptions_stage", true, false) as Control
-	var selected := str(decision.get("selected", "")) if decision.get("selected") != null else ""
-	var editable := bool(decision.get("editable", false))
-	var grille := GridContainer.new()
-	grille.columns = 2
-	grille.add_theme_constant_override("h_separation", 12)
-	grille.add_theme_constant_override("v_separation", 12)
-	G.fill(grille)
-	box.add_child(grille)
-	box.move_child(grille, ancienne.get_index())
-	box.remove_child(ancienne)
-	ancienne.free()
-	grille.name = "RepriseDecisionOptions_stage"
-	# Le résumé du choix fait est déjà sur sa carte.
-	var resume := box.find_child("RepriseDecisionSummary_stage", true, false) as Control
-	if resume != null: resume.visible = false
-	for option: Dictionary in decision.get("options", []):
-		var id := str(option.get("id", ""))
-		var effets := "\n".join(PackedStringArray(Array(str(option.get("summary", "")).trim_suffix(".").split(", ")).map(func(e: String) -> String: return "•  " + e.left(1).to_upper() + e.substr(1))))
-		var button := G.button("%s\n%s\n\n%s" % [str(option.get("label", "")).to_upper(), str(option.get("detail", "")), effets], func():
-			if editable: app._command("reprise_decide", {"decision": "stage", "option": id}))
-		button.name = "RepriseDecisionOption_stage_" + id
-		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		button.custom_minimum_size = Vector2(320, 150)
-		button.add_theme_font_size_override("font_size", G.Base.reading_size(16))
-		G.fill(button)
-		Ferme.si(button, not editable and id != selected, "trop_tard", "", Ferme.ECRAN)
-		if id == selected: G.selected(button, app.accent)
-		grille.add_child(button)
-
 ## Programme de pré-saison proposé par le staff (moteur : calendarPlanning.preSaison) : une carte par phase, celle du jour
 ## cerclée, les phases passées estompées ; « Régler les semaines » ouvre le calendrier de l'entraînement.
 static func _phases(app: Control, panel: Control) -> void:
@@ -169,7 +132,7 @@ static func build(app: Control, parent: Control, onglet: String = "date") -> voi
 	var club: Dictionary = r.get("club", {})
 	if onglet == "stage":
 		for decision: Dictionary in r.get("decisions", []):
-			if str(decision.get("key", "")) == "stage": _stage(app, panel, decision)
+			if str(decision.get("key", "")) == "stage": build_decision(app, panel, decision)
 		return
 	var editable := bool(r.get("editable", false))
 	var head := G.h(18)

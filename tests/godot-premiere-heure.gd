@@ -114,6 +114,10 @@ func run() -> void:
 			var commande := app.find_child(nom, true, false) as Control
 			check(commande != null and not coach._bulle.get_global_rect().intersects(commande.get_global_rect()), "%s : la bulle de Gabi laisse « %s » (%s, %s)" % [taille, nom, coach._bulle.get_global_rect(), commande.get_global_rect() if commande != null else "absent"])
 		if not OS.get_environment("CD_PREMIERE_HEURE_CAPTURES").is_empty() and DisplayServer.get_name() != "headless":
+			# La rencontre au vestiaire, que ce test laisse ouverte, cacherait l'écran.
+			var vestiaire := app.get_node_or_null("GabiVestiaire") as Control
+			if vestiaire != null: vestiaire.visible = false
+			await process_frame
 			await RenderingServer.frame_post_draw
 			root.get_texture().get_image().save_png(OS.get_environment("CD_PREMIERE_HEURE_CAPTURES").path_join("feuille-gabi-%dx%d.png" % [taille.x, taille.y]))
 	root.size = taille_avant

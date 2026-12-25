@@ -1,6 +1,6 @@
 extends RefCounted
 ## Semaine du moteur écrite en date : un manager retient « 24 janv. », pas « S23 ». Le calendrier du club donne la semaine et la
-## date de chaque rencontre ; tout le reste s'en déduit. Sans rencontre datée, rend « semaine 23 » (numéro affiché = moteur + 1).
+## date de chaque rencontre ; tout le reste s'en déduit. Sans rencontre datée, rend « sem. 23 » (numéro affiché = moteur + 1).
 const MOIS := ["janv.", "févr.", "mars", "avril", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."]
 const MOIS_LONGS := ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"]
 const JOUR := 86400
@@ -27,9 +27,9 @@ static func _ecrire(instant: int, longs: bool) -> String:
 ## Début de la semaine du moteur (un fait daté de cette semaine) : « 12 oct. ».
 static func debut(model: Dictionary, semaine: int, longs: bool = false) -> String:
 	var lundi := _lundi(model, semaine)
-	return "semaine %d" % (semaine + 1) if lundi < 0 else _ecrire(lundi, longs)
+	return ("semaine %d" if longs else "sem. %d") % (semaine + 1) if lundi < 0 else _ecrire(lundi, longs)
 
 ## Échéance donnée en numéro affiché (jalons du conseil : 46 = dernière semaine) : le dimanche qui la clôt, « 27 juin ».
 static func echeance(model: Dictionary, affichee: int, longs: bool = false) -> String:
 	var lundi := _lundi(model, affichee - 1)
-	return "semaine %d" % affichee if lundi < 0 else _ecrire(lundi + 6 * JOUR, longs)
+	return ("semaine %d" if longs else "sem. %d") % affichee if lundi < 0 else _ecrire(lundi + 6 * JOUR, longs)
