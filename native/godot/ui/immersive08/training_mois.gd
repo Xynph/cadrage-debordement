@@ -284,7 +284,7 @@ static func _grille(page: Control, data: Dictionary) -> void:
 	panneau.add_child(entete)
 	D.place(entete, Rect2(0, 0, zone.size.x, 46))
 	var largeur_jour := (zone.size.x - GAUCHE - 12) / 7.0
-	D.text(entete, 18, 30, "SEMAINE TYPE", 17, Charte.IVOIRE_3, 700, 200).mouse_filter = Control.MOUSE_FILTER_IGNORE
+	D.text(entete, 16, 30, "SEMAINE TYPE", 17, Charte.IVOIRE_3, 700, 200).mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for j in 7:
 		D.text(entete, GAUCHE + j * largeur_jour, 30, JOURS[j], 17, Charte.IVOIRE_3, 700, largeur_jour - 8, HORIZONTAL_ALIGNMENT_CENTER).mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var semaines: Array = data.semaines
@@ -533,7 +533,7 @@ static func _fenetre_jour(page: Control, data: Dictionary, date: String) -> void
 		if cr[0] == "match":
 			var f: Dictionary = cr[2]
 			var adv := _adversaire(data, f)
-			var carte := D.rect(fond, Rect2(30, y, 840, 84), Charte.IVOIRE, Charte.RAYON_CARTE)
+			var carte := D.rect(fond, Rect2(24, y, 852, 84), Charte.IVOIRE, Charte.RAYON_CARTE)
 			carte.name = "TrainingMonthDayMatch"
 			var crest := G.crest(adv, C.px(62))
 			crest.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -546,7 +546,7 @@ static func _fenetre_jour(page: Control, data: Dictionary, date: String) -> void
 			continue
 		var s: Dictionary = cr[2]
 		var couleur: Color = FAMILLES[cr[0]][1]
-		var carte := D.rect(fond, Rect2(30, y, 840, 84), Color(couleur, .18), Charte.RAYON_CARTE)
+		var carte := D.rect(fond, Rect2(24, y, 852, 84), Color(couleur, .18), Charte.RAYON_CARTE)
 		carte.name = "TrainingMonthDaySession%d" % k
 		D.rect(carte, Rect2(0, 0, 8, 84), couleur, 4)
 		var icone := icone_seance(str(s.get("kind", "")), 48)
@@ -604,7 +604,7 @@ static func _fenetre_modele(page: Control, data: Dictionary, s: Dictionary, rete
 		var icone := C.icon(m[2], 34, m[1])
 		icone.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		carte.add_child(icone)
-		D.place(icone, Rect2(20, 18, 34, 34))
+		D.place(icone, Rect2(24, 18, 34, 34))
 		D.text(carte, 66, 46, str(t.get("label", m[0])).to_upper(), 28, Charte.IVOIRE, 700, 300).add_theme_font_override("font", Charte.TITRE_FICHE)
 		if id == actuel: Pieces.pastille(carte, 310, 16, "En place", "check", "TrainingMonthModelActive", "", m[1])
 		# Mini-bande : un jour par case de J-5 à J+2 (séances du modèle, match crème au centre).
@@ -625,7 +625,7 @@ static func _fenetre_modele(page: Control, data: Dictionary, s: Dictionary, rete
 				D.place(ic, Rect2(30 + d * 51, 86, 24, 24))
 			D.text(carte, 20 + d * 51, 146, ("J" if off == 0 else "%+d" % off), 15, Charte.IVOIRE_3, 700, 44, HORIZONTAL_ALIGNMENT_CENTER).mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var effets: Variant = t.get("effects")
-		if effets is Dictionary: _effets(carte, Vector2(20, 176), effets, "TrainingMonthModelEffect_%s_" % id, 400)
+		if effets is Dictionary: _effets(carte, Vector2(24, 176), effets, "TrainingMonthModelEffect_%s_" % id, 400)
 		var semaine := s
 		var modele := id
 		if not s.is_empty() and bool(s.get("modifiable", false)) and id != actuel:

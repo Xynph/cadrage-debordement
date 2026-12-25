@@ -102,13 +102,13 @@ func _case(j: Dictionary) -> Control:
 	fond.bg_color = Color(Charte.REPOS, 0.14) if courant else Charte.PANNEAU_2
 	fond.border_color = Charte.REPOS
 	fond.border_width_top = 4 if courant else 0
-	fond.content_margin_left = 9
-	fond.content_margin_right = 7
+	fond.content_margin_left = 8
+	fond.content_margin_right = 8
 	fond.content_margin_top = 8
-	fond.content_margin_bottom = 9
+	fond.content_margin_bottom = 8
 	cell.add_theme_stylebox_override("panel", fond)
 	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 3 if serre else 6)
+	col.add_theme_constant_override("separation", 2 if serre else 6)
 	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	col.modulate.a = 0.5 if iso < _jour else 1.0
 	cell.add_child(col)
@@ -148,7 +148,7 @@ func _pastille(p: Dictionary) -> Control:
 	var rangee := HBoxContainer.new()
 	rangee.name = prefixe + str(p.genre)
 	rangee.set_meta("icone", str(p.icone))
-	rangee.add_theme_constant_override("separation", 5)
+	rangee.add_theme_constant_override("separation", 4)
 	rangee.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var image := TextureRect.new()
 	image.name = prefixe + "DayIcon"

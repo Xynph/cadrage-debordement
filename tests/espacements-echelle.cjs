@@ -9,7 +9,6 @@ const { echelle, horsEchelle, ecarts, fichiers, jeu } = require('../scripts/espa
 
 const DIRECT = 'tailles du direct choisies par Léo';
 const TEMPS_FORTS = 'temps forts : tailles du direct choisies par Léo, écran repris par un autre chantier';
-const PRESAISON = 'Entraînement et La reprise : écrans pris par le programme de pré-saison';
 // fichier → [valeurs hors échelle, triées, raison]
 const EXCEPTIONS = {
   'ui/contextual/live_view_bandeau.gd': [[9, 10, 10, 14, 14, 18], DIRECT],
@@ -20,14 +19,6 @@ const EXCEPTIONS = {
   'ui/contextual/match_reglages.gd': [[5, 5, 10, 14, 20, 30, 30], DIRECT],
   'ui/contextual/match_temps_forts_bandeau.gd': [[18, 20, 30], TEMPS_FORTS],
   'ui/contextual/match_temps_forts_moments.gd': [[3, 14, 14], TEMPS_FORTS],
-  'ui/contextual/training_view.gd': [[10], PRESAISON],
-  'ui/contextual/training_visuels.gd': [[5, 5, 10], PRESAISON],
-  'ui/immersive08/tests_physiques.gd': [[20], PRESAISON],
-  'ui/immersive08/training_calendrier.gd': [[22], PRESAISON],
-  'ui/immersive08/training_group_plans.gd': [[14], PRESAISON],
-  'ui/reprise_ecran.gd': [[10], PRESAISON],
-  'ui/reprise_view.gd': [[18], PRESAISON],
-  'ui/semaine_defile.gd': [[3, 5, 7, 9, 9], PRESAISON],
 };
 
 test('l’échelle est celle validée', () => {

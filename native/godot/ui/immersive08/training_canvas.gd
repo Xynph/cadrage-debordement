@@ -492,7 +492,7 @@ func _vigilance() -> void:
 	D.text(tile, 54, 35, "VIGILANCE PHYSIQUE  (%d)" % watched.size(), 25, C.IVORY, 700, 410)
 	D.line(tile, Vector2(17, 47), Vector2(469, 47))
 	if watched.is_empty():
-		D.text(tile, 22, 92, "Aucune alerte physique", 24, GREEN, 600, 420)
+		D.text(tile, 24, 92, "Aucune alerte physique", 24, GREEN, 600, 420)
 		D.text(tile, 22, 127, "Mêmes repères que l’Effectif", 24, C.MUTED, 500, 420)
 		return
 	# Petite fenêtre : deux lignes plus hautes (cible minimale, deux lignes de texte lisibles) au lieu de trois ;
