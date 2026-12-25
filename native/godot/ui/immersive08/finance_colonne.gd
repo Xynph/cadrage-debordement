@@ -24,13 +24,13 @@ static func _verdict_panneau(app: Control, canvas: Control, rectangle: Rect2, v:
 		panel.move_child(ouvrir, 0)
 		# La zone couvre le panneau mais reste sous les libellés (ils laissent passer la souris).
 	var palier: int = v.palier
-	var mot := Brique._titre(panel, 64, 100, str(v.mot).to_upper(), 42, Charte.IVOIRE, largeur - 318)
+	var mot := Brique._titre(panel, 66, 100, str(v.mot).to_upper(), 42, Charte.IVOIRE, largeur - 318)
 	mot.name = "FinanceVerdictWord"
 	mot.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	Brique._symbole(panel, Rect2(20, 68, 34, 34), Brique._forme_palier(palier) if palier >= 0 else "exclam", [Pieces.VERT, Pieces.ORANGE, Pieces.ROUGE][palier] if palier >= 0 else Charte.IVOIRE)
+	Brique._symbole(panel, Rect2(24, 68, 34, 34), Brique._forme_palier(palier) if palier >= 0 else "exclam", [Pieces.VERT, Pieces.ORANGE, Pieces.ROUGE][palier] if palier >= 0 else Charte.IVOIRE)
 	var palier_texte := "palier %d sur 3" % (palier + 1) if palier >= 0 else "chiffres indisponibles"
-	Brique._etiquette(panel, largeur - 20, 96, palier_texte, 200, HORIZONTAL_ALIGNMENT_RIGHT)
-	var largeur_colonne := (largeur - 40.0 - 16.0) / 3.0
+	Brique._etiquette(panel, largeur - 24, 96, palier_texte, 200, HORIZONTAL_ALIGNMENT_RIGHT)
+	var largeur_colonne := (largeur - 48.0 - 16.0) / 3.0
 	# Les trois paliers : barre, symbole et mot ; le barème de chacun passe derrière un petit « i ».
 	# Sans phrase dessous, le bloc est centré dans le panneau.
 	var bas_bloc := 170.0 + (46.0 if v.margin != null else 0.0)
@@ -39,7 +39,7 @@ static func _verdict_panneau(app: Control, canvas: Control, rectangle: Rect2, v:
 		if composant.name in ["FinanceVerdictLink", "CardTitle"]: continue
 		if composant is Control: (composant as Control).position.y += C.px(decalage)
 	for i in 3:
-		var x := 20.0 + i * (largeur_colonne + 8.0)
+		var x := 24.0 + i * (largeur_colonne + 8.0)
 		var actif := i == palier
 		var teinte: Color = [Pieces.VERT, Pieces.ORANGE, Pieces.ROUGE][i]
 		Brique._bloc(panel, Rect2(x, 120 + decalage, largeur_colonne, 10), teinte if actif else Charte.PANNEAU_3)
@@ -50,10 +50,10 @@ static func _verdict_panneau(app: Control, canvas: Control, rectangle: Rect2, v:
 	if v.margin != null:
 		var marge := float(v.margin)
 		var texte_marge := ("▲ +" if marge > 0.0 else "▼ " if marge < 0.0 else "") + U.amount(marge) + " / sem."
-		var largeur_marge := Pieces.pastille(panel, 20, 180 + decalage, texte_marge, "", "FinanceVerdictMargin", "", Pieces.ROUGE if marge < 0.0 else Pieces.VERT, Charte.PANNEAU_3, func(): F._vers(app, "budget"))
+		var largeur_marge := Pieces.pastille(panel, 24, 180 + decalage, texte_marge, "", "FinanceVerdictMargin", "", Pieces.ROUGE if marge < 0.0 else Pieces.VERT, Charte.PANNEAU_3, func(): F._vers(app, "budget"))
 		var texte_autonomie := "tient la saison" if v.autonomie == null else "tient " + P.plural(int(v.autonomie), "semaine", "semaines")
 		var teinte_autonomie: Color = [Pieces.VERT, Pieces.ORANGE, Pieces.ROUGE][palier] if palier >= 0 else Charte.IVOIRE
-		Pieces.pastille(panel, 20 + largeur_marge + 10, 180 + decalage, texte_autonomie, "clock", "FinanceVerdictAutonomy", "", teinte_autonomie, Charte.PANNEAU_3, func(): F._vers(app, "cash"))
+		Pieces.pastille(panel, 24 + largeur_marge + 8, 180 + decalage, texte_autonomie, "clock", "FinanceVerdictAutonomy", "", teinte_autonomie, Charte.PANNEAU_3, func(): F._vers(app, "cash"))
 	panel.accessibility_name = "%s, trésorerie %s" % [v.mot, U.amount(v.cash)]
 
 # ---- Lectures -------------------------------------------------------------------------------------------------
