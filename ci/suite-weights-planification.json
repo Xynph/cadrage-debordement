@@ -165,6 +165,7 @@
     "tests/feuille-exacte.cjs": 102,
     "tests/realisme-matchs.cjs": 60,
     "tests/match-gestion-avance.cjs": 80,
+    "tests/match-niveau-poste.cjs": 745,
     "tests/feuille-fm-10.cjs": 76,
     "tests/feuille-fm-11.cjs": 81,
     "tests/feuille-reprise-ancienne-5.cjs": 46,
