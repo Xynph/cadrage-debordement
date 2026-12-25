@@ -249,7 +249,9 @@ static func _liste(page: Control, app: Control, choisie: Dictionary, bas: float)
 	corps.custom_minimum_size = Vector2(0, C.px(toutes.size() * 232.0))
 	var y := 148 + zone_liste + (4.0 if not toutes.is_empty() else 0.0)
 	var nouvelle := B.pilule(page, Rect2(0, y + 8, GAUCHE, 84), "+  Nouvelle recherche", "RechercheNouvelle", func(): ouvrir_fenetre(app), toutes.is_empty(), 32, Charte.PANNEAU, Charte.IVOIRE, Charte.FILET)
-	Ferme.si(nouvelle, pleine(app), "complet")
+	if Ferme.si(nouvelle, pleine(app), "complet"):
+		# Grande commande fermée : le cadenas suit le bord intérieur des cartes, il ne touche pas le cerne de sélection.
+		for etat_style in ["normal", "disabled"]: nouvelle.get_theme_stylebox(etat_style).content_margin_left = C.px(Esp.BORD)
 
 static func _resultats(page: Control, app: Control, r: Dictionary, bas: float) -> void:
 	var state: Dictionary = app.management_ui.market
