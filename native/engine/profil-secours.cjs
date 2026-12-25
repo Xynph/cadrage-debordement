@@ -88,7 +88,8 @@ function etat(dataDir, nom = PRECEDENTE) {
     if (saved.protocol !== 1 || !Number.isInteger(saved.seed) || !Number.isFinite(saved.clock) || !saved.store
       || typeof saved.store !== 'object' || Array.isArray(saved.store)) return { etat: 'abimee', identite: null };
     if (typeof saved.store['bdt-v1'] !== 'string') return { etat: 'sans-carriere', identite: null };
-    return { etat: 'lisible', identite: identite(saved.store['bdt-v1']), savedAt: Math.round(stat.mtimeMs) };
+    const repere = identite(saved.store['bdt-v1']);
+    return repere === 'illisible' ? { etat: 'abimee', identite: null } : { etat: 'lisible', identite: repere, savedAt: Math.round(stat.mtimeMs) };
   } catch (error) {
     if (error?.code === 'ENOENT') return { etat: 'absente', identite: null };
     return { etat: typeof error?.code === 'string' ? 'verrouillee' : 'abimee', identite: null };
