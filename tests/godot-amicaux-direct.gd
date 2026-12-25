@@ -379,11 +379,11 @@ func direct_entier() -> void:
 			if app.waiting: pass
 			elif causerie() is Dictionary: await passer_causerie()
 			elif reprendre != null and not reprendre.disabled: reprendre.pressed.emit()
-			elif noeud("MatchBetweenStandingsColumn") != null and bool(live.get("paused", false)) and not bool(live.get("finished", false)): await Flow.command_wait(app, self, check, "pause", {"paused": false})
+			elif noeud("MatchBetweenStandingsColumn") != null and bool(live.get("paused", false)) and not bool(live.get("finished", false)): await basculer_pause(false)
 			await settle(4)
 		if noeud("MatchBetweenStandingsColumn") == null: return check(false, "moi : écran 2D du direct à la %de minute" % minute)
 		var fini := bool(app.model.live.get("finished", false))
-		if not fini and not bool(app.model.live.get("paused", false)): await Flow.command_wait(app, self, check, "pause", {"paused": true})
+		if not fini and not bool(app.model.live.get("paused", false)): await basculer_pause(true)
 		for taille: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(2560, 1440)]:
 			root.size = taille
 			if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(taille)
@@ -393,3 +393,9 @@ func direct_entier() -> void:
 			await capture("amical-direct-%s-%d" % ["fin" if fini else str(minute), taille.y])
 		root.size = Vector2i(1280, 720)
 		if fini: return
+
+## Pause ou reprise ; un arrêt de jeu ou la sirène peut l'avoir devancée dans la même image : la boucle relit alors l'état.
+func basculer_pause(arret: bool) -> void:
+	app._command("pause", {"paused": arret})
+	await wait_idle()
+	await settle(4)
