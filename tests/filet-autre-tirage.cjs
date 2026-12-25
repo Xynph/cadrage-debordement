@@ -94,3 +94,30 @@ for (const [nom, commande, avance] of [['« Jour suivant »', 'advance_day', 1],
     } finally { suite.bridge.close(); }
   });
 }
+
+test('Jeu quitté juste après la journée refusée : rejouée avant la fermeture, dite une fois à la relance', { timeout: 900000 }, () => {
+  const fautif = plus(depart, 1), dir = copier(origine);
+  poserFaute(fautif);
+  let jeu = ouvrir(dir), attendu, tirage;
+  try {
+    accepte(jeu.brut('advance_day', { fromDate: depart }));
+    assert.equal(jeu.bridge.vm.run('S.clubs[S.club].players[0].condition'), 250, 'la faute est bien là');
+    tirage = jeu.bridge.vm.run('tirageFautif');
+    assert.equal(jeu.brut('shutdown').ok, true);
+    jeu.bridge.close();
+    poserFaute(fautif, tirage);
+    jeu = ouvrir(dir);
+    const model = jeu.call('snapshot'), avis = model.meta.autosave.notice;
+    assert.equal(model.meta.calendarToday, fautif, 'la journée est passée');
+    assert.ok(jeu.bridge.vm.run('S.clubs[S.club].players[0].condition') <= 100, 'aucune valeur fausse enregistrée');
+    assert.equal(avis?.alert, true);
+    assert.match(avis.text, /^La journée du \d.+ n’avait pas pu être enregistrée : elle a été rejouée\.$/);
+    accepte(jeu.brut('save'));
+    attendu = empreinte(jeu);
+    assert.equal(jeu.brut('shutdown').ok, true);
+    jeu.bridge.close();
+    jeu = ouvrir(dir);
+    assert.equal(jeu.call('snapshot').meta.autosave.notice?.alert ?? false, false, 'dite une seule fois');
+    assert.equal(empreinte(jeu), attendu);
+  } finally { jeu.bridge.close(); }
+});
