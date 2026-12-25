@@ -3,6 +3,7 @@
 //  - le week-end du match, le classement compte les rencontres déjà jouées, notre match confié au staff compris, et reste le même
 //    une fois la journée close le lundi ; le courrier lit le même ;
 //  - un international absent parce qu'il était en sélection ne réclame pas de temps de jeu ; un joueur resté sur le banc, si ;
+//  - un retour de tournée n'est annoncé que par un courrier, et le courrier du staff recruté nomme la personne ;
 //  - une ligne de journal d'avant (drapeau `nativeAnciennesGenes`) garde l'ancien comportement.
 const { test, after } = require('node:test');
 const assert = require('node:assert/strict');
@@ -68,4 +69,24 @@ test('classement du week-end : la journée compte dès le résultat validé, mat
   assert.ok(veille.every(r => r[1] === 1), 'dimanche : les quatorze clubs ont joué');
   assert.deepEqual(table('rows'), veille, 'lundi : le même classement');
   vm('validateCareer(S)');
+});
+
+test('été : un retour de tournée n’est annoncé qu’une fois, le courrier du staff nomme la personne', { timeout: 300000 }, () => {
+  const ete = M.ouvrir({ testVm: true, rapide: true, seed: 7 });
+  try {
+    const run = code => ete.bridge.vm.run(code);
+    let m = ete.regler(ete.call('new_career', { mode: 'world-champ', club: 9, start: 'premiers-clubs' }));
+    // Un joueur du club ajouté à une sélection dont la fenêtre se ferme le dimanche 23 août : il est de retour le lundi 24.
+    const nom = run(`(() => { const c = S.national.career.callups, p = S.clubs[S.club].players.find(x => x.age >= 22 && x.age <= 30 && !x.injury && !c.some(k => k.playerIds.includes(x.id)));
+      c.push({ ...nativeJsonCopy(c[0]), from: '2026-07-13', through: '2026-08-23', playerIds: [p.id] }); return p.name; })()`);
+    for (let i = 0; i < 60 && m.meta.calendarToday < '2026-08-25'; i++) { m = ete.regler(m); m = ete.call('advance_day', { fromDate: m.meta.calendarToday }); }
+    const news = JSON.parse(run('JSON.stringify(S.news)')), courriers = JSON.parse(run('JSON.stringify(S.national.mail)'));
+    const annonces = news.filter(n => /^Retour de tournée/.test(n) && n.includes(nom));
+    assert.equal(annonces.length, 1, 'retour de tournée annoncé : ' + JSON.stringify(news));
+    assert.match(annonces[0], /Le staff le remet en route/, 'un seul joueur : singulier');
+    assert.ok(!courriers.some(c => c.kind === 'international_return' && c.body.includes(nom)), 'pas de second courrier : ' + JSON.stringify(courriers.map(c => c.title)));
+    const staff = JSON.parse(run("JSON.stringify(S.manager.inbox.filter(x => /^Staff : /.test(x.title)))"));
+    assert.ok(staff.length, 'un courrier du staff cet été');
+    for (const c of staff) { assert.notEqual(c.body, c.title); assert.match(c.body, /\(.+\)/, 'nom et poste : ' + JSON.stringify(c)); }
+  } finally { ete.fermer(); }
 });
