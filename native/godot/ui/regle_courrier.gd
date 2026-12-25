@@ -14,7 +14,7 @@ const META_DEPUIS := "regle_courrier_depuis"
 ## Courrier d'information qui ne retient jamais « Continuer » (demande de Léo, 14/12/2026 : lettre de départ d'un joueur suivi).
 const NON_BLOQUANTS := ["depart_suivi"]
 ## Lettres du conseil au manager : retiennent « Continuer » dans tous les rythmes (native/engine/continuer-arrets.json, `toujoursVus`).
-const TOUJOURS_VUS := ["renvoi_avertissement", "renvoi_ultimatum", "renvoi_conseil"]
+const TOUJOURS_VUS := ["renvoi_avertissement", "renvoi_mi_saison", "renvoi_ultimatum", "renvoi_conseil"]
 
 static func active() -> bool:
 	return OS.get_environment(HARNAIS) != "1"
