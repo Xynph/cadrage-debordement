@@ -725,7 +725,7 @@ function createBridge(options={}){
    if(typeof CDPreseason!=='undefined'&&CDPreseason.pending(S))today=CDPreseason.pending(S).today;
    const calendar=S.worldMode.fixtures.filter(f=>f.homeId===S.club||f.awayId===S.club).map(f=>({id:f.id,week:f.week,date:f.date,home:id(f.homeId),away:id(f.awayId),played:joues.has(f.id),phase:f.phase,neutral:f.neutral}))
     .sort((a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id));
-   return {club:id(S.club),live:S.live&&!confirmed?true:null,calendar,meta:{mode:'world',season:S.season??null,week:S.round,calendarToday:today,date:W.matchFixture(S)?.date||null}};
+   return {club:id(S.club),live:S.live&&!confirmed?true:null,calendar,meta:{mode:'world',season:S.season??null,week:S.round,calendarToday:today,date:W.matchFixture(S)?.date||null},...(typeof CDPreSaison!=='undefined'&&CDPreSaison.contexteManager(S)?{preSaison:CDPreSaison.contexteManager(S)}:{})};
   })()`;
   function programmeDeLaCarriere(){
    const model=peek('!!S')?JSON.parse(run('JSON.stringify('+PROGRAMME_CONTEXTE+')')):null;
@@ -787,7 +787,8 @@ function createBridge(options={}){
    if(!model.club)return;
    const {fixtures,today,simulatedDates}=calendarContext(model);
    const stored=calendarState();
-   const planningModel={...model,calendar:fixtures};
+   const preSaison=JSON.parse(peek("JSON.stringify(typeof CDPreSaison!=='undefined'&&typeof S!=='undefined'&&S?CDPreSaison.contexteManager(S):null)"));
+   const planningModel={...model,calendar:fixtures,...(preSaison?{preSaison}:{})};
    let planning=stored.planning,mail=stored.mail;
    if(today&&!simulatedDates){
     mail=calendarMail.observe(fixtures,mail,{today,clubId:model.club.id,season:model.meta.season});
@@ -824,6 +825,7 @@ function createBridge(options={}){
     const camps=calendarPlanning.vueCamps(planningModel,planning,today,{anchors:calendarMail.anchors(mail),trained:model.meta?.trained===true});
     if(camps)model.calendarPlanning.camps={...camps,adjoint:adjointEntrainement().vue};
    }
+   if(preSaison&&model.clubLife?.weekProgram)model.clubLife={...model.clubLife,weekProgram:calendarPlanning.joursPreSaison(planningModel,model.clubLife.weekProgram,model.calendarPlanning.sessions)};
    model.calendarMail=calendarMail.project(mail);
    // Programme de la semaine (séances) : posé par la carrière (programmeDeLaCarriere), jamais par la présentation.
    if(ancienProgramme){const semaine=model.calendarPlanning.week;ctx.nativeProgrammeEffets=semaine&&!simulatedDates?JSON.parse(JSON.stringify({...semaine,season:model.meta?.season,round:model.meta?.week})):null;}
@@ -1123,9 +1125,10 @@ function createBridge(options={}){
   };
   // Parties de la vie du club lues par une autre étape avant la présentation finale (reprise impossible : la
   // sentinelle serait lue à leur place) : presse (répliques de Gabi), compétition personnalisée (nom du championnat),
-  // mémoire du club (frise de Club > Histoire, attachHistoire), liste européenne validée (epcrPreparation.project).
+  // mémoire du club (frise de Club > Histoire, attachHistoire), liste européenne validée (epcrPreparation.project), programme
+  // de la semaine (séances de pré-saison ajoutées par projectCalendar, joursPreSaison).
   // Les autres parties, mémorisables ou non, sont reprises quand leur texte brut et les réglages globaux sont les mêmes.
-  const LIFE_READ_EARLY=new Set(['press','customCompetition','memoireClub','recordsClubReleve','memoireJoueurs','listeEurope']);
+  const LIFE_READ_EARLY=new Set(['press','customCompetition','memoireClub','recordsClubReleve','memoireJoueurs','listeEurope','weekProgram']);
   const projectLifeSections=(m,operation)=>{
    const live=projectionState.live;
    const staffKey=JSON.stringify(m.meta?.catalogue??null)+'\u0001'+JSON.stringify(m.meta?.database??null);
@@ -1505,7 +1508,7 @@ function createBridge(options={}){
     if(!journal.exists()&&journal.count()===0&&loadedSha)journal.reset(loadedSha);
     // Journal léger : un réglage de consignes ne touche ni le recrutement ni le centre ; la mémoire et les archives
     // ne s'écrivent qu'au passage de saison.
-    const action={c:command,p:payload,k:clock,s:priorSeed,e:seed,w:programme,contrats:versionContrats,vDettes:REGLES_DETTES_JOURNAL,direction:versionDirection,vMarche:REGLES_MARCHE_JOURNAL,vRecrue:REGLES_RECRUE_JOURNAL,vDate:REGLES_DATE_JOURNAL,paieStaffMonde:true,staffWage:2,staffForfait:true,staffRecu:true,banc:versionBanc,staffSansRecu:true,previsionSemaineOuverte:true,objectifMontant:true,...repereDimanche,effetsSimules:true,effetsSelections:true,offresSelections:true,amicauxJouables:true,...(ctx.nativeSemaineDoublon===true&&command!=='set_tactics'?{semaineDoublon:true}:{}),...(command==='set_tactics'?{}:{amicalDirect:true,repriseOuvre:true,juillet:true,finsJuillet:true,dotationCloture:true,debutsJeune:true,capsJoueur:true,parcoursJoueur:true,souvenirAnnee:true,departSuivi:true,courrierRepos:true,pointCrise:true,defaiteRecit:true,rapportsAvantSaison:true,rechercheFM:true,dispoHebdo:true,bilanCourrier:true,adieuxCourrier:true,repriseConseillee:true,vRegion:REGLES_REGION_JOURNAL,vedettes:true,courbeAge:true,formulationDepots:true,berceaux:true,enfantsPays:true,relaisSuspendu:true,doublonPostes:true,dilemmeSalaires:true,renvoiManager:true,avisMiSaison:true,preContratQuitte:true,preContratHerite:true,realismeMatchs:true,jaugeConseil:true,nomsBlessures:true,niveauClassique:true,enveloppeBudget:true,clubsGeresLibres:true,surcoutTitulaire:true,primeLibreValeur:true,prolongeTitulaires:true,plaintesSuivantes:true,plafondRecit:true,blessuresLongues:true,blessuresReelles:true,attributionMatch:true,resteNote:true,vedettesEcart:true,riviereCentre:true,mentoratSuivi:true,prodigesSansContrat:true,feuilleAmicale:true,veilleDerby:true}),...(command==='next_season'?{memoireClub:true,archivesDetaillees:true,courrierMutation:true}:{}),...(stateVersions.untouched(command,payload).includes('clubs')?{}:{memoireJoueurs:true}),...equilibreCree(),...qualitesCree(),...(ctx.nativeFinisseursVersion===0||command==='set_tactics'?{}:{finisseurs:1}),renvoiScoreVersion:ctx.versionRenvoiScoreCreation,...(command==='epcr_validate'?{listeEurope:1}:{}),...(command==='new_career'&&process.env.CD_VISAGES_CLUB!=='0'?{visagesClub:true}:{}),...(command==='new_career'&&(options.dilemmes??options.partieJoueur===true)&&process.env.CD_DILEMMES!=='0'?{dilemmes:true}:{}),...(command==='new_career'&&(options.rolesPromis??options.partieJoueur===true)?{rolesPromis:true}:{}),...(command==='new_career'&&(options.choixFormation??options.partieJoueur===true)?{choixFormation:true}:{}),...(command==='new_career'&&(options.prixFidelisation??options.choixFormation??options.partieJoueur===true)?{prixFidelisation:true}:{}),...(command==='new_career'&&process.env.CD_DEFIS_CONSEIL!=='0'?{defisConseil:true}:{}),...(command==='new_career'&&(options.courrierSansLimite??options.partieJoueur===true)?{courrierSansLimite:true,courrierSansPlafond:true}:{}),...(command==='new_career'&&process.env.CD_CONSIGNES_CAPITAINE!=='0'&&ctx.nativeAncienConsignesCapitaine!==true?{consignesCapitaine:true}:{}),...(debrief(command,payload)?{bilan:true}:{}),...(decisionTransfert(command)||avanceCarriere(command,payload)?{transferts:actionJournal.TRANSFERTS}:{})};
+    const action={c:command,p:payload,k:clock,s:priorSeed,e:seed,w:programme,contrats:versionContrats,vDettes:REGLES_DETTES_JOURNAL,direction:versionDirection,vMarche:REGLES_MARCHE_JOURNAL,vRecrue:REGLES_RECRUE_JOURNAL,vDate:REGLES_DATE_JOURNAL,paieStaffMonde:true,staffWage:2,staffForfait:true,staffRecu:true,banc:versionBanc,staffSansRecu:true,previsionSemaineOuverte:true,objectifMontant:true,...repereDimanche,effetsSimules:true,effetsSelections:true,offresSelections:true,amicauxJouables:true,...(ctx.nativeSemaineDoublon===true&&command!=='set_tactics'?{semaineDoublon:true}:{}),...(command==='set_tactics'?{}:{amicalDirect:true,repriseOuvre:true,juillet:true,finsJuillet:true,dotationCloture:true,debutsJeune:true,capsJoueur:true,parcoursJoueur:true,souvenirAnnee:true,departSuivi:true,courrierRepos:true,pointCrise:true,defaiteRecit:true,rapportsAvantSaison:true,rechercheFM:true,dispoHebdo:true,bilanCourrier:true,adieuxCourrier:true,repriseConseillee:true,vRegion:REGLES_REGION_JOURNAL,vedettes:true,courbeAge:true,formulationDepots:true,berceaux:true,enfantsPays:true,relaisSuspendu:true,doublonPostes:true,dilemmeSalaires:true,demiEnveloppe:true,renvoiManager:true,avisMiSaison:true,preContratQuitte:true,preContratHerite:true,realismeMatchs:true,jaugeConseil:true,nomsBlessures:true,niveauClassique:true,enveloppeBudget:true,clubsGeresLibres:true,surcoutTitulaire:true,primeLibreValeur:true,prolongeTitulaires:true,plaintesSuivantes:true,plafondRecit:true,blessuresLongues:true,blessuresReelles:true,attributionMatch:true,resteNote:true,vedettesEcart:true,riviereCentre:true,mentoratSuivi:true,prodigesSansContrat:true,feuilleAmicale:true,veilleDerby:true}),...(command==='next_season'?{memoireClub:true,archivesDetaillees:true,courrierMutation:true}:{}),...(stateVersions.untouched(command,payload).includes('clubs')?{}:{memoireJoueurs:true}),...equilibreCree(),...qualitesCree(),...(ctx.nativeFinisseursVersion===0||command==='set_tactics'?{}:{finisseurs:1}),renvoiScoreVersion:ctx.versionRenvoiScoreCreation,...(command==='epcr_validate'?{listeEurope:1}:{}),...(command==='new_career'&&process.env.CD_VISAGES_CLUB!=='0'?{visagesClub:true}:{}),...(command==='new_career'&&(options.dilemmes??options.partieJoueur===true)&&process.env.CD_DILEMMES!=='0'?{dilemmes:true}:{}),...(command==='new_career'&&(options.rolesPromis??options.partieJoueur===true)?{rolesPromis:true}:{}),...(command==='new_career'&&(options.choixFormation??options.partieJoueur===true)?{choixFormation:true}:{}),...((command==='new_career'||command==='next_season')&&(options.preSaison??options.partieJoueur===true)?{preSaison:true}:{}),...(command==='new_career'&&(options.prixFidelisation??options.choixFormation??options.partieJoueur===true)?{prixFidelisation:true}:{}),...(command==='new_career'&&process.env.CD_DEFIS_CONSEIL!=='0'?{defisConseil:true}:{}),...(command==='new_career'&&(options.courrierSansLimite??options.partieJoueur===true)?{courrierSansLimite:true,courrierSansPlafond:true}:{}),...(command==='new_career'&&process.env.CD_CONSIGNES_CAPITAINE!=='0'&&ctx.nativeAncienConsignesCapitaine!==true?{consignesCapitaine:true}:{}),...(debrief(command,payload)?{bilan:true}:{}),...(decisionTransfert(command)||avanceCarriere(command,payload)?{transferts:actionJournal.TRANSFERTS}:{})};
     if(command==='new_career'&&!peek('!!S?.renvoi'))delete action.renvoiManager;
     if(command==='reprise_choose')Object.assign(action,peek('CDReprise.journalChoice(S)'));
     if(REPRISE_DEFAUT.has(command))action.reprise=1;
@@ -2000,9 +2003,13 @@ function createBridge(options={}){
      mutating=true;
      // Coup d'envoi et validation d'un amical : l'avant-saison continue.
      // Été vécu jour après jour : aucune séance avant l'ouverture, la commande ne fait plus sauter l'été (avant-saison.cjs, seancesSuspendues).
-     if(command==='train'&&run('CDPreseason.seancesSuspendues(S)'))throw Error('Les séances reprennent à l’ouverture de la saison.');
-     if(!selectionCoup&&!selectionClore&&PRESEASON_OPENERS.has(command)&&run('!!CDPreseason.pending(S)')&&!((command==='begin_match'||command==='finish_round')&&run('!!CDReprise.rencontre(S)')))run('CDPreseason.open(S)');
+     if(command==='train'&&run('CDPreseason.seancesSuspendues(S)'))throw Error(run('CDPreSaison.actif(S)')?'Le groupe est encore en congés.':'Les séances reprennent à l’ouverture de la saison.');
+     // Programme de pré-saison (programme-presaison.cjs) : la séance se joue le jour même, l'été continue.
+     const seanceEte=command==='train'&&run('!!CDPreseason.pending(S)&&CDPreSaison.actif(S)');
+     if(!selectionCoup&&!selectionClore&&!seanceEte&&PRESEASON_OPENERS.has(command)&&run('!!CDPreseason.pending(S)')&&!((command==='begin_match'||command==='finish_round')&&run('!!CDReprise.rencontre(S)')))run('CDPreseason.open(S)');
      if(!selectionCoup&&!selectionDirect&&BLOCKED_AFTER_RESULT.has(command)&&run('nativeDailyStatus()?.resultConfirmed===true'))throw Error('Résultat confirmé. Continue jusqu’à la clôture de la semaine.');
+     // Carrière commencée avant le programme de pré-saison : elle le reçoit à sa prochaine « Nouvelle saison » (marque `preSaison`).
+     if(command==='next_season'&&(replay?replay.preSaison===true:options.preSaison??options.partieJoueur===true))run('if(CDWorldCareer.active(S)&&S.reprise)S.preSaison=1');
      if(command==='interclub_negotiate'||command==='affaire_devis'||command==='affaire_devis_contrat'||command==='academy_groups_preview'){
       ctx.nativeCommand=command;
       const extra=command==='academy_groups_preview'?{academyGroups:run('CDNativeAcademyGroups.preview(S)')}:run('nativeSystems.execute(nativeCommand,nativePayload)');
@@ -2079,7 +2086,8 @@ function createBridge(options={}){
      }else if(command==='train'){
       const mode=payload.mode??run('S.training');if(!['normal','repos','intense'].includes(mode))throw Error('Entraînement invalide.');
       if(run("!!S.live||S.phase==='ended'"))throw Error('Entraînement indisponible pendant le match ou après la saison.');
-      if(!run('S.trained')){ctx.nativeMode=mode;run('S.training=nativeMode;trainWeek();viderIndisponiblesFeuille()');}
+      if(seanceEte){ctx.nativeMode=mode;run('CDPreSaison.seanceEte(S,nativeMode);viderIndisponiblesFeuille()');}
+      else if(!run('S.trained')){ctx.nativeMode=mode;run('S.training=nativeMode;trainWeek();viderIndisponiblesFeuille()');}
      }else if(command==='auto_lineup'){
       if(run('!!S.live'))throw Error('Composition indisponible pendant un match.');run('autoLineup()');
      }else if(command==='advance_day'&&run('!!CDPreseason.pending(S)')){
@@ -2378,6 +2386,8 @@ function createBridge(options={}){
       // Sans « start » (outils, tests hérités, intégrations), la carrière s'ouvre comme avant, le 17 août,
       // sans préparation choisie : les séquences figées restent identiques. L'écran de création l'envoie toujours.
       ctx.nativeRepriseStart=payload.start??null;
+      // Programme de pré-saison (programme-presaison.cjs, 25/12/2026) : carrières avec leur reprise ; marque `preSaison`. Tests : `preSaison: true`.
+      if(ctx.nativeRepriseStart&&(replay?replay.preSaison===true:options.preSaison??options.partieJoueur===true))run('if(CDWorldCareer.active(S))S.preSaison=1');
       if(ctx.nativeRepriseStart&&run("CDWorldCareer.active(S)&&!!CDReprise.create(S,nativeRepriseStart)&&nativeRepriseStart==='veille'")){
        // Préparation gérée par le staff : semaines simulées jusqu'à la veille de la 1re rencontre.
        for(let i=0;i<12&&run("S.phase!=='ended'&&!S.live&&!nextMatch()");i++){run('finishRound();nativeSystems.domain("press").observeInvitation();');}
@@ -2777,7 +2787,7 @@ function createBridge(options={}){
      stop={kind:'blocage',label:continuer.STOPS.blocage.label,detail:r.error};break;
     }
     if(r.check)current.check=true;
-    if(r.deferred){current.deferred=true;(current.actions??=[]).push({c:'advance_day',p:{fromDate:today},k:clock,s:seedBefore,e:seed,w:programmeJour,contrats:versionContrats,paieStaffMonde:true,staffWage:2,staffForfait:true,staffRecu:true,staffSansRecu:true,previsionSemaineOuverte:true,objectifMontant:true,...repereDimanche,effetsSimules:true,effetsSelections:true,offresSelections:true,amicauxJouables:true,repriseOuvre:true,juillet:true,finsJuillet:true,dotationCloture:true,debutsJeune:true,capsJoueur:true,souvenirAnnee:true,departSuivi:true,courrierRepos:true,pointCrise:true,defaiteRecit:true,rapportsAvantSaison:true,rechercheFM:true,amicalDirect:true,mentoratSuivi:true,vedettes:true,courbeAge:true,formulationDepots:true,berceaux:true,enfantsPays:true,relaisSuspendu:true,doublonPostes:true,dilemmeSalaires:true,renvoiManager:true,avisMiSaison:true,preContratQuitte:true,preContratHerite:true,realismeMatchs:true,jaugeConseil:true,clubsGeresLibres:true,surcoutTitulaire:true,primeLibreValeur:true,prolongeTitulaires:true,plaintesSuivantes:true,plafondRecit:true,blessuresLongues:true,blessuresReelles:true,nomsBlessures:true,niveauClassique:true,enveloppeBudget:true,attributionMatch:true,resteNote:true,vedettesEcart:true,memoireJoueurs:true,...(ctx.nativeSemaineDoublon===true?{semaineDoublon:true}:{}),dispoHebdo:true,repriseConseillee:true,bilanCourrier:true,adieuxCourrier:true,...equilibreCree(),...qualitesCree(),prodigesSansContrat:true,feuilleAmicale:true,veilleDerby:true,...(ctx.nativeFinisseursVersion===0?{}:{finisseurs:1}),transferts:actionJournal.TRANSFERTS});}
+    if(r.deferred){current.deferred=true;(current.actions??=[]).push({c:'advance_day',p:{fromDate:today},k:clock,s:seedBefore,e:seed,w:programmeJour,contrats:versionContrats,paieStaffMonde:true,staffWage:2,staffForfait:true,staffRecu:true,staffSansRecu:true,previsionSemaineOuverte:true,objectifMontant:true,...repereDimanche,effetsSimules:true,effetsSelections:true,offresSelections:true,amicauxJouables:true,repriseOuvre:true,juillet:true,finsJuillet:true,dotationCloture:true,debutsJeune:true,capsJoueur:true,souvenirAnnee:true,departSuivi:true,courrierRepos:true,pointCrise:true,defaiteRecit:true,rapportsAvantSaison:true,rechercheFM:true,amicalDirect:true,mentoratSuivi:true,vedettes:true,courbeAge:true,formulationDepots:true,berceaux:true,enfantsPays:true,relaisSuspendu:true,doublonPostes:true,dilemmeSalaires:true,demiEnveloppe:true,renvoiManager:true,avisMiSaison:true,preContratQuitte:true,preContratHerite:true,realismeMatchs:true,jaugeConseil:true,clubsGeresLibres:true,surcoutTitulaire:true,primeLibreValeur:true,prolongeTitulaires:true,plaintesSuivantes:true,plafondRecit:true,blessuresLongues:true,blessuresReelles:true,nomsBlessures:true,niveauClassique:true,enveloppeBudget:true,attributionMatch:true,resteNote:true,vedettesEcart:true,memoireJoueurs:true,...(ctx.nativeSemaineDoublon===true?{semaineDoublon:true}:{}),dispoHebdo:true,repriseConseillee:true,bilanCourrier:true,adieuxCourrier:true,...equilibreCree(),...qualitesCree(),prodigesSansContrat:true,feuilleAmicale:true,veilleDerby:true,...(ctx.nativeFinisseursVersion===0?{}:{finisseurs:1}),transferts:actionJournal.TRANSFERTS});}
     current.days++;n++;current.lastFrom=today;
     // Décision en attente regroupée : sérialisée et validée avec le premier jour ; les jours suivants de la même
     // semaine retrouvent le chemin léger de « Jour suivant » (sans revalidation complète à chaque jour).

@@ -246,7 +246,13 @@ func _semaine(s: Dictionary, indice: int, y: float) -> void:
 	var bloc := D.rect(self, Rect2(0, y, 2248, h_semaine), Color(Charte.PANNEAU, .92), 14)
 	bloc.name = "TrainingWeek_%d" % (indice - depart)
 	bloc.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	if bool(s.get("adjointSuivi", false)):
+	# Pré-saison (moteur : programme-presaison.cjs) : phase du programme, « ✓ » quand l'adjoint a composé la semaine.
+	if s.get("phase") is Dictionary:
+		var mot := ("✓ " if bool(s.get("adjointSuivi", false)) else "") + str(s.phase.get("court", ""))
+		var phase := D.text(self, 94, y + 29, mot, 22, Charte.GAIN if bool(s.get("adjointSuivi", false)) else Charte.DORE, 800, 176, HORIZONTAL_ALIGNMENT_CENTER)
+		phase.name = "TrainingWeekPhase_%d" % (indice - depart)
+		phase.tooltip_text = str(s.phase.get("nom", ""))
+	elif bool(s.get("adjointSuivi", false)):
 		var suivi := D.text(self, 94, y + 29, "✓ ADJOINT", 22, Charte.GAIN, 800, 160, HORIZONTAL_ALIGNMENT_CENTER)
 		suivi.name = "TrainingWeekFollowed_%d" % (indice - depart)
 	for l in 2:
@@ -273,7 +279,8 @@ func _jour(s: Dictionary, j: Dictionary, i: int, x: float, y: float) -> void:
 	D.place(colonne, Rect2(x, y + Y_CASES, L_JOUR, h_cases))
 	colonne.set_drag_forwarding(Callable(), _peut.bind(date, "", colonne), _lacher.bind(date, "", colonne))
 	if passe: colonne.modulate = Color(1, 1, 1, .45)
-	var ouvert := not passe and bool(s.get("modifiable", false)) and not verrou
+	var conge := bool(j.get("conge", false))
+	var ouvert := not passe and not conge and bool(s.get("modifiable", false)) and not verrou
 
 	var communes: Array = []
 	var propres := {"avants": [], "arrieres": []}
@@ -289,7 +296,10 @@ func _jour(s: Dictionary, j: Dictionary, i: int, x: float, y: float) -> void:
 	var haut := 0.0
 	var rects := {"avants": Rect2(x, y + Y_CASES, L_JOUR, moitie), "arrieres": Rect2(x, y + Y_CASES + moitie + 8, L_JOUR, moitie)}
 
-	if match_jour is Dictionary:
+	if conge:
+		var vacances := D.text(colonne, L_JOUR / 2.0, h_cases / 2.0 + 10, "CONGÉS", 28, Charte.IVOIRE_3, 700, L_JOUR, HORIZONTAL_ALIGNMENT_CENTER)
+		vacances.name = "TrainingDayOff_" + date
+	elif match_jour is Dictionary:
 		for seance: Dictionary in communes:
 			_seance(colonne, Rect2(0, haut, L_JOUR, 56), seance, date, "", ouvert)
 			haut += 62
@@ -417,6 +427,15 @@ func _creneau(parent: Control, r: Rect2, date: String, ligne: String, id: String
 func _match(parent: Control, r: Rect2, rencontre: Dictionary, date: String) -> void:
 	var club := _adversaire(rencontre)
 	var b := _case(parent, r, "TrainingMatch_" + date, Charte.IVOIRE)
+	var amical := bool(rencontre.get("amical", false))
+	if amical:
+		b.pressed.connect(func(): app._open_reprise_decision())
+		b.set_drag_forwarding(Callable(), _peut.bind(date, "", b), _lacher.bind(date, "", b))
+	if amical and rencontre.get("adversaireId") == null:
+		# Adversaire pas encore arrêté : le jour est pris, sans affiche.
+		_mot(b, 8, r.size.y / 2 + 10, "AMICAL", 34, Charte.ENCRE, r.size.x - 16)
+		b.accessibility_name = "Match amical"
+		return
 	var ecusson := G.crest(club, C.px(110))
 	ecusson.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.add_child(ecusson)
@@ -429,13 +448,14 @@ func _match(parent: Control, r: Rect2, rencontre: Dictionary, date: String) -> v
 	# Nom encore trop large à la plus petite taille : deux lignes plutôt qu'une coupe.
 	if Charte.TITRE_FICHE.get_string_size(adversaire.text, HORIZONTAL_ALIGNMENT_LEFT, -1, C.font_px(taille)).x > C.px(r.size.x - 16):
 		D.fit_title(adversaire, r.size.x - 16, 60)
-	_mot(b, 8, r.size.y / 2 + 76, "DOMICILE" if rencontre.get("domicile", false) else "EXTÉRIEUR", 24, Charte.ENCRE, r.size.x - 16)
-	b.accessibility_name = "Match · " + nom
+	_mot(b, 8, r.size.y / 2 + 76, ("AMICAL · " if amical else "") + ("DOMICILE" if rencontre.get("domicile", false) else "EXTÉRIEUR"), 24, Charte.ENCRE, r.size.x - 16)
+	b.accessibility_name = ("Match amical · " if amical else "Match · ") + nom
+	if amical: return
 	b.pressed.connect(func(): app.Immersive.open_preparation(app, 0))
 	b.set_drag_forwarding(Callable(), _peut.bind(date, "", b), _lacher.bind(date, "", b))
 
 func _adversaire(rencontre: Dictionary) -> Dictionary:
-	var sources: Array = [app.model.get("calendarPlanning", {}).get("fixtures", []), app.model.get("calendar", [])]
+	var sources: Array = [app.model.get("calendarPlanning", {}).get("fixtures", []), app.model.get("calendar", []), app.model.get("amicaux", [])]
 	for liste: Variant in sources:
 		if not liste is Array: continue
 		for f: Dictionary in liste:
