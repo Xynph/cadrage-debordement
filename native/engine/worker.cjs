@@ -383,7 +383,6 @@ function createBridge(options={}){
   // Lecture ou bascule immédiate de l'état (aucune boucle, aucun calcul) : sans minuterie de garde. Sa mise en place (un
   // fil par appel) coûtait ~0,1 à 1 ms à chaque appel, soit plusieurs ms par réponse.
   const peek=source=>vm.runInContext(source,ctx);
-  libererTextes=()=>peek('nativeSaveSections=null;nativeSectionsFresh=false;nativeSafeTreeCache.clear()');
   // Lecture sans tirage du flux unique : graine des flux séparés des championnats suivis de loin.
   ctx.nativeRandomPeek=lireGraine;
   ctx.nativeRandomPreview=calculate=>{const before=lireGraine();try{return calculate();}finally{poserGraine(before);}};
@@ -571,6 +570,9 @@ function createBridge(options={}){
   return {ctx,run,peek,calendarState,validateCalendarState};
   }
   const {ctx,run,peek,calendarState,validateCalendarState}=creerSimulation(storage,()=>seed,()=>(seed=graineSuivante(seed))/4294967296,n=>{seed=n;});
+  // Posée ici, pour la seule partie jouée : posée dans creerSimulation, la copie de l'arrêté du club l'écrasait et restait
+  // retenue entière en mémoire (≈ 400 Mo) après son calcul ; le moteur dépassait alors ses 2 Go en fin de saison.
+  libererTextes=()=>peek('nativeSaveSections=null;nativeSectionsFresh=false;nativeSafeTreeCache.clear()');
   function brancherBudget(ctx,run,budget){
    ctx.nativeClubBudget=budget;
    ctx.nativeStartingSalaries=require('./starting-salaries.cjs');
