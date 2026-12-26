@@ -26,7 +26,7 @@ func run() -> void:
 	if is_instance_valid(app.coach) and is_instance_valid(app.coach.speech):
 		app.coach.speech.started.connect(func(_id: int): events.starts += 1)
 		app.coach.speech.ended.connect(func(_id: int): events.ends += 1)
-		check(app.coach.speech.player == null and app.coach.speech.voices.is_empty(), "No Gabi audio player or voice is allocated")
+		check(is_instance_valid(app.coach.speech.player) and not app.coach.speech.muted, "Gabi's recorded voice is active by default on a fresh profile")
 	if not await wait_ready(): await finish(); return
 	engine_pid = app.bridge.child_pid
 	check(not app._has_career(), "Graphics probe leaves a fresh profile without a career")

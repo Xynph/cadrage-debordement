@@ -5,6 +5,7 @@ const path = require('node:path'), assert = require('node:assert/strict');
 const source = fs.readFileSync(path.join(__dirname, '../ci/run-godot-sdk.cjs'), 'utf8');
 // La lecture de toute l'arborescence tests/ est faite ici, une fois : dans le contexte vm, elle comptait dans
 // le délai de 1 s du contrôleur et le dépassait sur un serveur lent.
+const sansBruitVocal = require('../ci/bruit-synthese-vocale.cjs');
 const legacy = require('../ci/legacy-modes.cjs').legacySuites();
 function run({missing = false, version = '4.7.2.stable.official.ed1daf0bf',
   output = 'PASS fixture\n', status = 0, error = null, variants, scope = 'full', suites = ['tests/probe.cjs']} = {}) {
@@ -19,6 +20,7 @@ function run({missing = false, version = '4.7.2.stable.official.ed1daf0bf',
       console: {log() {}}, require(id) {
         if (id === 'node:fs') return {statSync: () => ({isFile: () => true}), existsSync: () => true};
         if (id === 'node:path') return path;
+        if (id === './bruit-synthese-vocale.cjs') return sansBruitVocal;
         if (id === './legacy-modes.cjs') return {legacySuites: () => legacy};
         if (id === './godot-sdk.json') return config;
         if (id === './godot-sdk-followup.json') return {suites: ['tests/new-a.cjs', 'tests/new-b.cjs'], suiteCases: {}, suiteEnvironment: {}};
@@ -54,3 +56,17 @@ assert.deepEqual(run({suites: ['tests/godot-lifecycle.cjs', 'tests/probe.cjs']})
 assert.ok(!new RegExp('CD_MODES_' + 'HERITES\\s*:').test(source), 'No default legacy-modes flag for the suites');
 console.log(JSON.stringify({controllerUnit: true, cases: rejected.length + 4,
   passed: true, realGodotExecuted: false}));
+
+// Machine sans synthèse vocale (ci/bruit-synthese-vocale.cjs) : une seule erreur exacte est mise de côté, et seulement là.
+{
+  const nettoyer = sansBruitVocal;
+  const absente = 'libspeechd.so.2: cannot open shared object file: No such file or directory\n';
+  const voix = 'ERROR: Parameter "synth" is null.\n   at: get_voices (platform/linuxbsd/tts_linux.cpp:197)\n';
+  assert.doesNotMatch(nettoyer(absente + voix), /ERROR:/);
+  assert.match(nettoyer(absente + voix + 'ERROR: autre panne\n'), /ERROR: autre panne/);
+  assert.match(nettoyer(absente + voix.replace('get_voices', 'speak')), /ERROR:/);
+  assert.match(nettoyer(absente + 'SCRIPT ERROR: x\n' + voix), /SCRIPT ERROR/);
+  assert.equal(run({output: absente + voix}).failed, false, 'Le lanceur accepte cette seule erreur');
+  assert.equal(run({output: absente + voix + 'ERROR: autre panne'}).failed, true, 'Le lanceur refuse toute autre erreur');
+  assert.match(nettoyer(voix), /ERROR:/, 'Synthèse vocale installée : la même erreur reste bloquante');
+}

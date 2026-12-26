@@ -215,7 +215,9 @@ def validate_qa_report(report, expected_executable, expected_mode):
     require(windows_absolute(report.get("data_dir", "")) and report.get("season", 0) >= 2, "QA profile or season two missing")
     require(type(report.get("pid")) is int and report["pid"] > 0 and type(report.get("engine_pid")) is int and report["engine_pid"] > 0, "QA process identity missing")
     coach = report.get("coach", {})
-    require(coach.get("starts") == 0 and coach.get("ends") == 0 and coach.get("voice_available") is False and coach.get("player_present") is False, "Guide audio must remain unallocated and silent")
+    # Voice active by default since 2026-12-19: the receipt cuts it in settings, then requires silence, restart included.
+    require(coach.get("starts") == 0 and coach.get("ends") == 0 and coach.get("voice_muted") is True, "Guide audio must remain silent once cut by the player")
+    require(coach.get("voice_available") is True and coach.get("player_present") is True, "Packaged guide audio recordings and player required")
     if expected_mode == "fresh":
         require(report.get("native_display") == "headless", "Fresh headless receipt required")
         require(coach.get("observation") == "From QA startup through coach destruction", "Full-lifetime voice observation required")
@@ -403,7 +405,7 @@ def validate_windows_report(report, expected_commit, expected_executable, requir
         checked.append(actual)
     require(any("runtime-info" in Path(row["path"]).name for row in checked), "Runtime info capture missing")
     report["graphics"] = {"passed": True, "captures": checked, "window": [2560, 1440]}
-    report["audio"] = {"driver": "Dummy", "starts": 0, "ends": 0, "player_present": False}
+    report["audio"] = {"driver": "Dummy", "starts": 0, "ends": 0, "player_present": True, "voice_muted": True}
     if not require_native:
         report["proof"] = "diagnostic"
         report["passed"] = False
@@ -425,7 +427,7 @@ def validate_graphics_probe(report, process, manifest, expected_executable, driv
     require(process.get("exeSha256") == manifest["files"]["RugbyLegacy27.exe"]["sha256"] and report.get("pid") == process.get("pid") and report.get("engine_pid") == process.get("nodePid"), "Graphics executable/process identity mismatch")
     validate_graphics_runtime(report, process, expected_executable, driver, verify_files=require_native)
     coach = report.get("coach", {})
-    require(coach.get("starts") == coach.get("ends") == 0 and coach.get("player_present") is False, "Gabi audio activity invalidates graphics probe")
+    require(coach.get("voice_available") is True and coach.get("player_present") is True and coach.get("voice_muted") is False, "Packaged Gabi audio must be active by default in the graphics probe")
     graphics = report.get("graphics", {})
     require(graphics.get("passed") is True and graphics.get("window") == [2560,1440] and len(graphics.get("captures", [])) >= 2, "Real 1440p startup and runtime captures required")
     for row in graphics["captures"]:
