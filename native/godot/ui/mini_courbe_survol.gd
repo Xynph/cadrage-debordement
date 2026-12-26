@@ -46,7 +46,8 @@ static func date_courte(date: String) -> String:
 static func construire(app: Control, cle: String, titre: String) -> Control:
 	var s := serie(app.model, cle)
 	var largeur := 470.0
-	var hauteur := 268.0
+	var cause := cause_moral(app.model) if cle == "morale" else {}
+	var hauteur := 268.0 if cause.is_empty() else 326.0
 	var bulle := Panel.new()
 	bulle.add_theme_stylebox_override("panel", Charte.ombrer(Charte.style_panneau(Charte.PANNEAU, Charte.RAYON_CARTE, 0)))
 	bulle.custom_minimum_size = Vector2(largeur, hauteur) * C.density
@@ -76,7 +77,25 @@ static func construire(app: Control, cle: String, titre: String) -> Control:
 	D.place(trace, Rect2(24, 100, largeur - 48, 128))
 	D.text(bulle, 22, 254, date_courte(str(s[0].date)), 14, Charte.IVOIRE_3, 600, 120)
 	D.text(bulle, largeur - 24, 254, date_courte(str(s[-1].date)), 14, Charte.IVOIRE_3, 600, 120, HORIZONTAL_ALIGNMENT_RIGHT)
+	if not cause.is_empty():
+		# Pourquoi le moral bouge : la phrase du moteur, sur deux lignes au plus.
+		var phrase := D.text(bulle, 24, 284, str(cause.texte), 17, teinte_cause(cause), 600, largeur - 48)
+		phrase.name = "MiniCourbeRaison"
+		phrase.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		phrase.max_lines_visible = 2
+		phrase.size = Vector2(C.px(largeur - 48), C.px(326 - 268))
 	return bulle
+
+## Raison du moral du groupe donnée par le moteur ({texte, sens}), {} sinon.
+static func cause_moral(model: Dictionary) -> Dictionary:
+	var vie: Variant = model.get("clubLife", {})
+	var rel: Variant = vie.get("relationships", {}) if vie is Dictionary else {}
+	var cause: Variant = rel.get("moraleCause") if rel is Dictionary else null
+	return cause if cause is Dictionary and not str(cause.get("texte", "")).is_empty() else {}
+
+static func teinte_cause(cause: Dictionary) -> Color:
+	var sens := int(cause.get("sens", 0))
+	return Charte.GAIN if sens > 0 else Charte.PERTE if sens < 0 else Charte.IVOIRE_2
 
 ## Courbe remplie : aire translucide + trait + point final.
 class Trace extends Control:

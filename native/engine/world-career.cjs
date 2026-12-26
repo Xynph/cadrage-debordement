@@ -918,7 +918,10 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
   // Ligne de journal d'avant les règles de direction 2 (club-directions.cjs, RULES) : bilan à l'ancienne place.
   const ancienBilan=typeof nativeDirectionRulesVersion!=='undefined'&&nativeDirectionRulesVersion<2;
   if(ancienBilan||!hasClubRole(S))careerBoardWeekReview();
-  recordSatisfactionRound(S.live);recordIndividualObjectivesRound(S.live);if(typeof soldeReleve==='function')soldeReleve();if(typeof groupeReleve==='function')groupeReleve();
+  recordSatisfactionRound(S.live);recordIndividualObjectivesRound(S.live);
+  // Moral ramené d'un quart vers les cinq derniers matchs, avant le relevé hebdomadaire (moral-vestiaire.cjs).
+  if(typeof nativeSystems!=='undefined')nativeSystems.domain('moralVestiaire')?.lundi(results);
+  if(typeof soldeReleve==='function')soldeReleve();if(typeof groupeReleve==='function')groupeReleve();
   S.live=null;S.trained=false;S.worldMode.week++;
   delete S.worldMode.weeklySuspensionCredits;
   if(S.worldMode.day!==undefined){

@@ -42,7 +42,7 @@ const CDFranceCareer=(()=>{
  function simulate(f){const l=createRugbyMatch(f.pair,null,true);for(let n=0;!l.finished;n++){if(n>500)throw Error('Limite de simulation France atteinte.');l.paused=false;advanceRugby(l);}applyMatchInjuries(l);return result(l);}
  function recordOwnOutcome(r){
   if(!r)return false;const d=CDFranceCompetition.outcome(r,S.club),before=S.morale;
-  S.morale=clamp(S.morale+(d>0?6:d<0?-5:1),25,98);S.trust=clamp(S.trust+(d>0?3:d<0?-2:0),0,100);recordClubMorale(before,d);
+  S.morale=(typeof nativeSystems!=='undefined'?nativeSystems.domain('moralVestiaire')?.resultat(d,S.morale):null)??clamp(S.morale+(d>0?6:d<0?-5:1),25,98);S.trust=clamp(S.trust+(d>0?3:d<0?-2:0),0,100);recordClubMorale(before,d);
   news(`${d>0?'Victoire':d<0?'Défaite':'Match nul'} : ${S.clubs[r.pair[0]].abbr} ${r.score.join(' – ')} ${S.clubs[r.pair[1]].abbr}.`);return d>0;
  }
  function finishWeek(){

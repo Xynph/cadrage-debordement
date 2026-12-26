@@ -194,6 +194,8 @@
 // "genesSaison":true : les absences en sélection comptent dans les demandes de temps de jeu, le week-end lit le classement du jour
 // (autres rencontres jouées dès le résultat validé, même confié au staff), un retour de tournée n'est annoncé qu'une fois et le
 // courrier du staff recruté nomme la personne (25/12/2026) ; sans cette marque, une ligne se rejoue comme avant.
+// "moralResultats":true : chaque lundi, le moral de tous les clubs revient d'un quart vers leurs cinq derniers matchs
+// (moral-vestiaire.cjs, 26/12/2026) ; sans cette marque, une ligne se rejoue avec l'ancien calcul.
 // "gestionAvance":true : dans les matchs créés par la commande, l'équipe qui mène de deux scores en fin de match gère et défend plus
 // bas, selon son avance et sa consigne « Fin de match » (dist/tactical-plans.js, 25/12/2026) ; sans ce champ, défense d'avant.
 // "preContratHerite":true : un pré-contrat signé par un club avant que le manager le rejoigne est honoré au 1er juillet, et son joueur

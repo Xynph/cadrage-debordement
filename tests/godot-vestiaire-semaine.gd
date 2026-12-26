@@ -112,6 +112,27 @@ func etat() -> String:
 	if puce == null: return ""
 	return (puce.find_children("*", "Label", true, false)[0] as Label).text
 
+## Pourquoi le moral bouge : une phrase entière à côté du titre « Le groupe », sans chiffre ni recouvrement.
+func raison_moral(t: Vector2i) -> void:
+	var cause: Variant = rel().get("moraleCause")
+	check(cause is Dictionary and not str(cause.get("texte", "")).is_empty(), "Raison du moral donnée par le moteur")
+	var phrase := found("LockerMoralRaison") as Label
+	check(phrase != null, "Raison du moral affichée %s" % t)
+	if phrase == null or not cause is Dictionary: return
+	check(phrase.text == str(cause.texte) and RegEx.create_from_string("\\d").search(phrase.text) == null, "Phrase du moteur, sans chiffre : " + phrase.text)
+	var police := phrase.get_theme_font("font")
+	var corps := phrase.get_theme_font_size("font_size")
+	# La plus longue des phrases du moteur tient aussi.
+	for texte: String in [phrase.text, "Le groupe tient mieux que ses résultats. Sans victoires, l’élan retombera."]:
+		check(police.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, corps).x <= phrase.size.x + 1, "Phrase entière %s : %s" % [t, texte])
+	for voisin: Label in found("LockerGroup").find_children("*", "Label", false, false):
+		if voisin != phrase and voisin.is_visible_in_tree():
+			var zone := voisin.get_global_rect()
+			var large := voisin.get_theme_font("font").get_string_size(voisin.text, HORIZONTAL_ALIGNMENT_LEFT, -1, voisin.get_theme_font_size("font_size")).x * zone.size.x / maxf(voisin.size.x, 1.0)
+			if voisin.horizontal_alignment == HORIZONTAL_ALIGNMENT_RIGHT: zone.position.x = zone.end.x - minf(large, zone.size.x)
+			zone.size.x = minf(large, zone.size.x)
+			check(not zone.intersects(phrase.get_global_rect()), "Raison du moral sans recouvrement %s : %s" % [t, voisin.text])
+
 ## Un joueur dont un courrier attend est dans « Veulent te voir », avec son sujet.
 func courriers() -> void:
 	var lettres: Array = Conversations.donnees(app.model).get("courriers", [])
@@ -275,6 +296,7 @@ func run() -> void:
 		await ouvrir()
 		await capture("vestiaire-semaine")
 		geometrie(t)
+		raison_moral(t)
 		sans_effets()
 		hauteurs(t)
 		details(t)

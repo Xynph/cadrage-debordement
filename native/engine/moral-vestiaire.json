@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "source": "Option B choisie par Léo le 26/12/2026 (docs/saison-joueur-20261225.md, docs/moral-vestiaire-20261226.md).",
+  "retour": 0.25,
+  "matchs": 5,
+  "vise": {
+    "_doc": "Niveau visé d'après la valeur moyenne des `matchs` derniers matchs de la saison (0 = tout perdu, 1 = tout gagné ; un match pas encore joué compte 0,5) : de `perdu` à `gagne`.",
+    "perdu": 61,
+    "gagne": 79
+  },
+  "resultat": { "_doc": "Points de moral le jour du résultat, avant le retour du lundi.", "victoire": 2, "nul": 0, "defaite": -2 },
+  "attente": {
+    "_doc": "Valeur d'un match : 1, 0,5 ou 0 selon le résultat, corrigée de `poids` × (0,5 − chances de gagner). Chances : écart de force des deux clubs (moyenne de leurs `joueurs` meilleurs joueurs, `parPoint` par point) et terrain (`domicile`). Une défaite de `courte` points ou moins vaut `bonusCourte` de plus. `favori` : au-delà de cette chance, le club était favori (phrase affichée).",
+    "poids": 0.4,
+    "joueurs": 20,
+    "parPoint": 0.2,
+    "domicile": 0.8,
+    "courte": 7,
+    "bonusCourte": 0.1,
+    "favori": 0.75
+  },
+  "bornes": { "min": 25, "max": 98 },
+  "ecartMots": 6,
+  "phrases": {
+    "aucun": "La saison n’a pas encore parlé : le groupe vit sur sa préparation.",
+    "victoires": "{n} victoires de suite portent le groupe.",
+    "defaites": "{n} défaites de suite pèsent sur le groupe.",
+    "exploit": "La victoire contre un favori a gonflé le groupe.",
+    "contre": "La défaite dans un match à notre portée reste en travers de la gorge.",
+    "courte": "Battus de peu par un favori : le groupe garde la tête haute.",
+    "mots": "Le groupe tient mieux que ses résultats. Sans victoires, l’élan retombera.",
+    "remonte": "Le groupe relève la tête après une mauvaise passe.",
+    "bon": "Les derniers résultats donnent confiance au groupe.",
+    "mauvais": "Les derniers résultats pèsent sur le groupe.",
+    "partage": "Des résultats en dents de scie : le groupe attend un déclic."
+  }
+}

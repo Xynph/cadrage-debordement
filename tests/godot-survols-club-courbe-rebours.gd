@@ -191,6 +191,11 @@ func courbe(route: String, cle: String, nom: String) -> void:
 	ancre = survolee
 	if bulle == null: return
 	check(bulle.find_child("MiniCourbeTrace", true, false) != null and texte(bulle, "MiniCourbeValeur") != "", "%s : courbe remplie et valeur (%s)" % [route, cle])
+	if cle == "morale":
+		var phrase := bulle.find_child("MiniCourbeRaison", true, false) as Label
+		check(phrase != null and not phrase.text.is_empty() and phrase.get_line_count() <= 2, "%s : la bulle dit pourquoi le moral bouge" % route)
+		if phrase != null: check(bulle.get_global_rect().grow(1).encloses(Rect2(phrase.global_position, Vector2(phrase.size.x, phrase.get_line_count() * phrase.get_line_height()))), "%s : phrase dans la bulle" % route)
+	else: check(bulle.find_child("MiniCourbeRaison", true, false) == null, "%s : pas de phrase du moral sous « %s »" % [route, cle])
 	if not nom.is_empty(): await capture(nom, zone(ancre, bulle))
 	if is_instance_valid(ancre): Bulle.cacher(ancre)
 	souris(Vector2(4, 4))
