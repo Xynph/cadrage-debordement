@@ -75,7 +75,9 @@ repliaient, d'où l'intermittence. En petite fenêtre, chaque conseil tient sur 
 encore de la place, le second attend. Même chose quand on réduit la fenêtre pendant que Gabi
 parle : la page gardait son ancienne hauteur, elle est maintenant reposée. Le contrôle vérifie que la page tient dans son cadre, avec les conseils les plus longs.
 
-### À trancher par Léo : le moral du vestiaire (point 3)
+### Le moral du vestiaire (point 3)
+
+**Tranché le 26/12/2026 : option B**, livrée et mesurée dans [le moral du vestiaire suit les résultats](moral-vestiaire-20261226.md).
 
 Mesuré sur quatre débuts de saison (septembre à décembre, matchs confiés au staff), rien n'est changé :
 
