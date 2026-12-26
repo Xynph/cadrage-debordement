@@ -24,6 +24,8 @@ function enregistrerAncienneJournee(partie, coupure) {
     jeu.bridge.vm.run('globalThis.nativeAncienAttribution = true');
     // Ni les matchs plus réalistes (realismeMatchs, 25/12/2026) : renvois et cartons d'avant.
     jeu.bridge.vm.run('globalThis.nativeAncienRealisme = true');
+    // Ni le moral qui suit les résultats (moralResultats, 26/12/2026) : il change les matchs, donc le nombre d'actions notées.
+    jeu.bridge.vm.run('globalThis.nativeAncienMoralResultats = true');
     let model = jeu.regler(jeu.call('new_career', { mode: 'world-champ', club: 102, start: 'veille' }));
     model = M.jouerLeMatch(jeu, M.jusquAuMatch(jeu, model));
     assert.equal(jeu.bridge.vm.run('S.history.length'), 66);

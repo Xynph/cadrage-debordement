@@ -58,6 +58,9 @@ function finir(jeu) {
 test('Brassard : capitaine, vice, suppléants dans l’ordre, puis le plus capé ; Leadership sur nos pénalités', { timeout: 900000 }, () => {
   let { jeu, model } = carriere();
   try {
+    // Moral d'avant moralResultats (26/12/2026) : ce test porte sur le brassard ; le nouveau moral change les matchs d'avant, et l'un
+    // des suppléants désignés n'est plus sur la feuille.
+    vm(jeu, 'globalThis.nativeAncienMoralResultats=true');
     model = M.jusquAuMatch(jeu, model);
     if (!model.selection.valid) model = jeu.call('auto_lineup');
     assert.equal(vue(jeu).porteur, null, 'sans désignation : personne');
