@@ -1,0 +1,17 @@
+tests/match-consignes-direct.cjs
+tests/match-niveau-poste.cjs
+tests/match-realite-championnats.cjs
+tests/match-equilibre-consignes.cjs
+tests/opposition.cjs
+tests/homme-du-match-postes.cjs
+tests/effets-simules-rejeu-main.cjs
+tests/reprise-base-dettes-monde.cjs
+tests/banc-ancienne-carriere-calendrier.cjs
+tests/season-recap.cjs
+tests/point-de-crise.cjs
+tests/match-pilotage.cjs
+tests/match-remontees-tardives.cjs
+tests/match-defense-regroupee.cjs
+tests/godot-match-score-essai.cjs
+tests/godot-match-robustesse.cjs
+tests/godot-match-stats-direct.cjs

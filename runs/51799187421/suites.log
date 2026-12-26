@@ -1,0 +1,313 @@
+::group::tests/godot-plancher-tous-ecrans-720.cjs
+PLANCHER-TOUS-DEFAUT [fiche-club] : sort de son cadre « Ext. · 19 sept. · 15:00 · Division » ⟦sort de son cadre | ClubSheetSeason/Panel/Label[3]⟧
+PLANCHER-TOUS-MESURES 720 {"calendrier-mois":{"nombre points de suspension | Pastille_match/Label[1]":2,"points de suspension | Pastille_match/Label[1]":31},"club-history":{"se touchent | ClubHistoryStep_#-#_#/Label[3] | StepRank":1},"compo-finisseurs":{"nombre points de suspension | FinisseursLigne#_#/Label[1]":8,"nombre points de suspension | FinisseursTerrain#/Panel/Label[2]":2,"points de suspension | FinisseursLigne#_#/Label[1]":16,"points de suspension | FinisseursTerrain#/Panel/Label[2]":10},"fiche-club":{"nombre points de suspension | ClubSheetPalmaresDetail":1,"points de suspension | ClubSheetPalmaresDetail":401},"formation":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-0":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-1":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-2":{"nombre points de suspension | AcademyPathwayPane/Panel/Label[3]":5,"points de suspension | AcademyPathwayPane/Panel/Label[3]":38,"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-3":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-pros":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-tous":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"noms-longs-effectif-condition":{"se touchent | Code | RosterEnVente":5},"noms-longs-effectif-developpement":{"se touchent | Code | RosterEnVente":5},"noms-longs-effectif-ensemble":{"se touchent | Code | RosterEnVente":5},"plus-comparateur":{"champ ou menu coupé | ComparateurJoueur#":135},"plus-comparateur-axe":{"champ ou menu coupé | ComparateurJoueur#":135},"recrutement-base-releve":{"nombre points de suspension | MarketObservationPastille/Label[1]":1,"points de suspension | MarketObservationPastille/Label[1]":38},"reglages":{"champ ou menu coupé | PreferencesAutosave_mois":2,"champ ou menu coupé | PreferencesAutosave_semaine":19}}
+PLANCHER-TOUS : 152 vues à 1280 × 720, 0 textes sous 12 px réels, 1 défauts de mise en page nouveaux
+PLANCHER-TOUS : 613 contrôles ; 1 échec(s)
+ERROR: 9 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+FAIL: [fiche-club] : aucun défaut de mise en page nouveau (1) ["sort de son cadre « Ext. · 19 sept. · 15:00 · Division » ⟦sort de son cadre | ClubSheetSeason/Panel/Label[3]⟧"]
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+TAP version 13
+# Subtest: Plancher de 12 px réels et mise en page, tous les onglets, 720p
+not ok 1 - Plancher de 12 px réels et mise en page, tous les onglets, 720p
+  ---
+  duration_ms: 123828.446171
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-plancher-tous-ecrans-720.cjs:10:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    y(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:96)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:96)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:96)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:96)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:96)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:101)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:96)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:101)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:96)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:101)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:96)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:101)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    FAIL: [fiche-club] : aucun défaut de mise en page nouveau (1) ["sort de son cadre « Ext. · 19 sept. · 15:00 · Division » ⟦sort de son cadre | ClubSheetSeason/Panel/Label[3]⟧"]
+    WARNING: 12 RIDs of type "CanvasItem" were leaked.
+       at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+    WARNING: 131 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+       at: cleanup (core/object/object.cpp:2536)
+    ERROR: 2 resources still in use at exit (run with --verbose for details).
+       at: clear (core/io/resource.cpp:822)
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-plancher-tous-ecrans-720.cjs:23:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 123833.18966
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-plancher-tous-ecrans-720.cjs user_s=109.77 system_s=2.10 wall_s=123.86 cpu_pct=90% max_rss_kb=1235740
+::error file=tests/godot-plancher-tous-ecrans-720.cjs::Godot : ECHEC (1), durée 124 s, limite 900s
+::endgroup::
+::group::tests/godot-plancher-tous-ecrans-1080.cjs
+PLANCHER-TOUS-MESURES 1080 {"compo-finisseurs":{"nombre points de suspension | FinisseursLigne#_#/Label[1]":8,"points de suspension | FinisseursLigne#_#/Label[1]":13},"effectif-condition":{"champ ou menu coupé | RosterSearch":3},"effectif-developpement":{"champ ou menu coupé | RosterSearch":3},"effectif-ensemble":{"champ ou menu coupé | RosterSearch":3},"effectif-fin-contrat":{"champ ou menu coupé | RosterSearch":3},"effectif-prets":{"champ ou menu coupé | RosterSearch":3},"effectif-tous":{"champ ou menu coupé | RosterSearch":3},"fiche-joueur-c-0":{"se touchent | FullPlayerNumber | PlayerOtherRoles":9},"formation":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":1},"formation-onglet-0":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":1},"formation-onglet-1":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":1},"formation-onglet-2":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":1},"formation-onglet-3":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":1},"formation-pros":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":1},"formation-tous":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":1},"noms-longs-effectif-condition":{"champ ou menu coupé | RosterSearch":3},"noms-longs-effectif-developpement":{"champ ou menu coupé | RosterSearch":3},"noms-longs-effectif-ensemble":{"champ ou menu coupé | RosterSearch":3},"plus-comparateur":{"champ ou menu coupé | ComparateurJoueur#":111},"plus-comparateur-axe":{"champ ou menu coupé | ComparateurJoueur#":111},"plus-effectif-colonnes":{"champ ou menu coupé | RosterSearch":3},"plus-effectif-equilibre":{"champ ou menu coupé | RosterSearch":3},"reglages":{"champ ou menu coupé | PreferencesAutosave_semaine":17},"selections-availability":{"nombre points de suspension | DispoMatch_#/VBoxContainer/Label[2]":4,"points de suspension | DispoMatch_#/VBoxContainer/Label[2]":21}}
+PLANCHER-TOUS : 151 vues à 1920 × 1080, 0 textes sous 12 px réels, 0 défauts de mise en page nouveaux
+PLANCHER-TOUS : 610 contrôles ; 0 échec(s)
+ERROR: 14 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+TAP version 13
+# Subtest: Plancher de 12 px réels et mise en page, tous les onglets, 1080p
+ok 1 - Plancher de 12 px réels et mise en page, tous les onglets, 1080p
+  ---
+  duration_ms: 122208.645584
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 122213.94756
+CD_CPU_PROFILE suite=tests/godot-plancher-tous-ecrans-1080.cjs user_s=108.75 system_s=2.15 wall_s=122.24 cpu_pct=90% max_rss_kb=1276956
+PASS tests/godot-plancher-tous-ecrans-1080.cjs (122 s)
+::endgroup::
+::group::tests/godot-plancher-tous-ecrans-1440.cjs
+PLANCHER-TOUS-MESURES 1440 {"compo-finisseurs":{"nombre points de suspension | FinisseursLigne#_#/Label[1]":8,"points de suspension | FinisseursLigne#_#/Label[1]":16},"effectif-condition":{"champ ou menu coupé | RosterSearch":6},"effectif-developpement":{"champ ou menu coupé | RosterSearch":6},"effectif-ensemble":{"champ ou menu coupé | RosterSearch":6},"effectif-fin-contrat":{"champ ou menu coupé | RosterSearch":6},"effectif-prets":{"champ ou menu coupé | RosterSearch":6},"effectif-tous":{"champ ou menu coupé | RosterSearch":6},"fiche-joueur-c-0":{"se touchent | FullPlayerNumber | PlayerOtherRoles":12},"formation":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-0":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-1":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-2":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-3":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-pros":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-tous":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"noms-longs-effectif-condition":{"champ ou menu coupé | RosterSearch":6},"noms-longs-effectif-developpement":{"champ ou menu coupé | RosterSearch":6},"noms-longs-effectif-ensemble":{"champ ou menu coupé | RosterSearch":6},"plus-comparateur":{"champ ou menu coupé | ComparateurJoueur#":146},"plus-comparateur-axe":{"champ ou menu coupé | ComparateurJoueur#":146},"plus-effectif-colonnes":{"champ ou menu coupé | RosterSearch":6},"plus-effectif-equilibre":{"champ ou menu coupé | RosterSearch":6},"reglages":{"champ ou menu coupé | PreferencesAutosave_semaine":17},"selections-availability":{"nombre points de suspension | DispoMatch_#/VBoxContainer/Label[2]":4,"points de suspension | DispoMatch_#/VBoxContainer/Label[2]":24}}
+PLANCHER-TOUS : 151 vues à 2560 × 1440, 0 textes sous 12 px réels, 0 défauts de mise en page nouveaux
+PLANCHER-TOUS : 610 contrôles ; 0 échec(s)
+ERROR: 21 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+TAP version 13
+# Subtest: Plancher de 12 px réels et mise en page, tous les onglets, 1440p
+ok 1 - Plancher de 12 px réels et mise en page, tous les onglets, 1440p
+  ---
+  duration_ms: 116510.097039
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 116515.426989
+CD_CPU_PROFILE suite=tests/godot-plancher-tous-ecrans-1440.cjs user_s=102.53 system_s=2.12 wall_s=116.54 cpu_pct=89% max_rss_kb=1343652
+PASS tests/godot-plancher-tous-ecrans-1440.cjs (117 s)
+::endgroup::
+::group::tests/godot-coque-commune.cjs
+COQUE_RELEVE vrais 1920x1080 Bureau | ImmersiveSearch=825.8,7.8,298.6,32.1 | ImmersiveCalendarDate=1144.5,7.8,296.1,32.1 | BarreJour=1144.5,6.5,223.9,16.9 « LUN. 13 JUIL. 2026 » | BarreProchain=1129.6,23.4,180.6,17.9 « Meadowbridge Rovers ·  » | BarreDelai=1310.2,23.4,59.7,17.9 « Dans 68 j » | ImmersiveClubHeader=0.0,0.0,230.6,113.5 | ImmersiveClubName=71.7,29.9,143.3,23.9 « ALDER FEN XV » | ImmersiveClubContext=71.7,55.2,143.3,38.8 « Division d’accession anglaise » | ImmersiveClubStripe=20.2,100.8,194.8,3.0 | ImmersiveSidebarSections=0.0,126.1,230.6,502.3 | LecteurMusique=9.0,813.1,213.0,73.6 | LecteurVolume=126.4,849.9,83.6,27.9 | ImmersiveSidebarDock=0.0,891.7,230.9,188.1
+COQUE_RELEVE vrais 1920x1080 Effectif | ImmersiveSearch=825.8,7.8,298.6,32.1 | ImmersiveCalendarDate=1144.5,7.8,296.1,32.1 | BarreJour=1144.5,6.5,223.9,16.9 « LUN. 13 JUIL. 2026 » | BarreProchain=1129.6,23.4,180.6,17.9 « Meadowbridge Rovers ·  » | BarreDelai=1310.2,23.4,59.7,17.9 « Dans 68 j » | ImmersiveClubHeader=0.0,0.0,230.6,113.5 | ImmersiveClubName=71.7,29.9,143.3,23.9 « ALDER FEN XV » | ImmersiveClubContext=71.7,55.2,143.3,38.8 « Division d’accession anglaise » | ImmersiveClubStripe=20.2,100.8,194.8,3.0 | ImmersiveSidebarSections=0.0,126.1,230.6,502.3 | LecteurMusique=9.0,813.1,213.0,73.6 | LecteurVolume=126.4,849.9,83.6,27.9 | ImmersiveSidebarDock=0.0,891.7,230.9,188.1
+COQUE_RELEVE vrais 2560x1440 Bureau | ImmersiveSearch=1143.0,10.5,400.0,43.0 | ImmersiveCalendarDate=1570.0,10.5,362.0,43.0 | BarreJour=1570.0,11.0,266.0,23.0 « LUN. 13 JUIL. 2026 » | BarreProchain=1550.0,34.0,223.0,19.0 « Meadowbridge Rovers ·  » | BarreDelai=1773.0,34.0,65.0,19.0 « Dans 68 j » | ImmersiveClubHeader=0.0,0.0,309.0,152.0 | ImmersiveClubName=96.0,40.0,192.0,33.0 « ALDER FEN XV » | ImmersiveClubContext=96.0,75.0,192.0,45.0 « Division d’accession anglaise » | ImmersiveClubStripe=27.0,135.0,261.0,4.0 | ImmersiveSidebarSections=0.0,169.0,309.0,673.0 | LecteurMusique=12.0,1084.3,285.0,97.7 | LecteurVolume=168.0,1137.0,113.0,28.0 | ImmersiveSidebarDock=0.0,1188.0,309.0,252.0
+COQUE_RELEVE vrais 2560x1440 Effectif | ImmersiveSearch=1143.0,10.5,400.0,43.0 | ImmersiveCalendarDate=1570.0,10.5,362.0,43.0 | BarreJour=1570.0,11.0,266.0,23.0 « LUN. 13 JUIL. 2026 » | BarreProchain=1550.0,34.0,223.0,19.0 « Meadowbridge Rovers ·  » | BarreDelai=1773.0,34.0,65.0,19.0 « Dans 68 j » | ImmersiveClubHeader=0.0,0.0,309.0,152.0 | ImmersiveClubName=96.0,40.0,192.0,33.0 « ALDER FEN XV » | ImmersiveClubContext=96.0,75.0,192.0,45.0 « Division d’accession anglaise » | ImmersiveClubStripe=27.0,135.0,261.0,4.0 | ImmersiveSidebarSections=0.0,169.0,309.0,673.0 | LecteurMusique=12.0,1084.3,285.0,97.7 | LecteurVolume=168.0,1137.0,113.0,28.0 | ImmersiveSidebarDock=0.0,1188.0,309.0,252.0
+COQUE_RELEVE longs 1920x1080 Bureau | ImmersiveSearch=873.3,7.8,251.0,32.1 | ImmersiveCalendarDate=1144.5,7.8,296.1,32.1 | BarreJour=1144.5,6.5,223.9,16.9 « LUN. 13 JUIL. 2026 » | BarreProchain=1129.6,23.4,180.6,17.9 « Meadowbridge-sur-Tamise ·  » | BarreDelai=1310.2,23.4,59.7,17.9 « Dans 68 j » | ImmersiveClubHeader=0.0,0.0,230.6,139.8 | ImmersiveClubName=71.7,22.4,143.3,42.8 « OLYMPIQUE MONTFERRANDAIS MÉTROPOLE RUGBY » | ImmersiveClubContext=71.7,63.7,143.3,59.7 « Division d’accession du grand sud-ouest atlantique · 12e » | ImmersiveClubStripe=20.2,127.1,194.8,3.0 | ImmersiveSidebarSections=0.0,152.5,230.6,502.3 | LecteurMusique=9.0,813.1,213.0,73.6 | LecteurVolume=126.4,849.9,83.6,27.9 | ImmersiveSidebarDock=0.0,891.7,230.9,188.1
+COQUE_RELEVE longs 1920x1080 Effectif | ImmersiveSearch=905.7,7.8,218.7,32.1 | ImmersiveCalendarDate=1144.5,7.8,296.1,32.1 | BarreJour=1144.5,6.5,223.9,16.9 « LUN. 13 JUIL. 2026 » | BarreProchain=1129.6,23.4,180.6,17.9 « Meadowbridge-sur-Tamise ·  » | BarreDelai=1310.2,23.4,59.7,17.9 « Dans 68 j » | ImmersiveClubHeader=0.0,0.0,230.6,139.8 | ImmersiveClubName=71.7,22.4,143.3,42.8 « OLYMPIQUE MONTFERRANDAIS MÉTROPOLE RUGBY » | ImmersiveClubContext=71.7,63.7,143.3,59.7 « Division d’accession du grand sud-ouest atlantique · 12e » | ImmersiveClubStripe=20.2,127.1,194.8,3.0 | ImmersiveSidebarSections=0.0,152.5,230.6,502.3 | LecteurMusique=9.0,813.1,213.0,73.6 | LecteurVolume=126.4,849.9,83.6,27.9 | ImmersiveSidebarDock=0.0,891.7,230.9,188.1
+COQUE_RELEVE longs 2560x1440 Bureau | ImmersiveSearch=1155.0,10.5,354.0,43.0 | ImmersiveCalendarDate=1536.0,10.5,396.0,43.0 | BarreJour=1536.0,12.5,300.0,23.0 « LUN. 13 JUIL. 2026 » | BarreProchain=1516.0,35.5,266.0,16.0 « Meadowbridge-sur-Tamise United Rugby ·  » | BarreDelai=1782.0,35.5,56.0,16.0 « Dans 68 j » | ImmersiveClubHeader=0.0,0.0,309.0,156.0 | ImmersiveClubName=96.0,30.0,192.0,55.0 « OLYMPIQUE MONTFERRANDAIS MÉTROPOLE RUGBY » | ImmersiveClubContext=96.0,84.0,192.0,42.0 « Division d’accession du grand sud-ouest atlantique · 12e » | ImmersiveClubStripe=27.0,139.0,261.0,4.0 | ImmersiveSidebarSections=0.0,173.0,309.0,673.0 | LecteurMusique=12.0,1084.3,285.0,97.7 | LecteurVolume=168.0,1137.0,113.0,28.0 | ImmersiveSidebarDock=0.0,1188.0,309.0,252.0
+COQUE_RELEVE longs 2560x1440 Effectif | ImmersiveSearch=1216.0,10.5,293.0,43.0 | ImmersiveCalendarDate=1536.0,10.5,396.0,43.0 | BarreJour=1536.0,12.5,300.0,23.0 « LUN. 13 JUIL. 2026 » | BarreProchain=1516.0,35.5,266.0,16.0 « Meadowbridge-sur-Tamise United Rugby ·  » | BarreDelai=1782.0,35.5,56.0,16.0 « Dans 68 j » | ImmersiveClubHeader=0.0,0.0,309.0,156.0 | ImmersiveClubName=96.0,30.0,192.0,55.0 « OLYMPIQUE MONTFERRANDAIS MÉTROPOLE RUGBY » | ImmersiveClubContext=96.0,84.0,192.0,42.0 « Division d’accession du grand sud-ouest atlantique · 12e » | ImmersiveClubStripe=27.0,139.0,261.0,4.0 | ImmersiveSidebarSections=0.0,173.0,309.0,673.0 | LecteurMusique=12.0,1084.3,285.0,97.7 | LecteurVolume=168.0,1137.0,113.0,28.0 | ImmersiveSidebarDock=0.0,1188.0,309.0,252.0
+COQUE COMMUNE : 3829 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Coque commune de la carrière Monde
+ok 1 - Coque commune de la carrière Monde
+  ---
+  duration_ms: 44500.660721
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 44505.950448
+CD_CPU_PROFILE suite=tests/godot-coque-commune.cjs user_s=44.00 system_s=1.61 wall_s=44.53 cpu_pct=102% max_rss_kb=1495572
+PASS tests/godot-coque-commune.cjs (44 s)
+::endgroup::
+::group::tests/godot-bureau-c2.cjs
+BUREAU C2 : match en cours, le Bureau n'est pas accessible (route Match) : état non dessiné
+BUREAU C2 : 17929 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Bureau C2 : mise en page, destinations, survol, états
+ok 1 - Bureau C2 : mise en page, destinations, survol, états
+  ---
+  duration_ms: 273139.75941
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 273144.97022
+CD_CPU_PROFILE suite=tests/godot-bureau-c2.cjs user_s=403.58 system_s=10.36 wall_s=273.17 cpu_pct=151% max_rss_kb=1931020
+PASS tests/godot-bureau-c2.cjs (273 s)
+::endgroup::
+::group::tests/godot-creation-tenue.cjs
+TAP version 13
+# Subtest: Création, première carrière à 1280×720 : panneau et options sans défilement
+ok 1 - Création, première carrière à 1280×720 : panneau et options sans défilement
+  ---
+  duration_ms: 54656.797579
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 54661.396129
+CD_CPU_PROFILE suite=tests/godot-creation-tenue.cjs user_s=60.99 system_s=1.43 wall_s=54.68 cpu_pct=114% max_rss_kb=752656
+PASS tests/godot-creation-tenue.cjs (55 s)
+::endgroup::
+::group::tests/godot-creation-identite.cjs
+CREATION_CATEGORIE f 30-39 : manager-f01 manager-f02 manager-f03 manager-f04 manager-f05 manager-f06 manager-f07 manager-f08
+CREATION_CATEGORIE f 40-49 : manager-f09 manager-f10 manager-f11 manager-f12 manager-f13 manager-f14 manager-f15 manager-f16
+CREATION_CATEGORIE f 50-59 : manager-f17 manager-f18 manager-f19 manager-f20 manager-f21 manager-f22 manager-f23 manager-f24
+CREATION_CATEGORIE f 60-69 : manager-f25 manager-f26 manager-f27 manager-f28 manager-f29 manager-f30 manager-f31 manager-f32
+CREATION_CATEGORIE h 30-39 : manager-h01 manager-h02 manager-h03 manager-h04 manager-h05 manager-h06 manager-h07 manager-h08
+CREATION_CATEGORIE h 40-49 : manager-h09 manager-h10 manager-h11 manager-h12 manager-h13 manager-h14 manager-h15 manager-h16
+CREATION_CATEGORIE h 50-59 : manager-h17 manager-h18 manager-h19 manager-h20 manager-h21 manager-h22 manager-h23 manager-h24
+CREATION_CATEGORIE h 60-69 : manager-h25 manager-h26 manager-h27 manager-h28 manager-h29 manager-h30 manager-h31 manager-h32
+TAP version 13
+# Subtest: Création, quatre écrans Identité, Visage, Parcours, Personnage : visages par genre et âge, fiche, identité dans la carrière
+ok 1 - Création, quatre écrans Identité, Visage, Parcours, Personnage : visages par genre et âge, fiche, identité dans la carrière
+  ---
+  duration_ms: 40998.113056
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 41003.323537
+CD_CPU_PROFILE suite=tests/godot-creation-identite.cjs user_s=57.41 system_s=1.69 wall_s=41.02 cpu_pct=144% max_rss_kb=1539800
+PASS tests/godot-creation-identite.cjs (41 s)
+::endgroup::
+::group::tests/godot-reglages-images.cjs
+Réglages en images (Godot) : 586 contrôles
+TAP version 13
+# Subtest: Réglages en images : commandes cliquables, préférences enregistrées, une seule page aux trois tailles
+ok 1 - Réglages en images : commandes cliquables, préférences enregistrées, une seule page aux trois tailles
+  ---
+  duration_ms: 42621.930256
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 42626.679507
+CD_CPU_PROFILE suite=tests/godot-reglages-images.cjs user_s=45.63 system_s=3.41 wall_s=43.01 cpu_pct=114% max_rss_kb=2128540
+PASS tests/godot-reglages-images.cjs (43 s)
+::endgroup::

@@ -1,0 +1,4 @@
+tests/selectionneur-seul-sans-dilemme.cjs
+tests/dilemmes-carriere.cjs
+tests/imprevus-carriere.cjs
+tests/godot-selections-groupe.cjs

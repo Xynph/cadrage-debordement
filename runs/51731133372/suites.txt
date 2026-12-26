@@ -1,0 +1,16 @@
+tests/godot-match-en-but-libelles.cjs
+tests/godot-match-complet-regression.cjs
+tests/godot-match-liaison-monde.cjs
+tests/godot-match-verdict-monde.cjs
+tests/godot-match-stats-direct.cjs
+tests/match-rating-curve.cjs
+tests/match-realite-championnats.cjs
+tests/match-pilotage.cjs
+tests/match-ia-decisions.cjs
+tests/match-defense-regroupee.cjs
+tests/match-stats-realistes.cjs
+tests/derbys-monde.cjs
+tests/bonus-fin-de-match.cjs
+tests/match-conquete.cjs
+tests/match-remplacants.cjs
+tests/match-remontees-tardives.cjs

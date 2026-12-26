@@ -1,0 +1,1005 @@
+::group::tests/godot-ligne-retour-decision.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Ligne de retour : 129 contrôles, 0 échecs
+Preuves ligne de retour : /tmp/tmp.Tqyo3j0t4m/suite.xbwPfs/cd-ligne-retour-zjxjoS
+TAP version 13
+# Subtest: Ligne de retour d’action (« Conférence tenue ») sur une ligne à 1920×1080 et 1280×720, tous écrans du pied de page
+ok 1 - Ligne de retour d’action (« Conférence tenue ») sur une ligne à 1920×1080 et 1280×720, tous écrans du pied de page
+  ---
+  duration_ms: 122293.187968
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 122298.834801
+CD_CPU_PROFILE suite=tests/godot-ligne-retour-decision.cjs user_s=313.23 system_s=5.75 wall_s=122.32 cpu_pct=260% max_rss_kb=1822536
+PASS tests/godot-ligne-retour-decision.cjs (124 s)
+::endgroup::
+::group::tests/godot-vestiaire-carnet.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+VESTIAIRE_CARNET checks=1736 failures=0
+
+CD_CPU_PROFILE suite=tests/godot-vestiaire-carnet.cjs user_s=0.82 system_s=0.05 wall_s=1.10 cpu_pct=79% max_rss_kb=165148
+PASS tests/godot-vestiaire-carnet.cjs (1 s)
+::endgroup::
+::group::tests/godot-plancher-tous-ecrans-720.cjs
+PLANCHER-TOUS-DEFAUT [plus-prepa-reprise] : sort de son cadre « FATIGUE » ⟦sort de son cadre | AmicalFatigueTitreAffiche_#⟧
+PLANCHER-TOUS-MESURES 720 {"calendrier-mois":{"nombre points de suspension | Pastille_match/Label[1]":2,"points de suspension | Pastille_match/Label[1]":31},"club-history":{"se touchent | ClubHistoryStep_#-#_#/Label[3] | StepRank":1},"compo-finisseurs":{"nombre points de suspension | FinisseursLigne#_#/Label[1]":8,"nombre points de suspension | FinisseursTerrain#/Panel/Label[2]":2,"points de suspension | FinisseursLigne#_#/Label[1]":16,"points de suspension | FinisseursTerrain#/Panel/Label[2]":10},"fiche-club":{"nombre points de suspension | ClubSheetPalmaresDetail":1,"points de suspension | ClubSheetPalmaresDetail":401},"formation":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-0":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-1":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-2":{"nombre points de suspension | AcademyPathwayPane/Panel/Label[3]":5,"points de suspension | AcademyPathwayPane/Panel/Label[3]":38,"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-3":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-pros":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-tous":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"noms-longs-effectif-condition":{"se touchent | Code | RosterEnVente":5},"noms-longs-effectif-developpement":{"se touchent | Code | RosterEnVente":5},"noms-longs-effectif-ensemble":{"se touchent | Code | RosterEnVente":5},"plus-comparateur":{"champ ou menu coupé | ComparateurJoueur#":135},"plus-comparateur-axe":{"champ ou menu coupé | ComparateurJoueur#":135},"recrutement-base-releve":{"nombre points de suspension | MarketObservationPastille/Label[1]":1,"points de suspension | MarketObservationPastille/Label[1]":38},"reglages":{"champ ou menu coupé | PreferencesAutosave_mois":2,"champ ou menu coupé | PreferencesAutosave_semaine":19}}
+PLANCHER-TOUS : 152 vues à 1280 × 720, 0 textes sous 12 px réels, 1 défauts de mise en page nouveaux
+PLANCHER-TOUS : 613 contrôles ; 1 échec(s)
+ERROR: 9 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+FAIL: [plus-prepa-reprise] : aucun défaut de mise en page nouveau (1) ["sort de son cadre « FATIGUE » ⟦sort de son cadre | AmicalFatigueTitreAffiche_#⟧"]
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+TAP version 13
+# Subtest: Plancher de 12 px réels et mise en page, tous les onglets, 720p
+not ok 1 - Plancher de 12 px réels et mise en page, tous les onglets, 720p
+  ---
+  duration_ms: 134802.968848
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-plancher-tous-ecrans-720.cjs:10:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:96)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:96)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:96)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:96)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:96)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:101)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:96)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:101)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:96)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:101)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:96)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:101)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    FAIL: [plus-prepa-reprise] : aucun défaut de mise en page nouveau (1) ["sort de son cadre « FATIGUE » ⟦sort de son cadre | AmicalFatigueTitreAffiche_#⟧"]
+    WARNING: 12 RIDs of type "CanvasItem" were leaked.
+       at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+    WARNING: 131 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+       at: cleanup (core/object/object.cpp:2536)
+    ERROR: 2 resources still in use at exit (run with --verbose for details).
+       at: clear (core/io/resource.cpp:822)
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-plancher-tous-ecrans-720.cjs:23:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 134807.868955
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-plancher-tous-ecrans-720.cjs user_s=121.84 system_s=2.48 wall_s=134.83 cpu_pct=92% max_rss_kb=1224680
+::error file=tests/godot-plancher-tous-ecrans-720.cjs::Godot : ECHEC (1), durée 135 s, limite 900s
+::endgroup::
+::group::tests/godot-plancher-tous-ecrans-1080.cjs
+PLANCHER-TOUS-MESURES 1080 {"compo-finisseurs":{"nombre points de suspension | FinisseursLigne#_#/Label[1]":8,"points de suspension | FinisseursLigne#_#/Label[1]":13},"effectif-condition":{"champ ou menu coupé | RosterSearch":3},"effectif-developpement":{"champ ou menu coupé | RosterSearch":3},"effectif-ensemble":{"champ ou menu coupé | RosterSearch":3},"effectif-fin-contrat":{"champ ou menu coupé | RosterSearch":3},"effectif-prets":{"champ ou menu coupé | RosterSearch":3},"effectif-tous":{"champ ou menu coupé | RosterSearch":3},"fiche-joueur-c-0":{"se touchent | FullPlayerNumber | PlayerOtherRoles":9},"formation":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":1},"formation-onglet-0":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":1},"formation-onglet-1":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":1},"formation-onglet-2":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":1},"formation-onglet-3":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":1},"formation-pros":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":1},"formation-tous":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":1},"noms-longs-effectif-condition":{"champ ou menu coupé | RosterSearch":3},"noms-longs-effectif-developpement":{"champ ou menu coupé | RosterSearch":3},"noms-longs-effectif-ensemble":{"champ ou menu coupé | RosterSearch":3},"plus-comparateur":{"champ ou menu coupé | ComparateurJoueur#":111},"plus-comparateur-axe":{"champ ou menu coupé | ComparateurJoueur#":111},"plus-effectif-colonnes":{"champ ou menu coupé | RosterSearch":3},"plus-effectif-equilibre":{"champ ou menu coupé | RosterSearch":3},"reglages":{"champ ou menu coupé | PreferencesAutosave_semaine":17},"selections-availability":{"nombre points de suspension | DispoMatch_#/VBoxContainer/Label[2]":4,"points de suspension | DispoMatch_#/VBoxContainer/Label[2]":21}}
+PLANCHER-TOUS : 151 vues à 1920 × 1080, 0 textes sous 12 px réels, 0 défauts de mise en page nouveaux
+PLANCHER-TOUS : 610 contrôles ; 0 échec(s)
+ERROR: 14 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+TAP version 13
+# Subtest: Plancher de 12 px réels et mise en page, tous les onglets, 1080p
+ok 1 - Plancher de 12 px réels et mise en page, tous les onglets, 1080p
+  ---
+  duration_ms: 141050.054327
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 141055.723338
+CD_CPU_PROFILE suite=tests/godot-plancher-tous-ecrans-1080.cjs user_s=129.40 system_s=2.61 wall_s=141.08 cpu_pct=93% max_rss_kb=1279180
+PASS tests/godot-plancher-tous-ecrans-1080.cjs (141 s)
+::endgroup::
+::group::tests/godot-amicaux-choix.cjs
+CHOIX DES AMICAUX : 2157 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Choisir ses adversaires amicaux dans La reprise (carrière Monde)
+ok 1 - Choisir ses adversaires amicaux dans La reprise (carrière Monde)
+  ---
+  duration_ms: 107082.137579
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 107086.812612
+CD_CPU_PROFILE suite=tests/godot-amicaux-choix.cjs user_s=118.44 system_s=9.35 wall_s=107.11 cpu_pct=119% max_rss_kb=1985416
+PASS tests/godot-amicaux-choix.cjs (107 s)
+::endgroup::
+::group::tests/godot-reprise.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+APERÇU DU CLUB : ready
+REPRISE UI : 358 contrôles ; 1 échecs
+FAIL: Stage : « Plan de jeu, lancements, défense : beaucoup d’opposition » dans sa colonne
+
+Preuves reprise : /tmp/tmp.Tqyo3j0t4m/suite.Sja2A4/oval-reprise-ui-fuZxFL
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SDK_CALENDAR_COMMAND reprise_decide { "decision": "amicaux", "option": "staff" }
+SDK_CALENDAR_COMMAND reprise_decide { "decision": "stage", "option": "staff" }
+PROGRAMME DE PRÉ-SAISON : 84 contrôles ; 0 échecs
+
+TAP version 13
+# Subtest: Reprise : départ choisi à la création et décision de reprise dans la Préparation
+not ok 1 - Reprise : départ choisi à la création et décision de reprise dans la Préparation
+  ---
+  duration_ms: 52034.08863
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-reprise.cjs:5:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    APERÇU DU CLUB : ready
+    REPRISE UI : 358 contrôles ; 1 échecs
+    FAIL: Stage : « Plan de jeu, lancements, défense : beaucoup d’opposition » dans sa colonne
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-reprise.cjs:12:9)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+# Subtest: Pré-saison : phases, séances dès la reprise, amical dans la semaine, réglage par le manager
+ok 2 - Pré-saison : phases, séances dès la reprise, amical dans la semaine, réglage par le manager
+  ---
+  duration_ms: 49968.624397
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 1
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 102008.312784
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-reprise.cjs user_s=92.70 system_s=6.38 wall_s=102.03 cpu_pct=97% max_rss_kb=1844872
+::error file=tests/godot-reprise.cjs::Godot : ECHEC (1), durée 103 s, limite 900s
+::endgroup::
+::group::tests/godot-presse-rapide.cjs
+CD_PRESSE grand moment : 5 clics pour 4 questions
+Presse rapide Godot · 299 contrôles réussis
+TAP version 13
+# Subtest: Conférence de presse rapide dans le jeu
+ok 1 - Conférence de presse rapide dans le jeu
+  ---
+  duration_ms: 262938.381423
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 262944.247071
+CD_CPU_PROFILE suite=tests/godot-presse-rapide.cjs user_s=329.59 system_s=17.74 wall_s=262.97 cpu_pct=132% max_rss_kb=2044416
+PASS tests/godot-presse-rapide.cjs (263 s)
+::endgroup::
+::group::tests/godot-gabi-guidage.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+GABI_GUIDAGE 1334 controles, 14 echecs
+FAIL: Une option ouverte pour « stage »
+FAIL: Le guide avance : pas 4, le XV (stage)
+FAIL: Pas 4 hors Composition : spot sur Tactique (RepriseDecisionOptions_stage)
+FAIL: Cible « LineupAutomatic » (Nav_Bureau) (Composition 1280×720)
+FAIL: Le spot entoure « LineupAutomatic » (Composition 1280×720)
+FAIL: Cible « LineupAutomatic » (Nav_Bureau) (Composition 1920×1080)
+FAIL: Le spot entoure « LineupAutomatic » (Composition 1920×1080)
+FAIL: Cible « LineupAutomatic » (Nav_Bureau) (Composition 2560×1440)
+FAIL: Le spot entoure « LineupAutomatic » (Composition 2560×1440)
+FAIL: Le guide avance : pas 5, le recrutement (stage)
+FAIL: Pas 5 : spot sur Recrutement (Nav_Bureau)
+FAIL: Les 5 pas faits : guide terminé (profil)
+FAIL: Gabi du guide absent (5 pas faits)
+FAIL: Gabi du guide absent (carrière rechargée, terminé)
+
+node:assert:883
+    throw err;
+    ^
+
+AssertionError [ERR_ASSERTION]: The input did not match the regular expression /GABI_GUIDAGE \d+ controles, 0 echec/. Input:
+
+'Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org\n' +
+  '\n' +
+  'GABI_GUIDAGE 1334 controles, 14 echecs\n' +
+  'FAIL: Une option ouverte pour « stage »\n' +
+  'FAIL: Le guide avance : pas 4, le XV (stage)\n' +
+  'FAIL: Pas 4 hors Composition : spot sur Tactique (RepriseDecisionOptions_stage)\n' +
+  'FAIL: Cible « LineupAutomatic » (Nav_Bureau) (Composition 1280×720)\n' +
+  'FAIL: Le spot entoure « LineupAutomatic » (Composition 1280×720)\n' +
+  'FAIL: Cible « LineupAutomatic » (Nav_Bureau) (Composition 1920×1080)\n' +
+  'FAIL: Le spot entoure « LineupAutomatic » (Composition 1920×1080)\n' +
+  'FAIL: Cible « LineupAutomatic » (Nav_Bureau) (Composition 2560×1440)\n' +
+  'FAIL: Le spot entoure « LineupAutomatic » (Composition 2560×1440)\n' +
+  'FAIL: Le guide avance : pas 5, le recrutement (stage)\n' +
+  'FAIL: Pas 5 : spot sur Recrutement (Nav_Bureau)\n' +
+  'FAIL: Les 5 pas faits : guide terminé (profil)\n' +
+  'FAIL: Gabi du guide absent (5 pas faits)\n' +
+  'FAIL: Gabi du guide absent (carrière rechargée, terminé)\n'
+
+    at Object.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-guidage.cjs:21:10)
+    at Module._compile (node:internal/modules/cjs/loader:1781:14)
+    at Object..js (node:internal/modules/cjs/loader:1913:10)
+    at Module.load (node:internal/modules/cjs/loader:1505:32)
+    at Function._load (node:internal/modules/cjs/loader:1309:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:36:49 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 'Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org\n' +
+    '\n' +
+    'GABI_GUIDAGE 1334 controles, 14 echecs\n' +
+    'FAIL: Une option ouverte pour « stage »\n' +
+    'FAIL: Le guide avance : pas 4, le XV (stage)\n' +
+    'FAIL: Pas 4 hors Composition : spot sur Tactique (RepriseDecisionOptions_stage)\n' +
+    'FAIL: Cible « LineupAutomatic » (Nav_Bureau) (Composition 1280×720)\n' +
+    'FAIL: Le spot entoure « LineupAutomatic » (Composition 1280×720)\n' +
+    'FAIL: Cible « LineupAutomatic » (Nav_Bureau) (Composition 1920×1080)\n' +
+    'FAIL: Le spot entoure « LineupAutomatic » (Composition 1920×1080)\n' +
+    'FAIL: Cible « LineupAutomatic » (Nav_Bureau) (Composition 2560×1440)\n' +
+    'FAIL: Le spot entoure « LineupAutomatic » (Composition 2560×1440)\n' +
+    'FAIL: Le guide avance : pas 5, le recrutement (stage)\n' +
+    'FAIL: Pas 5 : spot sur Recrutement (Nav_Bureau)\n' +
+    'FAIL: Les 5 pas faits : guide terminé (profil)\n' +
+    'FAIL: Gabi du guide absent (5 pas faits)\n' +
+    'FAIL: Gabi du guide absent (carrière rechargée, terminé)\n',
+  expected: /GABI_GUIDAGE \d+ controles, 0 echec/,
+  operator: 'match',
+  diff: 'simple'
+}
+
+Node.js v22.23.5
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-gabi-guidage.cjs user_s=173.69 system_s=7.58 wall_s=91.58 cpu_pct=197% max_rss_kb=2040244
+::error file=tests/godot-gabi-guidage.cjs::Godot : ECHEC (1), durée 91 s, limite 900s
+::endgroup::
+::group::tests/godot-apres-match.cjs
+TAP version 13
+# Subtest: Après-match : verdict, pourquoi, classement complet, liens et aucune fenêtre
+ok 1 - Après-match : verdict, pourquoi, classement complet, liens et aucune fenêtre
+  ---
+  duration_ms: 9472.715194
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 9478.020395
+CD_CPU_PROFILE suite=tests/godot-apres-match.cjs user_s=8.06 system_s=0.28 wall_s=9.50 cpu_pct=87% max_rss_kb=577928
+PASS tests/godot-apres-match.cjs (10 s)
+::endgroup::
+::group::tests/godot-debuts-jeune.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+DEBUTS JEUNE : 122 contrôles, 0 échec(s)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+DEBUTS JEUNE : 17 contrôles, 0 échec(s)
+TAP version 13
+# Subtest: Débuts d’un jeune : fiche dans le courrier, onglet Parcours, à 1280 et 1920
+ok 1 - Débuts d’un jeune : fiche dans le courrier, onglet Parcours, à 1280 et 1920
+  ---
+  duration_ms: 60571.763115
+  type: 'test'
+  ...
+# Subtest: Débuts d’un jeune : au nouveau club, aucune fiche pour un jeune de l’ancien club
+ok 2 - Débuts d’un jeune : au nouveau club, aucune fiche pour un jeune de l’ancien club
+  ---
+  duration_ms: 58663.429832
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 119242.543075
+CD_CPU_PROFILE suite=tests/godot-debuts-jeune.cjs user_s=138.16 system_s=7.24 wall_s=119.40 cpu_pct=121% max_rss_kb=3320484
+PASS tests/godot-debuts-jeune.cjs (119 s)
+::endgroup::
+::group::tests/godot-fiche-joueur.cjs
+FICHE JOUEUR : 1799 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Fiche joueur complète et mini-fiche au survol (carrière Monde)
+ok 1 - Fiche joueur complète et mini-fiche au survol (carrière Monde)
+  ---
+  duration_ms: 35028.261995
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 35033.907946
+CD_CPU_PROFILE suite=tests/godot-fiche-joueur.cjs user_s=40.79 system_s=2.60 wall_s=35.06 cpu_pct=123% max_rss_kb=1732716
+PASS tests/godot-fiche-joueur.cjs (35 s)
+::endgroup::
+::group::tests/multiplex-direct.cjs
+# begin_match : 5678 ms avec multiplex, 4542 ms sans (+1136 ms)
+# déroulé seul : 6 rencontres en 973 ms
+TAP version 13
+# Subtest: même graine : S.history identique avec et sans déroulé anticipé, multiplex = officiel en fin de match
+ok 1 - même graine : S.history identique avec et sans déroulé anticipé, multiplex = officiel en fin de match
+  ---
+  duration_ms: 354202.795785
+  type: 'test'
+  ...
+# Subtest: le déroulé ne modifie pas la carrière et ne tire rien du flux principal
+ok 2 - le déroulé ne modifie pas la carrière et ne tire rien du flux principal
+  ---
+  duration_ms: 93325.965592
+  type: 'test'
+  ...
+# Subtest: championnats tous suivis en détail : les résultats officiels restent ceux du multiplex
+ok 3 - championnats tous suivis en détail : les résultats officiels restent ceux du multiplex
+  ---
+  duration_ms: 188128.980838
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 635667.752779
+CD_CPU_PROFILE suite=tests/multiplex-direct.cjs user_s=691.75 system_s=74.72 wall_s=636.11 cpu_pct=120% max_rss_kb=3499496
+PASS tests/multiplex-direct.cjs (636 s)
+::endgroup::
+::group::tests/match-renvoi-multiplex-sifflet.cjs
+TAP version 13
+# Subtest: Un ancien direct terminé, rouvert avant la validation, clôt sa journée avec l’ancien renvoi
+ok 1 - Un ancien direct terminé, rouvert avant la validation, clôt sa journée avec l’ancien renvoi
+  ---
+  duration_ms: 93837.451766
+  type: 'test'
+  ...
+# Affiches : 14–29, 40–12, 8–27, 23–21, 29–28, 26–24.
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 93843.47246
+CD_CPU_PROFILE suite=tests/match-renvoi-multiplex-sifflet.cjs user_s=102.22 system_s=8.09 wall_s=94.26 cpu_pct=117% max_rss_kb=2778340
+PASS tests/match-renvoi-multiplex-sifflet.cjs (95 s)
+::endgroup::
+::group::tests/native-international-mail.cjs
+TAP version 13
+# Subtest: a new profile starting on the camp opening day immediately gets the call-up mail
+ok 1 - a new profile starting on the camp opening day immediately gets the call-up mail
+  ---
+  duration_ms: 39.287972
+  type: 'test'
+  ...
+# Subtest: international mail explains the camp and records the club return exactly once after reloading
+ok 2 - international mail explains the camp and records the club return exactly once after reloading
+  ---
+  duration_ms: 498.78103
+  type: 'test'
+  ...
+# Subtest: a closed club season retains the international date at the next opening after 2027
+ok 3 - a closed club season retains the international date at the next opening after 2027
+  ---
+  duration_ms: 106.502158
+  type: 'test'
+  ...
+# Subtest: the call-up mail ends on the same day as the camp window shown in Selections
+ok 4 - the call-up mail ends on the same day as the camp window shown in Selections
+  ---
+  duration_ms: 216.728364
+  type: 'test'
+  ...
+# Subtest: one call-up wave with several nations produces a single club mail listing every player
+ok 5 - one call-up wave with several nations produces a single club mail listing every player
+  ---
+  duration_ms: 10.748508
+  type: 'test'
+  ...
+# Subtest: a job offer reaches the mailbox once per offer and season, never for a post already held (ancien)
+ok 6 - a job offer reaches the mailbox once per offer and season, never for a post already held (ancien)
+  ---
+  duration_ms: 87.759378
+  type: 'test'
+  ...
+# Subtest: a job offer reaches the mailbox once per offer and season, never for a post already held (candidature)
+ok 7 - a job offer reaches the mailbox once per offer and season, never for a post already held (candidature)
+  ---
+  duration_ms: 244.228714
+  type: 'test'
+  ...
+# Subtest: French article and verb agreement for the 24 playable nations
+ok 8 - French article and verb agreement for the 24 playable nations
+  ---
+  duration_ms: 0.34887
+  type: 'test'
+  ...
+# Subtest: an announced offer stays an offer with the same conditions for weeks and after a reload (ancien)
+ok 9 - an announced offer stays an offer with the same conditions for weeks and after a reload (ancien)
+  ---
+  duration_ms: 69.306434
+  type: 'test'
+  ...
+# Subtest: an announced offer stays an offer with the same conditions for weeks and after a reload (candidature)
+ok 10 - an announced offer stays an offer with the same conditions for weeks and after a reload (candidature)
+  ---
+  duration_ms: 149.932668
+  type: 'test'
+  ...
+# Subtest: a later offer from the same nation does not rewrite the archived letter (ancien)
+ok 11 - a later offer from the same nation does not rewrite the archived letter (ancien)
+  ---
+  duration_ms: 20.145982
+  type: 'test'
+  ...
+# Subtest: a later offer from the same nation does not rewrite the archived letter (candidature)
+ok 12 - a later offer from the same nation does not rewrite the archived letter (candidature)
+  ---
+  duration_ms: 104.346874
+  type: 'test'
+  ...
+# Subtest: an archived offer cannot take the current job for the same nation (ancien)
+ok 13 - an archived offer cannot take the current job for the same nation (ancien)
+  ---
+  duration_ms: 6.850528
+  type: 'test'
+  ...
+# Subtest: an archived offer cannot take the current job for the same nation (candidature)
+ok 14 - an archived offer cannot take the current job for the same nation (candidature)
+  ---
+  duration_ms: 87.463975
+  type: 'test'
+  ...
+# Subtest: choosing a live offer changes the mandate once, including if the click is replayed (ancien)
+ok 15 - choosing a live offer changes the mandate once, including if the click is replayed (ancien)
+  ---
+  duration_ms: 6.755848
+  type: 'test'
+  ...
+# Subtest: choosing a live offer changes the mandate once, including if the click is replayed (candidature)
+ok 16 - choosing a live offer changes the mandate once, including if the click is replayed (candidature)
+  ---
+  duration_ms: 88.169469
+  type: 'test'
+  ...
+# Subtest: an accepted letter stays spent after taking another open national post (ancien)
+ok 17 - an accepted letter stays spent after taking another open national post (ancien)
+  ---
+  duration_ms: 22.749573
+  type: 'test'
+  ...
+# Subtest: an accepted letter stays spent after taking another open national post (candidature)
+ok 18 - an accepted letter stays spent after taking another open national post (candidature)
+  ---
+  duration_ms: 105.429208
+  type: 'test'
+  ...
+1..18
+# tests 18
+# suites 0
+# pass 18
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1875.956273
+CD_CPU_PROFILE suite=tests/native-international-mail.cjs user_s=2.42 system_s=0.08 wall_s=1.93 cpu_pct=129% max_rss_kb=124028
+PASS tests/native-international-mail.cjs (1 s)
+::endgroup::
+::group::tests/staff-renouvellement.cjs
+Toulouse : 25 prolongés, 1 laissés partir (mieux)
+TAP version 13
+# Subtest: Plan pur : prolonge les utiles, laisse partir surnombre, retraite et moins bons que le marché
+ok 1 - Plan pur : prolonge les utiles, laisse partir surnombre, retraite et moins bons que le marché
+  ---
+  duration_ms: 1.815662
+  type: 'test'
+  ...
+# Subtest: Plan pur : recrues à la portée du club, jamais de poste vide
+ok 2 - Plan pur : recrues à la portée du club, jamais de poste vide
+  ---
+  duration_ms: 0.371391
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : sans délégation le staff tombe à zéro, avec le directeur sportif il est renouvelé
+ok 3 - Carrière Monde : sans délégation le staff tombe à zéro, avec le directeur sportif il est renouvelé
+  ---
+  duration_ms: 21987.949246
+  type: 'test'
+  ...
+# Subtest: Gros staff : les décisions du directeur sportif restent dans une sauvegarde valide
+ok 4 - Gros staff : les décisions du directeur sportif restent dans une sauvegarde valide
+  ---
+  duration_ms: 28525.298402
+  type: 'test'
+  ...
+# Subtest: Gros staff : un même candidat libre ne justifie qu’un seul départ « le marché offre mieux »
+ok 5 - Gros staff : un même candidat libre ne justifie qu’un seul départ « le marché offre mieux »
+  ---
+  duration_ms: 25501.240611
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 76026.286027
+CD_CPU_PROFILE suite=tests/staff-renouvellement.cjs user_s=84.22 system_s=4.26 wall_s=76.43 cpu_pct=115% max_rss_kb=2922296
+PASS tests/staff-renouvellement.cjs (77 s)
+::endgroup::
+::group::tests/classement-certitudes.cjs
+[force brute elite] 100 championnats, 301 clubs : certitudes réelles trouvées 61/62 (98 %) — acquises 45/46, perdues 16/16 ; fausses annoncées : 0 ; scénarios écartés (trop gros) : 33
+[force brute prem] 100 championnats, 301 clubs : certitudes réelles trouvées 49/50 (98 %) — acquises 37/38, perdues 12/12 ; fausses annoncées : 0 ; scénarios écartés (trop gros) : 33
+TAP version 13
+# Subtest: barème : min et max d'un match lus sur les règles du moteur, pour chaque championnat
+ok 1 - barème : min et max d'un match lus sur les règles du moteur, pour chaque championnat
+  ---
+  duration_ms: 785.110795
+  type: 'test'
+  ...
+# Subtest: Top 14 à la main : qualifié certain, éliminé certain, incertain, avec deux journées restantes
+ok 2 - Top 14 à la main : qualifié certain, éliminé certain, incertain, avec deux journées restantes
+  ---
+  duration_ms: 0.907764
+  type: 'test'
+  ...
+# Subtest: cas simples : un seul match restant
+ok 3 - cas simples : un seul match restant
+  ---
+  duration_ms: 0.351301
+  type: 'test'
+  ...
+# Subtest: la marge de 5 points par match restant : 6 points d'avance avec un match, 5 sans
+ok 4 - la marge de 5 points par match restant : 6 points d'avance avec un match, 5 sans
+  ---
+  duration_ms: 0.150561
+  type: 'test'
+  ...
+# Subtest: Europe : acquis seulement aux rangs sûrs, jamais « perdu » (les tenants d'un titre européen peuvent entrer de loin)
+ok 5 - Europe : acquis seulement aux rangs sûrs, jamais « perdu » (les tenants d'un titre européen peuvent entrer de loin)
+  ---
+  duration_ms: 0.251129
+  type: 'test'
+  ...
+# Subtest: Europe : zonesDe contre qualifyEurope sur tous les choix de tenants
+ok 6 - Europe : zonesDe contre qualifyEurope sur tous les choix de tenants
+  ---
+  duration_ms: 1405.551672
+  type: 'test'
+  ...
+# Subtest: Europe : le 9e du Top 14, de la PREM (10 clubs) et de l'URC n'est jamais « perdu » ; le 6e de l'URC jamais « acquis »
+ok 7 - Europe : le 9e du Top 14, de la PREM (10 clubs) et de l'URC n'est jamais « perdu » ; le 6e de l'URC jamais « acquis »
+  ---
+  duration_ms: 0.501869
+  type: 'test'
+  ...
+# Subtest: entrées invalides refusées
+ok 8 - entrées invalides refusées
+  ---
+  duration_ms: 0.298728
+  type: 'test'
+  ...
+# Subtest: un retrait de points encore possible ne peut qu'affaiblir les certitudes
+ok 9 - un retrait de points encore possible ne peut qu'affaiblir les certitudes
+  ---
+  duration_ms: 0.261037
+  type: 'test'
+  ...
+# Subtest: force brute (elite) : jamais une certitude fausse, et combien de certitudes évidentes sont trouvées
+ok 10 - force brute (elite) : jamais une certitude fausse, et combien de certitudes évidentes sont trouvées
+  ---
+  duration_ms: 16362.149868
+  type: 'test'
+  ...
+# Subtest: force brute (prem) : jamais une certitude fausse, et combien de certitudes évidentes sont trouvées
+ok 11 - force brute (prem) : jamais une certitude fausse, et combien de certitudes évidentes sont trouvées
+  ---
+  duration_ms: 18109.538553
+  type: 'test'
+  ...
+# Subtest: zones de l'écran : phase finale et maintien lus sur la carte du moteur, Europe et montée jamais annoncées
+ok 12 - zones de l'écran : phase finale et maintien lus sur la carte du moteur, Europe et montée jamais annoncées
+  ---
+  duration_ms: 0.517814
+  type: 'test'
+  ...
+# Subtest: mots affichés : jamais « Éliminé », « Maintenu » avant « Non qualifié », rien sans certitude
+ok 13 - mots affichés : jamais « Éliminé », « Maintenu » avant « Non qualifié », rien sans certitude
+  ---
+  duration_ms: 0.087467
+  type: 'test'
+  ...
+# Subtest: classement terminé : le rang final est lu, sauf égalité à départager (alors seules les bornes comptent)
+ok 14 - classement terminé : le rang final est lu, sauf égalité à départager (alors seules les bornes comptent)
+  ---
+  duration_ms: 0.424329
+  type: 'test'
+  ...
+# Subtest: entrée douteuse : aucun mot, jamais d'exception (points négatifs après retrait)
+ok 15 - entrée douteuse : aucun mot, jamais d'exception (points négatifs après retrait)
+  ---
+  duration_ms: 0.105442
+  type: 'test'
+  ...
+# Subtest: force brute des mots affichés (elite) : « Qualifié », « Maintenu », « Non qualifié », « Relégué » jamais faux
+ok 16 - force brute des mots affichés (elite) : « Qualifié », « Maintenu », « Non qualifié », « Relégué » jamais faux
+  ---
+  duration_ms: 611.283712
+  type: 'test'
+  ...
+# Subtest: force brute des mots affichés (accession) : « Qualifié », « Maintenu », « Non qualifié », « Relégué » jamais faux
+ok 17 - force brute des mots affichés (accession) : « Qualifié », « Maintenu », « Non qualifié », « Relégué » jamais faux
+  ---
+  duration_ms: 24845.63541
+  type: 'test'
+  ...
+# Subtest: force brute des mots affichés (prem) : « Qualifié », « Maintenu », « Non qualifié », « Relégué » jamais faux
+ok 18 - force brute des mots affichés (prem) : « Qualifié », « Maintenu », « Non qualifié », « Relégué » jamais faux
+  ---
+  duration_ms: 6687.317422
+  type: 'test'
+  ...
+1..18
+# tests 18
+# suites 0
+# pass 18
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 68823.314579
+CD_CPU_PROFILE suite=tests/classement-certitudes.cjs user_s=72.82 system_s=4.30 wall_s=68.86 cpu_pct=112% max_rss_kb=443652
+PASS tests/classement-certitudes.cjs (69 s)
+::endgroup::
+::group::tests/stats-competition.cjs
+TAP version 13
+# Subtest: Statistiques de compétition : calcul pur (synthèse)
+ok 1 - Statistiques de compétition : calcul pur (synthèse)
+  ---
+  duration_ms: 2.847937
+  type: 'test'
+  ...
+# Subtest: Statistiques de compétition : vrai jeu, lecture seule, sommes et classement officiel
+ok 2 - Statistiques de compétition : vrai jeu, lecture seule, sommes et classement officiel
+  ---
+  duration_ms: 114256.573312
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 114266.492188
+CD_CPU_PROFILE suite=tests/stats-competition.cjs user_s=127.62 system_s=8.94 wall_s=114.70 cpu_pct=119% max_rss_kb=2978404
+PASS tests/stats-competition.cjs (115 s)
+::endgroup::
+::group::tests/world-reprise-a-noter.cjs
+Arrêts : [["2026-07-27","reprise","Le groupe reprend l’entraînement aujourd’hui."],["2026-08-10","a_noter","Ta semaine de préparation : stage équilibré terminé · 15 internationaux de retour (Kilian BAILLET, Benjamin PICARD…)."],["2026-08-15","match","Rencontre contre Bordeaux Estuaire Rugby aujourd’hui."],["2026-08-17","ouverture","Le calendrier de la saison est ouvert."],["2026-08-24","rendez_vous","Conférence de presse"],["2026-08-29","match","Rencontre contre Dublin Liffey XV aujourd’hui."],["2026-08-31","rendez_vous","Conférence de presse"],["2026-09-02","info","Charlie Chadwick : Un deuxième ligne disponible"],["2026-09-05","a_noter","Ta semaine de préparation : effectif complet, rien d’urgent au recrutement · 1re journée demain : déplacement à La Rochelle Océan XV."],["2026-09-06","match","Rencontre contre La Rochelle Océan XV aujourd’hui."]]
+TAP version 13
+# Subtest: À noter : arrêts informatifs regroupés par jour, Continuer repart sans réponse
+ok 1 - À noter : arrêts informatifs regroupés par jour, Continuer repart sans réponse
+  ---
+  duration_ms: 81623.793246
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 81632.09855
+CD_CPU_PROFILE suite=tests/world-reprise-a-noter.cjs user_s=88.44 system_s=9.97 wall_s=82.07 cpu_pct=119% max_rss_kb=2799068
+PASS tests/world-reprise-a-noter.cjs (82 s)
+::endgroup::
+::group::tests/ce-soir.cjs
+TAP version 13
+# Subtest: victoire ordinaire : phrase de victoire, prochain adversaire neutre, sauvegardé, deux sorties
+ok 1 - victoire ordinaire : phrase de victoire, prochain adversaire neutre, sauvegardé, deux sorties
+  ---
+  duration_ms: 1.73359
+  type: 'test'
+  ...
+# Subtest: large victoire, large défaite, victoire serrée, défaite serrée, nul : chacun sa phrase
+ok 2 - large victoire, large défaite, victoire serrée, défaite serrée, nul : chacun sa phrase
+  ---
+  duration_ms: 0.35351
+  type: 'test'
+  ...
+# Subtest: série : trois victoires de suite, deux défaites de suite
+ok 3 - série : trois victoires de suite, deux défaites de suite
+  ---
+  duration_ms: 0.560022
+  type: 'test'
+  ...
+# Subtest: le prochain adversaire est chargé : phase finale > derby > revanche > voisin de classement > série en jeu
+ok 4 - le prochain adversaire est chargé : phase finale > derby > revanche > voisin de classement > série en jeu
+  ---
+  duration_ms: 0.617953
+  type: 'test'
+  ...
+# Subtest: sans prochain match annoncé (fin de saison) ou sans match joué : pas de ligne inventée
+ok 5 - sans prochain match annoncé (fin de saison) ou sans match joué : pas de ligne inventée
+  ---
+  duration_ms: 0.219255
+  type: 'test'
+  ...
+# Subtest: jamais la même phrase deux fois de suite, quel que soit le calendrier
+ok 6 - jamais la même phrase deux fois de suite, quel que soit le calendrier
+  ---
+  duration_ms: 2.822754
+  type: 'test'
+  ...
+# Subtest: mots : aucun chiffre, aucune explication, aucune promesse, immersion préservée
+ok 7 - mots : aucun chiffre, aucune explication, aucune promesse, immersion préservée
+  ---
+  duration_ms: 0.714049
+  type: 'test'
+  ...
+# Subtest: lecture seule : le modèle gelé n'est jamais écrit
+ok 8 - lecture seule : le modèle gelé n'est jamais écrit
+  ---
+  duration_ms: 0.537738
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 15.429098
+CD_CPU_PROFILE suite=tests/ce-soir.cjs user_s=0.04 system_s=0.01 wall_s=0.04 cpu_pct=106% max_rss_kb=58044
+PASS tests/ce-soir.cjs (0 s)
+::endgroup::
+::group::tests/textes-moteur-joueur.cjs
+TAP version 13
+# Subtest: Gabi nomme les joueurs de la feuille quand le banc est concerné
+ok 1 - Gabi nomme les joueurs de la feuille quand le banc est concerné
+  ---
+  duration_ms: 4.462566
+  type: 'test'
+  ...
+# Subtest: Gabi indique de remplacer le seul blessé ou plusieurs blessés
+ok 2 - Gabi indique de remplacer le seul blessé ou plusieurs blessés
+  ---
+  duration_ms: 0.885406
+  type: 'test'
+  ...
+# Subtest: Les deux formulations de chaque quota accordent le nom public du championnat
+ok 3 - Les deux formulations de chaque quota accordent le nom public du championnat
+  ---
+  duration_ms: 6.466966
+  type: 'test'
+  ...
+# Subtest: Les deux courriers de chaque changement de propriétaire accordent les articles
+ok 4 - Les deux courriers de chaque changement de propriétaire accordent les articles
+  ---
+  duration_ms: 2.304746
+  type: 'test'
+  ...
+# Subtest: Un rachat enregistré sans ancien propriétaire annonce le rachat dans les deux formulations
+ok 5 - Un rachat enregistré sans ancien propriétaire annonce le rachat dans les deux formulations
+  ---
+  duration_ms: 0.783554
+  type: 'test'
+  ...
+# Subtest: Une amende EQP enregistrée sans moyenne explique la sanction dans les deux formulations
+ok 6 - Une amende EQP enregistrée sans moyenne explique la sanction dans les deux formulations
+  ---
+  duration_ms: 3.524046
+  type: 'test'
+  ...
+# Subtest: Un doublon sans titulaire habituel absent omet ce complément dans les deux formulations
+ok 7 - Un doublon sans titulaire habituel absent omet ce complément dans les deux formulations
+  ---
+  duration_ms: 0.810693
+  type: 'test'
+  ...
+# Subtest: Le doublon accorde séparément les joueurs convoqués et les titulaires habituels
+ok 8 - Le doublon accorde séparément les joueurs convoqués et les titulaires habituels
+  ---
+  duration_ms: 98.210181
+  type: 'test'
+  ...
+# Subtest: Un retrait JIFF déjà reçu accorde le nombre de points dans les deux formulations
+ok 9 - Un retrait JIFF déjà reçu accorde le nombre de points dans les deux formulations
+  ---
+  duration_ms: 2.157798
+  type: 'test'
+  ...
+# Subtest: Les anciens courriers accordent leurs décomptes au rendu
+ok 10 - Les anciens courriers accordent leurs décomptes au rendu
+  ---
+  duration_ms: 6.87333
+  type: 'test'
+  ...
+# Subtest: Gabi nomme les contrats qui expirent et accorde leur nombre
+ok 11 - Gabi nomme les contrats qui expirent et accorde leur nombre
+  ---
+  duration_ms: 0.598378
+  type: 'test'
+  ...
+# Subtest: La Réception affiche l’objet du moteur sans repasser le nom par l’accord des libellés
+ok 12 - La Réception affiche l’objet du moteur sans repasser le nom par l’accord des libellés
+  ---
+  duration_ms: 0.814302
+  type: 'test'
+  ...
+# Subtest: La Réception reprend les noms du pack sans changer les courriers sauvegardés
+ok 13 - La Réception reprend les noms du pack sans changer les courriers sauvegardés
+  ---
+  duration_ms: 2089.643317
+  type: 'test'
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 13
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 15022.338423
+CD_CPU_PROFILE suite=tests/textes-moteur-joueur.cjs user_s=18.80 system_s=1.24 wall_s=15.44 cpu_pct=129% max_rss_kb=1608908
+PASS tests/textes-moteur-joueur.cjs (15 s)
+::endgroup::
+::group::tests/commotion-hia.cjs

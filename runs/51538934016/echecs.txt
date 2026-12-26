@@ -1,0 +1,17 @@
+Suite inconnue : godot-plancher-tous-ecrans-720
+== suites (17) (code 1)
+FAIL: 1920x1080 : « Dossier » ouvre le club adverse (Calendrier)
+not ok 1 - Calendrier : deux vues (liste, mois), jour cliqué, boutons de ligne, 1280, 1920 et 2560 (carrière Monde)
+    FAIL: 1920x1080 : « Dossier » ouvre le club adverse (Calendrier)
+  name: 'AssertionError'
+::error file=tests/godot-calendrier-deux-vues.cjs::Godot : ECHEC (1), durée 66 s, limite 900s
+not ok 1 - Club › Histoire › Anciens et recrues : saisons, arrivés et partis, début de carrière, trois résolutions
+  name: 'AssertionError'
+::error file=tests/godot-club-devenus.cjs::Godot : ECHEC (1), durée 223 s, limite 900s
+ERROR: Condition "!is_inside_tree()" is true.
+ERROR: Condition "!is_inside_tree()" is true.
+FAIL: Causerie réelle du match · half
+not ok 1 - Fiches Monde : prêt, import, comparaison, terrain neutre, courrier et frise
+    FAIL: Causerie réelle du match · half
+  name: 'AssertionError'
+::error file=tests/godot-fiches-limites.cjs::Godot : ECHEC (1), durée 139 s, limite 900s

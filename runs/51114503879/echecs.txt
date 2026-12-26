@@ -1,0 +1,4 @@
+== suites (1) (code 1)
+not ok 1 - tournée d’été dirigée en direct, saison des clubs close
+  name: 'AssertionError'
+::error file=tests/selection-direct-seul-ete.cjs::Godot : ECHEC (1), durée 1182 s, limite 2100s

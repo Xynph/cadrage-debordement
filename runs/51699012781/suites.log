@@ -1,0 +1,161 @@
+CD_PREPARATION groupe=feuille-a-22 wall_s=57
+CD_PREPARATION groupe=jour-de-match wall_s=146
+Carrières partagées du lot : 146 s
+::group::tests/godot-qui-mene-barre.cjs
+Contrôles : 714
+TAP version 13
+# Subtest: « Qui mène le match ? » : choix gardé à la préparation, suivi par le coup d’envoi
+ok 1 - « Qui mène le match ? » : choix gardé à la préparation, suivi par le coup d’envoi
+  ---
+  duration_ms: 80398.043092
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 80402.600305
+CD_CPU_PROFILE suite=tests/godot-qui-mene-barre.cjs user_s=90.12 system_s=4.17 wall_s=80.42 cpu_pct=117% max_rss_kb=2103176
+PASS tests/godot-qui-mene-barre.cjs (80 s)
+::endgroup::
+::group::tests/godot-delegation-qui-mene.cjs
+Contrôles : 410
+TAP version 13
+# Subtest: Délégation « Qui mène le match ? » : visages, survol, annulation, coup d’envoi, trois résolutions
+ok 1 - Délégation « Qui mène le match ? » : visages, survol, annulation, coup d’envoi, trois résolutions
+  ---
+  duration_ms: 60152.631064
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 60157.144658
+CD_CPU_PROFILE suite=tests/godot-delegation-qui-mene.cjs user_s=70.58 system_s=3.69 wall_s=60.18 cpu_pct=123% max_rss_kb=2051956
+PASS tests/godot-delegation-qui-mene.cjs (61 s)
+::endgroup::
+::group::tests/godot-retouches-coherence.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PHASE fiche_club
+PHASE gabi
+PHASE finances
+PHASE calendrier
+PHASE delegation_a_22
+DIAG import : vacant=17 next=true jour=2026-08-21 reduced={ "size": 22.0, "vacantNumber": 17.0 } valid=false
+RETOUCHES COHERENCE 188 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-retouches-coherence.cjs user_s=48.78 system_s=2.93 wall_s=44.70 cpu_pct=115% max_rss_kb=1889736
+PASS tests/godot-retouches-coherence.cjs (44 s)
+::endgroup::
+::group::tests/godot-fenetre-equipe.cjs
+Fenêtre Équipe (Godot) : {"controles":3820,"failures":[],"rapport":{"boutons":["ÉQUIPE","BANC","EXPRESS","CRIS","CONSIGNES","STATS","PLUS ▾","PAUSE","","JACOB BLACKBURN","","DAVID BLAKELEY","","LOGAN SMART","","PHIL HAINES","","PETE SLINGSBY","","MATTHEW BOOTHROYD","","EDWARD AMOS","","ISILELI ULA","","","","","","","","","N°","JOUEUR","ÉNERGIE","PLAQ.","NOTE","XV ADVERSE →","","K. FAIRCLOUGH","","B. OLLERENSHA…","","S. ATHERTON","","K. WAKEFIELD","","K. DANGERFIELD","","P. BICKERSTAFF","","A. MCCULLOCH","","L. NORTH","","D. GANNON","","M. ABBOTT","","D. SUTCLIFFE","","A. FORBES","","D. DOWNES","","J. BOOTH","","C. BOND"],"cri_reponse":"","cris_moteur":true,"defilement_1280x720":false,"defilement_1920x1080":false,"defilement_2560x1440":false,"plan":["equilibre","large","large",""],"remplacement":{"apres":"world:champ:81acbd3e74eba29fa672","enAttente":false,"inId":"world:champ:81acbd3e74eba29fa672","outId":"world:champ:1829a69149e374127b55","slot":0},"staff_reponse":"Le staff n’a rien à proposer.","statut":"BLAKELEY entre à la place de FAIRCLOUGH au poste de pilier gauche."}}
+Captures : /tmp/tmp.mmug64l1MO/suite.HTFYPx/rl27-equipe-captures-3Esc1x
+TAP version 13
+# Subtest: Fenêtre Équipe : un bouton, pause, composition, banc, consignes
+ok 1 - Fenêtre Équipe : un bouton, pause, composition, banc, consignes
+  ---
+  duration_ms: 42655.353063
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 42659.912965
+CD_CPU_PROFILE suite=tests/godot-fenetre-equipe.cjs user_s=45.04 system_s=2.27 wall_s=42.68 cpu_pct=110% max_rss_kb=1864888
+PASS tests/godot-fenetre-equipe.cjs (43 s)
+::endgroup::
+::group::tests/godot-continuer.cjs
+TAP version 13
+Parcours de Continuer · 1120 contrôles réussis
+Parcours quotidien Godot · 28 contrôles réussis
+Arrivée de Continuer · contrôles réussis
+Action obligatoire Godot · 34 contrôles réussis
+Bulle et bouton rouge Godot · 482 contrôles réussis
+ERROR: The process 79424 does not exist or is not a child of the calling process.
+CD_CONTINUER premier arrêt : {"days":7.0,"from":"2026-07-13","queued":0.0,"stop":{"detail":"Gabi attend le programme des matchs amicaux : choisis dans « La reprise » ou confie-la-lui.","heure":"09:25","kind":"decision","label":"Décision attendue"},"to":"2026-07-20"} en 2393 ms
+ERROR: The process 81355 does not exist or is not a child of the calling process.
+Continuer Godot · 83 contrôles réussis
+Parcours de Continuer · 1329 contrôles réussis
+CD_CONTINUER répartition des huit clubs : 146 arrivées, Bureau 55 %, Réception 24 % des occasionnelles, ailleurs 34 %, 6 écrans
+# Subtest: Continuer
+    # Subtest: « Continuer » dans le vrai jeu, clubs 29,102,77,41 : arrivées variées, libellé fixe, arrêts obligatoires intacts
+    ok 1 - « Continuer » dans le vrai jeu, clubs 29,102,77,41 : arrivées variées, libellé fixe, arrêts obligatoires intacts
+      ---
+      duration_ms: 1007502.60173
+      type: 'test'
+      ...
+    # Subtest: « Continuer » dans le vrai jeu, clubs 7,55,13,17 : arrivées variées, libellé fixe, arrêts obligatoires intacts
+    ok 2 - « Continuer » dans le vrai jeu, clubs 7,55,13,17 : arrivées variées, libellé fixe, arrêts obligatoires intacts
+      ---
+      duration_ms: 754106.751376
+      type: 'test'
+      ...
+    # Subtest: Bouton principal « Continuer » et « Jour suivant » (règles d’interface)
+    ok 3 - Bouton principal « Continuer » et « Jour suivant » (règles d’interface)
+      ---
+      duration_ms: 1743.898736
+      type: 'test'
+      ...
+    # Subtest: Arrivée de « Continuer » : arrêts obligatoires intacts, du neuf seulement, choix déterministe, mémoire
+    ok 4 - Arrivée de « Continuer » : arrêts obligatoires intacts, du neuf seulement, choix déterministe, mémoire
+      ---
+      duration_ms: 33790.278577
+      type: 'test'
+      ...
+    # Subtest: Courrier obligatoire : bouton rouge « ACTION À FAIRE », aucune avance tant que l’action n’est pas faite
+    ok 5 - Courrier obligatoire : bouton rouge « ACTION À FAIRE », aucune avance tant que l’action n’est pas faite
+      ---
+      duration_ms: 26215.068588
+      type: 'test'
+      ...
+    # Subtest: Bulle de Gabi : jamais sur le bouton rouge « ACTION À FAIRE » (2560, 1920, 1280)
+    ok 6 - Bulle de Gabi : jamais sur le bouton rouge « ACTION À FAIRE » (2560, 1920, 1280)
+      ---
+      duration_ms: 55946.451588
+      type: 'test'
+      ...
+    # Subtest: « Continuer » dans le jeu : panneau, arrêt motivé, « Arrêter », « Jour suivant » encore là
+    ok 7 - « Continuer » dans le jeu : panneau, arrêt motivé, « Arrêter », « Jour suivant » encore là
+      ---
+      duration_ms: 73528.137991
+      type: 'test'
+      ...
+    # Subtest: « Continuer » dans le vrai jeu : répartition des arrivées sur les huit clubs
+    ok 8 - « Continuer » dans le vrai jeu : répartition des arrivées sur les huit clubs
+      ---
+      duration_ms: 62167.981656
+      type: 'test'
+      ...
+    1..8
+ok 1 - Continuer
+  ---
+  duration_ms: 1007503.299961
+  type: 'suite'
+  ...
+1..1
+# tests 8
+# suites 1
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1007508.354827
+CD_CPU_PROFILE suite=tests/godot-continuer.cjs user_s=2316.42 system_s=94.53 wall_s=1007.53 cpu_pct=239% max_rss_kb=2300248
+PASS tests/godot-continuer.cjs (1008 s)
+::endgroup::

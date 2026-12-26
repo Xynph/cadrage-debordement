@@ -1,0 +1,6 @@
+tests/godot-career-slots.cjs
+tests/godot-accueil-da.cjs
+tests/godot-menu-pause.cjs
+tests/godot-plancher-tous-ecrans-720.cjs
+tests/godot-plancher-tous-ecrans-1080.cjs
+tests/godot-navigation-carriere-robuste.cjs

@@ -1,0 +1,9 @@
+tests/godot-cris-banc.cjs
+tests/godot-match-entracte-da.cjs
+tests/godot-match-direct-da.cjs
+tests/godot-planche-direct-2d.cjs
+tests/godot-banc-2d.cjs
+tests/godot-match-2d-seul.cjs
+tests/godot-horloge-2d.cjs
+tests/godot-amicaux-direct.cjs
+tests/world-objectif-montee-coupure.cjs

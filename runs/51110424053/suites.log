@@ -1,0 +1,302 @@
+::group::tests/godot-menu-selection.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MENU SELECTION 222 controles, 0 echec
+
+TAP version 13
+# Subtest: Sélectionneur sans club : chaque entrée du menu de gauche ouvre son écran, dans le vrai jeu Godot
+ok 1 - Sélectionneur sans club : chaque entrée du menu de gauche ouvre son écran, dans le vrai jeu Godot
+  ---
+  duration_ms: 50548.931603
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 50556.258192
+CD_CPU_PROFILE suite=tests/godot-menu-selection.cjs user_s=47.10 system_s=2.73 wall_s=50.59 cpu_pct=98% max_rss_kb=1225792
+PASS tests/godot-menu-selection.cjs (50 s)
+::endgroup::
+::group::tests/godot-feuille-selection.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Continuer : 2026-07-18 · international
+Parcours : nation USA, match du 2026-07-18
+Lettre du maillot du convoqué world:prem:190858 : avant survol A+, après la fiche de son club A+
+Lettres du convoqué world:prem:190858 (place 1) : maillot A+, mini-fiche A+ ; rating sélection 78.0, niveauCalcule de son club 74.0
+Fiche complète du convoqué : Niveau A+
+FEUILLE SELECTION 148 controles, 0 echec
+
+TAP version 13
+# Subtest: Feuille de sélection incomplète : « Continuer » mène à la feuille, « Jouer » attend 23 joueurs, dans le vrai jeu Godot
+ok 1 - Feuille de sélection incomplète : « Continuer » mène à la feuille, « Jouer » attend 23 joueurs, dans le vrai jeu Godot
+  ---
+  duration_ms: 105945.843064
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 105953.221892
+CD_CPU_PROFILE suite=tests/godot-feuille-selection.cjs user_s=113.85 system_s=5.81 wall_s=105.99 cpu_pct=112% max_rss_kb=1671748
+PASS tests/godot-feuille-selection.cjs (106 s)
+::endgroup::
+::group::tests/godot-nation-liens.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+NATION_LIENS {"checks":187,"failures":[]}
+TAP version 13
+# Subtest: fiche nationale : vrais clics (convoqués, compétitions, bilan, classement mondial) et écran d’arrivée
+ok 1 - fiche nationale : vrais clics (convoqués, compétitions, bilan, classement mondial) et écran d’arrivée
+  ---
+  duration_ms: 72743.453276
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 72750.671473
+CD_CPU_PROFILE suite=tests/godot-nation-liens.cjs user_s=59.30 system_s=2.95 wall_s=72.78 cpu_pct=85% max_rss_kb=1209856
+PASS tests/godot-nation-liens.cjs (73 s)
+::endgroup::
+::group::tests/godot-nation-xv-clics.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+NATION_XV_CLICS 43 controles, 0 echec
+TAP version 13
+# Subtest: sélectionneur seul : les 15 maillots ouvrent la fiche du joueur, même ceux de l’effectif du club
+ok 1 - sélectionneur seul : les 15 maillots ouvrent la fiche du joueur, même ceux de l’effectif du club
+  ---
+  duration_ms: 48766.16043
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 48773.397146
+CD_CPU_PROFILE suite=tests/godot-nation-xv-clics.cjs user_s=49.91 system_s=2.95 wall_s=48.81 cpu_pct=108% max_rss_kb=1270720
+PASS tests/godot-nation-xv-clics.cjs (49 s)
+::endgroup::
+::group::tests/godot-selections-robustesse.cjs
+TAP version 13
+# Subtest: Sélections Monde à 720p : courriers vers Offres, tri et défilement au clavier
+ok 1 - Sélections Monde à 720p : courriers vers Offres, tri et défilement au clavier
+  ---
+  duration_ms: 55865.004018
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 55872.504709
+CD_CPU_PROFILE suite=tests/godot-selections-robustesse.cjs user_s=62.34 system_s=3.34 wall_s=55.91 cpu_pct=117% max_rss_kb=1650524
+PASS tests/godot-selections-robustesse.cjs (56 s)
+::endgroup::
+::group::tests/godot-selections-rencontres.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SÉLECTIONS RENCONTRES : 62 contrôles ; 0 échecs
+Preuves Rencontres : /tmp/tmp.PYBZuLOeT6/suite.nMQkG3/oval-rencontres-ui-b7rGMd
+TAP version 13
+# Subtest: Sélections, Rencontres : groupes, vainqueur et t.a.b., match à venir, nos matchs, filtres, fenêtre, ouverture sans ligne coupée
+ok 1 - Sélections, Rencontres : groupes, vainqueur et t.a.b., match à venir, nos matchs, filtres, fenêtre, ouverture sans ligne coupée
+  ---
+  duration_ms: 34800.48025
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 34807.518085
+CD_CPU_PROFILE suite=tests/godot-selections-rencontres.cjs user_s=33.41 system_s=2.51 wall_s=34.84 cpu_pct=103% max_rss_kb=1228192
+PASS tests/godot-selections-rencontres.cjs (35 s)
+::endgroup::
+::group::tests/godot-international-availability.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+DISPONIBILITÉS INTERNATIONALES : 715 contrôles ; 0 échecs
+Preuves : /tmp/tmp.PYBZuLOeT6/suite.pzeZST/oval-international-availability-9Fxz0I
+TAP version 13
+# Subtest: international availability: real routes, player identity, coverage and no career writes
+ok 1 - international availability: real routes, player identity, coverage and no career writes
+  ---
+  duration_ms: 67527.016018
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 67534.496369
+CD_CPU_PROFILE suite=tests/godot-international-availability.cjs user_s=57.22 system_s=2.98 wall_s=67.57 cpu_pct=89% max_rss_kb=1209164
+PASS tests/godot-international-availability.cjs (67 s)
+::endgroup::
+::group::tests/godot-international-reception.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+RECETTE VISUELLE : 42 contrôles ; 0 échecs
+Preuves Réception internationale : /tmp/tmp.PYBZuLOeT6/suite.0EWdYE/oval-international-ui-ojsS4S
+TAP version 13
+# Subtest: Sélections et Réception : filtres, pagination et courrier vers la bonne fiche hôte
+ok 1 - Sélections et Réception : filtres, pagination et courrier vers la bonne fiche hôte
+  ---
+  duration_ms: 35434.913003
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 35442.139872
+CD_CPU_PROFILE suite=tests/godot-international-reception.cjs user_s=33.64 system_s=2.45 wall_s=35.48 cpu_pct=101% max_rss_kb=1228292
+PASS tests/godot-international-reception.cjs (36 s)
+::endgroup::
+::group::tests/godot-convocations-groupees.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+CONVOCATIONS_GROUPEES {"checks":356,"failures":[]}
+TAP version 13
+# Subtest: Sélections : convocations groupées par sélection, compte juste, page fixe, frise lisible à 1280
+ok 1 - Sélections : convocations groupées par sélection, compte juste, page fixe, frise lisible à 1280
+  ---
+  duration_ms: 38415.447381
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 38422.717506
+CD_CPU_PROFILE suite=tests/godot-convocations-groupees.cjs user_s=38.61 system_s=2.77 wall_s=38.45 cpu_pct=107% max_rss_kb=1214708
+PASS tests/godot-convocations-groupees.cjs (38 s)
+::endgroup::
+::group::tests/godot-phrases-lot7.cjs
+Destinations :
+InternationalAvailabilityTile [Calendrier] -> Sélections · disponibilités
+InternationalAvailabilityDetail [Calendrier] -> Sélections · disponibilités
+InternationalAvailabilityOpen [Calendrier] -> Sélections · disponibilités
+Contrôles : 110
+TAP version 13
+# Subtest: Phrases à retirer, lot 7 : titres sans slogan, pastilles qui mènent quelque part, « i » et « ? » au lieu des phrases
+ok 1 - Phrases à retirer, lot 7 : titres sans slogan, pastilles qui mènent quelque part, « i » et « ? » au lieu des phrases
+  ---
+  duration_ms: 57289.459724
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 57296.597611
+CD_CPU_PROFILE suite=tests/godot-phrases-lot7.cjs user_s=65.00 system_s=3.40 wall_s=57.33 cpu_pct=119% max_rss_kb=1542072
+PASS tests/godot-phrases-lot7.cjs (58 s)
+::endgroup::
+::group::tests/godot-agenda-calendrier.cjs
+AGENDA CALENDRIER : 88 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Agenda du calendrier : lignes du club, routage, petite fenêtre du match et Échap (carrière Monde)
+ok 1 - Agenda du calendrier : lignes du club, routage, petite fenêtre du match et Échap (carrière Monde)
+  ---
+  duration_ms: 70820.99219
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 70828.166731
+CD_CPU_PROFILE suite=tests/godot-agenda-calendrier.cjs user_s=75.96 system_s=5.00 wall_s=70.86 cpu_pct=114% max_rss_kb=1707680
+PASS tests/godot-agenda-calendrier.cjs (70 s)
+::endgroup::
+::group::tests/godot-coque-commune.cjs
+COQUE COMMUNE : 628 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Coque commune de la carrière Monde
+ok 1 - Coque commune de la carrière Monde
+  ---
+  duration_ms: 56061.358962
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 56068.939423
+CD_CPU_PROFILE suite=tests/godot-coque-commune.cjs user_s=58.56 system_s=3.20 wall_s=56.10 cpu_pct=110% max_rss_kb=1216208
+PASS tests/godot-coque-commune.cjs (57 s)
+::endgroup::
+::group::tests/godot-raccourcis-clavier.cjs
+RACCOURCIS : 76 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Raccourcis clavier de la carrière Monde
+ok 1 - Raccourcis clavier de la carrière Monde
+  ---
+  duration_ms: 38716.763643
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 38724.024695
+CD_CPU_PROFILE suite=tests/godot-raccourcis-clavier.cjs user_s=41.61 system_s=2.82 wall_s=38.76 cpu_pct=114% max_rss_kb=1207176
+PASS tests/godot-raccourcis-clavier.cjs (38 s)
+::endgroup::

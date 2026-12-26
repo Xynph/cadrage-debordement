@@ -1,0 +1,250 @@
+::group::tests/selection-direct.cjs
+TAP version 13
+# Subtest: Score imposé : résultat canonique, profil relu (victoire, nul hors couperet)
+ok 1 - Score imposé : résultat canonique, profil relu (victoire, nul hors couperet)
+  ---
+  duration_ms: 80.381449
+  type: 'test'
+  ...
+# Subtest: Sélection en direct : rencontre du jour, coup d’envoi, direct, clôture, jour suivant
+ok 2 - Sélection en direct : rencontre du jour, coup d’envoi, direct, clôture, jour suivant
+  ---
+  duration_ms: 219862.845699
+  type: 'test'
+  ...
+# Subtest: Sélection en direct : « confier la fin », sans double compte des effets
+ok 3 - Sélection en direct : « confier la fin », sans double compte des effets
+  ---
+  duration_ms: 33930.225257
+  type: 'test'
+  ...
+# Subtest: Sélection en direct : fermer le jeu pendant le direct reprend avant le coup d’envoi
+ok 4 - Sélection en direct : fermer le jeu pendant le direct reprend avant le coup d’envoi
+  ---
+  duration_ms: 36024.421292
+  type: 'test'
+  ...
+# Subtest: Sélection en direct : profil relu après la clôture (simple)
+ok 5 - Sélection en direct : profil relu après la clôture (simple)
+  ---
+  duration_ms: 47834.130118
+  type: 'test'
+  ...
+# Subtest: Sélection en direct : profil relu après la clôture (journal, nul en couperet)
+ok 6 - Sélection en direct : profil relu après la clôture (journal, nul en couperet)
+  ---
+  duration_ms: 45432.959608
+  type: 'test'
+  ...
+# Subtest: Sélection en direct un jour de championnat du club : direct, clôture propre, Continuer
+ok 7 - Sélection en direct un jour de championnat du club : direct, clôture propre, Continuer
+  ---
+  duration_ms: 121832.420451
+  type: 'test'
+  ...
+# Subtest: Le staff s’en charge (double poste) : coup d’envoi délégué, match joué, compte rendu complet
+ok 8 - Le staff s’en charge (double poste) : coup d’envoi délégué, match joué, compte rendu complet
+  ---
+  duration_ms: 27918.555081
+  type: 'test'
+  ...
+# Subtest: Le staff s’en charge : national_play_match inchangé
+ok 9 - Le staff s’en charge : national_play_match inchangé
+  ---
+  duration_ms: 22430.46133
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 555408.271176
+CD_CPU_PROFILE suite=tests/selection-direct.cjs user_s=616.48 system_s=32.29 wall_s=556.15 cpu_pct=116% max_rss_kb=3407652
+PASS tests/selection-direct.cjs (556 s)
+::endgroup::
+::group::tests/selection-direct-seul.cjs
+TAP version 13
+# Subtest: sélectionneur sans club : feuille, coup d’envoi, direct, clôture, jour suivant, puis rejeu du journal
+ok 1 - sélectionneur sans club : feuille, coup d’envoi, direct, clôture, jour suivant, puis rejeu du journal
+  ---
+  duration_ms: 62076.446495
+  type: 'test'
+  ...
+# Subtest: carrière d’avant : aucun direct, le match reste simulé
+ok 2 - carrière d’avant : aucun direct, le match reste simulé
+  ---
+  duration_ms: 32781.535028
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 94877.171961
+CD_CPU_PROFILE suite=tests/selection-direct-seul.cjs user_s=108.50 system_s=5.49 wall_s=95.58 cpu_pct=119% max_rss_kb=2551892
+PASS tests/selection-direct-seul.cjs (96 s)
+::endgroup::
+::group::tests/selectionneur-seul-sans-dilemme.cjs
+TAP version 13
+# Subtest: sélectionneur sans club : le temps passe sans dilemme ni imprévu de club
+ok 1 - sélectionneur sans club : le temps passe sans dilemme ni imprévu de club
+  ---
+  duration_ms: 197671.587524
+  type: 'test'
+  ...
+# Subtest: carrière d’avant : le dilemme s’ouvre toujours, à l’identique
+ok 2 - carrière d’avant : le dilemme s’ouvre toujours, à l’identique
+  ---
+  duration_ms: 162023.511962
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 359705.287278
+CD_CPU_PROFILE suite=tests/selectionneur-seul-sans-dilemme.cjs user_s=372.66 system_s=13.16 wall_s=360.29 cpu_pct=107% max_rss_kb=2902908
+PASS tests/selectionneur-seul-sans-dilemme.cjs (360 s)
+::endgroup::
+::group::tests/selections-groupe.cjs
+PROCHAIN_MATCH_MANQUE false
+TAP version 13
+# Subtest: (a) sélectionneur seul : remplacer un convoqué, refus, match, rejeu du journal
+ok 1 - (a) sélectionneur seul : remplacer un convoqué, refus, match, rejeu du journal
+  ---
+  duration_ms: 83612.170261
+  type: 'test'
+  ...
+# Subtest: (b) double poste : mon joueur appelé quitte la feuille du club, libéré il redevient disponible
+ok 2 - (b) double poste : mon joueur appelé quitte la feuille du club, libéré il redevient disponible
+  ---
+  duration_ms: 48146.119796
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 131778.697848
+CD_CPU_PROFILE suite=tests/selections-groupe.cjs user_s=155.30 system_s=6.83 wall_s=132.51 cpu_pct=122% max_rss_kb=3055156
+PASS tests/selections-groupe.cjs (133 s)
+::endgroup::
+::group::tests/journal-marques.cjs
+ok journal-marques : 53 marques, 966 lignes comparées
+CD_CPU_PROFILE suite=tests/journal-marques.cjs user_s=0.61 system_s=0.11 wall_s=0.57 cpu_pct=125% max_rss_kb=178300
+PASS tests/journal-marques.cjs (0 s)
+::endgroup::
+::group::tests/godot-selection-direct.cjs
+Parcours : moi · JPN · 2026-09-12
+SELECTION EN DIRECT (moi) : 600 contrôles ; 0 échec(s)
+Parcours : staff · JPN · 2026-09-12
+SELECTION EN DIRECT (staff) : 368 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Match de la sélection joué avec les écrans du club : feuille, avant-match, direct, après-match, Réception ; le staff s’en charge
+ok 1 - Match de la sélection joué avec les écrans du club : feuille, avant-match, direct, après-match, Réception ; le staff s’en charge
+  ---
+  duration_ms: 300752.907963
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 300771.511607
+CD_CPU_PROFILE suite=tests/godot-selection-direct.cjs user_s=332.99 system_s=19.68 wall_s=301.48 cpu_pct=116% max_rss_kb=2748300
+PASS tests/godot-selection-direct.cjs (302 s)
+::endgroup::
+::group::tests/godot-selection-direct-seul.cjs
+SELECTION EN DIRECT (seul) : 560 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Sélectionneur sans club : son match en direct, de la feuille au compte rendu
+ok 1 - Sélectionneur sans club : son match en direct, de la feuille au compte rendu
+  ---
+  duration_ms: 75631.035656
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 75638.710827
+CD_CPU_PROFILE suite=tests/godot-selection-direct-seul.cjs user_s=85.91 system_s=4.95 wall_s=76.27 cpu_pct=119% max_rss_kb=1556976
+PASS tests/godot-selection-direct-seul.cjs (76 s)
+::endgroup::
+::group::tests/godot-feuille-selection.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Continuer : 2026-07-18 · international
+Parcours : nation USA, match du 2026-07-18
+Lettre du maillot du convoqué world:prem:190858 : avant survol A+, après la fiche de son club A+
+Lettres du convoqué world:prem:190858 (place 1) : maillot A+, mini-fiche A+ ; rating sélection 78.0, niveauCalcule de son club 74.0
+Fiche complète du convoqué : Niveau A+
+FEUILLE SELECTION 155 controles, 0 echec
+
+TAP version 13
+# Subtest: Feuille de sélection incomplète : « Continuer » mène à la feuille, « Jouer » attend 23 joueurs, dans le vrai jeu Godot
+ok 1 - Feuille de sélection incomplète : « Continuer » mène à la feuille, « Jouer » attend 23 joueurs, dans le vrai jeu Godot
+  ---
+  duration_ms: 115020.315758
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 115028.182999
+CD_CPU_PROFILE suite=tests/godot-feuille-selection.cjs user_s=127.39 system_s=6.00 wall_s=115.06 cpu_pct=115% max_rss_kb=1673368
+PASS tests/godot-feuille-selection.cjs (115 s)
+::endgroup::
+::group::tests/godot-selections-groupe.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+GROUPE SELECTION 230 controles, 0 echec
+
+TAP version 13
+# Subtest: Groupe de la sélection : remplacer un convoqué depuis la feuille de match, dans le vrai jeu Godot
+ok 1 - Groupe de la sélection : remplacer un convoqué depuis la feuille de match, dans le vrai jeu Godot
+  ---
+  duration_ms: 381025.584467
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 381033.954639
+CD_CPU_PROFILE suite=tests/godot-selections-groupe.cjs user_s=435.57 system_s=15.34 wall_s=381.07 cpu_pct=118% max_rss_kb=1944056
+PASS tests/godot-selections-groupe.cjs (381 s)
+::endgroup::

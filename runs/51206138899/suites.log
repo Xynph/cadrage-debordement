@@ -1,0 +1,88 @@
+::group::tests/imprevus-carriere.cjs
+TAP version 13
+# Subtest: Carrière sans marqueur (parties déjà commencées) : aucun imprévu, aucun bloc ajouté
+ok 1 - Carrière sans marqueur (parties déjà commencées) : aucun imprévu, aucun bloc ajouté
+  ---
+  duration_ms: 56659.194101
+  type: 'test'
+  ...
+# Subtest: Imprévu « car » : l’avance s’arrête, la décision s’applique, le dossier se clôt
+ok 2 - Imprévu « car » : l’avance s’arrête, la décision s’applique, le dossier se clôt
+  ---
+  duration_ms: 57600.194081
+  type: 'test'
+  ...
+# Subtest: Imprévu « gel » : l’avance s’arrête, la décision s’applique, le dossier se clôt
+ok 3 - Imprévu « gel » : l’avance s’arrête, la décision s’applique, le dossier se clôt
+  ---
+  duration_ms: 107992.940954
+  type: 'test'
+  ...
+# Subtest: Imprévu « polemique » : l’avance s’arrête, la décision s’applique, le dossier se clôt
+ok 4 - Imprévu « polemique » : l’avance s’arrête, la décision s’applique, le dossier se clôt
+  ---
+  duration_ms: 134837.583856
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 357098.388909
+CD_CPU_PROFILE suite=tests/imprevus-carriere.cjs user_s=404.74 system_s=18.36 wall_s=357.62 cpu_pct=118% max_rss_kb=3400340
+PASS tests/imprevus-carriere.cjs (358 s)
+::endgroup::
+::group::tests/dilemmes-carriere.cjs
+TAP version 13
+# Subtest: Carrière sans marque (parties déjà commencées) : aucun dilemme, aucun bloc ajouté
+ok 1 - Carrière sans marque (parties déjà commencées) : aucun dilemme, aucun bloc ajouté
+  ---
+  duration_ms: 26623.745952
+  type: 'test'
+  ...
+# Subtest: Carrière marquée : un dilemme s’ouvre sur la situation, « Continuer » s’arrête, le choix agit et le courrier suit
+ok 2 - Carrière marquée : un dilemme s’ouvre sur la situation, « Continuer » s’arrête, le choix agit et le courrier suit
+  ---
+  duration_ms: 223871.842452
+  type: 'test'
+  ...
+# Subtest: Carrière marquée : le temps s’arrête une fois à l’ouverture, et le défaut s’applique sans réponse
+ok 3 - Carrière marquée : le temps s’arrête une fois à l’ouverture, et le défaut s’applique sans réponse
+  ---
+  duration_ms: 35613.212751
+  type: 'test'
+  ...
+# Subtest: Satisfaction et sauvegarde, au-dessus de 95 : la décision est acceptée
+ok 4 - Satisfaction et sauvegarde, au-dessus de 95 : la décision est acceptée
+  ---
+  duration_ms: 15143.028402
+  type: 'test'
+  ...
+# Subtest: Satisfaction et sauvegarde, sous 20 : la décision est acceptée
+ok 5 - Satisfaction et sauvegarde, sous 20 : la décision est acceptée
+  ---
+  duration_ms: 15407.860381
+  type: 'test'
+  ...
+# Subtest: Satisfaction et sauvegarde, passage au-dessus de 95 puis retour : la décision est acceptée
+ok 6 - Satisfaction et sauvegarde, passage au-dessus de 95 puis retour : la décision est acceptée
+  ---
+  duration_ms: 17730.417933
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 334398.8423
+CD_CPU_PROFILE suite=tests/dilemmes-carriere.cjs user_s=362.20 system_s=22.91 wall_s=334.84 cpu_pct=115% max_rss_kb=3506744
+PASS tests/dilemmes-carriere.cjs (335 s)
+::endgroup::

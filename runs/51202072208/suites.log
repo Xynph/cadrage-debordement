@@ -1,0 +1,163 @@
+::group::tests/a2r-president.cjs
+TAP version 13
+# Subtest: A2R : niveaux par part des recettes, tolérance, pas d’aggravation automatique
+ok 1 - A2R : niveaux par part des recettes, tolérance, pas d’aggravation automatique
+  ---
+  duration_ms: 0.82158
+  type: 'test'
+  ...
+# Subtest: A2R : situation de fin de saison avec le soutien promis du propriétaire, et la dette
+ok 2 - A2R : situation de fin de saison avec le soutien promis du propriétaire, et la dette
+  ---
+  duration_ms: 0.318235
+  type: 'test'
+  ...
+# Subtest: A2R : réponse de l’actionnaire (association, montant, déterminisme)
+ok 3 - A2R : réponse de l’actionnaire (association, montant, déterminisme)
+  ---
+  duration_ms: 1.288831
+  type: 'test'
+  ...
+# Subtest: A2R : homologation des recrues et masse des clubs gérés
+ok 4 - A2R : homologation des recrues et masse des clubs gérés
+  ---
+  duration_ms: 3.795217
+  type: 'test'
+  ...
+# Subtest: Président : déclenchement après un achat, joueurs désignés hors des douze meilleurs
+ok 5 - Président : déclenchement après un achat, joueurs désignés hors des douze meilleurs
+  ---
+  duration_ms: 0.936446
+  type: 'test'
+  ...
+# Subtest: Courrier : types, variables présentes, réponses
+ok 6 - Courrier : types, variables présentes, réponses
+  ---
+  duration_ms: 0.798719
+  type: 'test'
+  ...
+# Subtest: Moteur Monde : audition de juin, mesures, courrier, apport, appel, échéance, fin au mercato d’été
+ok 7 - Moteur Monde : audition de juin, mesures, courrier, apport, appel, échéance, fin au mercato d’été
+  ---
+  duration_ms: 33210.195692
+  type: 'test'
+  ...
+# Subtest: Président : tempérament des clubs gérés (4 à 8 mois entre deux interventions)
+ok 8 - Président : tempérament des clubs gérés (4 à 8 mois entre deux interventions)
+  ---
+  duration_ms: 0.354697
+  type: 'test'
+  ...
+# Subtest: Moteur Monde : le président désigne des ventes, un seul courrier, vend à l’échéance ou renonce
+ok 9 - Moteur Monde : le président désigne des ventes, un seul courrier, vend à l’échéance ou renonce
+  ---
+  duration_ms: 21355.415956
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 54584.877483
+CD_CPU_PROFILE suite=tests/a2r-president.cjs user_s=61.75 system_s=3.04 wall_s=55.12 cpu_pct=117% max_rss_kb=2658656
+PASS tests/a2r-president.cjs (55 s)
+::endgroup::
+::group::tests/argent-proprietaire.cjs
+TAP version 13
+# Subtest: Prêteurs : un groupe actionnaire sur deux, rarement un mécène, jamais une association ; trait stable
+ok 1 - Prêteurs : un groupe actionnaire sur deux, rarement un mécène, jamais une association ; trait stable
+  ---
+  duration_ms: 13.15711
+  type: 'test'
+  ...
+# Subtest: Prêt : plafonné à l’enveloppe du propriétaire, remboursé en trois saisons à partir de la suivante
+ok 2 - Prêt : plafonné à l’enveloppe du propriétaire, remboursé en trois saisons à partir de la suivante
+  ---
+  duration_ms: 0.715478
+  type: 'test'
+  ...
+# Subtest: Limites salariales : le remboursement de la saison réduit la marge des salaires, rien d’autre ne bouge
+ok 3 - Limites salariales : le remboursement de la saison réduit la marge des salaires, rien d’autre ne bouge
+  ---
+  duration_ms: 2.576376
+  type: 'test'
+  ...
+# Subtest: Étiquette : le prêt de l’actionnaire pèse sur la caisse nette sans rendre fragile à lui seul
+ok 4 - Étiquette : le prêt de l’actionnaire pèse sur la caisse nette sans rendre fragile à lui seul
+  ---
+  duration_ms: 0.214108
+  type: 'test'
+  ...
+# Subtest: Changements de propriétaire : rares, deux au plus par saison, motifs lisibles
+ok 5 - Changements de propriétaire : rares, deux au plus par saison, motifs lisibles
+  ---
+  duration_ms: 2.601539
+  type: 'test'
+  ...
+# Subtest: Moteur Monde : prêt du club joué, remboursement hebdomadaire, courrier du président et vente proposée
+ok 6 - Moteur Monde : prêt du club joué, remboursement hebdomadaire, courrier du président et vente proposée
+  ---
+  duration_ms: 33871.805625
+  type: 'test'
+  ...
+# Subtest: Moteur Monde : changement de propriétaire du club joué, courrier et confiance
+ok 7 - Moteur Monde : changement de propriétaire du club joué, courrier et confiance
+  ---
+  duration_ms: 26968.891932
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 60868.179893
+CD_CPU_PROFILE suite=tests/argent-proprietaire.cjs user_s=71.57 system_s=3.48 wall_s=61.37 cpu_pct=122% max_rss_kb=2780796
+PASS tests/argent-proprietaire.cjs (62 s)
+::endgroup::
+::group::tests/season-recap-tresorerie.cjs
+TAP version 13
+# Subtest: Monde : le récap distingue la trésorerie à échéance et la clôture
+    # Subtest: la courbe finit au même montant que la tuile Fin
+    ok 1 - la courbe finit au même montant que la tuile Fin
+      ---
+      duration_ms: 1.458664
+      type: 'test'
+      ...
+    # Subtest: le Conseil conserve le montant jugé à la date limite
+    ok 2 - le Conseil conserve le montant jugé à la date limite
+      ---
+      duration_ms: 0.15559
+      type: 'test'
+      ...
+    # Subtest: la sauvegarde conserve le montant jugé et une seule clôture
+    ok 3 - la sauvegarde conserve le montant jugé et une seule clôture
+      ---
+      duration_ms: 32629.214595
+      type: 'test'
+      ...
+    1..3
+ok 1 - Monde : le récap distingue la trésorerie à échéance et la clôture
+  ---
+  duration_ms: 52502.741365
+  type: 'test'
+  ...
+1..1
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 52509.599026
+CD_CPU_PROFILE suite=tests/season-recap-tresorerie.cjs user_s=61.67 system_s=3.41 wall_s=53.02 cpu_pct=122% max_rss_kb=2836844
+PASS tests/season-recap-tresorerie.cjs (53 s)
+::endgroup::

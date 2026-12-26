@@ -1,0 +1,14 @@
+tests/godot-preparation-ecran.cjs
+tests/godot-finitions.cjs
+tests/godot-staff-negociation.cjs
+tests/godot-preferences.cjs
+tests/godot-centre-filieres.cjs
+tests/godot-mentorat-ecran.cjs
+tests/godot-centre-generations.cjs
+tests/godot-responsabilites.cjs
+tests/godot-planificateur.cjs
+tests/godot-comparateur-joueurs.cjs
+tests/godot-centre-compact.cjs
+tests/godot-centre-passerelle.cjs
+tests/godot-international-reception.cjs
+tests/godot-fiche-joueur.cjs

@@ -1,0 +1,97 @@
+::group::tests/courrier-changement-club.cjs
+TAP version 13
+# Subtest: prise de poste : rien de l’ancien club ne reste à répondre, le courrier reste consultable
+ok 1 - prise de poste : rien de l’ancien club ne reste à répondre, le courrier reste consultable
+  ---
+  duration_ms: 16256.223081
+  type: 'test'
+  ...
+# Subtest: journal d’avant le correctif : la boîte passe telle quelle
+ok 2 - journal d’avant le correctif : la boîte passe telle quelle
+  ---
+  duration_ms: 15211.614634
+  type: 'test'
+  ...
+# Subtest: conseil : trois temps, une lettre à chaque étape, jamais sans nouveau bilan
+ok 3 - conseil : trois temps, une lettre à chaque étape, jamais sans nouveau bilan
+  ---
+  duration_ms: 60804.893828
+  type: 'test'
+  ...
+# Subtest: conseil : l’ultimatum manqué et la confiance sous 15 mènent au renvoi, et à d’autres postes
+ok 4 - conseil : l’ultimatum manqué et la confiance sous 15 mènent au renvoi, et à d’autres postes
+  ---
+  duration_ms: 8857.568442
+  type: 'test'
+  ...
+# Subtest: conseil : protégé les premières semaines, après la dernière journée et avec le réglage détente
+ok 5 - conseil : protégé les premières semaines, après la dernière journée et avec le réglage détente
+  ---
+  duration_ms: 8485.46569
+  type: 'test'
+  ...
+# Subtest: conseil : poste pris le lundi, carrière valide, objectif à la portée du club, ancien club intact
+ok 6 - conseil : poste pris le lundi, carrière valide, objectif à la portée du club, ancien club intact
+  ---
+  duration_ms: 14714.178674
+  type: 'test'
+  ...
+# Subtest: conseil : ce qui ne suit pas le manager, et ce que le conseil ne fait plus
+ok 7 - conseil : ce qui ne suit pas le manager, et ce que le conseil ne fait plus
+  ---
+  duration_ms: 7476.26814
+  type: 'test'
+  ...
+# Subtest: conseil : objectif tenu, un avertissement possible mais ni ultimatum ni renvoi
+not ok 8 - conseil : objectif tenu, un avertissement possible mais ni ultimatum ni renvoi
+  ---
+  duration_ms: 325.42554
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/courrier-changement-club.cjs:186:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    rechute après l’objectif rattrapé
+    + actual - expected
+    
+    + 'averti'
+    - 'ultimatum'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'ultimatum'
+  actual: 'averti'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/courrier-changement-club.cjs:199:18)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: conseil : plus aucun club, la carrière s’arrête mais se lit et se sauvegarde
+ok 9 - conseil : plus aucun club, la carrière s’arrête mais se lit et se sauvegarde
+  ---
+  duration_ms: 7060.219258
+  type: 'test'
+  ...
+# Subtest: conseil : sauvegarde rouverte au même point, journal rejoué à l’identique
+ok 10 - conseil : sauvegarde rouverte au même point, journal rejoué à l’identique
+  ---
+  duration_ms: 81799.823152
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 9
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 222834.418678
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/courrier-changement-club.cjs user_s=273.19 system_s=11.36 wall_s=239.59 cpu_pct=118% max_rss_kb=3890280
+::error file=tests/courrier-changement-club.cjs::Godot : ECHEC (1), durée 239 s, limite 900s
+::endgroup::

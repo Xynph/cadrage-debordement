@@ -1,0 +1,7 @@
+tests/small-window-contracts.cjs
+tests/godot-contract-negotiation.cjs
+tests/godot-prolongation-attente.cjs
+tests/godot-recrutement-xv.cjs
+tests/godot-lecteur-rail.cjs
+tests/godot-competitions-limites.cjs
+tests/godot-continuer.cjs

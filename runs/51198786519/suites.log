@@ -1,0 +1,93 @@
+::group::tests/courrier-changement-club.cjs
+TAP version 13
+# Subtest: prise de poste : rien de l’ancien club ne reste à répondre, le courrier reste consultable
+ok 1 - prise de poste : rien de l’ancien club ne reste à répondre, le courrier reste consultable
+  ---
+  duration_ms: 13597.782547
+  type: 'test'
+  ...
+# Subtest: journal d’avant le correctif : la boîte passe telle quelle
+ok 2 - journal d’avant le correctif : la boîte passe telle quelle
+  ---
+  duration_ms: 12805.593923
+  type: 'test'
+  ...
+# Subtest: conseil : trois temps, une lettre à chaque étape, jamais sans nouveau bilan
+ok 3 - conseil : trois temps, une lettre à chaque étape, jamais sans nouveau bilan
+  ---
+  duration_ms: 54661.095058
+  type: 'test'
+  ...
+# Subtest: conseil : l’ultimatum manqué et la confiance sous 15 mènent au renvoi, et à d’autres postes
+ok 4 - conseil : l’ultimatum manqué et la confiance sous 15 mènent au renvoi, et à d’autres postes
+  ---
+  duration_ms: 7746.491866
+  type: 'test'
+  ...
+# Subtest: conseil : protégé les premières semaines, après la dernière journée et avec le réglage détente
+ok 5 - conseil : protégé les premières semaines, après la dernière journée et avec le réglage détente
+  ---
+  duration_ms: 7894.0737
+  type: 'test'
+  ...
+# Subtest: conseil : poste pris le lundi, carrière valide, objectif à la portée du club, ancien club intact
+ok 6 - conseil : poste pris le lundi, carrière valide, objectif à la portée du club, ancien club intact
+  ---
+  duration_ms: 12345.222598
+  type: 'test'
+  ...
+# Subtest: conseil : ce qui ne suit pas le manager, et ce que le conseil ne fait plus
+ok 7 - conseil : ce qui ne suit pas le manager, et ce que le conseil ne fait plus
+  ---
+  duration_ms: 6382.590258
+  type: 'test'
+  ...
+# Subtest: conseil : objectif tenu, un avertissement possible mais ni ultimatum ni renvoi
+not ok 8 - conseil : objectif tenu, un avertissement possible mais ni ultimatum ni renvoi
+  ---
+  duration_ms: 3473.826354
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/courrier-changement-club.cjs:186:1'
+  failureType: 'testCodeFailure'
+  error: 'renvoi_detente : Rendez-vous du club : le point médical de Mickaël BECHET t’attend en Réception, avant de poursuivre.'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    Object.command (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/monde-harness.cjs:25:18)
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/courrier-changement-club.cjs:200:43)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: conseil : plus aucun club, la carrière s’arrête mais se lit et se sauvegarde
+ok 9 - conseil : plus aucun club, la carrière s’arrête mais se lit et se sauvegarde
+  ---
+  duration_ms: 5878.113159
+  type: 'test'
+  ...
+# Subtest: conseil : sauvegarde rouverte au même point, journal rejoué à l’identique
+ok 10 - conseil : sauvegarde rouverte au même point, journal rejoué à l’identique
+  ---
+  duration_ms: 71633.627485
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 9
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 198018.081338
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/courrier-changement-club.cjs user_s=261.71 system_s=10.71 wall_s=212.39 cpu_pct=128% max_rss_kb=4117392
+::error file=tests/courrier-changement-club.cjs::Godot : ECHEC (1), durée 212 s, limite 900s
+::endgroup::
+::group::tests/journal-marques.cjs
+ok journal-marques : 56 marques, 850 lignes comparées
+CD_CPU_PROFILE suite=tests/journal-marques.cjs user_s=0.60 system_s=0.10 wall_s=0.54 cpu_pct=128% max_rss_kb=181128
+PASS tests/journal-marques.cjs (1 s)
+::endgroup::

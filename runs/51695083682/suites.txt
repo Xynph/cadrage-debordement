@@ -1,0 +1,9 @@
+tests/godot-preparation-tabs.cjs
+tests/godot-forme-adverse.cjs
+tests/godot-avis-staff.cjs
+tests/godot-banc-lisible.cjs
+tests/godot-match-stats-direct.cjs
+tests/godot-match-pause-barre.cjs
+tests/godot-match-arrets-ecran.cjs
+tests/godot-meteo-vent.cjs
+tests/godot-match-pelouse-vide.cjs

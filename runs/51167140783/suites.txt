@@ -1,0 +1,14 @@
+tests/godot-dernier-jour-transferts.cjs
+tests/godot-vestiaire-semaine.cjs
+tests/godot-defauts-1280.cjs
+tests/godot-reglages-images.cjs
+tests/godot-staff-fiche.cjs
+tests/godot-recrutement-recherches.cjs
+tests/godot-joker-medical.cjs
+tests/godot-strategie-supporters.cjs
+tests/godot-composition.cjs
+tests/godot-agenda-calendrier.cjs
+tests/godot-feuille-selection.cjs
+tests/godot-billetterie.cjs
+tests/godot-manager-planning-flow.cjs
+tests/godot-selections-rencontres.cjs

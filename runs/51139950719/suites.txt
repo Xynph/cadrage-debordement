@@ -1,0 +1,3 @@
+tests/godot-selections-groupe.cjs
+tests/godot-menu-selection.cjs
+tests/godot-feuille-selection.cjs

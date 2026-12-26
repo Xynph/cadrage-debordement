@@ -1,0 +1,85 @@
+::group::tests/selections-groupe.cjs
+PROCHAIN_MATCH_MANQUE false
+TAP version 13
+# Subtest: (a) sélectionneur seul : remplacer un convoqué, refus, match, rejeu du journal
+ok 1 - (a) sélectionneur seul : remplacer un convoqué, refus, match, rejeu du journal
+  ---
+  duration_ms: 68630.129442
+  type: 'test'
+  ...
+# Subtest: (b) double poste : mon joueur appelé quitte la feuille du club, libéré il redevient disponible
+ok 2 - (b) double poste : mon joueur appelé quitte la feuille du club, libéré il redevient disponible
+  ---
+  duration_ms: 38741.914089
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 107521.714329
+CD_CPU_PROFILE suite=tests/selections-groupe.cjs user_s=122.34 system_s=5.72 wall_s=108.11 cpu_pct=118% max_rss_kb=2921792
+PASS tests/selections-groupe.cjs (108 s)
+::endgroup::
+::group::tests/journal-marques.cjs
+ok journal-marques : 55 marques, 1002 lignes comparées
+CD_CPU_PROFILE suite=tests/journal-marques.cjs user_s=0.51 system_s=0.10 wall_s=0.49 cpu_pct=125% max_rss_kb=178548
+PASS tests/journal-marques.cjs (1 s)
+::endgroup::
+::group::tests/godot-selections-groupe.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+GROUPE SELECTION 54 controles, 0 echec
+
+TAP version 13
+# Subtest: Groupe de la sélection : remplacer un convoqué depuis la feuille de match, dans le vrai jeu Godot
+ok 1 - Groupe de la sélection : remplacer un convoqué depuis la feuille de match, dans le vrai jeu Godot
+  ---
+  duration_ms: 39801.586035
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 39807.750086
+CD_CPU_PROFILE suite=tests/godot-selections-groupe.cjs user_s=42.78 system_s=2.71 wall_s=39.83 cpu_pct=114% max_rss_kb=1398092
+PASS tests/godot-selections-groupe.cjs (40 s)
+::endgroup::
+::group::tests/godot-feuille-selection.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Continuer : 2026-07-18 · international
+Parcours : nation USA, match du 2026-07-18
+Lettre du maillot du convoqué world:prem:190858 : avant survol A+, après la fiche de son club A+
+Lettres du convoqué world:prem:190858 (place 1) : maillot A+, mini-fiche A+ ; rating sélection 78.0, niveauCalcule de son club 74.0
+Fiche complète du convoqué : Niveau A+
+FEUILLE SELECTION 147 controles, 0 echec
+
+TAP version 13
+# Subtest: Feuille de sélection incomplète : « Continuer » mène à la feuille, « Jouer » attend 23 joueurs, dans le vrai jeu Godot
+ok 1 - Feuille de sélection incomplète : « Continuer » mène à la feuille, « Jouer » attend 23 joueurs, dans le vrai jeu Godot
+  ---
+  duration_ms: 89976.488599
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 89982.674463
+CD_CPU_PROFILE suite=tests/godot-feuille-selection.cjs user_s=97.01 system_s=5.04 wall_s=90.01 cpu_pct=113% max_rss_kb=1670964
+PASS tests/godot-feuille-selection.cjs (90 s)
+::endgroup::

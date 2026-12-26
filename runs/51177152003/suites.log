@@ -1,0 +1,296 @@
+::group::tests/godot-preparation-ecran.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PREPARATION_ECRAN {"controles":929,"failures":[]}
+
+Preuves Préparation : /tmp/tmp.vt2lyHMypz/suite.hErOgh/cd-preparation-ecran-ugdhiD
+CD_CPU_PROFILE suite=tests/godot-preparation-ecran.cjs user_s=284.29 system_s=14.99 wall_s=302.43 cpu_pct=98% max_rss_kb=2725360
+PASS tests/godot-preparation-ecran.cjs (303 s)
+::endgroup::
+::group::tests/godot-finitions.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PHASE fiche_joueur
+DIAG fiche : route=Effectif joueur=world:champ:7c8b8a958fb0522bb063 historique=1 lignes=1
+PHASE gabi_voile
+PHASE continuer
+PHASE fatigue
+PHASE calendrier
+PHASE tour_ecrans
+FINITIONS 91 controles, 0 echec
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] continuer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-finitions.gd:181)
+         [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-finitions.gd:316)
+         [2] gabi_voile (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-finitions.gd:174)
+         [3] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-finitions.gd:31)
+
+CD_CPU_PROFILE suite=tests/godot-finitions.cjs user_s=299.38 system_s=18.51 wall_s=291.86 cpu_pct=108% max_rss_kb=2949132
+PASS tests/godot-finitions.cjs (291 s)
+::endgroup::
+::group::tests/godot-staff-negociation.cjs
+Contrat du staff (Godot) : 4884 contrôles
+Captures : /tmp/tmp.vt2lyHMypz/suite.fAWN73/rl27-staff-nego-captures-RT61K2
+Contrat du staff (Godot) : 1208 contrôles
+Captures : /tmp/tmp.vt2lyHMypz/suite.fAWN73/rl27-staff-nego-captures-skEgqX
+TAP version 13
+# Subtest: Contrat du staff : offre contre offre, accord, prolongation et rupture dans le vrai jeu (double clic sans refus)
+ok 1 - Contrat du staff : offre contre offre, accord, prolongation et rupture dans le vrai jeu (double clic sans refus)
+  ---
+  duration_ms: 69550.772456
+  type: 'test'
+  ...
+# Subtest: Contrat du staff : un club sans réserve reconduit au coût actuel dans le vrai jeu
+ok 2 - Contrat du staff : un club sans réserve reconduit au coût actuel dans le vrai jeu
+  ---
+  duration_ms: 59961.356533
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 129521.512107
+CD_CPU_PROFILE suite=tests/godot-staff-negociation.cjs user_s=136.01 system_s=7.41 wall_s=130.01 cpu_pct=110% max_rss_kb=2726656
+PASS tests/godot-staff-negociation.cjs (130 s)
+::endgroup::
+::group::tests/godot-preferences.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Préférences : 263 contrôles ; 0 échec(s)
+
+Preuves préférences : /tmp/tmp.vt2lyHMypz/suite.lA1Ci3/cd-preferences-0A53kE
+Lectures concurrentes : {"samples":500212,"missing":0,"invalid":0,"readErrors":0}
+CD_CPU_PROFILE suite=tests/godot-preferences.cjs user_s=141.31 system_s=9.97 wall_s=123.39 cpu_pct=122% max_rss_kb=1961940
+PASS tests/godot-preferences.cjs (124 s)
+::endgroup::
+::group::tests/godot-centre-filieres.cjs
+Filières (Godot) : {"controles":242,"failures":[],"mesures":{"1280x720":{"cible":24.4,"regions":6,"texte":11.7},"1920x1080":{"cible":24.3,"regions":6,"texte":11.7},"2560x1440":{"cible":32.1,"regions":6,"texte":15.6}}}
+Captures : /tmp/tmp.vt2lyHMypz/suite.96ksGK/rl27-filieres-captures-umLHGK
+TAP version 13
+# Subtest: Centre › Filières : carte du monde et panneau de la région
+ok 1 - Centre › Filières : carte du monde et panneau de la région
+  ---
+  duration_ms: 87280.421349
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 87286.600877
+CD_CPU_PROFILE suite=tests/godot-centre-filieres.cjs user_s=89.42 system_s=4.49 wall_s=87.80 cpu_pct=106% max_rss_kb=1622152
+PASS tests/godot-centre-filieres.cjs (88 s)
+::endgroup::
+::group::tests/godot-mentorat-ecran.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MENTORAT_ECRAN checks=13524 failures=0
+
+CD_CPU_PROFILE suite=tests/godot-mentorat-ecran.cjs user_s=17.06 system_s=0.34 wall_s=20.29 cpu_pct=85% max_rss_kb=578992
+PASS tests/godot-mentorat-ecran.cjs (20 s)
+::endgroup::
+::group::tests/godot-centre-generations.cjs
+Générations : {"checks":3657,"failures":[],"mesures":{"sept-generations-1280x720 panneau":{"cible":24.4,"texte":12},"sept-generations-1280x720 rivière":{"cible":24.4,"texte":12},"sept-generations-1920x1080 panneau":{"cible":29.2,"texte":13},"sept-generations-1920x1080 rivière":{"cible":26.3,"texte":12},"sept-generations-2560x1440 panneau":{"cible":38.9,"texte":17},"sept-generations-2560x1440 rivière":{"cible":35.1,"texte":15},"une-generation-1280x720 panneau":{"cible":24.4,"texte":12},"une-generation-1280x720 rivière":{"cible":24.4,"texte":12},"une-generation-1920x1080 panneau":{"cible":29.2,"texte":13},"une-generation-1920x1080 rivière":{"cible":26.3,"texte":12},"une-generation-2560x1440 panneau":{"cible":38.9,"texte":17},"une-generation-2560x1440 rivière":{"cible":35.1,"texte":15}}}
+TAP version 13
+# Subtest: Centre › Générations : la rivière, avec une génération comme avec sept
+ok 1 - Centre › Générations : la rivière, avec une génération comme avec sept
+  ---
+  duration_ms: 57046.313003
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 57052.508382
+CD_CPU_PROFILE suite=tests/godot-centre-generations.cjs user_s=61.49 system_s=3.16 wall_s=57.56 cpu_pct=112% max_rss_kb=1617220
+PASS tests/godot-centre-generations.cjs (58 s)
+::endgroup::
+::group::tests/godot-responsabilites.cjs
+Contrôles : 858
+TAP version 13
+# Subtest: Responsabilités du staff : lignes, filtre, reprise et lien depuis la préparation
+ok 1 - Responsabilités du staff : lignes, filtre, reprise et lien depuis la préparation
+  ---
+  duration_ms: 137281.646082
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 137288.307839
+CD_CPU_PROFILE suite=tests/godot-responsabilites.cjs user_s=149.14 system_s=5.45 wall_s=137.32 cpu_pct=112% max_rss_kb=1648136
+PASS tests/godot-responsabilites.cjs (137 s)
+::endgroup::
+::group::tests/godot-planificateur.cjs
+PLANIFICATEUR 179 controles, 0 echec
+TAP version 13
+# Subtest: Planificateur d’effectif (carrière Monde)
+ok 1 - Planificateur d’effectif (carrière Monde)
+  ---
+  duration_ms: 80205.391693
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 80211.645557
+CD_CPU_PROFILE suite=tests/godot-planificateur.cjs user_s=81.60 system_s=3.81 wall_s=80.71 cpu_pct=105% max_rss_kb=1456168
+PASS tests/godot-planificateur.cjs (81 s)
+::endgroup::
+::group::tests/godot-comparateur-joueurs.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+COMPARATEUR JOUEURS : 21 contrôles ; 0 échecs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+COMPARATEUR JOUEURS : 21 contrôles ; 0 échecs
+DIAG Effectif 1440p : fenêtre=(2560, 1440) vert=12
+DIAG Fiche joueur 1440p : fenêtre=(2560, 1440) vert=12
+DIAG Marché contre effectif 1440p : fenêtre=(2560, 1440) vert=9
+DIAG Effectif 1080p : fenêtre=(1920, 1080) vert=12
+DIAG Fiche joueur 1080p : fenêtre=(1920, 1080) vert=12
+DIAG Marché contre effectif 1080p : fenêtre=(1920, 1080) vert=9
+DIAG Effectif 720p : fenêtre=(1280, 720) vert=12
+DIAG Fiche joueur 720p : fenêtre=(1280, 720) vert=12
+DIAG Marché contre effectif 720p : fenêtre=(1280, 720) vert=9
+COMPARATEUR ÉCRANS : 319 contrôles ; 0 échecs
+
+TAP version 13
+# Subtest: Comparateur de joueurs : logique du second choix, mémoire A/B et écarts sans nouvelle règle
+ok 1 - Comparateur de joueurs : logique du second choix, mémoire A/B et écarts sans nouvelle règle
+  ---
+  duration_ms: 449.663952
+  type: 'test'
+  ...
+# Subtest: Comparateur de joueurs : vrai écran, case B vide puis second joueur au clic
+ok 2 - Comparateur de joueurs : vrai écran, case B vide puis second joueur au clic
+  ---
+  duration_ms: 99655.221881
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 100112.075338
+CD_CPU_PROFILE suite=tests/godot-comparateur-joueurs.cjs user_s=66.59 system_s=3.71 wall_s=100.21 cpu_pct=70% max_rss_kb=1278856
+PASS tests/godot-comparateur-joueurs.cjs (100 s)
+::endgroup::
+::group::tests/godot-centre-compact.cjs
+Centre (Godot) : {"controles":220,"failures":[],"mesures":{"1024x576":{"Centre":{"cible":28,"texte":12},"Centres":{"cible":26,"texte":12},"Filières":{"cible":26,"texte":12},"Générations":{"cible":26,"texte":12},"Parcours":{"cible":26,"texte":12},"Passerelle pro":{"cible":26,"texte":12}},"1200x700":{"Centre":{"cible":28,"texte":12},"Centres":{"cible":26,"texte":12},"Filières":{"cible":26,"texte":12},"Générations":{"cible":26,"texte":12},"Parcours":{"cible":26,"texte":12},"Passerelle pro":{"cible":26,"texte":12}},"960x540":{"Centre":{"cible":28,"texte":12},"Centres":{"cible":26,"texte":12},"Filières":{"cible":26,"texte":12},"Générations":{"cible":26,"texte":12},"Parcours":{"cible":26,"texte":12},"Passerelle pro":{"cible":26,"texte":12}}}}
+Captures : /tmp/tmp.vt2lyHMypz/suite.CjmcBJ/rl27-centre-compact-captures-eYC4kn
+TAP version 13
+# Subtest: Centre en affichage compact (sous 1280 × 720) : six onglets, commandes et petites fenêtres
+ok 1 - Centre en affichage compact (sous 1280 × 720) : six onglets, commandes et petites fenêtres
+  ---
+  duration_ms: 59841.620518
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 59847.697622
+CD_CPU_PROFILE suite=tests/godot-centre-compact.cjs user_s=64.68 system_s=3.15 wall_s=60.37 cpu_pct=112% max_rss_kb=1629032
+PASS tests/godot-centre-compact.cjs (60 s)
+::endgroup::
+::group::tests/godot-centre-passerelle.cjs
+Passerelle pro (Godot) : {"affichage":"headless","controles":92,"failures":[],"mesures":{"1280x720":{"cible":24.4,"jeunes":17,"texte":11.7},"1920x1080":{"cible":24.3,"jeunes":17,"texte":12.7},"2560x1440":{"cible":32.1,"jeunes":17,"texte":16.6},"pretable":{"jeunes":21,"pretables":4}}}
+TAP version 13
+# Subtest: Passerelle pro : escalier et registre entiers aux trois tailles, clic sur un visage
+ok 1 - Passerelle pro : escalier et registre entiers aux trois tailles, clic sur un visage
+  ---
+  duration_ms: 71141.62865
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 71147.782594
+CD_CPU_PROFILE suite=tests/godot-centre-passerelle.cjs user_s=78.50 system_s=4.01 wall_s=71.67 cpu_pct=115% max_rss_kb=1763884
+PASS tests/godot-centre-passerelle.cjs (72 s)
+::endgroup::
+::group::tests/godot-international-reception.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+RECETTE VISUELLE : 42 contrôles ; 0 échecs
+Preuves Réception internationale : /tmp/tmp.vt2lyHMypz/suite.A89f9G/oval-international-ui-CdEA7L
+TAP version 13
+# Subtest: Sélections et Réception : filtres, pagination et courrier vers la bonne fiche hôte
+ok 1 - Sélections et Réception : filtres, pagination et courrier vers la bonne fiche hôte
+  ---
+  duration_ms: 35321.673109
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 35328.590493
+CD_CPU_PROFILE suite=tests/godot-international-reception.cjs user_s=34.73 system_s=1.71 wall_s=35.36 cpu_pct=103% max_rss_kb=1229696
+PASS tests/godot-international-reception.cjs (35 s)
+::endgroup::
+::group::tests/godot-fiche-joueur.cjs
+FICHE JOUEUR : 1799 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Fiche joueur complète et mini-fiche au survol (carrière Monde)
+ok 1 - Fiche joueur complète et mini-fiche au survol (carrière Monde)
+  ---
+  duration_ms: 44454.596021
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 44461.53147
+CD_CPU_PROFILE suite=tests/godot-fiche-joueur.cjs user_s=49.43 system_s=2.84 wall_s=44.49 cpu_pct=117% max_rss_kb=1674320
+PASS tests/godot-fiche-joueur.cjs (45 s)
+::endgroup::

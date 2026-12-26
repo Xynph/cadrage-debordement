@@ -1,0 +1,249 @@
+TAP version 13
+# Mots des finances (Godot) : {
+#  "controles": 23997,
+#  "failures": [
+#   "finances-budget (1920) : « Plafond 205 800 € /sem. · marge 9 900 € /sem. » dit quelle marge",
+#   "finances-budget (1920) : « Plafond 205 800 € /sem. · marge 9 900 € /sem. » : plafond de la saison (10,7 M€)",
+#   "finances-budget (1920) : « Plafond 205 800 € /sem. · marge 9 900 € /sem. » : jamais de plafond par semaine",
+#   "finances-budget (1920) : « Limite 52 % · marge 113 100 € /sem. » dit quelle marge",
+#   "finances-budget (1920) : ancien libellé « Prime classement »",
+#   "Finances budget : « Marge salariale 516 k€ » affiché",
+#   "Finances budget : « plafond 10,7 M€ » affiché",
+#   "finances-wages (1920) : « marge 9 900 € /sem. » dit quelle marge",
+#   "finances-wages (1920) : « Plafond 205 800 € /sem. · joueurs 195 800 € /sem. » : plafond de la saison (10,7 M€)",
+#   "finances-wages (1920) : « Plafond 205 800 € /sem. · joueurs 195 800 € /sem. » : jamais de plafond par semaine",
+#   "Finances wages : « 516 k€ » affiché",
+#   "Finances wages : « plafond 10,7 M€ » affiché",
+#   "Recrutement, engagé net des ventes : « 80 000 € » affiché",
+#   "recrutement-pistes (1920) : ancien libellé « BUDGET ALLOUÉ »",
+#   "Finances › Transferts, engagé net des ventes : « engagé 80 000 € » affiché",
+#   "Recrutement, base : « Budget de transferts » affiché",
+#   "recrutement-base (1920) : « Prix » : une indemnité, pas un prix",
+#   "conseil (1920) : « MASSE\\nTOTALE /SEM. » entier (112 / 117)",
+#   "Conseil, les moyens : « Marge courante /sem. » affiché",
+#   "Conseil, les moyens : « Fin de saison prévue » affiché",
+#   "Prolongation : « Trésorerie après prime » affiché",
+#   "Prolongation : « plafond 10,7 M€ /saison » affiché",
+#   "prolongation (1920) : « plafond 205 800 € » : plafond de la saison (10,7 M€)",
+#   "prolongation-salaires : « Marge salariale » affiché",
+#   "prolongation-salaires (1920) : « plafond 205 800 € » : plafond de la saison (10,7 M€)",
+#   "prolongation-tresorerie : « Trésorerie après prime » affiché",
+#   "prolongation-tresorerie (1920) : « plafond 205 800 € » : plafond de la saison (10,7 M€)",
+#   "prolongation-tresorerie (1920) : ancien libellé « CETTE PRIME »",
+#   "Offre à un joueur : « Marge salariale 516 k€ » affiché",
+#   "Offre à un joueur : « Prime à la signature » affiché",
+#   "offre-joueur (1920) : « Marge 9 900 € » dit quelle marge",
+#   "Accord : « Plafond salarial 10,7 M€ » affiché",
+#   "negociation (1920) : ancien libellé « Prime signature »",
+#   "finances-budget (1280) : « Plafond 205 800 € /sem. · marge 9 900 € /sem. » dit quelle marge",
+#   "finances-budget (1280) : « Plafond 205 800 € /sem. · marge 9 900 € /sem. » : plafond de la saison (10,7 M€)",
+#   "finances-budget (1280) : « Plafond 205 800 € /sem. · marge 9 900 € /sem. » : jamais de plafond par semaine",
+#   "finances-budget (1280) : « Limite 52 % · marge 113 100 € /sem. » dit quelle marge",
+#   "finances-budget (1280) : ancien libellé « Prime classement »",
+#   "Finances budget : « Marge salariale 516 k€ » affiché",
+#   "Finances budget : « plafond 10,7 M€ » affiché",
+#   "finances-wages (1280) : « marge 9 900 € /sem. » dit quelle marge",
+#   "finances-wages (1280) : « Plafond 205 800 € /sem. · joueurs 195 800 € /sem. » : plafond de la saison (10,7 M€)",
+#   "finances-wages (1280) : « Plafond 205 800 € /sem. · joueurs 195 800 € /sem. » : jamais de plafond par semaine",
+#   "Finances wages : « 516 k€ » affiché",
+#   "Finances wages : « plafond 10,7 M€ » affiché",
+#   "Recrutement, engagé net des ventes : « 80 000 € » affiché",
+#   "recrutement-pistes (1280) : ancien libellé « BUDGET ALLOUÉ »",
+#   "Finances › Transferts, engagé net des ventes : « engagé 80 000 € » affiché",
+#   "Recrutement, base : « Budget de transferts » affiché",
+#   "recrutement-base (1280) : « Prix » : une indemnité, pas un prix",
+#   "conseil (1280) : « MASSE\\nTOTALE /SEM. » entier (74 / 95)",
+#   "Conseil, les moyens : « Marge courante /sem. » affiché",
+#   "Conseil, les moyens : « Fin de saison prévue » affiché",
+#   "Prolongation : « Trésorerie après prime » affiché",
+#   "Prolongation : « plafond 10,7 M€ /saison » affiché",
+#   "prolongation (1280) : « plafond 205 800 € » : plafond de la saison (10,7 M€)",
+#   "prolongation-salaires : « Marge salariale » affiché",
+#   "prolongation-salaires (1280) : « plafond 205 800 € » : plafond de la saison (10,7 M€)",
+#   "prolongation-tresorerie : « Trésorerie après prime » affiché",
+#   "prolongation-tresorerie (1280) : « plafond 205 800 € » : plafond de la saison (10,7 M€)",
+#   "prolongation-tresorerie (1280) : ancien libellé « CETTE PRIME »",
+#   "Offre à un joueur : « Marge salariale 516 k€ » affiché",
+#   "Offre à un joueur : « Prime à la signature » affiché",
+#   "offre-joueur (1280) : ancien libellé « PRIME SIGNATURE »",
+#   "offre-joueur (1280) : « Marge 9 900 € » dit quelle marge",
+#   "Accord : « Plafond salarial 10,7 M€ » affiché",
+#   "negociation (1280) : « Prix » : une indemnité, pas un prix"
+#  ],
+#  "masse": "10,2 M€",
+#  "plafond": "10,7 M€"
+# }
+# Subtest: Finances, Recrutement, Négociation : un mot = un chiffre dans le vrai jeu
+not ok 1 - Finances, Recrutement, Négociation : un mot = un chiffre dans le vrai jeu
+  ---
+  duration_ms: 135086.99074
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-mots-finances.cjs:14:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + [
+    +   'finances-budget (1920) : « Plafond 205 800 € /sem. · marge 9 900 € /sem. » dit quelle marge',
+    +   'finances-budget (1920) : « Plafond 205 800 € /sem. · marge 9 900 € /sem. » : plafond de la saison (10,7 M€)',
+    +   'finances-budget (1920) : « Plafond 205 800 € /sem. · marge 9 900 € /sem. » : jamais de plafond par semaine',
+    +   'finances-budget (1920) : « Limite 52 % · marge 113 100 € /sem. » dit quelle marge',
+    +   'finances-budget (1920) : ancien libellé « Prime classement »',
+    +   'Finances budget : « Marge salariale 516 k€ » affiché',
+    +   'Finances budget : « plafond 10,7 M€ » affiché',
+    +   'finances-wages (1920) : « marge 9 900 € /sem. » dit quelle marge',
+    +   'finances-wages (1920) : « Plafond 205 800 € /sem. · joueurs 195 800 € /sem. » : plafond de la saison (10,7 M€)',
+    +   'finances-wages (1920) : « Plafond 205 800 € /sem. · joueurs 195 800 € /sem. » : jamais de plafond par semaine',
+    +   'Finances wages : « 516 k€ » affiché',
+    +   'Finances wages : « plafond 10,7 M€ » affiché',
+    +   'Recrutement, engagé net des ventes : « 80 000 € » affiché',
+    +   'recrutement-pistes (1920) : ancien libellé « BUDGET ALLOUÉ »',
+    +   'Finances › Transferts, engagé net des ventes : « engagé 80 000 € » affiché',
+    +   'Recrutement, base : « Budget de transferts » affiché',
+    +   'recrutement-base (1920) : « Prix » : une indemnité, pas un prix',
+    +   'conseil (1920) : « MASSE\nTOTALE /SEM. » entier (112 / 117)',
+    +   'Conseil, les moyens : « Marge courante /sem. » affiché',
+    +   'Conseil, les moyens : « Fin de saison prévue » affiché',
+    +   'Prolongation : « Trésorerie après prime » affiché',
+    +   'Prolongation : « plafond 10,7 M€ /saison » affiché',
+    +   'prolongation (1920) : « plafond 205 800 € » : plafond de la saison (10,7 M€)',
+    +   'prolongation-salaires : « Marge salariale » affiché',
+    +   'prolongation-salaires (1920) : « plafond 205 800 € » : plafond de la saison (10,7 M€)',
+    +   'prolongation-tresorerie : « Trésorerie après prime » affiché',
+    +   'prolongation-tresorerie (1920) : « plafond 205 800 € » : plafond de la saison (10,7 M€)',
+    +   'prolongation-tresorerie (1920) : ancien libellé « CETTE PRIME »',
+    +   'Offre à un joueur : « Marge salariale 516 k€ » affiché',
+    +   'Offre à un joueur : « Prime à la signature » affiché',
+    +   'offre-joueur (1920) : « Marge 9 900 € » dit quelle marge',
+    +   'Accord : « Plafond salarial 10,7 M€ » affiché',
+    +   'negociation (1920) : ancien libellé « Prime signature »',
+    +   'finances-budget (1280) : « Plafond 205 800 € /sem. · marge 9 900 € /sem. » dit quelle marge',
+    +   'finances-budget (1280) : « Plafond 205 800 € /sem. · marge 9 900 € /sem. » : plafond de la saison (10,7 M€)',
+    +   'finances-budget (1280) : « Plafond 205 800 € /sem. · marge 9 900 € /sem. » : jamais de plafond par semaine',
+    +   'finances-budget (1280) : « Limite 52 % · marge 113 100 € /sem. » dit quelle marge',
+    +   'finances-budget (1280) : ancien libellé « Prime classement »',
+    +   'Finances budget : « Marge salariale 516 k€ » affiché',
+    +   'Finances budget : « plafond 10,7 M€ » affiché',
+    +   'finances-wages (1280) : « marge 9 900 € /sem. » dit quelle marge',
+    +   'finances-wages (1280) : « Plafond 205 800 € /sem. · joueurs 195 800 € /sem. » : plafond de la saison (10,7 M€)',
+    +   'finances-wages (1280) : « Plafond 205 800 € /sem. · joueurs 195 800 € /sem. » : jamais de plafond par semaine',
+    +   'Finances wages : « 516 k€ » affiché',
+    +   'Finances wages : « plafond 10,7 M€ » affiché',
+    +   'Recrutement, engagé net des ventes : « 80 000 € » affiché',
+    +   'recrutement-pistes (1280) : ancien libellé « BUDGET ALLOUÉ »',
+    +   'Finances › Transferts, engagé net des ventes : « engagé 80 000 € » affiché',
+    +   'Recrutement, base : « Budget de transferts » affiché',
+    +   'recrutement-base (1280) : « Prix » : une indemnité, pas un prix',
+    +   'conseil (1280) : « MASSE\nTOTALE /SEM. » entier (74 / 95)',
+    +   'Conseil, les moyens : « Marge courante /sem. » affiché',
+    +   'Conseil, les moyens : « Fin de saison prévue » affiché',
+    +   'Prolongation : « Trésorerie après prime » affiché',
+    +   'Prolongation : « plafond 10,7 M€ /saison » affiché',
+    +   'prolongation (1280) : « plafond 205 800 € » : plafond de la saison (10,7 M€)',
+    +   'prolongation-salaires : « Marge salariale » affiché',
+    +   'prolongation-salaires (1280) : « plafond 205 800 € » : plafond de la saison (10,7 M€)',
+    +   'prolongation-tresorerie : « Trésorerie après prime » affiché',
+    +   'prolongation-tresorerie (1280) : « plafond 205 800 € » : plafond de la saison (10,7 M€)',
+    +   'prolongation-tresorerie (1280) : ancien libellé « CETTE PRIME »',
+    +   'Offre à un joueur : « Marge salariale 516 k€ » affiché',
+    +   'Offre à un joueur : « Prime à la signature » affiché',
+    +   'offre-joueur (1280) : ancien libellé « PRIME SIGNATURE »',
+    +   'offre-joueur (1280) : « Marge 9 900 € » dit quelle marge',
+    +   'Accord : « Plafond salarial 10,7 M€ » affiché',
+    +   'negociation (1280) : « Prix » : une indemnité, pas un prix'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: 'finances-budget (1920) : « Plafond 205 800 € /sem. · marge 9 900 € /sem. » dit quelle marge'
+    1: 'finances-budget (1920) : « Plafond 205 800 € /sem. · marge 9 900 € /sem. » : plafond de la saison (10,7 M€)'
+    2: 'finances-budget (1920) : « Plafond 205 800 € /sem. · marge 9 900 € /sem. » : jamais de plafond par semaine'
+    3: 'finances-budget (1920) : « Limite 52 % · marge 113 100 € /sem. » dit quelle marge'
+    4: 'finances-budget (1920) : ancien libellé « Prime classement »'
+    5: 'Finances budget : « Marge salariale 516 k€ » affiché'
+    6: 'Finances budget : « plafond 10,7 M€ » affiché'
+    7: 'finances-wages (1920) : « marge 9 900 € /sem. » dit quelle marge'
+    8: 'finances-wages (1920) : « Plafond 205 800 € /sem. · joueurs 195 800 € /sem. » : plafond de la saison (10,7 M€)'
+    9: 'finances-wages (1920) : « Plafond 205 800 € /sem. · joueurs 195 800 € /sem. » : jamais de plafond par semaine'
+    10: 'Finances wages : « 516 k€ » affiché'
+    11: 'Finances wages : « plafond 10,7 M€ » affiché'
+    12: 'Recrutement, engagé net des ventes : « 80 000 € » affiché'
+    13: 'recrutement-pistes (1920) : ancien libellé « BUDGET ALLOUÉ »'
+    14: 'Finances › Transferts, engagé net des ventes : « engagé 80 000 € » affiché'
+    15: 'Recrutement, base : « Budget de transferts » affiché'
+    16: 'recrutement-base (1920) : « Prix » : une indemnité, pas un prix'
+    17: |-
+      conseil (1920) : « MASSE
+      TOTALE /SEM. » entier (112 / 117)
+    18: 'Conseil, les moyens : « Marge courante /sem. » affiché'
+    19: 'Conseil, les moyens : « Fin de saison prévue » affiché'
+    20: 'Prolongation : « Trésorerie après prime » affiché'
+    21: 'Prolongation : « plafond 10,7 M€ /saison » affiché'
+    22: 'prolongation (1920) : « plafond 205 800 € » : plafond de la saison (10,7 M€)'
+    23: 'prolongation-salaires : « Marge salariale » affiché'
+    24: 'prolongation-salaires (1920) : « plafond 205 800 € » : plafond de la saison (10,7 M€)'
+    25: 'prolongation-tresorerie : « Trésorerie après prime » affiché'
+    26: 'prolongation-tresorerie (1920) : « plafond 205 800 € » : plafond de la saison (10,7 M€)'
+    27: 'prolongation-tresorerie (1920) : ancien libellé « CETTE PRIME »'
+    28: 'Offre à un joueur : « Marge salariale 516 k€ » affiché'
+    29: 'Offre à un joueur : « Prime à la signature » affiché'
+    30: 'offre-joueur (1920) : « Marge 9 900 € » dit quelle marge'
+    31: 'Accord : « Plafond salarial 10,7 M€ » affiché'
+    32: 'negociation (1920) : ancien libellé « Prime signature »'
+    33: 'finances-budget (1280) : « Plafond 205 800 € /sem. · marge 9 900 € /sem. » dit quelle marge'
+    34: 'finances-budget (1280) : « Plafond 205 800 € /sem. · marge 9 900 € /sem. » : plafond de la saison (10,7 M€)'
+    35: 'finances-budget (1280) : « Plafond 205 800 € /sem. · marge 9 900 € /sem. » : jamais de plafond par semaine'
+    36: 'finances-budget (1280) : « Limite 52 % · marge 113 100 € /sem. » dit quelle marge'
+    37: 'finances-budget (1280) : ancien libellé « Prime classement »'
+    38: 'Finances budget : « Marge salariale 516 k€ » affiché'
+    39: 'Finances budget : « plafond 10,7 M€ » affiché'
+    40: 'finances-wages (1280) : « marge 9 900 € /sem. » dit quelle marge'
+    41: 'finances-wages (1280) : « Plafond 205 800 € /sem. · joueurs 195 800 € /sem. » : plafond de la saison (10,7 M€)'
+    42: 'finances-wages (1280) : « Plafond 205 800 € /sem. · joueurs 195 800 € /sem. » : jamais de plafond par semaine'
+    43: 'Finances wages : « 516 k€ » affiché'
+    44: 'Finances wages : « plafond 10,7 M€ » affiché'
+    45: 'Recrutement, engagé net des ventes : « 80 000 € » affiché'
+    46: 'recrutement-pistes (1280) : ancien libellé « BUDGET ALLOUÉ »'
+    47: 'Finances › Transferts, engagé net des ventes : « engagé 80 000 € » affiché'
+    48: 'Recrutement, base : « Budget de transferts » affiché'
+    49: 'recrutement-base (1280) : « Prix » : une indemnité, pas un prix'
+    50: |-
+      conseil (1280) : « MASSE
+      TOTALE /SEM. » entier (74 / 95)
+    51: 'Conseil, les moyens : « Marge courante /sem. » affiché'
+    52: 'Conseil, les moyens : « Fin de saison prévue » affiché'
+    53: 'Prolongation : « Trésorerie après prime » affiché'
+    54: 'Prolongation : « plafond 10,7 M€ /saison » affiché'
+    55: 'prolongation (1280) : « plafond 205 800 € » : plafond de la saison (10,7 M€)'
+    56: 'prolongation-salaires : « Marge salariale » affiché'
+    57: 'prolongation-salaires (1280) : « plafond 205 800 € » : plafond de la saison (10,7 M€)'
+    58: 'prolongation-tresorerie : « Trésorerie après prime » affiché'
+    59: 'prolongation-tresorerie (1280) : « plafond 205 800 € » : plafond de la saison (10,7 M€)'
+    60: 'prolongation-tresorerie (1280) : ancien libellé « CETTE PRIME »'
+    61: 'Offre à un joueur : « Marge salariale 516 k€ » affiché'
+    62: 'Offre à un joueur : « Prime à la signature » affiché'
+    63: 'offre-joueur (1280) : ancien libellé « PRIME SIGNATURE »'
+    64: 'offre-joueur (1280) : « Marge 9 900 € » dit quelle marge'
+    65: 'Accord : « Plafond salarial 10,7 M€ » affiché'
+    66: 'negociation (1280) : « Prix » : une indemnité, pas un prix'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-mots-finances.cjs:34:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 136084.706751

@@ -1,0 +1,28 @@
+== suites (24) (code 137)
+ERROR: 9 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+FAIL: [plus-prepa-reprise] : aucun défaut de mise en page nouveau (1) ["sort de son cadre « FATIGUE » ⟦sort de son cadre | AmicalFatigueTitreAffiche_#⟧"]
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+not ok 1 - Plancher de 12 px réels et mise en page, tous les onglets, 720p
+    FAIL: [plus-prepa-reprise] : aucun défaut de mise en page nouveau (1) ["sort de son cadre « FATIGUE » ⟦sort de son cadre | AmicalFatigueTitreAffiche_#⟧"]
+    ERROR: 2 resources still in use at exit (run with --verbose for details).
+  name: 'AssertionError'
+::error file=tests/godot-plancher-tous-ecrans-720.cjs::Godot : ECHEC (1), durée 135 s, limite 900s
+ERROR: 14 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+FAIL: Stage : « Plan de jeu, lancements, défense : beaucoup d’opposition » dans sa colonne
+== captures objectifs publics (code 1)
+ERROR: Parameter "synth" is null.
+FAIL: (1280, 720) : objectifs publics entiers à l'écran
+not ok 1 - Promesses publiques dans le jeu
+    ERROR: Parameter "synth" is null.
+    FAIL: (1280, 720) : objectifs publics entiers à l'écran
+  name: 'AssertionError'
+== captures création et stage (code 1)
+# FAIL: Stage : « Plan de jeu, lancements, défense : beaucoup d’opposition » dans sa colonne
+not ok 1 - Reprise : départ choisi à la création et décision de reprise dans la Préparation
+    FAIL: Stage : « Plan de jeu, lancements, défense : beaucoup d’opposition » dans sa colonne
+  name: 'AssertionError'

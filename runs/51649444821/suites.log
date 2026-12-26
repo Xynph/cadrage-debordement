@@ -1,0 +1,307 @@
+::group::tests/godot-budget-transferts.cjs
+Budget de transferts (Godot) : {"controles":37,"disponible":6000,"failures":[],"joueur":"Franco Galván"} · moteur : {"actif":true,"enveloppe":1900000,"report":0,"rallonge":0,"depense":1894000,"reconstitue":0,"reste":6000,"caisseLibre":4935000,"disponible":6000,"matelas":2565000,"demandes":0,"rallongesAccordees":0,"rallongeMax":2,"rallongeArrondi":1000,"rallongeBloqueJusqu":null,"rallongeBloqueLabel":null,"saison":1}
+Captures : /tmp/tmp.LyKz92lN6p/suite.K7POKv/rl27-budget-captures-hG1PN5
+TAP version 13
+# Subtest: Budget de transferts : en-têtes Recrutement et Finances, offre hors budget refusée dans le vrai jeu
+ok 1 - Budget de transferts : en-têtes Recrutement et Finances, offre hors budget refusée dans le vrai jeu
+  ---
+  duration_ms: 53801.915194
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 53808.653841
+CD_CPU_PROFILE suite=tests/godot-budget-transferts.cjs user_s=59.66 system_s=4.98 wall_s=54.42 cpu_pct=118% max_rss_kb=1613336
+PASS tests/godot-budget-transferts.cjs (55 s)
+::endgroup::
+::group::tests/godot-coherence-chiffres.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+COHÉRENCE DES CHIFFRES : 101 contrôles ; 0 échecs
+Preuves cohérence : /tmp/tmp.LyKz92lN6p/suite.rAAqau/cd-coherence-UQcuuB
+TAP version 13
+# Subtest: Monde : chiffres identiques d’un écran à l’autre, prochaine rencontre partout, calendrier sans texte à largeur nulle
+ok 1 - Monde : chiffres identiques d’un écran à l’autre, prochaine rencontre partout, calendrier sans texte à largeur nulle
+  ---
+  duration_ms: 34508.256881
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 34515.423025
+CD_CPU_PROFILE suite=tests/godot-coherence-chiffres.cjs user_s=37.90 system_s=2.72 wall_s=34.55 cpu_pct=117% max_rss_kb=1222016
+PASS tests/godot-coherence-chiffres.cjs (34 s)
+::endgroup::
+::group::tests/godot-libelles-financiers.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+LIBELLES_FINANCIERS 2158 contrôles, 0 échec(s)
+
+Preuves libellés financiers : /tmp/tmp.LyKz92lN6p/suite.FDNJ8u/cd-libelles-fin-DTVl70
+CD_CPU_PROFILE suite=tests/godot-libelles-financiers.cjs user_s=242.86 system_s=21.10 wall_s=239.64 cpu_pct=110% max_rss_kb=3098920
+PASS tests/godot-libelles-financiers.cjs (240 s)
+::endgroup::
+::group::tests/godot-finances-ecran.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+OK finances-ecran : 382 vérifications
+
+Preuves Finances : /tmp/tmp.LyKz92lN6p/suite.UeqNE1/cd-finances-ecran-ugZUBT
+CD_CPU_PROFILE suite=tests/godot-finances-ecran.cjs user_s=138.82 system_s=8.16 wall_s=160.94 cpu_pct=91% max_rss_kb=2623092
+PASS tests/godot-finances-ecran.cjs (161 s)
+::endgroup::
+::group::tests/godot-contract-negotiation.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SDK_COMMAND 13892 godot-contract-negotiation new_career
+SDK_COMMAND 35557 godot-contract-negotiation agent_ton
+SDK_COMMAND 53405 godot-contract-negotiation snapshot
+PISTES_NON_MULTIPLES 8 sur 22 sondées
+NÉGOCIATIONS CONTRACTUELLES1440 : 126 contrôles ; 0 échecs
+
+Preuves négociations : /tmp/tmp.LyKz92lN6p/suite.7hjXY8/oval-negotiation-CAwSFa
+TAP version 13
+# Subtest: Négociations1440 : vraie contre-offre, retrait, annulation et signature confirmée
+ok 1 - Négociations1440 : vraie contre-offre, retrait, annulation et signature confirmée
+  ---
+  duration_ms: 163504.196755
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 163511.708817
+CD_CPU_PROFILE suite=tests/godot-contract-negotiation.cjs user_s=165.38 system_s=11.51 wall_s=163.54 cpu_pct=108% max_rss_kb=1855416
+PASS tests/godot-contract-negotiation.cjs (164 s)
+::endgroup::
+::group::tests/godot-temps-jeu.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+TEMPS_JEU 38 controles, 0 echec
+ERROR: 1 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 1 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+WARNING: 1 RID of type "CanvasItem" was leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2733)
+WARNING: 16 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+
+CD_CPU_PROFILE suite=tests/godot-temps-jeu.cjs user_s=7.39 system_s=0.67 wall_s=8.23 cpu_pct=97% max_rss_kb=545688
+PASS tests/godot-temps-jeu.cjs (8 s)
+::endgroup::
+::group::tests/godot-phrases-lot10.cjs
+Destinations :
+ManagerCareerClubLien -> Club
+ManagerCareerMasse1 -> Finances
+ManagerCareerFragiles1 -> Recrutement
+ManagerCareerMasse2 -> Finances
+ManagerCareerFragiles2 -> Recrutement
+ManagerCareerMasse3 -> Finances
+ManagerCareerFragiles3 -> Recrutement
+ManagerRecruitmentLien -> Recrutement
+Mobilité 1280x720 : 113 postes
+Mobilité 1920x1080 : 113 postes
+VitrineReputation -> Classements
+VitrineSemaines -> Calendrier
+MobiliteFiche_59 -> Fiche club
+MobiliteFiche_46 -> Fiche club
+MobiliteFiche_66 -> Fiche club
+MobiliteFiche_67 -> Fiche club
+MobiliteFiche_55 -> Fiche club
+MobiliteFiche_52 -> Fiche club
+MobiliteFiche_36 -> Fiche club
+MobiliteFiche_20 -> Fiche club
+Prise de poste -> petite fenêtre (Échap, ✕, clic à côté)
+Écho -> petite fenêtre
+Pastille « Consigne locale » -> plan principal
+Ligne de phase arrêtée -> choix retenu
+PlaybookAdviceZones -> onglet 0
+PlaybookAdvicePhases -> onglet 1
+Contrôles : 6097
+TAP version 13
+# Subtest: Lot 10 : écrans sans phrases d’aide, chaque pièce cliquable
+ok 1 - Lot 10 : écrans sans phrases d’aide, chaque pièce cliquable
+  ---
+  duration_ms: 115153.843078
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 115161.189586
+CD_CPU_PROFILE suite=tests/godot-phrases-lot10.cjs user_s=135.48 system_s=6.82 wall_s=115.19 cpu_pct=123% max_rss_kb=1850116
+PASS tests/godot-phrases-lot10.cjs (115 s)
+::endgroup::
+::group::tests/godot-phrases-lot9.cjs
+Destinations :
+FinanceSeasonBudgetPayrollLien -> Finances|wages|false
+FinanceSeasonBudgetOwnerLien -> Finances|cash|false
+FinanceSeasonBudgetCostsLien -> Finances|cash|false
+FinanceSeasonBudgetBonus -> Classements|budget|false
+FinanceSeasonBudgetIncome -> Finances|cash|false
+FinanceSeasonBudgetResult -> Finances|cash|false
+pastille de zone « 1–2 Demi » -> première ligne de la zone
+pastille de zone « 3–6 Quart » -> première ligne de la zone
+Contrôles : 404
+TAP version 13
+# Subtest: Phrases à retirer, lot 9 : Budget, Compétitions, Bureau : tuiles et pastilles mènent quelque part
+ok 1 - Phrases à retirer, lot 9 : Budget, Compétitions, Bureau : tuiles et pastilles mènent quelque part
+  ---
+  duration_ms: 51287.379191
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 51294.679013
+CD_CPU_PROFILE suite=tests/godot-phrases-lot9.cjs user_s=59.11 system_s=3.19 wall_s=51.33 cpu_pct=121% max_rss_kb=1526764
+PASS tests/godot-phrases-lot9.cjs (51 s)
+::endgroup::
+::group::tests/godot-vente-joueurs.cjs
+Vente de joueurs (Godot) : {"controles":86,"failures":[],"offres":3}
+Captures : /tmp/tmp.LyKz92lN6p/suite.TPL0rq/rl27-vente-captures-aKo0L1
+TAP version 13
+# Subtest: Vente de joueurs : offres reçues, confirmation, fiche, Effectif et courrier dans le vrai jeu
+ok 1 - Vente de joueurs : offres reçues, confirmation, fiche, Effectif et courrier dans le vrai jeu
+  ---
+  duration_ms: 72837.491415
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 73073.070717
+CD_CPU_PROFILE suite=tests/godot-vente-joueurs.cjs user_s=77.59 system_s=5.13 wall_s=73.65 cpu_pct=112% max_rss_kb=2646292
+PASS tests/godot-vente-joueurs.cjs (74 s)
+::endgroup::
+::group::tests/godot-fiche-club.cjs
+Fiche club (Godot) : 1080p {"effectif":63,"effectif_textes":212,"rapport_essais":22,"rapport_textes":141,"stats_textes":186,"vue_textes":129,"xv":15,"xv_textes":139} · 720p {"effectif":63,"effectif_textes":212,"rapport_essais":22,"rapport_textes":141,"stats_textes":186,"vue_textes":129,"xv":15,"xv_textes":139}
+TAP version 13
+# Subtest: Fiche club (Godot, Monde) : classement et recherche, onglets, XV type, club du manager, 1080p et 720p
+ok 1 - Fiche club (Godot, Monde) : classement et recherche, onglets, XV type, club du manager, 1080p et 720p
+  ---
+  duration_ms: 289572.430978
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 289582.151096
+CD_CPU_PROFILE suite=tests/godot-fiche-club.cjs user_s=545.18 system_s=20.91 wall_s=290.29 cpu_pct=195% max_rss_kb=3054220
+PASS tests/godot-fiche-club.cjs (290 s)
+::endgroup::
+::group::tests/godot-strategie-finances.cjs
+Stratégie · Finances (Godot) : {"controles":528,"failures":[]}
+PREVISION avant signature : saison fin=2956300.0 caisse=2300000.0
+PREVISION après signature : saison fin=3375300.0 caisse=2420000.0
+Captures : /tmp/tmp.LyKz92lN6p/suite.VTTtVw/rl27-bureau-financier-captures-ncgmnV
+TAP version 13
+# Subtest: Stratégie · Finances : bureau financier sans défilement et décisions en un clic dans le vrai jeu
+ok 1 - Stratégie · Finances : bureau financier sans défilement et décisions en un clic dans le vrai jeu
+  ---
+  duration_ms: 61478.498414
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 61485.438226
+CD_CPU_PROFILE suite=tests/godot-strategie-finances.cjs user_s=64.18 system_s=4.40 wall_s=62.12 cpu_pct=110% max_rss_kb=1624192
+PASS tests/godot-strategie-finances.cjs (63 s)
+::endgroup::
+::group::tests/godot-plancher-tous-ecrans-1080.cjs
+PLANCHER-TOUS-MESURES 1080 {"compo-finisseurs":{"nombre points de suspension | FinisseursLigne#_#/Label[1]":8,"points de suspension | FinisseursLigne#_#/Label[1]":13},"effectif-condition":{"champ ou menu coupé | RosterSearch":3},"effectif-developpement":{"champ ou menu coupé | RosterSearch":3},"effectif-ensemble":{"champ ou menu coupé | RosterSearch":3},"effectif-fin-contrat":{"champ ou menu coupé | RosterSearch":3},"effectif-prets":{"champ ou menu coupé | RosterSearch":3},"effectif-tous":{"champ ou menu coupé | RosterSearch":3},"fiche-joueur-c-0":{"se touchent | FullPlayerNumber | PlayerOtherRoles":9},"formation":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":1},"formation-onglet-0":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":1},"formation-onglet-1":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":1},"formation-onglet-2":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":1},"formation-onglet-3":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":1},"formation-pros":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":1},"formation-tous":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":1},"noms-longs-effectif-condition":{"champ ou menu coupé | RosterSearch":3},"noms-longs-effectif-developpement":{"champ ou menu coupé | RosterSearch":3},"noms-longs-effectif-ensemble":{"champ ou menu coupé | RosterSearch":3},"plus-comparateur":{"champ ou menu coupé | ComparateurJoueur#":113},"plus-comparateur-axe":{"champ ou menu coupé | ComparateurJoueur#":113},"plus-effectif-colonnes":{"champ ou menu coupé | RosterSearch":3},"plus-effectif-equilibre":{"champ ou menu coupé | RosterSearch":3},"reglages":{"champ ou menu coupé | PreferencesAutosave_semaine":17},"selections-availability":{"nombre points de suspension | DispoMatch_#/VBoxContainer/Label[2]":4,"points de suspension | DispoMatch_#/VBoxContainer/Label[2]":21}}
+PLANCHER-TOUS : 151 vues à 1920 × 1080, 0 textes sous 12 px réels, 0 défauts de mise en page nouveaux
+PLANCHER-TOUS : 609 contrôles ; 0 échec(s)
+ERROR: 14 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+TAP version 13
+# Subtest: Plancher de 12 px réels et mise en page, tous les onglets, 1080p
+ok 1 - Plancher de 12 px réels et mise en page, tous les onglets, 1080p
+  ---
+  duration_ms: 154565.60088
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 154572.898304
+CD_CPU_PROFILE suite=tests/godot-plancher-tous-ecrans-1080.cjs user_s=144.70 system_s=4.12 wall_s=154.61 cpu_pct=96% max_rss_kb=1280760
+PASS tests/godot-plancher-tous-ecrans-1080.cjs (154 s)
+::endgroup::
+::group::tests/godot-plancher-tous-ecrans-1440.cjs
+PLANCHER-TOUS-MESURES 1440 {"compo-finisseurs":{"nombre points de suspension | FinisseursLigne#_#/Label[1]":8,"points de suspension | FinisseursLigne#_#/Label[1]":16},"effectif-condition":{"champ ou menu coupé | RosterSearch":6},"effectif-developpement":{"champ ou menu coupé | RosterSearch":6},"effectif-ensemble":{"champ ou menu coupé | RosterSearch":6},"effectif-fin-contrat":{"champ ou menu coupé | RosterSearch":6},"effectif-prets":{"champ ou menu coupé | RosterSearch":6},"effectif-tous":{"champ ou menu coupé | RosterSearch":6},"fiche-joueur-c-0":{"se touchent | FullPlayerNumber | PlayerOtherRoles":12},"formation":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-0":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-1":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-2":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-3":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-pros":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-tous":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"noms-longs-effectif-condition":{"champ ou menu coupé | RosterSearch":6},"noms-longs-effectif-developpement":{"champ ou menu coupé | RosterSearch":6},"noms-longs-effectif-ensemble":{"champ ou menu coupé | RosterSearch":6},"plus-comparateur":{"champ ou menu coupé | ComparateurJoueur#":148},"plus-comparateur-axe":{"champ ou menu coupé | ComparateurJoueur#":148},"plus-effectif-colonnes":{"champ ou menu coupé | RosterSearch":6},"plus-effectif-equilibre":{"champ ou menu coupé | RosterSearch":6},"reglages":{"champ ou menu coupé | PreferencesAutosave_semaine":17},"selections-availability":{"nombre points de suspension | DispoMatch_#/VBoxContainer/Label[2]":4,"points de suspension | DispoMatch_#/VBoxContainer/Label[2]":25}}
+PLANCHER-TOUS : 151 vues à 2560 × 1440, 0 textes sous 12 px réels, 0 défauts de mise en page nouveaux
+PLANCHER-TOUS : 609 contrôles ; 0 échec(s)
+ERROR: 21 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+TAP version 13
+# Subtest: Plancher de 12 px réels et mise en page, tous les onglets, 1440p
+ok 1 - Plancher de 12 px réels et mise en page, tous les onglets, 1440p
+  ---
+  duration_ms: 153456.01408
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 153463.35718
+CD_CPU_PROFILE suite=tests/godot-plancher-tous-ecrans-1440.cjs user_s=142.52 system_s=3.93 wall_s=153.50 cpu_pct=95% max_rss_kb=1347228
+PASS tests/godot-plancher-tous-ecrans-1440.cjs (154 s)
+::endgroup::

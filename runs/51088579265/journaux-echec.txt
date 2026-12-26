@@ -1,0 +1,2 @@
+ci/run-godot-suites.sh
+CD_GROUPE_SELECTION_OUTPUT=/home/runner/work/_temp/resultats/captures/groupe-selection

@@ -1,0 +1,2 @@
+ci/run-godot-suites.sh
+CD_SELECTION_DIRECT_CAPTURES=/home/runner/work/_temp/resultats/captures/direct-seul

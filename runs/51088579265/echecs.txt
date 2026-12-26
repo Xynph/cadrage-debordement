@@ -1,0 +1,15 @@
+== suites (12) (code 1)
+not ok 1 - liste annoncée, retouchée, puis rejouée du journal
+  name: 'AssertionError'
+::error file=tests/selections-annonce-rejeu.cjs::Godot : ECHEC (1), durée 22 s, limite 900s
+== captures groupe du sélectionneur (feuille de match, fenêtre Groupe ; 720p, 1440p, 1080p) (code 1)
+# ECHEC : Liste annoncée avant le rassemblement
+# ECHEC : Liste annoncée avant le rassemblement
+# ECHEC : Commande acceptée · advance_until_event
+# ERROR: Parameter "synth" is null.
+not ok 1 - Groupe de la sélection : remplacer un convoqué depuis la feuille de match, dans le vrai jeu Godot
+    ECHEC : Liste annoncée avant le rassemblement
+    ECHEC : Liste annoncée avant le rassemblement
+    ECHEC : Commande acceptée · advance_until_event
+    ERROR: Parameter "synth" is null.
+  name: 'AssertionError'

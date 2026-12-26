@@ -1,0 +1,8 @@
+tests/conseil-jeu.cjs
+tests/defis-conseil.cjs
+tests/role-promis.cjs
+tests/rejeu-journal-accord.cjs
+tests/sauvegarde-compressee-monde.cjs
+tests/club-directions.cjs
+tests/confiance-direction-matchs.cjs
+tests/dilemmes-carriere.cjs

@@ -1,0 +1,9 @@
+tests/imprevus-carriere.cjs
+tests/dilemmes-carriere.cjs
+tests/confiance-direction-matchs.cjs
+tests/native-club-meetings.cjs
+tests/native-club-meetings-refus.cjs
+tests/native-systems.cjs
+tests/club-directions.cjs
+tests/rejeu-journal-accord.cjs
+tests/succes-carriere.cjs

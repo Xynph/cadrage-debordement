@@ -1,0 +1,207 @@
+::group::tests/native-systems.cjs
+Systèmes natifs : manifeste, vraie conférence, projections pures et reprise PASS.
+CD_CPU_PROFILE suite=tests/native-systems.cjs user_s=33.47 system_s=2.46 wall_s=30.04 cpu_pct=119% max_rss_kb=1989648
+PASS tests/native-systems.cjs (30 s)
+::endgroup::
+::group::tests/rejeu-journal-accord.cjs
+TAP version 13
+# Subtest: Monde : accord, signature et consigne repris depuis 0e3c3a408
+ok 1 - Monde : accord, signature et consigne repris depuis 0e3c3a408
+  ---
+  duration_ms: 8713.948171
+  type: 'test'
+  ...
+# Subtest: Monde : accord, signature et consigne repris depuis 1b502ecc1
+ok 2 - Monde : accord, signature et consigne repris depuis 1b502ecc1
+  ---
+  duration_ms: 8581.022238
+  type: 'test'
+  ...
+# Subtest: Monde : sans marque, le rejeu garde le calcul de main même si la prime est refusée
+ok 3 - Monde : sans marque, le rejeu garde le calcul de main même si la prime est refusée
+  ---
+  duration_ms: 7666.39188
+  type: 'test'
+  ...
+# Subtest: Monde : une nouvelle offre conserve son régime après reprise
+ok 4 - Monde : une nouvelle offre conserve son régime après reprise
+  ---
+  duration_ms: 12258.221924
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 55008.975565
+CD_CPU_PROFILE suite=tests/rejeu-journal-accord.cjs user_s=62.58 system_s=4.42 wall_s=55.62 cpu_pct=120% max_rss_kb=3650112
+PASS tests/rejeu-journal-accord.cjs (56 s)
+::endgroup::
+::group::tests/succes-carriere.cjs
+TAP version 13
+# Subtest: Succès déclenchés sur un état fabriqué, avec leur saison
+ok 1 - Succès déclenchés sur un état fabriqué, avec leur saison
+  ---
+  duration_ms: 3.549169
+  type: 'test'
+  ...
+# Subtest: Saison en cours : seuls les cumuls comptent, jamais une saison inachevée pour les saisons « sans défaite »
+ok 2 - Saison en cours : seuls les cumuls comptent, jamais une saison inachevée pour les saisons « sans défaite »
+  ---
+  duration_ms: 0.550992
+  type: 'test'
+  ...
+# Subtest: Idempotence : deux appels identiques, ids uniques et stables, 5 groupes, 30 à 50 succès
+ok 3 - Idempotence : deux appels identiques, ids uniques et stables, 5 groupes, 30 à 50 succès
+  ---
+  duration_ms: 2.434907
+  type: 'test'
+  ...
+# Subtest: Lecture seule : S identique avant et après
+ok 4 - Lecture seule : S identique avant et après
+  ---
+  duration_ms: 0.878366
+  type: 'test'
+  ...
+# Subtest: Carrière neuve ou état absent : tout à faux, sans plantage
+ok 5 - Carrière neuve ou état absent : tout à faux, sans plantage
+  ---
+  duration_ms: 0.338951
+  type: 'test'
+  ...
+# Subtest: Export neutre : identifiant et état seulement
+ok 6 - Export neutre : identifiant et état seulement
+  ---
+  duration_ms: 0.810443
+  type: 'test'
+  ...
+# Subtest: Garde-fou : pas de monétisation, de série, de temps de jeu, ni de réseau dans le module
+ok 7 - Garde-fou : pas de monétisation, de série, de temps de jeu, ni de réseau dans le module
+  ---
+  duration_ms: 0.911115
+  type: 'test'
+  ...
+# Subtest: accord du nombre dans le fait d'un succès non obtenu
+ok 8 - accord du nombre dans le fait d'un succès non obtenu
+  ---
+  duration_ms: 0.26474
+  type: 'test'
+  ...
+# Subtest: « Sur le podium » : seulement la première division (ni champ, ni nationale, ni accession)
+ok 9 - « Sur le podium » : seulement la première division (ni champ, ni nationale, ni accession)
+  ---
+  duration_ms: 0.472643
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 17.737391
+CD_CPU_PROFILE suite=tests/succes-carriere.cjs user_s=0.03 system_s=0.01 wall_s=0.04 cpu_pct=102% max_rss_kb=57920
+PASS tests/succes-carriere.cjs (0 s)
+::endgroup::
+::group::tests/reprise-journal-dettes-a2r.cjs
+TAP version 13
+# Subtest: Monde : le journal mensuel reprend la réponse A2R de l’ancien moteur et les décisions qui la suivent
+ok 1 - Monde : le journal mensuel reprend la réponse A2R de l’ancien moteur et les décisions qui la suivent
+  ---
+  duration_ms: 104925.901589
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 104932.112687
+CD_CPU_PROFILE suite=tests/reprise-journal-dettes-a2r.cjs user_s=120.24 system_s=4.27 wall_s=105.51 cpu_pct=118% max_rss_kb=3057824
+PASS tests/reprise-journal-dettes-a2r.cjs (105 s)
+::endgroup::
+::group::tests/sauvegarde-compressee-monde.cjs
+{"etatMio":21.24,"exportMio":2.49,"exportMs":2825,"importMs":7455}
+TAP version 13
+# Subtest: Monde : export compressé v4 -> import identique, ancien format relu, fichier retouché refusé
+ok 1 - Monde : export compressé v4 -> import identique, ancien format relu, fichier retouché refusé
+  ---
+  duration_ms: 37570.231652
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 37575.577293
+CD_CPU_PROFILE suite=tests/sauvegarde-compressee-monde.cjs user_s=41.52 system_s=3.39 wall_s=38.07 cpu_pct=117% max_rss_kb=2142308
+PASS tests/sauvegarde-compressee-monde.cjs (39 s)
+::endgroup::
+::group::tests/jeu-base-sans-nom-reel.cjs
+jeu-base-sans-nom-reel PASS : 1161 fichiers, aucune chaîne portant un nom réel
+CD_CPU_PROFILE suite=tests/jeu-base-sans-nom-reel.cjs user_s=7.40 system_s=0.19 wall_s=7.34 cpu_pct=103% max_rss_kb=184304
+PASS tests/jeu-base-sans-nom-reel.cjs (7 s)
+::endgroup::
+::group::tests/godot-regle-courrier.cjs
+TAP version 13
+# Subtest: Règle du courrier : lire et trancher avant le lendemain
+ok 1 - Règle du courrier : lire et trancher avant le lendemain
+  ---
+  duration_ms: 51429.651146
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 51435.661558
+CD_CPU_PROFILE suite=tests/godot-regle-courrier.cjs user_s=58.04 system_s=2.98 wall_s=51.46 cpu_pct=118% max_rss_kb=1691448
+PASS tests/godot-regle-courrier.cjs (51 s)
+::endgroup::
+::group::tests/godot-preferences.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Préférences : 263 contrôles ; 0 échec(s)
+
+Preuves préférences : /tmp/tmp.lUMJzlrIx9/suite.Bu1wY7/cd-preferences-wX3Dfe
+Lectures concurrentes : {"samples":305874,"missing":0,"invalid":0,"readErrors":0}
+CD_CPU_PROFILE suite=tests/godot-preferences.cjs user_s=121.83 system_s=11.23 wall_s=111.11 cpu_pct=119% max_rss_kb=1996844
+PASS tests/godot-preferences.cjs (112 s)
+::endgroup::
+::group::tests/godot-courrier-club.cjs
+TAP version 13
+# Subtest: Courrier du club : réponse en un clic, écran concerné ouvert, arrêts informatifs sur l’écran utile
+ok 1 - Courrier du club : réponse en un clic, écran concerné ouvert, arrêts informatifs sur l’écran utile
+  ---
+  duration_ms: 90330.601
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 90336.791486
+CD_CPU_PROFILE suite=tests/godot-courrier-club.cjs user_s=101.73 system_s=5.11 wall_s=90.36 cpu_pct=118% max_rss_kb=1937300
+PASS tests/godot-courrier-club.cjs (90 s)
+::endgroup::

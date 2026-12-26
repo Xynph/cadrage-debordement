@@ -1,0 +1,9 @@
+== suites (4) (code 1)
+::error file=tests/selection-direct-seul-ete.cjs::Godot : ECHEC (124), durée 900 s, limite 900s
+ECHEC : Jouer lance le match de la sélection
+ECHEC : Match de la sélection joué
+not ok 1 - Feuille de sélection incomplète : « Continuer » mène à la feuille, « Jouer » attend 23 joueurs, dans le vrai jeu Godot
+    ECHEC : Jouer lance le match de la sélection
+    ECHEC : Match de la sélection joué
+  name: 'AssertionError'
+::error file=tests/godot-feuille-selection.cjs::Godot : ECHEC (1), durée 105 s, limite 900s

@@ -1,0 +1,133 @@
+::group::tests/season-recap.cjs
+TAP version 13
+# Subtest: Citation du conseil : le rang n’est cité que s’il est l’objectif manqué
+ok 1 - Citation du conseil : le rang n’est cité que s’il est l’objectif manqué
+  ---
+  duration_ms: 1.194489
+  type: 'test'
+  ...
+# Subtest: Citations cohérentes avec le verdict, la confiance, les finances et le vestiaire (matrice)
+ok 2 - Citations cohérentes avec le verdict, la confiance, les finances et le vestiaire (matrice)
+  ---
+  duration_ms: 109.890675
+  type: 'test'
+  ...
+# Subtest: Citation de la relève : jamais « la relève a pris sa place » avec beaucoup de blessures
+ok 3 - Citation de la relève : jamais « la relève a pris sa place » avec beaucoup de blessures
+  ---
+  duration_ms: 0.824678
+  type: 'test'
+  ...
+# Subtest: Meilleure place : la plus longue période à cette place
+ok 4 - Meilleure place : la plus longue période à cette place
+  ---
+  duration_ms: 0.72974
+  type: 'test'
+  ...
+# Subtest: Récap de la saison passée : saison réussie et saison ratée (deux processus)
+not ok 5 - Récap de la saison passée : saison réussie et saison ratée (deux processus)
+  ---
+  duration_ms: 354690.85136
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/season-recap.cjs:320:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    club 40 :
+    TAP version 13
+    # Subtest: Citation du conseil : le rang n’est cité que s’il est l’objectif manqué
+    ok 1 - Citation du conseil : le rang n’est cité que s’il est l’objectif manqué
+      ---
+      duration_ms: 1.204032
+      type: 'test'
+      ...
+    # Subtest: Citations cohérentes avec le verdict, la confiance, les finances et le vestiaire (matrice)
+    ok 2 - Citations cohérentes avec le verdict, la confiance, les finances et le vestiaire (matrice)
+      ---
+      duration_ms: 140.625655
+      type: 'test'
+      ...
+    # Subtest: Citation de la relève : jamais « la relève a pris sa place » avec beaucoup de blessures
+    ok 3 - Citation de la relève : jamais « la relève a pris sa place » avec beaucoup de blessures
+      ---
+      duration_ms: 1.157311
+      type: 'test'
+      ...
+    # Subtest: Meilleure place : la plus longue période à cette place
+    ok 4 - Meilleure place : la plus longue période à cette place
+      ---
+      duration_ms: 3.207747
+      type: 'test'
+      ...
+    # Subtest: Récap de la saison · club 40 (reussie)
+    not ok 5 - Récap de la saison · club 40 (reussie)
+      ---
+      duration_ms: 242598.607089
+      type: 'test'
+      location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/season-recap.cjs:315:3'
+      failureType: 'testCodeFailure'
+      error: 'saison réussie : semi'
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: true
+      actual: false
+      operator: '=='
+      stack: |-
+        coherence (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/season-recap.cjs:100:37)
+        scenario (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/season-recap.cjs:220:5)
+        TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/season-recap.cjs:316:15)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+        Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+        Test.postRun (node:internal/test_runner/test:1173:19)
+        Test.run (node:internal/test_runner/test:1101:12)
+        async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+      ...
+    # Subtest: Soirée de fin de saison : le club hors des phases finales est « NON QUALIFIÉ », jamais « ÉLIMINÉ »
+    ok 6 - Soirée de fin de saison : le club hors des phases finales est « NON QUALIFIÉ », jamais « ÉLIMINÉ »
+      ---
+      duration_ms: 0.399513
+      type: 'test'
+      ...
+    1..6
+    # tests 6
+    # suites 0
+    # pass 5
+    # fail 1
+    # cancelled 0
+    # skipped 0
+    # todo 0
+    # duration_ms 242754.201905
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/season-recap.cjs:331:14)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: Soirée de fin de saison : le club hors des phases finales est « NON QUALIFIÉ », jamais « ÉLIMINÉ »
+ok 6 - Soirée de fin de saison : le club hors des phases finales est « NON QUALIFIÉ », jamais « ÉLIMINÉ »
+  ---
+  duration_ms: 0.610436
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 5
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 354808.084185
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/season-recap.cjs user_s=663.42 system_s=13.47 wall_s=355.36 cpu_pct=190% max_rss_kb=3926060
+::error file=tests/season-recap.cjs::Godot : ECHEC (1), durée 355 s, limite 954s
+::endgroup::

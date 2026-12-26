@@ -1,0 +1,1511 @@
+[... tronqué : 177121 octets, fin conservée ...]
+" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# FAIL: vrais 1366x768 Composition : l'ombre du lecteur reste dans le menu (162.7 sur 161.7)
+# FAIL: vrais 1366x768 Composition : le lecteur ne couvre pas le filet du pied (636.9 / 635.9)
+# FAIL: vrais 1366x768 Composition : « Division d’accession anglaise » entière sur deux lignes au plus (3)
+# FAIL: vrais 1366x768 Composition : la division se détache du liseré (97.4 / 98.3)
+# FAIL: vrais 1366x768 Classements : l'ombre du lecteur reste dans le menu (162.7 sur 161.7)
+# FAIL: vrais 1366x768 Classements : le lecteur ne couvre pas le filet du pied (636.9 / 635.9)
+# FAIL: vrais 1366x768 Classements : « Division d’accession anglaise » entière sur deux lignes au plus (3)
+# FAIL: vrais 1366x768 Classements : la division se détache du liseré (97.4 / 98.3)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# FAIL: vrais 1366x768 Sélections : l'ombre du lecteur reste dans le menu (162.7 sur 161.7)
+# FAIL: vrais 1366x768 Sélections : le lecteur ne couvre pas le filet du pied (636.9 / 635.9)
+# FAIL: vrais 1366x768 Sélections : « Division d’accession anglaise » entière sur deux lignes au plus (3)
+# FAIL: vrais 1366x768 Sélections : la division se détache du liseré (97.4 / 98.3)
+# ERROR: Error calling deferred method: 'GDScript::place': Cannot convert argument 1 from Object to Object.
+#    at: _call_function (core/object/message_queue.cpp:220)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# FAIL: longs 1280x720 Bureau : la date et le prochain match ne se touchent pas (14.7 / 14.7)
+# FAIL: longs 1280x720 Bureau : le bloc date se détache de la recherche (5.4 px)
+# FAIL: longs 1280x720 Bureau : LecteurMusique › LecteurMusique dans le menu ([P: (5.862464, 531.3347), S: (152.4241, 61.75128)] dans [P: (0.0, 0.0), S: (151.447, 719.129)])
+# FAIL: longs 1280x720 Bureau : l'ombre du lecteur reste dans le menu (162.2 sur 151.4)
+# FAIL: longs 1280x720 Bureau : le lecteur ne couvre pas le filet du pied (597.0 / 596.0)
+# ERROR: Error calling deferred method: 'GDScript::place': Cannot convert argument 1 from Object to Object.
+#    at: _call_function (core/object/message_queue.cpp:220)
+# FAIL: longs 1280x720 Effectif : la date et le prochain match ne se touchent pas (14.7 / 14.7)
+# FAIL: longs 1280x720 Effectif : le bloc date se détache de la recherche (5.4 px)
+# FAIL: longs 1280x720 Effectif : LecteurMusique › LecteurMusique dans le menu ([P: (5.862464, 531.3347), S: (152.4241, 61.75128)] dans [P: (0.0, 0.0), S: (151.447, 719.129)])
+# FAIL: longs 1280x720 Effectif : l'ombre du lecteur reste dans le menu (162.2 sur 151.4)
+# FAIL: longs 1280x720 Effectif : le lecteur ne couvre pas le filet du pied (597.0 / 596.0)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# FAIL: longs 1280x720 Composition : la date et le prochain match ne se touchent pas (14.7 / 14.7)
+# FAIL: longs 1280x720 Composition : le bloc date se détache de la recherche (5.4 px)
+# FAIL: longs 1280x720 Composition : LecteurMusique › LecteurMusique dans le menu ([P: (5.862464, 531.3347), S: (152.4241, 61.75128)] dans [P: (0.0, 0.0), S: (151.447, 719.129)])
+# FAIL: longs 1280x720 Composition : l'ombre du lecteur reste dans le menu (162.2 sur 151.4)
+# FAIL: longs 1280x720 Composition : le lecteur ne couvre pas le filet du pied (597.0 / 596.0)
+# FAIL: longs 1280x720 Classements : la date et le prochain match ne se touchent pas (14.7 / 14.7)
+# FAIL: longs 1280x720 Classements : le bloc date se détache de la recherche (5.4 px)
+# FAIL: longs 1280x720 Classements : LecteurMusique › LecteurMusique dans le menu ([P: (5.862464, 531.3347), S: (152.4241, 61.75128)] dans [P: (0.0, 0.0), S: (151.447, 719.129)])
+# FAIL: longs 1280x720 Classements : l'ombre du lecteur reste dans le menu (162.2 sur 151.4)
+# FAIL: longs 1280x720 Classements : le lecteur ne couvre pas le filet du pied (597.0 / 596.0)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# FAIL: longs 1280x720 Sélections : la date et le prochain match ne se touchent pas (14.7 / 14.7)
+# FAIL: longs 1280x720 Sélections : le bloc date se détache de la recherche (5.4 px)
+# FAIL: longs 1280x720 Sélections : LecteurMusique › LecteurMusique dans le menu ([P: (5.862464, 531.3347), S: (152.4241, 61.75128)] dans [P: (0.0, 0.0), S: (151.447, 719.129)])
+# FAIL: longs 1280x720 Sélections : l'ombre du lecteur reste dans le menu (162.2 sur 151.4)
+# FAIL: longs 1280x720 Sélections : le lecteur ne couvre pas le filet du pied (597.0 / 596.0)
+# FAIL: longs 1366x768 Bureau : l'ombre du lecteur reste dans le menu (162.7 sur 161.7)
+# FAIL: longs 1366x768 Bureau : le lecteur ne couvre pas le filet du pied (636.9 / 635.9)
+# ERROR: Error calling deferred method: 'GDScript::place': Cannot convert argument 1 from Object to Object.
+#    at: _call_function (core/object/message_queue.cpp:220)
+# FAIL: longs 1366x768 Effectif : l'ombre du lecteur reste dans le menu (162.7 sur 161.7)
+# FAIL: longs 1366x768 Effectif : le lecteur ne couvre pas le filet du pied (636.9 / 635.9)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_calla
+# ble.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# FAIL: longs 1366x768 Composition : l'ombre du lecteur reste dans le menu (162.7 sur 161.7)
+# FAIL: longs 1366x768 Composition : le lecteur ne couvre pas le filet du pied (636.9 / 635.9)
+# FAIL: longs 1366x768 Classements : l'ombre du lecteur reste dans le menu (162.7 sur 161.7)
+# FAIL: longs 1366x768 Classements : le lecteur ne couvre pas le filet du pied (636.9 / 635.9)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# FAIL: longs 1366x768 Sélections : l'ombre du lecteur reste dans le menu (162.7 sur 161.7)
+# FAIL: longs 1366x768 Sélections : le lecteur ne couvre pas le filet du pied (636.9 / 635.9)
+# ERROR: Error calling deferred method: 'GDScript::place': Cannot convert argument 1 from Object to Object.
+#    at: _call_function (core/object/message_queue.cpp:220)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript
+# /gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+#    at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+# Subtest: Coque : barre du haut et menu de gauche propres dès 1280×720
+not ok 1 - Coque : barre du haut et menu de gauche propres dès 1280×720
+  ---
+  duration_ms: 216837.801596
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-coque-1280.cjs:24:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    ndex 1 was freed. Passed "null" instead.
+       at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+    ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+       at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+    ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+       at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+    ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+       at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+    ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+       at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+    ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+       at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+    ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+       at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+    ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+       at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+    ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+       at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+    ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+       at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+    ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+       at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+    ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+       at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+    ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+       at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+    ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+       at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+    ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+       at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+    ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+       at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+    ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+       at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+    ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+       at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+    ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+       at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+    ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+       at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+    ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+       at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+    ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+       at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+    ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+       at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+    ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+       at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+    ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+       at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+    ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+       at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+    ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+       at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+    ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+       at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+    ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+       at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+    ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+       at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+    ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+       at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+    ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+       at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+    ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+       at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+    ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+       at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+    ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+       at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+    ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+       at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+    ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+       at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+    ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+       at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+    ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+       at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+    ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+       at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+    ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+       at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+    ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+       at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+    ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+       at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+    ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+       at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+    ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+       at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+    ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
+       at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-coque-1280.cjs:35:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 217510.381483

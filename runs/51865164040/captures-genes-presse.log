@@ -1,0 +1,18 @@
+Promesses publiques Godot · 115 contrôles réussis
+ERROR: Parameter "synth" is null.
+TAP version 13
+# Subtest: Promesses publiques dans le jeu
+ok 1 - Promesses publiques dans le jeu
+  ---
+  duration_ms: 255823.695502
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 255831.517584

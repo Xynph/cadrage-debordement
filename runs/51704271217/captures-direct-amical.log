@@ -1,0 +1,55 @@
+AMICAL EN DIRECT : 1626 contrôles ; 1 échec(s)
+ERROR: Parameter "synth" is null.
+FAIL: Commande acceptée · pause
+TAP version 13
+# Subtest: Jouer un amical : avant-match, Moi ou Gabi, direct, après-match, Bureau (carrière Monde)
+not ok 1 - Jouer un amical : avant-match, Moi ou Gabi, direct, après-match, Bureau (carrière Monde)
+  ---
+  duration_ms: 312591.717023
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-amicaux-direct.cjs:11:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    OpenGL API 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 20.1.2, 256 bits)
+    
+    SDK_CALENDAR_COMMAND reprise_decide { "decision": "amicaux", "option": "staff" }
+    SDK_CALENDAR_COMMAND reprise_decide { "decision": "stage", "option": "staff" }
+    AMICAL EN DIRECT : 1626 contrôles ; 1 échec(s)
+    libspeechd.so.2: cannot open shared object file: No such file or directory
+    WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+         at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+    ERROR: Parameter "synth" is null.
+       at: get_voices (platform/linuxbsd/tts_linux.cpp:197)
+       GDScript backtrace (most recent call first):
+           [0] setup (res://guide/guide_speech.gd:135)
+           [1] setup (res://guide/coach_guide.gd:76)
+           [2] ready (res://main_demarrage.gd:90)
+           [3] _ready (res://main.gd:158)
+           [4] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-amicaux-direct.gd:243)
+    FAIL: Commande acceptée · pause
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-amicaux-direct.cjs:27:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 312597.126438

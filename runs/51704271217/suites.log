@@ -1,0 +1,207 @@
+::group::tests/godot-match-entracte-da.cjs
+TAP version 13
+# Subtest: Entracte (DA) : maquette, liens actifs sans fenêtre, un seul aplat doré, panneau d’arrêt, clavier
+ok 1 - Entracte (DA) : maquette, liens actifs sans fenêtre, un seul aplat doré, panneau d’arrêt, clavier
+  ---
+  duration_ms: 11736.971327
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 11742.690596
+CD_CPU_PROFILE suite=tests/godot-match-entracte-da.cjs user_s=8.58 system_s=0.54 wall_s=11.80 cpu_pct=77% max_rss_kb=603720
+PASS tests/godot-match-entracte-da.cjs (12 s)
+::endgroup::
+::group::tests/godot-match-texte-image.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_TEXTE_IMAGE 70 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-match-texte-image.cjs user_s=6.62 system_s=0.53 wall_s=7.19 cpu_pct=99% max_rss_kb=629980
+PASS tests/godot-match-texte-image.cjs (7 s)
+::endgroup::
+::group::tests/godot-banque-images.cjs
+Banque d’images (Godot) : {"controles":681,"failures":[]}
+TAP version 13
+# Subtest: Banque d’images : choix et écrans branchés
+ok 1 - Banque d’images : choix et écrans branchés
+  ---
+  duration_ms: 10729.023624
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 10734.819118
+CD_CPU_PROFILE suite=tests/godot-banque-images.cjs user_s=9.75 system_s=0.97 wall_s=10.76 cpu_pct=99% max_rss_kb=1701888
+PASS tests/godot-banque-images.cjs (11 s)
+::endgroup::
+::group::tests/godot-match-2d-seul.cjs
+MATCH_2D minute 50, score [7.0, 13.0]
+MATCH_2D fin : 74 contrôles, 0 échec(s)
+ERROR: Parameter "synth" is null.
+CD_CPU_PROFILE suite=tests/godot-match-2d-seul.cjs user_s=428.76 system_s=24.92 wall_s=208.13 cpu_pct=217% max_rss_kb=2790744
+PASS tests/godot-match-2d-seul.cjs (208 s)
+::endgroup::
+::group::tests/godot-match-annonces-synchro.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_SYNCHRO_PARCOURS minutes=41 essais_attendus=5 points_attendus=2 pauses=2 mi_temps=true arrets=1 duree=29
+MATCH_SYNCHRO 1025 controles, 0 echec
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_SYNCHRO_MI_TEMPS minutes=42 arret=true office=true duree=29
+MATCH_SYNCHRO 799 controles, 0 echec
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_SYNCHRO_MI_TEMPS minutes=42 arret=true office=true duree=30
+MATCH_SYNCHRO 800 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-match-annonces-synchro.cjs user_s=293.81 system_s=30.88 wall_s=256.42 cpu_pct=126% max_rss_kb=2793540
+PASS tests/godot-match-annonces-synchro.cjs (256 s)
+::endgroup::
+::group::tests/godot-match-fil-apres-temps-fort.cjs
+Vrai match : 6′ (setpiece-win, carry, try, transformation) · 11′ (penalty, card, goal) · 19′ (carry, carry, try, transformation) · 25′ (carry, hand-fault)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_FIL_SEQUENCE {"attendu":20,"borne_suite":21.0,"borne_tf":21.0,"fil":20,"fin":20,"joue_i":20,"lignes":[7,8,9,10,12,14,16,18,19,20],"prochain":-1,"tf":"6′"}
+MATCH_FIL_SEQUENCE {"attendu":33,"borne_suite":34.0,"borne_tf":32.0,"fil":33,"fin":31,"joue_i":31,"lignes":[21,22,23,25,28,29,30,31,32,33],"prochain":-1,"tf":"11′"}
+MATCH_FIL_SEQUENCE {"attendu":51,"borne_suite":52.0,"borne_tf":52.0,"fil":51,"fin":51,"joue_i":51,"lignes":[39,40,42,44,46,47,48,49,50,51],"prochain":-1,"tf":"19′"}
+MATCH_FIL_SEQUENCE {"attendu":68,"borne_suite":74.0,"borne_tf":69.0,"fil":68,"fin":68,"joue_i":68,"lignes":[60,63,64,65,66,67,68],"prochain":69,"tf":"25′"}
+MATCH_FIL_TEMPS_FORT_SEQUENCES 4
+MATCH_FIL_TEMPS_FORT 7 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-match-fil-apres-temps-fort.cjs user_s=190.57 system_s=18.43 wall_s=206.91 cpu_pct=101% max_rss_kb=3361340
+PASS tests/godot-match-fil-apres-temps-fort.cjs (207 s)
+::endgroup::
+::group::tests/godot-match-direct-da.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_DIRECT_DA 240 controles, 0 echec
+WARNING: 3 RIDs of type "CanvasItem" were leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+WARNING: 47 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 4 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 20 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 1 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+CD_CPU_PROFILE suite=tests/godot-match-direct-da.cjs user_s=174.31 system_s=18.54 wall_s=151.52 cpu_pct=127% max_rss_kb=2805880
+PASS tests/godot-match-direct-da.cjs (152 s)
+::endgroup::
+::group::tests/godot-banc-2d.cjs
+TAP version 13
+# Subtest: Banc 2D : pastilles, fraîcheur, estompé, au poste du sortant, sans Confirmer
+ok 1 - Banc 2D : pastilles, fraîcheur, estompé, au poste du sortant, sans Confirmer
+  ---
+  duration_ms: 7820.840305
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 7826.450601
+CD_CPU_PROFILE suite=tests/godot-banc-2d.cjs user_s=6.55 system_s=0.49 wall_s=7.85 cpu_pct=89% max_rss_kb=601196
+PASS tests/godot-banc-2d.cjs (8 s)
+::endgroup::
+::group::tests/godot-amicaux-direct.cjs
+AMICAL EN DIRECT : 4376 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Jouer un amical : avant-match, Moi ou Gabi, direct, après-match, Bureau (carrière Monde)
+ok 1 - Jouer un amical : avant-match, Moi ou Gabi, direct, après-match, Bureau (carrière Monde)
+  ---
+  duration_ms: 122465.492847
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 122471.478457
+CD_CPU_PROFILE suite=tests/godot-amicaux-direct.cjs user_s=145.77 system_s=11.15 wall_s=122.50 cpu_pct=128% max_rss_kb=1873052
+PASS tests/godot-amicaux-direct.cjs (122 s)
+::endgroup::
+::group::tests/godot-selection-direct.cjs
+Parcours : moi · JPN · 2026-09-12
+SELECTION EN DIRECT (moi) : 657 contrôles ; 0 échec(s)
+Parcours : staff · JPN · 2026-09-12
+SELECTION EN DIRECT (staff) : 376 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Match de la sélection joué avec les écrans du club : feuille, avant-match, direct, après-match, Réception ; le staff s’en charge
+ok 1 - Match de la sélection joué avec les écrans du club : feuille, avant-match, direct, après-match, Réception ; le staff s’en charge
+  ---
+  duration_ms: 183005.164551
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 183021.882659
+CD_CPU_PROFILE suite=tests/godot-selection-direct.cjs user_s=201.34 system_s=17.44 wall_s=183.58 cpu_pct=119% max_rss_kb=2813744
+PASS tests/godot-selection-direct.cjs (184 s)
+::endgroup::
+::group::tests/godot-planche-direct-2d.cjs
+PLANCHE_DIRECT_2D (2560, 1440) : classement 14 lignes, multiplex 6 matchs
+PLANCHE_DIRECT_2D (1920, 1080) : classement 14 lignes, multiplex 6 matchs
+PLANCHE_DIRECT_2D (1280, 720) : classement 14 lignes, multiplex 6 matchs
+PLANCHE_DIRECT_2D (2560, 1440) : classement 14 lignes, multiplex 6 matchs
+PLANCHE_DIRECT_2D (1280, 720) : classement 14 lignes, multiplex 6 matchs
+PLANCHE_DIRECT_2D (1920, 1080) : classement 14 lignes, multiplex 6 matchs
+PLANCHE_DIRECT_2D (1280, 720) : classement 14 lignes, multiplex 6 matchs
+PLANCHE_DIRECT_2D 105 controles, 0 echec
+CD_CPU_PROFILE suite=tests/godot-planche-direct-2d.cjs user_s=404.94 system_s=21.09 wall_s=194.89 cpu_pct=218% max_rss_kb=2778116
+PASS tests/godot-planche-direct-2d.cjs (195 s)
+::endgroup::
+::group::tests/godot-plancher-tous-ecrans-720.cjs
+PLANCHER-TOUS-MESURES 720 {"calendrier-mois":{"nombre points de suspension | Pastille_match/Label[1]":2,"points de suspension | Pastille_match/Label[1]":31},"club-history":{"se touchent | ClubHistoryStep_#-#_#/Label[3] | StepRank":1},"compo-finisseurs":{"nombre points de suspension | FinisseursLigne#_#/Label[1]":8,"nombre points de suspension | FinisseursTerrain#/Panel/Label[2]":2,"points de suspension | FinisseursLigne#_#/Label[1]":16,"points de suspension | FinisseursTerrain#/Panel/Label[2]":10},"fiche-club":{"nombre points de suspension | ClubSheetPalmaresDetail":1,"points de suspension | ClubSheetPalmaresDetail":401},"formation":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-0":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-1":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-2":{"nombre points de suspension | AcademyPathwayPane/Panel/Label[3]":5,"points de suspension | AcademyPathwayPane/Panel/Label[3]":38,"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-3":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-pros":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-tous":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"noms-longs-effectif-condition":{"se touchent | Code | RosterEnVente":5},"noms-longs-effectif-developpement":{"se touchent | Code | RosterEnVente":5},"noms-longs-effectif-ensemble":{"se touchent | Code | RosterEnVente":5},"plus-comparateur":{"champ ou menu coupé | ComparateurJoueur#":136},"plus-comparateur-axe":{"champ ou menu coupé | ComparateurJoueur#":136},"recrutement-base-releve":{"nombre points de suspension | MarketObservationPastille/Label[1]":1,"points de suspension | MarketObservationPastille/Label[1]":38},"reglages":{"champ ou menu coupé | PreferencesAutosave_mois":2,"champ ou menu coupé | PreferencesAutosave_semaine":19}}
+PLANCHER-TOUS : 152 vues à 1280 × 720, 0 textes sous 12 px réels, 0 défauts de mise en page nouveaux
+PLANCHER-TOUS : 613 contrôles ; 0 échec(s)
+ERROR: 9 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+TAP version 13
+# Subtest: Plancher de 12 px réels et mise en page, tous les onglets, 720p
+ok 1 - Plancher de 12 px réels et mise en page, tous les onglets, 720p
+  ---
+  duration_ms: 121802.22043
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 121806.376068
+CD_CPU_PROFILE suite=tests/godot-plancher-tous-ecrans-720.cjs user_s=106.77 system_s=2.78 wall_s=121.83 cpu_pct=89% max_rss_kb=1215592
+PASS tests/godot-plancher-tous-ecrans-720.cjs (122 s)
+::endgroup::

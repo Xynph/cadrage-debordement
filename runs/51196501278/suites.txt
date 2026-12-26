@@ -1,0 +1,8 @@
+tests/selectionneur-seul-arrets.cjs
+tests/selectionneur-seul-jamais-fige.cjs
+tests/continuer-attente-selection.cjs
+tests/continuer-arrets-saison.cjs
+tests/continuer-courrier.cjs
+tests/continuer-rythmes.cjs
+tests/godot-continuer.cjs
+tests/godot-menu-selection.cjs

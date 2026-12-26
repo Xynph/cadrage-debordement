@@ -1,0 +1,229 @@
+::group::tests/godot-marche-besoins.cjs
+Marché par besoin de poste (Godot 1280) : 1352 contrôles
+TAP version 13
+# Subtest: Marché entre clubs par besoin de poste · 1280
+ok 1 - Marché entre clubs par besoin de poste · 1280
+  ---
+  duration_ms: 95977.46594
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 95984.930895
+CD_CPU_PROFILE suite=tests/godot-marche-besoins.cjs user_s=108.99 system_s=3.63 wall_s=96.01 cpu_pct=117% max_rss_kb=1694816
+PASS tests/godot-marche-besoins.cjs (96 s)
+::endgroup::
+::group::tests/godot-plancher-tous-ecrans-720.cjs
+PLANCHER-TOUS-MESURES 720 {"calendrier-mois":{"nombre points de suspension | Pastille_match/Label[1]":2,"points de suspension | Pastille_match/Label[1]":31},"club-history":{"se touchent | ClubHistoryStep_#-#_#/Label[3] | StepRank":1},"compo-finisseurs":{"nombre points de suspension | FinisseursLigne#_#/Label[1]":8,"nombre points de suspension | FinisseursTerrain#/Panel/Label[2]":2,"points de suspension | FinisseursLigne#_#/Label[1]":16,"points de suspension | FinisseursTerrain#/Panel/Label[2]":10},"fiche-club":{"nombre points de suspension | ClubSheetPalmaresDetail":1,"points de suspension | ClubSheetPalmaresDetail":401},"formation":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-0":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-1":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-2":{"nombre points de suspension | AcademyPathwayPane/Panel/Label[3]":5,"points de suspension | AcademyPathwayPane/Panel/Label[3]":38,"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-3":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-pros":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-tous":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"noms-longs-effectif-condition":{"se touchent | Code | RosterEnVente":5},"noms-longs-effectif-developpement":{"se touchent | Code | RosterEnVente":5},"noms-longs-effectif-ensemble":{"se touchent | Code | RosterEnVente":5},"plus-comparateur":{"champ ou menu coupé | ComparateurJoueur#":136},"plus-comparateur-axe":{"champ ou menu coupé | ComparateurJoueur#":136},"recrutement-base-releve":{"nombre points de suspension | MarketObservationPastille/Label[1]":1,"points de suspension | MarketObservationPastille/Label[1]":38},"reglages":{"champ ou menu coupé | PreferencesAutosave_mois":2,"champ ou menu coupé | PreferencesAutosave_semaine":19}}
+PLANCHER-TOUS : 152 vues à 1280 × 720, 0 textes sous 12 px réels, 0 défauts de mise en page nouveaux
+PLANCHER-TOUS : 613 contrôles ; 0 échec(s)
+ERROR: 9 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+TAP version 13
+# Subtest: Plancher de 12 px réels et mise en page, tous les onglets, 720p
+ok 1 - Plancher de 12 px réels et mise en page, tous les onglets, 720p
+  ---
+  duration_ms: 153548.34544
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 153554.915023
+CD_CPU_PROFILE suite=tests/godot-plancher-tous-ecrans-720.cjs user_s=143.24 system_s=3.31 wall_s=153.58 cpu_pct=95% max_rss_kb=1213552
+PASS tests/godot-plancher-tous-ecrans-720.cjs (154 s)
+::endgroup::
+::group::tests/godot-calendrier-deux-vues.cjs
+CALENDRIER DEUX VUES : 118 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Calendrier : deux vues (liste, mois), jour cliqué, boutons de ligne, 1280, 1920 et 2560 (carrière Monde)
+ok 1 - Calendrier : deux vues (liste, mois), jour cliqué, boutons de ligne, 1280, 1920 et 2560 (carrière Monde)
+  ---
+  duration_ms: 76221.435218
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 76228.877246
+CD_CPU_PROFILE suite=tests/godot-calendrier-deux-vues.cjs user_s=87.26 system_s=4.66 wall_s=76.26 cpu_pct=120% max_rss_kb=1944452
+PASS tests/godot-calendrier-deux-vues.cjs (76 s)
+::endgroup::
+::group::tests/godot-club-devenus.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+CLUB DEVENUS {"captures":0,"checks":2264,"failures":[]}
+CLUB DEVENUS : 2264 contrôles, 0 échec(s)
+Preuves devenus : /tmp/tmp.Ieu1Bkt2db/suite.7gkF52/rl27-devui-club-devenus-rS6nMd
+TAP version 13
+# Subtest: Club › Histoire › Anciens et recrues : saisons, arrivés et partis, début de carrière, trois résolutions
+ok 1 - Club › Histoire › Anciens et recrues : saisons, arrivés et partis, début de carrière, trois résolutions
+  ---
+  duration_ms: 298608.288124
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 298618.561684
+CD_CPU_PROFILE suite=tests/godot-club-devenus.cjs user_s=341.06 system_s=16.08 wall_s=298.91 cpu_pct=119% max_rss_kb=3245096
+PASS tests/godot-club-devenus.cjs (299 s)
+::endgroup::
+::group::tests/godot-fiches-limites.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-18" }
+FICHES LIMITES : 104 contrôles, 0 échec(s)
+TAP version 13
+# Subtest: Fiches Monde : prêt, import, comparaison, terrain neutre, courrier et frise
+ok 1 - Fiches Monde : prêt, import, comparaison, terrain neutre, courrier et frise
+  ---
+  duration_ms: 135973.144158
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 135980.492713
+CD_CPU_PROFILE suite=tests/godot-fiches-limites.cjs user_s=166.11 system_s=9.31 wall_s=136.01 cpu_pct=128% max_rss_kb=1888724
+PASS tests/godot-fiches-limites.cjs (136 s)
+::endgroup::
+::group::tests/godot-plancher-tous-ecrans-1080.cjs
+PLANCHER-TOUS-MESURES 1080 {"compo-finisseurs":{"nombre points de suspension | FinisseursLigne#_#/Label[1]":8,"points de suspension | FinisseursLigne#_#/Label[1]":13},"effectif-condition":{"champ ou menu coupé | RosterSearch":3},"effectif-developpement":{"champ ou menu coupé | RosterSearch":3},"effectif-ensemble":{"champ ou menu coupé | RosterSearch":3},"effectif-fin-contrat":{"champ ou menu coupé | RosterSearch":3},"effectif-prets":{"champ ou menu coupé | RosterSearch":3},"effectif-tous":{"champ ou menu coupé | RosterSearch":3},"fiche-joueur-c-0":{"se touchent | FullPlayerNumber | PlayerOtherRoles":9},"formation":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":1},"formation-onglet-0":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":1},"formation-onglet-1":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":1},"formation-onglet-2":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":1},"formation-onglet-3":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":1},"formation-pros":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":1},"formation-tous":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":1},"noms-longs-effectif-condition":{"champ ou menu coupé | RosterSearch":3},"noms-longs-effectif-developpement":{"champ ou menu coupé | RosterSearch":3},"noms-longs-effectif-ensemble":{"champ ou menu coupé | RosterSearch":3},"plus-comparateur":{"champ ou menu coupé | ComparateurJoueur#":113},"plus-comparateur-axe":{"champ ou menu coupé | ComparateurJoueur#":113},"plus-effectif-colonnes":{"champ ou menu coupé | RosterSearch":3},"plus-effectif-equilibre":{"champ ou menu coupé | RosterSearch":3},"reglages":{"champ ou menu coupé | PreferencesAutosave_semaine":17},"selections-availability":{"nombre points de suspension | DispoMatch_#/VBoxContainer/Label[2]":4,"points de suspension | DispoMatch_#/VBoxContainer/Label[2]":21}}
+PLANCHER-TOUS : 151 vues à 1920 × 1080, 0 textes sous 12 px réels, 0 défauts de mise en page nouveaux
+PLANCHER-TOUS : 609 contrôles ; 0 échec(s)
+ERROR: 14 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+TAP version 13
+# Subtest: Plancher de 12 px réels et mise en page, tous les onglets, 1080p
+ok 1 - Plancher de 12 px réels et mise en page, tous les onglets, 1080p
+  ---
+  duration_ms: 156031.959029
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 156039.424857
+CD_CPU_PROFILE suite=tests/godot-plancher-tous-ecrans-1080.cjs user_s=145.96 system_s=3.29 wall_s=156.07 cpu_pct=95% max_rss_kb=1274056
+PASS tests/godot-plancher-tous-ecrans-1080.cjs (156 s)
+::endgroup::
+::group::tests/godot-plancher-12px.cjs
+PLANCHER 12 PX : 20 écrans × 3 tailles, 0 textes sous 12 px réels
+PLANCHER 12 PX : 165 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Plancher de 12 px réels sur les écrans principaux
+ok 1 - Plancher de 12 px réels sur les écrans principaux
+  ---
+  duration_ms: 61728.633226
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 61736.142417
+CD_CPU_PROFILE suite=tests/godot-plancher-12px.cjs user_s=63.94 system_s=2.85 wall_s=61.77 cpu_pct=108% max_rss_kb=1305152
+PASS tests/godot-plancher-12px.cjs (62 s)
+::endgroup::
+::group::tests/godot-accueil-da.cjs
+TAP version 13
+# Subtest: Accueil DA : première fois, reprise, sous-pages sans fenêtre, un seul or
+ok 1 - Accueil DA : première fois, reprise, sous-pages sans fenêtre, un seul or
+  ---
+  duration_ms: 56496.073662
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 56502.802797
+CD_CPU_PROFILE suite=tests/godot-accueil-da.cjs user_s=62.68 system_s=3.05 wall_s=56.53 cpu_pct=116% max_rss_kb=1524716
+PASS tests/godot-accueil-da.cjs (56 s)
+::endgroup::
+::group::tests/godot-composition.cjs
+COMPOSITION : 246 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Composition : variante 1, candidats dessous, première ligne, sans fenêtre (carrière Monde)
+ok 1 - Composition : variante 1, candidats dessous, première ligne, sans fenêtre (carrière Monde)
+  ---
+  duration_ms: 73481.111512
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 73488.623286
+CD_CPU_PROFILE suite=tests/godot-composition.cjs user_s=80.44 system_s=4.01 wall_s=73.52 cpu_pct=114% max_rss_kb=1658068
+PASS tests/godot-composition.cjs (74 s)
+::endgroup::
+::group::tests/godot-transferts-ecrans.cjs
+Écrans de transfert (Godot) : 364 contrôles
+TAP version 13
+# Subtest: Écrans de transfert : liste, offre au club, réponse du club, fil, retours
+ok 1 - Écrans de transfert : liste, offre au club, réponse du club, fil, retours
+  ---
+  duration_ms: 310716.743448
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 310724.893608
+CD_CPU_PROFILE suite=tests/godot-transferts-ecrans.cjs user_s=346.91 system_s=16.82 wall_s=311.37 cpu_pct=116% max_rss_kb=2428060
+PASS tests/godot-transferts-ecrans.cjs (311 s)
+::endgroup::

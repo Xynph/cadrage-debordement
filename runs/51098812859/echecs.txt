@@ -1,0 +1,11 @@
+== captures groupe du sélectionneur (feuille de match, fenêtre Groupe ; 720p, 1440p, 1080p) (code 1)
+# ERROR: Parameter "synth" is null.
+# ERROR: Parameter "synth" is null.
+# ECHEC : (1280, 720) : ne couvre pas NationalSheetMode_manuel
+# ECHEC : (1920, 1080) : ne couvre pas NationalSheetMode_manuel
+# ERROR: Parameter "synth" is null.
+not ok 3 - Proposition C
+    ECHEC : (1280, 720) : ne couvre pas NationalSheetMode_manuel
+    ECHEC : (1920, 1080) : ne couvre pas NationalSheetMode_manuel
+    ERROR: Parameter "synth" is null.
+  name: 'AssertionError'

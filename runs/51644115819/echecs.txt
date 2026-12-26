@@ -1,0 +1,17 @@
+Suite godot-contract-review EXCLUE, non exécutée (ancien mode de carrière)
+== suites (19) (code 1)
+not ok 1 - Budget de transferts : en-têtes Recrutement et Finances, offre hors budget refusée dans le vrai jeu
+  name: 'AssertionError'
+::error file=tests/godot-budget-transferts.cjs::Godot : ECHEC (1), durée 37 s, limite 1200s
+FAIL: Finances : la marge hebdomadaire est qualifiée
+not ok 1 - Monde : chiffres identiques d’un écran à l’autre, prochaine rencontre partout, calendrier sans texte à largeur nulle
+    FAIL: Finances : la marge hebdomadaire est qualifiée
+  name: 'AssertionError'
+::error file=tests/godot-coherence-chiffres.cjs::Godot : ECHEC (1), durée 25 s, limite 900s
+ERROR: 9 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+== captures mots des finances (Finances, Recrutement, Négociation, conseil ; 1920, 1280) (code 1)
+not ok 1 - Finances, Recrutement, Négociation : un mot = un chiffre dans le vrai jeu
+  name: 'AssertionError'

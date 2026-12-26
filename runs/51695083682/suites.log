@@ -1,0 +1,159 @@
+CD_PREPARATION groupe=direct-2026 wall_s=127
+CD_PREPARATION groupe=direct wall_s=134
+CD_PREPARATION groupe=jour-de-match wall_s=190
+CD_PREPARATION groupe=dossier-adverse wall_s=107
+CD_PREPARATION groupe=deux-matchs wall_s=309
+Carrières partagées du lot : 443 s
+::group::tests/godot-preparation-tabs.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PREPARATION_INITIAL (1280, 720) / (1280.0, 720.0)
+PREPARATION_GEOMETRY {"canvas":"(1280.0, 720.0)","section":"[P: (167.0667, 151.343), S: (1097.285, 491.0448)]","tab":"Dossier","window":"(1280, 720)","workspace":"[P: (167.0667, 42.00503), S: (1097.285, 622.8361)]"}
+PREPARATION_GEOMETRY {"canvas":"(1280.0, 720.0)","section":"[P: (167.0667, 167.4509), S: (1097.285, 474.937)]","tab":"Consignes","window":"(1280, 720)","workspace":"[P: (167.0667, 42.00503), S: (1097.285, 622.8361)]"}
+PREPARATION_GEOMETRY {"canvas":"(1280.0, 720.0)","section":"[P: (167.0667, 42.00503), S: (1097.285, 600.3828)]","tab":"Entrainement","window":"(1280, 720)","workspace":"[P: (167.0667, 42.00503), S: (1097.285, 622.8361)]"}
+PREPARATION_GEOMETRY {"canvas":"(1600.0, 900.0)","section":"[P: (210.2837, 189.6682), S: (1369.664, 612.937)]","tab":"Dossier","window":"(1600, 900)","workspace":"[P: (210.2837, 53.18919), S: (1369.664, 790.6033)]"}
+PREPARATION_GEOMETRY {"canvas":"(1600.0, 900.0)","section":"[P: (210.2837, 209.7745), S: (1369.664, 592.8306)]","tab":"Consignes","window":"(1600, 900)","workspace":"[P: (210.2837, 53.18919), S: (1369.664, 790.6033)]"}
+PREPARATION_GEOMETRY {"canvas":"(1600.0, 900.0)","section":"[P: (210.2837, 53.18919), S: (1369.664, 749.416)]","tab":"Entrainement","window":"(1600, 900)","workspace":"[P: (210.2837, 53.18919), S: (1369.664, 790.6033)]"}
+PREPARATION_GEOMETRY {"canvas":"(1920.0, 1080.0)","section":"[P: (254.2678, 227.9586), S: (1642.145, 734.8743)]","tab":"Dossier","window":"(1920, 1080)","workspace":"[P: (254.2678, 64.32858), S: (1642.145, 957.4307)]"}
+PREPARATION_GEOMETRY {"canvas":"(1920.0, 1080.0)","section":"[P: (254.2678, 252.0649), S: (1642.145, 710.7681)]","tab":"Consignes","window":"(1920, 1080)","workspace":"[P: (254.2678, 64.32858), S: (1642.145, 957.4307)]"}
+PREPARATION_GEOMETRY {"canvas":"(1920.0, 1080.0)","section":"[P: (254.2678, 64.32858), S: (1642.145, 898.5044)]","tab":"Entrainement","window":"(1920, 1080)","workspace":"[P: (254.2678, 64.32858), S: (1642.145, 957.4307)]"}
+Préparation : 243 contrôles ; 0 échec(s)
+
+Preuves Préparation : /tmp/tmp.GVAeEP1Mwn/suite.UB1ZEe/cd-preparation-tabs-OWRXoa
+CD_CPU_PROFILE suite=tests/godot-preparation-tabs.cjs user_s=76.13 system_s=7.39 wall_s=77.44 cpu_pct=107% max_rss_kb=2032436
+PASS tests/godot-preparation-tabs.cjs (77 s)
+::endgroup::
+::group::tests/godot-forme-adverse.cjs
+Forme adverse (Godot) : {"controles":5,"failures":[],"pastilles":["V","D"]} ; attendu (moteur) : VD
+Captures : /tmp/tmp.GVAeEP1Mwn/suite.cuR3u0/rl27-forme-captures-eu58cU
+TAP version 13
+# Subtest: Préparation : forme de l’adversaire en pastilles V/N/D
+ok 1 - Préparation : forme de l’adversaire en pastilles V/N/D
+  ---
+  duration_ms: 18824.070135
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 18829.104304
+CD_CPU_PROFILE suite=tests/godot-forme-adverse.cjs user_s=19.98 system_s=1.90 wall_s=18.85 cpu_pct=116% max_rss_kb=991364
+PASS tests/godot-forme-adverse.cjs (19 s)
+::endgroup::
+::group::tests/godot-avis-staff.cjs
+Avis (moteur) : Ton entraîneur de l’attaque, Aleki Afamasaga, préfère Angus FORBES à Samuel KEEBLE au poste de centre : il voit Angus FORBES plus solide à ce poste.
+Avis (Godot) : {"controles":7,"failures":[],"lignes":["Angus FORBES plutôt que Samuel KEEBLE (centre) · plus solide"]}
+Captures : /tmp/tmp.GVAeEP1Mwn/suite.UkHagd/rl27-avis-captures-GcJig6
+TAP version 13
+# Subtest: Composition : avis du staff affiché sur la feuille
+ok 1 - Composition : avis du staff affiché sur la feuille
+  ---
+  duration_ms: 30890.460225
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 30895.653434
+CD_CPU_PROFILE suite=tests/godot-avis-staff.cjs user_s=33.74 system_s=3.08 wall_s=31.35 cpu_pct=117% max_rss_kb=1355236
+PASS tests/godot-avis-staff.cjs (31 s)
+::endgroup::
+::group::tests/godot-banc-lisible.cjs
+Banc lisible (Godot) : {"controles":513,"failures":[],"rapport":{"marqueurs_vus":["naturel","hors","depanne"],"message":"BLAKELEY entre à la place de FAIRCLOUGH au poste de pilier gauche.","restants_moteur":8,"retours_moteur":0}}
+Captures : /tmp/tmp.GVAeEP1Mwn/suite.378Cjx/rl27-banc-captures-3RsTTp
+TAP version 13
+# Subtest: Banc lisible : pastilles de disponibilité, fraîcheur, au poste, changements restants
+ok 1 - Banc lisible : pastilles de disponibilité, fraîcheur, au poste, changements restants
+  ---
+  duration_ms: 33764.623641
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 33769.73643
+CD_CPU_PROFILE suite=tests/godot-banc-lisible.cjs user_s=36.46 system_s=2.83 wall_s=33.80 cpu_pct=116% max_rss_kb=1519828
+PASS tests/godot-banc-lisible.cjs (34 s)
+::endgroup::
+::group::tests/godot-match-stats-direct.cjs
+MATCH_STATS_DIRECT comparaisons=26 en_avance=3 redessins=7 pastilles=0 attributions=7 minute=37
+MATCH_STATS_DIRECT checks=207 failures=0
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+   at: get_voices (platform/linuxbsd/tts_linux.cpp:197)
+CD_CPU_PROFILE suite=tests/godot-match-stats-direct.cjs user_s=397.41 system_s=16.27 wall_s=160.65 cpu_pct=257% max_rss_kb=2299504
+PASS tests/godot-match-stats-direct.cjs (161 s)
+::endgroup::
+::group::tests/godot-match-pause-barre.cjs
+MATCH_PAUSE_BARRE minute=6 largeurs={ 2560: 1601.0, 1920: 1200.0, 1280: 799.0 }
+MATCH_PAUSE_BARRE checks=140 failures=0
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+   at: get_voices (platform/linuxbsd/tts_linux.cpp:197)
+CD_CPU_PROFILE suite=tests/godot-match-pause-barre.cjs user_s=383.59 system_s=12.70 wall_s=128.24 cpu_pct=309% max_rss_kb=1876112
+PASS tests/godot-match-pause-barre.cjs (128 s)
+::endgroup::
+::group::tests/godot-match-arrets-ecran.cjs
+Vrai match (etendus) : temps fort 46′ avec lineout, setpiece-win, hand-fault, puis 3 minute(s)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_ARRETS_VRAI_MATCH {"2d":3,"3d":1,"liaison":0}
+BANC_APRES_MESURE 1280, 1 changement(s) densite=0.5 rangee=246.0 colonnes=[15.0, 13.0, 104.0, 20.0, 54.0, 20.0]
+BANC_APRES_MESURE 1280, 5 changement(s) densite=0.5 rangee=246.0 colonnes=[15.0, 13.0, 104.0, 20.0, 54.0, 20.0]
+BANC_APRES_MESURE 1280, 5 changement(s), un titulaire usé densite=0.5 rangee=246.0 colonnes=[15.0, 13.0, 104.0, 20.0, 54.0, 20.0]
+BANC_APRES_MESURE 1920, 1 changement(s) densite=0.75 rangee=369.0 colonnes=[23.0, 20.0, 148.0, 21.0, 84.0, 43.0]
+BANC_APRES_MESURE 1920, 5 changement(s) densite=0.75 rangee=369.0 colonnes=[23.0, 20.0, 148.0, 21.0, 84.0, 43.0]
+BANC_APRES_MESURE 1920, 5 changement(s), un titulaire usé densite=0.75 rangee=369.0 colonnes=[23.0, 20.0, 139.0, 21.0, 93.0, 43.0]
+BANC_APRES_MESURE 2560, 1 changement(s) densite=1.0 rangee=494.0 colonnes=[30.0, 26.0, 198.0, 28.0, 115.0, 57.0]
+BANC_APRES_MESURE 2560, 5 changement(s) densite=1.0 rangee=494.0 colonnes=[30.0, 26.0, 197.0, 28.0, 115.0, 58.0]
+BANC_APRES_MESURE 2560, 5 changement(s), un titulaire usé densite=1.0 rangee=494.0 colonnes=[30.0, 26.0, 184.0, 28.0, 128.0, 58.0]
+MATCH_ARRETS_ECRAN 433 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-match-arrets-ecran.cjs user_s=149.77 system_s=12.29 wall_s=151.05 cpu_pct=107% max_rss_kb=2938464
+PASS tests/godot-match-arrets-ecran.cjs (151 s)
+::endgroup::
+::group::tests/godot-meteo-vent.cjs
+Météo (Godot) : {"controles":869,"failures":[],"textes":{"arbitre_sans-annonce":"ARBITRE | Julien Castaing | RUCKS | Pointilleux | MÊLÉE | Équilibré | HORS-JEU | Équilibré | CARTONS | Souple","arbitre_vent":"ARBITRE | Julien Castaing | RUCKS | Pointilleux | MÊLÉE | Équilibré | HORS-JEU | Équilibré | CARTONS | Souple","avant":["MÉTÉO","VENT","▶ HCX","CIEL","GRAND VENT","STADE","College Paddock","Le vent souffle dans le dos de Hawthorn College XV en première période ; il changera de camp à la mi-temps.","Grand vent : le staff prévient que les tirs au but et le jeu au pied long deviennent aléatoires ; prenez les points faciles et jouez la touche.","College Paddock"],"direct":"Grand vent · dans le dos de Hawthorn College XV en 1re période","ecran_match":"CONDITIONS DU MATCH | ANNONCÉES LA VEILLE | MÉTÉO | Vent | · pelouse souple | VENT | 1re période · notre dos\n2e période · dos adverse | « Du vent : tirs au but un peu moins sûrs, jeu au pied plus court. » | ARBITRE | Owen Pritchard-Lloyd | RUCKS | Pointilleux | MÊLÉE | Équilibré | HORS-JEU | Équilibré | CARTONS | Équilibré | Adapter le plan de jeu →","ecran_match_bandeau":"Grand vent","ecran_match_vent":"1re période · notre dos\n2e période · dos adverse","gabi":"LE MOT DE GABI | 3 CLÉS | « Ils sont 9es et prennent 33 points par match. Trois clés pour moi : » | 1 | Ils vont varier le jeu | c’est l’identité de leur club | 2 | Marquer tôt avec le vent | il est dans notre dos en 1re période | 3 | M. Pritchard-Lloyd siffle beaucoup les rucks | on évite de contester chaque ruck | Ouvrir le plan de jeu → | Préparer la causerie →","joueurs":"L’ADVERSAIRE | 9E · 5 PTS | PLAN | PROBABLE | Ils vont varier le jeu | POINT FORT | C’est l’identité de leur club | 13 | centre · franchissements · 1,0 / m | 4 | deuxième ligne · grattages · 1,5 / m | MÊLÉE | 50 % contre 63 % · ▼ −13 | Ellis BECKETT | Zachary HOLLAND | Régler les consignes → | Dossier adverse →","mi_temps":"Mi-temps · changement de camp : le vent passe dans le dos de Alder Fen XV","photos":{"chaleur":"match-tunnel-chaleur","forte-pluie":"match-tunnel-forte-pluie","jour-pluie":"stade-pelouse-pluie-jour","jour-sec":"stade-pelouse-sec-jour","neutre":"match-tunnel-neutre","pluie":"match-tunnel","sec":"match-tunnel-sec","vent":"match-tunnel-vent"},"plan":{"action":"consignes","cle":"identite","confiance":"probable","conseil":"garde ton plan et gagne les collisions","lecteur":{"nom":"Ben Franklin","role":"analyste vidéo"},"libelle":"Régler les consignes","raison":"c’est l’identité de leur club","style":"equilibre","titre":"Ils vont varier le jeu"}}}
+Captures : /tmp/tmp.GVAeEP1Mwn/suite.gemsC9/rl27-meteo-captures-MEtDbr
+TAP version 13
+# Subtest: Météo et vent : avant-match, bandeau du direct, mi-temps
+ok 1 - Météo et vent : avant-match, bandeau du direct, mi-temps
+  ---
+  duration_ms: 41589.048195
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 41593.918303
+CD_CPU_PROFILE suite=tests/godot-meteo-vent.cjs user_s=40.99 system_s=2.85 wall_s=41.62 cpu_pct=105% max_rss_kb=1516460
+PASS tests/godot-meteo-vent.cjs (42 s)
+::endgroup::
+::group::tests/godot-match-pelouse-vide.cjs
+Vrai match (dynamique) : 40 minutes, 13 temps forts dont 9 finis par un tir au but ou une transformation
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_PELOUSE_VIDE_BILAN {"coupes_dans_fondu":[],"entrees":9,"entrees_apres_tir":4,"episodes":0,"images_3d":5694,"pelouse_vide":0,"sorties_apres_tir":5,"vides_par_etape":{}}
+MATCH_PELOUSE_VIDE 7 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-match-pelouse-vide.cjs user_s=176.69 system_s=10.82 wall_s=254.76 cpu_pct=73% max_rss_kb=2913144
+PASS tests/godot-match-pelouse-vide.cjs (254 s)
+::endgroup::

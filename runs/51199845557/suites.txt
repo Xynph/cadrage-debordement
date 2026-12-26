@@ -1,0 +1,3 @@
+tests/pro-d2-equilibre.cjs
+tests/nationale-equilibre.cjs
+tests/ligues-modestes-equilibre.cjs

@@ -1,0 +1,461 @@
+::group::tests/precontrat-rejeu-prime-budget.cjs
+TAP version 13
+# Subtest: Monde : rejeu d’une ancienne bascule, prime de pré-contrat tombé remboursée sans toucher l’enveloppe
+ok 1 - Monde : rejeu d’une ancienne bascule, prime de pré-contrat tombé remboursée sans toucher l’enveloppe
+  ---
+  duration_ms: 14221.658869
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 14226.198311
+CD_CPU_PROFILE suite=tests/precontrat-rejeu-prime-budget.cjs user_s=17.49 system_s=0.96 wall_s=14.87 cpu_pct=124% max_rss_kb=1399784
+PASS tests/precontrat-rejeu-prime-budget.cjs (15 s)
+::endgroup::
+::group::tests/precontrat-remboursement-budget.cjs
+TAP version 13
+# Subtest: Pré-contrat annulé à la bascule : remboursement unique en caisse et dans la nouvelle enveloppe
+ok 1 - Pré-contrat annulé à la bascule : remboursement unique en caisse et dans la nouvelle enveloppe
+  ---
+  duration_ms: 14002.53213
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 14007.082654
+CD_CPU_PROFILE suite=tests/precontrat-remboursement-budget.cjs user_s=17.24 system_s=0.96 wall_s=14.35 cpu_pct=126% max_rss_kb=1405420
+PASS tests/precontrat-remboursement-budget.cjs (14 s)
+::endgroup::
+::group::tests/entre-clubs-accord-conclu.cjs
+TAP version 13
+# Subtest: Entre clubs : un accord conclu n’est plus montré disponible ni renégociable
+ok 1 - Entre clubs : un accord conclu n’est plus montré disponible ni renégociable
+  ---
+  duration_ms: 88991.862359
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 89000.330055
+CD_CPU_PROFILE suite=tests/entre-clubs-accord-conclu.cjs user_s=101.40 system_s=5.22 wall_s=89.36 cpu_pct=119% max_rss_kb=2880760
+PASS tests/entre-clubs-accord-conclu.cjs (89 s)
+::endgroup::
+::group::tests/bilan-recrue.cjs
+TAP version 13
+# Subtest: Monde : signature libre, usage vérifié, indisponibilité, sauvegarde ancienne et reprise
+ok 1 - Monde : signature libre, usage vérifié, indisponibilité, sauvegarde ancienne et reprise
+  ---
+  duration_ms: 134337.025391
+  type: 'test'
+  ...
+# Subtest: Monde : achat différé, arrivée réellement exécutée et rôle non renseigné
+ok 2 - Monde : achat différé, arrivée réellement exécutée et rôle non renseigné
+  ---
+  duration_ms: 23408.764972
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 157755.733716
+CD_CPU_PROFILE suite=tests/bilan-recrue.cjs user_s=181.35 system_s=9.20 wall_s=158.15 cpu_pct=120% max_rss_kb=3612520
+PASS tests/bilan-recrue.cjs (158 s)
+::endgroup::
+::group::tests/offre-gardee.cjs
+TAP version 13
+# Subtest: Offre gardée : sans la clé rien ne change, avec elle les conditions sont reprises
+ok 1 - Offre gardée : sans la clé rien ne change, avec elle les conditions sont reprises
+  ---
+  duration_ms: 48081.724448
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 48086.517379
+CD_CPU_PROFILE suite=tests/offre-gardee.cjs user_s=56.24 system_s=3.23 wall_s=48.48 cpu_pct=122% max_rss_kb=2937232
+PASS tests/offre-gardee.cjs (49 s)
+::endgroup::
+::group::tests/accord-libre-repris.cjs
+TAP version 13
+# Subtest: Monde : la reprise conserve le salaire, la durée et la prime déjà acceptés
+ok 1 - Monde : la reprise conserve le salaire, la durée et la prime déjà acceptés
+  ---
+  duration_ms: 51414.181461
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 51421.048138
+CD_CPU_PROFILE suite=tests/accord-libre-repris.cjs user_s=60.49 system_s=2.56 wall_s=51.81 cpu_pct=121% max_rss_kb=2670708
+PASS tests/accord-libre-repris.cjs (52 s)
+::endgroup::
+::group::tests/affaires-concurrence.cjs
+TAP version 13
+# Subtest: Réglages de la concurrence et ancienne sauvegarde (sans rival ni surprises) toujours valide
+ok 1 - Réglages de la concurrence et ancienne sauvegarde (sans rival ni surprises) toujours valide
+  ---
+  duration_ms: 1.307363
+  type: 'test'
+  ...
+# Subtest: Concurrence : surprise déterministe, surenchère gagnante puis perdante, retrait, joueur pris ailleurs, pas de fuite
+ok 2 - Concurrence : surprise déterministe, surenchère gagnante puis perdante, retrait, joueur pris ailleurs, pas de fuite
+  ---
+  duration_ms: 52705.951902
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 52714.563997
+CD_CPU_PROFILE suite=tests/affaires-concurrence.cjs user_s=58.01 system_s=3.00 wall_s=53.06 cpu_pct=114% max_rss_kb=2735104
+PASS tests/affaires-concurrence.cjs (53 s)
+::endgroup::
+::group::tests/demande-unique-recrue.cjs
+TAP version 13
+# Subtest: Affiché = demandé : liste « Entre clubs », recherche ciblée et agent (Pacifique, Top 14)
+ok 1 - Affiché = demandé : liste « Entre clubs », recherche ciblée et agent (Pacifique, Top 14)
+  ---
+  duration_ms: 29132.520049
+  type: 'test'
+  ...
+# Subtest: Demande ≥ salaire actuel pour tout joueur sous contrat ailleurs ; libres sans plancher
+ok 2 - Demande ≥ salaire actuel pour tout joueur sous contrat ailleurs ; libres sans plancher
+  ---
+  duration_ms: 14658.24246
+  type: 'test'
+  ...
+# Subtest: Libre signé : aucun courrier à club invalide, la semaine suivante s’ouvre
+ok 3 - Libre signé : aucun courrier à club invalide, la semaine suivante s’ouvre
+  ---
+  duration_ms: 31787.948408
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 75587.294768
+CD_CPU_PROFILE suite=tests/demande-unique-recrue.cjs user_s=89.53 system_s=4.36 wall_s=75.99 cpu_pct=123% max_rss_kb=3211836
+PASS tests/demande-unique-recrue.cjs (76 s)
+::endgroup::
+::group::tests/demande-unique-corrections.cjs
+TAP version 13
+# Subtest: 3. Pré-contrat : même chiffre que la liste « Entre clubs »
+ok 1 - 3. Pré-contrat : même chiffre que la liste « Entre clubs »
+  ---
+  duration_ms: 16583.142127
+  type: 'test'
+  ...
+# Subtest: 4 et 5. Libres de la recherche ciblée : demande courante, 1 000 € au moins, ancienne sauvegarde sans prime
+ok 2 - 4 et 5. Libres de la recherche ciblée : demande courante, 1 000 € au moins, ancienne sauvegarde sans prime
+  ---
+  duration_ms: 22581.168455
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 39169.66701
+CD_CPU_PROFILE suite=tests/demande-unique-corrections.cjs user_s=45.67 system_s=2.33 wall_s=39.55 cpu_pct=121% max_rss_kb=2656168
+PASS tests/demande-unique-corrections.cjs (39 s)
+::endgroup::
+::group::tests/nego-donnant.cjs
+TAP version 13
+# Subtest: Règles : réglages, commandes, validation
+ok 1 - Règles : réglages, commandes, validation
+  ---
+  duration_ms: 1.198385
+  type: 'test'
+  ...
+# Subtest: Prolongation : échanges, contre-proposition, effets des clauses signées
+ok 2 - Prolongation : échanges, contre-proposition, effets des clauses signées
+  ---
+  duration_ms: 31430.748137
+  type: 'test'
+  ...
+# Subtest: Rupture : un agent poussé à bout ferme la porte pour la journée
+ok 3 - Rupture : un agent poussé à bout ferme la porte pour la journée
+  ---
+  duration_ms: 23227.940561
+  type: 'test'
+  ...
+# Subtest: Recrues : joueur libre et achat entre clubs signés à l’accord trouvé
+ok 4 - Recrues : joueur libre et achat entre clubs signés à l’accord trouvé
+  ---
+  duration_ms: 34422.609518
+  type: 'test'
+  ...
+# Subtest: Ancienne carrière : sans négociation donnant-donnant, rien ne change
+ok 5 - Ancienne carrière : sans négociation donnant-donnant, rien ne change
+  ---
+  duration_ms: 18277.800809
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 107367.65505
+CD_CPU_PROFILE suite=tests/nego-donnant.cjs user_s=123.29 system_s=5.92 wall_s=107.77 cpu_pct=119% max_rss_kb=3344116
+PASS tests/nego-donnant.cjs (108 s)
+::endgroup::
+::group::tests/salaire-annonce-recrue.cjs
+TAP version 13
+# Subtest: Sous contrat : liste, recherche ciblée, rapports enregistrés et négociation annoncent le même salaire
+ok 1 - Sous contrat : liste, recherche ciblée, rapports enregistrés et négociation annoncent le même salaire
+  ---
+  duration_ms: 203139.077
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 203146.116934
+CD_CPU_PROFILE suite=tests/salaire-annonce-recrue.cjs user_s=227.21 system_s=11.16 wall_s=203.57 cpu_pct=117% max_rss_kb=3194140
+PASS tests/salaire-annonce-recrue.cjs (204 s)
+::endgroup::
+::group::tests/salaire-maximum-niveau.cjs
+TAP version 13
+# Subtest: Paliers : les championnats sans plafond seulement, par pays quand le championnat en réunit plusieurs
+ok 1 - Paliers : les championnats sans plafond seulement, par pays quand le championnat en réunit plusieurs
+  ---
+  duration_ms: 1.118624
+  type: 'test'
+  ...
+# Subtest: Championnat sans plafond : borne selon le club sur toutes les propositions, jamais sous la demande
+ok 2 - Championnat sans plafond : borne selon le club sur toutes les propositions, jamais sous la demande
+  ---
+  duration_ms: 33056.755331
+  type: 'test'
+  ...
+# Subtest: Championnat plafonné : rien ne change
+ok 3 - Championnat plafonné : rien ne change
+  ---
+  duration_ms: 14210.68828
+  type: 'test'
+  ...
+# Subtest: Journal sans marque vSalaireMax : rejoué avec la borne de 100 000 €, laissé sans marque
+ok 4 - Journal sans marque vSalaireMax : rejoué avec la borne de 100 000 €, laissé sans marque
+  ---
+  duration_ms: 28892.576115
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 76168.265465
+CD_CPU_PROFILE suite=tests/salaire-maximum-niveau.cjs user_s=91.37 system_s=5.04 wall_s=76.60 cpu_pct=125% max_rss_kb=3176560
+PASS tests/salaire-maximum-niveau.cjs (76 s)
+::endgroup::
+::group::tests/budget-prevision-reprise-monde.cjs
+TAP version 13
+# Subtest: Monde : en fin de calendrier, seuls les 46 prélèvements réels passent en prévision
+ok 1 - Monde : en fin de calendrier, seuls les 46 prélèvements réels passent en prévision
+  ---
+  duration_ms: 13236.675565
+  type: 'test'
+  ...
+# Subtest: Monde : Finances recalcule une ancienne prévision au chargement du profil
+ok 2 - Monde : Finances recalcule une ancienne prévision au chargement du profil
+  ---
+  duration_ms: 20248.466122
+  type: 'test'
+  ...
+# Subtest: Monde : le versement A2R est immédiatement pris en compte dans Finances
+ok 3 - Monde : le versement A2R est immédiatement pris en compte dans Finances
+  ---
+  duration_ms: 12886.334431
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 46377.293703
+CD_CPU_PROFILE suite=tests/budget-prevision-reprise-monde.cjs user_s=56.49 system_s=2.97 wall_s=46.78 cpu_pct=127% max_rss_kb=2956376
+PASS tests/budget-prevision-reprise-monde.cjs (47 s)
+::endgroup::
+::group::tests/transfert-rejeu-purge-signature-differee.cjs
+Ancien journal : 61e dossier, signature différée purgée comme l’ancien moteur, sans lettre.
+CD_CPU_PROFILE suite=tests/transfert-rejeu-purge-signature-differee.cjs user_s=68.44 system_s=5.07 wall_s=62.38 cpu_pct=117% max_rss_kb=2742124
+PASS tests/transfert-rejeu-purge-signature-differee.cjs (63 s)
+::endgroup::
+::group::tests/transfert-vente-avant-plafond.cjs
+TAP version 13
+# Subtest: Monde : le vendeur encaisse les offres en attente au prix annoncé avant le plafond
+    # Subtest: offre relevée, sauvegardée de nouveau avant sa confirmation
+    ok 1 - offre relevée, sauvegardée de nouveau avant sa confirmation
+      ---
+      duration_ms: 17158.469717
+      type: 'test'
+      ...
+    # Subtest: offre simple, acceptée dès la reprise
+    ok 2 - offre simple, acceptée dès la reprise
+      ---
+      duration_ms: 9722.123608
+      type: 'test'
+      ...
+    # Subtest: ancienne offre en fin de semaine et offre neuve reçue le même jour
+        # Subtest: l’offre neuve et la hausse accordée après la reprise suivent le plafond
+        ok 1 - l’offre neuve et la hausse accordée après la reprise suivent le plafond
+          ---
+          duration_ms: 1.157927
+          type: 'test'
+          ...
+        1..1
+    ok 3 - ancienne offre en fin de semaine et offre neuve reçue le même jour
+      ---
+      duration_ms: 39503.638981
+      type: 'test'
+      ...
+    1..3
+ok 1 - Monde : le vendeur encaisse les offres en attente au prix annoncé avant le plafond
+  ---
+  duration_ms: 85218.632339
+  type: 'test'
+  ...
+1..1
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 85228.202421
+CD_CPU_PROFILE suite=tests/transfert-vente-avant-plafond.cjs user_s=103.13 system_s=5.71 wall_s=85.64 cpu_pct=127% max_rss_kb=3406716
+PASS tests/transfert-vente-avant-plafond.cjs (85 s)
+::endgroup::
+::group::tests/dernier-jour-transferts-carriere.cjs
+TAP version 13
+# Subtest: sans marqueur : rien (ni vue, ni courrier, ni offre de dernière minute)
+ok 1 - sans marqueur : rien (ni vue, ni courrier, ni offre de dernière minute)
+  ---
+  duration_ms: 30157.951725
+  type: 'test'
+  ...
+# Subtest: avec marqueur : 30 juin, offres, courrier, rumeurs ; accepter, refuser ; 1er juillet, clôture
+ok 2 - avec marqueur : 30 juin, offres, courrier, rumeurs ; accepter, refuser ; 1er juillet, clôture
+  ---
+  duration_ms: 37111.740157
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 67278.015445
+CD_CPU_PROFILE suite=tests/dernier-jour-transferts-carriere.cjs user_s=78.51 system_s=4.03 wall_s=67.67 cpu_pct=121% max_rss_kb=2698464
+PASS tests/dernier-jour-transferts-carriere.cjs (68 s)
+::endgroup::
+::group::tests/reprise-monde-barrages-japon.cjs
+TAP version 13
+# Subtest: Monde : le profil hérité reprend les barrages Japon actifs et archivés et son journal
+ok 1 - Monde : le profil hérité reprend les barrages Japon actifs et archivés et son journal
+  ---
+  duration_ms: 101063.38405
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 101073.864787
+CD_CPU_PROFILE suite=tests/reprise-monde-barrages-japon.cjs user_s=119.51 system_s=5.14 wall_s=101.48 cpu_pct=122% max_rss_kb=3279048
+PASS tests/reprise-monde-barrages-japon.cjs (101 s)
+::endgroup::
+::group::tests/prolongations-juillet-argent-reel.cjs
+TAP version 13
+# Subtest: July 1: a managed club only renews with money the season closing will really pay
+ok 1 - July 1: a managed club only renews with money the season closing will really pay
+  ---
+  duration_ms: 10984.738708
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 10989.143809
+CD_CPU_PROFILE suite=tests/prolongations-juillet-argent-reel.cjs user_s=13.93 system_s=0.48 wall_s=11.32 cpu_pct=127% max_rss_kb=725116
+PASS tests/prolongations-juillet-argent-reel.cjs (12 s)
+::endgroup::

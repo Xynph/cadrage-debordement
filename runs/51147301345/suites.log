@@ -1,0 +1,496 @@
+[... tronqué : 457203 octets, fin conservée ...]
+�
+PLANCHER-TOUS-PETIT [plus-affaires-en-cours] : CarnetMarket/@Label@154526 « Échap » 11.7 px
+PLANCHER-TOUS : 149 vues à 1920 × 1080, 1796 textes sous 12 px réels, 198 défauts de mise en page nouveaux
+PLANCHER-TOUS : 598 contrôles ; 139 échec(s)
+ERROR: 15 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+ERROR: Parse JSON failed. Error at line 0: Unknown error getting token
+FAIL: [bureau] : aucun défaut de mise en page nouveau (11) ["sur un filet « 4 » ⟦sur un filet | OfficeXvPastille#/Label[0] | OfficeXvTerrain/ColorRect[5]⟧", "sur un filet « 11 » ⟦sur un filet | OfficeXvPastille#/Label[0] | OfficeXvTerrain/ColorRect[7]⟧", "se touchent « – » et « ALLONS-Y » ⟦se touchent | GabiSceneAllons | OfficeXv/Label[27]⟧", "se touchent « 22 » et « ALLONS-Y » ⟦se touchent | GabiSceneAllons | OfficeXv/Label[45]⟧", "se touchent « – » et « PLUS TARD » ⟦se touchent | GabiScenePlusTard | OfficeXv/Label[47]⟧"]
+FAIL: [reception] : aucun texte sous 12 px réels (2) ["Legende « CETTE SEMAINE » 11.7 px", "InboxFamilyPill/@Label@1421 « INVITATION » 11.7 px"]
+FAIL: [effectif-ensemble] : aucun défaut de mise en page nouveau (4) ["sur un filet « 4 » ⟦sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[1]⟧", "sur un filet « 9 » ⟦sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[2]⟧", "sur un filet « 11 » ⟦sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[3]⟧", "champ ou menu coupé « Rechercher un joueur… » (148 pour 145) ⟦champ ou menu coupé | RosterSearch⟧"]
+FAIL: [effectif-condition] : aucun défaut de mise en page nouveau (4) ["sur un filet « 4 » ⟦sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[1]⟧", "sur un filet « 9 » ⟦sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[2]⟧", "sur un filet « 11 » ⟦sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[3]⟧", "champ ou menu coupé « Rechercher un joueur… » (148 pour 145) ⟦champ ou menu coupé | RosterSearch⟧"]
+FAIL: [effectif-developpement] : aucun défaut de mise en page nouveau (4) ["sur un filet « 4 » ⟦sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[1]⟧", "sur un filet « 9 » ⟦sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[2]⟧", "sur un filet « 11 » ⟦sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[3]⟧", "champ ou menu coupé « Rechercher un joueur… » (148 pour 145) ⟦champ ou menu coupé | RosterSearch⟧"]
+FAIL: [effectif-planificateur] : aucun texte sous 12 px réels (58) ["PlanCarteNote_0/@Label@10384 « B » 11.7 px", "PlanCarteNote_1/@Label@10390 « D » 11.7 px", "PlanCarteNote_2/@Label@10397 « D- » 11.7 px", "PlanCarteNote_0/@Label@10417 « C » 11.7 px"]
+FAIL: [effectif-planificateur] : aucun défaut de mise en page nouveau (2) ["« TIT » collé à la pastille PlanLigne_0/@Panel@10836 ⟦texte collé à une pastille | PlanLigne_#/Label[3] | PlanLigne_#/Panel[2]⟧", "collés : PlanTitre_4/@Panel@10465 et PlanTitre_4/@Panel@10467 (écart 2.9) ⟦collés | PlanTitre_#/Panel[0] | PlanTitre_#/Panel[1]⟧"]
+FAIL: [effectif-style] : aucun texte sous 12 px réels (1) ["StyleNotrePlan/@Label@12240 « NOTRE PLAN » 11.7 px"]
+FAIL: [effectif-prets] : aucun défaut de mise en page nouveau (4) ["sur un filet « 4 » ⟦sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[1]⟧", "sur un filet « 9 » ⟦sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[2]⟧", "sur un filet « 11 » ⟦sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[3]⟧", "champ ou menu coupé « Rechercher un joueur… » (148 pour 145) ⟦champ ou menu coupé | RosterSearch⟧"]
+FAIL: [effectif-fin-contrat] : aucun défaut de mise en page nouveau (4) ["sur un filet « 4 » ⟦sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[1]⟧", "sur un filet « 9 » ⟦sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[2]⟧", "sur un filet « 11 » ⟦sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[3]⟧", "champ ou menu coupé « Rechercher un joueur… » (148 pour 145) ⟦champ ou menu coupé | RosterSearch⟧"]
+FAIL: [effectif-tous] : aucun défaut de mise en page nouveau (4) ["sur un filet « 4 » ⟦sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[1]⟧", "sur un filet « 9 » ⟦sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[2]⟧", "sur un filet « 11 » ⟦sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[3]⟧", "champ ou menu coupé « Rechercher un joueur… » (148 pour 145) ⟦champ ou menu coupé | RosterSearch⟧"]
+FAIL: [vestiaire-people] : aucun texte sous 12 px réels (2) ["VestiaireAVoir/@PanelContainer@19858/@HBoxContainer@19855/@Label@19857 « CONTRAT » 11.7 px", "DiscussionOuvrirCarte/@HBoxContainer@20035/@PanelContainer@20033/@HBoxContainer@20030/@Label@20032 « Content » 11.7 px"]
+FAIL: [compo-composition] : aucun texte sous 12 px réels (27) ["ImmersiveTactics/@Label@21460 « Ctrl Entrée » 11.7 px", "TacticsCandidateCount « 3 CANDIDATS · 33 NON QUALIFIÉS PLU » 11.7 px", "TacticsFrontRowRule/@Label@21698 « LOI 3 · FEUILLE À 23 » 11.7 px", "TacticsFrontRowRule/@Label@21700 « POSTE » 11.7 px"]
+FAIL: [compo-composition] : aucun défaut de mise en page nouveau (1) ["sur un filet « INDISPONIBLES OU NON QUALIFIÉS » ⟦sur un filet | TacticsCandidatesSeparateur/Label[1] | TacticsCandidatesSeparateur/Panel[0]⟧"]
+FAIL: [compo-consignes] : aucun texte sous 12 px réels (10) ["TacticsZones/@Label@22458 « N° » 11.7 px", "TacticsZones/@Label@22459 « ZONE · ATTAQUE · DÉFENSE » 11.7 px", "TacticsListeAttack/@Label@22512 « SCHÉMA » 11.7 px", "TacticsListeAttack/@Label@22513 « CONSIGNE » 11.7 px"]
+FAIL: [compo-phases] : aucun texte sous 12 px réels (23) ["CombiLigneB0/@Panel@23171/@Label@23172 « 1 » 11.7 px", "CombiEffet0_2 « = Essai » 11.7 px", "CombiEffet0_1 « = Mètres » 11.7 px", "CombiEffet0_0 « = Conquête » 11.7 px"]
+FAIL: [compo-finisseurs] : aucun texte sous 12 px réels (35) ["FinisseursTerrain01/@Panel@23907/@Label@23910 « ↑ 1 · Fairclough » 11.7 px", "FinisseursTerrain02/@Panel@23919/@Label@23922 « ↑ 2 · Ollerenshaw » 11.7 px", "FinisseursTerrain03/@Panel@23931/@Label@23934 « ↑ 3 · Atherton » 11.7 px", "FinisseursTerrain04/@Control@23935/@Panel@23939/@Label@23940 « 4 · Wakefield » 11.7 px"]
+FAIL: [compo-finisseurs] : aucun défaut de mise en page nouveau (2) ["points de suspension « ⋮⋮ » ⟦points de suspension | FinisseursLigne#_#/Label[1]⟧", "« ⋮⋮ » collé à la pastille FinisseursLigne0_01/@Panel@24047 ⟦texte collé à une pastille | FinisseursLigne#_#/Label[1] | FinisseursLigne#_#/Panel[2]⟧"]
+FAIL: [compo-entrainement] : aucun texte sous 12 px réels (15) ["TacticsTabFormeNom01 « K. Fairclough » 11.7 px", "TacticsTabFormeNom02 « B. Ollerenshaw » 11.7 px", "TacticsTabFormeNom03 « S. Atherton » 11.7 px", "TacticsTabFormeNom04 « K. Wakefield » 11.7 px"]
+FAIL: [compo-vue-face] : aucun texte sous 12 px réels (3) ["ImmersiveTactics/@Label@25981 « Ctrl Entrée » 11.7 px", "TacticsImpact/@Label@26165 « VIGILANCE » 11.7 px", "TacticsStaffAdvice/@Label@26170 « GABI · AVIS DU STAFF » 11.7 px"]
+FAIL: [compo-vue-doublures] : aucun texte sous 12 px réels (27) ["ImmersiveTactics/@Label@26931 « Ctrl Entrée » 11.7 px", "TacticsCandidateCount « 3 CANDIDATS · 33 NON QUALIFIÉS PLU » 11.7 px", "TacticsFrontRowRule/@Label@27169 « LOI 3 · FEUILLE À 23 » 11.7 px", "TacticsFrontRowRule/@Label@27171 « POSTE » 11.7 px"]
+FAIL: [compo-vue-doublures] : aucun défaut de mise en page nouveau (1) ["sur un filet « INDISPONIBLES OU NON QUALIFIÉS » ⟦sur un filet | TacticsCandidatesSeparateur/Label[1] | TacticsCandidatesSeparateur/Panel[0]⟧"]
+FAIL: [compo-vue-premiere] : aucun texte sous 12 px réels (9) ["ImmersiveTactics/@Label@28383 « Ctrl Entrée » 11.7 px", "TacticsFrontRowRule/@Label@28568 « LOI 3 · FEUILLE À 23 » 11.7 px", "TacticsFrontRowRule/@Label@28570 « POSTE » 11.7 px", "TacticsFrontRowRule/@Label@28571 « TITULAIRE » 11.7 px"]
+FAIL: [compo-vue-feuille] : aucun texte sous 12 px réels (22) ["ImmersiveTactics/@Label@29351 « Ctrl Entrée » 11.7 px", "BenchSort_slot « N° » 11.7 px", "BenchSort_pos « POSTE » 11.7 px", "BenchSort_name « JOUEUR » 11.7 px"]
+FAIL: [compo-vue-feuille] : aucun défaut de mise en page nouveau (5) ["collés : TacticsOutsideLine_tous et TacticsOutsideLine_1re (écart 2.9) ⟦collés | TacticsOutsideLine_#re | TacticsOutsideLine_tous⟧", "collés : TacticsOutsideLine_1re et TacticsOutsideLine_2e (écart 2.9) ⟦collés | TacticsOutsideLine_#e | TacticsOutsideLine_#re⟧", "collés : TacticsOutsideLine_2e et TacticsOutsideLine_3e (écart 2.9) ⟦collés | TacticsOutsideLine_#e | TacticsOutsideLine_#e⟧", "collés : TacticsOutsideLine_3e et TacticsOutsideLine_demis (écart 2.9) ⟦collés | TacticsOutsideLine_#e | TacticsOutsideLine_demis⟧", "collés : TacticsOutsideLine_demis et TacticsOutsideLine_arrieres (écart 2.9) ⟦collés | TacticsOutsideLine_arrieres | TacticsOutsideLine_demis⟧"]
+FAIL: [preparation-dossier] : aucun texte sous 12 px réels (2) ["PreparationBriefingTitle_international « 1 ABSENT » 11.7 px", "PreparationBriefingTitle_tactics « CONSIGNES OK » 11.7 px"]
+FAIL: [preparation-consignes] : aucun texte sous 12 px réels (22) ["Effet_Jeuvarié/@Label@30399 « Jeu varié » 11.7 px", "Effet_Fatigue/@Label@30402 « Fatigue » 11.7 px", "IntentionChoisie/@Label@30405 « CHOISIE » 11.7 px", "Effet_Gains/@Label@30411 « Gains » 11.7 px"]
+FAIL: [recrutement-plan] : aucun défaut de mise en page nouveau (14) ["sur un filet « 3 au poste » ⟦sur un filet | CarnetMarket/Panel[11] | PlanSousPoste_#⟧", "sur un filet « B+ » ⟦sur un filet | CarnetMarket/Panel[13] | PlanNotePoste_#/Label[0]⟧", "sur un filet « 3 au poste » ⟦sur un filet | CarnetMarket/Panel[14] | PlanSousPoste_#⟧", "« C+ » collé à la pastille CarnetMarket/@Panel@34467 ⟦texte collé à une pastille | CarnetMarket/Panel[30] | PlanNotePoste_#/Label[0]⟧", "« S+ » collé à la pastille CarnetMarket/@Panel@34474 ⟦texte collé à une pastille | CarnetMarket/Panel[35] | PlanNotePoste_#/Label[0]⟧"]
+FAIL: [recrutement-xv] : aucun défaut de mise en page nouveau (1) ["sur un filet « 15 » ⟦sur un filet | CarnetMarket/Panel[12] | XVNumero_#/Label[0]⟧"]
+FAIL: [recrutement-encours] : aucun texte sous 12 px réels (1) ["CarnetMarket/@Label@35687 « Échap » 11.7 px"]
+FAIL: [recrutement-base-offres] : aucun texte sous 12 px réels (1) ["CarnetMarket/@Label@36351 « Échap » 11.7 px"]
+FAIL: [recrutement-base-marcheclubs] : aucun texte sous 12 px réels (60) ["CarnetMarket/@Label@37504 « Échap » 11.7 px", "ClubCrestRecolored/@Label@37586 « VDX » 7.8 px", "InterclubClub_lnr_1521 « Valence Romans Drôme XV » 11.7 px", "ClubCrestRecolored/@Label@37642 « BFX » 7.8 px"]
+FAIL: [recrutement-base-mission] : aucun défaut de mise en page nouveau (2) ["sur un filet « 12 » ⟦sur un filet | NouvellePoste_# | RechercheFenetre/Panel[8]⟧", "se touchent « RECRUTEMENT » et « NOUVELLE RECHERCHE » ⟦se touchent | RechercheFenetre/Label[1] | RecruitmentTitle⟧"]
+FAIL: [recrutement-base-releve] : aucun texte sous 12 px réels (120) ["MarketNeed_0/@Label@40722 « À SURVEILLER 1 » 11.7 px", "MarketNeed_1/@Label@40730 « À SURVEILLER 2 » 11.7 px", "MarketNeed_2/@Label@40740 « À SURVEILLER 3 » 11.7 px", "RecruitmentSourceLabel « SOURCE » 11.7 px"]
+FAIL: [recrutement-base-filtres] : aucun défaut de mise en page nouveau (1) ["sur un filet « Ouverture » ⟦sur un filet | BaseFiltrePoste_# | BaseListe/Panel[10]⟧"]
+FAIL: [recrutement-base-vuedetaillee] : aucun texte sous 12 px réels (119) ["MarketNeed_0/@Label@48784 « À SURVEILLER 1 » 11.7 px", "MarketNeed_1/@Label@48792 « À SURVEILLER 2 » 11.7 px", "MarketNeed_2/@Label@48802 « À SURVEILLER 3 » 11.7 px", "RecruitmentSourceLabel « SOURCE » 11.7 px"]
+FAIL: [transferts] : aucun texte sous 12 px réels (1) ["CarnetMarket/@Label@52285 « Échap » 11.7 px"]
+FAIL: [negociation] : aucun texte sous 12 px réels (10) ["NegoDonnant/@Label@54114 « Échap » 11.7 px", "NegoDonnantBandeau/@Label@54124 « HUMEUR » 11.7 px", "NegoDonnantBandeau/@Label@54127 « TOUR » 11.7 px", "NegoDonnantBalance/@Label@54154 « IL REÇOIT » 11.7 px"]
+FAIL: [suivi] : aucun défaut de mise en page nouveau (1) ["champ ou menu coupé « Tous les postes » (79 pour 78) ⟦champ ou menu coupé | SuiviPoste_#⟧"]
+FAIL: [club-overview] : aucun texte sous 12 px réels (14) ["ClubMorale/@Label@54612 « MORAL » 11.7 px", "ClubAvailable/@Label@54615 « DISPONIBLES » 11.7 px", "ClubLeader/@Label@54619 « capitaine · Centre » 11.7 px", "ClubLastReview « 1er bilan à venir » 11.7 px"]
+FAIL: [club-direction] : aucun texte sous 12 px réels (10) ["PlanCinqAns/@VBoxContainer@55341/@HBoxContainer@55351/@MarginContainer@55350/@HBoxContainer@55349/@Label@55342 « OBJECTIF » 11.7 px", "PlanCinqAns/@VBoxContainer@55341/@HBoxContainer@55351/@MarginContainer@55350/@HBoxContainer@55349/@Label@55343 « IMPORTANCE » 11.7 px", "PlanCinqAns/@VBoxContainer@55341/@HBoxContainer@55351/@MarginContainer@55350/@HBoxContainer@55349/@Label@55344 « SAISON ACTUELLE · S1 / 46 » 11.7 px", "PlanCinqAns/@VBoxContainer@55341/@HBoxContainer@55351/@MarginContainer@55350/@HBoxContainer@55349/@Label@55345 « 2027-2028 » 11.7 px"]
+FAIL: [club-infrastructure] : aucun texte sous 12 px réels (21) ["ClubFacilityMoney/@Label@55907 « INSTALLATIONS » 11.7 px", "ClubFacilityMoney/@Label@55910 « TRÉSORERIE » 11.7 px", "ClubFacilityMoney/@Label@55912 « DISPONIBLE » 11.7 px", "ClubFacilityMoney/@Label@55915 « DEVIS NIV. 3 » 11.7 px"]
+FAIL: [club-staff] : aucun texte sous 12 px réels (24) ["StaffSilhouette_assistant_0/@VBoxContainer@56236/@Label@56238 « Adjoint » 11.7 px", "StaffSilhouette_forwards_0/@VBoxContainer@56244/@Label@56246 « Avants · mêlée, touche » 11.7 px", "StaffSilhouette_backs_0/@VBoxContainer@56252/@Label@56254 « Arrières · attaque, pied » 11.7 px", "StaffSilhouette_defence_0/@VBoxContainer@56260/@Label@56262 « Défense » 11.7 px"]
+FAIL: [club-organigramme] : aucun texte sous 12 px réels (25) ["OrgaPresident/@Label@56709 « Président » 11.7 px", "OrgaMembre_1/@Label@56713 « Dir. sportif » 11.7 px", "OrgaCercleLettre/@Label@56716 « B » 11.7 px", "OrgaMembre_2/@Label@56720 « Adjoint » 11.7 px"]
+FAIL: [staff-services] : aucun texte sous 12 px réels (24) ["StaffSilhouette_assistant_0/@VBoxContainer@57740/@Label@57742 « Adjoint » 11.7 px", "StaffSilhouette_forwards_0/@VBoxContainer@57748/@Label@57750 « Avants · mêlée, touche » 11.7 px", "StaffSilhouette_backs_0/@VBoxContainer@57756/@Label@57758 « Arrières · attaque, pied » 11.7 px", "StaffSilhouette_defence_0/@VBoxContainer@57764/@Label@57766 « Défense » 11.7 px"]
+FAIL: [staff-tous] : aucun texte sous 12 px réels (14) ["ClubStaffPeople/@Label@58377 « Préparateur physique » 11.7 px", "ClubStaffPeople/@Label@58379 « fin 2027-2028 » 11.7 px", "ClubStaffPeople/@Label@58382 « Entraîneur principal » 11.7 px", "ClubStaffPeople/@Label@58384 « fin 2027-2028 » 11.7 px"]
+FAIL: [staff-responsabilites] : aucun texte sous 12 px réels (18) ["RespAvec_officiels/@Label@58925 « Ton adjoint » 11.7 px", "RespAvec_feuille/@Label@58932 « Entraîneur de l’attaque » 11.7 px", "RespAvec_briefing/@Label@58941 « Entraîneur adjoint » 11.7 px", "RespAvec_consignes/@Label@58949 « Entraîneur de l’attaque » 11.7 px"]
+FAIL: [strategie-0] : aucun texte sous 12 px réels (12) ["DirectionLien_Tresorerie/@HBoxContainer@59424/@VBoxContainer@59426/@Label@59428 « TRÉSORERIE » 11.7 px", "DirectionLien_Salaires/@HBoxContainer@59430/@VBoxContainer@59432/@Label@59434 « MASSE TOTALE /SEM. » 11.7 px", "DirectionLien_Projection/@HBoxContainer@59438/@VBoxContainer@59440/@Label@59442 « ENGAGEMENTS À VENIR » 11.7 px", "DirectionLien_Semaines/@HBoxContainer@59444/@VBoxContainer@59446/@Label@59448 « SEMAINES RESTANTES » 11.7 px"]
+FAIL: [strategie-1] : aucun texte sous 12 px réels (10) ["PlanCinqAns/@VBoxContainer@60316/@HBoxContainer@60326/@MarginContainer@60325/@HBoxContainer@60324/@Label@60317 « OBJECTIF » 11.7 px", "PlanCinqAns/@VBoxContainer@60316/@HBoxContainer@60326/@MarginContainer@60325/@HBoxContainer@60324/@Label@60318 « IMPORTANCE » 11.7 px", "PlanCinqAns/@VBoxContainer@60316/@HBoxContainer@60326/@MarginContainer@60325/@HBoxContainer@60324/@Label@60319 « SAISON ACTUELLE · S1 / 46 » 11.7 px", "PlanCinqAns/@VBoxContainer@60316/@HBoxContainer@60326/@MarginContainer@60325/@HBoxContainer@60324/@Label@60320 « 2027-2028 » 11.7 px"]
+FAIL: [strategie-2] : aucun texte sous 12 px réels (3) ["DirectionLien_Abonnes/@Label@61279 « ABONNÉS » 11.7 px", "SupportersTribunes/@VBoxContainer@61252/@HBoxContainer@61276/@HBoxContainer@61283/@Label@61282 « BILLETS » 11.7 px", "SupportersTribunes/@VBoxContainer@61252/@HBoxContainer@61276/@HBoxContainer@61287/@Label@61286 « PLACES VIDES » 11.7 px"]
+FAIL: [finances-summary] : aucun texte sous 12 px réels (20) ["FinanceVerdict/@Label@61776 « PALIER 2 SUR 3 » 11.7 px", "FinanceDue/@Label@61816 « SEMAINE 1 » 11.7 px", "FinanceDue/@Label@61818 « DATE » 11.7 px", "FinanceDue/@Label@61819 « ÉCHÉANCE » 11.7 px"]
+FAIL: [finances-cash] : aucun texte sous 12 px réels (18) ["FinanceChart/@Label@62170 « ENTRÉES · SAISON » 11.7 px", "FinanceChart/@Label@62172 « SORTIES · SAISON » 11.7 px", "FinanceChart/@Label@62174 « TIENT » 11.7 px", "FinanceChart/@Label@62176 « 750 k€ » 11.7 px"]
+FAIL: [finances-wages] : aucun texte sous 12 px réels (8) ["FinanceSalaryTable/@Label@62361 « ÂGE » 11.7 px", "FinanceSalaryTable/@Label@62362 « NIV. · POT. » 11.7 px", "FinanceWagesFreed/@Label@62821 « 1RE LIGNE » 11.7 px", "FinanceWagesFreed/@Label@62823 « 2E LIGNE » 11.7 px"]
+FAIL: [finances-transfers] : aucun texte sous 12 px réels (8) ["FinanceTransferPositions/@Label@63550 « N° » 11.7 px", "FinanceTransferPositions/@Label@63551 « POSTE » 11.7 px", "FinanceTransferPositions/@Label@63552 « EFFECTIF » 11.7 px", "FinanceTransferPositions/@Label@63553 « NIV. » 11.7 px"]
+FAIL: [finances-clubs] : aucun texte sous 12 px réels (25) ["FinanceClubsHealth/@Label@64593 « # » 11.7 px", "FinanceClubsHealth/@Label@64594 « CLUB » 11.7 px", "FinanceClubsHealth/@Label@64595 « SANTÉ » 11.7 px", "FinanceClubsHealth/@Label@64596 « PROPRIÉTAIRE » 11.7 px"]
+FAIL: [classements] : aucun texte sous 12 px réels (20) ["StandingsSort_name « CLUB » 11.7 px", "StandingsSort_rank « # » 11.7 px", "StandingsSort_played « J » 11.7 px", "StandingsSort_won « V » 11.7 px"]
+FAIL: [competitions-competitionplayoffs] : aucun texte sous 12 px réels (15) ["PlayoffSide_0_0_0/@Panel@65573/@Label@65574 « 3 » 11.7 px", "PlayoffSide_0_0_1/@Panel@65577/@Label@65578 « 6 » 11.7 px", "PlayoffSide_0_1_0/@Panel@65583/@Label@65584 « 4 » 11.7 px", "PlayoffSide_0_1_1/@Panel@65587/@Label@65588 « 5 » 11.7 px"]
+FAIL: [competitions-competitionstats] : aucun texte sous 12 px réels (11) ["StatsBandeauClub/@Label@66272 « LIGUE · MATCHS » 11.7 px", "StatsBandeauClub/@Label@66275 « POINTS » 11.7 px", "StatsBandeauClub/@Label@66278 « ESSAIS » 11.7 px", "StatsBandeauClub/@Label@66281 « PTS / MATCH » 11.7 px"]
+FAIL: [competitions-competitionrevue] : aucun texte sous 12 px réels (16) ["RevueJauge_medias/@Label@67246 « MÉDIAS » 11.7 px", "RevueJauge_supporters/@Label@67251 « SUPPORTERS » 11.7 px", "RevueJauge_pression/@Label@67256 « PRESSION » 11.7 px", "RevueJauge_direction/@Label@67261 « DIRECTION » 11.7 px"]
+FAIL: [calendrier-liste] : aucun texte sous 12 px réels (42) ["CalendarScroll/@Label@68249 « J. » 11.7 px", "CalendarScroll/@Label@68250 « DATE » 11.7 px", "CalendarScroll/@Label@68251 « LIEU » 11.7 px", "CalendarScroll/@Label@68252 « ADVERSAIRE » 11.7 px"]
+FAIL: [calendrier-liste] : aucun défaut de mise en page nouveau (1) ["collés : Jour_2026-09-01 et Jour_2026-09-02 (écart 2.9) ⟦collés | Jour_#-#-# | Jour_#-#-#⟧"]
+FAIL: [calendrier-mois] : aucun texte sous 12 px réels (39) ["CalendarSeason/@Label@69043 « JUIL. » 11.7 px", "CalendarSeason/@Label@69045 « AOÛT » 11.7 px", "CalendarSeason/@Label@69047 « SEPT. » 11.7 px", "CalendarSeason/@Label@69049 « OCT. » 11.7 px"]
+FAIL: [rivalites-1] : aucun texte sous 12 px réels (1) ["RivalryResultCountLegende « RÉSULTATS SUIVIS » 11.7 px"]
+FAIL: [rivalites-2] : aucun texte sous 12 px réels (1) ["RivalrySeasonCountLegende « SAISONS SUIVIES » 11.7 px"]
+FAIL: [formation] : aucun texte sous 12 px réels (68) ["AcademyTileEspoirs/@Label@69943 « ESPOIRS » 11.7 px", "AcademyTileEspoirs/@Label@69945 « 30 U18 · 30 U21 » 11.7 px", "AcademyTilePepites/@Label@69946 « PÉPITES » 11.7 px", "AcademyTilePepites/@Label@69948 « gros potentiel » 11.7 px"]
+FAIL: [formation] : aucun défaut de mise en page nouveau (1) ["se touchent « ★ 5 » et « gros potentiel » ⟦se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]⟧"]
+FAIL: [formation-onglet-0] : aucun texte sous 12 px réels (68) ["AcademyTileEspoirs/@Label@71381 « ESPOIRS » 11.7 px", "AcademyTileEspoirs/@Label@71383 « 30 U18 · 30 U21 » 11.7 px", "AcademyTilePepites/@Label@71384 « PÉPITES » 11.7 px", "AcademyTilePepites/@Label@71386 « gros potentiel » 11.7 px"]
+FAIL: [formation-onglet-0] : aucun défaut de mise en page nouveau (1) ["se touchent « ★ 5 » et « gros potentiel » ⟦se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]⟧"]
+FAIL: [formation-onglet-1] : aucun texte sous 12 px réels (67) ["AcademyTileEspoirs/@Label@72819 « ESPOIRS » 11.7 px", "AcademyTileEspoirs/@Label@72821 « 30 U18 · 30 U21 » 11.7 px", "AcademyTilePepites/@Label@72822 « PÉPITES » 11.7 px", "AcademyTilePepites/@Label@72824 « gros potentiel » 11.7 px"]
+FAIL: [formation-onglet-1] : aucun défaut de mise en page nouveau (1) ["se touchent « ★ 5 » et « gros potentiel » ⟦se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]⟧"]
+FAIL: [formation-onglet-2] : aucun texte sous 12 px réels (12) ["AcademyTileEspoirs/@Label@74017 « ESPOIRS » 11.7 px", "AcademyTileEspoirs/@Label@74019 « 30 U18 · 30 U21 » 11.7 px", "AcademyTilePepites/@Label@74020 « PÉPITES » 11.7 px", "AcademyTilePepites/@Label@74022 « gros potentiel » 11.7 px"]
+FAIL: [formation-onglet-2] : aucun défaut de mise en page nouveau (2) ["se touchent « ★ 5 » et « gros potentiel » ⟦se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]⟧", "icône CarteJoueurInfo_youth-102-1-12 sur « Pilier gauche · 18 ans » ⟦icône sur un texte | AcademyPathwayPane/Panel/Label[3] | CarteJoueurInfo_youth-#-#-#⟧"]
+FAIL: [formation-onglet-3] : aucun texte sous 12 px réels (12) ["AcademyTileEspoirs/@Label@74245 « ESPOIRS » 11.7 px", "AcademyTileEspoirs/@Label@74247 « 30 U18 · 30 U21 » 11.7 px", "AcademyTilePepites/@Label@74248 « PÉPITES » 11.7 px", "AcademyTilePepites/@Label@74250 « gros potentiel » 11.7 px"]
+FAIL: [formation-onglet-3] : aucun défaut de mise en page nouveau (1) ["se touchent « ★ 5 » et « gros potentiel » ⟦se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]⟧"]
+FAIL: [formation-pros] : aucun texte sous 12 px réels (53) ["AcademyTileEspoirs/@Label@75122 « ESPOIRS » 11.7 px", "AcademyTileEspoirs/@Label@75124 « 30 U18 · 30 U21 » 11.7 px", "AcademyTilePepites/@Label@75125 « PÉPITES » 11.7 px", "AcademyTilePepites/@Label@75127 « gros potentiel » 11.7 px"]
+FAIL: [formation-pros] : aucun défaut de mise en page nouveau (1) ["se touchent « ★ 5 » et « gros potentiel » ⟦se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]⟧"]
+FAIL: [formation-tous] : aucun texte sous 12 px réels (98) ["AcademyTileEspoirs/@Label@76532 « ESPOIRS » 11.7 px", "AcademyTileEspoirs/@Label@76534 « 30 U18 · 30 U21 » 11.7 px", "AcademyTilePepites/@Label@76535 « PÉPITES » 11.7 px", "AcademyTilePepites/@Label@76537 « gros potentiel » 11.7 px"]
+FAIL: [formation-tous] : aucun défaut de mise en page nouveau (1) ["se touchent « ★ 5 » et « gros potentiel » ⟦se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]⟧"]
+FAIL: [centre] : aucun texte sous 12 px réels (6) ["CentrePotentiel/@Label@78656 « A » 11.7 px", "CentrePotentiel/@Label@78661 « A- » 11.7 px", "CentrePotentiel/@Label@78666 « B+ » 11.7 px", "CentrePotentiel/@Label@78671 « B+ » 11.7 px"]
+FAIL: [suivi-des-jeunes] : aucun texte sous 12 px réels (1) ["FollowUpCompetitions/@Label@78774 « Compétitions de jeunes » 11.7 px"]
+FAIL: [carriere-details] : aucun défaut de mise en page nouveau (7) ["« 100 » collé à la pastille MobiliteFerme_59 ⟦texte collé à une pastille | MobiliteFerme_# | MobiliteLigne_#/Label[11]⟧", "« 100 » collé à la pastille MobiliteFerme_46 ⟦texte collé à une pastille | MobiliteFerme_# | MobiliteLigne_#/Label[10]⟧", "collés : MobiliteAncre_46_31_33_47_104_107_115_112_110_30_32_35_39_34_37_105_111_106_113_108_103_38_109_114 et MobiliteEtiquette_46_31_33_47_104_107_115_112_110_30_32_35_39_34_37_105_111_106_113_108_103_38_109_114 (écart 2.9) ⟦collés | MobiliteAncre_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_# | MobiliteEtiquette_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#⟧", "collés : MobiliteAncre_36_45 et MobiliteEtiquette_36_45 (écart 2.9) ⟦collés | MobiliteAncre_#_# | MobiliteEtiquette_#_#⟧", "collés : MobiliteAncre_20_18_99_100_89_90_7_29 et MobiliteEtiquette_20_18_99_100_89_90_7_29 (écart 2.9) ⟦collés | MobiliteAncre_#_#_#_#_#_#_#_# | MobiliteEtiquette_#_#_#_#_#_#_#_#⟧"]
+FAIL: [selections-callups] : aucun texte sous 12 px réels (14) ["InternationalFigureReturn/@VBoxContainer@82353/@HBoxContainer@82354/@PanelContainer@82359/@HBoxContainer@82356/@Label@82358 « dans 13 j » 11.7 px", "InternationalPressentis/@VBoxContainer@82399/@HBoxContainer@82401/@VBoxContainer@82403/@Label@82405 « Centre » 11.7 px", "InternationalUpcoming_0Contenu/@PanelContainer@82423/@HBoxContainer@82420/@Label@82422 « Coupe des Nations émergentes » 11.7 px", "InternationalUpcoming_1Contenu/@PanelContainer@82435/@HBoxContainer@82432/@Label@82434 « Coupe des Nations émergentes » 11.7 px"]
+FAIL: [selections-offers] : aucun texte sous 12 px réels (37) ["OffresTuile_offre/@VBoxContainer@84983/@Label@84984 « OFFRES REÇUES » 11.7 px", "OffresTuile_vacant/@VBoxContainer@84986/@Label@84987 « POSTES VACANTS » 11.7 px", "OffresTuile_interim/@VBoxContainer@84989/@Label@84990 « INTÉRIM » 11.7 px", "OffresTuile_en_place/@VBoxContainer@84992/@Label@84993 « EN PLACE » 11.7 px"]
+FAIL: [selections-availability] : aucun texte sous 12 px réels (25) ["DispoTuileConvoques/@VBoxContainer@86970/@Label@86971 « CONVOQUÉS » 11.7 px", "DispoTuileFenetre/@VBoxContainer@86973/@Label@86974 « PROCHAINE FENÊTRE » 11.7 px", "DispoTuileRetour/@VBoxContainer@86976/@Label@86977 « RETOUR ATTENDU » 11.7 px", "DispoMatch_0/@VBoxContainer@86987/@Label@86990 « MEADOWBRIDGE ROVERS » 11.7 px"]
+FAIL: [selections-availability] : aucun défaut de mise en page nouveau (1) ["points de suspension « MEADOWBRIDGE ROVERS » ⟦points de suspension | DispoMatch_#/VBoxContainer/Label[2]⟧"]
+FAIL: [reglages] : aucun défaut de mise en page nouveau (1) ["champ ou menu coupé « Chaque semaine » (96 pour 79) ⟦champ ou menu coupé | PreferencesAutosave_semaine⟧"]
+FAIL: [fiche-joueur-0] : aucun texte sous 12 px réels (17) ["PlayerPositionsCard/@Label@89138 « RÔLE » 11.7 px", "PlayerPositionsCard/@Label@89139 « POSTE » 11.7 px", "PlayerPositionsCard/@Label@89140 « NOTE » 11.7 px", "PlayerPositionsCard/@Label@89141 « FAMILIARITÉ » 11.7 px"]
+FAIL: [fiche-joueur-3] : aucun texte sous 12 px réels (3) ["PlayerPlayingTime/@Label@92176 « ADVERSAIRE » 11.7 px", "PlayerPlayingTime/@Label@92177 « MIN. » 11.7 px", "PlayerPlayingTime/@Label@92178 « PROMIS » 11.7 px"]
+FAIL: [fiche-joueur-4] : aucun texte sous 12 px réels (4) ["ProgressionGrille/@Label@93533 « MOY. 46 » 11.7 px", "ProgressionGrille/@Label@93564 « MOY. 65 » 11.7 px", "ProgressionGrille/@Label@93595 « MOY. 58 » 11.7 px", "ProgressionGrille/@Label@93626 « MOY. 49 » 11.7 px"]
+FAIL: [fiche-joueur-5] : aucun texte sous 12 px réels (5) ["ProfileContextCompetition/@VBoxContainer@96415/@Label@96416 « CONCURRENCE AU POSTE » 11.7 px", "ProfileContextPeerRows/@HBoxContainer@96427/@Label@96429 « C+ / 94% » 11.7 px", "ProfileContextDevelopment/@VBoxContainer@96430/@Label@96431 « DÉVELOPPEMENT » 11.7 px", "ProfileContextForm/@VBoxContainer@96438/@Label@96439 « FORME & PRESTATIONS » 11.7 px"]
+FAIL: [fiche-joueur-6] : aucun texte sous 12 px réels (5) ["PlayerInjuryFollow/@Label@97725 « FRAGILITÉ » 11.7 px", "PlayerInjuryFollow/@Label@97729 « RISQUE DE BLESSURE » 11.7 px", "FicheBlessuresCompteTotal/@Label@97734 « BLESSURES » 11.7 px", "FicheBlessuresCompteAbsence/@Label@97737 « ABSENCE » 11.7 px"]
+FAIL: [fiche-joueur-b-0] : aucun texte sous 12 px réels (14) ["PlayerPositionsCard/@Label@99101 « RÔLE » 11.7 px", "PlayerPositionsCard/@Label@99102 « POSTE » 11.7 px", "PlayerPositionsCard/@Label@99103 « NOTE » 11.7 px", "PlayerPositionsCard/@Label@99104 « FAMILIARITÉ » 11.7 px"]
+FAIL: [fiche-joueur-b-0] : aucun défaut de mise en page nouveau (1) ["se touchent « 23 » et « Remplaçant n° 23 · 94 % » ⟦se touchent | FullPlayerNumber | PlayerVerdict⟧"]
+FAIL: [fiche-joueur-c-0] : aucun texte sous 12 px réels (17) ["PlayerPositionsCard/@Label@100840 « RÔLE » 11.7 px", "PlayerPositionsCard/@Label@100841 « POSTE » 11.7 px", "PlayerPositionsCard/@Label@100842 « NOTE » 11.7 px", "PlayerPositionsCard/@Label@100843 « FAMILIARITÉ » 11.7 px"]
+FAIL: [fiche-joueur-c-0] : aucun défaut de mise en page nouveau (2) ["se touchent « 22 » et « Autres postes : Ailier (11 et 14) » ⟦se touchent | FullPlayerNumber | PlayerOtherRoles⟧", "se touchent « 22 » et « Remplaçant n° 22 · 94 % » ⟦se touchent | FullPlayerNumber | PlayerVerdict⟧"]
+FAIL: [plus-recherche] : aucun défaut de mise en page nouveau (2) ["sur un filet « 5 » ⟦sur un filet | OfficeXvPastille#/Label[0] | OfficeXvTerrain/ColorRect[5]⟧", "sur un filet « 11 » ⟦sur un filet | OfficeXvPastille#/Label[0] | OfficeXvTerrain/ColorRect[7]⟧"]
+FAIL: [plus-recherche-resultats] : aucun défaut de mise en page nouveau (2) ["sur un filet « 5 » ⟦sur un filet | OfficeXvPastille#/Label[0] | OfficeXvTerrain/ColorRect[5]⟧", "sur un filet « 11 » ⟦sur un filet | OfficeXvPastille#/Label[0] | OfficeXvTerrain/ColorRect[7]⟧"]
+FAIL: [plus-menu-pause] : aucun défaut de mise en page nouveau (4) ["sur un filet « 4 » ⟦sur un filet | OfficeXvPastille#/Label[0] | OfficeXvTerrain/ColorRect[5]⟧", "sur un filet « 11 » ⟦sur un filet | OfficeXvPastille#/Label[0] | OfficeXvTerrain/ColorRect[7]⟧", "sur un filet « Retour au jeu » ⟦sur un filet | ImmersiveTopbarRule | PauseResume⟧", "sur un filet « Échap » ⟦sur un filet | ImmersiveTopbarRule | PauseKey/Label[0]⟧"]
+FAIL: [plus-preferences] : aucun défaut de mise en page nouveau (2) ["sur un filet « 5 » ⟦sur un filet | OfficeXvPastille#/Label[0] | OfficeXvTerrain/ColorRect[5]⟧", "sur un filet « 11 » ⟦sur un filet | OfficeXvPastille#/Label[0] | OfficeXvTerrain/ColorRect[7]⟧"]
+FAIL: [plus-carrieres] : aucun défaut de mise en page nouveau (66) ["sur un filet « 4 » ⟦sur un filet | OfficeXvPastille#/Label[0] | OfficeXvTerrain/ColorRect[5]⟧", "sur un filet « 11 » ⟦sur un filet | OfficeXvPastille#/Label[0] | OfficeXvTerrain/ColorRect[7]⟧", "sur un filet « ALDER FEN XV » ⟦sur un filet | CareerSlotsCurrentName | OfficeJournal/ColorRect[45]⟧", "sur un filet « ALDER FEN XV » ⟦sur un filet | CareerSlotsCurrentName | OfficeXvTerrain/ColorRect[7]⟧", "sur un filet « DERNIER MATCH » ⟦sur un filet | CareerSlotsLast/VBoxContainer/Label[0] | OfficeActualites/ColorRect[2]⟧"]
+FAIL: [plus-courrier-0] : aucun texte sous 12 px réels (2) ["Legende « CETTE SEMAINE » 11.7 px", "InboxFamilyPill/@Label@110944 « INVITATION » 11.7 px"]
+FAIL: [plus-courrier-1] : aucun texte sous 12 px réels (2) ["Legende « CETTE SEMAINE » 11.7 px", "InboxFamilyPill/@Label@111702 « CONSEIL » 11.7 px"]
+FAIL: [plus-courrier-2] : aucun texte sous 12 px réels (2) ["Legende « CETTE SEMAINE » 11.7 px", "InboxFamilyPill/@Label@112480 « FORMATION » 11.7 px"]
+FAIL: [plus-courrier-3] : aucun texte sous 12 px réels (2) ["Legende « CETTE SEMAINE » 11.7 px", "InboxFamilyPill/@Label@113258 « STAFF » 11.7 px"]
+FAIL: [plus-comparateur] : aucun texte sous 12 px réels (3) ["ImmersiveComparateur/@Label@114980 « Échap » 11.7 px", "ComparateurMemePoste/@Label@115020 « AU MÊME POSTE » 11.7 px", "ComparateurMemePoste/@Label@115024 « NORTH » 11.7 px"]
+FAIL: [plus-comparateur] : aucun défaut de mise en page nouveau (2) ["champ ou menu coupé « Alasdair MCCULLOCH · Numéro 8 » (216 pour 104) ⟦champ ou menu coupé | ComparateurJoueur#⟧", "icône CarteJoueurInfo_world_champ_9a47f5a0db16d172e332 sur « ■ » ⟦icône sur un texte | CarteJoueurInfo_world_champ_# | ComparateurMarque#⟧"]
+FAIL: [plus-prolongation] : aucun texte sous 12 px réels (10) ["NegoDonnant/@Label@116859 « Échap » 11.7 px", "NegoDonnantBandeau/@Label@116870 « HUMEUR » 11.7 px", "NegoDonnantBandeau/@Label@116873 « TOUR » 11.7 px", "NegoDonnantBalance/@Label@116890 « IL REÇOIT » 11.7 px"]
+FAIL: [plus-discussion-joueur] : aucun texte sous 12 px réels (3) ["Legende « CONDITION » 11.7 px", "Legende « MINUTES » 11.7 px", "DiscussionTempsJeuExigence/@HBoxContainer@117713/@Label@117715 « 50′ de moyenne » 11.7 px"]
+FAIL: [plus-discussion-joueur] : aucun défaut de mise en page nouveau (1) ["icône DiscussionFenetrePanneau/@TextureRect@117681 sur « Alder Fen XV  ·  Avant-saison » ⟦icône sur un texte | DiscussionFenetrePanneau/TextureRect[0] | LockerHero/Label[3]⟧"]
+FAIL: [plus-prepa-planning] : aucun texte sous 12 px réels (5) ["PlannerFixture « 2026-09-19 · Meadowbridge Rovers – » 11.7 px", "PlannerSlot « Pilier gauche » 11.7 px", "PlannerPlayer « Aucune intention » 11.7 px", "PlannerSaveLineup « Enregistrer l’intention à ce poste » 11.7 px"]
+FAIL: [plus-prepa-reprise] : aucun texte sous 12 px réels (4) ["AmicalColonne_0/@Label@120730 « PROPOSITIONS · 4 » 11.7 px", "AmicalColonne_1/@Label@120827 « PROPOSITIONS · 4 » 11.7 px", "AmicalColonne_2/@Label@120924 « PROPOSITIONS · 4 » 11.7 px", "AmicalColonne_3/@Label@121021 « PROPOSITIONS · 4 » 11.7 px"]
+FAIL: [plus-prepa-reprise] : aucun défaut de mise en page nouveau (2) ["collés : RepriseDecisionOption_amicaux_rodage et RepriseDecisionOption_amicaux_equilibre (écart 2.2) ⟦collés | RepriseDecisionOption_amicaux_equilibre | RepriseDecisionOption_amicaux_rodage⟧", "collés : RepriseDecisionOption_amicaux_equilibre et RepriseDecisionOption_amicaux_releve (écart 2.2) ⟦collés | RepriseDecisionOption_amicaux_equilibre | RepriseDecisionOption_amicaux_releve⟧"]
+FAIL: [plus-prepa-reperes] : aucun texte sous 12 px réels (2) ["PreparationBriefingTitle_international « 1 ABSENT » 11.7 px", "PreparationBriefingTitle_tactics « CONSIGNES OK » 11.7 px"]
+FAIL: [plus-prepa-conseils] : aucun texte sous 12 px réels (3) ["PreparationAdvice/@Label@122569 « NOUS » 11.7 px", "PreparationAdvice/@Label@122571 « EUX » 11.7 px", "PreparationObservations/@Label@122584 « JOUEURS PRESSENTIS » 11.7 px"]
+FAIL: [plus-compo-roles] : aucun texte sous 12 px réels (2) ["ImmersiveTactics/@Label@123923 « Échap » 11.7 px", "TacticsRolesJudge « Avis de A. Afamasaga (Entraîneur d » 11.7 px"]
+FAIL: [plus-compo-rotation] : aucun texte sous 12 px réels (1) ["ImmersiveTactics/@Label@124608 « Échap » 11.7 px"]
+FAIL: [plus-marche-entre-clubs] : aucun texte sous 12 px réels (60) ["CarnetMarket/@Label@125303 « Échap » 11.7 px", "ClubCrestRecolored/@Label@125385 « VDX » 7.8 px", "InterclubClub_lnr_1521 « Valence Romans Drôme XV » 11.7 px", "ClubCrestRecolored/@Label@125441 « BFX » 7.8 px"]
+FAIL: [plus-dernier-jour] : aucun texte sous 12 px réels (1) ["CarnetMarket/@Label@127304 « Échap » 11.7 px"]
+FAIL: [plus-recherche-nouvelle] : aucun défaut de mise en page nouveau (2) ["sur un filet « 12 » ⟦sur un filet | NouvellePoste_# | RechercheFenetre/Panel[8]⟧", "se touchent « RECRUTEMENT » et « NOUVELLE RECHERCHE » ⟦se touchent | RechercheFenetre/Label[1] | RecruitmentTitle⟧"]
+FAIL: [plus-recherche-ciblee] : aucun texte sous 12 px réels (20) ["RechercheCibleeFenetrePanneau/@Label@130562 « POSTE À RENFORCER » 11.7 px", "RechercheCibleeFenetrePanneau/@Label@130563 « LETTRE = NOTRE MEILLEUR » 11.7 px", "RechercheCibleeFenetrePanneau/@Label@130564 « NOTE AU POSTE · AU MOINS » 11.7 px", "RechercheCibleeFenetrePanneau/@Label@130583 « POTENTIEL · AU MOINS » 11.7 px"]
+FAIL: [plus-staff-engagements] : aucun texte sous 12 px réels (1) ["ImmersiveClub/@Label@132661 « Échap » 11.7 px"]
+FAIL: [plus-formation-revue] : aucun texte sous 12 px réels (1) ["ImmersiveAcademy/@Label@134299 « Échap » 11.7 px"]
+FAIL: [plus-effectif-equilibre] : aucun défaut de mise en page nouveau (9) ["sur un filet « Matthew BOOTHROYD » ⟦sur un filet | EquilibreFiche/ColorRect[106] | RosterNom⟧", "sur un filet « 4 » ⟦sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[1]⟧", "sur un filet « 9 » ⟦sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[2]⟧", "sur un filet « 11 » ⟦sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[3]⟧", "champ ou menu coupé « Rechercher un joueur… » (148 pour 145) ⟦champ ou menu coupé | RosterSearch⟧"]
+FAIL: [plus-effectif-colonnes] : aucun défaut de mise en page nouveau (7) ["sur un filet « 4 » ⟦sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[1]⟧", "sur un filet « 9 » ⟦sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[2]⟧", "sur un filet « 11 » ⟦sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[3]⟧", "champ ou menu coupé « Rechercher un joueur… » (148 pour 145) ⟦champ ou menu coupé | RosterSearch⟧", "« ✕ » sur la pastille TotalTuile_Age ⟦texte sur une pastille | ColonnesFenetreFermer | TotalTuile_Age⟧"]
+FAIL: [plus-comparateur-axe] : aucun texte sous 12 px réels (3) ["ImmersiveComparateur/@Label@141543 « Échap » 11.7 px", "ComparateurMemePoste/@Label@141583 « AU MÊME POSTE » 11.7 px", "ComparateurMemePoste/@Label@141587 « NORTH » 11.7 px"]
+FAIL: [plus-comparateur-axe] : aucun défaut de mise en page nouveau (2) ["champ ou menu coupé « Alasdair MCCULLOCH · Numéro 8 » (216 pour 104) ⟦champ ou menu coupé | ComparateurJoueur#⟧", "icône CarteJoueurInfo_world_champ_9a47f5a0db16d172e332 sur « ■ » ⟦icône sur un texte | CarteJoueurInfo_world_champ_# | ComparateurMarque#⟧"]
+FAIL: [plus-fiche-piste] : aucun texte sous 12 px réels (14) ["PlayerPositionsCard/@Label@142585 « RÔLE » 11.7 px", "PlayerPositionsCard/@Label@142586 « POSTE » 11.7 px", "PlayerPositionsCard/@Label@142587 « NOTE » 11.7 px", "PlayerPositionsCard/@Label@142588 « FAMILIARITÉ » 11.7 px"]
+FAIL: [plus-calendrier-legende] : aucun texte sous 12 px réels (46) ["CalendarScroll/@Label@144894 « J. » 11.7 px", "CalendarScroll/@Label@144895 « DATE » 11.7 px", "CalendarScroll/@Label@144896 « LIEU » 11.7 px", "CalendarScroll/@Label@144897 « ADVERSAIRE » 11.7 px"]
+FAIL: [plus-calendrier-legende] : aucun défaut de mise en page nouveau (4) ["sur un filet « RÉSULTAT » ⟦sur un filet | CalendarFixture_champ_#_league_#_#/ColorRect[1] | CalendarHelpWindowPanneau/Label[3]⟧", "sur un filet « PROCHAIN MATCH » ⟦sur un filet | CalendarFixture_champ_#_league_#_#/ColorRect[1] | CalendarHelpWindowPanneau/Label[19]⟧", "sur un filet « CLAVIER » ⟦sur un filet | CalendarFixture_champ_#_league_#_#/ColorRect[1] | CalendarHelpWindowPanneau/Label[22]⟧", "collés : Jour_2026-09-01 et Jour_2026-09-02 (écart 2.9) ⟦collés | Jour_#-#-# | Jour_#-#-#⟧"]
+FAIL: [plus-calendrier-rencontre] : aucun texte sous 12 px réels (5) ["CompetitionCalendarPreview/@Label@146739 « J. » 11.7 px", "CompetitionCalendarPreview/@Label@146740 « DATE » 11.7 px", "CompetitionCalendarPreview/@Label@146741 « ADVERSAIRE » 11.7 px", "CompetitionCalendarPreview/@Label@146742 « LIEU » 11.7 px"]
+FAIL: [plus-entrainement-groupes] : aucun texte sous 12 px réels (72) ["TrainingName_world_champ_7c8b8a958fb0522bb063/@Label@148527 « Numéro 8 » 11.7 px", "TrainingAuto_world_champ_7c8b8a958fb0522bb063 « AUTO » 11.7 px", "TrainingName_world_champ_c6871ef632cfc151e5c9/@Label@148535 « Arrière » 11.7 px", "TrainingAuto_world_champ_c6871ef632cfc151e5c9 « AUTO » 11.7 px"]
+FAIL: [plus-entrainement-groupes] : aucun défaut de mise en page nouveau (1) ["collés : TrainingLeft_world_champ_7c8b8a958fb0522bb063 et TrainingRight_world_champ_7c8b8a958fb0522bb063 (écart 2.9) ⟦collés | TrainingLeft_world_champ_# | TrainingRight_world_champ_#⟧"]
+FAIL: [plus-organigramme-cercle] : vue atteinte (r:Club;b:ClubTab_organigramme;p:OrgaCercle_)
+FAIL: [plus-revue-article] : aucun texte sous 12 px réels (17) ["RevueJauge_medias/@Label@150673 « MÉDIAS » 11.7 px", "RevueJauge_supporters/@Label@150678 « SUPPORTERS » 11.7 px", "RevueJauge_pression/@Label@150683 « PRESSION » 11.7 px", "RevueJauge_direction/@Label@150688 « DIRECTION » 11.7 px"]
+FAIL: [plus-revue-journaliste] : aucun texte sous 12 px réels (17) ["RevueJauge_medias/@Label@151510 « MÉDIAS » 11.7 px", "RevueJauge_supporters/@Label@151515 « SUPPORTERS » 11.7 px", "RevueJauge_pression/@Label@151520 « PRESSION » 11.7 px", "RevueJauge_direction/@Label@151525 « DIRECTION » 11.7 px"]
+FAIL: [plus-revue-journaliste] : aucun défaut de mise en page nouveau (2) ["contre un filet vertical « Meadowbridge Rovers attend Alder F » ⟦contre un filet vertical | JournalisteArticle#/Label[0] | RevuePapier/ColorRect[38]⟧", "contre un filet vertical « AFFICHE · LUN. 13 JUIL. » ⟦contre un filet vertical | JournalisteArticle#/Label[1] | RevuePapier/ColorRect[38]⟧"]
+FAIL: [plus-selection-fiche] : aucun texte sous 12 px réels (2) ["NationFrise/@PanelContainer@153760/@Label@153758 « V » 11.7 px", "NationFrise/@PanelContainer@153763/@Label@153761 « D » 11.7 px"]
+FAIL: [plus-selection-fiche] : aucun défaut de mise en page nouveau (4) ["« D » collé à la pastille NationFrise/@PanelContainer@153760 ⟦texte collé à une pastille | NationFrise/PanelContainer/Label[0] | NationFrise/PanelContainer[1]⟧", "« V » collé à la pastille NationFrise/@PanelContainer@153763 ⟦texte collé à une pastille | NationFrise/PanelContainer/Label[0] | NationFrise/PanelContainer[3]⟧", "collés : NationChiffreBilan/@VBoxContainer@153658/@HBoxContainer@153660/@PanelContainer@153655 et NationChiffreBilan/@VBoxContainer@153658/@HBoxContainer@153660/@PanelContainer@153657 (écart 2.9) ⟦collés | NationChiffreBilan/VBoxContainer/HBoxContainer/PanelContainer[0] | NationChiffreBilan/VBoxContainer/HBoxContainer/PanelContainer[1]⟧", "collés : NationFrise/@PanelContainer@153760 et NationFrise/@PanelContainer@153763 (écart -5.8) ⟦collés | NationFrise/PanelContainer[1] | NationFrise/PanelContainer[3]⟧"]
+FAIL: [plus-affaires-en-cours] : aucun texte sous 12 px réels (1) ["CarnetMarket/@Label@154526 « Échap » 11.7 px"]
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+TAP version 13
+# Subtest: Plancher de 12 px réels et mise en page, tous les onglets, 1080p
+not ok 1 - Plancher de 12 px réels et mise en page, tous les onglets, 1080p
+  ---
+  duration_ms: 174485.743944
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-plancher-tous-ecrans-1080.cjs:10:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    0] | PanneauTerrain/ColorRect[3]⟧", "champ ou menu coupé « Rechercher un joueur… » (148 pour 145) ⟦champ ou menu coupé | RosterSearch⟧"]
+    FAIL: [plus-effectif-colonnes] : aucun défaut de mise en page nouveau (7) ["sur un filet « 4 » ⟦sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[1]⟧", "sur un filet « 9 » ⟦sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[2]⟧", "sur un filet « 11 » ⟦sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[3]⟧", "champ ou menu coupé « Rechercher un joueur… » (148 pour 145) ⟦champ ou menu coupé | RosterSearch⟧", "« ✕ » sur la pastille TotalTuile_Age ⟦texte sur une pastille | ColonnesFenetreFermer | TotalTuile_Age⟧"]
+    FAIL: [plus-comparateur-axe] : aucun texte sous 12 px réels (3) ["ImmersiveComparateur/@Label@141543 « Échap » 11.7 px", "ComparateurMemePoste/@Label@141583 « AU MÊME POSTE » 11.7 px", "ComparateurMemePoste/@Label@141587 « NORTH » 11.7 px"]
+    FAIL: [plus-comparateur-axe] : aucun défaut de mise en page nouveau (2) ["champ ou menu coupé « Alasdair MCCULLOCH · Numéro 8 » (216 pour 104) ⟦champ ou menu coupé | ComparateurJoueur#⟧", "icône CarteJoueurInfo_world_champ_9a47f5a0db16d172e332 sur « ■ » ⟦icône sur un texte | CarteJoueurInfo_world_champ_# | ComparateurMarque#⟧"]
+    FAIL: [plus-fiche-piste] : aucun texte sous 12 px réels (14) ["PlayerPositionsCard/@Label@142585 « RÔLE » 11.7 px", "PlayerPositionsCard/@Label@142586 « POSTE » 11.7 px", "PlayerPositionsCard/@Label@142587 « NOTE » 11.7 px", "PlayerPositionsCard/@Label@142588 « FAMILIARITÉ » 11.7 px"]
+    FAIL: [plus-calendrier-legende] : aucun texte sous 12 px réels (46) ["CalendarScroll/@Label@144894 « J. » 11.7 px", "CalendarScroll/@Label@144895 « DATE » 11.7 px", "CalendarScroll/@Label@144896 « LIEU » 11.7 px", "CalendarScroll/@Label@144897 « ADVERSAIRE » 11.7 px"]
+    FAIL: [plus-calendrier-legende] : aucun défaut de mise en page nouveau (4) ["sur un filet « RÉSULTAT » ⟦sur un filet | CalendarFixture_champ_#_league_#_#/ColorRect[1] | CalendarHelpWindowPanneau/Label[3]⟧", "sur un filet « PROCHAIN MATCH » ⟦sur un filet | CalendarFixture_champ_#_league_#_#/ColorRect[1] | CalendarHelpWindowPanneau/Label[19]⟧", "sur un filet « CLAVIER » ⟦sur un filet | CalendarFixture_champ_#_league_#_#/ColorRect[1] | CalendarHelpWindowPanneau/Label[22]⟧", "collés : Jour_2026-09-01 et Jour_2026-09-02 (écart 2.9) ⟦collés | Jour_#-#-# | Jour_#-#-#⟧"]
+    FAIL: [plus-calendrier-rencontre] : aucun texte sous 12 px réels (5) ["CompetitionCalendarPreview/@Label@146739 « J. » 11.7 px", "CompetitionCalendarPreview/@Label@146740 « DATE » 11.7 px", "CompetitionCalendarPreview/@Label@146741 « ADVERSAIRE » 11.7 px", "CompetitionCalendarPreview/@Label@146742 « LIEU » 11.7 px"]
+    FAIL: [plus-entrainement-groupes] : aucun texte sous 12 px réels (72) ["TrainingName_world_champ_7c8b8a958fb0522bb063/@Label@148527 « Numéro 8 » 11.7 px", "TrainingAuto_world_champ_7c8b8a958fb0522bb063 « AUTO » 11.7 px", "TrainingName_world_champ_c6871ef632cfc151e5c9/@Label@148535 « Arrière » 11.7 px", "TrainingAuto_world_champ_c6871ef632cfc151e5c9 « AUTO » 11.7 px"]
+    FAIL: [plus-entrainement-groupes] : aucun défaut de mise en page nouveau (1) ["collés : TrainingLeft_world_champ_7c8b8a958fb0522bb063 et TrainingRight_world_champ_7c8b8a958fb0522bb063 (écart 2.9) ⟦collés | TrainingLeft_world_champ_# | TrainingRight_world_champ_#⟧"]
+    FAIL: [plus-organigramme-cercle] : vue atteinte (r:Club;b:ClubTab_organigramme;p:OrgaCercle_)
+    FAIL: [plus-revue-article] : aucun texte sous 12 px réels (17) ["RevueJauge_medias/@Label@150673 « MÉDIAS » 11.7 px", "RevueJauge_supporters/@Label@150678 « SUPPORTERS » 11.7 px", "RevueJauge_pression/@Label@150683 « PRESSION » 11.7 px", "RevueJauge_direction/@Label@150688 « DIRECTION » 11.7 px"]
+    FAIL: [plus-revue-journaliste] : aucun texte sous 12 px réels (17) ["RevueJauge_medias/@Label@151510 « MÉDIAS » 11.7 px", "RevueJauge_supporters/@Label@151515 « SUPPORTERS » 11.7 px", "RevueJauge_pression/@Label@151520 « PRESSION » 11.7 px", "RevueJauge_direction/@Label@151525 « DIRECTION » 11.7 px"]
+    FAIL: [plus-revue-journaliste] : aucun défaut de mise en page nouveau (2) ["contre un filet vertical « Meadowbridge Rovers attend Alder F » ⟦contre un filet vertical | JournalisteArticle#/Label[0] | RevuePapier/ColorRect[38]⟧", "contre un filet vertical « AFFICHE · LUN. 13 JUIL. » ⟦contre un filet vertical | JournalisteArticle#/Label[1] | RevuePapier/ColorRect[38]⟧"]
+    FAIL: [plus-selection-fiche] : aucun texte sous 12 px réels (2) ["NationFrise/@PanelContainer@153760/@Label@153758 « V » 11.7 px", "NationFrise/@PanelContainer@153763/@Label@153761 « D » 11.7 px"]
+    FAIL: [plus-selection-fiche] : aucun défaut de mise en page nouveau (4) ["« D » collé à la pastille NationFrise/@PanelContainer@153760 ⟦texte collé à une pastille | NationFrise/PanelContainer/Label[0] | NationFrise/PanelContainer[1]⟧", "« V » collé à la pastille NationFrise/@PanelContainer@153763 ⟦texte collé à une pastille | NationFrise/PanelContainer/Label[0] | NationFrise/PanelContainer[3]⟧", "collés : NationChiffreBilan/@VBoxContainer@153658/@HBoxContainer@153660/@PanelContainer@153655 et NationChiffreBilan/@VBoxContainer@153658/@HBoxContainer@153660/@PanelContainer@153657 (écart 2.9) ⟦collés | NationChiffreBilan/VBoxContainer/HBoxContainer/PanelContainer[0] | NationChiffreBilan/VBoxContainer/HBoxContainer/PanelContainer[1]⟧", "collés : NationFrise/@PanelContainer@153760 et NationFrise/@PanelContainer@153763 (écart -5.8) ⟦collés | NationFrise/PanelContainer[1] | NationFrise/PanelContainer[3]⟧"]
+    FAIL: [plus-affaires-en-cours] : aucun texte sous 12 px réels (1) ["CarnetMarket/@Label@154526 « Échap » 11.7 px"]
+    WARNING: 12 RIDs of type "CanvasItem" were leaked.
+       at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+    WARNING: 145 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+       at: cleanup (core/object/object.cpp:2536)
+    ERROR: 2 resources still in use at exit (run with --verbose for details).
+       at: clear (core/io/resource.cpp:822)
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-plancher-tous-ecrans-1080.cjs:23:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 174492.368226
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-plancher-tous-ecrans-1080.cjs user_s=164.07 system_s=2.96 wall_s=174.52 cpu_pct=95% max_rss_kb=1279488
+::error file=tests/godot-plancher-tous-ecrans-1080.cjs::Godot : ECHEC (1), durée 174 s, limite 900s
+::endgroup::
+::group::tests/godot-plancher-tous-ecrans-1440.cjs
+PLANCHER-TOUS-DEFAUT [bureau] : se touchent « – » et « ALLONS-Y » ⟦se touchent | GabiSceneAllons | OfficeXv/Label[22]⟧
+PLANCHER-TOUS-DEFAUT [bureau] : lignes collées « – » et « ALLONS-Y » ⟦lignes collées | GabiSceneAllons | OfficeXv/Label[27]⟧
+PLANCHER-TOUS-DEFAUT [bureau] : se touchent « 21 » et « ALLONS-Y » ⟦se touchent | GabiSceneAllons | OfficeXv/Label[40]⟧
+PLANCHER-TOUS-DEFAUT [bureau] : se touchent « – » et « PLUS TARD » ⟦se touchent | GabiScenePlusTard | OfficeXv/Label[42]⟧
+PLANCHER-TOUS-DEFAUT [bureau] : se touchent « 22 » et « ALLONS-Y » ⟦se touchent | GabiSceneAllons | OfficeXv/Label[45]⟧
+PLANCHER-TOUS-DEFAUT [bureau] : lignes collées « – » et « PLUS TARD » ⟦lignes collées | GabiScenePlusTard | OfficeXv/Label[47]⟧
+PLANCHER-TOUS-DEFAUT [bureau] : se touchent « BOWKER » et « Salut coach ! Viens voir ce que le » ⟦se touchent | GabiSceneParole | OfficeXv/Label[157]⟧
+PLANCHER-TOUS-DEFAUT [bureau] : se touchent « 94 % » et « Salut coach ! Viens voir ce que le » ⟦se touchent | GabiSceneParole | OfficeXv/Label[159]⟧
+PLANCHER-TOUS-DEFAUT [bureau] : se touchent « DOWNES » et « Salut coach ! Viens voir ce que le » ⟦se touchent | GabiSceneParole | OfficeXv/Label[166]⟧
+PLANCHER-TOUS-DEFAUT [bureau] : se touchent « 94 % » et « Salut coach ! Viens voir ce que le » ⟦se touchent | GabiSceneParole | OfficeXv/Label[168]⟧
+PLANCHER-TOUS-DEFAUT [bureau] : se touchent « BOOTH » et « Salut coach ! Viens voir ce que le » ⟦se touchent | GabiSceneParole | OfficeXv/Label[184]⟧
+PLANCHER-TOUS-DEFAUT [bureau] : se touchent « 94 % » et « Salut coach ! Viens voir ce que le » ⟦se touchent | GabiSceneParole | OfficeXv/Label[186]⟧
+PLANCHER-TOUS-DEFAUT [bureau] : se touchent « 26/09 » et « Salut coach ! Viens voir ce que le » ⟦se touchent | GabiSceneParole | OfficeCalendar/Label[14]⟧
+PLANCHER-TOUS-DEFAUT [bureau] : lignes collées « 02/10 » et « Salut coach ! Viens voir ce que le » ⟦lignes collées | GabiSceneParole | OfficeCalendar/Label[19]⟧
+PLANCHER-TOUS-DEFAUT [bureau] : « Salut coach ! Viens voir ce que le » sur la pastille OfficeXvPastille15 ⟦texte sur une pastille | GabiSceneParole | OfficeXvPastille#⟧
+PLANCHER-TOUS-DEFAUT [effectif-ensemble] : sur un filet « 4 » ⟦sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[1]⟧
+PLANCHER-TOUS-DEFAUT [effectif-ensemble] : sur un filet « 9 » ⟦sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[2]⟧
+PLANCHER-TOUS-DEFAUT [effectif-ensemble] : sur un filet « 11 » ⟦sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[3]⟧
+PLANCHER-TOUS-DEFAUT [effectif-ensemble] : champ ou menu coupé « Rechercher un joueur… » (200 pour 194) ⟦champ ou menu coupé | RosterSearch⟧
+PLANCHER-TOUS-DEFAUT [effectif-condition] : sur un filet « 4 » ⟦sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[1]⟧
+PLANCHER-TOUS-DEFAUT [effectif-condition] : sur un filet « 9 » ⟦sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[2]⟧
+PLANCHER-TOUS-DEFAUT [effectif-condition] : sur un filet « 11 » ⟦sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[3]⟧
+PLANCHER-TOUS-DEFAUT [effectif-condition] : champ ou menu coupé « Rechercher un joueur… » (200 pour 194) ⟦champ ou menu coupé | RosterSearch⟧
+PLANCHER-TOUS-DEFAUT [effectif-developpement] : sur un filet « 4 » ⟦sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[1]⟧
+PLANCHER-TOUS-DEFAUT [effectif-developpement] : sur un filet « 9 » ⟦sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[2]⟧
+PLANCHER-TOUS-DEFAUT [effectif-developpement] : sur un filet « 11 » ⟦sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[3]⟧
+PLANCHER-TOUS-DEFAUT [effectif-developpement] : champ ou menu coupé « Rechercher un joueur… » (200 pour 194) ⟦champ ou menu coupé | RosterSearch⟧
+PLANCHER-TOUS-DEFAUT [effectif-prets] : sur un filet « 4 » ⟦sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[1]⟧
+PLANCHER-TOUS-DEFAUT [effectif-prets] : sur un filet « 9 » ⟦sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[2]⟧
+PLANCHER-TOUS-DEFAUT [effectif-prets] : sur un filet « 11 » ⟦sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[3]⟧
+PLANCHER-TOUS-DEFAUT [effectif-prets] : champ ou menu coupé « Rechercher un joueur… » (200 pour 194) ⟦champ ou menu coupé | RosterSearch⟧
+PLANCHER-TOUS-DEFAUT [effectif-fin-contrat] : sur un filet « 4 » ⟦sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[1]⟧
+PLANCHER-TOUS-DEFAUT [effectif-fin-contrat] : sur un filet « 9 » ⟦sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[2]⟧
+PLANCHER-TOUS-DEFAUT [effectif-fin-contrat] : sur un filet « 11 » ⟦sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[3]⟧
+PLANCHER-TOUS-DEFAUT [effectif-fin-contrat] : champ ou menu coupé « Rechercher un joueur… » (200 pour 194) ⟦champ ou menu coupé | RosterSearch⟧
+PLANCHER-TOUS-DEFAUT [effectif-tous] : sur un filet « 4 » ⟦sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[1]⟧
+PLANCHER-TOUS-DEFAUT [effectif-tous] : sur un filet « 9 » ⟦sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[2]⟧
+PLANCHER-TOUS-DEFAUT [effectif-tous] : sur un filet « 11 » ⟦sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[3]⟧
+PLANCHER-TOUS-DEFAUT [effectif-tous] : champ ou menu coupé « Rechercher un joueur… » (200 pour 194) ⟦champ ou menu coupé | RosterSearch⟧
+PLANCHER-TOUS-DEFAUT [compo-composition] : sur un filet « INDISPONIBLES OU NON QUALIFIÉS » ⟦sur un filet | TacticsCandidatesSeparateur/Label[1] | TacticsCandidatesSeparateur/Panel[0]⟧
+PLANCHER-TOUS-DEFAUT [compo-finisseurs] : points de suspension « ⋮⋮ » ⟦points de suspension | FinisseursLigne#_#/Label[1]⟧
+PLANCHER-TOUS-DEFAUT [compo-vue-doublures] : sur un filet « INDISPONIBLES OU NON QUALIFIÉS » ⟦sur un filet | TacticsCandidatesSeparateur/Label[1] | TacticsCandidatesSeparateur/Panel[0]⟧
+PLANCHER-TOUS-DEFAUT [recrutement-plan] : sur un filet « 3 au poste » ⟦sur un filet | CarnetMarket/Panel[11] | PlanSousPoste_#⟧
+PLANCHER-TOUS-DEFAUT [recrutement-plan] : sur un filet « A- » ⟦sur un filet | CarnetMarket/Panel[13] | PlanNotePoste_#/Label[0]⟧
+PLANCHER-TOUS-DEFAUT [recrutement-plan] : sur un filet « 3 au poste » ⟦sur un filet | CarnetMarket/Panel[14] | PlanSousPoste_#⟧
+PLANCHER-TOUS-DEFAUT [recrutement-plan] : « B+ » collé à la pastille CarnetMarket/@Panel@34617 ⟦texte collé à une pastille | CarnetMarket/Panel[20] | PlanNotePoste_#/Label[0]⟧
+PLANCHER-TOUS-DEFAUT [recrutement-plan] : « C+ » collé à la pastille CarnetMarket/@Panel@34624 ⟦texte collé à une pastille | CarnetMarket/Panel[25] | PlanNotePoste_#/Label[0]⟧
+PLANCHER-TOUS-DEFAUT [recrutement-plan] : « S+ » collé à la pastille CarnetMarket/@Panel@34638 ⟦texte collé à une pastille | CarnetMarket/Panel[35] | PlanNotePoste_#/Label[0]⟧
+PLANCHER-TOUS-DEFAUT [recrutement-plan] : « C+ » collé à la pastille CarnetMarket/@Panel@34645 ⟦texte collé à une pastille | CarnetMarket/Panel[40] | PlanNotePoste_#/Label[0]⟧
+PLANCHER-TOUS-DEFAUT [recrutement-plan] : « C+ » collé à la pastille CarnetMarket/@Panel@34659 ⟦texte collé à une pastille | CarnetMarket/Panel[50] | PlanNotePoste_#/Label[0]⟧
+PLANCHER-TOUS-DEFAUT [recrutement-plan] : « C+ » collé à la pastille CarnetMarket/@Panel@34666 ⟦texte collé à une pastille | CarnetMarket/Panel[55] | PlanNotePoste_#/Label[0]⟧
+PLANCHER-TOUS-DEFAUT [recrutement-plan] : « A- » collé à la pastille CarnetMarket/@Panel@34673 ⟦texte collé à une pastille | CarnetMarket/Panel[60] | PlanNotePoste_#/Label[0]⟧
+PLANCHER-TOUS-DEFAUT [recrutement-plan] : « C+ » collé à la pastille CarnetMarket/@Panel@34680 ⟦texte collé à une pastille | CarnetMarket/Panel[65] | PlanNotePoste_#/Label[0]⟧
+PLANCHER-TOUS-DEFAUT [recrutement-plan] : « B+ » collé à la pastille CarnetMarket/@Panel@34687 ⟦texte collé à une pastille | CarnetMarket/Panel[70] | PlanNotePoste_#/Label[0]⟧
+PLANCHER-TOUS-DEFAUT [recrutement-plan] : « B- » collé à la pastille CarnetMarket/@Panel@34701 ⟦texte collé à une pastille | CarnetMarket/Panel[80] | PlanNotePoste_#/Label[0]⟧
+PLANCHER-TOUS-DEFAUT [recrutement-plan] : « B+ » collé à la pastille CarnetMarket/@Panel@34708 ⟦texte collé à une pastille | CarnetMarket/Panel[85] | PlanNotePoste_#/Label[0]⟧
+PLANCHER-TOUS-DEFAUT [recrutement-xv] : sur un filet « 15 » ⟦sur un filet | CarnetMarket/Panel[12] | XVNumero_#/Label[0]⟧
+PLANCHER-TOUS-PETIT [recrutement-base-marcheclubs] : ClubCrestRecolored/@Label@37750 « VDX » 7.8 px
+PLANCHER-TOUS-PETIT [recrutement-base-marcheclubs] : ClubCrestRecolored/@Label@37834 « ACV » 7.8 px
+PLANCHER-TOUS-PETIT [recrutement-base-marcheclubs] : ClubCrestRecolored/@Label@37862 « BFX » 7.8 px
+PLANCHER-TOUS-PETIT [recrutement-base-marcheclubs] : ClubCrestRecolored/@Label@37876 « CAX » 7.8 px
+PLANCHER-TOUS-PETIT [recrutement-base-marcheclubs] : ClubCrestRecolored/@Label@37904 « BCX » 7.8 px
+PLANCHER-TOUS-PETIT [recrutement-base-marcheclubs] : ClubCrestRecolored/@Label@37932 « PJX » 7.8 px
+PLANCHER-TOUS-PETIT [recrutement-base-marcheclubs] : ClubCrestRecolored/@Label@37946 « BFX » 7.8 px
+PLANCHER-TOUS-PETIT [recrutement-base-marcheclubs] : ClubCrestRecolored/@Label@37977 « MTX » 7.8 px
+PLANCHER-TOUS-DEFAUT [recrutement-base-mission] : sur un filet « 12 » ⟦sur un filet | NouvellePoste_# | RechercheFenetre/Panel[8]⟧
+PLANCHER-TOUS-DEFAUT [recrutement-base-mission] : se touchent « RECRUTEMENT » et « NOUVELLE RECHERCHE » ⟦se touchent | RechercheFenetre/Label[1] | RecruitmentTitle⟧
+PLANCHER-TOUS-DEFAUT [recrutement-base-filtres] : sur un filet « Ouverture » ⟦sur un filet | BaseFiltrePoste_# | BaseListe/Panel[10]⟧
+PLANCHER-TOUS-PETIT [finances-clubs] : ClubCrestRecolored/@Label@65003 « AF » 11.7 px
+PLANCHER-TOUS-DEFAUT [formation] : se touchent « ★ 4 » et « gros potentiel » ⟦se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]⟧
+PLANCHER-TOUS-DEFAUT [formation-onglet-0] : se touchent « ★ 4 » et « gros potentiel » ⟦se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]⟧
+PLANCHER-TOUS-DEFAUT [formation-onglet-1] : se touchent « ★ 4 » et « gros potentiel » ⟦se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]⟧
+PLANCHER-TOUS-DEFAUT [formation-onglet-2] : se touchent « ★ 4 » et « gros potentiel » ⟦se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]⟧
+PLANCHER-TOUS-DEFAUT [formation-onglet-2] : icône CarteJoueurInfo_youth-102-1-12 sur « Pilier gauche · 18 ans » ⟦icône sur un texte | AcademyPathwayPane/Panel/Label[3] | CarteJoueurInfo_youth-#-#-#⟧
+PLANCHER-TOUS-DEFAUT [formation-onglet-3] : se touchent « ★ 4 » et « gros potentiel » ⟦se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]⟧
+PLANCHER-TOUS-DEFAUT [formation-pros] : se touchent « ★ 4 » et « gros potentiel » ⟦se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]⟧
+PLANCHER-TOUS-DEFAUT [formation-tous] : se touchent « ★ 4 » et « gros potentiel » ⟦se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]⟧
+PLANCHER-TOUS-DEFAUT [selections-availability] : points de suspension « MEADOWBRIDGE ROVERS » ⟦points de suspension | DispoMatch_#/VBoxContainer/Label[2]⟧
+PLANCHER-TOUS-DEFAUT [reglages] : champ ou menu coupé « Chaque semaine » (125 pour 108) ⟦champ ou menu coupé | PreferencesAutosave_semaine⟧
+PLANCHER-TOUS-DEFAUT [fiche-joueur-b-0] : se touchent « 23 » et « Remplaçant n° 23 · 94 % » ⟦se touchent | FullPlayerNumber | PlayerVerdict⟧
+PLANCHER-TOUS-DEFAUT [fiche-joueur-c-0] : se touchent « 22 » et « Autres postes : Ailier (11 et 14) » ⟦se touchent | FullPlayerNumber | PlayerOtherRoles⟧
+PLANCHER-TOUS-DEFAUT [fiche-joueur-c-0] : se touchent « 22 » et « Remplaçant n° 22 · 94 % » ⟦se touchent | FullPlayerNumber | PlayerVerdict⟧
+PLANCHER-TOUS-DEFAUT [plus-menu-pause] : sur un filet « Retour au jeu » ⟦sur un filet | ImmersiveTopbarRule | PauseResume⟧
+PLANCHER-TOUS-DEFAUT [plus-menu-pause] : sur un filet « Échap » ⟦sur un filet | ImmersiveTopbarRule | PauseKey/Label[0]⟧
+PLANCHER-TOUS-DEFAUT [plus-carrieres] : sur un filet « ALDER FEN XV » ⟦sur un filet | CareerSlotsCurrentName | OfficeJournal/ColorRect[45]⟧
+PLANCHER-TOUS-DEFAUT [plus-carrieres] : se touchent « Grand soir » et « RANG » ⟦se touchent | CareerSlotsRank/VBoxContainer/Label[0] | LecteurTitre⟧
+PLANCHER-TOUS-DEFAUT [plus-carrieres] : se touchent « Saison 2026-2027 · semaine 1 » et « 0 » ⟦se touchent | CareerSlotsCount/Label[0] | OfficeSeason⟧
+PLANCHER-TOUS-DEFAUT [plus-carrieres] : se touchent « Direction du club » et « ▶  CARRIÈRE EN COURS » ⟦se touchent | CareerSlotsHero/VBoxContainer/PanelContainer/Label[0] | OfficeJournal/Label[37]⟧
+PLANCHER-TOUS-DEFAUT [plus-carrieres] : se touchent « 09:00 » et « ALDER FEN XV » ⟦se touchent | CareerSlotsCurrentName | OfficeJournal/Label[43]⟧
+PLANCHER-TOUS-DEFAUT [plus-carrieres] : se touchent « Quinze nouveaux Espoirs rejoignent » et « ALDER FEN XV » ⟦se touchent | CareerSlotsCurrentName | OfficeJournalTitre#⟧
+PLANCHER-TOUS-DEFAUT [plus-carrieres] : se touchent « 09:00 » et « ALDER FEN XV » ⟦se touchent | CareerSlotsCurrentName | OfficeJournal/Label[48]⟧
+PLANCHER-TOUS-DEFAUT [plus-carrieres] : se touchent « Staff technique » et « ALDER FEN XV » ⟦se touchent | CareerSlotsCurrentName | OfficeJournal/Label[49]⟧
+PLANCHER-TOUS-DEFAUT [plus-carrieres] : se touchent « Staff » et « ALDER FEN XV » ⟦se touchent | CareerSlotsCurrentName | OfficeJournalCategory#⟧
+PLANCHER-TOUS-DEFAUT [plus-carrieres] : se touchent « Presse → » et « PROCHAIN MATCH » ⟦se touchent | CareerSlotsNext/VBoxContainer/Label[0] | OfficeActualitesPorte⟧
+PLANCHER-TOUS-DEFAUT [plus-carrieres] : se touchent « Meadowbridge Rovers attend Alder F » et « — » ⟦se touchent | CareerSlotsLast/VBoxContainer/HBoxContainer/Label[0] | OfficeActualites/Label[5]⟧
+PLANCHER-TOUS-DEFAUT [plus-carrieres] : se touchent « Affiche · lun. 13 juil. » et « — » ⟦se touchent | CareerSlotsLast/VBoxContainer/HBoxContainer/Label[0] | OfficeActualites/Label[6]⟧
+PLANCHER-TOUS-DEFAUT [plus-carrieres] : se touchent « Budget de transferts » et « ENTRÉE » ⟦se touchent | CareerSlotsCurrent/HBoxContainer/PanelContainer/Label[0] | OfficeBudget/Label[8]⟧
+PLANCHER-TOUS-DEFAUT [plus-carrieres] : se touchent « REMPLAÇANTS » et « 19/09/2026 · 17:00 · extérieur » ⟦se touchent | CareerSlotsNext/VBoxContainer/HBoxContainer/VBoxContainer/Label[1] | OfficeXv/Label[12]⟧
+PLANCHER-TOUS-DEFAUT [plus-carrieres] : se touchent « – » et « ALLONS-Y » ⟦se touchent | GabiSceneAllons | OfficeXv/Label[17]⟧
+PLANCHER-TOUS-DEFAUT [plus-carrieres] : se touchent « 20 » et « ALLONS-Y » ⟦se touchent | GabiSceneAllons | OfficeXv/Label[35]⟧
+PLANCHER-TOUS-DEFAUT [plus-carrieres] : se touchent « – » et « PLUS TARD » ⟦se touchent | GabiScenePlusTard | OfficeXv/Label[37]⟧
+PLANCHER-TOUS-DEFAUT [plus-carrieres] : se touchent « 94 % » et « ALDER FEN XV » ⟦se touchent | CareerSlotsCurrentName | OfficeXv/Label[105]⟧
+PLANCHER-TOUS-DEFAUT [plus-carrieres] : se touchent « GANNON » et « ALDER FEN XV » ⟦se touchent | CareerSlotsCurrentName | OfficeXv/Label[130]⟧
+PLANCHER-TOUS-DEFAUT [plus-carrieres] : se touchent « 94 % » et « Avant la reprise, on cale les amic » ⟦se touchent | GabiSceneParole | OfficeXv/Label[159]⟧
+PLANCHER-TOUS-DEFAUT [plus-carrieres] : se touchent « 94 % » et « Avant la reprise, on cale les amic » ⟦se touchent | GabiSceneParole | OfficeXv/Label[168]⟧
+PLANCHER-TOUS-DEFAUT [plus-carrieres] : se touchent « 94 % » et « Avant la reprise, on cale les amic » ⟦se touchent | GabiSceneParole | OfficeXv/Label[177]⟧
+PLANCHER-TOUS-DEFAUT [plus-carrieres] : se touchent « 15 » et « Avant la reprise, on cale les amic » ⟦se touchent | GabiSceneParole | OfficeXvPastille#/Label[0]⟧
+PLANCHER-TOUS-DEFAUT [plus-carrieres] : se touchent « BOOTH » et « CONFIANCE DU CONSEIL » ⟦se touchent | CareerSlotsTrust/VBoxContainer/Label[0] | OfficeXv/Label[184]⟧
+PLANCHER-TOUS-DEFAUT [plus-carrieres] : lignes collées « 0 » et « NOUVELLE CARRIÈRE » ⟦lignes collées | CareerSlotsNew/MarginContainer/HBoxContainer/Label[1] | OfficeStandings/Label[34]⟧
+PLANCHER-TOUS-DEFAUT [plus-carrieres] : lignes collées « 0 » et « NOUVELLE CARRIÈRE » ⟦lignes collées | CareerSlotsNew/MarginContainer/HBoxContainer/Label[1] | OfficeStandings/Label[35]⟧
+PLANCHER-TOUS-DEFAUT [plus-carrieres] : lignes collées « 0 » et « NOUVELLE CARRIÈRE » ⟦lignes collées | CareerSlotsNew/MarginContainer/HBoxContainer/Label[1] | OfficeStandings/Label[36]⟧
+PLANCHER-TOUS-DEFAUT [plus-carrieres] : se touchent « 0 » et « NOUVELLE CARRIÈRE » ⟦se touchent | CareerSlotsNew/MarginContainer/HBoxContainer/Label[1] | OfficeStandings/Label[41]⟧
+PLANCHER-TOUS-DEFAUT [plus-carrieres] : se touchent « 0 » et « NOUVELLE CARRIÈRE » ⟦se touchent | CareerSlotsNew/MarginContainer/HBoxContainer/Label[1] | OfficeStandings/Label[42]⟧
+PLANCHER-TOUS-DEFAUT [plus-carrieres] : se touchent « 0 » et « NOUVELLE CARRIÈRE » ⟦se touchent | CareerSlotsNew/MarginContainer/HBoxContainer/Label[1] | OfficeStandings/Label[43]⟧
+PLANCHER-TOUS-DEFAUT [plus-carrieres] : se touchent « Trentwood Archers » et « 1 » ⟦se touchent | CareerSlotsCareerCount | OfficeStandings/Label[82]⟧
+PLANCHER-TOUS-DEFAUT [plus-carrieres] : se touchent « Meadowbridge Rovers » et « 1 » ⟦se touchent | CareerSlotsCareerCount | OfficeStandings/Label[90]⟧
+PLANCHER-TOUS-DEFAUT [plus-carrieres] : se touchent « Severn Crown XV » et « AFN » ⟦se touchent | CareerSlotsJourneyBar/PanelContainer/Label[0] | OfficeStandings/Label[104]⟧
+PLANCHER-TOUS-DEFAUT [plus-carrieres] : se touchent « 19/09 » et « Avant la reprise, on cale les amic » ⟦se touchent | GabiSceneParole | OfficeCalendar/Label[9]⟧
+PLANCHER-TOUS-DEFAUT [plus-carrieres] : lignes collées « Forge Valley Titans » et « ←  Retour » ⟦lignes collées | CareerSlotsBack | OfficeCalendar/Label[60]⟧
+PLANCHER-TOUS-DEFAUT [plus-carrieres] : se touchent « INFIRMERIE » et « NOUVELLE CARRIÈRE » ⟦se touchent | CardTitle | CareerSlotsNew/MarginContainer/HBoxContainer/Label[1]⟧
+PLANCHER-TOUS-DEFAUT [plus-carrieres] : se touchent « 19/09/2026 · 17:00 · extérieur » et « ALLONS-Y » ⟦se touchent | CareerSlotsNext/VBoxContainer/HBoxContainer/VBoxContainer/Label[1] | GabiSceneAllons⟧
+PLANCHER-TOUS-DEFAUT [plus-carrieres] : « ALDER FEN XV » sur la pastille OfficeJournalCategory7Fond ⟦texte sur une pastille | CareerSlotsCurrentName | OfficeJournalCategory#Fond⟧
+PLANCHER-TOUS-DEFAUT [plus-carrieres] : « ALDER FEN XV » sur la pastille OfficeXvPastille9 ⟦texte sur une pastille | CareerSlotsCurrentName | OfficeXvPastille#⟧
+PLANCHER-TOUS-DEFAUT [plus-carrieres] : « CONFIANCE DU CONSEIL » collé à la pastille OfficeXvPastille15 ⟦texte collé à une pastille | CareerSlotsTrust/VBoxContainer/Label[0] | OfficeXvPastille#⟧
+PLANCHER-TOUS-DEFAUT [plus-carrieres] : « Avant la reprise, on cale les amic » sur la pastille OfficeXvPastille15 ⟦texte sur une pastille | GabiSceneParole | OfficeXvPastille#⟧
+PLANCHER-TOUS-DEFAUT [plus-carrieres] : « Direction du club » sur la pastille CareerSlotsHero/@VBoxContainer@109349/@PanelContainer@109351 ⟦texte sur une pastille | CareerSlotsHero/VBoxContainer/PanelContainer[0] | OfficeJournal/Label[37]⟧
+PLANCHER-TOUS-DEFAUT [plus-carrieres] : « 8 contrats expirent à la fin de ce » sur la pastille CareerSlotsHero/@VBoxContainer@109349/@PanelContainer@109351 ⟦texte sur une pastille | CareerSlotsHero/VBoxContainer/PanelContainer[0] | OfficeJournalTitre#⟧
+PLANCHER-TOUS-DEFAUT [plus-carrieres] : icône OfficeJournalService5/@TextureRect@108909 sur la pastille CareerSlotsHero/@VBoxContainer@109349/@PanelContainer@109351 ⟦icône sur une pastille | CareerSlotsHero/VBoxContainer/PanelContainer[0] | OfficeJournalService#/TextureRect[0]⟧
+PLANCHER-TOUS-DEFAUT [plus-carrieres] : « Budget de transferts » sur la pastille CareerSlotsCurrent/@HBoxContainer@109382/@PanelContainer@109384 ⟦texte sur une pastille | CareerSlotsCurrent/HBoxContainer/PanelContainer[1] | OfficeBudget/Label[8]⟧
+PLANCHER-TOUS-DEFAUT [plus-carrieres] : « Saison 2026-2027 · semaine 1 » sur la pastille CareerSlotsCount ⟦texte sur une pastille | CareerSlotsCount | OfficeSeason⟧
+PLANCHER-TOUS-DEFAUT [plus-carrieres] : « Forge Valley Titans » sur la pastille CareerSlotsBack ⟦texte sur une pastille | CareerSlotsBack | OfficeCalendar/Label[60]⟧
+PLANCHER-TOUS-DEFAUT [plus-carrieres] : « Penmar Tides » sur la pastille CareerSlotsBack ⟦texte sur une pastille | CareerSlotsBack | OfficeCalendar/Label[65]⟧
+PLANCHER-TOUS-DEFAUT [plus-carrieres] : « Forge Valley Titans » sur la pastille CareerSlotsOthers/@HBoxContainer@109424/@PanelContainer@109423 ⟦texte sur une pastille | CareerSlotsOthers/HBoxContainer/PanelContainer[1] | OfficeCalendar/Label[60]⟧
+PLANCHER-TOUS-DEFAUT [plus-carrieres] : icône OfficeJournalService5/@TextureRect@108909 sur « ▶  CARRIÈRE EN COURS » ⟦icône sur un texte | CareerSlotsHero/VBoxContainer/PanelContainer/Label[0] | OfficeJournalService#/TextureRect[0]⟧
+PLANCHER-TOUS-DEFAUT [plus-carrieres] : icône OfficeJournalService6/@TextureRect@108917 sur « ALDER FEN XV » ⟦icône sur un texte | CareerSlotsCurrentName | OfficeJournalService#/TextureRect[0]⟧
+PLANCHER-TOUS-DEFAUT [plus-carrieres] : icône OfficeStandings/@TextureRect@109213 sur « 1 » ⟦icône sur un texte | CareerSlotsCareerCount | OfficeStandings/TextureRect[81]⟧
+PLANCHER-TOUS-DEFAUT [plus-carrieres] : icône OfficeStandings/@TextureRect@109220 sur « 1 » ⟦icône sur un texte | CareerSlotsCareerCount | OfficeStandings/TextureRect[89]⟧
+PLANCHER-TOUS-DEFAUT [plus-carrieres] : icône OfficeStandings/@TextureRect@109232 sur « AFN » ⟦icône sur un texte | CareerSlotsJourneyBar/PanelContainer/Label[0] | OfficeStandings/TextureRect[103]⟧
+PLANCHER-TOUS-DEFAUT [plus-comparateur] : champ ou menu coupé « Alasdair MCCULLOCH · Numéro 8 » (292 pour 144) ⟦champ ou menu coupé | ComparateurJoueur#⟧
+PLANCHER-TOUS-DEFAUT [plus-comparateur] : icône CarteJoueurInfo_world_champ_9a47f5a0db16d172e332 sur « ■ » ⟦icône sur un texte | CarteJoueurInfo_world_champ_# | ComparateurMarque#⟧
+PLANCHER-TOUS-PETIT [plus-prepa-planning] : PlannerFixture « 2026-09-19 · Meadowbridge Rovers – » 11.7 px
+PLANCHER-TOUS-PETIT [plus-prepa-planning] : PlannerSlot « Pilier gauche » 11.7 px
+PLANCHER-TOUS-PETIT [plus-prepa-planning] : PlannerPlayer « Aucune intention » 11.7 px
+PLANCHER-TOUS-PETIT [plus-prepa-planning] : PlannerSaveLineup « Enregistrer l’intention à ce poste » 11.7 px
+PLANCHER-TOUS-PETIT [plus-prepa-planning] : PlannerClearLineup « Effacer cette composition provisoi » 11.7 px
+PLANCHER-TOUS-DEFAUT [plus-prepa-reprise] : collés : RepriseDecisionOption_amicaux_rodage et RepriseDecisionOption_amicaux_equilibre (écart 2.9) ⟦collés | RepriseDecisionOption_amicaux_equilibre | RepriseDecisionOption_amicaux_rodage⟧
+PLANCHER-TOUS-DEFAUT [plus-prepa-reprise] : collés : RepriseDecisionOption_amicaux_equilibre et RepriseDecisionOption_amicaux_releve (écart 2.9) ⟦collés | RepriseDecisionOption_amicaux_equilibre | RepriseDecisionOption_amicaux_releve⟧
+PLANCHER-TOUS-PETIT [plus-marche-entre-clubs] : ClubCrestRecolored/@Label@126183 « VDX » 7.8 px
+PLANCHER-TOUS-PETIT [plus-marche-entre-clubs] : ClubCrestRecolored/@Label@126267 « ACV » 7.8 px
+PLANCHER-TOUS-PETIT [plus-marche-entre-clubs] : ClubCrestRecolored/@Label@126295 « BFX » 7.8 px
+PLANCHER-TOUS-PETIT [plus-marche-entre-clubs] : ClubCrestRecolored/@Label@126309 « CAX » 7.8 px
+PLANCHER-TOUS-PETIT [plus-marche-entre-clubs] : ClubCrestRecolored/@Label@126337 « BCX » 7.8 px
+PLANCHER-TOUS-PETIT [plus-marche-entre-clubs] : ClubCrestRecolored/@Label@126365 « PJX » 7.8 px
+PLANCHER-TOUS-PETIT [plus-marche-entre-clubs] : ClubCrestRecolored/@Label@126379 « BFX » 7.8 px
+PLANCHER-TOUS-PETIT [plus-marche-entre-clubs] : ClubCrestRecolored/@Label@126410 « MTX » 7.8 px
+PLANCHER-TOUS-DEFAUT [plus-recherche-nouvelle] : sur un filet « 12 » ⟦sur un filet | NouvellePoste_# | RechercheFenetre/Panel[8]⟧
+PLANCHER-TOUS-DEFAUT [plus-recherche-nouvelle] : se touchent « RECRUTEMENT » et « NOUVELLE RECHERCHE » ⟦se touchent | RechercheFenetre/Label[1] | RecruitmentTitle⟧
+PLANCHER-TOUS-DEFAUT [plus-effectif-equilibre] : sur un filet « 4 » ⟦sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[1]⟧
+PLANCHER-TOUS-DEFAUT [plus-effectif-equilibre] : sur un filet « 9 » ⟦sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[2]⟧
+PLANCHER-TOUS-DEFAUT [plus-effectif-equilibre] : sur un filet « 11 » ⟦sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[3]⟧
+PLANCHER-TOUS-DEFAUT [plus-effectif-equilibre] : champ ou menu coupé « Rechercher un joueur… » (200 pour 194) ⟦champ ou menu coupé | RosterSearch⟧
+PLANCHER-TOUS-DEFAUT [plus-effectif-equilibre] : « 16 500 € /sem. » sur la pastille EquilibreCompte1 ⟦texte sur une pastille | EquilibreCompte# | TuileValeur⟧
+PLANCHER-TOUS-DEFAUT [plus-effectif-colonnes] : sur un filet « 4 » ⟦sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[1]⟧
+PLANCHER-TOUS-DEFAUT [plus-effectif-colonnes] : sur un filet « 9 » ⟦sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[2]⟧
+PLANCHER-TOUS-DEFAUT [plus-effectif-colonnes] : sur un filet « 11 » ⟦sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[3]⟧
+PLANCHER-TOUS-DEFAUT [plus-effectif-colonnes] : champ ou menu coupé « Rechercher un joueur… » (200 pour 194) ⟦champ ou menu coupé | RosterSearch⟧
+PLANCHER-TOUS-DEFAUT [plus-effectif-colonnes] : « ✕ » sur la pastille TotalTuile_Age ⟦texte sur une pastille | ColonnesFenetreFermer | TotalTuile_Age⟧
+PLANCHER-TOUS-DEFAUT [plus-effectif-colonnes] : collés : TotalTuile_Age et ColonnesFenetreFermer (écart -30.2) ⟦collés | ColonnesFenetreFermer | TotalTuile_Age⟧
+PLANCHER-TOUS-DEFAUT [plus-comparateur-axe] : champ ou menu coupé « Alasdair MCCULLOCH · Numéro 8 » (292 pour 144) ⟦champ ou menu coupé | ComparateurJoueur#⟧
+PLANCHER-TOUS-DEFAUT [plus-comparateur-axe] : icône CarteJoueurInfo_world_champ_9a47f5a0db16d172e332 sur « ■ » ⟦icône sur un texte | CarteJoueurInfo_world_champ_# | ComparateurMarque#⟧
+PLANCHER-TOUS-DEFAUT [plus-calendrier-legende] : sur un filet « RÉSULTAT » ⟦sur un filet | CalendarFixture_champ_#_league_#_#/ColorRect[1] | CalendarHelpWindowPanneau/Label[3]⟧
+PLANCHER-TOUS-DEFAUT [plus-calendrier-legende] : sur un filet « PROCHAIN MATCH » ⟦sur un filet | CalendarFixture_champ_#_league_#_#/ColorRect[1] | CalendarHelpWindowPanneau/Label[19]⟧
+PLANCHER-TOUS-DEFAUT [plus-calendrier-legende] : sur un filet « CLAVIER » ⟦sur un filet | CalendarFixture_champ_#_league_#_#/ColorRect[1] | CalendarHelpWindowPanneau/Label[22]⟧
+PLANCHER-TOUS-DEFAUT [plus-revue-journaliste] : contre un filet vertical « Meadowbridge Rovers attend Alder F » ⟦contre un filet vertical | JournalisteArticle#/Label[0] | RevuePapier/ColorRect[38]⟧
+PLANCHER-TOUS-DEFAUT [plus-revue-journaliste] : contre un filet vertical « AFFICHE · LUN. 13 JUIL. » ⟦contre un filet vertical | JournalisteArticle#/Label[1] | RevuePapier/ColorRect[38]⟧
+PLANCHER-TOUS-DEFAUT [plus-selection-fiche] : « D » collé à la pastille NationFrise/@PanelContainer@154818 ⟦texte collé à une pastille | NationFrise/PanelContainer/Label[0] | NationFrise/PanelContainer[1]⟧
+PLANCHER-TOUS-DEFAUT [plus-selection-fiche] : « V » collé à la pastille NationFrise/@PanelContainer@154821 ⟦texte collé à une pastille | NationFrise/PanelContainer/Label[0] | NationFrise/PanelContainer[3]⟧
+PLANCHER-TOUS-DEFAUT [plus-selection-fiche] : collés : NationFrise/@PanelContainer@154818 et NationFrise/@PanelContainer@154821 (écart -7.8) ⟦collés | NationFrise/PanelContainer[1] | NationFrise/PanelContainer[3]⟧
+PLANCHER-TOUS : 149 vues à 2560 × 1440, 100 textes sous 12 px réels, 156 défauts de mise en page nouveaux
+PLANCHER-TOUS : 598 contrôles ; 41 échec(s)
+ERROR: 22 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+ERROR: Parse JSON failed. Error at line 0: Unknown error getting token
+FAIL: [bureau] : aucun défaut de mise en page nouveau (15) ["se touchent « – » et « ALLONS-Y » ⟦se touchent | GabiSceneAllons | OfficeXv/Label[22]⟧", "lignes collées « – » et « ALLONS-Y » ⟦lignes collées | GabiSceneAllons | OfficeXv/Label[27]⟧", "se touchent « 21 » et « ALLONS-Y » ⟦se touchent | GabiSceneAllons | OfficeXv/Label[40]⟧", "se touchent « – » et « PLUS TARD » ⟦se touchent | GabiScenePlusTard | OfficeXv/Label[42]⟧", "se touchent « 22 » et « ALLONS-Y » ⟦se touchent | GabiSceneAllons | OfficeXv/Label[45]⟧"]
+FAIL: [effectif-ensemble] : aucun défaut de mise en page nouveau (4) ["sur un filet « 4 » ⟦sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[1]⟧", "sur un filet « 9 » ⟦sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[2]⟧", "sur un filet « 11 » ⟦sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[3]⟧", "champ ou menu coupé « Rechercher un joueur… » (200 pour 194) ⟦champ ou menu coupé | RosterSearch⟧"]
+FAIL: [effectif-condition] : aucun défaut de mise en page nouveau (4) ["sur un filet « 4 » ⟦sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[1]⟧", "sur un filet « 9 » ⟦sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[2]⟧", "sur un filet « 11 » ⟦sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[3]⟧", "champ ou menu coupé « Rechercher un joueur… » (200 pour 194) ⟦champ ou menu coupé | RosterSearch⟧"]
+FAIL: [effectif-developpement] : aucun défaut de mise en page nouveau (4) ["sur un filet « 4 » ⟦sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[1]⟧", "sur un filet « 9 » ⟦sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[2]⟧", "sur un filet « 11 » ⟦sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[3]⟧", "champ ou menu coupé « Rechercher un joueur… » (200 pour 194) ⟦champ ou menu coupé | RosterSearch⟧"]
+FAIL: [effectif-prets] : aucun défaut de mise en page nouveau (4) ["sur un filet « 4 » ⟦sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[1]⟧", "sur un filet « 9 » ⟦sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[2]⟧", "sur un filet « 11 » ⟦sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[3]⟧", "champ ou menu coupé « Rechercher un joueur… » (200 pour 194) ⟦champ ou menu coupé | RosterSearch⟧"]
+FAIL: [effectif-fin-contrat] : aucun défaut de mise en page nouveau (4) ["sur un filet « 4 » ⟦sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[1]⟧", "sur un filet « 9 » ⟦sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[2]⟧", "sur un filet « 11 » ⟦sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[3]⟧", "champ ou menu coupé « Rechercher un joueur… » (200 pour 194) ⟦champ ou menu coupé | RosterSearch⟧"]
+FAIL: [effectif-tous] : aucun défaut de mise en page nouveau (4) ["sur un filet « 4 » ⟦sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[1]⟧", "sur un filet « 9 » ⟦sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[2]⟧", "sur un filet « 11 » ⟦sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[3]⟧", "champ ou menu coupé « Rechercher un joueur… » (200 pour 194) ⟦champ ou menu coupé | RosterSearch⟧"]
+FAIL: [compo-composition] : aucun défaut de mise en page nouveau (1) ["sur un filet « INDISPONIBLES OU NON QUALIFIÉS » ⟦sur un filet | TacticsCandidatesSeparateur/Label[1] | TacticsCandidatesSeparateur/Panel[0]⟧"]
+FAIL: [compo-finisseurs] : aucun défaut de mise en page nouveau (1) ["points de suspension « ⋮⋮ » ⟦points de suspension | FinisseursLigne#_#/Label[1]⟧"]
+FAIL: [compo-vue-doublures] : aucun défaut de mise en page nouveau (1) ["sur un filet « INDISPONIBLES OU NON QUALIFIÉS » ⟦sur un filet | TacticsCandidatesSeparateur/Label[1] | TacticsCandidatesSeparateur/Panel[0]⟧"]
+FAIL: [recrutement-plan] : aucun défaut de mise en page nouveau (14) ["sur un filet « 3 au poste » ⟦sur un filet | CarnetMarket/Panel[11] | PlanSousPoste_#⟧", "sur un filet « A- » ⟦sur un filet | CarnetMarket/Panel[13] | PlanNotePoste_#/Label[0]⟧", "sur un filet « 3 au poste » ⟦sur un filet | CarnetMarket/Panel[14] | PlanSousPoste_#⟧", "« B+ » collé à la pastille CarnetMarket/@Panel@34617 ⟦texte collé à une pastille | CarnetMarket/Panel[20] | PlanNotePoste_#/Label[0]⟧", "« C+ » collé à la pastille CarnetMarket/@Panel@34624 ⟦texte collé à une pastille | CarnetMarket/Panel[25] | PlanNotePoste_#/Label[0]⟧"]
+FAIL: [recrutement-xv] : aucun défaut de mise en page nouveau (1) ["sur un filet « 15 » ⟦sur un filet | CarnetMarket/Panel[12] | XVNumero_#/Label[0]⟧"]
+FAIL: [recrutement-base-marcheclubs] : aucun texte sous 12 px réels (47) ["ClubCrestRecolored/@Label@37750 « VDX » 7.8 px", "ClubCrestRecolored/@Label@37834 « ACV » 7.8 px", "ClubCrestRecolored/@Label@37862 « BFX » 7.8 px", "ClubCrestRecolored/@Label@37876 « CAX » 7.8 px"]
+FAIL: [recrutement-base-mission] : aucun défaut de mise en page nouveau (2) ["sur un filet « 12 » ⟦sur un filet | NouvellePoste_# | RechercheFenetre/Panel[8]⟧", "se touchent « RECRUTEMENT » et « NOUVELLE RECHERCHE » ⟦se touchent | RechercheFenetre/Label[1] | RecruitmentTitle⟧"]
+FAIL: [recrutement-base-filtres] : aucun défaut de mise en page nouveau (1) ["sur un filet « Ouverture » ⟦sur un filet | BaseFiltrePoste_# | BaseListe/Panel[10]⟧"]
+FAIL: [finances-clubs] : aucun texte sous 12 px réels (1) ["ClubCrestRecolored/@Label@65003 « AF » 11.7 px"]
+FAIL: [formation] : aucun défaut de mise en page nouveau (1) ["se touchent « ★ 4 » et « gros potentiel » ⟦se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]⟧"]
+FAIL: [formation-onglet-0] : aucun défaut de mise en page nouveau (1) ["se touchent « ★ 4 » et « gros potentiel » ⟦se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]⟧"]
+FAIL: [formation-onglet-1] : aucun défaut de mise en page nouveau (1) ["se touchent « ★ 4 » et « gros potentiel » ⟦se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]⟧"]
+FAIL: [formation-onglet-2] : aucun défaut de mise en page nouveau (2) ["se touchent « ★ 4 » et « gros potentiel » ⟦se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]⟧", "icône CarteJoueurInfo_youth-102-1-12 sur « Pilier gauche · 18 ans » ⟦icône sur un texte | AcademyPathwayPane/Panel/Label[3] | CarteJoueurInfo_youth-#-#-#⟧"]
+FAIL: [formation-onglet-3] : aucun défaut de mise en page nouveau (1) ["se touchent « ★ 4 » et « gros potentiel » ⟦se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]⟧"]
+FAIL: [formation-pros] : aucun défaut de mise en page nouveau (1) ["se touchent « ★ 4 » et « gros potentiel » ⟦se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]⟧"]
+FAIL: [formation-tous] : aucun défaut de mise en page nouveau (1) ["se touchent « ★ 4 » et « gros potentiel » ⟦se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]⟧"]
+FAIL: [selections-availability] : aucun défaut de mise en page nouveau (1) ["points de suspension « MEADOWBRIDGE ROVERS » ⟦points de suspension | DispoMatch_#/VBoxContainer/Label[2]⟧"]
+FAIL: [reglages] : aucun défaut de mise en page nouveau (1) ["champ ou menu coupé « Chaque semaine » (125 pour 108) ⟦champ ou menu coupé | PreferencesAutosave_semaine⟧"]
+FAIL: [fiche-joueur-b-0] : aucun défaut de mise en page nouveau (1) ["se touchent « 23 » et « Remplaçant n° 23 · 94 % » ⟦se touchent | FullPlayerNumber | PlayerVerdict⟧"]
+FAIL: [fiche-joueur-c-0] : aucun défaut de mise en page nouveau (2) ["se touchent « 22 » et « Autres postes : Ailier (11 et 14) » ⟦se touchent | FullPlayerNumber | PlayerOtherRoles⟧", "se touchent « 22 » et « Remplaçant n° 22 · 94 % » ⟦se touchent | FullPlayerNumber | PlayerVerdict⟧"]
+FAIL: [plus-menu-pause] : aucun défaut de mise en page nouveau (2) ["sur un filet « Retour au jeu » ⟦sur un filet | ImmersiveTopbarRule | PauseResume⟧", "sur un filet « Échap » ⟦sur un filet | ImmersiveTopbarRule | PauseKey/Label[0]⟧"]
+FAIL: [plus-carrieres] : aucun défaut de mise en page nouveau (54) ["sur un filet « ALDER FEN XV » ⟦sur un filet | CareerSlotsCurrentName | OfficeJournal/ColorRect[45]⟧", "se touchent « Grand soir » et « RANG » ⟦se touchent | CareerSlotsRank/VBoxContainer/Label[0] | LecteurTitre⟧", "se touchent « Saison 2026-2027 · semaine 1 » et « 0 » ⟦se touchent | CareerSlotsCount/Label[0] | OfficeSeason⟧", "se touchent « Direction du club » et « ▶  CARRIÈRE EN COURS » ⟦se touchent | CareerSlotsHero/VBoxContainer/PanelContainer/Label[0] | OfficeJournal/Label[37]⟧", "se touchent « 09:00 » et « ALDER FEN XV » ⟦se touchent | CareerSlotsCurrentName | OfficeJournal/Label[43]⟧"]
+FAIL: [plus-comparateur] : aucun défaut de mise en page nouveau (2) ["champ ou menu coupé « Alasdair MCCULLOCH · Numéro 8 » (292 pour 144) ⟦champ ou menu coupé | ComparateurJoueur#⟧", "icône CarteJoueurInfo_world_champ_9a47f5a0db16d172e332 sur « ■ » ⟦icône sur un texte | CarteJoueurInfo_world_champ_# | ComparateurMarque#⟧"]
+FAIL: [plus-prepa-planning] : aucun texte sous 12 px réels (5) ["PlannerFixture « 2026-09-19 · Meadowbridge Rovers – » 11.7 px", "PlannerSlot « Pilier gauche » 11.7 px", "PlannerPlayer « Aucune intention » 11.7 px", "PlannerSaveLineup « Enregistrer l’intention à ce poste » 11.7 px"]
+FAIL: [plus-prepa-reprise] : aucun défaut de mise en page nouveau (2) ["collés : RepriseDecisionOption_amicaux_rodage et RepriseDecisionOption_amicaux_equilibre (écart 2.9) ⟦collés | RepriseDecisionOption_amicaux_equilibre | RepriseDecisionOption_amicaux_rodage⟧", "collés : RepriseDecisionOption_amicaux_equilibre et RepriseDecisionOption_amicaux_releve (écart 2.9) ⟦collés | RepriseDecisionOption_amicaux_equilibre | RepriseDecisionOption_amicaux_releve⟧"]
+FAIL: [plus-marche-entre-clubs] : aucun texte sous 12 px réels (47) ["ClubCrestRecolored/@Label@126183 « VDX » 7.8 px", "ClubCrestRecolored/@Label@126267 « ACV » 7.8 px", "ClubCrestRecolored/@Label@126295 « BFX » 7.8 px", "ClubCrestRecolored/@Label@126309 « CAX » 7.8 px"]
+FAIL: [plus-recherche-nouvelle] : aucun défaut de mise en page nouveau (2) ["sur un filet « 12 » ⟦sur un filet | NouvellePoste_# | RechercheFenetre/Panel[8]⟧", "se touchent « RECRUTEMENT » et « NOUVELLE RECHERCHE » ⟦se touchent | RechercheFenetre/Label[1] | RecruitmentTitle⟧"]
+FAIL: [plus-effectif-equilibre] : aucun défaut de mise en page nouveau (5) ["sur un filet « 4 » ⟦sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[1]⟧", "sur un filet « 9 » ⟦sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[2]⟧", "sur un filet « 11 » ⟦sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[3]⟧", "champ ou menu coupé « Rechercher un joueur… » (200 pour 194) ⟦champ ou menu coupé | RosterSearch⟧", "« 16 500 € /sem. » sur la pastille EquilibreCompte1 ⟦texte sur une pastille | EquilibreCompte# | TuileValeur⟧"]
+FAIL: [plus-effectif-colonnes] : aucun défaut de mise en page nouveau (6) ["sur un filet « 4 » ⟦sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[1]⟧", "sur un filet « 9 » ⟦sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[2]⟧", "sur un filet « 11 » ⟦sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[3]⟧", "champ ou menu coupé « Rechercher un joueur… » (200 pour 194) ⟦champ ou menu coupé | RosterSearch⟧", "« ✕ » sur la pastille TotalTuile_Age ⟦texte sur une pastille | ColonnesFenetreFermer | TotalTuile_Age⟧"]
+FAIL: [plus-comparateur-axe] : aucun défaut de mise en page nouveau (2) ["champ ou menu coupé « Alasdair MCCULLOCH · Numéro 8 » (292 pour 144) ⟦champ ou menu coupé | ComparateurJoueur#⟧", "icône CarteJoueurInfo_world_champ_9a47f5a0db16d172e332 sur « ■ » ⟦icône sur un texte | CarteJoueurInfo_world_champ_# | ComparateurMarque#⟧"]
+FAIL: [plus-calendrier-legende] : aucun défaut de mise en page nouveau (3) ["sur un filet « RÉSULTAT » ⟦sur un filet | CalendarFixture_champ_#_league_#_#/ColorRect[1] | CalendarHelpWindowPanneau/Label[3]⟧", "sur un filet « PROCHAIN MATCH » ⟦sur un filet | CalendarFixture_champ_#_league_#_#/ColorRect[1] | CalendarHelpWindowPanneau/Label[19]⟧", "sur un filet « CLAVIER » ⟦sur un filet | CalendarFixture_champ_#_league_#_#/ColorRect[1] | CalendarHelpWindowPanneau/Label[22]⟧"]
+FAIL: [plus-organigramme-cercle] : vue atteinte (r:Club;b:ClubTab_organigramme;p:OrgaCercle_)
+FAIL: [plus-revue-journaliste] : aucun défaut de mise en page nouveau (2) ["contre un filet vertical « Meadowbridge Rovers attend Alder F » ⟦contre un filet vertical | JournalisteArticle#/Label[0] | RevuePapier/ColorRect[38]⟧", "contre un filet vertical « AFFICHE · LUN. 13 JUIL. » ⟦contre un filet vertical | JournalisteArticle#/Label[1] | RevuePapier/ColorRect[38]⟧"]
+FAIL: [plus-selection-fiche] : aucun défaut de mise en page nouveau (3) ["« D » collé à la pastille NationFrise/@PanelContainer@154818 ⟦texte collé à une pastille | NationFrise/PanelContainer/Label[0] | NationFrise/PanelContainer[1]⟧", "« V » collé à la pastille NationFrise/@PanelContainer@154821 ⟦texte collé à une pastille | NationFrise/PanelContainer/Label[0] | NationFrise/PanelContainer[3]⟧", "collés : NationFrise/@PanelContainer@154818 et NationFrise/@PanelContainer@154821 (écart -7.8) ⟦collés | NationFrise/PanelContainer[1] | NationFrise/PanelContainer[3]⟧"]
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+TAP version 13
+# Subtest: Plancher de 12 px réels et mise en page, tous les onglets, 1440p
+not ok 1 - Plancher de 12 px réels et mise en page, tous les onglets, 1440p
+  ---
+  duration_ms: 174688.40764
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-plancher-tous-ecrans-1440.cjs:10:1'
+  failureType: 'testCodeFailure'
+  error: |-
+     | FullPlayerNumber | PlayerOtherRoles⟧", "se touchent « 22 » et « Remplaçant n° 22 · 94 % » ⟦se touchent | FullPlayerNumber | PlayerVerdict⟧"]
+    FAIL: [plus-menu-pause] : aucun défaut de mise en page nouveau (2) ["sur un filet « Retour au jeu » ⟦sur un filet | ImmersiveTopbarRule | PauseResume⟧", "sur un filet « Échap » ⟦sur un filet | ImmersiveTopbarRule | PauseKey/Label[0]⟧"]
+    FAIL: [plus-carrieres] : aucun défaut de mise en page nouveau (54) ["sur un filet « ALDER FEN XV » ⟦sur un filet | CareerSlotsCurrentName | OfficeJournal/ColorRect[45]⟧", "se touchent « Grand soir » et « RANG » ⟦se touchent | CareerSlotsRank/VBoxContainer/Label[0] | LecteurTitre⟧", "se touchent « Saison 2026-2027 · semaine 1 » et « 0 » ⟦se touchent | CareerSlotsCount/Label[0] | OfficeSeason⟧", "se touchent « Direction du club » et « ▶  CARRIÈRE EN COURS » ⟦se touchent | CareerSlotsHero/VBoxContainer/PanelContainer/Label[0] | OfficeJournal/Label[37]⟧", "se touchent « 09:00 » et « ALDER FEN XV » ⟦se touchent | CareerSlotsCurrentName | OfficeJournal/Label[43]⟧"]
+    FAIL: [plus-comparateur] : aucun défaut de mise en page nouveau (2) ["champ ou menu coupé « Alasdair MCCULLOCH · Numéro 8 » (292 pour 144) ⟦champ ou menu coupé | ComparateurJoueur#⟧", "icône CarteJoueurInfo_world_champ_9a47f5a0db16d172e332 sur « ■ » ⟦icône sur un texte | CarteJoueurInfo_world_champ_# | ComparateurMarque#⟧"]
+    FAIL: [plus-prepa-planning] : aucun texte sous 12 px réels (5) ["PlannerFixture « 2026-09-19 · Meadowbridge Rovers – » 11.7 px", "PlannerSlot « Pilier gauche » 11.7 px", "PlannerPlayer « Aucune intention » 11.7 px", "PlannerSaveLineup « Enregistrer l’intention à ce poste » 11.7 px"]
+    FAIL: [plus-prepa-reprise] : aucun défaut de mise en page nouveau (2) ["collés : RepriseDecisionOption_amicaux_rodage et RepriseDecisionOption_amicaux_equilibre (écart 2.9) ⟦collés | RepriseDecisionOption_amicaux_equilibre | RepriseDecisionOption_amicaux_rodage⟧", "collés : RepriseDecisionOption_amicaux_equilibre et RepriseDecisionOption_amicaux_releve (écart 2.9) ⟦collés | RepriseDecisionOption_amicaux_equilibre | RepriseDecisionOption_amicaux_releve⟧"]
+    FAIL: [plus-marche-entre-clubs] : aucun texte sous 12 px réels (47) ["ClubCrestRecolored/@Label@126183 « VDX » 7.8 px", "ClubCrestRecolored/@Label@126267 « ACV » 7.8 px", "ClubCrestRecolored/@Label@126295 « BFX » 7.8 px", "ClubCrestRecolored/@Label@126309 « CAX » 7.8 px"]
+    FAIL: [plus-recherche-nouvelle] : aucun défaut de mise en page nouveau (2) ["sur un filet « 12 » ⟦sur un filet | NouvellePoste_# | RechercheFenetre/Panel[8]⟧", "se touchent « RECRUTEMENT » et « NOUVELLE RECHERCHE » ⟦se touchent | RechercheFenetre/Label[1] | RecruitmentTitle⟧"]
+    FAIL: [plus-effectif-equilibre] : aucun défaut de mise en page nouveau (5) ["sur un filet « 4 » ⟦sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[1]⟧", "sur un filet « 9 » ⟦sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[2]⟧", "sur un filet « 11 » ⟦sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[3]⟧", "champ ou menu coupé « Rechercher un joueur… » (200 pour 194) ⟦champ ou menu coupé | RosterSearch⟧", "« 16 500 € /sem. » sur la pastille EquilibreCompte1 ⟦texte sur une pastille | EquilibreCompte# | TuileValeur⟧"]
+    FAIL: [plus-effectif-colonnes] : aucun défaut de mise en page nouveau (6) ["sur un filet « 4 » ⟦sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[1]⟧", "sur un filet « 9 » ⟦sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[2]⟧", "sur un filet « 11 » ⟦sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[3]⟧", "champ ou menu coupé « Rechercher un joueur… » (200 pour 194) ⟦champ ou menu coupé | RosterSearch⟧", "« ✕ » sur la pastille TotalTuile_Age ⟦texte sur une pastille | ColonnesFenetreFermer | TotalTuile_Age⟧"]
+    FAIL: [plus-comparateur-axe] : aucun défaut de mise en page nouveau (2) ["champ ou menu coupé « Alasdair MCCULLOCH · Numéro 8 » (292 pour 144) ⟦champ ou menu coupé | ComparateurJoueur#⟧", "icône CarteJoueurInfo_world_champ_9a47f5a0db16d172e332 sur « ■ » ⟦icône sur un texte | CarteJoueurInfo_world_champ_# | ComparateurMarque#⟧"]
+    FAIL: [plus-calendrier-legende] : aucun défaut de mise en page nouveau (3) ["sur un filet « RÉSULTAT » ⟦sur un filet | CalendarFixture_champ_#_league_#_#/ColorRect[1] | CalendarHelpWindowPanneau/Label[3]⟧", "sur un filet « PROCHAIN MATCH » ⟦sur un filet | CalendarFixture_champ_#_league_#_#/ColorRect[1] | CalendarHelpWindowPanneau/Label[19]⟧", "sur un filet « CLAVIER » ⟦sur un filet | CalendarFixture_champ_#_league_#_#/ColorRect[1] | CalendarHelpWindowPanneau/Label[22]⟧"]
+    FAIL: [plus-organigramme-cercle] : vue atteinte (r:Club;b:ClubTab_organigramme;p:OrgaCercle_)
+    FAIL: [plus-revue-journaliste] : aucun défaut de mise en page nouveau (2) ["contre un filet vertical « Meadowbridge Rovers attend Alder F » ⟦contre un filet vertical | JournalisteArticle#/Label[0] | RevuePapier/ColorRect[38]⟧", "contre un filet vertical « AFFICHE · LUN. 13 JUIL. » ⟦contre un filet vertical | JournalisteArticle#/Label[1] | RevuePapier/ColorRect[38]⟧"]
+    FAIL: [plus-selection-fiche] : aucun défaut de mise en page nouveau (3) ["« D » collé à la pastille NationFrise/@PanelContainer@154818 ⟦texte collé à une pastille | NationFrise/PanelContainer/Label[0] | NationFrise/PanelContainer[1]⟧", "« V » collé à la pastille NationFrise/@PanelContainer@154821 ⟦texte collé à une pastille | NationFrise/PanelContainer/Label[0] | NationFrise/PanelContainer[3]⟧", "collés : NationFrise/@PanelContainer@154818 et NationFrise/@PanelContainer@154821 (écart -7.8) ⟦collés | NationFrise/PanelContainer[1] | NationFrise/PanelContainer[3]⟧"]
+    WARNING: 12 RIDs of type "CanvasItem" were leaked.
+       at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+    WARNING: 167 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+       at: cleanup (core/object/object.cpp:2536)
+    ERROR: 2 resources still in use at exit (run with --verbose for details).
+       at: clear (core/io/resource.cpp:822)
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-plancher-tous-ecrans-1440.cjs:23:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 174695.665754
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-plancher-tous-ecrans-1440.cjs user_s=163.66 system_s=3.02 wall_s=174.73 cpu_pct=95% max_rss_kb=1345256
+::error file=tests/godot-plancher-tous-ecrans-1440.cjs::Godot : ECHEC (1), durée 175 s, limite 900s
+::endgroup::

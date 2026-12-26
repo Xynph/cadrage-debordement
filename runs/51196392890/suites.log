@@ -1,0 +1,4 @@
+::group::tests/vente-joueurs.cjs
+clôture de semaine : sans liste 8302 ms, avec 5 joueurs proposés 8932 ms (7 offres, 2 spontanée ; surcoûts des 3 mesures : 1127 / 739 / 630 ms)
+::error file=tests/vente-joueurs.cjs::Godot : ECHEC (124), durée 900 s, limite 900s
+::endgroup::

@@ -1,0 +1,125 @@
+::group::tests/godot-selections-groupe.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+GROUPE SELECTION 443 controles, 0 echec
+
+TAP version 13
+# Subtest: Groupe de la sélection : remplacer un convoqué depuis la feuille de match, dans le vrai jeu Godot
+ok 1 - Groupe de la sélection : remplacer un convoqué depuis la feuille de match, dans le vrai jeu Godot
+  ---
+  duration_ms: 246038.239493
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 246043.694029
+CD_CPU_PROFILE suite=tests/godot-selections-groupe.cjs user_s=286.18 system_s=10.04 wall_s=246.06 cpu_pct=120% max_rss_kb=1900108
+PASS tests/godot-selections-groupe.cjs (246 s)
+::endgroup::
+::group::tests/godot-feuille-selection.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Continuer : 2026-07-18 · international
+Parcours : nation USA, match du 2026-07-18
+Lettre du maillot du convoqué world:prem:190858 : avant survol A+, après la fiche de son club A+
+Lettres du convoqué world:prem:190858 (place 1) : maillot A+, mini-fiche A+ ; rating sélection 78.0, niveauCalcule de son club 74.0
+Fiche complète du convoqué : Niveau A+
+FEUILLE SELECTION 146 controles, 0 echec
+
+TAP version 13
+# Subtest: Feuille de sélection incomplète : « Continuer » mène à la feuille, « Jouer » attend 23 joueurs, dans le vrai jeu Godot
+ok 1 - Feuille de sélection incomplète : « Continuer » mène à la feuille, « Jouer » attend 23 joueurs, dans le vrai jeu Godot
+  ---
+  duration_ms: 69762.925351
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 69768.314323
+CD_CPU_PROFILE suite=tests/godot-feuille-selection.cjs user_s=75.53 system_s=3.41 wall_s=69.79 cpu_pct=113% max_rss_kb=1706292
+PASS tests/godot-feuille-selection.cjs (70 s)
+::endgroup::
+::group::tests/godot-convocations-groupees.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+CONVOCATIONS_GROUPEES {"checks":356,"failures":[]}
+TAP version 13
+# Subtest: Sélections : convocations groupées par sélection, compte juste, page fixe, frise lisible à 1280
+ok 1 - Sélections : convocations groupées par sélection, compte juste, page fixe, frise lisible à 1280
+  ---
+  duration_ms: 28295.684306
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 28301.002562
+CD_CPU_PROFILE suite=tests/godot-convocations-groupees.cjs user_s=27.81 system_s=1.39 wall_s=28.32 cpu_pct=103% max_rss_kb=1216156
+PASS tests/godot-convocations-groupees.cjs (29 s)
+::endgroup::
+::group::tests/godot-international-availability.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+DISPONIBILITÉS INTERNATIONALES : 715 contrôles ; 0 échecs
+Preuves : /tmp/tmp.0mdKdPCvNS/suite.YRaTD3/oval-international-availability-NiCPxd
+TAP version 13
+# Subtest: international availability: real routes, player identity, coverage and no career writes
+ok 1 - international availability: real routes, player identity, coverage and no career writes
+  ---
+  duration_ms: 54485.542404
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 54490.91953
+CD_CPU_PROFILE suite=tests/godot-international-availability.cjs user_s=43.57 system_s=1.52 wall_s=54.51 cpu_pct=82% max_rss_kb=1216052
+PASS tests/godot-international-availability.cjs (54 s)
+::endgroup::
+::group::tests/godot-phrases-lot7.cjs
+Destinations :
+InternationalAvailabilityTile [Calendrier] -> Sélections · disponibilités
+InternationalAvailabilityDetail [Calendrier] -> Sélections · disponibilités
+InternationalAvailabilityOpen [Calendrier] -> Sélections · disponibilités
+Contrôles : 110
+TAP version 13
+# Subtest: Phrases à retirer, lot 7 : titres sans slogan, pastilles qui mènent quelque part, « i » et « ? » au lieu des phrases
+ok 1 - Phrases à retirer, lot 7 : titres sans slogan, pastilles qui mènent quelque part, « i » et « ? » au lieu des phrases
+  ---
+  duration_ms: 42282.64664
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 42287.979534
+CD_CPU_PROFILE suite=tests/godot-phrases-lot7.cjs user_s=48.48 system_s=1.75 wall_s=42.31 cpu_pct=118% max_rss_kb=1542548
+PASS tests/godot-phrases-lot7.cjs (42 s)
+::endgroup::

@@ -1,0 +1,5 @@
+tests/transferts-1er-juillet.cjs
+tests/transferts-1er-juillet-balayage-2.cjs
+tests/transferts-1er-juillet-balayage-7.cjs
+tests/recap-financier-achat-annule.cjs
+tests/recap-financier-ordre-cloture.cjs

@@ -1,0 +1,14 @@
+tests/godot-immersive08.cjs
+tests/godot-formation-da.cjs
+tests/godot-preparation-tabs.cjs
+tests/godot-prets-entrants.cjs
+tests/godot-centre-centres.cjs
+tests/godot-recrutement-da.cjs
+tests/godot-strategie-finances.cjs
+tests/godot-recrutement-base.cjs
+tests/godot-club-da.cjs
+tests/godot-reprise.cjs
+tests/godot-entre-clubs-accord.cjs
+tests/godot-accueil-da.cjs
+tests/godot-effectif-da.cjs
+tests/godot-manager-planning.cjs

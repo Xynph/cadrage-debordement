@@ -1,0 +1,16 @@
+== suites (1) (code 1)
+ECHEC : Survol 0,5 s du (i) d'un candidat : mini-fiche visible
+ECHEC : Survol : fiche du club du convoqué chargée (club 34)
+ECHEC : Clic sur le nom : fiche complète du convoqué (Sélections)
+ECHEC : Fiche d'un renfort ouverte
+ECHEC : Fiche complète du renfort (Sélections)
+ECHEC : Maj+Entrée sur le n° 1 : fiche du convoqué dans Sélections (<null>)
+ECHEC : Fiche de la sélection ouverte, XV affiché
+ECHEC : Un clic : la proposition du staff est enregistrée
+ECHEC : Proposition complète : pastilles Valide, XV 15/15, Banc 8/8 (10)
+ECHEC : Commande acceptée · national_set_sheet
+not ok 1 - Feuille de sélection incomplète : « Continuer » mène à la feuille, « Jouer » attend 23 joueurs, dans le vrai jeu Godot
+    ECHEC : Survol 0,5 s du (i) d'un candidat : mini-fiche visible
+    ECHEC : Survol : fiche du club du convoqué chargée (club 34)
+    ECHEC : Clic sur le nom : fiche complète du convoqué (Sélections)
+    ECHEC : Fiche d'un renfort ouverte

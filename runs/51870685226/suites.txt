@@ -1,0 +1,3 @@
+tests/godot-reprise.cjs
+tests/godot-presse-promesses.cjs
+tests/godot-gabi-guidage.cjs

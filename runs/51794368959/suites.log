@@ -1,0 +1,196 @@
+CD_PREPARATION groupe=direct-2026 wall_s=139
+CD_PREPARATION groupe=direct wall_s=148
+Carrières partagées du lot : 148 s
+::group::tests/godot-match-temps-forts.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Temps forts (inactif) : 16 contrôles ; 0 échec(s)
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Plans du premier temps fort : 2
+Temps forts — cadrage : 100 images, hauteur visible de 13.2 à 18.1 m, ballon hors champ 0 (0 sous le voile d'entrée), images larges visibles 0 []
+Temps forts (actif) : 1511 contrôles ; 0 échec(s)
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Hauteur visible minimale pendant les gestes : 7.5 m
+Temps forts et gestes — cadrage : 1002 images, hauteur visible de 7.5 à 36.9 m, ballon hors champ 0 (0 sous le voile d'entrée), images larges visibles 0 []
+Pause demandée pendant un temps fort : true (minute 25)
+Temps forts (gestes) : 18 contrôles ; 0 échec(s)
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Temps forts (reprise) : 9 contrôles ; 0 échec(s)
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+FAIL: Pistes lues jusqu'au bout : [{ "evenement": "choregraphie", "plan": "kickoff", "type": "jeu_au_pied", "premier": 0, "dernier": 1, "duree_prevue": 12.0, "debut_ms": 47819, "duree_reelle": 6.18050966666667 }, { "evenement": "choregraphie", "plan": "turnover", "type": "contestation_au_sol", "premier": 0, "dernier": 0, "duree_prevue": 12.0, "debut_ms": 54468, "duree_reelle": 6.26642133333333 }, { "evenement": "choregraphie", "plan": "carry", "type": "essai_jeu_courant", "premier": 0, "dernier": 1, "duree_prevue": 22.0, "debut_ms": 56993, "duree_reelle": 11.5995626666667 }, { "evenement": "choregraphie", "plan": "penalty", "type": "penalite_au_but", "premier": 0, "dernier": 1, "duree_prevue": 19.8, "debut_ms": 68881, "duree_reelle": 10.0823653333333 }, { "evenement": "choregraphie", "plan": "carry", "type": "contestation_au_sol", "premier": 1, "dernier": 2, "duree_prevue": 19.8, "debut_ms": 76443, "duree_reelle": 9.99961599999999 }, { "evenement": "choregraphie", "plan": "kickoff", "type": "jeu_au_pied", "premier": 0, "dernier": 3, "duree_prevue": 23.2, "debut_ms": 83745 }]
+Liaisons jouées : ["penalite (coupe) 4.5 s"]
+Temps forts (choregraphie) : 24 contrôles ; 1 échec(s)
+
+ECHEC mode choregraphie
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Mi-temps à la minute 40 · causerie retenue par un temps fort : true
+Fin du match à la minute 84 · débrief retenu par un temps fort : true · score [46.0, 20.0] · arrêts sur carton repris : 0
+Réactions du stade : 23 · son actif : true · plans montrés : ["lineout", "setpiece-win", "carry", "try", "transformation", "kickoff", "reception", "kick", "hand-fault", "scrum", "penalty", "turnover", "touch", "ingoal", "drop22", "goal", "miss", "setpiece-loss"]
+Liaisons jouées : ["melee (coupe) 4.3 s", "penalite (coupe) 4.5 s", "melee (coupe) 4.3 s", "touche (coupe) 4.7 s"]
+Temps forts (defaut) : 96 contrôles ; 0 échec(s)
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MULTIPLEX_REEL {"clubs":14,"matchs":6,"minute":4.0,"nous":1.0}
+Temps forts (multiplex) : 4397 contrôles ; 0 échec(s)
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ENTRACTE2D 1 montre_max=2 temps_fort_debut=3 faits=0
+ENTRACTE2D 2 montre_max=17 temps_fort_debut=23 faits=12
+TERRAIN2D {"ballons":43,"deplacement":7245.09391184343,"faits":13,"minutes":9}
+Temps forts (terrain2d) : 3946 contrôles ; 0 échec(s)
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ENTRACTE {"horloges":4,"premier_s":2.123}
+Temps forts (entracte) : 28 contrôles ; 0 échec(s)
+
+Preuves temps forts : /tmp/tmp.HLH5GYlzpZ/suite.SA6wkn/cd-match-temps-forts-wrJEtz · contrôles : repli 16 · actif 1511 (2 temps forts) · gestes 18 · reprise 9 · défaut 96 · journée en direct 4397 · terrain 2D 3946 · entracte 28
+AssertionError [ERR_ASSERTION]: modes en échec :
+choregraphie : Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+FAIL: Pistes lues jusqu'au bout : [{ "evenement": "choregraphie", "plan": "kickoff", "type": "jeu_au_pied", "premier": 0, "dernier": 1, "duree_prevue": 12.0, "debut_ms": 47819, "duree_reelle": 6.18050966666667 }, { "evenement": "choregraphie", "plan": "turnover", "type": "contestation_au_sol", "premier": 0, "dernier": 0, "duree_prevue": 12.0, "debut_ms": 54468, "duree_reelle": 6.26642133333333 }, { "evenement": "choregraphie", "plan": "carry", "type": "essai_jeu_courant", "premier": 0, "dernier": 1, "duree_prevue": 22.0, "debut_ms": 56993, "duree_reelle": 11.5995626666667 }, { "evenement": "choregraphie", "plan": "penalty", "type": "penalite_au_but", "premier": 0, "dernier": 1, "duree_prevue": 19.8, "debut_ms": 68881, "duree_reelle": 10.0823653333333 }, { "evenement": "choregraphie", "plan": "carry", "type": "contestation_au_sol", "premier": 1, "dernier": 2, "duree_prevue": 19.8, "debut_ms": 76443, "duree_reelle": 9.99961599999999 }, { "evenement": "choregraphie", "plan": "kickoff", "type": "jeu_au_pied", "premier": 0, "dernier": 3, "duree_prevue": 23.2, "debut_ms": 83745 }]
+Liaisons jouées : ["penalite (coupe) 4.5 s"]
+Temps forts (choregraphie) : 24 contrôles ; 1 échec(s)
+
+
+1 !== 0
+
++ actual - expected
+
++ [
++   'choregraphie : Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org\n' +
++     '\n' +
++     `FAIL: Pistes lues jusqu'au bout : [{ "evenement": "choregraphie", "plan": "kickoff", "type": "jeu_au_pied", "premier": 0, "dernier": 1, "duree_prevue": 12.0, "debut_ms": 47819, "duree_reelle": 6.18050966666667 }, { "evenement": "choregraphie", "plan": "turnover", "type": "contestation_au_sol", "premier": 0, "dernier": 0, "duree_prevue": 12.0, "debut_ms": 54468, "duree_reelle": 6.26642133333333 }, { "evenement": "choregraphie", "plan": "carry", "type": "essai_jeu_courant", "premier": 0, "dernier": 1, "duree_prevue": 22.0, "debut_ms": 56993, "duree_reelle": 11.5995626666667 }, { "evenement": "choregraphie", "plan": "penalty", "type": "penalite_au_but", "premier": 0, "dernier": 1, "duree_prevue": 19.8, "debut_ms": 68881, "duree_reelle": 10.0823653333333 }, { "evenement": "choregraphie", "plan": "carry", "type": "contestation_au_sol", "premier": 1, "dernier": 2, "duree_prevue": 19.8, "debut_ms": 76443, "duree_reelle": 9.99961599999999 }, { "evenement": "choregraphie", "plan": "kickoff", "type": "jeu_au_pied", "premier": 0, "dernier": 3, "duree_prevue": 23.2, "debut_ms": 83745 }]\n` +
++     'Liaisons jouées : ["penalite (coupe) 4.5 s"]\n' +
++     'Temps forts (choregraphie) : 24 contrôles ; 1 échec(s)\n' +
++     '\n' +
++     '\n' +
++     '1 !== 0\n'
++ ]
+- []
+
+    at /home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-temps-forts.cjs:126:8
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: [Array],
+  expected: [],
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-match-temps-forts.cjs user_s=881.92 system_s=57.35 wall_s=381.60 cpu_pct=246% max_rss_kb=1902000
+::error file=tests/godot-match-temps-forts.cjs::Godot : ECHEC (1), durée 382 s, limite 1454s
+::endgroup::
+::group::tests/godot-consignes-express.cjs
+CONSIGNES_EXPRESS coup d'envoi fini à 59 s
+CONSIGNES_EXPRESS clics_et_liste fini à 133 s
+CONSIGNES_EXPRESS pendant_envoi fini à 229 s
+CONSIGNES_EXPRESS ordre_et_refus fini à 265 s
+CONSIGNES_EXPRESS arret_de_jeu fini à 273 s
+CONSIGNES_EXPRESS 1920, consigne allumée : état « En pause », fonds [[P: (0.0, -14.0), S: (70.0, 72.0)], [P: (74.0, -14.0), S: (597.0, 72.0)]]
+CONSIGNES_EXPRESS 2560, consigne allumée : état « En pause », fonds [[P: (0.0, -19.0), S: (136.0, 96.0)], [P: (146.0, -19.0), S: (740.0, 96.0)]]
+CONSIGNES_EXPRESS 2560, en attente : état « En pause », fonds [[P: (0.0, -19.0), S: (136.0, 96.0)], [P: (146.0, -19.0), S: (740.0, 96.0)]]
+CONSIGNES_EXPRESS touches fini à 323 s
+CONSIGNES_EXPRESS temps fort 3D : true, minute 19
+CONSIGNES_EXPRESS trois_d fini à 381 s
+CONSIGNES_EXPRESS seconde mi-temps, minute 44
+CONSIGNES_EXPRESS mi_temps fini à 433 s
+CONSIGNES_EXPRESS nouveau_match fini à 478 s
+CONSIGNES_EXPRESS fenetre_en_attente fini à 516 s
+CONSIGNES_EXPRESS checks=194 failures=0
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+   at: get_voices (platform/linuxbsd/tts_linux.cpp:197)
+CD_CPU_PROFILE suite=tests/godot-consignes-express.cjs user_s=1501.68 system_s=64.93 wall_s=518.20 cpu_pct=302% max_rss_kb=2330948
+PASS tests/godot-consignes-express.cjs (518 s)
+::endgroup::
+::group::tests/godot-planche-carte-joueur.cjs
+PLANCHE_CARTE_JOUEUR (2560, 1440) : carte [P: (585.0, 686.5), S: (945.0, 745.5)]
+PLANCHE_CARTE_JOUEUR (1920, 1080) : carte [P: (437.25, 512.875), S: (708.75, 559.125)]
+PLANCHE_CARTE_JOUEUR 31 controles, 0 echec
+ERROR: Parameter "synth" is null.
+CD_CPU_PROFILE suite=tests/godot-planche-carte-joueur.cjs user_s=504.47 system_s=14.86 wall_s=160.37 cpu_pct=323% max_rss_kb=1863000
+PASS tests/godot-planche-carte-joueur.cjs (161 s)
+::endgroup::
+::group::tests/godot-planche-direct-2d.cjs
+PLANCHE_DIRECT_2D (2560, 1440) : classement 14 lignes, multiplex 6 matchs
+PLANCHE_DIRECT_2D (1920, 1080) : classement 14 lignes, multiplex 6 matchs
+PLANCHE_DIRECT_2D (1280, 720) : classement 14 lignes, multiplex 6 matchs
+PLANCHE_DIRECT_2D (2560, 1440) : classement 14 lignes, multiplex 6 matchs
+PLANCHE_DIRECT_2D (1280, 720) : classement 14 lignes, multiplex 6 matchs
+PLANCHE_DIRECT_2D (1920, 1080) : classement 14 lignes, multiplex 6 matchs
+PLANCHE_DIRECT_2D (1280, 720) : classement 14 lignes, multiplex 6 matchs
+PLANCHE_DIRECT_2D 105 controles, 0 echec
+CD_CPU_PROFILE suite=tests/godot-planche-direct-2d.cjs user_s=501.14 system_s=13.35 wall_s=162.74 cpu_pct=316% max_rss_kb=1750896
+PASS tests/godot-planche-direct-2d.cjs (162 s)
+::endgroup::
+::group::tests/godot-menu-joueur-match.cjs
+MENU_JOUEUR minute 50 atteinte en 59 s
+MENU_JOUEUR file des consignes vidée : minute 62 -> 62 en 0 s
+MENU_JOUEUR remplacement demandé : minute 62, fini false, pause true, file 1, fenêtre false, couvert false, étape 0, attente false
+MENU_JOUEUR remplacement attendu : minute 64, fini false, pause false, file 0, fenêtre false, couvert false, étape 0, attente false
+MENU_JOUEUR remplacement parti : minute 62 -> 64 en 3 s (fini false, pause false, file 0, fenêtre false)
+MENU_JOUEUR changement affiché, match en pause : minute 64, fini false, pause true, file 0, fenêtre false, couvert false, étape 0, attente false
+MENU_JOUEUR 43 controles, 0 echec
+ERROR: Parameter "synth" is null.
+CD_CPU_PROFILE suite=tests/godot-menu-joueur-match.cjs user_s=544.43 system_s=20.63 wall_s=182.04 cpu_pct=310% max_rss_kb=1881616
+PASS tests/godot-menu-joueur-match.cjs (182 s)
+::endgroup::
+::group::tests/godot-selection-direct.cjs
+Parcours : moi · JPN · 2026-09-12
+SELECTION EN DIRECT (moi) : 661 contrôles ; 0 échec(s)
+Parcours : staff · JPN · 2026-09-12
+SELECTION EN DIRECT (staff) : 373 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Match de la sélection joué avec les écrans du club : feuille, avant-match, direct, après-match, Réception ; le staff s’en charge
+ok 1 - Match de la sélection joué avec les écrans du club : feuille, avant-match, direct, après-match, Réception ; le staff s’en charge
+  ---
+  duration_ms: 242950.546861
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 242968.597649
+CD_CPU_PROFILE suite=tests/godot-selection-direct.cjs user_s=276.55 system_s=21.08 wall_s=243.59 cpu_pct=122% max_rss_kb=2840224
+PASS tests/godot-selection-direct.cjs (244 s)
+::endgroup::
+::group::tests/godot-consignes-match.cjs
+CONSIGNES_MATCH minute 52 atteinte en 62 s
+CONSIGNES_MATCH 36 controles, 0 echec
+CD_CPU_PROFILE suite=tests/godot-consignes-match.cjs user_s=656.55 system_s=21.33 wall_s=214.38 cpu_pct=316% max_rss_kb=1888988
+PASS tests/godot-consignes-match.cjs (214 s)
+::endgroup::
+::group::tests/godot-match-pause-barre.cjs
+MATCH_PAUSE_BARRE minute=7 largeurs={ 2560: 1601.0, 1920: 1200.0, 1280: 799.0 }
+MATCH_PAUSE_BARRE checks=140 failures=0
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+   at: get_voices (platform/linuxbsd/tts_linux.cpp:197)
+CD_CPU_PROFILE suite=tests/godot-match-pause-barre.cjs user_s=512.14 system_s=16.00 wall_s=166.33 cpu_pct=317% max_rss_kb=1902872
+PASS tests/godot-match-pause-barre.cjs (167 s)
+::endgroup::
+::group::tests/godot-match-stats-direct.cjs
+MATCH_STATS_DIRECT comparaisons=22 en_avance=7 redessins=5 pastilles=0 attributions=12 minute=36
+MATCH_STATS_DIRECT checks=191 failures=0
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+   at: get_voices (platform/linuxbsd/tts_linux.cpp:197)
+CD_CPU_PROFILE suite=tests/godot-match-stats-direct.cjs user_s=503.52 system_s=19.14 wall_s=194.68 cpu_pct=268% max_rss_kb=2400428
+PASS tests/godot-match-stats-direct.cjs (195 s)
+::endgroup::
+::group::tests/godot-planche-direct-tableau.cjs

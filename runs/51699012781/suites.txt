@@ -1,0 +1,5 @@
+tests/godot-qui-mene-barre.cjs
+tests/godot-delegation-qui-mene.cjs
+tests/godot-retouches-coherence.cjs
+tests/godot-fenetre-equipe.cjs
+tests/godot-continuer.cjs

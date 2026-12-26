@@ -1,0 +1,8 @@
+tests/courrier-changement-club.cjs
+tests/journal-marques.cjs
+tests/godot-courrier-defis.cjs
+tests/godot-reglages-images.cjs
+tests/season-recap.cjs
+tests/club-mail-delegation.cjs
+tests/manager-mobility.cjs
+tests/manager-mobility-world-clubs.cjs

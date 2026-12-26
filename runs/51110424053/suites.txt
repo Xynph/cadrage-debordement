@@ -1,0 +1,13 @@
+tests/godot-menu-selection.cjs
+tests/godot-feuille-selection.cjs
+tests/godot-nation-liens.cjs
+tests/godot-nation-xv-clics.cjs
+tests/godot-selections-robustesse.cjs
+tests/godot-selections-rencontres.cjs
+tests/godot-international-availability.cjs
+tests/godot-international-reception.cjs
+tests/godot-convocations-groupees.cjs
+tests/godot-phrases-lot7.cjs
+tests/godot-agenda-calendrier.cjs
+tests/godot-coque-commune.cjs
+tests/godot-raccourcis-clavier.cjs

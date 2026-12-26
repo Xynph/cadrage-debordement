@@ -1,0 +1,229 @@
+::group::tests/selections-annonce.cjs
+TAP version 13
+# Subtest: la liste sort dix jours avant le rassemblement, avec un seul courrier
+ok 1 - la liste sort dix jours avant le rassemblement, avec un seul courrier
+  ---
+  duration_ms: 219.493182
+  type: 'test'
+  ...
+# Subtest: la liste retouchée est celle du premier jour
+ok 2 - la liste retouchée est celle du premier jour
+  ---
+  duration_ms: 160.173109
+  type: 'test'
+  ...
+# Subtest: un blessé de la liste est remplacé au premier jour, à son poste, et le courrier le dit
+ok 3 - un blessé de la liste est remplacé au premier jour, à son poste, et le courrier le dit
+  ---
+  duration_ms: 151.50989
+  type: 'test'
+  ...
+# Subtest: une carrière sans l’annonce garde le comportement d’avant
+ok 4 - une carrière sans l’annonce garde le comportement d’avant
+  ---
+  duration_ms: 123.091772
+  type: 'test'
+  ...
+# Subtest: sans retouche ni forfait, la liste annoncée est celle que le staff aurait faite le premier jour
+ok 5 - sans retouche ni forfait, la liste annoncée est celle que le staff aurait faite le premier jour
+  ---
+  duration_ms: 236.247497
+  type: 'test'
+  ...
+# Subtest: quitter la sélection retire la liste, un manager de club n’en a pas
+ok 6 - quitter la sélection retire la liste, un manager de club n’en a pas
+  ---
+  duration_ms: 233.927337
+  type: 'test'
+  ...
+# Subtest: une liste abîmée dans la sauvegarde est refusée
+ok 7 - une liste abîmée dans la sauvegarde est refusée
+  ---
+  duration_ms: 77.275288
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1216.548476
+CD_CPU_PROFILE suite=tests/selections-annonce.cjs user_s=1.55 system_s=0.08 wall_s=1.56 cpu_pct=104% max_rss_kb=99292
+PASS tests/selections-annonce.cjs (2 s)
+::endgroup::
+::group::tests/selections-annonce-rejeu.cjs
+TAP version 13
+# Subtest: liste annoncée, retouchée, puis rejouée du journal
+ok 1 - liste annoncée, retouchée, puis rejouée du journal
+  ---
+  duration_ms: 423054.5564
+  type: 'test'
+  ...
+# Subtest: carrière créée sans la règle : aucune annonce, reprise du journal comprise
+ok 2 - carrière créée sans la règle : aucune annonce, reprise du journal comprise
+  ---
+  duration_ms: 39522.662341
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 462612.139823
+CD_CPU_PROFILE suite=tests/selections-annonce-rejeu.cjs user_s=514.74 system_s=17.09 wall_s=463.39 cpu_pct=114% max_rss_kb=2810700
+PASS tests/selections-annonce-rejeu.cjs (463 s)
+::endgroup::
+::group::tests/selections-groupe.cjs
+PROCHAIN_MATCH_MANQUE false
+TAP version 13
+# Subtest: (a) sélectionneur seul : remplacer un convoqué, refus, match, rejeu du journal
+ok 1 - (a) sélectionneur seul : remplacer un convoqué, refus, match, rejeu du journal
+  ---
+  duration_ms: 85148.41377
+  type: 'test'
+  ...
+# Subtest: (b) double poste : mon joueur appelé quitte la feuille du club, libéré il redevient disponible
+ok 2 - (b) double poste : mon joueur appelé quitte la feuille du club, libéré il redevient disponible
+  ---
+  duration_ms: 49677.963419
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 134849.104534
+CD_CPU_PROFILE suite=tests/selections-groupe.cjs user_s=159.24 system_s=7.73 wall_s=135.66 cpu_pct=123% max_rss_kb=3048660
+PASS tests/selections-groupe.cjs (136 s)
+::endgroup::
+::group::tests/selectionneur-seul-sans-dilemme.cjs
+TAP version 13
+# Subtest: sélectionneur sans club : le temps passe sans dilemme ni imprévu de club
+ok 1 - sélectionneur sans club : le temps passe sans dilemme ni imprévu de club
+  ---
+  duration_ms: 212280.812745
+  type: 'test'
+  ...
+# Subtest: carrière d’avant : le dilemme s’ouvre toujours, à l’identique
+ok 2 - carrière d’avant : le dilemme s’ouvre toujours, à l’identique
+  ---
+  duration_ms: 165126.203417
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 377416.907076
+CD_CPU_PROFILE suite=tests/selectionneur-seul-sans-dilemme.cjs user_s=390.65 system_s=14.86 wall_s=378.15 cpu_pct=107% max_rss_kb=2835444
+PASS tests/selectionneur-seul-sans-dilemme.cjs (378 s)
+::endgroup::
+::group::tests/dilemmes-carriere.cjs
+TAP version 13
+# Subtest: Carrière sans marque (parties déjà commencées) : aucun dilemme, aucun bloc ajouté
+ok 1 - Carrière sans marque (parties déjà commencées) : aucun dilemme, aucun bloc ajouté
+  ---
+  duration_ms: 44333.734264
+  type: 'test'
+  ...
+# Subtest: Carrière marquée : un dilemme s’ouvre sur la situation, « Continuer » s’arrête, le choix agit et le courrier suit
+ok 2 - Carrière marquée : un dilemme s’ouvre sur la situation, « Continuer » s’arrête, le choix agit et le courrier suit
+  ---
+  duration_ms: 383957.517325
+  type: 'test'
+  ...
+# Subtest: Carrière marquée : le temps s’arrête une fois à l’ouverture, et le défaut s’applique sans réponse
+ok 3 - Carrière marquée : le temps s’arrête une fois à l’ouverture, et le défaut s’applique sans réponse
+  ---
+  duration_ms: 59128.455832
+  type: 'test'
+  ...
+# Subtest: Satisfaction et sauvegarde, au-dessus de 95 : la décision est acceptée
+ok 4 - Satisfaction et sauvegarde, au-dessus de 95 : la décision est acceptée
+  ---
+  duration_ms: 23519.816034
+  type: 'test'
+  ...
+# Subtest: Satisfaction et sauvegarde, sous 20 : la décision est acceptée
+ok 5 - Satisfaction et sauvegarde, sous 20 : la décision est acceptée
+  ---
+  duration_ms: 24185.43891
+  type: 'test'
+  ...
+# Subtest: Satisfaction et sauvegarde, passage au-dessus de 95 puis retour : la décision est acceptée
+ok 6 - Satisfaction et sauvegarde, passage au-dessus de 95 puis retour : la décision est acceptée
+  ---
+  duration_ms: 28429.157142
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 563566.921353
+CD_CPU_PROFILE suite=tests/dilemmes-carriere.cjs user_s=609.26 system_s=32.03 wall_s=564.25 cpu_pct=113% max_rss_kb=3449180
+PASS tests/dilemmes-carriere.cjs (564 s)
+::endgroup::
+::group::tests/imprevus-carriere.cjs
+TAP version 13
+# Subtest: Carrière sans marqueur (parties déjà commencées) : aucun imprévu, aucun bloc ajouté
+ok 1 - Carrière sans marqueur (parties déjà commencées) : aucun imprévu, aucun bloc ajouté
+  ---
+  duration_ms: 97789.040535
+  type: 'test'
+  ...
+# Subtest: Imprévu « car » : l’avance s’arrête, la décision s’applique, le dossier se clôt
+ok 2 - Imprévu « car » : l’avance s’arrête, la décision s’applique, le dossier se clôt
+  ---
+  duration_ms: 94569.4862
+  type: 'test'
+  ...
+# Subtest: Imprévu « gel » : l’avance s’arrête, la décision s’applique, le dossier se clôt
+ok 3 - Imprévu « gel » : l’avance s’arrête, la décision s’applique, le dossier se clôt
+  ---
+  duration_ms: 182069.359559
+  type: 'test'
+  ...
+# Subtest: Imprévu « polemique » : l’avance s’arrête, la décision s’applique, le dossier se clôt
+ok 4 - Imprévu « polemique » : l’avance s’arrête, la décision s’applique, le dossier se clôt
+  ---
+  duration_ms: 233655.311255
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 608095.872737
+CD_CPU_PROFILE suite=tests/imprevus-carriere.cjs user_s=679.06 system_s=26.70 wall_s=608.83 cpu_pct=115% max_rss_kb=3415448
+PASS tests/imprevus-carriere.cjs (609 s)
+::endgroup::
+::group::tests/journal-marques.cjs
+ok journal-marques : 55 marques, 1002 lignes comparées
+CD_CPU_PROFILE suite=tests/journal-marques.cjs user_s=0.61 system_s=0.12 wall_s=0.59 cpu_pct=124% max_rss_kb=177864
+PASS tests/journal-marques.cjs (1 s)
+::endgroup::
+::group::tests/godot-selections-groupe.cjs

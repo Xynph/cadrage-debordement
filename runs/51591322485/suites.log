@@ -1,0 +1,9 @@
+::group::tests/godot-portraits-prechauffage.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+CD_PRECHAUFFAGE {"composition_ms":210.6,"effectif":61,"en_cache":61,"etape_max_ms":30.0,"images_reprise":34}
+PRECHAUFFAGE PORTRAITS : 18 contrôles ; 0 échec(s)
+
+CD_CPU_PROFILE suite=tests/godot-portraits-prechauffage.cjs user_s=29.61 system_s=2.10 wall_s=27.04 cpu_pct=117% max_rss_kb=1219800
+PASS tests/godot-portraits-prechauffage.cjs (27 s)
+::endgroup::

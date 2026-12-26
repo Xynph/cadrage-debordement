@@ -1,0 +1,200 @@
+::group::tests/godot-career-slots.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+career-slots godot : 95 contrôles, 0 échecs
+TAP version 13
+# Subtest: Mes carrières : deux carrières Monde, bascule et suppression confirmée dans la vraie application
+ok 1 - Mes carrières : deux carrières Monde, bascule et suppression confirmée dans la vraie application
+  ---
+  duration_ms: 71861.337204
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 71866.758481
+CD_CPU_PROFILE suite=tests/godot-career-slots.cjs user_s=74.32 system_s=5.35 wall_s=71.89 cpu_pct=110% max_rss_kb=1955908
+PASS tests/godot-career-slots.cjs (72 s)
+::endgroup::
+::group::tests/godot-sauvegarde-precedente.cjs
+exit=0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+LIEN Reprendre la sauvegarde du 25/12 à 3 h 46
+CLUB Alder Fen XV
+RESTE true false
+ROUTE Réception
+{"checks":16,"error_messages":[],"failures":[],"passed":true}
+TAP version 13
+# Subtest: Godot : sauvegarde abîmée, la précédente est proposée à l’accueil puis reprise
+ok 1 - Godot : sauvegarde abîmée, la précédente est proposée à l’accueil puis reprise
+  ---
+  duration_ms: 29414.698608
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 29419.283592
+CD_CPU_PROFILE suite=tests/godot-sauvegarde-precedente.cjs user_s=34.44 system_s=2.21 wall_s=29.79 cpu_pct=123% max_rss_kb=1250496
+PASS tests/godot-sauvegarde-precedente.cjs (30 s)
+::endgroup::
+::group::tests/godot-profile-safety.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+COPIES DE SÉCURITÉ : 155 contrôles ; 0 échec(s)
+Preuves copies : /tmp/tmp.YTdXgbOuUL/suite.sG4Gpe/rl27-securite-ui-U1XCfm
+TAP version 13
+# Subtest: Copies de sécurité : huit places, comparaison, clavier, reprise et suppression dans la vraie application
+ok 1 - Copies de sécurité : huit places, comparaison, clavier, reprise et suppression dans la vraie application
+  ---
+  duration_ms: 52453.716579
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 52458.33
+CD_CPU_PROFILE suite=tests/godot-profile-safety.cjs user_s=52.13 system_s=3.60 wall_s=52.48 cpu_pct=106% max_rss_kb=1982136
+PASS tests/godot-profile-safety.cjs (53 s)
+::endgroup::
+::group::tests/godot-accueil-carrieres-sans-club.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+accueil carrières sans club : 7 contrôles, 0 échecs, 1 réponses de liste
+TAP version 13
+# Subtest: Accueil sans carrière : « Mes carrières » ne redemande pas la liste en boucle
+ok 1 - Accueil sans carrière : « Mes carrières » ne redemande pas la liste en boucle
+  ---
+  duration_ms: 15158.177096
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 15163.64919
+CD_CPU_PROFILE suite=tests/godot-accueil-carrieres-sans-club.cjs user_s=11.09 system_s=0.64 wall_s=15.19 cpu_pct=77% max_rss_kb=632704
+PASS tests/godot-accueil-carrieres-sans-club.cjs (15 s)
+::endgroup::
+::group::tests/godot-accueil-da.cjs
+TAP version 13
+# Subtest: Accueil DA : première fois, reprise, sous-pages sans fenêtre, un seul or
+ok 1 - Accueil DA : première fois, reprise, sous-pages sans fenêtre, un seul or
+  ---
+  duration_ms: 40985.454803
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 40990.15699
+CD_CPU_PROFILE suite=tests/godot-accueil-da.cjs user_s=43.98 system_s=1.76 wall_s=41.01 cpu_pct=111% max_rss_kb=1747348
+PASS tests/godot-accueil-da.cjs (41 s)
+::endgroup::
+::group::tests/godot-menu-pause.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+menu pause godot : 326 contrôles, 0 échecs
+TAP version 13
+# Subtest: Menu pause : carte de la carrière, clavier gardé, aucune sortie nouvelle en match
+ok 1 - Menu pause : carte de la carrière, clavier gardé, aucune sortie nouvelle en match
+  ---
+  duration_ms: 33245.037249
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 33250.35469
+CD_CPU_PROFILE suite=tests/godot-menu-pause.cjs user_s=31.81 system_s=1.67 wall_s=33.27 cpu_pct=100% max_rss_kb=1572020
+PASS tests/godot-menu-pause.cjs (33 s)
+::endgroup::
+::group::tests/godot-quitter-pendant-match.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+QUITTER PENDANT LE MATCH : 15 contrôles, 0 échec(s)
+
+TAP version 13
+# Subtest: Quitter pendant un match : confirmation claire, aucune hors match
+ok 1 - Quitter pendant un match : confirmation claire, aucune hors match
+  ---
+  duration_ms: 11243.602769
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 11249.286025
+CD_CPU_PROFILE suite=tests/godot-quitter-pendant-match.cjs user_s=10.81 system_s=0.61 wall_s=11.27 cpu_pct=101% max_rss_kb=632796
+PASS tests/godot-quitter-pendant-match.cjs (11 s)
+::endgroup::
+::group::tests/godot-creation-da.cjs
+TAP version 13
+# Subtest: Création DA : grille de cartes, panneau du club, aucune petite fenêtre
+ok 1 - Création DA : grille de cartes, panneau du club, aucune petite fenêtre
+  ---
+  duration_ms: 68742.195041
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 68747.690834
+CD_CPU_PROFILE suite=tests/godot-creation-da.cjs user_s=50.67 system_s=1.71 wall_s=68.77 cpu_pct=76% max_rss_kb=1403072
+PASS tests/godot-creation-da.cjs (69 s)
+::endgroup::
+::group::tests/godot-engine.cjs
+{"passed":true,"checks":["bounded protocol","legacy career refused","world career determinism (twin worker)","snapshot RNG invariance","normalized scene parity","delegated match parity","atomic persistence/restart","import rollback","real disk write refusal","profile lock","pre-match resume on live import","closed commands"]}
+JSON-lines process: PASS
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+GODOT_TRANSPORT_PASS unterminated
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+GODOT_TRANSPORT_PASS fragments
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+GODOT_BRIDGE_PASS frames=4252
+CD_CPU_PROFILE suite=tests/godot-engine.cjs user_s=477.87 system_s=34.44 wall_s=401.82 cpu_pct=127% max_rss_kb=6175104
+PASS tests/godot-engine.cjs (402 s)
+::endgroup::

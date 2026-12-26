@@ -1,0 +1,46 @@
+::group::tests/godot-fenetre-equipe.cjs
+Fenêtre Équipe (Godot) : {"controles":3820,"failures":[],"rapport":{"boutons":["ÉQUIPE","BANC","EXPRESS","CRIS","CONSIGNES","STATS","PLUS ▾","PAUSE","","JACOB BLACKBURN","","DAVID BLAKELEY","","LOGAN SMART","","PHIL HAINES","","PETE SLINGSBY","","MATTHEW BOOTHROYD","","EDWARD AMOS","","ISILELI ULA","","","","","","","","","N°","JOUEUR","ÉNERGIE","PLAQ.","NOTE","XV ADVERSE →","","K. FAIRCLOUGH","","B. OLLERENSHA…","","S. ATHERTON","","K. WAKEFIELD","","K. DANGERFIELD","","P. BICKERSTAFF","","A. MCCULLOCH","","L. NORTH","","D. GANNON","","M. ABBOTT","","D. SUTCLIFFE","","A. FORBES","","D. DOWNES","","J. BOOTH","","C. BOND"],"cri_reponse":"","cris_moteur":true,"defilement_1280x720":false,"defilement_1920x1080":false,"defilement_2560x1440":false,"plan":["equilibre","large","large",""],"remplacement":{"apres":"world:champ:81acbd3e74eba29fa672","enAttente":false,"inId":"world:champ:81acbd3e74eba29fa672","outId":"world:champ:1829a69149e374127b55","slot":0},"staff_reponse":"Le staff n’a rien à proposer.","statut":"BLAKELEY entre à la place de FAIRCLOUGH au poste de pilier gauche."}}
+Captures : /tmp/tmp.65xXGg4JsC/suite.rDaCRE/rl27-equipe-captures-cjFQAC
+TAP version 13
+# Subtest: Fenêtre Équipe : un bouton, pause, composition, banc, consignes
+ok 1 - Fenêtre Équipe : un bouton, pause, composition, banc, consignes
+  ---
+  duration_ms: 171597.482801
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 171603.179253
+CD_CPU_PROFILE suite=tests/godot-fenetre-equipe.cjs user_s=170.07 system_s=14.87 wall_s=172.35 cpu_pct=107% max_rss_kb=2869204
+PASS tests/godot-fenetre-equipe.cjs (173 s)
+::endgroup::
+::group::tests/godot-selection-direct.cjs
+Parcours : moi · JPN · 2026-09-12
+SELECTION EN DIRECT (moi) : 609 contrôles ; 0 échec(s)
+Parcours : staff · JPN · 2026-09-12
+SELECTION EN DIRECT (staff) : 376 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Match de la sélection joué avec les écrans du club : feuille, avant-match, direct, après-match, Réception ; le staff s’en charge
+ok 1 - Match de la sélection joué avec les écrans du club : feuille, avant-match, direct, après-match, Réception ; le staff s’en charge
+  ---
+  duration_ms: 179419.852312
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 179433.806852
+CD_CPU_PROFILE suite=tests/godot-selection-direct.cjs user_s=180.40 system_s=14.51 wall_s=179.87 cpu_pct=108% max_rss_kb=2767600
+PASS tests/godot-selection-direct.cjs (180 s)
+::endgroup::

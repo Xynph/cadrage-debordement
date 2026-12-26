@@ -1,0 +1,273 @@
+::group::tests/courrier-changement-club.cjs
+TAP version 13
+# Subtest: prise de poste : rien de l’ancien club ne reste à répondre, le courrier reste consultable
+ok 1 - prise de poste : rien de l’ancien club ne reste à répondre, le courrier reste consultable
+  ---
+  duration_ms: 13632.051671
+  type: 'test'
+  ...
+# Subtest: journal d’avant le correctif : la boîte passe telle quelle
+ok 2 - journal d’avant le correctif : la boîte passe telle quelle
+  ---
+  duration_ms: 13035.974973
+  type: 'test'
+  ...
+# Subtest: conseil : trois temps, une lettre à chaque étape, jamais sans nouveau bilan
+ok 3 - conseil : trois temps, une lettre à chaque étape, jamais sans nouveau bilan
+  ---
+  duration_ms: 52140.437923
+  type: 'test'
+  ...
+# Subtest: conseil : l’ultimatum manqué et la confiance sous 15 mènent au renvoi, et à d’autres postes
+ok 4 - conseil : l’ultimatum manqué et la confiance sous 15 mènent au renvoi, et à d’autres postes
+  ---
+  duration_ms: 7646.833852
+  type: 'test'
+  ...
+# Subtest: conseil : protégé les premières semaines, après la dernière journée et avec le réglage détente
+ok 5 - conseil : protégé les premières semaines, après la dernière journée et avec le réglage détente
+  ---
+  duration_ms: 7523.846387
+  type: 'test'
+  ...
+# Subtest: conseil : poste pris le lundi, carrière valide, objectif à la portée du club, ancien club intact
+ok 6 - conseil : poste pris le lundi, carrière valide, objectif à la portée du club, ancien club intact
+  ---
+  duration_ms: 12199.237656
+  type: 'test'
+  ...
+# Subtest: conseil : ce qui ne suit pas le manager, et ce que le conseil ne fait plus
+ok 7 - conseil : ce qui ne suit pas le manager, et ce que le conseil ne fait plus
+  ---
+  duration_ms: 6947.662155
+  type: 'test'
+  ...
+# Subtest: conseil : objectif tenu, un avertissement possible mais ni ultimatum ni renvoi
+not ok 8 - conseil : objectif tenu, un avertissement possible mais ni ultimatum ni renvoi
+  ---
+  duration_ms: 3173.284973
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/courrier-changement-club.cjs:186:1'
+  failureType: 'testCodeFailure'
+  error: 'renvoi_detente : Rendez-vous du club : le point médical de Mickaël BECHET t’attend en Réception, avant de poursuivre.'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    Object.command (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/monde-harness.cjs:25:18)
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/courrier-changement-club.cjs:200:43)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: conseil : plus aucun club, la carrière s’arrête mais se lit et se sauvegarde
+ok 9 - conseil : plus aucun club, la carrière s’arrête mais se lit et se sauvegarde
+  ---
+  duration_ms: 5575.567253
+  type: 'test'
+  ...
+# Subtest: conseil : sauvegarde rouverte au même point, journal rejoué à l’identique
+ok 10 - conseil : sauvegarde rouverte au même point, journal rejoué à l’identique
+  ---
+  duration_ms: 70162.823238
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 9
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 193634.148625
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/courrier-changement-club.cjs user_s=243.04 system_s=10.98 wall_s=207.66 cpu_pct=122% max_rss_kb=4055228
+::error file=tests/courrier-changement-club.cjs::Godot : ECHEC (1), durée 208 s, limite 900s
+::endgroup::
+::group::tests/journal-marques.cjs
+ok journal-marques : 57 marques, 1038 lignes comparées
+CD_CPU_PROFILE suite=tests/journal-marques.cjs user_s=0.52 system_s=0.11 wall_s=0.51 cpu_pct=125% max_rss_kb=181300
+PASS tests/journal-marques.cjs (0 s)
+::endgroup::
+::group::tests/godot-courrier-defis.cjs
+COURRIER_DEFIS 147 controles, 0 echec(s)
+TAP version 13
+# Subtest: Lettres du président (défis du conseil) : rien de coupé aux trois tailles (carrière Monde)
+ok 1 - Lettres du président (défis du conseil) : rien de coupé aux trois tailles (carrière Monde)
+  ---
+  duration_ms: 46331.680172
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 46337.783835
+CD_CPU_PROFILE suite=tests/godot-courrier-defis.cjs user_s=49.19 system_s=2.95 wall_s=46.37 cpu_pct=112% max_rss_kb=1518800
+PASS tests/godot-courrier-defis.cjs (47 s)
+::endgroup::
+::group::tests/godot-reglages-images.cjs
+Réglages en images (Godot) : 595 contrôles
+TAP version 13
+# Subtest: Réglages en images : commandes cliquables, préférences enregistrées, une seule page aux trois tailles
+ok 1 - Réglages en images : commandes cliquables, préférences enregistrées, une seule page aux trois tailles
+  ---
+  duration_ms: 56531.291946
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 56537.166339
+CD_CPU_PROFILE suite=tests/godot-reglages-images.cjs user_s=57.07 system_s=5.15 wall_s=57.06 cpu_pct=109% max_rss_kb=1648980
+PASS tests/godot-reglages-images.cjs (57 s)
+::endgroup::
+::group::tests/season-recap.cjs
+TAP version 13
+# Subtest: Citation du conseil : le rang n’est cité que s’il est l’objectif manqué
+ok 1 - Citation du conseil : le rang n’est cité que s’il est l’objectif manqué
+  ---
+  duration_ms: 1.453236
+  type: 'test'
+  ...
+# Subtest: Citations cohérentes avec le verdict, la confiance, les finances et le vestiaire (matrice)
+ok 2 - Citations cohérentes avec le verdict, la confiance, les finances et le vestiaire (matrice)
+  ---
+  duration_ms: 133.604603
+  type: 'test'
+  ...
+# Subtest: Citation de la relève : jamais « la relève a pris sa place » avec beaucoup de blessures
+ok 3 - Citation de la relève : jamais « la relève a pris sa place » avec beaucoup de blessures
+  ---
+  duration_ms: 0.966156
+  type: 'test'
+  ...
+# Subtest: Meilleure place : la plus longue période à cette place
+ok 4 - Meilleure place : la plus longue période à cette place
+  ---
+  duration_ms: 0.86683
+  type: 'test'
+  ...
+# club 40 : CHAMPION {"res":"A+","jou":"A","rel":"B","fin":"A","sup":"A","con":"A+","gen":"A"} blessures 23
+# club 13 : RELÉGUÉ {"res":"D","jou":"C-","rel":"A","fin":"A","sup":"D","con":"D","gen":"C"} blessures 23
+# Subtest: Récap de la saison passée : saison réussie et saison ratée (deux processus)
+ok 5 - Récap de la saison passée : saison réussie et saison ratée (deux processus)
+  ---
+  duration_ms: 517376.233149
+  type: 'test'
+  ...
+# Subtest: Soirée de fin de saison : le club hors des phases finales est « NON QUALIFIÉ », jamais « ÉLIMINÉ »
+ok 6 - Soirée de fin de saison : le club hors des phases finales est « NON QUALIFIÉ », jamais « ÉLIMINÉ »
+  ---
+  duration_ms: 0.685964
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 517518.417302
+CD_CPU_PROFILE suite=tests/season-recap.cjs user_s=1101.62 system_s=34.65 wall_s=517.92 cpu_pct=219% max_rss_kb=3629808
+PASS tests/season-recap.cjs (518 s)
+::endgroup::
+::group::tests/club-mail-delegation.cjs
+Choix de Gabi : kine_bilan=programme, retour_blesse=progressif, surcharge=ignorer, gene=medecin, moral_groupe=sortie, temps_de_jeu=montrer, relance_temps_de_jeu=promettre, promesse_tenue=feliciter, promesse_rompue=expliquer, cadre_rdv=recevoir, recrue=parrain, seance_adjoint=intense, analyste=conquete, tests_physiques=maintenir, entraineur_avants=conquete, entraineur_arrieres=pied, agent=rapport, prolongation=reporter, article=saluer, rumeur=laisser, critique=proteger, une_derby=chauffer, affluence=operation, sponsor=operation, investissements=null, a2r_homologation=acte, a2r_apport=acte, a2r_interdiction=acte, renvoi_ultimatum=engager, renvoi_poste=null, transferts_dernier_jour=laisser, reprise_president=null, president=bilan, supporters_derby=remercier, arbitre=discipline, discipline=accepter, pepite=progresser, anniversaire=feter, jalon=feliciter, jalon_carriere=feliciter, serie=feliciter, meteo=rien, plan_adverse=rien, bilan_match=conquete, tour_championnats=vestiaire, ds_prolongation=ok, ds_depart=ok, ds_staff=ok, pret_actionnaire=null, proprietaire_arrivee=ambition, proprietaire_depart=rassurer, quota_retrait=lu, quota_amende=lu, quota_prime=lu, doublon=null, cellule_repos=null, commotion=null, commotion_exception=null, blessure=progressif
+TAP version 13
+# Subtest: Données : la délégation ne remplace aucune réponse propre (« deleguer » n'est l'identifiant d'aucune réponse)
+ok 1 - Données : la délégation ne remplace aucune réponse propre (« deleguer » n'est l'identifiant d'aucune réponse)
+  ---
+  duration_ms: 0.863375
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : Gabi répond à ta place, selon le contexte, de façon déterministe
+ok 2 - Carrière Monde : Gabi répond à ta place, selon le contexte, de façon déterministe
+  ---
+  duration_ms: 48686.024875
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 48693.69176
+CD_CPU_PROFILE suite=tests/club-mail-delegation.cjs user_s=56.90 system_s=2.87 wall_s=49.31 cpu_pct=121% max_rss_kb=2302484
+PASS tests/club-mail-delegation.cjs (49 s)
+::endgroup::
+::group::tests/manager-mobility.cjs
+PASS ancienne carriere : activation absente et bureau visible
+PASS activation volontaire sans salaire ni effectif modifie
+PASS aucune candidature en saison reguliere
+PASS decisions du vrai championnat et refus expliques
+PASS candidature unique et comptes inchanges
+PASS refus financiers et sportifs distincts
+PASS refus volontaire sans effet financier
+PASS confirmation interface puis rendez-vous sauvegarde
+PASS une seule acceptation et annulation avant depart
+PASS export import garde le rendez-vous sans transfert anticipe
+PASS transfert natif effectif en saison 2
+PASS comparaison temoin : aucun transfert argent ni joueur
+PASS centres de formation conserves sans doublon
+PASS ledger source archive et palmares conserve
+PASS V48 reste unique et pas de double remplacement
+PASS reprise et vues natives apres changement
+PASS journee native et rapprochement financier du nouveau club
+PASS rollback integral et stockage non modifie sur erreur
+PASS dix corruptions rejetees par le validateur natif
+PASS ancienne sauvegarde sans V59 non modifiee silencieusement
+PASS trois saisons completes et deux prises de poste
+PASS reprise identique pour meme etat et meme graine du harness
+MANAGER MOBILITY PASS {"engine":"native harness with actual match simulation","passed":22,"checks":["ancienne carriere : activation absente et bureau visible","activation volontaire sans salaire ni effectif modifie","aucune candidature en saison reguliere","decisions du vrai championnat et refus expliques","candidature unique et comptes inchanges","refus financiers et sportifs distincts","refus volontaire sans effet financier","confirmation interface puis rendez-vous sauvegarde","une seule acceptation et annulation avant depart","export import garde le rendez-vous sans transfert anticipe","transfert natif effectif en saison 2","comparaison temoin : aucun transfert argent ni joueur","centres de formation conserves sans doublon","ledger source archive et palmares conserve","V48 reste unique et pas de double remplacement","reprise et vues natives apres changement","journee native et rapprochement financier du nouveau club","rollback integral et stockage non modifie sur erreur","dix corruptions rejetees par le validateur natif","ancienne sauvegarde sans V59 non modifiee silencieusement","trois saisons completes et deux prises de poste","reprise identique pour meme etat et meme graine du harness"],"limitations":["No native Windows test","No automatic firing or unemployed mode","No manager salary or indemnity introduced","Seeded contexts used, no claim of production RNG persistence"]}
+CD_CPU_PROFILE suite=tests/manager-mobility.cjs user_s=42.92 system_s=0.53 wall_s=37.20 cpu_pct=116% max_rss_kb=357260
+PASS tests/manager-mobility.cjs (37 s)
+::endgroup::
+::group::tests/manager-mobility-world-clubs.cjs
+TAP version 13
+# Subtest: Monde : activer les candidatures depuis le club 102
+ok 1 - Monde : activer les candidatures depuis le club 102
+  ---
+  duration_ms: 2225.364063
+  type: 'test'
+  ...
+# Subtest: Monde : candidature, archives et parcours vers un club > 55 restent valides
+ok 2 - Monde : candidature, archives et parcours vers un club > 55 restent valides
+  ---
+  duration_ms: 1286.602706
+  type: 'test'
+  ...
+# Subtest: Monde : la décision de candidature couvre tous les clubs du championnat
+ok 3 - Monde : la décision de candidature couvre tous les clubs du championnat
+  ---
+  duration_ms: 1262.296545
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4934.208684
+CD_CPU_PROFILE suite=tests/manager-mobility-world-clubs.cjs user_s=22.18 system_s=1.37 wall_s=19.28 cpu_pct=122% max_rss_kb=1309392
+PASS tests/manager-mobility-world-clubs.cjs (20 s)
+::endgroup::

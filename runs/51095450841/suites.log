@@ -1,0 +1,24 @@
+::group::tests/godot-selections-groupe.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+GROUPE SELECTION 36 controles, 0 echec
+
+TAP version 13
+# Subtest: Groupe de la sélection : remplacer un convoqué depuis la feuille de match, dans le vrai jeu Godot
+ok 1 - Groupe de la sélection : remplacer un convoqué depuis la feuille de match, dans le vrai jeu Godot
+  ---
+  duration_ms: 31931.489607
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 31936.720651
+CD_CPU_PROFILE suite=tests/godot-selections-groupe.cjs user_s=34.22 system_s=1.61 wall_s=31.96 cpu_pct=112% max_rss_kb=1407480
+PASS tests/godot-selections-groupe.cjs (32 s)
+::endgroup::

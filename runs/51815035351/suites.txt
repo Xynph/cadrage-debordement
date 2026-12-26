@@ -1,0 +1,17 @@
+tests/godot-match-temps-forts.cjs
+tests/godot-conseil-adjoint.cjs
+tests/godot-match-annonces-synchro.cjs
+tests/godot-planche-direct-tableau.cjs
+tests/godot-match-pelouse-vide.cjs
+tests/godot-cris-banc.cjs
+tests/godot-planche-direct-stat-periodes.cjs
+tests/godot-match-en-but-libelles.cjs
+tests/godot-match-2d-seul.cjs
+tests/godot-suivi-touche.cjs
+tests/godot-fenetre-equipe-carton.cjs
+tests/godot-fenetre-equipe.cjs
+tests/godot-meteo-vent.cjs
+tests/godot-equipe-type.cjs
+tests/godot-banc-lisible.cjs
+tests/godot-jauges-reglement.cjs
+tests/godot-lettre-centree.cjs

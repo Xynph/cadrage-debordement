@@ -1,0 +1,15 @@
+tests/choix-formation.cjs
+tests/journal-marques.cjs
+tests/club-mail.cjs
+tests/native-player-knowledge.cjs
+tests/native-player-knowledge-worker.cjs
+tests/qualites-fourchette.cjs
+tests/native-academy-potential.cjs
+tests/world-academy-centre.cjs
+tests/recherche-ciblee-fm.cjs
+tests/effets-simules-rejeu-main.cjs
+tests/reprise-base-dettes-monde.cjs
+tests/banc-ancienne-carriere-calendrier.cjs
+tests/projection-hot-paths.cjs
+tests/godot-centre-parcours-fenetre.cjs
+tests/godot-centre-720.cjs

@@ -1,0 +1,3 @@
+mesure-monde
+ref=mesure-monde/espoirs-avant-20261224153343
+sha=a14dd34f912e7c309d05cbb2360da24eb13fa466

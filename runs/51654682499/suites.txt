@@ -1,0 +1,3 @@
+tests/godot-contract-negotiation.cjs
+tests/godot-libelles-financiers.cjs
+tests/godot-transferts-ecrans.cjs

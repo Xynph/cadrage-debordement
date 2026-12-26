@@ -1,0 +1,7 @@
+tests/godot-menu-selection.cjs
+tests/godot-selections-groupe.cjs
+tests/godot-feuille-selection.cjs
+tests/selections-groupe.cjs
+tests/godot-nation-liens.cjs
+tests/godot-convocations-groupees.cjs
+tests/godot-coque-commune.cjs

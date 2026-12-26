@@ -1,0 +1,10 @@
+tests/role-promis.cjs
+tests/journal-marques.cjs
+tests/club-mail.cjs
+tests/discussion-joueur.cjs
+tests/conversations.cjs
+tests/native-relationships.cjs
+tests/godot-boutons-moteur.cjs
+tests/godot-effectif-da.cjs
+tests/rejeu-ancien-journal-juillet.cjs
+tests/courrier-signature-rejeu-ancien.cjs

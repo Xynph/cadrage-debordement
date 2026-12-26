@@ -1,0 +1,4 @@
+== suites (7) (code 1)
+not ok 1 - Club géré au plafond salarial : la promotion d'urgence qui libère un pro complète la feuille, la semaine se joue
+  name: 'AssertionError'
+::error file=tests/blocages-carriere.cjs::Godot : ECHEC (1), durée 97 s, limite 900s

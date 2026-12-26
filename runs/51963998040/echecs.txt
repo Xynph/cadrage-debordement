@@ -1,0 +1,2 @@
+Suite native-scene-invitations EXCLUE, non exécutée (ancien mode de carrière)
+== suites (26) (code 137)

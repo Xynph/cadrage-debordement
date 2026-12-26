@@ -1,0 +1,16 @@
+== suites (14) (code 1)
+SCRIPT ERROR: Invalid call. Nonexistent function '_live' in base 'Control (Host)'.
+SCRIPT ERROR: Invalid call. Nonexistent function '_live' in base 'Control (Host)'.
+SCRIPT ERROR: Invalid call. Nonexistent function '_live' in base 'Control (Host)'.
+SCRIPT ERROR: Invalid call. Nonexistent function '_live' in base 'Control (Host)'.
+not ok 1 - atelier manager : trois parcours Godot réels et intentions seules
+    The input was expected to not match the regular expression /SCRIPT ERROR|Parse Error|ERROR:|Assertion failed/. Input:
+      "SCRIPT ERROR: Invalid call. Nonexistent function '_live' in base 'Control (Host)'.\n" +
+      "SCRIPT ERROR: Invalid call. Nonexistent function '_live' in base 'Control (Host)'.\n" +
+      "SCRIPT ERROR: Invalid call. Nonexistent function '_live' in base 'Control (Host)'.\n" +
+      "SCRIPT ERROR: Invalid call. Nonexistent function '_live' in base 'Control (Host)'.\n" +
+  name: 'AssertionError'
+    SCRIPT ERROR: Invalid call. Nonexistent function '_live' in base 'Control (Host)'.
+    SCRIPT ERROR: Invalid call. Nonexistent function '_live' in base 'Control (Host)'.
+    SCRIPT ERROR: Invalid call. Nonexistent function '_live' in base 'Control (Host)'.
+    SCRIPT ERROR: Invalid call. Nonexistent function '_live' in base 'Control (Host)'.

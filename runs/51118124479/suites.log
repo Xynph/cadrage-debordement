@@ -1,0 +1,341 @@
+::group::tests/selections-groupe.cjs
+PROCHAIN_MATCH_MANQUE false
+TAP version 13
+# Subtest: (a) sélectionneur seul : remplacer un convoqué, refus, match, rejeu du journal
+ok 1 - (a) sélectionneur seul : remplacer un convoqué, refus, match, rejeu du journal
+  ---
+  duration_ms: 81675.624686
+  type: 'test'
+  ...
+# Subtest: (b) double poste : mon joueur appelé quitte la feuille du club, libéré il redevient disponible
+ok 2 - (b) double poste : mon joueur appelé quitte la feuille du club, libéré il redevient disponible
+  ---
+  duration_ms: 46537.295875
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 128231.706118
+CD_CPU_PROFILE suite=tests/selections-groupe.cjs user_s=150.85 system_s=6.74 wall_s=128.96 cpu_pct=122% max_rss_kb=3045492
+PASS tests/selections-groupe.cjs (129 s)
+::endgroup::
+::group::tests/native-player-knowledge.cjs
+TAP version 13
+# Subtest: club exact rating, five inclusive potential values, unknown foreign and pure reads
+ok 1 - club exact rating, five inclusive potential values, unknown foreign and pure reads
+  ---
+  duration_ms: 2.898475
+  type: 'test'
+  ...
+# Subtest: inclusive asymmetric bounded intervals contain truth and deep subset
+ok 2 - inclusive asymmetric bounded intervals contain truth and deep subset
+  ---
+  duration_ms: 14.334312
+  type: 'test'
+  ...
+# Subtest: real missions first then deep, duplicate event does not advance; ranges freeze despite truth growth
+ok 3 - real missions first then deep, duplicate event does not advance; ranges freeze despite truth growth
+  ---
+  duration_ms: 3.040781
+  type: 'test'
+  ...
+# Subtest: archived reports work without a migration and persist after report rotation
+ok 4 - archived reports work without a migration and persist after report rotation
+  ---
+  duration_ms: 0.634182
+  type: 'test'
+  ...
+# Subtest: own actual match participation observes; zero-minute and global AI games do not
+ok 5 - own actual match participation observes; zero-minute and global AI games do not
+  ---
+  duration_ms: 1.031914
+  type: 'test'
+  ...
+# Subtest: departure converts previous own exact to last-known deep intervals, recruitment to own exact
+ok 6 - departure converts previous own exact to last-known deep intervals, recruitment to own exact
+  ---
+  duration_ms: 0.408242
+  type: 'test'
+  ...
+# Subtest: all player copies, report prose, aliases, nested potential, international and preview extras masked
+ok 7 - all player copies, report prose, aliases, nested potential, international and preview extras masked
+  ---
+  duration_ms: 2.779603
+  type: 'test'
+  ...
+# Subtest: mode fourchette : qualités cachées tant que non observé, fourchette de 9 si observé, de 5 si suivi en profondeur, jamais la vraie valeur
+ok 8 - mode fourchette : qualités cachées tant que non observé, fourchette de 9 si observé, de 5 si suivi en profondeur, jamais la vraie valeur
+  ---
+  duration_ms: 1.608389
+  type: 'test'
+  ...
+# Subtest: mode fourchette : aucune qualité exacte d’un autre club dans aucune copie (sous-objets, notes par rôle)
+ok 9 - mode fourchette : aucune qualité exacte d’un autre club dans aucune copie (sous-objets, notes par rôle)
+  ---
+  duration_ms: 0.69189
+  type: 'test'
+  ...
+# Subtest: mode Précises (défaut) : qualités et notes au poste des autres clubs exactes, Niveau et Potentiel cachés
+ok 10 - mode Précises (défaut) : qualités et notes au poste des autres clubs exactes, Niveau et Potentiel cachés
+  ---
+  duration_ms: 1.075625
+  type: 'test'
+  ...
+# Subtest: jamais observé : « Précises » = qualités exactes sans Niveau ni Potentiel ; « fourchette » = rien
+ok 11 - jamais observé : « Précises » = qualités exactes sans Niveau ni Potentiel ; « fourchette » = rien
+  ---
+  duration_ms: 1.850682
+  type: 'test'
+  ...
+# Subtest: mode Précises : joueur parti ou revenu et archive inconnue ; l’ID inconnu reste masqué
+ok 12 - mode Précises : joueur parti ou revenu et archive inconnue ; l’ID inconnu reste masqué
+  ---
+  duration_ms: 0.302484
+  type: 'test'
+  ...
+# Subtest: strict validation rejects corrupt ranges, duplicates, version, future and extra keys
+ok 13 - strict validation rejects corrupt ranges, duplicates, version, future and extra keys
+  ---
+  duration_ms: 0.661403
+  type: 'test'
+  ...
+# Subtest: more than 2 000 active observed people survive block rollover and a real match
+ok 14 - more than 2 000 active observed people survive block rollover and a real match
+  ---
+  duration_ms: 38.047553
+  type: 'test'
+  ...
+# Subtest: a discovery or shortlist is not an observation; centre candidate IDs come only from trusted event facts
+ok 15 - a discovery or shortlist is not an observation; centre candidate IDs come only from trusted event facts
+  ---
+  duration_ms: 0.463935
+  type: 'test'
+  ...
+# Subtest: national-only manager has no silently owned club; missing development getter stays pure
+ok 16 - national-only manager has no silently owned club; missing development getter stays pure
+  ---
+  duration_ms: 0.335466
+  type: 'test'
+  ...
+# Subtest: targeted observation charges once, never observes at planning, completes after two work cycles, then deep
+ok 17 - targeted observation charges once, never observes at planning, completes after two work cycles, then deep
+  ---
+  duration_ms: 1.971737
+  type: 'test'
+  ...
+# Subtest: targeted queue shares four-mission capacity, rejects stale/malformed/own requests before money
+ok 18 - targeted queue shares four-mission capacity, rejects stale/malformed/own requests before money
+  ---
+  duration_ms: 0.59549
+  type: 'test'
+  ...
+# Subtest: unknown IDs default to hidden, nested qualities cannot escape the player boundary
+ok 19 - unknown IDs default to hidden, nested qualities cannot escape the player boundary
+  ---
+  duration_ms: 0.328682
+  type: 'test'
+  ...
+# Subtest: actual active scout level 70 speeds work, level 65/absent/inactive remains two weeks; planning freezes source
+ok 20 - actual active scout level 70 speeds work, level 65/absent/inactive remains two weeks; planning freezes source
+  ---
+  duration_ms: 0.714402
+  type: 'test'
+  ...
+# Subtest: our loaned player remains exactly known while an actual departure loses exact visibility
+ok 21 - our loaned player remains exactly known while an actual departure loses exact visibility
+  ---
+  duration_ms: 0.317342
+  type: 'test'
+  ...
+# Subtest: old manager cumulative weeks never become a fabricated season date or invalid migration
+ok 22 - old manager cumulative weeks never become a fabricated season date or invalid migration
+  ---
+  duration_ms: 0.491988
+  type: 'test'
+  ...
+# Subtest: a pending report planned without a scout never invents the source of a later hire
+ok 23 - a pending report planned without a scout never invents the source of a later hire
+  ---
+  duration_ms: 0.316901
+  type: 'test'
+  ...
+# Subtest: actual legacy managerWeek and targeted jobs share FIFO and advance only once per work week
+ok 24 - actual legacy managerWeek and targeted jobs share FIFO and advance only once per work week
+  ---
+  duration_ms: 7.484928
+  type: 'test'
+  ...
+# Subtest: a completed targeted report cannot precede its own planning date
+ok 25 - a completed targeted report cannot precede its own planning date
+  ---
+  duration_ms: 0.34325
+  type: 'test'
+  ...
+# Subtest: historical academy plans and unknown playerId copies cannot leak a lone level alias
+ok 26 - historical academy plans and unknown playerId copies cannot leak a lone level alias
+  ---
+  duration_ms: 0.363147
+  type: 'test'
+  ...
+# Subtest: normalized scene actors and selection references preserve their exact transport shape
+ok 27 - normalized scene actors and selection references preserve their exact transport shape
+  ---
+  duration_ms: 0.398663
+  type: 'test'
+  ...
+# Subtest: recent form keeps its public match marks for an unobserved player while the level stays hidden
+ok 28 - recent form keeps its public match marks for an unobserved player while the level stays hidden
+  ---
+  duration_ms: 0.755088
+  type: 'test'
+  ...
+# Subtest: prêt de pro sortant : notre joueur prêté reste connu comme le nôtre, avant, pendant et après le prêt
+ok 29 - prêt de pro sortant : notre joueur prêté reste connu comme le nôtre, avant, pendant et après le prêt
+  ---
+  duration_ms: 0.506074
+  type: 'test'
+  ...
+1..29
+# tests 29
+# suites 0
+# pass 29
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 107.622169
+CD_CPU_PROFILE suite=tests/native-player-knowledge.cjs user_s=0.19 system_s=0.04 wall_s=0.14 cpu_pct=157% max_rss_kb=73892
+PASS tests/native-player-knowledge.cjs (0 s)
+::endgroup::
+::group::tests/native-player-knowledge-worker.cjs
+weekly target completed twice; source lnr:10372 profile /tmp/tmp.RstfICFhTM/suite.nAc9oj/oval-knowledge-worker-fyHkeM
+TAP version 13
+# Subtest: canonical worker (mode fourchette): exact internals, pure reads, paid targeted reports, weekly completion, deep replay and failures
+ok 1 - canonical worker (mode fourchette): exact internals, pure reads, paid targeted reports, weekly completion, deep replay and failures
+  ---
+  duration_ms: 265858.916209
+  type: 'test'
+  ...
+# Subtest: canonical worker (mode Précises, défaut): qualités des autres clubs exactes, Niveau et potentiel cachés, aucun chiffre de Niveau dans le rapport
+ok 2 - canonical worker (mode Précises, défaut): qualités des autres clubs exactes, Niveau et potentiel cachés, aucun chiffre de Niveau dans le rapport
+  ---
+  duration_ms: 129183.154067
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 395052.399076
+CD_CPU_PROFILE suite=tests/native-player-knowledge-worker.cjs user_s=438.54 system_s=21.39 wall_s=395.77 cpu_pct=116% max_rss_kb=3636728
+PASS tests/native-player-knowledge-worker.cjs (396 s)
+::endgroup::
+::group::tests/selections-xv-probable.cjs
+RENFORTS_DU_XV {"ENG":0,"FRA":0,"IRE":0,"ITA":0,"SCO":0,"WAL":0,"NZL":0,"AUS":0,"CHI":13,"HKG":15,"RSA":0,"GEO":0,"ROU":14,"ARG":0,"FIJ":0,"ESP":0,"CAN":6,"URU":15,"POR":9,"JPN":0,"USA":9,"SAM":0,"TGA":0,"ZIM":11}
+TAP version 13
+# Subtest: XV d’une sélection : quinze joueurs, état identique, Niveau selon la connaissance, feuille du manager
+ok 1 - XV d’une sélection : quinze joueurs, état identique, Niveau selon la connaissance, feuille du manager
+  ---
+  duration_ms: 42501.533634
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 42508.38496
+CD_CPU_PROFILE suite=tests/selections-xv-probable.cjs user_s=49.28 system_s=2.58 wall_s=43.14 cpu_pct=120% max_rss_kb=2294372
+PASS tests/selections-xv-probable.cjs (43 s)
+::endgroup::
+::group::tests/feuille-selection.cjs
+TAP version 13
+# Subtest: Sélectionneur seul, « Je fais moi-même » : feuille vide, choix enregistrés, match refusé jusqu’à 23
+ok 1 - Sélectionneur seul, « Je fais moi-même » : feuille vide, choix enregistrés, match refusé jusqu’à 23
+  ---
+  duration_ms: 78431.887605
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 78439.850911
+CD_CPU_PROFILE suite=tests/feuille-selection.cjs user_s=86.89 system_s=4.93 wall_s=79.08 cpu_pct=116% max_rss_kb=3001068
+PASS tests/feuille-selection.cjs (79 s)
+::endgroup::
+::group::tests/journal-marques.cjs
+ok journal-marques : 55 marques, 1002 lignes comparées
+CD_CPU_PROFILE suite=tests/journal-marques.cjs user_s=0.61 system_s=0.12 wall_s=0.58 cpu_pct=125% max_rss_kb=181556
+PASS tests/journal-marques.cjs (1 s)
+::endgroup::
+::group::tests/godot-selections-groupe.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+GROUPE SELECTION 270 controles, 0 echec
+
+TAP version 13
+# Subtest: Groupe de la sélection : remplacer un convoqué depuis la feuille de match, dans le vrai jeu Godot
+ok 1 - Groupe de la sélection : remplacer un convoqué depuis la feuille de match, dans le vrai jeu Godot
+  ---
+  duration_ms: 45134.027949
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 45141.53905
+CD_CPU_PROFILE suite=tests/godot-selections-groupe.cjs user_s=48.50 system_s=2.82 wall_s=45.17 cpu_pct=113% max_rss_kb=1407340
+PASS tests/godot-selections-groupe.cjs (45 s)
+::endgroup::
+::group::tests/godot-feuille-selection.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Continuer : 2026-07-18 · international
+Parcours : nation USA, match du 2026-07-18
+Lettre du maillot du convoqué world:prem:190858 : avant survol A+, après la fiche de son club A+
+Lettres du convoqué world:prem:190858 (place 1) : maillot A+, mini-fiche A+ ; rating sélection 78.0, niveauCalcule de son club 74.0
+Fiche complète du convoqué : Niveau A+
+FEUILLE SELECTION 148 controles, 0 echec
+
+TAP version 13
+# Subtest: Feuille de sélection incomplète : « Continuer » mène à la feuille, « Jouer » attend 23 joueurs, dans le vrai jeu Godot
+ok 1 - Feuille de sélection incomplète : « Continuer » mène à la feuille, « Jouer » attend 23 joueurs, dans le vrai jeu Godot
+  ---
+  duration_ms: 106768.225811
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 106775.597726
+CD_CPU_PROFILE suite=tests/godot-feuille-selection.cjs user_s=115.21 system_s=5.31 wall_s=106.81 cpu_pct=112% max_rss_kb=1689252
+PASS tests/godot-feuille-selection.cjs (107 s)
+::endgroup::

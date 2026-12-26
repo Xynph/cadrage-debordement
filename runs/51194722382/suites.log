@@ -1,0 +1,296 @@
+::group::tests/courrier-changement-club.cjs
+TAP version 13
+# Subtest: prise de poste : rien de l’ancien club ne reste à répondre, le courrier reste consultable
+ok 1 - prise de poste : rien de l’ancien club ne reste à répondre, le courrier reste consultable
+  ---
+  duration_ms: 9833.771131
+  type: 'test'
+  ...
+# Subtest: journal d’avant le correctif : la boîte passe telle quelle
+ok 2 - journal d’avant le correctif : la boîte passe telle quelle
+  ---
+  duration_ms: 9224.420907
+  type: 'test'
+  ...
+# Subtest: conseil : trois temps, une lettre à chaque étape, jamais sans nouveau bilan
+not ok 3 - conseil : trois temps, une lettre à chaque étape, jamais sans nouveau bilan
+  ---
+  duration_ms: 38092.382
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/courrier-changement-club.cjs:81:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + 'averti'
+    - 'ultimatum'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'ultimatum'
+  actual: 'averti'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/courrier-changement-club.cjs:87:9)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: conseil : l’ultimatum manqué et la confiance sous 15 mènent au renvoi, et à d’autres postes
+not ok 4 - conseil : l’ultimatum manqué et la confiance sous 15 mènent au renvoi, et à d’autres postes
+  ---
+  duration_ms: 118.737507
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/courrier-changement-club.cjs:104:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot set properties of null (setting 'echeance')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    evalmachine.<anonymous>:1:28
+    Script.runInContext (node:vm:149:12)
+    Object.runInContext (node:vm:301:6)
+    Object.run (/home/runner/work/cadrage-debordement/cadrage-debordement/native/engine/worker.cjs:2844:141)
+    Object.run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/monde-harness.cjs:19:33)
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/courrier-changement-club.cjs:108:26)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+  ...
+# Subtest: conseil : protégé les premières semaines, après la dernière journée et avec le réglage détente
+ok 5 - conseil : protégé les premières semaines, après la dernière journée et avec le réglage détente
+  ---
+  duration_ms: 6192.969573
+  type: 'test'
+  ...
+# Subtest: conseil : poste pris le lundi, carrière valide, objectif à la portée du club, ancien club intact
+not ok 6 - conseil : poste pris le lundi, carrière valide, objectif à la portée du club, ancien club intact
+  ---
+  duration_ms: 103.010264
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/courrier-changement-club.cjs:138:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'id')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/courrier-changement-club.cjs:143:74)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: conseil : ce qui ne suit pas le manager, et ce que le conseil ne fait plus
+not ok 7 - conseil : ce qui ne suit pas le manager, et ce que le conseil ne fait plus
+  ---
+  duration_ms: 1808.417658
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/courrier-changement-club.cjs:162:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    aucun cap après le renvoi
+    
+    2 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/courrier-changement-club.cjs:175:9)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: conseil : objectif tenu, un avertissement possible mais ni ultimatum ni renvoi
+not ok 8 - conseil : objectif tenu, un avertissement possible mais ni ultimatum ni renvoi
+  ---
+  duration_ms: 213.410186
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/courrier-changement-club.cjs:183:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + 'averti'
+    - 'ultimatum'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'ultimatum'
+  actual: 'averti'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/courrier-changement-club.cjs:191:52)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: conseil : plus aucun club, la carrière s’arrête mais se lit et se sauvegarde
+not ok 9 - conseil : plus aucun club, la carrière s’arrête mais se lit et se sauvegarde
+  ---
+  duration_ms: 103.881292
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/courrier-changement-club.cjs:198:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      {
+        depart: null,
+    +   fin: false
+    -   fin: true
+      }
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    depart: ~
+    fin: true
+  actual:
+    depart: ~
+    fin: false
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/courrier-changement-club.cjs:202:9)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: conseil : sauvegarde rouverte au même point, journal rejoué à l’identique
+ok 10 - conseil : sauvegarde rouverte au même point, journal rejoué à l’identique
+  ---
+  duration_ms: 51235.596846
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 4
+# fail 6
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 118106.35498
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/courrier-changement-club.cjs user_s=159.99 system_s=6.59 wall_s=128.25 cpu_pct=129% max_rss_kb=4035716
+::error file=tests/courrier-changement-club.cjs::Godot : ECHEC (1), durée 128 s, limite 900s
+::endgroup::
+::group::tests/journal-marques.cjs
+ok journal-marques : 56 marques, 850 lignes comparées
+CD_CPU_PROFILE suite=tests/journal-marques.cjs user_s=0.43 system_s=0.06 wall_s=0.38 cpu_pct=129% max_rss_kb=179428
+PASS tests/journal-marques.cjs (1 s)
+::endgroup::
+::group::tests/godot-courrier-defis.cjs
+COURRIER_DEFIS 147 controles, 0 echec(s)
+TAP version 13
+# Subtest: Lettres du président (défis du conseil) : rien de coupé aux trois tailles (carrière Monde)
+ok 1 - Lettres du président (défis du conseil) : rien de coupé aux trois tailles (carrière Monde)
+  ---
+  duration_ms: 37880.507213
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 37885.731998
+CD_CPU_PROFILE suite=tests/godot-courrier-defis.cjs user_s=40.95 system_s=1.67 wall_s=37.91 cpu_pct=112% max_rss_kb=1522028
+PASS tests/godot-courrier-defis.cjs (38 s)
+::endgroup::
+::group::tests/godot-reglages-images.cjs
+Réglages en images (Godot) : 595 contrôles
+TAP version 13
+# Subtest: Réglages en images : commandes cliquables, préférences enregistrées, une seule page aux trois tailles
+ok 1 - Réglages en images : commandes cliquables, préférences enregistrées, une seule page aux trois tailles
+  ---
+  duration_ms: 42842.948858
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 42847.561251
+CD_CPU_PROFILE suite=tests/godot-reglages-images.cjs user_s=44.53 system_s=3.09 wall_s=43.20 cpu_pct=110% max_rss_kb=1653532
+PASS tests/godot-reglages-images.cjs (43 s)
+::endgroup::
+::group::tests/season-recap.cjs
+TAP version 13
+# Subtest: Citation du conseil : le rang n’est cité que s’il est l’objectif manqué
+ok 1 - Citation du conseil : le rang n’est cité que s’il est l’objectif manqué
+  ---
+  duration_ms: 1.151072
+  type: 'test'
+  ...
+# Subtest: Citations cohérentes avec le verdict, la confiance, les finances et le vestiaire (matrice)
+ok 2 - Citations cohérentes avec le verdict, la confiance, les finances et le vestiaire (matrice)
+  ---
+  duration_ms: 113.332007
+  type: 'test'
+  ...
+# Subtest: Citation de la relève : jamais « la relève a pris sa place » avec beaucoup de blessures
+ok 3 - Citation de la relève : jamais « la relève a pris sa place » avec beaucoup de blessures
+  ---
+  duration_ms: 0.788945
+  type: 'test'
+  ...
+# Subtest: Meilleure place : la plus longue période à cette place
+ok 4 - Meilleure place : la plus longue période à cette place
+  ---
+  duration_ms: 0.699502
+  type: 'test'
+  ...
+# club 40 : CHAMPION {"res":"A+","jou":"A","rel":"B","fin":"A","sup":"A","con":"A+","gen":"A"} blessures 23
+# club 13 : RELÉGUÉ {"res":"D","jou":"C-","rel":"A","fin":"A","sup":"D","con":"D","gen":"C"} blessures 23
+# Subtest: Récap de la saison passée : saison réussie et saison ratée (deux processus)
+ok 5 - Récap de la saison passée : saison réussie et saison ratée (deux processus)
+  ---
+  duration_ms: 363341.350215
+  type: 'test'
+  ...
+# Subtest: Soirée de fin de saison : le club hors des phases finales est « NON QUALIFIÉ », jamais « ÉLIMINÉ »
+ok 6 - Soirée de fin de saison : le club hors des phases finales est « NON QUALIFIÉ », jamais « ÉLIMINÉ »
+  ---
+  duration_ms: 0.615858
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 363461.565405
+CD_CPU_PROFILE suite=tests/season-recap.cjs user_s=803.00 system_s=22.63 wall_s=363.76 cpu_pct=226% max_rss_kb=3736072
+PASS tests/season-recap.cjs (364 s)
+::endgroup::

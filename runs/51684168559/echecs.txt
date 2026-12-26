@@ -1,0 +1,8 @@
+== suites (8) (code 1)
+FAIL: délai dépassé (900 s)
+not ok 2 - Comparateur de joueurs : vrai écran, case B vide puis second joueur au clic
+    FAIL: délai dépassé (900 s)
+  name: 'AssertionError'
+::error file=tests/godot-comparateur-joueurs.cjs::Godot : ECHEC (1), durée 30 s, limite 900s
+ERROR: The process 86569 does not exist or is not a child of the calling process.
+ERROR: The process 87649 does not exist or is not a child of the calling process.

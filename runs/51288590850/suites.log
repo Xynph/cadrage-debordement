@@ -1,0 +1,103 @@
+::group::tests/godot-feuille-selection.cjs
+TOUR 1
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Continuer : 2026-07-18 · international
+Parcours : nation USA, match du 2026-07-18
+DIAG waiting=false cmd=club_sheet ok=true conn=false err= demande=34|1.0|0.0|2026-07-18|0|base|[] file={  } route=Sélections fenetres=[]
+ECHEC : Survol 0,5 s du (i) d'un candidat : mini-fiche visible
+DIAG waiting=false cmd=club_sheet ok=true conn=true err=Réponse différentielle du moteur illisible. demande=34|1.0|0.0|2026-07-18|0|base|[] file={  } route=Sélections fenetres=["@AcceptDialog@19824:Ta décision n\'a pas été appliquée:Réponse différentielle du moteur illisible.\n\nLe moteur du jeu s’est arrêté. Clique sur « Relancer » (bouton principal) : la carrière reprend à sa dernière sauvegarde."]
+ECHEC : Survol : fiche du club du convoqué chargée (club 34)
+Lettre du maillot du convoqué world:prem:190858 : avant survol A+, après la fiche de son club A+
+Lettres du convoqué world:prem:190858 (place 1) : maillot A+, mini-fiche A+ ; rating sélection 78.0, niveauCalcule de son club 74.0
+DIAG waiting=false cmd=club_sheet ok=true conn=true err=Réponse différentielle du moteur illisible. demande=34|1.0|0.0|2026-07-18|0|base|[] file={  } route=Sélections fenetres=["@AcceptDialog@19824:Ta décision n\'a pas été appliquée:Réponse différentielle du moteur illisible.\n\nLe moteur du jeu s’est arrêté. Clique sur « Relancer » (bouton principal) : la carrière reprend à sa dernière sauvegarde."]
+ECHEC : Clic sur le nom : fiche complète du convoqué (Sélections)
+DIAG waiting=false cmd=club_sheet ok=true conn=true err=Réponse différentielle du moteur illisible. demande=34|1.0|0.0|2026-07-18|0|base|[] file={  } route=Sélections fenetres=["@AcceptDialog@19824:Ta décision n\'a pas été appliquée:Réponse différentielle du moteur illisible.\n\nLe moteur du jeu s’est arrêté. Clique sur « Relancer » (bouton principal) : la carrière reprend à sa dernière sauvegarde."]
+ECHEC : Fiche d'un renfort ouverte
+ECHEC : Fiche complète du renfort (Sélections)
+ECHEC : Maj+Entrée sur le n° 1 : fiche du convoqué dans Sélections (<null>)
+ECHEC : Fiche de la sélection ouverte, XV affiché
+ECHEC : Un clic : la proposition du staff est enregistrée
+ECHEC : Proposition complète : pastilles Valide, XV 15/15, Banc 8/8 (10)
+ECHEC : Commande acceptée · national_set_sheet
+FEUILLE SELECTION 122 controles, 10 echec
+Survol 0,5 s du (i) d'un candidat : mini-fiche visible
+Survol : fiche du club du convoqué chargée (club 34)
+Clic sur le nom : fiche complète du convoqué (Sélections)
+Fiche d'un renfort ouverte
+Fiche complète du renfort (Sélections)
+Maj+Entrée sur le n° 1 : fiche du convoqué dans Sélections (<null>)
+Fiche de la sélection ouverte, XV affiché
+Un clic : la proposition du staff est enregistrée
+Proposition complète : pastilles Valide, XV 15/15, Banc 8/8 (10)
+Commande acceptée · national_set_sheet
+
+TAP version 13
+# Subtest: Feuille de sélection incomplète : « Continuer » mène à la feuille, « Jouer » attend 23 joueurs, dans le vrai jeu Godot
+not ok 1 - Feuille de sélection incomplète : « Continuer » mène à la feuille, « Jouer » attend 23 joueurs, dans le vrai jeu Godot
+  ---
+  duration_ms: 158607.078217
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-feuille-selection.cjs:14:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    Continuer : 2026-07-18 · international
+    Parcours : nation USA, match du 2026-07-18
+    DIAG waiting=false cmd=club_sheet ok=true conn=false err= demande=34|1.0|0.0|2026-07-18|0|base|[] file={  } route=Sélections fenetres=[]
+    ECHEC : Survol 0,5 s du (i) d'un candidat : mini-fiche visible
+    DIAG waiting=false cmd=club_sheet ok=true conn=true err=Réponse différentielle du moteur illisible. demande=34|1.0|0.0|2026-07-18|0|base|[] file={  } route=Sélections fenetres=["@AcceptDialog@19824:Ta décision n\'a pas été appliquée:Réponse différentielle du moteur illisible.\n\nLe moteur du jeu s’est arrêté. Clique sur « Relancer » (bouton principal) : la carrière reprend à sa dernière sauvegarde."]
+    ECHEC : Survol : fiche du club du convoqué chargée (club 34)
+    Lettre du maillot du convoqué world:prem:190858 : avant survol A+, après la fiche de son club A+
+    Lettres du convoqué world:prem:190858 (place 1) : maillot A+, mini-fiche A+ ; rating sélection 78.0, niveauCalcule de son club 74.0
+    DIAG waiting=false cmd=club_sheet ok=true conn=true err=Réponse différentielle du moteur illisible. demande=34|1.0|0.0|2026-07-18|0|base|[] file={  } route=Sélections fenetres=["@AcceptDialog@19824:Ta décision n\'a pas été appliquée:Réponse différentielle du moteur illisible.\n\nLe moteur du jeu s’est arrêté. Clique sur « Relancer » (bouton principal) : la carrière reprend à sa dernière sauvegarde."]
+    ECHEC : Clic sur le nom : fiche complète du convoqué (Sélections)
+    DIAG waiting=false cmd=club_sheet ok=true conn=true err=Réponse différentielle du moteur illisible. demande=34|1.0|0.0|2026-07-18|0|base|[] file={  } route=Sélections fenetres=["@AcceptDialog@19824:Ta décision n\'a pas été appliquée:Réponse différentielle du moteur illisible.\n\nLe moteur du jeu s’est arrêté. Clique sur « Relancer » (bouton principal) : la carrière reprend à sa dernière sauvegarde."]
+    ECHEC : Fiche d'un renfort ouverte
+    ECHEC : Fiche complète du renfort (Sélections)
+    ECHEC : Maj+Entrée sur le n° 1 : fiche du convoqué dans Sélections (<null>)
+    ECHEC : Fiche de la sélection ouverte, XV affiché
+    ECHEC : Un clic : la proposition du staff est enregistrée
+    ECHEC : Proposition complète : pastilles Valide, XV 15/15, Banc 8/8 (10)
+    ECHEC : Commande acceptée · national_set_sheet
+    FEUILLE SELECTION 122 controles, 10 echec
+    Survol 0,5 s du (i) d'un candidat : mini-fiche visible
+    Survol : fiche du club du convoqué chargée (club 34)
+    Clic sur le nom : fiche complète du convoqué (Sélections)
+    Fiche d'un renfort ouverte
+    Fiche complète du renfort (Sélections)
+    Maj+Entrée sur le n° 1 : fiche du convoqué dans Sélections (<null>)
+    Fiche de la sélection ouverte, XV affiché
+    Un clic : la proposition du staff est enregistrée
+    Proposition complète : pastilles Valide, XV 15/15, Banc 8/8 (10)
+    Commande acceptée · national_set_sheet
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-feuille-selection.cjs:35:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 158614.255156
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-feuille-selection.cjs user_s=114.67 system_s=4.85 wall_s=158.64 cpu_pct=75% max_rss_kb=1608844
+::error file=tests/godot-feuille-selection.cjs::Godot : ECHEC (1), durée 158 s, limite 900s
+::endgroup::

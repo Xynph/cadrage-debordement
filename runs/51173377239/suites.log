@@ -1,0 +1,479 @@
+::group::tests/godot-immersive08.cjs
+Illustrations immersive08 : 66 PNG vérifiés, treize références, empreintes et provenance.
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-13" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-14" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-15" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-16" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-17" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-18" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-19" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-20" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-21" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-22" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-23" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-24" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-25" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-26" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-27" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-28" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-29" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-30" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-31" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-01" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-02" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-03" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-04" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-05" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-06" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-07" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-08" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-09" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-10" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-11" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-12" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-13" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-14" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-15" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-16" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-17" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-18" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-19" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-20" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-21" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-22" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-23" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-24" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-25" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-26" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-27" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-28" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-29" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-30" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-31" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-01" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-02" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-03" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-04" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-05" }
+DIAG journal : clic sans effet, bouton [P: (32.0, 32.0), S: (75.0, 31.0)] visible=false désactivé=false onglet= fenêtre=(2560, 1440)
+immersive08 : 765 contrôles, 0 échecs
+Preuves immersive08 : /tmp/tmp.SyCDPN7ZY0/suite.P0PiRW/oval-immersive08-E4ENaS
+CD_CPU_PROFILE suite=tests/godot-immersive08.cjs user_s=214.36 system_s=13.35 wall_s=214.03 cpu_pct=106% max_rss_kb=1846840
+PASS tests/godot-immersive08.cjs (214 s)
+::endgroup::
+::group::tests/godot-formation-da.cjs
+TAP version 13
+# Subtest: Formation DA : tableau pleine largeur, décision en place, sous-pages, aucune petite fenêtre
+ok 1 - Formation DA : tableau pleine largeur, décision en place, sous-pages, aucune petite fenêtre
+  ---
+  duration_ms: 42216.386687
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 42221.193488
+CD_CPU_PROFILE suite=tests/godot-formation-da.cjs user_s=45.06 system_s=2.37 wall_s=42.24 cpu_pct=112% max_rss_kb=1504052
+PASS tests/godot-formation-da.cjs (42 s)
+::endgroup::
+::group::tests/godot-preparation-tabs.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PREPARATION_INITIAL (1280, 720) / (1280.0, 720.0)
+PREPARATION_GEOMETRY {"canvas":"(1280.0, 720.0)","section":"[P: (167.0667, 151.343), S: (1097.285, 491.0448)]","tab":"Dossier","window":"(1280, 720)","workspace":"[P: (167.0667, 42.00503), S: (1097.285, 622.8361)]"}
+PREPARATION_GEOMETRY {"canvas":"(1280.0, 720.0)","section":"[P: (167.0667, 167.4509), S: (1097.285, 474.937)]","tab":"Consignes","window":"(1280, 720)","workspace":"[P: (167.0667, 42.00503), S: (1097.285, 622.8361)]"}
+PREPARATION_GEOMETRY {"canvas":"(1280.0, 720.0)","section":"[P: (167.0667, 42.00503), S: (1097.285, 600.3828)]","tab":"Entrainement","window":"(1280, 720)","workspace":"[P: (167.0667, 42.00503), S: (1097.285, 622.8361)]"}
+PREPARATION_GEOMETRY {"canvas":"(1600.0, 900.0)","section":"[P: (210.2837, 189.6682), S: (1369.664, 612.937)]","tab":"Dossier","window":"(1600, 900)","workspace":"[P: (210.2837, 53.18919), S: (1369.664, 790.6033)]"}
+PREPARATION_GEOMETRY {"canvas":"(1600.0, 900.0)","section":"[P: (210.2837, 209.7745), S: (1369.664, 592.8306)]","tab":"Consignes","window":"(1600, 900)","workspace":"[P: (210.2837, 53.18919), S: (1369.664, 790.6033)]"}
+PREPARATION_GEOMETRY {"canvas":"(1600.0, 900.0)","section":"[P: (210.2837, 53.18919), S: (1369.664, 749.416)]","tab":"Entrainement","window":"(1600, 900)","workspace":"[P: (210.2837, 53.18919), S: (1369.664, 790.6033)]"}
+PREPARATION_GEOMETRY {"canvas":"(1920.0, 1080.0)","section":"[P: (254.2678, 227.9586), S: (1642.145, 734.8743)]","tab":"Dossier","window":"(1920, 1080)","workspace":"[P: (254.2678, 64.32858), S: (1642.145, 957.4307)]"}
+PREPARATION_GEOMETRY {"canvas":"(1920.0, 1080.0)","section":"[P: (254.2678, 252.0649), S: (1642.145, 710.7681)]","tab":"Consignes","window":"(1920, 1080)","workspace":"[P: (254.2678, 64.32858), S: (1642.145, 957.4307)]"}
+PREPARATION_GEOMETRY {"canvas":"(1920.0, 1080.0)","section":"[P: (254.2678, 64.32858), S: (1642.145, 898.5044)]","tab":"Entrainement","window":"(1920, 1080)","workspace":"[P: (254.2678, 64.32858), S: (1642.145, 957.4307)]"}
+Préparation : 245 contrôles ; 0 échec(s)
+
+Preuves Préparation : /tmp/tmp.SyCDPN7ZY0/suite.4kCHWP/cd-preparation-tabs-pw4dnz
+CD_CPU_PROFILE suite=tests/godot-preparation-tabs.cjs user_s=151.35 system_s=14.69 wall_s=152.88 cpu_pct=108% max_rss_kb=2752524
+PASS tests/godot-preparation-tabs.cjs (153 s)
+::endgroup::
+::group::tests/godot-prets-entrants.cjs
+INFO payables 174 sur 214
+INFO 214 candidats, 15 lignes visibles
+PRETS ENTRANTS 309 controles, 0 echec
+TAP version 13
+# Subtest: Recrutement › Prêts : demander, NON puis OUI, l’emprunté dans l’Effectif (carrière Monde)
+ok 1 - Recrutement › Prêts : demander, NON puis OUI, l’emprunté dans l’Effectif (carrière Monde)
+  ---
+  duration_ms: 127311.398475
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 127316.377642
+CD_CPU_PROFILE suite=tests/godot-prets-entrants.cjs user_s=112.83 system_s=8.81 wall_s=127.74 cpu_pct=95% max_rss_kb=2856800
+PASS tests/godot-prets-entrants.cjs (128 s)
+::endgroup::
+::group::tests/godot-centre-centres.cjs
+Centres (Godot) : {"controles":233,"failures":[],"mesures":{"1280x720":{"cible":24.4,"lignes":9,"pays":9,"texte":11.7},"1920x1080":{"cible":24.3,"lignes":11,"pays":9,"texte":11.7},"2560x1440":{"cible":32.1,"lignes":11,"pays":9,"texte":14.6}}}
+Captures : /tmp/tmp.SyCDPN7ZY0/suite.cUHE2l/rl27-centres-captures-EFj0e3
+TAP version 13
+# Subtest: Centre › Centres : carte du monde déplaçable et registre par pays
+ok 1 - Centre › Centres : carte du monde déplaçable et registre par pays
+  ---
+  duration_ms: 40357.907493
+  type: 'test'
+  ...
+# Subtest: Centre › Centres : division courante après une montée et une descente
+ok 2 - Centre › Centres : division courante après une montée et une descente
+  ---
+  duration_ms: 15334.416837
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 55697.022851
+CD_CPU_PROFILE suite=tests/godot-centre-centres.cjs user_s=57.56 system_s=4.19 wall_s=56.18 cpu_pct=109% max_rss_kb=2493360
+PASS tests/godot-centre-centres.cjs (56 s)
+::endgroup::
+::group::tests/godot-recrutement-da.cjs
+TAP version 13
+# Subtest: Recrutement DA : tableau pleine largeur, sous-pages, aucune petite fenêtre
+ok 1 - Recrutement DA : tableau pleine largeur, sous-pages, aucune petite fenêtre
+  ---
+  duration_ms: 70255.370818
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 70259.870027
+CD_CPU_PROFILE suite=tests/godot-recrutement-da.cjs user_s=74.71 system_s=4.51 wall_s=70.28 cpu_pct=112% max_rss_kb=1757740
+PASS tests/godot-recrutement-da.cjs (70 s)
+::endgroup::
+::group::tests/godot-strategie-finances.cjs
+Stratégie · Finances (Godot) : {"controles":528,"failures":[]}
+PREVISION avant signature : saison fin=2956300.0 caisse=2300000.0
+PREVISION après signature : saison fin=3375300.0 caisse=2420000.0
+Captures : /tmp/tmp.SyCDPN7ZY0/suite.zq5NAn/rl27-bureau-financier-captures-odYlyv
+TAP version 13
+# Subtest: Stratégie · Finances : bureau financier sans défilement et décisions en un clic dans le vrai jeu
+ok 1 - Stratégie · Finances : bureau financier sans défilement et décisions en un clic dans le vrai jeu
+  ---
+  duration_ms: 39728.22085
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 39732.161305
+CD_CPU_PROFILE suite=tests/godot-strategie-finances.cjs user_s=38.65 system_s=2.86 wall_s=40.10 cpu_pct=103% max_rss_kb=1627388
+PASS tests/godot-strategie-finances.cjs (40 s)
+::endgroup::
+::group::tests/godot-recrutement-base.cjs
+MESURE filtrage par le nom 86.283 ms
+RECRUTEMENT_BASE 70 contrôles, 0 échec
+TAP version 13
+# Subtest: Recrutement : Base des joueurs
+ok 1 - Recrutement : Base des joueurs
+  ---
+  duration_ms: 40612.629278
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 40617.086601
+CD_CPU_PROFILE suite=tests/godot-recrutement-base.cjs user_s=41.56 system_s=2.78 wall_s=40.64 cpu_pct=109% max_rss_kb=1561840
+PASS tests/godot-recrutement-base.cjs (41 s)
+::endgroup::
+::group::tests/godot-club-da.cjs
+TAP version 13
+# Subtest: Club DA : tableau de bord, conseil, sous-pages du staff, aucune fenêtre
+ok 1 - Club DA : tableau de bord, conseil, sous-pages du staff, aucune fenêtre
+  ---
+  duration_ms: 61493.722277
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 61498.453228
+CD_CPU_PROFILE suite=tests/godot-club-da.cjs user_s=58.99 system_s=2.53 wall_s=61.52 cpu_pct=100% max_rss_kb=1527064
+PASS tests/godot-club-da.cjs (61 s)
+::endgroup::
+::group::tests/godot-reprise.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+APERÇU DU CLUB : ready
+REPRISE UI : 323 contrôles ; 0 échecs
+
+Preuves reprise : /tmp/tmp.SyCDPN7ZY0/suite.1VFG9k/oval-reprise-ui-WQ2xaI
+TAP version 13
+# Subtest: Reprise : départ choisi à la création et décision de reprise dans la Préparation
+ok 1 - Reprise : départ choisi à la création et décision de reprise dans la Préparation
+  ---
+  duration_ms: 46829.41354
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 46834.042992
+CD_CPU_PROFILE suite=tests/godot-reprise.cjs user_s=31.64 system_s=2.25 wall_s=46.86 cpu_pct=72% max_rss_kb=1596756
+PASS tests/godot-reprise.cjs (47 s)
+::endgroup::
+::group::tests/godot-entre-clubs-accord.cjs
+TAP version 13
+# Subtest: Entre clubs : « Accord » sur la ligne d’un accord conclu · 1280
+ok 1 - Entre clubs : « Accord » sur la ligne d’un accord conclu · 1280
+  ---
+  duration_ms: 36797.37052
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 36802.065643
+CD_CPU_PROFILE suite=tests/godot-entre-clubs-accord.cjs user_s=42.65 system_s=2.47 wall_s=36.82 cpu_pct=122% max_rss_kb=1638340
+PASS tests/godot-entre-clubs-accord.cjs (37 s)
+::endgroup::
+::group::tests/godot-accueil-da.cjs
+TAP version 13
+# Subtest: Accueil DA : première fois, reprise, sous-pages sans fenêtre, un seul or
+ok 1 - Accueil DA : première fois, reprise, sous-pages sans fenêtre, un seul or
+  ---
+  duration_ms: 37470.09175
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 37473.978153
+CD_CPU_PROFILE suite=tests/godot-accueil-da.cjs user_s=39.93 system_s=2.41 wall_s=37.49 cpu_pct=112% max_rss_kb=1538260
+PASS tests/godot-accueil-da.cjs (38 s)
+::endgroup::
+::group::tests/godot-effectif-da.cjs
+EFFECTIF DA : 150 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Écran Effectif de la revue DA (carrière Monde)
+ok 1 - Écran Effectif de la revue DA (carrière Monde)
+  ---
+  duration_ms: 28867.330805
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 28871.925176
+CD_CPU_PROFILE suite=tests/godot-effectif-da.cjs user_s=28.71 system_s=1.81 wall_s=28.89 cpu_pct=105% max_rss_kb=1215032
+PASS tests/godot-effectif-da.cjs (29 s)
+::endgroup::
+::group::tests/godot-manager-planning.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Atelier manager Godot : trois parcours, commandes d’intention et lecture pure PASS
+SCRIPT ERROR: Invalid call. Nonexistent function '_live' in base 'Control (Host)'.
+          at: periode (res://ui/ferme.gd:124)
+          GDScript backtrace (most recent call first):
+              [0] periode (res://ui/ferme.gd:124)
+              [1] _fixtures (res://ui/manager_planning.gd:169)
+              [2] _refresh (res://ui/manager_planning.gd:139)
+              [3] _build (res://ui/manager_planning.gd:75)
+              [4] embed (res://ui/manager_planning.gd:38)
+              [5] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-manager-planning.gd:31)
+SCRIPT ERROR: Invalid call. Nonexistent function '_live' in base 'Control (Host)'.
+          at: periode (res://ui/ferme.gd:124)
+          GDScript backtrace (most recent call first):
+              [0] periode (res://ui/ferme.gd:124)
+              [1] _fixtures (res://ui/manager_planning.gd:173)
+              [2] _refresh (res://ui/manager_planning.gd:139)
+              [3] _build (res://ui/manager_planning.gd:75)
+              [4] embed (res://ui/manager_planning.gd:38)
+              [5] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-manager-planning.gd:31)
+SCRIPT ERROR: Invalid call. Nonexistent function '_live' in base 'Control (Host)'.
+          at: periode (res://ui/ferme.gd:124)
+          GDScript backtrace (most recent call first):
+              [0] periode (res://ui/ferme.gd:124)
+              [1] _scenario (res://ui/manager_planning.gd:252)
+              [2] _refresh (res://ui/manager_planning.gd:140)
+              [3] <anonymous lambda> (res://ui/manager_planning.gd:50)
+              [4] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-manager-planning.gd:41)
+SCRIPT ERROR: Invalid call. Nonexistent function '_live' in base 'Control (Host)'.
+          at: periode (res://ui/ferme.gd:124)
+          GDScript backtrace (most recent call first):
+              [0] periode (res://ui/ferme.gd:124)
+              [1] _goal (res://ui/manager_planning.gd:317)
+              [2] _refresh (res://ui/manager_planning.gd:141)
+              [3] <anonymous lambda> (res://ui/manager_planning.gd:50)
+              [4] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-manager-planning.gd:53)
+
+TAP version 13
+# Subtest: atelier manager : trois parcours Godot réels et intentions seules
+not ok 1 - atelier manager : trois parcours Godot réels et intentions seules
+  ---
+  duration_ms: 11554.382381
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-manager-planning.cjs:4:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input was expected to not match the regular expression /SCRIPT ERROR|Parse Error|ERROR:|Assertion failed/. Input:
+    
+    'Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org\n' +
+      '\n' +
+      'Atelier manager Godot : trois parcours, commandes d’intention et lecture pure PASS\n' +
+      "SCRIPT ERROR: Invalid call. Nonexistent function '_live' in base 'Control (Host)'.\n" +
+      '          at: periode (res://ui/ferme.gd:124)\n' +
+      '          GDScript backtrace (most recent call first):\n' +
+      '              [0] periode (res://ui/ferme.gd:124)\n' +
+      '              [1] _fixtures (res://ui/manager_planning.gd:169)\n' +
+      '              [2] _refresh (res://ui/manager_planning.gd:139)\n' +
+      '              [3] _build (res://ui/manager_planning.gd:75)\n' +
+      '              [4] embed (res://ui/manager_planning.gd:38)\n' +
+      '              [5] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-manager-planning.gd:31)\n' +
+      "SCRIPT ERROR: Invalid call. Nonexistent function '_live' in base 'Control (Host)'.\n" +
+      '          at: periode (res://ui/ferme.gd:124)\n' +
+      '          GDScript backtrace (most recent call first):\n' +
+      '              [0] periode (res://ui/ferme.gd:124)\n' +
+      '              [1] _fixtures (res://ui/manager_planning.gd:173)\n' +
+      '              [2] _refresh (res://ui/manager_planning.gd:139)\n' +
+      '              [3] _build (res://ui/manager_planning.gd:75)\n' +
+      '              [4] embed (res://ui/manager_planning.gd:38)\n' +
+      '              [5] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-manager-planning.gd:31)\n' +
+      "SCRIPT ERROR: Invalid call. Nonexistent function '_live' in base 'Control (Host)'.\n" +
+      '          at: periode (res://ui/ferme.gd:124)\n' +
+      '          GDScript backtrace (most recent call first):\n' +
+      '              [0] periode (res://ui/ferme.gd:124)\n' +
+      '              [1] _scenario (res://ui/manager_planning.gd:252)\n' +
+      '              [2] _refresh (res://ui/manager_planning.gd:140)\n' +
+      '              [3] <anonymous lambda> (res://ui/manager_planning.gd:50)\n' +
+      '              [4] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-manager-planning.gd:41)\n' +
+      "SCRIPT ERROR: Invalid call. Nonexistent function '_live' in base 'Control (Host)'.\n" +
+      '          at: periode (res://ui/ferme.gd:124)\n' +
+      '          GDScript backtrace (most recent call first):\n' +
+      '              [0] periode (res://ui/ferme.gd:124)\n' +
+      '              [1] _goal (res://ui/manager_planning.gd:317)\n' +
+      '              [2] _refresh (res://ui/manager_planning.gd:141)\n' +
+      '              [3] <anonymous lambda> (res://ui/manager_planning.gd:50)\n' +
+      '              [4] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-manager-planning.gd:53)\n'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    Atelier manager Godot : trois parcours, commandes d’intention et lecture pure PASS
+    SCRIPT ERROR: Invalid call. Nonexistent function '_live' in base 'Control (Host)'.
+              at: periode (res://ui/ferme.gd:124)
+              GDScript backtrace (most recent call first):
+                  [0] periode (res://ui/ferme.gd:124)
+                  [1] _fixtures (res://ui/manager_planning.gd:169)
+                  [2] _refresh (res://ui/manager_planning.gd:139)
+                  [3] _build (res://ui/manager_planning.gd:75)
+                  [4] embed (res://ui/manager_planning.gd:38)
+                  [5] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-manager-planning.gd:31)
+    SCRIPT ERROR: Invalid call. Nonexistent function '_live' in base 'Control (Host)'.
+              at: periode (res://ui/ferme.gd:124)
+              GDScript backtrace (most recent call first):
+                  [0] periode (res://ui/ferme.gd:124)
+                  [1] _fixtures (res://ui/manager_planning.gd:173)
+                  [2] _refresh (res://ui/manager_planning.gd:139)
+                  [3] _build (res://ui/manager_planning.gd:75)
+                  [4] embed (res://ui/manager_planning.gd:38)
+                  [5] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-manager-planning.gd:31)
+    SCRIPT ERROR: Invalid call. Nonexistent function '_live' in base 'Control (Host)'.
+              at: periode (res://ui/ferme.gd:124)
+              GDScript backtrace (most recent call first):
+                  [0] periode (res://ui/ferme.gd:124)
+                  [1] _scenario (res://ui/manager_planning.gd:252)
+                  [2] _refresh (res://ui/manager_planning.gd:140)
+                  [3] <anonymous lambda> (res://ui/manager_planning.gd:50)
+                  [4] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-manager-planning.gd:41)
+    SCRIPT ERROR: Invalid call. Nonexistent function '_live' in base 'Control (Host)'.
+              at: periode (res://ui/ferme.gd:124)
+              GDScript backtrace (most recent call first):
+                  [0] periode (res://ui/ferme.gd:124)
+                  [1] _goal (res://ui/manager_planning.gd:317)
+                  [2] _refresh (res://ui/manager_planning.gd:141)
+                  [3] <anonymous lambda> (res://ui/manager_planning.gd:50)
+                  [4] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-manager-planning.gd:53)
+    
+  operator: 'doesNotMatch'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-manager-planning.cjs:11:95)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 11563.423458
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-manager-planning.cjs user_s=13.41 system_s=0.93 wall_s=11.66 cpu_pct=122% max_rss_kb=1036276
+::error file=tests/godot-manager-planning.cjs::Godot : ECHEC (1), durée 11 s, limite 900s
+::endgroup::

@@ -1,0 +1,27 @@
+TAP version 13
+# Filet anti-blocage (Godot) : {
+#  "controles": 124,
+#  "failures": [],
+#  "textes": [
+#   "Journée rejouée | La journée du 13 juillet n’a pas pu être enregistrée : elle vient d’être rejouée et certains résultats ont pu changer. / Ton dernier clic n’a pas été pris en compte. / Le reste de ta partie est intact, tu peux continuer. | OK",
+#   "Retour en arrière | Ta dernière journée n’a pas pu être enregistrée ; elle est annulée et cette nouvelle action n’a pas été appliquée. / En cause : Alasdair MCCULLOCH (Alder Fen XV), forme à 250. / La journée du 15 juillet bloque encore après 3 autres essais. Change une décision qui touche à ce point, ou reviens à ta sauvegarde précédente, au 13 juillet 2026. | OK",
+#   "Revenir à la sauvegarde précédente ? | Tu reprends ta partie au 13 juillet 2026. / Ta partie actuelle, au 15 juillet 2026, est rangée dans « Mes carrières ». Tu pourras la rouvrir : rien n’est effacé.",
+#   "Revenir à la sauvegarde précédente ? | Tu reprends ta partie au 13 juillet 2026. / Ta partie actuelle, au 15 juillet 2026, est rangée dans « Mes carrières ». Tu pourras la rouvrir : rien n’est effacé.",
+#   "Retour en arrière | Ta dernière décision n’a pas pu être enregistrée ; elle est annulée et cette nouvelle action n’a pas été appliquée. / En cause : Alasdair MCCULLOCH (Alder Fen XV), forme à 250. / Le reste de ta partie est intact, tu peux continuer. | OK"
+#  ]
+# }
+# Subtest: Filet anti-blocage : message lisible et partie jouable ensuite, dans le vrai jeu
+ok 1 - Filet anti-blocage : message lisible et partie jouable ensuite, dans le vrai jeu
+  ---
+  duration_ms: 240412.500832
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 240804.825076

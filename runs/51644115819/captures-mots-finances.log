@@ -1,0 +1,72 @@
+TAP version 13
+# Mots des finances (Godot) : {
+#  "controles": 24008,
+#  "failures": [
+#   "conseil (1920) : « MASSE\\nTOTALE /SEM. » entier (112 / 117)",
+#   "prolongation-salaires : « Marge salariale » affiché",
+#   "Offre à un joueur : « Prime à la signature » affiché",
+#   "Accord : « Plafond salarial 10,7 M€ » affiché",
+#   "Finances › Transferts, engagé net des ventes : « engagé 80 000 € » affiché",
+#   "conseil (1280) : « MASSE\\nTOTALE /SEM. » entier (74 / 95)",
+#   "prolongation-salaires : « Marge salariale » affiché",
+#   "Accord : « Plafond salarial 10,7 M€ » affiché"
+#  ],
+#  "masse": "10,2 M€",
+#  "plafond": "10,7 M€"
+# }
+# Subtest: Finances, Recrutement, Négociation : un mot = un chiffre dans le vrai jeu
+not ok 1 - Finances, Recrutement, Négociation : un mot = un chiffre dans le vrai jeu
+  ---
+  duration_ms: 139295.176429
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-mots-finances.cjs:14:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + [
+    +   'conseil (1920) : « MASSE\nTOTALE /SEM. » entier (112 / 117)',
+    +   'prolongation-salaires : « Marge salariale » affiché',
+    +   'Offre à un joueur : « Prime à la signature » affiché',
+    +   'Accord : « Plafond salarial 10,7 M€ » affiché',
+    +   'Finances › Transferts, engagé net des ventes : « engagé 80 000 € » affiché',
+    +   'conseil (1280) : « MASSE\nTOTALE /SEM. » entier (74 / 95)',
+    +   'prolongation-salaires : « Marge salariale » affiché',
+    +   'Accord : « Plafond salarial 10,7 M€ » affiché'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: |-
+      conseil (1920) : « MASSE
+      TOTALE /SEM. » entier (112 / 117)
+    1: 'prolongation-salaires : « Marge salariale » affiché'
+    2: 'Offre à un joueur : « Prime à la signature » affiché'
+    3: 'Accord : « Plafond salarial 10,7 M€ » affiché'
+    4: 'Finances › Transferts, engagé net des ventes : « engagé 80 000 € » affiché'
+    5: |-
+      conseil (1280) : « MASSE
+      TOTALE /SEM. » entier (74 / 95)
+    6: 'prolongation-salaires : « Marge salariale » affiché'
+    7: 'Accord : « Plafond salarial 10,7 M€ » affiché'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-mots-finances.cjs:34:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 139677.233152

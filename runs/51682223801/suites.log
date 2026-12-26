@@ -1,0 +1,294 @@
+::group::tests/semaine-rapide-monde.cjs
+TAP version 13
+# Subtest: contrôle de la carrière accéléré : mêmes refus ; liste « Entre clubs » : même texte avec et sans mémoire
+ok 1 - contrôle de la carrière accéléré : mêmes refus ; liste « Entre clubs » : même texte avec et sans mémoire
+  ---
+  duration_ms: 28801.445739
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 28810.15249
+CD_CPU_PROFILE suite=tests/semaine-rapide-monde.cjs user_s=34.07 system_s=1.07 wall_s=29.57 cpu_pct=118% max_rss_kb=995816
+PASS tests/semaine-rapide-monde.cjs (29 s)
+::endgroup::
+::group::tests/nego-donnant.cjs
+TAP version 13
+# Subtest: Règles : réglages, commandes, validation
+ok 1 - Règles : réglages, commandes, validation
+  ---
+  duration_ms: 1.837698
+  type: 'test'
+  ...
+# Subtest: Prolongation : échanges, contre-proposition, effets des clauses signées
+ok 2 - Prolongation : échanges, contre-proposition, effets des clauses signées
+  ---
+  duration_ms: 41380.41209
+  type: 'test'
+  ...
+# Subtest: Rupture : un agent poussé à bout ferme la porte pour la journée
+ok 3 - Rupture : un agent poussé à bout ferme la porte pour la journée
+  ---
+  duration_ms: 31863.470303
+  type: 'test'
+  ...
+# Subtest: Recrues : joueur libre et achat entre clubs signés à l’accord trouvé
+ok 4 - Recrues : joueur libre et achat entre clubs signés à l’accord trouvé
+  ---
+  duration_ms: 42078.629576
+  type: 'test'
+  ...
+# Subtest: Ancienne carrière : sans négociation donnant-donnant, rien ne change
+ok 5 - Ancienne carrière : sans négociation donnant-donnant, rien ne change
+  ---
+  duration_ms: 26871.96061
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 142206.808533
+CD_CPU_PROFILE suite=tests/nego-donnant.cjs user_s=163.87 system_s=9.07 wall_s=142.86 cpu_pct=121% max_rss_kb=3429192
+PASS tests/nego-donnant.cjs (143 s)
+::endgroup::
+::group::tests/negociation-agent.cjs
+TAP version 13
+# Subtest: Carrière Monde : rôle promis + prime + clause dans une seule offre, signature et contrat de l’écran
+ok 1 - Carrière Monde : rôle promis + prime + clause dans une seule offre, signature et contrat de l’écran
+  ---
+  duration_ms: 39962.12739
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 39969.406151
+CD_CPU_PROFILE suite=tests/negociation-agent.cjs user_s=48.14 system_s=2.14 wall_s=40.16 cpu_pct=125% max_rss_kb=1683028
+PASS tests/negociation-agent.cjs (40 s)
+::endgroup::
+::group::tests/ton-agent.cjs
+TAP version 13
+# Subtest: Règles pures : tons, crans, caractères, sauvegarde
+ok 1 - Règles pures : tons, crans, caractères, sauvegarde
+  ---
+  duration_ms: 1.755801
+  type: 'test'
+  ...
+# Subtest: Tendances moyennes sur 400 agents : le ton et la relation penchent sans garantir
+ok 2 - Tendances moyennes sur 400 agents : le ton et la relation penchent sans garantir
+  ---
+  duration_ms: 25.248598
+  type: 'test'
+  ...
+# Subtest: Projection sans chiffres, humeur qui se tend, caractère gardé
+ok 3 - Projection sans chiffres, humeur qui se tend, caractère gardé
+  ---
+  duration_ms: 3.343667
+  type: 'test'
+  ...
+# Subtest: Joueur libre en affaire : pas de double écart de l’agent (demande et minimum)
+ok 4 - Joueur libre en affaire : pas de double écart de l’agent (demande et minimum)
+  ---
+  duration_ms: 25705.444167
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : ton, découverte, patience cachée, relation selon l’issue
+ok 5 - Carrière Monde : ton, découverte, patience cachée, relation selon l’issue
+  ---
+  duration_ms: 42019.902514
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 67766.118141
+CD_CPU_PROFILE suite=tests/ton-agent.cjs user_s=77.58 system_s=4.36 wall_s=68.01 cpu_pct=120% max_rss_kb=2732780
+PASS tests/ton-agent.cjs (68 s)
+::endgroup::
+::group::tests/affaires-transferts.cjs
+TAP version 13
+# Subtest: Règles pures : fichier de réglages, réponses du domaine, réaction en trois niveaux
+ok 1 - Règles pures : fichier de réglages, réponses du domaine, réaction en trois niveaux
+  ---
+  duration_ms: 2.305879
+  type: 'test'
+  ...
+# Subtest: Achat complet : devis, offre, contre-proposition, contrat, réaction, signature
+ok 2 - Achat complet : devis, offre, contre-proposition, contrat, réaction, signature
+  ---
+  duration_ms: 47035.722817
+  type: 'test'
+  ...
+# Subtest: Refus insultant, trois propositions au plus, abandon, budget et rallonge
+ok 3 - Refus insultant, trois propositions au plus, abandon, budget et rallonge
+  ---
+  duration_ms: 45647.231922
+  type: 'test'
+  ...
+# Subtest: Joueur libre : devis par joueur, affaire à la première proposition, signature identique à recruit, blocages
+ok 4 - Joueur libre : devis par joueur, affaire à la première proposition, signature identique à recruit, blocages
+  ---
+  duration_ms: 91068.559893
+  type: 'test'
+  ...
+# Subtest: Vente : l’affaire naît de l’offre reçue ; sale_answer reste la vérité
+ok 5 - Vente : l’affaire naît de l’offre reçue ; sale_answer reste la vérité
+  ---
+  duration_ms: 39189.508876
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 222954.686055
+CD_CPU_PROFILE suite=tests/affaires-transferts.cjs user_s=253.17 system_s=14.68 wall_s=223.71 cpu_pct=119% max_rss_kb=3433632
+PASS tests/affaires-transferts.cjs (224 s)
+::endgroup::
+::group::tests/demande-unique-recrue.cjs
+TAP version 13
+# Subtest: Affiché = demandé : liste « Entre clubs », recherche ciblée et agent (Pacifique, Top 14)
+ok 1 - Affiché = demandé : liste « Entre clubs », recherche ciblée et agent (Pacifique, Top 14)
+  ---
+  duration_ms: 36830.994219
+  type: 'test'
+  ...
+# Subtest: Demande ≥ salaire actuel pour tout joueur sous contrat ailleurs ; libres sans plancher
+ok 2 - Demande ≥ salaire actuel pour tout joueur sous contrat ailleurs ; libres sans plancher
+  ---
+  duration_ms: 22344.656091
+  type: 'test'
+  ...
+# Subtest: Libre signé : aucun courrier à club invalide, la semaine suivante s’ouvre
+ok 3 - Libre signé : aucun courrier à club invalide, la semaine suivante s’ouvre
+  ---
+  duration_ms: 43262.856199
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 102448.39032
+CD_CPU_PROFILE suite=tests/demande-unique-recrue.cjs user_s=120.55 system_s=6.79 wall_s=103.09 cpu_pct=123% max_rss_kb=3352740
+PASS tests/demande-unique-recrue.cjs (103 s)
+::endgroup::
+::group::tests/reactivite-projection-verification.cjs
+TAP version 13
+# Subtest: Projection par sections, mode vérification, consignes et lectures : mêmes modèles et même profil que la projection d’avant
+ok 1 - Projection par sections, mode vérification, consignes et lectures : mêmes modèles et même profil que la projection d’avant
+  ---
+  duration_ms: 111054.415116
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 111061.463898
+CD_CPU_PROFILE suite=tests/reactivite-projection-verification.cjs user_s=127.78 system_s=10.28 wall_s=111.50 cpu_pct=123% max_rss_kb=1907728
+PASS tests/reactivite-projection-verification.cjs (112 s)
+::endgroup::
+::group::tests/reactivite-projection-verification-semaines.cjs
+TAP version 13
+# Subtest: Projection par sections, mode vérification, semaines : mêmes modèles et même profil que la projection d’avant
+ok 1 - Projection par sections, mode vérification, semaines : mêmes modèles et même profil que la projection d’avant
+  ---
+  duration_ms: 252276.968903
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 252284.218873
+CD_CPU_PROFILE suite=tests/reactivite-projection-verification-semaines.cjs user_s=298.34 system_s=20.46 wall_s=252.73 cpu_pct=126% max_rss_kb=1931712
+PASS tests/reactivite-projection-verification-semaines.cjs (252 s)
+::endgroup::
+::group::tests/reprise-base-dettes-monde.cjs
+TAP version 13
+# Subtest: Monde : une partie de l’ancien moteur reprend son journal à l’identique, puis continue comme la partie d’origine
+ok 1 - Monde : une partie de l’ancien moteur reprend son journal à l’identique, puis continue comme la partie d’origine
+  ---
+  duration_ms: 88489.493931
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 88499.144184
+CD_CPU_PROFILE suite=tests/reprise-base-dettes-monde.cjs user_s=105.35 system_s=5.30 wall_s=89.55 cpu_pct=123% max_rss_kb=2899944
+PASS tests/reprise-base-dettes-monde.cjs (90 s)
+::endgroup::
+::group::tests/sauvegarde-journal-plantage-monde.cjs
+TAP version 13
+# Subtest: Plantage simulé entre deux sauvegardes : le journal rejoué donne la même empreinte que la sauvegarde complète
+ok 1 - Plantage simulé entre deux sauvegardes : le journal rejoué donne la même empreinte que la sauvegarde complète
+  ---
+  duration_ms: 122653.168118
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 159309.867189
+CD_CPU_PROFILE suite=tests/sauvegarde-journal-plantage-monde.cjs user_s=203.53 system_s=10.12 wall_s=160.01 cpu_pct=133% max_rss_kb=2230132
+PASS tests/sauvegarde-journal-plantage-monde.cjs (160 s)
+::endgroup::
+::group::tests/career-slots.cjs
+career-slots : ok
+CD_CPU_PROFILE suite=tests/career-slots.cjs user_s=105.17 system_s=55.10 wall_s=131.70 cpu_pct=121% max_rss_kb=1928068
+PASS tests/career-slots.cjs (132 s)
+::endgroup::
+::group::tests/vente-joueurs.cjs
+clôture de semaine : sans liste 11529 ms, avec 5 joueurs proposés 12565 ms (7 offres, 2 spontanée ; surcoûts des 3 mesures : 1036 / 1076 / 1082 ms)
+::error file=tests/vente-joueurs.cjs::Godot : ECHEC (124), durée 900 s, limite 900s
+::endgroup::
+::group::tests/godot-continuer.cjs

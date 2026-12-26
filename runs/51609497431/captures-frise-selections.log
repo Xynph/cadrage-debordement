@@ -1,0 +1,61 @@
+TAP version 13
+# Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+# OpenGL API 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 20.1.2, 256 bits)
+# CONVOCATIONS_GROUPEES {"checks":523,"failures":["Frise 1280 · « Championnat Nations européennes » entier (165 px pour 137)","Frise 1280 · « Championnat des Nations européennes » écrit « Championnat Nations européennes »","Frise 1280 · le nom le plus long est affiché en entier ([\\"Championnat Nations européennes\\", \\"World Rugby Nations Cup\\", \\"Rugby Europe Championship\\"])","Frise 2560 · « Championnat des Nations européennes » écrit « Championnat Nations européennes »","Frise 2560 · le nom le plus long est affiché en entier ([\\"Championnat Nations européennes\\", \\"World Rugby Nations Cup\\", \\"Rugby Europe Championship\\"])","Frise 1920 · « Championnat des Nations européennes » écrit « Championnat Nations européennes »","Frise 1920 · le nom le plus long est affiché en entier ([\\"Championnat Nations européennes\\", \\"World Rugby Nations Cup\\", \\"Rugby Europe Championship\\"])"]}
+# libspeechd.so.2: cannot open shared object file: No such file or directory
+# WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+#      at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+# FAIL: Frise 1280 · « Championnat Nations européennes » entier (165 px pour 137)
+# FAIL: Frise 1280 · « Championnat des Nations européennes » écrit « Championnat Nations européennes »
+# FAIL: Frise 1280 · le nom le plus long est affiché en entier (["Championnat Nations européennes", "World Rugby Nations Cup", "Rugby Europe Championship"])
+# FAIL: Frise 2560 · « Championnat des Nations européennes » écrit « Championnat Nations européennes »
+# FAIL: Frise 2560 · le nom le plus long est affiché en entier (["Championnat Nations européennes", "World Rugby Nations Cup", "Rugby Europe Championship"])
+# FAIL: Frise 1920 · « Championnat des Nations européennes » écrit « Championnat Nations européennes »
+# FAIL: Frise 1920 · le nom le plus long est affiché en entier (["Championnat Nations européennes", "World Rugby Nations Cup", "Rugby Europe Championship"])
+# Subtest: Sélections : convocations groupées par sélection, compte juste, page fixe, frise lisible à 1280
+not ok 1 - Sélections : convocations groupées par sélection, compte juste, page fixe, frise lisible à 1280
+  ---
+  duration_ms: 60919.599673
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-convocations-groupees.cjs:7:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    OpenGL API 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 20.1.2, 256 bits)
+    
+    CONVOCATIONS_GROUPEES {"checks":523,"failures":["Frise 1280 · « Championnat Nations européennes » entier (165 px pour 137)","Frise 1280 · « Championnat des Nations européennes » écrit « Championnat Nations européennes »","Frise 1280 · le nom le plus long est affiché en entier ([\"Championnat Nations européennes\", \"World Rugby Nations Cup\", \"Rugby Europe Championship\"])","Frise 2560 · « Championnat des Nations européennes » écrit « Championnat Nations européennes »","Frise 2560 · le nom le plus long est affiché en entier ([\"Championnat Nations européennes\", \"World Rugby Nations Cup\", \"Rugby Europe Championship\"])","Frise 1920 · « Championnat des Nations européennes » écrit « Championnat Nations européennes »","Frise 1920 · le nom le plus long est affiché en entier ([\"Championnat Nations européennes\", \"World Rugby Nations Cup\", \"Rugby Europe Championship\"])"]}
+    libspeechd.so.2: cannot open shared object file: No such file or directory
+    WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+         at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+    FAIL: Frise 1280 · « Championnat Nations européennes » entier (165 px pour 137)
+    FAIL: Frise 1280 · « Championnat des Nations européennes » écrit « Championnat Nations européennes »
+    FAIL: Frise 1280 · le nom le plus long est affiché en entier (["Championnat Nations européennes", "World Rugby Nations Cup", "Rugby Europe Championship"])
+    FAIL: Frise 2560 · « Championnat des Nations européennes » écrit « Championnat Nations européennes »
+    FAIL: Frise 2560 · le nom le plus long est affiché en entier (["Championnat Nations européennes", "World Rugby Nations Cup", "Rugby Europe Championship"])
+    FAIL: Frise 1920 · « Championnat des Nations européennes » écrit « Championnat Nations européennes »
+    FAIL: Frise 1920 · le nom le plus long est affiché en entier (["Championnat Nations européennes", "World Rugby Nations Cup", "Rugby Europe Championship"])
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-convocations-groupees.cjs:20:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 61000.542958

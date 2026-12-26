@@ -1,0 +1,5 @@
+tests/selectionneur-seul-arrets.cjs
+tests/selectionneur-seul-jamais-fige.cjs
+tests/selections-annonce.cjs
+tests/continuer-attente-selection.cjs
+tests/godot-menu-selection.cjs

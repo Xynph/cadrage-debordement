@@ -1,0 +1,14 @@
+tests/godot-fenetre-rencontre.cjs
+tests/godot-avant-match-bilan.cjs
+tests/godot-consignes-capitaine.cjs
+tests/godot-presse-da.cjs
+tests/godot-apres-match.cjs
+tests/godot-apres-match-bilan.cjs
+tests/godot-match-stats-direct.cjs
+tests/godot-suivi-touche.cjs
+tests/godot-engine.cjs
+tests/godot-rivalites.cjs
+tests/godot-match-texte-image.cjs
+tests/godot-match-gestes.cjs
+tests/godot-match-annonces-synchro.cjs
+tests/godot-match-2d-seul.cjs

@@ -1,0 +1,16 @@
+== suites (2) (code 1)
+ERROR: 14 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+FAIL: [recrutement-base-marcheclubs] : aucun texte sous 12 px réels (47) ["ClubCrestRecolored/@Label@37664 « VDX » 7.8 px", "ClubCrestRecolored/@Label@37692 « BLX » 7.8 px", "ClubCrestRecolored/@Label@37748 « BFX » 7.8 px", "ClubCrestRecolored/@Label@37762 « GSX » 7.8 px"]
+FAIL: [recrutement-base-releve] : aucun défaut de mise en page nouveau (1) ["sort de son cadre « Il vise un club plus ambitieux » ⟦sort de son cadre | MarketObservationPastille/Label[1]⟧"]
+FAIL: [finances-clubs] : aucun texte sous 12 px réels (15) ["ClubCrestRecolored/@Label@64872 « AF » 11.7 px", "ClubCrestRecolored/@Label@64856 « AF » 11.7 px", "ClubCrestRecolored/@Label@64857 « MD » 11.7 px", "ClubCrestRecolored/@Label@64858 « PM » 11.7 px"]
+FAIL: [fiche-joueur-c-0] : aucun défaut de mise en page nouveau (1) ["rogné « Proche de son meilleur niveau » (1747–1906 hors de 254–1896) ⟦rogné | PlayerPotentielPhrase⟧"]
+FAIL: [plus-prepa-planning] : aucun texte sous 12 px réels (5) ["PlannerFixture « 2026-09-19 · Meadowbridge Rovers – » 11.7 px", "PlannerSlot « Pilier gauche » 11.7 px", "PlannerPlayer « Aucune intention » 11.7 px", "PlannerSaveLineup « Enregistrer l’intention à ce poste » 11.7 px"]
+FAIL: [plus-marche-entre-clubs] : aucun texte sous 12 px réels (47) ["ClubCrestRecolored/@Label@125458 « VDX » 7.8 px", "ClubCrestRecolored/@Label@125486 « BLX » 7.8 px", "ClubCrestRecolored/@Label@125542 « BFX » 7.8 px", "ClubCrestRecolored/@Label@125556 « GSX » 7.8 px"]
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+not ok 1 - Plancher de 12 px réels et mise en page, tous les onglets, 1080p
+    ERROR: 14 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+    ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+    ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+    FAIL: [recrutement-base-marcheclubs] : aucun texte sous 12 px réels (47) ["ClubCrestRecolored/@Label@37664 « VDX » 7.8 px", "ClubCrestRecolored/@Label@37692 « BLX » 7.8 px", "ClubCrestRecolored/@Label@37748 « BFX » 7.8 px", "ClubCrestRecolored/@Label@37762 « GSX » 7.8 px"]

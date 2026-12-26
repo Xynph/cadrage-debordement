@@ -1,0 +1,17 @@
+graine 4242 club 29 saison 1 : 21 min, confiance 82, renvois 0
+
+g4242 c29 s1 sem. 5, 128 s
+g4242 c29 s1 sem. 10, 229 s
+g4242 c29 s1 sem. 15, 344 s
+g4242 c29 s1 sem. 20, 465 s
+g4242 c29 s1 sem. 25, 609 s
+g4242 c29 s1 sem. 30, 759 s
+g4242 c29 s1 sem. 35, 928 s
+g4242 c29 s1 sem. 40, 1081 s
+g4242 c29 s1 sem. 45, 1171 s
+g4242 c29 s2 sem. 5, 1449 s
+g4242 c29 s2 sem. 10, 1636 s
+g4242 c29 s2 sem. 15, 1861 s
+g4242 c29 s2 sem. 20, 2058 s
+
+code 0

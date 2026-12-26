@@ -1,0 +1,554 @@
+::group::tests/selection-direct-seul.cjs
+TAP version 13
+# Subtest: sélectionneur sans club : feuille, coup d’envoi, direct, clôture, jour suivant, puis rejeu du journal
+not ok 1 - sélectionneur sans club : feuille, coup d’envoi, direct, clôture, jour suivant, puis rejeu du journal
+  ---
+  duration_ms: 23053.538541
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/selection-direct-seul.cjs:25:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    aucun club dirigé
+    + actual - expected
+    
+    + {
+    +   abbr: 'TCX',
+    +   cash: 7500000,
+    +   color: '#d43e47',
+    +   goal: 'Jouer le titre',
+    +   id: 0,
+    +   name: 'Toulouse Capitole XV',
+    +   palmares: {
+    +     careerSeasons: 0,
+    +     clubId: 0,
+    +     emptyText: '',
+    +     finals: [],
+    +     founded: 1907,
+    +     headline: '31 titres au palmarès',
+    +     recent: [
+    +       {
+    +         competition: 'elite',
+    +         count: 25,
+    +         kind: 'titre',
+    +         season: '2025-26',
+    +         source: 'histoire',
+    +         text: 'Champion',
+    +         year: 2026
+    +       },
+    +       {
+    +         competition: 'champions',
+    +         count: 6,
+    +         kind: 'titre',
+    +         season: '2023-24',
+    +         source: 'histoire',
+    +         text: 'Champion',
+    +         year: 2024
+    +       }
+    +     ],
+    +     timeline: [
+    +       {
+    +         competition: 'champions',
+    +         count: 6,
+    +         kind: 'titre',
+    +         season: '2023-24',
+    +         source: 'histoire',
+    +         text: 'Champion',
+    +         year: 2024
+    +       },
+    +       {
+    +         competition: 'elite',
+    +         count: 25,
+    +         kind: 'titre',
+    +         season: '2025-26',
+    +         source: 'histoire',
+    +         text: 'Champion',
+    +         year: 2026
+    +       }
+    +     ],
+    +     titles: [
+    +       {
+    +         competition: 'elite',
+    +         count: 25,
+    +         lastYear: 2026
+    +       },
+    +       {
+    +         competition: 'champions',
+    +         count: 6,
+    +         lastYear: 2024
+    +       }
+    +     ],
+    +     totalFinals: 1,
+    +     totalTitles: 31,
+    +     vide: false
+    +   },
+    +   points: 0,
+    +   presentation: {
+    +     abbr: 'TCX',
+    +     base: 86,
+    +     cashMillions: 7.5,
+    +     city: 'Toulouse',
+    +     cityImage: 'assets/club-atlas/toulouse-city.webp',
+    +     color2: '#1b1d20',
+    +     color: '#d43e47',
+    +     country: 'FR',
+    +     division: 'elite',
+    +     financialBasis: 'fictional-game-parameter',
+    +     goal: 'Jouer le titre',
+    +     id: 0,
+    +     key: 'toulouse',
+    +     leagueId: 'elite',
+    +     name: 'Toulouse Capitole XV',
+    +     nameBasis: 'existing-game-alias',
+    +     origin: 'common-france',
+    +     slug: 'toulouse',
+    +     stadium: 'Stade des Briques Roses',
+    +     stadiumBasis: 'existing-catalogue',
+    +     stadiumImage: 'assets/club-atlas/toulouse-stadium.webp'
+    +   },
+    +   rank: 1,
+    +   stadium: 'Stade des Briques Roses',
+    +   standingsOpen: false
+    + }
+    - null
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: ~
+  actual:
+    id: 0
+    name: 'Toulouse Capitole XV'
+    abbr: 'TCX'
+    color: '#d43e47'
+    stadium: 'Stade des Briques Roses'
+    cash: 7500000
+    goal: 'Jouer le titre'
+    points: 0
+    rank: 1
+    standingsOpen: false
+    presentation:
+      id: 0
+      slug: 'toulouse'
+      division: 'elite'
+      city: 'Toulouse'
+      name: 'Toulouse Capitole XV'
+      abbr: 'TCX'
+      color: '#d43e47'
+      color2: '#1b1d20'
+      stadium: 'Stade des Briques Roses'
+      base: 86
+      cashMillions: 7.5
+      goal: 'Jouer le titre'
+      cityImage: 'assets/club-atlas/toulouse-city.webp'
+      stadiumImage: 'assets/club-atlas/toulouse-stadium.webp'
+      key: 'toulouse'
+      leagueId: 'elite'
+      country: 'FR'
+      origin: 'common-france'
+      nameBasis: 'existing-game-alias'
+      stadiumBasis: 'existing-catalogue'
+      financialBasis: 'fictional-game-parameter'
+    palmares:
+      clubId: 0
+      vide: false
+      totalTitles: 31
+      titles:
+        0:
+          competition: 'elite'
+          count: 25
+          lastYear: 2026
+        1:
+          competition: 'champions'
+          count: 6
+          lastYear: 2024
+      totalFinals: 1
+      finals:
+      recent:
+        0:
+          kind: 'titre'
+          competition: 'elite'
+          year: 2026
+          season: '2025-26'
+          source: 'histoire'
+          count: 25
+          text: 'Champion'
+        1:
+          kind: 'titre'
+          competition: 'champions'
+          year: 2024
+          season: '2023-24'
+          source: 'histoire'
+          count: 6
+          text: 'Champion'
+      careerSeasons: 0
+      timeline:
+        0: <Circular>
+        1: <Circular>
+      founded: 1907
+      headline: '31 titres au palmarès'
+      emptyText: ''
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/selection-direct-seul.cjs:32:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+# Subtest: carrière d’avant : aucun direct, le match reste simulé
+ok 2 - carrière d’avant : aucun direct, le match reste simulé
+  ---
+  duration_ms: 32123.411346
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 1
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 55192.419812
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/selection-direct-seul.cjs user_s=63.92 system_s=2.78 wall_s=55.87 cpu_pct=119% max_rss_kb=2064444
+::error file=tests/selection-direct-seul.cjs::Godot : ECHEC (1), durée 56 s, limite 900s
+::endgroup::
+::group::tests/selection-direct-seul-ete.cjs
+TAP version 13
+# Subtest: tournée d’été dirigée en direct, saison des clubs close
+not ok 1 - tournée d’été dirigée en direct, saison des clubs close
+  ---
+  duration_ms: 23531.326977
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/selection-direct-seul-ete.cjs:13:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    national_play_match : Feuille 0/23 : complète la feuille de match.
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    Object.call (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/helpers/carriere-monde.cjs:39:86)
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/selection-direct-seul-ete.cjs:20:38)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 23539.033081
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/selection-direct-seul-ete.cjs user_s=28.58 system_s=1.19 wall_s=24.11 cpu_pct=123% max_rss_kb=1079068
+::error file=tests/selection-direct-seul-ete.cjs::Godot : ECHEC (1), durée 24 s, limite 900s
+::endgroup::
+::group::tests/selection-direct.cjs
+TAP version 13
+# Subtest: Score imposé : résultat canonique, profil relu (victoire, nul hors couperet)
+ok 1 - Score imposé : résultat canonique, profil relu (victoire, nul hors couperet)
+  ---
+  duration_ms: 81.340512
+  type: 'test'
+  ...
+# Subtest: Sélection en direct : rencontre du jour, coup d’envoi, direct, clôture, jour suivant
+ok 2 - Sélection en direct : rencontre du jour, coup d’envoi, direct, clôture, jour suivant
+  ---
+  duration_ms: 217772.724273
+  type: 'test'
+  ...
+# Subtest: Sélection en direct : « confier la fin », sans double compte des effets
+ok 3 - Sélection en direct : « confier la fin », sans double compte des effets
+  ---
+  duration_ms: 32468.317175
+  type: 'test'
+  ...
+# Subtest: Sélection en direct : fermer le jeu pendant le direct reprend avant le coup d’envoi
+ok 4 - Sélection en direct : fermer le jeu pendant le direct reprend avant le coup d’envoi
+  ---
+  duration_ms: 35621.858779
+  type: 'test'
+  ...
+# Subtest: Sélection en direct : profil relu après la clôture (simple)
+ok 5 - Sélection en direct : profil relu après la clôture (simple)
+  ---
+  duration_ms: 48001.004894
+  type: 'test'
+  ...
+# Subtest: Sélection en direct : profil relu après la clôture (journal, nul en couperet)
+ok 6 - Sélection en direct : profil relu après la clôture (journal, nul en couperet)
+  ---
+  duration_ms: 45330.881668
+  type: 'test'
+  ...
+# Subtest: Sélection en direct un jour de championnat du club : direct, clôture propre, Continuer
+ok 7 - Sélection en direct un jour de championnat du club : direct, clôture propre, Continuer
+  ---
+  duration_ms: 118956.961193
+  type: 'test'
+  ...
+# Subtest: Le staff s’en charge (double poste) : coup d’envoi délégué, match joué, compte rendu complet
+ok 8 - Le staff s’en charge (double poste) : coup d’envoi délégué, match joué, compte rendu complet
+  ---
+  duration_ms: 27129.136241
+  type: 'test'
+  ...
+# Subtest: Le staff s’en charge : national_play_match inchangé
+ok 9 - Le staff s’en charge : national_play_match inchangé
+  ---
+  duration_ms: 21912.925748
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 547338.219035
+CD_CPU_PROFILE suite=tests/selection-direct.cjs user_s=607.68 system_s=31.95 wall_s=548.12 cpu_pct=116% max_rss_kb=3404880
+PASS tests/selection-direct.cjs (548 s)
+::endgroup::
+::group::tests/journal-marques.cjs
+ok journal-marques : 53 marques, 966 lignes comparées
+CD_CPU_PROFILE suite=tests/journal-marques.cjs user_s=0.58 system_s=0.12 wall_s=0.56 cpu_pct=125% max_rss_kb=178532
+PASS tests/journal-marques.cjs (0 s)
+::endgroup::
+::group::tests/selectionneur-seul-ete-creation.cjs
+TAP version 13
+# Subtest: sélectionneur seul : départ le 13/07, match d’ENG le 18/07 joué, réouverture, ouverture du 17/08
+ok 1 - sélectionneur seul : départ le 13/07, match d’ENG le 18/07 joué, réouverture, ouverture du 17/08
+  ---
+  duration_ms: 72472.003686
+  type: 'test'
+  ...
+# Subtest: sélectionneur seul : l’ouverture forcée du calendrier ne saute pas le match du 18/07
+ok 2 - sélectionneur seul : l’ouverture forcée du calendrier ne saute pas le match du 18/07
+  ---
+  duration_ms: 21320.561786
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 93801.47904
+CD_CPU_PROFILE suite=tests/selectionneur-seul-ete-creation.cjs user_s=103.64 system_s=6.14 wall_s=94.43 cpu_pct=116% max_rss_kb=3071720
+PASS tests/selectionneur-seul-ete-creation.cjs (95 s)
+::endgroup::
+::group::tests/reprise-selectionneur-seul.cjs
+::error file=tests/reprise-selectionneur-seul.cjs::Godot : ECHEC (124), durée 900 s, limite 900s
+::endgroup::
+::group::tests/godot-selection-direct-seul.cjs
+SELECTION EN DIRECT (seul) : 560 contrôles ; 2 échec(s)
+FAIL: Sélectionneur sans club
+FAIL: Pas de conférence de presse
+TAP version 13
+# Subtest: Sélectionneur sans club : son match en direct, de la feuille au compte rendu
+not ok 1 - Sélectionneur sans club : son match en direct, de la feuille au compte rendu
+  ---
+  duration_ms: 74009.898981
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-selection-direct-seul.cjs:22:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    SELECTION EN DIRECT (seul) : 560 contrôles ; 2 échec(s)
+    FAIL: Sélectionneur sans club
+    FAIL: Pas de conférence de presse
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-selection-direct-seul.cjs:43:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 74017.636964
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-selection-direct-seul.cjs user_s=82.94 system_s=4.69 wall_s=74.63 cpu_pct=117% max_rss_kb=1558452
+::error file=tests/godot-selection-direct-seul.cjs::Godot : ECHEC (1), durée 75 s, limite 900s
+::endgroup::
+::group::tests/godot-selection-direct.cjs
+Parcours : moi · JPN · 2026-09-12
+SELECTION EN DIRECT (moi) : 600 contrôles ; 0 échec(s)
+Parcours : staff · JPN · 2026-09-12
+SELECTION EN DIRECT (staff) : 368 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Match de la sélection joué avec les écrans du club : feuille, avant-match, direct, après-match, Réception ; le staff s’en charge
+ok 1 - Match de la sélection joué avec les écrans du club : feuille, avant-match, direct, après-match, Réception ; le staff s’en charge
+  ---
+  duration_ms: 300888.09629
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 300908.647978
+CD_CPU_PROFILE suite=tests/godot-selection-direct.cjs user_s=334.78 system_s=19.57 wall_s=301.62 cpu_pct=117% max_rss_kb=2717284
+PASS tests/godot-selection-direct.cjs (301 s)
+::endgroup::
+::group::tests/godot-selections-rencontres.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SÉLECTIONS RENCONTRES : 62 contrôles ; 0 échecs
+Preuves Rencontres : /tmp/tmp.rSWfEUvFRu/suite.W5YqJM/oval-rencontres-ui-yLOJhD
+TAP version 13
+# Subtest: Sélections, Rencontres : groupes, vainqueur et t.a.b., match à venir, nos matchs, filtres, fenêtre, ouverture sans ligne coupée
+ok 1 - Sélections, Rencontres : groupes, vainqueur et t.a.b., match à venir, nos matchs, filtres, fenêtre, ouverture sans ligne coupée
+  ---
+  duration_ms: 36739.047439
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 36747.117658
+CD_CPU_PROFILE suite=tests/godot-selections-rencontres.cjs user_s=35.93 system_s=2.18 wall_s=36.78 cpu_pct=103% max_rss_kb=1230404
+PASS tests/godot-selections-rencontres.cjs (37 s)
+::endgroup::
+::group::tests/godot-feuille-selection.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Continuer : 2026-07-18 · international
+Parcours : nation USA, match du 2026-07-18
+ECHEC : Feuille vide : l'action due est la feuille de la sélection
+ECHEC : « Action à faire » depuis la Feuille vide allume la première case à remplir
+ECHEC : Survol 0,5 s du (i) d'un candidat : mini-fiche visible
+ECHEC : Survol : fiche du club du convoqué chargée (club 34)
+Lettre du maillot du convoqué world:prem:190858 : avant survol A+, après la fiche de son club A+
+Lettres du convoqué world:prem:190858 (place 1) : maillot A+, mini-fiche A+ ; rating sélection 78.0, niveauCalcule de son club 74.0
+ECHEC : Clic sur le nom : fiche complète du convoqué (Sélections)
+ECHEC : Fiche d'un renfort ouverte
+ECHEC : Fiche complète du renfort (Sélections)
+ECHEC : Maj+Entrée sur le n° 1 : fiche du convoqué dans Sélections (<null>)
+ECHEC : Fiche de la sélection ouverte, XV affiché
+ECHEC : Un clic : la proposition du staff est enregistrée
+ECHEC : Proposition complète : pastilles Valide, XV 15/15, Banc 8/8 (10)
+ECHEC : Commande acceptée · national_set_sheet
+FEUILLE SELECTION 122 controles, 12 echec
+Feuille vide : l'action due est la feuille de la sélection
+« Action à faire » depuis la Feuille vide allume la première case à remplir
+Survol 0,5 s du (i) d'un candidat : mini-fiche visible
+Survol : fiche du club du convoqué chargée (club 34)
+Clic sur le nom : fiche complète du convoqué (Sélections)
+Fiche d'un renfort ouverte
+Fiche complète du renfort (Sélections)
+Maj+Entrée sur le n° 1 : fiche du convoqué dans Sélections (<null>)
+Fiche de la sélection ouverte, XV affiché
+Un clic : la proposition du staff est enregistrée
+Proposition complète : pastilles Valide, XV 15/15, Banc 8/8 (10)
+Commande acceptée · national_set_sheet
+
+TAP version 13
+# Subtest: Feuille de sélection incomplète : « Continuer » mène à la feuille, « Jouer » attend 23 joueurs, dans le vrai jeu Godot
+not ok 1 - Feuille de sélection incomplète : « Continuer » mène à la feuille, « Jouer » attend 23 joueurs, dans le vrai jeu Godot
+  ---
+  duration_ms: 160786.527261
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-feuille-selection.cjs:14:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    Continuer : 2026-07-18 · international
+    Parcours : nation USA, match du 2026-07-18
+    ECHEC : Feuille vide : l'action due est la feuille de la sélection
+    ECHEC : « Action à faire » depuis la Feuille vide allume la première case à remplir
+    ECHEC : Survol 0,5 s du (i) d'un candidat : mini-fiche visible
+    ECHEC : Survol : fiche du club du convoqué chargée (club 34)
+    Lettre du maillot du convoqué world:prem:190858 : avant survol A+, après la fiche de son club A+
+    Lettres du convoqué world:prem:190858 (place 1) : maillot A+, mini-fiche A+ ; rating sélection 78.0, niveauCalcule de son club 74.0
+    ECHEC : Clic sur le nom : fiche complète du convoqué (Sélections)
+    ECHEC : Fiche d'un renfort ouverte
+    ECHEC : Fiche complète du renfort (Sélections)
+    ECHEC : Maj+Entrée sur le n° 1 : fiche du convoqué dans Sélections (<null>)
+    ECHEC : Fiche de la sélection ouverte, XV affiché
+    ECHEC : Un clic : la proposition du staff est enregistrée
+    ECHEC : Proposition complète : pastilles Valide, XV 15/15, Banc 8/8 (10)
+    ECHEC : Commande acceptée · national_set_sheet
+    FEUILLE SELECTION 122 controles, 12 echec
+    Feuille vide : l'action due est la feuille de la sélection
+    « Action à faire » depuis la Feuille vide allume la première case à remplir
+    Survol 0,5 s du (i) d'un candidat : mini-fiche visible
+    Survol : fiche du club du convoqué chargée (club 34)
+    Clic sur le nom : fiche complète du convoqué (Sélections)
+    Fiche d'un renfort ouverte
+    Fiche complète du renfort (Sélections)
+    Maj+Entrée sur le n° 1 : fiche du convoqué dans Sélections (<null>)
+    Fiche de la sélection ouverte, XV affiché
+    Un clic : la proposition du staff est enregistrée
+    Proposition complète : pastilles Valide, XV 15/15, Banc 8/8 (10)
+    Commande acceptée · national_set_sheet
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-feuille-selection.cjs:35:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 160795.310909
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-feuille-selection.cjs user_s=118.90 system_s=5.17 wall_s=160.83 cpu_pct=77% max_rss_kb=1682404
+::error file=tests/godot-feuille-selection.cjs::Godot : ECHEC (1), durée 161 s, limite 900s
+::endgroup::

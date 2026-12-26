@@ -1,0 +1,1 @@
+CD_GROUPE_SELECTION_OUTPUT=/home/runner/work/_temp/resultats/captures/groupe-selection

@@ -1,0 +1,164 @@
+::group::tests/selections-annonce.cjs
+TAP version 13
+# Subtest: la liste sort dix jours avant le rassemblement, avec un seul courrier
+ok 1 - la liste sort dix jours avant le rassemblement, avec un seul courrier
+  ---
+  duration_ms: 173.163152
+  type: 'test'
+  ...
+# Subtest: la liste retouchée est celle du premier jour
+ok 2 - la liste retouchée est celle du premier jour
+  ---
+  duration_ms: 122.368241
+  type: 'test'
+  ...
+# Subtest: un blessé de la liste est remplacé au premier jour, à son poste, et le courrier le dit
+ok 3 - un blessé de la liste est remplacé au premier jour, à son poste, et le courrier le dit
+  ---
+  duration_ms: 115.34421
+  type: 'test'
+  ...
+# Subtest: un joueur sorti du jeu après l’annonce est remplacé tout de suite : la liste garde ses 30 lignes
+ok 4 - un joueur sorti du jeu après l’annonce est remplacé tout de suite : la liste garde ses 30 lignes
+  ---
+  duration_ms: 111.879259
+  type: 'test'
+  ...
+# Subtest: la liste annoncée ne pèse pas la condition du jour : un cadre fatigué en est
+ok 5 - la liste annoncée ne pèse pas la condition du jour : un cadre fatigué en est
+  ---
+  duration_ms: 130.603946
+  type: 'test'
+  ...
+# Subtest: une carrière sans l’annonce garde le comportement d’avant
+ok 6 - une carrière sans l’annonce garde le comportement d’avant
+  ---
+  duration_ms: 101.087692
+  type: 'test'
+  ...
+# Subtest: sans retouche ni forfait, la liste annoncée est celle que le staff aurait faite le premier jour
+ok 7 - sans retouche ni forfait, la liste annoncée est celle que le staff aurait faite le premier jour
+  ---
+  duration_ms: 199.898195
+  type: 'test'
+  ...
+# Subtest: quitter la sélection retire la liste, un manager de club n’en a pas
+ok 8 - quitter la sélection retire la liste, un manager de club n’en a pas
+  ---
+  duration_ms: 188.663319
+  type: 'test'
+  ...
+# Subtest: une liste abîmée dans la sauvegarde est refusée
+ok 9 - une liste abîmée dans la sauvegarde est refusée
+  ---
+  duration_ms: 60.51701
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1216.003587
+CD_CPU_PROFILE suite=tests/selections-annonce.cjs user_s=1.53 system_s=0.06 wall_s=1.29 cpu_pct=123% max_rss_kb=110568
+PASS tests/selections-annonce.cjs (2 s)
+::endgroup::
+::group::tests/selectionneur-seul-jamais-fige.cjs
+TAP version 13
+# Subtest: dilemmes et imprévus du club de fond : jamais soumis, « Continuer » jamais retenu
+ok 1 - dilemmes et imprévus du club de fond : jamais soumis, « Continuer » jamais retenu
+  ---
+  duration_ms: 214315.370019
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 214325.680304
+CD_CPU_PROFILE suite=tests/selectionneur-seul-jamais-fige.cjs user_s=238.23 system_s=7.06 wall_s=214.78 cpu_pct=114% max_rss_kb=2653404
+PASS tests/selectionneur-seul-jamais-fige.cjs (214 s)
+::endgroup::
+::group::tests/selectionneur-seul-sans-dilemme.cjs
+TAP version 13
+# Subtest: sélectionneur sans club : le temps passe sans dilemme ni imprévu de club
+ok 1 - sélectionneur sans club : le temps passe sans dilemme ni imprévu de club
+  ---
+  duration_ms: 134042.681189
+  type: 'test'
+  ...
+# Subtest: carrière d’avant : le dilemme s’ouvre toujours, à l’identique
+ok 2 - carrière d’avant : le dilemme s’ouvre toujours, à l’identique
+  ---
+  duration_ms: 110873.955455
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 244926.044645
+CD_CPU_PROFILE suite=tests/selectionneur-seul-sans-dilemme.cjs user_s=258.41 system_s=10.69 wall_s=245.35 cpu_pct=109% max_rss_kb=2873476
+PASS tests/selectionneur-seul-sans-dilemme.cjs (246 s)
+::endgroup::
+::group::tests/selections-annonce-rejeu.cjs
+TAP version 13
+# Subtest: liste annoncée, retouchée, puis rejouée du journal
+ok 1 - liste annoncée, retouchée, puis rejouée du journal
+  ---
+  duration_ms: 294102.667841
+  type: 'test'
+  ...
+# Subtest: carrière créée sans la règle : aucune annonce, reprise du journal comprise
+ok 2 - carrière créée sans la règle : aucune annonce, reprise du journal comprise
+  ---
+  duration_ms: 27338.083438
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 321465.889528
+CD_CPU_PROFILE suite=tests/selections-annonce-rejeu.cjs user_s=365.59 system_s=12.94 wall_s=321.94 cpu_pct=117% max_rss_kb=2988104
+PASS tests/selections-annonce-rejeu.cjs (322 s)
+::endgroup::
+::group::tests/godot-selections-groupe.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+GROUPE SELECTION 443 controles, 0 echec
+
+TAP version 13
+# Subtest: Groupe de la sélection : remplacer un convoqué depuis la feuille de match, dans le vrai jeu Godot
+ok 1 - Groupe de la sélection : remplacer un convoqué depuis la feuille de match, dans le vrai jeu Godot
+  ---
+  duration_ms: 275037.873378
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 275044.010824
+CD_CPU_PROFILE suite=tests/godot-selections-groupe.cjs user_s=316.91 system_s=12.20 wall_s=275.07 cpu_pct=119% max_rss_kb=1910924
+PASS tests/godot-selections-groupe.cjs (275 s)
+::endgroup::

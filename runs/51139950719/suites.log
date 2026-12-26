@@ -1,0 +1,77 @@
+::group::tests/godot-selections-groupe.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+GROUPE SELECTION 267 controles, 0 echec
+
+TAP version 13
+# Subtest: Groupe de la sélection : remplacer un convoqué depuis la feuille de match, dans le vrai jeu Godot
+ok 1 - Groupe de la sélection : remplacer un convoqué depuis la feuille de match, dans le vrai jeu Godot
+  ---
+  duration_ms: 44455.801568
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 44462.831929
+CD_CPU_PROFILE suite=tests/godot-selections-groupe.cjs user_s=48.98 system_s=2.32 wall_s=44.49 cpu_pct=115% max_rss_kb=1406060
+PASS tests/godot-selections-groupe.cjs (45 s)
+::endgroup::
+::group::tests/godot-menu-selection.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MENU SELECTION 143 controles, 0 echec
+
+TAP version 13
+# Subtest: Sélectionneur sans club : chaque entrée du menu de gauche ouvre son écran, dans le vrai jeu Godot
+ok 1 - Sélectionneur sans club : chaque entrée du menu de gauche ouvre son écran, dans le vrai jeu Godot
+  ---
+  duration_ms: 51822.97059
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 51830.014771
+CD_CPU_PROFILE suite=tests/godot-menu-selection.cjs user_s=50.59 system_s=1.98 wall_s=51.86 cpu_pct=101% max_rss_kb=1229620
+PASS tests/godot-menu-selection.cjs (52 s)
+::endgroup::
+::group::tests/godot-feuille-selection.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Continuer : 2026-07-18 · international
+Parcours : nation USA, match du 2026-07-18
+Lettre du maillot du convoqué world:prem:190858 : avant survol A+, après la fiche de son club A+
+Lettres du convoqué world:prem:190858 (place 1) : maillot A+, mini-fiche A+ ; rating sélection 78.0, niveauCalcule de son club 74.0
+Fiche complète du convoqué : Niveau A+
+FEUILLE SELECTION 148 controles, 0 echec
+
+TAP version 13
+# Subtest: Feuille de sélection incomplète : « Continuer » mène à la feuille, « Jouer » attend 23 joueurs, dans le vrai jeu Godot
+ok 1 - Feuille de sélection incomplète : « Continuer » mène à la feuille, « Jouer » attend 23 joueurs, dans le vrai jeu Godot
+  ---
+  duration_ms: 97897.212989
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 97904.427978
+CD_CPU_PROFILE suite=tests/godot-feuille-selection.cjs user_s=107.41 system_s=4.60 wall_s=97.93 cpu_pct=114% max_rss_kb=1714828
+PASS tests/godot-feuille-selection.cjs (98 s)
+::endgroup::

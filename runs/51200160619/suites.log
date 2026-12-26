@@ -1,0 +1,307 @@
+::group::tests/defis-conseil.cjs
+TAP version 13
+# Subtest: Sans la marque : aucun état, aucun courrier, S identique au bit près et générateur intact
+ok 1 - Sans la marque : aucun état, aucun courrier, S identique au bit près et générateur intact
+  ---
+  duration_ms: 11986.903314
+  type: 'test'
+  ...
+# Subtest: Carrière neuve : marque au journal, état vide, pas de défi pendant la préparation
+ok 2 - Carrière neuve : marque au journal, état vide, pas de défi pendant la préparation
+  ---
+  duration_ms: 12396.631869
+  type: 'test'
+  ...
+# Subtest: Série de défaites : défi de redressement, déterministe, 4 à 6 semaines, un seul, courrier du président
+ok 3 - Série de défaites : défi de redressement, déterministe, 4 à 6 semaines, un seul, courrier du président
+  ---
+  duration_ms: 22798.849123
+  type: 'test'
+  ...
+# Subtest: Suivi et coche : progrès lisibles, tenu dès la cible atteinte, confiance +2 bornée à 100, une semaine de pause
+ok 4 - Suivi et coche : progrès lisibles, tenu dès la cible atteinte, confiance +2 bornée à 100, une semaine de pause
+  ---
+  duration_ms: 11748.253995
+  type: 'test'
+  ...
+# Subtest: Manqué : clos dès que la cible n’est plus atteignable, confiance −2 bornée à 0, conséquence douce
+ok 5 - Manqué : clos dès que la cible n’est plus atteignable, confiance −2 bornée à 0, conséquence douce
+  ---
+  duration_ms: 11947.853107
+  type: 'test'
+  ...
+# Subtest: Situation ordinaire : un seul défi à la fois (« jeunes » avant le classement), jeunes comptés par leurs matchs joués
+ok 6 - Situation ordinaire : un seul défi à la fois (« jeunes » avant le classement), jeunes comptés par leurs matchs joués
+  ---
+  duration_ms: 11560.677092
+  type: 'test'
+  ...
+# Subtest: Validation : état optionnel, un seul défi à la fois, durée de 6 semaines au plus, bilan cohérent
+ok 7 - Validation : état optionnel, un seul défi à la fois, durée de 6 semaines au plus, bilan cohérent
+  ---
+  duration_ms: 11866.018618
+  type: 'test'
+  ...
+# Subtest: Courrier : jamais plus de lettres par jour que le plafond de la boîte, la lettre attend le lendemain
+ok 8 - Courrier : jamais plus de lettres par jour que le plafond de la boîte, la lettre attend le lendemain
+  ---
+  duration_ms: 12359.75483
+  type: 'test'
+  ...
+# Subtest: Confiance affichée : un défi tenu la monte de 2, et les bilans suivants ne l’effacent pas ; ligne d’avant : rien
+ok 9 - Confiance affichée : un défi tenu la monte de 2, et les bilans suivants ne l’effacent pas ; ligne d’avant : rien
+  ---
+  duration_ms: 24325.629412
+  type: 'test'
+  ...
+# Subtest: Résultats jugés face à l’objectif : le petit club qui se maintient garde la confiance, le favori en retard la perd
+ok 10 - Résultats jugés face à l’objectif : le petit club qui se maintient garde la confiance, le favori en retard la perd
+  ---
+  duration_ms: 11777.021402
+  type: 'test'
+  ...
+# Subtest: Objectif du président : +10 tenu, −8 raté de deux places, −16 de trois, sur la confiance affichée à l’échéance, moitié gardée la saison suivante ; jalon du manager : rien
+ok 11 - Objectif du président : +10 tenu, −8 raté de deux places, −16 de trois, sur la confiance affichée à l’échéance, moitié gardée la saison suivante ; jalon du manager : rien
+  ---
+  duration_ms: 133404.865392
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 276183.36773
+CD_CPU_PROFILE suite=tests/defis-conseil.cjs user_s=322.29 system_s=13.36 wall_s=276.78 cpu_pct=121% max_rss_kb=3937872
+PASS tests/defis-conseil.cjs (277 s)
+::endgroup::
+::group::tests/conseil-jeu.cjs
+Avis du conseil sur le jeu PASS : identité Spectacle, note 11, bilan {"season":1,"round":4,"fixtureId":"accession:2026:league:2:0","competitionRound":2,"previous":54,"after":39,"results":2,"finances":70,"youth":50,"supporters":39,"jeu":8,"score":22}, 22 m 11 sur 3 matchs
+CD_CPU_PROFILE suite=tests/conseil-jeu.cjs user_s=152.31 system_s=9.15 wall_s=140.69 cpu_pct=114% max_rss_kb=2834416
+PASS tests/conseil-jeu.cjs (140 s)
+::endgroup::
+::group::tests/courrier-signature-unique.cjs
+TAP version 13
+# Subtest: Une signature est annoncée une seule fois après la purge des courriers
+ok 1 - Une signature est annoncée une seule fois après la purge des courriers
+  ---
+  duration_ms: 33166.051017
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 33171.388413
+CD_CPU_PROFILE suite=tests/courrier-signature-unique.cjs user_s=37.93 system_s=2.14 wall_s=33.70 cpu_pct=118% max_rss_kb=2411816
+PASS tests/courrier-signature-unique.cjs (34 s)
+::endgroup::
+::group::tests/point-de-crise.cjs
+série {
+  n: 3,
+  plaq: 23,
+  pen: 8.333333333333334,
+  penEux: 7,
+  touche: 67,
+  toucheEux: 72,
+  melee: 68,
+  meleeEux: 71,
+  bilan: '2026-09-21',
+  date: '2026-09-19'
+} [{"id":"penalites","label":"Pénalités concédées","affiche":"8,3","eux":"7","ratio":0.595,"repere":0.5,"etat":"vert"},{"id":"touche","label":"Touches gagnées","affiche":"67 %","eux":"72 %","ratio":0.67,"repere":0.72,"etat":"vert"},{"id":"plaquages","label":"Plaquages manqués","affiche":"23","eux":null,"ratio":0.575,"repere":null,"etat":"vert"},{"id":"melee","label":"Mêlées gagnées","affiche":"68 %","eux":"71 %","ratio":0.68,"repere":0.71,"etat":"vert"}] Les chiffres ne sont pas loin des leurs. Ça se joue sur des détails. [["vestiaire","Moral 79 · effet léger","libre",""]]
+TAP version 13
+# Subtest: Données : le point de crise est un courrier d’information de Gabi, sans réponse, avec ses répliques
+ok 1 - Données : le point de crise est un courrier d’information de Gabi, sans réponse, avec ses répliques
+  ---
+  duration_ms: 1.573784
+  type: 'test'
+  ...
+# Subtest: Déclenchement à la 3e défaite (pas avant), une seule fois par série, débrief remplacé, chiffres de la série
+ok 2 - Déclenchement à la 3e défaite (pas avant), une seule fois par série, débrief remplacé, chiffres de la série
+  ---
+  duration_ms: 25282.754428
+  type: 'test'
+  ...
+# Subtest: Le XV : échange proposé seulement si l’entrant est au moins du niveau du titulaire ; sinon aucun
+ok 3 - Le XV : échange proposé seulement si l’entrant est au moins du niveau du titulaire ; sinon aucun
+  ---
+  duration_ms: 24134.677847
+  type: 'test'
+  ...
+# Subtest: Le XV : aucun remplaçant de niveau (tous indisponibles) : pas d’échange
+ok 4 - Le XV : aucun remplaçant de niveau (tous indisponibles) : pas d’échange
+  ---
+  duration_ms: 23232.588033
+  type: 'test'
+  ...
+# Subtest: Vraie carrière : point de crise après la 3e défaite jouée, chiffres de l’historique, leviers libres puis faits par les vraies commandes, sauvegarde valide
+ok 5 - Vraie carrière : point de crise après la 3e défaite jouée, chiffres de l’historique, leviers libres puis faits par les vraies commandes, sauvegarde valide
+  ---
+  duration_ms: 296491.979879
+  type: 'test'
+  ...
+# Subtest: Sans le marqueur pointCrise (ancien journal) : débrief comme avant, rien d’écrit ; la marque entre dans le journal
+ok 6 - Sans le marqueur pointCrise (ancien journal) : débrief comme avant, rien d’écrit ; la marque entre dans le journal
+  ---
+  duration_ms: 24272.927942
+  type: 'test'
+  ...
+# Subtest: Jour d’un point de crise : la tournée ordinaire s’arrête au plafond, le point de crise arrive en plus
+ok 7 - Jour d’un point de crise : la tournée ordinaire s’arrête au plafond, le point de crise arrive en plus
+  ---
+  duration_ms: 21671.626272
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 415099.850155
+CD_CPU_PROFILE suite=tests/point-de-crise.cjs user_s=428.85 system_s=27.18 wall_s=415.62 cpu_pct=109% max_rss_kb=3529120
+PASS tests/point-de-crise.cjs (416 s)
+::endgroup::
+::group::tests/club-directions-pack-renvoi.cjs
+PASS renvoi initial, nouvelle et courrier, indépendance du staff et du successeur, reprise.
+CD_CPU_PROFILE suite=tests/club-directions-pack-renvoi.cjs user_s=20.50 system_s=1.13 wall_s=17.24 cpu_pct=125% max_rss_kb=1138640
+PASS tests/club-directions-pack-renvoi.cjs (17 s)
+::endgroup::
+::group::tests/courrier-adieux.cjs
+TAP version 13
+# Subtest: Courrier d’adieux : après le dernier match à domicile, une fois, pour les cadres de la scène
+ok 1 - Courrier d’adieux : après le dernier match à domicile, une fois, pour les cadres de la scène
+  ---
+  duration_ms: 57876.955757
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 57882.615952
+CD_CPU_PROFILE suite=tests/courrier-adieux.cjs user_s=66.11 system_s=2.49 wall_s=58.48 cpu_pct=117% max_rss_kb=2567304
+PASS tests/courrier-adieux.cjs (59 s)
+::endgroup::
+::group::tests/native-club-meetings.cjs
+Native club meetings VM: mandatory pure projection, authoritative completion, persisted continue, episode scheduling PASS.
+Native club meetings production worker: mandatory queue, restart pending/completed, authoritative press/medical, strict import, no repeat, real advancement and atomic rollback PASS.
+CD_CPU_PROFILE suite=tests/native-club-meetings.cjs user_s=297.65 system_s=24.54 wall_s=286.18 cpu_pct=112% max_rss_kb=3442212
+PASS tests/native-club-meetings.cjs (286 s)
+::endgroup::
+::group::tests/native-club-meetings-refus.cjs
+Refus des rendez-vous du club : presse, « Continuer » et direction nommés PASS.
+CD_CPU_PROFILE suite=tests/native-club-meetings-refus.cjs user_s=19.47 system_s=1.23 wall_s=16.89 cpu_pct=122% max_rss_kb=1294576
+PASS tests/native-club-meetings-refus.cjs (17 s)
+::endgroup::
+::group::tests/imprevus-carriere.cjs
+TAP version 13
+# Subtest: Carrière sans marqueur (parties déjà commencées) : aucun imprévu, aucun bloc ajouté
+ok 1 - Carrière sans marqueur (parties déjà commencées) : aucun imprévu, aucun bloc ajouté
+  ---
+  duration_ms: 76944.84585
+  type: 'test'
+  ...
+# Subtest: Imprévu « car » : l’avance s’arrête, la décision s’applique, le dossier se clôt
+ok 2 - Imprévu « car » : l’avance s’arrête, la décision s’applique, le dossier se clôt
+  ---
+  duration_ms: 74160.795663
+  type: 'test'
+  ...
+# Subtest: Imprévu « gel » : l’avance s’arrête, la décision s’applique, le dossier se clôt
+ok 3 - Imprévu « gel » : l’avance s’arrête, la décision s’applique, le dossier se clôt
+  ---
+  duration_ms: 139689.708981
+  type: 'test'
+  ...
+# Subtest: Imprévu « polemique » : l’avance s’arrête, la décision s’applique, le dossier se clôt
+ok 4 - Imprévu « polemique » : l’avance s’arrête, la décision s’applique, le dossier se clôt
+  ---
+  duration_ms: 179996.174084
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 470804.64648
+CD_CPU_PROFILE suite=tests/imprevus-carriere.cjs user_s=522.07 system_s=21.29 wall_s=471.40 cpu_pct=115% max_rss_kb=3344780
+PASS tests/imprevus-carriere.cjs (471 s)
+::endgroup::
+::group::tests/dilemmes-carriere.cjs
+TAP version 13
+# Subtest: Carrière sans marque (parties déjà commencées) : aucun dilemme, aucun bloc ajouté
+ok 1 - Carrière sans marque (parties déjà commencées) : aucun dilemme, aucun bloc ajouté
+  ---
+  duration_ms: 35317.553273
+  type: 'test'
+  ...
+# Subtest: Carrière marquée : un dilemme s’ouvre sur la situation, « Continuer » s’arrête, le choix agit et le courrier suit
+ok 2 - Carrière marquée : un dilemme s’ouvre sur la situation, « Continuer » s’arrête, le choix agit et le courrier suit
+  ---
+  duration_ms: 300959.251309
+  type: 'test'
+  ...
+# Subtest: Carrière marquée : le temps s’arrête une fois à l’ouverture, et le défaut s’applique sans réponse
+ok 3 - Carrière marquée : le temps s’arrête une fois à l’ouverture, et le défaut s’applique sans réponse
+  ---
+  duration_ms: 46808.5771
+  type: 'test'
+  ...
+# Subtest: Satisfaction et sauvegarde, au-dessus de 95 : la décision est acceptée
+ok 4 - Satisfaction et sauvegarde, au-dessus de 95 : la décision est acceptée
+  ---
+  duration_ms: 19081.930881
+  type: 'test'
+  ...
+# Subtest: Satisfaction et sauvegarde, sous 20 : la décision est acceptée
+ok 5 - Satisfaction et sauvegarde, sous 20 : la décision est acceptée
+  ---
+  duration_ms: 19932.476125
+  type: 'test'
+  ...
+# Subtest: Satisfaction et sauvegarde, passage au-dessus de 95 puis retour : la décision est acceptée
+ok 6 - Satisfaction et sauvegarde, passage au-dessus de 95 puis retour : la décision est acceptée
+  ---
+  duration_ms: 22767.081808
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 444876.97886
+CD_CPU_PROFILE suite=tests/dilemmes-carriere.cjs user_s=476.95 system_s=26.14 wall_s=445.50 cpu_pct=112% max_rss_kb=3505140
+PASS tests/dilemmes-carriere.cjs (446 s)
+::endgroup::
+::group::tests/club-directions.cjs
+PASS directions des clubs gérés : traits, stratégie émergente, évaluation bruitée, besoins, fenêtres déterministes, prêts, jokers, renvoi d’entraîneur
+CD_CPU_PROFILE suite=tests/club-directions.cjs user_s=0.16 system_s=0.02 wall_s=0.14 cpu_pct=125% max_rss_kb=69652
+PASS tests/club-directions.cjs (0 s)
+::endgroup::
+::group::tests/confiance-direction-matchs.cjs
+Confiance du conseil PASS : 3 défaites, 1 bilan de 60 à 45, 2 semaines stables
+CD_CPU_PROFILE suite=tests/confiance-direction-matchs.cjs user_s=23.14 system_s=0.81 wall_s=19.31 cpu_pct=124% max_rss_kb=820028
+PASS tests/confiance-direction-matchs.cjs (19 s)
+::endgroup::

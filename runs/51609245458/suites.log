@@ -1,0 +1,183 @@
+::group::tests/godot-point-de-crise.cjs
+POINT_CRISE 172 controles, 0 echec
+TAP version 13
+# Subtest: Point de crise : le courrier de Gabi se lit et se règle dans la Réception
+ok 1 - Point de crise : le courrier de Gabi se lit et se règle dans la Réception
+  ---
+  duration_ms: 123475.20224
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 123481.489762
+CD_CPU_PROFILE suite=tests/godot-point-de-crise.cjs user_s=136.68 system_s=9.71 wall_s=123.98 cpu_pct=118% max_rss_kb=2929712
+PASS tests/godot-point-de-crise.cjs (124 s)
+::endgroup::
+::group::tests/godot-courrier-adieux.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+COURRIER ADIEUX : 24 contrôles, 0 échec(s)
+TAP version 13
+# Subtest: Courrier d’adieux : la scène en un clic depuis la Réception, puis le Panthéon, à 1280 et 1920
+ok 1 - Courrier d’adieux : la scène en un clic depuis la Réception, puis le Panthéon, à 1280 et 1920
+  ---
+  duration_ms: 86854.738487
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 86859.656234
+CD_CPU_PROFILE suite=tests/godot-courrier-adieux.cjs user_s=97.67 system_s=5.43 wall_s=87.08 cpu_pct=118% max_rss_kb=2939676
+PASS tests/godot-courrier-adieux.cjs (87 s)
+::endgroup::
+::group::tests/godot-debuts-jeune.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+DEBUTS JEUNE : 122 contrôles, 0 échec(s)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+DEBUTS JEUNE : 17 contrôles, 0 échec(s)
+TAP version 13
+# Subtest: Débuts d’un jeune : fiche dans le courrier, onglet Parcours, à 1280 et 1920
+ok 1 - Débuts d’un jeune : fiche dans le courrier, onglet Parcours, à 1280 et 1920
+  ---
+  duration_ms: 51586.568228
+  type: 'test'
+  ...
+# Subtest: Débuts d’un jeune : au nouveau club, aucune fiche pour un jeune de l’ancien club
+ok 2 - Débuts d’un jeune : au nouveau club, aucune fiche pour un jeune de l’ancien club
+  ---
+  duration_ms: 51750.380747
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 103343.683637
+CD_CPU_PROFILE suite=tests/godot-debuts-jeune.cjs user_s=116.37 system_s=7.33 wall_s=103.61 cpu_pct=119% max_rss_kb=3158208
+PASS tests/godot-debuts-jeune.cjs (103 s)
+::endgroup::
+::group::tests/godot-courrier-club.cjs
+TAP version 13
+# Subtest: Courrier du club : réponse en un clic, écran concerné ouvert, arrêts informatifs sur l’écran utile
+ok 1 - Courrier du club : réponse en un clic, écran concerné ouvert, arrêts informatifs sur l’écran utile
+  ---
+  duration_ms: 69809.803464
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 69814.625347
+CD_CPU_PROFILE suite=tests/godot-courrier-club.cjs user_s=80.92 system_s=4.36 wall_s=69.84 cpu_pct=122% max_rss_kb=1976836
+PASS tests/godot-courrier-club.cjs (70 s)
+::endgroup::
+::group::tests/godot-lettre-avis-gabi.cjs
+LETTRE_GABI 47 controles, 0 echec
+TAP version 13
+# Subtest: Lettre de repos : l’avis de Gabi se voit sans défiler
+ok 1 - Lettre de repos : l’avis de Gabi se voit sans défiler
+  ---
+  duration_ms: 62488.934177
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 62493.571122
+CD_CPU_PROFILE suite=tests/godot-lettre-avis-gabi.cjs user_s=71.37 system_s=4.46 wall_s=62.99 cpu_pct=120% max_rss_kb=2488744
+PASS tests/godot-lettre-avis-gabi.cjs (63 s)
+::endgroup::
+::group::tests/godot-souvenir-an.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SOUVENIR AN : 69 contrôles, 0 échec(s)
+TAP version 13
+# Subtest: Courrier « Il y a un an » : lien vers l’Histoire et vers la fiche, à 1280 et 1920
+ok 1 - Courrier « Il y a un an » : lien vers l’Histoire et vers la fiche, à 1280 et 1920
+  ---
+  duration_ms: 53373.059286
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 53377.61489
+CD_CPU_PROFILE suite=tests/godot-souvenir-an.cjs user_s=58.03 system_s=3.82 wall_s=53.61 cpu_pct=115% max_rss_kb=2544160
+PASS tests/godot-souvenir-an.cjs (54 s)
+::endgroup::
+::group::tests/godot-courrier-depart-suivi.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+COURRIER DEPART SUIVI : 291 contrôles, 0 échec(s)
+TAP version 13
+# Subtest: Lettre de départ du suivi : Godot réel, une carte par joueur, sans bulle, à 1280 et 1920
+ok 1 - Lettre de départ du suivi : Godot réel, une carte par joueur, sans bulle, à 1280 et 1920
+  ---
+  duration_ms: 64915.014502
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 64919.803005
+CD_CPU_PROFILE suite=tests/godot-courrier-depart-suivi.cjs user_s=72.62 system_s=4.74 wall_s=65.17 cpu_pct=118% max_rss_kb=2741808
+PASS tests/godot-courrier-depart-suivi.cjs (65 s)
+::endgroup::
+::group::tests/godot-regle-courrier.cjs
+TAP version 13
+# Subtest: Règle du courrier : lire et trancher avant le lendemain
+ok 1 - Règle du courrier : lire et trancher avant le lendemain
+  ---
+  duration_ms: 40901.15287
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 40906.034111
+CD_CPU_PROFILE suite=tests/godot-regle-courrier.cjs user_s=47.81 system_s=2.58 wall_s=40.93 cpu_pct=123% max_rss_kb=1676528
+PASS tests/godot-regle-courrier.cjs (41 s)
+::endgroup::

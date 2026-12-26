@@ -1,0 +1,26 @@
+::group::tests/blocages-carriere.cjs
+TAP version 13
+# Subtest: Club géré au plafond salarial : la promotion d'urgence qui libère un pro complète la feuille, la semaine se joue
+ok 1 - Club géré au plafond salarial : la promotion d'urgence qui libère un pro complète la feuille, la semaine se joue
+  ---
+  duration_ms: 148895.566041
+  type: 'test'
+  ...
+# Subtest: Retrait JIFF de 12 points : « Nouvelle saison » est acceptée, le club ouvre à -12
+ok 2 - Retrait JIFF de 12 points : « Nouvelle saison » est acceptée, le club ouvre à -12
+  ---
+  duration_ms: 74879.525365
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 223782.731875
+CD_CPU_PROFILE suite=tests/blocages-carriere.cjs user_s=238.41 system_s=13.17 wall_s=224.37 cpu_pct=112% max_rss_kb=3143520
+PASS tests/blocages-carriere.cjs (224 s)
+::endgroup::

@@ -1,0 +1,2 @@
+tests/godot-dilemmes.cjs
+tests/godot-dilemme-fenetre.cjs

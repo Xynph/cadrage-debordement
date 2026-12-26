@@ -1,0 +1,60 @@
+::group::tests/godot-libelles-financiers.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+LIBELLES_FINANCIERS 16026 contrôles, 0 échec(s)
+SCRIPT ERROR: Invalid access to property or key 'market' on a base object of type 'Dictionary'.
+          at: remember (res://ui/management_state.gd:123)
+          GDScript backtrace (most recent call first):
+              [0] remember (res://ui/management_state.gd:123)
+              [1] receive (res://main_moteur.gd:99)
+              [2] _receive_model (res://main.gd:182)
+              [3] _accept (res://engine_bridge.gd:369)
+
+Preuves libellés financiers : /tmp/tmp.nRAXz0GQIj/suite.CcKjPI/cd-libelles-fin-ww8Kgx
+node:assert:883
+    throw err;
+    ^
+
+AssertionError [ERR_ASSERTION]: The input was expected to not match the regular expression /SCRIPT ERROR|Parse Error|ERROR:/. Input:
+
+'Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org\n' +
+  '\n' +
+  'LIBELLES_FINANCIERS 16026 contrôles, 0 échec(s)\n' +
+  "SCRIPT ERROR: Invalid access to property or key 'market' on a base object of type 'Dictionary'.\n" +
+  '          at: remember (res://ui/management_state.gd:123)\n' +
+  '          GDScript backtrace (most recent call first):\n' +
+  '              [0] remember (res://ui/management_state.gd:123)\n' +
+  '              [1] receive (res://main_moteur.gd:99)\n' +
+  '              [2] _receive_model (res://main.gd:182)\n' +
+  '              [3] _accept (res://engine_bridge.gd:369)\n'
+
+    at Object.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-libelles-financiers.cjs:22:80)
+    at Module._compile (node:internal/modules/cjs/loader:1781:14)
+    at Object..js (node:internal/modules/cjs/loader:1913:10)
+    at Module.load (node:internal/modules/cjs/loader:1505:32)
+    at Function._load (node:internal/modules/cjs/loader:1309:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:36:49 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 'Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org\n' +
+    '\n' +
+    'LIBELLES_FINANCIERS 16026 contrôles, 0 échec(s)\n' +
+    "SCRIPT ERROR: Invalid access to property or key 'market' on a base object of type 'Dictionary'.\n" +
+    '          at: remember (res://ui/management_state.gd:123)\n' +
+    '          GDScript backtrace (most recent call first):\n' +
+    '              [0] remember (res://ui/management_state.gd:123)\n' +
+    '              [1] receive (res://main_moteur.gd:99)\n' +
+    '              [2] _receive_model (res://main.gd:182)\n' +
+    '              [3] _accept (res://engine_bridge.gd:369)\n',
+  expected: /SCRIPT ERROR|Parse Error|ERROR:/,
+  operator: 'doesNotMatch',
+  diff: 'simple'
+}
+
+Node.js v22.23.5
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-libelles-financiers.cjs user_s=208.48 system_s=15.21 wall_s=208.09 cpu_pct=107% max_rss_kb=3455584
+::error file=tests/godot-libelles-financiers.cjs::Godot : ECHEC (1), durée 208 s, limite 900s
+::endgroup::

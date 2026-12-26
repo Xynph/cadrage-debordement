@@ -1,0 +1,276 @@
+::group::tests/godot-fenetre-rencontre.cjs
+FENETRE RENCONTRE : 160 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Fenêtre d’une rencontre : frise, statistiques, rien d’inventé, sans texte coupé à trois tailles
+ok 1 - Fenêtre d’une rencontre : frise, statistiques, rien d’inventé, sans texte coupé à trois tailles
+  ---
+  duration_ms: 7699.763005
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 7705.165783
+CD_CPU_PROFILE suite=tests/godot-fenetre-rencontre.cjs user_s=6.69 system_s=0.25 wall_s=7.73 cpu_pct=89% max_rss_kb=548184
+PASS tests/godot-fenetre-rencontre.cjs (8 s)
+::endgroup::
+::group::tests/godot-avant-match-bilan.cjs
+Destinations :
+MatchLastMatchOpen [bandeau] -> petite fenêtre Dernière rencontre
+BilanChoixAttaqueLien [fenêtre] -> Plan de jeu
+BilanChoixDefenseLien [fenêtre] -> Plan de jeu
+BilanChoixStaffLien [fenêtre] -> Plan de jeu
+BilanClubAdverse [fenêtre] -> Fiche club
+Réception : article du dernier match -> carte du compte rendu
+Frise : essais autour de la 40e sans recouvrir « MT »
+Frise chargée : sept essais d'un camp sans chevauchement
+Fenêtre 1280×720 à 11 et 16 essais : entière à l'écran
+Bandeau 1280×720, feuille incomplète : coup d'envoi à l'écran
+Contrôles : 1258
+TAP version 13
+# Subtest: Avant-match : pastille et petite fenêtre de la dernière rencontre
+ok 1 - Avant-match : pastille et petite fenêtre de la dernière rencontre
+  ---
+  duration_ms: 214443.878398
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 214449.274827
+CD_CPU_PROFILE suite=tests/godot-avant-match-bilan.cjs user_s=257.08 system_s=12.54 wall_s=214.47 cpu_pct=125% max_rss_kb=1912876
+PASS tests/godot-avant-match-bilan.cjs (215 s)
+::endgroup::
+::group::tests/godot-consignes-capitaine.cjs
+TAP version 13
+# Subtest: Capitaines et consignes de match gardées : Effectif, Composition, Préparation, fenêtre du match (carrière Monde)
+ok 1 - Capitaines et consignes de match gardées : Effectif, Composition, Préparation, fenêtre du match (carrière Monde)
+  ---
+  duration_ms: 50493.34218
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 50497.935837
+CD_CPU_PROFILE suite=tests/godot-consignes-capitaine.cjs user_s=61.26 system_s=3.81 wall_s=50.52 cpu_pct=128% max_rss_kb=1719944
+PASS tests/godot-consignes-capitaine.cjs (50 s)
+::endgroup::
+::group::tests/godot-presse-da.cjs
+REVUE DE PRESSE : 1164 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Revue de presse : onglet de Compétitions, article en petite fenêtre, signatures cliquables (carrière Monde)
+ok 1 - Revue de presse : onglet de Compétitions, article en petite fenêtre, signatures cliquables (carrière Monde)
+  ---
+  duration_ms: 25874.885555
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 25880.322237
+CD_CPU_PROFILE suite=tests/godot-presse-da.cjs user_s=28.09 system_s=1.42 wall_s=25.90 cpu_pct=113% max_rss_kb=1207676
+PASS tests/godot-presse-da.cjs (26 s)
+::endgroup::
+::group::tests/godot-apres-match.cjs
+TAP version 13
+# Subtest: Après-match : verdict, pourquoi, classement complet, liens et aucune fenêtre
+ok 1 - Après-match : verdict, pourquoi, classement complet, liens et aucune fenêtre
+  ---
+  duration_ms: 9376.73771
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 9382.251874
+CD_CPU_PROFILE suite=tests/godot-apres-match.cjs user_s=7.99 system_s=0.26 wall_s=9.40 cpu_pct=87% max_rss_kb=576360
+PASS tests/godot-apres-match.cjs (10 s)
+::endgroup::
+::group::tests/godot-apres-match-bilan.cjs
+APRES_MATCH_BILAN barres 7/7 · absentes du moteur : []
+Après-match bilan Godot · 317 contrôles réussis
+TAP version 13
+# Subtest: Après-match : bilan en chiffres, grand bandeau, vrais clics et trois tailles
+ok 1 - Après-match : bilan en chiffres, grand bandeau, vrais clics et trois tailles
+  ---
+  duration_ms: 174841.881299
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 174847.300489
+CD_CPU_PROFILE suite=tests/godot-apres-match-bilan.cjs user_s=211.40 system_s=10.75 wall_s=174.87 cpu_pct=127% max_rss_kb=1846600
+PASS tests/godot-apres-match-bilan.cjs (174 s)
+::endgroup::
+::group::tests/godot-match-stats-direct.cjs
+MATCH_STATS_DIRECT comparaisons=23 en_avance=5 redessins=6 pastilles=0 attributions=7 minute=36
+MATCH_STATS_DIRECT checks=195 failures=0
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+   at: get_voices (platform/linuxbsd/tts_linux.cpp:197)
+CD_CPU_PROFILE suite=tests/godot-match-stats-direct.cjs user_s=459.32 system_s=19.37 wall_s=231.95 cpu_pct=206% max_rss_kb=2830100
+PASS tests/godot-match-stats-direct.cjs (232 s)
+::endgroup::
+::group::tests/godot-suivi-touche.cjs
+TOUCHE MATCH {"graine":1,"date":"2026-09-06","camp":1,"score":[41,17],"clubs":["La Rochelle Océan XV","Toulouse Capitole XV"],"lancers":[[8,9,10],[5,8,10]]}
+TOUCHE ANCIENNE CARRIÈRE IMPORTÉE
+TOUCHE MATCH 5/8 phases 10.0 adversaire 9.0
+TOUCHE OK
+TAP version 13
+# Subtest: Débrief de la touche et atelier choisi dans une carrière Monde
+ok 1 - Débrief de la touche et atelier choisi dans une carrière Monde
+  ---
+  duration_ms: 156890.633242
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 156896.997191
+CD_CPU_PROFILE suite=tests/godot-suivi-touche.cjs user_s=182.84 system_s=10.37 wall_s=157.31 cpu_pct=122% max_rss_kb=2586036
+PASS tests/godot-suivi-touche.cjs (158 s)
+::endgroup::
+::group::tests/godot-engine.cjs
+{"passed":true,"checks":["bounded protocol","legacy career refused","world career determinism (twin worker)","snapshot RNG invariance","normalized scene parity","delegated match parity","atomic persistence/restart","import rollback","real disk write refusal","profile lock","pre-match resume on live import","closed commands"]}
+JSON-lines process: PASS
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+GODOT_TRANSPORT_PASS unterminated
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+GODOT_TRANSPORT_PASS fragments
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+GODOT_BRIDGE_PASS frames=4219
+CD_CPU_PROFILE suite=tests/godot-engine.cjs user_s=488.74 system_s=32.96 wall_s=423.81 cpu_pct=123% max_rss_kb=6125464
+PASS tests/godot-engine.cjs (423 s)
+::endgroup::
+::group::tests/godot-rivalites.cjs
+RIVALITES 157 controles, 0 echec(s)
+TAP version 13
+# Subtest: Rivalités : tableau des duels, dossier et états pauvres (carrière Monde)
+ok 1 - Rivalités : tableau des duels, dossier et états pauvres (carrière Monde)
+  ---
+  duration_ms: 186634.527455
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 186644.256004
+CD_CPU_PROFILE suite=tests/godot-rivalites.cjs user_s=207.43 system_s=11.98 wall_s=187.06 cpu_pct=117% max_rss_kb=3015844
+PASS tests/godot-rivalites.cjs (188 s)
+::endgroup::
+::group::tests/godot-match-texte-image.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_TEXTE_IMAGE 70 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-match-texte-image.cjs user_s=6.56 system_s=0.26 wall_s=6.88 cpu_pct=99% max_rss_kb=628908
+PASS tests/godot-match-texte-image.cjs (6 s)
+::endgroup::
+::group::tests/godot-match-gestes.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_GESTES_DIRECT {"attente_s":2.87,"ballon_haut_m":3.14,"lanceur":"lnr:2445","levee_m":1.05,"sauteur":"lnr:2498"}
+MATCH_GESTES_FORM {"cut":true,"planned_peak_m_s":1.50000125169754,"seconds_after_cut":1.0,"staged":30}
+MATCH_GESTES_PACE {"by_phase":{"approche":7.09,"essai_maul":7.5,"maul":7.5,"reprise":1.5,"touche":7.5},"cuts":[[1.37,"lineout"],[19.97,"kickoff"]],"fast_steps_off_screen":0,"per_player":{"lnr:1009":3.93,"lnr:11716":4.97,"lnr:12335":2.58,"lnr:13598":6.08,"lnr:1678":6.5,"lnr:1707":6.11,"lnr:1806":4.73,"lnr:1845":6.19,"lnr:1863":6.5,"lnr:1866":7.5,"lnr:1893":6.5,"lnr:1895":7.5,"lnr:1917":6.09,"lnr:1927":7.5,"lnr:2405":5.07,"lnr:2425":4.88,"lnr:2436":7.5,"lnr:2443":7.5,"lnr:2445":6.46,"lnr:2449":4.98,"lnr:2453":4.28,"lnr:2462":4.94,"lnr:2498":2.51,"lnr:25047":1.64,"lnr:440":7.5},"visible_peak_m_s":7.5}
+MATCH_GESTES_PRISE {"bras_dans_cuisses_m":0.016}
+MATCH_GESTES_MAUL_BUSTES {"bras_couples_images":5,"bras_pire_m":0.196,"couples_images":12,"pire_m":0.18}
+MATCH_GESTES_MAUL {"aplati_s":7.17,"attente_s":{"kickoff":1.0,"lineout":0.966666666666667,"setpiece-win":8.79999999999998,"touch":0.666666666666667,"try":8.73333333333331},"avance_m":2.66,"chemin_m":{"essai_maul":14.0576002545422,"maul":12.1882289876812},"moyenne_m_s":{"essai_maul":2.00822860779174,"maul":1.99999990594683},"pointe_m_s":{"essai_maul":2.5105856359005,"maul":2.50007450580597}}
+MATCH_GESTES_CAMERA {"aim_step_m":0.0134251187555492,"size_log_step":0.0,"tv_min_size":{"essai_maul":15.0,"maul":15.0,"touche":15.0},"yaw_step_rad":0.0}
+MATCH_GESTES_ACTION_TOUCHE_SIZE 10.5214567184448
+MATCH_GESTES_CHECKS 157 failures=0
+
+TAP version 13
+# Subtest: Gestes de match : la séquence rejouée est exactement celle que produit le moteur
+ok 1 - Gestes de match : la séquence rejouée est exactement celle que produit le moteur
+  ---
+  duration_ms: 15962.543057
+  type: 'test'
+  ...
+# Subtest: Gestes de match : touche portée, ballon porté et essai aplati suivent les faits du moteur
+ok 2 - Gestes de match : touche portée, ballon porté et essai aplati suivent les faits du moteur
+  ---
+  duration_ms: 15977.193612
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 31945.008584
+CD_CPU_PROFILE suite=tests/godot-match-gestes.cjs user_s=36.89 system_s=1.14 wall_s=32.30 cpu_pct=117% max_rss_kb=1275584
+PASS tests/godot-match-gestes.cjs (33 s)
+::endgroup::
+::group::tests/godot-match-annonces-synchro.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_SYNCHRO_PARCOURS minutes=41 essais_attendus=5 points_attendus=2 pauses=2 mi_temps=true arrets=1 duree=29
+MATCH_SYNCHRO 1025 controles, 0 echec
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_SYNCHRO_MI_TEMPS minutes=42 arret=true office=true duree=28
+MATCH_SYNCHRO 799 controles, 0 echec
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_SYNCHRO_MI_TEMPS minutes=42 arret=true office=true duree=29
+MATCH_SYNCHRO 800 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-match-annonces-synchro.cjs user_s=309.37 system_s=24.85 wall_s=264.98 cpu_pct=126% max_rss_kb=2813512
+PASS tests/godot-match-annonces-synchro.cjs (265 s)
+::endgroup::
+::group::tests/godot-match-2d-seul.cjs
+MATCH_2D minute 51, score [7.0, 13.0]
+MATCH_2D fin : 74 contrôles, 0 échec(s)
+ERROR: Parameter "synth" is null.
+CD_CPU_PROFILE suite=tests/godot-match-2d-seul.cjs user_s=484.32 system_s=19.81 wall_s=217.26 cpu_pct=232% max_rss_kb=2869204
+PASS tests/godot-match-2d-seul.cjs (217 s)
+::endgroup::

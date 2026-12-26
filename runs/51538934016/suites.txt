@@ -1,0 +1,17 @@
+tests/godot-calendrier-deux-vues.cjs
+tests/godot-club-devenus.cjs
+tests/godot-colonnes-vue.cjs
+tests/godot-creation-da.cjs
+tests/godot-feuille-continuer.cjs
+tests/godot-feuille-fm.cjs
+tests/godot-fiche-club.cjs
+tests/godot-fiches-limites.cjs
+tests/godot-marche-besoins.cjs
+tests/godot-nuit10-gestion.cjs
+tests/godot-phases.cjs
+tests/godot-presse-da.cjs
+tests/godot-recherche.cjs
+tests/godot-recherches-gardees-listes.cjs
+tests/godot-recruitment-comparison.cjs
+tests/godot-succes-page.cjs
+tests/godot-textes-coupes-lot2.cjs

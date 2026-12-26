@@ -1,0 +1,419 @@
+CD_PREPARATION groupe=direct wall_s=86
+Carrières partagées du lot : 86 s
+::group::tests/godot-coherence-recette.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+COHÉRENCE RECETTE : 44 contrôles, 0 échec
+TAP version 13
+# Subtest: Carrière de club : classement, salaires, jeunes, disponibles, semaine, confiance, fenêtre internationale et notes du XV dits pareil partout
+ok 1 - Carrière de club : classement, salaires, jeunes, disponibles, semaine, confiance, fenêtre internationale et notes du XV dits pareil partout
+  ---
+  duration_ms: 141219.707782
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 141229.207659
+CD_CPU_PROFILE suite=tests/godot-coherence-recette.cjs user_s=159.04 system_s=10.11 wall_s=141.61 cpu_pct=119% max_rss_kb=2950412
+PASS tests/godot-coherence-recette.cjs (141 s)
+::endgroup::
+::group::tests/godot-ligne-retour-decision.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Ligne de retour : 127 contrôles, 8 échecs
+FAIL: 1280x720 Bureau (reçu long) : ligne « Conférence tenue » (Sauvegarde automatique · chaque semaine · dernière le 05/09)
+FAIL: 1280x720 Effectif (reçu long) : ligne « Conférence tenue » (Sauvegarde automatique · chaque semaine · dernière le 05/09)
+FAIL: 1280x720 Calendrier (reçu long) : ligne « Conférence tenue » (Sauvegarde automatique · chaque semaine · dernière le 05/09)
+FAIL: 1280x720 Réception (reçu long) : ligne « Conférence tenue » (Sauvegarde automatique · chaque semaine · dernière le 05/09)
+FAIL: 1920x1080 Bureau (reçu long) : ligne « Conférence tenue » (Sauvegarde automatique · chaque semaine · dernière le 05/09)
+FAIL: 1920x1080 Effectif (reçu long) : ligne « Conférence tenue » (Sauvegarde automatique · chaque semaine · dernière le 05/09)
+FAIL: 1920x1080 Calendrier (reçu long) : ligne « Conférence tenue » (Sauvegarde automatique · chaque semaine · dernière le 05/09)
+FAIL: 1920x1080 Réception (reçu long) : ligne « Conférence tenue » (Sauvegarde automatique · chaque semaine · dernière le 05/09)
+Preuves ligne de retour : /tmp/tmp.wVWPwo3I7E/suite.YF7cgv/cd-ligne-retour-SCPsWO
+TAP version 13
+# Subtest: Ligne de retour d’action (« Conférence tenue ») sur une ligne à 1920×1080 et 1280×720, tous écrans du pied de page
+not ok 1 - Ligne de retour d’action (« Conférence tenue ») sur une ligne à 1920×1080 et 1280×720, tous écrans du pied de page
+  ---
+  duration_ms: 114615.197953
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-ligne-retour-decision.cjs:6:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    Ligne de retour : 127 contrôles, 8 échecs
+    FAIL: 1280x720 Bureau (reçu long) : ligne « Conférence tenue » (Sauvegarde automatique · chaque semaine · dernière le 05/09)
+    FAIL: 1280x720 Effectif (reçu long) : ligne « Conférence tenue » (Sauvegarde automatique · chaque semaine · dernière le 05/09)
+    FAIL: 1280x720 Calendrier (reçu long) : ligne « Conférence tenue » (Sauvegarde automatique · chaque semaine · dernière le 05/09)
+    FAIL: 1280x720 Réception (reçu long) : ligne « Conférence tenue » (Sauvegarde automatique · chaque semaine · dernière le 05/09)
+    FAIL: 1920x1080 Bureau (reçu long) : ligne « Conférence tenue » (Sauvegarde automatique · chaque semaine · dernière le 05/09)
+    FAIL: 1920x1080 Effectif (reçu long) : ligne « Conférence tenue » (Sauvegarde automatique · chaque semaine · dernière le 05/09)
+    FAIL: 1920x1080 Calendrier (reçu long) : ligne « Conférence tenue » (Sauvegarde automatique · chaque semaine · dernière le 05/09)
+    FAIL: 1920x1080 Réception (reçu long) : ligne « Conférence tenue » (Sauvegarde automatique · chaque semaine · dernière le 05/09)
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-ligne-retour-decision.cjs:27:44)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 114620.831565
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-ligne-retour-decision.cjs user_s=295.67 system_s=5.39 wall_s=114.64 cpu_pct=262% max_rss_kb=1835664
+::error file=tests/godot-ligne-retour-decision.cjs::Godot : ECHEC (1), durée 115 s, limite 900s
+::endgroup::
+::group::tests/godot-amicaux-choix.cjs
+CHOIX DES AMICAUX : 2061 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Choisir ses adversaires amicaux dans La reprise (carrière Monde)
+ok 1 - Choisir ses adversaires amicaux dans La reprise (carrière Monde)
+  ---
+  duration_ms: 98040.485604
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 98044.986148
+CD_CPU_PROFILE suite=tests/godot-amicaux-choix.cjs user_s=110.38 system_s=7.74 wall_s=98.07 cpu_pct=120% max_rss_kb=1985928
+PASS tests/godot-amicaux-choix.cjs (98 s)
+::endgroup::
+::group::tests/godot-regle-courrier.cjs
+TAP version 13
+# Subtest: Règle du courrier : lire et trancher avant le lendemain
+ok 1 - Règle du courrier : lire et trancher avant le lendemain
+  ---
+  duration_ms: 41532.674079
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 41538.033466
+CD_CPU_PROFILE suite=tests/godot-regle-courrier.cjs user_s=50.40 system_s=1.97 wall_s=41.56 cpu_pct=126% max_rss_kb=1780904
+PASS tests/godot-regle-courrier.cjs (42 s)
+::endgroup::
+::group::tests/godot-creation-da.cjs
+TAP version 13
+# Subtest: Création DA : grille de cartes, panneau du club, aucune petite fenêtre
+ok 1 - Création DA : grille de cartes, panneau du club, aucune petite fenêtre
+  ---
+  duration_ms: 64065.407147
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 64070.958172
+CD_CPU_PROFILE suite=tests/godot-creation-da.cjs user_s=45.26 system_s=1.69 wall_s=64.10 cpu_pct=73% max_rss_kb=1448076
+PASS tests/godot-creation-da.cjs (64 s)
+::endgroup::
+::group::tests/godot-club-identite.cjs
+TAP version 13
+# Subtest: Ton club · Identité : mise en page, saisie, club remplacé et champ clubCree
+ok 1 - Ton club · Identité : mise en page, saisie, club remplacé et champ clubCree
+  ---
+  duration_ms: 73761.852577
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 73766.507837
+CD_CPU_PROFILE suite=tests/godot-club-identite.cjs user_s=62.25 system_s=2.37 wall_s=73.79 cpu_pct=87% max_rss_kb=1295296
+PASS tests/godot-club-identite.cjs (74 s)
+::endgroup::
+::group::tests/godot-projet-sportif.cjs
+Projet sportif (Godot) : {"controles":457,"failures":[]}
+Captures : /tmp/tmp.wVWPwo3I7E/suite.CNmrhr/rl27-projet-captures-ycYNFs
+TAP version 13
+# Subtest: Projet sportif : feuille de route sans défilement et décisions en un clic dans le vrai jeu
+ok 1 - Projet sportif : feuille de route sans défilement et décisions en un clic dans le vrai jeu
+  ---
+  duration_ms: 41863.937183
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 41868.546754
+CD_CPU_PROFILE suite=tests/godot-projet-sportif.cjs user_s=44.50 system_s=2.72 wall_s=42.24 cpu_pct=111% max_rss_kb=2104992
+PASS tests/godot-projet-sportif.cjs (42 s)
+::endgroup::
+::group::tests/godot-vestiaire-carnet.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+VESTIAIRE_CARNET checks=1736 failures=3
+FAIL: Texte entier rempli (1280, 720) : « semaine 11 » (52 > 42)
+FAIL: Texte entier rempli (1280, 720) : « semaine 10 » (52 > 42)
+FAIL: Texte entier rempli (1280, 720) : « semaine 10 » (53 > 42)
+
+node:assert:150
+  throw new AssertionError(obj);
+  ^
+
+AssertionError [ERR_ASSERTION]: Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+VESTIAIRE_CARNET checks=1736 failures=3
+FAIL: Texte entier rempli (1280, 720) : « semaine 11 » (52 > 42)
+FAIL: Texte entier rempli (1280, 720) : « semaine 10 » (52 > 42)
+FAIL: Texte entier rempli (1280, 720) : « semaine 10 » (53 > 42)
+
+
+1 !== 0
+
+    at Object.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-vestiaire-carnet.cjs:9:43)
+    at Module._compile (node:internal/modules/cjs/loader:1781:14)
+    at Object..js (node:internal/modules/cjs/loader:1913:10)
+    at Module.load (node:internal/modules/cjs/loader:1505:32)
+    at Function._load (node:internal/modules/cjs/loader:1309:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:36:49 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 1,
+  expected: 0,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v22.23.5
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-vestiaire-carnet.cjs user_s=0.75 system_s=0.04 wall_s=1.01 cpu_pct=79% max_rss_kb=167004
+::error file=tests/godot-vestiaire-carnet.cjs::Godot : ECHEC (1), durée 1 s, limite 900s
+::endgroup::
+::group::tests/godot-formation-da.cjs
+TAP version 13
+# Subtest: Formation DA : tableau pleine largeur, décision en place, sous-pages, aucune petite fenêtre
+ok 1 - Formation DA : tableau pleine largeur, décision en place, sous-pages, aucune petite fenêtre
+  ---
+  duration_ms: 42466.561648
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 42472.101128
+CD_CPU_PROFILE suite=tests/godot-formation-da.cjs user_s=48.14 system_s=1.71 wall_s=42.49 cpu_pct=117% max_rss_kb=1788388
+PASS tests/godot-formation-da.cjs (42 s)
+::endgroup::
+::group::tests/godot-conseil-adjoint.cjs
+CONSEIL_ADJOINT 3′ : 2D true, bulles 0, avis []
+CONSEIL_ADJOINT 5′ : 2D true, bulles 0, avis []
+CONSEIL_ADJOINT 10′ : 2D true, bulles 1, avis ["plan"]
+CONSEIL_ADJOINT 15′ : 2D true, bulles 1, avis ["plan"]
+CONSEIL_ADJOINT 20′ : 2D true, bulles 1, avis ["plan"]
+CONSEIL_ADJOINT 25′ : 2D true, bulles 0, avis []
+CONSEIL_ADJOINT 30′ : 2D true, bulles 0, avis ["plan"]
+CONSEIL_ADJOINT 35′ : 2D true, bulles 0, avis []
+CONSEIL_ADJOINT 40′ : 2D true, bulles 0, avis []
+CONSEIL_ADJOINT 45′ : 2D true, bulles 0, avis []
+CONSEIL_ADJOINT 46′ : pause sur un avis ["plan"]
+CONSEIL_ADJOINT minute 46 atteinte en 33 s, 375 relevés
+CONSEIL_ADJOINT 22 controles, 0 echec
+ERROR: Parameter "synth" is null.
+CD_CPU_PROFILE suite=tests/godot-conseil-adjoint.cjs user_s=278.86 system_s=9.57 wall_s=100.31 cpu_pct=287% max_rss_kb=1887580
+PASS tests/godot-conseil-adjoint.cjs (101 s)
+::endgroup::
+::group::tests/godot-planche-direct-tableau.cjs
+PLANCHE_DIRECT_TABLEAU minute 52 atteinte en 39 s
+PLANCHE_DIRECT_TABLEAU (2560, 1440) : classement 14 lignes, multiplex 6 matchs
+PLANCHE_DIRECT_TABLEAU (1920, 1080) : classement 14 lignes, multiplex 6 matchs
+PLANCHE_DIRECT_TABLEAU moral : 23 joueurs, 23 ont bougé depuis le coup d'envoi, mots ["Concentré", "Concentré", "Concentré", "Concentré", "Concentré", "Concentré"]
+PLANCHE_DIRECT_TABLEAU 39 controles, 0 echec
+CD_CPU_PROFILE suite=tests/godot-planche-direct-tableau.cjs user_s=412.69 system_s=14.13 wall_s=139.98 cpu_pct=304% max_rss_kb=1908564
+PASS tests/godot-planche-direct-tableau.cjs (140 s)
+::endgroup::
+::group::tests/godot-plancher-tous-ecrans-720.cjs
+PLANCHER-TOUS-DEFAUT [plus-prepa-reprise] : se touchent « ≈ −6 k€ » et « Fatigue moyenne » ⟦se touchent | AmicalFatigue_#_# | AmicalRecette_#_#⟧
+PLANCHER-TOUS-MESURES 720 {"calendrier-mois":{"nombre points de suspension | Pastille_match/Label[1]":2,"points de suspension | Pastille_match/Label[1]":31},"club-history":{"se touchent | ClubHistoryStep_#-#_#/Label[3] | StepRank":1},"compo-finisseurs":{"nombre points de suspension | FinisseursLigne#_#/Label[1]":8,"nombre points de suspension | FinisseursTerrain#/Panel/Label[2]":2,"points de suspension | FinisseursLigne#_#/Label[1]":16,"points de suspension | FinisseursTerrain#/Panel/Label[2]":10},"fiche-club":{"nombre points de suspension | ClubSheetPalmaresDetail":1,"points de suspension | ClubSheetPalmaresDetail":401},"formation":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-0":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-1":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-2":{"nombre points de suspension | AcademyPathwayPane/Panel/Label[3]":5,"points de suspension | AcademyPathwayPane/Panel/Label[3]":38,"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-3":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-pros":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-tous":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"noms-longs-effectif-condition":{"se touchent | Code | RosterEnVente":5},"noms-longs-effectif-developpement":{"se touchent | Code | RosterEnVente":5},"noms-longs-effectif-ensemble":{"se touchent | Code | RosterEnVente":5},"plus-comparateur":{"champ ou menu coupé | ComparateurJoueur#":135},"plus-comparateur-axe":{"champ ou menu coupé | ComparateurJoueur#":135},"plus-prepa-reprise":{"se touchent | AmicalFatigue_#_# | AmicalRecette_#_#":13},"recrutement-base-releve":{"nombre points de suspension | MarketObservationPastille/Label[1]":1,"points de suspension | MarketObservationPastille/Label[1]":38},"reglages":{"champ ou menu coupé | PreferencesAutosave_mois":2,"champ ou menu coupé | PreferencesAutosave_semaine":19}}
+PLANCHER-TOUS : 152 vues à 1280 × 720, 0 textes sous 12 px réels, 1 défauts de mise en page nouveaux
+PLANCHER-TOUS : 613 contrôles ; 1 échec(s)
+ERROR: 9 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+FAIL: [plus-prepa-reprise] : aucun défaut de mise en page nouveau (1) ["se touchent « ≈ −6 k€ » et « Fatigue moyenne » ⟦se touchent | AmicalFatigue_#_# | AmicalRecette_#_#⟧"]
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+TAP version 13
+# Subtest: Plancher de 12 px réels et mise en page, tous les onglets, 720p
+not ok 1 - Plancher de 12 px réels et mise en page, tous les onglets, 720p
+  ---
+  duration_ms: 114303.365168
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-plancher-tous-ecrans-720.cjs:10:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    dy(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:96)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:96)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:96)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:96)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:96)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:101)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:96)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:101)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:96)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:101)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:96)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:101)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    FAIL: [plus-prepa-reprise] : aucun défaut de mise en page nouveau (1) ["se touchent « ≈ −6 k€ » et « Fatigue moyenne » ⟦se touchent | AmicalFatigue_#_# | AmicalRecette_#_#⟧"]
+    WARNING: 12 RIDs of type "CanvasItem" were leaked.
+       at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+    WARNING: 131 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+       at: cleanup (core/object/object.cpp:2536)
+    ERROR: 2 resources still in use at exit (run with --verbose for details).
+       at: clear (core/io/resource.cpp:822)
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-plancher-tous-ecrans-720.cjs:23:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 114308.144476
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-plancher-tous-ecrans-720.cjs user_s=99.79 system_s=2.05 wall_s=114.33 cpu_pct=89% max_rss_kb=1234772
+::error file=tests/godot-plancher-tous-ecrans-720.cjs::Godot : ECHEC (1), durée 114 s, limite 900s
+::endgroup::

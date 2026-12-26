@@ -1,0 +1,3 @@
+tests/godot-continuer.cjs
+tests/godot-nego-donnant.cjs
+tests/godot-entre-clubs-accord.cjs

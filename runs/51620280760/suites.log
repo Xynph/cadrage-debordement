@@ -1,0 +1,129 @@
+::group::tests/godot-selection-direct.cjs
+Parcours : moi · JPN · 2026-09-12
+SELECTION EN DIRECT (moi) : 651 contrôles ; 0 échec(s)
+Parcours : staff · JPN · 2026-09-12
+SELECTION EN DIRECT (staff) : 376 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Match de la sélection joué avec les écrans du club : feuille, avant-match, direct, après-match, Réception ; le staff s’en charge
+ok 1 - Match de la sélection joué avec les écrans du club : feuille, avant-match, direct, après-match, Réception ; le staff s’en charge
+  ---
+  duration_ms: 226279.351404
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 226295.988576
+CD_CPU_PROFILE suite=tests/godot-selection-direct.cjs user_s=241.81 system_s=17.75 wall_s=227.26 cpu_pct=114% max_rss_kb=2711448
+PASS tests/godot-selection-direct.cjs (227 s)
+::endgroup::
+::group::tests/godot-courrier-defis.cjs
+COURRIER_DEFIS 132 controles, 0 echec(s)
+TAP version 13
+# Subtest: Lettres du président (défis du conseil) : rien de coupé aux trois tailles (carrière Monde)
+ok 1 - Lettres du président (défis du conseil) : rien de coupé aux trois tailles (carrière Monde)
+  ---
+  duration_ms: 44737.776135
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 44743.502808
+CD_CPU_PROFILE suite=tests/godot-courrier-defis.cjs user_s=49.12 system_s=2.66 wall_s=44.77 cpu_pct=115% max_rss_kb=1532360
+PASS tests/godot-courrier-defis.cjs (45 s)
+::endgroup::
+::group::tests/godot-regle-courrier.cjs
+TAP version 13
+# Subtest: Règle du courrier : lire et trancher avant le lendemain
+ok 1 - Règle du courrier : lire et trancher avant le lendemain
+  ---
+  duration_ms: 51061.150335
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 51067.261481
+CD_CPU_PROFILE suite=tests/godot-regle-courrier.cjs user_s=59.11 system_s=3.05 wall_s=51.09 cpu_pct=121% max_rss_kb=1690908
+PASS tests/godot-regle-courrier.cjs (51 s)
+::endgroup::
+::group::tests/godot-rythme-avancee.cjs
+TAP version 13
+# Subtest: Rythme d’avancée : préférence, avance, courrier et trois écrans de Réglages
+ok 1 - Rythme d’avancée : préférence, avance, courrier et trois écrans de Réglages
+  ---
+  duration_ms: 43423.885665
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 43429.818827
+CD_CPU_PROFILE suite=tests/godot-rythme-avancee.cjs user_s=50.09 system_s=2.82 wall_s=43.46 cpu_pct=121% max_rss_kb=1536320
+PASS tests/godot-rythme-avancee.cjs (43 s)
+::endgroup::
+::group::tests/godot-agenda-calendrier.cjs
+AGENDA CALENDRIER : 88 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Agenda du calendrier : lignes du club, routage, petite fenêtre du match et Échap (carrière Monde)
+ok 1 - Agenda du calendrier : lignes du club, routage, petite fenêtre du match et Échap (carrière Monde)
+  ---
+  duration_ms: 55224.383825
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 55230.078642
+CD_CPU_PROFILE suite=tests/godot-agenda-calendrier.cjs user_s=59.80 system_s=4.03 wall_s=55.25 cpu_pct=115% max_rss_kb=1864404
+PASS tests/godot-agenda-calendrier.cjs (55 s)
+::endgroup::
+::group::tests/godot-carriere-mobilite.cjs
+Mobilité (Godot) : {"controles":645,"failures":[],"mesures":{"1280x720":{"cible":24.4,"ecussons":15,"etiquettes":15,"lignes":113,"texte":12.7},"1920x1080":{"cible":24.8,"ecussons":15,"etiquettes":15,"lignes":113,"texte":12.7},"2560x1440":{"cible":33.1,"ecussons":15,"etiquettes":15,"lignes":113,"texte":12.7}}}
+Captures : /tmp/tmp.7UHNrUiNgr/suite.HG9gwR/rl27-mobilite-captures-RT7HIN
+TAP version 13
+# Subtest: Carrière › Mobilité : carte du monde déplaçable et postes ouverts
+ok 1 - Carrière › Mobilité : carte du monde déplaçable et postes ouverts
+  ---
+  duration_ms: 229819.897964
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 229827.643237
+CD_CPU_PROFILE suite=tests/godot-carriere-mobilite.cjs user_s=231.23 system_s=18.14 wall_s=230.38 cpu_pct=108% max_rss_kb=2905272
+PASS tests/godot-carriere-mobilite.cjs (231 s)
+::endgroup::
+::group::tests/godot-continuer.cjs

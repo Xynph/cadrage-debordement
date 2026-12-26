@@ -1,0 +1,30 @@
+PLANCHE_DIRECT_2D (1280, 720) : classement 14 lignes, multiplex 6 matchs
+PLANCHE_DIRECT_2D (1920, 1080) : classement 14 lignes, multiplex 6 matchs
+PLANCHE_DIRECT_2D (2560, 1440) : classement 14 lignes, multiplex 6 matchs
+PLANCHE_DIRECT_2D 35 controles, 2 echec
+  - (1280, 720) : colonne de droite entière (["MatchBetweenLiveDay0 : le sigle « BER » déborde de son écusson", "MatchBetweenLiveDay0 : le sigle « PDX » déborde de son écusson", "MatchBetweenLiveDay0 : le sigle « LCX » déborde de son écusson", "MatchBetweenLiveDay0 : le sigle « PBX » déborde de son écusson", "MatchBetweenLiveDay0 : le sigle « BNR » déborde de son écusson", "MatchBetweenLiveDay0 : le sigle « CTR » déborde de son écusson"])
+  - (1920, 1080) : colonne de droite entière (["MatchBetweenLiveDay0 : le sigle « VMX » déborde de son écusson", "MatchBetweenLiveDay0 : le sigle « MGX » déborde de son écusson", "MatchBetweenLiveDay1 : le sigle « VMX » déborde de son écusson", "MatchBetweenLiveDay1 : le sigle « MGX » déborde de son écusson"])
+ECHEC : (1280, 720) : colonne de droite entière (["MatchBetweenLiveDay0 : le sigle « BER » déborde de son écusson", "MatchBetweenLiveDay0 : le sigle « PDX » déborde de son écusson", "MatchBetweenLiveDay0 : le sigle « LCX » déborde de son écusson", "MatchBetweenLiveDay0 : le sigle « PBX » déborde de son écusson", "MatchBetweenLiveDay0 : le sigle « BNR » déborde de son écusson", "MatchBetweenLiveDay0 : le sigle « CTR » déborde de son écusson"])
+ECHEC : (1920, 1080) : colonne de droite entière (["MatchBetweenLiveDay0 : le sigle « VMX » déborde de son écusson", "MatchBetweenLiveDay0 : le sigle « MGX » déborde de son écusson", "MatchBetweenLiveDay1 : le sigle « VMX » déborde de son écusson", "MatchBetweenLiveDay1 : le sigle « MGX » déborde de son écusson"])
+ECHEC godot-planche-direct-2d : code 1 ; fin du journal Godot :
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 20.1.2, 256 bits)
+PLANCHE_DIRECT_2D (1280, 720) : classement 14 lignes, multiplex 6 matchs
+PLANCHE_DIRECT_2D (1920, 1080) : classement 14 lignes, multiplex 6 matchs
+PLANCHE_DIRECT_2D (2560, 1440) : classement 14 lignes, multiplex 6 matchs
+PLANCHE_DIRECT_2D 35 controles, 2 echec
+  - (1280, 720) : colonne de droite entière (["MatchBetweenLiveDay0 : le sigle « BER » déborde de son écusson", "MatchBetweenLiveDay0 : le sigle « PDX » déborde de son écusson", "MatchBetweenLiveDay0 : le sigle « LCX » déborde de son écusson", "MatchBetweenLiveDay0 : le sigle « PBX » déborde de son écusson", "MatchBetweenLiveDay0 : le sigle « BNR » déborde de son écusson", "MatchBetweenLiveDay0 : le sigle « CTR » déborde de son écusson"])
+  - (1920, 1080) : colonne de droite entière (["MatchBetweenLiveDay0 : le sigle « VMX » déborde de son écusson", "MatchBetweenLiveDay0 : le sigle « MGX » déborde de son écusson", "MatchBetweenLiveDay1 : le sigle « VMX » déborde de son écusson", "MatchBetweenLiveDay1 : le sigle « MGX » déborde de son écusson"])
+libspeechd.so.2: cannot open shared object file: No such file or directory
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+ERROR: Parameter "synth" is null.
+   at: get_voices (platform/linuxbsd/tts_linux.cpp:197)
+   GDScript backtrace (most recent call first):
+       [0] setup (res://guide/guide_speech.gd:135)
+       [1] setup (res://guide/coach_guide.gd:76)
+       [2] ready (res://main_demarrage.gd:90)
+       [3] _ready (res://main.gd:158)
+       [4] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-planche-direct-2d.gd:93)
+ECHEC : (1280, 720) : colonne de droite entière (["MatchBetweenLiveDay0 : le sigle « BER » déborde de son écusson", "MatchBetweenLiveDay0 : le sigle « PDX » déborde de son écusson", "MatchBetweenLiveDay0 : le sigle « LCX » déborde de son écusson", "MatchBetweenLiveDay0 : le sigle « PBX » déborde de son écusson", "MatchBetweenLiveDay0 : le sigle « BNR » déborde de son écusson", "MatchBetweenLiveDay0 : le sigle « CTR » déborde de son écusson"])
+ECHEC : (1920, 1080) : colonne de droite entière (["MatchBetweenLiveDay0 : le sigle « VMX » déborde de son écusson", "MatchBetweenLiveDay0 : le sigle « MGX » déborde de son écusson", "MatchBetweenLiveDay1 : le sigle « VMX » déborde de son écusson", "MatchBetweenLiveDay1 : le sigle « MGX » déborde de son écusson"])

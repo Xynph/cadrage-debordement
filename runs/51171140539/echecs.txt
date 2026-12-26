@@ -1,0 +1,13 @@
+== suites (1) (code 1)
+ERROR: 9 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+FAIL: [recrutement-plan] : aucun défaut de mise en page nouveau (1) ["« 10 » collé à la pastille PlanNotePoste_10 ⟦texte collé à une pastille | CarnetMarket/Panel/Label[0] | PlanNotePoste_#⟧"]
+FAIL: [plus-effectif-colonnes] : aucun défaut de mise en page nouveau (2) ["« Ailiers · Arrière » collé à la pastille ColonnesFenetreFermer ⟦texte collé à une pastille | ColonnesFenetreFermer | PostePastille_triangle/Label[0]⟧", "« Ailiers · Arrière » sur la pastille ColonnesTuile_info ⟦texte sur une pastille | ColonnesTuile_info | PostePastille_triangle/Label[0]⟧"]
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+not ok 1 - Plancher de 12 px réels et mise en page, tous les onglets, 720p
+    FAIL: [recrutement-plan] : aucun défaut de mise en page nouveau (1) ["« 10 » collé à la pastille PlanNotePoste_10 ⟦texte collé à une pastille | CarnetMarket/Panel/Label[0] | PlanNotePoste_#⟧"]
+    FAIL: [plus-effectif-colonnes] : aucun défaut de mise en page nouveau (2) ["« Ailiers · Arrière » collé à la pastille ColonnesFenetreFermer ⟦texte collé à une pastille | ColonnesFenetreFermer | PostePastille_triangle/Label[0]⟧", "« Ailiers · Arrière » sur la pastille ColonnesTuile_info ⟦texte sur une pastille | ColonnesTuile_info | PostePastille_triangle/Label[0]⟧"]
+    ERROR: 2 resources still in use at exit (run with --verbose for details).
+  name: 'AssertionError'
+::error file=tests/godot-plancher-tous-ecrans-720.cjs::Godot : ECHEC (1), durée 148 s, limite 900s

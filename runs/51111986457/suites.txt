@@ -1,0 +1,4 @@
+tests/selections-groupe.cjs
+tests/journal-marques.cjs
+tests/godot-selections-groupe.cjs
+tests/godot-feuille-selection.cjs

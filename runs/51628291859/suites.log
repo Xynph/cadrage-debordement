@@ -1,0 +1,317 @@
+::group::tests/godot-career-slots.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+career-slots godot : 95 contrôles, 0 échecs
+TAP version 13
+# Subtest: Mes carrières : deux carrières Monde, bascule et suppression confirmée dans la vraie application
+ok 1 - Mes carrières : deux carrières Monde, bascule et suppression confirmée dans la vraie application
+  ---
+  duration_ms: 69529.991077
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 69535.367989
+CD_CPU_PROFILE suite=tests/godot-career-slots.cjs user_s=70.80 system_s=4.89 wall_s=69.56 cpu_pct=108% max_rss_kb=2137824
+PASS tests/godot-career-slots.cjs (70 s)
+::endgroup::
+::group::tests/godot-accueil-da.cjs
+TAP version 13
+# Subtest: Accueil DA : première fois, reprise, sous-pages sans fenêtre, un seul or
+ok 1 - Accueil DA : première fois, reprise, sous-pages sans fenêtre, un seul or
+  ---
+  duration_ms: 40788.226087
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 40792.934008
+CD_CPU_PROFILE suite=tests/godot-accueil-da.cjs user_s=43.18 system_s=1.70 wall_s=40.81 cpu_pct=109% max_rss_kb=1537496
+PASS tests/godot-accueil-da.cjs (41 s)
+::endgroup::
+::group::tests/godot-menu-pause.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+menu pause godot : 326 contrôles, 0 échecs
+TAP version 13
+# Subtest: Menu pause : carte de la carrière, clavier gardé, aucune sortie nouvelle en match
+ok 1 - Menu pause : carte de la carrière, clavier gardé, aucune sortie nouvelle en match
+  ---
+  duration_ms: 33054.5651
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 33059.792698
+CD_CPU_PROFILE suite=tests/godot-menu-pause.cjs user_s=32.18 system_s=1.68 wall_s=33.08 cpu_pct=102% max_rss_kb=1210648
+PASS tests/godot-menu-pause.cjs (33 s)
+::endgroup::
+::group::tests/godot-sauvegarde-precedente.cjs
+exit=0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+LIEN Reprendre la sauvegarde du 24/12 à 16 h 54
+CLUB Alder Fen XV
+RESTE true false
+ROUTE Réception
+{"checks":16,"error_messages":[],"failures":[],"passed":true}
+TAP version 13
+# Subtest: Godot : sauvegarde abîmée, la précédente est proposée à l’accueil puis reprise
+ok 1 - Godot : sauvegarde abîmée, la précédente est proposée à l’accueil puis reprise
+  ---
+  duration_ms: 28935.744366
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 28940.45393
+CD_CPU_PROFILE suite=tests/godot-sauvegarde-precedente.cjs user_s=33.58 system_s=2.05 wall_s=29.28 cpu_pct=121% max_rss_kb=1180588
+PASS tests/godot-sauvegarde-precedente.cjs (29 s)
+::endgroup::
+::group::tests/godot-accueil-carrieres-sans-club.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+accueil carrières sans club : 7 contrôles, 0 échecs, 1 réponses de liste
+TAP version 13
+# Subtest: Accueil sans carrière : « Mes carrières » ne redemande pas la liste en boucle
+ok 1 - Accueil sans carrière : « Mes carrières » ne redemande pas la liste en boucle
+  ---
+  duration_ms: 14687.537119
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 14692.781301
+CD_CPU_PROFILE suite=tests/godot-accueil-carrieres-sans-club.cjs user_s=10.60 system_s=0.61 wall_s=14.71 cpu_pct=76% max_rss_kb=632532
+PASS tests/godot-accueil-carrieres-sans-club.cjs (15 s)
+::endgroup::
+::group::tests/godot-reception-lus-ordre.cjs
+TAP version 13
+# Subtest: Réception : lu au clic sous Non lus, plus récent en haut
+ok 1 - Réception : lu au clic sous Non lus, plus récent en haut
+  ---
+  duration_ms: 143663.636044
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 143669.039794
+CD_CPU_PROFILE suite=tests/godot-reception-lus-ordre.cjs user_s=168.69 system_s=8.56 wall_s=143.69 cpu_pct=123% max_rss_kb=2182084
+PASS tests/godot-reception-lus-ordre.cjs (144 s)
+::endgroup::
+::group::tests/godot-recherche-ciblee-envoi.cjs
+TAP version 13
+# Subtest: Recherche ciblée : brouillon protégé pendant sa mission en carrière Monde
+ok 1 - Recherche ciblée : brouillon protégé pendant sa mission en carrière Monde
+  ---
+  duration_ms: 166214.600173
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 166220.220441
+CD_CPU_PROFILE suite=tests/godot-recherche-ciblee-envoi.cjs user_s=210.45 system_s=13.68 wall_s=166.24 cpu_pct=134% max_rss_kb=2204080
+PASS tests/godot-recherche-ciblee-envoi.cjs (166 s)
+::endgroup::
+::group::tests/godot-formation-preparation-robustesse.cjs
+TAP version 13
+# Subtest: Formation et Préparation conservent les décisions en cours sur une carrière Monde
+ok 1 - Formation et Préparation conservent les décisions en cours sur une carrière Monde
+  ---
+  duration_ms: 54077.015827
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 54081.938577
+CD_CPU_PROFILE suite=tests/godot-formation-preparation-robustesse.cjs user_s=63.32 system_s=4.05 wall_s=54.46 cpu_pct=123% max_rss_kb=1920344
+PASS tests/godot-formation-preparation-robustesse.cjs (54 s)
+::endgroup::
+::group::tests/godot-profile-safety.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+COPIES DE SÉCURITÉ : 155 contrôles ; 0 échec(s)
+Preuves copies : /tmp/tmp.3iTJo3SoN7/suite.HvMrN1/rl27-securite-ui-uv6Y01
+TAP version 13
+# Subtest: Copies de sécurité : huit places, comparaison, clavier, reprise et suppression dans la vraie application
+ok 1 - Copies de sécurité : huit places, comparaison, clavier, reprise et suppression dans la vraie application
+  ---
+  duration_ms: 51980.151669
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 51984.655401
+CD_CPU_PROFILE suite=tests/godot-profile-safety.cjs user_s=51.42 system_s=3.52 wall_s=52.01 cpu_pct=105% max_rss_kb=1861832
+PASS tests/godot-profile-safety.cjs (52 s)
+::endgroup::
+::group::tests/godot-creation-da.cjs
+TAP version 13
+# Subtest: Création DA : grille de cartes, panneau du club, aucune petite fenêtre
+ok 1 - Création DA : grille de cartes, panneau du club, aucune petite fenêtre
+  ---
+  duration_ms: 67999.22624
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 68004.623036
+CD_CPU_PROFILE suite=tests/godot-creation-da.cjs user_s=49.88 system_s=1.61 wall_s=68.02 cpu_pct=75% max_rss_kb=1236724
+PASS tests/godot-creation-da.cjs (69 s)
+::endgroup::
+::group::tests/godot-plancher-tous-ecrans-720.cjs
+PLANCHER-TOUS-MESURES 720 {"calendrier-mois":{"nombre points de suspension | Pastille_match/Label[1]":2,"points de suspension | Pastille_match/Label[1]":31},"club-history":{"se touchent | ClubHistoryStep_#-#_#/Label[3] | StepRank":1},"compo-finisseurs":{"nombre points de suspension | FinisseursLigne#_#/Label[1]":8,"nombre points de suspension | FinisseursTerrain#/Panel/Label[2]":2,"points de suspension | FinisseursLigne#_#/Label[1]":16,"points de suspension | FinisseursTerrain#/Panel/Label[2]":10},"fiche-club":{"nombre points de suspension | ClubSheetPalmaresDetail":1,"points de suspension | ClubSheetPalmaresDetail":401},"formation":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-0":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-1":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-2":{"nombre points de suspension | AcademyPathwayPane/Panel/Label[3]":5,"points de suspension | AcademyPathwayPane/Panel/Label[3]":38,"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-3":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-pros":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-tous":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"noms-longs-effectif-condition":{"se touchent | Code | RosterEnVente":5},"noms-longs-effectif-developpement":{"se touchent | Code | RosterEnVente":5},"noms-longs-effectif-ensemble":{"se touchent | Code | RosterEnVente":5},"plus-comparateur":{"champ ou menu coupé | ComparateurJoueur#":136},"plus-comparateur-axe":{"champ ou menu coupé | ComparateurJoueur#":136},"recrutement-base-releve":{"nombre points de suspension | MarketObservationPastille/Label[1]":1,"points de suspension | MarketObservationPastille/Label[1]":38},"reglages":{"champ ou menu coupé | PreferencesAutosave_mois":2,"champ ou menu coupé | PreferencesAutosave_semaine":19}}
+PLANCHER-TOUS : 152 vues à 1280 × 720, 0 textes sous 12 px réels, 0 défauts de mise en page nouveaux
+PLANCHER-TOUS : 613 contrôles ; 0 échec(s)
+ERROR: 9 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+TAP version 13
+# Subtest: Plancher de 12 px réels et mise en page, tous les onglets, 720p
+ok 1 - Plancher de 12 px réels et mise en page, tous les onglets, 720p
+  ---
+  duration_ms: 129355.440213
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 129359.932384
+CD_CPU_PROFILE suite=tests/godot-plancher-tous-ecrans-720.cjs user_s=116.70 system_s=2.09 wall_s=129.38 cpu_pct=91% max_rss_kb=1214128
+PASS tests/godot-plancher-tous-ecrans-720.cjs (129 s)
+::endgroup::
+::group::tests/godot-plancher-tous-ecrans-1080.cjs
+PLANCHER-TOUS-MESURES 1080 {"compo-finisseurs":{"nombre points de suspension | FinisseursLigne#_#/Label[1]":8,"points de suspension | FinisseursLigne#_#/Label[1]":13},"effectif-condition":{"champ ou menu coupé | RosterSearch":3},"effectif-developpement":{"champ ou menu coupé | RosterSearch":3},"effectif-ensemble":{"champ ou menu coupé | RosterSearch":3},"effectif-fin-contrat":{"champ ou menu coupé | RosterSearch":3},"effectif-prets":{"champ ou menu coupé | RosterSearch":3},"effectif-tous":{"champ ou menu coupé | RosterSearch":3},"fiche-joueur-c-0":{"se touchent | FullPlayerNumber | PlayerOtherRoles":9},"formation":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":1},"formation-onglet-0":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":1},"formation-onglet-1":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":1},"formation-onglet-2":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":1},"formation-onglet-3":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":1},"formation-pros":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":1},"formation-tous":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":1},"noms-longs-effectif-condition":{"champ ou menu coupé | RosterSearch":3},"noms-longs-effectif-developpement":{"champ ou menu coupé | RosterSearch":3},"noms-longs-effectif-ensemble":{"champ ou menu coupé | RosterSearch":3},"plus-comparateur":{"champ ou menu coupé | ComparateurJoueur#":113},"plus-comparateur-axe":{"champ ou menu coupé | ComparateurJoueur#":113},"plus-effectif-colonnes":{"champ ou menu coupé | RosterSearch":3},"plus-effectif-equilibre":{"champ ou menu coupé | RosterSearch":3},"reglages":{"champ ou menu coupé | PreferencesAutosave_semaine":17},"selections-availability":{"nombre points de suspension | DispoMatch_#/VBoxContainer/Label[2]":4,"points de suspension | DispoMatch_#/VBoxContainer/Label[2]":21}}
+PLANCHER-TOUS : 151 vues à 1920 × 1080, 0 textes sous 12 px réels, 0 défauts de mise en page nouveaux
+PLANCHER-TOUS : 609 contrôles ; 0 échec(s)
+ERROR: 14 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+TAP version 13
+# Subtest: Plancher de 12 px réels et mise en page, tous les onglets, 1080p
+ok 1 - Plancher de 12 px réels et mise en page, tous les onglets, 1080p
+  ---
+  duration_ms: 129816.988602
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 129822.329148
+CD_CPU_PROFILE suite=tests/godot-plancher-tous-ecrans-1080.cjs user_s=117.56 system_s=2.02 wall_s=129.84 cpu_pct=92% max_rss_kb=1276008
+PASS tests/godot-plancher-tous-ecrans-1080.cjs (130 s)
+::endgroup::
+::group::tests/godot-plancher-tous-ecrans-1440.cjs
+PLANCHER-TOUS-MESURES 1440 {"compo-finisseurs":{"nombre points de suspension | FinisseursLigne#_#/Label[1]":8,"points de suspension | FinisseursLigne#_#/Label[1]":16},"effectif-condition":{"champ ou menu coupé | RosterSearch":6},"effectif-developpement":{"champ ou menu coupé | RosterSearch":6},"effectif-ensemble":{"champ ou menu coupé | RosterSearch":6},"effectif-fin-contrat":{"champ ou menu coupé | RosterSearch":6},"effectif-prets":{"champ ou menu coupé | RosterSearch":6},"effectif-tous":{"champ ou menu coupé | RosterSearch":6},"fiche-joueur-c-0":{"se touchent | FullPlayerNumber | PlayerOtherRoles":12},"formation":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-0":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-1":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-2":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-3":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-pros":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-tous":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"noms-longs-effectif-condition":{"champ ou menu coupé | RosterSearch":6},"noms-longs-effectif-developpement":{"champ ou menu coupé | RosterSearch":6},"noms-longs-effectif-ensemble":{"champ ou menu coupé | RosterSearch":6},"plus-comparateur":{"champ ou menu coupé | ComparateurJoueur#":148},"plus-comparateur-axe":{"champ ou menu coupé | ComparateurJoueur#":148},"plus-effectif-colonnes":{"champ ou menu coupé | RosterSearch":6},"plus-effectif-equilibre":{"champ ou menu coupé | RosterSearch":6},"reglages":{"champ ou menu coupé | PreferencesAutosave_semaine":17},"selections-availability":{"nombre points de suspension | DispoMatch_#/VBoxContainer/Label[2]":4,"points de suspension | DispoMatch_#/VBoxContainer/Label[2]":25}}
+PLANCHER-TOUS : 151 vues à 2560 × 1440, 0 textes sous 12 px réels, 0 défauts de mise en page nouveaux
+PLANCHER-TOUS : 609 contrôles ; 0 échec(s)
+ERROR: 21 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+TAP version 13
+# Subtest: Plancher de 12 px réels et mise en page, tous les onglets, 1440p
+ok 1 - Plancher de 12 px réels et mise en page, tous les onglets, 1440p
+  ---
+  duration_ms: 128119.925291
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 128125.302596
+CD_CPU_PROFILE suite=tests/godot-plancher-tous-ecrans-1440.cjs user_s=115.70 system_s=2.10 wall_s=128.15 cpu_pct=91% max_rss_kb=1338848
+PASS tests/godot-plancher-tous-ecrans-1440.cjs (128 s)
+::endgroup::
+::group::tests/godot-engine.cjs
+{"passed":true,"checks":["bounded protocol","legacy career refused","world career determinism (twin worker)","snapshot RNG invariance","normalized scene parity","delegated match parity","atomic persistence/restart","import rollback","real disk write refusal","profile lock","pre-match resume on live import","closed commands"]}
+JSON-lines process: PASS
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+GODOT_TRANSPORT_PASS unterminated
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+GODOT_TRANSPORT_PASS fragments
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+GODOT_BRIDGE_PASS frames=4289
+CD_CPU_PROFILE suite=tests/godot-engine.cjs user_s=478.32 system_s=32.57 wall_s=415.10 cpu_pct=123% max_rss_kb=5917376
+PASS tests/godot-engine.cjs (415 s)
+::endgroup::

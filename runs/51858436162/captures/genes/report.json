@@ -1,0 +1,11 @@
+{
+  "checks": 364,
+  "display": "X11",
+  "failures": [
+    "Stage : « Plan de jeu, lancements, défense : beaucoup d’opposition » dans sa colonne"
+  ],
+  "size": [
+    1920,
+    1080
+  ]
+}

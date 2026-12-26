@@ -1,0 +1,7 @@
+== suites (19) (code 137)
+not ok 2 - Brassard : capitaine, vice, suppléants dans l’ordre, puis le plus capé ; Leadership sur nos pénalités
+  name: 'AssertionError'
+::error file=tests/consignes-capitaine.cjs::Godot : ECHEC (1), durée 424 s, limite 900s
+not ok 1 - Un journal Monde antérieur au renvoi conserve les sept actions et les résultats de la journée
+  name: 'AssertionError'
+::error file=tests/match-renvoi-journal-ancien.cjs::Godot : ECHEC (1), durée 71 s, limite 900s

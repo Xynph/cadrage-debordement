@@ -1,0 +1,5 @@
+Suite godot-immersive-interclub EXCLUE, non exécutée (ancien mode de carrière)
+== suites (26) (code 137)
+FATAL ERROR: Reached heap limit Allocation failed - JavaScript heap out of memory
+ 1: 0xe48c12 node::OOMErrorHandler(char const*, v8::OOMDetails const&) [node]
+::error file=tests/recherche-ciblee-fm.cjs::Godot : ECHEC (134), durée 170 s, limite 900s

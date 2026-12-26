@@ -1,0 +1,8 @@
+tests/selections-groupe.cjs
+tests/native-player-knowledge.cjs
+tests/native-player-knowledge-worker.cjs
+tests/selections-xv-probable.cjs
+tests/feuille-selection.cjs
+tests/journal-marques.cjs
+tests/godot-selections-groupe.cjs
+tests/godot-feuille-selection.cjs

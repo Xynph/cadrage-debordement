@@ -1,0 +1,8 @@
+tests/conseil-jeu.cjs
+tests/courrier-signature-unique.cjs
+tests/point-de-crise.cjs
+tests/jeu-base-sans-nom-reel.cjs
+tests/club-directions-pack-renvoi.cjs
+tests/courrier-adieux.cjs
+tests/reprise-journal-dettes-a2r.cjs
+tests/sauvegarde-compressee-monde.cjs

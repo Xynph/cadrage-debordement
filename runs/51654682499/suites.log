@@ -1,0 +1,59 @@
+::group::tests/godot-contract-negotiation.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SDK_COMMAND 8985 godot-contract-negotiation new_career
+SDK_COMMAND 21929 godot-contract-negotiation agent_ton
+SDK_COMMAND 34427 godot-contract-negotiation snapshot
+PISTES_NON_MULTIPLES 8 sur 22 sondées
+NÉGOCIATIONS CONTRACTUELLES1440 : 126 contrôles ; 0 échecs
+
+Preuves négociations : /tmp/tmp.eFZTA3BFYQ/suite.KPRFxQ/oval-negotiation-WMn5Nc
+TAP version 13
+# Subtest: Négociations1440 : vraie contre-offre, retrait, annulation et signature confirmée
+ok 1 - Négociations1440 : vraie contre-offre, retrait, annulation et signature confirmée
+  ---
+  duration_ms: 107226.395871
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 107230.974192
+CD_CPU_PROFILE suite=tests/godot-contract-negotiation.cjs user_s=99.54 system_s=7.68 wall_s=107.26 cpu_pct=99% max_rss_kb=1896088
+PASS tests/godot-contract-negotiation.cjs (107 s)
+::endgroup::
+::group::tests/godot-libelles-financiers.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+LIBELLES_FINANCIERS 2158 contrôles, 0 échec(s)
+
+Preuves libellés financiers : /tmp/tmp.eFZTA3BFYQ/suite.BghdF8/cd-libelles-fin-vXWCpb
+CD_CPU_PROFILE suite=tests/godot-libelles-financiers.cjs user_s=145.19 system_s=14.49 wall_s=157.79 cpu_pct=101% max_rss_kb=3197272
+PASS tests/godot-libelles-financiers.cjs (158 s)
+::endgroup::
+::group::tests/godot-transferts-ecrans.cjs
+Écrans de transfert (Godot) : 364 contrôles
+TAP version 13
+# Subtest: Écrans de transfert : liste, offre au club, réponse du club, fil, retours
+ok 1 - Écrans de transfert : liste, offre au club, réponse du club, fil, retours
+  ---
+  duration_ms: 195294.275344
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 195298.889962
+CD_CPU_PROFILE suite=tests/godot-transferts-ecrans.cjs user_s=205.32 system_s=12.57 wall_s=195.75 cpu_pct=111% max_rss_kb=2762124
+PASS tests/godot-transferts-ecrans.cjs (196 s)
+::endgroup::

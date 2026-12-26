@@ -1,0 +1,9 @@
+tests/selection-direct.cjs
+tests/selection-direct-seul.cjs
+tests/selectionneur-seul-sans-dilemme.cjs
+tests/selections-groupe.cjs
+tests/journal-marques.cjs
+tests/godot-selection-direct.cjs
+tests/godot-selection-direct-seul.cjs
+tests/godot-feuille-selection.cjs
+tests/godot-selections-groupe.cjs

@@ -1,0 +1,101 @@
+TAP version 13
+# Subtest: Courrier du club : réponse en un clic, écran concerné ouvert, arrêts informatifs sur l’écran utile
+not ok 1 - Courrier du club : réponse en un clic, écran concerné ouvert, arrêts informatifs sur l’écran utile
+  ---
+  duration_ms: 121866.679503
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-courrier-club.cjs:13:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    OpenGL API 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 20.1.2, 256 bits)
+    
+    COURRIER {"checks":68,"failures":["Commande acceptée · advance_day","Commande acceptée · advance_day","Commande acceptée · advance_day","Commande acceptée · advance_day","Un mail du club attend une réponse","Commande acceptée · advance_day","Commande acceptée · advance_day","Commande acceptée · advance_day","Commande acceptée · advance_day","Un mail du club que Gabi peut traiter","Commande acceptée · advance_day","Commande acceptée · advance_day","Commande acceptée · advance_day","Commande acceptée · advance_day","Commande acceptée · advance_day","Commande acceptée · advance_day","Commande acceptée · advance_day","Commande acceptée · advance_day","Un courrier à réponse directe pour la liste"]}
+    libspeechd.so.2: cannot open shared object file: No such file or directory
+    WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+         at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+    FAIL: Commande acceptée · advance_day
+    FAIL: Commande acceptée · advance_day
+    FAIL: Commande acceptée · advance_day
+    FAIL: Commande acceptée · advance_day
+    FAIL: Un mail du club attend une réponse
+    FAIL: Commande acceptée · advance_day
+    FAIL: Commande acceptée · advance_day
+    FAIL: Commande acceptée · advance_day
+    FAIL: Commande acceptée · advance_day
+    FAIL: Un mail du club que Gabi peut traiter
+    FAIL: Commande acceptée · advance_day
+    FAIL: Commande acceptée · advance_day
+    FAIL: Commande acceptée · advance_day
+    FAIL: Commande acceptée · advance_day
+    FAIL: Commande acceptée · advance_day
+    FAIL: Commande acceptée · advance_day
+    FAIL: Commande acceptée · advance_day
+    FAIL: Commande acceptée · advance_day
+    FAIL: Un courrier à réponse directe pour la liste
+    
+    + actual - expected
+    
+    + [
+    +   'Commande acceptée · advance_day',
+    +   'Commande acceptée · advance_day',
+    +   'Commande acceptée · advance_day',
+    +   'Commande acceptée · advance_day',
+    +   'Un mail du club attend une réponse',
+    +   'Commande acceptée · advance_day',
+    +   'Commande acceptée · advance_day',
+    +   'Commande acceptée · advance_day',
+    +   'Commande acceptée · advance_day',
+    +   'Un mail du club que Gabi peut traiter',
+    +   'Commande acceptée · advance_day',
+    +   'Commande acceptée · advance_day',
+    +   'Commande acceptée · advance_day',
+    +   'Commande acceptée · advance_day',
+    +   'Commande acceptée · advance_day',
+    +   'Commande acceptée · advance_day',
+    +   'Commande acceptée · advance_day',
+    +   'Commande acceptée · advance_day',
+    +   'Un courrier à réponse directe pour la liste'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: 'Commande acceptée · advance_day'
+    1: 'Commande acceptée · advance_day'
+    2: 'Commande acceptée · advance_day'
+    3: 'Commande acceptée · advance_day'
+    4: 'Un mail du club attend une réponse'
+    5: 'Commande acceptée · advance_day'
+    6: 'Commande acceptée · advance_day'
+    7: 'Commande acceptée · advance_day'
+    8: 'Commande acceptée · advance_day'
+    9: 'Un mail du club que Gabi peut traiter'
+    10: 'Commande acceptée · advance_day'
+    11: 'Commande acceptée · advance_day'
+    12: 'Commande acceptée · advance_day'
+    13: 'Commande acceptée · advance_day'
+    14: 'Commande acceptée · advance_day'
+    15: 'Commande acceptée · advance_day'
+    16: 'Commande acceptée · advance_day'
+    17: 'Commande acceptée · advance_day'
+    18: 'Un courrier à réponse directe pour la liste'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-courrier-club.cjs:29:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 121873.681421

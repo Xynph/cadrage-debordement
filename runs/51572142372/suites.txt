@@ -1,0 +1,10 @@
+tests/godot-marche-besoins.cjs
+tests/godot-plancher-tous-ecrans-720.cjs
+tests/godot-calendrier-deux-vues.cjs
+tests/godot-club-devenus.cjs
+tests/godot-fiches-limites.cjs
+tests/godot-plancher-tous-ecrans-1080.cjs
+tests/godot-plancher-12px.cjs
+tests/godot-accueil-da.cjs
+tests/godot-composition.cjs
+tests/godot-transferts-ecrans.cjs

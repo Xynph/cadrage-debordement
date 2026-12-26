@@ -1,0 +1,2 @@
+tests/selections-annonce-rejeu.cjs
+tests/godot-selections-groupe.cjs

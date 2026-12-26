@@ -1,0 +1,8 @@
+tests/godot-point-de-crise.cjs
+tests/godot-courrier-adieux.cjs
+tests/godot-debuts-jeune.cjs
+tests/godot-courrier-club.cjs
+tests/godot-lettre-avis-gabi.cjs
+tests/godot-souvenir-an.cjs
+tests/godot-courrier-depart-suivi.cjs
+tests/godot-regle-courrier.cjs

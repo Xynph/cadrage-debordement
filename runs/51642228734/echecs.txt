@@ -1,0 +1,3 @@
+== captures mots des finances (Finances, Recrutement, Négociation, conseil ; 1920, 1280) (code 1)
+not ok 1 - Finances, Recrutement, Négociation : un mot = un chiffre dans le vrai jeu
+  name: 'AssertionError'

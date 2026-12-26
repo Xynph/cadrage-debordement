@@ -1,0 +1,26 @@
+Suite godot-decision-feedback EXCLUE, non exécutée (ancien mode de carrière)
+== suites (12) (code 1)
+FAIL: 1280x720 Bureau (reçu long) : ligne « Conférence tenue » (Sauvegarde automatique · chaque semaine · dernière le 05/09)
+FAIL: 1280x720 Effectif (reçu long) : ligne « Conférence tenue » (Sauvegarde automatique · chaque semaine · dernière le 05/09)
+FAIL: 1280x720 Calendrier (reçu long) : ligne « Conférence tenue » (Sauvegarde automatique · chaque semaine · dernière le 05/09)
+FAIL: 1280x720 Réception (reçu long) : ligne « Conférence tenue » (Sauvegarde automatique · chaque semaine · dernière le 05/09)
+FAIL: 1920x1080 Bureau (reçu long) : ligne « Conférence tenue » (Sauvegarde automatique · chaque semaine · dernière le 05/09)
+FAIL: 1920x1080 Effectif (reçu long) : ligne « Conférence tenue » (Sauvegarde automatique · chaque semaine · dernière le 05/09)
+FAIL: 1920x1080 Calendrier (reçu long) : ligne « Conférence tenue » (Sauvegarde automatique · chaque semaine · dernière le 05/09)
+FAIL: 1920x1080 Réception (reçu long) : ligne « Conférence tenue » (Sauvegarde automatique · chaque semaine · dernière le 05/09)
+not ok 1 - Ligne de retour d’action (« Conférence tenue ») sur une ligne à 1920×1080 et 1280×720, tous écrans du pied de page
+    FAIL: 1280x720 Bureau (reçu long) : ligne « Conférence tenue » (Sauvegarde automatique · chaque semaine · dernière le 05/09)
+    FAIL: 1280x720 Effectif (reçu long) : ligne « Conférence tenue » (Sauvegarde automatique · chaque semaine · dernière le 05/09)
+    FAIL: 1280x720 Calendrier (reçu long) : ligne « Conférence tenue » (Sauvegarde automatique · chaque semaine · dernière le 05/09)
+    FAIL: 1280x720 Réception (reçu long) : ligne « Conférence tenue » (Sauvegarde automatique · chaque semaine · dernière le 05/09)
+    FAIL: 1920x1080 Bureau (reçu long) : ligne « Conférence tenue » (Sauvegarde automatique · chaque semaine · dernière le 05/09)
+    FAIL: 1920x1080 Effectif (reçu long) : ligne « Conférence tenue » (Sauvegarde automatique · chaque semaine · dernière le 05/09)
+== captures objectifs publics (code 1)
+ERROR: Parameter "synth" is null.
+FAIL: (1280, 720) : objectifs publics entiers à l'écran
+FAIL: (1440, 900) : objectifs publics entiers à l'écran
+not ok 1 - Promesses publiques dans le jeu
+    ERROR: Parameter "synth" is null.
+    FAIL: (1280, 720) : objectifs publics entiers à l'écran
+    FAIL: (1440, 900) : objectifs publics entiers à l'écran
+  name: 'AssertionError'

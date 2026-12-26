@@ -1,0 +1,4 @@
+== suites (1) (code 1)
+not ok 2 - Fenêtre de saison : veille, lendemain, plusieurs arrêts le même jour, monde inchangé
+  name: 'AssertionError'
+::error file=tests/continuer-arrets-saison.cjs::Godot : ECHEC (1), durée 209 s, limite 900s

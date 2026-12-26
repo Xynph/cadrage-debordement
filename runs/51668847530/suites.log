@@ -1,0 +1,644 @@
+::group::tests/semaine-rapide-monde.cjs
+TAP version 13
+# Subtest: contrôle de la carrière accéléré : mêmes refus ; liste « Entre clubs » : même texte avec et sans mémoire
+ok 1 - contrôle de la carrière accéléré : mêmes refus ; liste « Entre clubs » : même texte avec et sans mémoire
+  ---
+  duration_ms: 14894.063475
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 14898.067503
+CD_CPU_PROFILE suite=tests/semaine-rapide-monde.cjs user_s=17.97 system_s=0.71 wall_s=15.44 cpu_pct=121% max_rss_kb=1001516
+PASS tests/semaine-rapide-monde.cjs (15 s)
+::endgroup::
+::group::tests/projection-marche-memo.cjs
+TAP version 13
+# Subtest: marché : une demande de salaire de base par joueur et par passe
+ok 1 - marché : une demande de salaire de base par joueur et par passe
+  ---
+  duration_ms: 8228.946584
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 8232.926154
+CD_CPU_PROFILE suite=tests/projection-marche-memo.cjs user_s=10.89 system_s=0.56 wall_s=8.62 cpu_pct=132% max_rss_kb=736264
+PASS tests/projection-marche-memo.cjs (9 s)
+::endgroup::
+::group::tests/salaire-annonce-recrue.cjs
+TAP version 13
+# Subtest: Sous contrat : liste, recherche ciblée, rapports enregistrés et négociation annoncent le même salaire
+ok 1 - Sous contrat : liste, recherche ciblée, rapports enregistrés et négociation annoncent le même salaire
+  ---
+  duration_ms: 171024.561668
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 171030.314074
+CD_CPU_PROFILE suite=tests/salaire-annonce-recrue.cjs user_s=186.79 system_s=13.35 wall_s=171.51 cpu_pct=116% max_rss_kb=3080568
+PASS tests/salaire-annonce-recrue.cjs (172 s)
+::endgroup::
+::group::tests/demande-unique-recrue.cjs
+TAP version 13
+# Subtest: Affiché = demandé : liste « Entre clubs », recherche ciblée et agent (Pacifique, Top 14)
+ok 1 - Affiché = demandé : liste « Entre clubs », recherche ciblée et agent (Pacifique, Top 14)
+  ---
+  duration_ms: 20407.035483
+  type: 'test'
+  ...
+# Subtest: Demande ≥ salaire actuel pour tout joueur sous contrat ailleurs ; libres sans plancher
+ok 2 - Demande ≥ salaire actuel pour tout joueur sous contrat ailleurs ; libres sans plancher
+  ---
+  duration_ms: 11929.079697
+  type: 'test'
+  ...
+# Subtest: Libre signé : aucun courrier à club invalide, la semaine suivante s’ouvre
+ok 3 - Libre signé : aucun courrier à club invalide, la semaine suivante s’ouvre
+  ---
+  duration_ms: 24572.016248
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 56913.818444
+CD_CPU_PROFILE suite=tests/demande-unique-recrue.cjs user_s=65.64 system_s=5.07 wall_s=57.40 cpu_pct=123% max_rss_kb=3376220
+PASS tests/demande-unique-recrue.cjs (57 s)
+::endgroup::
+::group::tests/demande-unique-corrections.cjs
+TAP version 13
+# Subtest: 3. Pré-contrat : même chiffre que la liste « Entre clubs »
+ok 1 - 3. Pré-contrat : même chiffre que la liste « Entre clubs »
+  ---
+  duration_ms: 12678.864086
+  type: 'test'
+  ...
+# Subtest: 4 et 5. Libres de la recherche ciblée : demande courante, 1 000 € au moins, ancienne sauvegarde sans prime
+ok 2 - 4 et 5. Libres de la recherche ciblée : demande courante, 1 000 € au moins, ancienne sauvegarde sans prime
+  ---
+  duration_ms: 17160.327634
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 29843.865809
+CD_CPU_PROFILE suite=tests/demande-unique-corrections.cjs user_s=34.35 system_s=2.73 wall_s=30.26 cpu_pct=122% max_rss_kb=3047520
+PASS tests/demande-unique-corrections.cjs (30 s)
+::endgroup::
+::group::tests/nego-donnant.cjs
+TAP version 13
+# Subtest: Règles : réglages, commandes, validation
+ok 1 - Règles : réglages, commandes, validation
+  ---
+  duration_ms: 1.090355
+  type: 'test'
+  ...
+# Subtest: Prolongation : échanges, contre-proposition, effets des clauses signées
+ok 2 - Prolongation : échanges, contre-proposition, effets des clauses signées
+  ---
+  duration_ms: 23027.089525
+  type: 'test'
+  ...
+# Subtest: Rupture : un agent poussé à bout ferme la porte pour la journée
+ok 3 - Rupture : un agent poussé à bout ferme la porte pour la journée
+  ---
+  duration_ms: 17624.097268
+  type: 'test'
+  ...
+# Subtest: Recrues : joueur libre et achat entre clubs signés à l’accord trouvé
+ok 4 - Recrues : joueur libre et achat entre clubs signés à l’accord trouvé
+  ---
+  duration_ms: 22975.755401
+  type: 'test'
+  ...
+# Subtest: Ancienne carrière : sans négociation donnant-donnant, rien ne change
+ok 5 - Ancienne carrière : sans négociation donnant-donnant, rien ne change
+  ---
+  duration_ms: 14290.902915
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 77924.91299
+CD_CPU_PROFILE suite=tests/nego-donnant.cjs user_s=87.44 system_s=6.64 wall_s=78.40 cpu_pct=120% max_rss_kb=3159432
+PASS tests/nego-donnant.cjs (79 s)
+::endgroup::
+::group::tests/negociation-agent.cjs
+TAP version 13
+# Subtest: Carrière Monde : rôle promis + prime + clause dans une seule offre, signature et contrat de l’écran
+ok 1 - Carrière Monde : rôle promis + prime + clause dans une seule offre, signature et contrat de l’écran
+  ---
+  duration_ms: 21414.194689
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 21418.397424
+CD_CPU_PROFILE suite=tests/negociation-agent.cjs user_s=26.27 system_s=1.55 wall_s=21.58 cpu_pct=128% max_rss_kb=1692692
+PASS tests/negociation-agent.cjs (21 s)
+::endgroup::
+::group::tests/affaires-transferts.cjs
+TAP version 13
+# Subtest: Règles pures : fichier de réglages, réponses du domaine, réaction en trois niveaux
+ok 1 - Règles pures : fichier de réglages, réponses du domaine, réaction en trois niveaux
+  ---
+  duration_ms: 1.298691
+  type: 'test'
+  ...
+# Subtest: Achat complet : devis, offre, contre-proposition, contrat, réaction, signature
+ok 2 - Achat complet : devis, offre, contre-proposition, contrat, réaction, signature
+  ---
+  duration_ms: 25827.814822
+  type: 'test'
+  ...
+# Subtest: Refus insultant, trois propositions au plus, abandon, budget et rallonge
+ok 3 - Refus insultant, trois propositions au plus, abandon, budget et rallonge
+  ---
+  duration_ms: 25009.36218
+  type: 'test'
+  ...
+# Subtest: Joueur libre : devis par joueur, affaire à la première proposition, signature identique à recruit, blocages
+ok 4 - Joueur libre : devis par joueur, affaire à la première proposition, signature identique à recruit, blocages
+  ---
+  duration_ms: 52780.211926
+  type: 'test'
+  ...
+# Subtest: Vente : l’affaire naît de l’offre reçue ; sale_answer reste la vérité
+ok 5 - Vente : l’affaire naît de l’offre reçue ; sale_answer reste la vérité
+  ---
+  duration_ms: 22849.072233
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 126474.409465
+CD_CPU_PROFILE suite=tests/affaires-transferts.cjs user_s=141.86 system_s=10.67 wall_s=126.91 cpu_pct=120% max_rss_kb=3480080
+PASS tests/affaires-transferts.cjs (127 s)
+::endgroup::
+::group::tests/vedettes-petits-clubs.cjs
+vedettes-petits-clubs : OK
+CD_CPU_PROFILE suite=tests/vedettes-petits-clubs.cjs user_s=17.23 system_s=1.23 wall_s=14.43 cpu_pct=127% max_rss_kb=1870840
+PASS tests/vedettes-petits-clubs.cjs (15 s)
+::endgroup::
+::group::tests/memo-projection-monde.cjs
+{"marche":{"avec":1,"sans":15},"modele":15532776,"profil":25237764,"decisionMs":[220,818],"decisionSansMs":[1364,1973],"jourMs":[599,1038,1044],"jourSansMs":[1750,1908,1933]}
+TAP version 13
+# Subtest: Mémoire des projections : mêmes modèles et même profil, moins de calculs, seuils larges
+ok 1 - Mémoire des projections : mêmes modèles et même profil, moins de calculs, seuils larges
+  ---
+  duration_ms: 83833.579694
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 83838.840912
+CD_CPU_PROFILE suite=tests/memo-projection-monde.cjs user_s=92.74 system_s=9.02 wall_s=84.31 cpu_pct=120% max_rss_kb=3410460
+PASS tests/memo-projection-monde.cjs (84 s)
+::endgroup::
+::group::tests/save-sections-incremental.cjs
+TAP version 13
+# Subtest: safeTree : sections reprises, reparcourues si leur texte change, plafond global conservé
+ok 1 - safeTree : sections reprises, reparcourues si leur texte change, plafond global conservé
+  ---
+  duration_ms: 6.560634
+  type: 'test'
+  ...
+# Subtest: carrière Monde : sections identiques au texte complet, import trafiqué refusé, reprise exacte
+ok 2 - carrière Monde : sections identiques au texte complet, import trafiqué refusé, reprise exacte
+  ---
+  duration_ms: 46762.509187
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 46774.557305
+CD_CPU_PROFILE suite=tests/save-sections-incremental.cjs user_s=49.02 system_s=7.70 wall_s=46.94 cpu_pct=120% max_rss_kb=3149552
+PASS tests/save-sections-incremental.cjs (47 s)
+::endgroup::
+::group::tests/save-copy-fast-paths.cjs
+TAP version 13
+# Subtest: profil identique, copie de secours distincte, annulation exacte après refus d’écriture
+ok 1 - profil identique, copie de secours distincte, annulation exacte après refus d’écriture
+  ---
+  duration_ms: 44396.398273
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 44401.414603
+CD_CPU_PROFILE suite=tests/save-copy-fast-paths.cjs user_s=46.97 system_s=7.46 wall_s=44.82 cpu_pct=121% max_rss_kb=3045452
+PASS tests/save-copy-fast-paths.cjs (45 s)
+::endgroup::
+::group::tests/world-save.cjs
+TAP version 13
+# Subtest: Monde : 58 clubs et calendrier variable répété délégués, export/import borné
+ok 1 - Monde : 58 clubs et calendrier variable répété délégués, export/import borné
+  ---
+  duration_ms: 455.869969
+  type: 'test'
+  ...
+# Subtest: Monde : marqueurs, identités, limites et doublons restent stricts
+ok 2 - Monde : marqueurs, identités, limites et doublons restent stricts
+  ---
+  duration_ms: 621.348345
+  type: 'test'
+  ...
+# Subtest: Monde : historique européen et contexte live reconnus, validation spécialisée exigée
+ok 3 - Monde : historique européen et contexte live reconnus, validation spécialisée exigée
+  ---
+  duration_ms: 438.179562
+  type: 'test'
+  ...
+# Subtest: Monde : préparation et instantanés utilisent la borne mondiale de semaine
+ok 4 - Monde : préparation et instantanés utilisent la borne mondiale de semaine
+  ---
+  duration_ms: 23.134021
+  type: 'test'
+  ...
+# Subtest: Monde : un contexte de compétition forgé ne peut pas détourner la fin de match
+ok 5 - Monde : un contexte de compétition forgé ne peut pas détourner la fin de match
+  ---
+  duration_ms: 13755.192233
+  type: 'test'
+  ...
+# Subtest: Monde : capacité de 1,5 million de nœuds isolée, tailles et anciennes VMs conservées
+ok 6 - Monde : capacité de 1,5 million de nœuds isolée, tailles et anciennes VMs conservées
+  ---
+  duration_ms: 88.146147
+  type: 'test'
+  ...
+# Subtest: Monde : import/export 16Mio réservé au marqueur mondial exact, anciennes limites 8Mio conservées
+ok 7 - Monde : import/export 16Mio réservé au marqueur mondial exact, anciennes limites 8Mio conservées
+  ---
+  duration_ms: 1321.374662
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 16709.099108
+CD_CPU_PROFILE suite=tests/world-save.cjs user_s=20.82 system_s=1.24 wall_s=16.85 cpu_pct=130% max_rss_kb=1608416
+PASS tests/world-save.cjs (17 s)
+::endgroup::
+::group::tests/international-disponibilite-dimanche.cjs
+TAP version 13
+# Subtest: Monde : le rassemblement du dimanche précède la mise à disposition du club le lundi
+ok 1 - Monde : le rassemblement du dimanche précède la mise à disposition du club le lundi
+  ---
+  duration_ms: 10698.791361
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 10702.646349
+CD_CPU_PROFILE suite=tests/international-disponibilite-dimanche.cjs user_s=13.68 system_s=0.83 wall_s=11.06 cpu_pct=131% max_rss_kb=1276904
+PASS tests/international-disponibilite-dimanche.cjs (11 s)
+::endgroup::
+::group::tests/world-international-duty.cjs
+TAP version 13
+# Subtest: the club match keeps the selected club and opposition players released to their unions
+ok 1 - the club match keeps the selected club and opposition players released to their unions
+  ---
+  duration_ms: 13335.773846
+  type: 'test'
+  ...
+# Subtest: selection-only career advances over the anchor match and records its AI result
+ok 2 - selection-only career advances over the anchor match and records its AI result
+  ---
+  duration_ms: 3688.279308
+  type: 'test'
+  ...
+# Subtest: the technical anchor can add injury cover without leaving invalid AI roster reports
+ok 3 - the technical anchor can add injury cover without leaving invalid AI roster reports
+  ---
+  duration_ms: 3480.065166
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 20513.59903
+CD_CPU_PROFILE suite=tests/world-international-duty.cjs user_s=26.99 system_s=1.09 wall_s=20.90 cpu_pct=134% max_rss_kb=1651956
+PASS tests/world-international-duty.cjs (21 s)
+::endgroup::
+::group::tests/semaine-doublon.cjs
+TAP version 13
+# Subtest: sans la marque : rien n’est actif, rien n’est écrit
+ok 1 - sans la marque : rien n’est actif, rien n’est écrit
+  ---
+  duration_ms: 14685.338662
+  type: 'test'
+  ...
+# Subtest: absents poste par poste : relais proposé, autres choix, arrêt tant que la semaine n’est pas traitée
+ok 2 - absents poste par poste : relais proposé, autres choix, arrêt tant que la semaine n’est pas traitée
+  ---
+  duration_ms: 5488.241719
+  type: 'test'
+  ...
+# Subtest: relais choisi à l’avance : posé seulement la semaine de son match
+ok 3 - relais choisi à l’avance : posé seulement la semaine de son match
+  ---
+  duration_ms: 119.677896
+  type: 'test'
+  ...
+# Subtest: bilan de retour : minutes, état, XV / banc / repos, blessé en sélection
+ok 4 - bilan de retour : minutes, état, XV / banc / repos, blessé en sélection
+  ---
+  duration_ms: 838.069766
+  type: 'test'
+  ...
+# Subtest: choix du staff : aucun maillot vide tant qu’un joueur peut le porter, un arrière en 15
+ok 5 - choix du staff : aucun maillot vide tant qu’un joueur peut le porter, un arrière en 15
+  ---
+  duration_ms: 6109.616227
+  type: 'test'
+  ...
+# Subtest: retour : un choix « XV » ou « Banc » n’est jamais chassé par le suivant ni par « Suivre le staff »
+ok 6 - retour : un choix « XV » ou « Banc » n’est jamais chassé par le suivant ni par « Suivre le staff »
+  ---
+  duration_ms: 5211.129139
+  type: 'test'
+  ...
+# Subtest: minutes recalculées à l’identique d’international-native.cjs
+ok 7 - minutes recalculées à l’identique d’international-native.cjs
+  ---
+  duration_ms: 3.323074
+  type: 'test'
+  ...
+# Subtest: liste des 33 : 2 feuilles JIFF au plus par joueur JIFF qui souffle
+ok 8 - liste des 33 : 2 feuilles JIFF au plus par joueur JIFF qui souffle
+  ---
+  duration_ms: 1357.070891
+  type: 'test'
+  ...
+# Subtest: marque du journal : écrite seulement avec l’option d’essai
+ok 9 - marque du journal : écrite seulement avec l’option d’essai
+  ---
+  duration_ms: 2541.32309
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 36407.008686
+CD_CPU_PROFILE suite=tests/semaine-doublon.cjs user_s=42.67 system_s=2.54 wall_s=36.84 cpu_pct=122% max_rss_kb=2783772
+PASS tests/semaine-doublon.cjs (36 s)
+::endgroup::
+::group::tests/recherche-ciblee-fm.cjs
+classement du recruteur : 45 listes, 0 triées par la vraie note, 44 têtes différentes, tau moyen 0.85
+base_joueurs : 6052 lignes, 261750 octets, 227 ms
+
+<--- Last few GCs --->
+
+[29392:0x10b3d000]   147424 ms: Scavenge (reduce) (interleaved) 4054.1 (4095.8) -> 4053.9 (4095.8) MB, pooled: 0 MB, 2.04 / 0.00 ms  (average mu = 0.966, current mu = 0.973) allocation failure; 
+[29392:0x10b3d000]   147728 ms: Mark-Compact (reduce) 4097.0 (4138.5) -> 4077.0 (4135.3) MB, pooled: 0 MB, 239.47 / 0.01 ms  (+ 49.3 ms in 0 steps since start of marking, biggest step 0.0 ms, walltime since start of marking 387 ms) (average mu = 0.906, cu
+
+<--- JS stacktrace --->
+
+FATAL ERROR: Reached heap limit Allocation failed - JavaScript heap out of memory
+----- Native stack trace -----
+
+ 1: 0xe48c12 node::OOMErrorHandler(char const*, v8::OOMDetails const&) [node]
+ 2: 0x1249780 v8::Utils::ReportOOMFailure(v8::internal::Isolate*, char const*, v8::OOMDetails const&) [node]
+ 3: 0x1249a57 v8::internal::V8::FatalProcessOutOfMemory(v8::internal::Isolate*, char const*, v8::OOMDetails const&) [node]
+ 4: 0x1478965  [node]
+ 5: 0x14921f9 v8::internal::Heap::CollectGarbage(v8::internal::AllocationSpace, v8::internal::GarbageCollectionReason, v8::GCCallbackFlags) [node]
+ 6: 0x14668f8 v8::internal::HeapAllocator::AllocateRawWithLightRetrySlowPath(int, v8::internal::AllocationType, v8::internal::AllocationOrigin, v8::internal::AllocationAlignment) [node]
+ 7: 0x1467825 v8::internal::HeapAllocator::AllocateRawWithRetryOrFailSlowPath(int, v8::internal::AllocationType, v8::internal::AllocationOrigin, v8::internal::AllocationAlignment) [node]
+ 8: 0x143fb4e v8::internal::Factory::AllocateRaw(int, v8::internal::AllocationType, v8::internal::AllocationAlignment) [node]
+ 9: 0x142e984 v8::internal::FactoryBase<v8::internal::Factory>::AllocateRawWithImmortalMap(int, v8::internal::AllocationType, v8::internal::Tagged<v8::internal::Map>, v8::internal::AllocationAlignment) [node]
+10: 0x14308df v8::internal::FactoryBase<v8::internal::Factory>::NewRawTwoByteString(int, v8::internal::AllocationType) [node]
+11: 0x17861a5 v8::internal::String::SlowFlatten(v8::internal::Isolate*, v8::internal::Handle<v8::internal::ConsString>, v8::internal::AllocationType) [node]
+12: 0x15b5ae9 bool v8::internal::JsonStringifier::SerializeString<false>(v8::internal::Handle<v8::internal::String>) [node]
+13: 0x15baf65 v8::internal::JsonStringifier::Result v8::internal::JsonStringifier::Serialize_<false>(v8::internal::Handle<v8::internal::Object>, bool, v8::internal::Handle<v8::internal::Object>) [node]
+14: 0x15bd08c v8::internal::JsonStringifier::Stringify(v8::internal::Handle<v8::internal::Object>, v8::internal::Handle<v8::internal::Object>, v8::internal::Handle<v8::internal::Object>) [node]
+15: 0x15bd2a4 v8::internal::JsonStringify(v8::internal::Isolate*, v8::internal::Handle<v8::internal::Object>, v8::internal::Handle<v8::internal::Object>, v8::internal::Handle<v8::internal::Object>) [node]
+16: 0x12c7942 v8::internal::Builtin_JsonStringify(int, unsigned long*, v8::internal::Isolate*) [node]
+17: 0x7fa3c6e6ca36 
+Command terminated by signal 6
+CD_CPU_PROFILE suite=tests/recherche-ciblee-fm.cjs user_s=175.40 system_s=16.29 wall_s=169.41 cpu_pct=113% max_rss_kb=4455396
+::error file=tests/recherche-ciblee-fm.cjs::Godot : ECHEC (134), durée 170 s, limite 900s
+::endgroup::
+::group::tests/precontrat-place-saison-suivante.cjs
+TAP version 13
+# Subtest: Pré-contrat : refusé quand la saison suivante est pleine (raison des achats), accepté avec une place ou un départ prévu
+ok 1 - Pré-contrat : refusé quand la saison suivante est pleine (raison des achats), accepté avec une place ou un départ prévu
+  ---
+  duration_ms: 30336.127028
+  type: 'test'
+  ...
+# Subtest: Pré-contrat accepté avant le contrôle de place : repris tel quel au rechargement du journal
+ok 2 - Pré-contrat accepté avant le contrôle de place : repris tel quel au rechargement du journal
+  ---
+  duration_ms: 17032.145042
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 47373.556165
+CD_CPU_PROFILE suite=tests/precontrat-place-saison-suivante.cjs user_s=52.92 system_s=4.46 wall_s=47.80 cpu_pct=120% max_rss_kb=2955580
+PASS tests/precontrat-place-saison-suivante.cjs (48 s)
+::endgroup::
+::group::tests/interclub-forme.cjs
+interclub-forme : 1061 / 5907 profils avec forme, 50 Ko de forme
+OK interclub-forme
+CD_CPU_PROFILE suite=tests/interclub-forme.cjs user_s=37.85 system_s=2.15 wall_s=30.85 cpu_pct=129% max_rss_kb=2378896
+PASS tests/interclub-forme.cjs (31 s)
+::endgroup::
+::group::tests/reactivite-projection-verification.cjs
+TAP version 13
+# Subtest: Projection par sections, mode vérification, consignes et lectures : mêmes modèles et même profil que la projection d’avant
+ok 1 - Projection par sections, mode vérification, consignes et lectures : mêmes modèles et même profil que la projection d’avant
+  ---
+  duration_ms: 62427.788747
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 62431.918192
+CD_CPU_PROFILE suite=tests/reactivite-projection-verification.cjs user_s=70.29 system_s=7.35 wall_s=62.70 cpu_pct=123% max_rss_kb=2023584
+PASS tests/reactivite-projection-verification.cjs (62 s)
+::endgroup::
+::group::tests/reactivite-projection-verification-semaines.cjs
+TAP version 13
+# Subtest: Projection par sections, mode vérification, semaines : mêmes modèles et même profil que la projection d’avant
+ok 1 - Projection par sections, mode vérification, semaines : mêmes modèles et même profil que la projection d’avant
+  ---
+  duration_ms: 141766.338115
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 141770.665775
+CD_CPU_PROFILE suite=tests/reactivite-projection-verification-semaines.cjs user_s=165.76 system_s=14.63 wall_s=142.03 cpu_pct=127% max_rss_kb=1955600
+PASS tests/reactivite-projection-verification-semaines.cjs (142 s)
+::endgroup::
+::group::tests/effets-simules-rejeu-main.cjs
+# 7 jours, matchs de loin : main {"teamMatches":44,"app":924,"blessures100":2.1645021645021645,"condition80":23.087806908031627,"charge":12.903679653679653} ; nouvelle version {"teamMatches":44,"app":924,"blessures100":4.004329004329004,"condition80":32.34689248450022,"charge":12.904761904761905}
+TAP version 13
+# Subtest: Effets simulés : journal de main rejoué à l’identique, puis 7 jours marqués, journal mêlé repris
+ok 1 - Effets simulés : journal de main rejoué à l’identique, puis 7 jours marqués, journal mêlé repris
+  ---
+  duration_ms: 46615.072179
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 46850.80326
+CD_CPU_PROFILE suite=tests/effets-simules-rejeu-main.cjs user_s=55.14 system_s=5.11 wall_s=47.47 cpu_pct=126% max_rss_kb=3564320
+PASS tests/effets-simules-rejeu-main.cjs (48 s)
+::endgroup::
+::group::tests/reprise-base-dettes-monde.cjs
+TAP version 13
+# Subtest: Monde : une partie de l’ancien moteur reprend son journal à l’identique, puis continue comme la partie d’origine
+ok 1 - Monde : une partie de l’ancien moteur reprend son journal à l’identique, puis continue comme la partie d’origine
+  ---
+  duration_ms: 47206.89728
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 47211.990825
+CD_CPU_PROFILE suite=tests/reprise-base-dettes-monde.cjs user_s=56.52 system_s=3.67 wall_s=47.92 cpu_pct=125% max_rss_kb=2947636
+PASS tests/reprise-base-dettes-monde.cjs (48 s)
+::endgroup::
+::group::tests/banc-ancienne-carriere-calendrier.cjs
+TAP version 13
+# Subtest: Ancienne carrière continuée sur le lot : ancien banc pour son calendrier, Règle 3 pour les rencontres ajoutées
+ok 1 - Ancienne carrière continuée sur le lot : ancien banc pour son calendrier, Règle 3 pour les rencontres ajoutées
+  ---
+  duration_ms: 37240.931426
+  type: 'test'
+  ...
+# Graine 596969464 ; 1348 rencontres anciennes sans version, 16/16 ajoutées en Règle 3 (challenge:r16).
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 37245.702232
+CD_CPU_PROFILE suite=tests/banc-ancienne-carriere-calendrier.cjs user_s=44.45 system_s=2.74 wall_s=37.91 cpu_pct=124% max_rss_kb=2865624
+PASS tests/banc-ancienne-carriere-calendrier.cjs (38 s)
+::endgroup::
+::group::tests/godot-continuer.cjs

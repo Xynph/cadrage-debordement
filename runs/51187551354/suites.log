@@ -1,0 +1,121 @@
+::group::tests/selectionneur-seul-jamais-fige.cjs
+TAP version 13
+# Subtest: dilemmes et imprévus du club de fond : jamais soumis, « Continuer » jamais retenu
+ok 1 - dilemmes et imprévus du club de fond : jamais soumis, « Continuer » jamais retenu
+  ---
+  duration_ms: 291601.109919
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 291612.620255
+CD_CPU_PROFILE suite=tests/selectionneur-seul-jamais-fige.cjs user_s=322.43 system_s=7.12 wall_s=292.19 cpu_pct=112% max_rss_kb=2526304
+PASS tests/selectionneur-seul-jamais-fige.cjs (292 s)
+::endgroup::
+::group::tests/dilemmes-carriere.cjs
+TAP version 13
+# Subtest: Carrière sans marque (parties déjà commencées) : aucun dilemme, aucun bloc ajouté
+ok 1 - Carrière sans marque (parties déjà commencées) : aucun dilemme, aucun bloc ajouté
+  ---
+  duration_ms: 41657.193027
+  type: 'test'
+  ...
+# Subtest: Carrière marquée : un dilemme s’ouvre sur la situation, « Continuer » s’arrête, le choix agit et le courrier suit
+ok 2 - Carrière marquée : un dilemme s’ouvre sur la situation, « Continuer » s’arrête, le choix agit et le courrier suit
+  ---
+  duration_ms: 364049.477279
+  type: 'test'
+  ...
+# Subtest: Carrière marquée : le temps s’arrête une fois à l’ouverture, et le défaut s’applique sans réponse
+ok 3 - Carrière marquée : le temps s’arrête une fois à l’ouverture, et le défaut s’applique sans réponse
+  ---
+  duration_ms: 56427.603633
+  type: 'test'
+  ...
+# Subtest: Satisfaction et sauvegarde, au-dessus de 95 : la décision est acceptée
+ok 4 - Satisfaction et sauvegarde, au-dessus de 95 : la décision est acceptée
+  ---
+  duration_ms: 22712.423381
+  type: 'test'
+  ...
+# Subtest: Satisfaction et sauvegarde, sous 20 : la décision est acceptée
+ok 5 - Satisfaction et sauvegarde, sous 20 : la décision est acceptée
+  ---
+  duration_ms: 22631.224444
+  type: 'test'
+  ...
+# Subtest: Satisfaction et sauvegarde, passage au-dessus de 95 puis retour : la décision est acceptée
+ok 6 - Satisfaction et sauvegarde, passage au-dessus de 95 puis retour : la décision est acceptée
+  ---
+  duration_ms: 26371.860794
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 533872.071753
+CD_CPU_PROFILE suite=tests/dilemmes-carriere.cjs user_s=590.02 system_s=23.22 wall_s=534.46 cpu_pct=114% max_rss_kb=3332308
+PASS tests/dilemmes-carriere.cjs (535 s)
+::endgroup::
+::group::tests/imprevus-carriere.cjs
+TAP version 13
+# Subtest: Carrière sans marqueur (parties déjà commencées) : aucun imprévu, aucun bloc ajouté
+ok 1 - Carrière sans marqueur (parties déjà commencées) : aucun imprévu, aucun bloc ajouté
+  ---
+  duration_ms: 94282.389319
+  type: 'test'
+  ...
+# Subtest: Imprévu « car » : l’avance s’arrête, la décision s’applique, le dossier se clôt
+ok 2 - Imprévu « car » : l’avance s’arrête, la décision s’applique, le dossier se clôt
+  ---
+  duration_ms: 90331.261391
+  type: 'test'
+  ...
+# Subtest: Imprévu « gel » : l’avance s’arrête, la décision s’applique, le dossier se clôt
+ok 3 - Imprévu « gel » : l’avance s’arrête, la décision s’applique, le dossier se clôt
+  ---
+  duration_ms: 169635.857737
+  type: 'test'
+  ...
+# Subtest: Imprévu « polemique » : l’avance s’arrête, la décision s’applique, le dossier se clôt
+ok 4 - Imprévu « polemique » : l’avance s’arrête, la décision s’applique, le dossier se clôt
+  ---
+  duration_ms: 215273.394279
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 569536.123291
+CD_CPU_PROFILE suite=tests/imprevus-carriere.cjs user_s=645.76 system_s=18.64 wall_s=570.09 cpu_pct=116% max_rss_kb=3113712
+PASS tests/imprevus-carriere.cjs (570 s)
+::endgroup::
+::group::tests/journal-marques.cjs
+ok journal-marques : 55 marques, 1002 lignes comparées
+CD_CPU_PROFILE suite=tests/journal-marques.cjs user_s=0.64 system_s=0.09 wall_s=0.57 cpu_pct=127% max_rss_kb=179520
+PASS tests/journal-marques.cjs (1 s)
+::endgroup::
+::group::tests/godot-dilemmes.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+DILEMMES 18 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-dilemmes.cjs user_s=228.75 system_s=12.41 wall_s=208.72 cpu_pct=115% max_rss_kb=2875016
+PASS tests/godot-dilemmes.cjs (208 s)
+::endgroup::

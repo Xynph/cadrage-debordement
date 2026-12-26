@@ -1,0 +1,521 @@
+::group::tests/godot-calendrier-deux-vues.cjs
+CALENDRIER DEUX VUES : 118 contrôles ; 1 échec(s)
+FAIL: 1920x1080 : « Dossier » ouvre le club adverse (Calendrier)
+TAP version 13
+# Subtest: Calendrier : deux vues (liste, mois), jour cliqué, boutons de ligne, 1280, 1920 et 2560 (carrière Monde)
+not ok 1 - Calendrier : deux vues (liste, mois), jour cliqué, boutons de ligne, 1280, 1920 et 2560 (carrière Monde)
+  ---
+  duration_ms: 66005.684929
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-calendrier-deux-vues.cjs:12:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    CALENDRIER DEUX VUES : 118 contrôles ; 1 échec(s)
+    FAIL: 1920x1080 : « Dossier » ouvre le club adverse (Calendrier)
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-calendrier-deux-vues.cjs:25:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 66011.963083
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-calendrier-deux-vues.cjs user_s=75.46 system_s=4.31 wall_s=66.04 cpu_pct=120% max_rss_kb=1799756
+::error file=tests/godot-calendrier-deux-vues.cjs::Godot : ECHEC (1), durée 66 s, limite 900s
+::endgroup::
+::group::tests/godot-club-devenus.cjs
+TAP version 13
+# Subtest: Club › Histoire › Anciens et recrues : saisons, arrivés et partis, début de carrière, trois résolutions
+not ok 1 - Club › Histoire › Anciens et recrues : saisons, arrivés et partis, début de carrière, trois résolutions
+  ---
+  duration_ms: 221742.941177
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-club-devenus.cjs:54:1'
+  failureType: 'testCodeFailure'
+  error: 'arrivées et départs sur deux saisons'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    preparer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-club-devenus.cjs:49:12)
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-club-devenus.cjs:59:3)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 221750.834775
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-club-devenus.cjs user_s=247.58 system_s=10.61 wall_s=221.99 cpu_pct=116% max_rss_kb=3540692
+::error file=tests/godot-club-devenus.cjs::Godot : ECHEC (1), durée 223 s, limite 900s
+::endgroup::
+::group::tests/godot-colonnes-vue.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+COLONNES 107 vérifications, 0 échec(s)
+ERROR: Condition "!is_inside_tree()" is true.
+   at: popup_centered (scene/main/window.cpp:2138)
+   GDScript backtrace (most recent call first):
+       [0] show_centered (res://ui/immersive08/dialogs.gd:73)
+       [1] show_scaled (res://ui/immersive08/dialogs.gd:29)
+       [2] failed (res://main_moteur.gd:617)
+       [3] _failed (res://main.gd:260)
+       [4] _transport_error (res://engine_bridge.gd:420)
+ERROR: Condition "!is_inside_tree()" is true.
+   at: popup_centered (scene/main/window.cpp:2138)
+   GDScript backtrace (most recent call first):
+       [0] show_centered (res://ui/immersive08/dialogs.gd:73)
+       [1] show_scaled (res://ui/immersive08/dialogs.gd:29)
+       [2] failed (res://main_moteur.gd:617)
+       [3] _failed (res://main.gd:260)
+       [4] _transport_error (res://engine_bridge.gd:420)
+TAP version 13
+# Subtest: Vue de colonnes : déplacer, ajouter, retirer, garder après fermeture
+ok 1 - Vue de colonnes : déplacer, ajouter, retirer, garder après fermeture
+  ---
+  duration_ms: 53660.978768
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 53666.864507
+CD_CPU_PROFILE suite=tests/godot-colonnes-vue.cjs user_s=51.88 system_s=3.45 wall_s=53.69 cpu_pct=103% max_rss_kb=1210348
+PASS tests/godot-colonnes-vue.cjs (53 s)
+::endgroup::
+::group::tests/godot-creation-da.cjs
+TAP version 13
+# Subtest: Création DA : grille de cartes, panneau du club, aucune petite fenêtre
+ok 1 - Création DA : grille de cartes, panneau du club, aucune petite fenêtre
+  ---
+  duration_ms: 76143.45773
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 76149.352141
+CD_CPU_PROFILE suite=tests/godot-creation-da.cjs user_s=58.17 system_s=2.51 wall_s=76.17 cpu_pct=79% max_rss_kb=1301080
+PASS tests/godot-creation-da.cjs (76 s)
+::endgroup::
+::group::tests/godot-feuille-continuer.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SDK_CALENDAR_COMMAND dilemme_decider { "id": "dilemme-mecene_protege-1", "choix": "accepter" }
+FEUILLE CONTINUER 58 controles, 0 echec
+
+TAP version 13
+# Subtest: Feuille incomplète : « Continuer » mène à la Composition dans le vrai jeu Godot
+ok 1 - Feuille incomplète : « Continuer » mène à la Composition dans le vrai jeu Godot
+  ---
+  duration_ms: 90695.793077
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 90701.651578
+CD_CPU_PROFILE suite=tests/godot-feuille-continuer.cjs user_s=107.68 system_s=5.50 wall_s=90.73 cpu_pct=124% max_rss_kb=1756620
+PASS tests/godot-feuille-continuer.cjs (91 s)
+::endgroup::
+::group::tests/godot-feuille-fm.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-13" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-14" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-15" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-16" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-17" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-18" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-19" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-20" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-21" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-22" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-23" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-24" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-25" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-26" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-27" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-28" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-29" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-30" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-31" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-01" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-02" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-03" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-04" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-05" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-06" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-07" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-08" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-09" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-10" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-11" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-12" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-13" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-14" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-15" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-16" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-17" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-18" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-19" }
+SDK_CALENDAR_COMMAND dilemme_decider { "id": "dilemme-mecene_protege-1", "choix": "accepter" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-20" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-21" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-22" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-23" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-24" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-25" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-26" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-27" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-28" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-29" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-30" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-31" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-01" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-02" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-03" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-04" }
+FEUILLE FM 254 controles, 0 echec
+
+TAP version 13
+# Subtest: Feuille de match « comme FM » dans le vrai jeu Godot
+ok 1 - Feuille de match « comme FM » dans le vrai jeu Godot
+  ---
+  duration_ms: 152965.427766
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 152971.306559
+CD_CPU_PROFILE suite=tests/godot-feuille-fm.cjs user_s=177.33 system_s=10.27 wall_s=153.00 cpu_pct=122% max_rss_kb=1793612
+PASS tests/godot-feuille-fm.cjs (153 s)
+::endgroup::
+::group::tests/godot-fiche-club.cjs
+Fiche club (Godot) : 1080p {"effectif":63,"effectif_textes":212,"rapport_essais":22,"rapport_textes":141,"stats_textes":186,"vue_textes":129,"xv":15,"xv_textes":139} · 720p {"effectif":63,"effectif_textes":212,"rapport_essais":22,"rapport_textes":141,"stats_textes":186,"vue_textes":129,"xv":15,"xv_textes":139}
+TAP version 13
+# Subtest: Fiche club (Godot, Monde) : classement et recherche, onglets, XV type, club du manager, 1080p et 720p
+ok 1 - Fiche club (Godot, Monde) : classement et recherche, onglets, XV type, club du manager, 1080p et 720p
+  ---
+  duration_ms: 261688.666735
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 261696.102487
+CD_CPU_PROFILE suite=tests/godot-fiche-club.cjs user_s=463.32 system_s=17.15 wall_s=262.28 cpu_pct=183% max_rss_kb=2984436
+PASS tests/godot-fiche-club.cjs (262 s)
+::endgroup::
+::group::tests/godot-fiches-limites.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-18" }
+FICHES LIMITES : 126 contrôles, 1 échec(s)
+FAIL: Causerie réelle du match · half
+TAP version 13
+# Subtest: Fiches Monde : prêt, import, comparaison, terrain neutre, courrier et frise
+not ok 1 - Fiches Monde : prêt, import, comparaison, terrain neutre, courrier et frise
+  ---
+  duration_ms: 138414.162631
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-fiches-limites.cjs:9:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-18" }
+    FICHES LIMITES : 126 contrôles, 1 échec(s)
+    FAIL: Causerie réelle du match · half
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-fiches-limites.cjs:25:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 138420.434289
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-fiches-limites.cjs user_s=162.29 system_s=11.57 wall_s=138.45 cpu_pct=125% max_rss_kb=2041432
+::error file=tests/godot-fiches-limites.cjs::Godot : ECHEC (1), durée 139 s, limite 900s
+::endgroup::
+::group::tests/godot-marche-besoins.cjs
+Marché par besoin de poste (Godot 1280) : 1636 contrôles
+TAP version 13
+# Subtest: Marché entre clubs par besoin de poste · 1280
+ok 1 - Marché entre clubs par besoin de poste · 1280
+  ---
+  duration_ms: 85944.881842
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 85950.451832
+CD_CPU_PROFILE suite=tests/godot-marche-besoins.cjs user_s=95.92 system_s=3.41 wall_s=85.97 cpu_pct=115% max_rss_kb=1652512
+PASS tests/godot-marche-besoins.cjs (86 s)
+::endgroup::
+::group::tests/godot-nuit10-gestion.cjs
+1920x1080 · NUIT10_GESTION {"checks":94,"failures":[]}
+1280x720 · NUIT10_GESTION {"checks":94,"failures":[]}
+TAP version 13
+# Subtest: Gestion : sept gênes d’affichage corrigées
+ok 1 - Gestion : sept gênes d’affichage corrigées
+  ---
+  duration_ms: 89542.425433
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 89547.914401
+CD_CPU_PROFILE suite=tests/godot-nuit10-gestion.cjs user_s=96.23 system_s=6.10 wall_s=90.01 cpu_pct=113% max_rss_kb=2092476
+PASS tests/godot-nuit10-gestion.cjs (90 s)
+::endgroup::
+::group::tests/godot-phases.cjs
+PHASES_FINALES 491 controles, 0 echec(s)
+TAP version 13
+# Subtest: Phases finales : arbre, règle des places, états et tailles (carrière Monde)
+ok 1 - Phases finales : arbre, règle des places, états et tailles (carrière Monde)
+  ---
+  duration_ms: 92681.867925
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 92693.321065
+CD_CPU_PROFILE suite=tests/godot-phases.cjs user_s=90.47 system_s=3.56 wall_s=92.89 cpu_pct=101% max_rss_kb=2148044
+PASS tests/godot-phases.cjs (93 s)
+::endgroup::
+::group::tests/godot-presse-da.cjs
+REVUE DE PRESSE : 1164 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Revue de presse : onglet de Compétitions, article en petite fenêtre, signatures cliquables (carrière Monde)
+ok 1 - Revue de presse : onglet de Compétitions, article en petite fenêtre, signatures cliquables (carrière Monde)
+  ---
+  duration_ms: 29446.394419
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 29452.157217
+CD_CPU_PROFILE suite=tests/godot-presse-da.cjs user_s=31.24 system_s=2.17 wall_s=29.48 cpu_pct=113% max_rss_kb=1209344
+PASS tests/godot-presse-da.cjs (29 s)
+::endgroup::
+::group::tests/godot-recherche.cjs
+Contrôles : 214
+ETAPE colonnes 31.2 s | ETAPE famille 48.7 s | ETAPE ouvertures 60.9 s | ETAPE vides 64.6 s | ETAPE actions 93.5 s | ETAPE fonctions 110.2 s
+TAP version 13
+# Subtest: Recherche : quatre familles, sans défilement ni texte coupé
+ok 1 - Recherche : quatre familles, sans défilement ni texte coupé
+  ---
+  duration_ms: 110844.665768
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 110849.704569
+CD_CPU_PROFILE suite=tests/godot-recherche.cjs user_s=108.20 system_s=2.57 wall_s=110.88 cpu_pct=99% max_rss_kb=1208392
+PASS tests/godot-recherche.cjs (111 s)
+::endgroup::
+::group::tests/godot-recherches-gardees-listes.cjs
+garder 1097 contrôles
+relancer 15 contrôles
+TAP version 13
+# Subtest: Recherches gardées, Effectif et Statistiques : garder, rappeler, supprimer, retrouver après fermeture
+ok 1 - Recherches gardées, Effectif et Statistiques : garder, rappeler, supprimer, retrouver après fermeture
+  ---
+  duration_ms: 76590.81138
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 76595.938062
+CD_CPU_PROFILE suite=tests/godot-recherches-gardees-listes.cjs user_s=81.68 system_s=4.92 wall_s=76.62 cpu_pct=113% max_rss_kb=1536584
+PASS tests/godot-recherches-gardees-listes.cjs (77 s)
+::endgroup::
+::group::tests/godot-recruitment-comparison.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+COMPARAISON RECRUTEMENT : 97 contrôles ; 0 échecs
+
+Preuves comparaison : /tmp/tmp.BS2x73xPdP/suite.nSETsA/oval-comparison-LQfUy8
+TAP version 13
+# Subtest: Comparaison recrutement : deux candidats, recherche, écarts, clavier et lecture sans mutation
+ok 1 - Comparaison recrutement : deux candidats, recherche, écarts, clavier et lecture sans mutation
+  ---
+  duration_ms: 52379.870821
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 52385.75664
+CD_CPU_PROFILE suite=tests/godot-recruitment-comparison.cjs user_s=56.67 system_s=2.86 wall_s=52.41 cpu_pct=113% max_rss_kb=1646688
+PASS tests/godot-recruitment-comparison.cjs (52 s)
+::endgroup::
+::group::tests/godot-succes-page.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SUCCES PAGE : 6267 contrôles, 0 échec(s)
+Preuves succes : /tmp/tmp.BS2x73xPdP/suite.awmtIe/rl27-devui-succes-page-fAaRKX
+TAP version 13
+# Subtest: Club › Histoire › Succès : lecture du moteur, trois états, sous-onglets, tri, clics vers les écrans, trois résolutions
+ok 1 - Club › Histoire › Succès : lecture du moteur, trois états, sous-onglets, tri, clics vers les écrans, trois résolutions
+  ---
+  duration_ms: 45298.91145
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 45304.871314
+CD_CPU_PROFILE suite=tests/godot-succes-page.cjs user_s=46.61 system_s=2.29 wall_s=45.33 cpu_pct=107% max_rss_kb=1225308
+PASS tests/godot-succes-page.cjs (46 s)
+::endgroup::
+::group::tests/godot-textes-coupes-lot2.cjs
+MESURE Contrats : tailles des noms (px de police : nombre) { 16: 29, 14: 6, 12: 1 }
+MESURE Contrats : 0 coupés, 0 petits ; coupés []
+MESURE Mini-fiche : 0 coupés, 0 petits ; coupés []
+MESURE Dans le monde : 0 coupés, 0 petits ; coupés []
+MESURE Classements : 0 coupés, 0 petits ; coupés []
+MESURE Archives : 0 coupés, 0 petits ; coupés []
+MESURE Progression : 0 coupés, 0 petits ; coupés []
+MESURE Tactique Entraînement : 0 coupés, 0 petits ; coupés []
+TEXTES COUPES LOT2 : 22 vérifications, 0 échecs
+TAP version 13
+# Subtest: Textes coupés lot 2 : Contrats, mini-fiche, classements, progression, tactique
+ok 1 - Textes coupés lot 2 : Contrats, mini-fiche, classements, progression, tactique
+  ---
+  duration_ms: 28508.760071
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 28514.505713
+CD_CPU_PROFILE suite=tests/godot-textes-coupes-lot2.cjs user_s=30.50 system_s=2.17 wall_s=28.54 cpu_pct=114% max_rss_kb=1214172
+PASS tests/godot-textes-coupes-lot2.cjs (28 s)
+::endgroup::

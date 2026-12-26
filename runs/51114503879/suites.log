@@ -1,0 +1,40 @@
+::group::tests/selection-direct-seul-ete.cjs
+TAP version 13
+# Subtest: tournée d’été dirigée en direct, saison des clubs close
+not ok 1 - tournée d’été dirigée en direct, saison des clubs close
+  ---
+  duration_ms: 1180695.157428
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/selection-direct-seul-ete.cjs:13:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    advance_until_event : Commence la saison suivante.
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    Object.call (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/helpers/carriere-monde.cjs:39:86)
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/selection-direct-seul-ete.cjs:21:107)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1180711.495039
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/selection-direct-seul-ete.cjs user_s=1254.75 system_s=36.73 wall_s=1181.25 cpu_pct=109% max_rss_kb=2919744
+::error file=tests/selection-direct-seul-ete.cjs::Godot : ECHEC (1), durée 1182 s, limite 2100s
+::endgroup::

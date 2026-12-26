@@ -1,0 +1,9 @@
+== suites (13) (code 1)
+ERROR: Parameter "synth" is null.
+::error file=tests/godot-match-annonces-synchro.cjs::Godot : ECHEC (124), durée 600 s, limite 600s
+ERROR: 4 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 20 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 1 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+ERROR: Parameter "synth" is null.
+ECHEC : aucune bulle sans avis de l'adjoint (1 incohérences sur 369 relevés)
+::error file=tests/godot-conseil-adjoint.cjs::Godot : ECHEC (1), durée 107 s, limite 1200s

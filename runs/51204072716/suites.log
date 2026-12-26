@@ -1,0 +1,165 @@
+::group::tests/godot-plancher-tous-ecrans-720.cjs
+PLANCHER-TOUS-PETIT [noms-longs-effectif-ensemble] : RosterSousTitre « 36 joueurs » 11.7 px
+PLANCHER-TOUS-PETIT [noms-longs-effectif-ensemble] : RosterSaison « 2026-27 » 11.7 px
+PLANCHER-TOUS-PETIT [noms-longs-effectif-ensemble] : EffectifTuileNiveau/@Label@1714 « NIVEAU DU XV » 11.7 px
+PLANCHER-TOUS-PETIT [noms-longs-effectif-ensemble] : EffectifTuileContrats/@Label@1717 « FINS DE CONTRAT » 11.7 px
+PLANCHER-TOUS-PETIT [noms-longs-effectif-ensemble] : EffectifTuileDetail « cette saison » 11.7 px
+PLANCHER-TOUS-PETIT [noms-longs-effectif-ensemble] : EffectifTuileIndisponibles/@Label@1721 « INDISPONIBLES » 11.7 px
+PLANCHER-TOUS-PETIT [noms-longs-effectif-ensemble] : EffectifTuileAptes/@Label@1724 « APTES ▾ » 11.7 px
+PLANCHER-TOUS-PETIT [noms-longs-effectif-ensemble] : RosterTab0 « Vue d’ensemble » 11.7 px
+PLANCHER-TOUS-DEFAUT [noms-longs-effectif-ensemble] : se touchent « En vente » et « BLE » ⟦se touchent | Code | RosterEnVente⟧
+PLANCHER-TOUS-DEFAUT [noms-longs-effectif-ensemble] : « BLE » sur la pastille RosterEnVenteFond ⟦texte sur une pastille | Code | RosterEnVenteFond⟧
+PLANCHER-TOUS-DEFAUT [noms-longs-effectif-ensemble] : « En vente » sur la pastille SanteDevant ⟦texte sur une pastille | RosterEnVente | SanteDevant⟧
+PLANCHER-TOUS-DEFAUT [noms-longs-effectif-ensemble] : collés : RosterEnVenteFond et SanteDevant (écart -12.7) ⟦collés | RosterEnVenteFond | SanteDevant⟧
+PLANCHER-TOUS-PETIT [noms-longs-effectif-condition] : RosterSousTitre « 36 joueurs » 11.7 px
+PLANCHER-TOUS-PETIT [noms-longs-effectif-condition] : RosterSaison « 2026-27 » 11.7 px
+PLANCHER-TOUS-PETIT [noms-longs-effectif-condition] : EffectifTuileNiveau/@Label@3972 « NIVEAU DU XV » 11.7 px
+PLANCHER-TOUS-PETIT [noms-longs-effectif-condition] : EffectifTuileContrats/@Label@3975 « FINS DE CONTRAT » 11.7 px
+PLANCHER-TOUS-PETIT [noms-longs-effectif-condition] : EffectifTuileDetail « cette saison » 11.7 px
+PLANCHER-TOUS-PETIT [noms-longs-effectif-condition] : EffectifTuileIndisponibles/@Label@3979 « INDISPONIBLES » 11.7 px
+PLANCHER-TOUS-PETIT [noms-longs-effectif-condition] : EffectifTuileAptes/@Label@3982 « APTES ▾ » 11.7 px
+PLANCHER-TOUS-PETIT [noms-longs-effectif-condition] : RosterTab0 « Vue d’ensemble » 11.7 px
+PLANCHER-TOUS-DEFAUT [noms-longs-effectif-condition] : se touchent « En vente » et « BLE » ⟦se touchent | Code | RosterEnVente⟧
+PLANCHER-TOUS-DEFAUT [noms-longs-effectif-condition] : « BLE » sur la pastille RosterEnVenteFond ⟦texte sur une pastille | Code | RosterEnVenteFond⟧
+PLANCHER-TOUS-DEFAUT [noms-longs-effectif-condition] : « En vente » sur la pastille SanteDevant ⟦texte sur une pastille | RosterEnVente | SanteDevant⟧
+PLANCHER-TOUS-DEFAUT [noms-longs-effectif-condition] : collés : RosterEnVenteFond et SanteDevant (écart -12.7) ⟦collés | RosterEnVenteFond | SanteDevant⟧
+PLANCHER-TOUS-PETIT [noms-longs-effectif-developpement] : RosterSousTitre « 36 joueurs » 11.7 px
+PLANCHER-TOUS-PETIT [noms-longs-effectif-developpement] : RosterSaison « 2026-27 » 11.7 px
+PLANCHER-TOUS-PETIT [noms-longs-effectif-developpement] : EffectifTuileNiveau/@Label@5852 « NIVEAU DU XV » 11.7 px
+PLANCHER-TOUS-PETIT [noms-longs-effectif-developpement] : EffectifTuileContrats/@Label@5855 « FINS DE CONTRAT » 11.7 px
+PLANCHER-TOUS-PETIT [noms-longs-effectif-developpement] : EffectifTuileDetail « cette saison » 11.7 px
+PLANCHER-TOUS-PETIT [noms-longs-effectif-developpement] : EffectifTuileIndisponibles/@Label@5859 « INDISPONIBLES » 11.7 px
+PLANCHER-TOUS-PETIT [noms-longs-effectif-developpement] : EffectifTuileAptes/@Label@5862 « APTES ▾ » 11.7 px
+PLANCHER-TOUS-PETIT [noms-longs-effectif-developpement] : RosterTab0 « Vue d’ensemble » 11.7 px
+PLANCHER-TOUS-DEFAUT [noms-longs-effectif-developpement] : se touchent « En vente » et « BLE » ⟦se touchent | Code | RosterEnVente⟧
+PLANCHER-TOUS-DEFAUT [noms-longs-effectif-developpement] : « BLE » sur la pastille RosterEnVenteFond ⟦texte sur une pastille | Code | RosterEnVenteFond⟧
+PLANCHER-TOUS-DEFAUT [noms-longs-effectif-developpement] : « En vente » sur la pastille SanteDevant ⟦texte sur une pastille | RosterEnVente | SanteDevant⟧
+PLANCHER-TOUS-DEFAUT [noms-longs-effectif-developpement] : collés : RosterEnVenteFond et SanteDevant (écart -12.7) ⟦collés | RosterEnVenteFond | SanteDevant⟧
+PLANCHER-TOUS-MESURES 720 {"noms-longs-effectif-condition":{"champ ou menu coupé | RosterPosition":13,"champ ou menu coupé | RosterSaveSearch":2,"champ ou menu coupé | RosterSearch":64,"se touchent | Code | RosterEnVente":2},"noms-longs-effectif-developpement":{"champ ou menu coupé | RosterPosition":13,"champ ou menu coupé | RosterSaveSearch":2,"champ ou menu coupé | RosterSearch":64,"se touchent | Code | RosterEnVente":2},"noms-longs-effectif-ensemble":{"champ ou menu coupé | RosterPosition":13,"champ ou menu coupé | RosterSaveSearch":2,"champ ou menu coupé | RosterSearch":64,"se touchent | Code | RosterEnVente":2}}
+PLANCHER-TOUS : 3 vues à 1280 × 720, 621 textes sous 12 px réels, 12 défauts de mise en page nouveaux
+PLANCHER-TOUS : 17 contrôles ; 6 échec(s)
+FAIL: [noms-longs-effectif-ensemble] : aucun texte sous 12 px réels (224) ["RosterSousTitre « 36 joueurs » 11.7 px", "RosterSaison « 2026-27 » 11.7 px", "EffectifTuileNiveau/@Label@1714 « NIVEAU DU XV » 11.7 px", "EffectifTuileContrats/@Label@1717 « FINS DE CONTRAT » 11.7 px"]
+FAIL: [noms-longs-effectif-ensemble] : aucun défaut de mise en page nouveau (4) ["se touchent « En vente » et « BLE » ⟦se touchent | Code | RosterEnVente⟧", "« BLE » sur la pastille RosterEnVenteFond ⟦texte sur une pastille | Code | RosterEnVenteFond⟧", "« En vente » sur la pastille SanteDevant ⟦texte sur une pastille | RosterEnVente | SanteDevant⟧", "collés : RosterEnVenteFond et SanteDevant (écart -12.7) ⟦collés | RosterEnVenteFond | SanteDevant⟧"]
+FAIL: [noms-longs-effectif-condition] : aucun texte sous 12 px réels (164) ["RosterSousTitre « 36 joueurs » 11.7 px", "RosterSaison « 2026-27 » 11.7 px", "EffectifTuileNiveau/@Label@3972 « NIVEAU DU XV » 11.7 px", "EffectifTuileContrats/@Label@3975 « FINS DE CONTRAT » 11.7 px"]
+FAIL: [noms-longs-effectif-condition] : aucun défaut de mise en page nouveau (4) ["se touchent « En vente » et « BLE » ⟦se touchent | Code | RosterEnVente⟧", "« BLE » sur la pastille RosterEnVenteFond ⟦texte sur une pastille | Code | RosterEnVenteFond⟧", "« En vente » sur la pastille SanteDevant ⟦texte sur une pastille | RosterEnVente | SanteDevant⟧", "collés : RosterEnVenteFond et SanteDevant (écart -12.7) ⟦collés | RosterEnVenteFond | SanteDevant⟧"]
+FAIL: [noms-longs-effectif-developpement] : aucun texte sous 12 px réels (233) ["RosterSousTitre « 36 joueurs » 11.7 px", "RosterSaison « 2026-27 » 11.7 px", "EffectifTuileNiveau/@Label@5852 « NIVEAU DU XV » 11.7 px", "EffectifTuileContrats/@Label@5855 « FINS DE CONTRAT » 11.7 px"]
+FAIL: [noms-longs-effectif-developpement] : aucun défaut de mise en page nouveau (4) ["se touchent « En vente » et « BLE » ⟦se touchent | Code | RosterEnVente⟧", "« BLE » sur la pastille RosterEnVenteFond ⟦texte sur une pastille | Code | RosterEnVenteFond⟧", "« En vente » sur la pastille SanteDevant ⟦texte sur une pastille | RosterEnVente | SanteDevant⟧", "collés : RosterEnVenteFond et SanteDevant (écart -12.7) ⟦collés | RosterEnVenteFond | SanteDevant⟧"]
+TAP version 13
+# Subtest: Plancher de 12 px réels et mise en page, tous les onglets, 720p
+not ok 1 - Plancher de 12 px réels et mise en page, tous les onglets, 720p
+  ---
+  duration_ms: 28324.917214
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-plancher-tous-ecrans-720.cjs:10:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    nteDevant⟧
+    PLANCHER-TOUS-DEFAUT [noms-longs-effectif-ensemble] : collés : RosterEnVenteFond et SanteDevant (écart -12.7) ⟦collés | RosterEnVenteFond | SanteDevant⟧
+    PLANCHER-TOUS-PETIT [noms-longs-effectif-condition] : RosterSousTitre « 36 joueurs » 11.7 px
+    PLANCHER-TOUS-PETIT [noms-longs-effectif-condition] : RosterSaison « 2026-27 » 11.7 px
+    PLANCHER-TOUS-PETIT [noms-longs-effectif-condition] : EffectifTuileNiveau/@Label@3972 « NIVEAU DU XV » 11.7 px
+    PLANCHER-TOUS-PETIT [noms-longs-effectif-condition] : EffectifTuileContrats/@Label@3975 « FINS DE CONTRAT » 11.7 px
+    PLANCHER-TOUS-PETIT [noms-longs-effectif-condition] : EffectifTuileDetail « cette saison » 11.7 px
+    PLANCHER-TOUS-PETIT [noms-longs-effectif-condition] : EffectifTuileIndisponibles/@Label@3979 « INDISPONIBLES » 11.7 px
+    PLANCHER-TOUS-PETIT [noms-longs-effectif-condition] : EffectifTuileAptes/@Label@3982 « APTES ▾ » 11.7 px
+    PLANCHER-TOUS-PETIT [noms-longs-effectif-condition] : RosterTab0 « Vue d’ensemble » 11.7 px
+    PLANCHER-TOUS-DEFAUT [noms-longs-effectif-condition] : se touchent « En vente » et « BLE » ⟦se touchent | Code | RosterEnVente⟧
+    PLANCHER-TOUS-DEFAUT [noms-longs-effectif-condition] : « BLE » sur la pastille RosterEnVenteFond ⟦texte sur une pastille | Code | RosterEnVenteFond⟧
+    PLANCHER-TOUS-DEFAUT [noms-longs-effectif-condition] : « En vente » sur la pastille SanteDevant ⟦texte sur une pastille | RosterEnVente | SanteDevant⟧
+    PLANCHER-TOUS-DEFAUT [noms-longs-effectif-condition] : collés : RosterEnVenteFond et SanteDevant (écart -12.7) ⟦collés | RosterEnVenteFond | SanteDevant⟧
+    PLANCHER-TOUS-PETIT [noms-longs-effectif-developpement] : RosterSousTitre « 36 joueurs » 11.7 px
+    PLANCHER-TOUS-PETIT [noms-longs-effectif-developpement] : RosterSaison « 2026-27 » 11.7 px
+    PLANCHER-TOUS-PETIT [noms-longs-effectif-developpement] : EffectifTuileNiveau/@Label@5852 « NIVEAU DU XV » 11.7 px
+    PLANCHER-TOUS-PETIT [noms-longs-effectif-developpement] : EffectifTuileContrats/@Label@5855 « FINS DE CONTRAT » 11.7 px
+    PLANCHER-TOUS-PETIT [noms-longs-effectif-developpement] : EffectifTuileDetail « cette saison » 11.7 px
+    PLANCHER-TOUS-PETIT [noms-longs-effectif-developpement] : EffectifTuileIndisponibles/@Label@5859 « INDISPONIBLES » 11.7 px
+    PLANCHER-TOUS-PETIT [noms-longs-effectif-developpement] : EffectifTuileAptes/@Label@5862 « APTES ▾ » 11.7 px
+    PLANCHER-TOUS-PETIT [noms-longs-effectif-developpement] : RosterTab0 « Vue d’ensemble » 11.7 px
+    PLANCHER-TOUS-DEFAUT [noms-longs-effectif-developpement] : se touchent « En vente » et « BLE » ⟦se touchent | Code | RosterEnVente⟧
+    PLANCHER-TOUS-DEFAUT [noms-longs-effectif-developpement] : « BLE » sur la pastille RosterEnVenteFond ⟦texte sur une pastille | Code | RosterEnVenteFond⟧
+    PLANCHER-TOUS-DEFAUT [noms-longs-effectif-developpement] : « En vente » sur la pastille SanteDevant ⟦texte sur une pastille | RosterEnVente | SanteDevant⟧
+    PLANCHER-TOUS-DEFAUT [noms-longs-effectif-developpement] : collés : RosterEnVenteFond et SanteDevant (écart -12.7) ⟦collés | RosterEnVenteFond | SanteDevant⟧
+    PLANCHER-TOUS-MESURES 720 {"noms-longs-effectif-condition":{"champ ou menu coupé | RosterPosition":13,"champ ou menu coupé | RosterSaveSearch":2,"champ ou menu coupé | RosterSearch":64,"se touchent | Code | RosterEnVente":2},"noms-longs-effectif-developpement":{"champ ou menu coupé | RosterPosition":13,"champ ou menu coupé | RosterSaveSearch":2,"champ ou menu coupé | RosterSearch":64,"se touchent | Code | RosterEnVente":2},"noms-longs-effectif-ensemble":{"champ ou menu coupé | RosterPosition":13,"champ ou menu coupé | RosterSaveSearch":2,"champ ou menu coupé | RosterSearch":64,"se touchent | Code | RosterEnVente":2}}
+    PLANCHER-TOUS : 3 vues à 1280 × 720, 621 textes sous 12 px réels, 12 défauts de mise en page nouveaux
+    PLANCHER-TOUS : 17 contrôles ; 6 échec(s)
+    FAIL: [noms-longs-effectif-ensemble] : aucun texte sous 12 px réels (224) ["RosterSousTitre « 36 joueurs » 11.7 px", "RosterSaison « 2026-27 » 11.7 px", "EffectifTuileNiveau/@Label@1714 « NIVEAU DU XV » 11.7 px", "EffectifTuileContrats/@Label@1717 « FINS DE CONTRAT » 11.7 px"]
+    FAIL: [noms-longs-effectif-ensemble] : aucun défaut de mise en page nouveau (4) ["se touchent « En vente » et « BLE » ⟦se touchent | Code | RosterEnVente⟧", "« BLE » sur la pastille RosterEnVenteFond ⟦texte sur une pastille | Code | RosterEnVenteFond⟧", "« En vente » sur la pastille SanteDevant ⟦texte sur une pastille | RosterEnVente | SanteDevant⟧", "collés : RosterEnVenteFond et SanteDevant (écart -12.7) ⟦collés | RosterEnVenteFond | SanteDevant⟧"]
+    FAIL: [noms-longs-effectif-condition] : aucun texte sous 12 px réels (164) ["RosterSousTitre « 36 joueurs » 11.7 px", "RosterSaison « 2026-27 » 11.7 px", "EffectifTuileNiveau/@Label@3972 « NIVEAU DU XV » 11.7 px", "EffectifTuileContrats/@Label@3975 « FINS DE CONTRAT » 11.7 px"]
+    FAIL: [noms-longs-effectif-condition] : aucun défaut de mise en page nouveau (4) ["se touchent « En vente » et « BLE » ⟦se touchent | Code | RosterEnVente⟧", "« BLE » sur la pastille RosterEnVenteFond ⟦texte sur une pastille | Code | RosterEnVenteFond⟧", "« En vente » sur la pastille SanteDevant ⟦texte sur une pastille | RosterEnVente | SanteDevant⟧", "collés : RosterEnVenteFond et SanteDevant (écart -12.7) ⟦collés | RosterEnVenteFond | SanteDevant⟧"]
+    FAIL: [noms-longs-effectif-developpement] : aucun texte sous 12 px réels (233) ["RosterSousTitre « 36 joueurs » 11.7 px", "RosterSaison « 2026-27 » 11.7 px", "EffectifTuileNiveau/@Label@5852 « NIVEAU DU XV » 11.7 px", "EffectifTuileContrats/@Label@5855 « FINS DE CONTRAT » 11.7 px"]
+    FAIL: [noms-longs-effectif-developpement] : aucun défaut de mise en page nouveau (4) ["se touchent « En vente » et « BLE » ⟦se touchent | Code | RosterEnVente⟧", "« BLE » sur la pastille RosterEnVenteFond ⟦texte sur une pastille | Code | RosterEnVenteFond⟧", "« En vente » sur la pastille SanteDevant ⟦texte sur une pastille | RosterEnVente | SanteDevant⟧", "collés : RosterEnVenteFond et SanteDevant (écart -12.7) ⟦collés | RosterEnVenteFond | SanteDevant⟧"]
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-plancher-tous-ecrans-720.cjs:23:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 28330.13763
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-plancher-tous-ecrans-720.cjs user_s=29.67 system_s=2.11 wall_s=28.36 cpu_pct=112% max_rss_kb=1212868
+::error file=tests/godot-plancher-tous-ecrans-720.cjs::Godot : ECHEC (1), durée 28 s, limite 900s
+::endgroup::
+::group::tests/godot-plancher-tous-ecrans-1080.cjs
+PLANCHER-TOUS-MESURES 1080 {"noms-longs-effectif-condition":{"champ ou menu coupé | RosterSearch":3},"noms-longs-effectif-developpement":{"champ ou menu coupé | RosterSearch":3},"noms-longs-effectif-ensemble":{"champ ou menu coupé | RosterSearch":3}}
+PLANCHER-TOUS : 3 vues à 1920 × 1080, 0 textes sous 12 px réels, 0 défauts de mise en page nouveaux
+PLANCHER-TOUS : 17 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Plancher de 12 px réels et mise en page, tous les onglets, 1080p
+ok 1 - Plancher de 12 px réels et mise en page, tous les onglets, 1080p
+  ---
+  duration_ms: 28415.211025
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 28421.028469
+CD_CPU_PROFILE suite=tests/godot-plancher-tous-ecrans-1080.cjs user_s=29.77 system_s=2.06 wall_s=28.45 cpu_pct=111% max_rss_kb=1215672
+PASS tests/godot-plancher-tous-ecrans-1080.cjs (28 s)
+::endgroup::
+::group::tests/godot-plancher-tous-ecrans-1440.cjs
+PLANCHER-TOUS-MESURES 1440 {"noms-longs-effectif-condition":{"champ ou menu coupé | RosterSearch":6},"noms-longs-effectif-developpement":{"champ ou menu coupé | RosterSearch":6},"noms-longs-effectif-ensemble":{"champ ou menu coupé | RosterSearch":6}}
+PLANCHER-TOUS : 3 vues à 2560 × 1440, 0 textes sous 12 px réels, 0 défauts de mise en page nouveaux
+PLANCHER-TOUS : 17 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Plancher de 12 px réels et mise en page, tous les onglets, 1440p
+ok 1 - Plancher de 12 px réels et mise en page, tous les onglets, 1440p
+  ---
+  duration_ms: 28516.130299
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 28521.78567
+CD_CPU_PROFILE suite=tests/godot-plancher-tous-ecrans-1440.cjs user_s=29.72 system_s=2.10 wall_s=28.55 cpu_pct=111% max_rss_kb=1214768
+PASS tests/godot-plancher-tous-ecrans-1440.cjs (29 s)
+::endgroup::

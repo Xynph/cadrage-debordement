@@ -1,0 +1,10 @@
+conseil (1920) : « MASSE
+TOTALE /SEM. » entier (112 / 117)
+prolongation-salaires : « Marge salariale » affiché
+Offre à un joueur : « Prime à la signature » affiché
+Accord : « Plafond salarial 10,7 M€ » affiché
+Finances › Transferts, engagé net des ventes : « engagé 80 000 € » affiché
+conseil (1280) : « MASSE
+TOTALE /SEM. » entier (74 / 95)
+prolongation-salaires : « Marge salariale » affiché
+Accord : « Plafond salarial 10,7 M€ » affiché

@@ -1,0 +1,4 @@
+tests/selection-direct-seul.cjs
+tests/selection-direct-seul-ete.cjs
+tests/godot-selection-direct-seul.cjs
+tests/godot-feuille-selection.cjs

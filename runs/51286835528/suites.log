@@ -1,0 +1,68 @@
+::group::tests/blocages-carriere.cjs
+TAP version 13
+# Subtest: Club géré au plafond salarial : la promotion d'urgence qui libère un pro complète la feuille, la semaine se joue
+not ok 1 - Club géré au plafond salarial : la promotion d'urgence qui libère un pro complète la feuille, la semaine se joue
+  ---
+  duration_ms: 89674.291418
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/blocages-carriere.cjs:13:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    finish_round : Effectif IA LTX : aucun renfort qualifié disponible pour compléter les 23.
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    Object.call (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/helpers/carriere-monde.cjs:39:86)
+    jouerLeMatch (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/helpers/carriere-monde.cjs:137:58)
+    jouer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/helpers/carriere-monde.cjs:159:13)
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/blocages-carriere.cjs:43:14)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+# Subtest: Retrait JIFF de 12 points : « Nouvelle saison » est acceptée, le club ouvre à -12
+not ok 2 - Retrait JIFF de 12 points : « Nouvelle saison » est acceptée, le club ouvre à -12
+  ---
+  duration_ms: 41592.794582
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/blocages-carriere.cjs:57:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Nouvelle saison : Le fichier contient des données de carrière incohérentes. Toulon Rade Rugby : « points » refusé avec la valeur -12. Détail : diagnostic-blocage-20261223-083245.json.
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/blocages-carriere.cjs:68:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 0
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 131273.539421
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/blocages-carriere.cjs user_s=146.85 system_s=7.61 wall_s=132.09 cpu_pct=116% max_rss_kb=3053400
+::error file=tests/blocages-carriere.cjs::Godot : ECHEC (1), durée 132 s, limite 900s
+::endgroup::

@@ -1,0 +1,147 @@
+::group::tests/calendrier-mutations.cjs
+clôture de semaine : sans approche 8490 ms, avec approches 9071 ms (3 approches ; surcoûts des 3 mesures : 783 / 784 / 581 ms)
+TAP version 13
+# Subtest: Dates limites : joueurs sans club, joueurs supplémentaires, mutations, jokers, pré-contrats, tirage
+ok 1 - Dates limites : joueurs sans club, joueurs supplémentaires, mutations, jokers, pré-contrats, tirage
+  ---
+  duration_ms: 2.347186
+  type: 'test'
+  ...
+# Subtest: Budget de transferts (R4) : la part d’une vente choisie n’est plus plafonnée par les recettes
+ok 2 - Budget de transferts (R4) : la part d’une vente choisie n’est plus plafonnée par les recettes
+  ---
+  duration_ms: 0.160428
+  type: 'test'
+  ...
+# Subtest: Moteur Monde : recrutement libre, joueurs supplémentaires, achat différé, pré-contrats, approche, président, budget
+ok 3 - Moteur Monde : recrutement libre, joueurs supplémentaires, achat différé, pré-contrats, approche, président, budget
+  ---
+  duration_ms: 110384.168128
+  type: 'test'
+  ...
+# Subtest: Pré-contrats du club joué : trois par saison au plus, le quatrième est refusé avec sa raison
+ok 4 - Pré-contrats du club joué : trois par saison au plus, le quatrième est refusé avec sa raison
+  ---
+  duration_ms: 30656.65119
+  type: 'test'
+  ...
+# Subtest: Performance : clôture de semaine avec approches de pré-contrat
+ok 5 - Performance : clôture de semaine avec approches de pré-contrat
+  ---
+  duration_ms: 252955.609232
+  type: 'test'
+  ...
+# Subtest: Bascule : part d’une vente rendue à l’accord, achat tombé rendu à la nouvelle saison
+ok 6 - Bascule : part d’une vente rendue à l’accord, achat tombé rendu à la nouvelle saison
+  ---
+  duration_ms: 30424.168275
+  type: 'test'
+  ...
+# Subtest: Accords payés en attente : jamais écartés par la borne de la liste
+ok 7 - Accords payés en attente : jamais écartés par la borne de la liste
+  ---
+  duration_ms: 16350.450719
+  type: 'test'
+  ...
+# Subtest: Encaissement à l’accord, place réservée, retraite annoncée
+ok 8 - Encaissement à l’accord, place réservée, retraite annoncée
+  ---
+  duration_ms: 199795.206386
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 640580.287292
+CD_CPU_PROFILE suite=tests/calendrier-mutations.cjs user_s=745.77 system_s=35.40 wall_s=641.23 cpu_pct=121% max_rss_kb=3656268
+PASS tests/calendrier-mutations.cjs (642 s)
+::endgroup::
+::group::tests/affaires-transferts.cjs
+TAP version 13
+# Subtest: Règles pures : fichier de réglages, réponses du domaine, réaction en trois niveaux
+ok 1 - Règles pures : fichier de réglages, réponses du domaine, réaction en trois niveaux
+  ---
+  duration_ms: 1.615873
+  type: 'test'
+  ...
+# Subtest: Achat complet : devis, offre, contre-proposition, contrat, réaction, signature
+ok 2 - Achat complet : devis, offre, contre-proposition, contrat, réaction, signature
+  ---
+  duration_ms: 35943.759351
+  type: 'test'
+  ...
+# Subtest: Refus insultant, trois propositions au plus, abandon, budget et rallonge
+ok 3 - Refus insultant, trois propositions au plus, abandon, budget et rallonge
+  ---
+  duration_ms: 36187.431285
+  type: 'test'
+  ...
+# Subtest: Joueur libre : devis par joueur, affaire à la première proposition, signature identique à recruit, blocages
+ok 4 - Joueur libre : devis par joueur, affaire à la première proposition, signature identique à recruit, blocages
+  ---
+  duration_ms: 69732.65726
+  type: 'test'
+  ...
+# Subtest: Vente : l’affaire naît de l’offre reçue ; sale_answer reste la vérité
+ok 5 - Vente : l’affaire naît de l’offre reçue ; sale_answer reste la vérité
+  ---
+  duration_ms: 30375.109733
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 172248.31887
+CD_CPU_PROFILE suite=tests/affaires-transferts.cjs user_s=196.21 system_s=9.24 wall_s=172.65 cpu_pct=118% max_rss_kb=3461020
+PASS tests/affaires-transferts.cjs (172 s)
+::endgroup::
+::group::tests/clubs-geres-mutations.cjs
+clubs-geres-mutations : 17 accords, 2 pré-contrats, 171 s
+clubs-geres-mutations (rumeurs) : 2 fausses, 2 démenties, 2 vraies, 2 suivies, 184 s
+TAP version 13
+# Subtest: Calendrier des tours, indemnité plafonnée, réglage de mesure
+ok 1 - Calendrier des tours, indemnité plafonnée, réglage de mesure
+  ---
+  duration_ms: 1.811998
+  type: 'test'
+  ...
+# Subtest: Monde : accord entre clubs gérés payé à l’accord, président à la conclusion, acheteur au-dessus de sa capacité à la bascule
+ok 2 - Monde : accord entre clubs gérés payé à l’accord, président à la conclusion, acheteur au-dessus de sa capacité à la bascule
+  ---
+  duration_ms: 14473.338919
+  type: 'test'
+  ...
+# Subtest: Monde : tours des clubs gérés, accords différés, pré-contrats, rumeurs, temps forts, bascule
+ok 3 - Monde : tours des clubs gérés, accords différés, pré-contrats, rumeurs, temps forts, bascule
+  ---
+  duration_ms: 170742.55064
+  type: 'test'
+  ...
+# Subtest: Monde : rumeurs fausses démenties (taux 0), rumeurs vraies suivies d’un pré-contrat (taux 1)
+ok 4 - Monde : rumeurs fausses démenties (taux 0), rumeurs vraies suivies d’un pré-contrat (taux 1)
+  ---
+  duration_ms: 184355.433631
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 369582.583211
+CD_CPU_PROFILE suite=tests/clubs-geres-mutations.cjs user_s=417.14 system_s=19.70 wall_s=369.98 cpu_pct=118% max_rss_kb=3146912
+PASS tests/clubs-geres-mutations.cjs (370 s)
+::endgroup::

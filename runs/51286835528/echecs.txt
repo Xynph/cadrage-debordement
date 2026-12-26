@@ -1,0 +1,6 @@
+== suites (1) (code 1)
+not ok 1 - Club géré au plafond salarial : la promotion d'urgence qui libère un pro complète la feuille, la semaine se joue
+  name: 'AssertionError'
+not ok 2 - Retrait JIFF de 12 points : « Nouvelle saison » est acceptée, le club ouvre à -12
+  name: 'AssertionError'
+::error file=tests/blocages-carriere.cjs::Godot : ECHEC (1), durée 132 s, limite 900s

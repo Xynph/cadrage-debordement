@@ -1,0 +1,286 @@
+::group::tests/courrier-changement-club.cjs
+TAP version 13
+# Subtest: prise de poste : rien de l’ancien club ne reste à répondre, le courrier reste consultable
+ok 1 - prise de poste : rien de l’ancien club ne reste à répondre, le courrier reste consultable
+  ---
+  duration_ms: 9677.157851
+  type: 'test'
+  ...
+# Subtest: journal d’avant le correctif : la boîte passe telle quelle
+ok 2 - journal d’avant le correctif : la boîte passe telle quelle
+  ---
+  duration_ms: 9207.409929
+  type: 'test'
+  ...
+# Subtest: conseil : trois temps, une lettre à chaque étape, jamais sans nouveau bilan
+ok 3 - conseil : trois temps, une lettre à chaque étape, jamais sans nouveau bilan
+  ---
+  duration_ms: 38666.239842
+  type: 'test'
+  ...
+# Subtest: conseil : l’ultimatum manqué et la confiance sous 15 mènent au renvoi, et à d’autres postes
+ok 4 - conseil : l’ultimatum manqué et la confiance sous 15 mènent au renvoi, et à d’autres postes
+  ---
+  duration_ms: 5634.241208
+  type: 'test'
+  ...
+# Subtest: conseil : protégé les premières semaines, après la dernière journée et avec le réglage détente
+ok 5 - conseil : protégé les premières semaines, après la dernière journée et avec le réglage détente
+  ---
+  duration_ms: 5399.175953
+  type: 'test'
+  ...
+# Subtest: conseil : poste pris le lundi, carrière valide, objectif à la portée du club, ancien club intact
+ok 6 - conseil : poste pris le lundi, carrière valide, objectif à la portée du club, ancien club intact
+  ---
+  duration_ms: 8556.507808
+  type: 'test'
+  ...
+# Subtest: conseil : ce qui ne suit pas le manager, et ce que le conseil ne fait plus
+ok 7 - conseil : ce qui ne suit pas le manager, et ce que le conseil ne fait plus
+  ---
+  duration_ms: 4654.809458
+  type: 'test'
+  ...
+# Subtest: conseil : objectif tenu, un avertissement possible mais ni ultimatum ni renvoi
+ok 8 - conseil : objectif tenu, un avertissement possible mais ni ultimatum ni renvoi
+  ---
+  duration_ms: 3950.504009
+  type: 'test'
+  ...
+# Subtest: conseil : une baisse sans nouveau bilan (caisse dans le rouge, semaine sans match) ne déclenche rien
+ok 9 - conseil : une baisse sans nouveau bilan (caisse dans le rouge, semaine sans match) ne déclenche rien
+  ---
+  duration_ms: 234.424973
+  type: 'test'
+  ...
+# Subtest: conseil : le prix du sursis est écrit en euros, la page Carrière ne montre que les postes proposés
+ok 10 - conseil : le prix du sursis est écrit en euros, la page Carrière ne montre que les postes proposés
+  ---
+  duration_ms: 8626.41534
+  type: 'test'
+  ...
+# Subtest: conseil : plus aucun club, la carrière s’arrête mais se lit et se sauvegarde
+ok 11 - conseil : plus aucun club, la carrière s’arrête mais se lit et se sauvegarde
+  ---
+  duration_ms: 2734.854147
+  type: 'test'
+  ...
+# Subtest: conseil : sauvegarde rouverte au même point, journal rejoué à l’identique
+ok 12 - conseil : sauvegarde rouverte au même point, journal rejoué à l’identique
+  ---
+  duration_ms: 50994.219327
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 149519.122182
+CD_CPU_PROFILE suite=tests/courrier-changement-club.cjs user_s=194.19 system_s=8.06 wall_s=160.08 cpu_pct=126% max_rss_kb=3962964
+PASS tests/courrier-changement-club.cjs (160 s)
+::endgroup::
+::group::tests/godot-courrier-defis.cjs
+COURRIER_DEFIS 147 controles, 0 echec(s)
+TAP version 13
+# Subtest: Lettres du président (défis du conseil) : rien de coupé aux trois tailles (carrière Monde)
+ok 1 - Lettres du président (défis du conseil) : rien de coupé aux trois tailles (carrière Monde)
+  ---
+  duration_ms: 38628.984682
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 38634.16146
+CD_CPU_PROFILE suite=tests/godot-courrier-defis.cjs user_s=41.96 system_s=1.70 wall_s=38.66 cpu_pct=112% max_rss_kb=1508120
+PASS tests/godot-courrier-defis.cjs (39 s)
+::endgroup::
+::group::tests/godot-courrier-club.cjs
+TAP version 13
+# Subtest: Courrier du club : réponse en un clic, écran concerné ouvert, arrêts informatifs sur l’écran utile
+ok 1 - Courrier du club : réponse en un clic, écran concerné ouvert, arrêts informatifs sur l’écran utile
+  ---
+  duration_ms: 72376.811236
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 72382.131806
+CD_CPU_PROFILE suite=tests/godot-courrier-club.cjs user_s=84.49 system_s=3.39 wall_s=72.40 cpu_pct=121% max_rss_kb=2005708
+PASS tests/godot-courrier-club.cjs (72 s)
+::endgroup::
+::group::tests/godot-carriere-fiche.cjs
+Contrôles : 2004
+TAP version 13
+# Subtest: Carrière : la fiche du manager
+ok 1 - Carrière : la fiche du manager
+  ---
+  duration_ms: 41710.656391
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 41715.858403
+CD_CPU_PROFILE suite=tests/godot-carriere-fiche.cjs user_s=47.32 system_s=1.97 wall_s=41.74 cpu_pct=118% max_rss_kb=1510428
+PASS tests/godot-carriere-fiche.cjs (42 s)
+::endgroup::
+::group::tests/godot-carriere-mobilite.cjs
+Mobilité (Godot) : {"controles":645,"failures":[],"mesures":{"1280x720":{"cible":24.4,"ecussons":15,"etiquettes":15,"lignes":113,"texte":11.7},"1920x1080":{"cible":24.8,"ecussons":15,"etiquettes":15,"lignes":113,"texte":12.7},"2560x1440":{"cible":33.1,"ecussons":15,"etiquettes":15,"lignes":113,"texte":12.7}}}
+Captures : /tmp/tmp.0kIi7Id7Ez/suite.Axesqd/rl27-mobilite-captures-v5E9qI
+TAP version 13
+# Subtest: Carrière › Mobilité : carte du monde déplaçable et postes ouverts
+ok 1 - Carrière › Mobilité : carte du monde déplaçable et postes ouverts
+  ---
+  duration_ms: 195542.624505
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 195549.285937
+CD_CPU_PROFILE suite=tests/godot-carriere-mobilite.cjs user_s=205.44 system_s=13.75 wall_s=195.94 cpu_pct=111% max_rss_kb=2861060
+PASS tests/godot-carriere-mobilite.cjs (196 s)
+::endgroup::
+::group::tests/godot-candidatures-monde.cjs
+Contrôles : 21
+TAP version 13
+# Subtest: Monde, club 102 : activer les candidatures depuis Mobilité et recrutement
+ok 1 - Monde, club 102 : activer les candidatures depuis Mobilité et recrutement
+  ---
+  duration_ms: 35096.506506
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 35101.789244
+CD_CPU_PROFILE suite=tests/godot-candidatures-monde.cjs user_s=41.79 system_s=1.86 wall_s=35.12 cpu_pct=124% max_rss_kb=1678928
+PASS tests/godot-candidatures-monde.cjs (35 s)
+::endgroup::
+::group::tests/manager-mobility.cjs
+PASS ancienne carriere : activation absente et bureau visible
+PASS activation volontaire sans salaire ni effectif modifie
+PASS aucune candidature en saison reguliere
+PASS decisions du vrai championnat et refus expliques
+PASS candidature unique et comptes inchanges
+PASS refus financiers et sportifs distincts
+PASS refus volontaire sans effet financier
+PASS confirmation interface puis rendez-vous sauvegarde
+PASS une seule acceptation et annulation avant depart
+PASS export import garde le rendez-vous sans transfert anticipe
+PASS transfert natif effectif en saison 2
+PASS comparaison temoin : aucun transfert argent ni joueur
+PASS centres de formation conserves sans doublon
+PASS ledger source archive et palmares conserve
+PASS V48 reste unique et pas de double remplacement
+PASS reprise et vues natives apres changement
+PASS journee native et rapprochement financier du nouveau club
+PASS rollback integral et stockage non modifie sur erreur
+PASS dix corruptions rejetees par le validateur natif
+PASS ancienne sauvegarde sans V59 non modifiee silencieusement
+PASS trois saisons completes et deux prises de poste
+PASS reprise identique pour meme etat et meme graine du harness
+MANAGER MOBILITY PASS {"engine":"native harness with actual match simulation","passed":22,"checks":["ancienne carriere : activation absente et bureau visible","activation volontaire sans salaire ni effectif modifie","aucune candidature en saison reguliere","decisions du vrai championnat et refus expliques","candidature unique et comptes inchanges","refus financiers et sportifs distincts","refus volontaire sans effet financier","confirmation interface puis rendez-vous sauvegarde","une seule acceptation et annulation avant depart","export import garde le rendez-vous sans transfert anticipe","transfert natif effectif en saison 2","comparaison temoin : aucun transfert argent ni joueur","centres de formation conserves sans doublon","ledger source archive et palmares conserve","V48 reste unique et pas de double remplacement","reprise et vues natives apres changement","journee native et rapprochement financier du nouveau club","rollback integral et stockage non modifie sur erreur","dix corruptions rejetees par le validateur natif","ancienne sauvegarde sans V59 non modifiee silencieusement","trois saisons completes et deux prises de poste","reprise identique pour meme etat et meme graine du harness"],"limitations":["No native Windows test","No automatic firing or unemployed mode","No manager salary or indemnity introduced","Seeded contexts used, no claim of production RNG persistence"]}
+CD_CPU_PROFILE suite=tests/manager-mobility.cjs user_s=29.57 system_s=0.32 wall_s=24.56 cpu_pct=121% max_rss_kb=374944
+PASS tests/manager-mobility.cjs (25 s)
+::endgroup::
+::group::tests/manager-mobility-world-clubs.cjs
+TAP version 13
+# Subtest: Monde : activer les candidatures depuis le club 102
+ok 1 - Monde : activer les candidatures depuis le club 102
+  ---
+  duration_ms: 1542.238674
+  type: 'test'
+  ...
+# Subtest: Monde : candidature, archives et parcours vers un club > 55 restent valides
+ok 2 - Monde : candidature, archives et parcours vers un club > 55 restent valides
+  ---
+  duration_ms: 887.454218
+  type: 'test'
+  ...
+# Subtest: Monde : la décision de candidature couvre tous les clubs du championnat
+ok 3 - Monde : la décision de candidature couvre tous les clubs du championnat
+  ---
+  duration_ms: 861.233601
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3401.640231
+CD_CPU_PROFILE suite=tests/manager-mobility-world-clubs.cjs user_s=16.63 system_s=0.86 wall_s=13.67 cpu_pct=128% max_rss_kb=1310340
+PASS tests/manager-mobility-world-clubs.cjs (14 s)
+::endgroup::
+::group::tests/club-mail.cjs
+2026-10-21 · 78 mails · 34 types · 28 réponses · 35 arrêts informatifs · 263 s
+Types : meteo, pepite, rumeur, temps_de_jeu, article, analyse_video, bilan_match, president, blessure, tour_championnats, seance_adjoint, agent, moral_groupe, analyste, entraineur_avants, gene, arbitre, rapport_agent, affluence, defaite_recit, surcharge, anniversaire, entraineur_arrieres, contrats, rapport_centre, cadre_rdv, retour_blesse, relance_temps_de_jeu, defi_conseil, sponsor, plan_adverse, prolongation, commotion_exception, commotion
+Réponses : rumeur/gabi:laisser, pepite/progresser, meteo/gabi:rien, article/gabi:saluer, temps_de_jeu/plus_tard, blessure/progressif, president/bilan, bilan_match/gabi:conquete, seance_adjoint/garder, tour_championnats/gabi:vestiaire, moral_groupe/sortie, agent/rapport, arbitre/gabi:discipline, gene/medecin, entraineur_avants/conquete, analyste/conquete, affluence/operation, surcharge/alleger, entraineur_arrieres/pied, anniversaire/gabi:feter, retour_blesse/progressif, cadre_rdv/recevoir, relance_temps_de_jeu/franchise, sponsor/objectif, plan_adverse/composition, prolongation/reporter, commotion_exception/specialiste, commotion/infirmerie
+Durée totale 273 s {"creation":22796,"reponses":23452,"controles":6574,"partie":263404}
+TAP version 13
+# Subtest: Données : chaque type de courrier a une nature (action, info, routine), plus de drapeau « arret »
+ok 1 - Données : chaque type de courrier a une nature (action, info, routine), plus de drapeau « arret »
+  ---
+  duration_ms: 0.785861
+  type: 'test'
+  ...
+# Subtest: Données : catalogue complet, formulations variées, effets connus
+ok 2 - Données : catalogue complet, formulations variées, effets connus
+  ---
+  duration_ms: 1.059366
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : courrier varié, réponses enregistrées, monde inchangé à la réception, rejeu identique
+ok 3 - Carrière Monde : courrier varié, réponses enregistrées, monde inchangé à la réception, rejeu identique
+  ---
+  duration_ms: 274366.316343
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 274375.908328
+CD_CPU_PROFILE suite=tests/club-mail.cjs user_s=309.12 system_s=18.47 wall_s=274.78 cpu_pct=119% max_rss_kb=3054968
+PASS tests/club-mail.cjs (274 s)
+::endgroup::

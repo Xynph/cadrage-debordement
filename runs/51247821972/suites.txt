@@ -1,0 +1,2 @@
+tests/godot-fenetre-equipe.cjs
+tests/godot-selection-direct.cjs

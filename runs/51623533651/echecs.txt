@@ -1,0 +1,2 @@
+Suite godot-player-knowledge-ui EXCLUE, non exécutée (ancien mode de carrière)
+== suites (15) (code 137)

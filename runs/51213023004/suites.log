@@ -1,0 +1,56 @@
+::group::tests/godot-menu-selection.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MENU SELECTION 143 controles, 0 echec
+
+TAP version 13
+# Subtest: Sélectionneur sans club : chaque entrée du menu de gauche ouvre son écran, dans le vrai jeu Godot
+ok 1 - Sélectionneur sans club : chaque entrée du menu de gauche ouvre son écran, dans le vrai jeu Godot
+  ---
+  duration_ms: 37543.712601
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 37548.256019
+CD_CPU_PROFILE suite=tests/godot-menu-selection.cjs user_s=33.30 system_s=1.84 wall_s=37.57 cpu_pct=93% max_rss_kb=1227344
+PASS tests/godot-menu-selection.cjs (37 s)
+::endgroup::
+::group::tests/selectionneur-seul-arrets.cjs
+TAP version 13
+# Subtest: chaque affaire du club arrête le manager du club, jamais le sélectionneur sans club
+ok 1 - chaque affaire du club arrête le manager du club, jamais le sélectionneur sans club
+  ---
+  duration_ms: 3.043572
+  type: 'test'
+  ...
+# Subtest: sa sélection et le calendrier de la saison l’arrêtent toujours
+ok 2 - sa sélection et le calendrier de la saison l’arrêtent toujours
+  ---
+  duration_ms: 0.223649
+  type: 'test'
+  ...
+# Subtest: vraie carrière : de juillet à novembre, aucun arrêt pour le club de fond
+ok 3 - vraie carrière : de juillet à novembre, aucun arrêt pour le club de fond
+  ---
+  duration_ms: 143593.195295
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 143602.181361
+CD_CPU_PROFILE suite=tests/selectionneur-seul-arrets.cjs user_s=159.72 system_s=4.31 wall_s=144.10 cpu_pct=113% max_rss_kb=2758800
+PASS tests/selectionneur-seul-arrets.cjs (144 s)
+::endgroup::

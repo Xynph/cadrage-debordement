@@ -1,0 +1,9 @@
+tests/match-remplacants.cjs
+tests/match-remontees-tardives.cjs
+tests/match-rating-curve.cjs
+tests/match-realite-championnats.cjs
+tests/opposition.cjs
+tests/homme-du-match-postes.cjs
+tests/match-niveau-poste.cjs
+tests/godot-match-complet-regression.cjs
+tests/godot-match-en-but-libelles.cjs

@@ -1,0 +1,8 @@
+tests/godot-menu-joueur-match.cjs
+tests/godot-feuille-espoir.cjs
+tests/godot-imprevu-fenetre.cjs
+tests/godot-club-legendes.cjs
+tests/godot-rapport-recruteur.cjs
+tests/godot-match-annonces-synchro.cjs
+tests/godot-defis-conseil.cjs
+tests/godot-match-temps-forts.cjs

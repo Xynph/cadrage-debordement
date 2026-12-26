@@ -1,0 +1,356 @@
+CD_PREPARATION groupe=direct-2026 wall_s=86
+CD_PREPARATION groupe=direct wall_s=91
+Carrières partagées du lot : 91 s
+::group::tests/godot-match-en-but-libelles.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+EN_BUT plan ingoal-knock-on -> En-avant dans l’en-but — Alder Fen XV | En-avant dans l’en-but / equipe 1
+EN_BUT deroule ingoal-knock-on -> En-avant dans l’en-but — Alder Fen XV | En-avant dans l’en-but / equipe 1
+EN_BUT plan held-up -> Ballon tenu en but — Meadowbridge Rovers | Ballon tenu en but / equipe 0
+EN_BUT deroule held-up -> Ballon tenu en but — Meadowbridge Rovers | Ballon tenu en but / equipe 0
+EN_BUT_LIBELLES 21 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-match-en-but-libelles.cjs user_s=90.69 system_s=5.59 wall_s=76.64 cpu_pct=125% max_rss_kb=3173128
+PASS tests/godot-match-en-but-libelles.cjs (77 s)
+::endgroup::
+::group::tests/godot-match-complet-regression.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_COMPLET_REGRESSION_CHECKS 65 failures=0
+
+TAP version 13
+# Subtest: Match complet : porteur hors alignement et rapport après libération des régies
+ok 1 - Match complet : porteur hors alignement et rapport après libération des régies
+  ---
+  duration_ms: 52318.847208
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 52323.999344
+CD_CPU_PROFILE suite=tests/godot-match-complet-regression.cjs user_s=52.15 system_s=0.10 wall_s=52.34 cpu_pct=99% max_rss_kb=304968
+PASS tests/godot-match-complet-regression.cjs (52 s)
+::endgroup::
+::group::tests/godot-match-liaison-monde.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Liaisons jouées : ["touche (coupe) 4.2 s"]
+Temps forts (liaison) : 23 contrôles ; 0 échec(s)
+
+Liaisons (Monde) : touche (coupe) 4.2 s · contrôles 23
+CD_CPU_PROFILE suite=tests/godot-match-liaison-monde.cjs user_s=37.18 system_s=2.15 wall_s=44.45 cpu_pct=88% max_rss_kb=1707572
+PASS tests/godot-match-liaison-monde.cjs (45 s)
+::endgroup::
+::group::tests/godot-match-verdict-monde.cjs
+Verdict du bilan Godot PASS
+CD_CPU_PROFILE suite=tests/godot-match-verdict-monde.cjs user_s=85.35 system_s=4.72 wall_s=73.89 cpu_pct=121% max_rss_kb=2890616
+PASS tests/godot-match-verdict-monde.cjs (74 s)
+::endgroup::
+::group::tests/godot-match-stats-direct.cjs
+MATCH_STATS_DIRECT comparaisons=22 en_avance=10 redessins=5 pastilles=0 attributions=12 minute=37
+MATCH_STATS_DIRECT checks=191 failures=0
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+   at: get_voices (platform/linuxbsd/tts_linux.cpp:197)
+CD_CPU_PROFILE suite=tests/godot-match-stats-direct.cjs user_s=352.10 system_s=11.53 wall_s=143.10 cpu_pct=254% max_rss_kb=2406572
+PASS tests/godot-match-stats-direct.cjs (143 s)
+::endgroup::
+::group::tests/match-rating-curve.cjs
+complet, club de base 4 (121898 ms)
+écart | matchs | victoires du plus fort | à domicile | à l’extérieur | points/match | essais/match | écart moyen
++0 | 600 | 47.3 % | 61.7 % | 32.8 % | 51.3 | 6.04 | 11.6
++6 | 600 | 78.8 % | 90.0 % | 67.7 % | 51.9 | 5.99 | 16.4
++10 | 600 | 92.6 % | 98.3 % | 86.8 % | 52.2 | 6.03 | 24.0
+logistique : 0.259 par point, terrain 0.69 → domicile à niveau égal 66.6 % ; neutre +3 68.5 %, +6 82.5 %, +10 93.0 %, +15 98.0 %, −10 7.0 %
+complet, club de base 4, queue
+écart | matchs | victoires du plus fort | à domicile | à l’extérieur | points/match | essais/match | écart moyen
++15 | 600 | 95.6 % | 98.8 % | 92.3 % | 54.5 | 6.41 | 31.4
+rapide, club de base 4 (185450 ms)
+écart | matchs | victoires du plus fort | à domicile | à l’extérieur | points/match | essais/match | écart moyen
+-10 | 3000 | 5.0 % | 9.3 % | 0.7 % | 56.2 | 7.52 | 28.5
++0 | 3000 | 48.1 % | 63.2 % | 33.1 % | 46.4 | 6.01 | 10.4
++6 | 3000 | 81.7 % | 93.7 % | 69.8 % | 49.0 | 6.42 | 16.8
++10 | 3000 | 90.9 % | 97.5 % | 84.3 % | 53.0 | 7.04 | 23.5
+logistique : 0.282 par point, terrain 0.78 → domicile à niveau égal 68.6 % ; neutre +3 70.0 %, +6 84.5 %, +10 94.4 %, +15 98.6 %, −10 5.6 %
+rapide, club de base 4, queue
+écart | matchs | victoires du plus fort | à domicile | à l’extérieur | points/match | essais/match | écart moyen
++15 | 2000 | 96.7 % | 99.0 % | 94.4 % | 58.7 | 7.90 | 32.4
+TAP version 13
+# Subtest: Courbe de niveau commune au moteur complet et au résultat rapide (carrière Monde)
+ok 1 - Courbe de niveau commune au moteur complet et au résultat rapide (carrière Monde)
+  ---
+  duration_ms: 387636.062111
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 387645.050809
+CD_CPU_PROFILE suite=tests/match-rating-curve.cjs user_s=404.29 system_s=6.66 wall_s=388.09 cpu_pct=105% max_rss_kb=2681560
+PASS tests/match-rating-curve.cjs (388 s)
+::endgroup::
+::group::tests/match-realite-championnats.cjs
+elite complet : domicile 71.8 % (réel 79.4 %), pente 0.160 (visée 0.19)
+elite rapide : domicile 77.2 % (réel 79.4 %), pente 0.171 (visée 0.19)
+accession complet : domicile 74.3 % (réel 77.6 %), pente 0.135 (visée 0.17)
+accession rapide : domicile 72.6 % (réel 77.6 %), pente 0.133 (visée 0.17)
+prem complet : domicile 69.8 % (réel 68.9 %), pente 0.236 (visée 0.23)
+prem rapide : domicile 70.8 % (réel 68.9 %), pente 0.212 (visée 0.23)
+urc complet : domicile 67.0 % (réel 70.2 %), pente 0.332 (visée 0.3)
+urc rapide : domicile 68.0 % (réel 70.2 %), pente 0.282 (visée 0.3)
+srp complet : domicile 72.4 % (réel 68.5 %), pente 0.455 (visée 0.44)
+srp rapide : domicile 68.6 % (réel 68.5 %), pente 0.501 (visée 0.44)
+jlo-d1 complet : domicile 48.3 % (réel 51.8 %), pente 0.289 (visée 0.3)
+jlo-d1 rapide : domicile 51.6 % (réel 51.8 %), pente 0.284 (visée 0.3)
+TAP version 13
+# Subtest: Domicile et poids du niveau de chaque championnat calés sur les matchs réels
+ok 1 - Domicile et poids du niveau de chaque championnat calés sur les matchs réels
+  ---
+  duration_ms: 280698.022556
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 280706.925022
+CD_CPU_PROFILE suite=tests/match-realite-championnats.cjs user_s=294.50 system_s=4.20 wall_s=281.14 cpu_pct=106% max_rss_kb=2663040
+PASS tests/match-realite-championnats.cjs (281 s)
+::endgroup::
+::group::tests/match-pilotage.cjs
+causerie adverse : Vestiaire de Meadowbridge Rovers : discours calme avant le match.
+banc adverse actif (60 matchs) : changements de consigne par match 3.65 · écart du club joué -2.73 (banc adverse figé : -3.32)
+pénalités concédées : base 12.53 · rucks agressifs 14.5 · prudents 11.48 · zéro faute 10.32 · agressifs + arbitre pointilleux 16.34 · galvanisés 12.32 · vexés 13.27
+ballons arrachés : base 9.31 · agressifs 10.38 · prudents 9.03
+jaunes : base 1.31 · arbitre sévère 1.81 | coups de pied : base 6.38 · occuper 8.49 · garder 2.73
+touche gagnée : base 0.74 · sûre 0.83 | écart de score : base -1.13 · galvanisés 0.52 · vexés -2.22
+::error file=tests/match-pilotage.cjs::Godot : ECHEC (124), durée 900 s, limite 900s
+::endgroup::
+::group::tests/match-ia-decisions.cjs
+{"parCamp":6.37,"mediane":57,"premiereLigne":52.8,"multiples5":21.8,"fenetre":99.2,"apres75":0,"matchsAvecChangement79":0}
+{"butFacile":100,"nFacile":213,"zones":[98.9,55.7,17.2],"butSerre":100,"nSerre":48,"inutiles":0,"nFin":587,"tirs":{"prem":3.742857142857143,"urc":3.619047619047619,"elite":4.385714285714286}}
+{"feuilles":1260,"buteurNettementMeilleurSurLeBanc":0}
+TAP version 13
+# Subtest: Remplacements de l’IA par vagues : première ligne vers 50’, gros des changements entre 50’ et 70’, presque rien après 75’
+ok 1 - Remplacements de l’IA par vagues : première ligne vers 50’, gros des changements entre 50’ et 70’, presque rien après 75’
+  ---
+  duration_ms: 49978.196917
+  type: 'test'
+  ...
+# Subtest: Pénalité : au but à portée quand 3 points comptent, en touche quand il faut un essai, jamais un tir inutile en fin de match
+ok 2 - Pénalité : au but à portée quand 3 points comptent, en touche quand il faut un essai, jamais un tir inutile en fin de match
+  ---
+  duration_ms: 2.968786
+  type: 'test'
+  ...
+# Subtest: Première ligne remplacée par une première ligne, buteur titulaire
+ok 3 - Première ligne remplacée par une première ligne, buteur titulaire
+  ---
+  duration_ms: 8715.425129
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 58702.146779
+CD_CPU_PROFILE suite=tests/match-ia-decisions.cjs user_s=67.53 system_s=1.00 wall_s=59.06 cpu_pct=116% max_rss_kb=1520276
+PASS tests/match-ia-decisions.cjs (59 s)
+::endgroup::
+::group::tests/match-defense-regroupee.cjs
+{"fin-mene:porte":{"jeu":0.166,"neutre":0.253,"facteur":0},"fin-mene:finition":{"jeu":0.321,"neutre":0.441,"facteur":0.8},"avant70-mene:porte":{"jeu":0.084,"neutre":0.084,"facteur":0},"avant70-mene:finition":{"jeu":0.301,"neutre":0.301,"facteur":0},"fin-menee:porte":{"jeu":0.249,"neutre":0.249,"facteur":0},"fin-menee:finition":{"jeu":0.227,"neutre":0.227,"facteur":0}}
+TAP version 13
+# Subtest: Défense regroupée : après la 70e, la défense qui mène arrête plus de ballons portés et de fins d’action dans ses 22 ; sinon rien ne change
+ok 1 - Défense regroupée : après la 70e, la défense qui mène arrête plus de ballons portés et de fins d’action dans ses 22 ; sinon rien ne change
+  ---
+  duration_ms: 19153.062186
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 19157.449333
+CD_CPU_PROFILE suite=tests/match-defense-regroupee.cjs user_s=22.87 system_s=0.61 wall_s=19.50 cpu_pct=120% max_rss_kb=1076396
+PASS tests/match-defense-regroupee.cjs (20 s)
+::endgroup::
+::group::tests/match-stats-realistes.cjs
+TAP version 13
+# Subtest: Déterministe : même rencontre et même journal, même feuille ; aucun tirage du moteur
+ok 1 - Déterministe : même rencontre et même journal, même feuille ; aucun tirage du moteur
+  ---
+  duration_ms: 23.380659
+  type: 'test'
+  ...
+# Subtest: Préfixe : la feuille bornée (entracte) ne fait que croître et rejoint la feuille finale
+ok 2 - Préfixe : la feuille bornée (entracte) ne fait que croître et rejoint la feuille finale
+  ---
+  duration_ms: 182.899771
+  type: 'test'
+  ...
+# Subtest: Cohérence : équipe = somme des joueurs, faits du journal et chiffres du moteur repris tels quels
+ok 3 - Cohérence : équipe = somme des joueurs, faits du journal et chiffres du moteur repris tels quels
+  ---
+  duration_ms: 111.616561
+  type: 'test'
+  ...
+# Subtest: Fourchettes réalistes par poste et par équipe (40 matchs)
+ok 4 - Fourchettes réalistes par poste et par équipe (40 matchs)
+  ---
+  duration_ms: 70.393811
+  type: 'test'
+  ...
+# Subtest: Entrées dégradées : journal vide, sans attributs, ancienne sauvegarde sans `tackler`
+ok 5 - Entrées dégradées : journal vide, sans attributs, ancienne sauvegarde sans `tackler`
+  ---
+  duration_ms: 3.812687
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 398.064843
+CD_CPU_PROFILE suite=tests/match-stats-realistes.cjs user_s=17.87 system_s=0.62 wall_s=13.65 cpu_pct=135% max_rss_kb=1077816
+PASS tests/match-stats-realistes.cjs (13 s)
+::endgroup::
+::group::tests/derbys-monde.cjs
+# mesures derby {"derby":{"pen":21.083333333333332,"cartons":2.4,"dom":24.258333333333333,"ext":18.816666666666666},"ordinaire":{"pen":19.966666666666665,"cartons":1.8916666666666666,"dom":26.35,"ext":20.033333333333335}}
+# presse {"avant":null,"apres":null,"dispo":false}
+TAP version 13
+# Subtest: Données : rivalités et bornes
+ok 1 - Données : rivalités et bornes
+  ---
+  duration_ms: 1.60373
+  type: 'test'
+  ...
+# Subtest: Détection : rivalité semée dès la première saison
+ok 2 - Détection : rivalité semée dès la première saison
+  ---
+  duration_ms: 0.57816
+  type: 'test'
+  ...
+# Subtest: Match : intensité bornée, mesurée à graine fixe
+ok 3 - Match : intensité bornée, mesurée à graine fixe
+  ---
+  duration_ms: 21669.224737
+  type: 'test'
+  ...
+# Subtest: Retentissement plus fort qu’un match ordinaire
+ok 4 - Retentissement plus fort qu’un match ordinaire
+  ---
+  duration_ms: 172.854524
+  type: 'test'
+  ...
+# Subtest: Presse : conférence de derby contre le rival semé
+ok 5 - Presse : conférence de derby contre le rival semé
+  ---
+  duration_ms: 5876.455946
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 27737.837286
+CD_CPU_PROFILE suite=tests/derbys-monde.cjs user_s=51.78 system_s=1.44 wall_s=44.20 cpu_pct=120% max_rss_kb=2160812
+PASS tests/derbys-monde.cjs (45 s)
+::endgroup::
+::group::tests/bonus-fin-de-match.cjs
+# offensif, 100 fins de match : {"base":{"victoire":0.68,"nul":0.1,"defaite":0.22,"bonusOffensif":0.29,"bonusDefensif":0.17,"points":3.38,"essaisMarques":0.92,"essaisEncaisses":0.85,"ballonsPerdus":1.78,"actions":21.57},"viser":{"victoire":0.7,"nul":0.15,"defaite":0.15,"bonusOffensif":0.4,"bonusDefensif":0.11,"points":3.61,"essaisMarques":1.28,"essaisEncaisses":0.83,"ballonsPerdus":2.11,"actions":21.4},"securiser":{"victoire":0.68,"nul":0.06,"defaite":0.26,"bonusOffensif":0.31,"bonusDefensif":0.24,"points":3.39,"essaisMarques":0.72,"essaisEncaisses":0.66,"ballonsPerdus":1.41,"actions":22.06}}
+TAP version 13
+# Subtest: barème du bonus lu dans les classements, situations et choix de l’IA
+ok 1 - barème du bonus lu dans les classements, situations et choix de l’IA
+  ---
+  duration_ms: 38349.391099
+  type: 'test'
+  ...
+# Subtest: consignes de fin de match : gain et risque mesurés
+ok 2 - consignes de fin de match : gain et risque mesurés
+  ---
+  duration_ms: 73069.469869
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 111428.599377
+CD_CPU_PROFILE suite=tests/bonus-fin-de-match.cjs user_s=144.54 system_s=6.27 wall_s=111.87 cpu_pct=134% max_rss_kb=2980212
+PASS tests/bonus-fin-de-match.cjs (111 s)
+::endgroup::
+::group::tests/match-conquete.cjs
+conquête gardée : mêlée 89.1 % (1875), touche 85.5 % (3847)
+conquête gardée, gros pack / pack faible : mêlée 98.6 / 77.8 %, touche 95.7 / 72.1 %
+TAP version 13
+# Subtest: Mêlée et touche gardées sur son lancer comme au réel (hors pénalités)
+ok 1 - Mêlée et touche gardées sur son lancer comme au réel (hors pénalités)
+  ---
+  duration_ms: 7.05761
+  type: 'test'
+  ...
+# Subtest: Gros pack contre pack faible : écart net, sans écraser le plus faible
+ok 2 - Gros pack contre pack faible : écart net, sans écraser le plus faible
+  ---
+  duration_ms: 2.253925
+  type: 'test'
+  ...
+# Subtest: Pénalités de mêlée inchangées : environ un quart des mêlées
+ok 3 - Pénalités de mêlée inchangées : environ un quart des mêlées
+  ---
+  duration_ms: 1.917347
+  type: 'test'
+  ...
+# Subtest: Pluie : touche et mêlée moins sûres, à packs égaux ; plafond et consignes conservés
+ok 4 - Pluie : touche et mêlée moins sûres, à packs égaux ; plafond et consignes conservés
+  ---
+  duration_ms: 26.403762
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 44.464382
+CD_CPU_PROFILE suite=tests/match-conquete.cjs user_s=34.10 system_s=0.70 wall_s=29.57 cpu_pct=117% max_rss_kb=1075800
+PASS tests/match-conquete.cjs (30 s)
+::endgroup::
+::group::tests/match-remplacants.cjs

@@ -1,0 +1,10 @@
+tests/point-de-crise.cjs
+tests/presse-dilemmes-monde.cjs
+tests/releve-groupe-prochains.cjs
+tests/vie-groupe-programme.cjs
+tests/world-direction-serie-defaites.cjs
+tests/vente-joueurs.cjs
+tests/confiance-direction-matchs.cjs
+tests/genes-saison.cjs
+tests/programme-entrainement.cjs
+tests/season-recap.cjs

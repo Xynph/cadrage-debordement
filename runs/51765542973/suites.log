@@ -1,0 +1,216 @@
+::group::tests/godot-sauvegarde-precedente.cjs
+exit=0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+LIEN Reprendre la sauvegarde du 25/12 à 9 h 50
+CLUB Alder Fen XV
+RESTE true false
+ROUTE Réception
+{"checks":16,"error_messages":[],"failures":[],"passed":true}
+exit=0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+RETOUR Ta dernière journée n’a pas pu être enregistrée ; elle est annulée et cette nouvelle action n’a pas été appliquée.  En cause : Alasdair MCCULLOCH (Alder Fen XV), forme à 250.  La journée du 14 juillet bloque encore après 3 autres essais. Change une décision qui touche à ce point, ou reviens à ta sauvegarde précédente, au 13 juillet 2026.
+CONFIRMATION Tu reprends ta partie au 13 juillet 2026.  Ta partie actuelle, au 14 juillet 2026, est rangée dans « Mes carrières ». Tu pourras la rouvrir : rien n’est effacé.
+{"checks":13,"error_messages":[],"failures":[],"passed":true}
+TAP version 13
+# Subtest: Godot : sauvegarde abîmée, la précédente est proposée à l’accueil puis reprise
+ok 1 - Godot : sauvegarde abîmée, la précédente est proposée à l’accueil puis reprise
+  ---
+  duration_ms: 27944.602181
+  type: 'test'
+  ...
+# Subtest: Godot : journée toujours refusée, retour à la sauvegarde précédente depuis la fenêtre
+ok 2 - Godot : journée toujours refusée, retour à la sauvegarde précédente depuis la fenêtre
+  ---
+  duration_ms: 44698.465512
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 72648.542052
+CD_CPU_PROFILE suite=tests/godot-sauvegarde-precedente.cjs user_s=85.06 system_s=6.05 wall_s=73.23 cpu_pct=124% max_rss_kb=2624728
+PASS tests/godot-sauvegarde-precedente.cjs (73 s)
+::endgroup::
+::group::tests/godot-renvoi-parcours.cjs
+RENVOI_PARCOURS 116 controles, 0 echec(s)
+TAP version 13
+# Subtest: Manager renvoyé : avertissement, ultimatum, renvoi, vie sans club, nouveau poste (vrai jeu, trois tailles)
+ok 1 - Manager renvoyé : avertissement, ultimatum, renvoi, vie sans club, nouveau poste (vrai jeu, trois tailles)
+  ---
+  duration_ms: 111311.110202
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 111316.933517
+CD_CPU_PROFILE suite=tests/godot-renvoi-parcours.cjs user_s=119.95 system_s=9.61 wall_s=111.70 cpu_pct=115% max_rss_kb=2625700
+PASS tests/godot-renvoi-parcours.cjs (112 s)
+::endgroup::
+::group::tests/godot-regle-courrier.cjs
+TAP version 13
+# Subtest: Règle du courrier : lire et trancher avant le lendemain
+ok 1 - Règle du courrier : lire et trancher avant le lendemain
+  ---
+  duration_ms: 41245.989667
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 41251.480151
+CD_CPU_PROFILE suite=tests/godot-regle-courrier.cjs user_s=50.13 system_s=1.87 wall_s=41.27 cpu_pct=126% max_rss_kb=1776432
+PASS tests/godot-regle-courrier.cjs (41 s)
+::endgroup::
+::group::tests/godot-career-slots.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+career-slots godot : 95 contrôles, 0 échecs
+TAP version 13
+# Subtest: Mes carrières : deux carrières Monde, bascule et suppression confirmée dans la vraie application
+ok 1 - Mes carrières : deux carrières Monde, bascule et suppression confirmée dans la vraie application
+  ---
+  duration_ms: 69137.402658
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 69142.667583
+CD_CPU_PROFILE suite=tests/godot-career-slots.cjs user_s=71.20 system_s=5.08 wall_s=69.16 cpu_pct=110% max_rss_kb=2045120
+PASS tests/godot-career-slots.cjs (69 s)
+::endgroup::
+::group::tests/godot-menu-pause.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+menu pause godot : 326 contrôles, 0 échecs
+TAP version 13
+# Subtest: Menu pause : carte de la carrière, clavier gardé, aucune sortie nouvelle en match
+ok 1 - Menu pause : carte de la carrière, clavier gardé, aucune sortie nouvelle en match
+  ---
+  duration_ms: 31646.093915
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 31651.361676
+CD_CPU_PROFILE suite=tests/godot-menu-pause.cjs user_s=29.92 system_s=1.63 wall_s=31.67 cpu_pct=99% max_rss_kb=1576296
+PASS tests/godot-menu-pause.cjs (32 s)
+::endgroup::
+::group::tests/godot-disquette-sauvegarde.cjs
+TAP version 13
+# Subtest: Disquette de sauvegarde : délai, minimum, échec en rouge, jamais bloquante
+ok 1 - Disquette de sauvegarde : délai, minimum, échec en rouge, jamais bloquante
+  ---
+  duration_ms: 3405.575847
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3411.046546
+CD_CPU_PROFILE suite=tests/godot-disquette-sauvegarde.cjs user_s=0.16 system_s=0.02 wall_s=3.43 cpu_pct=5% max_rss_kb=108844
+PASS tests/godot-disquette-sauvegarde.cjs (3 s)
+::endgroup::
+::group::tests/godot-fenetres-natives.cjs
+Fenêtres natives (Godot) : {"controles":64,"failures":[]}
+TAP version 13
+# Subtest: Fenêtres natives à l’échelle et prêt du centre sans confirmation
+ok 1 - Fenêtres natives à l’échelle et prêt du centre sans confirmation
+  ---
+  duration_ms: 45302.85264
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 45311.740386
+CD_CPU_PROFILE suite=tests/godot-fenetres-natives.cjs user_s=50.99 system_s=3.28 wall_s=45.69 cpu_pct=118% max_rss_kb=2402968
+PASS tests/godot-fenetres-natives.cjs (46 s)
+::endgroup::
+::group::tests/godot-navigation-carriere-robuste.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+NAVIGATION CARRIÈRE · 0 échec(s)
+Preuves navigation carrière · /tmp/tmp.oKb1wJFqFw/suite.mHDAzm/rl27-navigation-carriere-DAQL8O
+CD_CPU_PROFILE suite=tests/godot-navigation-carriere-robuste.cjs user_s=61.17 system_s=3.43 wall_s=51.00 cpu_pct=126% max_rss_kb=2529772
+PASS tests/godot-navigation-carriere-robuste.cjs (51 s)
+::endgroup::
+::group::tests/godot-courrier-club.cjs
+TAP version 13
+# Subtest: Courrier du club : réponse en un clic, écran concerné ouvert, arrêts informatifs sur l’écran utile
+ok 1 - Courrier du club : réponse en un clic, écran concerné ouvert, arrêts informatifs sur l’écran utile
+  ---
+  duration_ms: 70161.761315
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 70167.192207
+CD_CPU_PROFILE suite=tests/godot-courrier-club.cjs user_s=84.96 system_s=3.37 wall_s=70.19 cpu_pct=125% max_rss_kb=2042504
+PASS tests/godot-courrier-club.cjs (70 s)
+::endgroup::
+::group::tests/godot-reception-lus-ordre.cjs
+TAP version 13
+# Subtest: Réception : lu au clic sous Non lus, plus récent en haut
+ok 1 - Réception : lu au clic sous Non lus, plus récent en haut
+  ---
+  duration_ms: 136313.221491
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 136318.704402
+CD_CPU_PROFILE suite=tests/godot-reception-lus-ordre.cjs user_s=164.88 system_s=8.81 wall_s=136.34 cpu_pct=127% max_rss_kb=2299936
+PASS tests/godot-reception-lus-ordre.cjs (136 s)
+::endgroup::

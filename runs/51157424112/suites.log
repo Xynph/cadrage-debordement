@@ -1,0 +1,258 @@
+::group::tests/godot-consignes-match.cjs
+CONSIGNES_MATCH minute 52 atteinte en 53 s
+CONSIGNES_MATCH 36 controles, 0 echec
+CD_CPU_PROFILE suite=tests/godot-consignes-match.cjs user_s=784.94 system_s=28.55 wall_s=363.60 cpu_pct=223% max_rss_kb=2780440
+PASS tests/godot-consignes-match.cjs (364 s)
+::endgroup::
+::group::tests/godot-match-stats-direct.cjs
+MATCH_STATS_DIRECT comparaisons=25 en_avance=2 redessins=5 pastilles=0 attributions=5 minute=37
+MATCH_STATS_DIRECT checks=203 failures=0
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+   at: get_voices (platform/linuxbsd/tts_linux.cpp:197)
+CD_CPU_PROFILE suite=tests/godot-match-stats-direct.cjs user_s=644.47 system_s=25.86 wall_s=332.49 cpu_pct=201% max_rss_kb=2822816
+PASS tests/godot-match-stats-direct.cjs (332 s)
+::endgroup::
+::group::tests/godot-objectif-bureau.cjs
+Objectif (Godot) : {"controles":273,"failures":[],"texte":"Top 6 · 7e"} ; rang moteur : 7
+Captures : /tmp/tmp.BS2v9ZEFzU/suite.dp2Q2h/rl27-objectif-captures-6sTAD3
+TAP version 13
+# Subtest: Bureau : objectif du conseil et place actuelle
+ok 1 - Bureau : objectif du conseil et place actuelle
+  ---
+  duration_ms: 294211.771455
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 294221.198946
+CD_CPU_PROFILE suite=tests/godot-objectif-bureau.cjs user_s=309.87 system_s=18.63 wall_s=294.79 cpu_pct=111% max_rss_kb=3035872
+PASS tests/godot-objectif-bureau.cjs (295 s)
+::endgroup::
+::group::tests/godot-panneaux-effectif.cjs
+PANNEAUX EFFECTIF : 98 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Panneaux de l’Effectif (carrière Monde avec tensions)
+ok 1 - Panneaux de l’Effectif (carrière Monde avec tensions)
+  ---
+  duration_ms: 278696.870388
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 278705.735829
+CD_CPU_PROFILE suite=tests/godot-panneaux-effectif.cjs user_s=287.41 system_s=19.24 wall_s=279.26 cpu_pct=109% max_rss_kb=2894292
+PASS tests/godot-panneaux-effectif.cjs (279 s)
+::endgroup::
+::group::tests/godot-apres-match-bilan.cjs
+APRES_MATCH_BILAN barres 7/7 · absentes du moteur : []
+Après-match bilan Godot · 317 contrôles réussis
+TAP version 13
+# Subtest: Après-match : bilan en chiffres, grand bandeau, vrais clics et trois tailles
+ok 1 - Après-match : bilan en chiffres, grand bandeau, vrais clics et trois tailles
+  ---
+  duration_ms: 253434.902606
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 253442.035038
+CD_CPU_PROFILE suite=tests/godot-apres-match-bilan.cjs user_s=297.33 system_s=14.04 wall_s=253.47 cpu_pct=122% max_rss_kb=1786652
+PASS tests/godot-apres-match-bilan.cjs (254 s)
+::endgroup::
+::group::tests/godot-carriere-mobilite.cjs
+Mobilité (Godot) : {"controles":645,"failures":[],"mesures":{"1280x720":{"cible":24.4,"ecussons":15,"etiquettes":15,"lignes":113,"texte":11.7},"1920x1080":{"cible":24.8,"ecussons":15,"etiquettes":15,"lignes":113,"texte":12.7},"2560x1440":{"cible":33.1,"ecussons":15,"etiquettes":15,"lignes":113,"texte":12.7}}}
+Captures : /tmp/tmp.BS2v9ZEFzU/suite.sc4QPB/rl27-mobilite-captures-UVqlGR
+TAP version 13
+# Subtest: Carrière › Mobilité : carte du monde déplaçable et postes ouverts
+ok 1 - Carrière › Mobilité : carte du monde déplaçable et postes ouverts
+  ---
+  duration_ms: 274099.027549
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 274108.257451
+CD_CPU_PROFILE suite=tests/godot-carriere-mobilite.cjs user_s=280.89 system_s=18.23 wall_s=274.67 cpu_pct=108% max_rss_kb=2853372
+PASS tests/godot-carriere-mobilite.cjs (275 s)
+::endgroup::
+::group::tests/godot-finances-ecran.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+OK finances-ecran : 382 vérifications
+
+Preuves Finances : /tmp/tmp.BS2v9ZEFzU/suite.1VLU5L/cd-finances-ecran-DYy50H
+CD_CPU_PROFILE suite=tests/godot-finances-ecran.cjs user_s=146.93 system_s=6.18 wall_s=168.66 cpu_pct=90% max_rss_kb=2678296
+PASS tests/godot-finances-ecran.cjs (168 s)
+::endgroup::
+::group::tests/godot-guide-integration.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SDK_COMMAND 15660 godot-guide-integration new_career
+SDK_MEETING 32084 Préparation explicite du rendez-vous : press_conference
+SDK_MEETING 33249 Préparation explicite du rendez-vous : club_meeting_continue
+SDK_MEETING 34039 Préparation explicite du rendez-vous : club_meeting_ack
+SDK_MEETING 34470 Préparation explicite du rendez-vous : club_meeting_continue
+SDK_COMMAND 35411 godot-guide-integration new_career
+SDK_MEETING 52657 Préparation explicite du rendez-vous : press_conference
+SDK_MEETING 53744 Préparation explicite du rendez-vous : club_meeting_continue
+SDK_MEETING 54325 Préparation explicite du rendez-vous : club_meeting_ack
+SDK_MEETING 54834 Préparation explicite du rendez-vous : club_meeting_continue
+SDK_COMMAND 55640 godot-guide-integration new_career
+SDK_MEETING 73823 Préparation explicite du rendez-vous : press_conference
+SDK_MEETING 74862 Préparation explicite du rendez-vous : club_meeting_continue
+SDK_MEETING 75426 Préparation explicite du rendez-vous : club_meeting_ack
+SDK_MEETING 75950 Préparation explicite du rendez-vous : club_meeting_continue
+SDK_COMMAND 76678 godot-guide-integration export
+SDK_COMMAND 89049 godot-guide-integration snapshot
+SDK_COMMAND 92640 godot-guide-integration snapshot
+SDK_COMMAND 95812 godot-guide-integration snapshot
+SDK_COMMAND 106841 godot-guide-integration snapshot
+SDK_COMMAND 109693 godot-guide-integration snapshot
+SDK_COMMAND 112817 godot-guide-integration snapshot
+SDK_COMMAND 121753 godot-guide-integration snapshot
+SDK_COMMAND 124499 godot-guide-integration snapshot
+SDK_COMMAND 127449 godot-guide-integration snapshot
+SDK_COMMAND 137498 godot-guide-integration export
+RACCORD COACH : 491 contrôles ; 0 échec(s)
+Preuves raccord : /tmp/tmp.BS2v9ZEFzU/suite.hK0ZtI/cd-guide-integrated-1b0gwb
+TAP version 13
+# Subtest: Coach intégré : espace réservé, toutes routes et commandes accessibles sans mutation
+ok 1 - Coach intégré : espace réservé, toutes routes et commandes accessibles sans mutation
+  ---
+  duration_ms: 143771.175262
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 143777.933632
+CD_CPU_PROFILE suite=tests/godot-guide-integration.cjs user_s=142.23 system_s=7.68 wall_s=143.81 cpu_pct=104% max_rss_kb=2023776
+PASS tests/godot-guide-integration.cjs (144 s)
+::endgroup::
+::group::tests/godot-profile-safety.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+COPIES DE SÉCURITÉ : 155 contrôles ; 0 échec(s)
+Preuves copies : /tmp/tmp.BS2v9ZEFzU/suite.Ie8LqA/rl27-securite-ui-9BmOeY
+TAP version 13
+# Subtest: Copies de sécurité : huit places, comparaison, clavier, reprise et suppression dans la vraie application
+ok 1 - Copies de sécurité : huit places, comparaison, clavier, reprise et suppression dans la vraie application
+  ---
+  duration_ms: 69005.152464
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 69010.9811
+CD_CPU_PROFILE suite=tests/godot-profile-safety.cjs user_s=68.82 system_s=4.53 wall_s=69.04 cpu_pct=106% max_rss_kb=1665224
+PASS tests/godot-profile-safety.cjs (69 s)
+::endgroup::
+::group::tests/godot-creation-identite.cjs
+CREATION_CATEGORIE f 30-39 : manager-f01 manager-f02 manager-f03 manager-f04 manager-f05 manager-f06 manager-f07 manager-f08
+CREATION_CATEGORIE f 40-49 : manager-f09 manager-f10 manager-f11 manager-f12 manager-f13 manager-f14 manager-f15 manager-f16
+CREATION_CATEGORIE f 50-59 : manager-f17 manager-f18 manager-f19 manager-f20 manager-f21 manager-f22 manager-f23 manager-f24
+CREATION_CATEGORIE f 60-69 : manager-f25 manager-f26 manager-f27 manager-f28 manager-f29 manager-f30 manager-f31 manager-f32
+CREATION_CATEGORIE h 30-39 : manager-h01 manager-h02 manager-h03 manager-h04 manager-h05 manager-h06 manager-h07 manager-h08
+CREATION_CATEGORIE h 40-49 : manager-h09 manager-h10 manager-h11 manager-h12 manager-h13 manager-h14 manager-h15 manager-h16
+CREATION_CATEGORIE h 50-59 : manager-h17 manager-h18 manager-h19 manager-h20 manager-h21 manager-h22 manager-h23 manager-h24
+CREATION_CATEGORIE h 60-69 : manager-h25 manager-h26 manager-h27 manager-h28 manager-h29 manager-h30 manager-h31 manager-h32
+TAP version 13
+# Subtest: Création, quatre écrans Identité, Visage, Parcours, Personnage : visages par genre et âge, fiche, identité dans la carrière
+ok 1 - Création, quatre écrans Identité, Visage, Parcours, Personnage : visages par genre et âge, fiche, identité dans la carrière
+  ---
+  duration_ms: 108980.269452
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 108987.160119
+CD_CPU_PROFILE suite=tests/godot-creation-identite.cjs user_s=64.31 system_s=2.18 wall_s=109.02 cpu_pct=60% max_rss_kb=1336780
+PASS tests/godot-creation-identite.cjs (109 s)
+::endgroup::
+::group::tests/godot-boutons-fermes.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+BOUTONS FERMÉS : 101 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Commandes fermées : cadenas et mot à la place du bouton, réouverture à l'identique
+ok 1 - Commandes fermées : cadenas et mot à la place du bouton, réouverture à l'identique
+  ---
+  duration_ms: 357.160035
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 363.897902
+CD_CPU_PROFILE suite=tests/godot-boutons-fermes.cjs user_s=0.32 system_s=0.04 wall_s=0.39 cpu_pct=92% max_rss_kb=126496
+PASS tests/godot-boutons-fermes.cjs (1 s)
+::endgroup::
+::group::tests/godot-epcr-preparation.cjs
+EUROPE 261 controles, 0 echec(s)
+ERROR: The process 54792 does not exist or is not a child of the calling process.
+TAP version 13
+# Subtest: Préparer l’Europe : colonnes par poste, 42 au plus, validation enregistrée (carrière Monde)
+ok 1 - Préparer l’Europe : colonnes par poste, 42 au plus, validation enregistrée (carrière Monde)
+  ---
+  duration_ms: 66282.483366
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 66289.486189
+CD_CPU_PROFILE suite=tests/godot-epcr-preparation.cjs user_s=69.81 system_s=2.54 wall_s=66.32 cpu_pct=109% max_rss_kb=1583172
+PASS tests/godot-epcr-preparation.cjs (66 s)
+::endgroup::
+::group::tests/godot-recrutement-recherches.cjs

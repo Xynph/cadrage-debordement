@@ -1,0 +1,21 @@
+== captures direct (1280x720, 1440x900, 1920x1080) (code 1)
+ECHEC : (1280, 720) : rien ne déborde : ["MatchBetweenPage hors écran [P: (16.0, 86.0), S: (1248.0, 657.0)]", "MatchBetweenSquadBar hors écran [P: (16.0, 617.0), S: (1248.0, 126.0)]", "MatchBetweenMain hors écran [P: (16.0, 617.0), S: (1248.0, 126.0)]", "@MarginContainer@902 hors écran [P: (17.0, 618.0), S: (1246.0, 124.0)]", "@VBoxContainer@903 hors écran [P: (26.0, 627.0), S: (1228.0, 106.0)]", "MatchBetweenSquadScroll hors écran [P: (26.0, 647.0), S: (1228.0, 86.0)]"]
+ECHEC godot-planche-direct-2d : code 1 ; fin du journal Godot :
+ERROR: Parameter "synth" is null.
+ECHEC : (1280, 720) : rien ne déborde : ["MatchBetweenPage hors écran [P: (16.0, 86.0), S: (1248.0, 657.0)]", "MatchBetweenSquadBar hors écran [P: (16.0, 617.0), S: (1248.0, 126.0)]", "MatchBetweenMain hors écran [P: (16.0, 617.0), S: (1248.0, 126.0)]", "@MarginContainer@902 hors écran [P: (17.0, 618.0), S: (1246.0, 124.0)]", "@VBoxContainer@903 hors écran [P: (26.0, 627.0), S: (1228.0, 106.0)]", "MatchBetweenSquadScroll hors écran [P: (26.0, 647.0), S: (1228.0, 86.0)]"]
+== captures Réception (1920x1080, 1280x720) (code 1)
+not ok 1 - Courrier du club : réponse en un clic, écran concerné ouvert, arrêts informatifs sur l’écran utile
+    FAIL: Commande acceptée · advance_day
+    FAIL: Commande acceptée · advance_day
+    FAIL: Commande acceptée · advance_day
+    FAIL: Commande acceptée · advance_day
+    FAIL: Un mail du club attend une réponse
+    FAIL: Commande acceptée · advance_day
+    FAIL: Commande acceptée · advance_day
+    FAIL: Commande acceptée · advance_day
+    FAIL: Commande acceptée · advance_day
+    FAIL: Un mail du club que Gabi peut traiter
+    FAIL: Commande acceptée · advance_day
+    FAIL: Commande acceptée · advance_day
+    FAIL: Commande acceptée · advance_day
+    FAIL: Commande acceptée · advance_day

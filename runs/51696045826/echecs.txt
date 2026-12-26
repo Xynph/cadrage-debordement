@@ -1,0 +1,7 @@
+Suite godot-decision-feedback EXCLUE, non exécutée (ancien mode de carrière)
+== suites (15) (code 137)
+not ok 2 - Validation en échec après la réponse : journée annulée, journal raccourci, commande suivante refusée avec la raison
+  name: 'AssertionError'
+not ok 4 - Sauvegarde en arrière-plan : le moteur signale persist started puis done (ou failed), sans changer la carrière
+  name: 'AssertionError'
+::error file=tests/avance-jour-differe.cjs::Godot : ECHEC (1), durée 180 s, limite 900s

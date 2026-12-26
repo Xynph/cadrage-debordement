@@ -1,0 +1,10 @@
+tests/godot-sauvegarde-precedente.cjs
+tests/godot-renvoi-parcours.cjs
+tests/godot-regle-courrier.cjs
+tests/godot-career-slots.cjs
+tests/godot-menu-pause.cjs
+tests/godot-disquette-sauvegarde.cjs
+tests/godot-fenetres-natives.cjs
+tests/godot-navigation-carriere-robuste.cjs
+tests/godot-courrier-club.cjs
+tests/godot-reception-lus-ordre.cjs

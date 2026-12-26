@@ -1,0 +1,5 @@
+== captures Sélections (convocations, disponibilités, frise des fenêtres ; 720p, 1440p, 1080p) (code 1)
+# FAIL: Frise 1280 · « Championnat des Nations européennes » entier (184 px pour 179)
+not ok 1 - Sélections : convocations groupées par sélection, compte juste, page fixe, frise lisible à 1280
+    FAIL: Frise 1280 · « Championnat des Nations européennes » entier (184 px pour 179)
+  name: 'AssertionError'

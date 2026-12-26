@@ -1,0 +1,12 @@
+tests/godot-coherence-recette.cjs
+tests/godot-ligne-retour-decision.cjs
+tests/godot-amicaux-choix.cjs
+tests/godot-regle-courrier.cjs
+tests/godot-creation-da.cjs
+tests/godot-club-identite.cjs
+tests/godot-projet-sportif.cjs
+tests/godot-vestiaire-carnet.cjs
+tests/godot-formation-da.cjs
+tests/godot-conseil-adjoint.cjs
+tests/godot-planche-direct-tableau.cjs
+tests/godot-plancher-tous-ecrans-720.cjs

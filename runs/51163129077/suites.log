@@ -1,0 +1,246 @@
+::group::tests/godot-plancher-tous-ecrans-1080.cjs
+PLANCHER-TOUS-PETIT [recrutement-base-marcheclubs] : ClubCrestRecolored/@Label@37664 « VDX » 7.8 px
+PLANCHER-TOUS-PETIT [recrutement-base-marcheclubs] : ClubCrestRecolored/@Label@37692 « BLX » 7.8 px
+PLANCHER-TOUS-PETIT [recrutement-base-marcheclubs] : ClubCrestRecolored/@Label@37748 « BFX » 7.8 px
+PLANCHER-TOUS-PETIT [recrutement-base-marcheclubs] : ClubCrestRecolored/@Label@37762 « GSX » 7.8 px
+PLANCHER-TOUS-PETIT [recrutement-base-marcheclubs] : ClubCrestRecolored/@Label@37776 « CAX » 7.8 px
+PLANCHER-TOUS-PETIT [recrutement-base-marcheclubs] : ClubCrestRecolored/@Label@37804 « MTX » 7.8 px
+PLANCHER-TOUS-PETIT [recrutement-base-marcheclubs] : ClubCrestRecolored/@Label@37846 « BCX » 7.8 px
+PLANCHER-TOUS-PETIT [recrutement-base-marcheclubs] : ClubCrestRecolored/@Label@37874 « ACV » 7.8 px
+PLANCHER-TOUS-DEFAUT [recrutement-base-releve] : sort de son cadre « Il vise un club plus ambitieux » ⟦sort de son cadre | MarketObservationPastille/Label[1]⟧
+PLANCHER-TOUS-PETIT [finances-clubs] : ClubCrestRecolored/@Label@64872 « AF » 11.7 px
+PLANCHER-TOUS-PETIT [finances-clubs] : ClubCrestRecolored/@Label@64856 « AF » 11.7 px
+PLANCHER-TOUS-PETIT [finances-clubs] : ClubCrestRecolored/@Label@64857 « MD » 11.7 px
+PLANCHER-TOUS-PETIT [finances-clubs] : ClubCrestRecolored/@Label@64858 « PM » 11.7 px
+PLANCHER-TOUS-PETIT [finances-clubs] : ClubCrestRecolored/@Label@64859 « SC » 11.7 px
+PLANCHER-TOUS-PETIT [finances-clubs] : ClubCrestRecolored/@Label@64860 « FV » 11.7 px
+PLANCHER-TOUS-PETIT [finances-clubs] : ClubCrestRecolored/@Label@64861 « GC » 11.7 px
+PLANCHER-TOUS-PETIT [finances-clubs] : ClubCrestRecolored/@Label@64862 « BT » 11.7 px
+PLANCHER-TOUS-DEFAUT [fiche-joueur-c-0] : rogné « Proche de son meilleur niveau » (1747–1906 hors de 254–1896) ⟦rogné | PlayerPotentielPhrase⟧
+PLANCHER-TOUS-PETIT [plus-prepa-planning] : PlannerFixture « 2026-09-19 · Meadowbridge Rovers – » 11.7 px
+PLANCHER-TOUS-PETIT [plus-prepa-planning] : PlannerSlot « Pilier gauche » 11.7 px
+PLANCHER-TOUS-PETIT [plus-prepa-planning] : PlannerPlayer « Aucune intention » 11.7 px
+PLANCHER-TOUS-PETIT [plus-prepa-planning] : PlannerSaveLineup « Enregistrer l’intention à ce poste » 11.7 px
+PLANCHER-TOUS-PETIT [plus-prepa-planning] : PlannerClearLineup « Effacer cette composition provisoi » 11.7 px
+PLANCHER-TOUS-PETIT [plus-marche-entre-clubs] : ClubCrestRecolored/@Label@125458 « VDX » 7.8 px
+PLANCHER-TOUS-PETIT [plus-marche-entre-clubs] : ClubCrestRecolored/@Label@125486 « BLX » 7.8 px
+PLANCHER-TOUS-PETIT [plus-marche-entre-clubs] : ClubCrestRecolored/@Label@125542 « BFX » 7.8 px
+PLANCHER-TOUS-PETIT [plus-marche-entre-clubs] : ClubCrestRecolored/@Label@125556 « GSX » 7.8 px
+PLANCHER-TOUS-PETIT [plus-marche-entre-clubs] : ClubCrestRecolored/@Label@125570 « CAX » 7.8 px
+PLANCHER-TOUS-PETIT [plus-marche-entre-clubs] : ClubCrestRecolored/@Label@125598 « MTX » 7.8 px
+PLANCHER-TOUS-PETIT [plus-marche-entre-clubs] : ClubCrestRecolored/@Label@125640 « BCX » 7.8 px
+PLANCHER-TOUS-PETIT [plus-marche-entre-clubs] : ClubCrestRecolored/@Label@125668 « ACV » 7.8 px
+PLANCHER-TOUS : 148 vues à 1920 × 1080, 114 textes sous 12 px réels, 2 défauts de mise en page nouveaux
+PLANCHER-TOUS : 597 contrôles ; 6 échec(s)
+ERROR: 14 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+FAIL: [recrutement-base-marcheclubs] : aucun texte sous 12 px réels (47) ["ClubCrestRecolored/@Label@37664 « VDX » 7.8 px", "ClubCrestRecolored/@Label@37692 « BLX » 7.8 px", "ClubCrestRecolored/@Label@37748 « BFX » 7.8 px", "ClubCrestRecolored/@Label@37762 « GSX » 7.8 px"]
+FAIL: [recrutement-base-releve] : aucun défaut de mise en page nouveau (1) ["sort de son cadre « Il vise un club plus ambitieux » ⟦sort de son cadre | MarketObservationPastille/Label[1]⟧"]
+FAIL: [finances-clubs] : aucun texte sous 12 px réels (15) ["ClubCrestRecolored/@Label@64872 « AF » 11.7 px", "ClubCrestRecolored/@Label@64856 « AF » 11.7 px", "ClubCrestRecolored/@Label@64857 « MD » 11.7 px", "ClubCrestRecolored/@Label@64858 « PM » 11.7 px"]
+FAIL: [fiche-joueur-c-0] : aucun défaut de mise en page nouveau (1) ["rogné « Proche de son meilleur niveau » (1747–1906 hors de 254–1896) ⟦rogné | PlayerPotentielPhrase⟧"]
+FAIL: [plus-prepa-planning] : aucun texte sous 12 px réels (5) ["PlannerFixture « 2026-09-19 · Meadowbridge Rovers – » 11.7 px", "PlannerSlot « Pilier gauche » 11.7 px", "PlannerPlayer « Aucune intention » 11.7 px", "PlannerSaveLineup « Enregistrer l’intention à ce poste » 11.7 px"]
+FAIL: [plus-marche-entre-clubs] : aucun texte sous 12 px réels (47) ["ClubCrestRecolored/@Label@125458 « VDX » 7.8 px", "ClubCrestRecolored/@Label@125486 « BLX » 7.8 px", "ClubCrestRecolored/@Label@125542 « BFX » 7.8 px", "ClubCrestRecolored/@Label@125556 « GSX » 7.8 px"]
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+TAP version 13
+# Subtest: Plancher de 12 px réels et mise en page, tous les onglets, 1080p
+not ok 1 - Plancher de 12 px réels et mise en page, tous les onglets, 1080p
+  ---
+  duration_ms: 116981.574413
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-plancher-tous-ecrans-1080.cjs:10:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    PLANCHER-TOUS-PETIT [recrutement-base-marcheclubs] : ClubCrestRecolored/@Label@37664 « VDX » 7.8 px
+    PLANCHER-TOUS-PETIT [recrutement-base-marcheclubs] : ClubCrestRecolored/@Label@37692 « BLX » 7.8 px
+    PLANCHER-TOUS-PETIT [recrutement-base-marcheclubs] : ClubCrestRecolored/@Label@37748 « BFX » 7.8 px
+    PLANCHER-TOUS-PETIT [recrutement-base-marcheclubs] : ClubCrestRecolored/@Label@37762 « GSX » 7.8 px
+    PLANCHER-TOUS-PETIT [recrutement-base-marcheclubs] : ClubCrestRecolored/@Label@37776 « CAX » 7.8 px
+    PLANCHER-TOUS-PETIT [recrutement-base-marcheclubs] : ClubCrestRecolored/@Label@37804 « MTX » 7.8 px
+    PLANCHER-TOUS-PETIT [recrutement-base-marcheclubs] : ClubCrestRecolored/@Label@37846 « BCX » 7.8 px
+    PLANCHER-TOUS-PETIT [recrutement-base-marcheclubs] : ClubCrestRecolored/@Label@37874 « ACV » 7.8 px
+    PLANCHER-TOUS-DEFAUT [recrutement-base-releve] : sort de son cadre « Il vise un club plus ambitieux » ⟦sort de son cadre | MarketObservationPastille/Label[1]⟧
+    PLANCHER-TOUS-PETIT [finances-clubs] : ClubCrestRecolored/@Label@64872 « AF » 11.7 px
+    PLANCHER-TOUS-PETIT [finances-clubs] : ClubCrestRecolored/@Label@64856 « AF » 11.7 px
+    PLANCHER-TOUS-PETIT [finances-clubs] : ClubCrestRecolored/@Label@64857 « MD » 11.7 px
+    PLANCHER-TOUS-PETIT [finances-clubs] : ClubCrestRecolored/@Label@64858 « PM » 11.7 px
+    PLANCHER-TOUS-PETIT [finances-clubs] : ClubCrestRecolored/@Label@64859 « SC » 11.7 px
+    PLANCHER-TOUS-PETIT [finances-clubs] : ClubCrestRecolored/@Label@64860 « FV » 11.7 px
+    PLANCHER-TOUS-PETIT [finances-clubs] : ClubCrestRecolored/@Label@64861 « GC » 11.7 px
+    PLANCHER-TOUS-PETIT [finances-clubs] : ClubCrestRecolored/@Label@64862 « BT » 11.7 px
+    PLANCHER-TOUS-DEFAUT [fiche-joueur-c-0] : rogné « Proche de son meilleur niveau » (1747–1906 hors de 254–1896) ⟦rogné | PlayerPotentielPhrase⟧
+    PLANCHER-TOUS-PETIT [plus-prepa-planning] : PlannerFixture « 2026-09-19 · Meadowbridge Rovers – » 11.7 px
+    PLANCHER-TOUS-PETIT [plus-prepa-planning] : PlannerSlot « Pilier gauche » 11.7 px
+    PLANCHER-TOUS-PETIT [plus-prepa-planning] : PlannerPlayer « Aucune intention » 11.7 px
+    PLANCHER-TOUS-PETIT [plus-prepa-planning] : PlannerSaveLineup « Enregistrer l’intention à ce poste » 11.7 px
+    PLANCHER-TOUS-PETIT [plus-prepa-planning] : PlannerClearLineup « Effacer cette composition provisoi » 11.7 px
+    PLANCHER-TOUS-PETIT [plus-marche-entre-clubs] : ClubCrestRecolored/@Label@125458 « VDX » 7.8 px
+    PLANCHER-TOUS-PETIT [plus-marche-entre-clubs] : ClubCrestRecolored/@Label@125486 « BLX » 7.8 px
+    PLANCHER-TOUS-PETIT [plus-marche-entre-clubs] : ClubCrestRecolored/@Label@125542 « BFX » 7.8 px
+    PLANCHER-TOUS-PETIT [plus-marche-entre-clubs] : ClubCrestRecolored/@Label@125556 « GSX » 7.8 px
+    PLANCHER-TOUS-PETIT [plus-marche-entre-clubs] : ClubCrestRecolored/@Label@125570 « CAX » 7.8 px
+    PLANCHER-TOUS-PETIT [plus-marche-entre-clubs] : ClubCrestRecolored/@Label@125598 « MTX » 7.8 px
+    PLANCHER-TOUS-PETIT [plus-marche-entre-clubs] : ClubCrestRecolored/@Label@125640 « BCX » 7.8 px
+    PLANCHER-TOUS-PETIT [plus-marche-entre-clubs] : ClubCrestRecolored/@Label@125668 « ACV » 7.8 px
+    PLANCHER-TOUS : 148 vues à 1920 × 1080, 114 textes sous 12 px réels, 2 défauts de mise en page nouveaux
+    PLANCHER-TOUS : 597 contrôles ; 6 échec(s)
+    ERROR: 14 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+    ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+    ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+    FAIL: [recrutement-base-marcheclubs] : aucun texte sous 12 px réels (47) ["ClubCrestRecolored/@Label@37664 « VDX » 7.8 px", "ClubCrestRecolored/@Label@37692 « BLX » 7.8 px", "ClubCrestRecolored/@Label@37748 « BFX » 7.8 px", "ClubCrestRecolored/@Label@37762 « GSX » 7.8 px"]
+    FAIL: [recrutement-base-releve] : aucun défaut de mise en page nouveau (1) ["sort de son cadre « Il vise un club plus ambitieux » ⟦sort de son cadre | MarketObservationPastille/Label[1]⟧"]
+    FAIL: [finances-clubs] : aucun texte sous 12 px réels (15) ["ClubCrestRecolored/@Label@64872 « AF » 11.7 px", "ClubCrestRecolored/@Label@64856 « AF » 11.7 px", "ClubCrestRecolored/@Label@64857 « MD » 11.7 px", "ClubCrestRecolored/@Label@64858 « PM » 11.7 px"]
+    FAIL: [fiche-joueur-c-0] : aucun défaut de mise en page nouveau (1) ["rogné « Proche de son meilleur niveau » (1747–1906 hors de 254–1896) ⟦rogné | PlayerPotentielPhrase⟧"]
+    FAIL: [plus-prepa-planning] : aucun texte sous 12 px réels (5) ["PlannerFixture « 2026-09-19 · Meadowbridge Rovers – » 11.7 px", "PlannerSlot « Pilier gauche » 11.7 px", "PlannerPlayer « Aucune intention » 11.7 px", "PlannerSaveLineup « Enregistrer l’intention à ce poste » 11.7 px"]
+    FAIL: [plus-marche-entre-clubs] : aucun texte sous 12 px réels (47) ["ClubCrestRecolored/@Label@125458 « VDX » 7.8 px", "ClubCrestRecolored/@Label@125486 « BLX » 7.8 px", "ClubCrestRecolored/@Label@125542 « BFX » 7.8 px", "ClubCrestRecolored/@Label@125556 « GSX » 7.8 px"]
+    WARNING: 12 RIDs of type "CanvasItem" were leaked.
+       at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+    WARNING: 143 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+       at: cleanup (core/object/object.cpp:2536)
+    ERROR: 2 resources still in use at exit (run with --verbose for details).
+       at: clear (core/io/resource.cpp:822)
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-plancher-tous-ecrans-1080.cjs:23:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 116986.81379
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-plancher-tous-ecrans-1080.cjs user_s=99.53 system_s=2.78 wall_s=117.01 cpu_pct=87% max_rss_kb=1278520
+::error file=tests/godot-plancher-tous-ecrans-1080.cjs::Godot : ECHEC (1), durée 117 s, limite 900s
+::endgroup::
+::group::tests/godot-plancher-tous-ecrans-1440.cjs
+PLANCHER-TOUS-PETIT [recrutement-base-marcheclubs] : ClubCrestRecolored/@Label@37832 « VDX » 7.8 px
+PLANCHER-TOUS-PETIT [recrutement-base-marcheclubs] : ClubCrestRecolored/@Label@37860 « BLX » 7.8 px
+PLANCHER-TOUS-PETIT [recrutement-base-marcheclubs] : ClubCrestRecolored/@Label@37916 « BFX » 7.8 px
+PLANCHER-TOUS-PETIT [recrutement-base-marcheclubs] : ClubCrestRecolored/@Label@37930 « GSX » 7.8 px
+PLANCHER-TOUS-PETIT [recrutement-base-marcheclubs] : ClubCrestRecolored/@Label@37944 « CAX » 7.8 px
+PLANCHER-TOUS-PETIT [recrutement-base-marcheclubs] : ClubCrestRecolored/@Label@37972 « MTX » 7.8 px
+PLANCHER-TOUS-PETIT [recrutement-base-marcheclubs] : ClubCrestRecolored/@Label@38014 « BCX » 7.8 px
+PLANCHER-TOUS-PETIT [recrutement-base-marcheclubs] : ClubCrestRecolored/@Label@38042 « ACV » 7.8 px
+PLANCHER-TOUS-PETIT [finances-clubs] : ClubCrestRecolored/@Label@65077 « AF » 11.7 px
+PLANCHER-TOUS-DEFAUT [fiche-joueur-c-0] : rogné « Proche de son meilleur niveau » (2330–2542 hors de 340–2529) ⟦rogné | PlayerPotentielPhrase⟧
+PLANCHER-TOUS-PETIT [plus-prepa-planning] : PlannerFixture « 2026-09-19 · Meadowbridge Rovers – » 11.7 px
+PLANCHER-TOUS-PETIT [plus-prepa-planning] : PlannerSlot « Pilier gauche » 11.7 px
+PLANCHER-TOUS-PETIT [plus-prepa-planning] : PlannerPlayer « Aucune intention » 11.7 px
+PLANCHER-TOUS-PETIT [plus-prepa-planning] : PlannerSaveLineup « Enregistrer l’intention à ce poste » 11.7 px
+PLANCHER-TOUS-PETIT [plus-prepa-planning] : PlannerClearLineup « Effacer cette composition provisoi » 11.7 px
+PLANCHER-TOUS-PETIT [plus-marche-entre-clubs] : ClubCrestRecolored/@Label@126234 « VDX » 7.8 px
+PLANCHER-TOUS-PETIT [plus-marche-entre-clubs] : ClubCrestRecolored/@Label@126262 « BLX » 7.8 px
+PLANCHER-TOUS-PETIT [plus-marche-entre-clubs] : ClubCrestRecolored/@Label@126318 « BFX » 7.8 px
+PLANCHER-TOUS-PETIT [plus-marche-entre-clubs] : ClubCrestRecolored/@Label@126332 « GSX » 7.8 px
+PLANCHER-TOUS-PETIT [plus-marche-entre-clubs] : ClubCrestRecolored/@Label@126346 « CAX » 7.8 px
+PLANCHER-TOUS-PETIT [plus-marche-entre-clubs] : ClubCrestRecolored/@Label@126374 « MTX » 7.8 px
+PLANCHER-TOUS-PETIT [plus-marche-entre-clubs] : ClubCrestRecolored/@Label@126416 « BCX » 7.8 px
+PLANCHER-TOUS-PETIT [plus-marche-entre-clubs] : ClubCrestRecolored/@Label@126444 « ACV » 7.8 px
+PLANCHER-TOUS : 148 vues à 2560 × 1440, 100 textes sous 12 px réels, 1 défauts de mise en page nouveaux
+PLANCHER-TOUS : 597 contrôles ; 5 échec(s)
+ERROR: 21 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+FAIL: [recrutement-base-marcheclubs] : aucun texte sous 12 px réels (47) ["ClubCrestRecolored/@Label@37832 « VDX » 7.8 px", "ClubCrestRecolored/@Label@37860 « BLX » 7.8 px", "ClubCrestRecolored/@Label@37916 « BFX » 7.8 px", "ClubCrestRecolored/@Label@37930 « GSX » 7.8 px"]
+FAIL: [finances-clubs] : aucun texte sous 12 px réels (1) ["ClubCrestRecolored/@Label@65077 « AF » 11.7 px"]
+FAIL: [fiche-joueur-c-0] : aucun défaut de mise en page nouveau (1) ["rogné « Proche de son meilleur niveau » (2330–2542 hors de 340–2529) ⟦rogné | PlayerPotentielPhrase⟧"]
+FAIL: [plus-prepa-planning] : aucun texte sous 12 px réels (5) ["PlannerFixture « 2026-09-19 · Meadowbridge Rovers – » 11.7 px", "PlannerSlot « Pilier gauche » 11.7 px", "PlannerPlayer « Aucune intention » 11.7 px", "PlannerSaveLineup « Enregistrer l’intention à ce poste » 11.7 px"]
+FAIL: [plus-marche-entre-clubs] : aucun texte sous 12 px réels (47) ["ClubCrestRecolored/@Label@126234 « VDX » 7.8 px", "ClubCrestRecolored/@Label@126262 « BLX » 7.8 px", "ClubCrestRecolored/@Label@126318 « BFX » 7.8 px", "ClubCrestRecolored/@Label@126332 « GSX » 7.8 px"]
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+TAP version 13
+# Subtest: Plancher de 12 px réels et mise en page, tous les onglets, 1440p
+not ok 1 - Plancher de 12 px réels et mise en page, tous les onglets, 1440p
+  ---
+  duration_ms: 116592.601053
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-plancher-tous-ecrans-1440.cjs:10:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    PLANCHER-TOUS-PETIT [recrutement-base-marcheclubs] : ClubCrestRecolored/@Label@37832 « VDX » 7.8 px
+    PLANCHER-TOUS-PETIT [recrutement-base-marcheclubs] : ClubCrestRecolored/@Label@37860 « BLX » 7.8 px
+    PLANCHER-TOUS-PETIT [recrutement-base-marcheclubs] : ClubCrestRecolored/@Label@37916 « BFX » 7.8 px
+    PLANCHER-TOUS-PETIT [recrutement-base-marcheclubs] : ClubCrestRecolored/@Label@37930 « GSX » 7.8 px
+    PLANCHER-TOUS-PETIT [recrutement-base-marcheclubs] : ClubCrestRecolored/@Label@37944 « CAX » 7.8 px
+    PLANCHER-TOUS-PETIT [recrutement-base-marcheclubs] : ClubCrestRecolored/@Label@37972 « MTX » 7.8 px
+    PLANCHER-TOUS-PETIT [recrutement-base-marcheclubs] : ClubCrestRecolored/@Label@38014 « BCX » 7.8 px
+    PLANCHER-TOUS-PETIT [recrutement-base-marcheclubs] : ClubCrestRecolored/@Label@38042 « ACV » 7.8 px
+    PLANCHER-TOUS-PETIT [finances-clubs] : ClubCrestRecolored/@Label@65077 « AF » 11.7 px
+    PLANCHER-TOUS-DEFAUT [fiche-joueur-c-0] : rogné « Proche de son meilleur niveau » (2330–2542 hors de 340–2529) ⟦rogné | PlayerPotentielPhrase⟧
+    PLANCHER-TOUS-PETIT [plus-prepa-planning] : PlannerFixture « 2026-09-19 · Meadowbridge Rovers – » 11.7 px
+    PLANCHER-TOUS-PETIT [plus-prepa-planning] : PlannerSlot « Pilier gauche » 11.7 px
+    PLANCHER-TOUS-PETIT [plus-prepa-planning] : PlannerPlayer « Aucune intention » 11.7 px
+    PLANCHER-TOUS-PETIT [plus-prepa-planning] : PlannerSaveLineup « Enregistrer l’intention à ce poste » 11.7 px
+    PLANCHER-TOUS-PETIT [plus-prepa-planning] : PlannerClearLineup « Effacer cette composition provisoi » 11.7 px
+    PLANCHER-TOUS-PETIT [plus-marche-entre-clubs] : ClubCrestRecolored/@Label@126234 « VDX » 7.8 px
+    PLANCHER-TOUS-PETIT [plus-marche-entre-clubs] : ClubCrestRecolored/@Label@126262 « BLX » 7.8 px
+    PLANCHER-TOUS-PETIT [plus-marche-entre-clubs] : ClubCrestRecolored/@Label@126318 « BFX » 7.8 px
+    PLANCHER-TOUS-PETIT [plus-marche-entre-clubs] : ClubCrestRecolored/@Label@126332 « GSX » 7.8 px
+    PLANCHER-TOUS-PETIT [plus-marche-entre-clubs] : ClubCrestRecolored/@Label@126346 « CAX » 7.8 px
+    PLANCHER-TOUS-PETIT [plus-marche-entre-clubs] : ClubCrestRecolored/@Label@126374 « MTX » 7.8 px
+    PLANCHER-TOUS-PETIT [plus-marche-entre-clubs] : ClubCrestRecolored/@Label@126416 « BCX » 7.8 px
+    PLANCHER-TOUS-PETIT [plus-marche-entre-clubs] : ClubCrestRecolored/@Label@126444 « ACV » 7.8 px
+    PLANCHER-TOUS : 148 vues à 2560 × 1440, 100 textes sous 12 px réels, 1 défauts de mise en page nouveaux
+    PLANCHER-TOUS : 597 contrôles ; 5 échec(s)
+    ERROR: 21 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+    ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+    ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+    FAIL: [recrutement-base-marcheclubs] : aucun texte sous 12 px réels (47) ["ClubCrestRecolored/@Label@37832 « VDX » 7.8 px", "ClubCrestRecolored/@Label@37860 « BLX » 7.8 px", "ClubCrestRecolored/@Label@37916 « BFX » 7.8 px", "ClubCrestRecolored/@Label@37930 « GSX » 7.8 px"]
+    FAIL: [finances-clubs] : aucun texte sous 12 px réels (1) ["ClubCrestRecolored/@Label@65077 « AF » 11.7 px"]
+    FAIL: [fiche-joueur-c-0] : aucun défaut de mise en page nouveau (1) ["rogné « Proche de son meilleur niveau » (2330–2542 hors de 340–2529) ⟦rogné | PlayerPotentielPhrase⟧"]
+    FAIL: [plus-prepa-planning] : aucun texte sous 12 px réels (5) ["PlannerFixture « 2026-09-19 · Meadowbridge Rovers – » 11.7 px", "PlannerSlot « Pilier gauche » 11.7 px", "PlannerPlayer « Aucune intention » 11.7 px", "PlannerSaveLineup « Enregistrer l’intention à ce poste » 11.7 px"]
+    FAIL: [plus-marche-entre-clubs] : aucun texte sous 12 px réels (47) ["ClubCrestRecolored/@Label@126234 « VDX » 7.8 px", "ClubCrestRecolored/@Label@126262 « BLX » 7.8 px", "ClubCrestRecolored/@Label@126318 « BFX » 7.8 px", "ClubCrestRecolored/@Label@126332 « GSX » 7.8 px"]
+    WARNING: 12 RIDs of type "CanvasItem" were leaked.
+       at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+    WARNING: 165 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+       at: cleanup (core/object/object.cpp:2536)
+    ERROR: 2 resources still in use at exit (run with --verbose for details).
+       at: clear (core/io/resource.cpp:822)
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-plancher-tous-ecrans-1440.cjs:23:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 116597.808921
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-plancher-tous-ecrans-1440.cjs user_s=99.10 system_s=2.60 wall_s=116.62 cpu_pct=87% max_rss_kb=1346680
+::error file=tests/godot-plancher-tous-ecrans-1440.cjs::Godot : ECHEC (1), durée 117 s, limite 900s
+::endgroup::

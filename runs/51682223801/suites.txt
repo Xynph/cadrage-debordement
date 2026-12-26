@@ -1,0 +1,15 @@
+tests/semaine-rapide-monde.cjs
+tests/nego-donnant.cjs
+tests/negociation-agent.cjs
+tests/ton-agent.cjs
+tests/affaires-transferts.cjs
+tests/demande-unique-recrue.cjs
+tests/reactivite-projection-verification.cjs
+tests/reactivite-projection-verification-semaines.cjs
+tests/reprise-base-dettes-monde.cjs
+tests/sauvegarde-journal-plantage-monde.cjs
+tests/career-slots.cjs
+tests/vente-joueurs.cjs
+tests/godot-continuer.cjs
+tests/godot-nego-donnant.cjs
+tests/godot-entre-clubs-accord.cjs

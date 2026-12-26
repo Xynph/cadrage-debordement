@@ -1,0 +1,6 @@
+Suite godot-carnet-ui EXCLUE, non exécutée (ancien mode de carrière)
+Suite godot-office-ui EXCLUE, non exécutée (ancien mode de carrière)
+Suite godot-decision-feedback EXCLUE, non exécutée (ancien mode de carrière)
+Suite godot-tactics-position-drag EXCLUE, non exécutée (ancien mode de carrière)
+== suites (23) (code 137)
+ERROR: The process 54792 does not exist or is not a child of the calling process.

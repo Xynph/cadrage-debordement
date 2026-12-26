@@ -1,0 +1,6 @@
+== suites (1) (code 1)
+FAIL: Sauvegarde supprimée, carrière en cours intacte : ["Dernière journée avant la phase finale, effectif au complet", "AVANT la finale"] · commande career_slots ok true attente false erreur «  » · affichée CareerSlotsOpen_b0a8b823-ba20-4ae5-ab15-a7fccad6c768:<Button#1158852645389> · club Toulouse Capitole XV
+not ok 1 - Mes carrières : deux carrières Monde, bascule et suppression confirmée dans la vraie application
+    FAIL: Sauvegarde supprimée, carrière en cours intacte : ["Dernière journée avant la phase finale, effectif au complet", "AVANT la finale"] · commande career_slots ok true attente false erreur «  » · affichée CareerSlotsOpen_b0a8b823-ba20-4ae5-ab15-a7fccad6c768:<Button#1158852645389> · club Toulouse Capitole XV
+  name: 'AssertionError'
+::error file=tests/godot-career-slots.cjs::Godot : ECHEC (1), durée 81 s, limite 900s

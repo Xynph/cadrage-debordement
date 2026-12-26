@@ -1,0 +1,618 @@
+::group::tests/godot-textes-coupes-lot2.cjs
+MESURE Contrats : tailles des noms (px de police : nombre) { 16: 29, 14: 6, 13: 1 }
+MESURE Contrats : 0 coupés, 0 petits ; coupés []
+MESURE Mini-fiche : 0 coupés, 0 petits ; coupés []
+MESURE Dans le monde : 0 coupés, 0 petits ; coupés []
+MESURE Classements : 0 coupés, 0 petits ; coupés []
+MESURE Archives : 0 coupés, 0 petits ; coupés []
+MESURE Progression : 0 coupés, 0 petits ; coupés []
+MESURE Tactique Entraînement : 0 coupés, 0 petits ; coupés []
+TEXTES COUPES LOT2 : 22 vérifications, 0 échecs
+TAP version 13
+# Subtest: Textes coupés lot 2 : Contrats, mini-fiche, classements, progression, tactique
+ok 1 - Textes coupés lot 2 : Contrats, mini-fiche, classements, progression, tactique
+  ---
+  duration_ms: 34580.902999
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 34588.360502
+CD_CPU_PROFILE suite=tests/godot-textes-coupes-lot2.cjs user_s=38.00 system_s=2.38 wall_s=34.62 cpu_pct=116% max_rss_kb=1206548
+PASS tests/godot-textes-coupes-lot2.cjs (34 s)
+::endgroup::
+::group::tests/godot-presse-da.cjs
+REVUE DE PRESSE : 1164 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Revue de presse : onglet de Compétitions, article en petite fenêtre, signatures cliquables (carrière Monde)
+ok 1 - Revue de presse : onglet de Compétitions, article en petite fenêtre, signatures cliquables (carrière Monde)
+  ---
+  duration_ms: 35797.157707
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 35804.599219
+CD_CPU_PROFILE suite=tests/godot-presse-da.cjs user_s=38.43 system_s=2.41 wall_s=35.84 cpu_pct=113% max_rss_kb=1213844
+PASS tests/godot-presse-da.cjs (36 s)
+::endgroup::
+::group::tests/godot-succes-page.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SUCCES PAGE : 6267 contrôles, 0 échec(s)
+Preuves succes : /tmp/tmp.sSuV0Cj4iy/suite.RfKj7J/rl27-devui-succes-page-RRpHYV
+TAP version 13
+# Subtest: Club › Histoire › Succès : lecture du moteur, trois états, sous-onglets, tri, clics vers les écrans, trois résolutions
+ok 1 - Club › Histoire › Succès : lecture du moteur, trois états, sous-onglets, tri, clics vers les écrans, trois résolutions
+  ---
+  duration_ms: 53327.238162
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 53334.783778
+CD_CPU_PROFILE suite=tests/godot-succes-page.cjs user_s=55.76 system_s=2.51 wall_s=53.37 cpu_pct=109% max_rss_kb=1221432
+PASS tests/godot-succes-page.cjs (54 s)
+::endgroup::
+::group::tests/godot-nuit10-gestion.cjs
+1920x1080 · NUIT10_GESTION {"checks":94,"failures":[]}
+1280x720 · NUIT10_GESTION {"checks":94,"failures":[]}
+TAP version 13
+# Subtest: Gestion : sept gênes d’affichage corrigées
+ok 1 - Gestion : sept gênes d’affichage corrigées
+  ---
+  duration_ms: 110482.662118
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 110493.51492
+CD_CPU_PROFILE suite=tests/godot-nuit10-gestion.cjs user_s=121.45 system_s=6.86 wall_s=111.06 cpu_pct=115% max_rss_kb=1880368
+PASS tests/godot-nuit10-gestion.cjs (111 s)
+::endgroup::
+::group::tests/godot-colonnes-vue.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+COLONNES 107 vérifications, 0 échec(s)
+ERROR: Condition "!is_inside_tree()" is true.
+   at: popup_centered (scene/main/window.cpp:2138)
+   GDScript backtrace (most recent call first):
+       [0] show_centered (res://ui/immersive08/dialogs.gd:73)
+       [1] show_scaled (res://ui/immersive08/dialogs.gd:29)
+       [2] failed (res://main_moteur.gd:617)
+       [3] _failed (res://main.gd:260)
+       [4] _transport_error (res://engine_bridge.gd:420)
+ERROR: Condition "!is_inside_tree()" is true.
+   at: popup_centered (scene/main/window.cpp:2138)
+   GDScript backtrace (most recent call first):
+       [0] show_centered (res://ui/immersive08/dialogs.gd:73)
+       [1] show_scaled (res://ui/immersive08/dialogs.gd:29)
+       [2] failed (res://main_moteur.gd:617)
+       [3] _failed (res://main.gd:260)
+       [4] _transport_error (res://engine_bridge.gd:420)
+TAP version 13
+# Subtest: Vue de colonnes : déplacer, ajouter, retirer, garder après fermeture
+ok 1 - Vue de colonnes : déplacer, ajouter, retirer, garder après fermeture
+  ---
+  duration_ms: 62606.132571
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 62613.703486
+CD_CPU_PROFILE suite=tests/godot-colonnes-vue.cjs user_s=62.69 system_s=3.85 wall_s=62.65 cpu_pct=106% max_rss_kb=1204576
+PASS tests/godot-colonnes-vue.cjs (62 s)
+::endgroup::
+::group::tests/godot-recruitment-comparison.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+COMPARAISON RECRUTEMENT : 97 contrôles ; 0 échecs
+
+Preuves comparaison : /tmp/tmp.sSuV0Cj4iy/suite.kel87v/oval-comparison-tHVgk7
+TAP version 13
+# Subtest: Comparaison recrutement : deux candidats, recherche, écarts, clavier et lecture sans mutation
+ok 1 - Comparaison recrutement : deux candidats, recherche, écarts, clavier et lecture sans mutation
+  ---
+  duration_ms: 61556.517054
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 61564.251908
+CD_CPU_PROFILE suite=tests/godot-recruitment-comparison.cjs user_s=68.07 system_s=3.07 wall_s=61.59 cpu_pct=115% max_rss_kb=1650860
+PASS tests/godot-recruitment-comparison.cjs (62 s)
+::endgroup::
+::group::tests/godot-creation-da.cjs
+TAP version 13
+# Subtest: Création DA : grille de cartes, panneau du club, aucune petite fenêtre
+ok 1 - Création DA : grille de cartes, panneau du club, aucune petite fenêtre
+  ---
+  duration_ms: 83664.1842
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 83671.823285
+CD_CPU_PROFILE suite=tests/godot-creation-da.cjs user_s=67.19 system_s=2.73 wall_s=83.70 cpu_pct=83% max_rss_kb=1274680
+PASS tests/godot-creation-da.cjs (84 s)
+::endgroup::
+::group::tests/godot-feuille-continuer.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SDK_CALENDAR_COMMAND dilemme_decider { "id": "dilemme-mecene_protege-1", "choix": "accepter" }
+FEUILLE CONTINUER 58 controles, 0 echec
+
+TAP version 13
+# Subtest: Feuille incomplète : « Continuer » mène à la Composition dans le vrai jeu Godot
+ok 1 - Feuille incomplète : « Continuer » mène à la Composition dans le vrai jeu Godot
+  ---
+  duration_ms: 110047.245243
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 110054.78901
+CD_CPU_PROFILE suite=tests/godot-feuille-continuer.cjs user_s=131.94 system_s=6.07 wall_s=110.09 cpu_pct=125% max_rss_kb=1753748
+PASS tests/godot-feuille-continuer.cjs (110 s)
+::endgroup::
+::group::tests/godot-recherches-gardees-listes.cjs
+garder 1097 contrôles
+relancer 15 contrôles
+TAP version 13
+# Subtest: Recherches gardées, Effectif et Statistiques : garder, rappeler, supprimer, retrouver après fermeture
+ok 1 - Recherches gardées, Effectif et Statistiques : garder, rappeler, supprimer, retrouver après fermeture
+  ---
+  duration_ms: 92952.7928
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 92959.502962
+CD_CPU_PROFILE suite=tests/godot-recherches-gardees-listes.cjs user_s=100.90 system_s=5.35 wall_s=92.99 cpu_pct=114% max_rss_kb=1533584
+PASS tests/godot-recherches-gardees-listes.cjs (93 s)
+::endgroup::
+::group::tests/godot-recherches-gardees.cjs
+garder 1718 contrôles
+relancer 9 contrôles
+TAP version 13
+# Subtest: Recherches gardées : garder, rappeler, supprimer, retrouver après fermeture
+ok 1 - Recherches gardées : garder, rappeler, supprimer, retrouver après fermeture
+  ---
+  duration_ms: 95165.188656
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 95171.943965
+CD_CPU_PROFILE suite=tests/godot-recherches-gardees.cjs user_s=104.08 system_s=5.30 wall_s=95.20 cpu_pct=114% max_rss_kb=1536152
+PASS tests/godot-recherches-gardees.cjs (95 s)
+::endgroup::
+::group::tests/godot-phases.cjs
+PHASES_FINALES 491 controles, 0 echec(s)
+TAP version 13
+# Subtest: Phases finales : arbre, règle des places, états et tailles (carrière Monde)
+ok 1 - Phases finales : arbre, règle des places, états et tailles (carrière Monde)
+  ---
+  duration_ms: 111257.624795
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 111265.942135
+CD_CPU_PROFILE suite=tests/godot-phases.cjs user_s=111.73 system_s=3.98 wall_s=111.49 cpu_pct=103% max_rss_kb=2139316
+PASS tests/godot-phases.cjs (112 s)
+::endgroup::
+::group::tests/godot-marche-besoins.cjs
+Marché par besoin de poste (Godot 1280) : 1489 contrôles
+TAP version 13
+# Subtest: Marché entre clubs par besoin de poste · 1280
+not ok 1 - Marché entre clubs par besoin de poste · 1280
+  ---
+  duration_ms: 104172.902758
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-marche-besoins.cjs:18:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    MARCHE_BESOINS {"checks":1489,"failures":["InterclubClub_world_nat_d36992edc25ef74ba171 dans la ligne","hors · InterclubClub_world_nat_b5f9e8acb1eb97075bd9 dans la ligne"]}
+    FAIL: InterclubClub_world_nat_d36992edc25ef74ba171 dans la ligne
+    FAIL: hors · InterclubClub_world_nat_b5f9e8acb1eb97075bd9 dans la ligne
+    
+    + actual - expected
+    
+    + [
+    +   'InterclubClub_world_nat_d36992edc25ef74ba171 dans la ligne',
+    +   'hors · InterclubClub_world_nat_b5f9e8acb1eb97075bd9 dans la ligne'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: 'InterclubClub_world_nat_d36992edc25ef74ba171 dans la ligne'
+    1: 'hors · InterclubClub_world_nat_b5f9e8acb1eb97075bd9 dans la ligne'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-marche-besoins.cjs:33:14)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 104180.588467
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-marche-besoins.cjs user_s=117.50 system_s=3.63 wall_s=104.21 cpu_pct=116% max_rss_kb=1688284
+::error file=tests/godot-marche-besoins.cjs::Godot : ECHEC (1), durée 104 s, limite 900s
+::endgroup::
+::group::tests/godot-recherche.cjs
+Contrôles : 214
+ETAPE colonnes 37.5 s | ETAPE famille 59.5 s | ETAPE ouvertures 74.8 s | ETAPE vides 79.3 s | ETAPE actions 115.0 s | ETAPE fonctions 136.3 s
+TAP version 13
+# Subtest: Recherche : quatre familles, sans défilement ni texte coupé
+ok 1 - Recherche : quatre familles, sans défilement ni texte coupé
+  ---
+  duration_ms: 136933.453736
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 136940.128545
+CD_CPU_PROFILE suite=tests/godot-recherche.cjs user_s=136.27 system_s=2.71 wall_s=136.97 cpu_pct=101% max_rss_kb=1212452
+PASS tests/godot-recherche.cjs (137 s)
+::endgroup::
+::group::tests/godot-feuille-fm.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-13" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-14" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-15" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-16" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-17" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-18" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-19" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-20" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-21" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-22" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-23" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-24" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-25" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-26" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-27" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-28" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-29" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-30" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-31" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-01" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-02" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-03" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-04" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-05" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-06" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-07" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-08" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-09" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-10" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-11" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-12" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-13" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-14" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-15" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-16" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-17" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-18" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-19" }
+SDK_CALENDAR_COMMAND dilemme_decider { "id": "dilemme-mecene_protege-1", "choix": "accepter" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-20" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-21" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-22" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-23" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-24" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-25" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-26" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-27" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-28" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-29" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-30" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-31" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-01" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-02" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-03" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-04" }
+FEUILLE FM 254 controles, 0 echec
+
+TAP version 13
+# Subtest: Feuille de match « comme FM » dans le vrai jeu Godot
+ok 1 - Feuille de match « comme FM » dans le vrai jeu Godot
+  ---
+  duration_ms: 195224.6425
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 195232.386869
+CD_CPU_PROFILE suite=tests/godot-feuille-fm.cjs user_s=228.08 system_s=11.68 wall_s=195.26 cpu_pct=122% max_rss_kb=1789888
+PASS tests/godot-feuille-fm.cjs (195 s)
+::endgroup::
+::group::tests/godot-plancher-tous-ecrans-720.cjs
+PLANCHER-TOUS-DEFAUT [effectif-planificateur] : se touchent « 36 » et « Capitaines » ⟦se touchent | EffectifTuileValeur | RosterTab#⟧
+PLANCHER-TOUS-DEFAUT [effectif-planificateur] : « Capitaines » sur la pastille EffectifTuileAptes ⟦texte sur une pastille | EffectifTuileAptes | RosterTab#⟧
+PLANCHER-TOUS-MESURES 720 {"calendrier-mois":{"nombre points de suspension | Pastille_match/Label[1]":2,"points de suspension | Pastille_match/Label[1]":31},"club-history":{"se touchent | ClubHistoryStep_#-#_#/Label[3] | StepRank":1},"compo-finisseurs":{"nombre points de suspension | FinisseursLigne#_#/Label[1]":8,"nombre points de suspension | FinisseursTerrain#/Panel/Label[2]":2,"points de suspension | FinisseursLigne#_#/Label[1]":16,"points de suspension | FinisseursTerrain#/Panel/Label[2]":10},"effectif-planificateur":{"se touchent | EffectifTuileValeur | RosterTab#":17},"fiche-club":{"nombre points de suspension | ClubSheetPalmaresDetail":1,"points de suspension | ClubSheetPalmaresDetail":401},"formation":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-0":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-1":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-2":{"nombre points de suspension | AcademyPathwayPane/Panel/Label[3]":5,"points de suspension | AcademyPathwayPane/Panel/Label[3]":38,"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-3":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-pros":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-tous":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"noms-longs-effectif-condition":{"se touchent | Code | RosterEnVente":5},"noms-longs-effectif-developpement":{"se touchent | Code | RosterEnVente":5},"noms-longs-effectif-ensemble":{"se touchent | Code | RosterEnVente":5},"plus-comparateur":{"champ ou menu coupé | ComparateurJoueur#":136},"plus-comparateur-axe":{"champ ou menu coupé | ComparateurJoueur#":136},"recrutement-base-releve":{"nombre points de suspension | MarketObservationPastille/Label[1]":1,"points de suspension | MarketObservationPastille/Label[1]":38},"reglages":{"champ ou menu coupé | PreferencesAutosave_mois":2,"champ ou menu coupé | PreferencesAutosave_semaine":19}}
+PLANCHER-TOUS : 152 vues à 1280 × 720, 0 textes sous 12 px réels, 2 défauts de mise en page nouveaux
+PLANCHER-TOUS : 613 contrôles ; 1 échec(s)
+ERROR: 9 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+FAIL: [effectif-planificateur] : aucun défaut de mise en page nouveau (2) ["se touchent « 36 » et « Capitaines » ⟦se touchent | EffectifTuileValeur | RosterTab#⟧", "« Capitaines » sur la pastille EffectifTuileAptes ⟦texte sur une pastille | EffectifTuileAptes | RosterTab#⟧"]
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+TAP version 13
+# Subtest: Plancher de 12 px réels et mise en page, tous les onglets, 720p
+not ok 1 - Plancher de 12 px réels et mise en page, tous les onglets, 720p
+  ---
+  duration_ms: 158859.393153
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-plancher-tous-ecrans-720.cjs:10:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:96)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:96)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:96)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:96)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:96)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:101)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:96)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:101)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:96)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:101)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:96)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:101)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: 12 RIDs of type "CanvasItem" were leaked.
+       at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+    WARNING: 131 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+       at: cleanup (core/object/object.cpp:2536)
+    ERROR: 2 resources still in use at exit (run with --verbose for details).
+       at: clear (core/io/resource.cpp:822)
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-plancher-tous-ecrans-720.cjs:23:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 158866.704923
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-plancher-tous-ecrans-720.cjs user_s=149.03 system_s=3.44 wall_s=158.90 cpu_pct=95% max_rss_kb=1213636
+::error file=tests/godot-plancher-tous-ecrans-720.cjs::Godot : ECHEC (1), durée 159 s, limite 900s
+::endgroup::
+::group::tests/godot-fiche-club.cjs
+Fiche club (Godot) : 1080p {"effectif":63,"effectif_textes":212,"rapport_essais":22,"rapport_textes":141,"stats_textes":186,"vue_textes":129,"xv":15,"xv_textes":139} · 720p {"effectif":63,"effectif_textes":212,"rapport_essais":22,"rapport_textes":141,"stats_textes":186,"vue_textes":129,"xv":15,"xv_textes":139}
+TAP version 13
+# Subtest: Fiche club (Godot, Monde) : classement et recherche, onglets, XV type, club du manager, 1080p et 720p
+ok 1 - Fiche club (Godot, Monde) : classement et recherche, onglets, XV type, club du manager, 1080p et 720p
+  ---
+  duration_ms: 321785.437501
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 321795.06658
+CD_CPU_PROFILE suite=tests/godot-fiche-club.cjs user_s=605.33 system_s=20.04 wall_s=322.49 cpu_pct=193% max_rss_kb=2980588
+PASS tests/godot-fiche-club.cjs (323 s)
+::endgroup::
+::group::tests/godot-preparation-ecran.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PREPARATION_ECRAN {"controles":929,"failures":[]}
+
+Preuves Préparation : /tmp/tmp.sSuV0Cj4iy/suite.CYkMuG/cd-preparation-ecran-IFHw10
+CD_CPU_PROFILE suite=tests/godot-preparation-ecran.cjs user_s=297.70 system_s=17.24 wall_s=312.49 cpu_pct=100% max_rss_kb=2734552
+PASS tests/godot-preparation-ecran.cjs (312 s)
+::endgroup::
+::group::tests/godot-dans-le-monde.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+DANS LE MONDE : 621 contrôles ; 0 échec
+TAP version 13
+# Subtest: Dans le monde : images des actus, articles signés, clics
+ok 1 - Dans le monde : images des actus, articles signés, clics
+  ---
+  duration_ms: 5293.296692
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5300.768797
+CD_CPU_PROFILE suite=tests/godot-dans-le-monde.cjs user_s=4.69 system_s=0.27 wall_s=5.33 cpu_pct=92% max_rss_kb=387196
+PASS tests/godot-dans-le-monde.cjs (5 s)
+::endgroup::
+::group::tests/godot-transferts-ecrans.cjs

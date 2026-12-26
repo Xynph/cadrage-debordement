@@ -1,0 +1,104 @@
+::group::tests/godot-finances-ecran.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+OK finances-ecran : 382 vérifications
+
+Preuves Finances : /tmp/tmp.O2OZA81Kwr/suite.QqwZ5P/cd-finances-ecran-8mTCFB
+CD_CPU_PROFILE suite=tests/godot-finances-ecran.cjs user_s=153.62 system_s=7.89 wall_s=173.70 cpu_pct=92% max_rss_kb=2685432
+PASS tests/godot-finances-ecran.cjs (174 s)
+::endgroup::
+::group::tests/godot-recrutement-base.cjs
+MESURE filtrage par le nom 96.315 ms
+RECRUTEMENT_BASE 70 contrôles, 0 échec
+TAP version 13
+# Subtest: Recrutement : Base des joueurs
+ok 1 - Recrutement : Base des joueurs
+  ---
+  duration_ms: 65562.627762
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 65570.03966
+CD_CPU_PROFILE suite=tests/godot-recrutement-base.cjs user_s=73.96 system_s=4.03 wall_s=65.60 cpu_pct=118% max_rss_kb=1813740
+PASS tests/godot-recrutement-base.cjs (66 s)
+::endgroup::
+::group::tests/godot-recrutement-plan.cjs
+MESURE ouverture du Recrutement 602.373 ms
+RECRUTEMENT_PLAN 71 contrôles, 0 échec
+TAP version 13
+# Subtest: Recrutement : onglets et Plan d’effectif
+ok 1 - Recrutement : onglets et Plan d’effectif
+  ---
+  duration_ms: 35532.139757
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 35539.750096
+CD_CPU_PROFILE suite=tests/godot-recrutement-plan.cjs user_s=38.95 system_s=2.36 wall_s=35.57 cpu_pct=116% max_rss_kb=1212208
+PASS tests/godot-recrutement-plan.cjs (35 s)
+::endgroup::
+::group::tests/godot-recrutement-xv.cjs
+RECRUTEMENT_XV 77 contrôles, 0 échec
+TAP version 13
+# Subtest: Recrutement : Meilleur XV
+ok 1 - Recrutement : Meilleur XV
+  ---
+  duration_ms: 33579.920556
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 33587.746149
+CD_CPU_PROFILE suite=tests/godot-recrutement-xv.cjs user_s=38.19 system_s=2.39 wall_s=33.62 cpu_pct=120% max_rss_kb=1213308
+PASS tests/godot-recrutement-xv.cjs (34 s)
+::endgroup::
+::group::tests/godot-recrutement-recherches.cjs
+RECRUTEMENT_RECHERCHES 89 contrôles, 0 échec
+TAP version 13
+# Subtest: Recrutement : Recherches
+ok 1 - Recrutement : Recherches
+  ---
+  duration_ms: 101390.040747
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 101397.626493
+CD_CPU_PROFILE suite=tests/godot-recrutement-recherches.cjs user_s=117.36 system_s=7.23 wall_s=101.43 cpu_pct=122% max_rss_kb=1811332
+PASS tests/godot-recrutement-recherches.cjs (101 s)
+::endgroup::
+::group::tests/godot-libelles-financiers.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+LIBELLES_FINANCIERS 16026 contrôles, 0 échec(s)
+
+Preuves libellés financiers : /tmp/tmp.O2OZA81Kwr/suite.ugs300/cd-libelles-fin-zBTMKl
+CD_CPU_PROFILE suite=tests/godot-libelles-financiers.cjs user_s=256.03 system_s=20.70 wall_s=250.47 cpu_pct=110% max_rss_kb=3163848
+PASS tests/godot-libelles-financiers.cjs (251 s)
+::endgroup::

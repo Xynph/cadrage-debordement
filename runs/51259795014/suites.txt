@@ -1,0 +1,9 @@
+tests/courrier-changement-club.cjs
+tests/godot-courrier-defis.cjs
+tests/godot-courrier-club.cjs
+tests/godot-carriere-fiche.cjs
+tests/godot-carriere-mobilite.cjs
+tests/godot-candidatures-monde.cjs
+tests/manager-mobility.cjs
+tests/manager-mobility-world-clubs.cjs
+tests/club-mail.cjs

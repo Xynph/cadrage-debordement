@@ -1,0 +1,8 @@
+tests/godot-disquette-sauvegarde.cjs
+tests/godot-fenetres-natives.cjs
+tests/godot-navigation-carriere-robuste.cjs
+tests/filet-anti-blocage.cjs
+tests/filet-sans-perte.cjs
+tests/avance-jour-differe.cjs
+tests/semaine-rapide-monde.cjs
+tests/sauvegarder-sous.cjs

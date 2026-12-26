@@ -1,0 +1,66 @@
+::group::tests/avance-jour-differe.cjs
+TAP version 13
+# Subtest: Même graine : même carrière et même profil écrit qu’avec le chemin d’avant ; la validation suit la réponse
+ok 1 - Même graine : même carrière et même profil écrit qu’avec le chemin d’avant ; la validation suit la réponse
+  ---
+  duration_ms: 62398.830404
+  type: 'test'
+  ...
+# Subtest: Validation en échec après la réponse : journée annulée, journal raccourci, commande suivante refusée avec la raison
+ok 2 - Validation en échec après la réponse : journée annulée, journal raccourci, commande suivante refusée avec la raison
+  ---
+  duration_ms: 31191.906522
+  type: 'test'
+  ...
+# Subtest: Continuer : un jour en échec après modification ramène au début de l’avance, rejoue les jours passés et s’arrête
+ok 3 - Continuer : un jour en échec après modification ramène au début de l’avance, rejoue les jours passés et s’arrête
+  ---
+  duration_ms: 45608.397602
+  type: 'test'
+  ...
+# Subtest: Sauvegarde en arrière-plan : le moteur signale persist started puis done (ou failed), sans changer la carrière
+ok 4 - Sauvegarde en arrière-plan : le moteur signale persist started puis done (ou failed), sans changer la carrière
+  ---
+  duration_ms: 58486.380218
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 232427.126892
+CD_CPU_PROFILE suite=tests/avance-jour-differe.cjs user_s=278.96 system_s=14.42 wall_s=233.42 cpu_pct=125% max_rss_kb=2232884
+PASS tests/avance-jour-differe.cjs (234 s)
+::endgroup::
+::group::tests/filet-autre-tirage.cjs
+TAP version 13
+# Subtest: « Jour suivant » : la journée refusée est rejouée autrement, la carrière continue et se relit à l’identique
+ok 1 - « Jour suivant » : la journée refusée est rejouée autrement, la carrière continue et se relit à l’identique
+  ---
+  duration_ms: 32587.147585
+  type: 'test'
+  ...
+# Subtest: « Continuer » : la journée refusée est rejouée autrement, la carrière continue et se relit à l’identique
+ok 2 - « Continuer » : la journée refusée est rejouée autrement, la carrière continue et se relit à l’identique
+  ---
+  duration_ms: 59704.543964
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 107044.046445
+CD_CPU_PROFILE suite=tests/filet-autre-tirage.cjs user_s=118.99 system_s=11.30 wall_s=107.61 cpu_pct=121% max_rss_kb=2159872
+PASS tests/filet-autre-tirage.cjs (107 s)
+::endgroup::
+::group::tests/godot-continuer.cjs
+ARRET : phase interrompue après 40 min

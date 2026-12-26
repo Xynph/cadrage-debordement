@@ -1,0 +1,26 @@
+PLANCHE_DIRECT_2D (1280, 720) : classement 14 lignes, multiplex 6 matchs
+PLANCHE_DIRECT_2D (1440, 900) : classement 14 lignes, multiplex 6 matchs
+PLANCHE_DIRECT_2D (1920, 1080) : classement 14 lignes, multiplex 6 matchs
+PLANCHE_DIRECT_2D 35 controles, 1 echec
+  - (1280, 720) : rien ne déborde : ["MatchBetweenPage hors écran [P: (16.0, 86.0), S: (1248.0, 657.0)]", "MatchBetweenSquadBar hors écran [P: (16.0, 617.0), S: (1248.0, 126.0)]", "MatchBetweenMain hors écran [P: (16.0, 617.0), S: (1248.0, 126.0)]", "@MarginContainer@902 hors écran [P: (17.0, 618.0), S: (1246.0, 124.0)]", "@VBoxContainer@903 hors écran [P: (26.0, 627.0), S: (1228.0, 106.0)]", "MatchBetweenSquadScroll hors écran [P: (26.0, 647.0), S: (1228.0, 86.0)]"]
+ECHEC : (1280, 720) : rien ne déborde : ["MatchBetweenPage hors écran [P: (16.0, 86.0), S: (1248.0, 657.0)]", "MatchBetweenSquadBar hors écran [P: (16.0, 617.0), S: (1248.0, 126.0)]", "MatchBetweenMain hors écran [P: (16.0, 617.0), S: (1248.0, 126.0)]", "@MarginContainer@902 hors écran [P: (17.0, 618.0), S: (1246.0, 124.0)]", "@VBoxContainer@903 hors écran [P: (26.0, 627.0), S: (1228.0, 106.0)]", "MatchBetweenSquadScroll hors écran [P: (26.0, 647.0), S: (1228.0, 86.0)]"]
+ECHEC godot-planche-direct-2d : code 1 ; fin du journal Godot :
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 20.1.2, 256 bits)
+PLANCHE_DIRECT_2D (1280, 720) : classement 14 lignes, multiplex 6 matchs
+PLANCHE_DIRECT_2D (1440, 900) : classement 14 lignes, multiplex 6 matchs
+PLANCHE_DIRECT_2D (1920, 1080) : classement 14 lignes, multiplex 6 matchs
+PLANCHE_DIRECT_2D 35 controles, 1 echec
+  - (1280, 720) : rien ne déborde : ["MatchBetweenPage hors écran [P: (16.0, 86.0), S: (1248.0, 657.0)]", "MatchBetweenSquadBar hors écran [P: (16.0, 617.0), S: (1248.0, 126.0)]", "MatchBetweenMain hors écran [P: (16.0, 617.0), S: (1248.0, 126.0)]", "@MarginContainer@902 hors écran [P: (17.0, 618.0), S: (1246.0, 124.0)]", "@VBoxContainer@903 hors écran [P: (26.0, 627.0), S: (1228.0, 106.0)]", "MatchBetweenSquadScroll hors écran [P: (26.0, 647.0), S: (1228.0, 86.0)]"]
+libspeechd.so.2: cannot open shared object file: No such file or directory
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+ERROR: Parameter "synth" is null.
+   at: get_voices (platform/linuxbsd/tts_linux.cpp:197)
+   GDScript backtrace (most recent call first):
+       [0] setup (res://guide/guide_speech.gd:135)
+       [1] setup (res://guide/coach_guide.gd:76)
+       [2] ready (res://main_demarrage.gd:90)
+       [3] _ready (res://main.gd:158)
+       [4] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-planche-direct-2d.gd:93)
+ECHEC : (1280, 720) : rien ne déborde : ["MatchBetweenPage hors écran [P: (16.0, 86.0), S: (1248.0, 657.0)]", "MatchBetweenSquadBar hors écran [P: (16.0, 617.0), S: (1248.0, 126.0)]", "MatchBetweenMain hors écran [P: (16.0, 617.0), S: (1248.0, 126.0)]", "@MarginContainer@902 hors écran [P: (17.0, 618.0), S: (1246.0, 124.0)]", "@VBoxContainer@903 hors écran [P: (26.0, 627.0), S: (1228.0, 106.0)]", "MatchBetweenSquadScroll hors écran [P: (26.0, 647.0), S: (1228.0, 86.0)]"]

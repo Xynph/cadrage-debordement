@@ -1,0 +1,464 @@
+::group::tests/godot-amicaux-choix.cjs
+CHOIX DES AMICAUX : 2067 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Choisir ses adversaires amicaux dans La reprise (carrière Monde)
+ok 1 - Choisir ses adversaires amicaux dans La reprise (carrière Monde)
+  ---
+  duration_ms: 100652.980349
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 100657.457941
+CD_CPU_PROFILE suite=tests/godot-amicaux-choix.cjs user_s=113.04 system_s=7.93 wall_s=100.68 cpu_pct=120% max_rss_kb=1938148
+PASS tests/godot-amicaux-choix.cjs (101 s)
+::endgroup::
+::group::tests/amicaux-direct.cjs
+TAP version 13
+# Subtest: Amical joué : arrêt, rencontre du jour, direct, validation à part, jour suivant, reprise avant match
+ok 1 - Amical joué : arrêt, rencontre du jour, direct, validation à part, jour suivant, reprise avant match
+  ---
+  duration_ms: 83080.619772
+  type: 'test'
+  ...
+# Subtest: Dès la saison 2 : l’été est vécu à partir de la reprise, l’amical se joue, le calendrier s’ouvre
+ok 2 - Dès la saison 2 : l’été est vécu à partir de la reprise, l’amical se joue, le calendrier s’ouvre
+  ---
+  duration_ms: 126797.917173
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 209894.495693
+CD_CPU_PROFILE suite=tests/amicaux-direct.cjs user_s=248.56 system_s=12.28 wall_s=210.36 cpu_pct=123% max_rss_kb=3490348
+PASS tests/amicaux-direct.cjs (210 s)
+::endgroup::
+::group::tests/amicaux-calendrier.cjs
+TAP version 13
+# Subtest: Amicaux au calendrier : adversaire et date figés, score une fois joués, rien au championnat
+ok 1 - Amicaux au calendrier : adversaire et date figés, score une fois joués, rien au championnat
+  ---
+  duration_ms: 40362.756901
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 40371.989853
+CD_CPU_PROFILE suite=tests/amicaux-calendrier.cjs user_s=46.80 system_s=4.49 wall_s=40.79 cpu_pct=125% max_rss_kb=2791308
+PASS tests/amicaux-calendrier.cjs (41 s)
+::endgroup::
+::group::tests/amicaux-choix.cjs
+TAP version 13
+# Subtest: Choisir ses adversaires amicaux : propositions, choix, Gabi, effets et journal
+ok 1 - Choisir ses adversaires amicaux : propositions, choix, Gabi, effets et journal
+  ---
+  duration_ms: 106070.820208
+  type: 'test'
+  ...
+# Subtest: Sans choix : mêmes adversaires, aucune trace, journal repris
+ok 2 - Sans choix : mêmes adversaires, aucune trace, journal repris
+  ---
+  duration_ms: 37192.085169
+  type: 'test'
+  ...
+# Subtest: Quatre amicaux, puis la saison suivante : choix faits à l’intersaison et retrouvés
+ok 3 - Quatre amicaux, puis la saison suivante : choix faits à l’intersaison et retrouvés
+  ---
+  duration_ms: 36571.932187
+  type: 'test'
+  ...
+# Subtest: Toulouse (identifiant 0) : aucune date perdue, et on peut le choisir
+ok 4 - Toulouse (identifiant 0) : aucune date perdue, et on peut le choisir
+  ---
+  duration_ms: 22461.511518
+  type: 'test'
+  ...
+# Subtest: Journal de la base (Bath, relevé) : rejoué à l’identique, quatre amicaux
+ok 5 - Journal de la base (Bath, relevé) : rejoué à l’identique, quatre amicaux
+  ---
+  duration_ms: 11467.687019
+  type: 'test'
+  ...
+# Subtest: Après un amical joué : toute proposition affichée se choisit, jamais le même club deux fois
+ok 6 - Après un amical joué : toute proposition affichée se choisit, jamais le même club deux fois
+  ---
+  duration_ms: 35068.273673
+  type: 'test'
+  ...
+# Subtest: Changer la date de reprise garde les choix
+ok 7 - Changer la date de reprise garde les choix
+  ---
+  duration_ms: 15425.640314
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 264291.418737
+CD_CPU_PROFILE suite=tests/amicaux-choix.cjs user_s=315.30 system_s=23.19 wall_s=264.78 cpu_pct=127% max_rss_kb=4013148
+PASS tests/amicaux-choix.cjs (265 s)
+::endgroup::
+::group::tests/semaine-doublon.cjs
+TAP version 13
+# Subtest: sans la marque : rien n’est actif, rien n’est écrit
+ok 1 - sans la marque : rien n’est actif, rien n’est écrit
+  ---
+  duration_ms: 17510.437465
+  type: 'test'
+  ...
+# Subtest: absents poste par poste : relais proposé, autres choix, arrêt tant que la semaine n’est pas traitée
+ok 2 - absents poste par poste : relais proposé, autres choix, arrêt tant que la semaine n’est pas traitée
+  ---
+  duration_ms: 6275.32567
+  type: 'test'
+  ...
+# Subtest: XV type au poste : une 3e ligne et un centre partis avant toute feuille ne sont pas dits 2e lignes
+ok 3 - XV type au poste : une 3e ligne et un centre partis avant toute feuille ne sont pas dits 2e lignes
+  ---
+  duration_ms: 237.103076
+  type: 'test'
+  ...
+# Subtest: relais choisi à l’avance : posé seulement la semaine de son match
+ok 4 - relais choisi à l’avance : posé seulement la semaine de son match
+  ---
+  duration_ms: 124.346914
+  type: 'test'
+  ...
+# Subtest: bilan de retour : minutes, état, XV / banc / repos, blessé en sélection
+ok 5 - bilan de retour : minutes, état, XV / banc / repos, blessé en sélection
+  ---
+  duration_ms: 1009.97641
+  type: 'test'
+  ...
+# Subtest: choix du staff : aucun maillot vide tant qu’un joueur peut le porter, un arrière en 15
+ok 6 - choix du staff : aucun maillot vide tant qu’un joueur peut le porter, un arrière en 15
+  ---
+  duration_ms: 7344.533571
+  type: 'test'
+  ...
+# Subtest: retour : un choix « XV » ou « Banc » n’est jamais chassé par le suivant ni par « Suivre le staff »
+ok 7 - retour : un choix « XV » ou « Banc » n’est jamais chassé par le suivant ni par « Suivre le staff »
+  ---
+  duration_ms: 5913.935408
+  type: 'test'
+  ...
+# Subtest: minutes recalculées à l’identique d’international-native.cjs
+ok 8 - minutes recalculées à l’identique d’international-native.cjs
+  ---
+  duration_ms: 3.840107
+  type: 'test'
+  ...
+# Subtest: liste des 33 : 2 feuilles JIFF au plus par joueur JIFF qui souffle
+ok 9 - liste des 33 : 2 feuilles JIFF au plus par joueur JIFF qui souffle
+  ---
+  duration_ms: 1660.730676
+  type: 'test'
+  ...
+# Subtest: marque du journal : écrite seulement avec l’option d’essai
+ok 10 - marque du journal : écrite seulement avec l’option d’essai
+  ---
+  duration_ms: 2921.820461
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 43059.895494
+CD_CPU_PROFILE suite=tests/semaine-doublon.cjs user_s=52.59 system_s=2.69 wall_s=43.47 cpu_pct=127% max_rss_kb=3026352
+PASS tests/semaine-doublon.cjs (44 s)
+::endgroup::
+::group::tests/native-club-meetings-packs.cjs
+Packs pendant un rendez-vous du club : accès, application à l’affichage seule, rendez-vous intact, sportif refusé, reprise PASS.
+CD_CPU_PROFILE suite=tests/native-club-meetings-packs.cjs user_s=65.99 system_s=4.94 wall_s=56.05 cpu_pct=126% max_rss_kb=3302928
+PASS tests/native-club-meetings-packs.cjs (56 s)
+::endgroup::
+::group::tests/dilemmes-carriere.cjs
+TAP version 13
+# Subtest: Carrière sans marque (parties déjà commencées) : aucun dilemme, aucun bloc ajouté
+ok 1 - Carrière sans marque (parties déjà commencées) : aucun dilemme, aucun bloc ajouté
+  ---
+  duration_ms: 29365.764078
+  type: 'test'
+  ...
+# Subtest: Carrière marquée : un dilemme s’ouvre sur la situation, « Continuer » s’arrête, le choix agit et le courrier suit
+ok 2 - Carrière marquée : un dilemme s’ouvre sur la situation, « Continuer » s’arrête, le choix agit et le courrier suit
+  ---
+  duration_ms: 186553.879333
+  type: 'test'
+  ...
+# Subtest: Carrière marquée : le temps s’arrête une fois à l’ouverture, et le défaut s’applique sans réponse
+ok 3 - Carrière marquée : le temps s’arrête une fois à l’ouverture, et le défaut s’applique sans réponse
+  ---
+  duration_ms: 30392.029353
+  type: 'test'
+  ...
+# Subtest: Satisfaction et sauvegarde, au-dessus de 95 : la décision est acceptée
+ok 4 - Satisfaction et sauvegarde, au-dessus de 95 : la décision est acceptée
+  ---
+  duration_ms: 14850.350794
+  type: 'test'
+  ...
+# Subtest: Satisfaction et sauvegarde, sous 20 : la décision est acceptée
+ok 5 - Satisfaction et sauvegarde, sous 20 : la décision est acceptée
+  ---
+  duration_ms: 15391.926813
+  type: 'test'
+  ...
+# Subtest: Satisfaction et sauvegarde, passage au-dessus de 95 puis retour : la décision est acceptée
+ok 6 - Satisfaction et sauvegarde, passage au-dessus de 95 puis retour : la décision est acceptée
+  ---
+  duration_ms: 16064.266417
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 292627.291576
+CD_CPU_PROFILE suite=tests/dilemmes-carriere.cjs user_s=336.10 system_s=19.70 wall_s=293.08 cpu_pct=121% max_rss_kb=3556344
+PASS tests/dilemmes-carriere.cjs (293 s)
+::endgroup::
+::group::tests/filet-anti-blocage.cjs
+TAP version 13
+# Subtest: Décision fautive : annulée après sa réponse, retirée du journal, nommée ; la carrière continue
+ok 1 - Décision fautive : annulée après sa réponse, retirée du journal, nommée ; la carrière continue
+  ---
+  duration_ms: 29932.373619
+  type: 'test'
+  ...
+# Subtest: Contrôle fait plus tard (« Sauvegarder », journée suivante) : retour au dernier état enregistrable
+ok 2 - Contrôle fait plus tard (« Sauvegarder », journée suivante) : retour au dernier état enregistrable
+  ---
+  duration_ms: 28442.022216
+  type: 'test'
+  ...
+# Subtest: Carrière déjà figée par le moteur d’avant : elle repart au chargement, la suite du journal est conservée
+ok 3 - Carrière déjà figée par le moteur d’avant : elle repart au chargement, la suite du journal est conservée
+  ---
+  duration_ms: 25906.586997
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 95818.568991
+CD_CPU_PROFILE suite=tests/filet-anti-blocage.cjs user_s=123.12 system_s=8.50 wall_s=96.25 cpu_pct=136% max_rss_kb=2284580
+PASS tests/filet-anti-blocage.cjs (96 s)
+::endgroup::
+::group::tests/selection-retour-club.cjs
+TAP version 13
+# Subtest: sélection seule : postes de club, candidature, prise de poste, jeu avec le club
+not ok 1 - sélection seule : postes de club, candidature, prise de poste, jeu avec le club
+  ---
+  duration_ms: 1.344995
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/selection-retour-club.cjs:17:1'
+  failureType: 'testCodeFailure'
+  error: 'Sauvegarde de fin de saison absente (/tmp/tmp.BY9gAStEIF/suite.zIiP9U/rl27-retour-club/retour-club-club-3f687d12f0358f40.json.gz) : lancer « node scripts/generer-sauvegardes-retour-club.cjs » (~15 min, 2 Go par sauvegarde).'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    lire (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/helpers/fin-de-saison-retour-club.cjs:40:32)
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/selection-retour-club.cjs:19:114)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+# Subtest: offre de club acceptée puis « sélection seule » : le dernier choix gagne, l’offre est annulée
+not ok 2 - offre de club acceptée puis « sélection seule » : le dernier choix gagne, l’offre est annulée
+  ---
+  duration_ms: 0.291976
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/selection-retour-club.cjs:84:1'
+  failureType: 'testCodeFailure'
+  error: 'Sauvegarde de fin de saison absente (/tmp/tmp.BY9gAStEIF/suite.zIiP9U/rl27-retour-club/retour-club-club-3f687d12f0358f40.json.gz) : lancer « node scripts/generer-sauvegardes-retour-club.cjs » (~15 min, 2 Go par sauvegarde).'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    lire (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/helpers/fin-de-saison-retour-club.cjs:40:32)
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/selection-retour-club.cjs:85:114)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: sélectionneur seul créé tel quel : réputation de sélectionneur (50), aucun club exclu
+ok 3 - sélectionneur seul créé tel quel : réputation de sélectionneur (50), aucun club exclu
+  ---
+  duration_ms: 11823.180574
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 1
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 11830.753569
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/selection-retour-club.cjs user_s=15.51 system_s=0.91 wall_s=12.21 cpu_pct=134% max_rss_kb=1329700
+::error file=tests/selection-retour-club.cjs::Godot : ECHEC (1), durée 12 s, limite 900s
+::endgroup::
+::group::tests/journal-marques.cjs
+ok journal-marques : 70 marques, 1484 lignes comparées
+CD_CPU_PROFILE suite=tests/journal-marques.cjs user_s=0.56 system_s=0.07 wall_s=0.51 cpu_pct=124% max_rss_kb=181596
+PASS tests/journal-marques.cjs (1 s)
+::endgroup::
+::group::tests/effets-simules-rejeu-main.cjs
+# 7 jours, matchs de loin : main {"teamMatches":44,"app":924,"blessures100":2.1645021645021645,"condition80":23.087806908031627,"charge":12.903679653679653} ; nouvelle version {"teamMatches":44,"app":924,"blessures100":4.004329004329004,"condition80":32.34689248450022,"charge":12.904761904761905}
+TAP version 13
+# Subtest: Effets simulés : journal de main rejoué à l’identique, puis 7 jours marqués, journal mêlé repris
+ok 1 - Effets simulés : journal de main rejoué à l’identique, puis 7 jours marqués, journal mêlé repris
+  ---
+  duration_ms: 54925.702941
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 54939.83907
+CD_CPU_PROFILE suite=tests/effets-simules-rejeu-main.cjs user_s=67.93 system_s=5.21 wall_s=55.63 cpu_pct=131% max_rss_kb=3293436
+PASS tests/effets-simules-rejeu-main.cjs (55 s)
+::endgroup::
+::group::tests/reprise-base-dettes-monde.cjs
+TAP version 13
+# Subtest: Monde : une partie de l’ancien moteur reprend son journal à l’identique, puis continue comme la partie d’origine
+ok 1 - Monde : une partie de l’ancien moteur reprend son journal à l’identique, puis continue comme la partie d’origine
+  ---
+  duration_ms: 58011.819431
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 58018.163062
+CD_CPU_PROFILE suite=tests/reprise-base-dettes-monde.cjs user_s=72.31 system_s=3.74 wall_s=58.72 cpu_pct=129% max_rss_kb=2971484
+PASS tests/reprise-base-dettes-monde.cjs (59 s)
+::endgroup::
+::group::tests/banc-ancienne-carriere-calendrier.cjs
+TAP version 13
+# Subtest: Ancienne carrière continuée sur le lot : ancien banc pour son calendrier, Règle 3 pour les rencontres ajoutées
+ok 1 - Ancienne carrière continuée sur le lot : ancien banc pour son calendrier, Règle 3 pour les rencontres ajoutées
+  ---
+  duration_ms: 44949.290397
+  type: 'test'
+  ...
+# Graine 596969464 ; 1348 rencontres anciennes sans version, 16/16 ajoutées en Règle 3 (challenge:r16).
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 44955.445432
+CD_CPU_PROFILE suite=tests/banc-ancienne-carriere-calendrier.cjs user_s=55.50 system_s=2.81 wall_s=45.66 cpu_pct=127% max_rss_kb=2796260
+PASS tests/banc-ancienne-carriere-calendrier.cjs (46 s)
+::endgroup::
+::group::tests/godot-dilemmes.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+DILEMMES 18 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-dilemmes.cjs user_s=134.13 system_s=12.83 wall_s=118.90 cpu_pct=123% max_rss_kb=2813348
+PASS tests/godot-dilemmes.cjs (119 s)
+::endgroup::
+::group::tests/godot-bouton-rouge-courrier.cjs
+Bouton rouge et courrier Godot · 177 contrôles réussis
+TAP version 13
+# Subtest: Bouton rouge, convocation, compte rendu et match de sélection archivé
+ok 1 - Bouton rouge, convocation, compte rendu et match de sélection archivé
+  ---
+  duration_ms: 148701.488451
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 148707.018203
+CD_CPU_PROFILE suite=tests/godot-bouton-rouge-courrier.cjs user_s=312.34 system_s=12.33 wall_s=148.73 cpu_pct=218% max_rss_kb=2004856
+PASS tests/godot-bouton-rouge-courrier.cjs (148 s)
+::endgroup::
+::group::tests/godot-plancher-tous-ecrans-1080.cjs
+PLANCHER-TOUS-MESURES 1080 {"compo-finisseurs":{"nombre points de suspension | FinisseursLigne#_#/Label[1]":8,"points de suspension | FinisseursLigne#_#/Label[1]":13},"effectif-condition":{"champ ou menu coupé | RosterSearch":3},"effectif-developpement":{"champ ou menu coupé | RosterSearch":3},"effectif-ensemble":{"champ ou menu coupé | RosterSearch":3},"effectif-fin-contrat":{"champ ou menu coupé | RosterSearch":3},"effectif-prets":{"champ ou menu coupé | RosterSearch":3},"effectif-tous":{"champ ou menu coupé | RosterSearch":3},"fiche-joueur-c-0":{"se touchent | FullPlayerNumber | PlayerOtherRoles":9},"formation":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":1},"formation-onglet-0":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":1},"formation-onglet-1":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":1},"formation-onglet-2":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":1},"formation-onglet-3":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":1},"formation-pros":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":1},"formation-tous":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":1},"noms-longs-effectif-condition":{"champ ou menu coupé | RosterSearch":3},"noms-longs-effectif-developpement":{"champ ou menu coupé | RosterSearch":3},"noms-longs-effectif-ensemble":{"champ ou menu coupé | RosterSearch":3},"plus-comparateur":{"champ ou menu coupé | ComparateurJoueur#":113},"plus-comparateur-axe":{"champ ou menu coupé | ComparateurJoueur#":113},"plus-effectif-colonnes":{"champ ou menu coupé | RosterSearch":3},"plus-effectif-equilibre":{"champ ou menu coupé | RosterSearch":3},"reglages":{"champ ou menu coupé | PreferencesAutosave_semaine":17},"selections-availability":{"nombre points de suspension | DispoMatch_#/VBoxContainer/Label[2]":4,"points de suspension | DispoMatch_#/VBoxContainer/Label[2]":21}}
+PLANCHER-TOUS : 151 vues à 1920 × 1080, 0 textes sous 12 px réels, 0 défauts de mise en page nouveaux
+PLANCHER-TOUS : 609 contrôles ; 0 échec(s)
+ERROR: 14 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+TAP version 13
+# Subtest: Plancher de 12 px réels et mise en page, tous les onglets, 1080p
+ok 1 - Plancher de 12 px réels et mise en page, tous les onglets, 1080p
+  ---
+  duration_ms: 132513.980634
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 132519.400147
+CD_CPU_PROFILE suite=tests/godot-plancher-tous-ecrans-1080.cjs user_s=119.92 system_s=2.21 wall_s=132.54 cpu_pct=92% max_rss_kb=1274152
+PASS tests/godot-plancher-tous-ecrans-1080.cjs (133 s)
+::endgroup::

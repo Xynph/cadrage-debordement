@@ -1,0 +1,2 @@
+ci/run-godot-suites.sh
+CD_MOTS_GRAPHICS=1

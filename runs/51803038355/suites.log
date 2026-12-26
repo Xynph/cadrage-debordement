@@ -1,0 +1,84 @@
+CD_PREPARATION groupe=direct-2026 wall_s=142
+CD_PREPARATION groupe=direct wall_s=152
+Carrières partagées du lot : 152 s
+::group::tests/match-consignes-direct.cjs
+::error file=tests/match-consignes-direct.cjs::Godot : ECHEC (124), durée 900 s, limite 900s
+::endgroup::
+::group::tests/match-niveau-poste.cjs
+référence {"finition":-0.014912745098039228,"percee":-0.0027463894712322387,"melee":58.43869565217391,"meleeMoy":59.79,"touche":65.17032,"toucheMoy":65.76,"but":0.6364129468376576}
+écarts appariés (400 matchs, ailier 1000) : {"pilier":{"marge":-2.54,"victoires":-6.3,"essais":-0.18,"penMelee":0.5,"melee":-2.8,"touche":0.9,"buts":0.1},"talonneur":{"marge":-1.8,"victoires":-4.1,"essais":-0.09,"penMelee":0.1,"melee":-0.8,"touche":-3.1,"buts":0},"ailier":{"marge":-1.72,"victoires":-3.7,"essais":-0.14,"penMelee":0,"melee":0.6,"touche":0.3,"buts":0},"buteur":{"marge":0.51,"victoires":1.5,"essais":0.05,"penMelee":-0.04,"melee":0,"touche":-0.1,"buts":-2.8}}
+TAP version 13
+# Subtest: Phases du poste : une équipe ordinaire sans effet, un titulaire faible pèse dans sa phase
+ok 1 - Phases du poste : une équipe ordinaire sans effet, un titulaire faible pèse dans sa phase
+  ---
+  duration_ms: 250.371038
+  type: 'test'
+  ...
+# Subtest: Matchs joués : effet visible au poste, borné, le hasard garde sa place
+not ok 2 - Matchs joués : effet visible au poste, borné, le hasard garde sa place
+  ---
+  duration_ms: 776297.420869
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/match-niveau-poste.cjs:81:1'
+  failureType: 'testCodeFailure'
+  error: 'buteur : marge 0.51'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/match-niveau-poste.cjs:106:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 1
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 776560.76031
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/match-niveau-poste.cjs user_s=853.77 system_s=4.66 wall_s=813.65 cpu_pct=105% max_rss_kb=2684824
+::error file=tests/match-niveau-poste.cjs::Godot : ECHEC (1), durée 814 s, limite 900s
+::endgroup::
+::group::tests/match-realite-championnats.cjs
+elite complet : domicile 74.7 % (réel 79.4 %), pente 0.192 (visée 0.19)
+elite rapide : domicile 77.2 % (réel 79.4 %), pente 0.171 (visée 0.19)
+accession complet : domicile 76.1 % (réel 77.6 %), pente 0.195 (visée 0.17)
+accession rapide : domicile 72.6 % (réel 77.6 %), pente 0.133 (visée 0.17)
+prem complet : domicile 69.6 % (réel 68.9 %), pente 0.167 (visée 0.23)
+prem rapide : domicile 70.8 % (réel 68.9 %), pente 0.212 (visée 0.23)
+urc complet : domicile 65.6 % (réel 70.2 %), pente 0.266 (visée 0.3)
+urc rapide : domicile 68.0 % (réel 70.2 %), pente 0.282 (visée 0.3)
+srp complet : domicile 67.8 % (réel 68.5 %), pente 0.469 (visée 0.44)
+srp rapide : domicile 68.6 % (réel 68.5 %), pente 0.501 (visée 0.44)
+jlo-d1 complet : domicile 50.6 % (réel 51.8 %), pente 0.234 (visée 0.3)
+jlo-d1 rapide : domicile 51.6 % (réel 51.8 %), pente 0.284 (visée 0.3)
+TAP version 13
+# Subtest: Domicile et poids du niveau de chaque championnat calés sur les matchs réels
+ok 1 - Domicile et poids du niveau de chaque championnat calés sur les matchs réels
+  ---
+  duration_ms: 445777.549353
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 445788.372856
+CD_CPU_PROFILE suite=tests/match-realite-championnats.cjs user_s=458.17 system_s=7.01 wall_s=446.50 cpu_pct=104% max_rss_kb=2670760
+PASS tests/match-realite-championnats.cjs (446 s)
+::endgroup::
+::group::tests/match-equilibre-consignes.cjs

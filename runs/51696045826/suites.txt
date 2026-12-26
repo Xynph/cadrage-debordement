@@ -1,0 +1,15 @@
+tests/journal-marques.cjs
+tests/blocages-carriere.cjs
+tests/vitesse-commandes-monde.cjs
+tests/effets-simules-rejeu-main.cjs
+tests/reprise-base-dettes-monde.cjs
+tests/banc-ancienne-carriere-calendrier.cjs
+tests/avance-jour-differe.cjs
+tests/continuer-arrets-saison.cjs
+tests/sauvegarder-sous.cjs
+tests/profile-safety-worker.cjs
+tests/sauvegarde-journal-plantage-monde.cjs
+tests/godot-continuer.cjs
+tests/godot-fenetres-natives.cjs
+tests/godot-disquette-sauvegarde.cjs
+tests/godot-navigation-carriere-robuste.cjs

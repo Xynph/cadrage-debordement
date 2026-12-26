@@ -1,0 +1,430 @@
+CD_PREPARATION groupe=feuille-a-22 wall_s=52
+CD_PREPARATION groupe=dossier-adverse wall_s=77
+Carrières partagées du lot : 77 s
+::group::tests/godot-reprise.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+APERÇU DU CLUB : ready
+REPRISE UI : 323 contrôles ; 0 échecs
+
+Preuves reprise : /tmp/tmp.SLZeoxwihM/suite.0EshsC/oval-reprise-ui-jvG6h1
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SDK_CALENDAR_COMMAND reprise_decide { "decision": "amicaux", "option": "staff" }
+SDK_CALENDAR_COMMAND reprise_decide { "decision": "stage", "option": "staff" }
+PROGRAMME DE PRÉ-SAISON : 84 contrôles ; 0 échecs
+
+TAP version 13
+# Subtest: Reprise : départ choisi à la création et décision de reprise dans la Préparation
+ok 1 - Reprise : départ choisi à la création et décision de reprise dans la Préparation
+  ---
+  duration_ms: 49430.366979
+  type: 'test'
+  ...
+# Subtest: Pré-saison : phases, séances dès la reprise, amical dans la semaine, réglage par le manager
+ok 2 - Pré-saison : phases, séances dès la reprise, amical dans la semaine, réglage par le manager
+  ---
+  duration_ms: 46609.01564
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 96044.635903
+CD_CPU_PROFILE suite=tests/godot-reprise.cjs user_s=86.87 system_s=5.37 wall_s=96.07 cpu_pct=96% max_rss_kb=1788252
+PASS tests/godot-reprise.cjs (96 s)
+::endgroup::
+::group::tests/programme-presaison.cjs
+TAP version 13
+# Subtest: phases : elles se suivent, commencent par la remise en route et finissent par la fraîcheur
+ok 1 - phases : elles se suivent, commencent par la remise en route et finissent par la fraîcheur
+  ---
+  duration_ms: 2.400768
+  type: 'test'
+  ...
+# Subtest: séances : aucune avant la reprise, de vrais repos, un amical préparé et récupéré
+ok 2 - séances : aucune avant la reprise, de vrais repos, un amical préparé et récupéré
+  ---
+  duration_ms: 7.258796
+  type: 'test'
+  ...
+# Subtest: équilibre : le programme du staff ne gonfle pas la progression ; trop ou trop peu se paie
+ok 3 - équilibre : le programme du staff ne gonfle pas la progression ; trop ou trop peu se paie
+  ---
+  duration_ms: 3.596982
+  type: 'test'
+  ...
+# Subtest: carrière neuve : un vrai programme dès la reprise, réglable, avec de vraies conséquences
+ok 4 - carrière neuve : un vrai programme dès la reprise, réglable, avec de vraies conséquences
+  ---
+  duration_ms: 94337.164758
+  type: 'test'
+  ...
+# Subtest: une semaine d’un coup ou jour par jour : même groupe
+ok 5 - une semaine d’un coup ou jour par jour : même groupe
+  ---
+  duration_ms: 59978.874004
+  type: 'test'
+  ...
+# Subtest: partie déjà commencée : le programme arrive à « Nouvelle saison », une blessure longue guérit à sa date
+ok 6 - partie déjà commencée : le programme arrive à « Nouvelle saison », une blessure longue guérit à sa date
+  ---
+  duration_ms: 69376.586984
+  type: 'test'
+  ...
+# Subtest: carrière d’avant : aucune séance avant l’ouverture
+ok 7 - carrière d’avant : aucune séance avant l’ouverture
+  ---
+  duration_ms: 27597.548383
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 251318.410748
+CD_CPU_PROFILE suite=tests/programme-presaison.cjs user_s=305.58 system_s=22.70 wall_s=251.75 cpu_pct=130% max_rss_kb=3029376
+PASS tests/programme-presaison.cjs (252 s)
+::endgroup::
+::group::tests/choix-formation.cjs
+Vrais choix : semaine, accompagnement, spécialisation, stage, convoités, éducateurs ; anciennes carrières inchangées.
+CD_CPU_PROFILE suite=tests/choix-formation.cjs user_s=400.15 system_s=28.54 wall_s=320.95 cpu_pct=133% max_rss_kb=4196720
+PASS tests/choix-formation.cjs (321 s)
+::endgroup::
+::group::tests/godot-calendrier-entrainement.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+CALENDRIER ENTRAINEMENT : 462 contrôles ; 0 échec(s)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+CALENDRIER ENTRAINEMENT (vrais choix) : 293 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Calendrier d’entraînement : glisser permis et refusé, créneau, retirer, adjoint, ligne d’effets, 1280 / 1920
+ok 1 - Calendrier d’entraînement : glisser permis et refusé, créneau, retirer, adjoint, ligne d’effets, 1280 / 1920
+  ---
+  duration_ms: 51859.206477
+  type: 'test'
+  ...
+# Subtest: Calendrier d’entraînement, carrière à vrais choix : « ½ » puis séance éteinte, part annoncée au créneau
+ok 2 - Calendrier d’entraînement, carrière à vrais choix : « ½ » puis séance éteinte, part annoncée au créneau
+  ---
+  duration_ms: 32495.385587
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 84359.791147
+CD_CPU_PROFILE suite=tests/godot-calendrier-entrainement.cjs user_s=100.10 system_s=7.64 wall_s=84.38 cpu_pct=127% max_rss_kb=1833752
+PASS tests/godot-calendrier-entrainement.cjs (84 s)
+::endgroup::
+::group::tests/godot-seance-ete.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SEANCE ETE : 48 contrôles ; 0 échec(s)
+Preuves séance d’été : /tmp/tmp.SLZeoxwihM/suite.2RQkF9/cd-seance-ete-IrkYEI
+TAP version 13
+# Subtest: Été vécu : la salle d’entraînement ne propose pas la séance avant l’ouverture
+ok 1 - Été vécu : la salle d’entraînement ne propose pas la séance avant l’ouverture
+  ---
+  duration_ms: 24380.302976
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 24385.653982
+CD_CPU_PROFILE suite=tests/godot-seance-ete.cjs user_s=27.32 system_s=1.49 wall_s=24.41 cpu_pct=118% max_rss_kb=1255068
+PASS tests/godot-seance-ete.cjs (24 s)
+::endgroup::
+::group::tests/godot-panneaux-effectif.cjs
+PANNEAUX EFFECTIF : 98 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Panneaux de l’Effectif (carrière Monde avec tensions)
+ok 1 - Panneaux de l’Effectif (carrière Monde avec tensions)
+  ---
+  duration_ms: 166905.378124
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 166914.089885
+CD_CPU_PROFILE suite=tests/godot-panneaux-effectif.cjs user_s=181.56 system_s=16.30 wall_s=167.29 cpu_pct=118% max_rss_kb=2934276
+PASS tests/godot-panneaux-effectif.cjs (168 s)
+::endgroup::
+::group::tests/godot-amicaux-choix.cjs
+CHOIX DES AMICAUX : 2067 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Choisir ses adversaires amicaux dans La reprise (carrière Monde)
+ok 1 - Choisir ses adversaires amicaux dans La reprise (carrière Monde)
+  ---
+  duration_ms: 99051.719069
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 99056.16438
+CD_CPU_PROFILE suite=tests/godot-amicaux-choix.cjs user_s=111.52 system_s=7.84 wall_s=99.08 cpu_pct=120% max_rss_kb=1936624
+PASS tests/godot-amicaux-choix.cjs (99 s)
+::endgroup::
+::group::tests/godot-amicaux-calendrier.cjs
+AMICAUX À L'ÉCRAN : 137 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Amicaux au calendrier, au Bureau et dans Traitement (carrière Monde)
+ok 1 - Amicaux au calendrier, au Bureau et dans Traitement (carrière Monde)
+  ---
+  duration_ms: 48814.316132
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 48819.536138
+CD_CPU_PROFILE suite=tests/godot-amicaux-calendrier.cjs user_s=57.30 system_s=3.72 wall_s=48.84 cpu_pct=124% max_rss_kb=1793184
+PASS tests/godot-amicaux-calendrier.cjs (49 s)
+::endgroup::
+::group::tests/godot-observer-entrainement.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+OBSERVER ENTRAINEMENT : 102 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Voir l’entraînement : terrain en 2D, cliqué-déposé, infirmerie, fiche, 1280 / 1920 / 2560
+ok 1 - Voir l’entraînement : terrain en 2D, cliqué-déposé, infirmerie, fiche, 1280 / 1920 / 2560
+  ---
+  duration_ms: 41594.400352
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 41599.721201
+CD_CPU_PROFILE suite=tests/godot-observer-entrainement.cjs user_s=47.71 system_s=3.06 wall_s=41.62 cpu_pct=121% max_rss_kb=1672244
+PASS tests/godot-observer-entrainement.cjs (41 s)
+::endgroup::
+::group::tests/godot-training-room-clicks.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+TRAINING ROOM CLICKS : 45 contrôles ; 0 échec(s)
+Preuves clics salle : /tmp/tmp.SLZeoxwihM/suite.On4DfJ/cd-training-room-RK7Rhj
+TAP version 13
+# Subtest: Observer la préparation : filtres, charge, priorité et plans du staff
+ok 1 - Observer la préparation : filtres, charge, priorité et plans du staff
+  ---
+  duration_ms: 24109.885137
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 24115.212064
+CD_CPU_PROFILE suite=tests/godot-training-room-clicks.cjs user_s=27.56 system_s=1.43 wall_s=24.13 cpu_pct=120% max_rss_kb=1468632
+PASS tests/godot-training-room-clicks.cjs (24 s)
+::endgroup::
+::group::tests/godot-entrainement-groupes.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ENTRAINEMENT GROUPES : 145 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Entraînement › Groupes : flèches, cliqué-déposé, plan du staff, 1280 / 1920 / 2560
+ok 1 - Entraînement › Groupes : flèches, cliqué-déposé, plan du staff, 1280 / 1920 / 2560
+  ---
+  duration_ms: 48104.89096
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 48110.31702
+CD_CPU_PROFILE suite=tests/godot-entrainement-groupes.cjs user_s=53.11 system_s=3.02 wall_s=48.13 cpu_pct=116% max_rss_kb=1733236
+PASS tests/godot-entrainement-groupes.cjs (49 s)
+::endgroup::
+::group::tests/godot-preparation-tabs.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PREPARATION_INITIAL (1280, 720) / (1280.0, 720.0)
+PREPARATION_GEOMETRY {"canvas":"(1280.0, 720.0)","section":"[P: (167.0667, 151.343), S: (1097.285, 491.0448)]","tab":"Dossier","window":"(1280, 720)","workspace":"[P: (167.0667, 42.00503), S: (1097.285, 622.8361)]"}
+PREPARATION_GEOMETRY {"canvas":"(1280.0, 720.0)","section":"[P: (167.0667, 167.4509), S: (1097.285, 474.937)]","tab":"Consignes","window":"(1280, 720)","workspace":"[P: (167.0667, 42.00503), S: (1097.285, 622.8361)]"}
+PREPARATION_GEOMETRY {"canvas":"(1280.0, 720.0)","section":"[P: (167.0667, 42.00503), S: (1097.285, 600.3828)]","tab":"Entrainement","window":"(1280, 720)","workspace":"[P: (167.0667, 42.00503), S: (1097.285, 622.8361)]"}
+PREPARATION_GEOMETRY {"canvas":"(1600.0, 900.0)","section":"[P: (210.2837, 189.6682), S: (1369.664, 612.937)]","tab":"Dossier","window":"(1600, 900)","workspace":"[P: (210.2837, 53.18919), S: (1369.664, 790.6033)]"}
+PREPARATION_GEOMETRY {"canvas":"(1600.0, 900.0)","section":"[P: (210.2837, 209.7745), S: (1369.664, 592.8306)]","tab":"Consignes","window":"(1600, 900)","workspace":"[P: (210.2837, 53.18919), S: (1369.664, 790.6033)]"}
+PREPARATION_GEOMETRY {"canvas":"(1600.0, 900.0)","section":"[P: (210.2837, 53.18919), S: (1369.664, 749.416)]","tab":"Entrainement","window":"(1600, 900)","workspace":"[P: (210.2837, 53.18919), S: (1369.664, 790.6033)]"}
+PREPARATION_GEOMETRY {"canvas":"(1920.0, 1080.0)","section":"[P: (254.2678, 227.9586), S: (1642.145, 734.8743)]","tab":"Dossier","window":"(1920, 1080)","workspace":"[P: (254.2678, 64.32858), S: (1642.145, 957.4307)]"}
+PREPARATION_GEOMETRY {"canvas":"(1920.0, 1080.0)","section":"[P: (254.2678, 252.0649), S: (1642.145, 710.7681)]","tab":"Consignes","window":"(1920, 1080)","workspace":"[P: (254.2678, 64.32858), S: (1642.145, 957.4307)]"}
+PREPARATION_GEOMETRY {"canvas":"(1920.0, 1080.0)","section":"[P: (254.2678, 64.32858), S: (1642.145, 898.5044)]","tab":"Entrainement","window":"(1920, 1080)","workspace":"[P: (254.2678, 64.32858), S: (1642.145, 957.4307)]"}
+Préparation : 243 contrôles ; 0 échec(s)
+
+Preuves Préparation : /tmp/tmp.SLZeoxwihM/suite.xZG7wp/cd-preparation-tabs-XDy8bR
+CD_CPU_PROFILE suite=tests/godot-preparation-tabs.cjs user_s=66.36 system_s=5.22 wall_s=65.34 cpu_pct=109% max_rss_kb=2032924
+PASS tests/godot-preparation-tabs.cjs (65 s)
+::endgroup::
+::group::tests/godot-dilemmes.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+DILEMMES 18 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-dilemmes.cjs user_s=127.25 system_s=12.11 wall_s=113.09 cpu_pct=123% max_rss_kb=2914272
+PASS tests/godot-dilemmes.cjs (113 s)
+::endgroup::
+::group::tests/godot-dilemme-fenetre.cjs
+Fenêtre de dilemme Godot · 792 contrôles réussis
+TAP version 13
+# Subtest: Fenêtre de dilemme (variante A) : trois états, trois tailles, sans défilement ni texte coupé ; un clic décide
+ok 1 - Fenêtre de dilemme (variante A) : trois états, trois tailles, sans défilement ni texte coupé ; un clic décide
+  ---
+  duration_ms: 87582.590119
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 87588.440705
+CD_CPU_PROFILE suite=tests/godot-dilemme-fenetre.cjs user_s=96.44 system_s=8.88 wall_s=87.68 cpu_pct=120% max_rss_kb=2757316
+PASS tests/godot-dilemme-fenetre.cjs (88 s)
+::endgroup::
+::group::tests/godot-meme-semaine.cjs
+MEME-SEMAINE 24 controles, 0 echec
+TAP version 13
+# Subtest: Comme la semaine dernière (carrière Monde)
+ok 1 - Comme la semaine dernière (carrière Monde)
+  ---
+  duration_ms: 143748.804421
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 143755.327734
+CD_CPU_PROFILE suite=tests/godot-meme-semaine.cjs user_s=160.86 system_s=15.21 wall_s=144.14 cpu_pct=122% max_rss_kb=2900956
+PASS tests/godot-meme-semaine.cjs (144 s)
+::endgroup::
+::group::tests/godot-coque-commune.cjs
+COQUE_RELEVE vrais 1920x1080 Bureau | ImmersiveSearch=825.8,7.8,298.6,32.1 | ImmersiveCalendarDate=1144.5,7.8,296.1,32.1 | BarreJour=1144.5,6.5,223.9,16.9 « LUN. 13 JUIL. 2026 » | BarreProchain=1129.6,23.4,180.6,17.9 « Meadowbridge Rovers ·  » | BarreDelai=1310.2,23.4,59.7,17.9 « Dans 68 j » | ImmersiveClubHeader=0.0,0.0,230.6,113.5 | ImmersiveClubName=71.7,29.9,143.3,23.9 « ALDER FEN XV » | ImmersiveClubContext=71.7,55.2,143.3,38.8 « Division d’accession anglaise » | ImmersiveClubStripe=20.2,100.8,194.8,3.0 | ImmersiveSidebarSections=0.0,126.1,230.6,501.6 | LecteurMusique=9.0,811.1,213.0,75.6 | LecteurVolume=124.4,849.9,87.6,27.9 | ImmersiveSidebarDock=0.0,891.7,230.9,188.1
+COQUE_RELEVE vrais 1920x1080 Effectif | ImmersiveSearch=825.8,7.8,298.6,32.1 | ImmersiveCalendarDate=1144.5,7.8,296.1,32.1 | BarreJour=1144.5,6.5,223.9,16.9 « LUN. 13 JUIL. 2026 » | BarreProchain=1129.6,23.4,180.6,17.9 « Meadowbridge Rovers ·  » | BarreDelai=1310.2,23.4,59.7,17.9 « Dans 68 j » | ImmersiveClubHeader=0.0,0.0,230.6,113.5 | ImmersiveClubName=71.7,29.9,143.3,23.9 « ALDER FEN XV » | ImmersiveClubContext=71.7,55.2,143.3,38.8 « Division d’accession anglaise » | ImmersiveClubStripe=20.2,100.8,194.8,3.0 | ImmersiveSidebarSections=0.0,126.1,230.6,501.6 | LecteurMusique=9.0,811.1,213.0,75.6 | LecteurVolume=124.4,849.9,87.6,27.9 | ImmersiveSidebarDock=0.0,891.7,230.9,188.1
+COQUE_RELEVE vrais 2560x1440 Bureau | ImmersiveSearch=1143.0,10.5,400.0,43.0 | ImmersiveCalendarDate=1570.0,10.5,362.0,43.0 | BarreJour=1570.0,11.0,266.0,23.0 « LUN. 13 JUIL. 2026 » | BarreProchain=1550.0,34.0,223.0,19.0 « Meadowbridge Rovers ·  » | BarreDelai=1773.0,34.0,65.0,19.0 « Dans 68 j » | ImmersiveClubHeader=0.0,0.0,309.0,152.0 | ImmersiveClubName=96.0,40.0,192.0,33.0 « ALDER FEN XV » | ImmersiveClubContext=96.0,75.0,192.0,45.0 « Division d’accession anglaise » | ImmersiveClubStripe=27.0,135.0,261.0,4.0 | ImmersiveSidebarSections=0.0,169.0,309.0,672.0 | LecteurMusique=12.0,1080.3,285.0,101.7 | LecteurVolume=165.3,1137.0,118.0,28.0 | ImmersiveSidebarDock=0.0,1188.0,309.0,252.0
+COQUE_RELEVE vrais 2560x1440 Effectif | ImmersiveSearch=1143.0,10.5,400.0,43.0 | ImmersiveCalendarDate=1570.0,10.5,362.0,43.0 | BarreJour=1570.0,11.0,266.0,23.0 « LUN. 13 JUIL. 2026 » | BarreProchain=1550.0,34.0,223.0,19.0 « Meadowbridge Rovers ·  » | BarreDelai=1773.0,34.0,65.0,19.0 « Dans 68 j » | ImmersiveClubHeader=0.0,0.0,309.0,152.0 | ImmersiveClubName=96.0,40.0,192.0,33.0 « ALDER FEN XV » | ImmersiveClubContext=96.0,75.0,192.0,45.0 « Division d’accession anglaise » | ImmersiveClubStripe=27.0,135.0,261.0,4.0 | ImmersiveSidebarSections=0.0,169.0,309.0,672.0 | LecteurMusique=12.0,1080.3,285.0,101.7 | LecteurVolume=165.3,1137.0,118.0,28.0 | ImmersiveSidebarDock=0.0,1188.0,309.0,252.0
+COQUE_RELEVE longs 1920x1080 Bureau | ImmersiveSearch=873.3,7.8,251.0,32.1 | ImmersiveCalendarDate=1144.5,7.8,296.1,32.1 | BarreJour=1144.5,6.5,223.9,16.9 « LUN. 13 JUIL. 2026 » | BarreProchain=1129.6,23.4,180.6,17.9 « Meadowbridge-sur-Tamise ·  » | BarreDelai=1310.2,23.4,59.7,17.9 « Dans 68 j » | ImmersiveClubHeader=0.0,0.0,230.6,139.8 | ImmersiveClubName=71.7,22.4,143.3,42.8 « OLYMPIQUE MONTFERRANDAIS MÉTROPOLE RUGBY » | ImmersiveClubContext=71.7,63.7,143.3,59.7 « Division d’accession du grand sud-ouest atlantique · 12e » | ImmersiveClubStripe=20.2,127.1,194.8,3.0 | ImmersiveSidebarSections=0.0,152.5,230.6,501.6 | LecteurMusique=9.0,811.1,213.0,75.6 | LecteurVolume=124.4,849.9,87.6,27.9 | ImmersiveSidebarDock=0.0,891.7,230.9,188.1
+COQUE_RELEVE longs 1920x1080 Effectif | ImmersiveSearch=905.7,7.8,218.7,32.1 | ImmersiveCalendarDate=1144.5,7.8,296.1,32.1 | BarreJour=1144.5,6.5,223.9,16.9 « LUN. 13 JUIL. 2026 » | BarreProchain=1129.6,23.4,180.6,17.9 « Meadowbridge-sur-Tamise ·  » | BarreDelai=1310.2,23.4,59.7,17.9 « Dans 68 j » | ImmersiveClubHeader=0.0,0.0,230.6,139.8 | ImmersiveClubName=71.7,22.4,143.3,42.8 « OLYMPIQUE MONTFERRANDAIS MÉTROPOLE RUGBY » | ImmersiveClubContext=71.7,63.7,143.3,59.7 « Division d’accession du grand sud-ouest atlantique · 12e » | ImmersiveClubStripe=20.2,127.1,194.8,3.0 | ImmersiveSidebarSections=0.0,152.5,230.6,501.6 | LecteurMusique=9.0,811.1,213.0,75.6 | LecteurVolume=124.4,849.9,87.6,27.9 | ImmersiveSidebarDock=0.0,891.7,230.9,188.1
+COQUE_RELEVE longs 2560x1440 Bureau | ImmersiveSearch=1155.0,10.5,354.0,43.0 | ImmersiveCalendarDate=1536.0,10.5,396.0,43.0 | BarreJour=1536.0,12.5,300.0,23.0 « LUN. 13 JUIL. 2026 » | BarreProchain=1516.0,35.5,266.0,16.0 « Meadowbridge-sur-Tamise United Rugby ·  » | BarreDelai=1782.0,35.5,56.0,16.0 « Dans 68 j » | ImmersiveClubHeader=0.0,0.0,309.0,156.0 | ImmersiveClubName=96.0,30.0,192.0,55.0 « OLYMPIQUE MONTFERRANDAIS MÉTROPOLE RUGBY » | ImmersiveClubContext=96.0,84.0,192.0,42.0 « Division d’accession du grand sud-ouest atlantique · 12e » | ImmersiveClubStripe=27.0,139.0,261.0,4.0 | ImmersiveSidebarSections=0.0,173.0,309.0,672.0 | LecteurMusique=12.0,1080.3,285.0,101.7 | LecteurVolume=165.3,1137.0,118.0,28.0 | ImmersiveSidebarDock=0.0,1188.0,309.0,252.0
+COQUE_RELEVE longs 2560x1440 Effectif | ImmersiveSearch=1216.0,10.5,293.0,43.0 | ImmersiveCalendarDate=1536.0,10.5,396.0,43.0 | BarreJour=1536.0,12.5,300.0,23.0 « LUN. 13 JUIL. 2026 » | BarreProchain=1516.0,35.5,266.0,16.0 « Meadowbridge-sur-Tamise United Rugby ·  » | BarreDelai=1782.0,35.5,56.0,16.0 « Dans 68 j » | ImmersiveClubHeader=0.0,0.0,309.0,156.0 | ImmersiveClubName=96.0,30.0,192.0,55.0 « OLYMPIQUE MONTFERRANDAIS MÉTROPOLE RUGBY » | ImmersiveClubContext=96.0,84.0,192.0,42.0 « Division d’accession du grand sud-ouest atlantique · 12e » | ImmersiveClubStripe=27.0,139.0,261.0,4.0 | ImmersiveSidebarSections=0.0,173.0,309.0,672.0 | LecteurMusique=12.0,1080.3,285.0,101.7 | LecteurVolume=165.3,1137.0,118.0,28.0 | ImmersiveSidebarDock=0.0,1188.0,309.0,252.0
+COQUE COMMUNE : 3829 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Coque commune de la carrière Monde
+ok 1 - Coque commune de la carrière Monde
+  ---
+  duration_ms: 47125.140329
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 47130.410362
+CD_CPU_PROFILE suite=tests/godot-coque-commune.cjs user_s=46.86 system_s=1.65 wall_s=47.15 cpu_pct=102% max_rss_kb=1485876
+PASS tests/godot-coque-commune.cjs (47 s)
+::endgroup::
+::group::tests/godot-retouches-coherence.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PHASE fiche_club
+PHASE gabi
+PHASE finances
+PHASE calendrier
+PHASE delegation_a_22
+DIAG import : vacant=17 next=true jour=2026-08-21 reduced={ "size": 22.0, "vacantNumber": 17.0 } valid=false
+RETOUCHES COHERENCE 188 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-retouches-coherence.cjs user_s=47.48 system_s=3.03 wall_s=42.94 cpu_pct=117% max_rss_kb=1923172
+PASS tests/godot-retouches-coherence.cjs (43 s)
+::endgroup::
+::group::tests/godot-plancher-tous-ecrans-720.cjs
+PLANCHER-TOUS-MESURES 720 {"calendrier-mois":{"nombre points de suspension | Pastille_match/Label[1]":2,"points de suspension | Pastille_match/Label[1]":31},"club-history":{"se touchent | ClubHistoryStep_#-#_#/Label[3] | StepRank":1},"compo-finisseurs":{"nombre points de suspension | FinisseursLigne#_#/Label[1]":8,"nombre points de suspension | FinisseursTerrain#/Panel/Label[2]":2,"points de suspension | FinisseursLigne#_#/Label[1]":16,"points de suspension | FinisseursTerrain#/Panel/Label[2]":10},"fiche-club":{"nombre points de suspension | ClubSheetPalmaresDetail":1,"points de suspension | ClubSheetPalmaresDetail":401},"formation":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-0":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-1":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-2":{"nombre points de suspension | AcademyPathwayPane/Panel/Label[3]":5,"points de suspension | AcademyPathwayPane/Panel/Label[3]":38,"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-3":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-pros":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-tous":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"noms-longs-effectif-condition":{"se touchent | Code | RosterEnVente":5},"noms-longs-effectif-developpement":{"se touchent | Code | RosterEnVente":5},"noms-longs-effectif-ensemble":{"se touchent | Code | RosterEnVente":5},"plus-comparateur":{"champ ou menu coupé | ComparateurJoueur#":136},"plus-comparateur-axe":{"champ ou menu coupé | ComparateurJoueur#":136},"recrutement-base-releve":{"nombre points de suspension | MarketObservationPastille/Label[1]":1,"points de suspension | MarketObservationPastille/Label[1]":38},"reglages":{"champ ou menu coupé | PreferencesAutosave_mois":2,"champ ou menu coupé | PreferencesAutosave_semaine":19}}
+PLANCHER-TOUS : 152 vues à 1280 × 720, 0 textes sous 12 px réels, 0 défauts de mise en page nouveaux
+PLANCHER-TOUS : 613 contrôles ; 0 échec(s)
+ERROR: 9 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+TAP version 13
+# Subtest: Plancher de 12 px réels et mise en page, tous les onglets, 720p
+ok 1 - Plancher de 12 px réels et mise en page, tous les onglets, 720p
+  ---
+  duration_ms: 122513.05393
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 122517.574325
+CD_CPU_PROFILE suite=tests/godot-plancher-tous-ecrans-720.cjs user_s=109.11 system_s=2.08 wall_s=122.54 cpu_pct=90% max_rss_kb=1230936
+PASS tests/godot-plancher-tous-ecrans-720.cjs (123 s)
+::endgroup::

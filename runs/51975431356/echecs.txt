@@ -1,0 +1,7 @@
+== suites (8) (code 1)
+not ok 5 - Récap de la saison passée : saison réussie et saison ratée (deux processus)
+    not ok 5 - Récap de la saison · club 40 (reussie)
+      name: 'AssertionError'
+  name: 'AssertionError'
+::error file=tests/season-recap.cjs::Godot : ECHEC (1), durée 347 s, limite 954s
+::error file=tests/vente-joueurs.cjs::Godot : ECHEC (124), durée 900 s, limite 900s

@@ -1,0 +1,574 @@
+PLANCHER-TOUS-DEFAUT [bureau] : sur un filet « WAKEFIELD » ⟦sur un filet | OfficeXv/Label[85] | OfficeXvTerrain/ColorRect[5]⟧
+PLANCHER-TOUS-DEFAUT [bureau] : sur un filet « DANGERFIELD » ⟦sur un filet | OfficeXv/Label[94] | OfficeXvTerrain/ColorRect[5]⟧
+PLANCHER-TOUS-DEFAUT [bureau] : sur un filet « MCCULLOCH » ⟦sur un filet | OfficeXv/Label[103] | OfficeXvTerrain/ColorRect[6]⟧
+PLANCHER-TOUS-DEFAUT [bureau] : sur un filet « BICKERSTAFF » ⟦sur un filet | OfficeXv/Label[112] | OfficeXvTerrain/ColorRect[6]⟧
+PLANCHER-TOUS-DEFAUT [bureau] : sur un filet « NORTH » ⟦sur un filet | OfficeXv/Label[121] | OfficeXvTerrain/ColorRect[6]⟧
+PLANCHER-TOUS-PETIT [reception] : InboxRowTagLabel « Invitation » 11.7 px
+PLANCHER-TOUS-PETIT [reception] : InboxRowTagLabel « Conseil » 11.7 px
+PLANCHER-TOUS-PETIT [reception] : InboxRowTagLabel « Formation » 11.7 px
+PLANCHER-TOUS-PETIT [reception] : InboxRowTagLabel « Staff » 11.7 px
+PLANCHER-TOUS-PETIT [reception] : InboxFamilyPill/@Label@1467 « INVITATION » 11.7 px
+PLANCHER-TOUS-DEFAUT [effectif-contrats] : sur un filet « Arthur BLOOMFIELD » ⟦sur un filet | ContractNameLink_#/Label[0] | ImmersiveFooter/ColorRect[0]⟧
+PLANCHER-TOUS-DEFAUT [effectif-contrats] : sur un filet « 300 € » ⟦sur un filet | ContractSalary_# | ImmersiveFooter/ColorRect[0]⟧
+PLANCHER-TOUS-DEFAUT [effectif-contrats] : rogné en hauteur « 2,0 % » ⟦rogné en hauteur | ContractShare_#/HBoxContainer/Label[1]⟧
+PLANCHER-TOUS-DEFAUT [effectif-contrats] : sur un filet « 2,0 % » ⟦sur un filet | ContractShare_#/HBoxContainer/Label[1] | ImmersiveFooter/ColorRect[0]⟧
+PLANCHER-TOUS-PETIT [effectif-planificateur] : PlanCarteNote_0/@Label@10423 « B+ » 11.7 px
+PLANCHER-TOUS-PETIT [effectif-planificateur] : PlanCarteNote_1/@Label@10430 « D » 11.7 px
+PLANCHER-TOUS-PETIT [effectif-planificateur] : PlanCarteNote_2/@Label@10436 « D » 11.7 px
+PLANCHER-TOUS-PETIT [effectif-planificateur] : PlanCarteNote_0/@Label@10456 « C+ » 11.7 px
+PLANCHER-TOUS-PETIT [effectif-planificateur] : PlanCarteNote_1/@Label@10463 « C+ » 11.7 px
+PLANCHER-TOUS-PETIT [effectif-planificateur] : PlanCarteNote_0/@Label@10486 « C » 11.7 px
+PLANCHER-TOUS-PETIT [effectif-planificateur] : PlanCarteNote_1/@Label@10492 « D » 11.7 px
+PLANCHER-TOUS-PETIT [effectif-planificateur] : PlanCarteNote_2/@Label@10498 « D » 11.7 px
+PLANCHER-TOUS-PETIT [effectif-style] : StyleNotrePlan/@Label@12277 « NOTRE PLAN » 11.7 px
+PLANCHER-TOUS-PETIT [vestiaire-people] : VestiaireAVoir/@PanelContainer@19894/@HBoxContainer@19891/@Label@19893 « CONTRAT » 11.7 px
+PLANCHER-TOUS-PETIT [vestiaire-people] : DiscussionOuvrirCarte/@HBoxContainer@20071/@PanelContainer@20069/@HBoxContainer@20066/@Label@20068 « Content » 11.7 px
+PLANCHER-TOUS-PETIT [compo-composition] : ImmersiveTactics/@Label@21504 « Ctrl Entrée » 11.7 px
+PLANCHER-TOUS-PETIT [compo-composition] : MarqueMot « 2e » 11.7 px
+PLANCHER-TOUS-PETIT [compo-composition] : TacticsCandidateCount « 3 CANDIDATS · 33 NON QUALIFIÉS PLU » 11.7 px
+PLANCHER-TOUS-PETIT [compo-composition] : TacticsFrontRowRule/@Label@21746 « LOI 3 · FEUILLE À 23 » 11.7 px
+PLANCHER-TOUS-PETIT [compo-composition] : TacticsFrontRowRule/@Label@21748 « POSTE » 11.7 px
+PLANCHER-TOUS-PETIT [compo-composition] : TacticsFrontRowRule/@Label@21749 « TITULAIRE » 11.7 px
+PLANCHER-TOUS-PETIT [compo-composition] : TacticsFrontRowRule/@Label@21750 « REMPLAÇANT » 11.7 px
+PLANCHER-TOUS-PETIT [compo-composition] : TacticsFrontRowRule/@Label@21751 « FORMÉS » 11.7 px
+PLANCHER-TOUS-PETIT [compo-consignes] : TacticsZones/@Label@22510 « N° » 11.7 px
+PLANCHER-TOUS-PETIT [compo-consignes] : TacticsZones/@Label@22511 « ZONE · ATTAQUE · DÉFENSE » 11.7 px
+PLANCHER-TOUS-PETIT [compo-consignes] : TacticsListeAttack/@Label@22564 « SCHÉMA » 11.7 px
+PLANCHER-TOUS-PETIT [compo-consignes] : TacticsListeAttack/@Label@22565 « CONSIGNE » 11.7 px
+PLANCHER-TOUS-PETIT [compo-consignes] : TacticsListeAttack/@Label@22566 « EFFETS » 11.7 px
+PLANCHER-TOUS-PETIT [compo-consignes] : IntentionChoisie/@Label@22578 « CHOISIE » 11.7 px
+PLANCHER-TOUS-PETIT [compo-consignes] : TacticsListeDefense/@Label@22612 « SCHÉMA » 11.7 px
+PLANCHER-TOUS-PETIT [compo-consignes] : TacticsListeDefense/@Label@22613 « CONSIGNE » 11.7 px
+PLANCHER-TOUS-PETIT [compo-phases] : CombiLigneB0/@Panel@23227/@Label@23228 « 1 » 11.7 px
+PLANCHER-TOUS-PETIT [compo-phases] : CombiEffet0_2 « = Essai » 11.7 px
+PLANCHER-TOUS-PETIT [compo-phases] : CombiEffet0_1 « = Mètres » 11.7 px
+PLANCHER-TOUS-PETIT [compo-phases] : CombiEffet0_0 « = Conquête » 11.7 px
+PLANCHER-TOUS-PETIT [compo-phases] : CombiLigneB1/@Panel@23239/@Label@23240 « 2 » 11.7 px
+PLANCHER-TOUS-PETIT [compo-phases] : CombiEffet1_2 « ▲ Essai » 11.7 px
+PLANCHER-TOUS-PETIT [compo-phases] : CombiEffet1_1 « ▲ Mètres » 11.7 px
+PLANCHER-TOUS-PETIT [compo-phases] : CombiEffet1_0 « ▼ Conquête » 11.7 px
+PLANCHER-TOUS-PETIT [compo-finisseurs] : FinisseursTerrain01/@Panel@23967/@Label@23970 « ↑ 1 · Fairclough » 11.7 px
+PLANCHER-TOUS-PETIT [compo-finisseurs] : FinisseursTerrain02/@Panel@23979/@Label@23982 « ↑ 2 · Ollerenshaw » 11.7 px
+PLANCHER-TOUS-PETIT [compo-finisseurs] : FinisseursTerrain03/@Panel@23991/@Label@23994 « ↑ 3 · Atherton » 11.7 px
+PLANCHER-TOUS-PETIT [compo-finisseurs] : FinisseursTerrain04/@Control@23995/@Panel@23999/@Label@24000 « 4 · Wakefield » 11.7 px
+PLANCHER-TOUS-PETIT [compo-finisseurs] : FinisseursTerrain05/@Panel@24009/@Label@24012 « ↑ 5 · Dangerfield » 11.7 px
+PLANCHER-TOUS-PETIT [compo-finisseurs] : FinisseursTerrain06/@Panel@24021/@Label@24024 « ↑ 6 · McCulloch » 11.7 px
+PLANCHER-TOUS-PETIT [compo-finisseurs] : FinisseursTerrain07/@Control@24025/@Panel@24029/@Label@24030 « 7 · Bickerstaff » 11.7 px
+PLANCHER-TOUS-PETIT [compo-finisseurs] : FinisseursTerrain08/@Control@24031/@Panel@24035/@Label@24036 « 8 · North » 11.7 px
+PLANCHER-TOUS-PETIT [compo-entrainement] : TacticsTabFormeNom01 « K. Fairclough » 11.7 px
+PLANCHER-TOUS-PETIT [compo-entrainement] : TacticsTabFormeNom02 « B. Ollerenshaw » 11.7 px
+PLANCHER-TOUS-PETIT [compo-entrainement] : TacticsTabFormeNom03 « S. Atherton » 11.7 px
+PLANCHER-TOUS-PETIT [compo-entrainement] : TacticsTabFormeNom04 « K. Wakefield » 11.7 px
+PLANCHER-TOUS-PETIT [compo-entrainement] : TacticsTabFormeNom05 « K. Dangerfield » 11.7 px
+PLANCHER-TOUS-PETIT [compo-entrainement] : TacticsTabFormeNom06 « A. McCulloch » 11.7 px
+PLANCHER-TOUS-PETIT [compo-entrainement] : TacticsTabFormeNom07 « P. Bickerstaff » 11.7 px
+PLANCHER-TOUS-PETIT [compo-entrainement] : TacticsTabFormeNom08 « L. North » 11.7 px
+PLANCHER-TOUS-PETIT [compo-vue-face] : ImmersiveTactics/@Label@26052 « Ctrl Entrée » 11.7 px
+PLANCHER-TOUS-PETIT [compo-vue-face] : MarqueMot « 2e » 11.7 px
+PLANCHER-TOUS-PETIT [compo-vue-face] : TacticsImpact/@Label@26240 « VIGILANCE » 11.7 px
+PLANCHER-TOUS-PETIT [compo-vue-face] : TacticsStaffAdvice/@Label@26245 « GABI · AVIS DU STAFF » 11.7 px
+PLANCHER-TOUS-PETIT [compo-vue-doublures] : ImmersiveTactics/@Label@27014 « Ctrl Entrée » 11.7 px
+PLANCHER-TOUS-PETIT [compo-vue-doublures] : MarqueMot « 2e » 11.7 px
+PLANCHER-TOUS-PETIT [compo-vue-doublures] : TacticsCandidateCount « 3 CANDIDATS · 33 NON QUALIFIÉS PLU » 11.7 px
+PLANCHER-TOUS-PETIT [compo-vue-doublures] : TacticsFrontRowRule/@Label@27256 « LOI 3 · FEUILLE À 23 » 11.7 px
+PLANCHER-TOUS-PETIT [compo-vue-doublures] : TacticsFrontRowRule/@Label@27258 « POSTE » 11.7 px
+PLANCHER-TOUS-PETIT [compo-vue-doublures] : TacticsFrontRowRule/@Label@27259 « TITULAIRE » 11.7 px
+PLANCHER-TOUS-PETIT [compo-vue-doublures] : TacticsFrontRowRule/@Label@27260 « REMPLAÇANT » 11.7 px
+PLANCHER-TOUS-PETIT [compo-vue-doublures] : TacticsFrontRowRule/@Label@27261 « FORMÉS » 11.7 px
+PLANCHER-TOUS-PETIT [compo-vue-premiere] : ImmersiveTactics/@Label@28478 « Ctrl Entrée » 11.7 px
+PLANCHER-TOUS-PETIT [compo-vue-premiere] : MarqueMot « 2e » 11.7 px
+PLANCHER-TOUS-PETIT [compo-vue-premiere] : TacticsFrontRowRule/@Label@28667 « LOI 3 · FEUILLE À 23 » 11.7 px
+PLANCHER-TOUS-PETIT [compo-vue-premiere] : TacticsFrontRowRule/@Label@28669 « POSTE » 11.7 px
+PLANCHER-TOUS-PETIT [compo-vue-premiere] : TacticsFrontRowRule/@Label@28670 « TITULAIRE » 11.7 px
+PLANCHER-TOUS-PETIT [compo-vue-premiere] : TacticsFrontRowRule/@Label@28671 « REMPLAÇANT » 11.7 px
+PLANCHER-TOUS-PETIT [compo-vue-premiere] : TacticsFrontRowRule/@Label@28672 « FORMÉS » 11.7 px
+PLANCHER-TOUS-PETIT [compo-vue-premiere] : TacticsFrontRowRule/@Label@28674 « Pilier gauche » 11.7 px
+PLANCHER-TOUS-PETIT [compo-vue-feuille] : ImmersiveTactics/@Label@29458 « Ctrl Entrée » 11.7 px
+PLANCHER-TOUS-PETIT [compo-vue-feuille] : MarqueMot « 2e » 11.7 px
+PLANCHER-TOUS-PETIT [compo-vue-feuille] : BenchSort_slot « N° » 11.7 px
+PLANCHER-TOUS-PETIT [compo-vue-feuille] : BenchSort_pos « POSTE » 11.7 px
+PLANCHER-TOUS-PETIT [compo-vue-feuille] : BenchSort_name « JOUEUR » 11.7 px
+PLANCHER-TOUS-PETIT [compo-vue-feuille] : BenchSort_note « NIVEAU » 11.7 px
+PLANCHER-TOUS-PETIT [compo-vue-feuille] : BenchSort_condition « CONDITION » 11.7 px
+PLANCHER-TOUS-PETIT [compo-vue-feuille] : BenchSort_forme « FORME » 11.7 px
+PLANCHER-TOUS-PETIT [preparation-dossier] : PreparationBriefingTitle_international « 1 ABSENT » 11.7 px
+PLANCHER-TOUS-PETIT [preparation-dossier] : PreparationBriefingTitle_tactics « CONSIGNES OK » 11.7 px
+PLANCHER-TOUS-PETIT [preparation-consignes] : Effet_Jeuvarié/@Label@30514 « Jeu varié » 11.7 px
+PLANCHER-TOUS-PETIT [preparation-consignes] : Effet_Fatigue/@Label@30517 « Fatigue » 11.7 px
+PLANCHER-TOUS-PETIT [preparation-consignes] : IntentionChoisie/@Label@30520 « CHOISIE » 11.7 px
+PLANCHER-TOUS-PETIT [preparation-consignes] : Effet_Gains/@Label@30526 « Gains » 11.7 px
+PLANCHER-TOUS-PETIT [preparation-consignes] : Effet_Fatigue/@Label@30529 « Fatigue » 11.7 px
+PLANCHER-TOUS-PETIT [preparation-consignes] : Effet_Fautesdemain/@Label@30532 « Fautes de main » 11.7 px
+PLANCHER-TOUS-PETIT [preparation-consignes] : Effet_Conservation/@Label@30538 « Conservation » 11.7 px
+PLANCHER-TOUS-PETIT [preparation-consignes] : Effet_Fautesdemain/@Label@30541 « Fautes de main » 11.7 px
+PLANCHER-TOUS-PETIT [recrutement-encours] : CarnetMarket/@Label@35833 « Échap » 11.7 px
+PLANCHER-TOUS-PETIT [recrutement-base-offres] : CarnetMarket/@Label@36497 « Échap » 11.7 px
+PLANCHER-TOUS-PETIT [recrutement-base-marcheclubs] : CarnetMarket/@Label@37650 « Échap » 11.7 px
+PLANCHER-TOUS-PETIT [recrutement-base-marcheclubs] : InterclubClub_lnr_1521 « Valence Romans Drôme XV » 11.7 px
+PLANCHER-TOUS-PETIT [recrutement-base-marcheclubs] : InterclubClub_world_cheetahs_player_2148 « Bloemfontein Orange XV » 11.7 px
+PLANCHER-TOUS-PETIT [recrutement-base-marcheclubs] : InterclubClub_lnr_10260 « Colomiers Aussonnelle XV » 11.7 px
+PLANCHER-TOUS-PETIT [recrutement-base-marcheclubs] : InterclubClub_world_cheetahs_player_3256 « Bloemfontein Orange XV » 11.7 px
+PLANCHER-TOUS-PETIT [recrutement-base-marcheclubs] : InterclubClub_lnr_11648 « Oyonnax Haut-Bugey XV » 11.7 px
+PLANCHER-TOUS-PETIT [recrutement-base-marcheclubs] : InterclubClub_lnr_11806 « Oyonnax Haut-Bugey XV » 11.7 px
+PLANCHER-TOUS-PETIT [recrutement-base-marcheclubs] : InterclubClub_world_nat_5081372953232f360f93 « Mont-de-Marsan Landes XV » 11.7 px
+PLANCHER-TOUS-PETIT [recrutement-base-releve] : MarketNeed_0/@Label@40869 « À SURVEILLER 1 » 11.7 px
+PLANCHER-TOUS-PETIT [recrutement-base-releve] : MarketNeed_1/@Label@40877 « À SURVEILLER 2 » 11.7 px
+PLANCHER-TOUS-PETIT [recrutement-base-releve] : MarketNeed_2/@Label@40887 « À SURVEILLER 3 » 11.7 px
+PLANCHER-TOUS-PETIT [recrutement-base-releve] : RecruitmentSourceLabel « SOURCE » 11.7 px
+PLANCHER-TOUS-PETIT [recrutement-base-releve] : MarketSort_Suivi « ★ » 11.7 px
+PLANCHER-TOUS-PETIT [recrutement-base-releve] : MarketSort_Nom « JOUEUR » 11.7 px
+PLANCHER-TOUS-PETIT [recrutement-base-releve] : MarketSort_Poste « POSTE ▲ » 11.7 px
+PLANCHER-TOUS-PETIT [recrutement-base-releve] : MarketHeader/@Label@40905 « ORIGINE » 11.7 px
+PLANCHER-TOUS-DEFAUT [recrutement-base-fins] : sur un filet « Arthur BLOOMFIELD » ⟦sur un filet | ContractNameLink_#/Label[0] | ImmersiveFooter/ColorRect[0]⟧
+PLANCHER-TOUS-DEFAUT [recrutement-base-fins] : sur un filet « 300 € » ⟦sur un filet | ContractSalary_# | ImmersiveFooter/ColorRect[0]⟧
+PLANCHER-TOUS-DEFAUT [recrutement-base-fins] : rogné en hauteur « 2,0 % » ⟦rogné en hauteur | ContractShare_#/HBoxContainer/Label[1]⟧
+PLANCHER-TOUS-DEFAUT [recrutement-base-fins] : sur un filet « 2,0 % » ⟦sur un filet | ContractShare_#/HBoxContainer/Label[1] | ImmersiveFooter/ColorRect[0]⟧
+PLANCHER-TOUS-PETIT [recrutement-base-vuedetaillee] : MarketNeed_0/@Label@48931 « À SURVEILLER 1 » 11.7 px
+PLANCHER-TOUS-PETIT [recrutement-base-vuedetaillee] : MarketNeed_1/@Label@48939 « À SURVEILLER 2 » 11.7 px
+PLANCHER-TOUS-PETIT [recrutement-base-vuedetaillee] : MarketNeed_2/@Label@48949 « À SURVEILLER 3 » 11.7 px
+PLANCHER-TOUS-PETIT [recrutement-base-vuedetaillee] : RecruitmentSourceLabel « SOURCE » 11.7 px
+PLANCHER-TOUS-PETIT [recrutement-base-vuedetaillee] : MarketSort_Suivi « ★ » 11.7 px
+PLANCHER-TOUS-PETIT [recrutement-base-vuedetaillee] : MarketSort_Nom « JOUEUR » 11.7 px
+PLANCHER-TOUS-PETIT [recrutement-base-vuedetaillee] : MarketSort_Poste « POSTE ▲ » 11.7 px
+PLANCHER-TOUS-PETIT [recrutement-base-vuedetaillee] : MarketSort_Âge « ÂGE » 11.7 px
+PLANCHER-TOUS-PETIT [transferts] : CarnetMarket/@Label@52432 « Échap » 11.7 px
+PLANCHER-TOUS-PETIT [negociation] : NegoDonnant/@Label@54261 « Échap » 11.7 px
+PLANCHER-TOUS-PETIT [negociation] : NegoDonnantBandeau/@Label@54271 « HUMEUR » 11.7 px
+PLANCHER-TOUS-PETIT [negociation] : NegoDonnantBandeau/@Label@54274 « TOUR » 11.7 px
+PLANCHER-TOUS-PETIT [negociation] : NegoDonnantBalance/@Label@54301 « IL REÇOIT » 11.7 px
+PLANCHER-TOUS-PETIT [negociation] : NegoDonnantBalance/@Label@54302 « LE CLUB REÇOIT » 11.7 px
+PLANCHER-TOUS-PETIT [negociation] : NegoDonnantBalance/@Label@54311 « ESTIMATION DE L’ADJOINT · GRAHAM P » 11.7 px
+PLANCHER-TOUS-PETIT [negociation] : NegoDonnantEchange/@Label@54314 « TU DONNES » 11.7 px
+PLANCHER-TOUS-PETIT [negociation] : NegoDonnantEchange/@Label@54315 « TU DEMANDES » 11.7 px
+PLANCHER-TOUS-PETIT [club-overview] : ClubMorale/@Label@54759 « MORAL » 11.7 px
+PLANCHER-TOUS-PETIT [club-overview] : ClubAvailable/@Label@54762 « DISPONIBLES » 11.7 px
+PLANCHER-TOUS-PETIT [club-overview] : ClubLeader/@Label@54766 « capitaine · Centre » 11.7 px
+PLANCHER-TOUS-PETIT [club-overview] : ClubLastReview « 1er bilan à venir » 11.7 px
+PLANCHER-TOUS-PETIT [club-overview] : ClubCouncil/@Label@54778 « DOMAINE » 11.7 px
+PLANCHER-TOUS-PETIT [club-overview] : ClubCouncil/@Label@54779 « POIDS » 11.7 px
+PLANCHER-TOUS-PETIT [club-overview] : ClubCouncil/@Label@54780 « AUJOURD’HUI » 11.7 px
+PLANCHER-TOUS-PETIT [club-overview] : ClubCouncil/@Label@54781 « TENDANCE » 11.7 px
+PLANCHER-TOUS-PETIT [club-direction] : PlanCinqAns/@VBoxContainer@55488/@HBoxContainer@55498/@MarginContainer@55497/@HBoxContainer@55496/@Label@55489 « OBJECTIF » 11.7 px
+PLANCHER-TOUS-PETIT [club-direction] : PlanCinqAns/@VBoxContainer@55488/@HBoxContainer@55498/@MarginContainer@55497/@HBoxContainer@55496/@Label@55490 « IMPORTANCE » 11.7 px
+PLANCHER-TOUS-PETIT [club-direction] : PlanCinqAns/@VBoxContainer@55488/@HBoxContainer@55498/@MarginContainer@55497/@HBoxContainer@55496/@Label@55491 « SAISON ACTUELLE · S1 / 46 » 11.7 px
+PLANCHER-TOUS-PETIT [club-direction] : PlanCinqAns/@VBoxContainer@55488/@HBoxContainer@55498/@MarginContainer@55497/@HBoxContainer@55496/@Label@55492 « 2027-2028 » 11.7 px
+PLANCHER-TOUS-PETIT [club-direction] : PlanCinqAns/@VBoxContainer@55488/@HBoxContainer@55498/@MarginContainer@55497/@HBoxContainer@55496/@Label@55493 « 2028-2029 » 11.7 px
+PLANCHER-TOUS-PETIT [club-direction] : PlanCinqAns/@VBoxContainer@55488/@HBoxContainer@55498/@MarginContainer@55497/@HBoxContainer@55496/@Label@55494 « 2029-2030 » 11.7 px
+PLANCHER-TOUS-PETIT [club-direction] : PlanCinqAns/@VBoxContainer@55488/@HBoxContainer@55498/@MarginContainer@55497/@HBoxContainer@55496/@Label@55495 « 2030-2031 » 11.7 px
+PLANCHER-TOUS-PETIT [club-direction] : DirectionLien_Disponibles/@VBoxContainer@55631/@Label@55633 « JOUEURS DISPONIBLES » 11.7 px
+PLANCHER-TOUS-PETIT [club-infrastructure] : ClubFacilityMoney/@Label@56054 « INSTALLATIONS » 11.7 px
+PLANCHER-TOUS-PETIT [club-infrastructure] : ClubFacilityMoney/@Label@56057 « TRÉSORERIE » 11.7 px
+PLANCHER-TOUS-PETIT [club-infrastructure] : ClubFacilityMoney/@Label@56059 « DISPONIBLE » 11.7 px
+PLANCHER-TOUS-PETIT [club-infrastructure] : ClubFacilityMoney/@Label@56062 « DEVIS NIV. 3 » 11.7 px
+PLANCHER-TOUS-PETIT [club-infrastructure] : ClubFacilityMoney/@Label@56065 « MANQUE » 11.7 px
+PLANCHER-TOUS-PETIT [club-infrastructure] : ClubBand_training/@Label@56077 « NIVEAU » 11.7 px
+PLANCHER-TOUS-PETIT [club-infrastructure] : ClubBand_training/@Label@56089 « EN CE MOMENT » 11.7 px
+PLANCHER-TOUS-PETIT [club-infrastructure] : ClubBand_training/@Label@56092 « PROCHAINE ÉTAPE » 11.7 px
+PLANCHER-TOUS-PETIT [club-staff] : StaffSilhouette_assistant_0/@VBoxContainer@56383/@Label@56385 « Adjoint » 11.7 px
+PLANCHER-TOUS-PETIT [club-staff] : StaffSilhouette_forwards_0/@VBoxContainer@56391/@Label@56393 « Avants · mêlée, touche » 11.7 px
+PLANCHER-TOUS-PETIT [club-staff] : StaffSilhouette_backs_0/@VBoxContainer@56399/@Label@56401 « Arrières · attaque, pied » 11.7 px
+PLANCHER-TOUS-PETIT [club-staff] : StaffSilhouette_defence_0/@VBoxContainer@56407/@Label@56409 « Défense » 11.7 px
+PLANCHER-TOUS-PETIT [club-staff] : StaffSilhouette_fitnessLead_0/@VBoxContainer@56443/@Label@56445 « Responsable » 11.7 px
+PLANCHER-TOUS-PETIT [club-staff] : StaffSilhouette_conditioning_0/@VBoxContainer@56449/@Label@56451 « Préparateur » 11.7 px
+PLANCHER-TOUS-PETIT [club-staff] : StaffSilhouette_rehab_0/@VBoxContainer@56455/@Label@56457 « Réathlétisation » 11.7 px
+PLANCHER-TOUS-PETIT [club-staff] : StaffSilhouette_doctor_0/@VBoxContainer@56490/@Label@56492 « Médecin » 11.7 px
+PLANCHER-TOUS-PETIT [club-organigramme] : OrgaPresident/@Label@56856 « Président » 11.7 px
+PLANCHER-TOUS-PETIT [club-organigramme] : OrgaMembre_1/@Label@56860 « Dir. sportif » 11.7 px
+PLANCHER-TOUS-PETIT [club-organigramme] : OrgaCercleLettre/@Label@56863 « B » 11.7 px
+PLANCHER-TOUS-PETIT [club-organigramme] : OrgaMembre_2/@Label@56867 « Adjoint » 11.7 px
+PLANCHER-TOUS-PETIT [club-organigramme] : OrgaMembre_3/@Label@56871 « Avants » 11.7 px
+PLANCHER-TOUS-PETIT [club-organigramme] : OrgaMembre_4/@Label@56875 « Arrières » 11.7 px
+PLANCHER-TOUS-PETIT [club-organigramme] : OrgaMembre_5/@Label@56879 « Défense » 11.7 px
+PLANCHER-TOUS-PETIT [club-organigramme] : OrgaCercleLettre/@Label@56882 « B+ » 11.7 px
+PLANCHER-TOUS-PETIT [staff-services] : StaffSilhouette_assistant_0/@VBoxContainer@57887/@Label@57889 « Adjoint » 11.7 px
+PLANCHER-TOUS-PETIT [staff-services] : StaffSilhouette_forwards_0/@VBoxContainer@57895/@Label@57897 « Avants · mêlée, touche » 11.7 px
+PLANCHER-TOUS-PETIT [staff-services] : StaffSilhouette_backs_0/@VBoxContainer@57903/@Label@57905 « Arrières · attaque, pied » 11.7 px
+PLANCHER-TOUS-PETIT [staff-services] : StaffSilhouette_defence_0/@VBoxContainer@57911/@Label@57913 « Défense » 11.7 px
+PLANCHER-TOUS-PETIT [staff-services] : StaffSilhouette_fitnessLead_0/@VBoxContainer@57947/@Label@57949 « Responsable » 11.7 px
+PLANCHER-TOUS-PETIT [staff-services] : StaffSilhouette_conditioning_0/@VBoxContainer@57953/@Label@57955 « Préparateur » 11.7 px
+PLANCHER-TOUS-PETIT [staff-services] : StaffSilhouette_rehab_0/@VBoxContainer@57959/@Label@57961 « Réathlétisation » 11.7 px
+PLANCHER-TOUS-PETIT [staff-services] : StaffSilhouette_doctor_0/@VBoxContainer@57994/@Label@57996 « Médecin » 11.7 px
+PLANCHER-TOUS-PETIT [staff-tous] : ClubStaffPeople/@Label@58524 « Préparateur physique » 11.7 px
+PLANCHER-TOUS-PETIT [staff-tous] : ClubStaffPeople/@Label@58526 « fin 2027-2028 » 11.7 px
+PLANCHER-TOUS-PETIT [staff-tous] : ClubStaffPeople/@Label@58529 « Entraîneur principal » 11.7 px
+PLANCHER-TOUS-PETIT [staff-tous] : ClubStaffPeople/@Label@58531 « fin 2027-2028 » 11.7 px
+PLANCHER-TOUS-PETIT [staff-tous] : ClubStaffPeople/@Label@58534 « Analyste » 11.7 px
+PLANCHER-TOUS-PETIT [staff-tous] : ClubStaffPeople/@Label@58536 « fin 2027-2028 » 11.7 px
+PLANCHER-TOUS-PETIT [staff-tous] : ClubStaffPeople/@Label@58539 « Entraîneur principal » 11.7 px
+PLANCHER-TOUS-PETIT [staff-tous] : ClubStaffPeople/@Label@58541 « fin 2027-2028 » 11.7 px
+PLANCHER-TOUS-PETIT [staff-responsabilites] : RespAvec_officiels/@Label@59072 « Ton adjoint » 11.7 px
+PLANCHER-TOUS-PETIT [staff-responsabilites] : RespAvec_feuille/@Label@59079 « Entraîneur de l’attaque » 11.7 px
+PLANCHER-TOUS-PETIT [staff-responsabilites] : RespAvec_briefing/@Label@59088 « Entraîneur adjoint » 11.7 px
+PLANCHER-TOUS-PETIT [staff-responsabilites] : RespAvec_consignes/@Label@59096 « Entraîneur de l’attaque » 11.7 px
+PLANCHER-TOUS-PETIT [staff-responsabilites] : RespAvec_finisseurs/@Label@59105 « Entraîneur adjoint » 11.7 px
+PLANCHER-TOUS-PETIT [staff-responsabilites] : RespAvec_seances/@Label@59116 « Entraîneur de l’attaque » 11.7 px
+PLANCHER-TOUS-PETIT [staff-responsabilites] : RespAvec_training/@Label@59125 « Préparateur physique » 11.7 px
+PLANCHER-TOUS-PETIT [staff-responsabilites] : RespAvec_individuel/@Label@59133 « Entraîneur adjoint » 11.7 px
+PLANCHER-TOUS-PETIT [strategie-0] : DirectionLien_Tresorerie/@HBoxContainer@59573/@VBoxContainer@59575/@Label@59577 « TRÉSORERIE » 11.7 px
+PLANCHER-TOUS-PETIT [strategie-0] : DirectionLien_Salaires/@HBoxContainer@59579/@VBoxContainer@59581/@Label@59583 « MASSE TOTALE /SEM. » 11.7 px
+PLANCHER-TOUS-PETIT [strategie-0] : DirectionLien_Projection/@HBoxContainer@59587/@VBoxContainer@59589/@Label@59591 « ENGAGEMENTS À VENIR » 11.7 px
+PLANCHER-TOUS-PETIT [strategie-0] : DirectionLien_Semaines/@HBoxContainer@59593/@VBoxContainer@59595/@Label@59597 « SEMAINES RESTANTES » 11.7 px
+PLANCHER-TOUS-PETIT [strategie-0] : StrategieVerdict/@HBoxContainer@59599/@VBoxContainer@59601/@Label@59603 « FIN DE SAISON · STAFF » 11.7 px
+PLANCHER-TOUS-PETIT [strategie-0] : StrategiePartenaires/@VBoxContainer@59608/@VBoxContainer@59615/@MarginContainer@59616/@HBoxContainer@59617/@HBoxContainer@59618/@Label@59619 « OFFRE » 11.7 px
+PLANCHER-TOUS-PETIT [strategie-0] : StrategiePartenaires/@VBoxContainer@59608/@VBoxContainer@59615/@MarginContainer@59616/@HBoxContainer@59617/@HBoxContainer@59620/@Label@59621 « PAR SEMAINE » 11.7 px
+PLANCHER-TOUS-PETIT [strategie-0] : StrategiePartenaires/@VBoxContainer@59608/@VBoxContainer@59615/@MarginContainer@59616/@HBoxContainer@59617/@HBoxContainer@59622/@Label@59623 « AVANCE » 11.7 px
+PLANCHER-TOUS-PETIT [strategie-1] : PlanCinqAns/@VBoxContainer@60465/@HBoxContainer@60475/@MarginContainer@60474/@HBoxContainer@60473/@Label@60466 « OBJECTIF » 11.7 px
+PLANCHER-TOUS-PETIT [strategie-1] : PlanCinqAns/@VBoxContainer@60465/@HBoxContainer@60475/@MarginContainer@60474/@HBoxContainer@60473/@Label@60467 « IMPORTANCE » 11.7 px
+PLANCHER-TOUS-PETIT [strategie-1] : PlanCinqAns/@VBoxContainer@60465/@HBoxContainer@60475/@MarginContainer@60474/@HBoxContainer@60473/@Label@60468 « SAISON ACTUELLE · S1 / 46 » 11.7 px
+PLANCHER-TOUS-PETIT [strategie-1] : PlanCinqAns/@VBoxContainer@60465/@HBoxContainer@60475/@MarginContainer@60474/@HBoxContainer@60473/@Label@60469 « 2027-2028 » 11.7 px
+PLANCHER-TOUS-PETIT [strategie-1] : PlanCinqAns/@VBoxContainer@60465/@HBoxContainer@60475/@MarginContainer@60474/@HBoxContainer@60473/@Label@60470 « 2028-2029 » 11.7 px
+PLANCHER-TOUS-PETIT [strategie-1] : PlanCinqAns/@VBoxContainer@60465/@HBoxContainer@60475/@MarginContainer@60474/@HBoxContainer@60473/@Label@60471 « 2029-2030 » 11.7 px
+PLANCHER-TOUS-PETIT [strategie-1] : PlanCinqAns/@VBoxContainer@60465/@HBoxContainer@60475/@MarginContainer@60474/@HBoxContainer@60473/@Label@60472 « 2030-2031 » 11.7 px
+PLANCHER-TOUS-PETIT [strategie-1] : DirectionLien_Disponibles/@VBoxContainer@60608/@Label@60610 « JOUEURS DISPONIBLES » 11.7 px
+PLANCHER-TOUS-PETIT [strategie-2] : DirectionLien_Abonnes/@Label@61428 « ABONNÉS » 11.7 px
+PLANCHER-TOUS-PETIT [strategie-2] : SupportersTribunes/@VBoxContainer@61401/@HBoxContainer@61425/@HBoxContainer@61432/@Label@61431 « BILLETS » 11.7 px
+PLANCHER-TOUS-PETIT [strategie-2] : SupportersTribunes/@VBoxContainer@61401/@HBoxContainer@61425/@HBoxContainer@61436/@Label@61435 « PLACES VIDES » 11.7 px
+PLANCHER-TOUS-PETIT [finances-summary] : FinanceVerdict/@Label@61925 « PALIER 2 SUR 3 » 11.7 px
+PLANCHER-TOUS-PETIT [finances-summary] : FinanceDue/@Label@61965 « SEMAINE 1 » 11.7 px
+PLANCHER-TOUS-PETIT [finances-summary] : FinanceDue/@Label@61967 « DATE » 11.7 px
+PLANCHER-TOUS-PETIT [finances-summary] : FinanceDue/@Label@61968 « ÉCHÉANCE » 11.7 px
+PLANCHER-TOUS-PETIT [finances-summary] : FinanceDue/@Label@61969 « MONTANT » 11.7 px
+PLANCHER-TOUS-PETIT [finances-summary] : FinanceAllocation/@Label@61994 « PARTS HEBDOMADAIRES » 11.7 px
+PLANCHER-TOUS-PETIT [finances-summary] : FinanceAllocation/@Label@61996 « POSTE » 11.7 px
+PLANCHER-TOUS-PETIT [finances-summary] : FinanceAllocation/@Label@61997 « PART » 11.7 px
+PLANCHER-TOUS-PETIT [finances-cash] : FinanceChart/@Label@62319 « ENTRÉES · SAISON » 11.7 px
+PLANCHER-TOUS-PETIT [finances-cash] : FinanceChart/@Label@62321 « SORTIES · SAISON » 11.7 px
+PLANCHER-TOUS-PETIT [finances-cash] : FinanceChart/@Label@62323 « TIENT » 11.7 px
+PLANCHER-TOUS-PETIT [finances-cash] : FinanceChart/@Label@62325 « 750 k€ » 11.7 px
+PLANCHER-TOUS-PETIT [finances-cash] : FinanceChart/@Label@62326 « 700 k€ » 11.7 px
+PLANCHER-TOUS-PETIT [finances-cash] : FinanceChart/@Label@62327 « 650 k€ » 11.7 px
+PLANCHER-TOUS-PETIT [finances-cash] : FinanceChart/@Label@62328 « 600 k€ » 11.7 px
+PLANCHER-TOUS-PETIT [finances-cash] : FinanceChart/@Label@62329 « 550 k€ » 11.7 px
+PLANCHER-TOUS-PETIT [finances-wages] : FinanceSalaryTable/@Label@62510 « ÂGE » 11.7 px
+PLANCHER-TOUS-PETIT [finances-wages] : FinanceSalaryTable/@Label@62511 « NIV. · POT. » 11.7 px
+PLANCHER-TOUS-PETIT [finances-wages] : FinanceWagesFreed/@Label@62970 « 1RE LIGNE » 11.7 px
+PLANCHER-TOUS-PETIT [finances-wages] : FinanceWagesFreed/@Label@62972 « 2E LIGNE » 11.7 px
+PLANCHER-TOUS-PETIT [finances-wages] : FinanceWagesFreed/@Label@62974 « 3E LIGNE » 11.7 px
+PLANCHER-TOUS-PETIT [finances-wages] : FinanceWagesFreed/@Label@62976 « CHARNIÈRE » 11.7 px
+PLANCHER-TOUS-PETIT [finances-wages] : FinanceWagesFreed/@Label@62978 « CENTRES » 11.7 px
+PLANCHER-TOUS-PETIT [finances-wages] : FinanceWagesFreed/@Label@62980 « AILES · ARRIÈRE » 11.7 px
+PLANCHER-TOUS-PETIT [finances-transfers] : FinanceTransferPositions/@Label@63699 « N° » 11.7 px
+PLANCHER-TOUS-PETIT [finances-transfers] : FinanceTransferPositions/@Label@63700 « POSTE » 11.7 px
+PLANCHER-TOUS-PETIT [finances-transfers] : FinanceTransferPositions/@Label@63701 « EFFECTIF » 11.7 px
+PLANCHER-TOUS-PETIT [finances-transfers] : FinanceTransferPositions/@Label@63702 « NIV. » 11.7 px
+PLANCHER-TOUS-PETIT [finances-transfers] : FinanceTransferPositions/@Label@63703 « FIN DE CONTRAT 2027 » 11.7 px
+PLANCHER-TOUS-PETIT [finances-transfers] : FinanceTransferPositions/@Label@63704 « MOUV. » 11.7 px
+PLANCHER-TOUS-PETIT [finances-transfers] : FinanceTransferPositions/@Label@63705 « ACCESSIBLES AU MARCHÉ » 11.7 px
+PLANCHER-TOUS-PETIT [finances-transfers] : FinanceTransferPositions/@Label@63706 « STAFF » 11.7 px
+PLANCHER-TOUS-PETIT [finances-clubs] : FinanceClubsHealth/@Label@64742 « # » 11.7 px
+PLANCHER-TOUS-PETIT [finances-clubs] : FinanceClubsHealth/@Label@64743 « CLUB » 11.7 px
+PLANCHER-TOUS-PETIT [finances-clubs] : FinanceClubsHealth/@Label@64744 « SANTÉ » 11.7 px
+PLANCHER-TOUS-PETIT [finances-clubs] : FinanceClubsHealth/@Label@64745 « PROPRIÉTAIRE » 11.7 px
+PLANCHER-TOUS-PETIT [finances-clubs] : FinanceClubsHealth/@Label@64746 « PUISSANCE ESTIMÉE » 11.7 px
+PLANCHER-TOUS-PETIT [finances-clubs] : FinanceClubsHealth/@Label@64748 « NOUS » 11.7 px
+PLANCHER-TOUS-PETIT [finances-clubs] : FinanceClubsHealth/@Label@64749 « 3 SAISONS » 11.7 px
+PLANCHER-TOUS-PETIT [finances-clubs] : FinanceClubOwn/@Label@64757 « NOUS » 11.7 px
+PLANCHER-TOUS-PETIT [classements] : StandingsSort_name « CLUB » 11.7 px
+PLANCHER-TOUS-PETIT [classements] : StandingsSort_rank « # » 11.7 px
+PLANCHER-TOUS-PETIT [classements] : StandingsSort_played « J » 11.7 px
+PLANCHER-TOUS-PETIT [classements] : StandingsSort_won « V » 11.7 px
+PLANCHER-TOUS-PETIT [classements] : StandingsSort_drawn « N » 11.7 px
+PLANCHER-TOUS-PETIT [classements] : StandingsSort_lost « D » 11.7 px
+PLANCHER-TOUS-PETIT [classements] : StandingsSort_pf « PF » 11.7 px
+PLANCHER-TOUS-PETIT [classements] : StandingsSort_pa « PC » 11.7 px
+PLANCHER-TOUS-PETIT [competitions-competitionplayoffs] : PlayoffSide_0_0_0/@Panel@65722/@Label@65723 « 3 » 11.7 px
+PLANCHER-TOUS-PETIT [competitions-competitionplayoffs] : PlayoffSide_0_0_1/@Panel@65726/@Label@65727 « 6 » 11.7 px
+PLANCHER-TOUS-PETIT [competitions-competitionplayoffs] : PlayoffSide_0_1_0/@Panel@65732/@Label@65733 « 4 » 11.7 px
+PLANCHER-TOUS-PETIT [competitions-competitionplayoffs] : PlayoffSide_0_1_1/@Panel@65736/@Label@65737 « 5 » 11.7 px
+PLANCHER-TOUS-PETIT [competitions-competitionplayoffs] : PlayoffSide_1_0_0/@Panel@65744/@Label@65745 « 1 » 11.7 px
+PLANCHER-TOUS-PETIT [competitions-competitionplayoffs] : PlayoffSide_1_0_1/@Panel@65748/@Label@65749 « ? » 11.7 px
+PLANCHER-TOUS-PETIT [competitions-competitionplayoffs] : PlayoffSide_1_1_0/@Panel@65754/@Label@65755 « 2 » 11.7 px
+PLANCHER-TOUS-PETIT [competitions-competitionplayoffs] : PlayoffSide_1_1_1/@Panel@65758/@Label@65759 « ? » 11.7 px
+PLANCHER-TOUS-PETIT [competitions-competitionstats] : StatsBandeauClub/@Label@66421 « LIGUE · MATCHS » 11.7 px
+PLANCHER-TOUS-PETIT [competitions-competitionstats] : StatsBandeauClub/@Label@66424 « POINTS » 11.7 px
+PLANCHER-TOUS-PETIT [competitions-competitionstats] : StatsBandeauClub/@Label@66427 « ESSAIS » 11.7 px
+PLANCHER-TOUS-PETIT [competitions-competitionstats] : StatsBandeauClub/@Label@66430 « PTS / MATCH » 11.7 px
+PLANCHER-TOUS-PETIT [competitions-competitionstats] : StatsMeilleurs/@Label@66478 « MEILLEURE ATTAQUE » 11.7 px
+PLANCHER-TOUS-PETIT [competitions-competitionstats] : StatsMeilleurs/@Label@66480 « MEILLEURE DÉFENSE » 11.7 px
+PLANCHER-TOUS-PETIT [competitions-competitionstats] : CompetitionCalendarPreview/@Label@66493 « J. » 11.7 px
+PLANCHER-TOUS-PETIT [competitions-competitionstats] : CompetitionCalendarPreview/@Label@66494 « DATE » 11.7 px
+PLANCHER-TOUS-PETIT [competitions-competitionrevue] : RevueJauge_medias/@Label@67395 « MÉDIAS » 11.7 px
+PLANCHER-TOUS-PETIT [competitions-competitionrevue] : RevueJauge_supporters/@Label@67400 « SUPPORTERS » 11.7 px
+PLANCHER-TOUS-PETIT [competitions-competitionrevue] : RevueJauge_pression/@Label@67405 « PRESSION » 11.7 px
+PLANCHER-TOUS-PETIT [competitions-competitionrevue] : RevueJauge_direction/@Label@67410 « DIRECTION » 11.7 px
+PLANCHER-TOUS-PETIT [competitions-competitionrevue] : RevuePapier/@Label@67419 « RADIO » 11.7 px
+PLANCHER-TOUS-PETIT [competitions-competitionrevue] : RevuePapier/@Label@67421 « QUOTIDIEN » 11.7 px
+PLANCHER-TOUS-PETIT [competitions-competitionrevue] : UneRubrique « À LA UNE · AFFICHE » 11.7 px
+PLANCHER-TOUS-PETIT [competitions-competitionrevue] : RevuePapier/@Label@67425 « lun. 13 juil. » 11.7 px
+PLANCHER-TOUS-PETIT [calendrier-liste] : CalendarScroll/@Label@68398 « J. » 11.7 px
+PLANCHER-TOUS-PETIT [calendrier-liste] : CalendarScroll/@Label@68399 « DATE » 11.7 px
+PLANCHER-TOUS-PETIT [calendrier-liste] : CalendarScroll/@Label@68400 « LIEU » 11.7 px
+PLANCHER-TOUS-PETIT [calendrier-liste] : CalendarScroll/@Label@68401 « ADVERSAIRE » 11.7 px
+PLANCHER-TOUS-PETIT [calendrier-liste] : CalendarScroll/@Label@68402 « RANG » 11.7 px
+PLANCHER-TOUS-PETIT [calendrier-liste] : CalendarScroll/@Label@68403 « FORME » 11.7 px
+PLANCHER-TOUS-PETIT [calendrier-liste] : CalendarScroll/@Label@68404 « COMPÉTITION » 11.7 px
+PLANCHER-TOUS-PETIT [calendrier-liste] : CalendarScroll/@Label@68405 « STADE » 11.7 px
+PLANCHER-TOUS-PETIT [calendrier-mois] : CalendarSeason/@Label@69192 « JUIL. » 11.7 px
+PLANCHER-TOUS-PETIT [calendrier-mois] : CalendarSeason/@Label@69194 « AOÛT » 11.7 px
+PLANCHER-TOUS-PETIT [calendrier-mois] : CalendarSeason/@Label@69196 « SEPT. » 11.7 px
+PLANCHER-TOUS-PETIT [calendrier-mois] : CalendarSeason/@Label@69198 « OCT. » 11.7 px
+PLANCHER-TOUS-PETIT [calendrier-mois] : CalendarSeason/@Label@69200 « NOV. » 11.7 px
+PLANCHER-TOUS-PETIT [calendrier-mois] : CalendarSeason/@Label@69202 « DÉC. » 11.7 px
+PLANCHER-TOUS-PETIT [calendrier-mois] : CalendarSeason/@Label@69204 « JANV. » 11.7 px
+PLANCHER-TOUS-PETIT [calendrier-mois] : CalendarSeason/@Label@69206 « FÉVR. » 11.7 px
+PLANCHER-TOUS-PETIT [rivalites-1] : RivalryResultCountLegende « RÉSULTATS SUIVIS » 11.7 px
+PLANCHER-TOUS-PETIT [rivalites-2] : RivalrySeasonCountLegende « SAISONS SUIVIES » 11.7 px
+PLANCHER-TOUS-PETIT [formation] : AcademyTileEspoirs/@Label@70096 « ESPOIRS » 11.7 px
+PLANCHER-TOUS-PETIT [formation] : AcademyTileEspoirs/@Label@70098 « 30 U18 · 30 U21 » 11.7 px
+PLANCHER-TOUS-PETIT [formation] : AcademyTilePepites/@Label@70099 « PÉPITES » 11.7 px
+PLANCHER-TOUS-PETIT [formation] : AcademyTilePepites/@Label@70101 « gros potentiel » 11.7 px
+PLANCHER-TOUS-PETIT [formation] : AcademyTileDecider/@Label@70103 « À DÉCIDER » 11.7 px
+PLANCHER-TOUS-PETIT [formation] : AcademyTileDecider/@Label@70105 « contrat à trancher » 11.7 px
+PLANCHER-TOUS-PETIT [formation] : AcademyTilePlaces/@Label@70106 « PLACES PRO LIBRES » 11.7 px
+PLANCHER-TOUS-PETIT [formation] : AcademyTilePlaces/@Label@70108 « sur l’effectif de 42 » 11.7 px
+PLANCHER-TOUS-PETIT [formation-onglet-0] : AcademyTileEspoirs/@Label@71542 « ESPOIRS » 11.7 px
+PLANCHER-TOUS-PETIT [formation-onglet-0] : AcademyTileEspoirs/@Label@71544 « 30 U18 · 30 U21 » 11.7 px
+PLANCHER-TOUS-PETIT [formation-onglet-0] : AcademyTilePepites/@Label@71545 « PÉPITES » 11.7 px
+PLANCHER-TOUS-PETIT [formation-onglet-0] : AcademyTilePepites/@Label@71547 « gros potentiel » 11.7 px
+PLANCHER-TOUS-PETIT [formation-onglet-0] : AcademyTileDecider/@Label@71549 « À DÉCIDER » 11.7 px
+PLANCHER-TOUS-PETIT [formation-onglet-0] : AcademyTileDecider/@Label@71551 « contrat à trancher » 11.7 px
+PLANCHER-TOUS-PETIT [formation-onglet-0] : AcademyTilePlaces/@Label@71552 « PLACES PRO LIBRES » 11.7 px
+PLANCHER-TOUS-PETIT [formation-onglet-0] : AcademyTilePlaces/@Label@71554 « sur l’effectif de 42 » 11.7 px
+PLANCHER-TOUS-PETIT [formation-onglet-1] : AcademyTileEspoirs/@Label@72988 « ESPOIRS » 11.7 px
+PLANCHER-TOUS-PETIT [formation-onglet-1] : AcademyTileEspoirs/@Label@72990 « 30 U18 · 30 U21 » 11.7 px
+PLANCHER-TOUS-PETIT [formation-onglet-1] : AcademyTilePepites/@Label@72991 « PÉPITES » 11.7 px
+PLANCHER-TOUS-PETIT [formation-onglet-1] : AcademyTilePepites/@Label@72993 « gros potentiel » 11.7 px
+PLANCHER-TOUS-PETIT [formation-onglet-1] : AcademyTileDecider/@Label@72995 « À DÉCIDER » 11.7 px
+PLANCHER-TOUS-PETIT [formation-onglet-1] : AcademyTileDecider/@Label@72997 « contrat à trancher » 11.7 px
+PLANCHER-TOUS-PETIT [formation-onglet-1] : AcademyTilePlaces/@Label@72998 « PLACES PRO LIBRES » 11.7 px
+PLANCHER-TOUS-PETIT [formation-onglet-1] : AcademyTilePlaces/@Label@73000 « sur l’effectif de 42 » 11.7 px
+PLANCHER-TOUS-PETIT [formation-onglet-2] : AcademyTileEspoirs/@Label@74194 « ESPOIRS » 11.7 px
+PLANCHER-TOUS-PETIT [formation-onglet-2] : AcademyTileEspoirs/@Label@74196 « 30 U18 · 30 U21 » 11.7 px
+PLANCHER-TOUS-PETIT [formation-onglet-2] : AcademyTilePepites/@Label@74197 « PÉPITES » 11.7 px
+PLANCHER-TOUS-PETIT [formation-onglet-2] : AcademyTilePepites/@Label@74199 « gros potentiel » 11.7 px
+PLANCHER-TOUS-PETIT [formation-onglet-2] : AcademyTileDecider/@Label@74201 « À DÉCIDER » 11.7 px
+PLANCHER-TOUS-PETIT [formation-onglet-2] : AcademyTileDecider/@Label@74203 « contrat à trancher » 11.7 px
+PLANCHER-TOUS-PETIT [formation-onglet-2] : AcademyTilePlaces/@Label@74204 « PLACES PRO LIBRES » 11.7 px
+PLANCHER-TOUS-PETIT [formation-onglet-2] : AcademyTilePlaces/@Label@74206 « sur l’effectif de 42 » 11.7 px
+PLANCHER-TOUS-PETIT [formation-onglet-3] : AcademyTileEspoirs/@Label@74430 « ESPOIRS » 11.7 px
+PLANCHER-TOUS-PETIT [formation-onglet-3] : AcademyTileEspoirs/@Label@74432 « 30 U18 · 30 U21 » 11.7 px
+PLANCHER-TOUS-PETIT [formation-onglet-3] : AcademyTilePepites/@Label@74433 « PÉPITES » 11.7 px
+PLANCHER-TOUS-PETIT [formation-onglet-3] : AcademyTilePepites/@Label@74435 « gros potentiel » 11.7 px
+PLANCHER-TOUS-PETIT [formation-onglet-3] : AcademyTileDecider/@Label@74437 « À DÉCIDER » 11.7 px
+PLANCHER-TOUS-PETIT [formation-onglet-3] : AcademyTileDecider/@Label@74439 « contrat à trancher » 11.7 px
+PLANCHER-TOUS-PETIT [formation-onglet-3] : AcademyTilePlaces/@Label@74440 « PLACES PRO LIBRES » 11.7 px
+PLANCHER-TOUS-PETIT [formation-onglet-3] : AcademyTilePlaces/@Label@74442 « sur l’effectif de 42 » 11.7 px
+PLANCHER-TOUS-PETIT [formation-pros] : AcademyTileEspoirs/@Label@75319 « ESPOIRS » 11.7 px
+PLANCHER-TOUS-PETIT [formation-pros] : AcademyTileEspoirs/@Label@75321 « 30 U18 · 30 U21 » 11.7 px
+PLANCHER-TOUS-PETIT [formation-pros] : AcademyTilePepites/@Label@75322 « PÉPITES » 11.7 px
+PLANCHER-TOUS-PETIT [formation-pros] : AcademyTilePepites/@Label@75324 « gros potentiel » 11.7 px
+PLANCHER-TOUS-PETIT [formation-pros] : AcademyTileDecider/@Label@75326 « À DÉCIDER » 11.7 px
+PLANCHER-TOUS-PETIT [formation-pros] : AcademyTileDecider/@Label@75328 « contrat à trancher » 11.7 px
+PLANCHER-TOUS-PETIT [formation-pros] : AcademyTilePlaces/@Label@75329 « PLACES PRO LIBRES » 11.7 px
+PLANCHER-TOUS-PETIT [formation-pros] : AcademyTilePlaces/@Label@75331 « sur l’effectif de 42 » 11.7 px
+PLANCHER-TOUS-PETIT [formation-tous] : AcademyTileEspoirs/@Label@76741 « ESPOIRS » 11.7 px
+PLANCHER-TOUS-PETIT [formation-tous] : AcademyTileEspoirs/@Label@76743 « 30 U18 · 30 U21 » 11.7 px
+PLANCHER-TOUS-PETIT [formation-tous] : AcademyTilePepites/@Label@76744 « PÉPITES » 11.7 px
+PLANCHER-TOUS-PETIT [formation-tous] : AcademyTilePepites/@Label@76746 « gros potentiel » 11.7 px
+PLANCHER-TOUS-PETIT [formation-tous] : AcademyTileDecider/@Label@76748 « À DÉCIDER » 11.7 px
+PLANCHER-TOUS-PETIT [formation-tous] : AcademyTileDecider/@Label@76750 « contrat à trancher » 11.7 px
+PLANCHER-TOUS-PETIT [formation-tous] : AcademyTilePlaces/@Label@76751 « PLACES PRO LIBRES » 11.7 px
+PLANCHER-TOUS-PETIT [formation-tous] : AcademyTilePlaces/@Label@76753 « sur l’effectif de 42 » 11.7 px
+PLANCHER-TOUS-PETIT [centre] : CentrePotentiel/@Label@78865 « A » 11.7 px
+PLANCHER-TOUS-PETIT [centre] : CentrePotentiel/@Label@78870 « B+ » 11.7 px
+PLANCHER-TOUS-PETIT [centre] : CentrePotentiel/@Label@78875 « B+ » 11.7 px
+PLANCHER-TOUS-PETIT [centre] : CentrePotentiel/@Label@78880 « B » 11.7 px
+PLANCHER-TOUS-PETIT [centre] : CentrePotentiel/@Label@78885 « B » 11.7 px
+PLANCHER-TOUS-PETIT [centre] : CentrePotentiel/@Label@78890 « B » 11.7 px
+PLANCHER-TOUS-PETIT [suivi-des-jeunes] : FollowUpCompetitions/@Label@78983 « Compétitions de jeunes » 11.7 px
+PLANCHER-TOUS-PETIT [selections-callups] : InternationalPressentis/@VBoxContainer@82525/@HBoxContainer@82527/@VBoxContainer@82529/@Label@82531 « Centre » 11.7 px
+PLANCHER-TOUS-PETIT [selections-callups] : InternationalUpcoming_0Contenu/@PanelContainer@82549/@HBoxContainer@82546/@Label@82548 « Coupe des Nations émergentes » 11.7 px
+PLANCHER-TOUS-PETIT [selections-callups] : InternationalUpcoming_1Contenu/@PanelContainer@82561/@HBoxContainer@82558/@Label@82560 « Coupe des Nations émergentes » 11.7 px
+PLANCHER-TOUS-PETIT [selections-callups] : InternationalUpcoming_2Contenu/@PanelContainer@82573/@HBoxContainer@82570/@Label@82572 « Coupe des Nations émergentes » 11.7 px
+PLANCHER-TOUS-PETIT [selections-callups] : InternationalUpcoming_3Contenu/@PanelContainer@82585/@HBoxContainer@82582/@Label@82584 « Coupe des Nations émergentes » 11.7 px
+PLANCHER-TOUS-PETIT [selections-callups] : InternationalUpcoming_4Contenu/@PanelContainer@82597/@HBoxContainer@82594/@Label@82596 « Coupe des Nations émergentes » 11.7 px
+PLANCHER-TOUS-PETIT [selections-callups] : InternationalUpcoming_5Contenu/@PanelContainer@82609/@HBoxContainer@82606/@Label@82608 « Coupe des Nations émergentes » 11.7 px
+PLANCHER-TOUS-PETIT [selections-callups] : SelectionsEntetes/@HBoxContainer@82612/@HBoxContainer@82613/@Label@82614 « JOUEUR » 11.7 px
+PLANCHER-TOUS-PETIT [selections-offers] : OffresTuile_offre/@VBoxContainer@85101/@Label@85102 « OFFRES REÇUES » 11.7 px
+PLANCHER-TOUS-PETIT [selections-offers] : OffresTuile_vacant/@VBoxContainer@85104/@Label@85105 « POSTES VACANTS » 11.7 px
+PLANCHER-TOUS-PETIT [selections-offers] : OffresTuile_interim/@VBoxContainer@85107/@Label@85108 « INTÉRIM » 11.7 px
+PLANCHER-TOUS-PETIT [selections-offers] : OffresTuile_en_place/@VBoxContainer@85110/@Label@85111 « EN PLACE » 11.7 px
+PLANCHER-TOUS-PETIT [selections-offers] : Tri_rang « N° » 11.7 px
+PLANCHER-TOUS-PETIT [selections-offers] : Tri_nom « SÉLECTION » 11.7 px
+PLANCHER-TOUS-PETIT [selections-offers] : Tri_comp « COMPÉTITION » 11.7 px
+PLANCHER-TOUS-PETIT [selections-offers] : Tri_statut « POSTE » 11.7 px
+PLANCHER-TOUS-PETIT [selections-availability] : DispoTuileConvoques/@VBoxContainer@87080/@Label@87081 « CONVOQUÉS » 11.7 px
+PLANCHER-TOUS-PETIT [selections-availability] : DispoTuileFenetre/@VBoxContainer@87083/@Label@87084 « PROCHAINE FENÊTRE » 11.7 px
+PLANCHER-TOUS-PETIT [selections-availability] : DispoTuileRetour/@VBoxContainer@87086/@Label@87087 « RETOUR ATTENDU » 11.7 px
+PLANCHER-TOUS-PETIT [selections-availability] : DispoMatch_0/@VBoxContainer@87097/@Label@87100 « MEADOWBRIDGE ROVERS » 11.7 px
+PLANCHER-TOUS-PETIT [selections-availability] : DispoMatch_0/@VBoxContainer@87097/@Label@87101 « 19/09 » 11.7 px
+PLANCHER-TOUS-PETIT [selections-availability] : DispoMatch_1/@VBoxContainer@87102/@Label@87105 « TRENTWOOD ARCHERS » 11.7 px
+PLANCHER-TOUS-PETIT [selections-availability] : DispoMatch_1/@VBoxContainer@87102/@Label@87106 « 26/09 » 11.7 px
+PLANCHER-TOUS-PETIT [selections-availability] : DispoMatch_2/@VBoxContainer@87107/@Label@87110 « HAWTHORN COLLEGE » 11.7 px
+PLANCHER-TOUS-PETIT [fiche-joueur-0] : PlayerPositionsCard/@Label@89224 « RÔLE » 11.7 px
+PLANCHER-TOUS-PETIT [fiche-joueur-0] : PlayerPositionsCard/@Label@89225 « POSTE » 11.7 px
+PLANCHER-TOUS-PETIT [fiche-joueur-0] : PlayerPositionsCard/@Label@89226 « NOTE » 11.7 px
+PLANCHER-TOUS-PETIT [fiche-joueur-0] : PlayerPositionsCard/@Label@89227 « FAMILIARITÉ » 11.7 px
+PLANCHER-TOUS-PETIT [fiche-joueur-0] : PlayerRoleFamiliarite_deux-mobileMot « Confirmé » 11.7 px
+PLANCHER-TOUS-PETIT [fiche-joueur-0] : PlayerRoleFamiliarite_aile-perforateurMot « Confirmé » 11.7 px
+PLANCHER-TOUS-PETIT [fiche-joueur-0] : PlayerPositionsCard/@Label@89249 « ▶ » 11.7 px
+PLANCHER-TOUS-PETIT [fiche-joueur-0] : PlayerRoleSienTexte « SON RÔLE » 11.7 px
+PLANCHER-TOUS-PETIT [fiche-joueur-3] : PlayerPlayingTime/@Label@92262 « ADVERSAIRE » 11.7 px
+PLANCHER-TOUS-PETIT [fiche-joueur-3] : PlayerPlayingTime/@Label@92263 « MIN. » 11.7 px
+PLANCHER-TOUS-PETIT [fiche-joueur-3] : PlayerPlayingTime/@Label@92264 « PROMIS » 11.7 px
+PLANCHER-TOUS-PETIT [fiche-joueur-4] : ProgressionGrille/@Label@93619 « MOY. 47 » 11.7 px
+PLANCHER-TOUS-PETIT [fiche-joueur-4] : ProgressionGrille/@Label@93650 « MOY. 66 » 11.7 px
+PLANCHER-TOUS-PETIT [fiche-joueur-4] : ProgressionGrille/@Label@93681 « MOY. 59 » 11.7 px
+PLANCHER-TOUS-PETIT [fiche-joueur-4] : ProgressionGrille/@Label@93712 « MOY. 50 » 11.7 px
+PLANCHER-TOUS-PETIT [fiche-joueur-5] : ProfileContextCompetition/@VBoxContainer@96501/@Label@96502 « CONCURRENCE AU POSTE » 11.7 px
+PLANCHER-TOUS-PETIT [fiche-joueur-5] : ProfileContextPeerRows/@HBoxContainer@96513/@Label@96515 « B- / 94% » 11.7 px
+PLANCHER-TOUS-PETIT [fiche-joueur-5] : ProfileContextDevelopment/@VBoxContainer@96516/@Label@96517 « DÉVELOPPEMENT » 11.7 px
+PLANCHER-TOUS-PETIT [fiche-joueur-5] : ProfileContextForm/@VBoxContainer@96524/@Label@96525 « FORME & PRESTATIONS » 11.7 px
+PLANCHER-TOUS-PETIT [fiche-joueur-5] : ProfileContextStaff/@VBoxContainer@96530/@Label@96531 « STAFF & CARNET » 11.7 px
+PLANCHER-TOUS-PETIT [fiche-joueur-6] : PlayerInjuryFollow/@Label@97811 « FRAGILITÉ » 11.7 px
+PLANCHER-TOUS-PETIT [fiche-joueur-6] : PlayerInjuryFollow/@Label@97815 « RISQUE DE BLESSURE » 11.7 px
+PLANCHER-TOUS-PETIT [fiche-joueur-6] : FicheBlessuresCompteTotal/@Label@97820 « BLESSURES » 11.7 px
+PLANCHER-TOUS-PETIT [fiche-joueur-6] : FicheBlessuresCompteAbsence/@Label@97823 « ABSENCE » 11.7 px
+PLANCHER-TOUS-PETIT [fiche-joueur-6] : FicheBlessuresCompteSans/@Label@97826 « SANS BLESSURE » 11.7 px
+PLANCHER-TOUS-PETIT [fiche-joueur-b-0] : PlayerPositionsCard/@Label@99187 « RÔLE » 11.7 px
+PLANCHER-TOUS-PETIT [fiche-joueur-b-0] : PlayerPositionsCard/@Label@99188 « POSTE » 11.7 px
+PLANCHER-TOUS-PETIT [fiche-joueur-b-0] : PlayerPositionsCard/@Label@99189 « NOTE » 11.7 px
+PLANCHER-TOUS-PETIT [fiche-joueur-b-0] : PlayerPositionsCard/@Label@99190 « FAMILIARITÉ » 11.7 px
+PLANCHER-TOUS-PETIT [fiche-joueur-b-0] : PlayerPositionsCard/@Label@99192 « ▶ » 11.7 px
+PLANCHER-TOUS-PETIT [fiche-joueur-b-0] : PlayerRoleSienTexte « SON RÔLE » 11.7 px
+PLANCHER-TOUS-PETIT [fiche-joueur-b-0] : PlayerRoleFamiliarite_ailier-perforateurMot « Naturel » 11.7 px
+PLANCHER-TOUS-PETIT [fiche-joueur-b-0] : PlayerRoleFamiliarite_ailier-finisseurMot « Naturel » 11.7 px
+PLANCHER-TOUS-PETIT [fiche-joueur-c-0] : PlayerPositionsCard/@Label@100926 « RÔLE » 11.7 px
+PLANCHER-TOUS-PETIT [fiche-joueur-c-0] : PlayerPositionsCard/@Label@100927 « POSTE » 11.7 px
+PLANCHER-TOUS-PETIT [fiche-joueur-c-0] : PlayerPositionsCard/@Label@100928 « NOTE » 11.7 px
+PLANCHER-TOUS-PETIT [fiche-joueur-c-0] : PlayerPositionsCard/@Label@100929 « FAMILIARITÉ » 11.7 px
+PLANCHER-TOUS-PETIT [fiche-joueur-c-0] : PlayerRoleFamiliarite_ailier-chasseurMot « Confirmé » 11.7 px
+PLANCHER-TOUS-PETIT [fiche-joueur-c-0] : PlayerPositionsCard/@Label@100941 « ▶ » 11.7 px
+PLANCHER-TOUS-PETIT [fiche-joueur-c-0] : PlayerRoleSienTexte « SON RÔLE » 11.7 px
+PLANCHER-TOUS-PETIT [fiche-joueur-c-0] : PlayerRoleFamiliarite_arriere-relanceurMot « Naturel » 11.7 px
+PLANCHER-TOUS-DEFAUT [plus-recherche] : sur un filet « DANGERFIELD » ⟦sur un filet | OfficeXv/Label[94] | OfficeXvTerrain/ColorRect[5]⟧
+PLANCHER-TOUS-DEFAUT [plus-recherche] : sur un filet « MCCULLOCH » ⟦sur un filet | OfficeXv/Label[103] | OfficeXvTerrain/ColorRect[6]⟧
+PLANCHER-TOUS-DEFAUT [plus-recherche] : sur un filet « BICKERSTAFF » ⟦sur un filet | OfficeXv/Label[112] | OfficeXvTerrain/ColorRect[6]⟧
+PLANCHER-TOUS-DEFAUT [plus-recherche] : sur un filet « NORTH » ⟦sur un filet | OfficeXv/Label[121] | OfficeXvTerrain/ColorRect[6]⟧
+PLANCHER-TOUS-DEFAUT [plus-recherche-resultats] : sur un filet « DANGERFIELD » ⟦sur un filet | OfficeXv/Label[94] | OfficeXvTerrain/ColorRect[5]⟧
+PLANCHER-TOUS-DEFAUT [plus-recherche-resultats] : sur un filet « MCCULLOCH » ⟦sur un filet | OfficeXv/Label[103] | OfficeXvTerrain/ColorRect[6]⟧
+PLANCHER-TOUS-DEFAUT [plus-recherche-resultats] : sur un filet « BICKERSTAFF » ⟦sur un filet | OfficeXv/Label[112] | OfficeXvTerrain/ColorRect[6]⟧
+PLANCHER-TOUS-DEFAUT [plus-recherche-resultats] : sur un filet « NORTH » ⟦sur un filet | OfficeXv/Label[121] | OfficeXvTerrain/ColorRect[6]⟧
+PLANCHER-TOUS-DEFAUT [plus-preferences] : sur un filet « DANGERFIELD » ⟦sur un filet | OfficeXv/Label[94] | OfficeXvTerrain/ColorRect[5]⟧
+PLANCHER-TOUS-DEFAUT [plus-preferences] : sur un filet « BICKERSTAFF » ⟦sur un filet | OfficeXv/Label[112] | OfficeXvTerrain/ColorRect[6]⟧
+PLANCHER-TOUS-DEFAUT [plus-preferences] : sur un filet « NORTH » ⟦sur un filet | OfficeXv/Label[121] | OfficeXvTerrain/ColorRect[6]⟧
+PLANCHER-TOUS-PETIT [plus-courrier-0] : InboxRowTagLabel « Invitation » 11.7 px
+PLANCHER-TOUS-PETIT [plus-courrier-0] : InboxRowTagLabel « Conseil » 11.7 px
+PLANCHER-TOUS-PETIT [plus-courrier-0] : InboxRowTagLabel « Formation » 11.7 px
+PLANCHER-TOUS-PETIT [plus-courrier-0] : InboxRowTagLabel « Staff » 11.7 px
+PLANCHER-TOUS-PETIT [plus-courrier-0] : InboxFamilyPill/@Label@120129 « INVITATION » 11.7 px
+PLANCHER-TOUS-PETIT [plus-courrier-1] : InboxRowTagLabel « Invitation » 11.7 px
+PLANCHER-TOUS-PETIT [plus-courrier-1] : InboxRowTagLabel « Conseil » 11.7 px
+PLANCHER-TOUS-PETIT [plus-courrier-1] : InboxRowTagLabel « Formation » 11.7 px
+PLANCHER-TOUS-PETIT [plus-courrier-1] : InboxRowTagLabel « Staff » 11.7 px
+PLANCHER-TOUS-PETIT [plus-courrier-1] : InboxFamilyPill/@Label@120915 « CONSEIL » 11.7 px
+PLANCHER-TOUS-PETIT [plus-courrier-2] : InboxRowTagLabel « Invitation » 11.7 px
+PLANCHER-TOUS-PETIT [plus-courrier-2] : InboxRowTagLabel « Conseil » 11.7 px
+PLANCHER-TOUS-PETIT [plus-courrier-2] : InboxRowTagLabel « Formation » 11.7 px
+PLANCHER-TOUS-PETIT [plus-courrier-2] : InboxRowTagLabel « Staff » 11.7 px
+PLANCHER-TOUS-PETIT [plus-courrier-2] : InboxFamilyPill/@Label@121703 « FORMATION » 11.7 px
+PLANCHER-TOUS-PETIT [plus-courrier-3] : InboxRowTagLabel « Invitation » 11.7 px
+PLANCHER-TOUS-PETIT [plus-courrier-3] : InboxRowTagLabel « Conseil » 11.7 px
+PLANCHER-TOUS-PETIT [plus-courrier-3] : InboxRowTagLabel « Formation » 11.7 px
+PLANCHER-TOUS-PETIT [plus-courrier-3] : InboxRowTagLabel « Staff » 11.7 px
+PLANCHER-TOUS-PETIT [plus-courrier-3] : InboxFamilyPill/@Label@122491 « STAFF » 11.7 px
+PLANCHER-TOUS-PETIT [plus-comparateur] : ImmersiveComparateur/@Label@124034 « Échap » 11.7 px
+PLANCHER-TOUS-PETIT [plus-comparateur] : ComparateurMemePoste/@Label@124074 « AU MÊME POSTE » 11.7 px
+PLANCHER-TOUS-PETIT [plus-comparateur] : ComparateurMemePoste/@Label@124078 « NORTH » 11.7 px
+PLANCHER-TOUS-PETIT [plus-prolongation] : NegoDonnant/@Label@125734 « Échap » 11.7 px
+PLANCHER-TOUS-PETIT [plus-prolongation] : NegoDonnantBandeau/@Label@125745 « HUMEUR » 11.7 px
+PLANCHER-TOUS-PETIT [plus-prolongation] : NegoDonnantBandeau/@Label@125748 « TOUR » 11.7 px
+PLANCHER-TOUS-PETIT [plus-prolongation] : NegoDonnantBalance/@Label@125770 « IL REÇOIT » 11.7 px
+PLANCHER-TOUS-PETIT [plus-prolongation] : NegoDonnantBalance/@Label@125771 « LE CLUB REÇOIT » 11.7 px
+PLANCHER-TOUS-PETIT [plus-prolongation] : NegoDonnantBalance/@Label@125780 « ESTIMATION DE L’ADJOINT · GRAHAM P » 11.7 px
+PLANCHER-TOUS-PETIT [plus-prolongation] : NegoDonnantEchange/@Label@125783 « TU DONNES » 11.7 px
+PLANCHER-TOUS-PETIT [plus-prolongation] : NegoDonnantEchange/@Label@125784 « TU DEMANDES » 11.7 px
+PLANCHER-TOUS-PETIT [plus-discussion-joueur] : Legende « CONDITION » 11.7 px
+PLANCHER-TOUS-PETIT [plus-discussion-joueur] : Legende « MINUTES » 11.7 px
+PLANCHER-TOUS-PETIT [plus-discussion-joueur] : DiscussionTempsJeuExigence/@HBoxContainer@126616/@Label@126618 « 50′ de moyenne » 11.7 px
+PLANCHER-TOUS-PETIT [plus-prepa-reprise] : AmicalColonne_0/@Label@129779 « PROPOSITIONS · 4 » 11.7 px
+PLANCHER-TOUS-PETIT [plus-prepa-reprise] : AmicalColonne_1/@Label@129876 « PROPOSITIONS · 4 » 11.7 px
+PLANCHER-TOUS-PETIT [plus-prepa-reprise] : AmicalColonne_2/@Label@129973 « PROPOSITIONS · 4 » 11.7 px
+PLANCHER-TOUS-PETIT [plus-prepa-reprise] : AmicalColonne_3/@Label@130070 « PROPOSITIONS · 4 » 11.7 px
+PLANCHER-TOUS-PETIT [plus-prepa-reperes] : PreparationBriefingTitle_international « 1 ABSENT » 11.7 px
+PLANCHER-TOUS-PETIT [plus-prepa-reperes] : PreparationBriefingTitle_tactics « CONSIGNES OK » 11.7 px
+PLANCHER-TOUS-PETIT [plus-prepa-conseils] : PreparationAdvice/@Label@131658 « NOUS » 11.7 px
+PLANCHER-TOUS-PETIT [plus-prepa-conseils] : PreparationAdvice/@Label@131660 « EUX » 11.7 px
+PLANCHER-TOUS-PETIT [plus-prepa-conseils] : PreparationObservations/@Label@131673 « JOUEURS PRESSENTIS » 11.7 px
+PLANCHER-TOUS-PETIT [plus-compo-roles] : ImmersiveTactics/@Label@133052 « Échap » 11.7 px
+PLANCHER-TOUS-PETIT [plus-compo-roles] : TacticsRolesJudge « Avis de A. Afamasaga (Entraîneur d » 11.7 px
+PLANCHER-TOUS-PETIT [plus-compo-rotation] : ImmersiveTactics/@Label@133757 « Échap » 11.7 px
+PLANCHER-TOUS-PETIT [plus-marche-entre-clubs] : CarnetMarket/@Label@134472 « Échap » 11.7 px
+PLANCHER-TOUS-PETIT [plus-marche-entre-clubs] : InterclubClub_lnr_1521 « Valence Romans Drôme XV » 11.7 px
+PLANCHER-TOUS-PETIT [plus-marche-entre-clubs] : InterclubClub_world_cheetahs_player_2148 « Bloemfontein Orange XV » 11.7 px
+PLANCHER-TOUS-PETIT [plus-marche-entre-clubs] : InterclubClub_lnr_10260 « Colomiers Aussonnelle XV » 11.7 px
+PLANCHER-TOUS-PETIT [plus-marche-entre-clubs] : InterclubClub_world_cheetahs_player_3256 « Bloemfontein Orange XV » 11.7 px
+PLANCHER-TOUS-PETIT [plus-marche-entre-clubs] : InterclubClub_lnr_11648 « Oyonnax Haut-Bugey XV » 11.7 px
+PLANCHER-TOUS-PETIT [plus-marche-entre-clubs] : InterclubClub_lnr_11806 « Oyonnax Haut-Bugey XV » 11.7 px
+PLANCHER-TOUS-PETIT [plus-marche-entre-clubs] : InterclubClub_world_nat_5081372953232f360f93 « Mont-de-Marsan Landes XV » 11.7 px
+PLANCHER-TOUS-PETIT [plus-dernier-jour] : CarnetMarket/@Label@136486 « Échap » 11.7 px
+PLANCHER-TOUS-PETIT [plus-recherche-ciblee] : RechercheCibleeFenetrePanneau/@Label@139788 « POSTE À RENFORCER » 11.7 px
+PLANCHER-TOUS-PETIT [plus-recherche-ciblee] : RechercheCibleeFenetrePanneau/@Label@139789 « LETTRE = NOTRE MEILLEUR » 11.7 px
+PLANCHER-TOUS-PETIT [plus-recherche-ciblee] : RechercheCibleeFenetrePanneau/@Label@139790 « NOTE AU POSTE · AU MOINS » 11.7 px
+PLANCHER-TOUS-PETIT [plus-recherche-ciblee] : RechercheCibleeFenetrePanneau/@Label@139809 « POTENTIEL · AU MOINS » 11.7 px
+PLANCHER-TOUS-PETIT [plus-recherche-ciblee] : RechercheCibleeFenetrePanneau/@Label@139828 « ÂGE » 11.7 px
+PLANCHER-TOUS-PETIT [plus-recherche-ciblee] : RechercheCritere_ageChoisir_1 « 18-23 » 11.7 px
+PLANCHER-TOUS-PETIT [plus-recherche-ciblee] : RechercheCritere_ageChoisir_2 « 21-26 » 11.7 px
+PLANCHER-TOUS-PETIT [plus-recherche-ciblee] : RechercheCritere_ageChoisir_3 « 24-29 » 11.7 px
+PLANCHER-TOUS-PETIT [plus-staff-engagements] : ImmersiveClub/@Label@141928 « Échap » 11.7 px
+PLANCHER-TOUS-PETIT [plus-formation-revue] : ImmersiveAcademy/@Label@143606 « Échap » 11.7 px
+PLANCHER-TOUS-DEFAUT [plus-effectif-equilibre] : « /2 » collé à la pastille TotalTuile_Masse ⟦texte collé à une pastille | EquilibreCompte#/Label[1] | TotalTuile_Masse⟧
+PLANCHER-TOUS-PETIT [plus-comparateur-axe] : ImmersiveComparateur/@Label@150707 « Échap » 11.7 px
+PLANCHER-TOUS-PETIT [plus-comparateur-axe] : ComparateurMemePoste/@Label@150747 « AU MÊME POSTE » 11.7 px
+PLANCHER-TOUS-PETIT [plus-comparateur-axe] : ComparateurMemePoste/@Label@150751 « NORTH » 11.7 px
+PLANCHER-TOUS-PETIT [plus-fiche-piste] : PlayerPositionsCard/@Label@151769 « RÔLE » 11.7 px
+PLANCHER-TOUS-PETIT [plus-fiche-piste] : PlayerPositionsCard/@Label@151770 « POSTE » 11.7 px
+PLANCHER-TOUS-PETIT [plus-fiche-piste] : PlayerPositionsCard/@Label@151771 « NOTE » 11.7 px
+PLANCHER-TOUS-PETIT [plus-fiche-piste] : PlayerPositionsCard/@Label@151772 « FAMILIARITÉ » 11.7 px
+PLANCHER-TOUS-PETIT [plus-fiche-piste] : PlayerPositionsCard/@Label@151774 « ▶ » 11.7 px
+PLANCHER-TOUS-PETIT [plus-fiche-piste] : PlayerRoleSienTexte « SON RÔLE » 11.7 px
+PLANCHER-TOUS-PETIT [plus-fiche-piste] : PlayerRoleFamiliarite_pilier-conquerantMot « Naturel » 11.7 px
+PLANCHER-TOUS-PETIT [plus-fiche-piste] : PlayerRoleFamiliarite_pilier-mobileMot « Naturel » 11.7 px
+PLANCHER-TOUS-PETIT [plus-calendrier-legende] : CalendarScroll/@Label@154118 « J. » 11.7 px
+PLANCHER-TOUS-PETIT [plus-calendrier-legende] : CalendarScroll/@Label@154119 « DATE » 11.7 px
+PLANCHER-TOUS-PETIT [plus-calendrier-legende] : CalendarScroll/@Label@154120 « LIEU » 11.7 px
+PLANCHER-TOUS-PETIT [plus-calendrier-legende] : CalendarScroll/@Label@154121 « ADVERSAIRE » 11.7 px
+PLANCHER-TOUS-PETIT [plus-calendrier-legende] : CalendarScroll/@Label@154122 « RANG » 11.7 px
+PLANCHER-TOUS-PETIT [plus-calendrier-legende] : CalendarScroll/@Label@154123 « FORME » 11.7 px
+PLANCHER-TOUS-PETIT [plus-calendrier-legende] : CalendarScroll/@Label@154124 « COMPÉTITION » 11.7 px
+PLANCHER-TOUS-PETIT [plus-calendrier-legende] : CalendarScroll/@Label@154125 « STADE » 11.7 px
+PLANCHER-TOUS-PETIT [plus-calendrier-rencontre] : CompetitionCalendarPreview/@Label@155983 « J. » 11.7 px
+PLANCHER-TOUS-PETIT [plus-calendrier-rencontre] : CompetitionCalendarPreview/@Label@155984 « DATE » 11.7 px
+PLANCHER-TOUS-PETIT [plus-calendrier-rencontre] : CompetitionCalendarPreview/@Label@155985 « ADVERSAIRE » 11.7 px
+PLANCHER-TOUS-PETIT [plus-calendrier-rencontre] : CompetitionCalendarPreview/@Label@155986 « LIEU » 11.7 px
+PLANCHER-TOUS-PETIT [plus-calendrier-rencontre] : CompetitionCalendarPreview/@Label@155987 « RANG » 11.7 px
+PLANCHER-TOUS-PETIT [plus-entrainement-groupes] : TrainingName_world_champ_7c8b8a958fb0522bb063/@Label@157948 « Numéro 8 » 11.7 px
+PLANCHER-TOUS-PETIT [plus-entrainement-groupes] : TrainingAuto_world_champ_7c8b8a958fb0522bb063 « AUTO » 11.7 px
+PLANCHER-TOUS-PETIT [plus-entrainement-groupes] : TrainingName_world_champ_c6871ef632cfc151e5c9/@Label@157956 « Arrière » 11.7 px
+PLANCHER-TOUS-PETIT [plus-entrainement-groupes] : TrainingAuto_world_champ_c6871ef632cfc151e5c9 « AUTO » 11.7 px
+PLANCHER-TOUS-PETIT [plus-entrainement-groupes] : TrainingName_world_champ_970c4ea303adc532baab/@Label@157964 « Ailier » 11.7 px
+PLANCHER-TOUS-PETIT [plus-entrainement-groupes] : TrainingAuto_world_champ_970c4ea303adc532baab « AUTO » 11.7 px
+PLANCHER-TOUS-PETIT [plus-entrainement-groupes] : TrainingName_world_champ_0a3aaed6a8197f2426b7/@Label@157972 « Deuxième ligne » 11.7 px
+PLANCHER-TOUS-PETIT [plus-entrainement-groupes] : TrainingAuto_world_champ_0a3aaed6a8197f2426b7 « AUTO » 11.7 px
+PLANCHER-TOUS-PETIT [plus-revue-article] : RevueJauge_medias/@Label@159014 « MÉDIAS » 11.7 px
+PLANCHER-TOUS-PETIT [plus-revue-article] : RevueJauge_supporters/@Label@159019 « SUPPORTERS » 11.7 px
+PLANCHER-TOUS-PETIT [plus-revue-article] : RevueJauge_pression/@Label@159024 « PRESSION » 11.7 px
+PLANCHER-TOUS-PETIT [plus-revue-article] : RevueJauge_direction/@Label@159029 « DIRECTION » 11.7 px
+PLANCHER-TOUS-PETIT [plus-revue-article] : RevuePapier/@Label@159038 « RADIO » 11.7 px
+PLANCHER-TOUS-PETIT [plus-revue-article] : RevuePapier/@Label@159040 « QUOTIDIEN » 11.7 px
+PLANCHER-TOUS-PETIT [plus-revue-article] : UneRubrique « À LA UNE · AFFICHE » 11.7 px
+PLANCHER-TOUS-PETIT [plus-revue-article] : RevuePapier/@Label@159044 « lun. 13 juil. » 11.7 px
+PLANCHER-TOUS-PETIT [plus-revue-journaliste] : RevueJauge_medias/@Label@159871 « MÉDIAS » 11.7 px
+PLANCHER-TOUS-PETIT [plus-revue-journaliste] : RevueJauge_supporters/@Label@159876 « SUPPORTERS » 11.7 px
+PLANCHER-TOUS-PETIT [plus-revue-journaliste] : RevueJauge_pression/@Label@159881 « PRESSION » 11.7 px
+PLANCHER-TOUS-PETIT [plus-revue-journaliste] : RevueJauge_direction/@Label@159886 « DIRECTION » 11.7 px
+PLANCHER-TOUS-PETIT [plus-revue-journaliste] : RevuePapier/@Label@159895 « RADIO » 11.7 px
+PLANCHER-TOUS-PETIT [plus-revue-journaliste] : RevuePapier/@Label@159897 « QUOTIDIEN » 11.7 px
+PLANCHER-TOUS-PETIT [plus-revue-journaliste] : UneRubrique « À LA UNE · AFFICHE » 11.7 px
+PLANCHER-TOUS-PETIT [plus-revue-journaliste] : RevuePapier/@Label@159901 « lun. 13 juil. » 11.7 px
+PLANCHER-TOUS-PETIT [plus-selection-fiche] : NationFrise/@PanelContainer@162137/@Label@162135 « D » 11.7 px
+PLANCHER-TOUS-PETIT [plus-selection-fiche] : NationFrise/@PanelContainer@162140/@Label@162138 « V » 11.7 px
+PLANCHER-TOUS-PETIT [plus-affaires-en-cours] : CarnetMarket/@Label@162923 « Échap » 11.7 px
+PLANCHER-TOUS : 151 vues à 1920 × 1200, 1703 textes sous 12 px réels, 25 défauts de mise en page nouveaux
+PLANCHER-TOUS : 609 contrôles ; 98 échec(s)
+302 capture(s) dans /home/runner/work/_temp/resultats/captures/ecrans

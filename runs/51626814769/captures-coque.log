@@ -1,0 +1,232 @@
+TAP version 13
+# Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+# OpenGL API 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 20.1.2, 256 bits)
+# COQUE_RELEVE vrais 1920x1080 Bureau | ImmersiveSearch=825.8,7.8,298.6,32.1 | ImmersiveCalendarDate=1144.5,7.8,296.1,32.1 | BarreJour=1144.5,6.5,223.9,16.9 « LUN. 13 JUIL. 2026 » | BarreProchain=1129.6,23.4,180.6,17.9 « Meadowbridge Rovers ·  » | BarreDelai=1310.2,23.4,59.7,17.9 « Dans 68 j » | ImmersiveClubHeader=0.0,0.0,230.6,113.5 | ImmersiveClubName=71.7,29.9,143.3,23.9 « ALDER FEN XV » | ImmersiveClubContext=71.7,55.2,143.3,38.8 « Division d’accession anglaise » | ImmersiveClubStripe=20.2,100.8,194.8,3.0 | ImmersiveSidebarSections=0.0,126.1,230.6,501.6 | LecteurMusique=9.0,811.1,213.0,75.6 | LecteurVolume=124.4,849.9,87.6,27.9 | ImmersiveSidebarDock=0.0,891.7,230.9,188.1
+# COQUE_RELEVE vrais 1920x1080 Effectif | ImmersiveSearch=825.8,7.8,298.6,32.1 | ImmersiveCalendarDate=1144.5,7.8,296.1,32.1 | BarreJour=1144.5,6.5,223.9,16.9 « LUN. 13 JUIL. 2026 » | BarreProchain=1129.6,23.4,180.6,17.9 « Meadowbridge Rovers ·  » | BarreDelai=1310.2,23.4,59.7,17.9 « Dans 68 j » | ImmersiveClubHeader=0.0,0.0,230.6,113.5 | ImmersiveClubName=71.7,29.9,143.3,23.9 « ALDER FEN XV » | ImmersiveClubContext=71.7,55.2,143.3,38.8 « Division d’accession anglaise » | ImmersiveClubStripe=20.2,100.8,194.8,3.0 | ImmersiveSidebarSections=0.0,126.1,230.6,501.6 | LecteurMusique=9.0,811.1,213.0,75.6 | LecteurVolume=124.4,849.9,87.6,27.9 | ImmersiveSidebarDock=0.0,891.7,230.9,188.1
+# COQUE_RELEVE vrais 1920x1080 Composition | ImmersiveSearch=825.8,7.8,298.6,32.1 | ImmersiveCalendarDate=1144.5,7.8,296.1,32.1 | BarreJour=1144.5,6.5,223.9,16.9 « LUN. 13 JUIL. 2026 » | BarreProchain=1129.6,23.4,180.6,17.9 « Meadowbridge Rovers ·  » | BarreDelai=1310.2,23.4,59.7,17.9 « Dans 68 j » | ImmersiveClubHeader=0.0,0.0,230.6,113.5 | ImmersiveClubName=71.7,29.9,143.3,23.9 « ALDER FEN XV » | ImmersiveClubContext=71.7,55.2,143.3,38.8 « Division d’accession anglaise » | ImmersiveClubStripe=20.2,100.8,194.8,3.0 | ImmersiveSidebarSections=0.0,126.1,230.6,501.6 | LecteurMusique=9.0,811.1,213.0,75.6 | LecteurVolume=124.4,849.9,87.6,27.9 | ImmersiveSidebarDock=0.0,891.7,230.9,188.1
+# COQUE_RELEVE vrais 1920x1080 Classements | ImmersiveSearch=830.0,7.8,294.3,32.1 | ImmersiveCalendarDate=1144.5,7.8,296.1,32.1 | BarreJour=1144.5,6.5,223.9,16.9 « LUN. 13 JUIL. 2026 » | BarreProchain=1129.6,23.4,180.6,17.9 « Meadowbridge Rovers ·  » | BarreDelai=1310.2,23.4,59.7,17.9 « Dans 68 j » | ImmersiveClubHeader=0.0,0.0,230.6,113.5 | ImmersiveClubName=71.7,29.9,143.3,23.9 « ALDER FEN XV » | ImmersiveClubContext=71.7,55.2,143.3,38.8 « Division d’accession anglaise » | ImmersiveClubStripe=20.2,100.8,194.8,3.0 | ImmersiveSidebarSections=0.0,126.1,230.6,501.6 | LecteurMusique=9.0,811.1,213.0,75.6 | LecteurVolume=124.4,849.9,87.6,27.9 | ImmersiveSidebarDock=0.0,891.7,230.9,188.1
+# COQUE_RELEVE vrais 1920x1080 Sélections | ImmersiveSearch=703.1,7.8,261.5,32.1 | ImmersiveCalendarDate=1144.5,7.8,296.1,32.1 | BarreJour=1144.5,6.5,223.9,16.9 « LUN. 13 JUIL. 2026 » | BarreProchain=1129.6,23.4,180.6,17.9 « Meadowbridge Rovers ·  » | BarreDelai=1310.2,23.4,59.7,17.9 « Dans 68 j » | ImmersiveClubHeader=0.0,0.0,230.6,113.5 | ImmersiveClubName=71.7,29.9,143.3,23.9 « ALDER FEN XV » | ImmersiveClubContext=71.7,55.2,143.3,38.8 « Division d’accession anglaise » | ImmersiveClubStripe=20.2,100.8,194.8,3.0 | ImmersiveSidebarSections=0.0,126.1,230.6,501.6 | LecteurMusique=9.0,811.1,213.0,75.6 | LecteurVolume=124.4,849.9,87.6,27.9 | ImmersiveSidebarDock=0.0,891.7,230.9,188.1
+# COQUE_RELEVE vrais 2560x1440 Bureau | ImmersiveSearch=1143.0,10.5,400.0,43.0 | ImmersiveCalendarDate=1570.0,10.5,362.0,43.0 | BarreJour=1570.0,11.0,266.0,23.0 « LUN. 13 JUIL. 2026 » | BarreProchain=1550.0,34.0,223.0,19.0 « Meadowbridge Rovers ·  » | BarreDelai=1773.0,34.0,65.0,19.0 « Dans 68 j » | ImmersiveClubHeader=0.0,0.0,309.0,152.0 | ImmersiveClubName=96.0,40.0,192.0,33.0 « ALDER FEN XV » | ImmersiveClubContext=96.0,75.0,192.0,45.0 « Division d’accession anglaise » | ImmersiveClubStripe=27.0,135.0,261.0,4.0 | ImmersiveSidebarSections=0.0,169.0,309.0,672.0 | LecteurMusique=12.0,1080.3,285.0,101.7 | LecteurVolume=165.3,1137.0,118.0,28.0 | ImmersiveSidebarDock=0.0,1188.0,309.0,252.0
+# COQUE_RELEVE vrais 2560x1440 Effectif | ImmersiveSearch=1143.0,10.5,400.0,43.0 | ImmersiveCalendarDate=1570.0,10.5,362.0,43.0 | BarreJour=1570.0,11.0,266.0,23.0 « LUN. 13 JUIL. 2026 » | BarreProchain=1550.0,34.0,223.0,19.0 « Meadowbridge Rovers ·  » | BarreDelai=1773.0,34.0,65.0,19.0 « Dans 68 j » | ImmersiveClubHeader=0.0,0.0,309.0,152.0 | ImmersiveClubName=96.0,40.0,192.0,33.0 « ALDER FEN XV » | ImmersiveClubContext=96.0,75.0,192.0,45.0 « Division d’accession anglaise » | ImmersiveClubStripe=27.0,135.0,261.0,4.0 | ImmersiveSidebarSections=0.0,169.0,309.0,672.0 | LecteurMusique=12.0,1080.3,285.0,101.7 | LecteurVolume=165.3,1137.0,118.0,28.0 | ImmersiveSidebarDock=0.0,1188.0,309.0,252.0
+# COQUE_RELEVE vrais 2560x1440 Composition | ImmersiveSearch=1143.0,10.5,400.0,43.0 | ImmersiveCalendarDate=1570.0,10.5,362.0,43.0 | BarreJour=1570.0,11.0,266.0,23.0 « LUN. 13 JUIL. 2026 » | BarreProchain=1550.0,34.0,223.0,19.0 « Meadowbridge Rovers ·  » | BarreDelai=1773.0,34.0,65.0,19.0 « Dans 68 j » | ImmersiveClubHeader=0.0,0.0,309.0,152.0 | ImmersiveClubName=96.0,40.0,192.0,33.0 « ALDER FEN XV » | ImmersiveClubContext=96.0,75.0,192.0,45.0 « Division d’accession anglaise » | ImmersiveClubStripe=27.0,135.0,261.0,4.0 | ImmersiveSidebarSections=0.0,169.0,309.0,672.0 | LecteurMusique=12.0,1080.3,285.0,101.7 | LecteurVolume=165.3,1137.0,118.0,28.0 | ImmersiveSidebarDock=0.0,1188.0,309.0,252.0
+# COQUE_RELEVE vrais 2560x1440 Classements | ImmersiveSearch=1143.0,10.5,400.0,43.0 | ImmersiveCalendarDate=1570.0,10.5,362.0,43.0 | BarreJour=1570.0,11.0,266.0,23.0 « LUN. 13 JUIL. 2026 » | BarreProchain=1550.0,34.0,223.0,19.0 « Meadowbridge Rovers ·  » | BarreDelai=1773.0,34.0,65.0,19.0 « Dans 68 j » | ImmersiveClubHeader=0.0,0.0,309.0,152.0 | ImmersiveClubName=96.0,40.0,192.0,33.0 « ALDER FEN XV » | ImmersiveClubContext=96.0,75.0,192.0,45.0 « Division d’accession anglaise » | ImmersiveClubStripe=27.0,135.0,261.0,4.0 | ImmersiveSidebarSections=0.0,169.0,309.0,672.0 | LecteurMusique=12.0,1080.3,285.0,101.7 | LecteurVolume=165.3,1137.0,118.0,28.0 | ImmersiveSidebarDock=0.0,1188.0,309.0,252.0
+# COQUE_RELEVE vrais 2560x1440 Sélections | ImmersiveSearch=933.0,10.5,328.0,43.0 | ImmersiveCalendarDate=1570.0,10.5,362.0,43.0 | BarreJour=1570.0,11.0,266.0,23.0 « LUN. 13 JUIL. 2026 » | BarreProchain=1550.0,34.0,223.0,19.0 « Meadowbridge Rovers ·  » | BarreDelai=1773.0,34.0,65.0,19.0 « Dans 68 j » | ImmersiveClubHeader=0.0,0.0,309.0,152.0 | ImmersiveClubName=96.0,40.0,192.0,33.0 « ALDER FEN XV » | ImmersiveClubContext=96.0,75.0,192.0,45.0 « Division d’accession anglaise » | ImmersiveClubStripe=27.0,135.0,261.0,4.0 | ImmersiveSidebarSections=0.0,169.0,309.0,672.0 | LecteurMusique=12.0,1080.3,285.0,101.7 | LecteurVolume=165.3,1137.0,118.0,28.0 | ImmersiveSidebarDock=0.0,1188.0,309.0,252.0
+# COQUE_RELEVE longs 1920x1080 Bureau | ImmersiveSearch=873.3,7.8,251.0,32.1 | ImmersiveCalendarDate=1144.5,7.8,296.1,32.1 | BarreJour=1144.5,6.5,223.9,16.9 « LUN. 13 JUIL. 2026 » | BarreProchain=1129.6,23.4,180.6,17.9 « Meadowbridge-sur-Tamise ·  » | BarreDelai=1310.2,23.4,59.7,17.9 « Dans 68 j » | ImmersiveClubHeader=0.0,0.0,230.6,139.8 | ImmersiveClubName=71.7,22.4,143.3,42.8 « OLYMPIQUE MONTFERRANDAIS MÉTROPOLE RUGBY » | ImmersiveClubContext=71.7,63.7,143.3,59.7 « Division d’accession du grand sud-ouest atlantique · 12e » | ImmersiveClubStripe=20.2,127.1,194.8,3.0 | ImmersiveSidebarSections=0.0,152.5,230.6,501.6 | LecteurMusique=9.0,811.1,213.0,75.6 | LecteurVolume=124.4,849.9,87.6,27.9 | ImmersiveSidebarDock=0.0,891.7,230.9,188.1
+# COQUE_RELEVE longs 1920x1080 Effectif | ImmersiveSearch=905.7,7.8,218.7,32.1 | ImmersiveCalendarDate=1144.5,7.8,296.1,32.1 | BarreJour=1144.5,6.5,223.9,16.9 « LUN. 13 JUIL. 2026 » | BarreProchain=1129.6,23.4,180.6,17.9 « Meadowbridge-sur-Tamise ·  » | BarreDelai=1310.2,23.4,59.7,17.9 « Dans 68 j » | ImmersiveClubHeader=0.0,0.0,230.6,139.8 | ImmersiveClubName=71.7,22.4,143.3,42.8 « OLYMPIQUE MONTFERRANDAIS MÉTROPOLE RUGBY » | ImmersiveClubContext=71.7,63.7,143.3,59.7 « Division d’accession du grand sud-ouest atlantique · 12e » | ImmersiveClubStripe=20.2,127.1,194.8,3.0 | ImmersiveSidebarSections=0.0,152.5,230.6,501.6 | LecteurMusique=9.0,811.1,213.0,75.6 | LecteurVolume=124.4,849.9,87.6,27.9 | ImmersiveSidebarDock=0.0,891.7,230.9,188.1
+# COQUE_RELEVE longs 1920x1080 Composition | ImmersiveSearch=905.7,7.8,218.7,32.1 | ImmersiveCalendarDate=1144.5,7.8,296.1,32.1 | BarreJour=1144.5,6.5,223.9,16.9 « LUN. 13 JUIL. 2026 » | BarreProchain=1129.6,23.4,180.6,17.9 « Meadowbridge-sur-Tamise ·  » | BarreDelai=1310.2,23.4,59.7,17.9 « Dans 68 j » | ImmersiveClubHeader=0.0,0.0,230.6,139.8 | ImmersiveClubName=71.7,22.4,143.3,42.8 « OLYMPIQUE MONTFERRANDAIS MÉTROPOLE RUGBY » | ImmersiveClubContext=71.7,63.7,143.3,59.7 « Division d’accession du grand sud-ouest atlantique · 12e » | ImmersiveClubStripe=20.2,127.1,194.8,3.0 | ImmersiveSidebarSections=0.0,152.5,230.6,501.6 | LecteurMusique=9.0,811.1,213.0,75.6 | LecteurVolume=124.4,849.9,87.6,27.9 | ImmersiveSidebarDock=0.0,891.7,230.9,188.1
+# COQUE_RELEVE longs 1920x1080 Classements | ImmersiveSearch=905.7,7.8,218.7,32.1 | ImmersiveCalendarDate=1144.5,7.8,296.1,32.1 | BarreJour=1144.5,6.5,223.9,16.9 « LUN. 13 JUIL. 2026 » | BarreProchain=1129.6,23.4,180.6,17.9 « Meadowbridge-sur-Tamise ·  » | BarreDelai=1310.2,23.4,59.7,17.9 « Dans 68 j » | ImmersiveClubHeader=0.0,0.0,230.6,139.8 | ImmersiveClubName=71.7,22.4,143.3,42.8 « OLYMPIQUE MONTFERRANDAIS MÉTROPOLE RUGBY » | ImmersiveClubContext=71.7,63.7,143.3,59.7 « Division d’accession du grand sud-ouest atlantique · 12e » | ImmersiveClubStripe=20.2,127.1,194.8,3.0 | ImmersiveSidebarSections=0.0,152.5,230.6,501.6 | LecteurMusique=9.0,811.1,213.0,75.6 | LecteurVolume=124.4,849.9,87.6,27.9 | ImmersiveSidebarDock=0.0,891.7,230.9,188.1
+# COQUE_RELEVE longs 1920x1080 Sélections | ImmersiveSearch=893.2,7.8,231.1,32.1 | ImmersiveCalendarDate=1144.5,7.8,296.1,32.1 | BarreJour=1144.5,6.5,223.9,16.9 « LUN. 13 JUIL. 2026 » | BarreProchain=1129.6,23.4,180.6,17.9 « Meadowbridge-sur-Tamise ·  » | BarreDelai=1310.2,23.4,59.7,17.9 « Dans 68 j » | ImmersiveClubHeader=0.0,0.0,230.6,139.8 | ImmersiveClubName=71.7,22.4,143.3,42.8 « OLYMPIQUE MONTFERRANDAIS MÉTROPOLE RUGBY » | ImmersiveClubContext=71.7,63.7,143.3,59.7 « Division d’accession du grand sud-ouest atlantique · 12e » | ImmersiveClubStripe=20.2,127.1,194.8,3.0 | ImmersiveSidebarSections=0.0,152.5,230.6,501.6 | LecteurMusique=9.0,811.1,213.0,75.6 | LecteurVolume=124.4,849.9,87.6,27.9 | ImmersiveSidebarDock=0.0,891.7,230.9,188.1
+# COQUE_RELEVE longs 2560x1440 Bureau | ImmersiveSearch=1155.0,10.5,354.0,43.0 | ImmersiveCalendarDate=1536.0,10.5,396.0,43.0 | BarreJour=1536.0,12.5,300.0,23.0 « LUN. 13 JUIL. 2026 » | BarreProchain=1516.0,35.5,266.0,16.0 « Meadowbridge-sur-Tamise United Rugby ·  » | BarreDelai=1782.0,35.5,56.0,16.0 « Dans 68 j » | ImmersiveClubHeader=0.0,0.0,309.0,156.0 | ImmersiveClubName=96.0,30.0,192.0,55.0 « OLYMPIQUE MONTFERRANDAIS MÉTROPOLE RUGBY » | ImmersiveClubContext=96.0,84.0,192.0,42.0 « Division d’accession du grand sud-ouest atlantique · 12e » | ImmersiveClubStripe=27.0,139.0,261.0,4.0 | ImmersiveSidebarSections=0.0,173.0,309.0,672.0 | LecteurMusique=12.0,1080.3,285.0,101.7 | LecteurVolume=165.3,1137.0,118.0,28.0 | ImmersiveSidebarDock=0.0,1188.0,309.0,252.0
+# COQUE_RELEVE longs 2560x1440 Effectif | ImmersiveSearch=1216.0,10.5,293.0,43.0 | ImmersiveCalendarDate=1536.0,10.5,396.0,43.0 | BarreJour=1536.0,12.5,300.0,23.0 « LUN. 13 JUIL. 2026 » | BarreProchain=1516.0,35.5,266.0,16.0 « Meadowbridge-sur-Tamise United Rugby ·  » | BarreDelai=1782.0,35.5,56.0,16.0 « Dans 68 j » | ImmersiveClubHeader=0.0,0.0,309.0,156.0 | ImmersiveClubName=96.0,30.0,192.0,55.0 « OLYMPIQUE MONTFERRANDAIS MÉTROPOLE RUGBY » | ImmersiveClubContext=96.0,84.0,192.0,42.0 « Division d’accession du grand sud-ouest atlantique · 12e » | ImmersiveClubStripe=27.0,139.0,261.0,4.0 | ImmersiveSidebarSections=0.0,173.0,309.0,672.0 | LecteurMusique=12.0,1080.3,285.0,101.7 | LecteurVolume=165.3,1137.0,118.0,28.0 | ImmersiveSidebarDock=0.0,1188.0,309.0,252.0
+# COQUE_RELEVE longs 2560x1440 Composition | ImmersiveSearch=1216.0,10.5,293.0,43.0 | ImmersiveCalendarDate=1536.0,10.5,396.0,43.0 | BarreJour=1536.0,12.5,300.0,23.0 « LUN. 13 JUIL. 2026 » | BarreProchain=1516.0,35.5,266.0,16.0 « Meadowbridge-sur-Tamise United Rugby ·  » | BarreDelai=1782.0,35.5,56.0,16.0 « Dans 68 j » | ImmersiveClubHeader=0.0,0.0,309.0,156.0 | ImmersiveClubName=96.0,30.0,192.0,55.0 « OLYMPIQUE MONTFERRANDAIS MÉTROPOLE RUGBY » | ImmersiveClubContext=96.0,84.0,192.0,42.0 « Division d’accession du grand sud-ouest atlantique · 12e » | ImmersiveClubStripe=27.0,139.0,261.0,4.0 | ImmersiveSidebarSections=0.0,173.0,309.0,672.0 | LecteurMusique=12.0,1080.3,285.0,101.7 | LecteurVolume=165.3,1137.0,118.0,28.0 | ImmersiveSidebarDock=0.0,1188.0,309.0,252.0
+# COQUE_RELEVE longs 2560x1440 Classements | ImmersiveSearch=1216.0,10.5,293.0,43.0 | ImmersiveCalendarDate=1536.0,10.5,396.0,43.0 | BarreJour=1536.0,12.5,300.0,23.0 « LUN. 13 JUIL. 2026 » | BarreProchain=1516.0,35.5,266.0,16.0 « Meadowbridge-sur-Tamise United Rugby ·  » | BarreDelai=1782.0,35.5,56.0,16.0 « Dans 68 j » | ImmersiveClubHeader=0.0,0.0,309.0,156.0 | ImmersiveClubName=96.0,30.0,192.0,55.0 « OLYMPIQUE MONTFERRANDAIS MÉTROPOLE RUGBY » | ImmersiveClubContext=96.0,84.0,192.0,42.0 « Division d’accession du grand sud-ouest atlantique · 12e » | ImmersiveClubStripe=27.0,139.0,261.0,4.0 | ImmersiveSidebarSections=0.0,173.0,309.0,672.0 | LecteurMusique=12.0,1080.3,285.0,101.7 | LecteurVolume=165.3,1137.0,118.0,28.0 | ImmersiveSidebarDock=0.0,1188.0,309.0,252.0
+# COQUE_RELEVE longs 2560x1440 Sélections | ImmersiveSearch=1182.0,10.5,327.0,43.0 | ImmersiveCalendarDate=1536.0,10.5,396.0,43.0 | BarreJour=1536.0,12.5,300.0,23.0 « LUN. 13 JUIL. 2026 » | BarreProchain=1516.0,35.5,266.0,16.0 « Meadowbridge-sur-Tamise United Rugby ·  » | BarreDelai=1782.0,35.5,56.0,16.0 « Dans 68 j » | ImmersiveClubHeader=0.0,0.0,309.0,156.0 | ImmersiveClubName=96.0,30.0,192.0,55.0 « OLYMPIQUE MONTFERRANDAIS MÉTROPOLE RUGBY » | ImmersiveClubContext=96.0,84.0,192.0,42.0 « Division d’accession du grand sud-ouest atlantique · 12e » | ImmersiveClubStripe=27.0,139.0,261.0,4.0 | ImmersiveSidebarSections=0.0,173.0,309.0,672.0 | LecteurMusique=12.0,1080.3,285.0,101.7 | LecteurVolume=165.3,1137.0,118.0,28.0 | ImmersiveSidebarDock=0.0,1188.0,309.0,252.0
+# COQUE_1280 : 6469 contrôles, 100 échec(s)
+# libspeechd.so.2: cannot open shared object file: No such file or directory
+# WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+#      at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+# ERROR: Parameter "synth" is null.
+#    at: get_voices (platform/linuxbsd/tts_linux.cpp:197)
+#    GDScript backtrace (most recent call first):
+#        [0] setup (res://guide/guide_speech.gd:135)
+#        [1] setup (res://guide/coach_guide.gd:76)
+#        [2] ready (res://main_demarrage.gd:90)
+#        [3] _ready (res://main.gd:158)
+#        [4] executer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-coque-1280.gd:86)
+# FAIL: vrais 1280x720 Bureau : la date et le prochain match ne se touchent pas (14.7 / 14.7)
+# FAIL: vrais 1280x720 Bureau : le bloc date se détache de la recherche (5.4 px)
+# FAIL: vrais 1280x720 Bureau : LecteurMusique › LecteurMusique dans le menu ([P: (5.862464, 531.3347), S: (152.4241, 61.75128)] dans [P: (0.0, 0.0), S: (151.447, 719.129)])
+# FAIL: vrais 1280x720 Bureau : l'ombre du lecteur reste dans le menu (162.2 sur 151.4)
+# FAIL: vrais 1280x720 Bureau : le lecteur ne couvre pas le filet du pied (597.0 / 596.0)
+# FAIL: vrais 1280x720 Bureau : « Division d’accession anglaise » entière sur deux lignes au plus (3)
+# FAIL: vrais 1280x720 Bureau : la division se détache du liseré (95.8 / 96.2)
+# FAIL: vrais 1280x720 Effectif : la date et le prochain match ne se touchent pas (14.7 / 14.7)
+# FAIL: vrais 1280x720 Effectif : le bloc date se détache de la recherche (5.4 px)
+# FAIL: vrais 1280x720 Effectif : LecteurMusique › LecteurMusique dans le menu ([P: (5.862464, 531.3347), S: (152.4241, 61.75128)] dans [P: (0.0, 0.0), S: (151.447, 719.129)])
+# FAIL: vrais 1280x720 Effectif : l'ombre du lecteur reste dans le menu (162.2 sur 151.4)
+# FAIL: vrais 1280x720 Effectif : le lecteur ne couvre pas le filet du pied (597.0 / 596.0)
+# FAIL: vrais 1280x720 Effectif : « Division d’accession anglaise » entière sur deux lignes au plus (3)
+# FAIL: vrais 1280x720 Effectif : la division se détache du liseré (95.8 / 96.2)
+# FAIL: vrais 1280x720 Composition : la date et le prochain match ne se touchent pas (14.7 / 14.7)
+# FAIL: vrais 1280x720 Composition : le bloc date se détache de la recherche (5.4 px)
+# FAIL: vrais 1280x720 Composition : LecteurMusique › LecteurMusique dans le menu ([P: (5.862464, 531.3347), S: (152.4241, 61.75128)] dans [P: (0.0, 0.0), S: (151.447, 719.129)])
+# FAIL: vrais 1280x720 Composition : l'ombre du lecteur reste dans le menu (162.2 sur 151.4)
+# FAIL: vrais 1280x720 Composition : le lecteur ne couvre pas le filet du pied (597.0 / 596.0)
+# FAIL: vrais 1280x720 Composition : « Division d’accession anglaise » entière sur deux lignes au plus (3)
+# FAIL: vrais 1280x720 Composition : la division se détache du liseré (95.8 / 96.2)
+# FAIL: vrais 1280x720 Classements : la date et le prochain match ne se touchent pas (14.7 / 14.7)
+# FAIL: vrais 1280x720 Classements : le bloc date se détache de la recherche (5.4 px)
+# FAIL: vrais 1280x720 Classements : LecteurMusique › LecteurMusique dans le menu ([P: (5.862464, 531.3347), S: (152.4241, 61.75128)] dans [P: (0.0, 0.0), S: (151.447, 719.129)])
+# FAIL: vrais 1280x720 Classements : l'ombre du lecteur reste dans le menu (162.2 sur 151.4)
+# FAIL: vrais 1280x720 Classements : le lecteur ne couvre pas le filet du pied (597.0 / 596.0)
+# FAIL: vrais 1280x720 Classements : « Division d’accession anglaise » entière sur deux lignes au plus (3)
+# FAIL: vrais 1280x720 Classements : la division se détache du liseré (95.8 / 96.2)
+# FAIL: vrais 1280x720 Sélections : la date et le prochain match ne se touchent pas (14.7 / 14.7)
+# FAIL: vrais 1280x720 Sélections : le bloc date se détache de la recherche (5.4 px)
+# FAIL: vrais 1280x720 Sélections : LecteurMusique › LecteurMusique dans le menu ([P: (5.862464, 531.3347), S: (152.4241, 61.75128)] dans [P: (0.0, 0.0), S: (151.447, 719.129)])
+# FAIL: vrais 1280x720 Sélections : l'ombre du lecteur reste dans le menu (162.2 sur 151.4)
+# FAIL: vrais 1280x720 Sélections : le lecteur ne couvre pas le filet du pied (597.0 / 596.0)
+# FAIL: vrais 1280x720 Sélections : « Division d’accession anglaise » entière sur deux lignes au plus (3)
+# FAIL: vrais 1280x720 Sélections : la division se détache du liseré (95.8 / 96.2)
+# FAIL: vrais 1366x768 Bureau : l'ombre du lecteur reste dans le menu (162.7 sur 161.7)
+# FAIL: vrais 1366x768 Bureau : le lecteur ne couvre pas le filet du pied (636.9 / 635.9)
+# FAIL: vrais 1366x768 Bureau : « Division d’accession anglaise » entière sur deux lignes au plus (3)
+# FAIL: vrais 1366x768 Bureau : la division se détache du liseré (97.4 / 98.3)
+# FAIL: vrais 1366x768 Effectif : l'ombre du lecteur reste dans le menu (162.7 sur 161.7)
+# FAIL: vrais 1366x768 Effectif : le lecteur ne couvre pas le filet du pied (636.9 / 635.9)
+# FAIL: vrais 1366x768 Effectif : « Division d’accession anglaise » entière sur deux lignes au plus (3)
+# FAIL: vrais 1366x768 Effectif : la division se détache du liseré (97.4 / 98.3)
+# FAIL: vrais 1366x768 Composition : l'ombre du lecteur reste dans le menu (162.7 sur 161.7)
+# FAIL: vrais 1366x768 Composition : le lecteur ne couvre pas le filet du pied (636.9 / 635.9)
+# FAIL: vrais 1366x768 Composition : « Division d’accession anglaise » entière sur deux lignes au plus (3)
+# FAIL: vrais 1366x768 Composition : la division se détache du liseré (97.4 / 98.3)
+# FAIL: vrais 1366x768 Classements : l'ombre du lecteur reste dans le menu (162.7 sur 161.7)
+# FAIL: vrais 1366x768 Classements : le lecteur ne couvre pas le filet du pied (636.9 / 635.9)
+# FAIL: vrais 1366x768 Classements : « Division d’accession anglaise » entière sur deux lignes au plus (3)
+# FAIL: vrais 1366x768 Classements : la division se détache du liseré (97.4 / 98.3)
+# FAIL: vrais 1366x768 Sélections : l'ombre du lecteur reste dans le menu (162.7 sur 161.7)
+# FAIL: vrais 1366x768 Sélections : le lecteur ne couvre pas le filet du pied (636.9 / 635.9)
+# FAIL: vrais 1366x768 Sélections : « Division d’accession anglaise » entière sur deux lignes au plus (3)
+# FAIL: vrais 1366x768 Sélections : la division se détache du liseré (97.4 / 98.3)
+# FAIL: longs 1280x720 Bureau : la date et le prochain match ne se touchent pas (14.7 / 14.7)
+# FAIL: longs 1280x720 Bureau : LecteurMusique › LecteurMusique dans le menu ([P: (5.862464, 531.3347), S: (152.4241, 61.75128)] dans [P: (0.0, 0.0), S: (151.447, 719.129)])
+# FAIL: longs 1280x720 Bureau : l'ombre du lecteur reste dans le menu (162.2 sur 151.4)
+# FAIL: longs 1280x720 Bureau : le lecteur ne couvre pas le filet du pied (597.0 / 596.0)
+# FAIL: longs 1280x720 Bureau : le nom du club ne passe pas sur la division
+# FAIL: longs 1280x720 Effectif : la date et le prochain match ne se touchent pas (14.7 / 14.7)
+# FAIL: longs 1280x720 Effectif : LecteurMusique › LecteurMusique dans le menu ([P: (5.862464, 531.3347), S: (152.4241, 61.75128)] dans [P: (0.0, 0.0), S: (151.447, 719.129)])
+# FAIL: longs 1280x720 Effectif : l'ombre du lecteur reste dans le menu (162.2 sur 151.4)
+# FAIL: longs 1280x720 Effectif : le lecteur ne couvre pas le filet du pied (597.0 / 596.0)
+# FAIL: longs 1280x720 Effectif : le nom du club ne passe pas sur la division
+# FAIL: longs 1280x720 Composition : la date et le prochain match ne se touchent pas (14.7 / 14.7)
+# FAIL: longs 1280x720 Composition : LecteurMusique › LecteurMusique dans le menu ([P: (5.862464, 531.3347), S: (152.4241, 61.75128)] dans [P: (0.0, 0.0), S: (151.447, 719.129)])
+# FAIL: longs 1280x720 Composition : l'ombre du lecteur reste dans le menu (162.2 sur 151.4)
+# FAIL: longs 1280x720 Composition : le lecteur ne couvre pas le filet du pied (597.0 / 596.0)
+# FAIL: longs 1280x720 Composition : le nom du club ne passe pas sur la division
+# FAIL: longs 1280x720 Classements : la date et le prochain match ne se touchent pas (14.7 / 14.7)
+# FAIL: longs 1280x720 Classements : LecteurMusique › LecteurMusique dans le menu ([P: (5.862464, 531.3347), S: (152.4241, 61.75128)] dans [P: (0.0, 0.0), S: (151.447, 719.129)])
+# FAIL: longs 1280x720 Classements : l'ombre du lecteur reste dans le menu (162.2 sur 151.4)
+# FAIL: longs 1280x720 Classements : le lecteur ne couvre pas le filet du pied (597.0 / 596.0)
+# FAIL: longs 1280x720 Classements : le nom du club ne passe pas sur la division
+# FAIL: longs 1280x720 Sélections : la date et le prochain match ne se touchent pas (14.7 / 14.7)
+# FAIL: longs 1280x720 Sélections : LecteurMusique › LecteurMusique dans le menu ([P: (5.862464, 531.3347), S: (152.4241, 61.75128)] dans [P: (0.0, 0.0), S: (151.447, 719.129)])
+# FAIL: longs 1280x720 Sélections : l'ombre du lecteur reste dans le menu (162.2 sur 151.4)
+# FAIL: longs 1280x720 Sélections : le lecteur ne couvre pas le filet du pied (597.0 / 596.0)
+# FAIL: longs 1280x720 Sélections : le nom du club ne passe pas sur la division
+# FAIL: longs 1366x768 Bureau : l'ombre du lecteur reste dans le menu (162.7 sur 161.7)
+# FAIL: longs 1366x768 Bureau : le lecteur ne couvre pas le filet du pied (636.9 / 635.9)
+# FAIL: longs 1366x768 Bureau : le nom du club ne passe pas sur la division
+# FAIL: longs 1366x768 Effectif : l'ombre du lecteur reste dans le menu (162.7 sur 161.7)
+# FAIL: longs 1366x768 Effectif : le lecteur ne couvre pas le filet du pied (636.9 / 635.9)
+# FAIL: longs 1366x768 Effectif : le nom du club ne passe pas sur la division
+# FAIL: longs 1366x768 Composition : l'ombre du lecteur reste dans le menu (162.7 sur 161.7)
+# FAIL: longs 1366x768 Composition : le lecteur ne couvre pas le filet du pied (636.9 / 635.9)
+# FAIL: longs 1366x768 Composition : le nom du club ne passe pas sur la division
+# FAIL: longs 1366x768 Classements : l'ombre du lecteur reste dans le menu (162.7 sur 161.7)
+# FAIL: longs 1366x768 Classements : le lecteur ne couvre pas le filet du pied (636.9 / 635.9)
+# FAIL: longs 1366x768 Classements : le nom du club ne passe pas sur la division
+# FAIL: longs 1366x768 Sélections : l'ombre du lecteur reste dans le menu (162.7 sur 161.7)
+# FAIL: longs 1366x768 Sélections : le lecteur ne couvre pas le filet du pied (636.9 / 635.9)
+# FAIL: longs 1366x768 Sélections : le nom du club ne passe pas sur la division
+# FAIL: longs 1920x1080 Bureau : le nom du club ne passe pas sur la division
+# FAIL: longs 1920x1080 Effectif : le nom du club ne passe pas sur la division
+# FAIL: longs 1920x1080 Composition : le nom du club ne passe pas sur la division
+# FAIL: longs 1920x1080 Classements : le nom du club ne passe pas sur la division
+# FAIL: longs 1920x1080 Sélections : le nom du club ne passe pas sur la division
+# Subtest: Coque : barre du haut et menu de gauche propres dès 1280×720
+not ok 1 - Coque : barre du haut et menu de gauche propres dès 1280×720
+  ---
+  duration_ms: 194423.536379
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-coque-1280.cjs:24:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    as le filet du pied (636.9 / 635.9)
+    FAIL: vrais 1366x768 Bureau : « Division d’accession anglaise » entière sur deux lignes au plus (3)
+    FAIL: vrais 1366x768 Bureau : la division se détache du liseré (97.4 / 98.3)
+    FAIL: vrais 1366x768 Effectif : l'ombre du lecteur reste dans le menu (162.7 sur 161.7)
+    FAIL: vrais 1366x768 Effectif : le lecteur ne couvre pas le filet du pied (636.9 / 635.9)
+    FAIL: vrais 1366x768 Effectif : « Division d’accession anglaise » entière sur deux lignes au plus (3)
+    FAIL: vrais 1366x768 Effectif : la division se détache du liseré (97.4 / 98.3)
+    FAIL: vrais 1366x768 Composition : l'ombre du lecteur reste dans le menu (162.7 sur 161.7)
+    FAIL: vrais 1366x768 Composition : le lecteur ne couvre pas le filet du pied (636.9 / 635.9)
+    FAIL: vrais 1366x768 Composition : « Division d’accession anglaise » entière sur deux lignes au plus (3)
+    FAIL: vrais 1366x768 Composition : la division se détache du liseré (97.4 / 98.3)
+    FAIL: vrais 1366x768 Classements : l'ombre du lecteur reste dans le menu (162.7 sur 161.7)
+    FAIL: vrais 1366x768 Classements : le lecteur ne couvre pas le filet du pied (636.9 / 635.9)
+    FAIL: vrais 1366x768 Classements : « Division d’accession anglaise » entière sur deux lignes au plus (3)
+    FAIL: vrais 1366x768 Classements : la division se détache du liseré (97.4 / 98.3)
+    FAIL: vrais 1366x768 Sélections : l'ombre du lecteur reste dans le menu (162.7 sur 161.7)
+    FAIL: vrais 1366x768 Sélections : le lecteur ne couvre pas le filet du pied (636.9 / 635.9)
+    FAIL: vrais 1366x768 Sélections : « Division d’accession anglaise » entière sur deux lignes au plus (3)
+    FAIL: vrais 1366x768 Sélections : la division se détache du liseré (97.4 / 98.3)
+    FAIL: longs 1280x720 Bureau : la date et le prochain match ne se touchent pas (14.7 / 14.7)
+    FAIL: longs 1280x720 Bureau : LecteurMusique › LecteurMusique dans le menu ([P: (5.862464, 531.3347), S: (152.4241, 61.75128)] dans [P: (0.0, 0.0), S: (151.447, 719.129)])
+    FAIL: longs 1280x720 Bureau : l'ombre du lecteur reste dans le menu (162.2 sur 151.4)
+    FAIL: longs 1280x720 Bureau : le lecteur ne couvre pas le filet du pied (597.0 / 596.0)
+    FAIL: longs 1280x720 Bureau : le nom du club ne passe pas sur la division
+    FAIL: longs 1280x720 Effectif : la date et le prochain match ne se touchent pas (14.7 / 14.7)
+    FAIL: longs 1280x720 Effectif : LecteurMusique › LecteurMusique dans le menu ([P: (5.862464, 531.3347), S: (152.4241, 61.75128)] dans [P: (0.0, 0.0), S: (151.447, 719.129)])
+    FAIL: longs 1280x720 Effectif : l'ombre du lecteur reste dans le menu (162.2 sur 151.4)
+    FAIL: longs 1280x720 Effectif : le lecteur ne couvre pas le filet du pied (597.0 / 596.0)
+    FAIL: longs 1280x720 Effectif : le nom du club ne passe pas sur la division
+    FAIL: longs 1280x720 Composition : la date et le prochain match ne se touchent pas (14.7 / 14.7)
+    FAIL: longs 1280x720 Composition : LecteurMusique › LecteurMusique dans le menu ([P: (5.862464, 531.3347), S: (152.4241, 61.75128)] dans [P: (0.0, 0.0), S: (151.447, 719.129)])
+    FAIL: longs 1280x720 Composition : l'ombre du lecteur reste dans le menu (162.2 sur 151.4)
+    FAIL: longs 1280x720 Composition : le lecteur ne couvre pas le filet du pied (597.0 / 596.0)
+    FAIL: longs 1280x720 Composition : le nom du club ne passe pas sur la division
+    FAIL: longs 1280x720 Classements : la date et le prochain match ne se touchent pas (14.7 / 14.7)
+    FAIL: longs 1280x720 Classements : LecteurMusique › LecteurMusique dans le menu ([P: (5.862464, 531.3347), S: (152.4241, 61.75128)] dans [P: (0.0, 0.0), S: (151.447, 719.129)])
+    FAIL: longs 1280x720 Classements : l'ombre du lecteur reste dans le menu (162.2 sur 151.4)
+    FAIL: longs 1280x720 Classements : le lecteur ne couvre pas le filet du pied (597.0 / 596.0)
+    FAIL: longs 1280x720 Classements : le nom du club ne passe pas sur la division
+    FAIL: longs 1280x720 Sélections : la date et le prochain match ne se touchent pas (14.7 / 14.7)
+    FAIL: longs 1280x720 Sélections : LecteurMusique › LecteurMusique dans le menu ([P: (5.862464, 531.3347), S: (152.4241, 61.75128)] dans [P: (0.0, 0.0), S: (151.447, 719.129)])
+    FAIL: longs 1280x720 Sélections : l'ombre du lecteur reste dans le menu (162.2 sur 151.4)
+    FAIL: longs 1280x720 Sélections : le lecteur ne couvre pas le filet du pied (597.0 / 596.0)
+    FAIL: longs 1280x720 Sélections : le nom du club ne passe pas sur la division
+    FAIL: longs 1366x768 Bureau : l'ombre du lecteur reste dans le menu (162.7 sur 161.7)
+    FAIL: longs 1366x768 Bureau : le lecteur ne couvre pas le filet du pied (636.9 / 635.9)
+    FAIL: longs 1366x768 Bureau : le nom du club ne passe pas sur la division
+    FAIL: longs 1366x768 Effectif : l'ombre du lecteur reste dans le menu (162.7 sur 161.7)
+    FAIL: longs 1366x768 Effectif : le lecteur ne couvre pas le filet du pied (636.9 / 635.9)
+    FAIL: longs 1366x768 Effectif : le nom du club ne passe pas sur la division
+    FAIL: longs 1366x768 Composition : l'ombre du lecteur reste dans le menu (162.7 sur 161.7)
+    FAIL: longs 1366x768 Composition : le lecteur ne couvre pas le filet du pied (636.9 / 635.9)
+    FAIL: longs 1366x768 Composition : le nom du club ne passe pas sur la division
+    FAIL: longs 1366x768 Classements : l'ombre du lecteur reste dans le menu (162.7 sur 161.7)
+    FAIL: longs 1366x768 Classements : le lecteur ne couvre pas le filet du pied (636.9 / 635.9)
+    FAIL: longs 1366x768 Classements : le nom du club ne passe pas sur la division
+    FAIL: longs 1366x768 Sélections : l'ombre du lecteur reste dans le menu (162.7 sur 161.7)
+    FAIL: longs 1366x768 Sélections : le lecteur ne couvre pas le filet du pied (636.9 / 635.9)
+    FAIL: longs 1366x768 Sélections : le nom du club ne passe pas sur la division
+    FAIL: longs 1920x1080 Bureau : le nom du club ne passe pas sur la division
+    FAIL: longs 1920x1080 Effectif : le nom du club ne passe pas sur la division
+    FAIL: longs 1920x1080 Composition : le nom du club ne passe pas sur la division
+    FAIL: longs 1920x1080 Classements : le nom du club ne passe pas sur la division
+    FAIL: longs 1920x1080 Sélections : le nom du club ne passe pas sur la division
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-coque-1280.cjs:35:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 195252.574398

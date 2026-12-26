@@ -1,0 +1,23 @@
+graine 3 club 29 saison 1 : 13 min, confiance 87, renvois 0
+graine 3 club 29 saison 2 : 31 min, confiance 88, renvois 0
+
+g3 c29 s1 sem. 5, 91 s
+g3 c29 s1 sem. 10, 164 s
+g3 c29 s1 sem. 15, 237 s
+g3 c29 s1 sem. 20, 314 s
+g3 c29 s1 sem. 25, 407 s
+g3 c29 s1 sem. 30, 502 s
+g3 c29 s1 sem. 35, 612 s
+g3 c29 s1 sem. 40, 714 s
+g3 c29 s1 sem. 45, 771 s
+g3 c29 s2 sem. 5, 942 s
+g3 c29 s2 sem. 10, 1057 s
+g3 c29 s2 sem. 15, 1184 s
+g3 c29 s2 sem. 20, 1301 s
+g3 c29 s2 sem. 25, 1406 s
+g3 c29 s2 sem. 30, 1540 s
+g3 c29 s2 sem. 35, 1646 s
+g3 c29 s2 sem. 40, 1748 s
+g3 c29 s2 sem. 45, 1808 s
+
+code 0

@@ -1,0 +1,236 @@
+CD_PREPARATION groupe=direct-2026 wall_s=95
+CD_PREPARATION groupe=direct wall_s=100
+Carrières partagées du lot : 100 s
+::group::tests/godot-match-temps-forts.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Temps forts (inactif) : 16 contrôles ; 0 échec(s)
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Plans du premier temps fort : 2
+Temps forts — cadrage : 120 images, hauteur visible de 13.2 à 18.3 m, ballon hors champ 0 (0 sous le voile d'entrée), images larges visibles 0 []
+Temps forts (actif) : 1511 contrôles ; 0 échec(s)
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Hauteur visible minimale pendant les gestes : 7.5 m
+Temps forts et gestes — cadrage : 1030 images, hauteur visible de 7.5 à 36.9 m, ballon hors champ 0 (0 sous le voile d'entrée), images larges visibles 0 []
+Pause demandée pendant un temps fort : true (minute 25)
+Temps forts (gestes) : 18 contrôles ; 0 échec(s)
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Temps forts (reprise) : 9 contrôles ; 0 échec(s)
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Liaisons jouées : ["penalite (coupe) 4.5 s"]
+Temps forts (choregraphie) : 24 contrôles ; 0 échec(s)
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Mi-temps à la minute 40 · causerie retenue par un temps fort : true
+Fin du match à la minute 84 · débrief retenu par un temps fort : true · score [46.0, 20.0] · arrêts sur carton repris : 0
+Réactions du stade : 23 · son actif : true · plans montrés : ["lineout", "setpiece-win", "carry", "try", "transformation", "kickoff", "reception", "kick", "hand-fault", "scrum", "penalty", "turnover", "touch", "ingoal", "drop22", "goal", "miss", "setpiece-loss"]
+Liaisons jouées : ["melee (coupe) 4.3 s", "penalite (coupe) 4.4 s", "melee (coupe) 4.3 s", "touche (coupe) 4.7 s"]
+Temps forts (defaut) : 96 contrôles ; 0 échec(s)
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MULTIPLEX_REEL {"clubs":14,"matchs":6,"minute":4.0,"nous":1.0}
+Temps forts (multiplex) : 4397 contrôles ; 0 échec(s)
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ENTRACTE2D 1 montre_max=2 temps_fort_debut=3 faits=1
+ENTRACTE2D 2 montre_max=17 temps_fort_debut=23 faits=13
+TERRAIN2D {"ballons":42,"deplacement":6981.99083281792,"faits":14,"minutes":9}
+Temps forts (terrain2d) : 3946 contrôles ; 0 échec(s)
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ENTRACTE {"horloges":5,"premier_s":1.499}
+Temps forts (entracte) : 28 contrôles ; 0 échec(s)
+
+Preuves temps forts : /tmp/tmp.RedzuwS1sn/suite.GcfJKR/cd-match-temps-forts-7hN8sR · contrôles : repli 16 · actif 1511 (2 temps forts) · gestes 18 · reprise 9 · chorégraphe 24 · défaut 96 · journée en direct 4397 · terrain 2D 3946 · entracte 28
+CD_CPU_PROFILE suite=tests/godot-match-temps-forts.cjs user_s=561.65 system_s=39.09 wall_s=272.84 cpu_pct=220% max_rss_kb=2011608
+PASS tests/godot-match-temps-forts.cjs (273 s)
+::endgroup::
+::group::tests/godot-menu-joueur-match.cjs
+MENU_JOUEUR minute 50 atteinte en 36 s
+MENU_JOUEUR file des consignes vidée : minute 65 -> 65 en 0 s
+MENU_JOUEUR remplacement demandé : minute 65, fini false, pause true, file 1, fenêtre false, couvert false, étape 0, attente false
+MENU_JOUEUR remplacement attendu : minute 67, fini false, pause false, file 0, fenêtre false, couvert false, étape 0, attente false
+MENU_JOUEUR remplacement parti : minute 65 -> 67 en 2 s (fini false, pause false, file 0, fenêtre false)
+MENU_JOUEUR changement affiché, match en pause : minute 67, fini false, pause true, file 0, fenêtre false, couvert false, étape 0, attente false
+MENU_JOUEUR 43 controles, 0 echec
+ERROR: Parameter "synth" is null.
+CD_CPU_PROFILE suite=tests/godot-menu-joueur-match.cjs user_s=350.21 system_s=13.28 wall_s=124.87 cpu_pct=291% max_rss_kb=1884804
+PASS tests/godot-menu-joueur-match.cjs (125 s)
+::endgroup::
+::group::tests/godot-match-fil-apres-temps-fort.cjs
+Vrai match : 9′ (penalty, goal) · 14′ (goal) · 18′ (touch, lineout, setpiece-win, hand-fault, scrum, penalty, touch, lineout, setpiece-win, try, transformation) · 22′ (carry, carry, try, transformation)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_FIL_SEQUENCE {"attendu":24,"borne_suite":25.0,"borne_tf":25.0,"fil":24,"fin":24,"joue_i":24,"lignes":[11,12,13,14,16,17,19,21,23,24],"prochain":-1,"tf":"9′"}
+MATCH_FIL_SEQUENCE {"attendu":39,"borne_suite":40.0,"borne_tf":40.0,"fil":39,"fin":39,"joue_i":39,"lignes":[25,26,27,29,32,33,34,35,37,39],"prochain":-1,"tf":"14′"}
+MATCH_FIL_SEQUENCE {"attendu":53,"borne_suite":54.0,"borne_tf":54.0,"fil":53,"fin":53,"joue_i":53,"lignes":[41,42,43,44,46,47,49,50,52,53],"prochain":-1,"tf":"18′"}
+MATCH_FIL_SEQUENCE {"attendu":63,"borne_suite":65.0,"borne_tf":65.0,"fil":63,"fin":64,"joue_i":63,"lignes":[52,53,54,55,56,58,59,61,62,63],"prochain":-1,"tf":"22′"}
+MATCH_FIL_TEMPS_FORT_SEQUENCES 4
+MATCH_FIL_TEMPS_FORT 6 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-match-fil-apres-temps-fort.cjs user_s=104.02 system_s=6.96 wall_s=131.75 cpu_pct=84% max_rss_kb=3027392
+PASS tests/godot-match-fil-apres-temps-fort.cjs (132 s)
+::endgroup::
+::group::tests/godot-match-liaison-monde.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Liaisons jouées : ["touche (coupe) 4.2 s"]
+Temps forts (liaison) : 23 contrôles ; 0 échec(s)
+
+Liaisons (Monde) : touche (coupe) 4.2 s · contrôles 23
+CD_CPU_PROFILE suite=tests/godot-match-liaison-monde.cjs user_s=36.96 system_s=2.45 wall_s=44.77 cpu_pct=88% max_rss_kb=1751676
+PASS tests/godot-match-liaison-monde.cjs (44 s)
+::endgroup::
+::group::tests/godot-match-score-essai.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+sonde score : minute 2.0 état 1 phase jeu index 1 pause false 0/0
+Arrêt repris, minute 5.0 : { "cle": "carton-10", "raison": "carton", "rouge": false, "pourNous": false, "texte": "Carton jaune pour Louis MERCIER : exclusion de 10 minutes de jeu.", "horloge": "5′" }
+sonde score : minute 7.0 état 0 phase jeu index -1 pause false 0/0
+sonde score : minute 8.0 état 1 phase jeu index 2 pause false 199/0
+Score pendant l'essai : 523 images avant, 215 après ; transformation 16/6 ; entracte 154
+Temps forts (score_essai) : 8 contrôles ; 0 échec(s)
+
+Score pendant l'essai (Monde) : contrôles 8
+CD_CPU_PROFILE suite=tests/godot-match-score-essai.cjs user_s=47.83 system_s=3.27 wall_s=67.27 cpu_pct=75% max_rss_kb=1815080
+PASS tests/godot-match-score-essai.cjs (68 s)
+::endgroup::
+::group::tests/godot-match-annonces-synchro.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_SYNCHRO_PARCOURS minutes=50 essais_attendus=12 points_attendus=2 pauses=2 mi_temps=true arrets=1 duree=41
+MATCH_SYNCHRO 1465 controles, 0 echec
+
+::error file=tests/godot-match-annonces-synchro.cjs::Godot : ECHEC (124), durée 600 s, limite 600s
+::endgroup::
+::group::tests/godot-multiplex-b.cjs
+MULTIPLEX_B journee J1 derniere=false, 6 matchs, 43 faits, classement 14
+MULTIPLEX_B 2560x1440 : 3 courses ["DEMI-FINALE DIRECTE", "BARRAGE PHASE FINALE", "MAINTIEN"], 12 lignes, 12 faits
+MULTIPLEX_B 1920x1080 : 3 courses ["DEMI-FINALE DIRECTE", "BARRAGE PHASE FINALE", "MAINTIEN"], 12 lignes, 12 faits
+MULTIPLEX_B 1280x720 : 3 courses ["DEMI-FINALE DIRECTE", "BARRAGE PHASE FINALE", "MAINTIEN"], 12 lignes, 12 faits
+MULTIPLEX_B 38 controles, 0 echec
+CD_CPU_PROFILE suite=tests/godot-multiplex-b.cjs user_s=307.50 system_s=9.60 wall_s=105.34 cpu_pct=301% max_rss_kb=1889520
+PASS tests/godot-multiplex-b.cjs (105 s)
+::endgroup::
+::group::tests/godot-finisseurs.cjs
+FINISSEURS tactique 61 s
+FINISSEURS direct 173 s
+FINISSEURS 76 vérifications, 0 échecs
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+   at: get_voices (platform/linuxbsd/tts_linux.cpp:197)
+     at: grab_focus (scene/gui/control.cpp:3011)
+CD_CPU_PROFILE suite=tests/godot-finisseurs.cjs user_s=595.10 system_s=22.57 wall_s=206.49 cpu_pct=299% max_rss_kb=1951808
+PASS tests/godot-finisseurs.cjs (207 s)
+::endgroup::
+::group::tests/godot-nuit10-match.cjs
+NUIT10_MATCH checks=11 failures=0
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+   at: get_voices (platform/linuxbsd/tts_linux.cpp:197)
+CD_CPU_PROFILE suite=tests/godot-nuit10-match.cjs user_s=229.38 system_s=7.70 wall_s=78.65 cpu_pct=301% max_rss_kb=1890492
+PASS tests/godot-nuit10-match.cjs (78 s)
+::endgroup::
+::group::tests/godot-match-direct-da.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_DIRECT_DA 240 controles, 0 echec
+WARNING: 3 RIDs of type "CanvasItem" were leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+WARNING: 47 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 4 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 20 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 1 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+CD_CPU_PROFILE suite=tests/godot-match-direct-da.cjs user_s=77.42 system_s=6.68 wall_s=61.81 cpu_pct=136% max_rss_kb=1905580
+PASS tests/godot-match-direct-da.cjs (62 s)
+::endgroup::
+::group::tests/godot-match-arrets-ecran.cjs
+Vrai match (etendus) : temps fort 42′ avec hand-fault, puis 3 minute(s)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_ARRETS_VRAI_MATCH {"2d":2,"3d":1,"liaison":0}
+BANC_APRES_MESURE 1280, 1 changement(s) densite=0.5 rangee=246.0 colonnes=[15.0, 13.0, 104.0, 20.0, 54.0, 20.0]
+BANC_APRES_MESURE 1280, 5 changement(s) densite=0.5 rangee=246.0 colonnes=[15.0, 13.0, 104.0, 20.0, 54.0, 20.0]
+BANC_APRES_MESURE 1280, 5 changement(s), un titulaire usé densite=0.5 rangee=246.0 colonnes=[15.0, 13.0, 104.0, 20.0, 54.0, 20.0]
+BANC_APRES_MESURE 1920, 1 changement(s) densite=0.75 rangee=369.0 colonnes=[23.0, 20.0, 148.0, 21.0, 84.0, 43.0]
+BANC_APRES_MESURE 1920, 5 changement(s) densite=0.75 rangee=369.0 colonnes=[23.0, 20.0, 148.0, 21.0, 84.0, 43.0]
+BANC_APRES_MESURE 1920, 5 changement(s), un titulaire usé densite=0.75 rangee=369.0 colonnes=[23.0, 20.0, 139.0, 21.0, 93.0, 43.0]
+BANC_APRES_MESURE 2560, 1 changement(s) densite=1.0 rangee=494.0 colonnes=[30.0, 26.0, 198.0, 28.0, 115.0, 57.0]
+BANC_APRES_MESURE 2560, 5 changement(s) densite=1.0 rangee=494.0 colonnes=[30.0, 26.0, 197.0, 28.0, 115.0, 58.0]
+BANC_APRES_MESURE 2560, 5 changement(s), un titulaire usé densite=1.0 rangee=494.0 colonnes=[30.0, 26.0, 184.0, 28.0, 128.0, 58.0]
+MATCH_ARRETS_ECRAN 432 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-match-arrets-ecran.cjs user_s=121.33 system_s=10.51 wall_s=115.36 cpu_pct=114% max_rss_kb=3040884
+PASS tests/godot-match-arrets-ecran.cjs (115 s)
+::endgroup::
+::group::tests/godot-conseil-adjoint.cjs
+CONSEIL_ADJOINT 2′ : 2D true, bulles 0, avis []
+CONSEIL_ADJOINT 5′ : 2D true, bulles 0, avis []
+CONSEIL_ADJOINT 10′ : 2D true, bulles 1, avis ["plan"]
+CONSEIL_ADJOINT 15′ : 2D true, bulles 1, avis ["plan"]
+CONSEIL_ADJOINT 20′ : 2D true, bulles 1, avis ["plan"]
+CONSEIL_ADJOINT 25′ : 2D true, bulles 0, avis []
+CONSEIL_ADJOINT 30′ : 2D true, bulles 0, avis ["plan"]
+CONSEIL_ADJOINT 35′ : 2D true, bulles 0, avis []
+CONSEIL_ADJOINT 40′ : 2D true, bulles 0, avis []
+CONSEIL_ADJOINT 45′ : 2D true, bulles 0, avis []
+CONSEIL_ADJOINT 46′ : pause sur un avis ["plan"]
+CONSEIL_ADJOINT minute 47 atteinte en 39 s, 369 relevés
+CONSEIL_ADJOINT 22 controles, 1 echec
+  - aucune bulle sans avis de l'adjoint (1 incohérences sur 369 relevés)
+ERROR: Parameter "synth" is null.
+ECHEC : aucune bulle sans avis de l'adjoint (1 incohérences sur 369 relevés)
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-conseil-adjoint.cjs user_s=307.90 system_s=11.60 wall_s=106.25 cpu_pct=300% max_rss_kb=1881464
+::error file=tests/godot-conseil-adjoint.cjs::Godot : ECHEC (1), durée 107 s, limite 1200s
+::endgroup::
+::group::tests/godot-match-grands-moments.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_GRANDS_MOMENTS_CHECKS 97 failures=0
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Arrêt-décision repris : Carton jaune pour Louis MERCIER : exclusion de 10 minutes de jeu. (5′)
+sonde grands moments : minute 8.0 état 1 essai false sorties []
+sonde grands moments : minute 8.0 état 1 essai false sorties []
+Essai en 3D : LOX · Essai de Padraig O'BRIEN. · bandeau { "visible": true, "titre": "ESSAI", "nom": "Padraig O\'BRIEN", "equipe": "La Rochelle Océan XV · 8e minute", "points": "+5\n5 – 0", "fond": (0.4431, 0.1961, 0.1843, 1.0) }
+sonde grands moments : minute 12.0 état 0 essai true sorties []
+sonde grands moments : minute 16.0 état 1 essai true sorties []
+sonde grands moments : minute 20.0 état 1 essai true sorties []
+sonde grands moments : minute 20.0 état 1 essai true sorties []
+sonde grands moments : minute 27.0 état 1 essai true sorties []
+sonde grands moments : minute 27.0 état 1 essai true sorties []
+sonde grands moments : minute 30.0 état 1 essai true sorties []
+sonde grands moments : minute 33.0 état 1 essai true sorties []
+sonde grands moments : minute 33.0 état 1 essai true sorties []
+sonde grands moments : minute 41.0 état 1 essai true sorties []
+sonde grands moments : minute 41.0 état 3 essai true sorties ["mi-temps"]
+sonde grands moments : minute 53.0 état 0 essai true sorties ["mi-temps", "mi-temps_causerie"]
+sonde grands moments : minute 59.0 état 1 essai true sorties ["mi-temps", "mi-temps_causerie"]
+sonde grands moments : minute 66.0 état 1 essai true sorties ["mi-temps", "mi-temps_causerie"]
+sonde grands moments : minute 71.0 état 1 essai true sorties ["mi-temps", "mi-temps_causerie"]
+sonde grands moments : minute 71.0 état 1 essai true sorties ["mi-temps", "mi-temps_causerie"]
+sonde grands moments : minute 73.0 état 0 essai true sorties ["mi-temps", "mi-temps_causerie"]
+sonde grands moments : minute 76.0 état 1 essai true sorties ["mi-temps", "mi-temps_causerie"]
+sonde grands moments : minute 76.0 état 1 essai true sorties ["mi-temps", "mi-temps_causerie"]
+sonde grands moments : minute 76.0 état 1 essai true sorties ["mi-temps", "mi-temps_causerie"]
+Grands moments : essai { "visible": true, "titre": "ESSAI", "nom": "Padraig O\'BRIEN", "equipe": "La Rochelle Océan XV · 8e minute", "points": "+5\n5 – 0", "fond": (0.4431, 0.1961, 0.1843, 1.0) } pause 0.63 s, ralenti 0.35 ; sorties ["mi-temps 55 images (marche 32)", "fin 75 images (marche 53)"]
+Liaisons jouées : ["penalite_main (coupe) 3.5 s"]
+Temps forts (grands_moments) : 73 contrôles ; 0 échec(s)
+
+Grands moments (Monde) : contrôles 73 · sorties mi-temps 1.9 s · fin 1.9 s
+CD_CPU_PROFILE suite=tests/godot-match-grands-moments.cjs user_s=206.91 system_s=10.91 wall_s=279.84 cpu_pct=77% max_rss_kb=1835268
+PASS tests/godot-match-grands-moments.cjs (280 s)
+::endgroup::

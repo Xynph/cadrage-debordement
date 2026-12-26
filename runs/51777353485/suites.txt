@@ -1,0 +1,16 @@
+tests/godot-amicaux-choix.cjs
+tests/amicaux-direct.cjs
+tests/amicaux-calendrier.cjs
+tests/amicaux-choix.cjs
+tests/semaine-doublon.cjs
+tests/native-club-meetings-packs.cjs
+tests/dilemmes-carriere.cjs
+tests/filet-anti-blocage.cjs
+tests/selection-retour-club.cjs
+tests/journal-marques.cjs
+tests/effets-simules-rejeu-main.cjs
+tests/reprise-base-dettes-monde.cjs
+tests/banc-ancienne-carriere-calendrier.cjs
+tests/godot-dilemmes.cjs
+tests/godot-bouton-rouge-courrier.cjs
+tests/godot-plancher-tous-ecrans-1080.cjs

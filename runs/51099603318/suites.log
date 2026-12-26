@@ -1,0 +1,114 @@
+::group::tests/selection-direct-seul.cjs
+TAP version 13
+# Subtest: sélectionneur sans club : feuille, coup d’envoi, direct, clôture, jour suivant, puis rejeu du journal
+ok 1 - sélectionneur sans club : feuille, coup d’envoi, direct, clôture, jour suivant, puis rejeu du journal
+  ---
+  duration_ms: 62230.086425
+  type: 'test'
+  ...
+# Subtest: carrière d’avant : aucun direct, le match reste simulé
+ok 2 - carrière d’avant : aucun direct, le match reste simulé
+  ---
+  duration_ms: 32691.334813
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 94940.885803
+CD_CPU_PROFILE suite=tests/selection-direct-seul.cjs user_s=109.53 system_s=5.34 wall_s=95.85 cpu_pct=119% max_rss_kb=2553452
+PASS tests/selection-direct-seul.cjs (96 s)
+::endgroup::
+::group::tests/selection-direct-seul-ete.cjs
+::error file=tests/selection-direct-seul-ete.cjs::Godot : ECHEC (124), durée 900 s, limite 900s
+::endgroup::
+::group::tests/godot-selection-direct-seul.cjs
+SELECTION EN DIRECT (seul) : 560 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Sélectionneur sans club : son match en direct, de la feuille au compte rendu
+ok 1 - Sélectionneur sans club : son match en direct, de la feuille au compte rendu
+  ---
+  duration_ms: 74996.890992
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 75004.342262
+CD_CPU_PROFILE suite=tests/godot-selection-direct-seul.cjs user_s=85.30 system_s=4.86 wall_s=75.65 cpu_pct=119% max_rss_kb=1563092
+PASS tests/godot-selection-direct-seul.cjs (76 s)
+::endgroup::
+::group::tests/godot-feuille-selection.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Continuer : 2026-07-18 · international
+Parcours : nation USA, match du 2026-07-18
+Lettre du maillot du convoqué world:prem:190858 : avant survol A+, après la fiche de son club A+
+Lettres du convoqué world:prem:190858 (place 1) : maillot A+, mini-fiche A+ ; rating sélection 78.0, niveauCalcule de son club 74.0
+Fiche complète du convoqué : Niveau A+
+ECHEC : Jouer lance le match de la sélection
+ECHEC : Match de la sélection joué
+FEUILLE SELECTION 148 controles, 2 echec
+Jouer lance le match de la sélection
+Match de la sélection joué
+
+TAP version 13
+# Subtest: Feuille de sélection incomplète : « Continuer » mène à la feuille, « Jouer » attend 23 joueurs, dans le vrai jeu Godot
+not ok 1 - Feuille de sélection incomplète : « Continuer » mène à la feuille, « Jouer » attend 23 joueurs, dans le vrai jeu Godot
+  ---
+  duration_ms: 105088.476364
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-feuille-selection.cjs:14:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    Continuer : 2026-07-18 · international
+    Parcours : nation USA, match du 2026-07-18
+    Lettre du maillot du convoqué world:prem:190858 : avant survol A+, après la fiche de son club A+
+    Lettres du convoqué world:prem:190858 (place 1) : maillot A+, mini-fiche A+ ; rating sélection 78.0, niveauCalcule de son club 74.0
+    Fiche complète du convoqué : Niveau A+
+    ECHEC : Jouer lance le match de la sélection
+    ECHEC : Match de la sélection joué
+    FEUILLE SELECTION 148 controles, 2 echec
+    Jouer lance le match de la sélection
+    Match de la sélection joué
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-feuille-selection.cjs:35:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 105096.349555
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-feuille-selection.cjs user_s=114.25 system_s=5.11 wall_s=105.13 cpu_pct=113% max_rss_kb=1669052
+::error file=tests/godot-feuille-selection.cjs::Godot : ECHEC (1), durée 105 s, limite 900s
+::endgroup::

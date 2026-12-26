@@ -1,0 +1,65 @@
+TAP version 13
+# Filet anti-blocage (Godot) : {
+#  "controles": 104,
+#  "failures": [
+#   "journee-rejouee : fenêtre fermée par son bouton",
+#   "journée rejouée : plus aucun message",
+#   "journee-bloquee : fenêtre fermée par son bouton",
+#   "journée bloquée : plus aucun message",
+#   "decision-annulee : fenêtre fermée par son bouton",
+#   "décision annulée : plus aucun message"
+#  ],
+#  "textes": [
+#   "Journée rejouée | La journée du 13 juillet n’a pas pu être enregistrée : elle vient d’être rejouée et certains résultats ont pu changer. / Ton dernier clic n’a pas été pris en compte. / Le reste de ta partie est intact, tu peux continuer. | OK",
+#   "Retour en arrière | Ta dernière journée n’a pas pu être enregistrée ; elle est annulée et cette nouvelle action n’a pas été appliquée. / En cause : Alasdair MCCULLOCH (Alder Fen XV), forme à 250. / La journée du 15 juillet bloque encore après 3 autres essais. Change une décision qui touche à ce point, ou rouvre une sauvegarde plus ancienne dans « Mes carrières ». | OK",
+#   "Retour en arrière | Ta dernière décision n’a pas pu être enregistrée ; elle est annulée et cette nouvelle action n’a pas été appliquée. / En cause : Alasdair MCCULLOCH (Alder Fen XV), forme à 250. / Le reste de ta partie est intact, tu peux continuer. | OK"
+#  ]
+# }
+# Subtest: Filet anti-blocage : message lisible et partie jouable ensuite, dans le vrai jeu
+not ok 1 - Filet anti-blocage : message lisible et partie jouable ensuite, dans le vrai jeu
+  ---
+  duration_ms: 171947.858013
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/scripts/captures-filet.cjs:19:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + [
+    +   'journee-rejouee : fenêtre fermée par son bouton',
+    +   'journée rejouée : plus aucun message',
+    +   'journee-bloquee : fenêtre fermée par son bouton',
+    +   'journée bloquée : plus aucun message',
+    +   'decision-annulee : fenêtre fermée par son bouton',
+    +   'décision annulée : plus aucun message'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: 'journee-rejouee : fenêtre fermée par son bouton'
+    1: 'journée rejouée : plus aucun message'
+    2: 'journee-bloquee : fenêtre fermée par son bouton'
+    3: 'journée bloquée : plus aucun message'
+    4: 'decision-annulee : fenêtre fermée par son bouton'
+    5: 'décision annulée : plus aucun message'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/scripts/captures-filet.cjs:56:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 172578.896435

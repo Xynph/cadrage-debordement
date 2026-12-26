@@ -1,0 +1,9 @@
+tests/selections-annonce.cjs
+tests/selections-annonce-rejeu.cjs
+tests/selections-groupe.cjs
+tests/selectionneur-seul-sans-dilemme.cjs
+tests/dilemmes-carriere.cjs
+tests/imprevus-carriere.cjs
+tests/journal-marques.cjs
+tests/godot-selections-groupe.cjs
+tests/godot-feuille-selection.cjs

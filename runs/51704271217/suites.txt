@@ -1,0 +1,12 @@
+tests/godot-match-entracte-da.cjs
+tests/godot-match-texte-image.cjs
+tests/godot-banque-images.cjs
+tests/godot-match-2d-seul.cjs
+tests/godot-match-annonces-synchro.cjs
+tests/godot-match-fil-apres-temps-fort.cjs
+tests/godot-match-direct-da.cjs
+tests/godot-banc-2d.cjs
+tests/godot-amicaux-direct.cjs
+tests/godot-selection-direct.cjs
+tests/godot-planche-direct-2d.cjs
+tests/godot-plancher-tous-ecrans-720.cjs

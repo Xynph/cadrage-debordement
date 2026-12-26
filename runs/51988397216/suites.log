@@ -1,0 +1,466 @@
+CD_PREPARATION groupe=direct wall_s=112
+Carrières partagées du lot : 112 s
+::group::tests/match-renvoi-multiplex-ancien.cjs
+TAP version 13
+# Subtest: À la reprise d’une ancienne rencontre Monde, les scores du multiplex restent ceux déjà affichés
+ok 1 - À la reprise d’une ancienne rencontre Monde, les scores du multiplex restent ceux déjà affichés
+  ---
+  duration_ms: 62684.119873
+  type: 'test'
+  ...
+# Minute montrée 67, manager 17–32, multiplex [["nationale:2026:league:0:1",10,27],["nationale:2026:league:0:2",28,13],["nationale:2026:league:0:3",19,15],["nationale:2026:league:0:4",25,30],["nationale:2026:league:0:5",13,12],["nationale:2026:league:0:6",29,7]].
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 62690.150082
+CD_CPU_PROFILE suite=tests/match-renvoi-multiplex-ancien.cjs user_s=67.80 system_s=4.91 wall_s=63.23 cpu_pct=115% max_rss_kb=2738380
+PASS tests/match-renvoi-multiplex-ancien.cjs (63 s)
+::endgroup::
+::group::tests/match-renvoi-journal-main-direct.cjs
+TAP version 13
+# Subtest: Une clôture écrite par main se rejoue avec l’ancien renvoi, même si le direct conservé porte la version 1
+ok 1 - Une clôture écrite par main se rejoue avec l’ancien renvoi, même si le direct conservé porte la version 1
+  ---
+  duration_ms: 75464.158533
+  type: 'test'
+  ...
+# 8/8 actions de main reprises, 88 résultats identiques.
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 75470.481591
+CD_CPU_PROFILE suite=tests/match-renvoi-journal-main-direct.cjs user_s=90.56 system_s=4.53 wall_s=76.04 cpu_pct=125% max_rss_kb=3152064
+PASS tests/match-renvoi-journal-main-direct.cjs (76 s)
+::endgroup::
+::group::tests/match-renvoi-multiplex-sifflet.cjs
+TAP version 13
+# Subtest: Un ancien direct terminé, rouvert avant la validation, clôt sa journée avec l’ancien renvoi
+ok 1 - Un ancien direct terminé, rouvert avant la validation, clôt sa journée avec l’ancien renvoi
+  ---
+  duration_ms: 109684.424754
+  type: 'test'
+  ...
+# Affiches : 14–29, 40–12, 8–27, 23–21, 29–28, 26–24.
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 109690.8147
+CD_CPU_PROFILE suite=tests/match-renvoi-multiplex-sifflet.cjs user_s=116.28 system_s=8.70 wall_s=110.25 cpu_pct=113% max_rss_kb=2789152
+PASS tests/match-renvoi-multiplex-sifflet.cjs (111 s)
+::endgroup::
+::group::tests/recit-saison.cjs
+TAP version 13
+# Subtest: le récit couvre début, tournant, sommet, épreuve, révélation et verdict, à partir des faits
+ok 1 - le récit couvre début, tournant, sommet, épreuve, révélation et verdict, à partir des faits
+  ---
+  duration_ms: 1.800269
+  type: 'test'
+  ...
+# Subtest: rien d'inventé : un fait absent ne produit pas de phrase
+ok 2 - rien d'inventé : un fait absent ne produit pas de phrase
+  ---
+  duration_ms: 0.361762
+  type: 'test'
+  ...
+# Subtest: déterministe, et les variantes changent selon la saison
+ok 3 - déterministe, et les variantes changent selon la saison
+  ---
+  duration_ms: 1.536284
+  type: 'test'
+  ...
+# Subtest: titre champion et défaite en finale : le ton suit le fait
+ok 4 - titre champion et défaite en finale : le ton suit le fait
+  ---
+  duration_ms: 0.329605
+  type: 'test'
+  ...
+# Subtest: aucune phrase ne promet, ne presse ni n'invite à jouer plus
+ok 5 - aucune phrase ne promet, ne presse ni n'invite à jouer plus
+  ---
+  duration_ms: 2.976725
+  type: 'test'
+  ...
+# Subtest: dans le jeu : le récit est ajouté au récap sans rien écrire dans la carrière
+ok 6 - dans le jeu : le récit est ajouté au récap sans rien écrire dans la carrière
+  ---
+  duration_ms: 21045.741122
+  type: 'test'
+  ...
+# Subtest: chaque phrase porte les références de son fait (joueur, adversaire, score) pour les écrans
+ok 7 - chaque phrase porte les références de son fait (joueur, adversaire, score) pour les écrans
+  ---
+  duration_ms: 0.261964
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 21066.934747
+CD_CPU_PROFILE suite=tests/recit-saison.cjs user_s=24.37 system_s=1.30 wall_s=21.21 cpu_pct=121% max_rss_kb=1241436
+PASS tests/recit-saison.cjs (21 s)
+::endgroup::
+::group::tests/frise-saison.cjs
+TAP version 13
+# Subtest: journée jouée : V, N ou D du point de vue du manager, domicile comme extérieur
+ok 1 - journée jouée : V, N ou D du point de vue du manager, domicile comme extérieur
+  ---
+  duration_ms: 2.382894
+  type: 'test'
+  ...
+# Subtest: prochain match : journée, adversaire, lieu, date et heure
+ok 2 - prochain match : journée, adversaire, lieu, date et heure
+  ---
+  duration_ms: 0.291959
+  type: 'test'
+  ...
+# Subtest: phases : ordre du bracket de la ligue, la première non jouée est « courant » une fois la phase régulière close
+ok 3 - phases : ordre du bracket de la ligue, la première non jouée est « courant » une fois la phase régulière close
+  ---
+  duration_ms: 0.415886
+  type: 'test'
+  ...
+# Subtest: phases : un club hors des qualifiés réels les voit toutes « hors »
+ok 4 - phases : un club hors des qualifiés réels les voit toutes « hors »
+  ---
+  duration_ms: 0.198899
+  type: 'test'
+  ...
+# Subtest: phases : une projection du classement du jour n’élimine jamais un club avant l’heure
+ok 5 - phases : une projection du classement du jour n’élimine jamais un club avant l’heure
+  ---
+  duration_ms: 0.156926
+  type: 'test'
+  ...
+# Subtest: semaine de coupe : le prochain match dit sa compétition, une pastille cernée de plus, aucune journée cernée
+ok 6 - semaine de coupe : le prochain match dit sa compétition, une pastille cernée de plus, aucune journée cernée
+  ---
+  duration_ms: 0.304247
+  type: 'test'
+  ...
+# Subtest: jamais un code interne de phase à l’écran : libellé du prochain match et phases
+ok 7 - jamais un code interne de phase à l’écran : libellé du prochain match et phases
+  ---
+  duration_ms: 1.594939
+  type: 'test'
+  ...
+# Subtest: phase finale de la ligue : quand le prochain match est un barrage, c’est la pastille « Barrages » qui est cernée
+ok 8 - phase finale de la ligue : quand le prochain match est un barrage, c’est la pastille « Barrages » qui est cernée
+  ---
+  duration_ms: 0.188433
+  type: 'test'
+  ...
+# Subtest: club battu en phase finale : la phase perdue reste jouée, toutes les suivantes passent « hors »
+ok 9 - club battu en phase finale : la phase perdue reste jouée, toutes les suivantes passent « hors »
+  ---
+  duration_ms: 0.464839
+  type: 'test'
+  ...
+# Subtest: match de maintien, petite finale : jamais sans nom d’étape, une pastille cernée de plus
+ok 10 - match de maintien, petite finale : jamais sans nom d’étape, une pastille cernée de plus
+  ---
+  duration_ms: 0.503297
+  type: 'test'
+  ...
+# Subtest: amical à venir : aucune pastille cernée ; dès que le prochain match est officiel, l’entourage revient
+ok 11 - amical à venir : aucune pastille cernée ; dès que le prochain match est officiel, l’entourage revient
+  ---
+  duration_ms: 0.268844
+  type: 'test'
+  ...
+# Subtest: pastille de coupe : forme courte pour chaque tour, jamais plus de 20 caractères ni un code interne
+ok 12 - pastille de coupe : forme courte pour chaque tour, jamais plus de 20 caractères ni un code interne
+  ---
+  duration_ms: 0.251007
+  type: 'test'
+  ...
+# Subtest: barrage d’accession : la compétition se nomme seule, sans étape en double
+ok 13 - barrage d’accession : la compétition se nomme seule, sans étape en double
+  ---
+  duration_ms: 0.134593
+  type: 'test'
+  ...
+# Subtest: quart, demi ou finale perdus : la phase prend l’aspect d’une défaite, les suivantes sont hors
+ok 14 - quart, demi ou finale perdus : la phase prend l’aspect d’une défaite, les suivantes sont hors
+  ---
+  duration_ms: 0.289296
+  type: 'test'
+  ...
+# Subtest: contrats : le nombre de joueurs dont le contrat s’achève à la fin de la saison, au 1er juillet
+ok 15 - contrats : le nombre de joueurs dont le contrat s’achève à la fin de la saison, au 1er juillet
+  ---
+  duration_ms: 0.091257
+  type: 'test'
+  ...
+# Subtest: mercato : fermé, date de réouverture ; ouvert, date de fin de la période
+ok 16 - mercato : fermé, date de réouverture ; ouvert, date de fin de la période
+  ---
+  duration_ms: 0.122835
+  type: 'test'
+  ...
+# Subtest: hors carrière Monde : rien
+ok 17 - hors carrière Monde : rien
+  ---
+  duration_ms: 0.067552
+  type: 'test'
+  ...
+# Subtest: lecture seule : le modèle n’est pas modifié et la frise survit à un rechargement
+ok 18 - lecture seule : le modèle n’est pas modifié et la frise survit à un rechargement
+  ---
+  duration_ms: 0.1798
+  type: 'test'
+  ...
+# Subtest: carrière Monde réelle : frise au début de saison, puis V/N/D du match joué
+ok 19 - carrière Monde réelle : frise au début de saison, puis V/N/D du match joué
+  ---
+  duration_ms: 39197.765268
+  type: 'test'
+  ...
+# Subtest: carrière Monde réelle avec amicaux programmés : aucune pastille cernée tant qu’un amical reste à jouer
+ok 20 - carrière Monde réelle avec amicaux programmés : aucune pastille cernée tant qu’un amical reste à jouer
+  ---
+  duration_ms: 14793.123035
+  type: 'test'
+  ...
+1..20
+# tests 20
+# suites 0
+# pass 20
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 54218.63514
+CD_CPU_PROFILE suite=tests/frise-saison.cjs user_s=67.09 system_s=2.67 wall_s=54.38 cpu_pct=128% max_rss_kb=2295028
+PASS tests/frise-saison.cjs (54 s)
+::endgroup::
+::group::tests/supporters-humeur.cjs
+Humeur des supporters PASS : public 8190 / 8590 / 9100 (humeur 27 / 50 / 80), conseil 54 / 56 / 58, bilan {"season":1,"round":4,"fixtureId":"accession:2026:league:2:0","competitionRound":2,"previous":59,"after":51,"results":42,"finances":70,"youth":50,"supporters":58,"jeu":37,"score":48}
+CD_CPU_PROFILE suite=tests/supporters-humeur.cjs user_s=131.04 system_s=8.69 wall_s=120.16 cpu_pct=116% max_rss_kb=2998944
+PASS tests/supporters-humeur.cjs (120 s)
+::endgroup::
+::group::tests/histoire-club-faits-saison.cjs
+TAP version 13
+# Subtest: Frise Monde S10 : la finale et le rang national restent liés à leur compétition
+ok 1 - Frise Monde S10 : la finale et le rang national restent liés à leur compétition
+  ---
+  duration_ms: 17602.543248
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 17607.578566
+CD_CPU_PROFILE suite=tests/histoire-club-faits-saison.cjs user_s=20.46 system_s=1.52 wall_s=18.16 cpu_pct=121% max_rss_kb=1915360
+PASS tests/histoire-club-faits-saison.cjs (19 s)
+::endgroup::
+::group::tests/bilan-declin-monde.cjs
+TAP version 13
+# Subtest: Le demi de mêlée conserve sa note de fin de saison et reprend au niveau prévu
+ok 1 - Le demi de mêlée conserve sa note de fin de saison et reprend au niveau prévu
+  ---
+  duration_ms: 17360.208627
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 17365.324136
+CD_CPU_PROFILE suite=tests/bilan-declin-monde.cjs user_s=20.51 system_s=1.36 wall_s=17.81 cpu_pct=122% max_rss_kb=1129436
+PASS tests/bilan-declin-monde.cjs (17 s)
+::endgroup::
+::group::tests/blessures-reelles.cjs
+TAP version 13
+# Subtest: Une blessure de match dure en moyenne 7 à 9 semaines, une sur cinq environ au moins 13 semaines
+ok 1 - Une blessure de match dure en moyenne 7 à 9 semaines, une sur cinq environ au moins 13 semaines
+  ---
+  duration_ms: 11895.684015
+  type: 'test'
+  ...
+# Subtest: Match complet, incidents et matchs simulés passent par la durée réaliste
+ok 2 - Match complet, incidents et matchs simulés passent par la durée réaliste
+  ---
+  duration_ms: 0.631468
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 11902.26972
+CD_CPU_PROFILE suite=tests/blessures-reelles.cjs user_s=15.05 system_s=0.66 wall_s=12.33 cpu_pct=127% max_rss_kb=723164
+PASS tests/blessures-reelles.cjs (13 s)
+::endgroup::
+::group::tests/feuille-attribution.cjs
+TAP version 13
+# Subtest: Transformations : créditées au buteur désigné qui les a tirées, y compris avant sa première pénalité
+ok 1 - Transformations : créditées au buteur désigné qui les a tirées, y compris avant sa première pénalité
+  ---
+  duration_ms: 44.595827
+  type: 'test'
+  ...
+# Subtest: En-avant : la feuille et la note reprennent le joueur nommé par le récit
+ok 2 - En-avant : la feuille et la note reprennent le joueur nommé par le récit
+  ---
+  duration_ms: 39.284786
+  type: 'test'
+  ...
+# Subtest: Pénalités concédées : un seul fautif pour la feuille et la note, le joueur averti quand il y a carton
+ok 3 - Pénalités concédées : un seul fautif pour la feuille et la note, le joueur averti quand il y a carton
+  ---
+  duration_ms: 34.203201
+  type: 'test'
+  ...
+# Subtest: Sans la marque « attributionMatch » : aucun champ nouveau, même match jusqu’au premier carton
+ok 4 - Sans la marque « attributionMatch » : aucun champ nouveau, même match jusqu’au premier carton
+  ---
+  duration_ms: 13345.755664
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 13471.073676
+CD_CPU_PROFILE suite=tests/feuille-attribution.cjs user_s=34.28 system_s=1.76 wall_s=27.84 cpu_pct=129% max_rss_kb=2139228
+PASS tests/feuille-attribution.cjs (28 s)
+::endgroup::
+::group::tests/godot-match-annonces-synchro.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_SYNCHRO_MI_TEMPS minutes=42 arret=true office=true duree=43
+MATCH_SYNCHRO 799 controles, 0 echec
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_SYNCHRO_PARCOURS minutes=50 essais_attendus=12 points_attendus=2 pauses=2 mi_temps=true arrets=1 duree=53
+MATCH_SYNCHRO 1465 controles, 0 echec
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_SYNCHRO_MI_TEMPS minutes=42 arret=true office=true duree=36
+MATCH_SYNCHRO 800 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-match-annonces-synchro.cjs user_s=282.61 system_s=24.79 wall_s=147.98 cpu_pct=207% max_rss_kb=1904568
+PASS tests/godot-match-annonces-synchro.cjs (148 s)
+::endgroup::
+::group::tests/godot-match-temps-forts.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Temps forts (inactif) : 16 contrôles ; 0 échec(s)
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Plans du premier temps fort : 2
+Temps forts — cadrage : 108 images, hauteur visible de 13.2 à 18.3 m, ballon hors champ 0 (0 sous le voile d'entrée), images larges visibles 0 []
+Temps forts (actif) : 1511 contrôles ; 0 échec(s)
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Hauteur visible minimale pendant les gestes : 7.5 m
+Temps forts et gestes — cadrage : 1020 images, hauteur visible de 7.5 à 36.0 m, ballon hors champ 0 (0 sous le voile d'entrée), images larges visibles 0 []
+Pause demandée pendant un temps fort : true (minute 25)
+Temps forts (gestes) : 18 contrôles ; 0 échec(s)
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Temps forts (reprise) : 9 contrôles ; 0 échec(s)
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Liaisons jouées : ["penalite (coupe) 4.5 s"]
+Temps forts (choregraphie) : 24 contrôles ; 0 échec(s)
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Mi-temps à la minute 40 · causerie retenue par un temps fort : true
+Fin du match à la minute 84 · débrief retenu par un temps fort : true · score [46.0, 20.0] · arrêts sur carton repris : 0
+Réactions du stade : 23 · son actif : true · plans montrés : ["lineout", "setpiece-win", "carry", "try", "transformation", "kickoff", "reception", "kick", "hand-fault", "scrum", "penalty", "turnover", "touch", "ingoal", "drop22", "goal", "miss", "setpiece-loss"]
+Liaisons jouées : ["melee (coupe) 4.3 s", "penalite (coupe) 4.4 s", "melee (coupe) 4.1 s", "touche (coupe) 4.6 s"]
+Temps forts (defaut) : 96 contrôles ; 0 échec(s)
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MULTIPLEX_REEL {"clubs":14,"matchs":6,"minute":2.0,"nous":1.0}
+Temps forts (multiplex) : 4366 contrôles ; 0 échec(s)
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ENTRACTE2D 1 montre_max=2 temps_fort_debut=3 faits=0
+ENTRACTE2D 2 montre_max=17 temps_fort_debut=23 faits=12
+TERRAIN2D {"ballons":44,"deplacement":7064.96409432485,"faits":13,"minutes":9}
+Temps forts (terrain2d) : 3946 contrôles ; 0 échec(s)
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ENTRACTE {"horloges":5,"premier_s":1.917}
+Temps forts (entracte) : 28 contrôles ; 0 échec(s)
+
+Preuves temps forts : /tmp/tmp.BGLt6hwMbd/suite.l62vT2/cd-match-temps-forts-YIyOHQ · contrôles : repli 16 · actif 1511 (2 temps forts) · gestes 18 · reprise 9 · chorégraphe 24 · défaut 96 · journée en direct 4366 · terrain 2D 3946 · entracte 28
+CD_CPU_PROFILE suite=tests/godot-match-temps-forts.cjs user_s=708.22 system_s=51.11 wall_s=321.90 cpu_pct=235% max_rss_kb=1913580
+PASS tests/godot-match-temps-forts.cjs (322 s)
+::endgroup::
+::group::tests/presse-promesses-saison.cjs
+victoires à domicile : 11 / 11 → kept · rappels mi-saison, sprint
+rang final : 2
+maintien : kept · division elite → elite · crédibilité 57
+TAP version 13
+# Subtest: saison complète : rappels, verdicts aux échéances, sauvegarde
+ok 1 - saison complète : rappels, verdicts aux échéances, sauvegarde
+  ---
+  duration_ms: 320684.108822
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 320697.170697
+CD_CPU_PROFILE suite=tests/presse-promesses-saison.cjs user_s=356.17 system_s=6.99 wall_s=333.02 cpu_pct=109% max_rss_kb=2924452
+PASS tests/presse-promesses-saison.cjs (333 s)
+::endgroup::
+::group::tests/match-consignes-direct.cjs
+::error file=tests/match-consignes-direct.cjs::Godot : ECHEC (124), durée 900 s, limite 900s
+::endgroup::
+::group::tests/match-conquete.cjs

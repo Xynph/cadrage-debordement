@@ -1,0 +1,16 @@
+== suites (3) (code 1)
+ERROR: 10 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+FAIL: [bureau] : aucun texte sous 12 px réels (11) ["OfficeSeason « Saison 2026-2027 · semaine 1 » 11.7 px", "OfficeJournalPorte « Réception → » 11.7 px", "OfficeActualitesPorte « Presse → » 11.7 px", "OfficeBudgetPorte « Finances → » 11.7 px"]
+FAIL: [bureau] : aucun défaut de mise en page nouveau (25) ["sur un filet « 4 » ⟦sur un filet | OfficeXvPastille#/Label[0] | OfficeXvTerrain/ColorRect[5]⟧"]
+FAIL: [reception] : aucun texte sous 12 px réels (21) ["InboxPageCounts « 7 non lus · 2 à faire » 11.7 px", "Legende « CETTE SEMAINE » 11.7 px", "InboxMarkAllRead « Tout lu ✓ » 11.7 px", "InboxFolder0 « À décider 2 » 11.7 px"]
+FAIL: [effectif-ensemble] : aucun texte sous 12 px réels (256) ["RosterSousTitre « 36 joueurs » 11.7 px", "RosterSaison « 2026-27 » 11.7 px", "EffectifTuileNiveau/@Label@2736 « NIVEAU DU XV » 11.7 px", "EffectifTuileContrats/@Label@2739 « FINS DE CONTRAT » 11.7 px"]
+FAIL: [effectif-ensemble] : aucun défaut de mise en page nouveau (6) ["sur un filet « 4 » ⟦sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[1]⟧"]
+FAIL: [effectif-condition] : aucun texte sous 12 px réels (196) ["RosterSousTitre « 36 joueurs » 11.7 px", "RosterSaison « 2026-27 » 11.7 px", "EffectifTuileNiveau/@Label@4212 « NIVEAU DU XV » 11.7 px", "EffectifTuileContrats/@Label@4215 « FINS DE CONTRAT » 11.7 px"]
+FAIL: [effectif-condition] : aucun défaut de mise en page nouveau (6) ["sur un filet « 4 » ⟦sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[1]⟧"]
+FAIL: [effectif-contrats] : aucun texte sous 12 px réels (52) ["RosterSousTitre « 36 joueurs » 11.7 px", "RosterSaison « 2026-27 » 11.7 px", "EffectifTuileNiveau/@Label@5436 « NIVEAU DU XV » 11.7 px", "EffectifTuileContrats/@Label@5439 « FINS DE CONTRAT » 11.7 px"]
+FAIL: [effectif-contrats] : aucun défaut de mise en page nouveau (8) ["sur un filet « Deuxième ligne » ⟦sur un filet | ContractPosition_# | ImmersiveFooter/ColorRect[0]⟧"]
+FAIL: [effectif-developpement] : aucun texte sous 12 px réels (265) ["RosterSousTitre « 36 joueurs » 11.7 px", "RosterSaison « 2026-27 » 11.7 px", "EffectifTuileNiveau/@Label@7582 « NIVEAU DU XV » 11.7 px", "EffectifTuileContrats/@Label@7585 « FINS DE CONTRAT » 11.7 px"]
+FAIL: [effectif-developpement] : aucun défaut de mise en page nouveau (6) ["sur un filet « 4 » ⟦sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[1]⟧"]
+FAIL: [effectif-planificateur] : aucun texte sous 12 px réels (135) ["RosterSousTitre « 36 joueurs » 11.7 px", "RosterSaison « 2026-27 » 11.7 px", "EffectifTuileNiveau/@Label@8736 « NIVEAU DU XV » 11.7 px", "EffectifTuileDetail « — » 11.7 px"]

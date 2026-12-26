@@ -1,0 +1,9 @@
+tests/role-promis.cjs
+tests/role-promis-rejeu.cjs
+tests/selections-annonce.cjs
+tests/selections-annonce-rejeu.cjs
+tests/selectionneur-seul-jamais-fige.cjs
+tests/selectionneur-seul-sans-dilemme.cjs
+tests/reprise-journal-banc-sans-marque-v1.cjs
+tests/match-renvoi-journal-ancien.cjs
+tests/native-manager-career-pack.cjs

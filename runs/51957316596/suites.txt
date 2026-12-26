@@ -1,0 +1,8 @@
+tests/godot-vestiaire-semaine.cjs
+tests/godot-survols-club-courbe-rebours.cjs
+tests/godot-vestiaire-carnet.cjs
+tests/godot-vestiaire-liens.cjs
+tests/godot-vestiaire-entretiens-clics.cjs
+tests/godot-point-de-crise.cjs
+tests/godot-gabi-vestiaire.cjs
+tests/godot-plancher-tous-ecrans-720.cjs

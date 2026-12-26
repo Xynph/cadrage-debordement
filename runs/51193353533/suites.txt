@@ -1,0 +1,2 @@
+tests/godot-imprevu-fenetre.cjs
+tests/godot-menu-selection.cjs

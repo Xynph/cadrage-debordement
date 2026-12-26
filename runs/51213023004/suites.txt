@@ -1,0 +1,2 @@
+tests/godot-menu-selection.cjs
+tests/selectionneur-seul-arrets.cjs

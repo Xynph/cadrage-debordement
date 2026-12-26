@@ -1,0 +1,7 @@
+tests/godot-centre-parcours-fenetre.cjs
+tests/godot-centre-720.cjs
+tests/reprise-base-dettes-monde.cjs
+tests/effets-simules-rejeu-main.cjs
+tests/banc-ancienne-carriere-calendrier.cjs
+tests/recherche-ciblee-fm.cjs
+tests/projection-hot-paths.cjs

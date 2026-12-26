@@ -1,0 +1,9 @@
+== suites (8) (code 1)
+ECHEC : (1280, 720) : « Ma liste » et « Rassemblement » lisibles ([["Ma liste", 12], ["Rassemblement 2 nov.", 12]])
+not ok 1 - Groupe de la sélection : remplacer un convoqué depuis la feuille de match, dans le vrai jeu Godot
+    ECHEC : (1280, 720) : « Ma liste » et « Rassemblement » lisibles ([["Ma liste", 12], ["Rassemblement 2 nov.", 12]])
+  name: 'AssertionError'
+::error file=tests/godot-selections-groupe.cjs::Godot : ECHEC (1), durée 392 s, limite 900s
+== captures groupe du sélectionneur (feuille de match, fenêtre Groupe ; 720p, 1440p, 1080p) (code 1)
+# ERROR: Parameter "synth" is null.
+not ok 1 - Groupe de la sélection : remplacer un convoqué depuis la feuille de match, dans le vrai jeu Godot

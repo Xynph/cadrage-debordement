@@ -1,0 +1,422 @@
+::group::tests/choix-formation.cjs
+Vrais choix : semaine, accompagnement, spécialisation, stage, convoités, éducateurs ; anciennes carrières inchangées.
+CD_CPU_PROFILE suite=tests/choix-formation.cjs user_s=620.14 system_s=37.83 wall_s=537.96 cpu_pct=122% max_rss_kb=4183776
+PASS tests/choix-formation.cjs (538 s)
+::endgroup::
+::group::tests/journal-marques.cjs
+ok journal-marques : 64 marques, 1358 lignes comparées
+CD_CPU_PROFILE suite=tests/journal-marques.cjs user_s=0.70 system_s=0.11 wall_s=0.67 cpu_pct=121% max_rss_kb=181128
+PASS tests/journal-marques.cjs (1 s)
+::endgroup::
+::group::tests/club-mail.cjs
+2026-10-21 · 78 mails · 34 types · 28 réponses · 35 arrêts informatifs · 395 s
+Types : meteo, pepite, rumeur, temps_de_jeu, article, analyse_video, bilan_match, president, blessure, tour_championnats, seance_adjoint, agent, moral_groupe, analyste, entraineur_avants, gene, arbitre, rapport_agent, affluence, defaite_recit, surcharge, anniversaire, entraineur_arrieres, contrats, rapport_centre, cadre_rdv, retour_blesse, relance_temps_de_jeu, defi_conseil, sponsor, plan_adverse, prolongation, commotion_exception, commotion
+Réponses : rumeur/gabi:laisser, pepite/progresser, meteo/gabi:rien, article/gabi:saluer, temps_de_jeu/plus_tard, blessure/progressif, president/bilan, bilan_match/gabi:conquete, seance_adjoint/garder, tour_championnats/gabi:vestiaire, moral_groupe/sortie, agent/rapport, arbitre/gabi:discipline, gene/medecin, entraineur_avants/conquete, analyste/conquete, affluence/operation, surcharge/alleger, entraineur_arrieres/pied, anniversaire/gabi:feter, retour_blesse/progressif, cadre_rdv/recevoir, relance_temps_de_jeu/franchise, sponsor/objectif, plan_adverse/composition, prolongation/reporter, commotion_exception/specialiste, commotion/infirmerie
+Durée totale 411 s {"creation":34844,"reponses":32178,"controles":9578,"partie":395333}
+TAP version 13
+# Subtest: Données : chaque type de courrier a une nature (action, info, routine), plus de drapeau « arret »
+ok 1 - Données : chaque type de courrier a une nature (action, info, routine), plus de drapeau « arret »
+  ---
+  duration_ms: 1.160561
+  type: 'test'
+  ...
+# Subtest: Données : catalogue complet, formulations variées, effets connus
+ok 2 - Données : catalogue complet, formulations variées, effets connus
+  ---
+  duration_ms: 1.600961
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : courrier varié, réponses enregistrées, monde inchangé à la réception, rejeu identique
+ok 3 - Carrière Monde : courrier varié, réponses enregistrées, monde inchangé à la réception, rejeu identique
+  ---
+  duration_ms: 413064.191207
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 413077.88784
+CD_CPU_PROFILE suite=tests/club-mail.cjs user_s=447.31 system_s=28.78 wall_s=413.79 cpu_pct=115% max_rss_kb=3185788
+PASS tests/club-mail.cjs (414 s)
+::endgroup::
+::group::tests/native-player-knowledge.cjs
+TAP version 13
+# Subtest: club exact rating, five inclusive potential values, unknown foreign and pure reads
+ok 1 - club exact rating, five inclusive potential values, unknown foreign and pure reads
+  ---
+  duration_ms: 2.880534
+  type: 'test'
+  ...
+# Subtest: inclusive asymmetric bounded intervals contain truth and deep subset
+ok 2 - inclusive asymmetric bounded intervals contain truth and deep subset
+  ---
+  duration_ms: 14.429659
+  type: 'test'
+  ...
+# Subtest: real missions first then deep, duplicate event does not advance; ranges freeze despite truth growth
+ok 3 - real missions first then deep, duplicate event does not advance; ranges freeze despite truth growth
+  ---
+  duration_ms: 3.22253
+  type: 'test'
+  ...
+# Subtest: archived reports work without a migration and persist after report rotation
+ok 4 - archived reports work without a migration and persist after report rotation
+  ---
+  duration_ms: 0.656162
+  type: 'test'
+  ...
+# Subtest: own actual match participation observes; zero-minute and global AI games do not
+ok 5 - own actual match participation observes; zero-minute and global AI games do not
+  ---
+  duration_ms: 1.075833
+  type: 'test'
+  ...
+# Subtest: departure converts previous own exact to last-known deep intervals, recruitment to own exact
+ok 6 - departure converts previous own exact to last-known deep intervals, recruitment to own exact
+  ---
+  duration_ms: 0.39703
+  type: 'test'
+  ...
+# Subtest: all player copies, report prose, aliases, nested potential, international and preview extras masked
+ok 7 - all player copies, report prose, aliases, nested potential, international and preview extras masked
+  ---
+  duration_ms: 2.695159
+  type: 'test'
+  ...
+# Subtest: mode fourchette : qualités cachées tant que non observé, fourchette de 9 si observé, de 5 si suivi en profondeur, jamais la vraie valeur
+ok 8 - mode fourchette : qualités cachées tant que non observé, fourchette de 9 si observé, de 5 si suivi en profondeur, jamais la vraie valeur
+  ---
+  duration_ms: 1.62763
+  type: 'test'
+  ...
+# Subtest: mode fourchette : aucune qualité exacte d’un autre club dans aucune copie (sous-objets, notes par rôle)
+ok 9 - mode fourchette : aucune qualité exacte d’un autre club dans aucune copie (sous-objets, notes par rôle)
+  ---
+  duration_ms: 0.67678
+  type: 'test'
+  ...
+# Subtest: mode Précises (défaut) : qualités et notes au poste des autres clubs exactes, Niveau et Potentiel cachés
+ok 10 - mode Précises (défaut) : qualités et notes au poste des autres clubs exactes, Niveau et Potentiel cachés
+  ---
+  duration_ms: 1.102022
+  type: 'test'
+  ...
+# Subtest: jamais observé : « Précises » = qualités exactes sans Niveau ni Potentiel ; « fourchette » = rien
+ok 11 - jamais observé : « Précises » = qualités exactes sans Niveau ni Potentiel ; « fourchette » = rien
+  ---
+  duration_ms: 1.835428
+  type: 'test'
+  ...
+# Subtest: mode Précises : joueur parti ou revenu et archive inconnue ; l’ID inconnu reste masqué
+ok 12 - mode Précises : joueur parti ou revenu et archive inconnue ; l’ID inconnu reste masqué
+  ---
+  duration_ms: 0.31699
+  type: 'test'
+  ...
+# Subtest: strict validation rejects corrupt ranges, duplicates, version, future and extra keys
+ok 13 - strict validation rejects corrupt ranges, duplicates, version, future and extra keys
+  ---
+  duration_ms: 0.632437
+  type: 'test'
+  ...
+# Subtest: more than 2 000 active observed people survive block rollover and a real match
+ok 14 - more than 2 000 active observed people survive block rollover and a real match
+  ---
+  duration_ms: 44.17624
+  type: 'test'
+  ...
+# Subtest: a discovery or shortlist is not an observation; centre candidate IDs come only from trusted event facts
+ok 15 - a discovery or shortlist is not an observation; centre candidate IDs come only from trusted event facts
+  ---
+  duration_ms: 0.325696
+  type: 'test'
+  ...
+# Subtest: national-only manager has no silently owned club; missing development getter stays pure
+ok 16 - national-only manager has no silently owned club; missing development getter stays pure
+  ---
+  duration_ms: 0.218947
+  type: 'test'
+  ...
+# Subtest: targeted observation charges once, never observes at planning, completes after two work cycles, then deep
+ok 17 - targeted observation charges once, never observes at planning, completes after two work cycles, then deep
+  ---
+  duration_ms: 1.372976
+  type: 'test'
+  ...
+# Subtest: targeted queue shares four-mission capacity, rejects stale/malformed/own requests before money
+ok 18 - targeted queue shares four-mission capacity, rejects stale/malformed/own requests before money
+  ---
+  duration_ms: 0.414863
+  type: 'test'
+  ...
+# Subtest: unknown IDs default to hidden, nested qualities cannot escape the player boundary
+ok 19 - unknown IDs default to hidden, nested qualities cannot escape the player boundary
+  ---
+  duration_ms: 0.228656
+  type: 'test'
+  ...
+# Subtest: actual active scout level 70 speeds work, level 65/absent/inactive remains two weeks; planning freezes source
+ok 20 - actual active scout level 70 speeds work, level 65/absent/inactive remains two weeks; planning freezes source
+  ---
+  duration_ms: 0.511413
+  type: 'test'
+  ...
+# Subtest: our loaned player remains exactly known while an actual departure loses exact visibility
+ok 21 - our loaned player remains exactly known while an actual departure loses exact visibility
+  ---
+  duration_ms: 0.237672
+  type: 'test'
+  ...
+# Subtest: old manager cumulative weeks never become a fabricated season date or invalid migration
+ok 22 - old manager cumulative weeks never become a fabricated season date or invalid migration
+  ---
+  duration_ms: 0.357185
+  type: 'test'
+  ...
+# Subtest: a pending report planned without a scout never invents the source of a later hire
+ok 23 - a pending report planned without a scout never invents the source of a later hire
+  ---
+  duration_ms: 0.235409
+  type: 'test'
+  ...
+# Subtest: actual legacy managerWeek and targeted jobs share FIFO and advance only once per work week
+ok 24 - actual legacy managerWeek and targeted jobs share FIFO and advance only once per work week
+  ---
+  duration_ms: 5.337359
+  type: 'test'
+  ...
+# Subtest: a completed targeted report cannot precede its own planning date
+ok 25 - a completed targeted report cannot precede its own planning date
+  ---
+  duration_ms: 0.270304
+  type: 'test'
+  ...
+# Subtest: historical academy plans and unknown playerId copies cannot leak a lone level alias
+ok 26 - historical academy plans and unknown playerId copies cannot leak a lone level alias
+  ---
+  duration_ms: 0.26357
+  type: 'test'
+  ...
+# Subtest: normalized scene actors and selection references preserve their exact transport shape
+ok 27 - normalized scene actors and selection references preserve their exact transport shape
+  ---
+  duration_ms: 0.269301
+  type: 'test'
+  ...
+# Subtest: recent form keeps its public match marks for an unobserved player while the level stays hidden
+ok 28 - recent form keeps its public match marks for an unobserved player while the level stays hidden
+  ---
+  duration_ms: 0.532231
+  type: 'test'
+  ...
+# Subtest: prêt de pro sortant : notre joueur prêté reste connu comme le nôtre, avant, pendant et après le prêt
+ok 29 - prêt de pro sortant : notre joueur prêté reste connu comme le nôtre, avant, pendant et après le prêt
+  ---
+  duration_ms: 0.363116
+  type: 'test'
+  ...
+1..29
+# tests 29
+# suites 0
+# pass 29
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 108.812888
+CD_CPU_PROFILE suite=tests/native-player-knowledge.cjs user_s=0.20 system_s=0.02 wall_s=0.14 cpu_pct=156% max_rss_kb=73396
+PASS tests/native-player-knowledge.cjs (0 s)
+::endgroup::
+::group::tests/native-player-knowledge-worker.cjs
+weekly target completed twice; source lnr:10372 profile /tmp/tmp.WVBV9S1HmD/suite.g6tqxx/oval-knowledge-worker-7M3U5Y
+TAP version 13
+# Subtest: canonical worker (mode fourchette): exact internals, pure reads, paid targeted reports, weekly completion, deep replay and failures
+ok 1 - canonical worker (mode fourchette): exact internals, pure reads, paid targeted reports, weekly completion, deep replay and failures
+  ---
+  duration_ms: 220250.396497
+  type: 'test'
+  ...
+# Subtest: canonical worker (mode Précises, défaut): qualités des autres clubs exactes, Niveau et potentiel cachés, aucun chiffre de Niveau dans le rapport
+ok 2 - canonical worker (mode Précises, défaut): qualités des autres clubs exactes, Niveau et potentiel cachés, aucun chiffre de Niveau dans le rapport
+  ---
+  duration_ms: 114913.358072
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 335173.616849
+CD_CPU_PROFILE suite=tests/native-player-knowledge-worker.cjs user_s=380.16 system_s=20.55 wall_s=335.87 cpu_pct=119% max_rss_kb=3455284
+PASS tests/native-player-knowledge-worker.cjs (336 s)
+::endgroup::
+::group::tests/qualites-fourchette.cjs
+TAP version 13
+# Subtest: Précises (défaut) : aucune fourchette sur nos joueurs
+ok 1 - Précises (défaut) : aucune fourchette sur nos joueurs
+  ---
+  duration_ms: 20600.027162
+  type: 'test'
+  ...
+# Subtest: En fourchette : qualités de nos joueurs en fourchette, option sauvegardée
+ok 2 - En fourchette : qualités de nos joueurs en fourchette, option sauvegardée
+  ---
+  duration_ms: 30970.207684
+  type: 'test'
+  ...
+# Subtest: Option inconnue refusée
+ok 3 - Option inconnue refusée
+  ---
+  duration_ms: 1893.458132
+  type: 'test'
+  ...
+# Subtest: Suivi : 9 points, puis 5 après 4 semaines, puis précises après 8 ; recrue suivie depuis son arrivée
+ok 4 - Suivi : 9 points, puis 5 après 4 semaines, puis précises après 8 ; recrue suivie depuis son arrivée
+  ---
+  duration_ms: 1.292296
+  type: 'test'
+  ...
+# Subtest: En fourchette, au fil des semaines : 9 puis 5 points puis précises (projection vérifiée)
+ok 5 - En fourchette, au fil des semaines : 9 puis 5 points puis précises (projection vérifiée)
+  ---
+  duration_ms: 30260.788746
+  type: 'test'
+  ...
+# Subtest: En fourchette : la note au poste suit le milieu des fourchettes (poids du poste), jamais la vraie note
+ok 6 - En fourchette : la note au poste suit le milieu des fourchettes (poids du poste), jamais la vraie note
+  ---
+  duration_ms: 2.147449
+  type: 'test'
+  ...
+# Subtest: Précises (défaut) : joueur jamais observé, qualités exactes, Niveau et Potentiel inconnus tant qu’il n’est pas observé
+ok 7 - Précises (défaut) : joueur jamais observé, qualités exactes, Niveau et Potentiel inconnus tant qu’il n’est pas observé
+  ---
+  duration_ms: 24908.246127
+  type: 'test'
+  ...
+# Subtest: En fourchette : aucune qualité exacte chez les autres clubs (non observés vides, observés en fourchette de 9)
+ok 8 - En fourchette : aucune qualité exacte chez les autres clubs (non observés vides, observés en fourchette de 9)
+  ---
+  duration_ms: 25463.103194
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 134111.800887
+CD_CPU_PROFILE suite=tests/qualites-fourchette.cjs user_s=157.77 system_s=8.46 wall_s=134.66 cpu_pct=123% max_rss_kb=4113676
+PASS tests/qualites-fourchette.cjs (135 s)
+::endgroup::
+::group::tests/native-academy-potential.cjs
+{"u21":[87,89,81,75,81,77,77,68,86,76,89,75,80,77,89,80,90,82,78,85,76,78,79,79,87,82,87,86,76,82],"publicRanges":[{"min":86,"max":90},{"min":86,"max":90},{"min":80,"max":84},{"min":71,"max":75},{"min":77,"max":81},{"min":73,"max":77},{"min":76,"max":80},{"min":68,"max":72},{"min":82,"max":86},{"min":75,"max":79},{"min":88,"max":92},{"min":75,"max":79},{"min":77,"max":81},{"min":74,"max":78},{"min":88,"max":92},{"min":76,"max":80},{"min":90,"max":94},{"min":81,"max":85},{"min":75,"max":79},{"min":85,"max":89},{"min":75,"max":79},{"min":77,"max":81},{"min":79,"max":83},{"min":76,"max":80},{"min":86,"max":90},{"min":78,"max":82},{"min":84,"max":88},{"min":82,"max":86},{"min":73,"max":77},{"min":78,"max":82}]}
+{"sample":5400,"min":64,"p10":68,"median":77,"p90":87,"max":94,"elite":138}
+{"0":{"weight":6,"elite":122,"prospects":437,"max":94},"3":{"weight":3.5,"elite":71,"prospects":377,"max":94},"25":{"weight":4.5,"elite":76,"prospects":394,"max":94},"26":{"weight":0,"elite":37,"prospects":268,"max":94},"generatedPerClub":1500}
+{"france":{"weight":1,"mean":76.71888888888888,"prospects":177},"japan":{"weight":0,"mean":76.28111111111112,"prospects":154},"goodStaff":{"weight":2.5,"mean":77.45,"prospects":204},"weakStaff":{"weight":0,"mean":76.28111111111112,"prospects":154},"bounded":[5.5,0]}
+TAP version 13
+# Subtest: Formation Toulouse : les U21 du vrai DTO couvrent plusieurs plafonds et les exceptions d’élite restent rares
+ok 1 - Formation Toulouse : les U21 du vrai DTO couvrent plusieurs plafonds et les exceptions d’élite restent rares
+  ---
+  duration_ms: 14812.629368
+  type: 'test'
+  ...
+# Subtest: Génération : la queue supérieure est rare à travers postes, clubs et saisons
+ok 2 - Génération : la queue supérieure est rare à travers postes, clubs et saisons
+  ---
+  duration_ms: 15240.855097
+  type: 'test'
+  ...
+# Subtest: Les centres formateurs et les grands clubs ont un avantage sans exclure les surprises
+ok 3 - Les centres formateurs et les grands clubs ont un avantage sans exclure les surprises
+  ---
+  duration_ms: 15656.055252
+  type: 'test'
+  ...
+# Subtest: Migration : les points acquis, la majoration historique et les profils documentés restent protégés
+ok 4 - Migration : les points acquis, la majoration historique et les profils documentés restent protégés
+  ---
+  duration_ms: 15679.843183
+  type: 'test'
+  ...
+# Subtest: Qualité des fournées : pays, installations et responsable de la formation déplacent le potentiel
+ok 5 - Qualité des fournées : pays, installations et responsable de la formation déplacent le potentiel
+  ---
+  duration_ms: 15031.382482
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 76739.812661
+CD_CPU_PROFILE suite=tests/native-academy-potential.cjs user_s=93.33 system_s=3.62 wall_s=77.74 cpu_pct=124% max_rss_kb=3224672
+PASS tests/native-academy-potential.cjs (77 s)
+::endgroup::
+::group::tests/world-academy-centre.cjs
+TAP version 13
+# Subtest: Centre Monde : centre du temps 1 complété
+ok 1 - Centre Monde : centre du temps 1 complété
+  ---
+  duration_ms: 24813.011828
+  type: 'test'
+  ...
+# Subtest: Centre : prix historiques hors Monde et à 4 M€
+ok 2 - Centre : prix historiques hors Monde et à 4 M€
+  ---
+  duration_ms: 18091.761345
+  type: 'test'
+  ...
+# Subtest: Centre Monde : jeune des filières recruté, choix du parcours gardés après rechargement
+ok 3 - Centre Monde : jeune des filières recruté, choix du parcours gardés après rechargement
+  ---
+  duration_ms: 168057.957504
+  type: 'test'
+  ...
+# Subtest: Centre Monde : club 102 (activation, décisions)
+ok 4 - Centre Monde : club 102 (activation, décisions)
+  ---
+  duration_ms: 92095.248718
+  type: 'test'
+  ...
+# Subtest: Centre Monde : club 91 (activation, décisions)
+ok 5 - Centre Monde : club 91 (activation, décisions)
+  ---
+  duration_ms: 260276.837812
+  type: 'test'
+  ...
+# Subtest: Centre Monde : club 0 (activation, décisions)
+ok 6 - Centre Monde : club 0 (activation, décisions)
+  ---
+  duration_ms: 89732.682994
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 653081.24752
+CD_CPU_PROFILE suite=tests/world-academy-centre.cjs user_s=695.41 system_s=54.79 wall_s=653.76 cpu_pct=114% max_rss_kb=3376268
+PASS tests/world-academy-centre.cjs (654 s)
+::endgroup::
+::group::tests/recherche-ciblee-fm.cjs

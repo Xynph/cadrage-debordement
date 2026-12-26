@@ -1,0 +1,53 @@
+TAP version 13
+# Mots des finances (Godot) : {
+#  "controles": 36655,
+#  "failures": [
+#   "prolongation (1280-an) : « SALAIRES APRÈS SIGNATURE /AN » entier (143 / 151)",
+#   "prolongation-salaires (1280-an) : « SALAIRES APRÈS SIGNATURE /AN » entier (143 / 151)",
+#   "prolongation-tresorerie (1280-an) : « SALAIRES APRÈS SIGNATURE /AN » entier (143 / 151)"
+#  ],
+#  "masse": "10,2 M€",
+#  "plafond": "10,7 M€"
+# }
+# Subtest: Finances, Recrutement, Négociation : un mot = un chiffre dans le vrai jeu
+not ok 1 - Finances, Recrutement, Négociation : un mot = un chiffre dans le vrai jeu
+  ---
+  duration_ms: 232011.119357
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-mots-finances.cjs:14:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + [
+    +   'prolongation (1280-an) : « SALAIRES APRÈS SIGNATURE /AN » entier (143 / 151)',
+    +   'prolongation-salaires (1280-an) : « SALAIRES APRÈS SIGNATURE /AN » entier (143 / 151)',
+    +   'prolongation-tresorerie (1280-an) : « SALAIRES APRÈS SIGNATURE /AN » entier (143 / 151)'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: 'prolongation (1280-an) : « SALAIRES APRÈS SIGNATURE /AN » entier (143 / 151)'
+    1: 'prolongation-salaires (1280-an) : « SALAIRES APRÈS SIGNATURE /AN » entier (143 / 151)'
+    2: 'prolongation-tresorerie (1280-an) : « SALAIRES APRÈS SIGNATURE /AN » entier (143 / 151)'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-mots-finances.cjs:34:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 232636.168213

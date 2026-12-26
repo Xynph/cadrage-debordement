@@ -1,0 +1,25 @@
+== suites (10) (code 1)
+not ok 1 - sélectionneur sans club : feuille, coup d’envoi, direct, clôture, jour suivant, puis rejeu du journal
+  name: 'AssertionError'
+::error file=tests/selection-direct-seul.cjs::Godot : ECHEC (1), durée 56 s, limite 900s
+not ok 1 - tournée d’été dirigée en direct, saison des clubs close
+  name: 'AssertionError'
+::error file=tests/selection-direct-seul-ete.cjs::Godot : ECHEC (1), durée 24 s, limite 900s
+::error file=tests/reprise-selectionneur-seul.cjs::Godot : ECHEC (124), durée 900 s, limite 900s
+FAIL: Sélectionneur sans club
+FAIL: Pas de conférence de presse
+not ok 1 - Sélectionneur sans club : son match en direct, de la feuille au compte rendu
+    FAIL: Sélectionneur sans club
+    FAIL: Pas de conférence de presse
+  name: 'AssertionError'
+::error file=tests/godot-selection-direct-seul.cjs::Godot : ECHEC (1), durée 75 s, limite 900s
+ECHEC : Feuille vide : l'action due est la feuille de la sélection
+== captures match en direct du sélectionneur sans club (feuille, avant-match, direct, après-match) (code 1)
+# ERROR: Parameter "synth" is null.
+# FAIL: Sélectionneur sans club
+# FAIL: Pas de conférence de presse
+not ok 1 - Sélectionneur sans club : son match en direct, de la feuille au compte rendu
+    ERROR: Parameter "synth" is null.
+    FAIL: Sélectionneur sans club
+    FAIL: Pas de conférence de presse
+  name: 'AssertionError'

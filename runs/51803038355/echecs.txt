@@ -1,0 +1,6 @@
+Suite godot-match-journal EXCLUE, non exécutée (ancien mode de carrière)
+== suites (17) (code 137)
+::error file=tests/match-consignes-direct.cjs::Godot : ECHEC (124), durée 900 s, limite 900s
+not ok 2 - Matchs joués : effet visible au poste, borné, le hasard garde sa place
+  name: 'AssertionError'
+::error file=tests/match-niveau-poste.cjs::Godot : ECHEC (1), durée 814 s, limite 900s

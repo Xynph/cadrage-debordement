@@ -1,0 +1,396 @@
+::group::tests/journal-marques.cjs
+ok journal-marques : 76 marques, 1610 lignes comparées
+CD_CPU_PROFILE suite=tests/journal-marques.cjs user_s=0.51 system_s=0.08 wall_s=1.02 cpu_pct=59% max_rss_kb=157012
+PASS tests/journal-marques.cjs (1 s)
+::endgroup::
+::group::tests/moral-vestiaire-resultats.cjs
+TAP version 13
+# Subtest: repères : environ 80 pour un club moyen, 67 après une mauvaise série, 95 quand tout gagne
+ok 1 - repères : environ 80 pour un club moyen, 67 après une mauvaise série, 95 quand tout gagne
+  ---
+  duration_ms: 692.707927
+  type: 'test'
+  ...
+# Subtest: les mots du manager comptent en entier puis s’usent en quelques semaines
+ok 2 - les mots du manager comptent en entier puis s’usent en quelques semaines
+  ---
+  duration_ms: 463.497197
+  type: 'test'
+  ...
+# Subtest: avant-saison et trêve : jamais de chute sans match, une remontée possible
+ok 3 - avant-saison et trêve : jamais de chute sans match, une remontée possible
+  ---
+  duration_ms: 693.18747
+  type: 'test'
+  ...
+# Subtest: pas de spirale : après dix défaites, quatre victoires remettent le groupe debout
+ok 4 - pas de spirale : après dix défaites, quatre victoires remettent le groupe debout
+  ---
+  duration_ms: 461.582503
+  type: 'test'
+  ...
+# Subtest: le résultat attendu compte : perdre de peu chez le favori pèse moins qu’une déroute à sa portée
+ok 5 - le résultat attendu compte : perdre de peu chez le favori pèse moins qu’une déroute à sa portée
+  ---
+  duration_ms: 512.103289
+  type: 'test'
+  ...
+# Subtest: clubs gérés par l’ordinateur : même règle, au point près
+ok 6 - clubs gérés par l’ordinateur : même règle, au point près
+  ---
+  duration_ms: 1790.690774
+  type: 'test'
+  ...
+# Subtest: une phrase courte dit pourquoi, sans chiffre
+ok 7 - une phrase courte dit pourquoi, sans chiffre
+  ---
+  duration_ms: 11596.05337
+  type: 'test'
+  ...
+# Subtest: ligne de journal d’avant : ancien calcul
+ok 8 - ligne de journal d’avant : ancien calcul
+  ---
+  duration_ms: 673.470877
+  type: 'test'
+  ...
+# Subtest: vraie carrière : la clôture de la semaine applique la règle et l’écran reçoit la phrase
+ok 9 - vraie carrière : la clôture de la semaine applique la règle et l’écran reçoit la phrase
+  ---
+  duration_ms: 42894.486367
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 68549.386985
+CD_CPU_PROFILE suite=tests/moral-vestiaire-resultats.cjs user_s=84.80 system_s=2.30 wall_s=69.75 cpu_pct=124% max_rss_kb=2856916
+PASS tests/moral-vestiaire-resultats.cjs (69 s)
+::endgroup::
+::group::tests/opposition.cjs
+{"passed":true,"neutralIdenticalTeams":{"sample":2000,"firstSideWinRate":0.5655,"averageTotal":53.333},"unequalTeams":{"sample":800,"strongSideWinRate":0.87375,"draws":14,"upsetsHomeAway":[66,21],"averageTotal":57.4525},"checks":["eligible rotation","no attribute mutation","no difficulty modifier in physics","weather-aware tactics","score-aware penalty decisions","paced legal substitutions","user lineup preserved","saved match level locked","legacy match compatibility"]}
+CD_CPU_PROFILE suite=tests/opposition.cjs user_s=95.98 system_s=0.32 wall_s=91.66 cpu_pct=105% max_rss_kb=193144
+PASS tests/opposition.cjs (92 s)
+::endgroup::
+::group::tests/conversations.cjs
+Conversations : banque, une discussion par semaine, journal mêlé repris, rupture, promesse, courriers « Le recevoir » : OK
+CD_CPU_PROFILE suite=tests/conversations.cjs user_s=208.59 system_s=16.09 wall_s=176.46 cpu_pct=127% max_rss_kb=5619192
+PASS tests/conversations.cjs (177 s)
+::endgroup::
+::group::tests/defaite-recit.cjs
+TAP version 13
+# Subtest: Données : plusieurs textes par fil, expéditeur nommé, aucune réponse, aucun chiffre caché
+ok 1 - Données : plusieurs textes par fil, expéditeur nommé, aucune réponse, aucun chiffre caché
+  ---
+  duration_ms: 1.369865
+  type: 'test'
+  ...
+# Subtest: Défaite lourde : un mot du capitaine et un souvenir, une seule fois, rien sur une victoire
+ok 2 - Défaite lourde : un mot du capitaine et un souvenir, une seule fois, rien sur une victoire
+  ---
+  duration_ms: 16035.43111
+  type: 'test'
+  ...
+# Subtest: Le soir même du match : le récit arrive tout de suite (observe), une seule fois, sans doublon le lendemain
+ok 3 - Le soir même du match : le récit arrive tout de suite (observe), une seule fois, sans doublon le lendemain
+  ---
+  duration_ms: 15424.242371
+  type: 'test'
+  ...
+# Subtest: Au bout du suspense : le jeune resté en jeu écrit ; sans jeune, le capitaine
+ok 4 - Au bout du suspense : le jeune resté en jeu écrit ; sans jeune, le capitaine
+  ---
+  duration_ms: 14944.784279
+  type: 'test'
+  ...
+# Subtest: Défaite ordinaire (écart moyen, personne de blessé, pas de série) : aucun récit
+ok 5 - Défaite ordinaire (écart moyen, personne de blessé, pas de série) : aucun récit
+  ---
+  duration_ms: 15280.839565
+  type: 'test'
+  ...
+# Subtest: Joueur blessé dans le match : le service médical écrit, lien vers sa fiche
+ok 6 - Joueur blessé dans le match : le service médical écrit, lien vers sa fiche
+  ---
+  duration_ms: 14877.633827
+  type: 'test'
+  ...
+# Subtest: Derby perdu : fil « rival », souvenir à rendre
+ok 7 - Derby perdu : fil « rival », souvenir à rendre
+  ---
+  duration_ms: 15428.033296
+  type: 'test'
+  ...
+# Subtest: Deuxième défaite de suite : fil « série » ; au plus un récit tous les six jours
+ok 8 - Deuxième défaite de suite : fil « série » ; au plus un récit tous les six jours
+  ---
+  duration_ms: 15167.897996
+  type: 'test'
+  ...
+# Subtest: 3e défaite de suite : le point de crise garde la main, le souvenir seul est écrit
+ok 9 - 3e défaite de suite : le point de crise garde la main, le souvenir seul est écrit
+  ---
+  duration_ms: 15786.870244
+  type: 'test'
+  ...
+# Subtest: Boîte du jour déjà pleine : le récit attend le lendemain ; carrière sans limite de courriers, il arrive le jour même
+ok 10 - Boîte du jour déjà pleine : le récit attend le lendemain ; carrière sans limite de courriers, il arrive le jour même
+  ---
+  duration_ms: 14902.568383
+  type: 'test'
+  ...
+# Subtest: Sans le marqueur defaiteRecit (ancien journal) : rien d’écrit ; la marque entre dans le journal
+ok 11 - Sans le marqueur defaiteRecit (ancien journal) : rien d’écrit ; la marque entre dans le journal
+  ---
+  duration_ms: 15172.818011
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 153031.481265
+CD_CPU_PROFILE suite=tests/defaite-recit.cjs user_s=189.64 system_s=10.85 wall_s=153.46 cpu_pct=130% max_rss_kb=3291636
+PASS tests/defaite-recit.cjs (153 s)
+::endgroup::
+::group::tests/derbys-monde.cjs
+# mesures derby {"derby":{"pen":21.075,"cartons":2.175,"dom":24.2,"ext":18.866666666666667},"ordinaire":{"pen":20.091666666666665,"cartons":1.6166666666666667,"dom":25.775,"ext":20.216666666666665}}
+# presse {"avant":null,"apres":null,"dispo":false}
+TAP version 13
+# Subtest: Données : rivalités et bornes
+ok 1 - Données : rivalités et bornes
+  ---
+  duration_ms: 1.254843
+  type: 'test'
+  ...
+# Subtest: Détection : rivalité semée dès la première saison
+ok 2 - Détection : rivalité semée dès la première saison
+  ---
+  duration_ms: 0.580638
+  type: 'test'
+  ...
+# Subtest: Match : intensité bornée, mesurée à graine fixe
+ok 3 - Match : intensité bornée, mesurée à graine fixe
+  ---
+  duration_ms: 21864.818291
+  type: 'test'
+  ...
+# Subtest: Retentissement plus fort qu’un match ordinaire
+ok 4 - Retentissement plus fort qu’un match ordinaire
+  ---
+  duration_ms: 173.530157
+  type: 'test'
+  ...
+# Subtest: Presse : conférence de derby contre le rival semé
+ok 5 - Presse : conférence de derby contre le rival semé
+  ---
+  duration_ms: 5982.934433
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 28034.559379
+CD_CPU_PROFILE suite=tests/derbys-monde.cjs user_s=52.44 system_s=1.42 wall_s=44.70 cpu_pct=120% max_rss_kb=2117408
+PASS tests/derbys-monde.cjs (45 s)
+::endgroup::
+::group::tests/dilemmes-carriere.cjs
+TAP version 13
+# Subtest: Carrière sans marque (parties déjà commencées) : aucun dilemme, aucun bloc ajouté
+ok 1 - Carrière sans marque (parties déjà commencées) : aucun dilemme, aucun bloc ajouté
+  ---
+  duration_ms: 29143.965834
+  type: 'test'
+  ...
+# Subtest: Carrière marquée : un dilemme s’ouvre sur la situation, « Continuer » s’arrête, le choix agit et le courrier suit
+ok 2 - Carrière marquée : un dilemme s’ouvre sur la situation, « Continuer » s’arrête, le choix agit et le courrier suit
+  ---
+  duration_ms: 187330.750337
+  type: 'test'
+  ...
+# Subtest: Carrière marquée : le temps s’arrête une fois à l’ouverture, et le défaut s’applique sans réponse
+ok 3 - Carrière marquée : le temps s’arrête une fois à l’ouverture, et le défaut s’applique sans réponse
+  ---
+  duration_ms: 30204.869359
+  type: 'test'
+  ...
+# Subtest: Satisfaction et sauvegarde, au-dessus de 95 : la décision est acceptée
+ok 4 - Satisfaction et sauvegarde, au-dessus de 95 : la décision est acceptée
+  ---
+  duration_ms: 14372.153328
+  type: 'test'
+  ...
+# Subtest: Satisfaction et sauvegarde, sous 20 : la décision est acceptée
+ok 5 - Satisfaction et sauvegarde, sous 20 : la décision est acceptée
+  ---
+  duration_ms: 14723.499926
+  type: 'test'
+  ...
+# Subtest: Satisfaction et sauvegarde, passage au-dessus de 95 puis retour : la décision est acceptée
+ok 6 - Satisfaction et sauvegarde, passage au-dessus de 95 puis retour : la décision est acceptée
+  ---
+  duration_ms: 16110.99257
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 291895.292467
+CD_CPU_PROFILE suite=tests/dilemmes-carriere.cjs user_s=334.30 system_s=19.54 wall_s=292.32 cpu_pct=121% max_rss_kb=3483384
+PASS tests/dilemmes-carriere.cjs (292 s)
+::endgroup::
+::group::tests/discussion-joueur.cjs
+Discussion avec un joueur : trois tours cohérents, réponses propres à chaque phrase, effet selon caractère et chemin, reprise PASS.
+CD_CPU_PROFILE suite=tests/discussion-joueur.cjs user_s=48.02 system_s=3.60 wall_s=40.98 cpu_pct=125% max_rss_kb=2763736
+PASS tests/discussion-joueur.cjs (41 s)
+::endgroup::
+::group::tests/effectif-sans-plancher.cjs
+TAP version 13
+# Subtest: Création Monde : aucun joueur de complément au club joué, plancher gardé pour les clubs gérés
+ok 1 - Création Monde : aucun joueur de complément au club joué, plancher gardé pour les clubs gérés
+  ---
+  duration_ms: 13296.708175
+  type: 'test'
+  ...
+# Subtest: CD_PLANCHER_CLUBS_GERES=0 : plus de joueurs de complément, même pour les clubs gérés
+ok 2 - CD_PLANCHER_CLUBS_GERES=0 : plus de joueurs de complément, même pour les clubs gérés
+  ---
+  duration_ms: 12780.587169
+  type: 'test'
+  ...
+# Subtest: Passage de saison (remplissage du moteur) : club joué jamais complété, club géré complété, anciens « depth-… » gardés
+ok 3 - Passage de saison (remplissage du moteur) : club joué jamais complété, club géré complété, anciens « depth-… » gardés
+  ---
+  duration_ms: 3.295814
+  type: 'test'
+  ...
+# Subtest: Effectif vidé : alerte avant le match, espoir sur la feuille pour ce match seulement, retour au centre
+ok 4 - Effectif vidé : alerte avant le match, espoir sur la feuille pour ce match seulement, retour au centre
+  ---
+  duration_ms: 160751.382834
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 186839.682364
+CD_CPU_PROFILE suite=tests/effectif-sans-plancher.cjs user_s=214.50 system_s=18.19 wall_s=187.27 cpu_pct=124% max_rss_kb=3281824
+PASS tests/effectif-sans-plancher.cjs (187 s)
+::endgroup::
+::group::tests/enfants-pays.cjs
+ok enfants-pays
+CD_CPU_PROFILE suite=tests/enfants-pays.cjs user_s=121.08 system_s=4.16 wall_s=93.83 cpu_pct=133% max_rss_kb=3866280
+PASS tests/enfants-pays.cjs (94 s)
+::endgroup::
+::group::tests/imprevus-carriere.cjs
+TAP version 13
+# Subtest: Carrière sans marqueur (parties déjà commencées) : aucun imprévu, aucun bloc ajouté
+ok 1 - Carrière sans marqueur (parties déjà commencées) : aucun imprévu, aucun bloc ajouté
+  ---
+  duration_ms: 54137.178376
+  type: 'test'
+  ...
+# Subtest: Imprévu « car » : l’avance s’arrête, la décision s’applique, le dossier se clôt
+ok 2 - Imprévu « car » : l’avance s’arrête, la décision s’applique, le dossier se clôt
+  ---
+  duration_ms: 49784.939254
+  type: 'test'
+  ...
+# Subtest: Imprévu « gel » : l’avance s’arrête, la décision s’applique, le dossier se clôt
+ok 3 - Imprévu « gel » : l’avance s’arrête, la décision s’applique, le dossier se clôt
+  ---
+  duration_ms: 93545.293214
+  type: 'test'
+  ...
+# Subtest: Imprévu « polemique » : l’avance s’arrête, la décision s’applique, le dossier se clôt
+ok 4 - Imprévu « polemique » : l’avance s’arrête, la décision s’applique, le dossier se clôt
+  ---
+  duration_ms: 110996.770068
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 308473.139899
+CD_CPU_PROFILE suite=tests/imprevus-carriere.cjs user_s=367.47 system_s=14.67 wall_s=308.87 cpu_pct=123% max_rss_kb=3179868
+PASS tests/imprevus-carriere.cjs (309 s)
+::endgroup::
+::group::tests/match-arrets.cjs
+coups de pied : base 7.36 · consignes « au pied » 8.07 | rôles stratège 7.67 · attaquant 6.82
+ballons arrachés : base 6.52 · gratteurs 7.12 | pénalités : base 7.66 · gratteurs 8.19 | énergie des avants : base 72.31 · gratteurs 71.44
+écart de score : base 31.09 · pied 30.61 · gratteurs 30.82 · stratège 29.26 · attaquant 29.65
+Match en direct : file du prochain arrêt, vrais numéros, rôles et consignes individuelles, moral du banc PASS
+CD_CPU_PROFILE suite=tests/match-arrets.cjs user_s=395.04 system_s=6.63 wall_s=377.36 cpu_pct=106% max_rss_kb=2847864
+PASS tests/match-arrets.cjs (378 s)
+::endgroup::
+::group::tests/meme-semaine.cjs
+meme-semaine : ok
+CD_CPU_PROFILE suite=tests/meme-semaine.cjs user_s=192.88 system_s=16.44 wall_s=169.44 cpu_pct=123% max_rss_kb=3083136
+PASS tests/meme-semaine.cjs (169 s)
+::endgroup::
+::group::tests/club-mail-delegation.cjs
+Choix de Gabi : kine_bilan=programme, retour_blesse=progressif, surcharge=ignorer, gene=medecin, moral_groupe=sortie, temps_de_jeu=montrer, relance_temps_de_jeu=promettre, role_avertissement=promettre, role_ultimatum=promettre, role_depart=promettre, promesse_tenue=feliciter, promesse_rompue=expliquer, cadre_rdv=recevoir, recrue=parrain, seance_adjoint=intense, analyste=conquete, tests_physiques=maintenir, entraineur_avants=conquete, entraineur_arrieres=pied, agent=rapport, prolongation=reporter, article=saluer, rumeur=laisser, critique=proteger, une_derby=chauffer, affluence=operation, sponsor=operation, investissements=null, a2r_homologation=acte, a2r_apport=acte, a2r_interdiction=acte, renvoi_ultimatum=engager, renvoi_poste=null, transferts_dernier_jour=laisser, reprise_president=null, president=bilan, supporters_derby=remercier, arbitre=discipline, discipline=accepter, pepite=progresser, jeune_convoite=laisser, anniversaire=feter, jalon=feliciter, jalon_carriere=feliciter, serie=feliciter, meteo=rien, plan_adverse=rien, bilan_match=conquete, tour_championnats=vestiaire, ds_prolongation=ok, ds_depart=ok, ds_staff=ok, pret_actionnaire=null, proprietaire_arrivee=ambition, proprietaire_depart=rassurer, quota_retrait=lu, quota_amende=lu, quota_prime=lu, doublon=null, cellule_repos=null, commotion=null, commotion_exception=null, blessure=progressif
+TAP version 13
+# Subtest: Données : la délégation ne remplace aucune réponse propre (« deleguer » n'est l'identifiant d'aucune réponse)
+ok 1 - Données : la délégation ne remplace aucune réponse propre (« deleguer » n'est l'identifiant d'aucune réponse)
+  ---
+  duration_ms: 0.659599
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : Gabi répond à ta place, selon le contexte, de façon déterministe
+ok 2 - Carrière Monde : Gabi répond à ta place, selon le contexte, de façon déterministe
+  ---
+  duration_ms: 30823.492954
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 30829.327472
+CD_CPU_PROFILE suite=tests/club-mail-delegation.cjs user_s=38.69 system_s=1.74 wall_s=31.23 cpu_pct=129% max_rss_kb=2609132
+PASS tests/club-mail-delegation.cjs (31 s)
+::endgroup::
+::group::tests/native-club-support.cjs
+Support vrai worker : staff/plans/briefing/agents, contexte, doublons, semaines payées du devis, reprise/import, hostile et rollback PASS. /tmp/tmp.AtBHV18yfB/suite.XEu18f/cd-support-7yBbx7
+CD_CPU_PROFILE suite=tests/native-club-support.cjs user_s=120.15 system_s=9.07 wall_s=103.18 cpu_pct=125% max_rss_kb=3058920
+PASS tests/native-club-support.cjs (103 s)
+::endgroup::
+::group::tests/native-relationships.cjs
+Relations natives : conversations, promesses, duos, événement, lecture pure, reprise et rollback disque PASS.
+CD_CPU_PROFILE suite=tests/native-relationships.cjs user_s=166.53 system_s=12.78 wall_s=142.18 cpu_pct=126% max_rss_kb=3823944
+PASS tests/native-relationships.cjs (143 s)
+::endgroup::
+::group::tests/point-de-crise.cjs

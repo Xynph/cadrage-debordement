@@ -1,0 +1,193 @@
+::group::tests/godot-finances-ecran.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+OK finances-ecran : 382 vérifications
+
+Preuves Finances : /tmp/tmp.3KdF2yrCkm/suite.2iQcuj/cd-finances-ecran-iRxrkV
+CD_CPU_PROFILE suite=tests/godot-finances-ecran.cjs user_s=108.95 system_s=6.26 wall_s=133.89 cpu_pct=86% max_rss_kb=2693392
+PASS tests/godot-finances-ecran.cjs (134 s)
+::endgroup::
+::group::tests/godot-finances-classement.cjs
+FINANCES_CLASSEMENT 231 controles, 0 echec
+TAP version 13
+# Subtest: Finances > Classement : liste, carte des puissances et fiche (carrière Monde)
+ok 1 - Finances > Classement : liste, carte des puissances et fiche (carrière Monde)
+  ---
+  duration_ms: 35311.577016
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 35315.949142
+CD_CPU_PROFILE suite=tests/godot-finances-classement.cjs user_s=36.45 system_s=3.00 wall_s=35.79 cpu_pct=110% max_rss_kb=2155064
+PASS tests/godot-finances-classement.cjs (35 s)
+::endgroup::
+::group::tests/godot-libelles-financiers.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+LIBELLES_FINANCIERS 16026 contrôles, 0 échec(s)
+
+Preuves libellés financiers : /tmp/tmp.3KdF2yrCkm/suite.6fAKly/cd-libelles-fin-TamtEU
+CD_CPU_PROFILE suite=tests/godot-libelles-financiers.cjs user_s=170.49 system_s=16.19 wall_s=178.08 cpu_pct=104% max_rss_kb=3189812
+PASS tests/godot-libelles-financiers.cjs (178 s)
+::endgroup::
+::group::tests/godot-recrutement-base.cjs
+MESURE filtrage par le nom 92.696 ms
+RECRUTEMENT_BASE 70 contrôles, 0 échec
+TAP version 13
+# Subtest: Recrutement : Base des joueurs
+ok 1 - Recrutement : Base des joueurs
+  ---
+  duration_ms: 46680.574521
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 46685.177348
+CD_CPU_PROFILE suite=tests/godot-recrutement-base.cjs user_s=51.32 system_s=3.22 wall_s=46.71 cpu_pct=116% max_rss_kb=1766832
+PASS tests/godot-recrutement-base.cjs (47 s)
+::endgroup::
+::group::tests/godot-recrutement-plan.cjs
+MESURE ouverture du Recrutement 453.451 ms
+RECRUTEMENT_PLAN 71 contrôles, 0 échec
+TAP version 13
+# Subtest: Recrutement : onglets et Plan d’effectif
+ok 1 - Recrutement : onglets et Plan d’effectif
+  ---
+  duration_ms: 25570.157408
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 25574.717349
+CD_CPU_PROFILE suite=tests/godot-recrutement-plan.cjs user_s=27.67 system_s=1.81 wall_s=25.60 cpu_pct=115% max_rss_kb=1215544
+PASS tests/godot-recrutement-plan.cjs (26 s)
+::endgroup::
+::group::tests/godot-recrutement-xv.cjs
+RECRUTEMENT_XV 77 contrôles, 0 échec
+TAP version 13
+# Subtest: Recrutement : Meilleur XV
+ok 1 - Recrutement : Meilleur XV
+  ---
+  duration_ms: 22363.360417
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 22368.231003
+CD_CPU_PROFILE suite=tests/godot-recrutement-xv.cjs user_s=25.26 system_s=1.80 wall_s=22.39 cpu_pct=120% max_rss_kb=1211460
+PASS tests/godot-recrutement-xv.cjs (22 s)
+::endgroup::
+::group::tests/godot-recrutement-recherches.cjs
+RECRUTEMENT_RECHERCHES 89 contrôles, 0 échec
+TAP version 13
+# Subtest: Recrutement : Recherches
+ok 1 - Recrutement : Recherches
+  ---
+  duration_ms: 69541.943827
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 69546.601078
+CD_CPU_PROFILE suite=tests/godot-recrutement-recherches.cjs user_s=79.40 system_s=5.58 wall_s=69.57 cpu_pct=122% max_rss_kb=1880384
+PASS tests/godot-recrutement-recherches.cjs (70 s)
+::endgroup::
+::group::tests/godot-recrutement-da.cjs
+TAP version 13
+# Subtest: Recrutement DA : tableau pleine largeur, sous-pages, aucune petite fenêtre
+ok 1 - Recrutement DA : tableau pleine largeur, sous-pages, aucune petite fenêtre
+  ---
+  duration_ms: 81977.576251
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 81982.835419
+CD_CPU_PROFILE suite=tests/godot-recrutement-da.cjs user_s=90.99 system_s=4.55 wall_s=82.01 cpu_pct=116% max_rss_kb=1904548
+PASS tests/godot-recrutement-da.cjs (82 s)
+::endgroup::
+::group::tests/godot-recrutement-note-unique.cjs
+RECRUTEMENT_NOTE_UNIQUE 165 contrôles, 0 échec
+TAP version 13
+# Subtest: Recrutement : une seule note par joueur
+ok 1 - Recrutement : une seule note par joueur
+  ---
+  duration_ms: 31869.960805
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 31874.762676
+CD_CPU_PROFILE suite=tests/godot-recrutement-note-unique.cjs user_s=31.26 system_s=1.80 wall_s=31.90 cpu_pct=103% max_rss_kb=1209916
+PASS tests/godot-recrutement-note-unique.cjs (32 s)
+::endgroup::
+::group::tests/godot-plancher-tous-ecrans-1440.cjs
+PLANCHER-TOUS-MESURES 1440 {"compo-finisseurs":{"nombre points de suspension | FinisseursLigne#_#/Label[1]":8,"points de suspension | FinisseursLigne#_#/Label[1]":16},"effectif-condition":{"champ ou menu coupé | RosterSearch":6},"effectif-developpement":{"champ ou menu coupé | RosterSearch":6},"effectif-ensemble":{"champ ou menu coupé | RosterSearch":6},"effectif-fin-contrat":{"champ ou menu coupé | RosterSearch":6},"effectif-prets":{"champ ou menu coupé | RosterSearch":6},"effectif-tous":{"champ ou menu coupé | RosterSearch":6},"fiche-joueur-c-0":{"se touchent | FullPlayerNumber | PlayerOtherRoles":12},"formation":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-0":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-1":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-2":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-3":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-pros":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-tous":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"noms-longs-effectif-condition":{"champ ou menu coupé | RosterSearch":6},"noms-longs-effectif-developpement":{"champ ou menu coupé | RosterSearch":6},"noms-longs-effectif-ensemble":{"champ ou menu coupé | RosterSearch":6},"plus-comparateur":{"champ ou menu coupé | ComparateurJoueur#":148},"plus-comparateur-axe":{"champ ou menu coupé | ComparateurJoueur#":148},"plus-effectif-colonnes":{"champ ou menu coupé | RosterSearch":6},"plus-effectif-equilibre":{"champ ou menu coupé | RosterSearch":6},"reglages":{"champ ou menu coupé | PreferencesAutosave_semaine":17},"selections-availability":{"nombre points de suspension | DispoMatch_#/VBoxContainer/Label[2]":4,"points de suspension | DispoMatch_#/VBoxContainer/Label[2]":25}}
+PLANCHER-TOUS : 151 vues à 2560 × 1440, 0 textes sous 12 px réels, 0 défauts de mise en page nouveaux
+PLANCHER-TOUS : 610 contrôles ; 0 échec(s)
+ERROR: 21 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+TAP version 13
+# Subtest: Plancher de 12 px réels et mise en page, tous les onglets, 1440p
+ok 1 - Plancher de 12 px réels et mise en page, tous les onglets, 1440p
+  ---
+  duration_ms: 127873.76992
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 127878.826027
+CD_CPU_PROFILE suite=tests/godot-plancher-tous-ecrans-1440.cjs user_s=114.04 system_s=2.86 wall_s=127.90 cpu_pct=91% max_rss_kb=1344368
+PASS tests/godot-plancher-tous-ecrans-1440.cjs (128 s)
+::endgroup::

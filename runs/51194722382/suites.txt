@@ -1,0 +1,5 @@
+tests/courrier-changement-club.cjs
+tests/journal-marques.cjs
+tests/godot-courrier-defis.cjs
+tests/godot-reglages-images.cjs
+tests/season-recap.cjs

@@ -1,0 +1,29 @@
+== suites (13) (code 1)
+FAIL: Accueil : Mes carrières
+FAIL: Accueil : sauvegarde nommée listée
+FAIL: Supprimer une sauvegarde nommée
+FAIL: Suppression : confirmation demandée
+FAIL: Suppression confirmée
+not ok 1 - Mes carrières : deux carrières Monde, bascule et suppression confirmée dans la vraie application
+    FAIL: Accueil : Mes carrières
+    FAIL: Accueil : sauvegarde nommée listée
+    FAIL: Supprimer une sauvegarde nommée
+    FAIL: Suppression : confirmation demandée
+    FAIL: Suppression confirmée
+  name: 'AssertionError'
+::error file=tests/godot-career-slots.cjs::Godot : ECHEC (1), durée 89 s, limite 900s
+ERROR: 9 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+== captures Mes carrières et Sauvegarder sous (720p, 1080p, 1440p) (code 1)
+FAIL: Accueil : Mes carrières
+FAIL: Accueil : sauvegarde nommée listée
+FAIL: Supprimer une sauvegarde nommée
+FAIL: Suppression : confirmation demandée
+FAIL: Suppression confirmée
+not ok 1 - Mes carrières : deux carrières Monde, bascule et suppression confirmée dans la vraie application
+    FAIL: Accueil : Mes carrières
+    FAIL: Accueil : sauvegarde nommée listée
+    FAIL: Supprimer une sauvegarde nommée
+    FAIL: Suppression : confirmation demandée
+    FAIL: Suppression confirmée
+  name: 'AssertionError'

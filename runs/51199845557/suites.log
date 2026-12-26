@@ -1,0 +1,116 @@
+::group::tests/pro-d2-equilibre.cjs
+Pro D2, saison projetée : [[14,"mecene",1],[15,"association",0.41],[16,"entreprise",1.3],[17,"entreprise",1.01],[18,"mecene",-0.32],[19,"entreprise",0.44],[20,"mecene",0.13],[21,"mecene",-0.45],[22,"entreprise",0.09],[23,"entreprise",0.88],[24,"association",0.76],[25,"association",0.75],[26,"mecene",0.53],[27,"entreprise",0.41],[28,"association",1.53],[29,"entreprise",0.32]]
+Saison de la remontée : {"id":29,"type":"entreprise","enveloppe":350000,"recettes":6334426,"masse":1710295,"limite":1920100,"engage":126600,"resultat":256600}
+Première saison en Pro D2 après la montée : {"id":29,"type":"entreprise","enveloppe":500000,"recettes":8818472,"masse":1926022,"limite":2592700,"engage":176400,"resultat":424300}
+Club à 22 % de salaires, indemnité de 8 % : {"id":27,"type":"entreprise","enveloppe":700000,"recettes":10642984,"masse":2341456,"limite":3301000,"engage":0,"resultat":210100}
+Association à 31 % de salaires : {"id":15,"type":"association","enveloppe":0,"recettes":9730728,"masse":3016526,"limite":2593000,"engage":0,"resultat":360500}
+TAP version 13
+# Subtest: Limites : Pro D2 (et Nationale, tests/nationale-equilibre.cjs) encadrées, les autres championnats gardent leur borne
+ok 1 - Limites : Pro D2 (et Nationale, tests/nationale-equilibre.cjs) encadrées, les autres championnats gardent leur borne
+  ---
+  duration_ms: 72.605346
+  type: 'test'
+  ...
+# Subtest: Gestion propre à chaque club de Pro D2 : bons élèves, clubs à l’équilibre, clubs qui perdent
+ok 2 - Gestion propre à chaque club de Pro D2 : bons élèves, clubs à l’équilibre, clubs qui perdent
+  ---
+  duration_ms: 1.235878
+  type: 'test'
+  ...
+# Subtest: Excédents d’un club de Pro D2 et de Nationale : 2 % des recettes engagés au plus par saison, sans limite ailleurs
+ok 3 - Excédents d’un club de Pro D2 et de Nationale : 2 % des recettes engagés au plus par saison, sans limite ailleurs
+  ---
+  duration_ms: 3.888022
+  type: 'test'
+  ...
+# Subtest: Réserve : 20 à 30 % des recettes en Pro D2, règle générale ailleurs
+ok 4 - Réserve : 20 à 30 % des recettes en Pro D2, règle générale ailleurs
+  ---
+  duration_ms: 0.24015
+  type: 'test'
+  ...
+# Subtest: Moteur Monde : aucun club de Pro D2 ne vote une perte que son propriétaire ne comblera pas, un club bien géré finit positif
+ok 5 - Moteur Monde : aucun club de Pro D2 ne vote une perte que son propriétaire ne comblera pas, un club bien géré finit positif
+  ---
+  duration_ms: 17836.385065
+  type: 'test'
+  ...
+# Subtest: Saison de la remontée et club d’entreprise : un club bien géré finit dans le vert
+ok 6 - Saison de la remontée et club d’entreprise : un club bien géré finit dans le vert
+  ---
+  duration_ms: 17905.111983
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 35826.640393
+CD_CPU_PROFILE suite=tests/pro-d2-equilibre.cjs user_s=40.61 system_s=2.54 wall_s=36.37 cpu_pct=118% max_rss_kb=2626632
+PASS tests/pro-d2-equilibre.cjs (37 s)
+::endgroup::
+::group::tests/nationale-equilibre.cjs
+Nationale, saison projetée : [[88,"mecene",0.19],[89,"entreprise",0.5],[90,"entreprise",0.13],[91,"entreprise",0.25],[92,"association",0.48],[93,"association",0.74],[94,"association",0.86],[95,"association",0.57],[96,"mecene",0.2],[97,"mecene",0.08],[98,"mecene",0.23],[99,"mecene",0.55],[100,"association",0.76],[101,"mecene",0.18]]
+Relégué de Pro D2 en Nationale : {"id":19,"type":"entreprise","enveloppe":300000,"resultat":99600,"apport":0,"depart":2000000,"plusBas":1971500,"fin":2099600,"part":0.36018817327390046,"masse":1644760}
+Promu de Nationale en Pro D2 : {"id":98,"type":"mecene","enveloppe":900000,"resultat":-855200,"apport":855200,"depart":1100000,"plusBas":9400,"fin":1100000,"part":0.37791155669674403,"masse":3124300}
+TAP version 13
+# Subtest: Limites : la Nationale est encadrée, une association y vise l’équilibre
+ok 1 - Limites : la Nationale est encadrée, une association y vise l’équilibre
+  ---
+  duration_ms: 42.708306
+  type: 'test'
+  ...
+# Subtest: Réserve : 30 à 45 % des recettes en Nationale, rien ne change ailleurs
+ok 2 - Réserve : 30 à 45 % des recettes en Nationale, rien ne change ailleurs
+  ---
+  duration_ms: 0.406771
+  type: 'test'
+  ...
+# Subtest: Moteur Monde : Nationale sous sa limite, trésorerie gardée, club bien géré dans le vert, relégué de Pro D2 qui survit
+ok 3 - Moteur Monde : Nationale sous sa limite, trésorerie gardée, club bien géré dans le vert, relégué de Pro D2 qui survit
+  ---
+  duration_ms: 18176.060423
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 18226.609117
+CD_CPU_PROFILE suite=tests/nationale-equilibre.cjs user_s=20.97 system_s=1.41 wall_s=18.70 cpu_pct=119% max_rss_kb=1473768
+PASS tests/nationale-equilibre.cjs (19 s)
+::endgroup::
+::group::tests/ligues-modestes-equilibre.cjs
+champ, saison 1 projetée : [[102,"mecene",0.92,0],[103,"association",0.69,0],[104,"mecene",0.88,0],[105,"mecene",0.78,0],[106,"association",0.74,0],[107,"mecene",0.81,0],[108,"mecene",0.53,0],[109,"mecene",0.38,0],[110,"entreprise",0.62,0],[111,"mecene",0.85,0],[112,"mecene",0.64,0],[113,"entreprise",0.49,0],[114,"association",0.48,0],[115,"entreprise",0.52,0]]
+champ, saison 2 projetée : [[102,"mecene",0.79,0.14],[103,"association",0.68,0.01],[104,"mecene",0.5,0.38],[105,"mecene",0.78,0],[106,"association",0.73,0.01],[107,"mecene",0.58,0.22],[108,"mecene",0.54,0],[109,"mecene",0.39,0],[110,"entreprise",0.64,0],[111,"mecene",0.68,0.18],[112,"mecene",0.45,0.2],[113,"entreprise",0.49,0],[114,"association",0.48,0],[115,"entreprise",0.51,0]]
+srp, saison 1 projetée : [[58,"mecene",2.77,0],[59,"mecene",0.82,0],[60,"entreprise",3.56,0],[61,"entreprise",3.13,0],[62,"entreprise",1.48,0],[63,"association",2.9,0],[64,"association",2.5,0],[65,"mecene",-0.1,0],[66,"entreprise",0.6,0],[67,"association",1.18,0]]
+srp, saison 2 projetée : [[58,"mecene",1.4,1.39],[59,"mecene",0.84,0],[60,"entreprise",3.18,0.36],[61,"entreprise",2.51,0.64],[62,"entreprise",1.5,0],[63,"association",2.09,0.77],[64,"association",2,0.46],[65,"mecene",-0.11,0],[66,"entreprise",0.43,0.16],[67,"association",1.2,0]]
+jlo-d2, saison 1 projetée : [[80,"association",1.08,0],[81,"mecene",1.89,0],[82,"entreprise",0.87,0],[83,"entreprise",1.85,0],[84,"entreprise",1.89,0],[85,"entreprise",1.49,0],[86,"entreprise",2.52,0],[87,"mecene",1.66,0]]
+jlo-d2, saison 2 projetée : [[80,"association",1.08,0],[81,"mecene",1.85,0],[82,"entreprise",0.88,0],[83,"entreprise",1.19,0.65],[84,"entreprise",1.39,0.53],[85,"entreprise",1.51,0.01],[86,"entreprise",2.15,0.41],[87,"mecene",0.6,1.05]]
+TAP version 13
+# Subtest: Moteur Monde : Championship, Super Rugby et D2 japonaise, saisons 1 et 2 d’un club bien géré dans le vert ou à l’équilibre
+ok 1 - Moteur Monde : Championship, Super Rugby et D2 japonaise, saisons 1 et 2 d’un club bien géré dans le vert ou à l’équilibre
+  ---
+  duration_ms: 19025.413884
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 19031.723091
+CD_CPU_PROFILE suite=tests/ligues-modestes-equilibre.cjs user_s=20.83 system_s=1.36 wall_s=19.50 cpu_pct=113% max_rss_kb=1472432
+PASS tests/ligues-modestes-equilibre.cjs (19 s)
+::endgroup::

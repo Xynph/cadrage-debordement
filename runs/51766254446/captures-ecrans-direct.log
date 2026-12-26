@@ -1,0 +1,20 @@
+SCRIPT ERROR: Invalid access to property or key 'regie' on a base object of type 'previously freed'.
+ECHEC godot-planche-direct-2d : code null, signal SIGTERM, spawnSync /home/runner/work/_temp/godot-sdk/Godot_v4.7.2-stable_linux.x86_64 ETIMEDOUT, erreur de script ; fin du journal Godot :
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 20.1.2, 256 bits)
+libspeechd.so.2: cannot open shared object file: No such file or directory
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+ERROR: Parameter "synth" is null.
+   at: get_voices (platform/linuxbsd/tts_linux.cpp:197)
+   GDScript backtrace (most recent call first):
+       [0] setup (res://guide/guide_speech.gd:135)
+       [1] setup (res://guide/coach_guide.gd:76)
+       [2] ready (res://main_demarrage.gd:90)
+       [3] _ready (res://main.gd:158)
+       [4] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-planche-direct-2d.gd:93)
+SCRIPT ERROR: Invalid access to property or key 'regie' on a base object of type 'previously freed'.
+          at: run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-planche-direct-2d.gd:126)
+          GDScript backtrace (most recent call first):
+              [0] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-planche-direct-2d.gd:126)
+              [1] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-planche-direct-2d.gd:21)

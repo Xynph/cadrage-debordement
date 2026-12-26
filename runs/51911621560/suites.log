@@ -1,0 +1,315 @@
+::group::tests/genes-saison.cjs
+TAP version 13
+# Subtest: temps de jeu : les matchs manqués en sélection ne comptent pas
+ok 1 - temps de jeu : les matchs manqués en sélection ne comptent pas
+  ---
+  duration_ms: 1319.568809
+  type: 'test'
+  ...
+# Subtest: classement du week-end : la journée compte dès le résultat validé, match confié au staff compris
+ok 2 - classement du week-end : la journée compte dès le résultat validé, match confié au staff compris
+  ---
+  duration_ms: 17890.76504
+  type: 'test'
+  ...
+# Subtest: été : un retour de tournée n’est annoncé qu’une fois, le courrier du staff nomme la personne
+ok 3 - été : un retour de tournée n’est annoncé qu’une fois, le courrier du staff nomme la personne
+  ---
+  duration_ms: 55817.786461
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 150485.66627
+CD_CPU_PROFILE suite=tests/genes-saison.cjs user_s=179.54 system_s=7.98 wall_s=152.22 cpu_pct=123% max_rss_kb=2799412
+PASS tests/genes-saison.cjs (152 s)
+::endgroup::
+::group::tests/selectionneur-ete-anciennes.cjs
+TAP version 13
+# Subtest: club neuf : marqueur « ouverture », sélections au 17/08 comme le tirage initial
+ok 1 - club neuf : marqueur « ouverture », sélections au 17/08 comme le tirage initial
+  ---
+  duration_ms: 18406.814233
+  type: 'test'
+  ...
+# Subtest: ancienne partie sans marqueur : coupure puis reprise identiques, ancien calendrier
+ok 2 - ancienne partie sans marqueur : coupure puis reprise identiques, ancien calendrier
+  ---
+  duration_ms: 71126.586534
+  type: 'test'
+  ...
+# Subtest: marqueur inconnu : avant-saison invalide
+ok 3 - marqueur inconnu : avant-saison invalide
+  ---
+  duration_ms: 18638.35414
+  type: 'test'
+  ...
+# Subtest: club neuf (« ouverture ») : coupure puis reprise identiques, journal rejoué
+ok 4 - club neuf (« ouverture ») : coupure puis reprise identiques, journal rejoué
+  ---
+  duration_ms: 37376.142338
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 145564.149594
+CD_CPU_PROFILE suite=tests/selectionneur-ete-anciennes.cjs user_s=187.40 system_s=13.59 wall_s=146.18 cpu_pct=137% max_rss_kb=2166100
+PASS tests/selectionneur-ete-anciennes.cjs (146 s)
+::endgroup::
+::group::tests/godot-competitions-menus.cjs
+COMPETITIONS_MENUS 983 controles, 0 echec(s)
+TAP version 13
+# Subtest: Compétitions : clics du menu et textes de « Ta place » (carrière Monde)
+ok 1 - Compétitions : clics du menu et textes de « Ta place » (carrière Monde)
+  ---
+  duration_ms: 64129.035027
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 64136.272907
+CD_CPU_PROFILE suite=tests/godot-competitions-menus.cjs user_s=55.74 system_s=2.03 wall_s=64.16 cpu_pct=90% max_rss_kb=1254100
+PASS tests/godot-competitions-menus.cjs (64 s)
+::endgroup::
+::group::tests/godot-phases.cjs
+PHASES_FINALES 491 controles, 0 echec(s)
+TAP version 13
+# Subtest: Phases finales : arbre, règle des places, états et tailles (carrière Monde)
+ok 1 - Phases finales : arbre, règle des places, états et tailles (carrière Monde)
+  ---
+  duration_ms: 101749.174328
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 101755.951555
+CD_CPU_PROFILE suite=tests/godot-phases.cjs user_s=103.70 system_s=3.17 wall_s=101.91 cpu_pct=104% max_rss_kb=2447984
+PASS tests/godot-phases.cjs (102 s)
+::endgroup::
+::group::tests/godot-courrier-arbitre.cjs
+COURRIER_ARBITRE 398 controles, 0 echec(s)
+TAP version 13
+# Subtest: Courrier arbitre : fiche à la place de la lettre (carrière Monde)
+ok 1 - Courrier arbitre : fiche à la place de la lettre (carrière Monde)
+  ---
+  duration_ms: 91585.391111
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 91592.259295
+CD_CPU_PROFILE suite=tests/godot-courrier-arbitre.cjs user_s=115.86 system_s=5.05 wall_s=91.62 cpu_pct=131% max_rss_kb=1982460
+PASS tests/godot-courrier-arbitre.cjs (92 s)
+::endgroup::
+::group::tests/godot-plancher-12px.cjs
+PLANCHER 12 PX : 20 écrans × 3 tailles, 0 textes sous 12 px réels
+PLANCHER 12 PX : 165 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Plancher de 12 px réels sur les écrans principaux
+ok 1 - Plancher de 12 px réels sur les écrans principaux
+  ---
+  duration_ms: 63201.988884
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 63208.81644
+CD_CPU_PROFILE suite=tests/godot-plancher-12px.cjs user_s=66.37 system_s=2.45 wall_s=63.24 cpu_pct=108% max_rss_kb=1539976
+PASS tests/godot-plancher-12px.cjs (63 s)
+::endgroup::
+::group::tests/godot-immersive08.cjs
+Illustrations immersive08 : 66 PNG vérifiés, treize références, empreintes et provenance.
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-13" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-14" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-15" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-16" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-17" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-18" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-19" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-20" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-21" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-22" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-23" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-24" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-25" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-26" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-27" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-28" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-29" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-30" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-31" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-01" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-02" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-03" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-04" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-05" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-06" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-07" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-08" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-09" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-10" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-11" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-12" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-13" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-14" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-15" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-16" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-17" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-18" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-19" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-20" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-21" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-22" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-23" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-24" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-25" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-26" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-27" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-28" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-29" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-30" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-31" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-01" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-02" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-03" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-04" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-05" }
+DIAG journal : clic sans effet, bouton [P: (32.0, 32.0), S: (75.0, 31.0)] visible=false désactivé=false onglet= fenêtre=(2560, 1440)
+immersive08 : 765 contrôles, 0 échecs
+Preuves immersive08 : /tmp/tmp.GXOlAonuKe/suite.iTsfZZ/oval-immersive08-1GBWzu
+CD_CPU_PROFILE suite=tests/godot-immersive08.cjs user_s=291.92 system_s=16.64 wall_s=265.74 cpu_pct=116% max_rss_kb=1996760
+PASS tests/godot-immersive08.cjs (266 s)
+::endgroup::
+::group::tests/godot-defauts-1280.cjs
+DEFAUTS_1280 Postes et rôles : 8 qualités, 8 fourchettes, 0 coupées
+DEFAUTS_1280 Verdict : fin 442.4, contrat 451.2 ; bases 166.0 / 166.0 ; bas lettres 170.9 / coupe 170.9 px
+DEFAUTS_1280 Attributs 1296 noms, 0 coupés ; SON RÔLE 0/36 hors pastille ; 0/162 lignes de rôle trop courtes
+DEFAUTS_1280 Effectif : 36 fiches, 0 qualités coupées, 0/18 sans « Autres postes », 0/36 points décentrés
+DEFAUTS_1280 Encart première ligne : 31 textes, 0 chevauchements
+DEFAUTS_1280 Lecteur : « Autoroute de nuit » 108 / 110 px, police 13
+DEFAUTS_1280 Staff : 18 lignes, 0 coupés
+Défauts 1280 (Godot) : 36 contrôles, 0 échec(s)
+TAP version 13
+# Subtest: Fiche joueur et Composition lisibles à 1280 × 720 (carrière Monde en fourchette)
+ok 1 - Fiche joueur et Composition lisibles à 1280 × 720 (carrière Monde en fourchette)
+  ---
+  duration_ms: 189927.958703
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 189936.377076
+CD_CPU_PROFILE suite=tests/godot-defauts-1280.cjs user_s=201.12 system_s=18.60 wall_s=190.49 cpu_pct=115% max_rss_kb=2904816
+PASS tests/godot-defauts-1280.cjs (191 s)
+::endgroup::
+::group::tests/godot-profile-safety.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+COPIES DE SÉCURITÉ : 155 contrôles ; 0 échec(s)
+Preuves copies : /tmp/tmp.GXOlAonuKe/suite.SL90dS/rl27-securite-ui-I7lLdj
+TAP version 13
+# Subtest: Copies de sécurité : huit places, comparaison, clavier, reprise et suppression dans la vraie application
+ok 1 - Copies de sécurité : huit places, comparaison, clavier, reprise et suppression dans la vraie application
+  ---
+  duration_ms: 65732.196729
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 65738.044524
+CD_CPU_PROFILE suite=tests/godot-profile-safety.cjs user_s=66.76 system_s=4.51 wall_s=65.77 cpu_pct=108% max_rss_kb=1960388
+PASS tests/godot-profile-safety.cjs (65 s)
+::endgroup::
+::group::tests/godot-consignes-capitaine.cjs
+TAP version 13
+# Subtest: Capitaines et consignes de match gardées : Effectif, Composition, Préparation, fenêtre du match (carrière Monde)
+ok 1 - Capitaines et consignes de match gardées : Effectif, Composition, Préparation, fenêtre du match (carrière Monde)
+  ---
+  duration_ms: 63038.70342
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 63044.659102
+CD_CPU_PROFILE suite=tests/godot-consignes-capitaine.cjs user_s=78.90 system_s=5.30 wall_s=63.07 cpu_pct=133% max_rss_kb=1828712
+PASS tests/godot-consignes-capitaine.cjs (63 s)
+::endgroup::
+::group::tests/godot-bureau-c2.cjs
+BUREAU C2 : match en cours, le Bureau n'est pas accessible (route Match) : état non dessiné
+BUREAU C2 : 17935 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Bureau C2 : mise en page, destinations, survol, états
+ok 1 - Bureau C2 : mise en page, destinations, survol, états
+  ---
+  duration_ms: 374932.995672
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 374939.720493
+CD_CPU_PROFILE suite=tests/godot-bureau-c2.cjs user_s=548.35 system_s=13.99 wall_s=374.97 cpu_pct=149% max_rss_kb=1938204
+PASS tests/godot-bureau-c2.cjs (375 s)
+::endgroup::
+::group::tests/godot-continuer.cjs

@@ -1,0 +1,23 @@
+== captures direct d'un amical jusqu'à la fin (dernier fait, colonne de droite ; 720p, 1080p, 1440p) (code 1)
+ERROR: Parameter "synth" is null.
+FAIL: Commande acceptée · advance_day
+not ok 1 - Jouer un amical : avant-match, Moi ou Gabi, direct, après-match, Bureau (carrière Monde)
+    ERROR: Parameter "synth" is null.
+    FAIL: Commande acceptée · advance_day
+  name: 'AssertionError'
+== captures direct de championnat en fin de match (720p, 1080p, 1440p) (code 1)
+SCRIPT ERROR: Invalid access to property or key 'regie' on a base object of type 'Nil'.
+SCRIPT ERROR: Invalid access to property or key 'regie' on a base object of type 'Nil'.
+SCRIPT ERROR: Invalid access to property or key 'regie' on a base object of type 'Nil'.
+SCRIPT ERROR: Invalid access to property or key 'regie' on a base object of type 'Nil'.
+SCRIPT ERROR: Invalid access to property or key 'regie' on a base object of type 'Nil'.
+SCRIPT ERROR: Invalid access to property or key 'regie' on a base object of type 'Nil'.
+SCRIPT ERROR: Invalid access to property or key 'regie' on a base object of type 'Nil'.
+SCRIPT ERROR: Invalid access to property or key 'regie' on a base object of type 'Nil'.
+SCRIPT ERROR: Invalid access to property or key 'regie' on a base object of type 'Nil'.
+SCRIPT ERROR: Invalid access to property or key 'regie' on a base object of type 'Nil'.
+SCRIPT ERROR: Invalid access to property or key 'regie' on a base object of type 'Nil'.
+SCRIPT ERROR: Invalid access to property or key 'regie' on a base object of type 'Nil'.
+SCRIPT ERROR: Invalid access to property or key 'regie' on a base object of type 'Nil'.
+SCRIPT ERROR: Invalid access to property or key 'regie' on a base object of type 'Nil'.
+SCRIPT ERROR: Invalid access to property or key 'regie' on a base object of type 'Nil'.

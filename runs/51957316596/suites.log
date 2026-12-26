@@ -1,0 +1,94 @@
+::group::tests/godot-vestiaire-semaine.cjs
+VESTIAIRE_SEMAINE checks=1570 failures=0
+CD_CPU_PROFILE suite=tests/godot-vestiaire-semaine.cjs user_s=320.42 system_s=27.41 wall_s=306.29 cpu_pct=113% max_rss_kb=2990412
+PASS tests/godot-vestiaire-semaine.cjs (307 s)
+::endgroup::
+::group::tests/godot-survols-club-courbe-rebours.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SURVOLS checks=72 failures=0
+
+Preuves survols : /tmp/tmp.n5GSxZPTH8/suite.ydQ5wA/cd-survols-8l59B2
+CD_CPU_PROFILE suite=tests/godot-survols-club-courbe-rebours.cjs user_s=272.48 system_s=24.73 wall_s=263.85 cpu_pct=112% max_rss_kb=2991312
+PASS tests/godot-survols-club-courbe-rebours.cjs (264 s)
+::endgroup::
+::group::tests/godot-vestiaire-carnet.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+VESTIAIRE_CARNET checks=1736 failures=0
+
+CD_CPU_PROFILE suite=tests/godot-vestiaire-carnet.cjs user_s=0.78 system_s=0.08 wall_s=1.11 cpu_pct=78% max_rss_kb=165096
+PASS tests/godot-vestiaire-carnet.cjs (1 s)
+::endgroup::
+::group::tests/godot-vestiaire-liens.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+VESTIAIRE_LIENS checks=1629 failures=0
+
+CD_CPU_PROFILE suite=tests/godot-vestiaire-liens.cjs user_s=1.90 system_s=0.10 wall_s=2.41 cpu_pct=83% max_rss_kb=186880
+PASS tests/godot-vestiaire-liens.cjs (2 s)
+::endgroup::
+::group::tests/godot-vestiaire-entretiens-clics.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+VESTIAIRE_CLICS checks=194 failures=0
+
+CD_CPU_PROFILE suite=tests/godot-vestiaire-entretiens-clics.cjs user_s=0.95 system_s=0.10 wall_s=1.39 cpu_pct=75% max_rss_kb=173176
+PASS tests/godot-vestiaire-entretiens-clics.cjs (2 s)
+::endgroup::
+::group::tests/godot-point-de-crise.cjs
+POINT_CRISE 193 controles, 0 echec
+TAP version 13
+# Subtest: Point de crise : le courrier de Gabi se lit et se règle dans la Réception
+ok 1 - Point de crise : le courrier de Gabi se lit et se règle dans la Réception
+  ---
+  duration_ms: 145474.925267
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 145482.630361
+CD_CPU_PROFILE suite=tests/godot-point-de-crise.cjs user_s=161.51 system_s=10.96 wall_s=146.11 cpu_pct=118% max_rss_kb=3003924
+PASS tests/godot-point-de-crise.cjs (146 s)
+::endgroup::
+::group::tests/godot-gabi-vestiaire.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+GABI_VESTIAIRE 32 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-gabi-vestiaire.cjs user_s=55.66 system_s=4.55 wall_s=56.30 cpu_pct=106% max_rss_kb=1708796
+PASS tests/godot-gabi-vestiaire.cjs (56 s)
+::endgroup::
+::group::tests/godot-plancher-tous-ecrans-720.cjs
+PLANCHER-TOUS-MESURES 720 {"calendrier-mois":{"nombre points de suspension | Pastille_match/Label[1]":2,"points de suspension | Pastille_match/Label[1]":31},"club-history":{"se touchent | ClubHistoryStep_#-#_#/Label[3] | StepRank":1},"compo-finisseurs":{"nombre points de suspension | FinisseursLigne#_#/Label[1]":8,"nombre points de suspension | FinisseursTerrain#/Panel/Label[2]":2,"points de suspension | FinisseursLigne#_#/Label[1]":16,"points de suspension | FinisseursTerrain#/Panel/Label[2]":10},"fiche-club":{"nombre points de suspension | ClubSheetPalmaresDetail":1,"points de suspension | ClubSheetPalmaresDetail":401},"formation":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-0":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-1":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-2":{"nombre points de suspension | AcademyPathwayPane/Panel/Label[3]":5,"points de suspension | AcademyPathwayPane/Panel/Label[3]":38,"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-3":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-pros":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-tous":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"noms-longs-effectif-condition":{"se touchent | Code | RosterEnVente":5},"noms-longs-effectif-developpement":{"se touchent | Code | RosterEnVente":5},"noms-longs-effectif-ensemble":{"se touchent | Code | RosterEnVente":5},"plus-comparateur":{"champ ou menu coupé | ComparateurJoueur#":135},"plus-comparateur-axe":{"champ ou menu coupé | ComparateurJoueur#":135},"recrutement-base-releve":{"nombre points de suspension | MarketObservationPastille/Label[1]":1,"points de suspension | MarketObservationPastille/Label[1]":38},"reglages":{"champ ou menu coupé | PreferencesAutosave_mois":2,"champ ou menu coupé | PreferencesAutosave_semaine":19}}
+PLANCHER-TOUS : 152 vues à 1280 × 720, 0 textes sous 12 px réels, 0 défauts de mise en page nouveaux
+PLANCHER-TOUS : 613 contrôles ; 0 échec(s)
+ERROR: 9 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+TAP version 13
+# Subtest: Plancher de 12 px réels et mise en page, tous les onglets, 720p
+ok 1 - Plancher de 12 px réels et mise en page, tous les onglets, 720p
+  ---
+  duration_ms: 131533.467068
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 131538.809235
+CD_CPU_PROFILE suite=tests/godot-plancher-tous-ecrans-720.cjs user_s=118.47 system_s=3.34 wall_s=131.56 cpu_pct=92% max_rss_kb=1247352
+PASS tests/godot-plancher-tous-ecrans-720.cjs (132 s)
+::endgroup::

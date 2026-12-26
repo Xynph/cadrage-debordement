@@ -1,0 +1,363 @@
+::group::tests/journal-marques.cjs
+ok journal-marques : 66 marques, 1400 lignes comparées
+CD_CPU_PROFILE suite=tests/journal-marques.cjs user_s=0.47 system_s=0.07 wall_s=0.80 cpu_pct=69% max_rss_kb=158068
+PASS tests/journal-marques.cjs (1 s)
+::endgroup::
+::group::tests/blocages-carriere.cjs
+TAP version 13
+# Subtest: Club géré au plafond salarial : la promotion d'urgence qui libère un pro complète la feuille, la semaine se joue
+ok 1 - Club géré au plafond salarial : la promotion d'urgence qui libère un pro complète la feuille, la semaine se joue
+  ---
+  duration_ms: 110115.176925
+  type: 'test'
+  ...
+# Subtest: Retrait JIFF de 12 points : « Nouvelle saison » est acceptée, le club ouvre à -12
+ok 2 - Retrait JIFF de 12 points : « Nouvelle saison » est acceptée, le club ouvre à -12
+  ---
+  duration_ms: 55301.792735
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 165425.634253
+CD_CPU_PROFILE suite=tests/blocages-carriere.cjs user_s=191.85 system_s=10.44 wall_s=165.85 cpu_pct=121% max_rss_kb=2900176
+PASS tests/blocages-carriere.cjs (166 s)
+::endgroup::
+::group::tests/vitesse-commandes-monde.cjs
+décision (médiane de 3) : 244 ms · jour : 641 ms
+TAP version 13
+# Subtest: Décision courante : réponse sans sérialisation ni écriture, profil écrit ensuite ; un jour est écrit avant sa réponse
+ok 1 - Décision courante : réponse sans sérialisation ni écriture, profil écrit ensuite ; un jour est écrit avant sa réponse
+  ---
+  duration_ms: 11863.505418
+  type: 'test'
+  ...
+# Subtest: Écriture différée : mêmes modèles et même profil final qu'avec l'écriture immédiate
+ok 2 - Écriture différée : mêmes modèles et même profil final qu'avec l'écriture immédiate
+  ---
+  duration_ms: 21679.7273
+  type: 'test'
+  ...
+# Subtest: Coupure brutale avant l'écriture différée : profil intact, seule la dernière décision courante est perdue
+ok 3 - Coupure brutale avant l'écriture différée : profil intact, seule la dernière décision courante est perdue
+  ---
+  duration_ms: 15039.009179
+  type: 'test'
+  ...
+# Subtest: Échec de l'écriture différée : décision annulée et signalée à la commande suivante
+ok 4 - Échec de l'écriture différée : décision annulée et signalée à la commande suivante
+  ---
+  duration_ms: 10200.539472
+  type: 'test'
+  ...
+# Subtest: Avance du calendrier juste après une décision : décision regroupée, validée et écrite avec elle
+ok 5 - Avance du calendrier juste après une décision : décision regroupée, validée et écrite avec elle
+  ---
+  duration_ms: 11227.420136
+  type: 'test'
+  ...
+stdio : jour après décision 1499 ms ; phases {"garde":6.9,"copie_annulation":0.1,"commande":43,"validation_sauvegarde":91.8,"p.model":104.7,"p.versions":89.1,"p.visibility":71.9,"p.catalogues":0.1,"p.france":0.3,"p.reports":0.3,"p.decisions":24.4,"p.clubLife":55.4,"p.national":50,"p.staff":0,"p.packs":4.7,"p.presentation":0,"p.coupes":0,"p.tirages":0.1,"p.calendar":23.3,"p.selection":0.6,"projection":426.4,"ecriture_disque":0.8,"prochain_arret":12.3,"p.portraits":2.8,"p.knowledge":21.2,"p.planning":3.2,"p.textes":11.3,"connaissance":39.1,"reste":0,"total":620.3}
+stdio : shutdown après décision, sortie en 1319 ms
+# Subtest: Worker stdio réel : jour aussitôt après une décision, puis fermeture aussitôt après une décision
+ok 6 - Worker stdio réel : jour aussitôt après une décision, puis fermeture aussitôt après une décision
+  ---
+  duration_ms: 11551.515276
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 153644.377882
+CD_CPU_PROFILE suite=tests/vitesse-commandes-monde.cjs user_s=115.79 system_s=8.92 wall_s=153.96 cpu_pct=81% max_rss_kb=3322236
+PASS tests/vitesse-commandes-monde.cjs (154 s)
+::endgroup::
+::group::tests/effets-simules-rejeu-main.cjs
+# 7 jours, matchs de loin : main {"teamMatches":44,"app":924,"blessures100":2.1645021645021645,"condition80":23.087806908031627,"charge":12.903679653679653} ; nouvelle version {"teamMatches":44,"app":924,"blessures100":4.004329004329004,"condition80":32.34689248450022,"charge":12.904761904761905}
+TAP version 13
+# Subtest: Effets simulés : journal de main rejoué à l’identique, puis 7 jours marqués, journal mêlé repris
+ok 1 - Effets simulés : journal de main rejoué à l’identique, puis 7 jours marqués, journal mêlé repris
+  ---
+  duration_ms: 56063.099184
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 56076.712513
+CD_CPU_PROFILE suite=tests/effets-simules-rejeu-main.cjs user_s=67.36 system_s=4.69 wall_s=56.74 cpu_pct=126% max_rss_kb=3375204
+PASS tests/effets-simules-rejeu-main.cjs (57 s)
+::endgroup::
+::group::tests/reprise-base-dettes-monde.cjs
+TAP version 13
+# Subtest: Monde : une partie de l’ancien moteur reprend son journal à l’identique, puis continue comme la partie d’origine
+ok 1 - Monde : une partie de l’ancien moteur reprend son journal à l’identique, puis continue comme la partie d’origine
+  ---
+  duration_ms: 61446.645458
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 61452.809565
+CD_CPU_PROFILE suite=tests/reprise-base-dettes-monde.cjs user_s=74.24 system_s=3.79 wall_s=62.11 cpu_pct=125% max_rss_kb=2871492
+PASS tests/reprise-base-dettes-monde.cjs (62 s)
+::endgroup::
+::group::tests/banc-ancienne-carriere-calendrier.cjs
+TAP version 13
+# Subtest: Ancienne carrière continuée sur le lot : ancien banc pour son calendrier, Règle 3 pour les rencontres ajoutées
+ok 1 - Ancienne carrière continuée sur le lot : ancien banc pour son calendrier, Règle 3 pour les rencontres ajoutées
+  ---
+  duration_ms: 49632.804528
+  type: 'test'
+  ...
+# Graine 596969464 ; 1348 rencontres anciennes sans version, 16/16 ajoutées en Règle 3 (challenge:r16).
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 49638.502078
+CD_CPU_PROFILE suite=tests/banc-ancienne-carriere-calendrier.cjs user_s=58.90 system_s=2.93 wall_s=50.29 cpu_pct=122% max_rss_kb=2739448
+PASS tests/banc-ancienne-carriere-calendrier.cjs (50 s)
+::endgroup::
+::group::tests/avance-jour-differe.cjs
+TAP version 13
+# Subtest: Même graine : même carrière et même profil écrit qu’avec le chemin d’avant ; la validation suit la réponse
+ok 1 - Même graine : même carrière et même profil écrit qu’avec le chemin d’avant ; la validation suit la réponse
+  ---
+  duration_ms: 50486.590612
+  type: 'test'
+  ...
+# Subtest: Validation en échec après la réponse : journée annulée, journal raccourci, commande suivante refusée avec la raison
+not ok 2 - Validation en échec après la réponse : journée annulée, journal raccourci, commande suivante refusée avec la raison
+  ---
+  duration_ms: 17823.07934
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/avance-jour-differe.cjs:108:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /dernière journée n’a pas pu être enregistrée.*contrôle simulé/. Input:
+    
+    'Ta dernière journée n’a pas pu être enregistrée ; elle est annulée et cette nouvelle action n’a pas été appliquée. Ta partie ne pourrait plus être enregistrée.'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: 'Ta dernière journée n’a pas pu être enregistrée ; elle est annulée et cette nouvelle action n’a pas été appliquée. Ta partie ne pourrait plus être enregistrée.'
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/avance-jour-differe.cjs:125:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: Continuer : un jour en échec après modification ramène au début de l’avance, rejoue les jours passés et s’arrête
+ok 3 - Continuer : un jour en échec après modification ramène au début de l’avance, rejoue les jours passés et s’arrête
+  ---
+  duration_ms: 38084.006989
+  type: 'test'
+  ...
+# Subtest: Sauvegarde en arrière-plan : le moteur signale persist started puis done (ou failed), sans changer la carrière
+not ok 4 - Sauvegarde en arrière-plan : le moteur signale persist started puis done (ou failed), sans changer la carrière
+  ---
+  duration_ms: 46469.137957
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/avance-jour-differe.cjs:166:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /dernière journée n’a pas pu être enregistrée.*contrôle simulé/. Input:
+    
+    'Ta dernière journée n’a pas pu être enregistrée ; elle est annulée et cette nouvelle action n’a pas été appliquée. Ta partie ne pourrait plus être enregistrée.'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: 'Ta dernière journée n’a pas pu être enregistrée ; elle est annulée et cette nouvelle action n’a pas été appliquée. Ta partie ne pourrait plus être enregistrée.'
+  operator: 'match'
+  stack: |-
+    parcours (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/avance-jour-differe.cjs:186:27)
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/avance-jour-differe.cjs:196:3)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 2
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 179581.963893
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/avance-jour-differe.cjs user_s=237.84 system_s=11.60 wall_s=180.00 cpu_pct=138% max_rss_kb=2336020
+::error file=tests/avance-jour-differe.cjs::Godot : ECHEC (1), durée 180 s, limite 900s
+::endgroup::
+::group::tests/continuer-arrets-saison.cjs
+Fenêtre 2026-10-02 · 115 s
+20 arrêts dont 14 informatifs · par type {"courrier":9,"lendemain":2,"groupe":1,"veille":2} · par mois {"2026-09":13,"2026-10":1}
+Jours à plusieurs arrêts : [["2026-09-19",3],["2026-09-20",2],["2026-09-21",3],["2026-09-25",2],["2026-09-28",2],["2026-10-01",2]]
+   2026-09-19 courrier · Le quotidien régional : Darcy SUTCLIFFE sur le départ ? · Le staff technique : Bulletin météo : Sec
+   2026-09-19 courrier · Le directeur du centre de formation : Une pépite chez les Espoirs : Reece Colclough
+   2026-09-20 lendemain · Match nul 36-36 à Meadowbridge Rovers. Infirmerie : aucun indisponible. · Le quotidien régional : « Un nul en demi-teinte »
+   2026-09-20 courrier · Shaun BOWKER : Frustré
+   2026-09-21 groupe · Gabi, ton adjoint : Débrief : Meadowbridge Rovers · Le médecin du club : Bulletin médical : Piers BICKERSTAFF
+   2026-09-21 courrier · Le président : Un mot du président
+   2026-09-22 courrier · Le médecin du club : Kyle FAIRCLOUGH : Côtes fêlées · Le service communication : La semaine chez les autres · Gabi, ton adjoint : Programme d’entraînement
+   2026-09-23 courrier · Makoto Okada : Yudai Kanda pour votre club ?
+   2026-09-25 veille · Demain, réception de Trentwood Archers : feuille de match complète (23). Adversaire : Trentwood Archers 1re, nous 8e, forme V. · Le staff technique : Bulletin météo avant Trentwood Archers · La commission des arbitres : Arbitre de demain contre Trentwood Archers
+   2026-09-25 courrier · Le kiné : Darren DOWNES sur la table ce soir
+Durée totale 156 s
+TAP version 13
+# Subtest: Règle : types informatifs toujours actifs, priorité, plusieurs arrêts le même jour
+ok 1 - Règle : types informatifs toujours actifs, priorité, plusieurs arrêts le même jour
+  ---
+  duration_ms: 4.176574
+  type: 'test'
+  ...
+# Subtest: Fenêtre de saison : veille, lendemain, plusieurs arrêts le même jour, monde inchangé
+ok 2 - Fenêtre de saison : veille, lendemain, plusieurs arrêts le même jour, monde inchangé
+  ---
+  duration_ms: 155747.961261
+  type: 'test'
+  ...
+# Subtest: Saison complète : arrêts informatifs répartis, monde inchangé au 15/12
+ok 3 - Saison complète : arrêts informatifs répartis, monde inchangé au 15/12 # SKIP
+  ---
+  duration_ms: 0.571779
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 1
+# todo 0
+# duration_ms 155759.383549
+CD_CPU_PROFILE suite=tests/continuer-arrets-saison.cjs user_s=181.37 system_s=9.47 wall_s=156.18 cpu_pct=122% max_rss_kb=3503772
+PASS tests/continuer-arrets-saison.cjs (156 s)
+::endgroup::
+::group::tests/sauvegarder-sous.cjs
+TAP version 13
+# Subtest: fichiers : plusieurs sauvegardes nommées, remplacement et suppression confirmés
+ok 1 - fichiers : plusieurs sauvegardes nommées, remplacement et suppression confirmés
+  ---
+  duration_ms: 10.767059
+  type: 'test'
+  ...
+# Subtest: fichiers : échec ou coupure pendant un remplacement, l’ancienne sauvegarde reste
+ok 2 - fichiers : échec ou coupure pendant un remplacement, l’ancienne sauvegarde reste
+  ---
+  duration_ms: 2.949595
+  type: 'test'
+  ...
+# Subtest: fichiers : fiche abîmée, la carrière reste dans la liste ; carrière abîmée, message français
+ok 3 - fichiers : fiche abîmée, la carrière reste dans la liste ; carrière abîmée, message français
+  ---
+  duration_ms: 4.607584
+  type: 'test'
+  ...
+# Subtest: fichiers : rouvrir une carrière n’efface ni un journal conservé ni la dernière copie d’une carrière perdue
+ok 4 - fichiers : rouvrir une carrière n’efface ni un journal conservé ni la dernière copie d’une carrière perdue
+  ---
+  duration_ms: 2.29226
+  type: 'test'
+  ...
+# Subtest: fichiers : secours verrouillé pendant un changement de carrière, rien n’est changé à moitié
+ok 5 - fichiers : secours verrouillé pendant un changement de carrière, rien n’est changé à moitié
+  ---
+  duration_ms: 3.393424
+  type: 'test'
+  ...
+# Subtest: moteur Monde : sauvegarder sous, continuer, rouvrir ; profil abîmé expliqué en français
+ok 6 - moteur Monde : sauvegarder sous, continuer, rouvrir ; profil abîmé expliqué en français
+  ---
+  duration_ms: 44854.312532
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 44885.287663
+CD_CPU_PROFILE suite=tests/sauvegarder-sous.cjs user_s=54.96 system_s=4.34 wall_s=45.29 cpu_pct=130% max_rss_kb=3274260
+PASS tests/sauvegarder-sous.cjs (46 s)
+::endgroup::
+::group::tests/profile-safety-worker.cjs
+TAP version 13
+# Subtest: A → B → A → B : copie de B cohérente, rollback restauration et action suivante identique au témoin
+ok 1 - A → B → A → B : copie de B cohérente, rollback restauration et action suivante identique au témoin
+  ---
+  duration_ms: 64004.283286
+  type: 'test'
+  ...
+# Subtest: adaptation de reprise : profil disque brut préservé, consultation sans écriture
+ok 2 - adaptation de reprise : profil disque brut préservé, consultation sans écriture
+  ---
+  duration_ms: 50093.233965
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 114104.618519
+CD_CPU_PROFILE suite=tests/profile-safety-worker.cjs user_s=136.32 system_s=8.42 wall_s=114.53 cpu_pct=126% max_rss_kb=3724820
+PASS tests/profile-safety-worker.cjs (114 s)
+::endgroup::
+::group::tests/sauvegarde-journal-plantage-monde.cjs
+TAP version 13
+# Subtest: Plantage simulé entre deux sauvegardes : le journal rejoué donne la même empreinte que la sauvegarde complète
+ok 1 - Plantage simulé entre deux sauvegardes : le journal rejoué donne la même empreinte que la sauvegarde complète
+  ---
+  duration_ms: 84558.584587
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 107800.872233
+CD_CPU_PROFILE suite=tests/sauvegarde-journal-plantage-monde.cjs user_s=142.76 system_s=6.73 wall_s=108.22 cpu_pct=138% max_rss_kb=2299160
+PASS tests/sauvegarde-journal-plantage-monde.cjs (109 s)
+::endgroup::
+::group::tests/godot-continuer.cjs

@@ -1,0 +1,3 @@
+tests/calendrier-mutations.cjs
+tests/affaires-transferts.cjs
+tests/clubs-geres-mutations.cjs

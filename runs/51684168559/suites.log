@@ -1,0 +1,247 @@
+CD_PREPARATION groupe=direct wall_s=123
+Carrières partagées du lot : 123 s
+::group::tests/godot-planche-direct-2d.cjs
+PLANCHE_DIRECT_2D (2560, 1440) : classement 14 lignes, multiplex 6 matchs
+PLANCHE_DIRECT_2D (1920, 1080) : classement 14 lignes, multiplex 6 matchs
+PLANCHE_DIRECT_2D (1280, 720) : classement 14 lignes, multiplex 6 matchs
+PLANCHE_DIRECT_2D (2560, 1440) : classement 14 lignes, multiplex 6 matchs
+PLANCHE_DIRECT_2D (1280, 720) : classement 14 lignes, multiplex 6 matchs
+PLANCHE_DIRECT_2D (1920, 1080) : classement 14 lignes, multiplex 6 matchs
+PLANCHE_DIRECT_2D (1280, 720) : classement 14 lignes, multiplex 6 matchs
+PLANCHE_DIRECT_2D 98 controles, 0 echec
+CD_CPU_PROFILE suite=tests/godot-planche-direct-2d.cjs user_s=384.44 system_s=11.09 wall_s=131.65 cpu_pct=300% max_rss_kb=1813964
+PASS tests/godot-planche-direct-2d.cjs (132 s)
+::endgroup::
+::group::tests/godot-bureau-c2.cjs
+BUREAU C2 : match en cours, le Bureau n'est pas accessible (route Match) : état non dessiné
+BUREAU C2 : 17925 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Bureau C2 : mise en page, destinations, survol, états
+ok 1 - Bureau C2 : mise en page, destinations, survol, états
+  ---
+  duration_ms: 345968.486648
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 345974.295294
+CD_CPU_PROFILE suite=tests/godot-bureau-c2.cjs user_s=507.70 system_s=16.52 wall_s=346.00 cpu_pct=151% max_rss_kb=1932096
+PASS tests/godot-bureau-c2.cjs (346 s)
+::endgroup::
+::group::tests/small-window-contracts.cjs
+Preuves petits écrans : /tmp/tmp.i35e0fFnkP/suite.KechTM/small-window-contracts-GB0AzW/contracts
+Preuves petits écrans : /tmp/tmp.i35e0fFnkP/suite.KechTM/small-window-contracts-GB0AzW/shared
+Preuves petits écrans : /tmp/tmp.i35e0fFnkP/suite.KechTM/small-window-contracts-GB0AzW/open-contract-resize
+TAP version 13
+# Subtest: Contract dialogs fit supported windows and essential controls remain reachable
+ok 1 - Contract dialogs fit supported windows and essential controls remain reachable
+  ---
+  duration_ms: 6888.138878
+  type: 'test'
+  ...
+# Subtest: Shared dialog fitting preserves confirmations, file pickers, preferences and resizing
+ok 2 - Shared dialog fitting preserves confirmations, file pickers, preferences and resizing
+  ---
+  duration_ms: 6792.81805
+  type: 'test'
+  ...
+# Subtest: Open contract preserves typed terms and keyboard access through live resizing
+ok 3 - Open contract preserves typed terms and keyboard access through live resizing
+  ---
+  duration_ms: 6798.13243
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 20486.326685
+CD_CPU_PROFILE suite=tests/small-window-contracts.cjs user_s=18.75 system_s=1.59 wall_s=20.51 cpu_pct=99% max_rss_kb=541232
+PASS tests/small-window-contracts.cjs (21 s)
+::endgroup::
+::group::tests/godot-comparateur-joueurs.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+COMPARATEUR JOUEURS : 21 contrôles ; 0 échecs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+COMPARATEUR JOUEURS : 21 contrôles ; 0 échecs
+FAIL: délai dépassé (900 s)
+
+TAP version 13
+# Subtest: Comparateur de joueurs : logique du second choix, mémoire A/B et écarts sans nouvelle règle
+ok 1 - Comparateur de joueurs : logique du second choix, mémoire A/B et écarts sans nouvelle règle
+  ---
+  duration_ms: 442.644602
+  type: 'test'
+  ...
+# Subtest: Comparateur de joueurs : vrai écran, case B vide puis second joueur au clic
+not ok 2 - Comparateur de joueurs : vrai écran, case B vide puis second joueur au clic
+  ---
+  duration_ms: 29790.461697
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-comparateur-joueurs.cjs:18:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot : Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    COMPARATEUR JOUEURS : 21 contrôles ; 0 échecs
+    FAIL: délai dépassé (900 s)
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-comparateur-joueurs.cjs:33:9)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 1
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 30239.521227
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-comparateur-joueurs.cjs user_s=34.39 system_s=2.99 wall_s=30.37 cpu_pct=123% max_rss_kb=1239012
+::error file=tests/godot-comparateur-joueurs.cjs::Godot : ECHEC (1), durée 30 s, limite 900s
+::endgroup::
+::group::tests/godot-creation-identite.cjs
+CREATION_CATEGORIE f 30-39 : manager-f01 manager-f02 manager-f03 manager-f04 manager-f05 manager-f06 manager-f07 manager-f08
+CREATION_CATEGORIE f 40-49 : manager-f09 manager-f10 manager-f11 manager-f12 manager-f13 manager-f14 manager-f15 manager-f16
+CREATION_CATEGORIE f 50-59 : manager-f17 manager-f18 manager-f19 manager-f20 manager-f21 manager-f22 manager-f23 manager-f24
+CREATION_CATEGORIE f 60-69 : manager-f25 manager-f26 manager-f27 manager-f28 manager-f29 manager-f30 manager-f31 manager-f32
+CREATION_CATEGORIE h 30-39 : manager-h01 manager-h02 manager-h03 manager-h04 manager-h05 manager-h06 manager-h07 manager-h08
+CREATION_CATEGORIE h 40-49 : manager-h09 manager-h10 manager-h11 manager-h12 manager-h13 manager-h14 manager-h15 manager-h16
+CREATION_CATEGORIE h 50-59 : manager-h17 manager-h18 manager-h19 manager-h20 manager-h21 manager-h22 manager-h23 manager-h24
+CREATION_CATEGORIE h 60-69 : manager-h25 manager-h26 manager-h27 manager-h28 manager-h29 manager-h30 manager-h31 manager-h32
+TAP version 13
+# Subtest: Création, quatre écrans Identité, Visage, Parcours, Personnage : visages par genre et âge, fiche, identité dans la carrière
+ok 1 - Création, quatre écrans Identité, Visage, Parcours, Personnage : visages par genre et âge, fiche, identité dans la carrière
+  ---
+  duration_ms: 47572.509463
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 47578.433031
+CD_CPU_PROFILE suite=tests/godot-creation-identite.cjs user_s=65.01 system_s=3.25 wall_s=47.60 cpu_pct=143% max_rss_kb=1217524
+PASS tests/godot-creation-identite.cjs (48 s)
+::endgroup::
+::group::tests/godot-creation-tenue.cjs
+TAP version 13
+# Subtest: Création, première carrière à 1280×720 : panneau et options sans défilement
+ok 1 - Création, première carrière à 1280×720 : panneau et options sans défilement
+  ---
+  duration_ms: 65880.747167
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 65886.005935
+CD_CPU_PROFILE suite=tests/godot-creation-tenue.cjs user_s=72.60 system_s=2.49 wall_s=65.91 cpu_pct=113% max_rss_kb=752308
+PASS tests/godot-creation-tenue.cjs (66 s)
+::endgroup::
+::group::tests/godot-gabi-guidage.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+GABI_GUIDAGE 1335 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-gabi-guidage.cjs user_s=193.67 system_s=11.20 wall_s=103.25 cpu_pct=198% max_rss_kb=1887136
+PASS tests/godot-gabi-guidage.cjs (103 s)
+::endgroup::
+::group::tests/godot-continuer.cjs
+Parcours quotidien Godot · 28 contrôles réussis
+Arrivée de Continuer · contrôles réussis
+TAP version 13
+# Subtest: Bouton principal « Continuer » et « Jour suivant » (règles d’interface)
+ok 1 - Bouton principal « Continuer » et « Jour suivant » (règles d’interface)
+  ---
+  duration_ms: 1654.305571
+  type: 'test'
+  ...
+# Subtest: Arrivée de « Continuer » : arrêts obligatoires intacts, du neuf seulement, choix déterministe, mémoire
+ok 2 - Arrivée de « Continuer » : arrêts obligatoires intacts, du neuf seulement, choix déterministe, mémoire
+  ---
+  duration_ms: 34094.455272
+  type: 'test'
+  ...
+Parcours de Continuer · 1081 contrôles réussis
+Parcours de Continuer · 1346 contrôles réussis
+CD_CONTINUER répartition des huit clubs : 151 arrivées, Bureau 45 %, Réception 23 % des occasionnelles, ailleurs 42 %, 7 écrans
+Action obligatoire Godot · 34 contrôles réussis
+Bulle et bouton rouge Godot · 482 contrôles réussis
+CD_CONTINUER premier arrêt : {"days":7.0,"from":"2026-07-13","queued":0.0,"stop":{"detail":"Gabi attend le programme des matchs amicaux : choisis dans « La reprise » ou confie-la-lui.","heure":"09:25","kind":"decision","label":"Décision attendue"},"to":"2026-07-20"} en 2464 ms
+Continuer Godot · 83 contrôles réussis
+ERROR: The process 86569 does not exist or is not a child of the calling process.
+ERROR: The process 87649 does not exist or is not a child of the calling process.
+# Subtest: « Continuer » dans le vrai jeu : arrivées variées, libellé fixe, arrêts obligatoires intacts
+ok 3 - « Continuer » dans le vrai jeu : arrivées variées, libellé fixe, arrêts obligatoires intacts
+  ---
+  duration_ms: 1158803.2088
+  type: 'test'
+  ...
+# Subtest: Courrier obligatoire : bouton rouge « ACTION À FAIRE », aucune avance tant que l’action n’est pas faite
+ok 4 - Courrier obligatoire : bouton rouge « ACTION À FAIRE », aucune avance tant que l’action n’est pas faite
+  ---
+  duration_ms: 26648.83482
+  type: 'test'
+  ...
+# Subtest: Bulle de Gabi : jamais sur le bouton rouge « ACTION À FAIRE » (2560, 1920, 1280)
+ok 5 - Bulle de Gabi : jamais sur le bouton rouge « ACTION À FAIRE » (2560, 1920, 1280)
+  ---
+  duration_ms: 56005.018676
+  type: 'test'
+  ...
+# Subtest: « Continuer » dans le jeu : panneau, arrêt motivé, « Arrêter », « Jour suivant » encore là
+ok 6 - « Continuer » dans le jeu : panneau, arrêt motivé, « Arrêter », « Jour suivant » encore là
+  ---
+  duration_ms: 78213.722316
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1355425.159075
+CD_CPU_PROFILE suite=tests/godot-continuer.cjs user_s=2571.66 system_s=123.32 wall_s=1355.45 cpu_pct=198% max_rss_kb=2305052
+PASS tests/godot-continuer.cjs (1355 s)
+::endgroup::

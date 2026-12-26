@@ -1,0 +1,1 @@
+tests/godot-plancher-tous-ecrans-720.cjs

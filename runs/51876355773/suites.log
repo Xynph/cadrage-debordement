@@ -1,0 +1,41 @@
+CD_PREPARATION groupe=direct wall_s=134
+Carrières partagées du lot : 134 s
+::group::tests/godot-planche-direct-2d.cjs
+PLANCHE_DIRECT_2D (2560, 1440) : classement 14 lignes, multiplex 6 matchs
+PLANCHE_DIRECT_2D (1920, 1080) : classement 14 lignes, multiplex 6 matchs
+PLANCHE_DIRECT_2D (1280, 720) : classement 14 lignes, multiplex 6 matchs
+PLANCHE_DIRECT_2D (2560, 1440) : classement 14 lignes, multiplex 6 matchs
+PLANCHE_DIRECT_2D (1280, 720) : classement 14 lignes, multiplex 6 matchs
+PLANCHE_DIRECT_2D (1920, 1080) : classement 14 lignes, multiplex 6 matchs
+PLANCHE_DIRECT_2D (1280, 720) : classement 14 lignes, multiplex 6 matchs
+PLANCHE_DIRECT_2D 129 controles, 0 echec
+CD_CPU_PROFILE suite=tests/godot-planche-direct-2d.cjs user_s=570.17 system_s=15.03 wall_s=193.64 cpu_pct=302% max_rss_kb=1826948
+PASS tests/godot-planche-direct-2d.cjs (194 s)
+::endgroup::
+::group::tests/godot-planche-direct-tableau.cjs
+PLANCHE_DIRECT_TABLEAU minute 52 atteinte en 66 s
+PLANCHE_DIRECT_TABLEAU (2560, 1440) : classement 14 lignes, multiplex 6 matchs
+PLANCHE_DIRECT_TABLEAU (1920, 1080) : classement 14 lignes, multiplex 6 matchs
+PLANCHE_DIRECT_TABLEAU moral : 23 joueurs, 23 ont bougé depuis le coup d'envoi, mots ["Concentré", "Concentré", "Concentré", "Concentré", "Concentré", "Concentré"]
+PLANCHE_DIRECT_TABLEAU 39 controles, 0 echec
+CD_CPU_PROFILE suite=tests/godot-planche-direct-tableau.cjs user_s=631.11 system_s=23.60 wall_s=216.49 cpu_pct=302% max_rss_kb=1810428
+PASS tests/godot-planche-direct-tableau.cjs (216 s)
+::endgroup::
+::group::tests/godot-conseil-adjoint.cjs
+CONSEIL_ADJOINT 2′ : 2D true, bulles 0, avis []
+CONSEIL_ADJOINT 5′ : 2D true, bulles 0, avis []
+CONSEIL_ADJOINT 10′ : 2D true, bulles 1, avis ["plan"]
+CONSEIL_ADJOINT 15′ : 2D true, bulles 1, avis ["plan"]
+CONSEIL_ADJOINT 20′ : 2D true, bulles 1, avis ["plan"]
+CONSEIL_ADJOINT 25′ : 2D true, bulles 0, avis []
+CONSEIL_ADJOINT 30′ : 2D true, bulles 0, avis ["plan"]
+CONSEIL_ADJOINT 35′ : 2D true, bulles 0, avis []
+CONSEIL_ADJOINT 40′ : 2D true, bulles 0, avis []
+CONSEIL_ADJOINT 45′ : 2D true, bulles 0, avis []
+CONSEIL_ADJOINT 46′ : pause sur un avis ["plan"]
+CONSEIL_ADJOINT minute 46 atteinte en 56 s, 439 relevés
+CONSEIL_ADJOINT 22 controles, 0 echec
+ERROR: Parameter "synth" is null.
+CD_CPU_PROFILE suite=tests/godot-conseil-adjoint.cjs user_s=440.52 system_s=16.98 wall_s=148.47 cpu_pct=308% max_rss_kb=1781372
+PASS tests/godot-conseil-adjoint.cjs (149 s)
+::endgroup::

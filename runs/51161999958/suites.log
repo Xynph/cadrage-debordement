@@ -1,0 +1,299 @@
+::group::tests/godot-plancher-tous-ecrans-720.cjs
+PLANCHER-TOUS-DEFAUT [effectif-ensemble] : collés : RosterChip_tous et RosterChip_avants (écart 2.4) ⟦collés | RosterChip_avants | RosterChip_tous⟧
+PLANCHER-TOUS-DEFAUT [effectif-ensemble] : collés : RosterChip_avants et RosterChip_arrieres (écart 2.4) ⟦collés | RosterChip_arrieres | RosterChip_avants⟧
+PLANCHER-TOUS-DEFAUT [effectif-ensemble] : collés : RosterChip_arrieres et RosterChip_indisponibles (écart 2.4) ⟦collés | RosterChip_arrieres | RosterChip_indisponibles⟧
+PLANCHER-TOUS-DEFAUT [effectif-ensemble] : collés : RosterChip_indisponibles et RosterChip_fin (écart 2.4) ⟦collés | RosterChip_fin | RosterChip_indisponibles⟧
+PLANCHER-TOUS-DEFAUT [effectif-ensemble] : collés : RosterChip_fin et RosterChip_surveiller (écart 2.4) ⟦collés | RosterChip_fin | RosterChip_surveiller⟧
+PLANCHER-TOUS-DEFAUT [effectif-condition] : collés : RosterChip_tous et RosterChip_avants (écart 2.4) ⟦collés | RosterChip_avants | RosterChip_tous⟧
+PLANCHER-TOUS-DEFAUT [effectif-condition] : collés : RosterChip_avants et RosterChip_arrieres (écart 2.4) ⟦collés | RosterChip_arrieres | RosterChip_avants⟧
+PLANCHER-TOUS-DEFAUT [effectif-condition] : collés : RosterChip_arrieres et RosterChip_indisponibles (écart 2.4) ⟦collés | RosterChip_arrieres | RosterChip_indisponibles⟧
+PLANCHER-TOUS-DEFAUT [effectif-condition] : collés : RosterChip_indisponibles et RosterChip_fin (écart 2.4) ⟦collés | RosterChip_fin | RosterChip_indisponibles⟧
+PLANCHER-TOUS-DEFAUT [effectif-condition] : collés : RosterChip_fin et RosterChip_surveiller (écart 2.4) ⟦collés | RosterChip_fin | RosterChip_surveiller⟧
+PLANCHER-TOUS-DEFAUT [effectif-developpement] : collés : RosterChip_tous et RosterChip_avants (écart 2.4) ⟦collés | RosterChip_avants | RosterChip_tous⟧
+PLANCHER-TOUS-DEFAUT [effectif-developpement] : collés : RosterChip_avants et RosterChip_arrieres (écart 2.4) ⟦collés | RosterChip_arrieres | RosterChip_avants⟧
+PLANCHER-TOUS-DEFAUT [effectif-developpement] : collés : RosterChip_arrieres et RosterChip_indisponibles (écart 2.4) ⟦collés | RosterChip_arrieres | RosterChip_indisponibles⟧
+PLANCHER-TOUS-DEFAUT [effectif-developpement] : collés : RosterChip_indisponibles et RosterChip_fin (écart 2.4) ⟦collés | RosterChip_fin | RosterChip_indisponibles⟧
+PLANCHER-TOUS-DEFAUT [effectif-developpement] : collés : RosterChip_fin et RosterChip_surveiller (écart 2.4) ⟦collés | RosterChip_fin | RosterChip_surveiller⟧
+PLANCHER-TOUS-DEFAUT [effectif-planificateur] : « 14 » collé à la pastille PlanTitre_9/@Panel@9101 ⟦texte collé à une pastille | PlanTitre_#/Panel/Label[0] | PlanTitre_#/Panel[0]⟧
+PLANCHER-TOUS-DEFAUT [effectif-prets] : collés : RosterChip_tous et RosterChip_avants (écart 2.4) ⟦collés | RosterChip_avants | RosterChip_tous⟧
+PLANCHER-TOUS-DEFAUT [effectif-prets] : collés : RosterChip_avants et RosterChip_arrieres (écart 2.4) ⟦collés | RosterChip_arrieres | RosterChip_avants⟧
+PLANCHER-TOUS-DEFAUT [effectif-prets] : collés : RosterChip_arrieres et RosterChip_indisponibles (écart 2.4) ⟦collés | RosterChip_arrieres | RosterChip_indisponibles⟧
+PLANCHER-TOUS-DEFAUT [effectif-prets] : collés : RosterChip_indisponibles et RosterChip_fin (écart 2.4) ⟦collés | RosterChip_fin | RosterChip_indisponibles⟧
+PLANCHER-TOUS-DEFAUT [effectif-prets] : collés : RosterChip_fin et RosterChip_surveiller (écart 2.4) ⟦collés | RosterChip_fin | RosterChip_surveiller⟧
+PLANCHER-TOUS-DEFAUT [effectif-fin-contrat] : collés : RosterChip_tous et RosterChip_avants (écart 2.4) ⟦collés | RosterChip_avants | RosterChip_tous⟧
+PLANCHER-TOUS-DEFAUT [effectif-fin-contrat] : collés : RosterChip_avants et RosterChip_arrieres (écart 2.4) ⟦collés | RosterChip_arrieres | RosterChip_avants⟧
+PLANCHER-TOUS-DEFAUT [effectif-fin-contrat] : collés : RosterChip_arrieres et RosterChip_indisponibles (écart 2.4) ⟦collés | RosterChip_arrieres | RosterChip_indisponibles⟧
+PLANCHER-TOUS-DEFAUT [effectif-fin-contrat] : collés : RosterChip_indisponibles et RosterChip_fin (écart 2.4) ⟦collés | RosterChip_fin | RosterChip_indisponibles⟧
+PLANCHER-TOUS-DEFAUT [effectif-fin-contrat] : collés : RosterChip_fin et RosterChip_surveiller (écart 2.4) ⟦collés | RosterChip_fin | RosterChip_surveiller⟧
+PLANCHER-TOUS-DEFAUT [effectif-tous] : collés : RosterChip_tous et RosterChip_avants (écart 2.4) ⟦collés | RosterChip_avants | RosterChip_tous⟧
+PLANCHER-TOUS-DEFAUT [effectif-tous] : collés : RosterChip_avants et RosterChip_arrieres (écart 2.4) ⟦collés | RosterChip_arrieres | RosterChip_avants⟧
+PLANCHER-TOUS-DEFAUT [effectif-tous] : collés : RosterChip_arrieres et RosterChip_indisponibles (écart 2.4) ⟦collés | RosterChip_arrieres | RosterChip_indisponibles⟧
+PLANCHER-TOUS-DEFAUT [effectif-tous] : collés : RosterChip_indisponibles et RosterChip_fin (écart 2.4) ⟦collés | RosterChip_fin | RosterChip_indisponibles⟧
+PLANCHER-TOUS-DEFAUT [effectif-tous] : collés : RosterChip_fin et RosterChip_surveiller (écart 2.4) ⟦collés | RosterChip_fin | RosterChip_surveiller⟧
+PLANCHER-TOUS-DEFAUT [compo-composition] : sort de son cadre « 2e » ⟦sort de son cadre | MarqueMot⟧
+PLANCHER-TOUS-DEFAUT [compo-composition] : lignes collées « K. Fairclough » et « 94 % » ⟦lignes collées | TacticsCondition# | TacticsName#⟧
+PLANCHER-TOUS-DEFAUT [compo-composition] : dépasse de son cadre « K. Fairclough » (17.6 px de haut dans 16.1) ⟦dépasse de son cadre | TacticsCandidateName_world_champ_#⟧
+PLANCHER-TOUS-DEFAUT [compo-composition] : dépasse de son cadre « Libérer » (17.6 px de haut dans 16.1) ⟦dépasse de son cadre | LineupRemove⟧
+PLANCHER-TOUS-DEFAUT [compo-composition] : dépasse de son cadre « Échanger → » (17.6 px de haut dans 16.1) ⟦dépasse de son cadre | TacticsCandidateAction_world_champ_#⟧
+PLANCHER-TOUS-DEFAUT [compo-phases] : points de suspension « B. Ollerenshaw » ⟦points de suspension | CombiQuiNom_L#⟧
+PLANCHER-TOUS-DEFAUT [compo-phases] : champ ou menu coupé « B. Ollerenshaw » (89 pour 85) ⟦champ ou menu coupé | CombiQuiNom_L#⟧
+PLANCHER-TOUS-DEFAUT [compo-finisseurs] : sort de son cadre « ↑ 1 · Fairclough » ⟦sort de son cadre | FinisseursTerrain#/Panel/Label[2]⟧
+PLANCHER-TOUS-DEFAUT [compo-vue-face] : sort de son cadre « 2e » ⟦sort de son cadre | MarqueMot⟧
+PLANCHER-TOUS-DEFAUT [compo-vue-face] : lignes collées « K. Fairclough » et « 94 % » ⟦lignes collées | TacticsCondition# | TacticsName#⟧
+PLANCHER-TOUS-DEFAUT [compo-vue-doublures] : sort de son cadre « 2e » ⟦sort de son cadre | MarqueMot⟧
+PLANCHER-TOUS-DEFAUT [compo-vue-doublures] : lignes collées « K. Fairclough » et « 94 % » ⟦lignes collées | TacticsCondition# | TacticsName#⟧
+PLANCHER-TOUS-DEFAUT [compo-vue-doublures] : dépasse de son cadre « K. Fairclough » (17.6 px de haut dans 16.1) ⟦dépasse de son cadre | TacticsCandidateName_world_champ_#⟧
+PLANCHER-TOUS-DEFAUT [compo-vue-doublures] : dépasse de son cadre « Libérer » (17.6 px de haut dans 16.1) ⟦dépasse de son cadre | LineupRemove⟧
+PLANCHER-TOUS-DEFAUT [compo-vue-doublures] : dépasse de son cadre « Échanger → » (17.6 px de haut dans 16.1) ⟦dépasse de son cadre | TacticsCandidateAction_world_champ_#⟧
+PLANCHER-TOUS-DEFAUT [compo-vue-premiere] : sort de son cadre « 2e » ⟦sort de son cadre | MarqueMot⟧
+PLANCHER-TOUS-DEFAUT [compo-vue-premiere] : lignes collées « K. Fairclough » et « 94 % » ⟦lignes collées | TacticsCondition# | TacticsName#⟧
+PLANCHER-TOUS-DEFAUT [compo-vue-feuille] : sort de son cadre « 2e » ⟦sort de son cadre | MarqueMot⟧
+PLANCHER-TOUS-DEFAUT [compo-vue-feuille] : lignes collées « K. Fairclough » et « 94 % » ⟦lignes collées | TacticsCondition# | TacticsName#⟧
+PLANCHER-TOUS-DEFAUT [recrutement-encours] : « Marché entre clubs → » collé à la pastille Transfert_affaires_vide_pastille ⟦texte collé à une pastille | Transfert_affaires_marche | Transfert_affaires_vide_pastille⟧
+PLANCHER-TOUS-DEFAUT [recrutement-base-offres] : « Marché entre clubs → » collé à la pastille Transfert_affaires_vide_pastille ⟦texte collé à une pastille | Transfert_affaires_marche | Transfert_affaires_vide_pastille⟧
+PLANCHER-TOUS-PETIT [recrutement-base-marcheclubs] : ClubCrestRecolored/@Label@33449 « VDX » 7.8 px
+PLANCHER-TOUS-PETIT [recrutement-base-marcheclubs] : ClubCrestRecolored/@Label@33477 « BLX » 7.8 px
+PLANCHER-TOUS-PETIT [recrutement-base-marcheclubs] : ClubCrestRecolored/@Label@33533 « BFX » 7.8 px
+PLANCHER-TOUS-PETIT [recrutement-base-marcheclubs] : ClubCrestRecolored/@Label@33547 « GSX » 7.8 px
+PLANCHER-TOUS-PETIT [recrutement-base-marcheclubs] : ClubCrestRecolored/@Label@33561 « CAX » 7.8 px
+PLANCHER-TOUS-PETIT [recrutement-base-marcheclubs] : ClubCrestRecolored/@Label@33589 « MTX » 7.8 px
+PLANCHER-TOUS-PETIT [recrutement-base-marcheclubs] : ClubCrestRecolored/@Label@33631 « BCX » 7.8 px
+PLANCHER-TOUS-PETIT [recrutement-base-marcheclubs] : ClubCrestRecolored/@Label@33659 « ACV » 7.8 px
+PLANCHER-TOUS-DEFAUT [recrutement-base-marcheclubs] : se touchent « 1 000 € /sem. » et « 2029 » ⟦se touchent | InterclubFin_world_nat_# | InterclubSalaire_world_nat_#⟧
+PLANCHER-TOUS-DEFAUT [recrutement-base-marcheclubs] : se touchent « 1 000 € /sem. » et « 2029 » ⟦se touchent | InterclubFin_world_cheetahs_player_# | InterclubSalaire_world_cheetahs_player_#⟧
+PLANCHER-TOUS-DEFAUT [recrutement-base-marcheclubs] : se touchent « 1 000 € /sem. » et « 2029 » ⟦se touchent | InterclubFin_lnr_# | InterclubSalaire_lnr_#⟧
+PLANCHER-TOUS-DEFAUT [recrutement-base-marcheclubs] : se touchent « 1 000 € /sem. » et « 2029 » ⟦se touchent | InterclubFin_world_champ_# | InterclubSalaire_world_champ_#⟧
+PLANCHER-TOUS-DEFAUT [recrutement-base-marcheclubs] : collés : Transfert_commun_rallonge et InterclubWindow (écart -2.9) ⟦collés | InterclubWindow | Transfert_commun_rallonge⟧
+PLANCHER-TOUS-DEFAUT [recrutement-base-releve] : se touchent « Recherches » et « BUDGET ALLOUÉ » ⟦se touchent | MarketTabRecherches | RecruitmentBudgetAllocated/Label[0]⟧
+PLANCHER-TOUS-DEFAUT [recrutement-base-releve] : « Recherches » sur la pastille RecruitmentBudgetAllocated ⟦texte sur une pastille | MarketTabRecherches | RecruitmentBudgetAllocated⟧
+PLANCHER-TOUS-DEFAUT [recrutement-base-releve] : « Reste 69 000 € » sur la pastille RecruitmentCostSalary ⟦texte sur une pastille | RecruitmentCost/Label[14] | RecruitmentCostSalary⟧
+PLANCHER-TOUS-DEFAUT [recrutement-base-vuedetaillee] : rogné « Observer · 5 000 € » (1182–1269 hors de 167–1264) ⟦rogné | MarketRowAction_small-#-#-#⟧
+PLANCHER-TOUS-DEFAUT [recrutement-base-vuedetaillee] : se touchent « Recherches » et « BUDGET ALLOUÉ » ⟦se touchent | MarketTabRecherches | RecruitmentBudgetAllocated/Label[0]⟧
+PLANCHER-TOUS-DEFAUT [recrutement-base-vuedetaillee] : « Recherches » sur la pastille RecruitmentBudgetAllocated ⟦texte sur une pastille | MarketTabRecherches | RecruitmentBudgetAllocated⟧
+PLANCHER-TOUS-DEFAUT [recrutement-base-vuedetaillee] : « Reste 69 000 € » sur la pastille RecruitmentCostSalary ⟦texte sur une pastille | RecruitmentCost/Label[14] | RecruitmentCostSalary⟧
+PLANCHER-TOUS-DEFAUT [transferts] : « Marché entre clubs → » collé à la pastille Transfert_affaires_vide_pastille ⟦texte collé à une pastille | Transfert_affaires_marche | Transfert_affaires_vide_pastille⟧
+PLANCHER-TOUS-DEFAUT [suivi] : collés : SuiviPoste_0 et SuiviPoste_1 (écart 1.0) ⟦collés | SuiviPoste_# | SuiviPoste_#⟧
+PLANCHER-TOUS-DEFAUT [club-staff] : « B- » collé à la pastille StaffEnPlusSilhouette_medical_0/@Panel@52155 ⟦texte collé à une pastille | StaffEnPlusSilhouette_medical_#/Panel/Label[0] | StaffEnPlusSilhouette_medical_#/Panel[4]⟧
+PLANCHER-TOUS-DEFAUT [club-staff] : « A- » collé à la pastille StaffEnPlusSilhouette_club_0/@Panel@52221 ⟦texte collé à une pastille | StaffEnPlusSilhouette_club_#/Panel/Label[0] | StaffEnPlusSilhouette_club_#/Panel[4]⟧
+PLANCHER-TOUS-DEFAUT [club-staff] : collés : StaffEnPlusSilhouette_medical_0/@Panel@52155 et StaffEnPlusSilhouette_medical_0/@Panel@52157 (écart -1.0) ⟦collés | StaffEnPlusSilhouette_medical_#/Panel[4] | StaffEnPlusSilhouette_medical_#/Panel[5]⟧
+PLANCHER-TOUS-DEFAUT [club-staff] : collés : StaffEnPlusSilhouette_club_0/@Panel@52221 et StaffEnPlusSilhouette_club_0/@Panel@52223 (écart -1.0) ⟦collés | StaffEnPlusSilhouette_club_#/Panel[4] | StaffEnPlusSilhouette_club_#/Panel[5]⟧
+PLANCHER-TOUS-DEFAUT [staff-services] : « B- » collé à la pastille StaffEnPlusSilhouette_medical_0/@Panel@53393 ⟦texte collé à une pastille | StaffEnPlusSilhouette_medical_#/Panel/Label[0] | StaffEnPlusSilhouette_medical_#/Panel[4]⟧
+PLANCHER-TOUS-DEFAUT [staff-services] : « A- » collé à la pastille StaffEnPlusSilhouette_club_0/@Panel@53459 ⟦texte collé à une pastille | StaffEnPlusSilhouette_club_#/Panel/Label[0] | StaffEnPlusSilhouette_club_#/Panel[4]⟧
+PLANCHER-TOUS-DEFAUT [staff-services] : collés : StaffEnPlusSilhouette_medical_0/@Panel@53393 et StaffEnPlusSilhouette_medical_0/@Panel@53395 (écart -1.0) ⟦collés | StaffEnPlusSilhouette_medical_#/Panel[4] | StaffEnPlusSilhouette_medical_#/Panel[5]⟧
+PLANCHER-TOUS-DEFAUT [staff-services] : collés : StaffEnPlusSilhouette_club_0/@Panel@53459 et StaffEnPlusSilhouette_club_0/@Panel@53461 (écart -1.0) ⟦collés | StaffEnPlusSilhouette_club_#/Panel[4] | StaffEnPlusSilhouette_club_#/Panel[5]⟧
+PLANCHER-TOUS-DEFAUT [staff-responsabilites] : points de suspension « Ni la presse ni les décisions obli » ⟦points de suspension | RespTache_courrier/Label[2]⟧
+PLANCHER-TOUS-DEFAUT [strategie-2] : points de suspension « CLUBS AMATEURS ET ÉCOLES » ⟦points de suspension | SupportersGroupe_amateurs/HBoxContainer/HBoxContainer/Label[0]⟧
+PLANCHER-TOUS-DEFAUT [finances-summary] : collés : FinanceWatchContractsCount et FinanceWatchContractsSeason (écart 2.4) ⟦collés | FinanceWatchContractsCount | FinanceWatchContractsSeason⟧
+PLANCHER-TOUS-DEFAUT [finances-transfers] : contre un filet vertical « cette saison · 13 la suivante » ⟦contre un filet vertical | FinanceTransferActions/Label[17] | FinanceTransferActions/Panel[54]⟧
+PLANCHER-TOUS-DEFAUT [finances-budget] : lignes collées « Staff et fonctionnement » et « −38 800 € » ⟦lignes collées | FinanceAllocation/Label[0] | FinanceAllocation/Label[1]⟧
+PLANCHER-TOUS-DEFAUT [finances-budget] : lignes collées « Staff et fonctionnement » et « / sem. » ⟦lignes collées | FinanceAllocation/Label[0] | FinanceAllocation/Label[3]⟧
+PLANCHER-TOUS-PETIT [finances-clubs] : ClubCrestRecolored/@Label@59903 « AF » 11.7 px
+PLANCHER-TOUS-PETIT [finances-clubs] : ClubCrestRecolored/@Label@59916 « MD » 11.7 px
+PLANCHER-TOUS-PETIT [finances-clubs] : ClubCrestRecolored/@Label@59927 « PM » 11.7 px
+PLANCHER-TOUS-PETIT [finances-clubs] : ClubCrestRecolored/@Label@59938 « SC » 11.7 px
+PLANCHER-TOUS-PETIT [finances-clubs] : ClubCrestRecolored/@Label@59949 « FV » 11.7 px
+PLANCHER-TOUS-PETIT [finances-clubs] : ClubCrestRecolored/@Label@59960 « GC » 11.7 px
+PLANCHER-TOUS-PETIT [finances-clubs] : ClubCrestRecolored/@Label@59971 « BT » 11.7 px
+PLANCHER-TOUS-PETIT [finances-clubs] : ClubCrestRecolored/@Label@59982 « TW » 11.7 px
+PLANCHER-TOUS-DEFAUT [competitions-openarchives] : « CLUB » sur la pastille StandingsDivisionMenu ⟦texte sur une pastille | ArchiveClassement/Label[8] | StandingsDivisionMenu⟧
+PLANCHER-TOUS-DEFAUT [calendrier-mois] : points de suspension « Ateliers par poste » ⟦points de suspension | Pastille_seance/Label[1]⟧
+PLANCHER-TOUS-DEFAUT [formation] : sort de son cadre « ✓ » ⟦sort de son cadre | AcademyRow_youth-#-#-#/Panel/Label[0]⟧
+PLANCHER-TOUS-DEFAUT [formation] : « niv. » collé à la pastille AcademyDuo_potential ⟦texte collé à une pastille | AcademyDuoLettres/Label[2] | AcademyDuo_potential⟧
+PLANCHER-TOUS-DEFAUT [formation] : collés : AcademyChip_tous et AcademyChip_decide (écart 2.4) ⟦collés | AcademyChip_decide | AcademyChip_tous⟧
+PLANCHER-TOUS-DEFAUT [formation] : collés : AcademyChip_decide et AcademyChip_pepite (écart 2.4) ⟦collés | AcademyChip_decide | AcademyChip_pepite⟧
+PLANCHER-TOUS-DEFAUT [formation] : collés : AcademyChip_pepite et AcademyChip_blesse (écart 2.4) ⟦collés | AcademyChip_blesse | AcademyChip_pepite⟧
+PLANCHER-TOUS-DEFAUT [formation] : collés : AcademyGroup_professional et AcademyGroup_academy (écart 2.4) ⟦collés | AcademyGroup_academy | AcademyGroup_professional⟧
+PLANCHER-TOUS-DEFAUT [formation] : collés : AcademyGroup_academy et AcademyGroup_u18 (écart 2.4) ⟦collés | AcademyGroup_academy | AcademyGroup_u#⟧
+PLANCHER-TOUS-DEFAUT [formation] : collés : AcademyGroup_u18 et AcademyGroup_u21 (écart 2.4) ⟦collés | AcademyGroup_u# | AcademyGroup_u#⟧
+PLANCHER-TOUS-DEFAUT [formation-onglet-0] : sort de son cadre « ✓ » ⟦sort de son cadre | AcademyRow_youth-#-#-#/Panel/Label[0]⟧
+PLANCHER-TOUS-DEFAUT [formation-onglet-0] : « niv. » collé à la pastille AcademyDuo_potential ⟦texte collé à une pastille | AcademyDuoLettres/Label[2] | AcademyDuo_potential⟧
+PLANCHER-TOUS-DEFAUT [formation-onglet-0] : collés : AcademyChip_tous et AcademyChip_decide (écart 2.4) ⟦collés | AcademyChip_decide | AcademyChip_tous⟧
+PLANCHER-TOUS-DEFAUT [formation-onglet-0] : collés : AcademyChip_decide et AcademyChip_pepite (écart 2.4) ⟦collés | AcademyChip_decide | AcademyChip_pepite⟧
+PLANCHER-TOUS-DEFAUT [formation-onglet-0] : collés : AcademyChip_pepite et AcademyChip_blesse (écart 2.4) ⟦collés | AcademyChip_blesse | AcademyChip_pepite⟧
+PLANCHER-TOUS-DEFAUT [formation-onglet-0] : collés : AcademyGroup_professional et AcademyGroup_academy (écart 2.4) ⟦collés | AcademyGroup_academy | AcademyGroup_professional⟧
+PLANCHER-TOUS-DEFAUT [formation-onglet-0] : collés : AcademyGroup_academy et AcademyGroup_u18 (écart 2.4) ⟦collés | AcademyGroup_academy | AcademyGroup_u#⟧
+PLANCHER-TOUS-DEFAUT [formation-onglet-0] : collés : AcademyGroup_u18 et AcademyGroup_u21 (écart 2.4) ⟦collés | AcademyGroup_u# | AcademyGroup_u#⟧
+PLANCHER-TOUS-DEFAUT [formation-onglet-1] : sort de son cadre « ✓ » ⟦sort de son cadre | AcademyRow_youth-#-#-#/Panel/Label[0]⟧
+PLANCHER-TOUS-DEFAUT [formation-onglet-1] : « niv. » collé à la pastille AcademyDuo_potential ⟦texte collé à une pastille | AcademyDuoLettres/Label[2] | AcademyDuo_potential⟧
+PLANCHER-TOUS-DEFAUT [formation-onglet-1] : collés : AcademyChip_tous et AcademyChip_decide (écart 2.4) ⟦collés | AcademyChip_decide | AcademyChip_tous⟧
+PLANCHER-TOUS-DEFAUT [formation-onglet-1] : collés : AcademyChip_decide et AcademyChip_pepite (écart 2.4) ⟦collés | AcademyChip_decide | AcademyChip_pepite⟧
+PLANCHER-TOUS-DEFAUT [formation-onglet-1] : collés : AcademyChip_pepite et AcademyChip_blesse (écart 2.4) ⟦collés | AcademyChip_blesse | AcademyChip_pepite⟧
+PLANCHER-TOUS-DEFAUT [formation-onglet-1] : collés : AcademyGroup_professional et AcademyGroup_academy (écart 2.4) ⟦collés | AcademyGroup_academy | AcademyGroup_professional⟧
+PLANCHER-TOUS-DEFAUT [formation-onglet-1] : collés : AcademyGroup_academy et AcademyGroup_u18 (écart 2.4) ⟦collés | AcademyGroup_academy | AcademyGroup_u#⟧
+PLANCHER-TOUS-DEFAUT [formation-onglet-1] : collés : AcademyGroup_u18 et AcademyGroup_u21 (écart 2.4) ⟦collés | AcademyGroup_u# | AcademyGroup_u#⟧
+PLANCHER-TOUS-DEFAUT [formation-pros] : sort de son cadre « ! » ⟦sort de son cadre | AcademyRow_world_champ_#/Panel/Label[0]⟧
+PLANCHER-TOUS-DEFAUT [formation-pros] : « niv. » collé à la pastille AcademyDuo_potential ⟦texte collé à une pastille | AcademyDuoLettres/Label[2] | AcademyDuo_potential⟧
+PLANCHER-TOUS-DEFAUT [formation-pros] : collés : AcademyChip_tous et AcademyChip_decide (écart 2.4) ⟦collés | AcademyChip_decide | AcademyChip_tous⟧
+PLANCHER-TOUS-DEFAUT [formation-pros] : collés : AcademyChip_decide et AcademyChip_pepite (écart 2.4) ⟦collés | AcademyChip_decide | AcademyChip_pepite⟧
+PLANCHER-TOUS-DEFAUT [formation-pros] : collés : AcademyChip_pepite et AcademyChip_blesse (écart 2.4) ⟦collés | AcademyChip_blesse | AcademyChip_pepite⟧
+PLANCHER-TOUS-DEFAUT [formation-pros] : collés : AcademyGroup_professional et AcademyGroup_academy (écart 2.4) ⟦collés | AcademyGroup_academy | AcademyGroup_professional⟧
+PLANCHER-TOUS-DEFAUT [formation-pros] : collés : AcademyGroup_academy et AcademyGroup_u18 (écart 2.4) ⟦collés | AcademyGroup_academy | AcademyGroup_u#⟧
+PLANCHER-TOUS-DEFAUT [formation-pros] : collés : AcademyGroup_u18 et AcademyGroup_u21 (écart 2.4) ⟦collés | AcademyGroup_u# | AcademyGroup_u#⟧
+PLANCHER-TOUS-DEFAUT [formation-tous] : sort de son cadre « ✓ » ⟦sort de son cadre | AcademyRow_youth-#-#-#/Panel/Label[0]⟧
+PLANCHER-TOUS-DEFAUT [formation-tous] : « niv. » collé à la pastille AcademyDuo_potential ⟦texte collé à une pastille | AcademyDuoLettres/Label[2] | AcademyDuo_potential⟧
+PLANCHER-TOUS-DEFAUT [formation-tous] : collés : AcademyChip_tous et AcademyChip_decide (écart 2.4) ⟦collés | AcademyChip_decide | AcademyChip_tous⟧
+PLANCHER-TOUS-DEFAUT [formation-tous] : collés : AcademyChip_decide et AcademyChip_pepite (écart 2.4) ⟦collés | AcademyChip_decide | AcademyChip_pepite⟧
+PLANCHER-TOUS-DEFAUT [formation-tous] : collés : AcademyChip_pepite et AcademyChip_blesse (écart 2.4) ⟦collés | AcademyChip_blesse | AcademyChip_pepite⟧
+PLANCHER-TOUS-DEFAUT [formation-tous] : collés : AcademyGroup_professional et AcademyGroup_academy (écart 2.4) ⟦collés | AcademyGroup_academy | AcademyGroup_professional⟧
+PLANCHER-TOUS-DEFAUT [formation-tous] : collés : AcademyGroup_academy et AcademyGroup_u18 (écart 2.4) ⟦collés | AcademyGroup_academy | AcademyGroup_u#⟧
+PLANCHER-TOUS-DEFAUT [formation-tous] : collés : AcademyGroup_u18 et AcademyGroup_u21 (écart 2.4) ⟦collés | AcademyGroup_u# | AcademyGroup_u#⟧
+PLANCHER-TOUS-PETIT [suivi-des-jeunes] : FollowUpListeTri_nom « JOUEUR » 11.7 px
+PLANCHER-TOUS-PETIT [suivi-des-jeunes] : FollowUpListeTri_poste « POSTE » 11.7 px
+PLANCHER-TOUS-PETIT [suivi-des-jeunes] : FollowUpListeTri_age « ÂGE » 11.7 px
+PLANCHER-TOUS-PETIT [suivi-des-jeunes] : FollowUpListeTri_niv « NIV. ▼ » 11.7 px
+PLANCHER-TOUS-PETIT [suivi-des-jeunes] : FollowUpListeTri_pot « POT. » 11.7 px
+PLANCHER-TOUS-PETIT [suivi-des-jeunes] : FollowUpListeTri_saison « SAISON » 11.7 px
+PLANCHER-TOUS-PETIT [suivi-des-jeunes] : FollowUpListeTri_min « MIN. » 11.7 px
+PLANCHER-TOUS-PETIT [suivi-des-jeunes] : FollowUpListeTri_plafond « MATCHS » 11.7 px
+PLANCHER-TOUS-DEFAUT [carriere-summary] : « Division d’accession anglaise » collé à la pastille CareerMandatSaisonFond ⟦texte collé à une pastille | CareerMandatSaisonFond | CareerMobility/Label[4]⟧
+PLANCHER-TOUS-DEFAUT [reglages] : champ ou menu coupé « Chaque jour » (57 pour 52) ⟦champ ou menu coupé | PreferencesAutosave_jour⟧
+PLANCHER-TOUS-DEFAUT [plus-courrier-1] : champ ou menu coupé « Organiser la charge de la semaine » (160 pour 157) ⟦champ ou menu coupé | InboxRecommendation#⟧
+PLANCHER-TOUS-DEFAUT [plus-courrier-2] : champ ou menu coupé « Organiser la charge de la semaine » (160 pour 157) ⟦champ ou menu coupé | InboxRecommendation#⟧
+PLANCHER-TOUS-DEFAUT [plus-courrier-3] : champ ou menu coupé « Organiser la charge de la semaine » (160 pour 157) ⟦champ ou menu coupé | InboxRecommendation#⟧
+PLANCHER-TOUS-PETIT [plus-prepa-planning] : PlannerFixture « 2026-09-19 · Meadowbridge Rovers – » 11.7 px
+PLANCHER-TOUS-PETIT [plus-prepa-planning] : PlannerSlot « Pilier gauche » 11.7 px
+PLANCHER-TOUS-PETIT [plus-prepa-planning] : PlannerPlayer « Aucune intention » 11.7 px
+PLANCHER-TOUS-PETIT [plus-prepa-planning] : PlannerSaveLineup « Enregistrer l’intention à ce poste » 11.7 px
+PLANCHER-TOUS-PETIT [plus-prepa-planning] : PlannerClearLineup « Effacer cette composition provisoi » 11.7 px
+PLANCHER-TOUS-PETIT [plus-marche-entre-clubs] : ClubCrestRecolored/@Label@117655 « VDX » 7.8 px
+PLANCHER-TOUS-PETIT [plus-marche-entre-clubs] : ClubCrestRecolored/@Label@117683 « BLX » 7.8 px
+PLANCHER-TOUS-PETIT [plus-marche-entre-clubs] : ClubCrestRecolored/@Label@117739 « BFX » 7.8 px
+PLANCHER-TOUS-PETIT [plus-marche-entre-clubs] : ClubCrestRecolored/@Label@117753 « GSX » 7.8 px
+PLANCHER-TOUS-PETIT [plus-marche-entre-clubs] : ClubCrestRecolored/@Label@117767 « CAX » 7.8 px
+PLANCHER-TOUS-PETIT [plus-marche-entre-clubs] : ClubCrestRecolored/@Label@117795 « MTX » 7.8 px
+PLANCHER-TOUS-PETIT [plus-marche-entre-clubs] : ClubCrestRecolored/@Label@117837 « BCX » 7.8 px
+PLANCHER-TOUS-PETIT [plus-marche-entre-clubs] : ClubCrestRecolored/@Label@117865 « ACV » 7.8 px
+PLANCHER-TOUS-DEFAUT [plus-marche-entre-clubs] : se touchent « 1 000 € /sem. » et « 2029 » ⟦se touchent | InterclubFin_world_nat_# | InterclubSalaire_world_nat_#⟧
+PLANCHER-TOUS-DEFAUT [plus-marche-entre-clubs] : se touchent « 1 000 € /sem. » et « 2029 » ⟦se touchent | InterclubFin_world_cheetahs_player_# | InterclubSalaire_world_cheetahs_player_#⟧
+PLANCHER-TOUS-DEFAUT [plus-marche-entre-clubs] : se touchent « 1 000 € /sem. » et « 2029 » ⟦se touchent | InterclubFin_lnr_# | InterclubSalaire_lnr_#⟧
+PLANCHER-TOUS-DEFAUT [plus-marche-entre-clubs] : se touchent « 1 000 € /sem. » et « 2029 » ⟦se touchent | InterclubFin_world_champ_# | InterclubSalaire_world_champ_#⟧
+PLANCHER-TOUS-DEFAUT [plus-marche-entre-clubs] : collés : Transfert_commun_rallonge et InterclubWindow (écart -2.9) ⟦collés | InterclubWindow | Transfert_commun_rallonge⟧
+PLANCHER-TOUS-DEFAUT [plus-formation-suivi] : se touchent « 0 » et « min » ⟦se touchent | YouthMinutes/Label[0] | YouthMinutes/Label[1]⟧
+PLANCHER-TOUS-DEFAUT [plus-effectif-equilibre] : collés : RosterChip_tous et RosterChip_avants (écart 2.4) ⟦collés | RosterChip_avants | RosterChip_tous⟧
+PLANCHER-TOUS-DEFAUT [plus-effectif-colonnes] : « Ailiers · Arrière » collé à la pastille ColonnesFenetreFermer ⟦texte collé à une pastille | ColonnesFenetreFermer | PostePastille_triangle/Label[0]⟧
+PLANCHER-TOUS-DEFAUT [plus-effectif-colonnes] : « Ailiers · Arrière » sur la pastille ColonnesTuile_info ⟦texte sur une pastille | ColonnesTuile_info | PostePastille_triangle/Label[0]⟧
+PLANCHER-TOUS-DEFAUT [plus-effectif-colonnes] : collés : RosterChip_tous et RosterChip_avants (écart 2.4) ⟦collés | RosterChip_avants | RosterChip_tous⟧
+PLANCHER-TOUS-DEFAUT [plus-effectif-colonnes] : collés : RosterChip_avants et RosterChip_arrieres (écart 2.4) ⟦collés | RosterChip_arrieres | RosterChip_avants⟧
+PLANCHER-TOUS-DEFAUT [plus-effectif-colonnes] : collés : RosterChip_arrieres et RosterChip_indisponibles (écart 2.4) ⟦collés | RosterChip_arrieres | RosterChip_indisponibles⟧
+PLANCHER-TOUS-DEFAUT [plus-effectif-colonnes] : collés : RosterChip_indisponibles et RosterChip_fin (écart 2.4) ⟦collés | RosterChip_fin | RosterChip_indisponibles⟧
+PLANCHER-TOUS-DEFAUT [plus-effectif-colonnes] : collés : RosterChip_fin et RosterChip_surveiller (écart 2.4) ⟦collés | RosterChip_fin | RosterChip_surveiller⟧
+PLANCHER-TOUS-DEFAUT [plus-comparateur-axe] : sur une jauge « Nettoyage de ruck » ⟦sur une jauge | RadarFenetreLigne_ruckClearout⟧
+PLANCHER-TOUS-DEFAUT [plus-affaires-en-cours] : « Marché entre clubs → » collé à la pastille Transfert_affaires_vide_pastille ⟦texte collé à une pastille | Transfert_affaires_marche | Transfert_affaires_vide_pastille⟧
+PLANCHER-TOUS : 149 vues à 1280 × 720, 170 textes sous 12 px réels, 143 défauts de mise en page nouveaux
+PLANCHER-TOUS : 601 contrôles ; 51 échec(s)
+ERROR: 9 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+FAIL: [effectif-ensemble] : aucun défaut de mise en page nouveau (5) ["collés : RosterChip_tous et RosterChip_avants (écart 2.4) ⟦collés | RosterChip_avants | RosterChip_tous⟧", "collés : RosterChip_avants et RosterChip_arrieres (écart 2.4) ⟦collés | RosterChip_arrieres | RosterChip_avants⟧", "collés : RosterChip_arrieres et RosterChip_indisponibles (écart 2.4) ⟦collés | RosterChip_arrieres | RosterChip_indisponibles⟧", "collés : RosterChip_indisponibles et RosterChip_fin (écart 2.4) ⟦collés | RosterChip_fin | RosterChip_indisponibles⟧", "collés : RosterChip_fin et RosterChip_surveiller (écart 2.4) ⟦collés | RosterChip_fin | RosterChip_surveiller⟧"]
+FAIL: [effectif-condition] : aucun défaut de mise en page nouveau (5) ["collés : RosterChip_tous et RosterChip_avants (écart 2.4) ⟦collés | RosterChip_avants | RosterChip_tous⟧", "collés : RosterChip_avants et RosterChip_arrieres (écart 2.4) ⟦collés | RosterChip_arrieres | RosterChip_avants⟧", "collés : RosterChip_arrieres et RosterChip_indisponibles (écart 2.4) ⟦collés | RosterChip_arrieres | RosterChip_indisponibles⟧", "collés : RosterChip_indisponibles et RosterChip_fin (écart 2.4) ⟦collés | RosterChip_fin | RosterChip_indisponibles⟧", "collés : RosterChip_fin et RosterChip_surveiller (écart 2.4) ⟦collés | RosterChip_fin | RosterChip_surveiller⟧"]
+FAIL: [effectif-developpement] : aucun défaut de mise en page nouveau (5) ["collés : RosterChip_tous et RosterChip_avants (écart 2.4) ⟦collés | RosterChip_avants | RosterChip_tous⟧", "collés : RosterChip_avants et RosterChip_arrieres (écart 2.4) ⟦collés | RosterChip_arrieres | RosterChip_avants⟧", "collés : RosterChip_arrieres et RosterChip_indisponibles (écart 2.4) ⟦collés | RosterChip_arrieres | RosterChip_indisponibles⟧", "collés : RosterChip_indisponibles et RosterChip_fin (écart 2.4) ⟦collés | RosterChip_fin | RosterChip_indisponibles⟧", "collés : RosterChip_fin et RosterChip_surveiller (écart 2.4) ⟦collés | RosterChip_fin | RosterChip_surveiller⟧"]
+FAIL: [effectif-planificateur] : aucun défaut de mise en page nouveau (1) ["« 14 » collé à la pastille PlanTitre_9/@Panel@9101 ⟦texte collé à une pastille | PlanTitre_#/Panel/Label[0] | PlanTitre_#/Panel[0]⟧"]
+FAIL: [effectif-prets] : aucun défaut de mise en page nouveau (5) ["collés : RosterChip_tous et RosterChip_avants (écart 2.4) ⟦collés | RosterChip_avants | RosterChip_tous⟧", "collés : RosterChip_avants et RosterChip_arrieres (écart 2.4) ⟦collés | RosterChip_arrieres | RosterChip_avants⟧", "collés : RosterChip_arrieres et RosterChip_indisponibles (écart 2.4) ⟦collés | RosterChip_arrieres | RosterChip_indisponibles⟧", "collés : RosterChip_indisponibles et RosterChip_fin (écart 2.4) ⟦collés | RosterChip_fin | RosterChip_indisponibles⟧", "collés : RosterChip_fin et RosterChip_surveiller (écart 2.4) ⟦collés | RosterChip_fin | RosterChip_surveiller⟧"]
+FAIL: [effectif-fin-contrat] : aucun défaut de mise en page nouveau (5) ["collés : RosterChip_tous et RosterChip_avants (écart 2.4) ⟦collés | RosterChip_avants | RosterChip_tous⟧", "collés : RosterChip_avants et RosterChip_arrieres (écart 2.4) ⟦collés | RosterChip_arrieres | RosterChip_avants⟧", "collés : RosterChip_arrieres et RosterChip_indisponibles (écart 2.4) ⟦collés | RosterChip_arrieres | RosterChip_indisponibles⟧", "collés : RosterChip_indisponibles et RosterChip_fin (écart 2.4) ⟦collés | RosterChip_fin | RosterChip_indisponibles⟧", "collés : RosterChip_fin et RosterChip_surveiller (écart 2.4) ⟦collés | RosterChip_fin | RosterChip_surveiller⟧"]
+FAIL: [effectif-tous] : aucun défaut de mise en page nouveau (5) ["collés : RosterChip_tous et RosterChip_avants (écart 2.4) ⟦collés | RosterChip_avants | RosterChip_tous⟧", "collés : RosterChip_avants et RosterChip_arrieres (écart 2.4) ⟦collés | RosterChip_arrieres | RosterChip_avants⟧", "collés : RosterChip_arrieres et RosterChip_indisponibles (écart 2.4) ⟦collés | RosterChip_arrieres | RosterChip_indisponibles⟧", "collés : RosterChip_indisponibles et RosterChip_fin (écart 2.4) ⟦collés | RosterChip_fin | RosterChip_indisponibles⟧", "collés : RosterChip_fin et RosterChip_surveiller (écart 2.4) ⟦collés | RosterChip_fin | RosterChip_surveiller⟧"]
+FAIL: [compo-composition] : aucun défaut de mise en page nouveau (5) ["sort de son cadre « 2e » ⟦sort de son cadre | MarqueMot⟧", "lignes collées « K. Fairclough » et « 94 % » ⟦lignes collées | TacticsCondition# | TacticsName#⟧", "dépasse de son cadre « K. Fairclough » (17.6 px de haut dans 16.1) ⟦dépasse de son cadre | TacticsCandidateName_world_champ_#⟧", "dépasse de son cadre « Libérer » (17.6 px de haut dans 16.1) ⟦dépasse de son cadre | LineupRemove⟧", "dépasse de son cadre « Échanger → » (17.6 px de haut dans 16.1) ⟦dépasse de son cadre | TacticsCandidateAction_world_champ_#⟧"]
+FAIL: [compo-phases] : aucun défaut de mise en page nouveau (2) ["points de suspension « B. Ollerenshaw » ⟦points de suspension | CombiQuiNom_L#⟧", "champ ou menu coupé « B. Ollerenshaw » (89 pour 85) ⟦champ ou menu coupé | CombiQuiNom_L#⟧"]
+FAIL: [compo-finisseurs] : aucun défaut de mise en page nouveau (1) ["sort de son cadre « ↑ 1 · Fairclough » ⟦sort de son cadre | FinisseursTerrain#/Panel/Label[2]⟧"]
+FAIL: [compo-vue-face] : aucun défaut de mise en page nouveau (2) ["sort de son cadre « 2e » ⟦sort de son cadre | MarqueMot⟧", "lignes collées « K. Fairclough » et « 94 % » ⟦lignes collées | TacticsCondition# | TacticsName#⟧"]
+FAIL: [compo-vue-doublures] : aucun défaut de mise en page nouveau (5) ["sort de son cadre « 2e » ⟦sort de son cadre | MarqueMot⟧", "lignes collées « K. Fairclough » et « 94 % » ⟦lignes collées | TacticsCondition# | TacticsName#⟧", "dépasse de son cadre « K. Fairclough » (17.6 px de haut dans 16.1) ⟦dépasse de son cadre | TacticsCandidateName_world_champ_#⟧", "dépasse de son cadre « Libérer » (17.6 px de haut dans 16.1) ⟦dépasse de son cadre | LineupRemove⟧", "dépasse de son cadre « Échanger → » (17.6 px de haut dans 16.1) ⟦dépasse de son cadre | TacticsCandidateAction_world_champ_#⟧"]
+FAIL: [compo-vue-premiere] : aucun défaut de mise en page nouveau (2) ["sort de son cadre « 2e » ⟦sort de son cadre | MarqueMot⟧", "lignes collées « K. Fairclough » et « 94 % » ⟦lignes collées | TacticsCondition# | TacticsName#⟧"]
+FAIL: [compo-vue-feuille] : aucun défaut de mise en page nouveau (2) ["sort de son cadre « 2e » ⟦sort de son cadre | MarqueMot⟧", "lignes collées « K. Fairclough » et « 94 % » ⟦lignes collées | TacticsCondition# | TacticsName#⟧"]
+FAIL: [recrutement-encours] : aucun défaut de mise en page nouveau (1) ["« Marché entre clubs → » collé à la pastille Transfert_affaires_vide_pastille ⟦texte collé à une pastille | Transfert_affaires_marche | Transfert_affaires_vide_pastille⟧"]
+FAIL: [recrutement-base-offres] : aucun défaut de mise en page nouveau (1) ["« Marché entre clubs → » collé à la pastille Transfert_affaires_vide_pastille ⟦texte collé à une pastille | Transfert_affaires_marche | Transfert_affaires_vide_pastille⟧"]
+FAIL: [recrutement-base-marcheclubs] : aucun texte sous 12 px réels (47) ["ClubCrestRecolored/@Label@33449 « VDX » 7.8 px", "ClubCrestRecolored/@Label@33477 « BLX » 7.8 px", "ClubCrestRecolored/@Label@33533 « BFX » 7.8 px", "ClubCrestRecolored/@Label@33547 « GSX » 7.8 px"]
+FAIL: [recrutement-base-marcheclubs] : aucun défaut de mise en page nouveau (5) ["se touchent « 1 000 € /sem. » et « 2029 » ⟦se touchent | InterclubFin_world_nat_# | InterclubSalaire_world_nat_#⟧", "se touchent « 1 000 € /sem. » et « 2029 » ⟦se touchent | InterclubFin_world_cheetahs_player_# | InterclubSalaire_world_cheetahs_player_#⟧", "se touchent « 1 000 € /sem. » et « 2029 » ⟦se touchent | InterclubFin_lnr_# | InterclubSalaire_lnr_#⟧", "se touchent « 1 000 € /sem. » et « 2029 » ⟦se touchent | InterclubFin_world_champ_# | InterclubSalaire_world_champ_#⟧", "collés : Transfert_commun_rallonge et InterclubWindow (écart -2.9) ⟦collés | InterclubWindow | Transfert_commun_rallonge⟧"]
+FAIL: [recrutement-base-releve] : aucun défaut de mise en page nouveau (3) ["se touchent « Recherches » et « BUDGET ALLOUÉ » ⟦se touchent | MarketTabRecherches | RecruitmentBudgetAllocated/Label[0]⟧", "« Recherches » sur la pastille RecruitmentBudgetAllocated ⟦texte sur une pastille | MarketTabRecherches | RecruitmentBudgetAllocated⟧", "« Reste 69 000 € » sur la pastille RecruitmentCostSalary ⟦texte sur une pastille | RecruitmentCost/Label[14] | RecruitmentCostSalary⟧"]
+FAIL: [recrutement-base-vuedetaillee] : aucun défaut de mise en page nouveau (4) ["rogné « Observer · 5 000 € » (1182–1269 hors de 167–1264) ⟦rogné | MarketRowAction_small-#-#-#⟧", "se touchent « Recherches » et « BUDGET ALLOUÉ » ⟦se touchent | MarketTabRecherches | RecruitmentBudgetAllocated/Label[0]⟧", "« Recherches » sur la pastille RecruitmentBudgetAllocated ⟦texte sur une pastille | MarketTabRecherches | RecruitmentBudgetAllocated⟧", "« Reste 69 000 € » sur la pastille RecruitmentCostSalary ⟦texte sur une pastille | RecruitmentCost/Label[14] | RecruitmentCostSalary⟧"]
+FAIL: [transferts] : aucun défaut de mise en page nouveau (1) ["« Marché entre clubs → » collé à la pastille Transfert_affaires_vide_pastille ⟦texte collé à une pastille | Transfert_affaires_marche | Transfert_affaires_vide_pastille⟧"]
+FAIL: [suivi] : aucun défaut de mise en page nouveau (1) ["collés : SuiviPoste_0 et SuiviPoste_1 (écart 1.0) ⟦collés | SuiviPoste_# | SuiviPoste_#⟧"]
+FAIL: [club-staff] : aucun défaut de mise en page nouveau (4) ["« B- » collé à la pastille StaffEnPlusSilhouette_medical_0/@Panel@52155 ⟦texte collé à une pastille | StaffEnPlusSilhouette_medical_#/Panel/Label[0] | StaffEnPlusSilhouette_medical_#/Panel[4]⟧", "« A- » collé à la pastille StaffEnPlusSilhouette_club_0/@Panel@52221 ⟦texte collé à une pastille | StaffEnPlusSilhouette_club_#/Panel/Label[0] | StaffEnPlusSilhouette_club_#/Panel[4]⟧", "collés : StaffEnPlusSilhouette_medical_0/@Panel@52155 et StaffEnPlusSilhouette_medical_0/@Panel@52157 (écart -1.0) ⟦collés | StaffEnPlusSilhouette_medical_#/Panel[4] | StaffEnPlusSilhouette_medical_#/Panel[5]⟧", "collés : StaffEnPlusSilhouette_club_0/@Panel@52221 et StaffEnPlusSilhouette_club_0/@Panel@52223 (écart -1.0) ⟦collés | StaffEnPlusSilhouette_club_#/Panel[4] | StaffEnPlusSilhouette_club_#/Panel[5]⟧"]
+FAIL: [staff-services] : aucun défaut de mise en page nouveau (4) ["« B- » collé à la pastille StaffEnPlusSilhouette_medical_0/@Panel@53393 ⟦texte collé à une pastille | StaffEnPlusSilhouette_medical_#/Panel/Label[0] | StaffEnPlusSilhouette_medical_#/Panel[4]⟧", "« A- » collé à la pastille StaffEnPlusSilhouette_club_0/@Panel@53459 ⟦texte collé à une pastille | StaffEnPlusSilhouette_club_#/Panel/Label[0] | StaffEnPlusSilhouette_club_#/Panel[4]⟧", "collés : StaffEnPlusSilhouette_medical_0/@Panel@53393 et StaffEnPlusSilhouette_medical_0/@Panel@53395 (écart -1.0) ⟦collés | StaffEnPlusSilhouette_medical_#/Panel[4] | StaffEnPlusSilhouette_medical_#/Panel[5]⟧", "collés : StaffEnPlusSilhouette_club_0/@Panel@53459 et StaffEnPlusSilhouette_club_0/@Panel@53461 (écart -1.0) ⟦collés | StaffEnPlusSilhouette_club_#/Panel[4] | StaffEnPlusSilhouette_club_#/Panel[5]⟧"]
+FAIL: [staff-responsabilites] : aucun défaut de mise en page nouveau (1) ["points de suspension « Ni la presse ni les décisions obli » ⟦points de suspension | RespTache_courrier/Label[2]⟧"]
+FAIL: [strategie-2] : aucun défaut de mise en page nouveau (1) ["points de suspension « CLUBS AMATEURS ET ÉCOLES » ⟦points de suspension | SupportersGroupe_amateurs/HBoxContainer/HBoxContainer/Label[0]⟧"]
+FAIL: [finances-summary] : aucun défaut de mise en page nouveau (1) ["collés : FinanceWatchContractsCount et FinanceWatchContractsSeason (écart 2.4) ⟦collés | FinanceWatchContractsCount | FinanceWatchContractsSeason⟧"]
+FAIL: [finances-transfers] : aucun défaut de mise en page nouveau (1) ["contre un filet vertical « cette saison · 13 la suivante » ⟦contre un filet vertical | FinanceTransferActions/Label[17] | FinanceTransferActions/Panel[54]⟧"]
+FAIL: [finances-budget] : aucun défaut de mise en page nouveau (2) ["lignes collées « Staff et fonctionnement » et « −38 800 € » ⟦lignes collées | FinanceAllocation/Label[0] | FinanceAllocation/Label[1]⟧", "lignes collées « Staff et fonctionnement » et « / sem. » ⟦lignes collées | FinanceAllocation/Label[0] | FinanceAllocation/Label[3]⟧"]
+FAIL: [finances-clubs] : aucun texte sous 12 px réels (29) ["ClubCrestRecolored/@Label@59903 « AF » 11.7 px", "ClubCrestRecolored/@Label@59916 « MD » 11.7 px", "ClubCrestRecolored/@Label@59927 « PM » 11.7 px", "ClubCrestRecolored/@Label@59938 « SC » 11.7 px"]
+FAIL: [competitions-openarchives] : aucun défaut de mise en page nouveau (1) ["« CLUB » sur la pastille StandingsDivisionMenu ⟦texte sur une pastille | ArchiveClassement/Label[8] | StandingsDivisionMenu⟧"]
+FAIL: [calendrier-mois] : aucun défaut de mise en page nouveau (1) ["points de suspension « Ateliers par poste » ⟦points de suspension | Pastille_seance/Label[1]⟧"]
+FAIL: [formation] : aucun défaut de mise en page nouveau (8) ["sort de son cadre « ✓ » ⟦sort de son cadre | AcademyRow_youth-#-#-#/Panel/Label[0]⟧", "« niv. » collé à la pastille AcademyDuo_potential ⟦texte collé à une pastille | AcademyDuoLettres/Label[2] | AcademyDuo_potential⟧", "collés : AcademyChip_tous et AcademyChip_decide (écart 2.4) ⟦collés | AcademyChip_decide | AcademyChip_tous⟧", "collés : AcademyChip_decide et AcademyChip_pepite (écart 2.4) ⟦collés | AcademyChip_decide | AcademyChip_pepite⟧", "collés : AcademyChip_pepite et AcademyChip_blesse (écart 2.4) ⟦collés | AcademyChip_blesse | AcademyChip_pepite⟧"]
+FAIL: [formation-onglet-0] : aucun défaut de mise en page nouveau (8) ["sort de son cadre « ✓ » ⟦sort de son cadre | AcademyRow_youth-#-#-#/Panel/Label[0]⟧", "« niv. » collé à la pastille AcademyDuo_potential ⟦texte collé à une pastille | AcademyDuoLettres/Label[2] | AcademyDuo_potential⟧", "collés : AcademyChip_tous et AcademyChip_decide (écart 2.4) ⟦collés | AcademyChip_decide | AcademyChip_tous⟧", "collés : AcademyChip_decide et AcademyChip_pepite (écart 2.4) ⟦collés | AcademyChip_decide | AcademyChip_pepite⟧", "collés : AcademyChip_pepite et AcademyChip_blesse (écart 2.4) ⟦collés | AcademyChip_blesse | AcademyChip_pepite⟧"]
+FAIL: [formation-onglet-1] : aucun défaut de mise en page nouveau (8) ["sort de son cadre « ✓ » ⟦sort de son cadre | AcademyRow_youth-#-#-#/Panel/Label[0]⟧", "« niv. » collé à la pastille AcademyDuo_potential ⟦texte collé à une pastille | AcademyDuoLettres/Label[2] | AcademyDuo_potential⟧", "collés : AcademyChip_tous et AcademyChip_decide (écart 2.4) ⟦collés | AcademyChip_decide | AcademyChip_tous⟧", "collés : AcademyChip_decide et AcademyChip_pepite (écart 2.4) ⟦collés | AcademyChip_decide | AcademyChip_pepite⟧", "collés : AcademyChip_pepite et AcademyChip_blesse (écart 2.4) ⟦collés | AcademyChip_blesse | AcademyChip_pepite⟧"]
+FAIL: [formation-pros] : aucun défaut de mise en page nouveau (8) ["sort de son cadre « ! » ⟦sort de son cadre | AcademyRow_world_champ_#/Panel/Label[0]⟧", "« niv. » collé à la pastille AcademyDuo_potential ⟦texte collé à une pastille | AcademyDuoLettres/Label[2] | AcademyDuo_potential⟧", "collés : AcademyChip_tous et AcademyChip_decide (écart 2.4) ⟦collés | AcademyChip_decide | AcademyChip_tous⟧", "collés : AcademyChip_decide et AcademyChip_pepite (écart 2.4) ⟦collés | AcademyChip_decide | AcademyChip_pepite⟧", "collés : AcademyChip_pepite et AcademyChip_blesse (écart 2.4) ⟦collés | AcademyChip_blesse | AcademyChip_pepite⟧"]
+FAIL: [formation-tous] : aucun défaut de mise en page nouveau (8) ["sort de son cadre « ✓ » ⟦sort de son cadre | AcademyRow_youth-#-#-#/Panel/Label[0]⟧", "« niv. » collé à la pastille AcademyDuo_potential ⟦texte collé à une pastille | AcademyDuoLettres/Label[2] | AcademyDuo_potential⟧", "collés : AcademyChip_tous et AcademyChip_decide (écart 2.4) ⟦collés | AcademyChip_decide | AcademyChip_tous⟧", "collés : AcademyChip_decide et AcademyChip_pepite (écart 2.4) ⟦collés | AcademyChip_decide | AcademyChip_pepite⟧", "collés : AcademyChip_pepite et AcademyChip_blesse (écart 2.4) ⟦collés | AcademyChip_blesse | AcademyChip_pepite⟧"]
+FAIL: [suivi-des-jeunes] : aucun texte sous 12 px réels (42) ["FollowUpListeTri_nom « JOUEUR » 11.7 px", "FollowUpListeTri_poste « POSTE » 11.7 px", "FollowUpListeTri_age « ÂGE » 11.7 px", "FollowUpListeTri_niv « NIV. ▼ » 11.7 px"]
+FAIL: [carriere-summary] : aucun défaut de mise en page nouveau (1) ["« Division d’accession anglaise » collé à la pastille CareerMandatSaisonFond ⟦texte collé à une pastille | CareerMandatSaisonFond | CareerMobility/Label[4]⟧"]
+FAIL: [reglages] : aucun défaut de mise en page nouveau (1) ["champ ou menu coupé « Chaque jour » (57 pour 52) ⟦champ ou menu coupé | PreferencesAutosave_jour⟧"]
+FAIL: [plus-courrier-1] : aucun défaut de mise en page nouveau (1) ["champ ou menu coupé « Organiser la charge de la semaine » (160 pour 157) ⟦champ ou menu coupé | InboxRecommendation#⟧"]
+FAIL: [plus-courrier-2] : aucun défaut de mise en page nouveau (1) ["champ ou menu coupé « Organiser la charge de la semaine » (160 pour 157) ⟦champ ou menu coupé | InboxRecommendation#⟧"]
+FAIL: [plus-courrier-3] : aucun défaut de mise en page nouveau (1) ["champ ou menu coupé « Organiser la charge de la semaine » (160 pour 157) ⟦champ ou menu coupé | InboxRecommendation#⟧"]
+FAIL: [plus-prepa-planning] : aucun texte sous 12 px réels (5) ["PlannerFixture « 2026-09-19 · Meadowbridge Rovers – » 11.7 px", "PlannerSlot « Pilier gauche » 11.7 px", "PlannerPlayer « Aucune intention » 11.7 px", "PlannerSaveLineup « Enregistrer l’intention à ce poste » 11.7 px"]
+FAIL: [plus-marche-entre-clubs] : aucun texte sous 12 px réels (47) ["ClubCrestRecolored/@Label@117655 « VDX » 7.8 px", "ClubCrestRecolored/@Label@117683 « BLX » 7.8 px", "ClubCrestRecolored/@Label@117739 « BFX » 7.8 px", "ClubCrestRecolored/@Label@117753 « GSX » 7.8 px"]
+FAIL: [plus-marche-entre-clubs] : aucun défaut de mise en page nouveau (5) ["se touchent « 1 000 € /sem. » et « 2029 » ⟦se touchent | InterclubFin_world_nat_# | InterclubSalaire_world_nat_#⟧", "se touchent « 1 000 € /sem. » et « 2029 » ⟦se touchent | InterclubFin_world_cheetahs_player_# | InterclubSalaire_world_cheetahs_player_#⟧", "se touchent « 1 000 € /sem. » et « 2029 » ⟦se touchent | InterclubFin_lnr_# | InterclubSalaire_lnr_#⟧", "se touchent « 1 000 € /sem. » et « 2029 » ⟦se touchent | InterclubFin_world_champ_# | InterclubSalaire_world_champ_#⟧", "collés : Transfert_commun_rallonge et InterclubWindow (écart -2.9) ⟦collés | InterclubWindow | Transfert_commun_rallonge⟧"]
+FAIL: [plus-formation-suivi] : aucun défaut de mise en page nouveau (1) ["se touchent « 0 » et « min » ⟦se touchent | YouthMinutes/Label[0] | YouthMinutes/Label[1]⟧"]
+FAIL: [plus-effectif-equilibre] : aucun défaut de mise en page nouveau (1) ["collés : RosterChip_tous et RosterChip_avants (écart 2.4) ⟦collés | RosterChip_avants | RosterChip_tous⟧"]
+FAIL: [plus-effectif-colonnes] : aucun défaut de mise en page nouveau (7) ["« Ailiers · Arrière » collé à la pastille ColonnesFenetreFermer ⟦texte collé à une pastille | ColonnesFenetreFermer | PostePastille_triangle/Label[0]⟧", "« Ailiers · Arrière » sur la pastille ColonnesTuile_info ⟦texte sur une pastille | ColonnesTuile_info | PostePastille_triangle/Label[0]⟧", "collés : RosterChip_tous et RosterChip_avants (écart 2.4) ⟦collés | RosterChip_avants | RosterChip_tous⟧", "collés : RosterChip_avants et RosterChip_arrieres (écart 2.4) ⟦collés | RosterChip_arrieres | RosterChip_avants⟧", "collés : RosterChip_arrieres et RosterChip_indisponibles (écart 2.4) ⟦collés | RosterChip_arrieres | RosterChip_indisponibles⟧"]
+FAIL: [plus-comparateur-axe] : aucun défaut de mise en page nouveau (1) ["sur une jauge « Nettoyage de ruck » ⟦sur une jauge | RadarFenetreLigne_ruckClearout⟧"]
+FAIL: [plus-affaires-en-cours] : aucun défaut de mise en page nouveau (1) ["« Marché entre clubs → » collé à la pastille Transfert_affaires_vide_pastille ⟦texte collé à une pastille | Transfert_affaires_marche | Transfert_affaires_vide_pastille⟧"]
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+TAP version 13
+# Subtest: Plancher de 12 px réels et mise en page, tous les onglets, 720p
+not ok 1 - Plancher de 12 px réels et mise en page, tous les onglets, 720p
+  ---
+  duration_ms: 113514.720535
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-plancher-tous-ecrans-720.cjs:10:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    ille AcademyDuo_potential ⟦texte collé à une pastille | AcademyDuoLettres/Label[2] | AcademyDuo_potential⟧", "collés : AcademyChip_tous et AcademyChip_decide (écart 2.4) ⟦collés | AcademyChip_decide | AcademyChip_tous⟧", "collés : AcademyChip_decide et AcademyChip_pepite (écart 2.4) ⟦collés | AcademyChip_decide | AcademyChip_pepite⟧", "collés : AcademyChip_pepite et AcademyChip_blesse (écart 2.4) ⟦collés | AcademyChip_blesse | AcademyChip_pepite⟧"]
+    FAIL: [formation-pros] : aucun défaut de mise en page nouveau (8) ["sort de son cadre « ! » ⟦sort de son cadre | AcademyRow_world_champ_#/Panel/Label[0]⟧", "« niv. » collé à la pastille AcademyDuo_potential ⟦texte collé à une pastille | AcademyDuoLettres/Label[2] | AcademyDuo_potential⟧", "collés : AcademyChip_tous et AcademyChip_decide (écart 2.4) ⟦collés | AcademyChip_decide | AcademyChip_tous⟧", "collés : AcademyChip_decide et AcademyChip_pepite (écart 2.4) ⟦collés | AcademyChip_decide | AcademyChip_pepite⟧", "collés : AcademyChip_pepite et AcademyChip_blesse (écart 2.4) ⟦collés | AcademyChip_blesse | AcademyChip_pepite⟧"]
+    FAIL: [formation-tous] : aucun défaut de mise en page nouveau (8) ["sort de son cadre « ✓ » ⟦sort de son cadre | AcademyRow_youth-#-#-#/Panel/Label[0]⟧", "« niv. » collé à la pastille AcademyDuo_potential ⟦texte collé à une pastille | AcademyDuoLettres/Label[2] | AcademyDuo_potential⟧", "collés : AcademyChip_tous et AcademyChip_decide (écart 2.4) ⟦collés | AcademyChip_decide | AcademyChip_tous⟧", "collés : AcademyChip_decide et AcademyChip_pepite (écart 2.4) ⟦collés | AcademyChip_decide | AcademyChip_pepite⟧", "collés : AcademyChip_pepite et AcademyChip_blesse (écart 2.4) ⟦collés | AcademyChip_blesse | AcademyChip_pepite⟧"]
+    FAIL: [suivi-des-jeunes] : aucun texte sous 12 px réels (42) ["FollowUpListeTri_nom « JOUEUR » 11.7 px", "FollowUpListeTri_poste « POSTE » 11.7 px", "FollowUpListeTri_age « ÂGE » 11.7 px", "FollowUpListeTri_niv « NIV. ▼ » 11.7 px"]
+    FAIL: [carriere-summary] : aucun défaut de mise en page nouveau (1) ["« Division d’accession anglaise » collé à la pastille CareerMandatSaisonFond ⟦texte collé à une pastille | CareerMandatSaisonFond | CareerMobility/Label[4]⟧"]
+    FAIL: [reglages] : aucun défaut de mise en page nouveau (1) ["champ ou menu coupé « Chaque jour » (57 pour 52) ⟦champ ou menu coupé | PreferencesAutosave_jour⟧"]
+    FAIL: [plus-courrier-1] : aucun défaut de mise en page nouveau (1) ["champ ou menu coupé « Organiser la charge de la semaine » (160 pour 157) ⟦champ ou menu coupé | InboxRecommendation#⟧"]
+    FAIL: [plus-courrier-2] : aucun défaut de mise en page nouveau (1) ["champ ou menu coupé « Organiser la charge de la semaine » (160 pour 157) ⟦champ ou menu coupé | InboxRecommendation#⟧"]
+    FAIL: [plus-courrier-3] : aucun défaut de mise en page nouveau (1) ["champ ou menu coupé « Organiser la charge de la semaine » (160 pour 157) ⟦champ ou menu coupé | InboxRecommendation#⟧"]
+    FAIL: [plus-prepa-planning] : aucun texte sous 12 px réels (5) ["PlannerFixture « 2026-09-19 · Meadowbridge Rovers – » 11.7 px", "PlannerSlot « Pilier gauche » 11.7 px", "PlannerPlayer « Aucune intention » 11.7 px", "PlannerSaveLineup « Enregistrer l’intention à ce poste » 11.7 px"]
+    FAIL: [plus-marche-entre-clubs] : aucun texte sous 12 px réels (47) ["ClubCrestRecolored/@Label@117655 « VDX » 7.8 px", "ClubCrestRecolored/@Label@117683 « BLX » 7.8 px", "ClubCrestRecolored/@Label@117739 « BFX » 7.8 px", "ClubCrestRecolored/@Label@117753 « GSX » 7.8 px"]
+    FAIL: [plus-marche-entre-clubs] : aucun défaut de mise en page nouveau (5) ["se touchent « 1 000 € /sem. » et « 2029 » ⟦se touchent | InterclubFin_world_nat_# | InterclubSalaire_world_nat_#⟧", "se touchent « 1 000 € /sem. » et « 2029 » ⟦se touchent | InterclubFin_world_cheetahs_player_# | InterclubSalaire_world_cheetahs_player_#⟧", "se touchent « 1 000 € /sem. » et « 2029 » ⟦se touchent | InterclubFin_lnr_# | InterclubSalaire_lnr_#⟧", "se touchent « 1 000 € /sem. » et « 2029 » ⟦se touchent | InterclubFin_world_champ_# | InterclubSalaire_world_champ_#⟧", "collés : Transfert_commun_rallonge et InterclubWindow (écart -2.9) ⟦collés | InterclubWindow | Transfert_commun_rallonge⟧"]
+    FAIL: [plus-formation-suivi] : aucun défaut de mise en page nouveau (1) ["se touchent « 0 » et « min » ⟦se touchent | YouthMinutes/Label[0] | YouthMinutes/Label[1]⟧"]
+    FAIL: [plus-effectif-equilibre] : aucun défaut de mise en page nouveau (1) ["collés : RosterChip_tous et RosterChip_avants (écart 2.4) ⟦collés | RosterChip_avants | RosterChip_tous⟧"]
+    FAIL: [plus-effectif-colonnes] : aucun défaut de mise en page nouveau (7) ["« Ailiers · Arrière » collé à la pastille ColonnesFenetreFermer ⟦texte collé à une pastille | ColonnesFenetreFermer | PostePastille_triangle/Label[0]⟧", "« Ailiers · Arrière » sur la pastille ColonnesTuile_info ⟦texte sur une pastille | ColonnesTuile_info | PostePastille_triangle/Label[0]⟧", "collés : RosterChip_tous et RosterChip_avants (écart 2.4) ⟦collés | RosterChip_avants | RosterChip_tous⟧", "collés : RosterChip_avants et RosterChip_arrieres (écart 2.4) ⟦collés | RosterChip_arrieres | RosterChip_avants⟧", "collés : RosterChip_arrieres et RosterChip_indisponibles (écart 2.4) ⟦collés | RosterChip_arrieres | RosterChip_indisponibles⟧"]
+    FAIL: [plus-comparateur-axe] : aucun défaut de mise en page nouveau (1) ["sur une jauge « Nettoyage de ruck » ⟦sur une jauge | RadarFenetreLigne_ruckClearout⟧"]
+    FAIL: [plus-affaires-en-cours] : aucun défaut de mise en page nouveau (1) ["« Marché entre clubs → » collé à la pastille Transfert_affaires_vide_pastille ⟦texte collé à une pastille | Transfert_affaires_marche | Transfert_affaires_vide_pastille⟧"]
+    WARNING: 12 RIDs of type "CanvasItem" were leaked.
+       at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+    WARNING: 131 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+       at: cleanup (core/object/object.cpp:2536)
+    ERROR: 2 resources still in use at exit (run with --verbose for details).
+       at: clear (core/io/resource.cpp:822)
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-plancher-tous-ecrans-720.cjs:23:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 113520.016144
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-plancher-tous-ecrans-720.cjs user_s=96.81 system_s=2.13 wall_s=113.54 cpu_pct=87% max_rss_kb=1219484
+::error file=tests/godot-plancher-tous-ecrans-720.cjs::Godot : ECHEC (1), durée 114 s, limite 900s
+::endgroup::

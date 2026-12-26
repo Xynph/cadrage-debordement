@@ -1,0 +1,484 @@
+::group::tests/season-recap.cjs
+TAP version 13
+# Subtest: Citation du conseil : le rang n’est cité que s’il est l’objectif manqué
+ok 1 - Citation du conseil : le rang n’est cité que s’il est l’objectif manqué
+  ---
+  duration_ms: 1.764135
+  type: 'test'
+  ...
+# Subtest: Citations cohérentes avec le verdict, la confiance, les finances et le vestiaire (matrice)
+ok 2 - Citations cohérentes avec le verdict, la confiance, les finances et le vestiaire (matrice)
+  ---
+  duration_ms: 140.729112
+  type: 'test'
+  ...
+# Subtest: Citation de la relève : jamais « la relève a pris sa place » avec beaucoup de blessures
+ok 3 - Citation de la relève : jamais « la relève a pris sa place » avec beaucoup de blessures
+  ---
+  duration_ms: 1.139939
+  type: 'test'
+  ...
+# Subtest: Meilleure place : la plus longue période à cette place
+ok 4 - Meilleure place : la plus longue période à cette place
+  ---
+  duration_ms: 1.047816
+  type: 'test'
+  ...
+# club 40 : CHAMPION {"res":"A+","jou":"A","rel":"B","fin":"A","sup":"A","con":"A+","gen":"A"} blessures 23
+# club 13 : RELÉGUÉ {"res":"D","jou":"C-","rel":"A","fin":"A","sup":"D","con":"D","gen":"C"} blessures 23
+# Subtest: Récap de la saison passée : saison réussie et saison ratée (deux processus)
+ok 5 - Récap de la saison passée : saison réussie et saison ratée (deux processus)
+  ---
+  duration_ms: 594432.242614
+  type: 'test'
+  ...
+# Subtest: Soirée de fin de saison : le club hors des phases finales est « NON QUALIFIÉ », jamais « ÉLIMINÉ »
+ok 6 - Soirée de fin de saison : le club hors des phases finales est « NON QUALIFIÉ », jamais « ÉLIMINÉ »
+  ---
+  duration_ms: 0.755431
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 594584.057429
+CD_CPU_PROFILE suite=tests/season-recap.cjs user_s=1292.26 system_s=36.81 wall_s=595.07 cpu_pct=223% max_rss_kb=3850688
+PASS tests/season-recap.cjs (596 s)
+::endgroup::
+::group::tests/journal-marques.cjs
+ok journal-marques : 76 marques, 1610 lignes comparées
+CD_CPU_PROFILE suite=tests/journal-marques.cjs user_s=0.81 system_s=0.11 wall_s=0.82 cpu_pct=113% max_rss_kb=160112
+PASS tests/journal-marques.cjs (0 s)
+::endgroup::
+::group::tests/consignes-capitaine.cjs
+TAP version 13
+# Subtest: Consignes gardées d’un match à l’autre, réglables avant et pendant, retour au neutre
+ok 1 - Consignes gardées d’un match à l’autre, réglables avant et pendant, retour au neutre
+  ---
+  duration_ms: 98404.790717
+  type: 'test'
+  ...
+# Subtest: Brassard : capitaine, vice, suppléants dans l’ordre, puis le plus capé ; Leadership sur nos pénalités
+not ok 2 - Brassard : capitaine, vice, suppléants dans l’ordre, puis le plus capé ; Leadership sur nos pénalités
+  ---
+  duration_ms: 75402.633904
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/consignes-capitaine.cjs:58:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    capitaine et vice sortis : premier suppléant
+    + actual - expected
+    
+    + 'lnr:2402'
+    - 'lnr:11363'
+           ^
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'lnr:11363'
+  actual: 'lnr:2402'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/consignes-capitaine.cjs:117:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: Carrière d’avant (sans la marque) : aucun état, commandes refusées, chaque match repart au neutre
+ok 3 - Carrière d’avant (sans la marque) : aucun état, commandes refusées, chaque match repart au neutre
+  ---
+  duration_ms: 90964.410072
+  type: 'test'
+  ...
+# Subtest: Match confié au staff : consignes du manager et brassard au coup d’envoi, les réglages du staff ne sont pas gardés
+ok 4 - Match confié au staff : consignes du manager et brassard au coup d’envoi, les réglages du staff ne sont pas gardés
+  ---
+  duration_ms: 158352.024639
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 3
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 423136.940783
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/consignes-capitaine.cjs user_s=493.28 system_s=24.85 wall_s=423.85 cpu_pct=122% max_rss_kb=3334536
+::error file=tests/consignes-capitaine.cjs::Godot : ECHEC (1), durée 424 s, limite 900s
+::endgroup::
+::group::tests/conseil-mi-saison.cjs
+TAP version 13
+# Subtest: mi-saison de « elite » : trois places de retard, une seule lettre, à la moitié des matchs du club
+ok 1 - mi-saison de « elite » : trois places de retard, une seule lettre, à la moitié des matchs du club
+  ---
+  duration_ms: 136.12509
+  type: 'test'
+  ...
+# Subtest: mi-saison de « accession » : trois places de retard, une seule lettre, à la moitié des matchs du club
+ok 2 - mi-saison de « accession » : trois places de retard, une seule lettre, à la moitié des matchs du club
+  ---
+  duration_ms: 219.001067
+  type: 'test'
+  ...
+# Subtest: mi-saison de « prem » : trois places de retard, une seule lettre, à la moitié des matchs du club
+ok 3 - mi-saison de « prem » : trois places de retard, une seule lettre, à la moitié des matchs du club
+  ---
+  duration_ms: 126.394376
+  type: 'test'
+  ...
+# Subtest: mi-saison de « urc » : trois places de retard, une seule lettre, à la moitié des matchs du club
+ok 4 - mi-saison de « urc » : trois places de retard, une seule lettre, à la moitié des matchs du club
+  ---
+  duration_ms: 134.02739
+  type: 'test'
+  ...
+# Subtest: mi-saison de « srp » : trois places de retard, une seule lettre, à la moitié des matchs du club
+ok 5 - mi-saison de « srp » : trois places de retard, une seule lettre, à la moitié des matchs du club
+  ---
+  duration_ms: 135.404269
+  type: 'test'
+  ...
+# Subtest: mi-saison de « jlo-d1 » : trois places de retard, une seule lettre, à la moitié des matchs du club
+ok 6 - mi-saison de « jlo-d1 » : trois places de retard, une seule lettre, à la moitié des matchs du club
+  ---
+  duration_ms: 127.019824
+  type: 'test'
+  ...
+# Subtest: mi-saison de « jlo-d2 » : trois places de retard, une seule lettre, à la moitié des matchs du club
+ok 7 - mi-saison de « jlo-d2 » : trois places de retard, une seule lettre, à la moitié des matchs du club
+  ---
+  duration_ms: 141.631594
+  type: 'test'
+  ...
+# Subtest: mi-saison de « nationale » : trois places de retard, une seule lettre, à la moitié des matchs du club
+ok 8 - mi-saison de « nationale » : trois places de retard, une seule lettre, à la moitié des matchs du club
+  ---
+  duration_ms: 141.798365
+  type: 'test'
+  ...
+# Subtest: mi-saison de « champ » : trois places de retard, une seule lettre, à la moitié des matchs du club
+ok 9 - mi-saison de « champ » : trois places de retard, une seule lettre, à la moitié des matchs du club
+  ---
+  duration_ms: 134.64713
+  type: 'test'
+  ...
+# Subtest: deux places de retard, objectif tenu ou conseil en mode détente : rien
+ok 10 - deux places de retard, objectif tenu ou conseil en mode détente : rien
+  ---
+  duration_ms: 427.195766
+  type: 'test'
+  ...
+# Subtest: avertissement déjà en cours : pas de seconde lettre ; averti il y a peu, puis confiance revenue : non plus
+ok 11 - avertissement déjà en cours : pas de seconde lettre ; averti il y a peu, puis confiance revenue : non plus
+  ---
+  duration_ms: 272.719546
+  type: 'test'
+  ...
+# Subtest: confiance qui tombe après la lettre : avertissement, ultimatum et renvoi aux mêmes semaines que sans elle
+ok 12 - confiance qui tombe après la lettre : avertissement, ultimatum et renvoi aux mêmes semaines que sans elle
+  ---
+  duration_ms: 313.642134
+  type: 'test'
+  ...
+# Subtest: manager arrivé depuis moins de dix semaines, ou sans club : rien
+ok 13 - manager arrivé depuis moins de dix semaines, ou sans club : rien
+  ---
+  duration_ms: 280.775544
+  type: 'test'
+  ...
+# Subtest: journée d’un journal d’avant : aucune lettre
+ok 14 - journée d’un journal d’avant : aucune lettre
+  ---
+  duration_ms: 136.85877
+  type: 'test'
+  ...
+# Subtest: lettre lisible : place, objectif et attente du conseil dans les trois formulations, arrêt dans tous les rythmes
+ok 15 - lettre lisible : place, objectif et attente du conseil dans les trois formulations, arrêt dans tous les rythmes
+  ---
+  duration_ms: 4881.211135
+  type: 'test'
+  ...
+1..15
+# tests 15
+# suites 0
+# pass 15
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 7856.899883
+CD_CPU_PROFILE suite=tests/conseil-mi-saison.cjs user_s=29.84 system_s=1.86 wall_s=24.40 cpu_pct=129% max_rss_kb=1562536
+PASS tests/conseil-mi-saison.cjs (25 s)
+::endgroup::
+::group::tests/reprise-base-dettes-monde.cjs
+TAP version 13
+# Subtest: Monde : une partie de l’ancien moteur reprend son journal à l’identique, puis continue comme la partie d’origine
+ok 1 - Monde : une partie de l’ancien moteur reprend son journal à l’identique, puis continue comme la partie d’origine
+  ---
+  duration_ms: 89689.883502
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 89699.173861
+CD_CPU_PROFILE suite=tests/reprise-base-dettes-monde.cjs user_s=107.03 system_s=5.33 wall_s=90.78 cpu_pct=123% max_rss_kb=2965576
+PASS tests/reprise-base-dettes-monde.cjs (90 s)
+::endgroup::
+::group::tests/realisme-matchs.cjs
+renvois 2.76,1.97, jaunes 1.31,1.22, points 48.8,48.0 (avec, sans la marque)
+TAP version 13
+# Subtest: Renvois et cartons plus proches du réel, scores au même niveau ; sans la marque, réglages d’avant
+ok 1 - Renvois et cartons plus proches du réel, scores au même niveau ; sans la marque, réglages d’avant
+  ---
+  duration_ms: 36791.051184
+  type: 'test'
+  ...
+# Subtest: Tir au but manqué : le plus souvent mort, donc renvoi aux 22 m
+ok 2 - Tir au but manqué : le plus souvent mort, donc renvoi aux 22 m
+  ---
+  duration_ms: 109.537607
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 36912.905868
+CD_CPU_PROFILE suite=tests/realisme-matchs.cjs user_s=59.92 system_s=1.69 wall_s=52.93 cpu_pct=116% max_rss_kb=1551940
+PASS tests/realisme-matchs.cjs (53 s)
+::endgroup::
+::group::tests/effets-simules-rejeu-main.cjs
+# 7 jours, matchs de loin : main {"teamMatches":44,"app":924,"blessures100":2.1645021645021645,"condition80":23.087806908031627,"charge":12.903679653679653} ; nouvelle version {"teamMatches":44,"app":924,"blessures100":4.004329004329004,"condition80":32.34689248450022,"charge":12.904761904761905}
+TAP version 13
+# Subtest: Effets simulés : journal de main rejoué à l’identique, puis 7 jours marqués, journal mêlé repris
+ok 1 - Effets simulés : journal de main rejoué à l’identique, puis 7 jours marqués, journal mêlé repris
+  ---
+  duration_ms: 82756.138102
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 83021.502589
+CD_CPU_PROFILE suite=tests/effets-simules-rejeu-main.cjs user_s=97.79 system_s=7.41 wall_s=84.01 cpu_pct=125% max_rss_kb=3516556
+PASS tests/effets-simules-rejeu-main.cjs (84 s)
+::endgroup::
+::group::tests/rejeu-ancien-journal-juillet.cjs
+TAP version 13
+# Subtest: Ancien journal de main rejoué à l’identique sur la branche (1er juillet franchi sans la marque)
+ok 1 - Ancien journal de main rejoué à l’identique sur la branche (1er juillet franchi sans la marque)
+  ---
+  duration_ms: 40951.630727
+  type: 'test'
+  ...
+# Subtest: Ancien journal de main puis « Saison suivante » sur la branche : même état que main après la bascule
+ok 2 - Ancien journal de main puis « Saison suivante » sur la branche : même état que main après la bascule
+  ---
+  duration_ms: 59834.518794
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 100800.980121
+CD_CPU_PROFILE suite=tests/rejeu-ancien-journal-juillet.cjs user_s=117.50 system_s=5.63 wall_s=101.88 cpu_pct=120% max_rss_kb=3243700
+PASS tests/rejeu-ancien-journal-juillet.cjs (102 s)
+::endgroup::
+::group::tests/match-renvoi-journal-ancien.cjs
+TAP version 13
+# Subtest: Un journal Monde antérieur au renvoi conserve les sept actions et les résultats de la journée
+not ok 1 - Un journal Monde antérieur au renvoi conserve les sept actions et les résultats de la journée
+  ---
+  duration_ms: 70175.307633
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/match-renvoi-journal-ancien.cjs:61:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    8 !== 7
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 7
+  actual: 8
+  operator: 'strictEqual'
+  stack: |-
+    enregistrerAncienneJournee (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/match-renvoi-journal-ancien.cjs:54:12)
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/match-renvoi-journal-ancien.cjs:65:19)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 70182.717048
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/match-renvoi-journal-ancien.cjs user_s=83.25 system_s=3.47 wall_s=70.85 cpu_pct=122% max_rss_kb=2619208
+::error file=tests/match-renvoi-journal-ancien.cjs::Godot : ECHEC (1), durée 71 s, limite 900s
+::endgroup::
+::group::tests/reprise-journal-banc-sans-marque-v1.cjs
+TAP version 13
+# Subtest: Lignes sans marque `banc` notées en banc v1 : toutes reprises, rencontres du calendrier en banc v1
+ok 1 - Lignes sans marque `banc` notées en banc v1 : toutes reprises, rencontres du calendrier en banc v1
+  ---
+  duration_ms: 83968.184212
+  type: 'test'
+  ...
+# 6/6 actions reprises, 1348 rencontres en banc v1.
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 83975.583038
+CD_CPU_PROFILE suite=tests/reprise-journal-banc-sans-marque-v1.cjs user_s=102.02 system_s=4.34 wall_s=84.65 cpu_pct=125% max_rss_kb=2778064
+PASS tests/reprise-journal-banc-sans-marque-v1.cjs (85 s)
+::endgroup::
+::group::tests/homme-du-match-postes.cjs
+moyennes des notes par maillot : 1:6.66 2:6.69 3:6.57 4:6.50 5:6.44 6:6.60 7:6.42 8:6.47 9:6.60 10:6.49 11:6.66 12:6.72 13:6.64 14:6.67 15:6.64
+homme du match par maillot (182 matchs) : 1:1.1% 2:4.9% 3:3.8% 4:4.4% 5:2.7% 6:11.0% 7:6.6% 8:7.1% 9:12.1% 10:11.0% 11:6.6% 12:6.0% 13:10.4% 14:4.9% 15:7.1%
+TAP version 13
+# Subtest: Homme du match par poste (Monde) : répartition plausible, meilleure note, notes cohérentes ; remplacements en délégué
+ok 1 - Homme du match par poste (Monde) : répartition plausible, meilleure note, notes cohérentes ; remplacements en délégué
+  ---
+  duration_ms: 165764.376393
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 165775.817046
+CD_CPU_PROFILE suite=tests/homme-du-match-postes.cjs user_s=189.53 system_s=9.86 wall_s=166.44 cpu_pct=119% max_rss_kb=2830452
+PASS tests/homme-du-match-postes.cjs (166 s)
+::endgroup::
+::group::tests/match-gestion-avance.cjs
+avant : 24.2 % de fins à 7 points ou moins, meneur +1.21, mené +1.98 (1152 fins)
+neuf : 28.3 % de fins à 7 points ou moins, meneur +1.27, mené +2.32 (1152 fins)
+montre : 23.5 % de fins à 7 points ou moins, meneur +1.17, mené +1.91 (1152 fins)
+montreAvant : 23.5 % de fins à 7 points ou moins, meneur +1.17, mené +1.91 (1152 fins)
+tout : 32.7 % de fins à 7 points ou moins, meneur +1.40, mené +2.72 (1152 fins)
+serresAvant : 68.5 % de fins à 7 points ou moins, meneur +1.50, mené +2.71 (1152 fins)
+serres : 68.6 % de fins à 7 points ou moins, meneur +1.51, mené +2.71 (1152 fins)
+TAP version 13
+# Subtest: La part de défense gardée dépend de l’avance et de la consigne, pareil pour les deux équipes
+ok 1 - La part de défense gardée dépend de l’avance et de la consigne, pareil pour les deux équipes
+  ---
+  duration_ms: 2.875512
+  type: 'test'
+  ...
+# Subtest: Une rencontre d’avant garde l’ancienne défense, ainsi que les autres affiches du jour d’un match commencé avant
+ok 2 - Une rencontre d’avant garde l’ancienne défense, ainsi que les autres affiches du jour d’un match commencé avant
+  ---
+  duration_ms: 177.64534
+  type: 'test'
+  ...
+# Subtest: Menée de 11 à 14 points à la 75e, une équipe revient un peu plus souvent ; les consignes du meneur se voient
+ok 3 - Menée de 11 à 14 points à la 75e, une équipe revient un peu plus souvent ; les consignes du meneur se voient
+  ---
+  duration_ms: 62752.122134
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 63080.719297
+CD_CPU_PROFILE suite=tests/match-gestion-avance.cjs user_s=86.98 system_s=1.03 wall_s=79.28 cpu_pct=111% max_rss_kb=1078748
+PASS tests/match-gestion-avance.cjs (80 s)
+::endgroup::
+::group::tests/press-regional-world.cjs
+Dépôt privé absent : écart avec la presse réelle non contrôlé.
+Presse locale Monde : 78 journalistes, 13 presses, conférences, chroniques, magazine, annuaire et mémoire PASS.
+CD_CPU_PROFILE suite=tests/press-regional-world.cjs user_s=207.53 system_s=8.83 wall_s=171.98 cpu_pct=125% max_rss_kb=3893092
+PASS tests/press-regional-world.cjs (172 s)
+::endgroup::
+::group::tests/presse-roles-monde.cjs
+TAP version 13
+# Subtest: avant le match : chaque joueur affiché tient le rôle de la question
+ok 1 - avant le match : chaque joueur affiché tient le rôle de la question
+  ---
+  duration_ms: 10.100505
+  type: 'test'
+  ...
+# Subtest: après le match : rôle tenu et match joué
+ok 2 - après le match : rôle tenu et match joué
+  ---
+  duration_ms: 5.580083
+  type: 'test'
+  ...
+# Subtest: une question sur le buteur montre le buteur, sur le capitaine le capitaine
+ok 3 - une question sur le buteur montre le buteur, sur le capitaine le capitaine
+  ---
+  duration_ms: 0.495074
+  type: 'test'
+  ...
+# Subtest: journal d’avant la correction : l’ancien choix est gardé
+ok 4 - journal d’avant la correction : l’ancien choix est gardé
+  ---
+  duration_ms: 8.068761
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 102695.363422
+CD_CPU_PROFILE suite=tests/presse-roles-monde.cjs user_s=111.64 system_s=11.17 wall_s=103.28 cpu_pct=118% max_rss_kb=2741696
+PASS tests/presse-roles-monde.cjs (103 s)
+::endgroup::
+::group::tests/presse-promesses-saison.cjs

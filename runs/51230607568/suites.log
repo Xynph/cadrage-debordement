@@ -1,0 +1,238 @@
+::group::tests/selection-direct-seul.cjs
+TAP version 13
+# Subtest: sélectionneur sans club : feuille, coup d’envoi, direct, clôture, jour suivant, puis rejeu du journal
+ok 1 - sélectionneur sans club : feuille, coup d’envoi, direct, clôture, jour suivant, puis rejeu du journal
+  ---
+  duration_ms: 44032.456993
+  type: 'test'
+  ...
+# Subtest: carrière d’avant : aucun direct, le match reste simulé
+ok 2 - carrière d’avant : aucun direct, le match reste simulé
+  ---
+  duration_ms: 23391.686368
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 67439.500249
+CD_CPU_PROFILE suite=tests/selection-direct-seul.cjs user_s=79.89 system_s=4.01 wall_s=67.96 cpu_pct=123% max_rss_kb=2550456
+PASS tests/selection-direct-seul.cjs (68 s)
+::endgroup::
+::group::tests/selection-direct-seul-ete.cjs
+TAP version 13
+# Subtest: tournée d’été dirigée en direct, saison des clubs close
+ok 1 - tournée d’été dirigée en direct, saison des clubs close
+  ---
+  duration_ms: 45500.119262
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 45508.790448
+CD_CPU_PROFILE suite=tests/selection-direct-seul-ete.cjs user_s=53.72 system_s=2.12 wall_s=46.01 cpu_pct=121% max_rss_kb=2089160
+PASS tests/selection-direct-seul-ete.cjs (46 s)
+::endgroup::
+::group::tests/selections-annonce.cjs
+TAP version 13
+# Subtest: la liste sort dix jours avant le rassemblement, avec un seul courrier
+ok 1 - la liste sort dix jours avant le rassemblement, avec un seul courrier
+  ---
+  duration_ms: 174.750184
+  type: 'test'
+  ...
+# Subtest: la liste retouchée est celle du premier jour
+ok 2 - la liste retouchée est celle du premier jour
+  ---
+  duration_ms: 131.457383
+  type: 'test'
+  ...
+# Subtest: un blessé de la liste est remplacé au premier jour, à son poste, et le courrier le dit
+ok 3 - un blessé de la liste est remplacé au premier jour, à son poste, et le courrier le dit
+  ---
+  duration_ms: 125.161606
+  type: 'test'
+  ...
+# Subtest: un joueur sorti du jeu après l’annonce est remplacé tout de suite : la liste garde ses 30 lignes
+ok 4 - un joueur sorti du jeu après l’annonce est remplacé tout de suite : la liste garde ses 30 lignes
+  ---
+  duration_ms: 111.245985
+  type: 'test'
+  ...
+# Subtest: la liste annoncée ne pèse pas la condition du jour : un cadre fatigué en est
+ok 5 - la liste annoncée ne pèse pas la condition du jour : un cadre fatigué en est
+  ---
+  duration_ms: 131.483438
+  type: 'test'
+  ...
+# Subtest: une carrière sans l’annonce garde le comportement d’avant
+ok 6 - une carrière sans l’annonce garde le comportement d’avant
+  ---
+  duration_ms: 101.883176
+  type: 'test'
+  ...
+# Subtest: sans retouche ni forfait, la liste annoncée est celle que le staff aurait faite le premier jour
+ok 7 - sans retouche ni forfait, la liste annoncée est celle que le staff aurait faite le premier jour
+  ---
+  duration_ms: 201.779249
+  type: 'test'
+  ...
+# Subtest: quitter la sélection retire la liste, un manager de club n’en a pas
+ok 8 - quitter la sélection retire la liste, un manager de club n’en a pas
+  ---
+  duration_ms: 186.512981
+  type: 'test'
+  ...
+# Subtest: une liste abîmée dans la sauvegarde est refusée
+ok 9 - une liste abîmée dans la sauvegarde est refusée
+  ---
+  duration_ms: 67.90249
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1244.380679
+CD_CPU_PROFILE suite=tests/selections-annonce.cjs user_s=1.56 system_s=0.05 wall_s=1.29 cpu_pct=124% max_rss_kb=114572
+PASS tests/selections-annonce.cjs (1 s)
+::endgroup::
+::group::tests/selectionneur-seul-sans-dilemme.cjs
+TAP version 13
+# Subtest: sélectionneur sans club : le temps passe sans dilemme ni imprévu de club
+ok 1 - sélectionneur sans club : le temps passe sans dilemme ni imprévu de club
+  ---
+  duration_ms: 138608.01779
+  type: 'test'
+  ...
+# Subtest: carrière d’avant : le dilemme s’ouvre toujours, à l’identique
+ok 2 - carrière d’avant : le dilemme s’ouvre toujours, à l’identique
+  ---
+  duration_ms: 115834.260168
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 254450.147984
+CD_CPU_PROFILE suite=tests/selectionneur-seul-sans-dilemme.cjs user_s=268.34 system_s=9.96 wall_s=254.94 cpu_pct=109% max_rss_kb=2829156
+PASS tests/selectionneur-seul-sans-dilemme.cjs (255 s)
+::endgroup::
+::group::tests/godot-selection-direct.cjs
+Parcours : moi · JPN · 2026-09-12
+SELECTION EN DIRECT (moi) : 601 contrôles ; 0 échec(s)
+Parcours : staff · JPN · 2026-09-12
+SELECTION EN DIRECT (staff) : 376 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Match de la sélection joué avec les écrans du club : feuille, avant-match, direct, après-match, Réception ; le staff s’en charge
+ok 1 - Match de la sélection joué avec les écrans du club : feuille, avant-match, direct, après-match, Réception ; le staff s’en charge
+  ---
+  duration_ms: 238375.988404
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 238391.633615
+CD_CPU_PROFILE suite=tests/godot-selection-direct.cjs user_s=256.23 system_s=15.25 wall_s=238.91 cpu_pct=113% max_rss_kb=2717772
+PASS tests/godot-selection-direct.cjs (239 s)
+::endgroup::
+::group::tests/godot-selection-direct-seul.cjs
+SELECTION EN DIRECT (seul) : 564 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Sélectionneur sans club : son match en direct, de la feuille au compte rendu
+ok 1 - Sélectionneur sans club : son match en direct, de la feuille au compte rendu
+  ---
+  duration_ms: 59646.928227
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 59652.614126
+CD_CPU_PROFILE suite=tests/godot-selection-direct-seul.cjs user_s=65.80 system_s=3.53 wall_s=60.13 cpu_pct=115% max_rss_kb=1653940
+PASS tests/godot-selection-direct-seul.cjs (60 s)
+::endgroup::
+::group::tests/godot-menu-selection.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MENU SELECTION 143 controles, 0 echec
+
+TAP version 13
+# Subtest: Sélectionneur sans club : chaque entrée du menu de gauche ouvre son écran, dans le vrai jeu Godot
+ok 1 - Sélectionneur sans club : chaque entrée du menu de gauche ouvre son écran, dans le vrai jeu Godot
+  ---
+  duration_ms: 44516.628155
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 44522.665054
+CD_CPU_PROFILE suite=tests/godot-menu-selection.cjs user_s=41.66 system_s=1.65 wall_s=44.55 cpu_pct=97% max_rss_kb=1230424
+PASS tests/godot-menu-selection.cjs (45 s)
+::endgroup::
+::group::tests/godot-feuille-selection.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Continuer : 2026-07-18 · international
+Parcours : nation USA, match du 2026-07-18
+Lettre du maillot du convoqué world:prem:190858 : avant survol A+, après la fiche de son club A+
+Lettres du convoqué world:prem:190858 (place 1) : maillot A+, mini-fiche A+ ; rating sélection 78.0, niveauCalcule de son club 74.0
+Fiche complète du convoqué : Niveau A+
+FEUILLE SELECTION 153 controles, 0 echec
+
+TAP version 13
+# Subtest: Feuille de sélection incomplète : « Continuer » mène à la feuille, « Jouer » attend 23 joueurs, dans le vrai jeu Godot
+ok 1 - Feuille de sélection incomplète : « Continuer » mène à la feuille, « Jouer » attend 23 joueurs, dans le vrai jeu Godot
+  ---
+  duration_ms: 88531.439069
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 88537.352533
+CD_CPU_PROFILE suite=tests/godot-feuille-selection.cjs user_s=97.17 system_s=4.34 wall_s=88.56 cpu_pct=114% max_rss_kb=1701780
+PASS tests/godot-feuille-selection.cjs (88 s)
+::endgroup::

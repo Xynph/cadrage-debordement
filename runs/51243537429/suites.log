@@ -1,0 +1,282 @@
+::group::tests/role-promis.cjs
+TAP version 13
+# Subtest: Deux avertissements puis la demande de départ
+ok 1 - Deux avertissements puis la demande de départ
+  ---
+  duration_ms: 2.119706
+  type: 'test'
+  ...
+# Subtest: Six joueurs négligés ensemble : six demandes de départ, un courrier par joueur
+ok 2 - Six joueurs négligés ensemble : six demandes de départ, un courrier par joueur
+  ---
+  duration_ms: 1.479731
+  type: 'test'
+  ...
+# Subtest: Aucune étape sans que le courrier précédent soit arrivé ; un joueur heureux ne part pas
+ok 3 - Aucune étape sans que le courrier précédent soit arrivé ; un joueur heureux ne part pas
+  ---
+  duration_ms: 4.788128
+  type: 'test'
+  ...
+# Subtest: Courrier arrivé noté dans le suivi : la mémoire des envois s’efface (150 jours), rien ne se réécrit
+ok 4 - Courrier arrivé noté dans le suivi : la mémoire des envois s’efface (150 jours), rien ne se réécrit
+  ---
+  duration_ms: 0.458571
+  type: 'test'
+  ...
+# Subtest: Absent, rôle déduit, ancienne carrière : aucune sanction
+ok 5 - Absent, rôle déduit, ancienne carrière : aucune sanction
+  ---
+  duration_ms: 0.256126
+  type: 'test'
+  ...
+# Subtest: Promesse d’entretien : gèle le compte, l’efface tenue, le relance rompue
+ok 6 - Promesse d’entretien : gèle le compte, l’efface tenue, le relance rompue
+  ---
+  duration_ms: 0.356437
+  type: 'test'
+  ...
+# Subtest: Réponses : revoir le rôle, patienter, laisser partir, refuser
+ok 7 - Réponses : revoir le rôle, patienter, laisser partir, refuser
+  ---
+  duration_ms: 0.500886
+  type: 'test'
+  ...
+# Subtest: Carrière marquée : un vrai match compte, trois courriers, prolongation fermée, liste des transferts, sauvegarde
+ok 8 - Carrière marquée : un vrai match compte, trois courriers, prolongation fermée, liste des transferts, sauvegarde
+  ---
+  duration_ms: 65327.347121
+  type: 'test'
+  ...
+# Subtest: Carrière sans la marque : aucun suivi, aucun courrier
+ok 9 - Carrière sans la marque : aucun suivi, aucun courrier
+  ---
+  duration_ms: 58534.627573
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 123879.667064
+CD_CPU_PROFILE suite=tests/role-promis.cjs user_s=140.71 system_s=6.60 wall_s=124.36 cpu_pct=118% max_rss_kb=2976320
+PASS tests/role-promis.cjs (124 s)
+::endgroup::
+::group::tests/role-promis-rejeu.cjs
+TAP version 13
+# Subtest: Journal : carrière marquée reprise à l’identique, sanction comprise
+ok 1 - Journal : carrière marquée reprise à l’identique, sanction comprise
+  ---
+  duration_ms: 182447.94896
+  type: 'test'
+  ...
+# Subtest: Journal : carrière sans la marque reprise à l’identique, sans sanction, même si le jeu est lancé avec
+ok 2 - Journal : carrière sans la marque reprise à l’identique, sans sanction, même si le jeu est lancé avec
+  ---
+  duration_ms: 195894.871792
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 378350.824536
+CD_CPU_PROFILE suite=tests/role-promis-rejeu.cjs user_s=413.92 system_s=22.86 wall_s=378.83 cpu_pct=115% max_rss_kb=3506200
+PASS tests/role-promis-rejeu.cjs (379 s)
+::endgroup::
+::group::tests/selections-annonce.cjs
+TAP version 13
+# Subtest: la liste sort dix jours avant le rassemblement, avec un seul courrier
+ok 1 - la liste sort dix jours avant le rassemblement, avec un seul courrier
+  ---
+  duration_ms: 128.131554
+  type: 'test'
+  ...
+# Subtest: la liste retouchée est celle du premier jour
+ok 2 - la liste retouchée est celle du premier jour
+  ---
+  duration_ms: 94.702729
+  type: 'test'
+  ...
+# Subtest: un blessé de la liste est remplacé au premier jour, à son poste, et le courrier le dit
+ok 3 - un blessé de la liste est remplacé au premier jour, à son poste, et le courrier le dit
+  ---
+  duration_ms: 84.267841
+  type: 'test'
+  ...
+# Subtest: un joueur sorti du jeu après l’annonce est remplacé tout de suite : la liste garde ses 30 lignes
+ok 4 - un joueur sorti du jeu après l’annonce est remplacé tout de suite : la liste garde ses 30 lignes
+  ---
+  duration_ms: 87.674345
+  type: 'test'
+  ...
+# Subtest: la liste annoncée ne pèse pas la condition du jour : un cadre fatigué en est
+ok 5 - la liste annoncée ne pèse pas la condition du jour : un cadre fatigué en est
+  ---
+  duration_ms: 123.811433
+  type: 'test'
+  ...
+# Subtest: une carrière sans l’annonce garde le comportement d’avant
+ok 6 - une carrière sans l’annonce garde le comportement d’avant
+  ---
+  duration_ms: 73.585574
+  type: 'test'
+  ...
+# Subtest: sans retouche ni forfait, la liste annoncée est celle que le staff aurait faite le premier jour
+ok 7 - sans retouche ni forfait, la liste annoncée est celle que le staff aurait faite le premier jour
+  ---
+  duration_ms: 140.202188
+  type: 'test'
+  ...
+# Subtest: quitter la sélection retire la liste, un manager de club n’en a pas
+ok 8 - quitter la sélection retire la liste, un manager de club n’en a pas
+  ---
+  duration_ms: 130.968299
+  type: 'test'
+  ...
+# Subtest: une liste abîmée dans la sauvegarde est refusée
+ok 9 - une liste abîmée dans la sauvegarde est refusée
+  ---
+  duration_ms: 43.548087
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 917.352576
+CD_CPU_PROFILE suite=tests/selections-annonce.cjs user_s=1.18 system_s=0.05 wall_s=0.96 cpu_pct=127% max_rss_kb=111328
+PASS tests/selections-annonce.cjs (1 s)
+::endgroup::
+::group::tests/selections-annonce-rejeu.cjs
+TAP version 13
+# Subtest: liste annoncée, retouchée, puis rejouée du journal
+ok 1 - liste annoncée, retouchée, puis rejouée du journal
+  ---
+  duration_ms: 242446.584309
+  type: 'test'
+  ...
+# Subtest: carrière créée sans la règle : aucune annonce, reprise du journal comprise
+ok 2 - carrière créée sans la règle : aucune annonce, reprise du journal comprise
+  ---
+  duration_ms: 23029.177026
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 265498.430833
+CD_CPU_PROFILE suite=tests/selections-annonce-rejeu.cjs user_s=300.09 system_s=11.96 wall_s=265.98 cpu_pct=117% max_rss_kb=2705900
+PASS tests/selections-annonce-rejeu.cjs (266 s)
+::endgroup::
+::group::tests/selectionneur-seul-jamais-fige.cjs
+TAP version 13
+# Subtest: dilemmes et imprévus du club de fond : jamais soumis, « Continuer » jamais retenu
+ok 1 - dilemmes et imprévus du club de fond : jamais soumis, « Continuer » jamais retenu
+  ---
+  duration_ms: 173507.824967
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 173514.155957
+CD_CPU_PROFILE suite=tests/selectionneur-seul-jamais-fige.cjs user_s=192.04 system_s=6.53 wall_s=173.98 cpu_pct=114% max_rss_kb=2705388
+PASS tests/selectionneur-seul-jamais-fige.cjs (174 s)
+::endgroup::
+::group::tests/selectionneur-seul-sans-dilemme.cjs
+TAP version 13
+# Subtest: sélectionneur sans club : le temps passe sans dilemme ni imprévu de club
+ok 1 - sélectionneur sans club : le temps passe sans dilemme ni imprévu de club
+  ---
+  duration_ms: 115552.017811
+  type: 'test'
+  ...
+# Subtest: carrière d’avant : le dilemme s’ouvre toujours, à l’identique
+ok 2 - carrière d’avant : le dilemme s’ouvre toujours, à l’identique
+  ---
+  duration_ms: 95736.211106
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 211294.887774
+CD_CPU_PROFILE suite=tests/selectionneur-seul-sans-dilemme.cjs user_s=221.11 system_s=10.45 wall_s=211.73 cpu_pct=109% max_rss_kb=2844068
+PASS tests/selectionneur-seul-sans-dilemme.cjs (212 s)
+::endgroup::
+::group::tests/reprise-journal-banc-sans-marque-v1.cjs
+TAP version 13
+# Subtest: Lignes sans marque `banc` notées en banc v1 : toutes reprises, rencontres du calendrier en banc v1
+ok 1 - Lignes sans marque `banc` notées en banc v1 : toutes reprises, rencontres du calendrier en banc v1
+  ---
+  duration_ms: 63448.718318
+  type: 'test'
+  ...
+# 8/8 actions reprises, 1348 rencontres en banc v1.
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 63453.620809
+CD_CPU_PROFILE suite=tests/reprise-journal-banc-sans-marque-v1.cjs user_s=74.86 system_s=3.60 wall_s=63.92 cpu_pct=122% max_rss_kb=2761160
+PASS tests/reprise-journal-banc-sans-marque-v1.cjs (64 s)
+::endgroup::
+::group::tests/match-renvoi-journal-ancien.cjs
+TAP version 13
+# Subtest: Un journal Monde antérieur au renvoi conserve les sept actions et les résultats de la journée
+ok 1 - Un journal Monde antérieur au renvoi conserve les sept actions et les résultats de la journée
+  ---
+  duration_ms: 60293.690086
+  type: 'test'
+  ...
+# 7/7 actions reprises, 88 résultats identiques au témoin avant le lot.
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 60298.482871
+CD_CPU_PROFILE suite=tests/match-renvoi-journal-ancien.cjs user_s=71.11 system_s=3.45 wall_s=60.75 cpu_pct=122% max_rss_kb=2845800
+PASS tests/match-renvoi-journal-ancien.cjs (60 s)
+::endgroup::
+::group::tests/native-manager-career-pack.cjs
+PASS installation et sélection du pack synthétique valide
+SKIP transition manager avec pack : fixture facultative CD_MANAGER_FIXTURE absente (produite par la recette réelle)
+CD_CPU_PROFILE suite=tests/native-manager-career-pack.cjs user_s=17.32 system_s=1.31 wall_s=15.20 cpu_pct=122% max_rss_kb=1540668
+PASS tests/native-manager-career-pack.cjs (16 s)
+::endgroup::

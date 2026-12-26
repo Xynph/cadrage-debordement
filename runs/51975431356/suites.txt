@@ -1,0 +1,8 @@
+tests/season-recap.cjs
+tests/genes-saison.cjs
+tests/confiance-direction-matchs.cjs
+tests/vente-joueurs.cjs
+tests/programme-entrainement.cjs
+tests/godot-vestiaire-semaine.cjs
+tests/godot-survols-club-courbe-rebours.cjs
+tests/banc-ancienne-carriere-calendrier.cjs

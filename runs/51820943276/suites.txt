@@ -1,0 +1,14 @@
+tests/godot-match-temps-forts.cjs
+tests/godot-conseil-adjoint.cjs
+tests/godot-match-annonces-synchro.cjs
+tests/godot-match-2d-seul.cjs
+tests/godot-match-fil-apres-temps-fort.cjs
+tests/godot-match-score-essai.cjs
+tests/godot-match-liaison-monde.cjs
+tests/godot-match-arrets-ecran.cjs
+tests/godot-menu-joueur-match.cjs
+tests/godot-suivi-touche.cjs
+tests/godot-fenetre-equipe-carton.cjs
+tests/godot-fenetre-equipe.cjs
+tests/godot-meteo-vent.cjs
+tests/godot-match-direct-da.cjs

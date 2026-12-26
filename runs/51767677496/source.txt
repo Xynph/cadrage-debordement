@@ -1,0 +1,3 @@
+mesure-monde
+ref=mesure-monde/avis-mi-saison-2-20261225100529
+sha=4805d013fa9270926e57344ef4a7bd1472987f21

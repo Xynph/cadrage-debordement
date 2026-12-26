@@ -1,0 +1,288 @@
+::group::tests/selections-annonce.cjs
+TAP version 13
+# Subtest: la liste sort dix jours avant le rassemblement, avec un seul courrier
+ok 1 - la liste sort dix jours avant le rassemblement, avec un seul courrier
+  ---
+  duration_ms: 169.086311
+  type: 'test'
+  ...
+# Subtest: la liste retouchée est celle du premier jour
+ok 2 - la liste retouchée est celle du premier jour
+  ---
+  duration_ms: 120.669569
+  type: 'test'
+  ...
+# Subtest: un blessé de la liste est remplacé au premier jour, à son poste, et le courrier le dit
+ok 3 - un blessé de la liste est remplacé au premier jour, à son poste, et le courrier le dit
+  ---
+  duration_ms: 112.584603
+  type: 'test'
+  ...
+# Subtest: une carrière sans l’annonce garde le comportement d’avant
+ok 4 - une carrière sans l’annonce garde le comportement d’avant
+  ---
+  duration_ms: 95.892622
+  type: 'test'
+  ...
+# Subtest: sans retouche ni forfait, la liste annoncée est celle que le staff aurait faite le premier jour
+ok 5 - sans retouche ni forfait, la liste annoncée est celle que le staff aurait faite le premier jour
+  ---
+  duration_ms: 182.869121
+  type: 'test'
+  ...
+# Subtest: quitter la sélection retire la liste, un manager de club n’en a pas
+ok 6 - quitter la sélection retire la liste, un manager de club n’en a pas
+  ---
+  duration_ms: 180.76963
+  type: 'test'
+  ...
+# Subtest: une liste abîmée dans la sauvegarde est refusée
+ok 7 - une liste abîmée dans la sauvegarde est refusée
+  ---
+  duration_ms: 58.838905
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 943.472256
+CD_CPU_PROFILE suite=tests/selections-annonce.cjs user_s=1.19 system_s=0.07 wall_s=1.21 cpu_pct=103% max_rss_kb=99128
+PASS tests/selections-annonce.cjs (2 s)
+::endgroup::
+::group::tests/selections-annonce-rejeu.cjs
+TAP version 13
+# Subtest: liste annoncée, retouchée, puis rejouée du journal
+ok 1 - liste annoncée, retouchée, puis rejouée du journal
+  ---
+  duration_ms: 330687.602002
+  type: 'test'
+  ...
+# Subtest: carrière créée sans la règle : aucune annonce, reprise du journal comprise
+ok 2 - carrière créée sans la règle : aucune annonce, reprise du journal comprise
+  ---
+  duration_ms: 32984.41034
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 363696.807339
+CD_CPU_PROFILE suite=tests/selections-annonce-rejeu.cjs user_s=402.37 system_s=14.09 wall_s=364.24 cpu_pct=114% max_rss_kb=3113660
+PASS tests/selections-annonce-rejeu.cjs (364 s)
+::endgroup::
+::group::tests/selections-groupe.cjs
+PROCHAIN_MATCH_MANQUE false
+TAP version 13
+# Subtest: (a) sélectionneur seul : remplacer un convoqué, refus, match, rejeu du journal
+ok 1 - (a) sélectionneur seul : remplacer un convoqué, refus, match, rejeu du journal
+  ---
+  duration_ms: 65116.614041
+  type: 'test'
+  ...
+# Subtest: (b) double poste : mon joueur appelé quitte la feuille du club, libéré il redevient disponible
+ok 2 - (b) double poste : mon joueur appelé quitte la feuille du club, libéré il redevient disponible
+  ---
+  duration_ms: 36767.702047
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 101900.701239
+CD_CPU_PROFILE suite=tests/selections-groupe.cjs user_s=116.25 system_s=5.86 wall_s=102.47 cpu_pct=119% max_rss_kb=2997312
+PASS tests/selections-groupe.cjs (102 s)
+::endgroup::
+::group::tests/selectionneur-seul-sans-dilemme.cjs
+TAP version 13
+# Subtest: sélectionneur sans club : le temps passe sans dilemme ni imprévu de club
+ok 1 - sélectionneur sans club : le temps passe sans dilemme ni imprévu de club
+  ---
+  duration_ms: 153528.716572
+  type: 'test'
+  ...
+# Subtest: carrière d’avant : le dilemme s’ouvre toujours, à l’identique
+ok 2 - carrière d’avant : le dilemme s’ouvre toujours, à l’identique
+  ---
+  duration_ms: 129650.328206
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 283187.09396
+CD_CPU_PROFILE suite=tests/selectionneur-seul-sans-dilemme.cjs user_s=292.93 system_s=11.74 wall_s=283.73 cpu_pct=107% max_rss_kb=2889952
+PASS tests/selectionneur-seul-sans-dilemme.cjs (284 s)
+::endgroup::
+::group::tests/journal-marques.cjs
+ok journal-marques : 55 marques, 1002 lignes comparées
+CD_CPU_PROFILE suite=tests/journal-marques.cjs user_s=0.50 system_s=0.10 wall_s=0.48 cpu_pct=126% max_rss_kb=179116
+PASS tests/journal-marques.cjs (1 s)
+::endgroup::
+::group::tests/godot-selections-groupe.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+GROUPE SELECTION 224 controles, 0 echec
+
+TAP version 13
+# Subtest: Groupe de la sélection : remplacer un convoqué depuis la feuille de match, dans le vrai jeu Godot
+ok 1 - Groupe de la sélection : remplacer un convoqué depuis la feuille de match, dans le vrai jeu Godot
+  ---
+  duration_ms: 304731.947952
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 304737.837383
+CD_CPU_PROFILE suite=tests/godot-selections-groupe.cjs user_s=347.23 system_s=13.75 wall_s=304.76 cpu_pct=118% max_rss_kb=1886324
+PASS tests/godot-selections-groupe.cjs (304 s)
+::endgroup::
+::group::tests/godot-feuille-selection.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Continuer : 2026-07-18 · international
+Parcours : nation USA, match du 2026-07-18
+Lettre du maillot du convoqué world:prem:190858 : avant survol A+, après la fiche de son club A+
+Lettres du convoqué world:prem:190858 (place 1) : maillot A+, mini-fiche A+ ; rating sélection 78.0, niveauCalcule de son club 74.0
+Fiche complète du convoqué : Niveau A+
+FEUILLE SELECTION 147 controles, 0 echec
+
+TAP version 13
+# Subtest: Feuille de sélection incomplète : « Continuer » mène à la feuille, « Jouer » attend 23 joueurs, dans le vrai jeu Godot
+ok 1 - Feuille de sélection incomplète : « Continuer » mène à la feuille, « Jouer » attend 23 joueurs, dans le vrai jeu Godot
+  ---
+  duration_ms: 84435.691632
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 84441.434243
+CD_CPU_PROFILE suite=tests/godot-feuille-selection.cjs user_s=89.76 system_s=4.77 wall_s=84.47 cpu_pct=111% max_rss_kb=1713096
+PASS tests/godot-feuille-selection.cjs (85 s)
+::endgroup::
+::group::tests/godot-convocations-groupees.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+CONVOCATIONS_GROUPEES {"checks":356,"failures":[]}
+TAP version 13
+# Subtest: Sélections : convocations groupées par sélection, compte juste, page fixe, frise lisible à 1280
+ok 1 - Sélections : convocations groupées par sélection, compte juste, page fixe, frise lisible à 1280
+  ---
+  duration_ms: 32105.975997
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 32112.332626
+CD_CPU_PROFILE suite=tests/godot-convocations-groupees.cjs user_s=31.19 system_s=2.15 wall_s=32.14 cpu_pct=103% max_rss_kb=1214568
+PASS tests/godot-convocations-groupees.cjs (32 s)
+::endgroup::
+::group::tests/godot-phrases-lot7.cjs
+Destinations :
+InternationalAvailabilityTile [Calendrier] -> Sélections · disponibilités
+InternationalAvailabilityDetail [Calendrier] -> Sélections · disponibilités
+InternationalAvailabilityOpen [Calendrier] -> Sélections · disponibilités
+Contrôles : 110
+TAP version 13
+# Subtest: Phrases à retirer, lot 7 : titres sans slogan, pastilles qui mènent quelque part, « i » et « ? » au lieu des phrases
+ok 1 - Phrases à retirer, lot 7 : titres sans slogan, pastilles qui mènent quelque part, « i » et « ? » au lieu des phrases
+  ---
+  duration_ms: 46798.260837
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 46803.986033
+CD_CPU_PROFILE suite=tests/godot-phrases-lot7.cjs user_s=52.61 system_s=2.73 wall_s=46.83 cpu_pct=118% max_rss_kb=1534584
+PASS tests/godot-phrases-lot7.cjs (47 s)
+::endgroup::
+::group::tests/godot-nation-liens.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+NATION_LIENS {"checks":187,"failures":[]}
+TAP version 13
+# Subtest: fiche nationale : vrais clics (convoqués, compétitions, bilan, classement mondial) et écran d’arrivée
+ok 1 - fiche nationale : vrais clics (convoqués, compétitions, bilan, classement mondial) et écran d’arrivée
+  ---
+  duration_ms: 65809.641148
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 65815.403557
+CD_CPU_PROFILE suite=tests/godot-nation-liens.cjs user_s=51.66 system_s=2.43 wall_s=65.84 cpu_pct=82% max_rss_kb=1216376
+PASS tests/godot-nation-liens.cjs (66 s)
+::endgroup::
+::group::tests/godot-international-availability.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+DISPONIBILITÉS INTERNATIONALES : 715 contrôles ; 0 échecs
+Preuves : /tmp/tmp.YtY0ztbfM5/suite.k1UkdK/oval-international-availability-TBTv2Z
+TAP version 13
+# Subtest: international availability: real routes, player identity, coverage and no career writes
+ok 1 - international availability: real routes, player identity, coverage and no career writes
+  ---
+  duration_ms: 59645.152065
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 59650.925511
+CD_CPU_PROFILE suite=tests/godot-international-availability.cjs user_s=48.21 system_s=2.41 wall_s=59.68 cpu_pct=84% max_rss_kb=1209092
+PASS tests/godot-international-availability.cjs (60 s)
+::endgroup::

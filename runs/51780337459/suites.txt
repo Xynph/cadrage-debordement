@@ -1,0 +1,3 @@
+tests/godot-amicaux-direct.cjs
+tests/godot-match-temps-forts.cjs
+tests/godot-apres-match-jeu.cjs

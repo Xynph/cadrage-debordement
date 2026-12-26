@@ -1,0 +1,9 @@
+tests/native-systems.cjs
+tests/rejeu-journal-accord.cjs
+tests/succes-carriere.cjs
+tests/reprise-journal-dettes-a2r.cjs
+tests/sauvegarde-compressee-monde.cjs
+tests/jeu-base-sans-nom-reel.cjs
+tests/godot-regle-courrier.cjs
+tests/godot-preferences.cjs
+tests/godot-courrier-club.cjs

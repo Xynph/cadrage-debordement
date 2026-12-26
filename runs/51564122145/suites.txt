@@ -1,0 +1,8 @@
+tests/godot-plancher-tous-ecrans-720.cjs
+tests/godot-plancher-tous-ecrans-1080.cjs
+tests/godot-preparation-ecran.cjs
+tests/godot-dans-le-monde.cjs
+tests/godot-composition.cjs
+tests/godot-transferts-ecrans.cjs
+tests/godot-plancher-12px.cjs
+tests/godot-accueil-da.cjs

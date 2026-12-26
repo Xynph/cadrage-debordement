@@ -1,0 +1,7 @@
+Suite native-manager-career-worker EXCLUE, non exécutée (ancien mode de carrière)
+== suites (8) (code 1)
+not ok 1 - sélection seule : postes de club, candidature, prise de poste, jeu avec le club
+  code: 'ERR_TEST_FAILURE'
+not ok 2 - offre de club acceptée puis « sélection seule » : le dernier choix gagne, l’offre est annulée
+  code: 'ERR_TEST_FAILURE'
+::error file=tests/selection-retour-club.cjs::Godot : ECHEC (1), durée 20 s, limite 900s

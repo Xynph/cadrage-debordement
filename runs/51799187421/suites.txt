@@ -1,0 +1,8 @@
+tests/godot-plancher-tous-ecrans-720.cjs
+tests/godot-plancher-tous-ecrans-1080.cjs
+tests/godot-plancher-tous-ecrans-1440.cjs
+tests/godot-coque-commune.cjs
+tests/godot-bureau-c2.cjs
+tests/godot-creation-tenue.cjs
+tests/godot-creation-identite.cjs
+tests/godot-reglages-images.cjs

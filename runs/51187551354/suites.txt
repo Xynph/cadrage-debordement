@@ -1,0 +1,5 @@
+tests/selectionneur-seul-jamais-fige.cjs
+tests/dilemmes-carriere.cjs
+tests/imprevus-carriere.cjs
+tests/journal-marques.cjs
+tests/godot-dilemmes.cjs

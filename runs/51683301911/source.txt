@@ -1,0 +1,3 @@
+mesure-monde
+ref=mesure-monde/equilibre2-20261224230510
+sha=c19b6e367ce2a92e386383cd92489cd674b2d80d

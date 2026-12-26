@@ -1,0 +1,8 @@
+tests/godot-planche-direct-2d.cjs
+tests/godot-bureau-c2.cjs
+tests/small-window-contracts.cjs
+tests/godot-comparateur-joueurs.cjs
+tests/godot-creation-identite.cjs
+tests/godot-creation-tenue.cjs
+tests/godot-gabi-guidage.cjs
+tests/godot-continuer.cjs

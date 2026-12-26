@@ -1,0 +1,304 @@
+::group::tests/godot-dernier-jour-transferts.cjs
+Dernier jour (Godot) : {"controles":98,"failures":[]}
+Captures : /tmp/tmp.l0BCqT8eGR/suite.lZ8RPN/rl27-dernier-jour-captures-aEWu5w
+TAP version 13
+# Subtest: Dernier jour des transferts : courrier, page « Dernière minute », accepter, refuser, filtres, clôture
+ok 1 - Dernier jour des transferts : courrier, page « Dernière minute », accepter, refuser, filtres, clôture
+  ---
+  duration_ms: 93006.220074
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 93012.558031
+CD_CPU_PROFILE suite=tests/godot-dernier-jour-transferts.cjs user_s=140.33 system_s=5.65 wall_s=93.54 cpu_pct=156% max_rss_kb=2671396
+PASS tests/godot-dernier-jour-transferts.cjs (93 s)
+::endgroup::
+::group::tests/godot-vestiaire-semaine.cjs
+VESTIAIRE_SEMAINE checks=1522 failures=0
+CD_CPU_PROFILE suite=tests/godot-vestiaire-semaine.cjs user_s=449.68 system_s=21.02 wall_s=418.13 cpu_pct=112% max_rss_kb=2948504
+PASS tests/godot-vestiaire-semaine.cjs (418 s)
+::endgroup::
+::group::tests/godot-defauts-1280.cjs
+DEFAUTS_1280 Postes et rôles : 8 qualités, 8 fourchettes, 0 coupées
+DEFAUTS_1280 Verdict : fin 432.6, contrat 441.4 ; bases 166.0 / 166.0 ; bas lettres 169.9 / coupe 169.9 px
+DEFAUTS_1280 Attributs 1296 noms, 0 coupés ; SON RÔLE 0/36 hors pastille ; 0/162 lignes de rôle trop courtes
+DEFAUTS_1280 Effectif : 36 fiches, 0 qualités coupées, 0/18 sans « Autres postes », 0/36 points décentrés
+DEFAUTS_1280 Encart première ligne : 31 textes, 0 chevauchements
+DEFAUTS_1280 Lecteur : « Autoroute de nuit » 108 / 120 px, police 13
+DEFAUTS_1280 Staff : 18 lignes, 0 coupés
+Défauts 1280 (Godot) : 36 contrôles, 0 échec(s)
+TAP version 13
+# Subtest: Fiche joueur et Composition lisibles à 1280 × 720 (carrière Monde en fourchette)
+ok 1 - Fiche joueur et Composition lisibles à 1280 × 720 (carrière Monde en fourchette)
+  ---
+  duration_ms: 255918.543093
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 255927.511469
+CD_CPU_PROFILE suite=tests/godot-defauts-1280.cjs user_s=274.70 system_s=14.76 wall_s=256.45 cpu_pct=112% max_rss_kb=2877936
+PASS tests/godot-defauts-1280.cjs (257 s)
+::endgroup::
+::group::tests/godot-reglages-images.cjs
+Réglages en images (Godot) : 578 contrôles
+TAP version 13
+# Subtest: Réglages en images : commandes cliquables, préférences enregistrées, une seule page aux trois tailles
+ok 1 - Réglages en images : commandes cliquables, préférences enregistrées, une seule page aux trois tailles
+  ---
+  duration_ms: 59969.702584
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 59975.917403
+CD_CPU_PROFILE suite=tests/godot-reglages-images.cjs user_s=63.86 system_s=3.67 wall_s=60.49 cpu_pct=111% max_rss_kb=1651032
+PASS tests/godot-reglages-images.cjs (60 s)
+::endgroup::
+::group::tests/godot-staff-fiche.cjs
+Fiche du staff (Godot) : 6119 contrôles
+Captures : /tmp/tmp.l0BCqT8eGR/suite.Np8EA2/rl27-staff-fiche-captures-QDFCJs
+TAP version 13
+# Subtest: Fiche du staff : mêmes pièces que la fiche joueur, trois tailles sans défilement
+ok 1 - Fiche du staff : mêmes pièces que la fiche joueur, trois tailles sans défilement
+  ---
+  duration_ms: 65961.513168
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 65969.404874
+CD_CPU_PROFILE suite=tests/godot-staff-fiche.cjs user_s=64.99 system_s=3.09 wall_s=66.49 cpu_pct=102% max_rss_kb=1995572
+PASS tests/godot-staff-fiche.cjs (67 s)
+::endgroup::
+::group::tests/godot-recrutement-recherches.cjs
+RECRUTEMENT_RECHERCHES 89 contrôles, 0 échec
+TAP version 13
+# Subtest: Recrutement : Recherches
+ok 1 - Recrutement : Recherches
+  ---
+  duration_ms: 104520.529895
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 104527.657224
+CD_CPU_PROFILE suite=tests/godot-recrutement-recherches.cjs user_s=117.49 system_s=5.27 wall_s=104.56 cpu_pct=117% max_rss_kb=1716788
+PASS tests/godot-recrutement-recherches.cjs (104 s)
+::endgroup::
+::group::tests/godot-joker-medical.cjs
+JOKER_MEDICAL 35 controles, 0 echec(s)
+TAP version 13
+# Subtest: Joker médical : courrier, onglet, négociation, signature
+ok 1 - Joker médical : courrier, onglet, négociation, signature
+  ---
+  duration_ms: 84938.963884
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 84945.625021
+CD_CPU_PROFILE suite=tests/godot-joker-medical.cjs user_s=92.93 system_s=4.43 wall_s=85.45 cpu_pct=113% max_rss_kb=2640520
+PASS tests/godot-joker-medical.cjs (86 s)
+::endgroup::
+::group::tests/godot-strategie-supporters.cjs
+Stratégie · Supporters (Godot) : {"controles":507,"coupes":{},"failures":[]}
+Captures : /home/runner/work/_temp/resultats/captures/supporters
+TAP version 13
+# Subtest: Stratégie · Supporters : le stade vu d’en haut, sans défilement, dans le vrai jeu
+ok 1 - Stratégie · Supporters : le stade vu d’en haut, sans défilement, dans le vrai jeu
+  ---
+  duration_ms: 85056.770036
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 85063.037913
+CD_CPU_PROFILE suite=tests/godot-strategie-supporters.cjs user_s=208.20 system_s=4.31 wall_s=85.57 cpu_pct=248% max_rss_kb=1628236
+PASS tests/godot-strategie-supporters.cjs (86 s)
+::endgroup::
+::group::tests/godot-composition.cjs
+COMPOSITION : 246 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Composition : variante 1, candidats dessous, première ligne, sans fenêtre (carrière Monde)
+ok 1 - Composition : variante 1, candidats dessous, première ligne, sans fenêtre (carrière Monde)
+  ---
+  duration_ms: 76655.496491
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 76662.911054
+CD_CPU_PROFILE suite=tests/godot-composition.cjs user_s=79.96 system_s=3.19 wall_s=76.69 cpu_pct=108% max_rss_kb=1214752
+PASS tests/godot-composition.cjs (76 s)
+::endgroup::
+::group::tests/godot-agenda-calendrier.cjs
+AGENDA CALENDRIER : 88 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Agenda du calendrier : lignes du club, routage, petite fenêtre du match et Échap (carrière Monde)
+ok 1 - Agenda du calendrier : lignes du club, routage, petite fenêtre du match et Échap (carrière Monde)
+  ---
+  duration_ms: 69588.69738
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 69596.180177
+CD_CPU_PROFILE suite=tests/godot-agenda-calendrier.cjs user_s=76.75 system_s=3.48 wall_s=69.63 cpu_pct=115% max_rss_kb=1807116
+PASS tests/godot-agenda-calendrier.cjs (70 s)
+::endgroup::
+::group::tests/godot-feuille-selection.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Continuer : 2026-07-18 · international
+Parcours : nation USA, match du 2026-07-18
+Lettre du maillot du convoqué world:prem:190858 : avant survol A+, après la fiche de son club A+
+Lettres du convoqué world:prem:190858 (place 1) : maillot A+, mini-fiche A+ ; rating sélection 78.0, niveauCalcule de son club 74.0
+Fiche complète du convoqué : Niveau A+
+FEUILLE SELECTION 148 controles, 0 echec
+
+TAP version 13
+# Subtest: Feuille de sélection incomplète : « Continuer » mène à la feuille, « Jouer » attend 23 joueurs, dans le vrai jeu Godot
+ok 1 - Feuille de sélection incomplète : « Continuer » mène à la feuille, « Jouer » attend 23 joueurs, dans le vrai jeu Godot
+  ---
+  duration_ms: 104923.370526
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 104930.426797
+CD_CPU_PROFILE suite=tests/godot-feuille-selection.cjs user_s=114.72 system_s=4.22 wall_s=104.96 cpu_pct=113% max_rss_kb=1718408
+PASS tests/godot-feuille-selection.cjs (105 s)
+::endgroup::
+::group::tests/godot-billetterie.cjs
+Billetterie (Godot) : {"apres":15,"avant":14,"confie":{"abonnement":127,"affiche":20,"base":15},"controles":25,"failures":[]}
+Captures : /tmp/tmp.l0BCqT8eGR/suite.cftY64/rl27-billetterie-captures-4fPa8Z
+TAP version 13
+# Subtest: Billetterie : trois prix de la saison, conseil et délégation dans le vrai jeu
+ok 1 - Billetterie : trois prix de la saison, conseil et délégation dans le vrai jeu
+  ---
+  duration_ms: 50288.073254
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 50294.653166
+CD_CPU_PROFILE suite=tests/godot-billetterie.cjs user_s=57.85 system_s=3.01 wall_s=50.81 cpu_pct=119% max_rss_kb=1628844
+PASS tests/godot-billetterie.cjs (51 s)
+::endgroup::
+::group::tests/godot-manager-planning-flow.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ATELIER COMPLET : 24 contrôles ; 0 échec(s)
+
+Profil de recette : /tmp/tmp.l0BCqT8eGR/suite.H0kEy5/oval-planner-godot-o6Jfhj
+TAP version 13
+# Subtest: atelier raccordé : vrais menus, vrai pont et vrai worker
+ok 1 - atelier raccordé : vrais menus, vrai pont et vrai worker
+  ---
+  duration_ms: 44080.894725
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 44087.92864
+CD_CPU_PROFILE suite=tests/godot-manager-planning-flow.cjs user_s=47.52 system_s=2.94 wall_s=44.12 cpu_pct=114% max_rss_kb=1687960
+PASS tests/godot-manager-planning-flow.cjs (44 s)
+::endgroup::
+::group::tests/godot-selections-rencontres.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SÉLECTIONS RENCONTRES : 62 contrôles ; 0 échecs
+Preuves Rencontres : /tmp/tmp.l0BCqT8eGR/suite.ujwdJ6/oval-rencontres-ui-W6gslD
+TAP version 13
+# Subtest: Sélections, Rencontres : groupes, vainqueur et t.a.b., match à venir, nos matchs, filtres, fenêtre, ouverture sans ligne coupée
+ok 1 - Sélections, Rencontres : groupes, vainqueur et t.a.b., match à venir, nos matchs, filtres, fenêtre, ouverture sans ligne coupée
+  ---
+  duration_ms: 35689.143413
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 35695.84012
+CD_CPU_PROFILE suite=tests/godot-selections-rencontres.cjs user_s=35.35 system_s=1.53 wall_s=35.72 cpu_pct=103% max_rss_kb=1228092
+PASS tests/godot-selections-rencontres.cjs (36 s)
+::endgroup::

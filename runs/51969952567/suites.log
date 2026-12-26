@@ -1,0 +1,178 @@
+::group::tests/point-de-crise.cjs
+série {
+  n: 3,
+  plaq: 28,
+  pen: 8.666666666666666,
+  penEux: 6.666666666666667,
+  touche: 79,
+  toucheEux: 74,
+  melee: 61,
+  meleeEux: 63,
+  bilan: '2026-11-30',
+  date: '2026-11-28'
+} [{"id":"plaquages","label":"Plaquages manqués","affiche":"28","eux":null,"ratio":0.692,"repere":null,"etat":"orange"},{"id":"penalites","label":"Pénalités concédées","affiche":"8,7","eux":"6,7","ratio":0.619,"repere":0.476,"etat":"orange"},{"id":"fraicheur","label":"Fraîcheur","affiche":"89 %","eux":null,"ratio":0.89,"repere":null,"etat":"vert"},{"id":"melee","label":"Mêlées gagnées","affiche":"61 %","eux":"63 %","ratio":0.61,"repere":0.63,"etat":"vert"}] Les jambes et le moral sont là. On rate nos plaquages et on offre des pénalités. [["xv","SAVARY pour SAMSON · 10 plaquages manqués","libre",""],["entrainement","Défense · fatigue +4","libre",""],["plan","Glissée prudente · moins de pénalités","libre",""],["vestiaire","Moral 87 · effet léger","libre",""]]
+TAP version 13
+# Subtest: Données : le point de crise est un courrier d’information de Gabi, sans réponse, avec ses répliques
+ok 1 - Données : le point de crise est un courrier d’information de Gabi, sans réponse, avec ses répliques
+  ---
+  duration_ms: 1.443874
+  type: 'test'
+  ...
+# Subtest: Déclenchement à la 3e défaite (pas avant), une seule fois par série, débrief remplacé, chiffres de la série
+ok 2 - Déclenchement à la 3e défaite (pas avant), une seule fois par série, débrief remplacé, chiffres de la série
+  ---
+  duration_ms: 19546.943304
+  type: 'test'
+  ...
+# Subtest: Le XV : échange proposé seulement si l’entrant est au moins du niveau du titulaire ; sinon aucun
+ok 3 - Le XV : échange proposé seulement si l’entrant est au moins du niveau du titulaire ; sinon aucun
+  ---
+  duration_ms: 17345.180457
+  type: 'test'
+  ...
+# Subtest: Le XV : aucun remplaçant de niveau (tous indisponibles) : pas d’échange
+ok 4 - Le XV : aucun remplaçant de niveau (tous indisponibles) : pas d’échange
+  ---
+  duration_ms: 17343.769357
+  type: 'test'
+  ...
+# Subtest: Vraie carrière : point de crise après la 3e défaite jouée, chiffres de l’historique, leviers libres puis faits par les vraies commandes, sauvegarde valide
+ok 5 - Vraie carrière : point de crise après la 3e défaite jouée, chiffres de l’historique, leviers libres puis faits par les vraies commandes, sauvegarde valide
+  ---
+  duration_ms: 533845.389031
+  type: 'test'
+  ...
+# Subtest: Sans le marqueur pointCrise (ancien journal) : débrief comme avant, rien d’écrit ; la marque entre dans le journal
+ok 6 - Sans le marqueur pointCrise (ancien journal) : débrief comme avant, rien d’écrit ; la marque entre dans le journal
+  ---
+  duration_ms: 18068.630697
+  type: 'test'
+  ...
+# Subtest: Jour d’un point de crise : la tournée ordinaire s’arrête au plafond, le point de crise arrive en plus
+ok 7 - Jour d’un point de crise : la tournée ordinaire s’arrête au plafond, le point de crise arrive en plus
+  ---
+  duration_ms: 16346.647535
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 622508.791457
+CD_CPU_PROFILE suite=tests/point-de-crise.cjs user_s=714.43 system_s=50.65 wall_s=623.05 cpu_pct=122% max_rss_kb=3494372
+PASS tests/point-de-crise.cjs (623 s)
+::endgroup::
+::group::tests/presse-dilemmes-monde.cjs
+contexte neutre    confident 0 % · honest 0 % · aggressive 0 % · cautious 0 % · humour 0 %
+contexte defaites  confident 0 % · honest 0 % · aggressive 0 % · cautious 0 % · humour 0 %
+contexte victoires confident 0 % · honest 0 % · aggressive 0 % · cautious 0 % · humour 0 %
+contexte derby     confident 0 % · honest 0 % · aggressive 0 % · cautious 0 % · humour 0 %
+::error file=tests/presse-dilemmes-monde.cjs::Godot : ECHEC (124), durée 901 s, limite 900s
+::endgroup::
+::group::tests/releve-groupe-prochains.cjs
+TAP version 13
+# Subtest: relevé du groupe chaque semaine jouée, prochain match de chaque club
+ok 1 - relevé du groupe chaque semaine jouée, prochain match de chaque club
+  ---
+  duration_ms: 41835.600022
+  type: 'test'
+  ...
+# Subtest: ancienne sauvegarde sans relevé : reprise sans erreur, historique vide
+ok 2 - ancienne sauvegarde sans relevé : reprise sans erreur, historique vide
+  ---
+  duration_ms: 27071.603052
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 68918.671342
+CD_CPU_PROFILE suite=tests/releve-groupe-prochains.cjs user_s=85.26 system_s=5.13 wall_s=69.33 cpu_pct=130% max_rss_kb=2988248
+PASS tests/releve-groupe-prochains.cjs (69 s)
+::endgroup::
+::group::tests/vie-groupe-programme.cjs
+TAP version 13
+# Subtest: Programme : sept jours du lundi au dimanche, aujourd’hui repéré, séance unique
+ok 1 - Programme : sept jours du lundi au dimanche, aujourd’hui repéré, séance unique
+  ---
+  duration_ms: 1.006633
+  type: 'test'
+  ...
+# Subtest: Semaine de match : match le jour de la rencontre, veille, séance à J-3, récupération le lendemain
+ok 2 - Semaine de match : match le jour de la rencontre, veille, séance à J-3, récupération le lendemain
+  ---
+  duration_ms: 92209.963521
+  type: 'test'
+  ...
+# Subtest: Séance effectuée : le jour de la séance passe à fait, la charge suit le choix
+ok 3 - Séance effectuée : le jour de la séance passe à fait, la charge suit le choix
+  ---
+  duration_ms: 3014.664705
+  type: 'test'
+  ...
+# Subtest: Relevé hebdomadaire de la confiance du groupe dans groupHistory, daté comme la trésorerie
+ok 4 - Relevé hebdomadaire de la confiance du groupe dans groupHistory, daté comme la trésorerie
+  ---
+  duration_ms: 31310.420384
+  type: 'test'
+  ...
+# Subtest: Ancienne sauvegarde : sans relevé, la confiance et les tensions sont calculées au chargement
+ok 5 - Ancienne sauvegarde : sans relevé, la confiance et les tensions sont calculées au chargement
+  ---
+  duration_ms: 679.557533
+  type: 'test'
+  ...
+# Subtest: Confiance des joueurs : agrégat des confiances individuelles, distinct du conseil
+ok 6 - Confiance des joueurs : agrégat des confiances individuelles, distinct du conseil
+  ---
+  duration_ms: 0.777817
+  type: 'test'
+  ...
+# Subtest: Tensions : mécontents et paroles non tenues listés, niveau qui monte
+ok 7 - Tensions : mécontents et paroles non tenues listés, niveau qui monte
+  ---
+  duration_ms: 1.15056
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 137424.276872
+CD_CPU_PROFILE suite=tests/vie-groupe-programme.cjs user_s=155.20 system_s=14.05 wall_s=138.65 cpu_pct=122% max_rss_kb=3024192
+PASS tests/vie-groupe-programme.cjs (139 s)
+::endgroup::
+::group::tests/world-direction-serie-defaites.cjs
+TAP version 13
+# Subtest: Six défaites de championnat peuvent coûter son poste à un entraîneur IA
+ok 1 - Six défaites de championnat peuvent coûter son poste à un entraîneur IA
+  ---
+  duration_ms: 8813.970965
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 8819.085848
+CD_CPU_PROFILE suite=tests/world-direction-serie-defaites.cjs user_s=11.74 system_s=0.44 wall_s=9.15 cpu_pct=133% max_rss_kb=707640
+PASS tests/world-direction-serie-defaites.cjs (9 s)
+::endgroup::
+::group::tests/vente-joueurs.cjs

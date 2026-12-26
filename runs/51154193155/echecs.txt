@@ -1,0 +1,16 @@
+== suites (2) (code 1)
+ERROR: 15 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+FAIL: [bureau] : aucun défaut de mise en page nouveau (11) ["sur un filet « 4 » ⟦sur un filet | OfficeXvPastille#/Label[0] | OfficeXvTerrain/ColorRect[5]⟧"]
+FAIL: [reception] : aucun texte sous 12 px réels (2) ["Legende « CETTE SEMAINE » 11.7 px", "InboxFamilyPill/@Label@1421 « INVITATION » 11.7 px"]
+FAIL: [effectif-ensemble] : aucun défaut de mise en page nouveau (4) ["sur un filet « 4 » ⟦sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[1]⟧"]
+FAIL: [effectif-condition] : aucun défaut de mise en page nouveau (4) ["sur un filet « 4 » ⟦sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[1]⟧"]
+FAIL: [effectif-developpement] : aucun défaut de mise en page nouveau (4) ["sur un filet « 4 » ⟦sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[1]⟧"]
+FAIL: [effectif-planificateur] : aucun texte sous 12 px réels (58) ["PlanCarteNote_0/@Label@10384 « B+ » 11.7 px", "PlanCarteNote_1/@Label@10390 « D+ » 11.7 px", "PlanCarteNote_2/@Label@10397 « E+ » 11.7 px", "PlanCarteNote_0/@Label@10417 « C+ » 11.7 px"]
+FAIL: [effectif-planificateur] : aucun défaut de mise en page nouveau (2) ["« TIT » collé à la pastille PlanLigne_0/@Panel@10835 ⟦texte collé à une pastille | PlanLigne_#/Label[3] | PlanLigne_#/Panel[2]⟧"]
+FAIL: [effectif-style] : aucun texte sous 12 px réels (1) ["StyleNotrePlan/@Label@12238 « NOTRE PLAN » 11.7 px"]
+FAIL: [effectif-prets] : aucun défaut de mise en page nouveau (4) ["sur un filet « 4 » ⟦sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[1]⟧"]
+FAIL: [effectif-fin-contrat] : aucun défaut de mise en page nouveau (4) ["sur un filet « 4 » ⟦sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[1]⟧"]
+FAIL: [effectif-tous] : aucun défaut de mise en page nouveau (4) ["sur un filet « 4 » ⟦sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[1]⟧"]
+FAIL: [vestiaire-people] : aucun texte sous 12 px réels (2) ["VestiaireAVoir/@PanelContainer@19860/@HBoxContainer@19857/@Label@19859 « CONTRAT » 11.7 px", "DiscussionOuvrirCarte/@HBoxContainer@20037/@PanelContainer@20035/@HBoxContainer@20032/@Label@20034 « Content » 11.7 px"]

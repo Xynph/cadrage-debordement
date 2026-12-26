@@ -1,0 +1,16 @@
+== suites (5) (code 1)
+not ok 3 - conseil : trois temps, une lettre à chaque étape, jamais sans nouveau bilan
+  name: 'AssertionError'
+not ok 4 - conseil : l’ultimatum manqué et la confiance sous 15 mènent au renvoi, et à d’autres postes
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+not ok 6 - conseil : poste pris le lundi, carrière valide, objectif à la portée du club, ancien club intact
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+not ok 7 - conseil : ce qui ne suit pas le manager, et ce que le conseil ne fait plus
+  name: 'AssertionError'
+not ok 8 - conseil : objectif tenu, un avertissement possible mais ni ultimatum ni renvoi
+  name: 'AssertionError'
+not ok 9 - conseil : plus aucun club, la carrière s’arrête mais se lit et se sauvegarde
+  name: 'AssertionError'
+::error file=tests/courrier-changement-club.cjs::Godot : ECHEC (1), durée 128 s, limite 900s

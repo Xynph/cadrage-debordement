@@ -1,0 +1,12 @@
+tests/defis-conseil.cjs
+tests/conseil-jeu.cjs
+tests/courrier-signature-unique.cjs
+tests/point-de-crise.cjs
+tests/club-directions-pack-renvoi.cjs
+tests/courrier-adieux.cjs
+tests/native-club-meetings.cjs
+tests/native-club-meetings-refus.cjs
+tests/imprevus-carriere.cjs
+tests/dilemmes-carriere.cjs
+tests/club-directions.cjs
+tests/confiance-direction-matchs.cjs

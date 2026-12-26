@@ -1,0 +1,268 @@
+CD_PREPARATION groupe=direct-2026 wall_s=91
+CD_PREPARATION groupe=direct wall_s=97
+CD_PREPARATION groupe=dossier-adverse wall_s=81
+CD_PREPARATION groupe=jour-de-match wall_s=128
+Carrières partagées du lot : 219 s
+::group::tests/godot-transferts-ecrans.cjs
+Écrans de transfert (Godot) : 364 contrôles
+TAP version 13
+# Subtest: Écrans de transfert : liste, offre au club, réponse du club, fil, retours
+ok 1 - Écrans de transfert : liste, offre au club, réponse du club, fil, retours
+  ---
+  duration_ms: 196863.980496
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 196869.034161
+CD_CPU_PROFILE suite=tests/godot-transferts-ecrans.cjs user_s=218.54 system_s=11.34 wall_s=197.28 cpu_pct=116% max_rss_kb=2679664
+PASS tests/godot-transferts-ecrans.cjs (197 s)
+::endgroup::
+::group::tests/godot-vestiaire-semaine.cjs
+VESTIAIRE_SEMAINE checks=1525 failures=0
+CD_CPU_PROFILE suite=tests/godot-vestiaire-semaine.cjs user_s=267.03 system_s=20.79 wall_s=240.36 cpu_pct=119% max_rss_kb=2994560
+PASS tests/godot-vestiaire-semaine.cjs (241 s)
+::endgroup::
+::group::tests/godot-vestiaire-liens.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+VESTIAIRE_LIENS checks=1629 failures=0
+
+CD_CPU_PROFILE suite=tests/godot-vestiaire-liens.cjs user_s=1.88 system_s=0.05 wall_s=2.41 cpu_pct=80% max_rss_kb=186684
+PASS tests/godot-vestiaire-liens.cjs (2 s)
+::endgroup::
+::group::tests/godot-vestiaire-carnet.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+VESTIAIRE_CARNET checks=1736 failures=0
+
+CD_CPU_PROFILE suite=tests/godot-vestiaire-carnet.cjs user_s=0.77 system_s=0.06 wall_s=1.01 cpu_pct=82% max_rss_kb=166300
+PASS tests/godot-vestiaire-carnet.cjs (1 s)
+::endgroup::
+::group::tests/godot-staff-fiche.cjs
+Fiche du staff (Godot) : 6119 contrôles
+Captures : /tmp/tmp.PeKFV8Eg1i/suite.SLefOA/rl27-staff-fiche-captures-7DSaqp
+TAP version 13
+# Subtest: Fiche du staff : mêmes pièces que la fiche joueur, trois tailles sans défilement
+ok 1 - Fiche du staff : mêmes pièces que la fiche joueur, trois tailles sans défilement
+  ---
+  duration_ms: 47156.713548
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 47161.793792
+CD_CPU_PROFILE suite=tests/godot-staff-fiche.cjs user_s=44.75 system_s=2.81 wall_s=47.53 cpu_pct=100% max_rss_kb=2649832
+PASS tests/godot-staff-fiche.cjs (48 s)
+::endgroup::
+::group::tests/godot-staff-negociation.cjs
+Contrat du staff (Godot) : 4884 contrôles
+Captures : /tmp/tmp.PeKFV8Eg1i/suite.kjitba/rl27-staff-nego-captures-IrwlCt
+Contrat du staff (Godot) : 1208 contrôles
+Captures : /tmp/tmp.PeKFV8Eg1i/suite.kjitba/rl27-staff-nego-captures-lpceVg
+TAP version 13
+# Subtest: Contrat du staff : offre contre offre, accord, prolongation et rupture dans le vrai jeu (double clic sans refus)
+ok 1 - Contrat du staff : offre contre offre, accord, prolongation et rupture dans le vrai jeu (double clic sans refus)
+  ---
+  duration_ms: 52222.585718
+  type: 'test'
+  ...
+# Subtest: Contrat du staff : un club sans réserve reconduit au coût actuel dans le vrai jeu
+ok 2 - Contrat du staff : un club sans réserve reconduit au coût actuel dans le vrai jeu
+  ---
+  duration_ms: 43219.499568
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 95448.633799
+CD_CPU_PROFILE suite=tests/godot-staff-negociation.cjs user_s=103.40 system_s=6.03 wall_s=95.83 cpu_pct=114% max_rss_kb=2839144
+PASS tests/godot-staff-negociation.cjs (95 s)
+::endgroup::
+::group::tests/godot-nego-donnant.cjs
+Négociation donnant-donnant (Godot) : 2527 contrôles
+Captures : /tmp/tmp.PeKFV8Eg1i/suite.Rwhfty/rl27-nego-donnant-captures-FMp2Qy
+TAP version 13
+# Subtest: Négociation donnant-donnant : prolongation signée et joueur libre rompu dans le vrai jeu
+ok 1 - Négociation donnant-donnant : prolongation signée et joueur libre rompu dans le vrai jeu
+  ---
+  duration_ms: 52208.125352
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 52213.126342
+CD_CPU_PROFILE suite=tests/godot-nego-donnant.cjs user_s=55.97 system_s=3.25 wall_s=52.61 cpu_pct=112% max_rss_kb=2390592
+PASS tests/godot-nego-donnant.cjs (53 s)
+::endgroup::
+::group::tests/godot-composition.cjs
+COMPOSITION : 246 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Composition : variante 1, candidats dessous, première ligne, sans fenêtre (carrière Monde)
+ok 1 - Composition : variante 1, candidats dessous, première ligne, sans fenêtre (carrière Monde)
+  ---
+  duration_ms: 57369.84265
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 57375.196938
+CD_CPU_PROFILE suite=tests/godot-composition.cjs user_s=59.91 system_s=2.76 wall_s=57.40 cpu_pct=109% max_rss_kb=1740432
+PASS tests/godot-composition.cjs (57 s)
+::endgroup::
+::group::tests/godot-preparation-ecran.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PREPARATION_ECRAN {"controles":929,"failures":[]}
+
+Preuves Préparation : /tmp/tmp.PeKFV8Eg1i/suite.TuaroI/cd-preparation-ecran-Z6uhTW
+CD_CPU_PROFILE suite=tests/godot-preparation-ecran.cjs user_s=117.22 system_s=3.97 wall_s=141.62 cpu_pct=85% max_rss_kb=1674096
+PASS tests/godot-preparation-ecran.cjs (142 s)
+::endgroup::
+::group::tests/godot-preparation-tabs.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PREPARATION_INITIAL (1280, 720) / (1280.0, 720.0)
+PREPARATION_GEOMETRY {"canvas":"(1280.0, 720.0)","section":"[P: (167.0667, 152.3193), S: (1097.285, 491.0448)]","tab":"Dossier","window":"(1280, 720)","workspace":"[P: (167.0667, 42.98126), S: (1097.285, 621.8599)]"}
+PREPARATION_GEOMETRY {"canvas":"(1280.0, 720.0)","section":"[P: (167.0667, 168.4271), S: (1097.285, 474.937)]","tab":"Consignes","window":"(1280, 720)","workspace":"[P: (167.0667, 42.98126), S: (1097.285, 621.8599)]"}
+PREPARATION_GEOMETRY {"canvas":"(1280.0, 720.0)","section":"[P: (167.0667, 42.98126), S: (1097.285, 600.3828)]","tab":"Entrainement","window":"(1280, 720)","workspace":"[P: (167.0667, 42.98126), S: (1097.285, 621.8599)]"}
+PREPARATION_GEOMETRY {"canvas":"(1600.0, 900.0)","section":"[P: (210.2837, 190.643), S: (1369.664, 612.937)]","tab":"Dossier","window":"(1600, 900)","workspace":"[P: (210.2837, 54.16404), S: (1369.664, 789.6285)]"}
+PREPARATION_GEOMETRY {"canvas":"(1600.0, 900.0)","section":"[P: (210.2837, 210.7493), S: (1369.664, 592.8306)]","tab":"Consignes","window":"(1600, 900)","workspace":"[P: (210.2837, 54.16404), S: (1369.664, 789.6285)]"}
+PREPARATION_GEOMETRY {"canvas":"(1600.0, 900.0)","section":"[P: (210.2837, 54.16404), S: (1369.664, 749.416)]","tab":"Entrainement","window":"(1600, 900)","workspace":"[P: (210.2837, 54.16404), S: (1369.664, 789.6285)]"}
+PREPARATION_GEOMETRY {"canvas":"(1920.0, 1080.0)","section":"[P: (254.2678, 228.9326), S: (1642.145, 734.8743)]","tab":"Dossier","window":"(1920, 1080)","workspace":"[P: (254.2678, 65.30257), S: (1642.145, 956.4567)]"}
+PREPARATION_GEOMETRY {"canvas":"(1920.0, 1080.0)","section":"[P: (254.2678, 253.0388), S: (1642.145, 710.7681)]","tab":"Consignes","window":"(1920, 1080)","workspace":"[P: (254.2678, 65.30257), S: (1642.145, 956.4567)]"}
+PREPARATION_GEOMETRY {"canvas":"(1920.0, 1080.0)","section":"[P: (254.2678, 65.30257), S: (1642.145, 898.5044)]","tab":"Entrainement","window":"(1920, 1080)","workspace":"[P: (254.2678, 65.30257), S: (1642.145, 956.4567)]"}
+Préparation : 243 contrôles ; 0 échec(s)
+
+Preuves Préparation : /tmp/tmp.PeKFV8Eg1i/suite.catBmY/cd-preparation-tabs-MJwpcb
+CD_CPU_PROFILE suite=tests/godot-preparation-tabs.cjs user_s=67.74 system_s=5.28 wall_s=66.55 cpu_pct=109% max_rss_kb=2033364
+PASS tests/godot-preparation-tabs.cjs (67 s)
+::endgroup::
+::group::tests/godot-doublon-ecran.cjs
+DOUBLON ECRAN 50 controles, 0 echec(s)
+TAP version 13
+# Subtest: Semaine de doublon (carrière Monde)
+ok 1 - Semaine de doublon (carrière Monde)
+  ---
+  duration_ms: 352794.386624
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 352803.302186
+CD_CPU_PROFILE suite=tests/godot-doublon-ecran.cjs user_s=393.61 system_s=15.55 wall_s=353.21 cpu_pct=115% max_rss_kb=2726280
+PASS tests/godot-doublon-ecran.cjs (353 s)
+::endgroup::
+::group::tests/godot-prets.cjs
+INFO glisser lnr:1117 vers PretsClub_18
+INFO visage fiche du prêté v1fqqcs0:c5 · feuille v1fqqcs0:c5
+INFO visage effectif v1fqqcs0:c5
+PRETS 118 controles, 0 echec
+TAP version 13
+# Subtest: Effectif › Prêts : glisser un joueur sur un club (carrière Monde)
+ok 1 - Effectif › Prêts : glisser un joueur sur un club (carrière Monde)
+  ---
+  duration_ms: 71455.560002
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 71460.548079
+CD_CPU_PROFILE suite=tests/godot-prets.cjs user_s=80.45 system_s=5.22 wall_s=71.83 cpu_pct=119% max_rss_kb=2735220
+PASS tests/godot-prets.cjs (72 s)
+::endgroup::
+::group::tests/godot-prets-entrants.cjs
+INFO payables 174 sur 214
+INFO 214 candidats, 15 lignes visibles
+PRETS ENTRANTS 309 controles, 0 echec
+TAP version 13
+# Subtest: Recrutement › Prêts : demander, NON puis OUI, l’emprunté dans l’Effectif (carrière Monde)
+ok 1 - Recrutement › Prêts : demander, NON puis OUI, l’emprunté dans l’Effectif (carrière Monde)
+  ---
+  duration_ms: 126118.918237
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 126124.828431
+CD_CPU_PROFILE suite=tests/godot-prets-entrants.cjs user_s=120.26 system_s=8.10 wall_s=126.50 cpu_pct=101% max_rss_kb=2845672
+PASS tests/godot-prets-entrants.cjs (126 s)
+::endgroup::
+::group::tests/godot-joker-medical.cjs
+JOKER_MEDICAL 35 controles, 0 echec(s)
+TAP version 13
+# Subtest: Joker médical : courrier, onglet, négociation, signature
+ok 1 - Joker médical : courrier, onglet, négociation, signature
+  ---
+  duration_ms: 49743.426827
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 49748.100888
+CD_CPU_PROFILE suite=tests/godot-joker-medical.cjs user_s=55.26 system_s=3.94 wall_s=50.15 cpu_pct=118% max_rss_kb=2668204
+PASS tests/godot-joker-medical.cjs (50 s)
+::endgroup::
+::group::tests/godot-mentorat-ecran.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MENTORAT_ECRAN checks=13524 failures=0
+
+CD_CPU_PROFILE suite=tests/godot-mentorat-ecran.cjs user_s=12.49 system_s=0.26 wall_s=15.71 cpu_pct=81% max_rss_kb=566384
+PASS tests/godot-mentorat-ecran.cjs (16 s)
+::endgroup::
+::group::tests/godot-tirage-ceremonie.cjs

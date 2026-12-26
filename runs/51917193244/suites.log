@@ -1,0 +1,247 @@
+::group::tests/small-window-contracts.cjs
+Preuves petits écrans : /tmp/tmp.aFxU445JcH/suite.4Z9zZC/small-window-contracts-kO3vi2/contracts
+Preuves petits écrans : /tmp/tmp.aFxU445JcH/suite.4Z9zZC/small-window-contracts-kO3vi2/shared
+Preuves petits écrans : /tmp/tmp.aFxU445JcH/suite.4Z9zZC/small-window-contracts-kO3vi2/open-contract-resize
+TAP version 13
+# Subtest: Contract dialogs fit supported windows and essential controls remain reachable
+ok 1 - Contract dialogs fit supported windows and essential controls remain reachable
+  ---
+  duration_ms: 6771.780561
+  type: 'test'
+  ...
+# Subtest: Shared dialog fitting preserves confirmations, file pickers, preferences and resizing
+ok 2 - Shared dialog fitting preserves confirmations, file pickers, preferences and resizing
+  ---
+  duration_ms: 6676.661012
+  type: 'test'
+  ...
+# Subtest: Open contract preserves typed terms and keyboard access through live resizing
+ok 3 - Open contract preserves typed terms and keyboard access through live resizing
+  ---
+  duration_ms: 6583.145646
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 20037.845492
+CD_CPU_PROFILE suite=tests/small-window-contracts.cjs user_s=19.16 system_s=0.72 wall_s=20.06 cpu_pct=99% max_rss_kb=540820
+PASS tests/small-window-contracts.cjs (20 s)
+::endgroup::
+::group::tests/godot-contract-negotiation.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SDK_COMMAND 11390 godot-contract-negotiation new_career
+SDK_COMMAND 25812 godot-contract-negotiation agent_ton
+SDK_COMMAND 39060 godot-contract-negotiation snapshot
+PISTES_NON_MULTIPLES 8 sur 22 sondées
+NÉGOCIATIONS CONTRACTUELLES1440 : 126 contrôles ; 0 échecs
+
+Preuves négociations : /tmp/tmp.aFxU445JcH/suite.ShZ2l0/oval-negotiation-rmbnvY
+TAP version 13
+# Subtest: Négociations1440 : vraie contre-offre, retrait, annulation et signature confirmée
+ok 1 - Négociations1440 : vraie contre-offre, retrait, annulation et signature confirmée
+  ---
+  duration_ms: 115167.222019
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 115172.543074
+CD_CPU_PROFILE suite=tests/godot-contract-negotiation.cjs user_s=115.54 system_s=7.13 wall_s=115.19 cpu_pct=106% max_rss_kb=1923280
+PASS tests/godot-contract-negotiation.cjs (115 s)
+::endgroup::
+::group::tests/godot-prolongation-attente.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PROLONGATION ATTENTE MOTEUR · snapshot
+PROLONGATION ATTENTE MOTEUR · new_career
+PROLONGATION ATTENTE MOTEUR · set_delegation
+PROLONGATION ATTENTE MOTEUR · extend_contract
+PROLONGATION_ATTENTE : 0 échec(s)
+Journal Godot : /tmp/tmp.aFxU445JcH/suite.7PJ5UA/cd-prolongation-attente-DFCBwB/godot.log
+TAP version 13
+# Subtest: Effectif : prolongation utilisable après la réponse de délégation
+ok 1 - Effectif : prolongation utilisable après la réponse de délégation
+  ---
+  duration_ms: 30451.474936
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 30456.914525
+CD_CPU_PROFILE suite=tests/godot-prolongation-attente.cjs user_s=37.76 system_s=1.90 wall_s=30.48 cpu_pct=130% max_rss_kb=1741080
+PASS tests/godot-prolongation-attente.cjs (31 s)
+::endgroup::
+::group::tests/godot-recrutement-xv.cjs
+RECRUTEMENT_XV 77 contrôles, 0 échec
+TAP version 13
+# Subtest: Recrutement : Meilleur XV
+ok 1 - Recrutement : Meilleur XV
+  ---
+  duration_ms: 22145.004945
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 22150.236113
+CD_CPU_PROFILE suite=tests/godot-recrutement-xv.cjs user_s=25.62 system_s=1.28 wall_s=22.17 cpu_pct=121% max_rss_kb=1213740
+PASS tests/godot-recrutement-xv.cjs (22 s)
+::endgroup::
+::group::tests/godot-lecteur-rail.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+LECTEUR Bureau (1280, 720) OK [P: (5.862464, 531.3347), S: (139.7221, 59.79713)]
+LECTEUR Bureau (1920, 1080) OK [P: (8.95702, 813.0984), S: (212.978, 73.64661)]
+LECTEUR Bureau (2560, 1440) OK [P: (12.0, 1084.333), S: (285.0, 97.66667)]
+LECTEUR Effectif (1280, 720) OK [P: (5.862464, 531.3347), S: (139.7221, 59.79713)]
+LECTEUR Effectif (1920, 1080) OK [P: (8.95702, 813.0984), S: (212.978, 73.64661)]
+LECTEUR Effectif (2560, 1440) OK [P: (12.0, 1084.333), S: (285.0, 97.66667)]
+COMMANDES suivant=true pause=true volume=55
+LECTEUR_ECHECS 0
+
+TAP version 13
+# Subtest: Lecteur musique : sonde et captures
+ok 1 - Lecteur musique : sonde et captures
+  ---
+  duration_ms: 37414.572823
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 37419.076694
+CD_CPU_PROFILE suite=tests/godot-lecteur-rail.cjs user_s=38.69 system_s=2.31 wall_s=37.79 cpu_pct=108% max_rss_kb=2130344
+PASS tests/godot-lecteur-rail.cjs (38 s)
+::endgroup::
+::group::tests/godot-competitions-limites.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+COMPETITIONS LIMITES : 10 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Compétitions Monde : ouverture, prochains matchs, archives et club non engagé
+ok 1 - Compétitions Monde : ouverture, prochains matchs, archives et club non engagé
+  ---
+  duration_ms: 23803.034445
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 23810.311571
+CD_CPU_PROFILE suite=tests/godot-competitions-limites.cjs user_s=27.85 system_s=1.35 wall_s=24.18 cpu_pct=120% max_rss_kb=1735724
+PASS tests/godot-competitions-limites.cjs (24 s)
+::endgroup::
+::group::tests/godot-continuer.cjs
+TAP version 13
+Parcours de Continuer · 1138 contrôles réussis
+Parcours quotidien Godot · 28 contrôles réussis
+Arrivée de Continuer · contrôles réussis
+Action obligatoire Godot · 34 contrôles réussis
+Bulle et bouton rouge Godot · 482 contrôles réussis
+ERROR: The process 73583 does not exist or is not a child of the calling process.
+CD_CONTINUER premier arrêt : {"days":7.0,"from":"2026-07-13","queued":0.0,"stop":{"detail":"Gabi attend le programme des matchs amicaux : choisis dans « La reprise » ou confie-la-lui.","heure":"09:25","kind":"decision","label":"Décision attendue"},"to":"2026-07-20"} en 2106 ms
+ERROR: The process 75513 does not exist or is not a child of the calling process.
+Continuer Godot · 83 contrôles réussis
+Parcours de Continuer · 1388 contrôles réussis
+CD_CONTINUER répartition des huit clubs : 147 arrivées, Bureau 44 %, Réception 18 % des occasionnelles, ailleurs 46 %, 7 écrans
+# Subtest: Continuer
+    # Subtest: « Continuer » dans le vrai jeu, clubs 29,102,77,41 : arrivées variées, libellé fixe, arrêts obligatoires intacts
+    ok 1 - « Continuer » dans le vrai jeu, clubs 29,102,77,41 : arrivées variées, libellé fixe, arrêts obligatoires intacts
+      ---
+      duration_ms: 920984.51513
+      type: 'test'
+      ...
+    # Subtest: « Continuer » dans le vrai jeu, clubs 7,55,13,17 : arrivées variées, libellé fixe, arrêts obligatoires intacts
+    ok 2 - « Continuer » dans le vrai jeu, clubs 7,55,13,17 : arrivées variées, libellé fixe, arrêts obligatoires intacts
+      ---
+      duration_ms: 691055.92721
+      type: 'test'
+      ...
+    # Subtest: Bouton principal « Continuer » et « Jour suivant » (règles d’interface)
+    ok 3 - Bouton principal « Continuer » et « Jour suivant » (règles d’interface)
+      ---
+      duration_ms: 1835.541149
+      type: 'test'
+      ...
+    # Subtest: Arrivée de « Continuer » : arrêts obligatoires intacts, du neuf seulement, choix déterministe, mémoire
+    ok 4 - Arrivée de « Continuer » : arrêts obligatoires intacts, du neuf seulement, choix déterministe, mémoire
+      ---
+      duration_ms: 33802.016691
+      type: 'test'
+      ...
+    # Subtest: Courrier obligatoire : bouton rouge « ACTION À FAIRE », aucune avance tant que l’action n’est pas faite
+    ok 5 - Courrier obligatoire : bouton rouge « ACTION À FAIRE », aucune avance tant que l’action n’est pas faite
+      ---
+      duration_ms: 26308.408524
+      type: 'test'
+      ...
+    # Subtest: Bulle de Gabi : jamais sur le bouton rouge « ACTION À FAIRE » (2560, 1920, 1280)
+    ok 6 - Bulle de Gabi : jamais sur le bouton rouge « ACTION À FAIRE » (2560, 1920, 1280)
+      ---
+      duration_ms: 55859.054189
+      type: 'test'
+      ...
+    # Subtest: « Continuer » dans le jeu : panneau, arrêt motivé, « Arrêter », « Jour suivant » encore là
+    ok 7 - « Continuer » dans le jeu : panneau, arrêt motivé, « Arrêter », « Jour suivant » encore là
+      ---
+      duration_ms: 71709.350832
+      type: 'test'
+      ...
+    # Subtest: « Continuer » dans le vrai jeu : répartition des arrivées sur les huit clubs
+    ok 8 - « Continuer » dans le vrai jeu : répartition des arrivées sur les huit clubs
+      ---
+      duration_ms: 40410.578042
+      type: 'test'
+      ...
+    1..8
+ok 1 - Continuer
+  ---
+  duration_ms: 920985.239227
+  type: 'suite'
+  ...
+1..1
+# tests 8
+# suites 1
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 920990.205179
+CD_CPU_PROFILE suite=tests/godot-continuer.cjs user_s=2173.64 system_s=98.46 wall_s=921.01 cpu_pct=246% max_rss_kb=2301476
+PASS tests/godot-continuer.cjs (921 s)
+::endgroup::

@@ -1,0 +1,1 @@
+CD_CONVOC_CAPTURES=/home/runner/work/_temp/resultats/captures/frise-selections

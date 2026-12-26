@@ -1,0 +1,250 @@
+CD_PREPARATION groupe=feuille-a-22 wall_s=86
+CD_PREPARATION groupe=direct wall_s=152
+Carrières partagées du lot : 152 s
+::group::tests/godot-menu-joueur-match.cjs
+MENU_JOUEUR minute 50 atteinte en 59 s
+MENU_JOUEUR file des consignes vidée : minute 63 -> 63 en 0 s
+MENU_JOUEUR remplacement demandé : minute 63, fini false, pause true, file 1, fenêtre false, couvert false, étape 0, attente false
+MENU_JOUEUR remplacement attendu : minute 64, fini false, pause false, file 0, fenêtre false, couvert false, étape 0, attente false
+MENU_JOUEUR remplacement parti : minute 63 -> 64 en 3 s (fini false, pause false, file 0, fenêtre false)
+MENU_JOUEUR changement affiché, match en pause : minute 64, fini false, pause true, file 0, fenêtre false, couvert false, étape 0, attente false
+MENU_JOUEUR 43 controles, 0 echec
+ERROR: Parameter "synth" is null.
+CD_CPU_PROFILE suite=tests/godot-menu-joueur-match.cjs user_s=557.94 system_s=20.74 wall_s=190.71 cpu_pct=303% max_rss_kb=1825928
+PASS tests/godot-menu-joueur-match.cjs (191 s)
+::endgroup::
+::group::tests/godot-feuille-espoir.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ESPOIR proposé : Appeler un espoir : Ruben Chauvin, 19 ans, pilier gauche, B- au poste
+FEUILLE ESPOIR 41 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-feuille-espoir.cjs user_s=76.80 system_s=5.05 wall_s=67.25 cpu_pct=121% max_rss_kb=1843112
+PASS tests/godot-feuille-espoir.cjs (67 s)
+::endgroup::
+::group::tests/godot-imprevu-fenetre.cjs
+TAP version 13
+Fenêtre d’imprévu Godot · 147 contrôles réussis
+Fenêtre d’imprévu Godot · 132 contrôles réussis
+Fenêtre d’imprévu Godot · 147 contrôles réussis
+# Subtest: Fenêtres d’imprévu
+    # Subtest: Fenêtre d’imprévu « polemique » : ouverte seule, sans défilement, un clic décide
+    ok 1 - Fenêtre d’imprévu « polemique » : ouverte seule, sans défilement, un clic décide
+      ---
+      duration_ms: 341066.718022
+      type: 'test'
+      ...
+    # Subtest: Fenêtre d’imprévu « car » : ouverte seule, sans défilement, un clic décide
+    ok 2 - Fenêtre d’imprévu « car » : ouverte seule, sans défilement, un clic décide
+      ---
+      duration_ms: 118325.698346
+      type: 'test'
+      ...
+    # Subtest: Fenêtre d’imprévu « gel » : ouverte seule, sans défilement, un clic décide
+    ok 3 - Fenêtre d’imprévu « gel » : ouverte seule, sans défilement, un clic décide
+      ---
+      duration_ms: 164810.448532
+      type: 'test'
+      ...
+    1..3
+ok 1 - Fenêtres d’imprévu
+  ---
+  duration_ms: 341067.890807
+  type: 'suite'
+  ...
+1..1
+# tests 3
+# suites 1
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 341074.788301
+CD_CPU_PROFILE suite=tests/godot-imprevu-fenetre.cjs user_s=673.26 system_s=46.38 wall_s=341.10 cpu_pct=210% max_rss_kb=2949468
+PASS tests/godot-imprevu-fenetre.cjs (341 s)
+::endgroup::
+::group::tests/godot-club-legendes.cjs
+TAP version 13
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+CLUB LEGENDES {"captures":0,"checks":1666,"failures":[]}
+CLUB LEGENDES : 1666 contrôles, 0 échec(s)
+Preuves légendes : /tmp/tmp.8tOXFyosvI/suite.oOzvfb/rl27-legui-club-legendes-p4CRqf
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+CLUB LEGENDES {"captures":0,"checks":10080,"failures":[]}
+CLUB LEGENDES : 10080 contrôles, 0 échec(s)
+Preuves légendes : /tmp/tmp.8tOXFyosvI/suite.oOzvfb/rl27-legui-club-legendes-ydJHam
+# Subtest: Club › Histoire › Légendes : XV, Panthéon, adieux et scène d’un cadre qui part, trois résolutions
+ok 1 - Club › Histoire › Légendes : XV, Panthéon, adieux et scène d’un cadre qui part, trois résolutions
+  ---
+  duration_ms: 274443.798669
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 274449.466208
+CD_CPU_PROFILE suite=tests/godot-club-legendes.cjs user_s=476.69 system_s=24.00 wall_s=274.48 cpu_pct=182% max_rss_kb=2974936
+PASS tests/godot-club-legendes.cjs (275 s)
+::endgroup::
+::group::tests/godot-rapport-recruteur.cjs
+TAP version 13
+RAPPORT_RECRUTEUR {"checks":269,"failures":[]}
+# Subtest: Rapport du recruteur
+    # Subtest: Rapport du recruteur : lettre, liste comparée, tuiles, prêt
+    ok 1 - Rapport du recruteur : lettre, liste comparée, tuiles, prêt
+      ---
+      duration_ms: 71326.07579
+      type: 'test'
+      ...
+RAPPORT_RECRUTEUR {"checks":168,"failures":[]}
+    # Subtest: Rapport du recruteur : avis du staff et observations ciblées en carrière Monde
+    ok 2 - Rapport du recruteur : avis du staff et observations ciblées en carrière Monde
+      ---
+      duration_ms: 276332.929178
+      type: 'test'
+      ...
+    1..2
+ok 1 - Rapport du recruteur
+  ---
+  duration_ms: 276338.843721
+  type: 'suite'
+  ...
+1..1
+# tests 2
+# suites 1
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 276344.370009
+CD_CPU_PROFILE suite=tests/godot-rapport-recruteur.cjs user_s=414.32 system_s=20.26 wall_s=276.37 cpu_pct=157% max_rss_kb=2009508
+PASS tests/godot-rapport-recruteur.cjs (276 s)
+::endgroup::
+::group::tests/godot-match-annonces-synchro.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_SYNCHRO_MI_TEMPS minutes=42 arret=true office=true duree=52
+MATCH_SYNCHRO 799 controles, 0 echec
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_SYNCHRO_PARCOURS minutes=41 essais_attendus=5 points_attendus=2 pauses=2 mi_temps=true arrets=1 duree=52
+MATCH_SYNCHRO 1025 controles, 0 echec
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_SYNCHRO_MI_TEMPS minutes=42 arret=true office=true duree=43
+MATCH_SYNCHRO 800 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-match-annonces-synchro.cjs user_s=328.00 system_s=26.44 wall_s=179.31 cpu_pct=197% max_rss_kb=1870160
+PASS tests/godot-match-annonces-synchro.cjs (180 s)
+::endgroup::
+::group::tests/godot-defis-conseil.cjs
+TAP version 13
+DEFI en-cours-redressement-1280x720 defi=false
+DEFI en-cours-redressement-1920x1080 defi=true
+DEFI en-cours-redressement-2560x1440 defi=true
+DEFI en-cours-derby-1280x720 defi=false
+DEFI en-cours-derby-1920x1080 defi=true
+DEFI en-cours-derby-2560x1440 defi=true
+DEFI en-cours-infirmerie-1280x720 defi=false
+DEFI en-cours-infirmerie-1920x1080 defi=true
+DEFI en-cours-infirmerie-2560x1440 defi=true
+DEFI en-cours-tresorerie-1280x720 defi=false
+DEFI en-cours-tresorerie-1920x1080 defi=true
+DEFI en-cours-tresorerie-2560x1440 defi=true
+DEFI en-cours-jeunes-1280x720 defi=false
+DEFI en-cours-jeunes-1920x1080 defi=true
+DEFI en-cours-jeunes-2560x1440 defi=true
+DEFI en-cours-classement-1280x720 defi=false
+DEFI en-cours-classement-1920x1080 defi=true
+DEFI en-cours-classement-2560x1440 defi=true
+DEFI tenu-1280x720 defi=false
+DEFI tenu-1920x1080 defi=true
+DEFI tenu-2560x1440 defi=true
+DEFI vide-1280x720 defi=false
+DEFI vide-1920x1080 defi=false
+DEFI vide-2560x1440 defi=false
+DEFI CONSEIL : 166 contrôles ; 0 échec(s)
+# Subtest: Défi du conseil : Bureau et Club, six vrais défis du moteur
+ok 1 - Défi du conseil : Bureau et Club, six vrais défis du moteur
+  ---
+  duration_ms: 490001.095327
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 490006.766477
+CD_CPU_PROFILE suite=tests/godot-defis-conseil.cjs user_s=651.64 system_s=19.77 wall_s=490.04 cpu_pct=137% max_rss_kb=2818260
+PASS tests/godot-defis-conseil.cjs (490 s)
+::endgroup::
+::group::tests/godot-match-temps-forts.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Temps forts (inactif) : 16 contrôles ; 0 échec(s)
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Plans du premier temps fort : 2
+Temps forts — cadrage : 104 images, hauteur visible de 13.2 à 18.2 m, ballon hors champ 0 (0 sous le voile d'entrée), images larges visibles 0 []
+Temps forts (actif) : 1527 contrôles ; 0 échec(s)
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Hauteur visible minimale pendant les gestes : 7.5 m
+Temps forts et gestes — cadrage : 961 images, hauteur visible de 7.5 à 36.0 m, ballon hors champ 0 (0 sous le voile d'entrée), images larges visibles 0 []
+Pause demandée pendant un temps fort : true (minute 25)
+Temps forts (gestes) : 18 contrôles ; 0 échec(s)
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Temps forts (reprise) : 9 contrôles ; 0 échec(s)
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Mi-temps à la minute 40 · causerie retenue par un temps fort : true
+Fin du match à la minute 83 · débrief retenu par un temps fort : true · score [45.0, 17.0] · arrêts sur carton repris : 0
+Réactions du stade : 19 · son actif : true · plans montrés : ["lineout", "setpiece-win", "hand-fault", "penalty", "goal", "carry", "try", "transformation", "scrum", "kick", "touch", "card", "reception", "quick-tap", "turnover", "setpiece-loss"]
+Liaisons jouées : ["touche (coupe) 4.5 s", "penalite (coupe) 4.5 s"]
+Temps forts (defaut) : 88 contrôles ; 0 échec(s)
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Temps forts (choregraphie) : 20 contrôles ; 0 échec(s)
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MULTIPLEX_REEL {"clubs":14,"matchs":6,"minute":2.0,"nous":1.0}
+Temps forts (multiplex) : 4458 contrôles ; 0 échec(s)
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ENTRACTE2D 1 montre_max=2 temps_fort_debut=3 faits=0
+ENTRACTE2D 2 montre_max=16 temps_fort_debut=17 faits=10
+TERRAIN2D {"ballons":31,"deplacement":5025.73916646192,"faits":11,"minutes":7}
+Temps forts (terrain2d) : 3957 contrôles ; 0 échec(s)
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ENTRACTE {"horloges":5,"premier_s":5.409}
+Temps forts (entracte) : 28 contrôles ; 0 échec(s)
+
+Preuves temps forts : /tmp/tmp.8tOXFyosvI/suite.wdDNWZ/cd-match-temps-forts-2Imw35 · contrôles : repli 16 · actif 1527 (2 temps forts) · gestes 18 · reprise 9 · défaut 88 · chorégraphe 20 · journée en direct 4458 · terrain 2D 3957 · entracte 28
+CD_CPU_PROFILE suite=tests/godot-match-temps-forts.cjs user_s=906.85 system_s=56.64 wall_s=393.15 cpu_pct=245% max_rss_kb=1929164
+PASS tests/godot-match-temps-forts.cjs (393 s)
+::endgroup::

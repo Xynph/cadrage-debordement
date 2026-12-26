@@ -1,0 +1,18 @@
+graine 7 club 0 saison 1 : 21 min, confiance 29, renvois 0
+
+g7 c0 s1 sem. 5, 106 s
+g7 c0 s1 sem. 10, 215 s
+g7 c0 s1 sem. 15, 327 s
+g7 c0 s1 sem. 20, 475 s
+g7 c0 s1 sem. 25, 615 s
+g7 c0 s1 sem. 30, 731 s
+g7 c0 s1 sem. 35, 918 s
+g7 c0 s1 sem. 40, 1076 s
+g7 c0 s1 sem. 45, 1211 s
+g7 c0 s2 sem. 5, 1469 s
+g7 c0 s2 sem. 10, 1651 s
+g7 c0 s2 sem. 15, 1820 s
+g7 c0 s2 sem. 20, 2018 s
+g7 c0 s2 sem. 25, 2188 s
+
+code 0

@@ -1,0 +1,94 @@
+CD_PREPARATION groupe=direct wall_s=117
+Carrières partagées du lot : 117 s
+::group::tests/godot-match-temps-forts.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Temps forts (inactif) : 16 contrôles ; 0 échec(s)
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Plans du premier temps fort : 2
+Temps forts — cadrage : 112 images, hauteur visible de 13.2 à 18.3 m, ballon hors champ 0 (0 sous le voile d'entrée), images larges visibles 0 []
+Temps forts (actif) : 1511 contrôles ; 0 échec(s)
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Hauteur visible minimale pendant les gestes : 7.5 m
+Temps forts et gestes — cadrage : 1004 images, hauteur visible de 7.5 à 36.9 m, ballon hors champ 0 (0 sous le voile d'entrée), images larges visibles 0 []
+Pause demandée pendant un temps fort : true (minute 25)
+Temps forts (gestes) : 18 contrôles ; 0 échec(s)
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Temps forts (reprise) : 9 contrôles ; 0 échec(s)
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Mi-temps à la minute 40 · causerie retenue par un temps fort : true
+Fin du match à la minute 84 · débrief retenu par un temps fort : true · score [46.0, 20.0] · arrêts sur carton repris : 0
+Réactions du stade : 23 · son actif : true · plans montrés : ["lineout", "setpiece-win", "carry", "try", "transformation", "kickoff", "reception", "kick", "hand-fault", "scrum", "penalty", "turnover", "touch", "ingoal", "drop22", "goal", "miss", "setpiece-loss"]
+Liaisons jouées : ["melee (coupe) 4.2 s", "penalite (coupe) 4.3 s", "melee (coupe) 4.2 s", "touche (coupe) 4.7 s"]
+Temps forts (defaut) : 96 contrôles ; 0 échec(s)
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+FAIL: Pistes lues jusqu'au bout : [{ "evenement": "choregraphie", "plan": "kickoff", "type": "jeu_au_pied", "premier": 0, "dernier": 1, "duree_prevue": 12.0, "debut_ms": 43218, "duree_reelle": 6.21238177777777 }, { "evenement": "choregraphie", "plan": "turnover", "type": "contestation_au_sol", "premier": 0, "dernier": 0, "duree_prevue": 12.0, "debut_ms": 49233, "duree_reelle": 6.199632 }, { "evenement": "choregraphie", "plan": "carry", "type": "essai_jeu_courant", "premier": 0, "dernier": 1, "duree_prevue": 22.0, "debut_ms": 51407, "duree_reelle": 11.6666186666667 }, { "evenement": "choregraphie", "plan": "penalty", "type": "penalite_au_but", "premier": 0, "dernier": 1, "duree_prevue": 19.8, "debut_ms": 61556, "duree_reelle": 10.036688 }, { "evenement": "choregraphie", "plan": "carry", "type": "contestation_au_sol", "premier": 1, "dernier": 2, "duree_prevue": 19.8, "debut_ms": 67829, "duree_reelle": 9.98961511111112 }, { "evenement": "choregraphie", "plan": "kickoff", "type": "jeu_au_pied", "premier": 0, "dernier": 3, "duree_prevue": 23.2, "debut_ms": 74213 }]
+Liaisons jouées : ["penalite (coupe) 4.4 s"]
+Temps forts (choregraphie) : 24 contrôles ; 1 échec(s)
+
+ECHEC mode choregraphie
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MULTIPLEX_REEL {"clubs":14,"matchs":6,"minute":2.0,"nous":1.0}
+Temps forts (multiplex) : 4366 contrôles ; 0 échec(s)
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ENTRACTE2D 1 montre_max=2 temps_fort_debut=3 faits=0
+ENTRACTE2D 2 montre_max=17 temps_fort_debut=23 faits=12
+TERRAIN2D {"ballons":39,"deplacement":7141.03746837526,"faits":13,"minutes":9}
+Temps forts (terrain2d) : 3946 contrôles ; 0 échec(s)
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ENTRACTE {"horloges":4,"premier_s":1.919}
+Temps forts (entracte) : 28 contrôles ; 0 échec(s)
+
+Preuves temps forts : /tmp/tmp.rnhEud5i9Q/suite.fz6lZj/cd-match-temps-forts-n5mrK5 · contrôles : repli 16 · actif 1511 (2 temps forts) · gestes 18 · reprise 9 · défaut 96 · journée en direct 4366 · terrain 2D 3946 · entracte 28
+AssertionError [ERR_ASSERTION]: modes en échec :
+choregraphie : Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+FAIL: Pistes lues jusqu'au bout : [{ "evenement": "choregraphie", "plan": "kickoff", "type": "jeu_au_pied", "premier": 0, "dernier": 1, "duree_prevue": 12.0, "debut_ms": 43218, "duree_reelle": 6.21238177777777 }, { "evenement": "choregraphie", "plan": "turnover", "type": "contestation_au_sol", "premier": 0, "dernier": 0, "duree_prevue": 12.0, "debut_ms": 49233, "duree_reelle": 6.199632 }, { "evenement": "choregraphie", "plan": "carry", "type": "essai_jeu_courant", "premier": 0, "dernier": 1, "duree_prevue": 22.0, "debut_ms": 51407, "duree_reelle": 11.6666186666667 }, { "evenement": "choregraphie", "plan": "penalty", "type": "penalite_au_but", "premier": 0, "dernier": 1, "duree_prevue": 19.8, "debut_ms": 61556, "duree_reelle": 10.036688 }, { "evenement": "choregraphie", "plan": "carry", "type": "contestation_au_sol", "premier": 1, "dernier": 2, "duree_prevue": 19.8, "debut_ms": 67829, "duree_reelle": 9.98961511111112 }, { "evenement": "choregraphie", "plan": "kickoff", "type": "jeu_au_pied", "premier": 0, "dernier": 3, "duree_prevue": 23.2, "debut_ms": 74213 }]
+Liaisons jouées : ["penalite (coupe) 4.4 s"]
+Temps forts (choregraphie) : 24 contrôles ; 1 échec(s)
+
+
+1 !== 0
+
++ actual - expected
+
++ [
++   'choregraphie : Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org\n' +
++     '\n' +
++     `FAIL: Pistes lues jusqu'au bout : [{ "evenement": "choregraphie", "plan": "kickoff", "type": "jeu_au_pied", "premier": 0, "dernier": 1, "duree_prevue": 12.0, "debut_ms": 43218, "duree_reelle": 6.21238177777777 }, { "evenement": "choregraphie", "plan": "turnover", "type": "contestation_au_sol", "premier": 0, "dernier": 0, "duree_prevue": 12.0, "debut_ms": 49233, "duree_reelle": 6.199632 }, { "evenement": "choregraphie", "plan": "carry", "type": "essai_jeu_courant", "premier": 0, "dernier": 1, "duree_prevue": 22.0, "debut_ms": 51407, "duree_reelle": 11.6666186666667 }, { "evenement": "choregraphie", "plan": "penalty", "type": "penalite_au_but", "premier": 0, "dernier": 1, "duree_prevue": 19.8, "debut_ms": 61556, "duree_reelle": 10.036688 }, { "evenement": "choregraphie", "plan": "carry", "type": "contestation_au_sol", "premier": 1, "dernier": 2, "duree_prevue": 19.8, "debut_ms": 67829, "duree_reelle": 9.98961511111112 }, { "evenement": "choregraphie", "plan": "kickoff", "type": "jeu_au_pied", "premier": 0, "dernier": 3, "duree_prevue": 23.2, "debut_ms": 74213 }]\n` +
++     'Liaisons jouées : ["penalite (coupe) 4.4 s"]\n' +
++     'Temps forts (choregraphie) : 24 contrôles ; 1 échec(s)\n' +
++     '\n' +
++     '\n' +
++     '1 !== 0\n'
++ ]
+- []
+
+    at /home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-temps-forts.cjs:126:8
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: [Array],
+  expected: [],
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-match-temps-forts.cjs user_s=780.37 system_s=47.06 wall_s=347.57 cpu_pct=238% max_rss_kb=1905488
+::error file=tests/godot-match-temps-forts.cjs::Godot : ECHEC (1), durée 348 s, limite 1454s
+::endgroup::

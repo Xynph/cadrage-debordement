@@ -1,0 +1,16 @@
+graine 2 club 0 saison 1 : 24 min, confiance 96, renvois 0
+
+g2 c0 s1 sem. 5, 127 s
+g2 c0 s1 sem. 10, 255 s
+g2 c0 s1 sem. 15, 378 s
+g2 c0 s1 sem. 20, 531 s
+g2 c0 s1 sem. 25, 693 s
+g2 c0 s1 sem. 30, 821 s
+g2 c0 s1 sem. 35, 1010 s
+g2 c0 s1 sem. 40, 1199 s
+g2 c0 s1 sem. 45, 1363 s
+g2 c0 s2 sem. 5, 1642 s
+g2 c0 s2 sem. 10, 1836 s
+g2 c0 s2 sem. 15, 2037 s
+
+code 0

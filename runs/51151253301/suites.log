@@ -1,0 +1,289 @@
+::group::tests/role-promis.cjs
+TAP version 13
+# Subtest: Deux avertissements puis la demande de départ
+ok 1 - Deux avertissements puis la demande de départ
+  ---
+  duration_ms: 2.420423
+  type: 'test'
+  ...
+# Subtest: Aucune étape sans que le courrier précédent soit arrivé ; un joueur heureux ne part pas
+ok 2 - Aucune étape sans que le courrier précédent soit arrivé ; un joueur heureux ne part pas
+  ---
+  duration_ms: 0.614677
+  type: 'test'
+  ...
+# Subtest: Courrier arrivé noté dans le suivi : la mémoire des envois s’efface (150 jours), rien ne se réécrit
+ok 3 - Courrier arrivé noté dans le suivi : la mémoire des envois s’efface (150 jours), rien ne se réécrit
+  ---
+  duration_ms: 0.662854
+  type: 'test'
+  ...
+# Subtest: Absent, rôle déduit, ancienne carrière : aucune sanction
+ok 4 - Absent, rôle déduit, ancienne carrière : aucune sanction
+  ---
+  duration_ms: 0.353956
+  type: 'test'
+  ...
+# Subtest: Promesse d’entretien : gèle le compte, l’efface tenue, le relance rompue
+ok 5 - Promesse d’entretien : gèle le compte, l’efface tenue, le relance rompue
+  ---
+  duration_ms: 0.557081
+  type: 'test'
+  ...
+# Subtest: Réponses : revoir le rôle, patienter, laisser partir, refuser
+ok 6 - Réponses : revoir le rôle, patienter, laisser partir, refuser
+  ---
+  duration_ms: 0.535539
+  type: 'test'
+  ...
+# Subtest: Carrière marquée : un vrai match compte, trois courriers, prolongation fermée, liste des transferts, sauvegarde
+ok 7 - Carrière marquée : un vrai match compte, trois courriers, prolongation fermée, liste des transferts, sauvegarde
+  ---
+  duration_ms: 77062.528977
+  type: 'test'
+  ...
+# Subtest: Carrière sans la marque : aucun suivi, aucun courrier
+ok 8 - Carrière sans la marque : aucun suivi, aucun courrier
+  ---
+  duration_ms: 70384.843771
+  type: 'test'
+  ...
+# Subtest: Journal : carrière marquée reprise à l’identique, sanction comprise
+ok 9 - Journal : carrière marquée reprise à l’identique, sanction comprise
+  ---
+  duration_ms: 220358.473533
+  type: 'test'
+  ...
+# Subtest: Journal : carrière sans la marque reprise à l’identique, sans sanction, même si le jeu est lancé avec
+ok 10 - Journal : carrière sans la marque reprise à l’identique, sans sanction, même si le jeu est lancé avec
+  ---
+  duration_ms: 215320.985271
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 583148.081802
+CD_CPU_PROFILE suite=tests/role-promis.cjs user_s=658.91 system_s=26.55 wall_s=584.07 cpu_pct=117% max_rss_kb=3660616
+PASS tests/role-promis.cjs (584 s)
+::endgroup::
+::group::tests/discussion-joueur.cjs
+Discussion avec un joueur : trois tours cohérents, réponses propres à chaque phrase, effet selon caractère et chemin, reprise PASS.
+CD_CPU_PROFILE suite=tests/discussion-joueur.cjs user_s=54.47 system_s=3.29 wall_s=48.47 cpu_pct=119% max_rss_kb=2697096
+PASS tests/discussion-joueur.cjs (48 s)
+::endgroup::
+::group::tests/conversations.cjs
+Conversations : banque, une discussion par semaine, journal mêlé repris, rupture, promesse, courriers « Le recevoir » : OK
+CD_CPU_PROFILE suite=tests/conversations.cjs user_s=287.00 system_s=15.90 wall_s=212.58 cpu_pct=142% max_rss_kb=4500292
+PASS tests/conversations.cjs (213 s)
+::endgroup::
+::group::tests/native-relationships.cjs
+Relations natives : conversations, promesses, duos, événement, lecture pure, reprise et rollback disque PASS.
+CD_CPU_PROFILE suite=tests/native-relationships.cjs user_s=188.71 system_s=12.88 wall_s=167.53 cpu_pct=120% max_rss_kb=3398540
+PASS tests/native-relationships.cjs (167 s)
+::endgroup::
+::group::tests/native-relationships-effects.cjs
+Effets du vestiaire : échéances finales, blessure, métrique absente, départ, intersaison et partenaires actifs PASS.
+CD_CPU_PROFILE suite=tests/native-relationships-effects.cjs user_s=0.01 system_s=0.00 wall_s=0.02 cpu_pct=96% max_rss_kb=46564
+PASS tests/native-relationships-effects.cjs (0 s)
+::endgroup::
+::group::tests/conseil-discussion-moteur.cjs
+TAP version 13
+# Subtest: Monde : cinq dirigeants projetés et discussion complète sur le rendez-vous décidé
+ok 1 - Monde : cinq dirigeants projetés et discussion complète sur le rendez-vous décidé
+  ---
+  duration_ms: 22519.128928
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 22523.862653
+CD_CPU_PROFILE suite=tests/conseil-discussion-moteur.cjs user_s=26.42 system_s=1.64 wall_s=22.90 cpu_pct=122% max_rss_kb=2087344
+PASS tests/conseil-discussion-moteur.cjs (23 s)
+::endgroup::
+::group::tests/conversations-fil.cjs
+Fil : trancher -> conclue, râleur -> refus
+Fil joueur : limite
+Le fil : jauges, trancher, refus, invitations staff et joueur, promesse suivie, reçus : OK
+CD_CPU_PROFILE suite=tests/conversations-fil.cjs user_s=132.88 system_s=7.68 wall_s=111.87 cpu_pct=125% max_rss_kb=3523328
+PASS tests/conversations-fil.cjs (112 s)
+::endgroup::
+::group::tests/club-mail.cjs
+2026-10-21 · 83 mails · 36 types · 30 réponses · 35 arrêts informatifs · 285 s
+Types : meteo, pepite, rumeur, temps_de_jeu, article, analyse_video, defaite_recit, bilan_match, president, blessure, tour_championnats, agent, moral_groupe, analyste, entraineur_avants, arbitre, rapport_centre, rapport_agent, plan_adverse, affluence, debut_jeune, surcharge, seance_adjoint, anniversaire, gene, contrats, retour_blesse, relance_temps_de_jeu, kine_bilan, defi_conseil, sponsor, cap_joueur, prolongation, discipline, commotion_exception, commotion
+Réponses : rumeur/gabi:laisser, pepite/progresser, meteo/gabi:rien, article/gabi:saluer, temps_de_jeu/plus_tard, president/bilan, bilan_match/gabi:conquete, blessure/progressif, blessure/progressif, blessure/progressif, moral_groupe/sortie, agent/rapport, tour_championnats/gabi:vestiaire, arbitre/gabi:discipline, entraineur_avants/conquete, analyste/conquete, plan_adverse/composition, affluence/operation, surcharge/alleger, seance_adjoint/garder, gene/medecin, anniversaire/gabi:feter, retour_blesse/progressif, relance_temps_de_jeu/franchise, kine_bilan/programme, sponsor/objectif, prolongation/reporter, discipline/appel, commotion_exception/specialiste, commotion/infirmerie
+Durée totale 295 s {"creation":23367,"reponses":30098,"controles":6683,"partie":285116}
+TAP version 13
+# Subtest: Données : chaque type de courrier a une nature (action, info, routine), plus de drapeau « arret »
+ok 1 - Données : chaque type de courrier a une nature (action, info, routine), plus de drapeau « arret »
+  ---
+  duration_ms: 0.753984
+  type: 'test'
+  ...
+# Subtest: Données : catalogue complet, formulations variées, effets connus
+ok 2 - Données : catalogue complet, formulations variées, effets connus
+  ---
+  duration_ms: 1.100487
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : courrier varié, réponses enregistrées, monde inchangé à la réception, rejeu identique
+ok 3 - Carrière Monde : courrier varié, réponses enregistrées, monde inchangé à la réception, rejeu identique
+  ---
+  duration_ms: 296086.535637
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 296096.521969
+CD_CPU_PROFILE suite=tests/club-mail.cjs user_s=326.31 system_s=19.54 wall_s=296.51 cpu_pct=116% max_rss_kb=3078856
+PASS tests/club-mail.cjs (297 s)
+::endgroup::
+::group::tests/club-mail-delegation.cjs
+Choix de Gabi : kine_bilan=programme, retour_blesse=progressif, surcharge=ignorer, gene=medecin, moral_groupe=sortie, temps_de_jeu=montrer, relance_temps_de_jeu=promettre, role_avertissement=promettre, role_ultimatum=promettre, role_depart=promettre, promesse_tenue=feliciter, promesse_rompue=expliquer, cadre_rdv=recevoir, recrue=parrain, seance_adjoint=intense, analyste=conquete, tests_physiques=maintenir, entraineur_avants=conquete, entraineur_arrieres=pied, agent=rapport, prolongation=reporter, article=saluer, rumeur=laisser, critique=proteger, une_derby=chauffer, affluence=operation, sponsor=operation, investissements=null, a2r_homologation=acte, a2r_apport=acte, a2r_interdiction=acte, transferts_dernier_jour=laisser, reprise_president=null, president=bilan, supporters_derby=remercier, arbitre=discipline, discipline=accepter, pepite=progresser, anniversaire=feter, jalon=feliciter, jalon_carriere=feliciter, serie=feliciter, meteo=rien, plan_adverse=rien, bilan_match=conquete, tour_championnats=vestiaire, ds_prolongation=ok, ds_depart=ok, ds_staff=ok, pret_actionnaire=null, proprietaire_arrivee=ambition, proprietaire_depart=rassurer, quota_retrait=lu, quota_amende=lu, quota_prime=lu, doublon=null, cellule_repos=null, commotion=null, commotion_exception=null, blessure=progressif
+TAP version 13
+# Subtest: Données : la délégation ne remplace aucune réponse propre (« deleguer » n'est l'identifiant d'aucune réponse)
+ok 1 - Données : la délégation ne remplace aucune réponse propre (« deleguer » n'est l'identifiant d'aucune réponse)
+  ---
+  duration_ms: 0.642496
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : Gabi répond à ta place, selon le contexte, de façon déterministe
+ok 2 - Carrière Monde : Gabi répond à ta place, selon le contexte, de façon déterministe
+  ---
+  duration_ms: 35177.637758
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 35183.558381
+CD_CPU_PROFILE suite=tests/club-mail-delegation.cjs user_s=44.05 system_s=1.78 wall_s=35.54 cpu_pct=128% max_rss_kb=1889380
+PASS tests/club-mail-delegation.cjs (35 s)
+::endgroup::
+::group::tests/feuille-espoirs.cjs
+TAP version 13
+# Subtest: Nationale : sélection du staff complète la feuille avec le meilleur jeune apte, qui retourne au centre après la journée
+ok 1 - Nationale : sélection du staff complète la feuille avec le meilleur jeune apte, qui retourne au centre après la journée
+  ---
+  duration_ms: 87596.099493
+  type: 'test'
+  ...
+# Subtest: Le titulaire manquant est remplacé par le jeune : il joue, reçoit une note de match et de l’expérience
+ok 2 - Le titulaire manquant est remplacé par le jeune : il joue, reçoit une note de match et de l’expérience
+  ---
+  duration_ms: 86738.864983
+  type: 'test'
+  ...
+# Subtest: « Jouer à 22 » n’appelle aucun jeune ; sans jeune apte, la feuille reste à 22 ; choix manuel du jeune
+ok 3 - « Jouer à 22 » n’appelle aucun jeune ; sans jeune apte, la feuille reste à 22 ; choix manuel du jeune
+  ---
+  duration_ms: 122791.403652
+  type: 'test'
+  ...
+# Subtest: Règle JIFF : un jeune JIFF passe devant un jeune non JIFF de note proche quand la feuille est sous l’exigence
+ok 4 - Règle JIFF : un jeune JIFF passe devant un jeune non JIFF de note proche quand la feuille est sous l’exigence
+  ---
+  duration_ms: 104707.038174
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 401843.253405
+CD_CPU_PROFILE suite=tests/feuille-espoirs.cjs user_s=444.53 system_s=32.88 wall_s=402.27 cpu_pct=118% max_rss_kb=3576612
+PASS tests/feuille-espoirs.cjs (403 s)
+::endgroup::
+::group::tests/journal-marques.cjs
+ok journal-marques : 54 marques, 820 lignes comparées
+CD_CPU_PROFILE suite=tests/journal-marques.cjs user_s=0.43 system_s=0.08 wall_s=0.38 cpu_pct=133% max_rss_kb=178284
+PASS tests/journal-marques.cjs (0 s)
+::endgroup::
+::group::tests/courrier-signature-rejeu-ancien.cjs
+TAP version 13
+# Subtest: Rejeu d’une ancienne journée : la signature est réannoncée comme sur l’ancien moteur
+ok 1 - Rejeu d’une ancienne journée : la signature est réannoncée comme sur l’ancien moteur
+  ---
+  duration_ms: 20102.688554
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 20107.375485
+CD_CPU_PROFILE suite=tests/courrier-signature-rejeu-ancien.cjs user_s=24.44 system_s=1.13 wall_s=20.47 cpu_pct=124% max_rss_kb=1604208
+PASS tests/courrier-signature-rejeu-ancien.cjs (20 s)
+::endgroup::
+::group::tests/precontrat-rejeu-ancienne-cloture.cjs
+TAP version 13
+# Subtest: Monde : rejeu d’une ancienne clôture du 28 juin, l’approche reçue le 21 juin reste ouverte
+ok 1 - Monde : rejeu d’une ancienne clôture du 28 juin, l’approche reçue le 21 juin reste ouverte
+  ---
+  duration_ms: 10736.821478
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 10741.431339
+CD_CPU_PROFILE suite=tests/precontrat-rejeu-ancienne-cloture.cjs user_s=13.73 system_s=0.50 wall_s=11.07 cpu_pct=128% max_rss_kb=721444
+PASS tests/precontrat-rejeu-ancienne-cloture.cjs (12 s)
+::endgroup::
+::group::tests/godot-boutons-moteur.cjs
+INFO {"accepter":"lnr:2200","refuser":"lnr:12477","part":"lnr:1037","jeune":"youth-7-1-60001"}
+BOUTONS 57 controles, 0 echec
+TAP version 13
+# Subtest: Boutons des commandes du moteur (carrière Monde)
+ok 1 - Boutons des commandes du moteur (carrière Monde)
+  ---
+  duration_ms: 99437.110054
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 99442.399859
+CD_CPU_PROFILE suite=tests/godot-boutons-moteur.cjs user_s=110.65 system_s=6.11 wall_s=99.81 cpu_pct=116% max_rss_kb=2783416
+PASS tests/godot-boutons-moteur.cjs (99 s)
+::endgroup::

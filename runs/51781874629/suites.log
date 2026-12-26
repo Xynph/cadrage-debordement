@@ -1,0 +1,411 @@
+CD_PREPARATION groupe=direct wall_s=81
+Carrières partagées du lot : 81 s
+::group::tests/godot-amicaux-choix.cjs
+CHOIX DES AMICAUX : 2073 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Choisir ses adversaires amicaux dans La reprise (carrière Monde)
+ok 1 - Choisir ses adversaires amicaux dans La reprise (carrière Monde)
+  ---
+  duration_ms: 90963.004403
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 90966.701319
+CD_CPU_PROFILE suite=tests/godot-amicaux-choix.cjs user_s=95.55 system_s=8.73 wall_s=90.99 cpu_pct=114% max_rss_kb=1944172
+PASS tests/godot-amicaux-choix.cjs (91 s)
+::endgroup::
+::group::tests/godot-amicaux-calendrier.cjs
+AMICAUX À L'ÉCRAN : 137 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Amicaux au calendrier, au Bureau et dans Traitement (carrière Monde)
+ok 1 - Amicaux au calendrier, au Bureau et dans Traitement (carrière Monde)
+  ---
+  duration_ms: 42376.818885
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 42381.140665
+CD_CPU_PROFILE suite=tests/godot-amicaux-calendrier.cjs user_s=47.41 system_s=4.20 wall_s=42.40 cpu_pct=121% max_rss_kb=1778720
+PASS tests/godot-amicaux-calendrier.cjs (42 s)
+::endgroup::
+::group::tests/godot-courrier-club.cjs
+TAP version 13
+# Subtest: Courrier du club : réponse en un clic, écran concerné ouvert, arrêts informatifs sur l’écran utile
+ok 1 - Courrier du club : réponse en un clic, écran concerné ouvert, arrêts informatifs sur l’écran utile
+  ---
+  duration_ms: 62255.622345
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 62260.229565
+CD_CPU_PROFILE suite=tests/godot-courrier-club.cjs user_s=72.50 system_s=3.82 wall_s=62.28 cpu_pct=122% max_rss_kb=2038024
+PASS tests/godot-courrier-club.cjs (63 s)
+::endgroup::
+::group::tests/godot-reception-lettre-a.cjs
+TAP version 13
+# Subtest: Réception : haut de la lettre (visage, famille, bandeau du joueur, à son poste)
+ok 1 - Réception : haut de la lettre (visage, famille, bandeau du joueur, à son poste)
+  ---
+  duration_ms: 28507.56613
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 28512.088192
+CD_CPU_PROFILE suite=tests/godot-reception-lettre-a.cjs user_s=33.25 system_s=2.00 wall_s=28.53 cpu_pct=123% max_rss_kb=1787252
+PASS tests/godot-reception-lettre-a.cjs (28 s)
+::endgroup::
+::group::tests/godot-reception-liste-a.cjs
+TAP version 13
+# Subtest: Réception : Sélections en une ligne à drapeaux, couleur de famille par ligne
+ok 1 - Réception : Sélections en une ligne à drapeaux, couleur de famille par ligne
+  ---
+  duration_ms: 42858.529338
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 42863.241147
+CD_CPU_PROFILE suite=tests/godot-reception-liste-a.cjs user_s=51.61 system_s=3.13 wall_s=42.88 cpu_pct=127% max_rss_kb=1933476
+PASS tests/godot-reception-liste-a.cjs (43 s)
+::endgroup::
+::group::tests/godot-reception-tout-lu.cjs
+TAP version 13
+# Subtest: Réception : Tout marquer comme lu ne touche que les informations
+ok 1 - Réception : Tout marquer comme lu ne touche que les informations
+  ---
+  duration_ms: 30647.918439
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 30652.484218
+CD_CPU_PROFILE suite=tests/godot-reception-tout-lu.cjs user_s=36.05 system_s=2.10 wall_s=30.67 cpu_pct=124% max_rss_kb=1782788
+PASS tests/godot-reception-tout-lu.cjs (31 s)
+::endgroup::
+::group::tests/godot-conversations-staff-ecran.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+CONVERSATIONS_STAFF_ECRAN checks=86 failures=0
+WARNING: 12 RIDs of type "CanvasItem" were leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+WARNING: 24 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+
+CD_CPU_PROFILE suite=tests/godot-conversations-staff-ecran.cjs user_s=5.80 system_s=0.44 wall_s=6.88 cpu_pct=90% max_rss_kb=601524
+PASS tests/godot-conversations-staff-ecran.cjs (7 s)
+::endgroup::
+::group::tests/godot-bureau-c2.cjs
+BUREAU C2 : match en cours, le Bureau n'est pas accessible (route Match) : état non dessiné
+BUREAU C2 : 17929 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Bureau C2 : mise en page, destinations, survol, états
+ok 1 - Bureau C2 : mise en page, destinations, survol, états
+  ---
+  duration_ms: 228820.895415
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 228825.385048
+CD_CPU_PROFILE suite=tests/godot-bureau-c2.cjs user_s=336.90 system_s=12.24 wall_s=228.85 cpu_pct=152% max_rss_kb=1926836
+PASS tests/godot-bureau-c2.cjs (229 s)
+::endgroup::
+::group::tests/godot-premiers-pas.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SDK_CALENDAR_COMMAND reprise_decide { "decision": "amicaux", "option": "staff" }
+SDK_CALENDAR_COMMAND reprise_decide { "decision": "stage", "option": "staff" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-15" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-29" }
+SDK_CALENDAR_COMMAND reprise_decide { "decision": "amicaux", "option": "staff" }
+SDK_CALENDAR_COMMAND reprise_decide { "decision": "stage", "option": "staff" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-15" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-29" }
+SDK_CALENDAR_COMMAND reprise_decide { "decision": "amicaux", "option": "staff" }
+SDK_CALENDAR_COMMAND reprise_decide { "decision": "stage", "option": "staff" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-15" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-29" }
+PREMIERS_PAS 301 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-premiers-pas.cjs user_s=227.82 system_s=17.90 wall_s=194.95 cpu_pct=126% max_rss_kb=2010640
+PASS tests/godot-premiers-pas.cjs (195 s)
+::endgroup::
+::group::tests/godot-precedemment.cjs
+PRECEDEMMENT reprise : PRÉCÉDEMMENT | 4 courriers à traiter → | Défaite | Brive Corrèze XV   3 – 42 | Division d’accession française · J1 | 0 essai à 6
+PRECEDEMMENT reprise 1280x720 ligne=true
+PRECEDEMMENT reprise 1600x900 ligne=true
+PRECEDEMMENT reprise 1920x1080 ligne=true
+PRECEDEMMENT reprise 2560x1440 ligne=true
+PRECEDEMMENT defaite 1280x720 ligne=true
+PRECEDEMMENT defaite 1600x900 ligne=true
+PRECEDEMMENT defaite 1920x1080 ligne=true
+PRECEDEMMENT defaite 2560x1440 ligne=true
+PRECEDEMMENT nul-un-courrier 1280x720 ligne=true
+PRECEDEMMENT nul-un-courrier 1600x900 ligne=true
+PRECEDEMMENT nul-un-courrier 1920x1080 ligne=true
+PRECEDEMMENT nul-un-courrier 2560x1440 ligne=true
+PRECEDEMMENT courriers-seuls 1280x720 ligne=true
+PRECEDEMMENT courriers-seuls 1600x900 ligne=true
+PRECEDEMMENT courriers-seuls 1920x1080 ligne=true
+PRECEDEMMENT courriers-seuls 2560x1440 ligne=true
+PRECEDEMMENT resultat-seul 1280x720 ligne=true
+PRECEDEMMENT resultat-seul 1600x900 ligne=true
+PRECEDEMMENT resultat-seul 1920x1080 ligne=true
+PRECEDEMMENT resultat-seul 2560x1440 ligne=true
+PRECEDEMMENT : 354 contrôles ; 0 échec(s)
+PRECEDEMMENT : 11 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Précédemment : ligne du Bureau, 1280×720, 1920×1080 et 2560×1440
+ok 1 - Précédemment : ligne du Bureau, 1280×720, 1920×1080 et 2560×1440
+  ---
+  duration_ms: 193439.848185
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 193445.703998
+CD_CPU_PROFILE suite=tests/godot-precedemment.cjs user_s=196.65 system_s=22.28 wall_s=193.69 cpu_pct=113% max_rss_kb=3311876
+PASS tests/godot-precedemment.cjs (193 s)
+::endgroup::
+::group::tests/godot-match-direct-da.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_DIRECT_DA 240 controles, 0 echec
+WARNING: 3 RIDs of type "CanvasItem" were leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+WARNING: 47 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 4 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 20 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 1 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+CD_CPU_PROFILE suite=tests/godot-match-direct-da.cjs user_s=67.09 system_s=6.59 wall_s=56.11 cpu_pct=131% max_rss_kb=1909000
+PASS tests/godot-match-direct-da.cjs (56 s)
+::endgroup::
+::group::tests/godot-match-texte-image.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_TEXTE_IMAGE 71 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-match-texte-image.cjs user_s=5.14 system_s=0.42 wall_s=5.59 cpu_pct=99% max_rss_kb=630464
+PASS tests/godot-match-texte-image.cjs (6 s)
+::endgroup::
+::group::tests/godot-dilemme-fenetre.cjs
+Fenêtre de dilemme Godot · 792 contrôles réussis
+TAP version 13
+# Subtest: Fenêtre de dilemme (variante A) : trois états, trois tailles, sans défilement ni texte coupé ; un clic décide
+ok 1 - Fenêtre de dilemme (variante A) : trois états, trois tailles, sans défilement ni texte coupé ; un clic décide
+  ---
+  duration_ms: 80163.637102
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 80168.463874
+CD_CPU_PROFILE suite=tests/godot-dilemme-fenetre.cjs user_s=80.49 system_s=9.49 wall_s=80.33 cpu_pct=112% max_rss_kb=2752328
+PASS tests/godot-dilemme-fenetre.cjs (80 s)
+::endgroup::
+::group::tests/godot-doublon-ecran.cjs
+DOUBLON ECRAN 50 controles, 0 echec(s)
+TAP version 13
+# Subtest: Semaine de doublon (carrière Monde)
+ok 1 - Semaine de doublon (carrière Monde)
+  ---
+  duration_ms: 313337.522083
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 313344.77267
+CD_CPU_PROFILE suite=tests/godot-doublon-ecran.cjs user_s=340.93 system_s=17.56 wall_s=313.80 cpu_pct=114% max_rss_kb=2681512
+PASS tests/godot-doublon-ecran.cjs (314 s)
+::endgroup::
+::group::tests/semaine-doublon.cjs
+TAP version 13
+# Subtest: sans la marque : rien n’est actif, rien n’est écrit
+ok 1 - sans la marque : rien n’est actif, rien n’est écrit
+  ---
+  duration_ms: 14956.609153
+  type: 'test'
+  ...
+# Subtest: absents poste par poste : relais proposé, autres choix, arrêt tant que la semaine n’est pas traitée
+ok 2 - absents poste par poste : relais proposé, autres choix, arrêt tant que la semaine n’est pas traitée
+  ---
+  duration_ms: 5670.17874
+  type: 'test'
+  ...
+# Subtest: XV type au poste : une 3e ligne et un centre partis avant toute feuille ne sont pas dits 2e lignes
+ok 3 - XV type au poste : une 3e ligne et un centre partis avant toute feuille ne sont pas dits 2e lignes
+  ---
+  duration_ms: 202.059693
+  type: 'test'
+  ...
+# Subtest: relais choisi à l’avance : posé seulement la semaine de son match
+ok 4 - relais choisi à l’avance : posé seulement la semaine de son match
+  ---
+  duration_ms: 100.184284
+  type: 'test'
+  ...
+# Subtest: bilan de retour : minutes, état, XV / banc / repos, blessé en sélection
+ok 5 - bilan de retour : minutes, état, XV / banc / repos, blessé en sélection
+  ---
+  duration_ms: 914.46136
+  type: 'test'
+  ...
+# Subtest: choix du staff : aucun maillot vide tant qu’un joueur peut le porter, un arrière en 15
+ok 6 - choix du staff : aucun maillot vide tant qu’un joueur peut le porter, un arrière en 15
+  ---
+  duration_ms: 6829.092379
+  type: 'test'
+  ...
+# Subtest: retour : un choix « XV » ou « Banc » n’est jamais chassé par le suivant ni par « Suivre le staff »
+ok 7 - retour : un choix « XV » ou « Banc » n’est jamais chassé par le suivant ni par « Suivre le staff »
+  ---
+  duration_ms: 5472.430396
+  type: 'test'
+  ...
+# Subtest: minutes recalculées à l’identique d’international-native.cjs
+ok 8 - minutes recalculées à l’identique d’international-native.cjs
+  ---
+  duration_ms: 2.95522
+  type: 'test'
+  ...
+# Subtest: liste des 33 : 2 feuilles JIFF au plus par joueur JIFF qui souffle
+ok 9 - liste des 33 : 2 feuilles JIFF au plus par joueur JIFF qui souffle
+  ---
+  duration_ms: 1381.534177
+  type: 'test'
+  ...
+# Subtest: marque du journal : écrite seulement avec l’option d’essai
+ok 10 - marque du journal : écrite seulement avec l’option d’essai
+  ---
+  duration_ms: 2621.824693
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 38202.440962
+CD_CPU_PROFILE suite=tests/semaine-doublon.cjs user_s=44.30 system_s=2.79 wall_s=38.67 cpu_pct=121% max_rss_kb=3020764
+PASS tests/semaine-doublon.cjs (39 s)
+::endgroup::
+::group::tests/native-club-meetings-packs.cjs
+Packs pendant un rendez-vous du club : accès, application à l’affichage seule, rendez-vous intact, sportif refusé, reprise PASS.
+CD_CPU_PROFILE suite=tests/native-club-meetings-packs.cjs user_s=53.79 system_s=5.17 wall_s=48.23 cpu_pct=122% max_rss_kb=3332928
+PASS tests/native-club-meetings-packs.cjs (48 s)
+::endgroup::
+::group::tests/journal-marques.cjs
+ok journal-marques : 72 marques, 1526 lignes comparées
+CD_CPU_PROFILE suite=tests/journal-marques.cjs user_s=0.45 system_s=0.08 wall_s=0.43 cpu_pct=122% max_rss_kb=178432
+PASS tests/journal-marques.cjs (1 s)
+::endgroup::
+::group::tests/effets-simules-rejeu-main.cjs
+# 7 jours, matchs de loin : main {"teamMatches":44,"app":924,"blessures100":2.1645021645021645,"condition80":23.087806908031627,"charge":12.903679653679653} ; nouvelle version {"teamMatches":44,"app":924,"blessures100":4.004329004329004,"condition80":32.34689248450022,"charge":12.904761904761905}
+TAP version 13
+# Subtest: Effets simulés : journal de main rejoué à l’identique, puis 7 jours marqués, journal mêlé repris
+ok 1 - Effets simulés : journal de main rejoué à l’identique, puis 7 jours marqués, journal mêlé repris
+  ---
+  duration_ms: 46613.204812
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 46843.622428
+CD_CPU_PROFILE suite=tests/effets-simules-rejeu-main.cjs user_s=54.83 system_s=5.13 wall_s=47.51 cpu_pct=126% max_rss_kb=3468124
+PASS tests/effets-simules-rejeu-main.cjs (47 s)
+::endgroup::
+::group::tests/banc-ancienne-carriere-calendrier.cjs
+TAP version 13
+# Subtest: Ancienne carrière continuée sur le lot : ancien banc pour son calendrier, Règle 3 pour les rencontres ajoutées
+ok 1 - Ancienne carrière continuée sur le lot : ancien banc pour son calendrier, Règle 3 pour les rencontres ajoutées
+  ---
+  duration_ms: 37075.48618
+  type: 'test'
+  ...
+# Graine 596969464 ; 1348 rencontres anciennes sans version, 16/16 ajoutées en Règle 3 (challenge:r16).
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 37080.56334
+CD_CPU_PROFILE suite=tests/banc-ancienne-carriere-calendrier.cjs user_s=44.58 system_s=2.78 wall_s=37.72 cpu_pct=125% max_rss_kb=2786836
+PASS tests/banc-ancienne-carriere-calendrier.cjs (38 s)
+::endgroup::

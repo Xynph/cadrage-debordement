@@ -1,0 +1,3 @@
+tests/a2r-president.cjs
+tests/argent-proprietaire.cjs
+tests/season-recap-tresorerie.cjs

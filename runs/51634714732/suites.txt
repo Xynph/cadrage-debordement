@@ -1,0 +1,7 @@
+tests/godot-coque-1280.cjs
+tests/godot-echelle-4k.cjs
+tests/godot-guide-integration.cjs
+tests/godot-ecran-club.cjs
+tests/godot-rythme-avancee.cjs
+tests/godot-regle-courrier.cjs
+tests/godot-reception-lus-ordre.cjs

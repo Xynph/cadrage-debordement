@@ -1,0 +1,7 @@
+tests/blocages-carriere.cjs
+tests/journal-marques.cjs
+tests/filet-anti-blocage.cjs
+tests/regles-officielles-2026-27.cjs
+tests/ai-roster-cycle.cjs
+tests/saves.cjs
+tests/world-career.cjs

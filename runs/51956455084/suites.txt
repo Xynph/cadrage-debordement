@@ -1,0 +1,4 @@
+tests/godot-ce-soir.cjs
+tests/godot-seance-ete.cjs
+tests/godot-preferences.cjs
+tests/godot-accueil-gabi.cjs

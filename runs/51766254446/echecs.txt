@@ -1,0 +1,5 @@
+== captures direct en 16:10 (1440x900, 1920x1200) (code 1)
+SCRIPT ERROR: Invalid access to property or key 'regie' on a base object of type 'previously freed'.
+ECHEC godot-planche-direct-2d : code null, signal SIGTERM, spawnSync /home/runner/work/_temp/godot-sdk/Godot_v4.7.2-stable_linux.x86_64 ETIMEDOUT, erreur de script ; fin du journal Godot :
+ERROR: Parameter "synth" is null.
+SCRIPT ERROR: Invalid access to property or key 'regie' on a base object of type 'previously freed'.

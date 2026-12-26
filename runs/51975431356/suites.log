@@ -1,0 +1,214 @@
+::group::tests/season-recap.cjs
+TAP version 13
+# Subtest: Citation du conseil : le rang n’est cité que s’il est l’objectif manqué
+ok 1 - Citation du conseil : le rang n’est cité que s’il est l’objectif manqué
+  ---
+  duration_ms: 1.289371
+  type: 'test'
+  ...
+# Subtest: Citations cohérentes avec le verdict, la confiance, les finances et le vestiaire (matrice)
+ok 2 - Citations cohérentes avec le verdict, la confiance, les finances et le vestiaire (matrice)
+  ---
+  duration_ms: 87.695205
+  type: 'test'
+  ...
+# Subtest: Citation de la relève : jamais « la relève a pris sa place » avec beaucoup de blessures
+ok 3 - Citation de la relève : jamais « la relève a pris sa place » avec beaucoup de blessures
+  ---
+  duration_ms: 1.335259
+  type: 'test'
+  ...
+# Subtest: Meilleure place : la plus longue période à cette place
+ok 4 - Meilleure place : la plus longue période à cette place
+  ---
+  duration_ms: 0.992126
+  type: 'test'
+  ...
+# Subtest: Récap de la saison passée : saison réussie et saison ratée (deux processus)
+not ok 5 - Récap de la saison passée : saison réussie et saison ratée (deux processus)
+  ---
+  duration_ms: 346693.101092
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/season-recap.cjs:324:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    club 40 :
+    TAP version 13
+    # Subtest: Citation du conseil : le rang n’est cité que s’il est l’objectif manqué
+    ok 1 - Citation du conseil : le rang n’est cité que s’il est l’objectif manqué
+      ---
+      duration_ms: 1.236401
+      type: 'test'
+      ...
+    # Subtest: Citations cohérentes avec le verdict, la confiance, les finances et le vestiaire (matrice)
+    ok 2 - Citations cohérentes avec le verdict, la confiance, les finances et le vestiaire (matrice)
+      ---
+      duration_ms: 127.72461
+      type: 'test'
+      ...
+    # Subtest: Citation de la relève : jamais « la relève a pris sa place » avec beaucoup de blessures
+    ok 3 - Citation de la relève : jamais « la relève a pris sa place » avec beaucoup de blessures
+      ---
+      duration_ms: 1.163403
+      type: 'test'
+      ...
+    # Subtest: Meilleure place : la plus longue période à cette place
+    ok 4 - Meilleure place : la plus longue période à cette place
+      ---
+      duration_ms: 0.953328
+      type: 'test'
+      ...
+    # Subtest: Récap de la saison · club 40 (reussie)
+    not ok 5 - Récap de la saison · club 40 (reussie)
+      ---
+      duration_ms: 235438.008109
+      type: 'test'
+      location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/season-recap.cjs:319:3'
+      failureType: 'testCodeFailure'
+      error: 'saison réussie : semi'
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: true
+      actual: false
+      operator: '=='
+      stack: |-
+        coherence (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/season-recap.cjs:100:37)
+        scenario (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/season-recap.cjs:224:5)
+        TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/season-recap.cjs:320:15)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+        Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+        Test.postRun (node:internal/test_runner/test:1173:19)
+        Test.run (node:internal/test_runner/test:1101:12)
+        async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+      ...
+    # Subtest: Soirée de fin de saison : le club hors des phases finales est « NON QUALIFIÉ », jamais « ÉLIMINÉ »
+    ok 6 - Soirée de fin de saison : le club hors des phases finales est « NON QUALIFIÉ », jamais « ÉLIMINÉ »
+      ---
+      duration_ms: 0.439067
+      type: 'test'
+      ...
+    1..6
+    # tests 6
+    # suites 0
+    # pass 5
+    # fail 1
+    # cancelled 0
+    # skipped 0
+    # todo 0
+    # duration_ms 235581.830819
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/season-recap.cjs:335:14)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: Soirée de fin de saison : le club hors des phases finales est « NON QUALIFIÉ », jamais « ÉLIMINÉ »
+ok 6 - Soirée de fin de saison : le club hors des phases finales est « NON QUALIFIÉ », jamais « ÉLIMINÉ »
+  ---
+  duration_ms: 0.563263
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 5
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 346789.324219
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/season-recap.cjs user_s=637.56 system_s=16.67 wall_s=347.11 cpu_pct=188% max_rss_kb=3958064
+::error file=tests/season-recap.cjs::Godot : ECHEC (1), durée 347 s, limite 954s
+::endgroup::
+::group::tests/genes-saison.cjs
+TAP version 13
+# Subtest: temps de jeu : les matchs manqués en sélection ne comptent pas
+ok 1 - temps de jeu : les matchs manqués en sélection ne comptent pas
+  ---
+  duration_ms: 988.766465
+  type: 'test'
+  ...
+# Subtest: classement du week-end : la journée compte dès le résultat validé, match confié au staff compris
+ok 2 - classement du week-end : la journée compte dès le résultat validé, match confié au staff compris
+  ---
+  duration_ms: 13412.213075
+  type: 'test'
+  ...
+# Subtest: été : un retour de tournée n’est annoncé qu’une fois, le courrier du staff nomme la personne
+ok 3 - été : un retour de tournée n’est annoncé qu’une fois, le courrier du staff nomme la personne
+  ---
+  duration_ms: 42097.246824
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 111838.809574
+CD_CPU_PROFILE suite=tests/genes-saison.cjs user_s=131.30 system_s=7.05 wall_s=113.19 cpu_pct=122% max_rss_kb=2810668
+PASS tests/genes-saison.cjs (114 s)
+::endgroup::
+::group::tests/confiance-direction-matchs.cjs
+Confiance du conseil PASS : 3 défaites, 1 bilan de 60 à 45, 2 semaines stables
+CD_CPU_PROFILE suite=tests/confiance-direction-matchs.cjs user_s=18.30 system_s=0.66 wall_s=14.33 cpu_pct=132% max_rss_kb=827592
+PASS tests/confiance-direction-matchs.cjs (14 s)
+::endgroup::
+::group::tests/vente-joueurs.cjs
+clôture de semaine : sans liste 8052 ms, avec 5 joueurs proposés 8166 ms (7 offres, 2 spontanée ; surcoûts des 3 mesures : 114 / 403 / 673 ms)
+::error file=tests/vente-joueurs.cjs::Godot : ECHEC (124), durée 900 s, limite 900s
+::endgroup::
+::group::tests/programme-entrainement.cjs
+Programme d’entraînement : semaine de référence neutre, effets par séance (risque et moral compris) bornés et appliqués au club, séance remplacée.
+CD_CPU_PROFILE suite=tests/programme-entrainement.cjs user_s=96.68 system_s=7.40 wall_s=90.11 cpu_pct=115% max_rss_kb=2780968
+PASS tests/programme-entrainement.cjs (90 s)
+::endgroup::
+::group::tests/godot-vestiaire-semaine.cjs
+VESTIAIRE_SEMAINE checks=1567 failures=0
+CD_CPU_PROFILE suite=tests/godot-vestiaire-semaine.cjs user_s=221.20 system_s=22.03 wall_s=216.13 cpu_pct=112% max_rss_kb=2973384
+PASS tests/godot-vestiaire-semaine.cjs (216 s)
+::endgroup::
+::group::tests/godot-survols-club-courbe-rebours.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SURVOLS checks=72 failures=0
+
+Preuves survols : /tmp/tmp.zSllDLcgPU/suite.gcmAe6/cd-survols-Gp3y5i
+CD_CPU_PROFILE suite=tests/godot-survols-club-courbe-rebours.cjs user_s=198.51 system_s=20.55 wall_s=194.11 cpu_pct=112% max_rss_kb=3007096
+PASS tests/godot-survols-club-courbe-rebours.cjs (194 s)
+::endgroup::
+::group::tests/banc-ancienne-carriere-calendrier.cjs
+TAP version 13
+# Subtest: Ancienne carrière continuée sur le lot : ancien banc pour son calendrier, Règle 3 pour les rencontres ajoutées
+ok 1 - Ancienne carrière continuée sur le lot : ancien banc pour son calendrier, Règle 3 pour les rencontres ajoutées
+  ---
+  duration_ms: 39092.09437
+  type: 'test'
+  ...
+# Graine 596969464 ; 1348 rencontres anciennes sans version, 16/16 ajoutées en Règle 3 (challenge:r16).
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 39097.089796
+CD_CPU_PROFILE suite=tests/banc-ancienne-carriere-calendrier.cjs user_s=46.58 system_s=2.95 wall_s=39.78 cpu_pct=124% max_rss_kb=2791308
+PASS tests/banc-ancienne-carriere-calendrier.cjs (40 s)
+::endgroup::

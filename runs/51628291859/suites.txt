@@ -1,0 +1,14 @@
+tests/godot-career-slots.cjs
+tests/godot-accueil-da.cjs
+tests/godot-menu-pause.cjs
+tests/godot-sauvegarde-precedente.cjs
+tests/godot-accueil-carrieres-sans-club.cjs
+tests/godot-reception-lus-ordre.cjs
+tests/godot-recherche-ciblee-envoi.cjs
+tests/godot-formation-preparation-robustesse.cjs
+tests/godot-profile-safety.cjs
+tests/godot-creation-da.cjs
+tests/godot-plancher-tous-ecrans-720.cjs
+tests/godot-plancher-tous-ecrans-1080.cjs
+tests/godot-plancher-tous-ecrans-1440.cjs
+tests/godot-engine.cjs

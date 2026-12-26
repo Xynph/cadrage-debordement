@@ -1,0 +1,261 @@
+::group::tests/selections-annonce.cjs
+TAP version 13
+# Subtest: la liste sort dix jours avant le rassemblement, avec un seul courrier
+ok 1 - la liste sort dix jours avant le rassemblement, avec un seul courrier
+  ---
+  duration_ms: 223.634324
+  type: 'test'
+  ...
+# Subtest: la liste retouchée est celle du premier jour
+ok 2 - la liste retouchée est celle du premier jour
+  ---
+  duration_ms: 162.227937
+  type: 'test'
+  ...
+# Subtest: un blessé de la liste est remplacé au premier jour, à son poste, et le courrier le dit
+ok 3 - un blessé de la liste est remplacé au premier jour, à son poste, et le courrier le dit
+  ---
+  duration_ms: 157.965434
+  type: 'test'
+  ...
+# Subtest: un joueur sorti du jeu après l’annonce est remplacé tout de suite : la liste garde ses 30 lignes
+ok 4 - un joueur sorti du jeu après l’annonce est remplacé tout de suite : la liste garde ses 30 lignes
+  ---
+  duration_ms: 135.638806
+  type: 'test'
+  ...
+# Subtest: la liste annoncée ne pèse pas la condition du jour : un cadre fatigué en est
+ok 5 - la liste annoncée ne pèse pas la condition du jour : un cadre fatigué en est
+  ---
+  duration_ms: 170.274256
+  type: 'test'
+  ...
+# Subtest: une carrière sans l’annonce garde le comportement d’avant
+ok 6 - une carrière sans l’annonce garde le comportement d’avant
+  ---
+  duration_ms: 128.857336
+  type: 'test'
+  ...
+# Subtest: sans retouche ni forfait, la liste annoncée est celle que le staff aurait faite le premier jour
+ok 7 - sans retouche ni forfait, la liste annoncée est celle que le staff aurait faite le premier jour
+  ---
+  duration_ms: 249.437057
+  type: 'test'
+  ...
+# Subtest: quitter la sélection retire la liste, un manager de club n’en a pas
+ok 8 - quitter la sélection retire la liste, un manager de club n’en a pas
+  ---
+  duration_ms: 245.374638
+  type: 'test'
+  ...
+# Subtest: une liste abîmée dans la sauvegarde est refusée
+ok 9 - une liste abîmée dans la sauvegarde est refusée
+  ---
+  duration_ms: 79.589625
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1568.310094
+CD_CPU_PROFILE suite=tests/selections-annonce.cjs user_s=1.94 system_s=0.06 wall_s=1.65 cpu_pct=120% max_rss_kb=117088
+PASS tests/selections-annonce.cjs (2 s)
+::endgroup::
+::group::tests/selections-annonce-rejeu.cjs
+TAP version 13
+# Subtest: liste annoncée, retouchée, puis rejouée du journal
+ok 1 - liste annoncée, retouchée, puis rejouée du journal
+  ---
+  duration_ms: 423819.462635
+  type: 'test'
+  ...
+# Subtest: carrière créée sans la règle : aucune annonce, reprise du journal comprise
+ok 2 - carrière créée sans la règle : aucune annonce, reprise du journal comprise
+  ---
+  duration_ms: 38943.484756
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 462790.138838
+CD_CPU_PROFILE suite=tests/selections-annonce-rejeu.cjs user_s=514.93 system_s=15.90 wall_s=463.49 cpu_pct=114% max_rss_kb=2890096
+PASS tests/selections-annonce-rejeu.cjs (464 s)
+::endgroup::
+::group::tests/imprevus-carriere.cjs
+TAP version 13
+# Subtest: Carrière sans marqueur (parties déjà commencées) : aucun imprévu, aucun bloc ajouté
+ok 1 - Carrière sans marqueur (parties déjà commencées) : aucun imprévu, aucun bloc ajouté
+  ---
+  duration_ms: 97793.430022
+  type: 'test'
+  ...
+# Subtest: Imprévu « car » : l’avance s’arrête, la décision s’applique, le dossier se clôt
+ok 2 - Imprévu « car » : l’avance s’arrête, la décision s’applique, le dossier se clôt
+  ---
+  duration_ms: 95383.354275
+  type: 'test'
+  ...
+# Subtest: Imprévu « gel » : l’avance s’arrête, la décision s’applique, le dossier se clôt
+ok 3 - Imprévu « gel » : l’avance s’arrête, la décision s’applique, le dossier se clôt
+  ---
+  duration_ms: 178710.926766
+  type: 'test'
+  ...
+# Subtest: Imprévu « polemique » : l’avance s’arrête, la décision s’applique, le dossier se clôt
+ok 4 - Imprévu « polemique » : l’avance s’arrête, la décision s’applique, le dossier se clôt
+  ---
+  duration_ms: 233013.480944
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 604917.195299
+CD_CPU_PROFILE suite=tests/imprevus-carriere.cjs user_s=674.41 system_s=24.56 wall_s=605.55 cpu_pct=115% max_rss_kb=3138100
+PASS tests/imprevus-carriere.cjs (605 s)
+::endgroup::
+::group::tests/journal-marques.cjs
+ok journal-marques : 55 marques, 1002 lignes comparées
+CD_CPU_PROFILE suite=tests/journal-marques.cjs user_s=0.62 system_s=0.13 wall_s=0.60 cpu_pct=126% max_rss_kb=179672
+PASS tests/journal-marques.cjs (1 s)
+::endgroup::
+::group::tests/godot-selections-groupe.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ECHEC : (1280, 720) : « Ma liste » et « Rassemblement » lisibles ([["Ma liste", 12], ["Rassemblement 2 nov.", 12]])
+GROUPE SELECTION 443 controles, 1 echec
+
+TAP version 13
+# Subtest: Groupe de la sélection : remplacer un convoqué depuis la feuille de match, dans le vrai jeu Godot
+not ok 1 - Groupe de la sélection : remplacer un convoqué depuis la feuille de match, dans le vrai jeu Godot
+  ---
+  duration_ms: 392243.563669
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-selections-groupe.cjs:12:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    ECHEC : (1280, 720) : « Ma liste » et « Rassemblement » lisibles ([["Ma liste", 12], ["Rassemblement 2 nov.", 12]])
+    GROUPE SELECTION 443 controles, 1 echec
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-selections-groupe.cjs:29:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 392251.858197
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-selections-groupe.cjs user_s=452.03 system_s=16.01 wall_s=392.28 cpu_pct=119% max_rss_kb=1911404
+::error file=tests/godot-selections-groupe.cjs::Godot : ECHEC (1), durée 392 s, limite 900s
+::endgroup::
+::group::tests/godot-menu-selection.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MENU SELECTION 143 controles, 0 echec
+
+TAP version 13
+# Subtest: Sélectionneur sans club : chaque entrée du menu de gauche ouvre son écran, dans le vrai jeu Godot
+ok 1 - Sélectionneur sans club : chaque entrée du menu de gauche ouvre son écran, dans le vrai jeu Godot
+  ---
+  duration_ms: 50164.325659
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 50171.965546
+CD_CPU_PROFILE suite=tests/godot-menu-selection.cjs user_s=47.77 system_s=2.35 wall_s=50.20 cpu_pct=99% max_rss_kb=1224848
+PASS tests/godot-menu-selection.cjs (50 s)
+::endgroup::
+::group::tests/godot-feuille-selection.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Continuer : 2026-07-18 · international
+Parcours : nation USA, match du 2026-07-18
+Lettre du maillot du convoqué world:prem:190858 : avant survol A+, après la fiche de son club A+
+Lettres du convoqué world:prem:190858 (place 1) : maillot A+, mini-fiche A+ ; rating sélection 78.0, niveauCalcule de son club 74.0
+Fiche complète du convoqué : Niveau A+
+FEUILLE SELECTION 148 controles, 0 echec
+
+TAP version 13
+# Subtest: Feuille de sélection incomplète : « Continuer » mène à la feuille, « Jouer » attend 23 joueurs, dans le vrai jeu Godot
+ok 1 - Feuille de sélection incomplète : « Continuer » mène à la feuille, « Jouer » attend 23 joueurs, dans le vrai jeu Godot
+  ---
+  duration_ms: 108743.135151
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 108750.926814
+CD_CPU_PROFILE suite=tests/godot-feuille-selection.cjs user_s=118.94 system_s=5.52 wall_s=108.78 cpu_pct=114% max_rss_kb=1604460
+PASS tests/godot-feuille-selection.cjs (109 s)
+::endgroup::
+::group::tests/godot-convocations-groupees.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+CONVOCATIONS_GROUPEES {"checks":356,"failures":[]}
+TAP version 13
+# Subtest: Sélections : convocations groupées par sélection, compte juste, page fixe, frise lisible à 1280
+ok 1 - Sélections : convocations groupées par sélection, compte juste, page fixe, frise lisible à 1280
+  ---
+  duration_ms: 39541.305155
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 39549.010037
+CD_CPU_PROFILE suite=tests/godot-convocations-groupees.cjs user_s=40.22 system_s=2.44 wall_s=39.58 cpu_pct=107% max_rss_kb=1209732
+PASS tests/godot-convocations-groupees.cjs (40 s)
+::endgroup::

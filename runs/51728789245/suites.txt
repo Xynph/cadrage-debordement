@@ -1,0 +1,5 @@
+tests/godot-career-slots.cjs
+tests/godot-sauvegarde-precedente.cjs
+tests/godot-profile-safety.cjs
+tests/godot-accueil-carrieres-sans-club.cjs
+tests/godot-menu-pause.cjs

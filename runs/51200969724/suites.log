@@ -1,0 +1,194 @@
+::group::tests/negociation-agent.cjs
+TAP version 13
+# Subtest: Carrière Monde : rôle promis + prime + clause dans une seule offre, signature et contrat de l’écran
+ok 1 - Carrière Monde : rôle promis + prime + clause dans une seule offre, signature et contrat de l’écran
+  ---
+  duration_ms: 27580.543531
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 27584.886017
+CD_CPU_PROFILE suite=tests/negociation-agent.cjs user_s=33.17 system_s=1.78 wall_s=27.75 cpu_pct=125% max_rss_kb=1631752
+PASS tests/negociation-agent.cjs (28 s)
+::endgroup::
+::group::tests/ton-agent.cjs
+TAP version 13
+# Subtest: Règles pures : tons, crans, caractères, sauvegarde
+ok 1 - Règles pures : tons, crans, caractères, sauvegarde
+  ---
+  duration_ms: 1.004812
+  type: 'test'
+  ...
+# Subtest: Tendances moyennes sur 400 agents : le ton et la relation penchent sans garantir
+ok 2 - Tendances moyennes sur 400 agents : le ton et la relation penchent sans garantir
+  ---
+  duration_ms: 13.484841
+  type: 'test'
+  ...
+# Subtest: Projection sans chiffres, humeur qui se tend, caractère gardé
+ok 3 - Projection sans chiffres, humeur qui se tend, caractère gardé
+  ---
+  duration_ms: 2.210552
+  type: 'test'
+  ...
+# Subtest: Joueur libre en affaire : pas de double écart de l’agent (demande et minimum)
+ok 4 - Joueur libre en affaire : pas de double écart de l’agent (demande et minimum)
+  ---
+  duration_ms: 19182.073941
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : ton, découverte, patience cachée, relation selon l’issue
+ok 5 - Carrière Monde : ton, découverte, patience cachée, relation selon l’issue
+  ---
+  duration_ms: 36483.010791
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 55687.910832
+CD_CPU_PROFILE suite=tests/ton-agent.cjs user_s=61.78 system_s=3.49 wall_s=55.95 cpu_pct=116% max_rss_kb=2667772
+PASS tests/ton-agent.cjs (56 s)
+::endgroup::
+::group::tests/clauses-contrat.cjs
+TAP version 13
+# Subtest: Clauses : trois niveaux multiples de la valeur, effet sur le salaire 2 / 4 / 7 %
+ok 1 - Clauses : trois niveaux multiples de la valeur, effet sur le salaire 2 / 4 / 7 %
+  ---
+  duration_ms: 0.927157
+  type: 'test'
+  ...
+# Subtest: Clause à montant libre : bornes, remise exacte aux repères, linéaire entre eux, repères confondus
+ok 2 - Clause à montant libre : bornes, remise exacte aux repères, linéaire entre eux, repères confondus
+  ---
+  duration_ms: 2.460583
+  type: 'test'
+  ...
+# Subtest: Prime en plus : crans de 5, 10 et 15 % des salaires demandés, salaire minimum abaissé euro pour euro
+ok 3 - Prime en plus : crans de 5, 10 et 15 % des salaires demandés, salaire minimum abaissé euro pour euro
+  ---
+  duration_ms: 0.169041
+  type: 'test'
+  ...
+# Subtest: Clauses des clubs gérés et prix d’ouverture : déterministes, un joueur sur trois environ
+ok 4 - Clauses des clubs gérés et prix d’ouverture : déterministes, un joueur sur trois environ
+  ---
+  duration_ms: 4.122399
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : offre avec prime et clause, contre-offre, signature, clause payée par un club géré, sauvegarde
+ok 5 - Carrière Monde : offre avec prime et clause, contre-offre, signature, clause payée par un club géré, sauvegarde
+  ---
+  duration_ms: 22381.802824
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : clause à montant libre, bornes de l’offre, signature, sauvegarde puis rechargement
+ok 6 - Carrière Monde : clause à montant libre, bornes de l’offre, signature, sauvegarde puis rechargement
+  ---
+  duration_ms: 22968.573629
+  type: 'test'
+  ...
+# Subtest: Carrière Monde en France : clause de départ (fin de saison, pas d’espoir), forme « niveau » inchangée
+ok 7 - Carrière Monde en France : clause de départ (fin de saison, pas d’espoir), forme « niveau » inchangée
+  ---
+  duration_ms: 25414.614633
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 70779.634586
+CD_CPU_PROFILE suite=tests/clauses-contrat.cjs user_s=80.34 system_s=4.70 wall_s=71.04 cpu_pct=119% max_rss_kb=2871408
+PASS tests/clauses-contrat.cjs (71 s)
+::endgroup::
+::group::tests/frein-enrichissement.cjs
+TAP version 13
+# Subtest: Clôture avec réserve : une perte absorbée par la caisse n’appelle aucun apport
+ok 1 - Clôture avec réserve : une perte absorbée par la caisse n’appelle aucun apport
+  ---
+  duration_ms: 1.210091
+  type: 'test'
+  ...
+# Subtest: Clôture avec réserve : l’apport remonte la caisse à la réserve, dans la limite de l’enveloppe
+ok 2 - Clôture avec réserve : l’apport remonte la caisse à la réserve, dans la limite de l’enveloppe
+  ---
+  duration_ms: 0.280766
+  type: 'test'
+  ...
+# Subtest: Clôture sans réserve (anciens comptes) : apport = min(enveloppe, déficit), comme avant
+ok 3 - Clôture sans réserve (anciens comptes) : apport = min(enveloppe, déficit), comme avant
+  ---
+  duration_ms: 0.314235
+  type: 'test'
+  ...
+# Subtest: Ouverture avec excédents : réinvestissement, dividende de l’entreprise, rien pour mécène et association
+ok 4 - Ouverture avec excédents : réinvestissement, dividende de l’entreprise, rien pour mécène et association
+  ---
+  duration_ms: 16.196968
+  type: 'test'
+  ...
+# Subtest: Semaine avec investissement : écriture négative = investissement / semaines, arrondie à 100
+ok 5 - Semaine avec investissement : écriture négative = investissement / semaines, arrondie à 100
+  ---
+  duration_ms: 0.775137
+  type: 'test'
+  ...
+# Subtest: Six saisons à +1 M€ avant prime : la caisse reste bornée (réserve + 3 M€), l’ancien schéma ajoute 6 M€
+ok 6 - Six saisons à +1 M€ avant prime : la caisse reste bornée (réserve + 3 M€), l’ancien schéma ajoute 6 M€
+  ---
+  duration_ms: 14.753793
+  type: 'test'
+  ...
+# Subtest: Moteur Monde : création sans dividende ni investissement, jokers au vrai prix, dividende de l’entreprise
+ok 7 - Moteur Monde : création sans dividende ni investissement, jokers au vrai prix, dividende de l’entreprise
+  ---
+  duration_ms: 13471.323725
+  type: 'test'
+  ...
+# Subtest: Réserve dégressive : un club à 45 M€ garde moins de 13 % de ses recettes, un club à 15 M€ garde 10 à 20 %
+ok 8 - Réserve dégressive : un club à 45 M€ garde moins de 13 % de ses recettes, un club à 15 M€ garde 10 à 20 %
+  ---
+  duration_ms: 0.200346
+  type: 'test'
+  ...
+# Subtest: Excédent : la part du propriétaire, mais jamais plus d’une demi-réserve qui dort
+ok 9 - Excédent : la part du propriétaire, mais jamais plus d’une demi-réserve qui dort
+  ---
+  duration_ms: 0.729389
+  type: 'test'
+  ...
+# Subtest: Guichet imprévu : rien pour un match moyen, tout pour une phase finale, frais de 70 % sur le cumul
+ok 10 - Guichet imprévu : rien pour un match moyen, tout pour une phase finale, frais de 70 % sur le cumul
+  ---
+  duration_ms: 0.750741
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 13780.383823
+CD_CPU_PROFILE suite=tests/frein-enrichissement.cjs user_s=16.00 system_s=1.27 wall_s=13.94 cpu_pct=123% max_rss_kb=1620856
+PASS tests/frein-enrichissement.cjs (14 s)
+::endgroup::

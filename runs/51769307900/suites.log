@@ -1,0 +1,685 @@
+CD_PREPARATION groupe=direct wall_s=86
+Carrières partagées du lot : 86 s
+::group::tests/godot-amicaux-choix.cjs
+CHOIX DES AMICAUX : 272 contrôles ; 153 échec(s)
+FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+FAIL: La reprise ouverte
+FAIL: Contrôle présent : RepriseOnglet_amicaux
+FAIL: 2560 : 3 colonnes
+FAIL: 2560 : « Gabi choisit tout » à l'écran
+FAIL: 2560 : programme sans chevaucher les onglets
+FAIL: 2560 : « À valider » dans la colonne
+FAIL: 2560 : proposition cerclée, pas cochée
+FAIL: Contrôle présent : AmicalProposition_1_0
+FAIL: 2560 : un clic sur la proposition par défaut valide
+FAIL: 2560 : l'adversaire est coché une fois validé
+FAIL: Contrôle présent : AmicalProposition_1_2
+FAIL: 2560 : un clic choisit l'adversaire
+FAIL: 2560 : on reste sur les matchs amicaux
+FAIL: 2560 : l'affiche suit le choix
+FAIL: 2560 : calendrier à jour
+SCRIPT ERROR: Cannot call method 'get_global_transform_with_canvas' on a null value.
+SCRIPT ERROR: Cannot call method 'get_global_transform_with_canvas' on a null value.
+FAIL: 2560 : mini-fiche du club au (i)
+FAIL: Contrôle présent : AmicalGabi_1
+FAIL: Contrôle présent : AmicalProposition_0_1
+FAIL: Contrôle présent : AmicalProposition_2_3
+FAIL: Contrôle présent : AmicalGabiTout
+FAIL: Contrôle présent : RepriseDecisionOption_amicaux_releve
+FAIL: 2560 : le programme se change d'un clic
+FAIL: Contrôle présent : RepriseDecisionOption_amicaux_equilibre
+FAIL: Contrôle présent : AmicalNom_0_1
+FAIL: 2560 : le nom ouvre la fiche du club (Préparation)
+FAIL: La reprise ouverte
+FAIL: Contrôle présent : RepriseOnglet_amicaux
+FAIL: 1280 : 3 colonnes
+FAIL: 1280 : « Gabi choisit tout » à l'écran
+FAIL: 1280 : programme sans chevaucher les onglets
+FAIL: Contrôle présent : AmicalProposition_1_2
+FAIL: 1280 : un clic choisit l'adversaire
+FAIL: 1280 : on reste sur les matchs amicaux
+FAIL: 1280 : l'affiche suit le choix
+FAIL: 1280 : calendrier à jour
+SCRIPT ERROR: Cannot call method 'get_global_transform_with_canvas' on a null value.
+SCRIPT ERROR: Cannot call method 'get_global_transform_with_canvas' on a null value.
+FAIL: 1280 : mini-fiche du club au (i)
+FAIL: Contrôle présent : AmicalGabi_1
+FAIL: Contrôle présent : AmicalProposition_0_1
+FAIL: Contrôle présent : AmicalProposition_2_3
+FAIL: Contrôle présent : AmicalGabiTout
+FAIL: Contrôle présent : AmicalNom_0_1
+FAIL: 1280 : le nom ouvre la fiche du club (Préparation)
+FAIL: La reprise ouverte
+FAIL: Contrôle présent : RepriseOnglet_amicaux
+FAIL: 4 col. 2560 : 4 colonnes
+FAIL: 4 col. 2560 : « Gabi choisit tout » à l'écran
+FAIL: 4 col. 2560 : programme sans chevaucher les onglets
+FAIL: Contrôle présent : AmicalProposition_3_1
+FAIL: 4 col. 2560 : un clic choisit
+FAIL: La reprise ouverte
+FAIL: Contrôle présent : RepriseOnglet_amicaux
+FAIL: 4 col. 1920 : 4 colonnes
+FAIL: 4 col. 1920 : « Gabi choisit tout » à l'écran
+FAIL: 4 col. 1920 : programme sans chevaucher les onglets
+FAIL: Contrôle présent : AmicalProposition_3_1
+FAIL: 4 col. 1920 : un clic choisit
+FAIL: La reprise ouverte
+FAIL: Contrôle présent : RepriseOnglet_amicaux
+FAIL: 4 col. 1280 : 4 colonnes
+FAIL: 4 col. 1280 : « Gabi choisit tout » à l'écran
+FAIL: 4 col. 1280 : programme sans chevaucher les onglets
+FAIL: Contrôle présent : AmicalProposition_3_1
+FAIL: 4 col. 1280 : un clic choisit
+FAIL: La reprise ouverte
+FAIL: Contrôle présent : RepriseOnglet_amicaux
+FAIL: Contrôle présent : AmicalProposition_1_1
+FAIL: Contrôle présent : AmicalProposition_1_0
+FAIL: Contrôle présent : AmicalProposition_2_1
+FAIL: Toulouse : un choix ailleurs garde les trois dates
+FAIL: Contrôle présent : AmicalNom_1_0
+FAIL: Toulouse : son nom ouvre sa fiche (Préparation)
+FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+FAIL: La reprise ouverte
+FAIL: Contrôle présent : RepriseOnglet_amicaux
+FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+FAIL: Premier amical joué (2026-08-01)
+FAIL: La reprise ouverte
+FAIL: Contrôle présent : RepriseOnglet_amicaux
+FAIL: joué 2560 : 3 colonnes
+FAIL: joué 2560 : « Gabi choisit tout » à l'écran
+FAIL: joué 2560 : programme sans chevaucher les onglets
+FAIL: joué 2560 : issue affichée
+FAIL: joué 2560 : blessés
+FAIL: joué 2560 : jeunes
+FAIL: La reprise ouverte
+FAIL: Contrôle présent : RepriseOnglet_amicaux
+FAIL: joué 1280 : 3 colonnes
+FAIL: joué 1280 : « Gabi choisit tout » à l'écran
+FAIL: joué 1280 : programme sans chevaucher les onglets
+FAIL: joué 1280 : issue affichée
+FAIL: joué 1280 : blessés
+FAIL: joué 1280 : jeunes
+TAP version 13
+# Subtest: Choisir ses adversaires amicaux dans La reprise (carrière Monde)
+not ok 1 - Choisir ses adversaires amicaux dans La reprise (carrière Monde)
+  ---
+  duration_ms: 135396.637978
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-amicaux-choix.cjs:10:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    t : AmicalProposition_1_0
+    FAIL: Contrôle présent : AmicalProposition_2_1
+    FAIL: Toulouse : un choix ailleurs garde les trois dates
+    FAIL: Contrôle présent : AmicalNom_1_0
+    FAIL: Toulouse : son nom ouvre sa fiche (Préparation)
+    FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+    FAIL: La reprise ouverte
+    FAIL: Contrôle présent : RepriseOnglet_amicaux
+    FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+    FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+    FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+    FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+    FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+    FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+    FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+    FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+    FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+    FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+    FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+    FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+    FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+    FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+    FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+    FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+    FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+    FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+    FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+    FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+    FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+    FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+    FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+    FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+    FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+    FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+    FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+    FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+    FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+    FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+    FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+    FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+    FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+    FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+    FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+    FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+    FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+    FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+    FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+    FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+    FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+    FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+    FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+    FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+    FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+    FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+    FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+    FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+    FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+    FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+    FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+    FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+    FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+    FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+    FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+    FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+    FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+    FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+    FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+    FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+    FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+    FAIL: Premier amical joué (2026-08-01)
+    FAIL: La reprise ouverte
+    FAIL: Contrôle présent : RepriseOnglet_amicaux
+    FAIL: joué 2560 : 3 colonnes
+    FAIL: joué 2560 : « Gabi choisit tout » à l'écran
+    FAIL: joué 2560 : programme sans chevaucher les onglets
+    FAIL: joué 2560 : issue affichée
+    FAIL: joué 2560 : blessés
+    FAIL: joué 2560 : jeunes
+    FAIL: La reprise ouverte
+    FAIL: Contrôle présent : RepriseOnglet_amicaux
+    FAIL: joué 1280 : 3 colonnes
+    FAIL: joué 1280 : « Gabi choisit tout » à l'écran
+    FAIL: joué 1280 : programme sans chevaucher les onglets
+    FAIL: joué 1280 : issue affichée
+    FAIL: joué 1280 : blessés
+    FAIL: joué 1280 : jeunes
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-amicaux-choix.cjs:25:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 135401.384398
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-amicaux-choix.cjs user_s=148.06 system_s=8.24 wall_s=135.42 cpu_pct=115% max_rss_kb=1796032
+::error file=tests/godot-amicaux-choix.cjs::Godot : ECHEC (1), durée 136 s, limite 900s
+::endgroup::
+::group::tests/godot-amicaux-calendrier.cjs
+AMICAUX À L'ÉCRAN : 11 contrôles ; 3 échec(s)
+FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+FAIL: avant : trois amicaux publiés (0)
+TAP version 13
+# Subtest: Amicaux au calendrier, au Bureau et dans Traitement (carrière Monde)
+not ok 1 - Amicaux au calendrier, au Bureau et dans Traitement (carrière Monde)
+  ---
+  duration_ms: 22894.266021
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-amicaux-calendrier.cjs:10:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    SDK_CALENDAR_COMMAND reprise_decide { "decision": "amicaux", "option": "staff" }
+    SDK_CALENDAR_COMMAND reprise_decide { "decision": "amicaux", "option": "staff" }
+    AMICAUX À L'ÉCRAN : 11 contrôles ; 3 échec(s)
+    FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+    FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+    FAIL: avant : trois amicaux publiés (0)
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-amicaux-calendrier.cjs:25:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 22899.790117
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-amicaux-calendrier.cjs user_s=26.56 system_s=1.46 wall_s=22.92 cpu_pct=122% max_rss_kb=1298736
+::error file=tests/godot-amicaux-calendrier.cjs::Godot : ECHEC (1), durée 23 s, limite 900s
+::endgroup::
+::group::tests/godot-amicaux-direct.cjs
+AMICAL EN DIRECT : 12 contrôles ; 3 échec(s)
+FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+FAIL: Worker réel · reprise_decide · HEURE_AMICAL is not defined
+FAIL: Trois amicaux
+TAP version 13
+# Subtest: Jouer un amical : avant-match, Moi ou Gabi, direct, après-match, Bureau (carrière Monde)
+not ok 1 - Jouer un amical : avant-match, Moi ou Gabi, direct, après-match, Bureau (carrière Monde)
+  ---
+  duration_ms: 22711.94411
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-amicaux-direct.cjs:11:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    SDK_CALENDAR_COMMAND reprise_decide { "decision": "amicaux", "option": "staff" }
+    AMICAL EN DIRECT : 12 contrôles ; 3 échec(s)
+    FAIL: Réponse réelle du calendrier : reprise_decide · HEURE_AMICAL is not defined
+    FAIL: Worker réel · reprise_decide · HEURE_AMICAL is not defined
+    FAIL: Trois amicaux
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-amicaux-direct.cjs:27:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 22717.420786
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-amicaux-direct.cjs user_s=26.15 system_s=1.35 wall_s=22.74 cpu_pct=120% max_rss_kb=1273500
+::error file=tests/godot-amicaux-direct.cjs::Godot : ECHEC (1), durée 22 s, limite 1200s
+::endgroup::
+::group::tests/godot-reprise.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+APERÇU DU CLUB : ready
+REPRISE UI : 323 contrôles ; 2 échecs
+FAIL: Réponse du vrai moteur : HEURE_AMICAL is not defined
+FAIL: Programme retenu par le moteur
+
+Preuves reprise : /tmp/tmp.diyHG6CEGw/suite.vq4r5I/oval-reprise-ui-bQKrDE
+TAP version 13
+# Subtest: Reprise : départ choisi à la création et décision de reprise dans la Préparation
+not ok 1 - Reprise : départ choisi à la création et décision de reprise dans la Préparation
+  ---
+  duration_ms: 49518.189175
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-reprise.cjs:5:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    APERÇU DU CLUB : ready
+    REPRISE UI : 323 contrôles ; 2 échecs
+    FAIL: Réponse du vrai moteur : HEURE_AMICAL is not defined
+    FAIL: Programme retenu par le moteur
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-reprise.cjs:12:9)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 49523.786573
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-reprise.cjs user_s=36.83 system_s=1.96 wall_s=49.54 cpu_pct=78% max_rss_kb=1644208
+::error file=tests/godot-reprise.cjs::Godot : ECHEC (1), durée 50 s, limite 900s
+::endgroup::
+::group::tests/godot-gabi-guidage.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+GABI_GUIDAGE 1712 controles, 48 echecs
+FAIL: Amicaux arrêtés : Gabi réagit (FAIT)
+FAIL: Le guide avance : pas 3 MAINTENANT, le stage (amicaux)
+FAIL: Cible « RepriseOnglet_stage » (RepriseDecisionOptions_amicaux) (pas 3)
+FAIL: Le spot entoure « RepriseOnglet_stage » (pas 3)
+FAIL: Cible « RepriseDecisionOptions_stage » (RepriseDecisionOptions_amicaux) (La reprise, stage, 1280×720)
+FAIL: Guide visible (La reprise, stage, 1280×720)
+FAIL: Gabi entier dans la fenêtre (La reprise, stage, 1280×720)
+FAIL: Queue à hauteur de la bouche, à côté du visage (La reprise, stage, 1280×720)
+FAIL: La bulle ne couvre pas « ImmersiveSidebarAction1 » (La reprise, stage, 1280×720)
+FAIL: La bulle ne couvre pas « ImmersiveSidebarAction2 » (La reprise, stage, 1280×720)
+FAIL: La bulle ne couvre pas « ImmersiveSaveLine » (La reprise, stage, 1280×720)
+FAIL: La bulle ne couvre pas « AmicalProposition_0_3 » (La reprise, stage, 1280×720)
+FAIL: Cible « RepriseDecisionOptions_stage » (RepriseDecisionOptions_amicaux) (La reprise, stage, 1920×1080)
+FAIL: Guide visible (La reprise, stage, 1920×1080)
+FAIL: Cible « RepriseDecisionOptions_stage » (RepriseDecisionOptions_amicaux) (La reprise, stage, 2560×1440)
+FAIL: Guide visible (La reprise, stage, 2560×1440)
+FAIL: La bulle ne couvre pas « Nav_Compétitions » (La reprise, stage, 2560×1440)
+FAIL: Gabi ne couvre pas « Nav_Formation » (La reprise, stage, 2560×1440)
+FAIL: Gabi ne couvre pas « Nav_Sélections » (La reprise, stage, 2560×1440)
+FAIL: Gabi du guide affiché en grand (pas 3)
+FAIL: Au Bureau, spot sur le bouton du pas (RepriseDecisionOptions_amicaux)
+FAIL: Échap : Gabi rangé
+FAIL: Échap suivant : le menu de la carrière
+FAIL: Rencontre ouverte en sous-page
+FAIL: Échap sur la rencontre : le spot reste
+FAIL: Champ focalisé, spot allumé
+FAIL: Échap dans le champ : le spot reste
+FAIL: Échap suivant : spot levé, sans menu
+FAIL: Échap encore : le menu de la carrière
+FAIL: Guide remis au même pas (amicaux)
+FAIL: Carrière rechargée : guide au même pas (amicaux)
+FAIL: Cible « RepriseDecisionOptions_stage » (RepriseDecisionOptions_amicaux) (La reprise, stage, 1280×720)
+FAIL: Cible « RepriseDecisionOptions_stage » (RepriseDecisionOptions_amicaux) (La reprise, stage, 1920×1080)
+FAIL: Cible « RepriseDecisionOptions_stage » (RepriseDecisionOptions_amicaux) (La reprise, stage, 2560×1440)
+FAIL: Une option ouverte pour « stage »
+FAIL: Le guide avance : pas 4, le XV (amicaux)
+FAIL: Pas 4 hors Composition : spot sur Tactique (RepriseDecisionOptions_amicaux)
+FAIL: Cible « LineupAutomatic » (Nav_Bureau) (Composition 1280×720)
+FAIL: Le spot entoure « LineupAutomatic » (Composition 1280×720)
+FAIL: Cible « LineupAutomatic » (Nav_Bureau) (Composition 1920×1080)
+FAIL: Le spot entoure « LineupAutomatic » (Composition 1920×1080)
+FAIL: Cible « LineupAutomatic » (Nav_Bureau) (Composition 2560×1440)
+FAIL: Le spot entoure « LineupAutomatic » (Composition 2560×1440)
+FAIL: Le guide avance : pas 5, le recrutement (amicaux)
+FAIL: Pas 5 : spot sur Recrutement (Nav_Bureau)
+FAIL: Les 5 pas faits : guide terminé (profil)
+FAIL: Gabi du guide absent (5 pas faits)
+FAIL: Gabi du guide absent (carrière rechargée, terminé)
+
+node:assert:883
+    throw err;
+    ^
+
+AssertionError [ERR_ASSERTION]: The input did not match the regular expression /GABI_GUIDAGE \d+ controles, 0 echec/. Input:
+
+'Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org\n' +
+  '\n' +
+  'GABI_GUIDAGE 1712 controles, 48 echecs\n' +
+  'FAIL: Amicaux arrêtés : Gabi réagit (FAIT)\n' +
+  'FAIL: Le guide avance : pas 3 MAINTENANT, le stage (amicaux)\n' +
+  'FAIL: Cible « RepriseOnglet_stage » (RepriseDecisionOptions_amicaux) (pas 3)\n' +
+  'FAIL: Le spot entoure « RepriseOnglet_stage » (pas 3)\n' +
+  'FAIL: Cible « RepriseDecisionOptions_stage » (RepriseDecisionOptions_amicaux) (La reprise, stage, 1280×720)\n' +
+  'FAIL: Guide visible (La reprise, stage, 1280×720)\n' +
+  'FAIL: Gabi entier dans la fenêtre (La reprise, stage, 1280×720)\n' +
+  'FAIL: Queue à hauteur de la bouche, à côté du visage (La reprise, stage, 1280×720)\n' +
+  'FAIL: La bulle ne couvre pas « ImmersiveSidebarAction1 » (La reprise, stage, 1280×720)\n' +
+  'FAIL: La bulle ne couvre pas « ImmersiveSidebarAction2 » (La reprise, stage, 1280×720)\n' +
+  'FAIL: La bulle ne couvre pas « ImmersiveSaveLine » (La reprise, stage, 1280×720)\n' +
+  'FAIL: La bulle ne couvre pas « AmicalProposition_0_3 » (La reprise, stage, 1280×720)\n' +
+  'FAIL: Cible « RepriseDecisionOptions_stage » (RepriseDecisionOptions_amicaux) (La reprise, stage, 1920×1080)\n' +
+  'FAIL: Guide visible (La reprise, stage, 1920×1080)\n' +
+  'FAIL: Cible « RepriseDecisionOptions_stage » (RepriseDecisionOptions_amicaux) (La reprise, stage, 2560×1440)\n' +
+  'FAIL: Guide visible (La reprise, stage, 2560×1440)\n' +
+  'FAIL: La bulle ne couvre pas « Nav_Compétitions » (La reprise, stage, 2560×1440)\n' +
+  'FAIL: Gabi ne couvre pas « Nav_Formation » (La reprise, stage, 2560×1440)\n' +
+  'FAIL: Gabi ne couvre pas « Nav_Sélections » (La reprise, stage, 2560×1440)\n' +
+  'FAIL: Gabi du guide affiché en grand (pas 3)\n' +
+  'FAIL: Au Bureau, spot sur le bouton du pas (RepriseDecisionOptions_amicaux)\n' +
+  'FAIL: Échap : Gabi rangé\n' +
+  'FAIL: Échap suivant : le menu de la carrière\n' +
+  'FAIL: Rencontre ouverte en sous-page\n' +
+  'FAIL: Échap sur la rencontre : le spot reste\n' +
+  'FAIL: Champ focalisé, spot allumé\n' +
+  'FAIL: Échap dans le champ : le spot reste\n' +
+  'FAIL: Échap suivant : spot levé, sans menu\n' +
+  'FAIL: Échap encore : le menu de la carrière\n' +
+  'FAIL: Guide remis au même pas (amicaux)\n' +
+  'FAIL: Carrière rechargée : guide au même pas (amicaux)\n' +
+  'FAIL: Cible « RepriseDecisionOptions_stage » (RepriseDecisionOptions_amicaux) (La reprise, stage, 1280×720)\n' +
+  'FAIL: Cible « RepriseDecisionOptions_stage » (RepriseDecisionOptions_amicaux) (La reprise, stage, 1920×1080)\n' +
+  'FAIL: Cible « RepriseDecisionOptions_stage » (RepriseDecisionOptions_amicaux) (La reprise, stage, 2560×1440)\n' +
+  'FAIL: Une option ouverte pour « stage »\n' +
+  'FAIL: Le guide avance : pas 4, le XV (amicaux)\n' +
+  'FAIL: Pas 4 hors Composition : spot sur Tactique (RepriseDecisionOptions_amicaux)\n' +
+  'FAIL: Cible « LineupAutomatic » (Nav_Bureau) (Composition 1280×720)\n' +
+  'FAIL: Le spot entoure « LineupAutomatic » (Composition 1280×720)\n' +
+  'FAIL: Cible « LineupAutomatic » (Nav_Bureau) (Composition 1920×1080)\n' +
+  'FAIL: Le spot entoure « LineupAutomatic » (Composition 1920×1080)\n' +
+  'FAIL: Cible « LineupAutomatic » (Nav_Bureau) (Composition 2560×1440)\n' +
+  'FAIL: Le spot entoure « LineupAutomatic » (Composition 2560×1440)\n' +
+  'FAIL: Le guide avance : pas 5, le recrutement (amicaux)\n' +
+  'FAIL: Pas 5 : spot sur Recrutement (Nav_Bureau)\n' +
+  'FAIL: Les 5 pas faits : guide terminé (profil)\n' +
+  'FAIL: Gabi du guide absent (5 pas faits)\n' +
+  'FAIL: Gabi du guide absent (carrière rechargée, terminé)\n'
+
+    at Object.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-guidage.cjs:21:10)
+    at Module._compile (node:internal/modules/cjs/loader:1781:14)
+    at Object..js (node:internal/modules/cjs/loader:1913:10)
+    at Module.load (node:internal/modules/cjs/loader:1505:32)
+    at Function._load (node:internal/modules/cjs/loader:1309:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:36:49 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 'Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org\n' +
+    '\n' +
+    'GABI_GUIDAGE 1712 controles, 48 echecs\n' +
+    'FAIL: Amicaux arrêtés : Gabi réagit (FAIT)\n' +
+    'FAIL: Le guide avance : pas 3 MAINTENANT, le stage (amicaux)\n' +
+    'FAIL: Cible « RepriseOnglet_stage » (RepriseDecisionOptions_amicaux) (pas 3)\n' +
+    'FAIL: Le spot entoure « RepriseOnglet_stage » (pas 3)\n' +
+    'FAIL: Cible « RepriseDecisionOptions_stage » (RepriseDecisionOptions_amicaux) (La reprise, stage, 1280×720)\n' +
+    'FAIL: Guide visible (La reprise, stage, 1280×720)\n' +
+    'FAIL: Gabi entier dans la fenêtre (La reprise, stage, 1280×720)\n' +
+    'FAIL: Queue à hauteur de la bouche, à côté du visage (La reprise, stage, 1280×720)\n' +
+    'FAIL: La bulle ne couvre pas « ImmersiveSidebarAction1 » (La reprise, stage, 1280×720)\n' +
+    'FAIL: La bulle ne couvre pas « ImmersiveSidebarAction2 » (La reprise, stage, 1280×720)\n' +
+    'FAIL: La bulle ne couvre pas « ImmersiveSaveLine » (La reprise, stage, 1280×720)\n' +
+    'FAIL: La bulle ne couvre pas « AmicalProposition_0_3 » (La reprise, stage, 1280×720)\n' +
+    'FAIL: Cible « RepriseDecisionOptions_stage » (RepriseDecisionOptions_amicaux) (La reprise, stage, 1920×1080)\n' +
+    'FAIL: Guide visible (La reprise, stage, 1920×1080)\n' +
+    'FAIL: Cible « RepriseDecisionOptions_stage » (RepriseDecisionOptions_amicaux) (La reprise, stage, 2560×1440)\n' +
+    'FAIL: Guide visible (La reprise, stage, 2560×1440)\n' +
+    'FAIL: La bulle ne couvre pas « Nav_Compétitions » (La reprise, stage, 2560×1440)\n' +
+    'FAIL: Gabi ne couvre pas « Nav_Formation » (La reprise, stage, 2560×1440)\n' +
+    'FAIL: Gabi ne couvre pas « Nav_Sélections » (La reprise, stage, 2560×1440)\n' +
+    'FAIL: Gabi du guide affiché en grand (pas 3)\n' +
+    'FAIL: Au Bureau, spot sur le bouton du pas (RepriseDecisionOptions_amicaux)\n' +
+    'FAIL: Échap : Gabi rangé\n' +
+    'FAIL: Échap suivant : le menu de la carrière\n' +
+    'FAIL: Rencontre ouverte en sous-page\n' +
+    'FAIL: Échap sur la rencontre : le spot reste\n' +
+    'FAIL: Champ focalisé, spot allumé\n' +
+    'FAIL: Échap dans le champ : le spot reste\n' +
+    'FAIL: Échap suivant : spot levé, sans menu\n' +
+    'FAIL: Échap encore : le menu de la carrière\n' +
+    'FAIL: Guide remis au même pas (amicaux)\n' +
+    'FAIL: Carrière rechargée : guide au même pas (amicaux)\n' +
+    'FAIL: Cible « RepriseDecisionOptions_stage » (RepriseDecisionOptions_amicaux) (La reprise, stage, 1280×720)\n' +
+    'FAIL: Cible « RepriseDecisionOptions_stage » (RepriseDecisionOptions_amicaux) (La reprise, stage, 1920×1080)\n' +
+    'FAIL: Cible « RepriseDecisionOptions_stage » (RepriseDecisionOptions_amicaux) (La reprise, stage, 2560×1440)\n' +
+    'FAIL: Une option ouverte pour « stage »\n' +
+    'FAIL: Le guide avance : pas 4, le XV (amicaux)\n' +
+    'FAIL: Pas 4 hors Composition : spot sur Tactique (RepriseDecisionOptions_amicaux)\n' +
+    'FAIL: Cible « LineupAutomatic » (Nav_Bureau) (Composition 1280×720)\n' +
+    'FAIL: Le spot entoure « LineupAutomatic » (Composition 1280×720)\n' +
+    'FAIL: Cible « LineupAutomatic » (Nav_Bureau) (Composition 1920×1080)\n' +
+    'FAIL: Le spot entoure « LineupAutomatic » (Composition 1920×1080)\n' +
+    'FAIL: Cible « LineupAutomatic » (Nav_Bureau) (Composition 2560×1440)\n' +
+    'FAIL: Le spot entoure « LineupAutomatic » (Composition 2560×1440)\n' +
+    'FAIL: Le guide avance : pas 5, le recrutement (amicaux)\n' +
+    'FAIL: Pas 5 : spot sur Recrutement (Nav_Bureau)\n' +
+    'FAIL: Les 5 pas faits : guide terminé (profil)\n' +
+    'FAIL: Gabi du guide absent (5 pas faits)\n' +
+    'FAIL: Gabi du guide absent (carrière rechargée, terminé)\n',
+  expected: /GABI_GUIDAGE \d+ controles, 0 echec/,
+  operator: 'match',
+  diff: 'simple'
+}
+
+Node.js v22.23.5
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-gabi-guidage.cjs user_s=159.21 system_s=6.26 wall_s=83.25 cpu_pct=198% max_rss_kb=1967128
+::error file=tests/godot-gabi-guidage.cjs::Godot : ECHEC (1), durée 83 s, limite 900s
+::endgroup::
+::group::tests/godot-dilemme-fenetre.cjs
+Fenêtre de dilemme Godot · 792 contrôles réussis
+TAP version 13
+# Subtest: Fenêtre de dilemme (variante A) : trois états, trois tailles, sans défilement ni texte coupé ; un clic décide
+ok 1 - Fenêtre de dilemme (variante A) : trois états, trois tailles, sans défilement ni texte coupé ; un clic décide
+  ---
+  duration_ms: 89835.086793
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 89840.929715
+CD_CPU_PROFILE suite=tests/godot-dilemme-fenetre.cjs user_s=99.23 system_s=9.08 wall_s=89.94 cpu_pct=120% max_rss_kb=2756996
+PASS tests/godot-dilemme-fenetre.cjs (90 s)
+::endgroup::
+::group::tests/godot-doublon-ecran.cjs
+DOUBLON ECRAN 51 controles, 0 echec(s)
+TAP version 13
+# Subtest: Semaine de doublon (carrière Monde)
+ok 1 - Semaine de doublon (carrière Monde)
+  ---
+  duration_ms: 374087.165913
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 374096.164654
+CD_CPU_PROFILE suite=tests/godot-doublon-ecran.cjs user_s=423.17 system_s=16.38 wall_s=374.52 cpu_pct=117% max_rss_kb=2684240
+PASS tests/godot-doublon-ecran.cjs (375 s)
+::endgroup::
+::group::tests/godot-barre-temps.cjs
+Barre du temps Godot · 53 contrôles réussis
+TAP version 13
+# Subtest: Barre du haut : date, heure, CONTINUER / TRAITEMENT / MESSAGES, bouton rouge prioritaire, mode calme
+ok 1 - Barre du haut : date, heure, CONTINUER / TRAITEMENT / MESSAGES, bouton rouge prioritaire, mode calme
+  ---
+  duration_ms: 25048.650438
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 25054.010109
+CD_CPU_PROFILE suite=tests/godot-barre-temps.cjs user_s=29.36 system_s=1.60 wall_s=25.08 cpu_pct=123% max_rss_kb=1517788
+PASS tests/godot-barre-temps.cjs (25 s)
+::endgroup::
+::group::tests/godot-survols-club-courbe-rebours.cjs

@@ -1,0 +1,8 @@
+tests/defis-conseil.cjs
+tests/club-mail-delegation.cjs
+tests/manager-mobility.cjs
+tests/manager-mobility-world-clubs.cjs
+tests/import-rapide.cjs
+tests/saves.cjs
+tests/sauvegarde-journal-monde.cjs
+tests/selection-retour-club.cjs

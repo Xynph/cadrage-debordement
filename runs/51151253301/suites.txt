@@ -1,0 +1,14 @@
+tests/role-promis.cjs
+tests/discussion-joueur.cjs
+tests/conversations.cjs
+tests/native-relationships.cjs
+tests/native-relationships-effects.cjs
+tests/conseil-discussion-moteur.cjs
+tests/conversations-fil.cjs
+tests/club-mail.cjs
+tests/club-mail-delegation.cjs
+tests/feuille-espoirs.cjs
+tests/journal-marques.cjs
+tests/courrier-signature-rejeu-ancien.cjs
+tests/precontrat-rejeu-ancienne-cloture.cjs
+tests/godot-boutons-moteur.cjs

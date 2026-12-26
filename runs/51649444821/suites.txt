@@ -1,0 +1,13 @@
+tests/godot-budget-transferts.cjs
+tests/godot-coherence-chiffres.cjs
+tests/godot-libelles-financiers.cjs
+tests/godot-finances-ecran.cjs
+tests/godot-contract-negotiation.cjs
+tests/godot-temps-jeu.cjs
+tests/godot-phrases-lot10.cjs
+tests/godot-phrases-lot9.cjs
+tests/godot-vente-joueurs.cjs
+tests/godot-fiche-club.cjs
+tests/godot-strategie-finances.cjs
+tests/godot-plancher-tous-ecrans-1080.cjs
+tests/godot-plancher-tous-ecrans-1440.cjs

@@ -1,0 +1,7 @@
+tests/godot-finances-ecran.cjs
+tests/godot-recrutement-base.cjs
+tests/godot-recrutement-plan.cjs
+tests/godot-recrutement-xv.cjs
+tests/godot-recrutement-recherches.cjs
+tests/godot-libelles-financiers.cjs
+tests/godot-plancher-tous-ecrans-1440.cjs

@@ -1,0 +1,7 @@
+== suites (1) (code 1)
+SCRIPT ERROR: Invalid access to property or key 'market' on a base object of type 'Dictionary'.
+AssertionError [ERR_ASSERTION]: The input was expected to not match the regular expression /SCRIPT ERROR|Parse Error|ERROR:/. Input:
+  "SCRIPT ERROR: Invalid access to property or key 'market' on a base object of type 'Dictionary'.\n" +
+    "SCRIPT ERROR: Invalid access to property or key 'market' on a base object of type 'Dictionary'.\n" +
+  expected: /SCRIPT ERROR|Parse Error|ERROR:/,
+::error file=tests/godot-libelles-financiers.cjs::Godot : ECHEC (1), durée 208 s, limite 900s

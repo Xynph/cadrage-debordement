@@ -1,0 +1,238 @@
+::group::tests/selection-direct-seul-ete.cjs
+TAP version 13
+# Subtest: tournée d’été dirigée en direct, saison des clubs close
+ok 1 - tournée d’été dirigée en direct, saison des clubs close
+  ---
+  duration_ms: 40252.82089
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 40260.41028
+CD_CPU_PROFILE suite=tests/selection-direct-seul-ete.cjs user_s=47.74 system_s=1.75 wall_s=40.95 cpu_pct=120% max_rss_kb=1755512
+PASS tests/selection-direct-seul-ete.cjs (41 s)
+::endgroup::
+::group::tests/selection-direct-seul.cjs
+TAP version 13
+# Subtest: sélectionneur sans club : feuille, coup d’envoi, direct, clôture, jour suivant, puis rejeu du journal
+ok 1 - sélectionneur sans club : feuille, coup d’envoi, direct, clôture, jour suivant, puis rejeu du journal
+  ---
+  duration_ms: 38138.157344
+  type: 'test'
+  ...
+# Subtest: carrière d’avant : aucun direct, le match reste simulé
+ok 2 - carrière d’avant : aucun direct, le match reste simulé
+  ---
+  duration_ms: 20092.537011
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 58244.057779
+CD_CPU_PROFILE suite=tests/selection-direct-seul.cjs user_s=69.92 system_s=3.51 wall_s=58.67 cpu_pct=125% max_rss_kb=2593576
+PASS tests/selection-direct-seul.cjs (59 s)
+::endgroup::
+::group::tests/selection-direct.cjs
+TAP version 13
+# Subtest: Score imposé : résultat canonique, profil relu (victoire, nul hors couperet)
+ok 1 - Score imposé : résultat canonique, profil relu (victoire, nul hors couperet)
+  ---
+  duration_ms: 54.903675
+  type: 'test'
+  ...
+# Subtest: Sélection en direct : rencontre du jour, coup d’envoi, direct, clôture, jour suivant
+ok 2 - Sélection en direct : rencontre du jour, coup d’envoi, direct, clôture, jour suivant
+  ---
+  duration_ms: 138252.100239
+  type: 'test'
+  ...
+# Subtest: Sélection en direct : « confier la fin », sans double compte des effets
+ok 3 - Sélection en direct : « confier la fin », sans double compte des effets
+  ---
+  duration_ms: 20337.171339
+  type: 'test'
+  ...
+# Subtest: Sélection en direct : fermer le jeu pendant le direct reprend avant le coup d’envoi
+ok 4 - Sélection en direct : fermer le jeu pendant le direct reprend avant le coup d’envoi
+  ---
+  duration_ms: 22536.695059
+  type: 'test'
+  ...
+# Subtest: Sélection en direct : profil relu après la clôture (simple)
+ok 5 - Sélection en direct : profil relu après la clôture (simple)
+  ---
+  duration_ms: 30198.5475
+  type: 'test'
+  ...
+# Subtest: Sélection en direct : profil relu après la clôture (journal, nul en couperet)
+ok 6 - Sélection en direct : profil relu après la clôture (journal, nul en couperet)
+  ---
+  duration_ms: 28980.577729
+  type: 'test'
+  ...
+# Subtest: Sélection en direct un jour de championnat du club : direct, clôture propre, Continuer
+ok 7 - Sélection en direct un jour de championnat du club : direct, clôture propre, Continuer
+  ---
+  duration_ms: 75150.632652
+  type: 'test'
+  ...
+# Subtest: Le staff s’en charge (double poste) : coup d’envoi délégué, match joué, compte rendu complet
+ok 8 - Le staff s’en charge (double poste) : coup d’envoi délégué, match joué, compte rendu complet
+  ---
+  duration_ms: 17114.960656
+  type: 'test'
+  ...
+# Subtest: Le staff s’en charge : national_play_match inchangé
+ok 9 - Le staff s’en charge : national_play_match inchangé
+  ---
+  duration_ms: 13515.617347
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 346180.443384
+CD_CPU_PROFILE suite=tests/selection-direct.cjs user_s=402.93 system_s=21.89 wall_s=346.64 cpu_pct=122% max_rss_kb=4277272
+PASS tests/selection-direct.cjs (346 s)
+::endgroup::
+::group::tests/selectionneur-seul-sans-dilemme.cjs
+TAP version 13
+# Subtest: sélectionneur sans club : le temps passe sans dilemme ni imprévu de club
+ok 1 - sélectionneur sans club : le temps passe sans dilemme ni imprévu de club
+  ---
+  duration_ms: 120162.36318
+  type: 'test'
+  ...
+# Subtest: carrière d’avant : le dilemme s’ouvre toujours, à l’identique
+ok 2 - carrière d’avant : le dilemme s’ouvre toujours, à l’identique
+  ---
+  duration_ms: 98468.99981
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 218640.060806
+CD_CPU_PROFILE suite=tests/selectionneur-seul-sans-dilemme.cjs user_s=230.96 system_s=8.39 wall_s=219.02 cpu_pct=109% max_rss_kb=2893076
+PASS tests/selectionneur-seul-sans-dilemme.cjs (219 s)
+::endgroup::
+::group::tests/godot-selection-direct.cjs
+Parcours : moi · JPN · 2026-09-12
+SELECTION EN DIRECT (moi) : 610 contrôles ; 0 échec(s)
+Parcours : staff · JPN · 2026-09-12
+SELECTION EN DIRECT (staff) : 378 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Match de la sélection joué avec les écrans du club : feuille, avant-match, direct, après-match, Réception ; le staff s’en charge
+ok 1 - Match de la sélection joué avec les écrans du club : feuille, avant-match, direct, après-match, Réception ; le staff s’en charge
+  ---
+  duration_ms: 208538.833075
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 208551.851608
+CD_CPU_PROFILE suite=tests/godot-selection-direct.cjs user_s=225.35 system_s=13.44 wall_s=208.97 cpu_pct=114% max_rss_kb=2742708
+PASS tests/godot-selection-direct.cjs (209 s)
+::endgroup::
+::group::tests/godot-selection-direct-seul.cjs
+SELECTION EN DIRECT (seul) : 560 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Sélectionneur sans club : son match en direct, de la feuille au compte rendu
+ok 1 - Sélectionneur sans club : son match en direct, de la feuille au compte rendu
+  ---
+  duration_ms: 51744.119824
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 51749.142163
+CD_CPU_PROFILE suite=tests/godot-selection-direct-seul.cjs user_s=56.54 system_s=3.11 wall_s=52.15 cpu_pct=114% max_rss_kb=1629616
+PASS tests/godot-selection-direct-seul.cjs (52 s)
+::endgroup::
+::group::tests/godot-menu-selection.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MENU SELECTION 143 controles, 0 echec
+
+TAP version 13
+# Subtest: Sélectionneur sans club : chaque entrée du menu de gauche ouvre son écran, dans le vrai jeu Godot
+ok 1 - Sélectionneur sans club : chaque entrée du menu de gauche ouvre son écran, dans le vrai jeu Godot
+  ---
+  duration_ms: 39012.436805
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 39017.801004
+CD_CPU_PROFILE suite=tests/godot-menu-selection.cjs user_s=35.68 system_s=1.36 wall_s=39.04 cpu_pct=94% max_rss_kb=1228024
+PASS tests/godot-menu-selection.cjs (40 s)
+::endgroup::
+::group::tests/godot-feuille-selection.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Continuer : 2026-07-18 · international
+Parcours : nation USA, match du 2026-07-18
+Lettre du maillot du convoqué world:prem:190858 : avant survol A+, après la fiche de son club A+
+Lettres du convoqué world:prem:190858 (place 1) : maillot A+, mini-fiche A+ ; rating sélection 78.0, niveauCalcule de son club 74.0
+Fiche complète du convoqué : Niveau A+
+FEUILLE SELECTION 153 controles, 0 echec
+
+TAP version 13
+# Subtest: Feuille de sélection incomplète : « Continuer » mène à la feuille, « Jouer » attend 23 joueurs, dans le vrai jeu Godot
+ok 1 - Feuille de sélection incomplète : « Continuer » mène à la feuille, « Jouer » attend 23 joueurs, dans le vrai jeu Godot
+  ---
+  duration_ms: 74251.108183
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 74256.527117
+CD_CPU_PROFILE suite=tests/godot-feuille-selection.cjs user_s=81.52 system_s=3.66 wall_s=74.28 cpu_pct=114% max_rss_kb=1701432
+PASS tests/godot-feuille-selection.cjs (74 s)
+::endgroup::

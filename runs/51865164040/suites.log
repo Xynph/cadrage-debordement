@@ -1,0 +1,187 @@
+CD_PREPARATION groupe=direct wall_s=136
+Carrières partagées du lot : 136 s
+::group::tests/godot-plancher-tous-ecrans-720.cjs
+PLANCHER-TOUS-MESURES 720 {"calendrier-mois":{"nombre points de suspension | Pastille_match/Label[1]":2,"points de suspension | Pastille_match/Label[1]":31},"club-history":{"se touchent | ClubHistoryStep_#-#_#/Label[3] | StepRank":1},"compo-finisseurs":{"nombre points de suspension | FinisseursLigne#_#/Label[1]":8,"nombre points de suspension | FinisseursTerrain#/Panel/Label[2]":2,"points de suspension | FinisseursLigne#_#/Label[1]":16,"points de suspension | FinisseursTerrain#/Panel/Label[2]":10},"fiche-club":{"nombre points de suspension | ClubSheetPalmaresDetail":1,"points de suspension | ClubSheetPalmaresDetail":401},"formation":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-0":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-1":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-2":{"nombre points de suspension | AcademyPathwayPane/Panel/Label[3]":5,"points de suspension | AcademyPathwayPane/Panel/Label[3]":38,"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-3":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-pros":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-tous":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"noms-longs-effectif-condition":{"se touchent | Code | RosterEnVente":5},"noms-longs-effectif-developpement":{"se touchent | Code | RosterEnVente":5},"noms-longs-effectif-ensemble":{"se touchent | Code | RosterEnVente":5},"plus-comparateur":{"champ ou menu coupé | ComparateurJoueur#":135},"plus-comparateur-axe":{"champ ou menu coupé | ComparateurJoueur#":135},"recrutement-base-releve":{"nombre points de suspension | MarketObservationPastille/Label[1]":1,"points de suspension | MarketObservationPastille/Label[1]":38},"reglages":{"champ ou menu coupé | PreferencesAutosave_mois":2,"champ ou menu coupé | PreferencesAutosave_semaine":19}}
+PLANCHER-TOUS : 152 vues à 1280 × 720, 0 textes sous 12 px réels, 0 défauts de mise en page nouveaux
+PLANCHER-TOUS : 613 contrôles ; 0 échec(s)
+ERROR: 9 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+TAP version 13
+# Subtest: Plancher de 12 px réels et mise en page, tous les onglets, 720p
+ok 1 - Plancher de 12 px réels et mise en page, tous les onglets, 720p
+  ---
+  duration_ms: 163640.93736
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 163647.921754
+CD_CPU_PROFILE suite=tests/godot-plancher-tous-ecrans-720.cjs user_s=156.21 system_s=3.74 wall_s=163.68 cpu_pct=97% max_rss_kb=1219640
+PASS tests/godot-plancher-tous-ecrans-720.cjs (164 s)
+::endgroup::
+::group::tests/godot-reprise.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+APERÇU DU CLUB : ready
+REPRISE UI : 358 contrôles ; 0 échecs
+
+Preuves reprise : /tmp/tmp.TwZeH0Kivf/suite.YACmUm/oval-reprise-ui-IR3099
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SDK_CALENDAR_COMMAND reprise_decide { "decision": "amicaux", "option": "staff" }
+SDK_CALENDAR_COMMAND reprise_decide { "decision": "stage", "option": "staff" }
+PROGRAMME DE PRÉ-SAISON : 84 contrôles ; 0 échecs
+
+TAP version 13
+# Subtest: Reprise : départ choisi à la création et décision de reprise dans la Préparation
+ok 1 - Reprise : départ choisi à la création et décision de reprise dans la Préparation
+  ---
+  duration_ms: 63302.24231
+  type: 'test'
+  ...
+# Subtest: Pré-saison : phases, séances dès la reprise, amical dans la semaine, réglage par le manager
+ok 2 - Pré-saison : phases, séances dès la reprise, amical dans la semaine, réglage par le manager
+  ---
+  duration_ms: 66776.076133
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 130086.413389
+CD_CPU_PROFILE suite=tests/godot-reprise.cjs user_s=125.86 system_s=8.75 wall_s=130.12 cpu_pct=103% max_rss_kb=1837080
+PASS tests/godot-reprise.cjs (130 s)
+::endgroup::
+::group::tests/godot-gabi-guidage.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+GABI_GUIDAGE 1335 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-gabi-guidage.cjs user_s=256.66 system_s=11.85 wall_s=132.75 cpu_pct=202% max_rss_kb=1916172
+PASS tests/godot-gabi-guidage.cjs (133 s)
+::endgroup::
+::group::tests/godot-amicaux-choix.cjs
+CHOIX DES AMICAUX : 2101 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Choisir ses adversaires amicaux dans La reprise (carrière Monde)
+ok 1 - Choisir ses adversaires amicaux dans La reprise (carrière Monde)
+  ---
+  duration_ms: 144772.055015
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 144778.957419
+CD_CPU_PROFILE suite=tests/godot-amicaux-choix.cjs user_s=168.31 system_s=11.92 wall_s=144.81 cpu_pct=124% max_rss_kb=1981384
+PASS tests/godot-amicaux-choix.cjs (145 s)
+::endgroup::
+::group::tests/commotion-hia.cjs
+TAP version 13
+# Subtest: En match : HIA avec remplacement temporaire, sortie définitive, fil du match, sauvegarde valide, déterminisme
+ok 1 - En match : HIA avec remplacement temporaire, sortie définitive, fil du match, sauvegarde valide, déterminisme
+  ---
+  duration_ms: 212798.752967
+  type: 'test'
+  ...
+# Subtest: Après le match : diagnostic, 12 jours jour par jour, feuilles du club et de l’IA, antécédents, satisfaction
+ok 2 - Après le match : diagnostic, 12 jours jour par jour, feuilles du club et de l’IA, antécédents, satisfaction
+  ---
+  duration_ms: 132877.841696
+  type: 'test'
+  ...
+# Subtest: Exception à 7 jours : sans antécédent seulement, avis du spécialiste par le courrier ou d’office pour l’IA
+ok 3 - Exception à 7 jours : sans antécédent seulement, avis du spécialiste par le courrier ou d’office pour l’IA
+  ---
+  duration_ms: 12801.35594
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 358551.180706
+CD_CPU_PROFILE suite=tests/commotion-hia.cjs user_s=391.47 system_s=29.83 wall_s=359.18 cpu_pct=117% max_rss_kb=3194908
+PASS tests/commotion-hia.cjs (359 s)
+::endgroup::
+::group::tests/banc-ancienne-carriere-calendrier.cjs
+TAP version 13
+# Subtest: Ancienne carrière continuée sur le lot : ancien banc pour son calendrier, Règle 3 pour les rencontres ajoutées
+ok 1 - Ancienne carrière continuée sur le lot : ancien banc pour son calendrier, Règle 3 pour les rencontres ajoutées
+  ---
+  duration_ms: 70473.612055
+  type: 'test'
+  ...
+# Graine 596969464 ; 1348 rencontres anciennes sans version, 16/16 ajoutées en Règle 3 (challenge:r16).
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 70481.74046
+CD_CPU_PROFILE suite=tests/banc-ancienne-carriere-calendrier.cjs user_s=83.40 system_s=4.16 wall_s=71.50 cpu_pct=122% max_rss_kb=2787408
+PASS tests/banc-ancienne-carriere-calendrier.cjs (71 s)
+::endgroup::
+::group::tests/godot-match-2d-seul.cjs
+MATCH_2D minute 51, score [28.0, 7.0]
+MATCH_2D fin : 74 contrôles, 0 échec(s)
+ERROR: Parameter "synth" is null.
+CD_CPU_PROFILE suite=tests/godot-match-2d-seul.cjs user_s=553.69 system_s=19.43 wall_s=189.05 cpu_pct=303% max_rss_kb=1874268
+PASS tests/godot-match-2d-seul.cjs (189 s)
+::endgroup::
+::group::tests/godot-cris-banc.cjs
+CRIS_BANC minute 22 atteinte en 25 s
+CRIS_BANC taille (1920, 1080) : terrain 358 / 412 px (87 %), pastilles 4.08 px
+CRIS_BANC taille (2560, 1440) : terrain 481 / 551 px (87 %), pastilles 6.13 px
+CRIS_BANC liste : minutes 26 -> 28, 12 images 2D
+CRIS_BANC temps fort 3D : true, minute 30
+CRIS_BANC 178 controles, 0 echec
+ERROR: Parameter "synth" is null.
+CD_CPU_PROFILE suite=tests/godot-cris-banc.cjs user_s=719.65 system_s=21.75 wall_s=246.36 cpu_pct=300% max_rss_kb=1878852
+PASS tests/godot-cris-banc.cjs (247 s)
+::endgroup::
+::group::tests/godot-match-entracte-da.cjs
+TAP version 13
+# Subtest: Entracte (DA) : maquette, liens actifs sans fenêtre, un seul aplat doré, panneau d’arrêt, clavier
+ok 1 - Entracte (DA) : maquette, liens actifs sans fenêtre, un seul aplat doré, panneau d’arrêt, clavier
+  ---
+  duration_ms: 14253.799533
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 14262.125398
+CD_CPU_PROFILE suite=tests/godot-match-entracte-da.cjs user_s=11.23 system_s=0.64 wall_s=14.29 cpu_pct=83% max_rss_kb=604900
+PASS tests/godot-match-entracte-da.cjs (14 s)
+::endgroup::

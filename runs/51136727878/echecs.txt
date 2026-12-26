@@ -1,0 +1,17 @@
+== suites (7) (code 1)
+ECHEC : (1280, 720) : Groupe ne couvre pas NationalSection_sheet
+SCRIPT ERROR: Cannot call method 'get_global_rect' on a null value.
+not ok 1 - Groupe de la sélection : remplacer un convoqué depuis la feuille de match, dans le vrai jeu Godot
+    ECHEC : (1280, 720) : Groupe ne couvre pas NationalSection_sheet
+    SCRIPT ERROR: Cannot call method 'get_global_rect' on a null value.
+  name: 'AssertionError'
+::error file=tests/godot-selections-groupe.cjs::Godot : ECHEC (1), durée 22 s, limite 900s
+== captures groupe du sélectionneur (feuille de match, fenêtre Groupe ; 720p, 1440p, 1080p) (code 1)
+# ECHEC : (1280, 720) : Groupe ne couvre pas NationalSection_sheet
+# ERROR: Parameter "synth" is null.
+# SCRIPT ERROR: Cannot call method 'get_global_rect' on a null value.
+not ok 1 - Groupe de la sélection : remplacer un convoqué depuis la feuille de match, dans le vrai jeu Godot
+    ECHEC : (1280, 720) : Groupe ne couvre pas NationalSection_sheet
+    ERROR: Parameter "synth" is null.
+    SCRIPT ERROR: Cannot call method 'get_global_rect' on a null value.
+  name: 'AssertionError'

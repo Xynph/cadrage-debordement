@@ -1,0 +1,148 @@
+CD_PREPARATION groupe=direct wall_s=147
+CD_PREPARATION groupe=jour-de-match wall_s=203
+CD_PREPARATION groupe=deux-matchs wall_s=309
+Carrières partagées du lot : 456 s
+::group::tests/godot-match-temps-forts.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Temps forts (inactif) : 16 contrôles ; 0 échec(s)
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Plans du premier temps fort : 2
+Temps forts — cadrage : 100 images, hauteur visible de 13.2 à 18.3 m, ballon hors champ 0 (0 sous le voile d'entrée), images larges visibles 0 []
+Temps forts (actif) : 1511 contrôles ; 0 échec(s)
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Hauteur visible minimale pendant les gestes : 7.5 m
+Temps forts et gestes — cadrage : 995 images, hauteur visible de 7.5 à 36.9 m, ballon hors champ 0 (0 sous le voile d'entrée), images larges visibles 0 []
+Pause demandée pendant un temps fort : true (minute 25)
+Temps forts (gestes) : 18 contrôles ; 0 échec(s)
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Temps forts (reprise) : 9 contrôles ; 0 échec(s)
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Liaisons jouées : ["penalite (coupe) 4.4 s"]
+Temps forts (choregraphie) : 24 contrôles ; 0 échec(s)
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Mi-temps à la minute 40 · causerie retenue par un temps fort : true
+Fin du match à la minute 84 · débrief retenu par un temps fort : true · score [46.0, 20.0] · arrêts sur carton repris : 0
+Réactions du stade : 23 · son actif : true · plans montrés : ["lineout", "setpiece-win", "carry", "try", "transformation", "kickoff", "reception", "kick", "hand-fault", "scrum", "penalty", "turnover", "touch", "ingoal", "drop22", "goal", "miss", "setpiece-loss"]
+Liaisons jouées : ["melee (coupe) 4.2 s", "penalite (coupe) 4.5 s", "melee (coupe) 4.2 s", "touche (coupe) 4.7 s"]
+Temps forts (defaut) : 96 contrôles ; 0 échec(s)
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MULTIPLEX_REEL {"clubs":14,"matchs":6,"minute":4.0,"nous":1.0}
+Temps forts (multiplex) : 4397 contrôles ; 0 échec(s)
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ENTRACTE2D 1 montre_max=2 temps_fort_debut=3 faits=0
+ENTRACTE2D 2 montre_max=17 temps_fort_debut=23 faits=12
+TERRAIN2D {"ballons":46,"deplacement":7273.36401933711,"faits":13,"minutes":9}
+Temps forts (terrain2d) : 3946 contrôles ; 0 échec(s)
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ENTRACTE {"horloges":5,"premier_s":5.378}
+Temps forts (entracte) : 28 contrôles ; 0 échec(s)
+
+Preuves temps forts : /tmp/tmp.Xq6H9arDQp/suite.eUzfue/cd-match-temps-forts-SNuL9v · contrôles : repli 16 · actif 1511 (2 temps forts) · gestes 18 · reprise 9 · chorégraphe 24 · défaut 96 · journée en direct 4397 · terrain 2D 3946 · entracte 28
+CD_CPU_PROFILE suite=tests/godot-match-temps-forts.cjs user_s=897.11 system_s=57.70 wall_s=389.20 cpu_pct=245% max_rss_kb=1948348
+PASS tests/godot-match-temps-forts.cjs (389 s)
+::endgroup::
+::group::tests/godot-conseil-adjoint.cjs
+CONSEIL_ADJOINT 3′ : 2D true, bulles 0, avis []
+CONSEIL_ADJOINT 5′ : 2D true, bulles 0, avis []
+CONSEIL_ADJOINT 10′ : 2D true, bulles 1, avis ["plan"]
+CONSEIL_ADJOINT 15′ : 2D true, bulles 1, avis ["plan"]
+CONSEIL_ADJOINT 20′ : 2D true, bulles 1, avis ["plan"]
+CONSEIL_ADJOINT 25′ : 2D true, bulles 0, avis []
+CONSEIL_ADJOINT 30′ : 2D true, bulles 0, avis ["plan"]
+CONSEIL_ADJOINT 35′ : 2D true, bulles 0, avis []
+CONSEIL_ADJOINT 40′ : 2D true, bulles 0, avis []
+CONSEIL_ADJOINT 45′ : 2D true, bulles 0, avis []
+CONSEIL_ADJOINT 46′ : pause sur un avis ["plan"]
+CONSEIL_ADJOINT minute 47 atteinte en 57 s, 433 relevés
+CONSEIL_ADJOINT 22 controles, 0 echec
+ERROR: Parameter "synth" is null.
+CD_CPU_PROFILE suite=tests/godot-conseil-adjoint.cjs user_s=443.33 system_s=17.19 wall_s=151.54 cpu_pct=303% max_rss_kb=1871736
+PASS tests/godot-conseil-adjoint.cjs (152 s)
+::endgroup::
+::group::tests/godot-match-annonces-synchro.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_SYNCHRO_MI_TEMPS minutes=42 arret=true office=true duree=50
+MATCH_SYNCHRO 799 controles, 0 echec
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_SYNCHRO_PARCOURS minutes=50 essais_attendus=12 points_attendus=2 pauses=2 mi_temps=true arrets=1 duree=62
+MATCH_SYNCHRO 1465 controles, 0 echec
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_SYNCHRO_MI_TEMPS minutes=42 arret=true office=true duree=41
+MATCH_SYNCHRO 800 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-match-annonces-synchro.cjs user_s=332.42 system_s=27.73 wall_s=173.69 cpu_pct=207% max_rss_kb=1895476
+PASS tests/godot-match-annonces-synchro.cjs (174 s)
+::endgroup::
+::group::tests/godot-planche-direct-tableau.cjs
+PLANCHE_DIRECT_TABLEAU minute 52 atteinte en 65 s
+PLANCHE_DIRECT_TABLEAU (2560, 1440) : classement 14 lignes, multiplex 6 matchs
+PLANCHE_DIRECT_TABLEAU (1920, 1080) : classement 14 lignes, multiplex 6 matchs
+PLANCHE_DIRECT_TABLEAU moral : 23 joueurs, 23 ont bougé depuis le coup d'envoi, mots ["Concentré", "Concentré", "Concentré", "Concentré", "Concentré", "Concentré"]
+PLANCHE_DIRECT_TABLEAU 39 controles, 0 echec
+CD_CPU_PROFILE suite=tests/godot-planche-direct-tableau.cjs user_s=643.34 system_s=23.75 wall_s=218.68 cpu_pct=305% max_rss_kb=1875992
+PASS tests/godot-planche-direct-tableau.cjs (218 s)
+::endgroup::
+::group::tests/godot-match-pelouse-vide.cjs
+Vrai match (dynamique) : 39 minutes, 23 temps forts dont 17 finis par un tir au but ou une transformation
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_PELOUSE_VIDE_BILAN {"coupes_dans_fondu":[],"entrees":14,"entrees_apres_tir":7,"episodes":0,"images_3d":9802,"pelouse_vide":0,"sorties_apres_tir":8,"vides_par_etape":{}}
+MATCH_PELOUSE_VIDE 7 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-match-pelouse-vide.cjs user_s=258.46 system_s=12.67 wall_s=346.88 cpu_pct=78% max_rss_kb=2993432
+PASS tests/godot-match-pelouse-vide.cjs (347 s)
+::endgroup::
+::group::tests/godot-cris-banc.cjs
+CRIS_BANC minute 22 atteinte en 25 s
+CRIS_BANC taille (1920, 1080) : terrain 358 / 412 px (87 %), pastilles 4.08 px
+CRIS_BANC taille (2560, 1440) : terrain 481 / 551 px (87 %), pastilles 6.13 px
+CRIS_BANC liste : minutes 26 -> 28, 12 images 2D
+CRIS_BANC temps fort 3D : true, minute 30
+CRIS_BANC 178 controles, 0 echec
+ERROR: Parameter "synth" is null.
+CD_CPU_PROFILE suite=tests/godot-cris-banc.cjs user_s=706.30 system_s=21.90 wall_s=238.55 cpu_pct=305% max_rss_kb=1888712
+PASS tests/godot-cris-banc.cjs (239 s)
+::endgroup::
+::group::tests/godot-planche-direct-stat-periodes.cjs
+PLANCHE_STAT minute 55 atteinte en 69 s
+PLANCHE_STAT melees : tranches [[1, 1], [2, 4]], match [[1, 1], [2, 4]]
+PLANCHE_STAT touches : tranches [[5, 6], [2, 3]], match [[5, 6], [2, 3]]
+PLANCHE_STAT 56 controles, 0 echec
+CD_CPU_PROFILE suite=tests/godot-planche-direct-stat-periodes.cjs user_s=594.70 system_s=19.94 wall_s=197.55 cpu_pct=311% max_rss_kb=1861368
+PASS tests/godot-planche-direct-stat-periodes.cjs (197 s)
+::endgroup::
+::group::tests/godot-match-en-but-libelles.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+EN_BUT plan ingoal-knock-on -> En-avant dans l’en-but — Alder Fen XV | En-avant dans l’en-but / equipe 1
+EN_BUT deroule ingoal-knock-on -> En-avant dans l’en-but — Alder Fen XV | En-avant dans l’en-but / equipe 1
+EN_BUT plan held-up -> Ballon tenu en but — Meadowbridge Rovers | Ballon tenu en but / equipe 0
+EN_BUT deroule held-up -> Ballon tenu en but — Meadowbridge Rovers | Ballon tenu en but / equipe 0
+EN_BUT_LIBELLES 21 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-match-en-but-libelles.cjs user_s=138.35 system_s=9.13 wall_s=121.89 cpu_pct=121% max_rss_kb=2939648
+PASS tests/godot-match-en-but-libelles.cjs (122 s)
+::endgroup::
+::group::tests/godot-match-2d-seul.cjs

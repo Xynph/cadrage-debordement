@@ -1,0 +1,16 @@
+== captures Sélections (convocations, disponibilités, frise des fenêtres ; 720p, 1440p, 1080p) (code 1)
+# FAIL: Frise 1280 · « Championnat Nations européennes » entier (165 px pour 137)
+# FAIL: Frise 1280 · « Championnat des Nations européennes » écrit « Championnat Nations européennes »
+# FAIL: Frise 1280 · le nom le plus long est affiché en entier (["Championnat Nations européennes", "World Rugby Nations Cup", "Rugby Europe Championship"])
+# FAIL: Frise 2560 · « Championnat des Nations européennes » écrit « Championnat Nations européennes »
+# FAIL: Frise 2560 · le nom le plus long est affiché en entier (["Championnat Nations européennes", "World Rugby Nations Cup", "Rugby Europe Championship"])
+# FAIL: Frise 1920 · « Championnat des Nations européennes » écrit « Championnat Nations européennes »
+# FAIL: Frise 1920 · le nom le plus long est affiché en entier (["Championnat Nations européennes", "World Rugby Nations Cup", "Rugby Europe Championship"])
+not ok 1 - Sélections : convocations groupées par sélection, compte juste, page fixe, frise lisible à 1280
+    FAIL: Frise 1280 · « Championnat Nations européennes » entier (165 px pour 137)
+    FAIL: Frise 1280 · « Championnat des Nations européennes » écrit « Championnat Nations européennes »
+    FAIL: Frise 1280 · le nom le plus long est affiché en entier (["Championnat Nations européennes", "World Rugby Nations Cup", "Rugby Europe Championship"])
+    FAIL: Frise 2560 · « Championnat des Nations européennes » écrit « Championnat Nations européennes »
+    FAIL: Frise 2560 · le nom le plus long est affiché en entier (["Championnat Nations européennes", "World Rugby Nations Cup", "Rugby Europe Championship"])
+    FAIL: Frise 1920 · « Championnat des Nations européennes » écrit « Championnat Nations européennes »
+    FAIL: Frise 1920 · le nom le plus long est affiché en entier (["Championnat Nations européennes", "World Rugby Nations Cup", "Rugby Europe Championship"])

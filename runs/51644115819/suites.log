@@ -1,0 +1,452 @@
+::group::tests/godot-libelles-financiers.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+LIBELLES_FINANCIERS 2158 contrôles, 0 échec(s)
+
+Preuves libellés financiers : /tmp/tmp.h1koIxYVx7/suite.bRvWtg/cd-libelles-fin-rCwB6z
+CD_CPU_PROFILE suite=tests/godot-libelles-financiers.cjs user_s=173.72 system_s=12.91 wall_s=172.21 cpu_pct=108% max_rss_kb=3120684
+PASS tests/godot-libelles-financiers.cjs (172 s)
+::endgroup::
+::group::tests/godot-finances-ecran.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+OK finances-ecran : 382 vérifications
+
+Preuves Finances : /tmp/tmp.h1koIxYVx7/suite.kvdSeM/cd-finances-ecran-Oq3FoC
+CD_CPU_PROFILE suite=tests/godot-finances-ecran.cjs user_s=100.45 system_s=4.68 wall_s=123.20 cpu_pct=85% max_rss_kb=2689192
+PASS tests/godot-finances-ecran.cjs (124 s)
+::endgroup::
+::group::tests/godot-budget-transferts.cjs
+Budget de transferts (Godot) : {"controles":37,"disponible":6000,"failures":["infobulle trésorerie / dépensé / reconstitué : Enveloppe fixée par le conseil : 1 900 000 €\nTrésorerie : 7 500 000 €\nDépensé en indemnités et primes : 1 894 000 €\nReconstitué par les ventes : 0 €\nLes salaires n’entrent pas dans ce budget : ils restent dans la masse salariale · joueurs."],"joueur":"Franco Galván"} · moteur : {"actif":true,"enveloppe":1900000,"report":0,"rallonge":0,"depense":1894000,"reconstitue":0,"reste":6000,"caisseLibre":4935000,"disponible":6000,"matelas":2565000,"demandes":0,"rallongesAccordees":0,"rallongeMax":2,"rallongeArrondi":1000,"rallongeBloqueJusqu":null,"rallongeBloqueLabel":null,"saison":1}
+TAP version 13
+# Subtest: Budget de transferts : en-têtes Recrutement et Finances, offre hors budget refusée dans le vrai jeu
+not ok 1 - Budget de transferts : en-têtes Recrutement et Finances, offre hors budget refusée dans le vrai jeu
+  ---
+  duration_ms: 36605.716687
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-budget-transferts.cjs:18:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + [
+    +   'infobulle trésorerie / dépensé / reconstitué : Enveloppe fixée par le conseil : 1 900 000 €\n' +
+    +     'Trésorerie : 7 500 000 €\n' +
+    +     'Dépensé en indemnités et primes : 1 894 000 €\n' +
+    +     'Reconstitué par les ventes : 0 €\n' +
+    +     'Les salaires n’entrent pas dans ce budget : ils restent dans la masse salariale · joueurs.'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: |-
+      infobulle trésorerie / dépensé / reconstitué : Enveloppe fixée par le conseil : 1 900 000 €
+      Trésorerie : 7 500 000 €
+      Dépensé en indemnités et primes : 1 894 000 €
+      Reconstitué par les ventes : 0 €
+      Les salaires n’entrent pas dans ce budget : ils restent dans la masse salariale · joueurs.
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-budget-transferts.cjs:51:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 36612.715256
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-budget-transferts.cjs user_s=41.69 system_s=2.71 wall_s=36.97 cpu_pct=120% max_rss_kb=1620904
+::error file=tests/godot-budget-transferts.cjs::Godot : ECHEC (1), durée 37 s, limite 1200s
+::endgroup::
+::group::tests/godot-salaires-affichage.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SALAIRES_AFFICHAGE 206 contrôles, 0 échec(s)
+TAP version 13
+# Subtest: Les écrans natifs suivent les trois périodes de salaire et le moteur reçoit des euros hebdomadaires
+ok 1 - Les écrans natifs suivent les trois périodes de salaire et le moteur reçoit des euros hebdomadaires
+  ---
+  duration_ms: 46024.358984
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 46028.976125
+CD_CPU_PROFILE suite=tests/godot-salaires-affichage.cjs user_s=52.27 system_s=2.85 wall_s=46.38 cpu_pct=118% max_rss_kb=1480324
+PASS tests/godot-salaires-affichage.cjs (46 s)
+::endgroup::
+::group::tests/godot-coherence-chiffres.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+COHÉRENCE DES CHIFFRES : 101 contrôles ; 1 échecs
+FAIL: Finances : la marge hebdomadaire est qualifiée
+Preuves cohérence : /tmp/tmp.h1koIxYVx7/suite.VIJVCC/cd-coherence-F2eo2r
+TAP version 13
+# Subtest: Monde : chiffres identiques d’un écran à l’autre, prochaine rencontre partout, calendrier sans texte à largeur nulle
+not ok 1 - Monde : chiffres identiques d’un écran à l’autre, prochaine rencontre partout, calendrier sans texte à largeur nulle
+  ---
+  duration_ms: 25223.159467
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-coherence-chiffres.cjs:9:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    COHÉRENCE DES CHIFFRES : 101 contrôles ; 1 échecs
+    FAIL: Finances : la marge hebdomadaire est qualifiée
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-coherence-chiffres.cjs:29:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 25228.830545
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-coherence-chiffres.cjs user_s=27.96 system_s=1.42 wall_s=25.25 cpu_pct=116% max_rss_kb=1227772
+::error file=tests/godot-coherence-chiffres.cjs::Godot : ECHEC (1), durée 25 s, limite 900s
+::endgroup::
+::group::tests/godot-coherence-recette.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+COHÉRENCE RECETTE : 42 contrôles, 0 échec
+TAP version 13
+# Subtest: Carrière de club : classement, salaires, jeunes, disponibles, semaine, confiance, fenêtre internationale et notes du XV dits pareil partout
+ok 1 - Carrière de club : classement, salaires, jeunes, disponibles, semaine, confiance, fenêtre internationale et notes du XV dits pareil partout
+  ---
+  duration_ms: 150225.724721
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 150235.396652
+CD_CPU_PROFILE suite=tests/godot-coherence-recette.cjs user_s=166.14 system_s=9.30 wall_s=150.63 cpu_pct=116% max_rss_kb=2943864
+PASS tests/godot-coherence-recette.cjs (151 s)
+::endgroup::
+::group::tests/godot-contrats-coup-oeil.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+CONTRATS_COUP_OEIL 65 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-contrats-coup-oeil.cjs user_s=5.81 system_s=0.23 wall_s=6.13 cpu_pct=98% max_rss_kb=523772
+PASS tests/godot-contrats-coup-oeil.cjs (6 s)
+::endgroup::
+::group::tests/godot-contract-negotiation.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SDK_COMMAND 10364 godot-contract-negotiation new_career
+SDK_COMMAND 24311 godot-contract-negotiation agent_ton
+SDK_COMMAND 37796 godot-contract-negotiation snapshot
+PISTES_NON_MULTIPLES 8 sur 22 sondées
+NÉGOCIATIONS CONTRACTUELLES1440 : 126 contrôles ; 0 échecs
+
+Preuves négociations : /tmp/tmp.h1koIxYVx7/suite.hXF2XX/oval-negotiation-4nDCm8
+TAP version 13
+# Subtest: Négociations1440 : vraie contre-offre, retrait, annulation et signature confirmée
+ok 1 - Négociations1440 : vraie contre-offre, retrait, annulation et signature confirmée
+  ---
+  duration_ms: 116339.285579
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 116344.553453
+CD_CPU_PROFILE suite=tests/godot-contract-negotiation.cjs user_s=113.09 system_s=6.39 wall_s=116.37 cpu_pct=102% max_rss_kb=1887856
+PASS tests/godot-contract-negotiation.cjs (116 s)
+::endgroup::
+::group::tests/godot-recrutement-da.cjs
+TAP version 13
+# Subtest: Recrutement DA : tableau pleine largeur, sous-pages, aucune petite fenêtre
+ok 1 - Recrutement DA : tableau pleine largeur, sous-pages, aucune petite fenêtre
+  ---
+  duration_ms: 78608.106778
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 78613.608641
+CD_CPU_PROFILE suite=tests/godot-recrutement-da.cjs user_s=86.45 system_s=3.43 wall_s=78.64 cpu_pct=114% max_rss_kb=1856980
+PASS tests/godot-recrutement-da.cjs (79 s)
+::endgroup::
+::group::tests/godot-recrutement-base.cjs
+MESURE filtrage par le nom 81.846 ms
+RECRUTEMENT_BASE 70 contrôles, 0 échec
+TAP version 13
+# Subtest: Recrutement : Base des joueurs
+ok 1 - Recrutement : Base des joueurs
+  ---
+  duration_ms: 45999.497491
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 46004.671636
+CD_CPU_PROFILE suite=tests/godot-recrutement-base.cjs user_s=50.17 system_s=2.22 wall_s=46.03 cpu_pct=113% max_rss_kb=1715756
+PASS tests/godot-recrutement-base.cjs (46 s)
+::endgroup::
+::group::tests/godot-transferts-ecrans.cjs
+Écrans de transfert (Godot) : 364 contrôles
+TAP version 13
+# Subtest: Écrans de transfert : liste, offre au club, réponse du club, fil, retours
+ok 1 - Écrans de transfert : liste, offre au club, réponse du club, fil, retours
+  ---
+  duration_ms: 205754.841221
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 205759.664412
+CD_CPU_PROFILE suite=tests/godot-transferts-ecrans.cjs user_s=224.05 system_s=10.46 wall_s=206.14 cpu_pct=113% max_rss_kb=2760032
+PASS tests/godot-transferts-ecrans.cjs (206 s)
+::endgroup::
+::group::tests/godot-salary-preference-live.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SALAIRES GLOBAUX : 97 contrôles ; 0 échecs
+
+Preuves salaires : /tmp/tmp.h1koIxYVx7/suite.8mGEbU/oval-salary-live-DKXEPV
+TAP version 13
+# Subtest: Salaires globaux : paramètres, trois unités et commande moteur hebdomadaire
+ok 1 - Salaires globaux : paramètres, trois unités et commande moteur hebdomadaire
+  ---
+  duration_ms: 59058.42559
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 59063.859064
+CD_CPU_PROFILE suite=tests/godot-salary-preference-live.cjs user_s=67.08 system_s=3.32 wall_s=59.09 cpu_pct=119% max_rss_kb=1732144
+PASS tests/godot-salary-preference-live.cjs (59 s)
+::endgroup::
+::group::tests/godot-jauges-reglement.cjs
+JAUGES 4019 contrôles, 0 échec(s)
+JAUGES 386 contrôles, 0 échec(s)
+TAP version 13
+# Subtest: Jauges plafond et JIFF dans la barre (Godot, Monde)
+ok 1 - Jauges plafond et JIFF dans la barre (Godot, Monde)
+  ---
+  duration_ms: 106972.088908
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 106977.872396
+CD_CPU_PROFILE suite=tests/godot-jauges-reglement.cjs user_s=117.03 system_s=5.91 wall_s=107.34 cpu_pct=114% max_rss_kb=2760420
+PASS tests/godot-jauges-reglement.cjs (108 s)
+::endgroup::
+::group::tests/godot-rapport-recruteur.cjs
+RAPPORT_RECRUTEUR {"checks":269,"failures":[]}
+RAPPORT_RECRUTEUR {"checks":168,"failures":[]}
+TAP version 13
+# Subtest: Rapport du recruteur : lettre, liste comparée, tuiles, prêt
+ok 1 - Rapport du recruteur : lettre, liste comparée, tuiles, prêt
+  ---
+  duration_ms: 42375.776829
+  type: 'test'
+  ...
+# Subtest: Rapport du recruteur : avis du staff et observations ciblées en carrière Monde
+ok 2 - Rapport du recruteur : avis du staff et observations ciblées en carrière Monde
+  ---
+  duration_ms: 169332.704976
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 211713.718843
+CD_CPU_PROFILE suite=tests/godot-rapport-recruteur.cjs user_s=257.15 system_s=12.05 wall_s=211.74 cpu_pct=127% max_rss_kb=2018328
+PASS tests/godot-rapport-recruteur.cjs (211 s)
+::endgroup::
+::group::tests/godot-suivi-fiche-720.cjs
+Suivi 720 (Godot) : {"controles":870,"failures":[],"mesures":{"bureau-1920x1080":{"coupes":0,"petits":0},"bureau-2560x1440":{"coupes":0,"petits":0},"fiche-autre-1280x720":{"coupes":0,"petits":0},"fiche-autre-1920x1080":{"coupes":0,"petits":0},"fiche-autre-2560x1440":{"coupes":0,"petits":0},"fiche-marche-1280x720":{"coupes":0,"petits":0},"fiche-marche-1920x1080":{"coupes":0,"petits":0},"fiche-marche-2560x1440":{"coupes":0,"petits":0},"fiche-nous-1280x720":{"coupes":0,"petits":0},"fiche-nous-1920x1080":{"coupes":0,"petits":0},"fiche-nous-2560x1440":{"coupes":0,"petits":0},"suivi-1280x720":{"coupes":0,"petits":0},"suivi-1920x1080":{"coupes":0,"petits":0},"suivi-2560x1440":{"coupes":0,"petits":0}}}
+Captures : /tmp/tmp.h1koIxYVx7/suite.5xAdjf/rl27-suivi720-captures-1Jc1iD
+TAP version 13
+# Subtest: Suivi et fiches joueur en 720p, 1080p et 1440p : lisibles, sans texte coupé, retour au Suivi
+ok 1 - Suivi et fiches joueur en 720p, 1080p et 1440p : lisibles, sans texte coupé, retour au Suivi
+  ---
+  duration_ms: 56071.928928
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 56078.575848
+CD_CPU_PROFILE suite=tests/godot-suivi-fiche-720.cjs user_s=48.80 system_s=2.51 wall_s=56.44 cpu_pct=90% max_rss_kb=1638004
+PASS tests/godot-suivi-fiche-720.cjs (57 s)
+::endgroup::
+::group::tests/godot-nego-donnant.cjs
+Négociation donnant-donnant (Godot) : 2527 contrôles
+Captures : /tmp/tmp.h1koIxYVx7/suite.FAWRJN/rl27-nego-donnant-captures-5Kj1MU
+TAP version 13
+# Subtest: Négociation donnant-donnant : prolongation signée et joueur libre rompu dans le vrai jeu
+ok 1 - Négociation donnant-donnant : prolongation signée et joueur libre rompu dans le vrai jeu
+  ---
+  duration_ms: 53563.396469
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 53568.238254
+CD_CPU_PROFILE suite=tests/godot-nego-donnant.cjs user_s=56.92 system_s=2.90 wall_s=53.94 cpu_pct=110% max_rss_kb=1885172
+PASS tests/godot-nego-donnant.cjs (54 s)
+::endgroup::
+::group::tests/godot-club-da.cjs
+TAP version 13
+# Subtest: Club DA : tableau de bord, conseil, sous-pages du staff, aucune fenêtre
+ok 1 - Club DA : tableau de bord, conseil, sous-pages du staff, aucune fenêtre
+  ---
+  duration_ms: 67268.871923
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 67274.360116
+CD_CPU_PROFILE suite=tests/godot-club-da.cjs user_s=68.39 system_s=2.00 wall_s=67.30 cpu_pct=104% max_rss_kb=1533028
+PASS tests/godot-club-da.cjs (67 s)
+::endgroup::
+::group::tests/godot-entre-clubs-accord.cjs
+TAP version 13
+# Subtest: Entre clubs : « Accord » sur la ligne d’un accord conclu · 1280
+ok 1 - Entre clubs : « Accord » sur la ligne d’un accord conclu · 1280
+  ---
+  duration_ms: 39201.862126
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 39207.386191
+CD_CPU_PROFILE suite=tests/godot-entre-clubs-accord.cjs user_s=47.58 system_s=1.92 wall_s=39.23 cpu_pct=126% max_rss_kb=1719064
+PASS tests/godot-entre-clubs-accord.cjs (39 s)
+::endgroup::
+::group::tests/godot-plancher-tous-ecrans-720.cjs
+PLANCHER-TOUS-MESURES 720 {"calendrier-mois":{"nombre points de suspension | Pastille_match/Label[1]":2,"points de suspension | Pastille_match/Label[1]":31},"club-history":{"se touchent | ClubHistoryStep_#-#_#/Label[3] | StepRank":1},"compo-finisseurs":{"nombre points de suspension | FinisseursLigne#_#/Label[1]":8,"nombre points de suspension | FinisseursTerrain#/Panel/Label[2]":2,"points de suspension | FinisseursLigne#_#/Label[1]":16,"points de suspension | FinisseursTerrain#/Panel/Label[2]":10},"fiche-club":{"nombre points de suspension | ClubSheetPalmaresDetail":1,"points de suspension | ClubSheetPalmaresDetail":401},"formation":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-0":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-1":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-2":{"nombre points de suspension | AcademyPathwayPane/Panel/Label[3]":5,"points de suspension | AcademyPathwayPane/Panel/Label[3]":38,"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-3":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-pros":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-tous":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"noms-longs-effectif-condition":{"se touchent | Code | RosterEnVente":5},"noms-longs-effectif-developpement":{"se touchent | Code | RosterEnVente":5},"noms-longs-effectif-ensemble":{"se touchent | Code | RosterEnVente":5},"plus-comparateur":{"champ ou menu coupé | ComparateurJoueur#":136},"plus-comparateur-axe":{"champ ou menu coupé | ComparateurJoueur#":136},"recrutement-base-releve":{"nombre points de suspension | MarketObservationPastille/Label[1]":1,"points de suspension | MarketObservationPastille/Label[1]":38},"reglages":{"champ ou menu coupé | PreferencesAutosave_mois":2,"champ ou menu coupé | PreferencesAutosave_semaine":19}}
+PLANCHER-TOUS : 152 vues à 1280 × 720, 0 textes sous 12 px réels, 0 défauts de mise en page nouveaux
+PLANCHER-TOUS : 613 contrôles ; 0 échec(s)
+ERROR: 9 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+TAP version 13
+# Subtest: Plancher de 12 px réels et mise en page, tous les onglets, 720p
+ok 1 - Plancher de 12 px réels et mise en page, tous les onglets, 720p
+  ---
+  duration_ms: 122061.651679
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 122066.175328
+CD_CPU_PROFILE suite=tests/godot-plancher-tous-ecrans-720.cjs user_s=108.24 system_s=2.04 wall_s=122.09 cpu_pct=90% max_rss_kb=1210376
+PASS tests/godot-plancher-tous-ecrans-720.cjs (123 s)
+::endgroup::

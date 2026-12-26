@@ -1,0 +1,10 @@
+tests/selection-direct-seul.cjs
+tests/selection-direct-seul-ete.cjs
+tests/selection-direct.cjs
+tests/journal-marques.cjs
+tests/selectionneur-seul-ete-creation.cjs
+tests/reprise-selectionneur-seul.cjs
+tests/godot-selection-direct-seul.cjs
+tests/godot-selection-direct.cjs
+tests/godot-selections-rencontres.cjs
+tests/godot-feuille-selection.cjs

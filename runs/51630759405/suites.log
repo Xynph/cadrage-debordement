@@ -1,0 +1,175 @@
+::group::tests/godot-selection-direct.cjs
+Parcours : moi · JPN · 2026-09-12
+SELECTION EN DIRECT (moi) : 657 contrôles ; 0 échec(s)
+Parcours : staff · JPN · 2026-09-12
+SELECTION EN DIRECT (staff) : 376 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Match de la sélection joué avec les écrans du club : feuille, avant-match, direct, après-match, Réception ; le staff s’en charge
+ok 1 - Match de la sélection joué avec les écrans du club : feuille, avant-match, direct, après-match, Réception ; le staff s’en charge
+  ---
+  duration_ms: 203623.979578
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 203641.342992
+CD_CPU_PROFILE suite=tests/godot-selection-direct.cjs user_s=215.94 system_s=17.99 wall_s=204.19 cpu_pct=114% max_rss_kb=2720164
+PASS tests/godot-selection-direct.cjs (205 s)
+::endgroup::
+::group::tests/godot-courrier-club.cjs
+TAP version 13
+# Subtest: Courrier du club : réponse en un clic, écran concerné ouvert, arrêts informatifs sur l’écran utile
+ok 1 - Courrier du club : réponse en un clic, écran concerné ouvert, arrêts informatifs sur l’écran utile
+  ---
+  duration_ms: 80750.179398
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 80755.629727
+CD_CPU_PROFILE suite=tests/godot-courrier-club.cjs user_s=94.17 system_s=5.08 wall_s=80.78 cpu_pct=122% max_rss_kb=1861188
+PASS tests/godot-courrier-club.cjs (80 s)
+::endgroup::
+::group::tests/godot-reception-da.cjs
+TAP version 13
+# Subtest: Réception DA : lettre papier, liens, réponse confirmée, aucune petite fenêtre
+ok 1 - Réception DA : lettre papier, liens, réponse confirmée, aucune petite fenêtre
+  ---
+  duration_ms: 42994.821129
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 43000.797311
+CD_CPU_PROFILE suite=tests/godot-reception-da.cjs user_s=50.23 system_s=2.98 wall_s=43.03 cpu_pct=123% max_rss_kb=1689000
+PASS tests/godot-reception-da.cjs (43 s)
+::endgroup::
+::group::tests/godot-multiplex-b.cjs
+MULTIPLEX_B journee J1 derniere=false, 6 matchs, 43 faits, classement 14
+MULTIPLEX_B 2560x1440 : 3 courses ["DEMI-FINALE DIRECTE", "BARRAGE PHASE FINALE", "MAINTIEN"], 12 lignes, 12 faits
+MULTIPLEX_B 1920x1080 : 3 courses ["DEMI-FINALE DIRECTE", "BARRAGE PHASE FINALE", "MAINTIEN"], 12 lignes, 12 faits
+MULTIPLEX_B 1280x720 : 3 courses ["DEMI-FINALE DIRECTE", "BARRAGE PHASE FINALE", "MAINTIEN"], 12 lignes, 12 faits
+MULTIPLEX_B 38 controles, 0 echec
+CD_CPU_PROFILE suite=tests/godot-multiplex-b.cjs user_s=423.99 system_s=22.94 wall_s=214.66 cpu_pct=208% max_rss_kb=2812436
+PASS tests/godot-multiplex-b.cjs (215 s)
+::endgroup::
+::group::tests/godot-planche-direct-2d.cjs
+PLANCHE_DIRECT_2D (2560, 1440) : classement 14 lignes, multiplex 6 matchs
+PLANCHE_DIRECT_2D (1920, 1080) : classement 14 lignes, multiplex 6 matchs
+PLANCHE_DIRECT_2D (1280, 720) : classement 14 lignes, multiplex 6 matchs
+PLANCHE_DIRECT_2D (2560, 1440) : classement 14 lignes, multiplex 6 matchs
+PLANCHE_DIRECT_2D (1280, 720) : classement 14 lignes, multiplex 6 matchs
+PLANCHE_DIRECT_2D (1920, 1080) : classement 14 lignes, multiplex 6 matchs
+PLANCHE_DIRECT_2D (1280, 720) : classement 14 lignes, multiplex 6 matchs
+PLANCHE_DIRECT_2D 98 controles, 0 echec
+CD_CPU_PROFILE suite=tests/godot-planche-direct-2d.cjs user_s=443.40 system_s=20.89 wall_s=213.59 cpu_pct=217% max_rss_kb=2800660
+PASS tests/godot-planche-direct-2d.cjs (214 s)
+::endgroup::
+::group::tests/godot-planche-direct-tableau.cjs
+PLANCHE_DIRECT_TABLEAU minute 52 atteinte en 44 s
+PLANCHE_DIRECT_TABLEAU (2560, 1440) : classement 14 lignes, multiplex 6 matchs
+PLANCHE_DIRECT_TABLEAU (1920, 1080) : classement 14 lignes, multiplex 6 matchs
+PLANCHE_DIRECT_TABLEAU moral : 23 joueurs, 14 ont bougé depuis le coup d'envoi, mots ["Concentré", "Concentré", "Concentré", "Concentré", "Concentré", "Concentré"]
+PLANCHE_DIRECT_TABLEAU 39 controles, 0 echec
+CD_CPU_PROFILE suite=tests/godot-planche-direct-tableau.cjs user_s=527.32 system_s=29.07 wall_s=247.88 cpu_pct=224% max_rss_kb=2808332
+PASS tests/godot-planche-direct-tableau.cjs (248 s)
+::endgroup::
+::group::tests/godot-match-fil-apres-temps-fort.cjs
+Vrai match : 6′ (setpiece-win, carry, try, transformation) · 11′ (penalty, card, goal) · 19′ (carry, carry, try, transformation) · 25′ (carry, hand-fault)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_FIL_SEQUENCE {"attendu":20,"borne_suite":21.0,"borne_tf":21.0,"fil":20,"fin":20,"joue_i":20,"lignes":[7,8,9,10,12,14,16,18,19,20],"prochain":-1,"tf":"6′"}
+MATCH_FIL_SEQUENCE {"attendu":33,"borne_suite":34.0,"borne_tf":32.0,"fil":33,"fin":31,"joue_i":31,"lignes":[21,22,23,25,28,29,30,31,32,33],"prochain":-1,"tf":"11′"}
+MATCH_FIL_SEQUENCE {"attendu":51,"borne_suite":52.0,"borne_tf":52.0,"fil":51,"fin":51,"joue_i":51,"lignes":[39,40,42,44,46,47,48,49,50,51],"prochain":-1,"tf":"19′"}
+MATCH_FIL_SEQUENCE {"attendu":68,"borne_suite":74.0,"borne_tf":69.0,"fil":68,"fin":68,"joue_i":68,"lignes":[60,63,64,65,66,67,68],"prochain":69,"tf":"25′"}
+MATCH_FIL_TEMPS_FORT_SEQUENCES 4
+MATCH_FIL_TEMPS_FORT 7 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-match-fil-apres-temps-fort.cjs user_s=206.60 system_s=18.81 wall_s=225.79 cpu_pct=99% max_rss_kb=3379164
+PASS tests/godot-match-fil-apres-temps-fort.cjs (225 s)
+::endgroup::
+::group::tests/godot-match-entracte-da.cjs
+TAP version 13
+# Subtest: Entracte (DA) : maquette, liens actifs sans fenêtre, un seul aplat doré, panneau d’arrêt, clavier
+ok 1 - Entracte (DA) : maquette, liens actifs sans fenêtre, un seul aplat doré, panneau d’arrêt, clavier
+  ---
+  duration_ms: 9586.093667
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 9591.739078
+CD_CPU_PROFILE suite=tests/godot-match-entracte-da.cjs user_s=7.13 system_s=0.53 wall_s=9.62 cpu_pct=79% max_rss_kb=601856
+PASS tests/godot-match-entracte-da.cjs (10 s)
+::endgroup::
+::group::tests/godot-plancher-tous-ecrans-720.cjs
+PLANCHER-TOUS-MESURES 720 {"calendrier-mois":{"nombre points de suspension | Pastille_match/Label[1]":2,"points de suspension | Pastille_match/Label[1]":31},"club-history":{"se touchent | ClubHistoryStep_#-#_#/Label[3] | StepRank":1},"compo-finisseurs":{"nombre points de suspension | FinisseursLigne#_#/Label[1]":8,"nombre points de suspension | FinisseursTerrain#/Panel/Label[2]":2,"points de suspension | FinisseursLigne#_#/Label[1]":16,"points de suspension | FinisseursTerrain#/Panel/Label[2]":10},"fiche-club":{"nombre points de suspension | ClubSheetPalmaresDetail":1,"points de suspension | ClubSheetPalmaresDetail":401},"formation":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-0":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-1":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-2":{"nombre points de suspension | AcademyPathwayPane/Panel/Label[3]":5,"points de suspension | AcademyPathwayPane/Panel/Label[3]":38,"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-3":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-pros":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-tous":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"noms-longs-effectif-condition":{"se touchent | Code | RosterEnVente":5},"noms-longs-effectif-developpement":{"se touchent | Code | RosterEnVente":5},"noms-longs-effectif-ensemble":{"se touchent | Code | RosterEnVente":5},"plus-comparateur":{"champ ou menu coupé | ComparateurJoueur#":136},"plus-comparateur-axe":{"champ ou menu coupé | ComparateurJoueur#":136},"recrutement-base-releve":{"nombre points de suspension | MarketObservationPastille/Label[1]":1,"points de suspension | MarketObservationPastille/Label[1]":38},"reglages":{"champ ou menu coupé | PreferencesAutosave_mois":2,"champ ou menu coupé | PreferencesAutosave_semaine":19}}
+PLANCHER-TOUS : 152 vues à 1280 × 720, 0 textes sous 12 px réels, 0 défauts de mise en page nouveaux
+PLANCHER-TOUS : 613 contrôles ; 0 échec(s)
+ERROR: 9 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+TAP version 13
+# Subtest: Plancher de 12 px réels et mise en page, tous les onglets, 720p
+ok 1 - Plancher de 12 px réels et mise en page, tous les onglets, 720p
+  ---
+  duration_ms: 119782.135026
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 119786.824099
+CD_CPU_PROFILE suite=tests/godot-plancher-tous-ecrans-720.cjs user_s=103.87 system_s=3.03 wall_s=119.81 cpu_pct=89% max_rss_kb=1214344
+PASS tests/godot-plancher-tous-ecrans-720.cjs (120 s)
+::endgroup::
+::group::tests/godot-reception-medicale.cjs
+TAP version 13
+# Subtest: Réception médicale : vrai courrier de blessure, tableau et panneau « Concerné » sans coupure
+ok 1 - Réception médicale : vrai courrier de blessure, tableau et panneau « Concerné » sans coupure # SKIP Recette graphique opt-in : CD_RECEPTION_MEDICALE_OUTPUT=<dossier> (captures « reception-medicale »)
+  ---
+  duration_ms: 0.492302
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 0
+# cancelled 0
+# skipped 1
+# todo 0
+# duration_ms 5.486926
+CD_CPU_PROFILE suite=tests/godot-reception-medicale.cjs user_s=0.02 system_s=0.00 wall_s=0.03 cpu_pct=103% max_rss_kb=49536
+PASS tests/godot-reception-medicale.cjs (0 s)
+::endgroup::
