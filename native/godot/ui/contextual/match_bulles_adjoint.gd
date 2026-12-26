@@ -24,12 +24,17 @@ const JAUNE_CARTON := Color("f0cf45")
 var between: Control
 var _boite: VBoxContainer
 var _cle := ""
-var _cle_place := ""
+var _cle_place: String:
+	get: return str(between.get_meta("bulles_place", ""))
+	set(v): between.set_meta("bulles_place", v)
 var _cle_phrase := ""
 var _minute_vue := -1
 ## Place laissée aux bulles : 0 tout, 1 un conseil par ligne (la valeur actuelle passe en infobulle), 2 le premier conseil seul.
 ## Remis à zéro quand les conseils ou la fenêtre changent, jamais entre-temps : aucune oscillation.
-var niveau := 0
+## Gardé sur l'écran : la page reconstruite (changement de taille) repart au même cran, sans déborder de nouveau.
+var niveau: int:
+	get: return int(between.get_meta("bulles_niveau", 0))
+	set(v): between.set_meta("bulles_niveau", v)
 
 static func poser(hote: Control) -> Node:
 	var a := new()

@@ -72,7 +72,8 @@ liste. Les corrections du moteur portent la marque de journal `genesSaison` ; un
 **Direct à 1280 × 720, bas de « Mon XV » coupé.** Cause : deux conseils de Gabi, repliés sur quatre lignes, demandent plus de hauteur
 que la colonne de gauche n'en a. La page grandissait et poussait la bande sous l'écran, de 24 à 50 px selon le moment où les lignes se
 repliaient, d'où l'intermittence. En petite fenêtre, chaque conseil tient sur une ligne (la valeur actuelle au survol) ; s'il manque
-encore de la place, le second attend. Le contrôle vérifie que la page tient dans son cadre, avec les conseils les plus longs.
+encore de la place, le second attend. Même chose quand on réduit la fenêtre pendant que Gabi
+parle : la page gardait son ancienne hauteur, elle est maintenant reposée. Le contrôle vérifie que la page tient dans son cadre, avec les conseils les plus longs.
 
 ### À trancher par Léo : le moral du vestiaire (point 3)
 

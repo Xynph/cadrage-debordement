@@ -7,6 +7,17 @@ const Pastilles = preload("res://ui/contextual/match_banc_pastilles.gd")
 ## match), le cadre des événements cède (faits les plus récents d'abord) puis disparaît ; la règle du bonus passe ensuite
 ## en infobulle. Mesuré sur le cadre de la page : la barre de Mon XV reste dans l'écran (relevés du 26/11 et du 02/12).
 var _manque_place := 0
+var _recalages := 0
+## Page restée à une ancienne hauteur alors que son contenu tient de nouveau (fenêtre réduite pendant que Gabi parlait) : elle est
+## reposée à l'image suivante. Deux essais au plus tant qu'elle ne tient pas : jamais de reconstruction en boucle.
+func _reprendre_page(h_page: float) -> void:
+	if _page_fm.size.y <= h_page + 1.0:
+		_recalages = 0
+		return
+	if _recalages >= 2 or _page_fm.get_combined_minimum_size().y > h_page + 1.0: return
+	_recalages += 1
+	call("_demander_recalage")
+
 func _tenir_gauche() -> void:
 	if not is_instance_valid(_colonne_gauche) or not is_instance_valid(_page_fm) or not is_instance_valid(_defile_ev): return
 	var avec_banc := is_instance_valid(_defile_banc) and is_instance_valid(zone_banc)
@@ -34,6 +45,7 @@ func _tenir_gauche() -> void:
 			if not is_equal_approx(_defile_banc.custom_minimum_size.y, h_banc): _defile_banc.custom_minimum_size.y = h_banc
 		_tenir_arret(dispo_grille, cadre.size.x if cadre != null else _page_fm.size.x)
 		return
+	_reprendre_page(h_page)
 	_rendre_gabi()
 	# Le cadre des événements disparaît quand il n'a rien à montrer (aucun fait, ou pas la place d'une ligne). Les calculs
 	# ne dépendent pas de l'état masqué ou non : aucune oscillation.
