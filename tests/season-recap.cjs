@@ -204,6 +204,8 @@ function scenario(club, attendu) {
     run('globalThis.nativeAncienAttribution = true');
     // De même, renvois et cartons d'avant realismeMatchs (25/12/2026) : ils changent toute la saison du club 40.
     run('globalThis.nativeAncienRealisme = true');
+    // De même, moral d'avant moralResultats (26/12/2026) : il pèse sur chaque match, donc sur toute la saison du club 40.
+    run('globalThis.nativeAncienMoralResultats = true');
     assert.equal(model.seasonRecap, null, 'pas de récap en début de saison');
     run('while(S.round<15&&S.phase!=="ended")finishRound();""');
     model = jeu.call('snapshot');
