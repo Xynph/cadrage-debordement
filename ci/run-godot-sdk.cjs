@@ -1,6 +1,7 @@
 'use strict';
 // SDK qualification is separate from the Node shards: a missing SDK fails.
 const fs = require('node:fs');
+const sansBruitVocal = require('./bruit-synthese-vocale.cjs');
 const path = require('node:path');
 const {spawnSync} = require('node:child_process');
 const root = path.resolve(__dirname, '..');
@@ -58,7 +59,7 @@ for (const {suite, variant, env} of entries) {
   const output = (result.stdout || '') + (result.stderr || '');
   process.stdout.write(output);
   // Terminal colour sequences end in a letter; strip them before word checks.
-  const plainOutput = output.replace(/\x1b\[[0-?]*[ -/]*[@-~]/g, '');
+  const plainOutput = sansBruitVocal(output.replace(/\x1b\[[0-?]*[ -/]*[@-~]/g, ''));
   const passed = !result.error && result.status === 0 && !/\bSKIP\b|SCRIPT ERROR|Parse Error|\bERROR:|\bFAIL\s*:/m.test(plainOutput);
   const record = {suite, variant, passed, status: result.status, milliseconds: Date.now() - started,
     error: result.error?.message || null};
