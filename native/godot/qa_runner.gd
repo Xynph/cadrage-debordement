@@ -6,6 +6,7 @@ const Amicaux = preload("res://ui/amicaux.gd")
 const ActionObligatoire = preload("res://ui/action_obligatoire.gd")
 const TransfertKit = preload("res://ui/immersive08/transfert_kit.gd")
 const NegoDonnant = preload("res://ui/immersive08/nego_donnant.gd")
+const SeanceEte = preload("res://ui/seance_ete.gd")
 
 var app:Control
 var auto_start := true
@@ -455,7 +456,7 @@ func _coach_reception() -> void:
 	app.coach.close()
 	await _ask("export")
 	_check(app.model.meta.exportText == before and FileAccess.get_sha256(profile) == disk_before, "Coach leaves the actual career and its disk unchanged")
-	coach_reception = {"voice_available":false,"voice_status":"disabled","recordings_decoded":0,"starts":events.starts,"ends":events.ends,"player_present":is_instance_valid(app.coach.speech.player),"separate_profile":FileAccess.file_exists(str(app.model.meta.dataDir).path_join("guide.json"))}
+	coach_reception = {"voice_available":app.coach.speech.has_complete_recordings(),"voice_status":"cut by the player","voice_muted":app.coach.speech.muted,"starts":events.starts,"ends":events.ends,"player_present":is_instance_valid(app.coach.speech.player),"separate_profile":FileAccess.file_exists(str(app.model.meta.dataDir).path_join("guide.json"))}
 	await _capture("coach-integre")
 
 func _run() -> void:
@@ -586,6 +587,12 @@ func _run() -> void:
 			await _ask("set_tactics",{"attack":option.id,"defense":tactics.defense})
 			_check(app.model.tactics.attack==option.id,"Attack decision persisted")
 			break
+	# La carrière commence le 13 juillet : pas de séance avant l'ouverture du calendrier (22/12/2026). Le parcours le constate
+	# l'été, vit l'avant-saison, puis fait la vraie séance de la semaine.
+	await _summer_training_reception()
+	if not await _publish_press_invitation(): await _finish(); return
+	if not await _advance_preseason(): await _finish(); return
+	if not await _settle_required_meetings(): await _finish(); return
 	app._navigate("Préparation")
 	app.Immersive.open_training(app)
 	await _settle()
@@ -642,7 +649,15 @@ func _run() -> void:
 	await _capture("resultat")
 	_press("VALIDER LA JOURNÉE  →")
 	await _wait()
-	_check(app.route=="Réception","Validating the result returns to the reception")
+	# « Ce soir » (20/12/2026) : le match validé mène à l'écran du soir, puis le joueur retrouve sa Réception.
+	_check(app.bridge.last_response_ok and app.model.get("live") == null and app.route == "Ce soir","Validating the result opens the evening screen: " + app.route)
+	await _settle()
+	var evening: Control = app.body.find_child("CeSoir", true, false) as Control
+	_check(evening != null and evening.is_visible_in_tree() and evening.find_child("CeSoirScore", true, false) != null, "The evening screen shows the validated match")
+	await _capture("ce-soir")
+	app._navigate("Réception")
+	await _settle()
+	_check(app.route=="Réception","The evening screen releases the reception")
 	if not await _close_world_match_week(): await _finish(); return
 	_check(int(app.model.meta.week)==first_match_week+1,"The competitions played by the chosen club advance one week after its first match")
 	await _settle_required_meetings()
@@ -726,6 +741,24 @@ func _run() -> void:
 	await _systems_reception()
 	await _readonly_export_reception()
 	await _finish()
+
+## L'été, la salle d'entraînement s'ouvre mais ne propose aucune séance : une pastille dit quand elles reprennent.
+func _summer_training_reception() -> void:
+	_check(app.model.meta.get("preseason") is Dictionary and SeanceEte.actif(app.model), "A new Monde career starts in summer, before any weekly training")
+	if not SeanceEte.actif(app.model): return
+	app._navigate("Préparation")
+	app.Immersive.open_training(app)
+	await _settle()
+	if not _press_named("ContextualObserveTraining"): return
+	await _settle()
+	var director: Node = app.contextual_director
+	var opened: bool = director.active() and director.view != null and director.view.name == "ContextualTraining"
+	_check(opened, "Training room opens in summer")
+	if not opened: return
+	var waiting: Control = director.view.find_child("TrainingSummerWait", true, false) as Control
+	_check(waiting != null and waiting.is_visible_in_tree() and director.view.find_child("TrainingPerform", true, false) == null, "Summer training room announces the first session and offers none")
+	director.close_training()
+	await _settle()
 
 ## Séance de la semaine par les vrais écrans (calendrier d'entraînement, 08/12) : « Voir l'entraînement », la charge
 ## choisie sur sa tuile, puis « Effectuer la séance ». Ouvrir l'écran ou choisir la charge n'effectue rien.
@@ -1261,16 +1294,22 @@ func _finish() -> void:
 	app.closing = true
 	app.timer.stop()
 	var voice_player_present := false
+	var voice_muted := false
 	if coach_voice_observing:
 		var same_speech: bool = is_instance_valid(app.coach) and is_instance_valid(app.coach.speech) and app.coach.speech.get_instance_id() == coach_speech_instance
 		_check(same_speech, "The same Gabi speech instance was observed throughout the executable receipt")
 		if same_speech:
+			# Depuis le 19/12/2026 la voix est active par défaut : son lecteur existe toujours. Coupée par le joueur au début du
+			# parcours (_coach_reception), elle doit le rester toute la saison : aucun départ, réglage toujours en place.
 			voice_player_present = is_instance_valid(app.coach.speech.player)
-			_check(not voice_player_present and not app.coach.speech.speaking and coach_voice_events.starts == 0 and coach_voice_events.ends == 0, "Gabi remained silent throughout the complete receipt before shutdown")
+			voice_muted = app.coach.speech.muted and app.user_preferences.data.get("gabi_voice", true) == false
+			_check(voice_player_present, "Gabi's recorded voice keeps its player")
+			_check(voice_muted, "Gabi's voice stays cut in settings until shutdown")
+			_check(not app.coach.speech.speaking and coach_voice_events.starts == 0 and coach_voice_events.ends == 0, "Gabi remained silent throughout the complete receipt before shutdown: " + str(coach_voice_events))
 	if is_instance_valid(app.coach): app.coach.destroy()
 	await get_tree().process_frame
 	if coach_voice_observing:
-		coach_reception.merge({"starts":coach_voice_events.starts,"ends":coach_voice_events.ends,"player_present":voice_player_present,"observation":"From QA startup through coach destruction"},true)
+		coach_reception.merge({"starts":coach_voice_events.starts,"ends":coach_voice_events.ends,"player_present":voice_player_present,"voice_muted":voice_muted,"observation":"From QA startup through coach destruction"},true)
 		_check(coach_voice_events.starts == 0 and coach_voice_events.ends == 0, "No Gabi speech event occurred during shutdown")
 	if is_instance_valid(app.soundscape): app.soundscape.dispose()
 	app.bridge.stop()

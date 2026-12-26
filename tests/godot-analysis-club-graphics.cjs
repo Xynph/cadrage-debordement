@@ -88,7 +88,11 @@ test('Analyse, Club et Bureau graphiques : résultat réel, lecteurs et retours 
   if (sourceFile) assert.equal(receipt.source_sha256_after, receipt.source_sha256_before, 'Le profil source doit rester inchangé, même après un échec de recette');
   if (result.error) throw result.error;
   assert.equal(result.status, 0, log);
-  assert.doesNotMatch(log, /SCRIPT ERROR|Parse Error|ERROR:/);
+  // La machine Linux de CI n'a pas de synthèse vocale : Godot l'écrit (une seule erreur, à la liste des voix) depuis que Gabi
+  // parle par défaut (19/12/2026). Seule cette erreur, et seulement quand la bibliothèque manque, est mise de côté.
+  const sansSynthese = /libspeechd\.so\.2: cannot open shared object file/.test(log)
+    ? log.replace(/ERROR: Parameter "synth" is null\.\r?\n\s+at: get_voices \(platform\/linuxbsd\/tts_linux\.cpp:\d+\)/, '') : log;
+  assert.doesNotMatch(sansSynthese, /SCRIPT ERROR|Parse Error|ERROR:/);
   const report = JSON.parse(fs.readFileSync(path.join(output, 'report.json'), 'utf8'));
   assert.deepEqual(report.failures, []);
   assert.equal(report.captures.length, 3);

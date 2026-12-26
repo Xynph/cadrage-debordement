@@ -24,7 +24,7 @@ def refused(fn, reason=None):
         if reason:assert reason.lower() in str(error).lower(),str(error)
     else:raise AssertionError('Hostile or partial fixture was accepted')
 exe='C:/QA Relocated/game/RugbyLegacy27.exe'
-qa={'passed':True,'mode':'fresh','checks':50,'failures':[],'native_display':'headless','executable':exe,'data_dir':'C:/QA Evidence/private/PrototypeGodot','season':2,'pid':10,'engine_pid':11,'coach':{'starts':0,'ends':0,'voice_available':False,'player_present':False},'layout':[]}
+qa={'passed':True,'mode':'fresh','checks':50,'failures':[],'native_display':'headless','executable':exe,'data_dir':'C:/QA Evidence/private/PrototypeGodot','season':2,'pid':10,'engine_pid':11,'coach':{'starts':0,'ends':0,'voice_available':True,'voice_muted':True,'player_present':True},'layout':[]}
 literal={'id':'unit-question','season':1,'week':1,'club':29,'answerId':'r4','questionText':'Exact unit question?','answerText':'Exact selected unit reply.','journalist':{'id':'unit-journalist','name':'Unit Reporter','outlet':'Unit Paper'}}
 qa['coach']['observation']='From QA startup through coach destruction'
 qa.update(journey={'day_advances':210,'matches_started':30,'matches_finished':30,'weeks_closed':30,'meeting_commands':20,'interseason_reached':True,'season_two_reached':True},systems={'passed':True},native06={'passed':True},press_literals=[{'expected':copy.deepcopy(literal),'archived':copy.deepcopy(literal)} for _ in range(2)])
@@ -77,7 +77,7 @@ check('literal quote receipt rejects missing words, changed reply and truncated 
  refused(lambda:m.validate_qa_report(bad,exe,'fresh'))`);
 check('resume cannot substitute fresh or headless for graphical proof',`refused(lambda:m.validate_qa_report(qa,exe,'resume'))
 bad=copy.deepcopy(qa);bad['mode']='resume';refused(lambda:m.validate_qa_report(bad,exe,'resume'),'graphics')`);
-check('guide audio activity or an allocated voice player invalidates QA',`for key,value in [('starts',1),('ends',1),('voice_available',True),('player_present',True)]:
+check('guide audio activity after the voice is cut, or missing packaged recordings, invalidates QA',`for key,value in [('starts',1),('ends',1),('voice_muted',False),('voice_available',False),('player_present',False)]:
  bad=copy.deepcopy(qa);bad['coach'][key]=value;refused(lambda:m.validate_qa_report(bad,exe,'fresh'),'audio')`);
 check('an early voice snapshot cannot substitute full-lifetime observation',`bad=copy.deepcopy(qa);bad['coach'].pop('observation',None);refused(lambda:m.validate_qa_report(bad,exe,'fresh'),'observation')`);
 check('process proof requires the packaged node, hash, parent and clean shutdown',`node='C:/QA Relocated/game/runtime/node.exe';sha='d'*64;p={'executable':exe,'pid':10,'nodeExecutable':node,'nodePid':11,'nodeParentPid':10,'nodeSha256':sha,'exitCode':0,'shutdown':True};m.validate_process(p,exe,node,sha)
@@ -160,11 +160,11 @@ with patch.object(m,'png_proof',side_effect=lambda path:{'path':path,'sha256':'e
   refused(lambda:m.validate_windows_report(bad,commit,exe,require_native=False))`);
 check('graphics scope requires actual driver, modules and PNG proof without promoting unit fixtures',`from unittest.mock import patch
 node='C:/QA Relocated/game/runtime/node.exe';sha=manifest['files']['runtime/node.exe']['sha256'];image={'path':'unit-image','sha256':'e'*64}
-r={'mode':'graphics-smoke','scope':'graphics-smoke-only','driver_ack':driver_ack('graphics-smoke'),'data_dir':qa['data_dir'],'passed':True,'exported':True,'checks':10,'failures':[],'platform':'Windows','native_display':'Windows','audio_driver':'Dummy','executable':exe,'pid':10,'engine_pid':11,'coach':{'starts':0,'ends':0,'player_present':False},'runtime_info':graphics_runtime(),'graphics':{'passed':True,'window':[2560,1440],'captures':[image,image]}}
+r={'mode':'graphics-smoke','scope':'graphics-smoke-only','driver_ack':driver_ack('graphics-smoke'),'data_dir':qa['data_dir'],'passed':True,'exported':True,'checks':10,'failures':[],'platform':'Windows','native_display':'Windows','audio_driver':'Dummy','executable':exe,'pid':10,'engine_pid':11,'coach':{'starts':0,'ends':0,'voice_available':True,'voice_muted':False,'player_present':True},'runtime_info':graphics_runtime(),'graphics':{'passed':True,'window':[2560,1440],'captures':[image,image]}}
 p={**graphics_process(),'executable':exe,'pid':10,'driverAck':driver_ack('graphics-smoke'),'nodeExecutable':node,'nodePid':11,'nodeParentPid':10,'nodeSha256':sha,'exeSha256':manifest['files']['RugbyLegacy27.exe']['sha256'],'exitCode':0,'shutdown':True}
 with patch.object(m,'png_proof',return_value=image):
  result=m.validate_graphics_probe(copy.deepcopy(r),p,manifest,exe,'opengl3_angle',require_native=False);assert result['proof']=='diagnostic' and result['passed'] is False
- for change in ['headless','driver','modules','pixels','unexpected-angle-fallback','ack']:
+ for change in ['headless','driver','modules','pixels','unexpected-angle-fallback','ack','voice']:
   bad=copy.deepcopy(r);proc=copy.deepcopy(p)
   if change=='headless':bad['native_display']='headless'
   if change=='driver':proc['argv']=[]
@@ -172,5 +172,6 @@ with patch.object(m,'png_proof',return_value=image):
   if change=='pixels':bad['graphics']['captures'][0]={'path':'changed','sha256':'0'*64}
   if change=='unexpected-angle-fallback':proc['argv']=['--rendering-driver','opengl3']
   if change=='ack':proc['driverAck']['pid']=15
+  if change=='voice':bad['coach']['player_present']=False
   requested='opengl3' if change=='unexpected-angle-fallback' else 'opengl3_angle'
   refused(lambda:m.validate_graphics_probe(bad,proc,manifest,exe,requested,require_native=False))`);
