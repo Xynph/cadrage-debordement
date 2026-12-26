@@ -12,6 +12,7 @@ module.exports=function nativeConfirmMatchResult(){
   CDWorldCareer.purgeConfirmedSuspensions(S);
   S.worldMode.resultConfirmed=true;view='dashboard';
   if(typeof CDMultiplex!=='undefined'&&CDMultiplex.persist)CDMultiplex.persist(S);
+  if(typeof CDMultiplex!=='undefined'&&CDMultiplex.completer)CDMultiplex.completer(S);
  }else{
   if(!(S.phase!=='ended'&&(S.live?.finished||!S.live&&!nextMatch())))throw Error('Termine le match avant de valider la journée.');
   finishRound();

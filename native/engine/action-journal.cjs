@@ -191,6 +191,9 @@
 // (calendrier-mutations.cjs, 24/12/2026) ; sans ce champ, il tombe et la prime est perdue.
 // "realismeMatchs":true : les matchs créés par la commande ont plus de renvois aux 22 m et sur la ligne d'essai et plus de cartons
 // jaunes (dist/rugby.js, realismeRules, 25/12/2026) ; sans ce champ, réglages d'avant.
+// "genesSaison":true : les absences en sélection comptent dans les demandes de temps de jeu, le week-end lit le classement du jour
+// (autres rencontres jouées dès le résultat validé, même confié au staff), un retour de tournée n'est annoncé qu'une fois et le
+// courrier du staff recruté nomme la personne (25/12/2026) ; sans cette marque, une ligne se rejoue comme avant.
 // "gestionAvance":true : dans les matchs créés par la commande, l'équipe qui mène de deux scores en fin de match gère et défend plus
 // bas, selon son avance et sa consigne « Fin de match » (dist/tactical-plans.js, 25/12/2026) ; sans ce champ, défense d'avant.
 // "preContratHerite":true : un pré-contrat signé par un club avant que le manager le rejoigne est honoré au 1er juillet, et son joueur

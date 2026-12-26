@@ -293,6 +293,12 @@ class Compo extends Control:
 	const PLACES := [Vector2(0.24, 0.06), Vector2(0.5, 0.06), Vector2(0.76, 0.06), Vector2(0.36, 0.2), Vector2(0.64, 0.2),
 		Vector2(0.12, 0.34), Vector2(0.88, 0.34), Vector2(0.5, 0.36), Vector2(0.3, 0.5), Vector2(0.7, 0.56),
 		Vector2(0.1, 0.8), Vector2(0.36, 0.68), Vector2(0.64, 0.74), Vector2(0.9, 0.8), Vector2(0.5, 0.92)]
+	## Petit terrain (fenêtre de 1280 à 1440 de large) : six rangées régulières, [rangée, place dans la rangée, joueurs de la rangée].
+	const RANGEES := [[0, 0, 3], [0, 1, 3], [0, 2, 3], [1, 0, 2], [1, 1, 2], [2, 0, 3], [2, 2, 3], [2, 1, 3], [3, 0, 2], [3, 1, 2],
+		[4, 0, 4], [4, 1, 4], [4, 2, 4], [4, 3, 4], [5, 0, 1]]
+	## Sous cette largeur ou cette hauteur, noms et notes se recouvraient : la note passe sous le rond et le nom, déjà coupé
+	## à trois lettres, se lit au survol ou d'un clic.
+	const PETIT := Vector2(215, 330)
 	signal choisi(cle: String)
 	var joueurs: Array = []
 	var cote := 0
@@ -328,6 +334,8 @@ class Compo extends Control:
 				choisi.emit("%d:%d" % [cote, n])
 				accept_event()
 
+	func est_petit() -> bool: return size.x < PETIT.x or size.y < PETIT.y
+
 	static func _rect(couleur: Color, rayon: int = 10) -> StyleBoxFlat:
 		var s := StyleBoxFlat.new()
 		s.bg_color = couleur
@@ -349,12 +357,18 @@ class Compo extends Control:
 		draw_style_box(_rect(Color("2f6b3a"), 10), fond)
 		for y in [0.03, 0.27, 0.5, 0.97]:
 			draw_line(Vector2(fond.position.x, fond.position.y + fond.size.y * y), Vector2(fond.end.x, fond.position.y + fond.size.y * y), Color(1, 1, 1, 0.3), 1.0)
-		var r := clampf(minf(size.x / 16.0, size.y / 31.0), 9.0, 22.0)
+		var petit := est_petit()
+		var rangee := fond.size.y / 6.0
+		var r := clampf(minf(size.x / 16.0, size.y / 31.0), 9.0, 22.0) if not petit else clampf(minf(size.x / 16.0, (rangee - 22.0) * 0.5), 8.0, 16.0)
 		_rayon = r
 		var nom_corps := maxi(12, roundi(r * 0.8))
 		for n in mini(15, joueurs.size()):
 			var place: Vector2 = PLACES[n]
 			var c := Vector2(fond.position.x + fond.size.x * (0.1 + 0.8 * place.x), fond.position.y + fond.size.y * (0.04 + 0.84 * place.y) + r)
+			if petit:
+				var rg: Array = RANGEES[n]
+				c = Vector2(fond.position.x + fond.size.x * (float(rg[1]) + 0.5) / float(rg[2]), fond.position.y + rangee * (float(rg[0]) + 0.5) - 7.0)
+				if int(rg[2]) == 2: c.x = fond.position.x + fond.size.x * (0.33 if int(rg[1]) == 0 else 0.67)
 			_centres.append(c)
 			var d: Dictionary = joueurs[n]
 			draw_circle(c, r + 2.0, Color(0.04, 0.07, 0.06, 0.8))
@@ -382,11 +396,13 @@ class Compo extends Control:
 			var l := CHIFFRES.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, corps_n).x
 			var boite := Rect2(c + Vector2(r + 5.0, -corps_n * 0.55), Vector2(l + 10.0, corps_n * 1.1))
 			if boite.end.x > fond.end.x - 2.0: boite.position.x = c.x - r - 5.0 - boite.size.x
+			if petit: boite = Rect2(c + Vector2(-l * 0.5 - 4.0, r + 5.0), Vector2(l + 8.0, corps_n * 1.1))
 			draw_style_box(_rect(Charte.couleur_note(note), 4), boite)
-			draw_string(CHIFFRES, Vector2(boite.position.x + 5.0, boite.position.y + corps_n * 0.9), texte, HORIZONTAL_ALIGNMENT_LEFT, -1, corps_n, Charte.encre_note(note))
+			draw_string(CHIFFRES, Vector2(boite.position.x + (4.0 if petit else 5.0), boite.position.y + corps_n * 0.9), texte, HORIZONTAL_ALIGNMENT_LEFT, -1, corps_n, Charte.encre_note(note))
 			zones.append(boite)
 			var lettre := str(d.get("brassard", ""))
 			if not lettre.is_empty(): brassards.append({"lettre": lettre, "n": _centres.size() - 1, "cote": -1.0 if boite.position.x > c.x else 1.0, "note": boite})
+			if petit: continue
 			var nom := _court(str(d.get("nom", "")))
 			var taille := nom_corps
 			# Largeur permise : écart entre deux joueurs d'une même rangée (première ligne : 0,26 × 0,8 de la largeur).

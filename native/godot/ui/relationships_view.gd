@@ -1,4 +1,5 @@
 extends RefCounted
+const SemaineDate = preload("res://ui/semaine_date.gd")
 const Copy = preload("res://ui/management_copy.gd")
 const Ferme = preload("res://ui/ferme.gd")
 const G = preload("res://ui/carnet_skin.gd")
@@ -172,7 +173,7 @@ static func build(app: Control) -> Control:
 		_person_link(app, ligne, c.playerId, "RelationshipCommitmentPlayerLink")
 		ligne.add_child(Pastilles.pastille(statut[0], statut[1], statut[2], "Engagement : " + str(statut[0]), 15))
 		ligne.add_child(Pastilles.pastille("%d min" % int(c.target), Pastilles.TURQUOISE, "clock", "Objectif de minutes", 15))
-		ligne.add_child(Pastilles.pastille("S%d" % (int(c.dueWeek) + 1), Pastilles.BLEU, "calendar", "Échéance : semaine de carrière %d" % (int(c.dueWeek) + 1), 15))
+		ligne.add_child(Pastilles.pastille(SemaineDate.echeance(app.model, int(c.dueWeek) + 1), Pastilles.BLEU, "calendar", "Échéance", 15))
 		follow.add_child(ligne)
 	for e: Dictionary in data.get("history", []).slice(0, 6):
 		var ligne := V.ligne_lien()

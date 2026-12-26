@@ -3,6 +3,7 @@ extends RefCounted
 ## précédent / suivant, bandeau d'identité, onglets ; la Vue d'ensemble montre les 36 attributs au barème de la charte.
 ## Sources : effectif (« squad »), piste du marché (« market »), Espoir du centre (« academy ») ; toute valeur vient du
 ## joueur projeté, une donnée absente est omise.
+const SemaineDate = preload("res://ui/semaine_date.gd")
 const LF = preload("res://ui/libelles_finance.gd")
 const C = preload("res://ui/immersive08/components.gd")
 const Echelle = preload("res://ui/echelle_attributs.gd")
@@ -645,9 +646,9 @@ static func _courbe(card: Panel, app: Control, player: Dictionary, source: Strin
 	courbe.mouse_filter = Control.MOUSE_FILTER_PASS
 	var resume: Array[String] = []
 	for ligne: Variant in choisies:
-		if ligne is Dictionary: resume.append("S%s %s : %s" % [G.n(int(ligne.get("semaine",0))+1),str(ligne.get("adversaire","")),NotesMatch.texte_note(ligne.get("note"))])
+		if ligne is Dictionary: resume.append("%s · %s : %s" % [SemaineDate.debut(app.model,int(ligne.get("semaine",0))),str(ligne.get("adversaire","")),NotesMatch.texte_note(ligne.get("note"))])
 	courbe.tooltip_text = "\n".join(resume)
-	D.text(card,24,292,"NOTE MATCH PAR MATCH · %s À %s" % [courbe.etiquettes[0],courbe.etiquettes[-1]],17,Charte.IVOIRE_2,700,900)
+	D.text(card,24,292,"NOTE MATCH PAR MATCH · %s À %s" % [SemaineDate.debut(app.model,int(choisies[0].get("semaine",0))).to_upper(),SemaineDate.debut(app.model,int(choisies[-1].get("semaine",0))).to_upper()],17,Charte.IVOIRE_2,700,900)
 	card.add_child(courbe)
 	D.place(courbe,Rect2(24,300,1372,hauteur-312))
 
@@ -946,7 +947,7 @@ static func _history(card:Panel,app:Control,player:Dictionary) -> void:
 		liste.add_child(rang)
 		var rayure = load("res://ui/survol_ligne.gd").rayure(rang,i)
 		if rayure != null: D.place(rayure,Rect2(0,0,1630,36))
-		D.text(rang,4,26,"S"+G.n(int(ligne.get("semaine",0))+1),20,C.MUTED,500,70)
+		D.text(rang,4,26,SemaineDate.debut(app.model,int(ligne.get("semaine",0))),20,C.MUTED,500,70)
 		var adversaire := str(ligne.get("adversaire",""))
 		var club: Variant = ligne.get("adversaireId")
 		Link.name_link(app,rang,Rect2(80,1,364,34),"club",str(int(club)) if club is int or club is float else "",adversaire,21,C.IVORY,"PlayerMatchOpponent"+str(i))

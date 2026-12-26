@@ -8,6 +8,7 @@ extends RefCounted
 ## carrière, saison, semaine, rendez-vous, étape), jamais par le hasard de la partie, et n'ont aucun effet sur elle.
 ## Exemple : var n := Discussion.noeud("cap", Discussion.contexte(model, meeting))  # {qui, texte, reponses…}
 
+const SemaineDate = preload("res://ui/semaine_date.gd")
 const Charte = preload("res://ui/charte.gd")
 const RegenPortrait = preload("res://ui/regen_portrait.gd")
 
@@ -54,15 +55,15 @@ const REPLIQUES := {
 	"cap_serre": ["Avec ce groupe, ce sera serré.", "Ce sera dur, je préviens.", "Le groupe est juste pour ça."],
 	"prio_question": ["Sur quoi on met l’accent cette saison ?", "Quelle priorité pour le staff cette saison ?", "On travaille sur quoi en premier ?"],
 	"prio_question_point": ["On garde la même priorité ?", "La priorité du staff, on la change ?", "On continue sur la même priorité ?"],
-	"cash_demande": ["Il me faut {x} en caisse à {s}.", "Je veux voir {x} en caisse à {s}.", "{x} en caisse à {s}, c’est mon minimum."],
-	"cash_demande_zero": ["Il faut revenir à l’équilibre à {s}.", "Je veux des comptes à zéro à {s}.", "Retour à l’équilibre à {s}, au plus tard."],
-	"cash_ok": ["{x} à {s}, d’accord.", "Va pour {x} à {s}.", "{x} à {s}, c’est noté."],
+	"cash_demande": ["Il me faut {x} en caisse au {s}.", "Je veux voir {x} en caisse au {s}.", "{x} en caisse au {s}, c’est mon minimum."],
+	"cash_demande_zero": ["Il faut revenir à l’équilibre au {s}.", "Je veux des comptes à zéro au {s}.", "Retour à l’équilibre au {s}, au plus tard."],
+	"cash_ok": ["{x} au {s}, d’accord.", "Va pour {x} au {s}.", "{x} au {s}, c’est noté."],
 	"cash_moins": ["{l}, plutôt.", "Disons {l}.", "Je propose {l}."],
-	"cash_tard": ["{x}, mais à {s2}.", "{x}, à {s2} plutôt.", "D’accord pour {x}, à {s2}."],
-	"cash_contre": ["Coupons la poire en deux : {m} à {s}.", "Entre les deux : {m} à {s}.", "Je tranche : {m} à {s}."],
+	"cash_tard": ["{x}, mais au {s2}.", "{x}, au {s2} plutôt.", "D’accord pour {x}, au {s2}."],
+	"cash_contre": ["Coupons la poire en deux : {m} au {s}.", "Entre les deux : {m} au {s}.", "Je tranche : {m} au {s}."],
 	"cash_contre_ok": ["Va pour {m}.", "{m}, d’accord.", "Je prends {m}."],
 	"cash_maintien": ["Je maintiens {l}.", "Je reste à {l}.", "{l}, pas plus."],
-	"cash_contre_tard": ["{m}, mais à {s2}.", "{m}, à {s2} plutôt.", "D’accord pour {m}, à {s2}."],
+	"cash_contre_tard": ["{m}, mais au {s2}.", "{m}, au {s2} plutôt.", "D’accord pour {m}, au {s2}."],
 	"wins_question": ["Et sur le terrain, combien de victoires ?", "Combien de victoires tu nous promets ?", "Sur le terrain, tu t’engages sur combien de victoires ?"],
 	"proj_question": ["Un projet pour structurer le staff ?", "On investit dans l’organisation cette saison ?", "Un chantier pour le staff ?"],
 	"proj_rien": ["Rien cette saison.", "Pas cette saison.", "On attend."],
@@ -84,10 +85,10 @@ const REACTIONS := {
 	"prio_effectif": [["form", ["Mes jeunes sont prêts.", "Le centre est prêt.", "Enfin une place pour mes jeunes."], "content"], ["com", ["Les supporters aiment les nouvelles têtes.", "Bon pour l’image.", "Les partenaires suivront."], "content"]],
 	"cash_ok": [["tres", ["Merci.", "Parfait.", "Je note."], "content"]],
 	"cash_moins": [["tres", ["{l} ? Trop juste. Les salaires tombent chaque semaine.", "{l} ? Impossible, les salaires ne m’attendent pas.", "{l} ? Il n’en est pas question."], "mecontent"]],
-	"cash_tard": [["tres", ["{s2}. Pas un jour de plus.", "{s2}, au plus tard.", "Va pour {s2}."], "neutre"]],
+	"cash_tard": [["tres", ["Le {s2}. Pas un jour de plus.", "Le {s2}, au plus tard.", "Va pour le {s2}."], "neutre"]],
 	"cash_contre_ok": [["tres", ["Je m’en contenterai.", "Soit.", "Bon. D’accord."], "neutre"]],
 	"cash_maintien": [["tres", ["Je note.", "On en reparlera.", "Tu l’auras voulu."], "mecontent"]],
-	"cash_contre_tard": [["tres", ["{s2}… d’accord.", "Va pour {s2}.", "{s2}, pas plus tard."], "neutre"]],
+	"cash_contre_tard": [["tres", ["Le {s2}… d’accord.", "Va pour le {s2}.", "Le {s2}, pas plus tard."], "neutre"]],
 	"wins_bas": [["ds", ["Prudent.", "Raisonnable.", "C’est jouable."], "neutre"]],
 	"wins_milieu": [["ds", ["Jouable.", "Ça me va.", "Bon objectif."], "content"]],
 	"wins_haut": [["ds", ["Ambitieux !", "Ça, c’est un cap !", "On va devoir être bons."], "content"], ["tres", ["Avec quel budget ?", "Ça coûtera cher.", "Pas de folies pour autant."], "neutre"]],
@@ -367,10 +368,10 @@ static func contexte(model: Dictionary, meeting: Dictionary) -> Dictionary:
 	var o: Dictionary = ctx.cash
 	if not o.is_empty():
 		v["x"] = keur(o.cible)
-		v["s"] = "S%d" % int(o.echeance)
+		v["s"] = SemaineDate.echeance(model, int(o.echeance), true)
 		v["l"] = keur(o.moins)
 		v["m"] = keur(o.contre)
-		v["s2"] = "S%d" % int(o.tard)
+		v["s2"] = SemaineDate.echeance(model, int(o.tard), true)
 	ctx["vars"] = v
 	return ctx
 

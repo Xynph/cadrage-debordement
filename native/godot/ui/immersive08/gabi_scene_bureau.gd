@@ -11,7 +11,7 @@ const Charte = preload("res://ui/charte.gd")
 const GabiPortrait = preload("res://guide/coach_portrait.gd")
 
 const PAROLES := {
-	"conseil": "Salut coach !\nViens voir ce que le conseil attend de toi.",
+	"conseil": "Salut coach !\nLe conseil a parlé. Au Club, tu suis où tu en es.",
 	"amicaux": "Avant la reprise, on cale les amicaux ?",
 	"stage": "Et le stage, tu le veux comment ?",
 	"composition": "Allez, montre-moi ton XV.",

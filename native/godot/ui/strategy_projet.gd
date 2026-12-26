@@ -3,6 +3,7 @@ extends RefCounted
 ## (une couleur par objectif, saison en cours encadrée d'or, saisons suivantes en pointillés), jalon du conseil posé sur
 ## la règle des semaines, cap en quatre boutons, « Structurer le club » en liste avec la barre des coûts face à la
 ## trésorerie. Aucune donnée propre : tout vient de `clubLife.clubStrategy`. Page sans défilement.
+const SemaineDate = preload("res://ui/semaine_date.gd")
 const C = preload("res://ui/immersive08/components.gd")
 const Ferme = preload("res://ui/ferme.gd")
 const Charte = preload("res://ui/charte.gd")
@@ -163,7 +164,7 @@ class Pointillee extends PanelContainer:
 
 ## Cible de la saison en cours. `compacte` : deux jalons du même genre côte à côte (conseil en aplat, manager en
 ## contour), échéance dans la pilule.
-static func _pleine(o: Dictionary, couleur: Color, compacte: bool = false, contour: bool = false) -> PanelContainer:
+static func _pleine(o: Dictionary, couleur: Color, compacte: bool = false, contour: bool = false, model: Dictionary = {}) -> PanelContainer:
 	var statut := str(o.get("status", "pending"))
 	var teinte := Charte.PERTE if statut == "missed" else couleur
 	var encre := teinte if contour else Charte.PANNEAU
@@ -185,7 +186,7 @@ static func _pleine(o: Dictionary, couleur: Color, compacte: bool = false, conto
 		ligne.add_child(image)
 	ligne.add_child(C.label(_court(o), 24 if compacte else 26, encre, true, 800))
 	if compacte and o.has("deadline"):
-		var semaine := C.label("S%d" % int(o.deadline), 17, encre, true, 700)
+		var semaine := C.label(SemaineDate.echeance(model, int(o.deadline)), 17, encre, true, 700)
 		semaine.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		ligne.add_child(semaine)
 	return cadre
@@ -281,7 +282,7 @@ static func _frise(app: Control, card: VBoxContainer, data: Dictionary, plan: Ar
 			elif not actuelle: cellule.add_child(Pointillee.new(_court(trouve), o_genre[2]))
 			elif trouves.size() > 1:
 				for i in trouves.size():
-					var pilule := _pleine(trouves[i], o_genre[2], true, i > 0)
+					var pilule := _pleine(trouves[i], o_genre[2], true, i > 0, app.model)
 					pilule.name = "PlanActuel_%s_%d" % [genre, i]
 					cellule.add_child(pilule)
 			else:
@@ -290,7 +291,7 @@ static func _frise(app: Control, card: VBoxContainer, data: Dictionary, plan: Ar
 				cellule.add_child(pilule)
 				if trouve.has("deadline"):
 					cellule.add_theme_constant_override("separation", C.px(8))
-					var semaine := C.label("S%d" % int(trouve.deadline), 18, Charte.IVOIRE_2, true, 700)
+					var semaine := C.label(SemaineDate.echeance(app.model, int(trouve.deadline)), 18, Charte.IVOIRE_2, true, 700)
 					semaine.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 					cellule.add_child(semaine)
 			cellules.append([cellule, L_ACTUELLE if actuelle else L_SAISON])
@@ -349,6 +350,8 @@ static func _pilule(texte: String, icone: String, couleur: Color, action: Callab
 class Regle extends Control:
 	var semaines := 46
 	var semaine := 1
+	## Calendrier du club : les repères de la règle s'écrivent en dates.
+	var model: Dictionary = {}
 	var echeances: Array = []
 	var pilules: Array = []
 	func _init(total: int, courante: int) -> void:
@@ -388,9 +391,9 @@ class Regle extends Control:
 		for s in range(10, semaines - 4, 10): reperes.append(s)
 		for s: int in reperes:
 			draw_line(Vector2(_x(s), y - C.px(7)), Vector2(_x(s), y + C.px(7)), Color(Charte.IVOIRE, .3), 1.0)
-			var mot := "S%d" % s
+			var mot := SemaineDate.echeance(model, s)
 			draw_string(fonte, Vector2(_x(s) - fonte.get_string_size(mot, HORIZONTAL_ALIGNMENT_LEFT, -1, taille).x / 2.0, size.y - 2), mot, HORIZONTAL_ALIGNMENT_LEFT, -1, taille, Charte.IVOIRE_3)
-		var ici := "▼ S%d" % semaine
+		var ici := "▼ " + SemaineDate.echeance(model, semaine)
 		draw_string(fonte, Vector2(_x(semaine) - C.px(7), fonte.get_ascent(taille)), ici, HORIZONTAL_ALIGNMENT_LEFT, -1, taille, Charte.DORE)
 
 ## Jalon en clic direct : le type et l'échéance se choisissent (rien n'est envoyé), puis UN clic sur une cible pose le
@@ -471,9 +474,10 @@ static func _jalon(app: Control, bloc: VBoxContainer, data: Dictionary, locked: 
 	bas.add_child(_etiquette("Échéance", Charte.IVOIRE_3, L_TETE))
 	var regle := Regle.new(semaines, Proj.semaine_affichee(semaine))
 	regle.name = "BoardObjectiveRuler"
+	regle.model = app.model
 	bas.add_child(regle)
 	for valeur: int in echeances:
-		var bouton := _pilule("S%d" % valeur, "calendar", j[2], func():
+		var bouton := _pilule(SemaineDate.echeance(app.model, valeur), "calendar", j[2], func():
 			app.management_ui.strategy_jalon_semaine = valeur
 			refaire.call(), valeur == echeance and pose.is_empty(), 19, 38.0)
 		bouton.name = "BoardObjectiveWeek_%d" % valeur

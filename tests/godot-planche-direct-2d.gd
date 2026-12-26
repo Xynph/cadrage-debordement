@@ -134,6 +134,7 @@ func run() -> void:
 		root.content_scale_size = taille
 		await settle(40)
 		check(vue_2d(view), "%s : classement et multiplex à l'écran" % str(taille))
+		check(Colonne.page_defauts(between).is_empty(), "%s : la page tient, Mon XV entier (%s)" % [str(taille), str(Colonne.page_defauts(between))])
 		check(debordements(between).is_empty(), "%s : rien ne déborde : %s" % [str(taille), str(debordements(between).slice(0, 6))])
 		var colonne := Colonne.defauts(between, taille)
 		check(colonne.is_empty(), "%s : colonne de droite entière (%s)" % [str(taille), str(colonne.slice(0, 6))])
@@ -167,6 +168,22 @@ func run() -> void:
 		check(defile_chiffres != null and not defile_chiffres.get_v_scroll_bar().visible, "%s : chiffres clés sans ascenseur" % str(taille))
 		print("PLANCHE_DIRECT_2D %s : classement %d lignes, multiplex %d matchs" % [str(taille), lignes, between.multiplex_cartes.get_child_count()])
 		await capture("direct-2d-%dx%d" % [taille.x, taille.y])
+		# Petits terrains lisibles aux tailles où les noms et les notes se recouvraient.
+		if taille.y <= 900:
+			var compos := Colonne.compos_defauts(between)
+			check(compos.is_empty(), "%s : petits terrains sans recouvrement (%s)" % [str(taille), str(compos.slice(0, 4))])
+		# Gabi au plus bavard, posé sur l'écran déjà à cette taille : la page tient à chaque image une fois la place rendue.
+		Colonne.conseils_longs(between)
+		await settle(12)
+		check(Colonne.bulles(between) >= 1, "%s : conseils de Gabi à l'écran" % str(taille))
+		for image in 20:
+			var trop := Colonne.page_defauts(between)
+			if not trop.is_empty():
+				check(false, "%s : conseils longs, image %d : %s" % [str(taille), image, str(trop)])
+				break
+			await process_frame
+		check(debordements(between).is_empty(), "%s : conseils longs, rien ne déborde : %s" % [str(taille), str(debordements(between).slice(0, 4))])
+		await capture("direct-2d-conseils-%dx%d" % [taille.x, taille.y])
 	if minute_voulue >= 40:
 		await finir()
 		return

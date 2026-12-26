@@ -7,6 +7,7 @@ extends RefCounted
 ## et le duo choisi (lien, trois actions). Un clic sur un visage choisit le joueur, un clic sur un lien choisit le duo.
 ## Affichage seul : toutes les décisions passent par les commandes existantes du moteur (aucune donnée inventée ;
 ## pas de lien « neutre » entre deux joueurs que le moteur ne suit pas).
+const SemaineDate = preload("res://ui/semaine_date.gd")
 const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const U = preload("res://ui/immersive08/club_ui.gd")
@@ -445,7 +446,7 @@ static func _engagements(app: Control, carte: Control, data: Dictionary) -> void
 		_visage(carte, app, id, Vector2(zone.position.x + 40, zone.position.y + 36), 48, Pastilles.ORANGE)
 		D.text(carte, zone.position.x + 76, zone.position.y + 30, G.n(c.get("target", "—")), 26, C.IVORY, 700, 70)
 		D.text(carte, zone.position.x + 76, zone.position.y + 52, "min", 17, C.MUTED, 600, 70)
-		D.text(carte, zone.position.x + 14, zone.position.y + 100, "S%d" % (int(c.get("dueWeek", 0)) + 1), 20, Pastilles.ORANGE, 700, 124)
+		D.text(carte, zone.position.x + 14, zone.position.y + 100, SemaineDate.echeance(app.model, int(c.get("dueWeek", 0)) + 1), 20, Pastilles.ORANGE, 700, 124)
 		_lien_fiche(app, carte, zone, id, "RelationshipCommitmentPlayerLink")
 
 # ---- Réseau (centre) ----------------------------------------------------------------------------------------------
@@ -601,7 +602,7 @@ static func _joueur(app: Control, racine: Control, data: Dictionary, id: String)
 	var perso: Variant = p.get("personality")
 	var morceaux: Array = []
 	if not str(p.get("pos", identite.get("pos", ""))).is_empty(): morceaux.append(str(p.get("pos", identite.get("pos", ""))))
-	if perso is Dictionary and not str(perso.get("trait", "")).is_empty(): morceaux.append(str(perso.trait))
+	if perso is Dictionary and not str(perso.get("trait", "")).is_empty(): morceaux.append(preload("res://ui/caractere.gd").texte(str(perso.trait)))
 	if perso is Dictionary and (perso.get("leadership") is int or perso.get("leadership") is float): morceaux.append("★ %d" % int(perso.leadership))
 	D.text(carte, 136, 98, " · ".join(morceaux), 21, C.MUTED, 600, 436)
 	var score: Variant = p.get("score")

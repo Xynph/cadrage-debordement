@@ -27,8 +27,14 @@ func reset() -> void:
 	_pending.clear()
 	_receipts.clear()
 func receipts() -> Array: return _receipts.duplicate(true)
+## Le pied de page ne garde la dernière décision que le jour où elle est prise ; elle reste dans « Dernières décisions ».
 func status_text() -> String:
-	return str(_receipts.back().summary) if not _receipts.is_empty() else ""
+	if _receipts.is_empty(): return ""
+	var app: Control = _app.get_ref() if _app else null
+	if _receipts.back().has("jour") and is_instance_valid(app) and app.get("model") is Dictionary and _jour(app.model) != str(_receipts.back().jour): return ""
+	return str(_receipts.back().summary)
+static func _jour(model: Dictionary) -> String:
+	return str(model.get("meta", {}).get("calendarToday", ""))
 
 ## Réponse de négociation du moteur écrite comme le reste du jeu : espace des milliers (« 1 900 € », jamais « 1900 € ») et
 ## pluriel accordé (« 3 saisons », jamais « 3 saison(s) »).
@@ -99,7 +105,7 @@ func complete(command: String, ok: bool, model: Dictionary) -> void:
 		if pending.before.get(metric) != null and after.get(metric) != null and pending.before[metric] != after[metric]:
 			summary = title + " · " + _metric_line(metric,pending.before[metric],after[metric])
 			break
-	_receipts.append({"command":command,"title":title,"text":"\n".join(lines),"summary":summary,"before":pending.before,"after":after,"targets":targets})
+	_receipts.append({"command":command,"title":title,"text":"\n".join(lines),"summary":summary,"before":pending.before,"after":after,"targets":targets,"jour":_jour(model)})
 	if _receipts.size() > LIMIT: _receipts.pop_front()
 
 func _metrics(model: Dictionary) -> Dictionary:

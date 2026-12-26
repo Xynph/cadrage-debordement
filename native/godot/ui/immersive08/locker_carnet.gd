@@ -5,6 +5,7 @@ extends RefCounted
 ## les engagements (rôles confiés au vestiaire et promesses de temps de jeu) avec leur barre d'échéance, et le journal des
 ## décisions avec leur suite en ▲ / ▼ (après coup seulement). Vide : compteurs à 0, icône et lignes fantômes.
 ## Affichage seul : tout vient de la projection du moteur (`clubLife.relationships`).
+const SemaineDate = preload("res://ui/semaine_date.gd")
 const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const U = preload("res://ui/immersive08/club_ui.gd")
@@ -32,7 +33,7 @@ static func build(app: Control, canvas: Control, data: Dictionary) -> void:
 	racine.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	canvas.add_child(racine)
 	D.place(racine, Rect2(0, 0, 2248, 1244))
-	var lignes := engagements(data)
+	var lignes := engagements(data, app.model)
 	_compteurs(racine, lignes)
 	_engagements(app, racine, data, lignes)
 	_journal(app, racine, data)
@@ -42,7 +43,7 @@ static func build(app: Control, canvas: Control, data: Dictionary) -> void:
 
 ## Tous les engagements : rôles confiés (commitments) et promesses de temps de jeu (en cours et passées).
 ## Chaque ligne : {id, sorte ("role" | "temps"), etat, minutes, le, echeance, avance (0..100), ordre}.
-static func engagements(data: Dictionary) -> Array:
+static func engagements(data: Dictionary, model: Dictionary = {}) -> Array:
 	var lignes: Array = []
 	var joueurs := {}
 	for p: Dictionary in data.get("players", []): joueurs[str(p.get("id", ""))] = p
@@ -58,8 +59,8 @@ static func engagements(data: Dictionary) -> Array:
 			var p: Dictionary = joueurs.get(id, {})
 			var joue := float(p.get("minutes", 0)) - float(c.get("baseline", 0)) if p.get("minutes") != null else 0.0
 			avance = clampf(joue / maxf(1.0, float(c.get("target", 60))) * 100.0, 0.0, 100.0)
-		lignes.append({"id": id, "sorte": "role", "etat": etat, "minutes": int(c.get("target", 0)), "le": "S%d" % (int(c.get("originWeek", c.get("dueWeek", 0) - 2)) + 1),
-			"echeance": "S%d" % (int(c.get("dueWeek", 0)) + 1), "cle_echeance": float(c.get("dueWeek", 0)) * 100.0, "avance": avance, "ordre": 1000 + i})
+		lignes.append({"id": id, "sorte": "role", "etat": etat, "minutes": int(c.get("target", 0)), "le": SemaineDate.debut(model, int(c.get("originWeek", c.get("dueWeek", 0) - 2))),
+			"echeance": SemaineDate.echeance(model, int(c.get("dueWeek", 0)) + 1), "cle_echeance": float(c.get("dueWeek", 0)) * 100.0, "avance": avance, "ordre": 1000 + i})
 	var n := 0
 	for id: String in joueurs:
 		var p: Dictionary = joueurs[id]
@@ -211,10 +212,10 @@ static func _ligne_engagement(app: Control, carte: Control, l: Dictionary, y: fl
 	pastille.add_child(icone)
 	D.place(icone, Rect2(12, 8, 18, 18))
 	D.text(pastille, 38, 24, promesse.to_upper(), 18, couleur, 700, 216)
-	D.text(carte, 712, y + 42, str(l.le), 21, C.MUTED, 700, 70)
+	D.text(carte, 712, y + 42, str(l.le), 21, C.MUTED, 700, 84)
 	var barre: Color = Pastilles.ORANGE if l.etat == "open" else etat[1]
 	D.bar(carte, Rect2(800, y + 32, 240, 8), float(l.avance), barre)
-	D.text(carte, 1052, y + 42, str(l.echeance), 21, barre, 700, 76)
+	D.text(carte, 1052, y + 42, str(l.echeance), 21, barre, 700, 84)
 	var puce := D.rect(carte, Rect2(1140, y + 18, 168, 34), Color(etat[1], .16), 17)
 	puce.name = "LockerCarnetEtat_%d" % i
 	var symbole := C.icon(etat[2], 16, etat[1])
@@ -251,9 +252,9 @@ static func _journal(app: Control, racine: Control, data: Dictionary) -> void:
 		var e: Dictionary = events[page[i]]
 		var y := 112.0 + i * h
 		var sujet: Array = SUJETS.get(str(e.get("kind", "")), ["info", Pastilles.BLEU])
-		var semaine := D.text(carte, 24, y + h / 2.0 + 12, "S%d" % (int(e.get("week", 0)) + 1), 30, sujet[1], 800, 80)
+		var semaine := D.text(carte, 20, y + h / 2.0 + 8, SemaineDate.debut(app.model, int(e.get("week", 0))), 20, sujet[1], 800, 84)
 		semaine.name = "LockerCarnetSemaine_%d" % i
-		semaine.tooltip_text = "Saison %s · semaine %d" % [G.season_label(e.get("season", "—")), int(e.get("week", 0)) + 1]
+		semaine.tooltip_text = "Saison %s" % G.season_label(e.get("season", "—"))
 		semaine.mouse_filter = Control.MOUSE_FILTER_PASS
 		D.rect(carte, Rect2(110, y + (h - 46) / 2.0, 46, 46), sujet[1], Charte.RAYON_PILULE)
 		var icone := C.icon(sujet[0], 22, Charte.PANNEAU)

@@ -149,6 +149,7 @@ static func personnalite(trait_nom: String, leadership: Variant, action: Callabl
 	flux.name = id
 	flux.add_theme_constant_override("h_separation", C.px(6))
 	flux.add_theme_constant_override("v_separation", C.px(6))
+	trait_nom = preload("res://ui/caractere.gd").texte(trait_nom)
 	if not trait_nom.is_empty(): flux.add_child(Pastilles.pastille(trait_nom, Pastilles.VIOLET, "people", "Personnalité : " + trait_nom, 16, id + "Trait", action))
 	if leadership is int or leadership is float: flux.add_child(Pastilles.pastille("Leadership %d" % int(leadership), Pastilles.BLEU, "star", "Leadership %d / 100" % int(leadership), 16, id + "Leadership", action))
 	return flux

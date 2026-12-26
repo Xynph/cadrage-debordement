@@ -26,6 +26,8 @@ const SPONTANE_PAR_JOUR := 1
 const BULLE_DUREE := 8.0
 
 const BULLE_PAR_CARACTERE := 0.05
+## Boutons qu'une bulle ne couvre jamais s'il reste une autre place : « Valider la feuille », « Proposition du staff ».
+const ACTIONS_ECRAN := ["TacticsValidate", "LineupAutomatic"]
 const BULLE_ACTION := 1.8
 
 ## Fil de la remarque : vitesse (pixels physiques par seconde) et pause au début de chaque passage.
@@ -745,6 +747,11 @@ func _position_libre(voulue: Vector2, taille: Vector2, y_min: float, en_plus: Ar
 				meilleur = p; meilleure_distance = distance
 	if meilleure_distance < INF: return meilleur
 	# Aucune place libre : le candidat qui recouvre le moins (jeu réduit, cas rare).
+	# Les actions principales de l'écran (ACTIONS_ECRAN) restent découvertes tant qu'une autre place existe.
+	var actions: Array[Rect2] = []
+	for nom: String in ACTIONS_ECRAN:
+		var action := app.find_child(nom, true, false) as Control
+		if action != null and action.is_visible_in_tree(): actions.append(action.get_global_rect())
 	var meilleur_aire := INF
 	var proches_x := cxs.slice(0, 12)
 	var proches_y := cys.slice(0, 12)
@@ -754,6 +761,7 @@ func _position_libre(voulue: Vector2, taille: Vector2, y_min: float, en_plus: Ar
 			var cadre := Rect2(p, taille).grow(marge)
 			var aire := 0.0
 			for z: Rect2 in zones: aire += _aire_commune(cadre, z)
+			for z: Rect2 in actions: aire += _aire_commune(cadre, z) * 1000.0
 			var distance := p.distance_to(voulue)
 			if aire < meilleur_aire - 0.5 or (absf(aire - meilleur_aire) <= 0.5 and distance < meilleure_distance):
 				meilleur = p; meilleur_aire = aire; meilleure_distance = distance

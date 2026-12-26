@@ -108,7 +108,7 @@ func window_has(view: Control, inside: String) -> bool:
 ## Rings, means, faces open a small window ; Escape, ✕ and click beside close it ; nothing is sent.
 func windows(view: Control, director: TestDirector, host: Host) -> void:
 	var targets := {"BoardRoomTrust":"BoardWindowTrust","BoardRoomOrganization":"BoardWindowOrganization"}
-	for key in ["cash","weeklyWages","weeklyIncome","weeklyCosts","baseForecast"]: targets["BoardFinance_"+key]="BoardWindowCash"
+	for key in ["cash","weeklyWages","weeklyIncome","weeklyCosts","otherInflows","baseForecast"]: targets["BoardFinance_"+key]="BoardWindowCash"
 	for g: Array in GENS: targets["BoardMember_"+g[0]]="BoardMemberName"
 	var closers := ["escape","cross","veil"]
 	var i := 0

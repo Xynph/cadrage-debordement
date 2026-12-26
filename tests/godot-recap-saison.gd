@@ -246,6 +246,13 @@ func textes_coupes(vue: Control, toile: Rect2) -> Array:
 		if l.autowrap_mode == TextServer.AUTOWRAP_OFF and f.get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, t).x > r.size.x + 1.5: fautes.append("trop large : " + l.text)
 		elif l.autowrap_mode != TextServer.AUTOWRAP_OFF and l.get_line_count() > l.get_visible_line_count(): fautes.append("lignes cachées : " + l.text)
 		if not toile.grow(1.5).encloses(r): fautes.append("hors écran : " + l.text + " " + str(r))
+	# Carte de signature (visage, nom, citation) : la citation reste dans sa carte, même en petite fenêtre.
+	for carte: Node in vue.find_children("RecapSignature_*", "Control", true, false):
+		if not (carte as Control).is_visible_in_tree(): continue
+		var cadre := (carte as Control).get_global_rect().grow(1.5)
+		for l: Label in labels(carte):
+			var haut_texte := l.get_line_count() * l.get_line_height()
+			if not cadre.encloses(Rect2(l.get_global_rect().position, Vector2(1.0, haut_texte))): fautes.append("sort de sa carte : " + l.text)
 	return fautes
 
 ## Plus petite police visible (px réels) : jamais sous 13 px à 1080p.

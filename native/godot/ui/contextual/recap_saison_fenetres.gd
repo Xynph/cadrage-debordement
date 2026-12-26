@@ -167,7 +167,7 @@ static func note(v: Control, cle: String) -> void:
 		o.lettre(c, 170, 190, 220, n, true)
 		o.texte(c, titre, Outils.ANTON, 50, Charte.CREME, 330, 90, 380)
 		o.texte(c, str(mentions.get(cle, "")).to_upper(), Outils.ANTON, 50, Outils.couleur_lettre(n), 330, 160, 380)
-		if cle != "gen": v.carte_signature(c, 760, 100, 420, 150, cle)
+		if cle != "gen": v.carte_signature(c, 760, 100, 420, 200 if o.k < 0.6 else 150, cle)
 		var y := 400.0
 		if cle == "gen":
 			var x := 120.0

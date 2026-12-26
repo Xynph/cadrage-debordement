@@ -10,6 +10,7 @@ const Icones = preload("res://ui/immersive08/components.gd")
 const MiniFiche = preload("res://ui/immersive08/mini_fiche.gd")
 const CarteSurvol = preload("res://ui/carte_joueur_survol.gd")
 const PetiteFenetre = preload("res://ui/petite_fenetre.gd")
+const Caractere = preload("res://ui/caractere.gd")
 const FocusLater = preload("res://ui/focus_later.gd")
 const Cercle = preload("res://ui/contextual/locker_cercle.gd")
 const VisageManager = preload("res://ui/visage_manager.gd")
@@ -300,7 +301,7 @@ func _caractere(id: Variant) -> String:
 		for member: Variant in members:
 			if member is Dictionary and str(member.get("id", "")) == str(id):
 				var perso: Variant = member.get("personality")
-				return str(perso.get("trait", "")) if perso is Dictionary else ""
+				return Caractere.texte(str(perso.get("trait", ""))) if perso is Dictionary else ""
 	return ""
 
 func _participant(id: Variant) -> Dictionary:

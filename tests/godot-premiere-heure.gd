@@ -103,6 +103,26 @@ func run() -> void:
 	var until := Time.get_ticks_msec() + 3000
 	while Time.get_ticks_msec() < until and genre() != "accueil": await process_frame
 	check(genre() == "accueil", "Composition : explication même sur un écran de décision")
+	# La bulle « La feuille » ne couvre ni « Proposition du staff » ni « Valider la feuille ».
+	var taille_avant := root.size
+	for taille: Vector2i in [taille_avant, Vector2i(1280, 720), Vector2i(1440, 900), Vector2i(1920, 1080)]:
+		root.size = taille
+		root.content_scale_size = taille
+		for image in 20: await process_frame
+		if not coach._bulle.is_visible_in_tree(): continue
+		for nom: String in ["LineupAutomatic", "TacticsValidate"]:
+			var commande := app.find_child(nom, true, false) as Control
+			check(commande != null and not coach._bulle.get_global_rect().intersects(commande.get_global_rect()), "%s : la bulle de Gabi laisse « %s » (%s, %s)" % [taille, nom, coach._bulle.get_global_rect(), commande.get_global_rect() if commande != null else "absent"])
+		if not OS.get_environment("CD_PREMIERE_HEURE_CAPTURES").is_empty() and DisplayServer.get_name() != "headless":
+			# La rencontre au vestiaire, que ce test laisse ouverte, cacherait l'écran.
+			var vestiaire := app.get_node_or_null("GabiVestiaire") as Control
+			if vestiaire != null: vestiaire.visible = false
+			await process_frame
+			await RenderingServer.frame_post_draw
+			root.get_texture().get_image().save_png(OS.get_environment("CD_PREMIERE_HEURE_CAPTURES").path_join("feuille-gabi-%dx%d.png" % [taille.x, taille.y]))
+	root.size = taille_avant
+	root.content_scale_size = taille_avant
+	for image in 20: await process_frame
 	var staff: Button = find("GabiAccueilAction0")
 	if staff != null: staff.pressed.emit()
 	await settle(); await wait_model(); await settle()

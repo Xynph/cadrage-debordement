@@ -3,6 +3,7 @@ extends RefCounted
 ## À traiter), la recherche et la liste groupée par jour ; à droite deux tiers, le mail ouvert sur toute la hauteur (réponses
 ## en tuiles, avis de Gabi, jamais d'effet annoncé), gabarits presse (coupure de journal) et médical (infirmerie). Rien
 ## sous les deux colonnes : les débuts d'un jeune se lisent dans leur courrier (reception_debut.gd).
+const MatchProchain = preload("res://guide/gabi_semaine.gd")
 const Copy = preload("res://ui/management_copy.gd")
 const BanqueImages = preload("res://ui/banque_images.gd")
 const RoomIdentityCouleurs = preload("res://ui/contextual/rooms/room_identity.gd")
@@ -655,6 +656,17 @@ static func _mark_members(state: Dictionary, message: Dictionary, key: String, v
 		if key == "archived": mark.read = true
 		state.marks[id] = mark
 
+## Date du prochain match quand le courrier parle de son adversaire et l'a précédé, "" sinon.
+static func _match_vise(app: Control, mail: Dictionary) -> String:
+	if mail.get("club") == null: return ""
+	var prochain := MatchProchain.prochain_match(app.model)
+	var date := str(prochain.get("date", "")).left(10)
+	if date.length() < 10 or str(mail.date).left(10) > date: return ""
+	for cote: String in ["home", "away"]:
+		var club: Variant = prochain.get(cote)
+		if club is Dictionary and str(club.get("id", "")) == str(mail.club) and str(mail.club) != str(app.model.get("club", {}).get("id", "")): return date
+	return ""
+
 ## Échéance d'un courrier qui attend une action ("" sinon) : forme courte pour la liste, longue pour le panneau.
 static func _deadline(app: Control, message: Dictionary, long: bool = false) -> String:
 	var today := _today(app)
@@ -664,6 +676,9 @@ static func _deadline(app: Control, message: Dictionary, long: bool = false) -> 
 		return "aujourd'hui"
 	if not mail.is_empty() and ClubMail.awaiting(app.model, mail) and str(mail.get("categorie", "")) != "meteo" and str(mail.get("date", "")).length() >= 10:
 		var limit := _shift(str(mail.date).left(10), DELAI_REPONSE)
+		# Courrier sur un match (arbitre, plan adverse, joueur gêné) : la réponse ne sert qu'avant ce match.
+		var match_vise := _match_vise(app, mail)
+		if not match_vise.is_empty() and match_vise <= limit: return "avant le match du %s" % _short_date(match_vise, today, false)
 		return "avant le %s" % _short_date(limit, today, false)
 	var notice: Dictionary = message.get("calendar_notice", {})
 	if notice.get("status") == "pending" and str(notice.get("toDate", "")).length() >= 10:

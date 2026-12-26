@@ -92,6 +92,21 @@ func run() -> void:
 	check(offer is Dictionary and not offer.get("options", []).is_empty(), "Question d'objectif proposée à l'arrivée")
 	if not offer is Dictionary or not await open_room(): return finish()
 	check(node("PressPromiseOffer") != null, "Encadré « Objectif public » dans la salle")
+	var taille_avant := root.size
+	for taille: Vector2i in [Vector2i(1280, 720), Vector2i(1440, 900), Vector2i(1920, 1080)]:
+		root.size = taille
+		root.content_scale_size = taille
+		await settle(12)
+		var cadre := (node("PressPromiseOffer") as Control).get_global_rect().grow(1.0)
+		for pastille: Control in (node("PressPromiseOffer") as Control).find_children("PressPromiseChip_*", "Panel", true, false):
+			check(cadre.encloses(pastille.get_global_rect()), "%s : « %s » dans son cadre (%s dans %s)" % [taille, pastille.name, pastille.get_global_rect(), cadre])
+		var question_publique := node("PressPromiseQuestion") as Label
+		check(question_publique.get_line_count() * question_publique.get_line_height() <= question_publique.size.y + 1.0, "%s : question de l'objectif public entière" % taille)
+		check(Rect2(Vector2.ZERO, Vector2(taille)).encloses(cadre.grow(-1.0)), "%s : objectifs publics entiers à l'écran" % taille)
+		await capture("objectifs-publics-%dx%d" % [taille.x, taille.y])
+	root.size = taille_avant
+	root.content_scale_size = taille_avant
+	await settle(12)
 	var choice: Dictionary = offer.options[0]
 	for option: Dictionary in offer.options:
 		if option.get("kind") == "home_wins": choice = option; break

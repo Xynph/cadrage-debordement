@@ -24,8 +24,17 @@ const JAUNE_CARTON := Color("f0cf45")
 var between: Control
 var _boite: VBoxContainer
 var _cle := ""
+var _cle_place: String:
+	get: return str(between.get_meta("bulles_place", ""))
+	set(v): between.set_meta("bulles_place", v)
 var _cle_phrase := ""
 var _minute_vue := -1
+## Place laissée aux bulles : 0 tout, 1 un conseil par ligne (la valeur actuelle passe en infobulle), 2 le premier conseil seul.
+## Remis à zéro quand les conseils ou la fenêtre changent, jamais entre-temps : aucune oscillation.
+## Gardé sur l'écran : la page reconstruite (changement de taille) repart au même cran, sans déborder de nouveau.
+var niveau: int:
+	get: return int(between.get_meta("bulles_niveau", 0))
+	set(v): between.set_meta("bulles_niveau", v)
 
 static func poser(hote: Control) -> Node:
 	var a := new()
@@ -152,8 +161,21 @@ func rafraichir(force: bool = false) -> void:
 	var bs := bulles()
 	var cle := JSON.stringify([bs, between.get_viewport_rect().size])
 	if cle == _cle and is_instance_valid(_boite) and not force: return
+	if cle != _cle_place:
+		_cle_place = cle
+		niveau = _niveau_de_depart()
 	_cle = cle
 	_dessiner(bs)
+
+## Petite fenêtre : une ligne par conseil d'emblée (deux bulles repliées sur quatre lignes poussaient Mon XV sous l'écran).
+func _niveau_de_depart() -> int: return 1 if between._compact() else 0
+
+## La colonne de gauche n'a plus de place (match_between_xv._tenir_gauche) : les bulles cèdent d'un cran. Faux s'il n'y a plus rien à céder.
+func serrer() -> bool:
+	if niveau >= 2 or not is_instance_valid(_boite): return false
+	niveau += 1
+	_dessiner(bulles())
+	return true
 
 ## Appelé après la reconstruction de la carte de Gabi (match_between._remplir_adjoint, qui la vide).
 func apres_adjoint() -> void:
@@ -269,7 +291,7 @@ func _dessiner(bs: Array) -> void:
 	# Juste sous la parole de Gabi (avant ses actions).
 	(adjoint as Control).move_child(_boite, mini(1, (adjoint as Control).get_child_count() - 1))
 	var i := 0
-	for b: Dictionary in bs:
+	for b: Dictionary in bs if niveau < 2 else bs.slice(0, 1):
 		i += 1
 		_boite.add_child(_bulle(b, i))
 	# Avec des bulles, la parole de Gabi tient sur deux lignes (le reste en infobulle) : la carte reste basse.
@@ -278,6 +300,21 @@ func _dessiner(bs: Array) -> void:
 		if e.max_lines_visible > 2 and not _boite.is_ancestor_of(e):
 			e.max_lines_visible = 2
 			e.custom_minimum_size.y = between.hauteur_lignes(e, 2)
+
+## Un conseil sur une seule ligne, de hauteur connue d'avance (jamais de retour à la ligne) : l'axe, puis la valeur conseillée.
+func _ligne_serree(x: Dictionary) -> HBoxContainer:
+	var h := HBoxContainer.new()
+	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	h.add_theme_constant_override("separation", px(8))
+	h.add_child(_texte(str(x.get("label", "")), 18, Charte.IVOIRE, true))
+	h.add_child(_texte("→", 16, Charte.IVOIRE_2))
+	var puce := _puce(str(x.get("valeurLabel", "")), Charte.GAIN, true, 15)
+	for l: Node in puce.find_children("*", "Label", true, false):
+		(l as Label).clip_text = true
+		(l as Label).text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		(l as Label).custom_minimum_size.x = minf(px(230), (l as Label).get_theme_font("font").get_string_size((l as Label).text, HORIZONTAL_ALIGNMENT_LEFT, -1, (l as Label).get_theme_font_size("font_size")).x + 1.0)
+	h.add_child(puce)
+	return h
 
 func _bulle(b: Dictionary, i: int) -> Button:
 	var sorte := str(b.sorte)
@@ -344,6 +381,11 @@ func _bulle(b: Dictionary, i: int) -> Button:
 			h.add_child(_maillot(b["in"], MenuJoueur.numero_feuille(live, str(b["in"].get("id", "")), 16), Charte.GAIN, 17))
 		_:
 			for x: Dictionary in b.lignes:
+				if niveau >= 1:
+					col.add_child(_ligne_serree(x))
+					var actuel := str(x.get("actuelLabel", ""))
+					if not actuel.is_empty(): bouton.tooltip_text += "\n%s : %s → %s" % [str(x.get("label", "")), actuel, str(x.get("valeurLabel", ""))]
+					continue
 				var h := HFlowContainer.new()
 				h.mouse_filter = Control.MOUSE_FILTER_IGNORE
 				h.add_theme_constant_override("h_separation", px(8))

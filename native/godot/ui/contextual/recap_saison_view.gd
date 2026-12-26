@@ -488,7 +488,7 @@ func bulletin(droite: Control, cle: String, titre: String) -> void:
 	o.texte(droite, "MATIÈRE %d / 6" % int(MATIERES[cle][0]), Outils.BARLOW_GRAS, 22, Charte.GRIS_VERT, 266, 52, 0, HORIZONTAL_ALIGNMENT_LEFT, 1)
 	o.texte(droite, titre, Outils.ANTON, 58, Charte.CREME, 266, 74, 420)
 	if mentions.has(cle): o.texte(droite, str(mentions[cle]).to_upper(), Outils.ANTON, 46, Outils.couleur_lettre(note), 266, 148, 420)
-	carte_signature(droite, 708, 56, 400, 150, cle)
+	carte_signature(droite, 708, 36 if o.k < 0.6 else 56, 400, 200 if o.k < 0.6 else 150, cle)
 	o.filet(droite, 44, 245, 1064)
 
 func carte_signature(parent: Control, x: float, y: float, w: float, h: float, cle: String) -> void:
@@ -497,13 +497,17 @@ func carte_signature(parent: Control, x: float, y: float, w: float, h: float, cl
 	var z := o.zone(parent, x, y, w, h, func() -> void: Fenetres.note(self, cle), "RecapSignature_" + cle)
 	o.aplat(z, 0, 0, w, h, Charte.PANNEAU_2, 12, true)
 	var anneau := Outils.couleur_lettre(str(notes.get(cle, "")))
-	if s.has("joueur"): o.portrait(z, 22, (h - 84) * 0.5, 84, s.joueur, anneau, 3)
-	else: o.photo_ronde(z, 22, (h - 84) * 0.5, 84, str(s.photo), anneau, 3)
+	# Petite fenêtre : la police a son plancher, la citation prend trois lignes ; visage réduit et carte plus haute.
+	var serre := o.k < 0.6
+	var visage := 64.0 if serre else 84.0
+	var gauche := 98.0 if serre else 124.0
+	if s.has("joueur"): o.portrait(z, 18 if serre else 22, (h - visage) * 0.5, visage, s.joueur, anneau, 3)
+	else: o.photo_ronde(z, 18 if serre else 22, (h - visage) * 0.5, visage, str(s.photo), anneau, 3)
 	var cite := str(s.citation)
-	var y0 := 16.0 if not cite.is_empty() else (h - 56.0) * 0.5
-	o.texte(z, str(s.nom), Outils.BARLOW, 25, Charte.CREME, 124, y0, w - 140)
-	o.texte(z, str(s.role), Outils.DM, 20, Charte.GRIS_VERT, 124, y0 + 31, w - 140)
-	if not cite.is_empty(): o.paragraphe(z, "« " + cite + " »", Outils.DM, 21, Charte.CREME, 124, y0 + 60, w - 142, 2, true)
+	var y0 := (10.0 if serre else 16.0) if not cite.is_empty() else (h - 56.0) * 0.5
+	o.texte(z, str(s.nom), Outils.BARLOW, 25, Charte.CREME, gauche, y0, w - gauche - 16)
+	o.texte(z, str(s.role), Outils.DM, 20, Charte.GRIS_VERT, gauche, y0 + 31, w - gauche - 16)
+	if not cite.is_empty(): o.paragraphe(z, "« " + cite + " »", Outils.DM, 21, Charte.CREME, gauche, y0 + 60, w - gauche - (10 if serre else 18), 3 if serre else 2, true)
 
 # --- Petites fenêtres ---
 

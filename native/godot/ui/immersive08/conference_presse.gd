@@ -276,24 +276,37 @@ static func _promesse(view: Control, page: Control, r: Rect2) -> void:
 	var cadre := D.rect(page, r, Charte.PANNEAU, Charte.RAYON_CARTE)
 	cadre.name = "PressPromiseOffer"
 	D.text(cadre, 24, 34, "OBJECTIF PUBLIC", 18, Charte.IVOIRE_3, 700, 300)
-	_para(cadre, Rect2(24, 44, r.size.x - 48, 56), str(offre.get("question", "")), 19, Charte.IVOIRE, 600)
+	# Petite fenêtre : la police a son plancher, deux lignes demandent plus de hauteur.
+	var h_question := 56.0 if C.density >= .7 else 80.0
+	_para(cadre, Rect2(24, 44, r.size.x - 48, h_question), str(offre.get("question", "")), 19, Charte.IVOIRE, 600).name = "PressPromiseQuestion"
 	var options: Array = offre.get("options", []).duplicate()
 	if offre.get("refuse") is Dictionary: options.append(offre.refuse)
+	# Places d'abord : quatre rangées et plus se resserrent, et le cadre descend jusqu'à la dernière.
+	var places: Array = []
 	var x := 24.0
-	var y := 112.0
+	var rang := 0
 	for o: Dictionary in options:
-		var id := str(o.get("id", ""))
-		var refus := id == "refuse"
+		var refus := str(o.get("id", "")) == "refuse"
 		var mot := "Ne rien promettre" if refus else str(o.get("label", ""))
-		var couleur: Color = Charte.IVOIRE_2 if refus else REALISME.get(str(o.get("realism", "")), Charte.IVOIRE)
-		var choisi: bool = view.promise_choice == id
-		var w := Pieces.largeur_pastille(mot, "check" if choisi else "")
-		if x + w > r.size.x - 24:
+		var w := Pieces.largeur_pastille(mot, "check" if view.promise_choice == str(o.get("id", "")) else "")
+		if x > 24.0 and x + w > r.size.x - 24:
 			x = 24.0
-			y += 42.0
-		Pieces.pastille(cadre, x, y, mot, "check" if choisi else "", "PressPromiseChip_" + id.replace(":", "_"), "", Charte.ENCRE if choisi else couleur, couleur if choisi else Charte.PANNEAU_3)
-		Pieces.rendre_cliquable(cadre.get_node("PressPromiseChip_" + id.replace(":", "_")), Vector2(w, 34), func(): view._choose_promise(id), "PressPromise_" + id.replace(":", "_"), mot, "", Charte.RAYON_PILULE)
+			rang += 1
+		places.append([o, mot, x, rang, w])
 		x += w + 10
+	var pas := 42.0 if rang < 3 else 38.0
+	var haut := 44.0 + h_question + (12.0 if rang < 3 else 0.0)
+	var bas := haut + rang * pas + 34.0 + 16.0
+	if bas > r.size.y: cadre.size.y = C.px(bas)
+	for p: Array in places:
+		var o: Dictionary = p[0]
+		var id := str(o.get("id", ""))
+		var mot: String = p[1]
+		var y: float = haut + int(p[3]) * pas
+		var couleur: Color = Charte.IVOIRE_2 if id == "refuse" else REALISME.get(str(o.get("realism", "")), Charte.IVOIRE)
+		var choisi: bool = view.promise_choice == id
+		Pieces.pastille(cadre, p[2], y, mot, "check" if choisi else "", "PressPromiseChip_" + id.replace(":", "_"), "", Charte.ENCRE if choisi else couleur, couleur if choisi else Charte.PANNEAU_3)
+		Pieces.rendre_cliquable(cadre.get_node("PressPromiseChip_" + id.replace(":", "_")), Vector2(p[4], 34), func(): view._choose_promise(id), "PressPromise_" + id.replace(":", "_"), mot, "", Charte.RAYON_PILULE)
 	if not view.promise_choice.is_empty():
 		var o: Variant = view._promise_option(view.promise_choice)
 		if o is Dictionary:

@@ -37,6 +37,20 @@ func run() -> void:
 				check(receipt.title.contains("signé") == (c.after.meta.negotiation.status == "signed"),"Contre-offre distincte de signature")
 		feedback.complete(c.command,c.ok,c.after)
 		check(feedback.receipts().size() == receipts.size(),"Complete idempotent " + c.command)
+	# Le pied de page ne répète pas une décision d'un autre jour ; elle reste consultable dans « Dernières décisions ».
+	var hote_date: GDScript = GDScript.new()
+	hote_date.source_code = "extends Control\nvar model: Dictionary = {}\n"
+	hote_date.reload()
+	var hote: Control = hote_date.new(); root.add_child(hote)
+	var du_jour: RefCounted = script.new(); du_jour.setup(hote)
+	var modele := func(date: String, moral: int) -> Dictionary: return {"meta": {"calendarToday": date, "morale": moral}, "finance": {"cash": 1, "wage": 1}, "clubLife": {"press": {"lastOutcome": {"id": "conf", "moral": moral}}}}
+	du_jour.begin("press_conference", {}, modele.call("2026-08-31", 73))
+	hote.model = modele.call("2026-08-31", 83)
+	du_jour.complete("press_conference", true, hote.model)
+	check(du_jour.status_text().contains("Conférence tenue"), "Le jour même, le pied de page dit la décision : " + du_jour.status_text())
+	hote.model = modele.call("2026-09-01", 83)
+	check(du_jour.status_text().is_empty() and du_jour.receipts().size() == 1, "Le lendemain, plus rien au pied de page ; le reçu reste consultable")
+	hote.queue_free()
 	# Capture annulée/absence de commande : aucune décision créée.
 	feedback.begin("train",{},cases[0].after); feedback.complete("train",false,cases[0].after)
 	check(feedback.receipts().is_empty(),"Annulation sans reçu")

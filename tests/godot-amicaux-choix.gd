@@ -159,6 +159,7 @@ func run() -> void:
 		await ouvrir()
 		var m := amicaux()
 		check(m.size() == 3, "%s : trois amicaux (%d)" % [cle, m.size()])
+		check(texte("AmicalFatigueTitre_0") == "FATIGUE" and not texte("AmicalFatigue_0_0").is_empty(), cle + " : la colonne dit que c'est la fatigue (« %s », « %s »)" % [texte("AmicalFatigueTitre_0"), texte("AmicalFatigue_0_0")])
 		if m.size() != 3:
 			finish()
 			return

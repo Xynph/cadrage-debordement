@@ -91,6 +91,7 @@ func _dessiner() -> void:
 	var onglet := _onglet()
 	_onglets(onglet)
 	if onglet == "amicaux": _amicaux()
+	elif onglet == "stage" and not _decision("stage").is_empty(): _stage()
 	else: _atelier(onglet)
 	if not focus.is_empty():
 		var retrouve := corps.find_child(focus, true, false) as Control
@@ -137,6 +138,105 @@ func _atelier(onglet: String) -> void:
 	contenu.add_theme_constant_override("separation", 8)
 	scroll.add_child(contenu)
 	Reprise.build(app, contenu, onglet)
+
+# ------------------------------------------------------------------------------------------------------- stage
+
+const STAGES := {"physique": ["train", ATTAQUE], "cohesion": ["people", PRET], "technique": ["tactic", DEFENSE], "equilibre": ["calendar", AVOIR]}
+
+## Une colonne par orientation, comme les amicaux : ses effets sont écrits avant le choix (la bande d'avant laissait l'écran vide
+## et ne les donnait qu'après). Un clic choisit ; Gabi conseille ou décide.
+func _stage() -> void:
+	var decision := _decision("stage")
+	var racine := Control.new()
+	racine.name = "RepriseDecision"
+	racine.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	corps.add_child(racine)
+	D.place(racine, Rect2(0, 0, 2248, hauteur))
+	var bloc := Control.new()
+	bloc.name = "RepriseDecision_stage"
+	bloc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	racine.add_child(bloc)
+	D.place(bloc, Rect2(0, 0, 2248, hauteur))
+	var options: Array = decision.get("options", [])
+	var editable := bool(decision.get("editable", false))
+	var retenu := str(decision.get("selected", "")) if decision.get("selected") != null else ""
+	var conseil: Dictionary = decision.get("advice", {}) if decision.get("advice") is Dictionary else {}
+	var choisir := func(id: String) -> void:
+		if editable and not app.waiting: app._command("reprise_decide", {"decision": "stage", "option": id})
+	if editable and retenu.is_empty(): _gabi(bloc, Rect2(2248 - 292, 22, 292, 54), "Confier à Gabi", choisir.bind("staff"), "RepriseDecisionStaff_stage")
+	var pied := 118.0 if editable and not conseil.is_empty() else 0.0
+	var rangee := Control.new()
+	rangee.name = "RepriseDecisionOptions_stage"
+	rangee.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bloc.add_child(rangee)
+	# 900 au plus : en 1280 × 720 le conseil de Gabi reste entier sous les colonnes, sans défiler.
+	var h := minf(900.0, hauteur - 104 - pied)
+	D.place(rangee, Rect2(0, 104, 2248, h))
+	var ecart := 24.0
+	var w := (2248.0 - ecart * (options.size() - 1)) / maxf(1.0, options.size())
+	for i in options.size():
+		var o: Dictionary = options[i]
+		var id := str(o.get("id", ""))
+		var style: Array = STAGES.get(id, ["calendar", AVOIR])
+		var choisi := id == retenu
+		var carte := _panneau(rangee, Rect2(i * (w + ecart), 0, w, h), "", "RepriseStage_" + id)
+		D.rect(carte, Rect2(14, 0, w - 28, 6), style[1], 3).mouse_filter = Control.MOUSE_FILTER_IGNORE
+		# Posée dans la rangée, sur la carte : l'option est un enfant direct des options, comme pour les autres décisions.
+		var zone := _zone(rangee, Rect2(i * (w + ecart), 0, w, h), choisir.bind(id), "RepriseDecisionOption_stage_" + id, "")
+		zone.accessibility_name = ("Retenu · " if choisi else "Choisir · ") + str(o.get("label", ""))
+		zone.add_theme_stylebox_override("hover", _style(Color(Charte.IVOIRE, .06)))
+		Ferme.si(zone, not editable and not choisi, "trop_tard", "", Ferme.ECRAN)
+		_icone(carte, 24, 60, 44, str(style[0]), style[1])
+		var titre := D.text(carte, 84, 72, str(o.get("label", "")), 34, Charte.IVOIRE, 800, w - 108)
+		titre.add_theme_font_override("font", Charte.TITRE_EXTRA)
+		var detail := C.label(str(o.get("detail", "")), 24, Charte.IVOIRE_2, false, 500)
+		detail.name = "RepriseStageDetail_" + id
+		detail.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		carte.add_child(detail)
+		D.place(detail, Rect2(24, 108, w - 48, 104))
+		detail.clip_text = true
+		detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		detail.custom_minimum_size = Vector2.ZERO
+		detail.size = Vector2(C.px(w - 48), C.px(104))
+		_etiquette(carte, 24, 252, "Effets", w - 48)
+		var y := 296.0
+		for effet: String in str(o.get("summary", "")).trim_suffix(".").split(", ", false):
+			var mot := effet.left(1).to_upper() + effet.substr(1)
+			var couleur := _couleur_effet(effet)
+			var taille := 25
+			while taille > 14 and _largeur(mot, taille) + 4.0 > w - 72.0: taille -= 1
+			D.rect(carte, Rect2(26, y - 6, 12, 12), couleur, 999).mouse_filter = Control.MOUSE_FILTER_IGNORE
+			_texte(carte, 52, y + 7, mot, taille, Charte.IVOIRE if couleur == Charte.IVOIRE_2 else couleur, w - 72).name = "RepriseStageEffet_%s_%d" % [id, roundi(y)]
+			y += 52.0
+		if choisi: _pill(carte, 24, h - 44, "Confié à Gabi" if bool(decision.get("staff", false)) else "Retenu", PRET, "check", "RepriseStageRetenu", 24)
+		elif str(conseil.get("option", "")) == id and editable: _pill(carte, 24, h - 44, "Conseillé par Gabi", AVOIR, "star", "RepriseStageConseil", 24)
+	if pied > 0.0:
+		var bande := _panneau(bloc, Rect2(0, 104 + h + 24, 2248, 94), "", "RepriseDecisionGabi_stage")
+		Delegation._visage_gabi(D.rect(bande, Rect2(20, 12, 70, 70), Charte.PANNEAU_3, 999), float(C.px(70)))
+		var avis := str(conseil.get("option", "")) != retenu
+		var parole := C.label("« %s »" % str(conseil.get("text", "")), 22, Charte.IVOIRE, false, 500)
+		parole.name = "RepriseStageParole"
+		parole.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		bande.add_child(parole)
+		D.place(parole, Rect2(112, 10, 1760 if avis else 2110, 74))
+		parole.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		parole.clip_text = true
+		parole.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		parole.custom_minimum_size = Vector2.ZERO
+		parole.size = Vector2(C.px(1760 if avis else 2110), C.px(74))
+		if avis:
+			var suivre := _bouton(bande, Rect2(2248 - 324, 20, 300, 54), "Suivre le conseil", choisir.bind(str(conseil.get("option", ""))), "ivoire", "", "RepriseDecisionFollow_stage")
+			suivre.alignment = HORIZONTAL_ALIGNMENT_CENTER
+
+## Vert : un plus pour le groupe ; rouge : un moins (condition en retard, risque ou charge en hausse).
+static func _couleur_effet(effet: String) -> Color:
+	var bas := effet.to_lower()
+	if bas.begins_with("aucun"): return Charte.IVOIRE_2
+	if bas.contains("en hausse"): return ALERTE
+	if bas.contains("en baisse"): return PRET
+	var moins := bas.contains("−") or bas.contains(" -")
+	if bas.begins_with("charge"): moins = not moins
+	return ALERTE if moins else PRET
 
 # ---------------------------------------------------------------------------------------------- matchs amicaux
 
@@ -287,12 +387,14 @@ func _colonne(parent: Control, rectangle: Rect2, m: Dictionary, i: int, etroit: 
 		return
 	_niveau(bande, 0, 32, (w - 36) * .42, int(choisi.get("level", 0)), "AmicalNiveauAffiche_%d" % i, 19, true)
 	_recette(bande, (w - 36) * .56, 32, int(choisi.get("receipts", 0)), 24, "AmicalRecetteAffiche_%d" % i)
-	_fatigue(bande, w - 36 - 16, 32, int(choisi.get("fatigue", 0)), 20, "AmicalFatigueAffiche_%d" % i)
+	_fatigue(bande, w - 36 - 16, 32, int(choisi.get("fatigue", 0)), 20, "AmicalFatigueAffiche_%d" % i, not etroit and C.density >= .6)
 
 	# Propositions.
 	var propositions: Array = m.get("proposals", [])
 	if _a_valider() and bool(m.get("editable", false)): _pill(carte, 24, 378, "À valider", ATTAQUE, "", "AmicalAValider_%d" % i, 18)
 	else: _etiquette(carte, 24, 386, "Propositions · %d" % propositions.size(), w - 48)
+	# Les trois barres de chaque proposition disent la fatigue du match : le mot est en tête de colonne.
+	_etiquette(carte, w - 16 - 200, 386, "Fatigue", 200, HORIZONTAL_ALIGNMENT_RIGHT).name = "AmicalFatigueTitre_%d" % i
 	var bas := h - 82.0
 	var pas := (bas - 398.0) / 4.0
 	for k in propositions.size():
@@ -346,10 +448,11 @@ func _recette(parent: Control, centre: float, centre_y: float, valeur: int, tail
 	D.text(parent, centre, centre_y + taille * .36, montant, taille, couleur, 800, 150, HORIZONTAL_ALIGNMENT_CENTER).name = id
 
 ## Trois barres (une, deux ou trois allumées) et le mot, calés à droite.
-func _fatigue(parent: Control, droite: float, centre_y: float, niveau: int, taille: int, id: String) -> void:
+func _fatigue(parent: Control, droite: float, centre_y: float, niveau: int, taille: int, id: String, nommer: bool = false) -> void:
 	var info: Array = FATIGUES[clampi(niveau, 0, 2)]
-	var large := R.largeur(str(info[0]), taille) + 2.0
-	D.text(parent, droite - large, centre_y + taille * .36, str(info[0]), taille, info[1], 700, large).name = id
+	var mot := "Fatigue " + str(info[0]).to_lower() if nommer else str(info[0])
+	var large := R.largeur(mot, taille) + 2.0
+	D.text(parent, droite - large, centre_y + taille * .36, mot, taille, info[1], 700, large).name = id
 	for k in 3:
 		var haut := 12.0 + k * 6.0
 		D.rect(parent, Rect2(droite - large - 44.0 + k * 13.0, centre_y + 12.0 - haut, 9, haut), info[1] if k <= niveau else Color(Charte.IVOIRE, .16), 2)

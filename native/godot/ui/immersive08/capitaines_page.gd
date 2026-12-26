@@ -25,7 +25,7 @@ const H_ENTETE := 44.0
 const H_LIGNE := 46.0
 const H_PIED := 68.0
 const RANGS := {"relais": "RELAIS", "cadre": "CADRE", "jeune": "JEUNE"}
-const TRAITS := {"Competiteur": "Compétiteur"}
+const Caractere = preload("res://ui/caractere.gd")
 ## Colonnes du tableau : [clé, titre, largeur, tri possible].
 ## Tri d'ouverture : l'ordre du brassard (C, V, 1, 2…), puis le reste au Leadership.
 const TRI_DEFAUT := "ordre"
@@ -314,7 +314,7 @@ static func _ligne(lignes: VBoxContainer, app: Control, v: Dictionary, p: Dictio
 			"matchs": D.text(ligne, x, base, str(int(c.get("matchs", 0))), 21, Charte.IVOIRE_2, 500, l, HORIZONTAL_ALIGNMENT_LEFT, true)
 			"trait":
 				var trait_ := str(c.get("trait", ""))
-				D.text(ligne, x, base, str(TRAITS.get(trait_, trait_)) if not trait_.is_empty() else "—", 21, Charte.IVOIRE, 500, l, HORIZONTAL_ALIGNMENT_LEFT, true)
+				D.text(ligne, x, base, Caractere.texte(trait_) if not trait_.is_empty() else "—", 21, Charte.IVOIRE, 500, l, HORIZONTAL_ALIGNMENT_LEFT, true)
 			"rang":
 				var r := str(c.get("hierarchie", "groupe"))
 				if RANGS.has(r):
