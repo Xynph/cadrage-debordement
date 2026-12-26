@@ -171,6 +171,7 @@
     "tests/role-promis-rejeu.cjs": 545,
     "tests/avant-saison-seance.cjs": 119,
     "tests/enfants-pays.cjs": 120,
+    "tests/moral-vestiaire-resultats.cjs": 110,
     "tests/role-promis.cjs": 173,
     "tests/sauvegarde-secours.cjs": 94,
     "tests/rendez-vous-joueur-parti.cjs": 454,
