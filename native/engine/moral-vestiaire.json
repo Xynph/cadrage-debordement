@@ -5,8 +5,8 @@
   "matchs": 5,
   "vise": {
     "_doc": "Niveau visé d'après la valeur moyenne des `matchs` derniers matchs de la saison (0 = tout perdu, 1 = tout gagné ; un match pas encore joué compte 0,5) : de `perdu` à `gagne`.",
-    "perdu": 66,
-    "gagne": 84
+    "perdu": 61,
+    "gagne": 79
   },
   "resultat": { "_doc": "Points de moral le jour du résultat, avant le retour du lundi.", "victoire": 2, "nul": 0, "defaite": -2 },
   "attente": {
