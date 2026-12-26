@@ -388,8 +388,8 @@ static func construire_xv(page: Control, app: Control) -> void:
 			var idj := str(pj.get("id", ""))
 			var pilule := _zone(page, sous, "XVEspoir_%d" % n, "Espoir %s" % pj.get("name", ""), Plan.ouvrir_nom.bind(app, idj, bool(j.e.espoir)), 24, false, Color("0b1517", .92))
 			pilule.set_meta("joueur", idj)
-			_texte(pilule, 16, 32, "▲ " + Plan.nom_court(pj), 24, VERT, 800, 150 if etoiles else 160)
-			_texte(pilule, 168 if etoiles else 176, 32, "%d ans" % int(pj.get("age", 0)), 24, Charte.IVOIRE_2, 700, 64 if etoiles else 84)
+			_texte(pilule, 16, 32, "▲ " + Plan.nom_court(pj), 24, VERT, 800, 144 if etoiles else 160)
+			_texte(pilule, 168 if etoiles else 184, 32, "%d ans" % int(pj.get("age", 0)), 24, Charte.IVOIRE_2, 700, 64 if etoiles else 76)
 			var espoir := Plan.note_item(app.model, j)
 			var x_espoir := sous.size.x - MARGE_ETOILES - Notation.demi_encre(espoir, 40).x if etoiles else 284.0
 			Notation.pastille_centree(pilule, x_espoir, 24, espoir, 40, "XVNoteEspoir_%d" % n)

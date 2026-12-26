@@ -98,6 +98,8 @@ static func _titre(app: Control, bloc: Control, f: Dictionary, largeur: float, s
 		mot = "À FAIRE · " + echeance.to_upper()
 		l_pilule = 12.0 + 22.0 + 7.0 + R.largeur(mot, 20) + 2.0 + 12.0
 	var taille := 52
+	# Trop long même au plus petit corps : l'affiche, à droite, dit déjà « contre » qui.
+	if R.largeur(sujet.to_upper(), 22, 800) > x - l_pilule - 32.0: sujet = sujet.get_slice(" contre ", 0)
 	while taille > 22 and R.largeur(sujet.to_upper(), taille, 800) > x - l_pilule - 32.0: taille -= 2
 	var l_titre := minf(R.largeur(sujet.to_upper(), taille, 800) + 6.0, x - l_pilule - 32.0)
 	var titre := D.text(bloc, 0, 50, sujet.to_upper(), taille, Charte.IVOIRE, 800, l_titre)

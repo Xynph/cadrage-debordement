@@ -55,6 +55,9 @@ test('classement du week-end : la journée compte dès le résultat validé, mat
   const nous = vm('S.club'), soir = table('rowsDuJour');
   assert.ok(table('rows').every(r => r[1] === 0), 'l’historique attend la clôture du lundi');
   assert.equal(soir.find(r => r[0] === nous)[1], 1, 'notre match compte le soir même');
+  // Les écrans listent ces résultats à côté du classement : le nôtre y est, une fois, et l'historique n'en a aucun.
+  const listes = jeu.call('snapshot').resultatsDuJour;
+  assert.equal(listes.filter(r => r.pair.includes(nous) && r.competitionId === ligue && Array.isArray(r.score)).length, 1, 'notre résultat du soir est listé');
   const jour = vm('CDWorldCareer.calendarToday(S)');
   const joues = json(`CDWorldCareer.fixtures(S).filter(f=>f.competitionId===${JSON.stringify(ligue)}&&f.date<=${JSON.stringify(jour)}).flatMap(f=>[f.homeId,f.awayId])`);
   for (const [club, n] of soir) assert.equal(n, joues.includes(club) ? 1 : 0, 'club ' + club + ' : seulement les rencontres déjà jouées');
@@ -68,6 +71,7 @@ test('classement du week-end : la journée compte dès le résultat validé, mat
   assert.notEqual(vm('S.worldMode.resultConfirmed'), true, 'journée close');
   assert.ok(veille.every(r => r[1] === 1), 'dimanche : les quatorze clubs ont joué');
   assert.deepEqual(table('rows'), veille, 'lundi : le même classement');
+  assert.equal(jeu.call('snapshot').resultatsDuJour, undefined, 'lundi : tout est dans l’historique');
   vm('validateCareer(S)');
 });
 

@@ -327,10 +327,10 @@ func terrain_direct() -> void:
 		check(etat.vue(apres, {"rencontre": "r", "borne": 2}, null, 2, false).live.pilotage.brassard.porteur == "b", "Direct : %s montré, le brassard passe au vice" % fait.type)
 
 ## Colonne « XV » du direct : quel que soit le porteur, « C » et « V » ne couvrent aucun nom, note ni numéro (tailles
-## de la colonne à 1920 × 1080 et 1280 × 720, et le cas vu à l'écran : C au n° 6, V au n° 5).
+## de la colonne à 1920 × 1080, 1440 × 900 et 1280 × 720 ; les petits terrains n'écrivent plus les noms, #2071 ; et le cas vu à l'écran : C au n° 6, V au n° 5).
 func compo_direct() -> void:
 	var noms := ["Bruneau", "Prevost", "Maury", "Salanoa", "Collin", "Meunier", "Berger", "Chkheidze", "Caillaud", "Desjardins", "Bechet", "Benaissa", "Schneider", "Fremont", "Arnaud"]
-	for taille: Vector2 in [Vector2(214, 402), Vector2(143, 262)]:
+	for taille: Vector2 in [Vector2(240, 402), Vector2(214, 402), Vector2(143, 262)]:
 		var compo: Control = load("res://ui/contextual/match_between_etat.gd").Compo.new()
 		root.add_child(compo)
 		compo.size = taille
@@ -343,7 +343,7 @@ func compo_direct() -> void:
 			compo.queue_redraw()
 			await process_frame
 			await process_frame
-			check(compo.ecussons.size() == 2 and compo.zones.size() == 45, "Direct XV %s : deux écussons · %d / %d" % [taille, compo.ecussons.size(), compo.zones.size()])
+			check(compo.ecussons.size() == 2 and compo.zones.size() == (30 if compo.est_petit() else 45), "Direct XV %s : deux écussons · %d / %d" % [taille, compo.ecussons.size(), compo.zones.size()])
 			for e: Rect2 in compo.ecussons:
 				check(Rect2(Vector2.ZERO, taille).encloses(e), "Direct XV %s : écusson dans le terrain · %s" % [taille, e])
 				for z: Rect2 in compo.zones:

@@ -165,8 +165,8 @@ static func construire(app: Control, echelle: float = 1.0) -> PanelContainer:
 	var fond := StyleBoxFlat.new()
 	fond.bg_color = C.PANNEAU
 	fond.set_corner_radius_all(int(12 * s))
-	fond.content_margin_left = 12 * s
-	fond.content_margin_right = 12 * s
+	fond.content_margin_left = 8 * s
+	fond.content_margin_right = 8 * s
 	fond.content_margin_top = 8 * s
 	fond.content_margin_bottom = 6 * s
 	panneau.add_theme_stylebox_override("panel", C.ombrer(fond, 12.0))

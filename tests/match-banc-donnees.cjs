@@ -23,6 +23,12 @@ try {
   assert.equal(m.live.retoursTactiquesRestants, 0, 'aucun retour tactique au coup d’envoi');
   assert.ok(m.live.lineup.concat(m.live.reserves).every(p => p.minutes === 0 && typeof p.dispo === 'string'), 'minutes et dispo présents dès le départ');
 
+  // Changements du manager seul : les vagues de finisseurs prévues par le staff (finisseurs.cjs) sont annulées dès le coup
+  // d'envoi, et celles déjà en file d'attente retirées. Sinon le banc peut être vide après la 50e minute (vagues entrées et
+  // remplaçants blessés, vu le 26/12/2026 quand les matchs ont changé), ou une vague due dans la même minute que le
+  // changement testé en retire un aussi (vu avec les blessures longues, #1949).
+  J(`const l=S.live,f=l.finisseurs;if(f)for(const plan of ['base','mene','devant'])(f.plans[plan]||[]).forEach((w,i)=>{if(!f.annulees.includes(plan+':'+i))f.annulees.push(plan+':'+i);});if(l.pilotage?.file)l.pilotage.file=l.pilotage.file.filter(e=>e.auteur!=='staff');return 1`);
+
   // Jusqu'à la 50e minute.
   const avancer = () => { const sc = m.clubLife?.matchTalks?.scene; m = sc ? jeu.call('match_talk_continue', { key: sc.key, phase: sc.phase, skip: true }) : jeu.call('tick', { steps: 5 }); };
   for (let i = 0; i < 400 && m.live.minute < 50 && !m.live.finished; i++) avancer();
@@ -77,10 +83,6 @@ try {
   assert.ok(slot >= 0, 'un changement autorisé');
   const { outId: sortant, inIds } = m.live.substitutions[slot], entrant = inIds[0];
   assert.equal(m.live.lineup[slot].dispo, 'dispo', 'le titulaire sain est disponible');
-  // Changement du manager seul : les vagues de finisseurs prévues par le staff (finisseurs.cjs) sont annulées, et celles
-  // déjà en file d'attente retirées, pour ce contrôle ; sinon une vague due dans la même minute retire aussi un changement
-  // (vu avec les blessures longues, #1949, qui changent le banc : remplaçant blessé à la séance du jour de match).
-  J(`const l=S.live,f=l.finisseurs;if(f)for(const plan of ['base','mene','devant'])(f.plans[plan]||[]).forEach((w,i)=>{if(!f.annulees.includes(plan+':'+i))f.annulees.push(plan+':'+i);});if(l.pilotage?.file)l.pilotage.file=l.pilotage.file.filter(e=>e.auteur!=='staff');return 1`);
   m = jeu.call('substitute', { slot, outId: sortant, inId: entrant });
   for (let i = 0; i < 60 && m.live.lineup[slot].id !== entrant && !m.live.finished; i++) m = jeu.call('tick');
   assert.equal(m.live.lineup[slot].id, entrant, 'l’entrant est sur le terrain');

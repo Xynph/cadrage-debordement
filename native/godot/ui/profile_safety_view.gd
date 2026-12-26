@@ -725,6 +725,9 @@ func _confirm(caption: String, text: String, action: String, command: String, id
 	dialog.dialog_text = text
 	dialog.get_ok_button().text = action
 	dialog.get_cancel_button().text = "ANNULER"
+	# AcceptDialog remplace la taille minimale de ses boutons par celle du thème : c'est elle qui les garde amples.
+	dialog.add_theme_constant_override("buttons_min_width", 220)
+	dialog.add_theme_constant_override("buttons_min_height", 60)
 	for button in [dialog.get_ok_button(), dialog.get_cancel_button()]:
 		button.set_meta("immersive_style_applied", true)
 		button.add_theme_font_size_override("font_size", 22)

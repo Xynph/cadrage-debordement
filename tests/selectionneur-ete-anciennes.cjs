@@ -103,7 +103,11 @@ test('marqueur inconnu : avant-saison invalide', { timeout: 600000 }, () => {
     jeu.bridge.vm.run('S.preseason.calendrierInternational="autre"');
     const r = jeu.brut('save');
     assert.equal(r.ok, false, 'sauvegarde refusée');
-    assert.match(r.error, /Avant-saison/);
+    // Le joueur lit une phrase claire depuis #2058 ; le motif exact est dans le fichier de diagnostic du filet.
+    assert.match(r.error, /Ta partie ne pourrait plus être enregistrée/);
+    const fichier = fs.readdirSync(dossier(jeu.dataDir)).filter(f => f.startsWith('diagnostic-blocage-')).sort().at(-1);
+    assert.ok(fichier, 'diagnostic écrit');
+    assert.match(JSON.parse(fs.readFileSync(path.join(dossier(jeu.dataDir), fichier), 'utf8')).message, /Avant-saison/);
   } finally { jeu.fermer(); }
 });
 test('club neuf (« ouverture ») : coupure puis reprise identiques, journal rejoué', { timeout: 900000 }, () => {

@@ -242,7 +242,7 @@ static func _mes_joueurs(card: Panel, app: Control, w: float, h: float, liste: A
 # ---------------------------------------------------------------------------------------------------------
 
 static func adversaire_h() -> float:
-	return tete_h() + maxf(64.0, lh(24, 800) + lh(15, 600) + 10.0) + 2.0 * pas(34.0, 17) + 8.0
+	return tete_h() + maxf(64.0, lh(24, 800) + lh(15, 600) + 10.0) + 2.0 * pas(34.0, 17) + 12.0
 
 static func _adversaire(card: Panel, app: Control, w: float, h: float) -> void:
 	var y := tete_h() + 4.0
