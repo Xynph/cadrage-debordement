@@ -169,7 +169,8 @@ func _stage() -> void:
 	rangee.name = "RepriseDecisionOptions_stage"
 	rangee.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bloc.add_child(rangee)
-	var h := hauteur - 104 - pied
+	# 900 au plus : en 1280 × 720 le conseil de Gabi reste entier sous les colonnes, sans défiler.
+	var h := minf(900.0, hauteur - 104 - pied)
 	D.place(rangee, Rect2(0, 104, 2248, h))
 	var ecart := 24.0
 	var w := (2248.0 - ecart * (options.size() - 1)) / maxf(1.0, options.size())
