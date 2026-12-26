@@ -214,9 +214,10 @@ func run() -> void:
 	if is_instance_valid(app.coach) and is_instance_valid(app.coach.speech):
 		app.coach.speech.started.connect(func(_id: int): events.starts += 1)
 		app.coach.speech.ended.connect(func(_id: int): events.ends += 1)
-		check(app.coach.speech.player == null and app.coach.speech.voices.is_empty(), "No Gabi audio player or system voice allocated")
 	if not await wait_ready(): await finish(); return
 	engine_pid = app.bridge.child_pid
+	# Voix coupée par le joueur dans la première partie du parcours : le réglage doit survivre à la fermeture du jeu.
+	check(is_instance_valid(app.coach) and app.user_preferences.data.get("gabi_voice", true) == false and app.coach.speech.muted, "Gabi's voice is still cut after restarting the game")
 	if not await ask("export",{"proof":true}): await finish(); return
 	var exported: Dictionary = JSON.parse_string(app.model.meta.exportText)
 	var after_read: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(file))
@@ -250,21 +251,29 @@ func run() -> void:
 
 func finish() -> void:
 	var player_present := false
+	var voice_available := false
+	var voice_muted := false
 	if is_instance_valid(app):
 		app.closing = true
 		app.timer.stop()
 		if is_instance_valid(app.coach) and is_instance_valid(app.coach.speech):
+			# La voix de Gabi est active par défaut depuis le 19/12/2026 : son lecteur existe toujours. Coupée, elle ne part jamais ;
+			# active, elle peut parler pendant le parcours mais plus rien ne démarre à la fermeture.
 			player_present = is_instance_valid(app.coach.speech.player)
-			check(not player_present and not app.coach.speech.speaking and events.starts == 0 and events.ends == 0, "Gabi remains silent with no allocated player")
+			voice_available = app.coach.speech.has_complete_recordings()
+			voice_muted = app.coach.speech.muted
+			check(player_present and voice_available, "Gabi's recorded voice is packaged with its player")
+			if voice_muted: check(not app.coach.speech.speaking and events.starts == 0 and events.ends == 0, "Gabi remains silent while her voice is cut")
+			var starts_before: int = events.starts
 			app.coach.destroy()
 			await process_frame
-			check(events.starts == 0 and events.ends == 0, "Gabi produces no voice event during destruction")
+			check(events.starts == starts_before, "Gabi starts no voice during destruction")
 		if is_instance_valid(app.soundscape): app.soundscape.dispose()
 		app.bridge.stop()
 		var deadline := Time.get_ticks_msec() + NativeEngineBridge.STOP_GRACE_MS + 500
 		while app.bridge.child_pid > 0 and Time.get_ticks_msec() < deadline: await process_frame
 		check(app.bridge.child_pid <= 0, "Owned packaged Node shut down")
-	report.merge({"passed":failures.is_empty(),"checks":checks,"failures":failures,"platform":OS.get_name(),"native_display":DisplayServer.get_name(),"audio_driver":AudioServer.get_driver_name(),"executable":OS.get_executable_path(),"pid":OS.get_process_id(),"engine_pid":engine_pid,"data_dir":profile,"season":app.model.get("meta",{}).get("season",0) if is_instance_valid(app) else 0,"coach":{"starts":events.starts,"ends":events.ends,"voice_available":false,"player_present":player_present}},true)
+	report.merge({"passed":failures.is_empty(),"checks":checks,"failures":failures,"platform":OS.get_name(),"native_display":DisplayServer.get_name(),"audio_driver":AudioServer.get_driver_name(),"executable":OS.get_executable_path(),"pid":OS.get_process_id(),"engine_pid":engine_pid,"data_dir":profile,"season":app.model.get("meta",{}).get("season",0) if is_instance_valid(app) else 0,"coach":{"starts":events.starts,"ends":events.ends,"voice_available":voice_available,"voice_muted":voice_muted,"player_present":player_present}},true)
 	if output.is_absolute_path():
 		DirAccess.make_dir_recursive_absolute(output)
 		var handle := FileAccess.open(output.path_join("report.json"),FileAccess.WRITE)
