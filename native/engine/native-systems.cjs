@@ -38,6 +38,7 @@ function bootstrap(){
  ${require('./choix-formation.cjs').prelude}
  ${domains.preSaison.prelude}
  ${domains.jaugeConseil.prelude}
+ ${domains.moralVestiaire.prelude}
  ${domains.renvoiManager.prelude}
  ${domains.negoDonnant.prelude}
  ${domains.conversations.prelude}
@@ -285,6 +286,8 @@ domains.defisConseil=require('./defis-conseil.cjs');
 domains.consignesCapitaine=require('./consignes-capitaine.cjs');
 // Une seule confiance du conseil (S.trust) : résultats face à l'objectif, défis et objectif gardés d'un bilan à l'autre (native/engine/jauge-conseil.cjs).
 domains.jaugeConseil=require('./jauge-conseil.cjs');
+// Moral du vestiaire ramené chaque lundi vers les cinq derniers matchs, pour tous les clubs (native/engine/moral-vestiaire.cjs).
+domains.moralVestiaire=require('./moral-vestiaire.cjs');
 // Avertissement, ultimatum et renvoi du manager, puis un autre club tout de suite ; inactif sans S.renvoi, posé à la création (native/engine/renvoi-manager.cjs).
 domains.renvoiManager=require('./renvoi-manager.cjs');
 // Enfants du pays (lot 2 des origines) : moral au derby, bassin visé par les recruteurs, noms et portraits des territoires ;

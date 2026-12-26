@@ -333,6 +333,18 @@ static func _chiffres(app: Control, canvas: Control, racine: Control, data: Dict
 
 # ---- Le groupe ------------------------------------------------------------------------------------------------------
 
+## Pourquoi le moral du groupe bouge (moteur, moral-vestiaire.cjs) : une phrase, à côté du titre « Le groupe ».
+static func _raison_moral(carte: Control, data: Dictionary, fin: float) -> void:
+	var cause: Variant = data.get("moraleCause")
+	if not cause is Dictionary or str(cause.get("texte", "")).is_empty(): return
+	var x := 232.0
+	var coeur := C.icon("heart", 22, Charte.MORAL)
+	coeur.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	carte.add_child(coeur)
+	D.place(coeur, Rect2(x, 19, 22, 22))
+	var phrase := D.text(carte, x + 32, 38, str(cause.texte), 22, Courbe.teinte_cause(cause), 600, fin - x - 32)
+	phrase.name = "LockerMoralRaison"
+
 ## Colonnes de la liste (x, largeur) ; en 1280 × 720, « Au contrat » et « Sujet » sont repliés.
 static func colonnes() -> Dictionary:
 	if C.density < .6:
@@ -343,7 +355,9 @@ static func colonnes() -> Dictionary:
 static func _groupe(app: Control, racine: Control, data: Dictionary, demandes: Array) -> void:
 	var carte := D.panel(racine, Rect2(0, HAUT, GAUCHE, BAS - HAUT), "Le groupe", "people", "", "LockerGroup")
 	var total: int = data.get("players", []).size()
-	D.text(carte, GAUCHE - 24, 38, "%d joueurs · %d à voir" % [total, demandes.size()], 22, C.MUTED, 600, 500, HORIZONTAL_ALIGNMENT_RIGHT)
+	var compte := "%d joueurs · %d à voir" % [total, demandes.size()]
+	D.text(carte, GAUCHE - 24, 38, compte, 22, C.MUTED, 600, 500, HORIZONTAL_ALIGNMENT_RIGHT)
+	_raison_moral(carte, data, GAUCHE - 24 - _largeur(compte, 22, 600) - 24)
 	var filtre := str(app.management_ui.get(FILTRE, "tous"))
 	var serre := C.density < .6
 	var x := 16.0
