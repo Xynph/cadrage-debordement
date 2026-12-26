@@ -66,10 +66,16 @@ try {
   const horsAvant = hors();
   const graine = vm().seed();
   model = jeu.call('meme_semaine');
-  // Blessés au match d'alors : remplacés par le jeu ; tous les autres retrouvent leur place.
+  // Blessés au match d'alors : remplacés par le jeu ; tous les autres retrouvent leur place. Seule exception : un remplaçant
+  // que le jeu titularise à la place d'un titulaire blessé (pilier gauche blessé : celui du banc débute).
   const apte = id => S(`${club()}.some(p=>p.id===${JSON.stringify(id)}&&!p.injury&&!(p.suspension>0))`);
   const voulu0 = [...m.feuille.lineup, ...m.feuille.reserves], reprise0 = feuille().flat();
-  voulu0.forEach((id, i) => { if (apte(id)) assert.equal(reprise0[i], id, 'place ' + i + ' reprise'); else assert.notEqual(reprise0[i], id); });
+  voulu0.forEach((id, i) => {
+    if (!apte(id)) return assert.notEqual(reprise0[i], id);
+    const monte = i >= 15 ? reprise0.slice(0, 15).indexOf(id) : -1;
+    if (monte >= 0) assert.ok(!apte(voulu0[monte]), 'remplaçant ' + i + ' titularisé seulement pour un titulaire absent');
+    else assert.equal(reprise0[i], id, 'place ' + i + ' reprise');
+  });
   assert.ok(voulu0.filter(apte).length >= 18, 'l’essentiel de la feuille est repris');
   assert.equal(S('S.training'), m.entrainement.mode);
   assert.equal(S('S.collectiveFocus'), m.entrainement.focus);
