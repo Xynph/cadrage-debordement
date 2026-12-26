@@ -100,6 +100,8 @@ func run() -> void:
 		var cadre := (node("PressPromiseOffer") as Control).get_global_rect().grow(1.0)
 		for pastille: Control in (node("PressPromiseOffer") as Control).find_children("PressPromiseChip_*", "Panel", true, false):
 			check(cadre.encloses(pastille.get_global_rect()), "%s : « %s » dans son cadre (%s dans %s)" % [taille, pastille.name, pastille.get_global_rect(), cadre])
+		var question_publique := node("PressPromiseQuestion") as Label
+		check(question_publique.get_line_count() * question_publique.get_line_height() <= question_publique.size.y + 1.0, "%s : question de l'objectif public entière" % taille)
 		check(Rect2(Vector2.ZERO, Vector2(taille)).encloses(cadre.grow(-1.0)), "%s : objectifs publics entiers à l'écran" % taille)
 		await capture("objectifs-publics-%dx%d" % [taille.x, taille.y])
 	root.size = taille_avant

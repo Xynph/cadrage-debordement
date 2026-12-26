@@ -262,16 +262,23 @@ func run() -> void:
 	check(not chosen.is_empty() and str(chosen[0].selected)=="rodage","Programme retenu par le moteur")
 	onglet_stage = app.find_child("RepriseOnglet_stage",true,false) as Button
 	if onglet_stage != null: await press(onglet_stage)
-	# Effets écrits avant tout choix, une carte par orientation, dans l'écran.
-	for option_stage: Dictionary in app.model.clubLife.reprise.decisions.filter(func(d): return d.key=="stage")[0].options:
-		var carte := app.find_child("RepriseDecisionOption_stage_"+str(option_stage.id),true,false) as Button
-		check(carte!=null and carte.is_visible_in_tree() and carte.size.y>=100.0,"Stage : carte « %s »" % option_stage.label)
-		var effets := app.find_children("RepriseStageEffet_"+str(option_stage.id)+"_*","Label",true,false).map(func(l: Label) -> String: return l.text)
-		check(effets.size()==str(option_stage.summary).split(", ",false).size(),"Stage : effets de « %s » écrits avant le choix (%s)" % [option_stage.label,str(effets)])
-		var colonne := app.find_child("RepriseStage_"+str(option_stage.id),true,false) as Control
-		for l: Label in colonne.find_children("*","Label",true,false) if colonne!=null else []:
-			check(colonne.get_global_rect().grow(1).encloses(l.get_global_rect()),"Stage : « %s » dans sa colonne" % l.text)
-	await capture("reprise-stage")
+	# Effets écrits avant tout choix, une carte par orientation, dans l'écran, à chaque taille.
+	var taille_avant := root.size
+	for taille_stage: Vector2i in [Vector2i(1280,720),Vector2i(1440,900),Vector2i(1920,1080)]:
+		root.size = taille_stage; root.content_scale_size = taille_stage
+		await create_timer(.5).timeout; await settle()
+		for option_stage: Dictionary in app.model.clubLife.reprise.decisions.filter(func(d): return d.key=="stage")[0].options:
+			var carte := app.find_child("RepriseDecisionOption_stage_"+str(option_stage.id),true,false) as Button
+			check(carte!=null and carte.is_visible_in_tree() and carte.size.y>=100.0,"Stage : carte « %s »" % option_stage.label)
+			var effets := app.find_children("RepriseStageEffet_"+str(option_stage.id)+"_*","Label",true,false).map(func(l: Label) -> String: return l.text)
+			check(effets.size()==str(option_stage.summary).split(", ",false).size(),"Stage : effets de « %s » écrits avant le choix (%s)" % [option_stage.label,str(effets)])
+			var colonne := app.find_child("RepriseStage_"+str(option_stage.id),true,false) as Control
+			for l: Label in colonne.find_children("*","Label",true,false) if colonne!=null else []:
+				check(colonne.get_global_rect().grow(1).encloses(l.get_global_rect()),"Stage : « %s » dans sa colonne" % l.text)
+				if l.autowrap_mode==TextServer.AUTOWRAP_OFF: check(l.get_theme_font("font").get_string_size(l.text,HORIZONTAL_ALIGNMENT_LEFT,-1,l.get_theme_font_size("font_size")).x<=l.size.x+1.5,"Stage %s : « %s » non coupé" % [taille_stage,l.text])
+		await capture("reprise-stage-%dx%d" % [taille_stage.x,taille_stage.y])
+	root.size = taille_avant; root.content_scale_size = taille_avant
+	await create_timer(.5).timeout; await settle()
 	var staff := app.find_child("RepriseDecisionStaff_stage",true,false) as Button
 	check(staff!=null,"Stage : confier à Gabi")
 	if staff != null:

@@ -203,7 +203,7 @@ func _stage() -> void:
 			var mot := effet.left(1).to_upper() + effet.substr(1)
 			var couleur := _couleur_effet(effet)
 			var taille := 25
-			while taille > 14 and R.largeur(mot, taille) > w - 78.0: taille -= 1
+			while taille > 14 and _largeur(mot, taille) + 4.0 > w - 72.0: taille -= 1
 			D.rect(carte, Rect2(26, y - 6, 12, 12), couleur, 999).mouse_filter = Control.MOUSE_FILTER_IGNORE
 			_texte(carte, 52, y + 7, mot, taille, Charte.IVOIRE if couleur == Charte.IVOIRE_2 else couleur, w - 72).name = "RepriseStageEffet_%s_%d" % [id, roundi(y)]
 			y += 52.0

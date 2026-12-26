@@ -276,7 +276,9 @@ static func _promesse(view: Control, page: Control, r: Rect2) -> void:
 	var cadre := D.rect(page, r, Charte.PANNEAU, Charte.RAYON_CARTE)
 	cadre.name = "PressPromiseOffer"
 	D.text(cadre, 24, 34, "OBJECTIF PUBLIC", 18, Charte.IVOIRE_3, 700, 300)
-	_para(cadre, Rect2(24, 44, r.size.x - 48, 56), str(offre.get("question", "")), 19, Charte.IVOIRE, 600)
+	# Petite fenêtre : la police a son plancher, deux lignes demandent plus de hauteur.
+	var h_question := 56.0 if C.density >= .7 else 80.0
+	_para(cadre, Rect2(24, 44, r.size.x - 48, h_question), str(offre.get("question", "")), 19, Charte.IVOIRE, 600).name = "PressPromiseQuestion"
 	var options: Array = offre.get("options", []).duplicate()
 	if offre.get("refuse") is Dictionary: options.append(offre.refuse)
 	# Places d'abord : quatre rangées et plus se resserrent, et le cadre descend jusqu'à la dernière.
@@ -293,7 +295,7 @@ static func _promesse(view: Control, page: Control, r: Rect2) -> void:
 		places.append([o, mot, x, rang, w])
 		x += w + 10
 	var pas := 42.0 if rang < 3 else 38.0
-	var haut := 112.0 if rang < 3 else 100.0
+	var haut := 44.0 + h_question + (12.0 if rang < 3 else 0.0)
 	var bas := haut + rang * pas + 34.0 + 16.0
 	if bas > r.size.y: cadre.size.y = C.px(bas)
 	for p: Array in places:
