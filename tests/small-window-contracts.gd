@@ -41,6 +41,7 @@ func run() -> void:
 	var file := FileAccess.open(output.path_join("report.json"),FileAccess.WRITE)
 	file.store_string(JSON.stringify({"display":DisplayServer.get_name(),"reports":reports,"shared_reports":shared_reports,"resize_report":resize_report,"failures":failures},"  "))
 	print("SMALL CONTRACTS: ",failures.size()," failures; report ",output)
+	for echec: Variant in failures: print("FAIL: ",echec)
 	quit(0 if failures.is_empty() else 1)
 
 func contracts(host: Host) -> void:

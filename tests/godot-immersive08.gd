@@ -1685,8 +1685,9 @@ func run() -> void:
 			# Fiche fixe de droite retirée (19/11/2026) ; panneaux XV / SEMAINE / GROUPE à gauche (21/11/2026, dépliés par
 			# défaut, 470 + 24) : le tableau prend le reste de la largeur du gabarit ; le bandeau des filtres est aligné sur lui,
 			# recherche à 16 de sa gauche (marge intérieure).
-			reference_rects({"ImmersiveRosterTable":Rect2(774,472,1754,872),
-				"RosterTab0":Rect2(280,230,185,44), "RosterSearch":Rect2(790,296,300,42), "RosterSearchGlyph":Rect2(804,306,21,21)})
+			# Haut de page à 24 au lieu de 22 depuis l'échelle d'espacements (oui de Léo, 25/12/2026) : tout descend de 2.
+			reference_rects({"ImmersiveRosterTable":Rect2(774,474,1754,872),
+				"RosterTab0":Rect2(280,232,185,44), "RosterSearch":Rect2(790,298,300,42), "RosterSearchGlyph":Rect2(804,308,21,21)})
 			check(app.find_child("PlayerDossier",true,false) == null and app.find_child("SelectedPlayerCard",true,false) == null, "Plus de dossier fixe à droite de l'effectif")
 			var list: VBoxContainer = app.find_child("ImmersiveRosterRows", true, false)
 			var row_buttons: Array = list.get_children().filter(func(node:Node):return node is Button)

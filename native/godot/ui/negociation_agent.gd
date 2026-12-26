@@ -40,7 +40,7 @@ const H_BARRE := 262.0
 const HAUTEUR := 1160.0
 ## Marges de la fenêtre autour de la toile (pixels réels).
 const MARGE_X := 70
-const MARGE_Y := 70
+const MARGE_Y := 74  # 32 en haut et en bas de la fenêtre, 10 pour les écarts : la toile reste entière
 ## Repères du temps de jeu promis (idée 16, native/engine/role-contrat.cjs SEUILS) : minutes par match.
 const ROLE_MINUTES := {"titulaire":"50 min / match", "rotation":"20 min / match", "espoir":"1 match / 4", "appoint":"—"}
 const ROLE_ICONE := {"titulaire":"ball", "rotation":"renew", "espoir":"school", "appoint":"people"}

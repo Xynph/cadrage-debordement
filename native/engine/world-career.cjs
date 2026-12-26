@@ -817,6 +817,8 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
   }
   return lignes.length?{...s,history:s.history.concat(lignes)}:s;
  }
+ // Ces mêmes rencontres, pour les écrans qui listent les résultats à côté de ce classement (vide hors du week-end).
+ const resultatsDuJour=s=>duJour(s).history.slice(s.history.length).map(({fixtureId,competitionId,leagueId,season,round,competitionRound,week,date,phase,poolId,pair,score,tries})=>({fixtureId,competitionId,leagueId,season,round,competitionRound,week,date,phase,poolId,pair,score,tries}));
  const rowsDuJour=(s,id,...reste)=>rows(userFixture(s)?.competitionId===id?duJour(s):s,id,...reste);
  const rankedDuJour=(s,id=leagueId(s))=>worldRanked(userFixture(s)?.competitionId===id?duJour(s):s,id);
  const cupTablesDuJour=(s,id)=>cupTables(userFixture(s)?.competitionId===id?duJour(s):s,id);
@@ -1238,5 +1240,5 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
   view='match';save();render();startTimer();
  }
  // Aliases prevent named inner functions shadowing the globals they replace.
- return Object.freeze({active,matchFixture,sizing,matchBonus,qualifyingPlaces,sourcePlayerKnown:id=>SOURCES.has(id),sourcePlayer:id=>SOURCES.get(id)||null,previewRoster,previewBaseNames,previewFixtures,nextClubCalendar,leagueId,ranked:worldRanked,rows,cupTables,rowsDuJour,rankedDuJour,cupTablesDuJour,matchsEnSelection,phaseSpec,fixtures,userFixture,calendarToday,nextOpening,clubReleaseOn,clubReleaseFrom:(_s,call)=>clubFrom(call),clearReleasedSlots,prepareDailySheet,enableDaily,dailyStatus,feuilleStatus,advanceDay,purgeDailySuspensions,purgeConfirmedSuspensions,fixerMeteo,meteoAnnoncee,meteoMatch,meteoPrevue,meteoSelection,label:worldLabel,context,start,tirageEurope,finishWeek,multiplex,advance,validate,installFixture,sync,newSeason,planStages,installHooks});
+ return Object.freeze({active,matchFixture,sizing,matchBonus,qualifyingPlaces,sourcePlayerKnown:id=>SOURCES.has(id),sourcePlayer:id=>SOURCES.get(id)||null,previewRoster,previewBaseNames,previewFixtures,nextClubCalendar,leagueId,ranked:worldRanked,rows,cupTables,resultatsDuJour,rowsDuJour,rankedDuJour,cupTablesDuJour,matchsEnSelection,phaseSpec,fixtures,userFixture,calendarToday,nextOpening,clubReleaseOn,clubReleaseFrom:(_s,call)=>clubFrom(call),clearReleasedSlots,prepareDailySheet,enableDaily,dailyStatus,feuilleStatus,advanceDay,purgeDailySuspensions,purgeConfirmedSuspensions,fixerMeteo,meteoAnnoncee,meteoMatch,meteoPrevue,meteoSelection,label:worldLabel,context,start,tirageEurope,finishWeek,multiplex,advance,validate,installFixture,sync,newSeason,planStages,installHooks});
 };

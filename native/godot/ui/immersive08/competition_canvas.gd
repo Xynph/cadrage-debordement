@@ -35,7 +35,7 @@ static func build(owner_app: Control, canvas: Control) -> void:
 	canvas.add_child(page)
 	D.place(page, Rect2(0, 0, WIDTH, 1240))
 	page._build()
-	var bottom: float = maxf(1240.0, page.content_bottom + 8.0)  # 1268 + 8 : sans barre d'un pixel en 1280 × 720
+	var bottom: float = maxf(1240.0, page.content_bottom + 4.0)  # 1268 + 4 : sans barre d'un pixel en 1280 × 720
 	page.size.y = C.px(bottom)
 	canvas.custom_minimum_size.y = maxf(canvas.custom_minimum_size.y, C.px(bottom))
 
@@ -64,7 +64,8 @@ func _context(reading_only: bool = false) -> void:
 	fixtures = app.model.get("calendar", []).duplicate()
 	if not international:
 		fixtures.sort_custom(func(a: Dictionary, b: Dictionary): return int(a.get("week", 0)) < int(b.get("week", 0)))
-	season_results = app.model.get("history", []).duplicate()
+	# Du coup de sifflet final au lundi, le classement compte déjà la journée : ses résultats sont dans une liste à part.
+	season_results = app.model.get("history", []) + app.model.get("resultatsDuJour", [])
 	season_results.reverse()
 
 func _build() -> void:
