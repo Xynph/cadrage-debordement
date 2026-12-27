@@ -91,7 +91,7 @@ const TOLERANCE_FINALE := 0.035
 ## plusieurs dizaines de cm) : chaque image repart de la correction de la précédente, qui s'efface à OUBLI_BRAS par
 ## seconde, et une correction ne tourne pas de plus de TOUR_BRAS rad/s.
 const OUBLI_BRAS := 5.0
-const TOUR_BRAS := 7.0
+const TOUR_BRAS := 11.0
 const OS_BRAS := ["UpperArm.L", "LowerArm.L", "UpperArm.R", "LowerArm.R"]
 ## Haut du bras touché à moins de EPAULE_BRAS (m) de l'épaule : contact du tronc, laissé (sonde : « epaule »).
 const EPAULE_BRAS := 0.06
