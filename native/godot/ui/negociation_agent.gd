@@ -1105,6 +1105,7 @@ static func ouvrir_disponibilite(page: Control, app: Control, joueur: Dictionary
 						app.management_ui.roster.immersive_tab = load("res://ui/immersive08/squad_socle.gd").ONGLET_PRETS
 						app.management_ui.roster.pret_joueur = str(joueur.get("id", ""))
 						app.management_ui.profile_scroll = 0
+						app.management_ui.erase("fiche_joueur")
 						app.selected_player = ""
 						app.set_meta("immersive08_full_player", false)
 						if app.route == "Effectif": app._render()
