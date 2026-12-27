@@ -48,6 +48,17 @@ func has_text(node: Node, text: String) -> bool:
 		if has_text(child, text): return true
 	return false
 
+## Names the first differing values: a public log is the only evidence of a failed run.
+func differences(expected: Variant, actual: Variant, path: String, found: Array[String]) -> void:
+	if found.size() >= 12 or (typeof(expected) == typeof(actual) and expected == actual): return
+	if expected is Dictionary and actual is Dictionary:
+		for key in expected.keys() + actual.keys().filter(func(k: Variant): return not expected.has(k)):
+			differences(expected.get(key, "<absent>"), actual.get(key, "<absent>"), path + "." + str(key), found)
+	elif expected is Array and actual is Array and expected.size() == actual.size():
+		for i in expected.size(): differences(expected[i], actual[i], path + "[%d]" % i, found)
+	else:
+		found.append("%s : %s -> %s" % [path, JSON.stringify(expected, "", true, true).left(120), JSON.stringify(actual, "", true, true).left(120)])
+
 func preferences() -> void:
 	check(app.coach.profile.last_error.is_empty(), "Guide starts without a persistence error")
 	if phase == "fresh":
@@ -129,7 +140,11 @@ func run() -> void:
 	else:
 		check(app._has_career(), "Career resumes in a new application process")
 		var original: Variant = JSON.parse_string(FileAccess.get_file_as_string(output.path_join("saved-state.json")))
-		check(await exported_state() == original, "Saved simulation resumes identically")
+		var resumed: Dictionary = await exported_state()
+		var found: Array[String] = []
+		differences(original, resumed, "state", found)
+		for line in found: printerr("DIFF: ", line)
+		check(resumed == original, "Saved simulation resumes identically")
 		var people: Variant = JSON.parse_string(FileAccess.get_file_as_string(output.path_join("saved-press.json")))
 		check(app.model.clubLife.press.people == people, "Pack press identities survive restart")
 	var state: Dictionary = await exported_state()
