@@ -41,6 +41,15 @@ test('penchant du staff : expérience ou forme, quand c’est lui qui fait la di
   assert.equal(jouer('(y,x)=>{x.skills.scrum=73}', {y: {penchant: 6, kind: 'forme'}}), 'Meilleure forme');
 });
 
+test('jamais « plus expérimenté » pour le plus jeune, ni « meilleure forme » sans forme connue', () => {
+  assert.equal(jouer('(y,x)=>{y.age=30;x.age=34;x.skills.scrum=73}', {y: {penchant: 6}}), null);
+  assert.equal(jouer('(y,x)=>{x.skills.scrum=73}', {y: {penchant: 6, kind: 'forme'}}), null);
+});
+
+test('plusieurs causes à la fois : la plus lourde est dite, pas le détail', () => {
+  assert.equal(jouer('(y,x)=>{y.skills.scrum=72;x.condition=87}', {y: {erreur: 6}}), 'Jugé meilleur');
+});
+
 test('rien à dire : joueurs à égalité, ou le rival mieux placé sans cause connue', () => {
   assert.equal(jouer('(y,x)=>{}'), null);
   assert.equal(jouer('(y,x)=>{x.skills.scrum=80}'), null);
@@ -55,6 +64,12 @@ test('obligations de la feuille : quota JIFF et international au repos, nommés 
     nativeSystems.domain=n=>n==='doublons'?{project:()=>({players:[{id:rival,mustRest:true}]})}:orig.call(nativeSystems,n);
     try{return duel((y,x)=>{rival=x.id},null).raison}finally{nativeSystems.domain=orig}})()`);
   assert.equal(repos, 'Concurrent au repos');
+  // L'autre est ailleurs sur la feuille du staff : le quota ne peut pas être la raison.
+  const banc = setup().run(`${DUEL};(()=>{const orig=CDJiff.qualifierFor,v=S.jiff,f=staffSheetReasons;S.jiff={...S.jiff,version:1};let cible,rival;
+    CDJiff.qualifierFor=()=>({target:1,label:'JIFF',yes:p=>p.id===cible});
+    staffSheetReasons=s=>f({lineup:s.lineup,bench:[rival]});
+    try{return duel((y,x)=>{cible=y.id;rival=x.id;x.skills.scrum=85},null).raison}finally{staffSheetReasons=f;CDJiff.qualifierFor=orig;S.jiff=v}})()`);
+  assert.equal(banc, null);
 });
 
 test('projection : des raisons seulement aux places où la feuille suit le staff, jamais pour un joueur de la feuille', () => {
