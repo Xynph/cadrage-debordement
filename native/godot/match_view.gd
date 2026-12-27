@@ -922,7 +922,7 @@ func _serres(lies: Dictionary, delta: float) -> Dictionary:
 		serres[id] = true
 	# Joueur de passage au contact du paquet (demi, soutien) ; ceux d'un plaquage ou d'un ruck gardent leur propre règle.
 	var paquet: Array = _serres_restes.keys().filter(func(id: String) -> bool: return float(_serres_restes[id]) > SERRES_PASSAGE)
-	var au_contact := _impacts.au_contact()
+	var au_contact: Dictionary = _impacts.au_contact()
 	for id: String in _actors:
 		if serres.has(id) or au_contact.has(id) or _actors[id].rig == null:
 			continue
