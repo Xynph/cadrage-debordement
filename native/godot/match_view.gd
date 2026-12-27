@@ -107,6 +107,8 @@ var _sun: DirectionalLight3D
 var _ball_marker: Node3D
 var _ball_beacon: Node3D
 var _ball_attached := false
+## Part de la taille « tenu » du ballon (match_vue_ballon.gd, ajuster_taille).
+var taille_ballon := 0.0
 var _ball_travel := 1.0
 ## Drop en cours (match_vue_drop.gd) : {"id", "t", "main"} ; vide sinon.
 var _drop: Dictionary = {}
@@ -811,7 +813,6 @@ func _process(delta: float) -> void:
 				VueBallon._porter_ballon(self, id, entry, delta)
 		elif rig:
 			VueBallon._bras_hors_ballon(self, id, entry)
-	_impacts.poser_ballon()
 	if not _pass_plan.is_empty() and _pass_elapsed >= _pass_plan.duration:
 		VueBallon._stop_live_pass(self, true)
 	# Repère au sol du ballon : seulement dans la vue de dessus, où le ballon est minuscule ;
@@ -833,8 +834,9 @@ func _process(delta: float) -> void:
 	_plancher.degager(_actors, delta, _carrier_id, _ball if _ball_attached and _ball.visible else null)
 	# Et les joueurs debout ne se traversent plus entre eux (sauf mêlée et ballon porté, liés exprès).
 	var lies := _lies()
+	var demis := _demis_lies(lies)
 	_plancher.separer(_actors, delta, lies, _carrier_id, _ball if _ball_attached and _ball.visible else null,
-		_formations.entiers() if _formations != null else {}, _demis_lies(lies))
+		_formations.entiers() if _formations != null else {}, demis)
 	# Enfin, les bras qui entrent dans le corps d'un autre sont tournés au coude ou à l'épaule ; aucun joueur
 	# n'est déplacé. Le ballon tenu suit les mains de son porteur.
 	var tenu: bool = _ball_attached and _ball.visible and _actors.has(_carrier_id) and _actors[_carrier_id].rig != null
@@ -845,9 +847,26 @@ func _process(delta: float) -> void:
 		for id: String in [str(_choregraphie.porteur()), _carrier_id]:
 			if not id.is_empty():
 				garder[id] = true
-	_plancher.rentrer_bras(_actors, garder)
+	if lies.has(_carrier_id):
+		demis[_carrier_id] = true
+	if mise_en_scene().owns_ball():
+		demis[mise_en_scene().carrier] = true
+	# Bras jamais l'un dans l'autre : liés, avants qui vont se lier, joueurs du plaquage et du ruck.
+	var serres := lies.duplicate()
+	if _formations != null and _formations.active() and str(_formations.formation.type) in ["melee", "sortie_melee"]:
+		for id: String in _formations.formation.places:
+			serres[id] = true
+	if str(mise_en_scene().phase) in ["maul", "essai_maul"]:
+		for id: String in mise_en_scene().cast:
+			if str(mise_en_scene().cast[id].get("role", "")) in ["pack", "opp_pack", "tail"]:
+				serres[id] = true
+	serres.merge(_impacts.au_contact())
+	_plancher.rentrer_bras(_actors, garder, serres, demis, delta)
 	if tenu:
 		_ball.global_position += Plancher.mains(_actors[_carrier_id].rig) - mains
+	# Porteur plaqué au sol : le ballon est posé à côté de lui, une main dessus (dernière place du ballon de l'image).
+	_impacts.poser_ballon()
+	VueBallon.ajuster_taille(self, delta)
 	_rejeu.enregistrer(delta, _camera_cut)
 	_fit_camera(delta, _camera_cut)
 	_camera_cut = false

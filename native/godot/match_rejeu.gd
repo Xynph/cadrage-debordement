@@ -15,6 +15,7 @@ extends RefCounted
 
 const Cadrage = preload("res://match_cadrage.gd")
 const Gestes = preload("res://match_gestes.gd")
+const VueBallon = preload("res://match_vue_ballon.gd")
 
 ## Intervalle d'enregistrement, en secondes de vue (ralenti de l'aplati compris).
 const CADENCE := 1.0 / 30.0
@@ -192,7 +193,7 @@ func capturer() -> Dictionary:
 		if is_instance_valid(f.noeud):
 			entites["#%d" % k] = _pose(f.noeud, f.modele, f.squelette)
 	var ballon: Node3D = view._ball
-	return {"e": entites, "b": [ballon.transform, ballon.visible]}
+	return {"e": entites, "b": [ballon.transform, ballon.visible, view.taille_ballon]}
 
 
 static func _pose(noeud: Node3D, modele: Variant, squelette: Variant) -> Array:
@@ -361,6 +362,7 @@ func _montrer(t: float) -> void:
 	var de: Transform3D = a.b[0]
 	ballon.transform = de.interpolate_with(b.b[0], w) if w > 0.0 else de
 	ballon.visible = bool(a.b[1])
+	_taille(a.b)
 	if ballon.visible:
 		_ballon = ballon.position
 
@@ -375,6 +377,13 @@ func _appliquer(etat: Dictionary) -> void:
 			_poser(cible, etat.e[cle], etat.e[cle], 0.0)
 	view._ball.transform = etat.b[0]
 	view._ball.visible = bool(etat.b[1])
+	_taille(etat.b)
+
+
+## Taille du ballon montrée à cet instant (tenu ou libre, match_vue_ballon.gd).
+func _taille(ballon: Array) -> void:
+	if ballon.size() > 2:
+		VueBallon.poser_taille(view, float(ballon[2]))
 
 
 static func _poser(cible: Array, a: Array, b: Array, w: float) -> void:

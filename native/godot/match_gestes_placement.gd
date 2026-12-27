@@ -250,6 +250,34 @@ func _run(member: Dictionary, mark: Vector3) -> Vector3:
 	return (member.from as Vector3).lerp(mark, (_drive_curve(k) - d0) / maxf(1.0 - d0, 0.001))
 
 
+## Joueur qui traverse la zone du ballon porté sans s'y lier (27/12/2026, sonde des contacts : il passait au milieu des
+## liés, buste dans buste jusqu'à 19 cm) : son chemin s'incurve autour du paquet, du côté où il passe déjà, sans jamais
+## l'approcher à moins de MAUL_ECART m de son centre (écart en cloche, comme autour du groupe du marqueur).
+func _hors_du_maul(member: Dictionary, p: Vector3) -> Vector3:
+	if phase not in ["maul", "essai_maul"] or (phase == "essai_maul" and time > drive):
+		return p
+	var trajet: Vector3 = member.mark - member.from
+	trajet.y = 0.0
+	if trajet.length() < 0.05:
+		return p
+	var d := trajet.normalized()
+	var n := Vector3(-d.z, 0.0, d.x)
+	var frame := _frame()
+	var q: Vector3 = p - ((frame.center as Vector3) - (frame.u as Vector3) * 0.3)
+	var a := q.dot(d)
+	var b := q.dot(n)
+	var portee := MAUL_ECART * 2.5
+	if absf(a) >= portee:
+		return p
+	var enveloppe := MAUL_ECART * pow(cos(PI * 0.5 * a / portee), 2.0)
+	if not member.has("maul_cote"):
+		if absf(b) >= enveloppe:
+			return p
+		member.maul_cote = 1.0 if b >= 0.0 else -1.0
+	var cote := float(member.maul_cote)
+	return p + n * (cote * maxf(cote * b, enveloppe) - b) * smoothstep(0.0, 1.0, float(member.t))
+
+
 ## Joueur qui suit la place que lui donne la scène, à allure de course ; nouvelle place, nouvelle course.
 func _walk(id: String, member: Dictionary, actor: Node3D) -> void:
 	var goal: Vector3 = view._actors[id].target
@@ -258,9 +286,27 @@ func _walk(id: String, member: Dictionary, actor: Node3D) -> void:
 		member.from = actor.position
 		member.heading = actor.rotation.y
 		member.look = false
+		member.erase("maul_cote")
+		member.erase("maul_decal")
 		_plan(id, member)
-	actor.position = _run(member, member.mark)
+	var avant := actor.position
+	var droit := _run(member, member.mark)
+	var decal := _hors_du_maul(member, droit) - droit
+	if not decal.is_zero_approx() or member.has("maul_decal"):
+		# Écart pris et rendu sans jamais dépasser l'allure d'une course (fin du ballon porté comprise).
+		var suivi: Vector3 = droit + (member.get("maul_decal", Vector3.ZERO) as Vector3).move_toward(decal, 4.0 * _dt)
+		actor.position = avant.move_toward(suivi, PACE_MAX * 0.95 * _dt)
+		member.maul_decal = actor.position - droit
+		if decal.is_zero_approx() and (member.maul_decal as Vector3).length() < 0.01:
+			member.erase("maul_decal")
+	else:
+		actor.position = droit
 	var travel: Vector3 = member.mark - member.from
+	var pas := actor.position - avant
+	if not actor.position.is_equal_approx(droit) and pas.length() > 1.2 * _dt:
+		# Autour du ballon porté : il regarde où il va.
+		actor.rotation.y += clampf(angle_difference(actor.rotation.y, atan2(pas.x, pas.z)), -6.0 * _dt, 6.0 * _dt)
+		return
 	var heading: float = member.heading
 	if travel.length() > 1.5:
 		heading = lerp_angle(heading, atan2(travel.x, travel.z), smoothstep(0.0, 0.3, float(member.t)))

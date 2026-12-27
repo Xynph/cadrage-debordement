@@ -133,7 +133,7 @@ func _pose_maul() -> void:
 	for id: String in cast:
 		if cast[id].role != "walk":
 			var join: float = cast[id].get("join", MAUL_FORM)
-			_bind(id, weight if join <= MAUL_FORM else smoothstep(join - 0.55, join, time))
+			_bind(id, weight if join <= MAUL_FORM else smoothstep(join - MAUL_LIAISON, join, time))
 	var ball: Node3D = view._ball
 	var from: Dictionary = view._actors[jumper]
 	var to: Dictionary = view._actors[carrier]
@@ -231,8 +231,10 @@ func _bind(id: String, weight: float) -> void:
 	var chest := Presentation.ball_anchor(actor, entry.rig)
 	var forward := actor.global_basis.z.normalized()
 	var lateral := actor.global_basis.x.normalized()
-	var reach := chest + forward * 0.34 + Vector3.DOWN * 0.06
-	_arms(id, reach + lateral * 0.3, reach - lateral * 0.3, weight, false)
+	# Un camp serre au-dessus, l'autre en dessous : face à face, les bras ne se disputent pas la même place.
+	var reach := chest + forward * 0.34 + Vector3.UP * (MAUL_PRISE_DEFENSE if member.role == "opp_pack" else MAUL_PRISE_ATTAQUE)
+	# Mains à MAUL_MAINS m de l'axe, coudes bas : à 0,3 m, les bras de voisins liés à 0,6 m se croisaient (27/12/2026).
+	_arms(id, reach + lateral * MAUL_MAINS, reach - lateral * MAUL_MAINS, weight, false, MAUL_COUDES)
 
 
 ## Inclinaison et abaissement amortis : un changement de rôle dans le regroupement ne saute pas.
@@ -415,7 +417,7 @@ func _bend(id: String, angle: float) -> void:
 			Presentation._orient(rig, index, Basis(Quaternion(axis, angle * 0.5)) * rig.get_bone_global_pose(index).basis, 1.0)
 
 
-func _arms(id: String, left: Vector3, right: Vector3, weight: float, raised: bool) -> void:
+func _arms(id: String, left: Vector3, right: Vector3, weight: float, raised: bool, coudes: Vector3 = Vector3(0.7, -0.8, -0.15)) -> void:
 	if weight <= 0.0:
 		return
 	var entry: Dictionary = view._actors[id]
@@ -423,7 +425,7 @@ func _arms(id: String, left: Vector3, right: Vector3, weight: float, raised: boo
 	var basis: Basis = (entry.node as Node3D).global_basis
 	for arm in ["L", "R"]:
 		var sign_ := 1.0 if arm == "L" else -1.0
-		var pole := basis * (Vector3(sign_ * 0.8, -0.25, -0.3) if raised else Vector3(sign_ * 0.7, -0.8, -0.15))
+		var pole := basis * (Vector3(sign_ * 0.8, -0.25, -0.3) if raised else Vector3(sign_ * coudes.x, coudes.y, coudes.z))
 		Presentation._solve_arm(entry.rig, arm, left if arm == "L" else right, pole, minf(weight, 1.0))
 
 

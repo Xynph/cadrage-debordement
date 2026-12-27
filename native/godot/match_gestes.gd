@@ -292,9 +292,24 @@ func place(id: String, actor: Node3D) -> void:
 			var spot := _maul_spot(id, frame.center, frame.u, frame.r, slot)
 			var facing := atan2(frame.u.x, frame.u.z) + (PI if member.role == "opp_pack" else 0.0)
 			if phase == "maul":
-				# Chacun rejoint le regroupement à allure de course : les plus éloignés se lient après.
-				actor.position = from.lerp(spot, smoothstep(0.0, float(member.get("join", MAUL_FORM)), time))
-				actor.rotation.y = lerp_angle(heading_from, facing, smoothstep(0.0, 0.5, time))
+				# Chacun rejoint le regroupement à allure de course : les plus éloignés se lient après. Le chemin passe
+				# par l'extérieur de la place (courbe de Bézier) et ralentit jusqu'au contact.
+				var join: float = member.get("join", MAUL_FORM)
+				var entree: Vector2 = member.get("entree", Vector2.ZERO)
+				var passage: Vector3 = spot + frame.u * entree.x + frame.r * entree.y
+				var k := smoothstep(0.0, join, time)
+				actor.position = from.lerp(passage, k).lerp(passage.lerp(spot, k), k)
+				var course := actor.position - before
+				var vers := heading_from
+				if join > MAUL_FORM + 0.2 and course.length() / maxf(_dt, 0.001) > 1.2:
+					vers = atan2(course.x, course.z)
+				# Face à sa course, puis vers la poussée avant de se pencher ; déjà au contact : tout de suite.
+				var tourne := smoothstep(maxf(0.0, join - MAUL_LIAISON - 0.45), join - MAUL_LIAISON + 0.1, time) if join > MAUL_FORM + 0.2 else smoothstep(0.0, 0.5, time)
+				var voulu := lerp_angle(vers, facing, tourne)
+				if join > MAUL_FORM + 0.2:
+					actor.rotation.y += clampf(angle_difference(actor.rotation.y, voulu), -9.0 * _dt, 9.0 * _dt)
+				else:
+					actor.rotation.y = lerp_angle(heading_from, facing, tourne)
 			elif id == carrier and dive_set:
 				# Il se détache de la queue, contourne le regroupement puis plonge droit.
 				var k := smoothstep(0.0, 1.0, (time - peel) / dive_seconds)

@@ -99,6 +99,58 @@ func arm_in_body(view, a: String, b: String) -> float:
 			worst = maxf(worst, float(bras[x][2]) + float(s2[2]) - (r[0] as Vector3).distance_to(r[1]))
 	return worst
 
+## Mains des liés, image par image, dans le repère de leur joueur : [plus grand déplacement (m), déplacements de plus
+## de 10 cm en une image, images mesurées]. Un bras qui saute d'une place à l'autre se voit plus qu'un bras croisé.
+var mains_liees := {}
+var mains_bilan := [0.0, 0, 0]
+## Calcul d'une image de ballon porté, puis de touche (repère de la machine) : [microsecondes, images] (relevé, non contrôlé : dépend de la machine).
+var cout_maul := [0, 0, 0, 0]
+func mesurer_mains(view, gestes) -> void:
+	var vues := {}
+	for id: String in gestes.cast:
+		if not gestes.lie(id) or id == gestes.carrier:
+			continue
+		var rig: Skeleton3D = view._actors[id].rig
+		for main: String in ["Palm.L", "Palm.R"]:
+			var p: Vector3 = (view._actors[id].node as Node3D).to_local(rig.to_global(rig.get_bone_global_pose(rig.find_bone(main)).origin))
+			vues[id + main] = p
+			if mains_liees.has(id + main):
+				var saut: float = p.distance_to(mains_liees[id + main])
+				mains_bilan[0] = maxf(mains_bilan[0], saut)
+				mains_bilan[1] += 1 if saut > 0.1 else 0
+				mains_bilan[2] += 1
+	mains_liees = vues
+
+## Pire contact par genre et par couple (rôle, place, jonction de chacun) : dit qui corriger.
+var contacts_pires := {}
+func noter_contact(gestes, genre: String, a: String, b: String, p: float) -> void:
+	var cle := "%s %s>%s" % [genre, a.right(4), b.right(4)]
+	var avant: Array = contacts_pires.get(cle, [0.0, 0, 0.0, "", ""])
+	if p > 0.04:
+		avant[1] = int(avant[1]) + 1
+	if p > float(avant[0]):
+		avant = [snappedf(p, 0.001), avant[1], snappedf(gestes.time, 0.01), gestes.phase]
+		for id: String in [a, b]:
+			var m: Dictionary = gestes.cast[id]
+			avant.append("%s%s %s j%.2f" % [m.role, m.team, str(m.get("slot", "")), float(m.get("join", -1.0))])
+	contacts_pires[cle] = avant
+
+## Bras de deux liés l'un dans l'autre (27/12/2026, sonde des contacts : jusqu'à 12 cm avant).
+## Restent des images isolées, quand deux liés arrivent au contact ou se quittent (2 046 couples-images avant).
+const ARMS_CROSSED_MAX := 0.04
+const ARMS_CROSSED_FRAMES_MAX := 12
+## Sauts de main de plus de 10 cm en une image, essai et bras levés compris (1 103 avant, jusqu'à 0,99 m).
+const HAND_JUMPS_MAX := 400
+func arms_overlap(view, a: String, b: String) -> float:
+	if (view._actors[a].node as Node3D).global_position.distance_to((view._actors[b].node as Node3D).global_position) > 2.6:
+		return 0.0
+	var worst := 0.0
+	for s1: Array in _capsules(view._actors[a].rig, BRAS):
+		for s2: Array in _capsules(view._actors[b].rig, BRAS):
+			var r := Geometry3D.get_closest_points_between_segments(s1[0], s1[1], s2[0], s2[1])
+			worst = maxf(worst, float(s1[2]) + float(s2[2]) - (r[0] as Vector3).distance_to(r[1]))
+	return worst
+
 ## Touche (26/11/2026, sonde des contacts : avant-bras des porteurs dans les cuisses du sauteur, jusqu'à
 ## 17 cm) : plus forte pénétration (m) des bras d'un porteur dans les cuisses de son sauteur.
 const BRAS := [["UpperArm.L", "LowerArm.L", 0.06], ["UpperArm.R", "LowerArm.R", 0.06], ["LowerArm.L", "Palm.L", 0.05], ["LowerArm.R", "Palm.R", 0.05]]
@@ -290,6 +342,9 @@ func run() -> void:
 	var maul_busts_worst := 0.0
 	var maul_arm_worst := 0.0
 	var maul_arm_frames := 0
+	var maul_arms_crossed := 0.0
+	var maul_passants := 0.0
+	var maul_arms_crossed_frames := 0
 	var maul_try_follows_seen := false
 	var maul_lead := 0.0
 	var aplati_too_early := false
@@ -331,7 +386,14 @@ func run() -> void:
 			index += 1
 			since = 0.0
 			view.apply_frame(live(frames, index))
+		var chrono := Time.get_ticks_usec()
 		view._process(STEP)
+		if gestes.phase in ["maul", "essai_maul"]:
+			cout_maul[0] += Time.get_ticks_usec() - chrono
+			cout_maul[1] += 1
+		elif gestes.phase == "touche":
+			cout_maul[2] += Time.get_ticks_usec() - chrono
+			cout_maul[3] += 1
 		clock += STEP
 		if clock > 60.0:
 			break
@@ -407,11 +469,26 @@ func run() -> void:
 					if fondu > BUST_OVERLAP_MAX:
 						maul_busts_merged += 1
 						maul_busts_worst = maxf(maul_busts_worst, fondu)
+					noter_contact(gestes, "buste", staged[i], staged[j], fondu)
 					# Bras liés posés sur le corps de l'autre, pas dedans (26/11/2026).
 					var bras_dedans := maxf(arm_in_body(view, staged[i], staged[j]), arm_in_body(view, staged[j], staged[i]))
 					maul_arm_worst = maxf(maul_arm_worst, bras_dedans)
+					# Liés tous les deux : leurs bras ne se traversent pas (27/12/2026).
+					if gestes.lie(staged[i]) and gestes.lie(staged[j]):
+						var croises := arms_overlap(view, staged[i], staged[j])
+						maul_arms_crossed = maxf(maul_arms_crossed, croises)
+						maul_arms_crossed_frames += 1 if croises > ARMS_CROSSED_MAX else 0
+						noter_contact(gestes, "bras croisés", staged[i], staged[j], croises)
+					noter_contact(gestes, "bras", staged[i], staged[j], bras_dedans)
 					if bras_dedans > BUST_OVERLAP_MAX:
 						maul_arm_frames += 1
+			mesurer_mains(view, gestes)
+			for id: String in gestes.cast:
+				# Joueur de passage, non lié : jamais au milieu du paquet (27/12/2026).
+				if str(gestes.cast[id].get("role", "")) == "walk" and float(gestes.cast[id].t) > 1.0:
+					for lie: String in gestes.cast:
+						if gestes.lie(lie):
+							maul_passants = maxf(maul_passants, busts_overlap(view, id, lie))
 			var center: Vector3 = gestes._frame().center
 			if last_drive_phase == gestes.phase and last_center.is_finite():
 				var moved: float = Vector2(center.x - last_center.x, center.z - last_center.z).length()
@@ -545,8 +622,16 @@ func run() -> void:
 	check(maul_opponents >= 1, "Au moins un adversaire est lié : c'est bien un maul")
 	check(maul_spread < 3.8, "Le regroupement reste compact : " + str(maul_spread))
 	check(maul_pitch > 0.2, "Les liés poussent buste engagé : " + str(maul_pitch))
-	print("MATCH_GESTES_MAUL_BUSTES ", JSON.stringify({"couples_images": maul_busts_merged, "pire_m": snappedf(maul_busts_worst, 0.001), "bras_pire_m": snappedf(maul_arm_worst, 0.001), "bras_couples_images": maul_arm_frames}))
+	for cle: String in contacts_pires:
+		if float(contacts_pires[cle][0]) > ARMS_CROSSED_MAX:
+			print("MATCH_GESTES_MAUL_PIRE ", cle, " ", contacts_pires[cle])
+	print("MATCH_GESTES_MAUL_MAINS ", mains_bilan, " calcul_ms_par_image=", snappedf(float(cout_maul[0]) / 1000.0 / maxf(1.0, cout_maul[1]), 0.01), " touche=", snappedf(float(cout_maul[2]) / 1000.0 / maxf(1.0, cout_maul[3]), 0.01))
+	print("MATCH_GESTES_MAUL_BUSTES ", JSON.stringify({"couples_images": maul_busts_merged, "pire_m": snappedf(maul_busts_worst, 0.001), "bras_pire_m": snappedf(maul_arm_worst, 0.001), "bras_couples_images": maul_arm_frames, "bras_croises_m": snappedf(maul_arms_crossed, 0.001)}))
 	check(maul_arm_frames <= ARMS_IN_BODY_MAX, "Ballon porté : bras posés sur le corps de l'autre, pas dedans (%d couples-images au-delà de %.2f m, pire %.3f m)" % [maul_arm_frames, BUST_OVERLAP_MAX, maul_arm_worst])
+	check(maul_arms_crossed_frames <= ARMS_CROSSED_FRAMES_MAX, "Ballon porté : %d couples-images de bras liés croisés de plus de %.2f m (%d au plus ; pire %.3f m)" % [maul_arms_crossed_frames, ARMS_CROSSED_MAX, ARMS_CROSSED_FRAMES_MAX, maul_arms_crossed])
+	check(int(mains_bilan[1]) <= HAND_JUMPS_MAX and float(mains_bilan[0]) <= 0.5, "Ballon porté : mains posées, sans sauts d'une image à l'autre (%d sauts de plus de 10 cm, pire %.2f m)" % [mains_bilan[1], mains_bilan[0]])
+	check(maul_passants <= BUST_OVERLAP_MAX, "Ballon porté : un joueur de passage contourne le paquet (%.3f m dans un lié au pire)" % maul_passants)
+	check(maul_busts_worst <= BUST_OVERLAP_MAX, "Ballon porté : personne n'entre en courant dans les liés (%.3f m au pire)" % maul_busts_worst)
 	check(maul_busts_merged <= BUSTS_MERGED_MAX, "Ballon porté : aucun buste ni aucune tête dans un autre (%d couples-images au-delà de %.2f m, pire %.2f m)" % [maul_busts_merged, BUST_OVERLAP_MAX, maul_busts_worst])
 	check(try_checked, "L'essai prolonge le ballon porté")
 	# Lot 8 : le ballon porté avance à allure de ballon porté (pas de sprint du paquet), le porteur
