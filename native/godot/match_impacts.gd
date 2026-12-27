@@ -558,11 +558,11 @@ func _poser_plaqueur(delta: float) -> void:
 	var serre := choc * (1.0 - smoothstep(0.0, 0.5, releve))
 	if serre > 0.0:
 		_garder(id, rig, BRAS)
-		var hauteur := lerpf(-0.04, 0.2, chute)
+		var hauteur := lerpf(-0.04, 0.16, chute)
 		for cote_bras in ["L", "R"]:
 			var signe := 1.0 if cote_bras == "L" else -1.0
 			var travers := actor.global_basis.x.normalized() * signe
-			Presentation._solve_arm(rig, cote_bras, bassin - axe * PLAQUEUR_CUISSES * chute + vers * 0.1 + travers * 0.2 + Vector3.UP * hauteur, travers * 0.7 + Vector3.UP * lerpf(-0.5, 0.45, chute), serre)
+			Presentation._solve_arm(rig, cote_bras, bassin - axe * PLAQUEUR_CUISSES * chute + vers * 0.03 + travers * 0.13 + Vector3.UP * hauteur, travers * 0.7 + Vector3.UP * lerpf(-0.5, 0.45, chute), serre)
 	if t >= float(PLAQUEUR_TEMPS[3]):
 		# Debout, penché sur le ballon : le ruck prend la suite.
 		if not tenu.is_empty():

@@ -89,7 +89,7 @@ const BALAYAGES := 5
 const TOLERANCE_FINALE := 0.028
 ## Continuité (27/12/2026 : résolue de zéro à chaque image, la sortie changeait de côté et la main sautait de
 ## plusieurs dizaines de cm) : chaque image repart de la correction de la précédente, qui s'efface à OUBLI_BRAS par
-## seconde ; en mêlée et au ballon porté, elle ne tourne pas de plus de TOUR_BRAS rad/s.
+## seconde, et une correction ne tourne pas de plus de TOUR_BRAS rad/s (mêlée et ballon porté seulement).
 const OUBLI_BRAS := 5.0
 const TOUR_BRAS := 18.0
 ## Part de la sortie faite à chaque passe : un bras pris entre deux corps se pose entre les deux au lieu d'osciller.
@@ -431,14 +431,14 @@ func rentrer_bras(actors: Dictionary, garder: Dictionary = {}, lies: Dictionary 
 	var voisins: Dictionary = {}
 	var bases: Dictionary = {}
 	for a: String in ids:
-		if not garder.has(a):
+		if bool(lies.get(a, false)) and not garder.has(a):
 			bases[a] = _reprendre_bras(a, actors[a].rig, delta)
 	_sortir_les_bras(actors, ids, corps, racines, voisins, garder, lies, tiennent)
 	for a: String in _bras_corriges.keys():
 		if not bases.has(a):
 			_bras_corriges.erase(a)
 	for a: String in bases:
-		_retenir_bras(a, actors[a].rig, bases[a], delta if bool(lies.get(a, false)) else 0.0)
+		_retenir_bras(a, actors[a].rig, bases[a], delta)
 
 
 ## Bras remis à la correction de l'image précédente (en partie effacée) ; rend leurs rotations d'avant.
