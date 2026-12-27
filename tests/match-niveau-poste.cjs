@@ -8,10 +8,10 @@ const { test } = require('node:test');
 const { phases, VARIANTES, bilanDe, borner } = require('./helpers/niveau-poste.cjs');
 
 // L'ailier pèse peu par match et les remplacements au poste (K3) le font parfois sortir. Mesure du 27/12/2026 sur
-// 8 000 matchs : −0,164 essai, bruit ± 0,025 sur 2 000 (± 0,035 sur 1 000), seuil −0,05 gardé.
+// 8 000 matchs : −0,164 essai, bruit ± 0,029 sur 1 500 (± 0,035 sur 1 000), seuil −0,05 gardé. Pas plus : durée de la suite.
 // Buteur : marge à ± 0,65 point sur 400 matchs (+0,51 le 25/12/2026, +0,52 avec le réglage d'avant, pour une borne à 0,5) ; +0,13 ± 0,43 sur 1 000. Même borne,
 // mêmes graines.
-const MATCHS = { talonneur: 400, ailier: 2000, buteur: 1000 };
+const MATCHS = { talonneur: 400, ailier: 1500, buteur: 1000 };
 
 test('Phases du poste : une équipe ordinaire sans effet, un titulaire faible pèse dans sa phase', () => {
   const ref = phases(null);
