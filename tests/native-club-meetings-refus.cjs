@@ -16,7 +16,10 @@ try{
 
  // 1. Conférence de presse en attente : le refus la nomme et dit où elle attend (Réception ; le bouton rouge « ACTION À FAIRE » l'ouvre : plus aucune phrase d'interface côté joueur, accord de Léo via le directeur, 30/11).
  const tactics=model.tactics,invitation=(model.clubLife.sceneInvitations?.invitations||[]).find(e=>e.status==='pending');
- const press=refused('set_tactics',{attack:tactics.attacks[1]?.id||tactics.attack,defense:tactics.defense});
+ // Feuille et consignes : ni temps ni match, permises pendant l'attente (saison jouée du 27/12/2026, Gabi y envoyait le joueur) ; avancer reste refusé.
+ good('set_tactics',{attack:tactics.attacks[1]?.id||tactics.attack,defense:tactics.defense});
+ const avancer=()=>refused('advance_day',{fromDate:model.meta.calendarToday});
+ const press=avancer();
  assert.match(press,/^Rendez-vous du club : /,press);
  assert.match(press,/conférence de presse/i,'Le refus nomme la conférence de presse : '+press);
  assert.match(press,/en Réception/,'Le refus dit où la conférence attend : '+press);
@@ -30,13 +33,13 @@ try{
  const p=model.clubLife.press;
  good('press_conference',{context:p.context,answers:p.conference.questions.map(q=>({questionId:q.id,answerId:q.answers[0].id}))});
  assert.equal(room().completed,true);
- const pending=refused('auto_lineup');
+ const pending=avancer();
  assert.match(pending,/Continuer/,'Rendez-vous terminé : le refus demande de cliquer sur « Continuer » : '+pending);
  good('club_meeting_continue',{meetingId:room().id});
 
  // 3. Rendez-vous suivant (direction) : le refus le nomme.
  assert.equal(room()?.kind,'board','Puis le point avec la direction');
- const board=refused('auto_lineup');
+ const board=avancer();
  assert.match(board,/direction/i,'Le refus nomme le rendez-vous avec la direction : '+board);
 
  console.log('Refus des rendez-vous du club : presse, « Continuer » et direction nommés PASS.');

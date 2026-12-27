@@ -12,7 +12,9 @@ function setup(){
 const a=setup(),d=a.d;
 const pristine=JSON.stringify(a.s);d.project();for(const cmd of ['snapshot','save','export','load','import','shutdown'])d.observe(cmd);assert.equal(JSON.stringify(a.s),pristine,'Read/import paths never create meetings');
 d.observe('new_career');let scene=d.project().scene;assert.equal(scene.kind,'press');assert.equal(scene.completed,false);assert.equal(scene.ackAllowed,false);assert.equal(d.project().queue[0].kind,'board');
-for(const cmd of ['begin_match','train','tick','pause','delegate','finish_round','next_season','auto_lineup','set_tactics','scene_invitation_open'])assert.throws(()=>d.guard(cmd,{}),/réunion|rendez-vous|point|terminez/i,cmd+' is blocked');
+for(const cmd of ['begin_match','train','tick','pause','delegate','finish_round','next_season','scene_invitation_open'])assert.throws(()=>d.guard(cmd,{}),/réunion|rendez-vous|point|terminez/i,cmd+' is blocked');
+// Feuille et consignes : ni temps ni match, réglables pendant l'attente (saison jouée du 27/12/2026).
+for(const cmd of ['auto_lineup','set_lineup','set_tactics'])assert.equal(d.guard(cmd,{}),true,cmd+' reste permis');
 const beforeReads=JSON.stringify(a.s);for(let i=0;i<4;i++)d.project();assert.equal(JSON.stringify(a.s),beforeReads,'Projection has no effect');
 assert.throws(()=>d.execute('club_meeting_ack',{meetingId:scene.id}));assert.throws(()=>d.execute('club_meeting_continue',{meetingId:scene.id}));assert.throws(()=>d.guard('press_conference',{context:{season:1,week:1,club:0}}));
 assert.equal(d.guard('press_conference',{context:scene.context}),true);a.box.pressAvailable=false;a.s.pressConference={lastOutcome:{context:plain(scene.context)}};d.observe('press_conference',{context:plain(scene.context)});assert.equal(d.project().scene.completed,true);
@@ -80,7 +82,7 @@ try{
  const file=path.join(model.meta.dataDir,'donnees.json'),pending=exported(),pendingDisk=fs.readFileSync(file);
  for(let i=0;i<3;i++)good('snapshot');good('save');assert.equal(exported(),pending,'Snapshot, export and explicit save preserve obligations exactly');
  good('shutdown');bridge=createBridge({dataDir:root,testVm:true});good('snapshot');assert.equal(exported(),pending,'Pending meeting survives process restart');
- for(const command of ['train','auto_lineup','begin_match','delegate','finish_round','next_season','set_tactics'])bad(command,{});
+ for(const command of ['train','begin_match','delegate','finish_round','next_season'])bad(command,{});
  bad('scene_invitation_open',{id:model.clubLife.sceneInvitations.invitations[0].id});bad('club_meeting_ack',{meetingId:room().id});bad('club_meeting_continue',{meetingId:room().id});bad('club_meeting_continue',{meetingId:room().id,completed:true});
  const payload=conference();bad('press_conference',{...payload,answers:[]});assert.equal(exported(),pending);
  const before=exported(),diskBefore=fs.readFileSync(file);
