@@ -86,7 +86,7 @@ const ROTATION_BRAS_MAX := 0.6
 ## ballon porté) : après le corps, les bras des joueurs liés sortent aussi des bras de leurs voisins liés, en
 ## BALAYAGES tours (chacun son tour, sur les bras déjà déplacés).
 const BALAYAGES := 5
-const TOLERANCE_FINALE := 0.035
+const TOLERANCE_FINALE := 0.028
 ## Continuité (27/12/2026 : résolue de zéro à chaque image, la sortie changeait de côté et la main sautait de
 ## plusieurs dizaines de cm) : chaque image repart de la correction de la précédente, qui s'efface à OUBLI_BRAS par
 ## seconde ; en mêlée et au ballon porté, elle ne tourne pas de plus de TOUR_BRAS rad/s.
