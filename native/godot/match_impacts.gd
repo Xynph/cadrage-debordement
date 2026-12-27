@@ -31,7 +31,7 @@ const PLAQUEUR_PENCHE := [0.45, 0.75, 1.42]
 ## Instants (s après le contact) : fin du choc, au sol, début et fin du relevé.
 const PLAQUEUR_TEMPS := [0.15, 0.62, 1.05, 1.8]
 ## Écart (m) entre ses épaules et l'axe du bassin tenu ; hauteur des épaules, en part de celle de la tête.
-const PLAQUEUR_PRISE := 0.5
+const PLAQUEUR_PRISE := 0.66
 const EPAULES := 0.86
 ## Direction du plaqueur vu du bassin du porteur au sol : [dans l'axe de la chute, sur le côté].
 const PLAQUEUR_ANGLE := [0.64, 0.77]
@@ -550,7 +550,7 @@ func _poser_plaqueur(delta: float) -> void:
 		for cote_bras in ["L", "R"]:
 			var signe := 1.0 if cote_bras == "L" else -1.0
 			var travers := actor.global_basis.x.normalized() * signe
-			Presentation._solve_arm(rig, cote_bras, bassin - vers * 0.12 + travers * 0.13 + Vector3.UP * hauteur, travers * 0.7 + Vector3.UP * lerpf(-0.5, 0.5, chute), serre)
+			Presentation._solve_arm(rig, cote_bras, bassin + vers * 0.03 + travers * 0.13 + Vector3.UP * hauteur, travers * 0.7 + Vector3.UP * lerpf(-0.5, 0.5, chute), serre)
 	if t >= float(PLAQUEUR_TEMPS[3]):
 		# Debout, penché sur le ballon : le ruck prend la suite.
 		if not tenu.is_empty():
@@ -660,7 +660,7 @@ func _mains_au_ruck(entry: Dictionary, id: String, w: float) -> void:
 	var poitrine := Presentation.ball_anchor(actor, rig)
 	for cote_bras in ["L", "R"]:
 		var signe := 1.0 if cote_bras == "L" else -1.0
-		Presentation._solve_arm(rig, cote_bras, poitrine + actor.global_basis * Vector3(signe * 0.2, -0.34, 0.12), actor.global_basis * Vector3(signe * 0.8, -0.3, -0.4), w)
+		Presentation._solve_arm(rig, cote_bras, poitrine + actor.global_basis * Vector3(signe * 0.14, -0.34, 0.1), actor.global_basis * Vector3(signe * 0.3, -1.0, -0.2), w)
 
 
 ## Nombre de joueurs de chaque camp penchés au ruck (poids de pose au moins `seuil`).
