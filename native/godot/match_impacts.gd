@@ -71,7 +71,7 @@ const BALLON_COTE := 0.36
 ## Buste penché (rad) et abaissement (m) d'un joueur au ruck ; vitesse d'entrée et de sortie.
 const RUCK_PENCHE := [0.62, -0.1]
 const RUCK_POSE_VITESSE := 3.0
-const RUCK_BUSTE := 0.35
+const RUCK_BUSTE := 0.15
 ## Pose prise une fois le joueur à moins de cette distance de sa place (m).
 const RUCK_EN_PLACE := 0.35
 ## La régie attend le plaquage et le ruck au plus ce temps après le contact (s, cadence ×1).
@@ -136,6 +136,18 @@ func observer(scene: Dictionary, new_action: bool, actif: bool) -> Dictionary:
 ## Vrai pendant le plaquage et la formation du ruck : la régie attend avant le fait suivant.
 func tient() -> bool:
 	return phase == "contact" and depuis < TENUE
+
+
+## Joueurs au contact du plaquage et du ruck : leurs bras ne se traversent pas (match_plancher.gd, rentrer_bras).
+func au_contact() -> Dictionary:
+	var ids := {}
+	for id: String in ruck:
+		ids[id] = true
+	if not prise.is_empty():
+		ids[prise.id] = true
+	if not au_sol.is_empty():
+		ids[au_sol] = true
+	return ids
 
 
 ## Le joueur joue un geste de contact (chute, relevé, applaudissements) : il n'a pas de
@@ -546,11 +558,11 @@ func _poser_plaqueur(delta: float) -> void:
 	var serre := choc * (1.0 - smoothstep(0.0, 0.5, releve))
 	if serre > 0.0:
 		_garder(id, rig, BRAS)
-		var hauteur := lerpf(-0.04, 0.16, chute)
+		var hauteur := lerpf(-0.04, 0.12, chute)
 		for cote_bras in ["L", "R"]:
 			var signe := 1.0 if cote_bras == "L" else -1.0
 			var travers := actor.global_basis.x.normalized() * signe
-			Presentation._solve_arm(rig, cote_bras, bassin + vers * 0.03 + travers * 0.13 + Vector3.UP * hauteur, travers * 0.7 + Vector3.UP * lerpf(-0.5, 0.5, chute), serre)
+			Presentation._solve_arm(rig, cote_bras, bassin + vers * 0.03 + travers * 0.13 + Vector3.UP * hauteur, travers * 0.7 + Vector3.UP * lerpf(-0.5, 0.15, chute), serre)
 	if t >= float(PLAQUEUR_TEMPS[3]):
 		# Debout, penché sur le ballon : le ruck prend la suite.
 		if not tenu.is_empty():

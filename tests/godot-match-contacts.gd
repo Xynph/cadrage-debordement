@@ -218,7 +218,7 @@ func run() -> void:
 	check(float(plaquage.a_plat) <= 0.9, "The carrier is on the ground within 0.9 s of the hit (%.2f s)" % plaquage.a_plat)
 	metrics.tackle = plaquage.duplicate()
 	var taille: float = (view._ball.get_node("BallBody") as Node3D).scale.x
-	check(absf(taille - 0.8) < 0.01, "The ball in hand has its true size (%.2f)" % taille)
+	check(absf(taille - 0.9) < 0.01, "The ball in hand fits the hands (%.2f)" % taille)
 	check(peak <= Motion.ALLURE_MAX + ALLURE_TOLERANCE, "Tackler and ruck support never exceed sprint pace (peak %.1f m/s)" % peak)
 	metrics.pires = couples_pires.duplicate()
 	metrics.contact_s = snappedf(contact_at, 0.01)

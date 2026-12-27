@@ -19,13 +19,13 @@ const PORT_SOUS_LE_BRAS := 4.3     # allure (m/s) à partir de laquelle le ballo
 const PORT_APRES_PRISE := 0.5      # deux mains au moins pendant ce temps après la prise
 const PASSE_ARMEE := 0.42          # armé de la passe avant le lâcher, en secondes
 ## Taille du ballon (27/12/2026, « ballon trop gros dans les mains » : 50 × 30 cm, grossi pour rester lisible de loin).
-## Tenu, il a sa taille de vrai ballon (32 × 20 cm, le réel en fait 29 × 19) ; en l'air ou au sol, il garde la taille
-## lisible. Le passage prend TAILLE_SECONDES s, autour de la prise et du lâcher.
-const TAILLE_TENU := 0.8
+## Tenu, il tient dans les mains (36 × 22 cm, le réel en fait 29 × 19 : à sa vraie taille, il disparaissait sous
+## l'avant-bras au plan habituel du match) ; en l'air ou au sol, il garde la taille lisible. Le passage prend TAILLE_SECONDES s, autour de la prise et du lâcher.
+const TAILLE_TENU := 0.9
 const TAILLE_SECONDES := 0.25
 const PASSE_FIN := 0.3             # fin du geste de passe après le lâcher
 
-## Ballon tenu à sa taille de vrai ballon, sinon à la taille lisible de loin ; après toutes les poses de l’image.
+## Ballon tenu à une taille de vrai ballon, sinon à la taille lisible de loin ; après toutes les poses de l’image.
 static func ajuster_taille(v: NativeMatchView, delta: float) -> void:
 	var gestes: RefCounted = v.mise_en_scene()
 	var tenu: bool = v._ball_attached or (gestes.owns_ball() and v._actors.has(gestes.carrier) and gestes._ball_in_hands())

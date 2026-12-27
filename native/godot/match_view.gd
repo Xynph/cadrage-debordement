@@ -847,7 +847,17 @@ func _process(delta: float) -> void:
 		demis[_carrier_id] = true
 	if mise_en_scene().owns_ball():
 		demis[mise_en_scene().carrier] = true
-	_plancher.rentrer_bras(_actors, garder, lies, demis)
+	# Bras jamais l'un dans l'autre : liés, avants qui vont se lier, joueurs du plaquage et du ruck.
+	var serres := lies.duplicate()
+	serres.merge(_impacts.au_contact())
+	if _formations != null and _formations.active() and str(_formations.formation.type) in ["melee", "sortie_melee"]:
+		for id: String in _formations.formation.places:
+			serres[id] = true
+	if str(mise_en_scene().phase) in ["maul", "essai_maul"]:
+		for id: String in mise_en_scene().cast:
+			if str(mise_en_scene().cast[id].get("role", "")) in ["pack", "opp_pack", "tail"]:
+				serres[id] = true
+	_plancher.rentrer_bras(_actors, garder, serres, demis)
 	if tenu:
 		_ball.global_position += Plancher.mains(_actors[_carrier_id].rig) - mains
 	# Porteur plaqué au sol : le ballon est posé à côté de lui, une main dessus (dernière place du ballon de l'image).

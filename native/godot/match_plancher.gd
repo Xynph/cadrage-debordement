@@ -85,7 +85,8 @@ const ROTATION_BRAS_MAX := 0.6
 ## Bras croisés des liaisons (27/12/2026, sonde des contacts : bras l'un dans l'autre jusqu'à 12 cm en mêlée et au
 ## ballon porté) : après le corps, les bras des joueurs liés sortent aussi des bras de leurs voisins liés, en
 ## BALAYAGES tours (chacun son tour, sur les bras déjà déplacés).
-const BALAYAGES := 4
+const BALAYAGES := 5
+const TOLERANCE_FINALE := 0.035
 ## Haut du bras touché à moins de EPAULE_BRAS (m) de l'épaule : contact du tronc, laissé (sonde : « epaule »).
 const EPAULE_BRAS := 0.06
 ## 25/11/2026 : 2,6 m (comme la sonde des contacts) au lieu de 1,8 m : penché en mêlée, un avant a la
@@ -426,19 +427,28 @@ func rentrer_bras(actors: Dictionary, garder: Dictionary = {}, lies: Dictionary 
 				bouge = true
 		if not bouge:
 			break
-	# Le corps d'abord : un bras écarté d'un autre ne reste pas dans un buste.
 	for a: String in liaisons:
-		if voisins.has(a) and not tiennent.has(a):
-			_rentrer(a, actors[a].rig, voisins[a], racines[a])
+		if garder.has(a):
+			continue
+		if tiennent.has(a):
+			# Porteur du ballon : ses bras ne bougent que si un voisin n'a pas pu s'en écarter.
+			var autres: Array = []
+			for b: String in liaisons:
+				if b != a and (racines[a] as Vector3).distance_to(racines[b]) <= PORTEE_DEBOUT:
+					autres.append_array(bras[b])
+			_rentrer(a, actors[a].rig, autres, racines[a], TOLERANCE_FINALE)
+		else:
+			# Le corps d'abord : un bras écarté d'un autre ne reste pas dans un buste.
+			_rentrer(a, actors[a].rig, voisins[a], racines[a], TOLERANCE_FINALE)
 
 
 ## Bras de `a` sortis des volumes `autres` ; rend vrai si un bras a tourné.
-func _rentrer(a: String, rig: Skeleton3D, autres: Array, racine: Vector3) -> bool:
+func _rentrer(a: String, rig: Skeleton3D, autres: Array, racine: Vector3, tolerance: float = TOLERANCE_BRAS) -> bool:
 	var o: Dictionary = _origines.get(a, {"rotations": {}, "positions": {}})
 	var tourne := false
 	for cote: String in BRAS:
 		for passe in PASSES_BRAS:
-			if not _sortir_bras(rig, BRAS[cote], autres, racine, o):
+			if not _sortir_bras(rig, BRAS[cote], autres, racine, o, tolerance):
 				break
 			tourne = true
 	if tourne:
@@ -459,9 +469,9 @@ func _rentrer(a: String, rig: Skeleton3D, autres: Array, racine: Vector3) -> boo
 ## Une passe pour un bras (`segments` de BRAS) : son point le plus enfoncé dans les volumes `autres` est
 ## ramené au contact par la rotation d'un pivot (coude pour l'avant-bras, sinon épaule). Rend vrai si un
 ## os a tourné.
-func _sortir_bras(rig: Skeleton3D, segments: Array, autres: Array, racine: Vector3, o: Dictionary) -> bool:
+func _sortir_bras(rig: Skeleton3D, segments: Array, autres: Array, racine: Vector3, o: Dictionary, tolerance: float = TOLERANCE_BRAS) -> bool:
 	var g := rig.global_transform
-	var pire := TOLERANCE_BRAS
+	var pire := tolerance
 	var point := Vector3.ZERO
 	var dehors := Vector3.ZERO
 	var pivots: Array = []
