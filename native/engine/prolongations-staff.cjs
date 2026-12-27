@@ -12,6 +12,9 @@
 //    partir un bon : comme les choix de joueurs façon FM.
 //  - Il prolonge les joueurs utiles au salaire qu'ils demandent (askingWage), dans la limite de la masse que le club
 //    s'autorise (budgetLimites) et jamais au-dessus du plafond de la ligue ; les autres partent à l'échéance.
+//  - Un groupe complet d'abord (décision de Léo, 27/12/2026, marque groupeComplet) : il met de côté de quoi payer une
+//    quarantaine de joueurs, puis sert les cadres avec le reste, quitte à laisser partir une ou deux vedettes trop
+//    chères (planifierGroupe). Avant : les mieux notés jusqu'au bout du budget, et un gros club à 30 joueurs en deux ans.
 //  - Il n'empiète pas sur le manager : un joueur en discussion avec lui, ou qui a rompu les discussions, est laissé.
 //  - Chaque décision part en courrier (club-mail.cjs, types ds_prolongation et ds_depart) avec des réponses :
 //    annuler une prolongation, prolonger quand même, ou lui donner une consigne (économe, jeunes, équilibre).
@@ -32,8 +35,14 @@ const RAISONS = Object.freeze({
   niveau: 'À mon avis, il n’a plus le niveau pour nous.',
   budget: 'Le garder nous ferait dépasser la masse salariale que le club s’autorise.',
   plafond: 'Le plafond salarial de la ligue ne le permet pas.',
+  groupe: 'Au salaire qu’il demande, je ne pourrais plus payer un groupe complet la saison prochaine.',
   tresorerie: 'La trésorerie ne permet pas de payer la prime de signature.',
 });
+
+// Groupe complet (planifierGroupe) : effectif à pouvoir payer ; écart au niveau du club accepté pour y arriver ; ce que vaut
+// une place remplie, en points de valeur ; vedettes sacrifiées au plus par saison, salaire qui en fait une (en parts
+// égales du budget) et gain demandé pour en sacrifier une (part de ce qu'elle apporte au-dessus d'un complément).
+const GROUPE = Object.freeze({ cible: 40, ecart: 16, place: 8, vedettes: 2, salaireVedette: 1.75, gain: 0.2 });
 
 // Valeur perçue d'un joueur pour le club, selon la consigne du manager.
 function valeur(c, consigne) {
@@ -49,7 +58,9 @@ function valeur(c, consigne) {
 // profondeur}, contexte {base, engage (masse hebdo déjà engagée la saison prochaine), limite, plafond, tresorerie,
 // restants (joueurs sous contrat la saison prochaine), cible (effectif visé), consigne}.
 // bornesAvec(candidat, gardes) permet de compter les crédits de formation des prolongations proposées.
+// place : salaire hebdomadaire d'un joueur de complément ; s'il est donné, un groupe complet passe d'abord.
 function planifier(candidats, x) {
+  if (Number.isFinite(x.place)) return planifierGroupe(candidats, x);
   const consigne = CONSIGNES[x.consigne] ? x.consigne : 'equilibre';
   const bornesFixes = { limite: x.limite, plafond: Number.isFinite(x.plafond) ? x.plafond : Infinity };
   const tries = candidats.map(c => ({ ...c, valeur: valeur(c, consigne) }))
@@ -72,6 +83,60 @@ function planifier(candidats, x) {
     out.push({ id: c.id, decision: 'prolonge', raison: motif });
   }
   return out;
+}
+
+// Un groupe complet d'abord. Du plus utile au moins utile, un joueur n'est prolongé que s'il reste ensuite de quoi
+// remplir le groupe au moins cher (candidats suivants, sinon joueurs de complément au salaire « place »). S'il manque
+// encore du monde, une ou deux vedettes, et des joueurs trop payés pour ce qu'ils apportent, sont laissés partir si
+// l'argent ainsi rendu garde plus de valeur dans le groupe. Groupe complet : aucune vedette sacrifiée.
+function planifierGroupe(candidats, x) {
+  const consigne = CONSIGNES[x.consigne] ? x.consigne : 'equilibre', part = CONSIGNES[consigne].part;
+  const bornesFixes = { limite: x.limite, plafond: Number.isFinite(x.plafond) ? x.plafond : Infinity };
+  const complement = x.base - GROUPE.ecart;
+  const tries = candidats.map(c => ({ ...c, valeur: valeur(c, consigne) }))
+    .sort((a, b) => b.valeur - a.valeur || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  const essayer = sacrifies => {
+    let engage = x.engage, caisse = Number.isFinite(x.tresorerie) ? x.tresorerie : Infinity, apport = 0;
+    const out = [], gardes = [];
+    // Le moins qu'il faille garder pour remplir le groupe après le candidat i.
+    const reserve = (i, places) => {
+      if (places <= 0) return 0;
+      const suivants = tries.slice(i + 1).filter(c => c.valeur >= complement && !sacrifies.includes(c.id)).map(c => Math.min(c.demande, x.place)).sort((a, b) => a - b).slice(0, places);
+      return suivants.reduce((t, n) => t + n, 0) + (places - suivants.length) * x.place;
+    };
+    tries.forEach((c, i) => {
+      const effectif = x.restants + gardes.length, libere = raison => out.push({ id: c.id, decision: 'libere', raison });
+      let motif = null;
+      if (c.valeur >= x.base - 6) motif = c.age <= 23 && c.potentiel - c.estime >= 4 ? 'jeune' : 'cadre';
+      else if (c.profondeur < 2 && c.valeur >= x.base - 12) motif = 'profondeur';
+      else if (effectif < x.cible && c.valeur >= x.base - 10 || effectif < GROUPE.cible && c.valeur >= complement) motif = 'effectif';
+      else if (consigne === 'jeunes' && c.age <= 22 && c.potentiel >= x.base - 4) motif = 'jeune';
+      if (!motif) return libere('niveau');
+      if (sacrifies.includes(c.id)) return libere('groupe');
+      const bornes = x.bornesAvec?.(c, gardes) ?? bornesFixes, limite = bornes.limite * part, masse = engage + c.demande;
+      if (masse > bornes.plafond) return libere('plafond');
+      if (masse > limite) return libere('budget');
+      if (c.demande > x.place && masse + reserve(i, GROUPE.cible - effectif - 1) > Math.min(limite, bornes.plafond)) return libere('groupe');
+      if (c.prime > caisse) return libere('tresorerie');
+      engage = masse; caisse -= c.prime; gardes.push(c); apport += Math.max(0, c.valeur - complement) + (effectif < GROUPE.cible ? GROUPE.place : 0);
+      out.push({ id: c.id, decision: 'prolonge', raison: motif });
+    });
+    return { out, gardes, apport };
+  };
+  const vedette = (x.bornesAvec?.(tries[0], []) ?? bornesFixes).limite * part / GROUPE.cible * GROUPE.salaireVedette;
+  let sacrifies = [], vedettes = 0, plan = essayer(sacrifies);
+  while (x.restants + plan.gardes.length < GROUPE.cible) {
+    let mieux = null;
+    for (const c of plan.gardes) {
+      const star = c.demande >= vedette;
+      if (c.demande <= x.place || star && vedettes >= GROUPE.vedettes) continue;
+      const essai = essayer([...sacrifies, c.id]), gain = essai.apport - plan.apport;
+      if (gain >= (star ? Math.max(1, (c.valeur - complement) * GROUPE.gain) : 1) && (!mieux || gain > mieux.gain)) mieux = { gain, essai, id: c.id, star };
+    }
+    if (!mieux) break;
+    sacrifies = [...sacrifies, mieux.id]; plan = mieux.essai; vedettes += Number(mieux.star);
+  }
+  return plan.out;
 }
 
 // Saisons ajoutées selon l'âge, bornées par la retraite prévue (années de contrat restantes, saison en cours comprise).
@@ -313,6 +378,13 @@ function dsContratsCandidats(bureau){
  const choisis=recapContratsChoix();
  return c.players.filter(p=>p.contractEnd===S.season&&!decides.has(p.id)&&!enMain.has(p.id)&&choisis[p.id]!=='prolonger'&&choisis[p.id]!=='partir'&&!p.espoirLoan&&!(typeof onLoan==='function'&&onLoan(p.id))&&!(typeof pretEntrantEst==='function'&&pretEntrantEst(p.id))&&dsContratsDuree(p)>=1);
 }
+// Salaire d'un joueur de complément : au tiers de l'échelle des salaires du club (planifierGroupe). Rien pour une ligne de
+// journal d'avant la marque groupeComplet : les mieux notés d'abord, comme à l'origine.
+function dsContratsGroupe(c){
+ if(globalThis.nativeAncienGroupeComplet===true)return {};
+ const salaires=c.players.map(p=>p.salary).filter(n=>n>0).sort((a,b)=>a-b);
+ return salaires.length?{place:salaires[Math.floor(salaires.length/3)]}:{};
+}
 // Tranche toutes les fins de contrat encore ouvertes. final : bascule de saison (pas de courrier, filet seulement).
 function dsContratsTrancher(final){
  if(!dsContratsActif()||S.live)return 0;
@@ -328,7 +400,7 @@ function dsContratsTrancher(final){
   const engage=dsContratsMasseSuivante(restants),{limite,plafond}=dsContratsLimites();
   const cible=typeof aiRosterTarget==='function'?aiRosterTarget(c):32;
   candidats=liste.map(p=>({id:p.id,age:p.age,...dsContratsVue(p,ds.evaluation),demande:dsContratsSalaireDemande(p),prime:contractFee(p,'renew'),profondeur:restants.filter(q=>q.fam===p.fam).length}));
-  plan=nativeProlongations.planifier(candidats,{base:c.base,engage,limite,plafond,tresorerie:c.cash,restants:restants.length,cible,consigne:dsContratsConsigne()});
+  plan=nativeProlongations.planifier(candidats,{base:c.base,engage,limite,plafond,tresorerie:c.cash,restants:restants.length,cible,consigne:dsContratsConsigne(),...dsContratsGroupe(c)});
  }else{
   const restants=dsContratsProjection(mouvements),engage=dsContratsMasseProjetee(restants);
   const cible=typeof aiRosterTarget==='function'?aiRosterTarget(c):32;
@@ -339,7 +411,7 @@ function dsContratsTrancher(final){
   });
   const bornes=typeof budgetActif==='function'&&budgetActif()?budgetBornesJuillet(c,dsContratsLiguesJuillet()):null;
   const bornesAvec=(candidat,gardes)=>dsContratsLimites(restants.concat(gardes.map(q=>q.juillet),candidat.juillet),bornes);
-  plan=nativeProlongations.planifier(candidats,{base:c.base,engage,bornesAvec,tresorerie:c.cash,restants:restants.length,cible,consigne:dsContratsConsigne()});
+  plan=nativeProlongations.planifier(candidats,{base:c.base,engage,bornesAvec,tresorerie:c.cash,restants:restants.length,cible,consigne:dsContratsConsigne(),...dsContratsGroupe(c)});
  }
  const date=dsContratsAujourdhui()||'';let n=0;
  for(const d of plan){
@@ -542,4 +614,4 @@ function valider(m, saison) {
   return true;
 }
 
-module.exports = Object.freeze({ CHOIX_RECAP, FENETRE, CONSIGNES, RAISONS, CONSEILS, RAISONS_CONSEIL, valeur, planifier, conseiller, saisonsAjoutees, joueurEnAttente, conditionsSignature, annonce, corrigerPromesses, valider, BRANCHEMENT });
+module.exports = Object.freeze({ CHOIX_RECAP, FENETRE, CONSIGNES, RAISONS, CONSEILS, RAISONS_CONSEIL, GROUPE, valeur, planifier, conseiller, saisonsAjoutees, joueurEnAttente, conditionsSignature, annonce, corrigerPromesses, valider, BRANCHEMENT });

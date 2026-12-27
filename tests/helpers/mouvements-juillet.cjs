@@ -130,6 +130,7 @@ const MARQUES_APRES_BASE = [
   { marque: 'avisMiSaison', date: '2026-12-25' }, // lettre du conseil à la mi-saison : aucun effet sur ces bases (pas de conseil exigeant)
   { marque: 'realismeMatchs', date: '2026-12-25' }, // renvois et cartons des matchs : aucun match pendant la bascule
   { marque: 'genesSaison', date: '2026-12-25' }, // absences en sélection, classement et courriers du week-end : aucun match pendant la bascule
+  { marque: 'groupeComplet', date: '2026-12-27', coupee: true }, // le directeur sportif garde un groupe complet : autres départs en juillet
   { marque: 'vraiesDecisions', date: '2026-12-27' }, // courriers et fin d'entretien : aucun mouvement de juillet
   { marque: 'repriseArrivee', date: '2026-12-27' }, // choix de pré-saison le jour de l'arrivée : première saison seulement
   { marque: 'seanceAvantMatch', date: '2026-12-27' }, // séance de la semaine le matin du match : aucun match pendant la bascule
