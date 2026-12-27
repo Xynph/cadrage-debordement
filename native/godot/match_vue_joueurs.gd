@@ -12,6 +12,7 @@ const Cut = preload("res://match_cut.gd")
 const Impacts = preload("res://match_impacts.gd")
 const VueBallon = preload("res://match_vue_ballon.gd")
 const VueDrop = preload("res://match_vue_drop.gd")
+const BordTerrain = preload("res://match_bord_terrain.gd")
 
 ## Nombre de joueurs à l'image, chacun à plus de Motion.TRAJET_REPLACEMENT de sa place, à partir
 ## duquel la vue coupe pour les replacer (équipe qui se reforme) au lieu de les faire courir.
@@ -154,6 +155,7 @@ static func sortir_du_terrain(v: NativeMatchView, rapprocher: bool = false) -> v
 		tenue.lache = true
 	v._paused = false
 	v.sortie = true
+	BordTerrain.suivre_sortie(v)
 	v._kind = ""
 	v._carrier_id = ""
 	v._ball_attached = false
