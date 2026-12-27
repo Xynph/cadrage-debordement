@@ -142,6 +142,12 @@ func run() -> void:
 	await settle(8)
 	check(node("PressOutcomeHeadline") != null and _fleches(node("PressOutcomeHeadline")) >= 4, "Bilan en flèches")
 	await capture("presse-apres-bilan")
+	# Présentation A (27/12/2026) : une bande par question, le joueur visé à sa hauteur ; pareil à la réouverture.
+	_bandes_alignees(questions, "à la publication")
+	app.remove_meta("press_sujets")
+	view()._render_ui()
+	await settle(4)
+	_bandes_alignees(questions, "à la réouverture")
 	if await click("PressReturn"): clicks += 1
 	check(clicks == questions.size() + 1, "Parcours complet en %d clics (questions + continuer)" % clicks)
 	print("CD_PRESSE grand moment : ", clicks, " clics pour ", questions.size(), " questions")
@@ -221,6 +227,13 @@ func run() -> void:
 	finish()
 
 ## Flèches de réaction (conference_presse.gd, classe Fleche) sous un nœud.
+func _bandes_alignees(questions: Array, quand: String) -> void:
+	var page := node("PressFmPage")
+	for q: Dictionary in questions:
+		var textes := page.find_children("*", "Label", true, false).filter(func(l: Label): return l.text == str(q.question)) if page != null else []
+		var carte := node("PressOutcomePlayer_" + str(q.player.id).validate_node_name())
+		check(textes.size() == 1 and carte != null and absf((textes[0].get_parent() as Control).global_position.y - carte.global_position.y) < 1.0, "Bilan %s : joueur à la hauteur de sa question (%s)" % [quand, str(q.player.name)])
+
 func _fleches(n: Node) -> int:
 	if n == null: return 0
 	return n.find_children("*", "Control", true, false).filter(func(c: Node): return "sens" in c and "couleur" in c).size()
