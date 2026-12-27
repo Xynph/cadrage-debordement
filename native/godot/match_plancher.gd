@@ -86,7 +86,6 @@ const ROTATION_BRAS_MAX := 0.6
 ## ballon porté) : après le corps, les bras des joueurs liés sortent aussi des bras de leurs voisins liés, en
 ## BALAYAGES tours (chacun son tour, sur les bras déjà déplacés).
 const BALAYAGES := 5
-const PASSES_BALAYAGE := 6
 const TOLERANCE_FINALE := 0.028
 ## Continuité (27/12/2026 : résolue de zéro à chaque image, la sortie changeait de côté et la main sautait de
 ## plusieurs dizaines de cm) : chaque image repart de la correction de la précédente, qui s'efface à OUBLI_BRAS par
@@ -501,7 +500,7 @@ func _sortir_les_bras(actors: Dictionary, ids: Array, corps: Dictionary, racines
 		voisins[a] = autres
 		proches[a] = pres
 		# Un lié est sorti des corps et des bras à la fois, plus bas.
-		if not autres.is_empty() and (not lies.has(a) or tiennent.has(a) or pres.is_empty()):
+		if not autres.is_empty() and (not bool(lies.get(a, false)) or tiennent.has(a) or pres.is_empty()):
 			_rentrer(a, actors[a].rig, autres, racines[a])
 	var liaisons: Array = ids.filter(func(id: String) -> bool: return lies.has(id) and voisins.has(id) and not (proches[id] as Array).is_empty())
 	if liaisons.size() < 2:
@@ -523,7 +522,7 @@ func _sortir_les_bras(actors: Dictionary, ids: Array, corps: Dictionary, racines
 			var autres: Array = (voisins[a] as Array).duplicate()
 			for b: String in proches[a]:
 				autres.append_array(bras[b])
-			if _rentrer(a, actors[a].rig, autres, racines[a], TOLERANCE_BRAS, PASSES_BALAYAGE, PAS_BRAS):
+			if _rentrer(a, actors[a].rig, autres, racines[a], TOLERANCE_BRAS, PAS_BRAS):
 				bras[a] = _volumes(actors[a].rig, VOLUMES_BRAS)
 				tournes[a] = true
 				for b: String in proches[a]:
@@ -539,13 +538,12 @@ func _sortir_les_bras(actors: Dictionary, ids: Array, corps: Dictionary, racines
 				autres.append_array(bras[b])
 			_rentrer(a, actors[a].rig, autres, racines[a], TOLERANCE_FINALE)
 		elif tournes.has(a):
-			# Le corps d'abord : un bras écarté d'un autre ne reste pas dans un buste (au plaquage, tolérance ordinaire).
-			_rentrer(a, actors[a].rig, voisins[a], racines[a], TOLERANCE_FINALE if bool(lies[a]) else TOLERANCE_BRAS)
+			# Le corps d'abord : un bras écarté d'un autre ne reste pas dans un buste.
+			_rentrer(a, actors[a].rig, voisins[a], racines[a], TOLERANCE_FINALE)
 
 
 ## Bras de `a` sortis des volumes `autres` ; rend vrai si un bras a tourné.
-func _rentrer(a: String, rig: Skeleton3D, autres: Array, racine: Vector3, tolerance: float = TOLERANCE_BRAS, passes: int = PASSES_BRAS,
-		part: float = 1.0) -> bool:
+func _rentrer(a: String, rig: Skeleton3D, autres: Array, racine: Vector3, tolerance: float = TOLERANCE_BRAS, part: float = 1.0) -> bool:
 	var o: Dictionary = _origines.get(a, {"rotations": {}, "positions": {}})
 	var tourne := false
 	for cote: String in BRAS:
@@ -558,7 +556,7 @@ func _rentrer(a: String, rig: Skeleton3D, autres: Array, racine: Vector3, tolera
 				a_portee.append(v)
 		if a_portee.is_empty():
 			continue
-		for passe in passes:
+		for passe in PASSES_BRAS:
 			if not _sortir_bras(rig, BRAS[cote], a_portee, racine, o, tolerance, part):
 				break
 			tourne = true
