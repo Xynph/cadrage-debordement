@@ -37,6 +37,8 @@ const VITRINE_DELAI := 1.6
 const VITRINES := 2
 const PIRES_MAX := 80
 
+## CD_CONTACTS_PHASES : phases mesurées, séparées par des virgules (film long plus rapide) ; vide : toutes.
+var phases_voulues: PackedStringArray = OS.get_environment("CD_CONTACTS_PHASES").split(",", false)
 var vue: Node
 var temps := 0.0
 var images := 0
@@ -312,6 +314,8 @@ func _process(delta: float) -> void:
 			if (racines[a] as Vector3).distance_to(racines[b]) > PORTEE:
 				continue
 			var phase := _phase(a, b, couches)
+			if not phases_voulues.is_empty() and phase not in phases_voulues:
+				continue
 			par_phase[phase].images_couples += 1
 			if phase in ["melee", "maul"]:
 				var v: Array = vus_phase.get(phase, [Vector3.ZERO, 0, a, b])

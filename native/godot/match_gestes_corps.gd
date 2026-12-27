@@ -133,7 +133,7 @@ func _pose_maul() -> void:
 	for id: String in cast:
 		if cast[id].role != "walk":
 			var join: float = cast[id].get("join", MAUL_FORM)
-			_bind(id, weight if join <= MAUL_FORM else smoothstep(join - 0.55, join, time))
+			_bind(id, weight if join <= MAUL_FORM else smoothstep(join - MAUL_LIAISON, join, time))
 	var ball: Node3D = view._ball
 	var from: Dictionary = view._actors[jumper]
 	var to: Dictionary = view._actors[carrier]

@@ -235,6 +235,7 @@ static func animer_acteur(v: NativeMatchView, id: String, entry: Dictionary, del
 	v._chute_physique.restaurer(id, entry)
 	if entry.rig:
 		Presentation.restore_contact(entry.rig, entry.contact_base)
+		v._impacts.restaurer(id, entry)
 		Cut.restore(entry.rig, entry.cut_pose)
 	var previous := actor.position
 	var previous_heading := actor.rotation.y
@@ -287,10 +288,12 @@ static func animer_acteur(v: NativeMatchView, id: String, entry: Dictionary, del
 		animation.speed_scale = 1.0
 		# « vitesse » (match_impacts.gd) : clip lu à une autre allure, ou à l'envers (relevé).
 		var vitesse := float(oneshot.get("vitesse", 1.0))
-		if vitesse == 1.0:
-			animation.advance(delta)
+		# « avance » : clip accéléré en avançant (la chute du porteur se fond dans sa course), pas par saut d'instant.
+		var avance: bool = vitesse > 0.0 and (vitesse == 1.0 or bool(oneshot.get("avance", false)))
+		if avance:
+			animation.advance(delta * vitesse)
 		oneshot.t = float(oneshot.t) + delta * vitesse
-		if vitesse != 1.0:
+		if not avance:
 			animation.seek(maxf(0.0, float(oneshot.t)), true)
 		if float(oneshot.t) >= float(oneshot.fin) if vitesse >= 0.0 else float(oneshot.t) <= float(oneshot.fin):
 			var suite: Array = oneshot.suite

@@ -118,6 +118,24 @@ func jambe_en_travers() -> void:
 func clip_de(view, id: String) -> String:
 	return str((view._actors[id].animation as AnimationPlayer).current_animation)
 
+## Plaquage : plus courte distance des mains du plaqueur au bassin du porteur, buste du plaqueur au plus bas, pied du
+## porteur au plus haut une fois couché, instant où le porteur est couché.
+var plaquage := {"mains": INF, "buste": INF, "pieds": 0.0, "a_plat": INF}
+
+static func os_monde(rig: Skeleton3D, nom: String) -> Vector3:
+	return rig.to_global(rig.get_bone_global_pose(rig.find_bone(nom)).origin)
+
+func suivre_plaquage(view, id: String, t: float) -> void:
+	var a: Skeleton3D = view._actors[id].rig
+	var c: Skeleton3D = view._actors.c.rig
+	var bassin := os_monde(c, "Hips")
+	if t < 1.0:
+		plaquage.mains = minf(plaquage.mains, maxf(os_monde(a, "Palm.L").distance_to(bassin), os_monde(a, "Palm.R").distance_to(bassin)))
+	plaquage.buste = minf(plaquage.buste, os_monde(a, "Torso").y)
+	if os_monde(c, "Torso").y < 0.4:
+		plaquage.a_plat = minf(plaquage.a_plat, t)
+		plaquage.pieds = maxf(plaquage.pieds, maxf(os_monde(c, "Foot.L").y, os_monde(c, "Foot.R").y))
+
 func run() -> void:
 	var Motion = load("res://match_motion.gd")
 	jambe_en_travers()
@@ -162,6 +180,8 @@ func run() -> void:
 			metrics.contact_distance_m = snappedf(porteur.distance_to(plaqueur), 0.01)
 			check(porteur.distance_to(plaqueur) < 1.5, "The tackler is within 1.5 m of the carrier at contact (%.2f m)" % porteur.distance_to(plaqueur))
 			check(porteur.distance_to(arret) < 0.7, "Contact happens where the engine stops the carry, not 15 m before")
+		if contact_at >= 0.0 and view._actors.has(view._impacts.plaqueur):
+			suivre_plaquage(view, view._impacts.plaqueur, t - contact_at)
 		if contact_at >= 0.0 and clip_de(view, "c").ends_with("Man_Death"):
 			chute = true
 		if contact_at >= 0.0 and t > contact_at + 2.2:
@@ -174,6 +194,14 @@ func run() -> void:
 	metrics.tackle_ruck_arm_in_body_max_m = snappedf(float(pires.bras_corps), 0.001)
 	check(float(pires.bras_corps) <= BRAS_TOLERE, "Tackle and ruck: no arm inside another body (%.3f m)" % pires.bras_corps)
 	check(chute, "The tackled carrier plays the fall clip")
+	# 27/12/2026 : le plaqueur ceinture le porteur et tombe avec lui ; personne ne garde les pieds en l'air.
+	check(float(plaquage.mains) <= 0.3, "The tackler wraps the carrier: hands on his hips (%.2f m)" % plaquage.mains)
+	check(float(plaquage.buste) <= 0.55, "The tackler goes to ground with the carrier (chest %.2f m high)" % plaquage.buste)
+	check(float(plaquage.pieds) <= 0.3, "The grounded carrier keeps his feet down (%.2f m)" % plaquage.pieds)
+	check(float(plaquage.a_plat) <= 0.9, "The carrier is on the ground within 0.9 s of the hit (%.2f s)" % plaquage.a_plat)
+	metrics.tackle = plaquage.duplicate()
+	var taille: float = (view._ball.get_node("BallBody") as Node3D).scale.x
+	check(absf(taille - 0.8) < 0.01, "The ball in hand has its true size (%.2f)" % taille)
 	check(peak <= Motion.ALLURE_MAX + ALLURE_TOLERANCE, "Tackler and ruck support never exceed sprint pace (peak %.1f m/s)" % peak)
 	metrics.contact_s = snappedf(contact_at, 0.01)
 	metrics.support_peak_mps = snappedf(peak, 0.01)

@@ -107,6 +107,8 @@ var _sun: DirectionalLight3D
 var _ball_marker: Node3D
 var _ball_beacon: Node3D
 var _ball_attached := false
+## Part de la taille « tenu » du ballon (match_vue_ballon.gd, ajuster_taille).
+var taille_ballon := 0.0
 var _ball_travel := 1.0
 ## Drop en cours (match_vue_drop.gd) : {"id", "t", "main"} ; vide sinon.
 var _drop: Dictionary = {}
@@ -807,7 +809,6 @@ func _process(delta: float) -> void:
 				VueBallon._porter_ballon(self, id, entry, delta)
 		elif rig:
 			VueBallon._bras_hors_ballon(self, id, entry)
-	_impacts.poser_ballon()
 	if not _pass_plan.is_empty() and _pass_elapsed >= _pass_plan.duration:
 		VueBallon._stop_live_pass(self, true)
 	# Repère au sol du ballon : seulement dans la vue de dessus, où le ballon est minuscule ;
@@ -841,9 +842,12 @@ func _process(delta: float) -> void:
 		for id: String in [str(_choregraphie.porteur()), _carrier_id]:
 			if not id.is_empty():
 				garder[id] = true
-	_plancher.rentrer_bras(_actors, garder)
+	_plancher.rentrer_bras(_actors, garder, lies)
 	if tenu:
 		_ball.global_position += Plancher.mains(_actors[_carrier_id].rig) - mains
+	# Porteur plaqué au sol : le ballon est posé à côté de lui, une main dessus (dernière place du ballon de l'image).
+	_impacts.poser_ballon()
+	VueBallon.ajuster_taille(self, delta)
 	_rejeu.enregistrer(delta, _camera_cut)
 	_fit_camera(delta, _camera_cut)
 	_camera_cut = false

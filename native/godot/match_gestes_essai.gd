@@ -77,6 +77,9 @@ func _start_maul() -> void:
 			next.merge({"role": "pack", "slot": rear.pop_front()})
 		keep[id] = next
 	cast = keep
+	# Chacun prend la place la plus proche de lui (même groupe, mêmes places) : personne ne traverse le paquet.
+	_places_proches(cast.keys().filter(func(id: String) -> bool: return cast[id].role == "pack" and id != carrier and (cast[id].slot as Vector2).x < 0.0), u, r)
+	_places_proches(cast.keys().filter(func(id: String) -> bool: return cast[id].role == "opp_pack" and absf((cast[id].slot as Vector2).y) > 1.0), u, r)
 	# Le porteur désigné par le moteur prend la queue du ballon porté.
 	var tail := ""
 	var deepest := 1.0
@@ -89,14 +92,57 @@ func _start_maul() -> void:
 		cast[carrier].slot = cast[tail].slot
 		cast[tail].slot = swapped
 	cast[carrier].role = "tail"
-	# Durée de jonction : pointe de smoothstep = 1,5 × distance / durée, au plus MAUL_JOIN_PACE.
+	# Durée de jonction : pointe de smoothstep = 1,5 × chemin / durée, au plus MAUL_JOIN_PACE.
 	for id: String in cast:
 		if cast[id].has("slot"):
 			var spot := _maul_spot(id, center_from, u, r, cast[id].slot)
-			cast[id].join = clampf(1.5 * (cast[id].from as Vector3).distance_to(spot) / MAUL_JOIN_PACE, MAUL_FORM, 2.5)
+			var depart: Vector3 = cast[id].from
+			cast[id].entree = _maul_entree(cast[id], depart.distance_to(spot))
+			var passage := spot + u * (cast[id].entree as Vector2).x + r * (cast[id].entree as Vector2).y
+			var chemin := (depart.distance_to(passage) + passage.distance_to(spot) + depart.distance_to(spot)) * 0.5
+			cast[id].join = clampf(1.5 * chemin / MAUL_JOIN_PACE, MAUL_FORM, 2.5)
 	phase = "maul"
 	time = 0.0
 	done = false
+
+
+## Répartit entre `ids` leurs propres places du ballon porté : somme des carrés des trajets la plus courte (les
+## chemins ne se croisent pas). Au plus cinq joueurs : toutes les répartitions sont essayées.
+func _places_proches(ids: Array, u: Vector3, r: Vector3) -> void:
+	if ids.size() < 2 or ids.size() > 5:
+		return
+	var places: Array = ids.map(func(id: String) -> Vector2: return cast[id].slot)
+	var ordres: Array = [[]]
+	for n in ids.size():
+		var suite: Array = []
+		for ordre: Array in ordres:
+			for k in ids.size():
+				if k not in ordre:
+					suite.append(ordre + [k])
+		ordres = suite
+	var meilleur: Array = ordres[0]
+	var cout := INF
+	for ordre: Array in ordres:
+		var total := 0.0
+		for n in ids.size():
+			total += (cast[ids[n]].from as Vector3).distance_squared_to(_maul_spot(ids[n], center_from, u, r, places[ordre[n]]))
+		if total < cout - 0.0001:
+			cout = total
+			meilleur = ordre
+	for n in ids.size():
+		cast[ids[n]].slot = places[meilleur[n]]
+
+
+## Point de passage avant de se lier (écart à la place, axe de poussée et côté) : derrière le paquet pour ceux qui
+## poussent, sur le flanc ou en face pour les adversaires ; nul pour qui est déjà au contact.
+func _maul_entree(member: Dictionary, distance: float) -> Vector2:
+	var slot: Vector2 = member.slot
+	var vers := Vector2.ZERO
+	if member.role == "opp_pack":
+		vers = Vector2(0.35, signf(slot.y)) if absf(slot.y) > 1.0 else Vector2(1.0, 0.0)
+	elif member.role in ["pack", "tail"] and slot.x < 0.0:
+		vers = Vector2(-1.0, signf(slot.y) * 0.8)
+	return vers.normalized() * minf(MAUL_ENTREE, distance * 0.45)
 
 
 func _start_maul_try(scene: Dictionary, scorer: String) -> void:

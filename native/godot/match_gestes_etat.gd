@@ -49,6 +49,12 @@ const PUSH_PITCH := 0.38   # inclinaison des pousseurs
 ## 0,6 m du bloc) : têtes en alternance comme en mêlée, épaule contre épaule, au lieu de deux bustes
 ## penchés l'un dans l'autre (sonde des contacts : bustes et têtes confondus à 1,3 m face à face).
 const MAUL_FACE := Vector2(1.3, 0.3)
+## Arrivée au ballon porté (27/12/2026, sonde des contacts : des joueurs entraient en courant dans les liés, tête ou
+## buste jusqu'à 24-28 cm) : chacun contourne le paquet et s'engage par l'extérieur de sa place, d'un point de passage à
+## MAUL_ENTREE m de celle-ci, en ralentissant jusqu'au contact. Il court face à sa course et se tourne vers la poussée
+## avant de se pencher (MAUL_LIAISON s avant d'être lié : fin du virage, début de la flexion).
+const MAUL_ENTREE := 1.5
+const MAUL_LIAISON := 0.55
 const LEGS := ["UpperLeg.L", "LowerLeg.L", "Foot.L", "UpperLeg.R", "LowerLeg.R", "Foot.R"]
 const DIVE_REACH := 1.95   # distance pieds -> ballon d'un plongeon bras tendus
 const DIVE_SECONDS := 0.95
