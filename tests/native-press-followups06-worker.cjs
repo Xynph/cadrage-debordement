@@ -1,11 +1,12 @@
 'use strict';
+const {graine}=require('./helpers/graines.cjs');
 const {settleClubMeetings}=require('./helpers/club-meetings.cjs');
 const {playNextMatch}=require('./helpers/monde-matchs.cjs');
 const {refuseSavePublication}=require('./helpers/save-publication-refusal.cjs');
 const {signerExport}=require('./helpers/signature-export.cjs');
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{createBridge}=require('../native/engine/worker.cjs');
 const root=fs.mkdtempSync(path.join(process.env.TEMP||require('node:os').tmpdir(),'cd-press-followups06-'));let b,seq=0;
-const open=()=>b=createBridge({dataDir:root,seed:10606,now:1700000000000,testVm:true});
+const open=()=>b=createBridge({dataDir:root,seed:graine(10606),now:1700000000000,testVm:true});
 const call=(command,payload={})=>b.handle({id:++seq,command,payload});
 const good=(command,payload={})=>{const r=call(command,payload);assert.equal(r.ok,true,command+': '+r.error);return r.model;};
 // Empreinte comme le jeu, export réduit compris (état reconstruit dans la VM du pont) : tests/helpers/signature-export.cjs.

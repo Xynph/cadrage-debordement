@@ -45,6 +45,11 @@ test('liste annoncée, retouchée, puis rejouée du journal', { timeout: 1800000
     assert.deepEqual(groupe.convoques.map(p => p.id), annonce.playerIds);
     assert.ok(groupe.candidats.every(p => p.rating == null), 'Niveau chiffré caché hors de la liste');
     const entrant = groupe.candidats[0], sortant = groupe.convoques.find(p => p.fam === entrant.fam);
+    // Forfait posé : un joueur de la liste se blesse en club avant le rassemblement (sauvegarde complète : le journal rejoué part
+    // d'ici). D'autres peuvent se blesser d'ici là, le contrôle du rassemblement vaut pour chacun.
+    const forfait = groupe.convoques.find(p => p.id !== sortant.id).id;
+    jeu.bridge.vm.run(`S.clubs.flatMap(c=>c.players).find(p=>p.id===${JSON.stringify(forfait)}).injury=8;0`);
+    jeu.call('save');
     const graine = jeu.bridge.vm.seed();
     model = jeu.call('national_set_groupe', { sortant: sortant.id, entrant: entrant.id });
     assert.equal(jeu.bridge.vm.seed(), graine, 'aucun tirage');
@@ -59,6 +64,7 @@ test('liste annoncée, retouchée, puis rejouée du journal', { timeout: 1800000
     const forfaits = choisis.filter(id => !camp.playerIds.includes(id));
     const noms = lire(jeu, `S.clubs.flatMap(c=>c.players).filter(p=>${JSON.stringify(forfaits)}.includes(p.id)).map(p=>p.name)`);
     assert.equal(noms.length, forfaits.length);
+    assert.ok(forfaits.includes(forfait), 'le blessé ne se présente pas au rassemblement');
     for (const nom of noms) assert.ok(courrier.includes(nom + ', remplacé par '), nom + ' : absent sans forfait annoncé');
     assert.deepEqual(camp.playerIds.filter(id => choisis.includes(id)), choisis.filter(id => !forfaits.includes(id)), 'la liste retouchée est celle du rassemblement');
     assert.equal(camp.playerIds.length, choisis.length, 'chaque forfait est remplacé');
