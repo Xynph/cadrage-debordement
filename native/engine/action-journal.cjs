@@ -187,6 +187,7 @@
 // clubs, poste pris le lundi ; sans ce champ, candidatures à l'intersaison seulement (dist/manager-mobility.js).
 // "avisMiSaison":true : le conseil écrit à la mi-saison quand le club a trois places de retard ou plus sur l'objectif
 // (renvoi-manager.cjs, 25/12/2026) ; sans ce champ, aucune lettre tant que la confiance tient.
+// "seuilUltimatum":true : le conseil pose son ultimatum sous 35 de confiance (renvoi-manager.cjs, 27/12/2026) ; sans ce champ, sous 30.
 // "preContratQuitte":true : un pré-contrat signé par un club que le manager a quitté en cours de saison est honoré au 1er juillet
 // (calendrier-mutations.cjs, 24/12/2026) ; sans ce champ, il tombe et la prime est perdue.
 // "realismeMatchs":true : les matchs créés par la commande ont plus de renvois aux 22 m et sur la ligne d'essai et plus de cartons
@@ -228,7 +229,7 @@
 // sans ce champ, la carrière se rejoue sans avertissement ni demande de départ.
 // "niveauClassique":true : la commande joue au niveau Classique, quel que soit le niveau enregistré (choix de difficulté
 // retiré du jeu, 23/12/2026, worker.cjs) ; sans ce champ, le niveau choisi alors reste en vigueur.
-// Journal léger : `vRegion`, `niveauClassique`, `attributionMatch`, `vedettes`, `berceaux`, `enfantsPays`, `relaisSuspendu`, `doublonPostes`, `dilemmeSalaires`, `demiEnveloppe`, `vedettesEcart`, `resteNote`, `blessuresLongues`, `blessuresReelles`, `nomsBlessures`, `enveloppeBudget`, `plafondRecit`, `plaintesSuivantes`, `prolongeTitulaires`, `primeLibreValeur`, `surcoutTitulaire`, `clubsGeresLibres`, `jaugeConseil`, `renvoiManager`, `avisMiSaison`, `courbeAge`, `formulationDepots`, `riviereCentre`, `prodigesSansContrat` et `semaineDoublon` sont absents des lignes set_tactics (aucun effet sur elles).
+// Journal léger : `vRegion`, `niveauClassique`, `attributionMatch`, `vedettes`, `berceaux`, `enfantsPays`, `relaisSuspendu`, `doublonPostes`, `dilemmeSalaires`, `demiEnveloppe`, `vedettesEcart`, `resteNote`, `blessuresLongues`, `blessuresReelles`, `nomsBlessures`, `enveloppeBudget`, `plafondRecit`, `plaintesSuivantes`, `prolongeTitulaires`, `primeLibreValeur`, `surcoutTitulaire`, `clubsGeresLibres`, `jaugeConseil`, `renvoiManager`, `avisMiSaison`, `seuilUltimatum`, `courbeAge`, `formulationDepots`, `riviereCentre`, `prodigesSansContrat` et `semaineDoublon` sont absents des lignes set_tactics (aucun effet sur elles).
 // La marque « publication » est écrite avant le renommage du nouveau profil : si l'application s'arrête entre ce
 // renommage et la remise à zéro du journal, les actions qui précèdent la marque sont déjà dans le profil publié.
 // Une dernière ligne incomplète (coupure pendant l'ajout) n'a jamais été confirmée au joueur : elle est ignorée.
