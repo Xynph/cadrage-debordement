@@ -399,6 +399,12 @@ func separer(actors: Dictionary, delta: float, exclus: Dictionary = {}, porteur:
 			var p := Vector3.ZERO
 			if exces > 0.0:
 				p = _poussee_mutuelle(bustes[a], poussees[a], bustes[b], poussees[b], racines[a] - racines[b]).normalized() * exces
+				# Arrivés à leur place mais encore écartés du mauvais côté l'un de l'autre : ils se croisent vers leur place
+				# au lieu de se bloquer (28/12/2026, banc à 60 images par seconde : un avant 27 cm dans un autre toute la mêlée).
+				var places: Vector3 = racines[a] - racines[b]
+				places.y = 0.0
+				if places.length() > 0.2 and p.dot(places) < 0.0:
+					p = places.normalized() * exces
 			elif epaules.has(a) and epaules.has(b):
 				p = _poussee_mutuelle(epaules[a], poussees[a], epaules[b], poussees[b], racines[a] - racines[b])
 			if p.is_zero_approx():
