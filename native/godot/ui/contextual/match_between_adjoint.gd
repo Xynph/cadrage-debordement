@@ -151,7 +151,7 @@ func _remplir_adjoint(conseil: Variant, live: Dictionary, direct: Dictionary, ap
 	if conseil is Dictionary:
 		# Consigne déjà en place : Gabi ne la conseille pas une seconde fois (« rechercher du terrain au pied » en plan Occupation).
 		for camp: String in ["attack", "defence"]:
-			var raison := str(conseil.get(camp + "Reason", ""))
+			var raison := _au_tableau(str(conseil.get(camp + "Reason", "")), direct)
 			if not raison.is_empty() and (muette(raison) or bool(conseil.get(camp + "Changed", true))): raisons.append(raison)
 	var lecture := _lecture(direct)
 	if not lecture.is_empty(): raisons.push_front(lecture)
@@ -279,6 +279,19 @@ func _passe(model: Dictionary, live: Dictionary, direct: Dictionary) -> Dictiona
 
 ## Lecture utile dès la première minute (quand le conseil du moteur n'a encore rien à dire) :
 ## occupation, possession et score de ce qui a été montré.
+## « Possession de 33 % » à côté d'un tableau qui dit 48 % (saison jouée du 27/12/2026) : le conseil compte autrement que les
+## chiffres du match. Gabi cite le chiffre affiché, et se tait quand ce chiffre ne dit plus la même chose.
+static func _au_tableau(raison: String, direct: Dictionary) -> String:
+	var camp := int(direct.get("camp", -1))
+	for mot: Array in [["Possession de ", "possession"], ["Occupation de ", "occupation"]]:
+		if not raison.begins_with(mot[0]) or not camp in [0, 1]: continue
+		for rang: Variant in direct.get("tableau", []):
+			if not (rang is Dictionary) or str(rang.get("cle", "")) != mot[1] or bool(rang.get("vide", false)): continue
+			var affiche := int(rang.get("valeurs", [0, 0])[camp])
+			if affiche >= 45: return ""
+			return "%s%d%s" % [mot[0], affiche, raison.substr(raison.find(" %"))]
+	return raison
+
 func _lecture_generale(direct: Dictionary, conseil: Variant = null) -> String:
 	var camp := int(direct.get("camp", -1))
 	if not camp in [0, 1] or est_court(direct): return "Le match se met en place : je te signale le premier joueur en difficulté."

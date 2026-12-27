@@ -53,6 +53,11 @@ func run() -> void:
 	check(ecran._lecture_generale(bas, null).contains("dégagement au pied"), "Joués dans notre camp : Gabi conseille le pied (%s)" % ecran._lecture_generale(bas, null))
 	var en_place: String = ecran._lecture_generale(bas, {"attack": "occupation", "attackChanged": false})
 	check(not en_place.contains("dégagement au pied") and en_place.contains("38 %"), "Occupation déjà demandée : il ne la conseille pas une seconde fois (%s)" % en_place)
+	# Le chiffre cité est celui du tableau ; quand le tableau dit autre chose, il se tait.
+	var phrase := "Possession de 33 % : chercher des séquences plus courtes et la conservation."
+	check(ecran._au_tableau(phrase, direct(false)).is_empty(), "Tableau à 56 % : pas de « Possession de 33 % »")
+	bas.tableau[0].valeurs = [61, 39]
+	check(ecran._au_tableau(phrase, bas).begins_with("Possession de 39 % : chercher"), "Tableau à 39 % : Gabi dit 39 % (%s)" % ecran._au_tableau(phrase, bas))
 	live.finished = true
 	ecran.update_frame({}, live, direct(true), func(_c): pass)
 	for i in 6: await process_frame
