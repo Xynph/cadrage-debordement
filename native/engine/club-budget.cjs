@@ -1991,10 +1991,10 @@ function budgetFinance(hebdoFormation,hebdoPartenaire,entretien){
  const postesEnPlus=budgetMonde()&&!globalThis.nativeAncienForfaitStaff&&S.staffServices?.club===c.id;
  // Effectif changé depuis la dernière prévision (prêt, promotion, prolongation, signature…) : la prévision se recalcule ici, sans rien écrire.
  const masseChangee=Math.round(b.prevision.masseSalariale)!==Math.round(masse*52);
- // Fin de saison annoncée toujours à jour : une dépense décidée dans la semaine (projet, campagne, indemnité) réduit aussi le train
- // de vie, ce que l'ancienne lecture n'apprenait qu'à la clôture suivante.
- const aJour=!globalThis.nativeAncienArgentVrai;
- const prevision=compte.clos!==true&&(creditManquant||aideNonVentilee||masseChangee||aJour)||postesEnPlus||budgetEmploiStaff()&&S.staffEmployment.clubs.some(e=>e.clubId===c.id)?budgetCalculPrevision(forces,repere,paie).prevision:b.prevision;
+ // Caisse changée depuis la dernière prévision : une dépense décidée dans la semaine (projet, campagne, indemnité) réduit aussi le
+ // train de vie, ce que l'ancienne lecture n'apprenait qu'à la clôture suivante.
+ const caisseChangee=!globalThis.nativeAncienArgentVrai&&Math.abs(c.cash-b.prevision.tresorerie)>50;
+ const prevision=compte.clos!==true&&(creditManquant||aideNonVentilee||masseChangee||caisseChangee)||postesEnPlus||budgetEmploiStaff()&&S.staffEmployment.clubs.some(e=>e.clubId===c.id)?budgetCalculPrevision(forces,repere,paie).prevision:b.prevision;
  const staff=budgetStaff(c),type=budgetCopie(nativeClubBudget.semaine({forces,clubId:c.id,masseHebdo:masse,semaines,domicile:false,alea:0.5,libelle:'',gere:true,formation:budgetCentre(c),billets:budgetBillets(c,null,repere),staff})),somme=f=>type.filter(f).reduce((s,e)=>s+e.amount,0);
  // Charges hors joueurs : tout ce que la semaine type débite, moins les salaires des joueurs et leurs cotisations.
  const salaires=chiffresMasse().chargeHebdo,fonctionnement=Math.max(0,-somme(e=>e.amount<0)-salaires)+paie.hebdo,centre=-somme(e=>/Centre de formation/.test(e.title)),recettes=somme(e=>e.amount>0)+hebdoPartenaire;
