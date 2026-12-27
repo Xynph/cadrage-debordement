@@ -53,7 +53,16 @@ test('liste annoncée, retouchée, puis rejouée du journal', { timeout: 1800000
 
     model = jusqua(jeu, model, m => !!m.international.choicesBySlot, 'rassemblement');
     const camp = lire(jeu, `S.national.career.callups.find(c=>c.nation==='ENG'&&c.from===${JSON.stringify(annonce.from)})`);
-    assert.ok(camp.playerIds.includes(entrant.id) && !camp.playerIds.includes(sortant.id), 'la liste retouchée est celle du rassemblement');
+    // Un joueur de la liste, l'entrant compris, peut se blesser en club avant le premier jour : forfait, remplacé et nommé
+    // dans le courrier. Tous les autres sont ceux de la liste retouchée, dans le même ordre.
+    const courrier = lire(jeu, 'S.national.mail').find(m => m.id === 'camp/' + [annonce.competitionId, 'ENG', annonce.from].join('/')).body;
+    const forfaits = choisis.filter(id => !camp.playerIds.includes(id));
+    const noms = lire(jeu, `S.clubs.flatMap(c=>c.players).filter(p=>${JSON.stringify(forfaits)}.includes(p.id)).map(p=>p.name)`);
+    assert.equal(noms.length, forfaits.length);
+    for (const nom of noms) assert.ok(courrier.includes(nom + ', remplacé par '), nom + ' : absent sans forfait annoncé');
+    assert.deepEqual(camp.playerIds.filter(id => choisis.includes(id)), choisis.filter(id => !forfaits.includes(id)), 'la liste retouchée est celle du rassemblement');
+    assert.equal(camp.playerIds.length, choisis.length, 'chaque forfait est remplacé');
+    assert.ok(!camp.playerIds.includes(sortant.id) || courrier.includes('remplacé par ' + sortant.name), 'le joueur écarté ne revient que pour un forfait');
     assert.equal(lire(jeu, 'S.national').annonce, null);
     attendu = lire(jeu, 'S.national');
     E.couper(partie, coupe);

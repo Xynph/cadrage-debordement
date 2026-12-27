@@ -8,13 +8,15 @@ const { test } = require('node:test');
 const Monde = require('./helpers/carriere-monde.cjs');
 
 const godot = process.env.CD_GODOT_EXECUTABLE || process.env.CD_GODOT_EXE;
-// Club et graine de la carrière : Vannes perd ses premiers matchs.
-const CLUB = 13;
+// Effectif de Vannes affaibli à la création : les trois défaites viennent dès les premiers matchs, quels que soient les
+// réglages du match (sans cela, la carrière en jouait jusqu'à vingt et dépassait les 900 s de la CI). Les matchs restent vrais.
+const CLUB = 13, AFFAIBLI = 20;
 
 function enCrise(dossier) {
   const jeu = Monde.ouvrir({ dataDir: dossier, deferredCommits: true, testVm: true, journal: true, savePolicy: 'semaine', mandatoryPress: false, internationalCareer: false });
   try {
     let m = jeu.regler(jeu.call('new_career', { mode: 'world-champ', club: CLUB, start: 'veille' }));
+    jeu.bridge.vm.run(`S.clubs[S.club].players.forEach(p=>{p.rating=Math.max(40,p.rating-${AFFAIBLI});});0`);
     for (let k = 0; k < 20 && !m.clubLife?.clubMail?.pointCrise; k++) {
       m = Monde.jusquAuMatch(jeu, m);
       m = Monde.jouerLeMatch(jeu, m);
