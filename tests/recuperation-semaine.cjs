@@ -23,6 +23,7 @@ function semaine(ancien) {
   for (let k = 0; k < 7; k++) {
     model = jeu.regler(model);
     jours.push({ date: model.meta.calendarToday, seance: vm('S.trained'), joueurs: json(JOUEURS), prevue: vm('S.trained') ? null : prevue(), garde: vm('!!S.recupSemaine') });
+    if (k === 1) vm('globalThis.mardi=nativeJsonCopy(S)');
     if (model.meta.calendarCadence.matchReady) break;
     model = jeu.call('advance_day', { fromDate: model.meta.calendarToday });
   }
@@ -57,7 +58,7 @@ test('la séance annoncée ne dépend pas du jour où on la regarde', () => {
 
 test('un effet reçu dans la semaine reste après la séance ; la semaine se sauvegarde', () => {
   const { json } = neuf;
-  const r = json(`(()=>{const garde=S,D=nativeSystems.domain('recuperation');try{S=nativeJsonCopy(garde);S.trained=false;S.worldMode.day=1;
+  const r = json(`(()=>{const garde=S,D=nativeSystems.domain('recuperation');try{S=nativeJsonCopy(mardi);D.rendre(S);
     const ps=S.clubs[S.club].players.filter(p=>!p.injury),p=ps[0],q=ps[1];p.condition=60;q.condition=61.37;D.jour(S);
     const montree=p.condition;validateCareer(S);p.condition-=5;D.rendre(S);return {montree,p:p.condition,q:q.condition,reste:S.recupSemaine===undefined};}finally{S=garde;}})()`);
   assert.ok(r.montree > 60, 'montée en cours');
