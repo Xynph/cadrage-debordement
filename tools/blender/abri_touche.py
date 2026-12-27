@@ -1,0 +1,118 @@
+# Abri de touche du match 3D : modèle original du projet, validé par Léo le 27/12/2026 (rendu Blender).
+# Lancement (cloud, sans Blender installé) : python3 -m venv /tmp/bv && /tmp/bv/bin/pip install bpy==5.3.1
+#   /tmp/bv/bin/python tools/blender/abri_touche.py <dossier de sortie>
+# Écrit abri-touche.glb et quatre images avant/après. Terrain vers -Y dans Blender ; matériau « Siege_club » = couleur du club.
+import os
+import bpy, math, sys
+from mathutils import Vector
+SORTIE=os.path.abspath(sys.argv[1] if len(sys.argv)>1 else '.'); os.makedirs(SORTIE,exist_ok=True)
+L,P,H=11.5,2.2,2.2          # dimensions de l'abri actuel du jeu
+bpy.ops.wm.read_factory_settings(use_empty=True)
+S=bpy.context.scene
+def mat(n,c,r=.6,m=0.,a=1.,tr=0.):
+    M=bpy.data.materials.new(n); M.use_nodes=True; b=M.node_tree.nodes["Principled BSDF"]
+    b.inputs["Base Color"].default_value=(*c,1); b.inputs["Roughness"].default_value=r; b.inputs["Metallic"].default_value=m
+    b.inputs["Alpha"].default_value=a
+    if a<1:
+        try: M.surface_render_method='BLENDED'
+        except Exception: pass
+    return M
+steel=mat("Acier",(.50,.53,.56),.35,.8); anth=mat("Anthracite",(.035,.042,.05),.7)
+ivory=mat("Ivoire",(.78,.75,.66),.7); siege=mat("Siege_club",(.02,.16,.09),.45)
+vitre=mat("Vitre",(.62,.74,.78),.08,0,.26); sol=mat("Dalle",(.30,.30,.29),.9)
+def add(o,m,col,bev=0,smooth=False):
+    o.data.materials.append(m)
+    for c in list(o.users_collection): c.objects.unlink(o)
+    col.objects.link(o)
+    if bev:
+        b=o.modifiers.new("b","BEVEL"); b.width=bev; b.segments=2; b.limit_method='ANGLE'
+    if smooth:
+        for p in o.data.polygons: p.use_smooth=True
+    return o
+def box(s,p,m,col,bev=0):
+    bpy.ops.mesh.primitive_cube_add(size=1,location=p); o=bpy.context.object; o.scale=s
+    bpy.ops.object.transform_apply(location=False,rotation=False,scale=True); return add(o,m,col,bev)
+def mesh(n,v,f,m,col,smooth=True):
+    d=bpy.data.meshes.new(n); d.from_pydata(v,[],f); d.update(); o=bpy.data.objects.new(n,d); S.collection.objects.link(o)
+    return add(o,m,col,0,smooth)
+def tube(pts,r,m,col,k=8):
+    v=[];f=[]
+    for i,p in enumerate(pts):
+        p=Vector(p); a=Vector(pts[max(i-1,0)]); b=Vector(pts[min(i+1,len(pts)-1)]); t=(b-a).normalized()
+        u=t.cross(Vector((1,0,0)));  u=u.normalized() if u.length>1e-3 else Vector((0,1,0)); w=t.cross(u)
+        for j in range(k):
+            q=2*math.pi*j/k; v.append(p+u*math.cos(q)*r+w*math.sin(q)*r)
+    for i in range(len(pts)-1):
+        for j in range(k): f.append((i*k+j,i*k+(j+1)%k,(i+1)*k+(j+1)%k,(i+1)*k+j))
+    f+= [tuple(range(k))[::-1],tuple(range((len(pts)-1)*k,len(pts)*k))]
+    return mesh("Tube",v,f,m,col)
+# avant : les boites du jeu (y negatif = terrain)
+A=bpy.data.collections.new("avant"); S.collection.children.link(A)
+box((L,P,.14),(0,0,2.2),ivory,A); box((L,.18,2.2),(0,1.0,1.1),anth,A)
+for x in(-5.6,5.6): box((.12,P,2.2),(x,0,1.1),steel,A)
+box((10.5,.48,.16),(0,.4,.52),mat("Banc",(.02,.06,.11)),A); box((10.5,.11,.38),(0,.4,.27),A.objects[-1].active_material,A)
+# apres
+B=bpy.data.collections.new("apres"); S.collection.children.link(B)
+box((L,P,.10),(0,0,.05),sol,B,.02)
+def prof(n=12,d=0.):
+    r=[(1.0-d,.10),(1.0-d,1.25)]
+    for i in range(1,n+1):
+        q=math.pi/2*i/n; r.append((1.0-d-(.95)*(1-math.cos(q)),1.25+(.93-d)*math.sin(q)))
+    r.append((-1.02,2.18-d)); return r
+pr=prof()
+for i in range(6):
+    x=-L/2+.06+i*(L-.12)/5; tube([(x,y,z) for y,z in pr],.045,steel,B)
+for y,z in((1.0,1.25),(-1.02,2.18),(.05,2.18)): tube([(-L/2+.06,y,z),(L/2-.06,y,z)],.035,steel,B)
+pv=prof(12,.02)[1:]; v=[];f=[]
+for y,z in pv: v+=[(-L/2+.08,y,z),(L/2-.08,y,z)]
+for i in range(len(pv)-1): f.append((2*i,2*i+1,2*i+3,2*i+2))
+mesh("Toit",v,f,vitre,B); box((L-.16,.05,1.12),(0,.98,.68),anth,B,.01)
+for s in(-1,1):
+    x=s*(L/2-.06); c=[(y,z) for y,z in pr]+[(-.45,1.75),(-.45,.10)]
+    mesh("Flanc",[(x,y,z) for y,z in c],[tuple(range(len(c)))],vitre,B,False)
+box((L-.1,.05,.17),(0,-1.05,2.13),anth,B,.012); box((L-.1,.012,.03),(0,-1.082,2.075),ivory,B)
+# sieges baquets : 12 places
+def siege_mesh():
+    c=[(-.23,.44),(-.10,.41),(.08,.40),(.19,.44),(.25,.56),(.29,.76),(.32,.97),(.33,1.06)]
+    w=[.21,.235,.24,.24,.24,.235,.215,.16]; n=6; v=[];f=[]
+    for (y,z),h in zip(c,w):
+        for j in range(n+1):
+            t=-1+2*j/n; up=.055*abs(t)**2.4
+            v.append((t*h,y-(up if z>.5 else 0),z+(up if z<=.5 else 0)))
+    for i in range(len(c)-1):
+        for j in range(n): a=i*(n+1)+j; f.append((a,a+1,a+n+2,a+n+1))
+    return v,f
+sv,sf=siege_mesh(); n=12; pas=(L-1.0)/n
+for i in range(n):
+    x=-L/2+.5+pas*(i+.5); o=mesh("Siege",[(x+a,b+.42,c) for a,b,c in sv],sf,siege,B)
+    q=o.modifiers.new("e","SOLIDIFY"); q.thickness=.03
+    box((.07,.10,.32),(x,.45,.25),steel,B)
+box((L-.9,.09,.07),(0,.45,.40),steel,B)
+def tris(C):
+    dg=bpy.context.evaluated_depsgraph_get(); t=0
+    for o in C.objects:
+        m=o.evaluated_get(dg).to_mesh(); m.calc_loop_triangles(); t+=len(m.loop_triangles)
+    return t
+print("TRIANGLES avant",tris(A),"apres",tris(B))
+# export (axe terrain = -Y Blender)
+for o in bpy.data.objects: o.select_set(o.name in B.objects)
+bpy.context.view_layer.objects.active=B.objects[0]
+bpy.ops.object.duplicate(); dup=list(bpy.context.selected_objects); bpy.context.view_layer.objects.active=dup[0]
+bpy.ops.object.convert(target='MESH'); bpy.ops.object.join(); j=bpy.context.object; j.name="AbriTouche"
+bpy.ops.export_scene.gltf(filepath=os.path.join(SORTIE,"abri-touche.glb"),use_selection=True,export_format='GLB',export_yup=True)
+print("DIM",[round(d,2) for d in j.dimensions],"materiaux",len(j.data.materials)); bpy.data.objects.remove(j)
+# decor de rendu
+D=bpy.data.collections.new("decor"); S.collection.children.link(D)
+box((60,40,.02),(0,0,-.01),mat("Herbe",(.055,.17,.035),.95),D); box((60,.10,.012),(0,-2.6,.006),mat("Ligne",(.85,.85,.85)),D)
+W=bpy.data.worlds.new("w"); S.world=W; W.use_nodes=True; W.node_tree.nodes["Background"].inputs[0].default_value=(.60,.72,.86,1); W.node_tree.nodes["Background"].inputs[1].default_value=.75
+s=bpy.data.lights.new("s","SUN"); s.energy=3.2; s.angle=.03; so=bpy.data.objects.new("s",s); so.rotation_euler=(math.radians(48),0,math.radians(-32)); D.objects.link(so)
+cam=bpy.data.cameras.new("c"); co=bpy.data.objects.new("c",cam); D.objects.link(co); S.camera=co
+S.render.engine='CYCLES'; S.cycles.device='CPU'; S.cycles.samples=40; S.cycles.use_denoising=True; S.cycles.max_bounces=5; S.cycles.transparent_max_bounces=8
+S.render.resolution_x,S.render.resolution_y=960,540; S.view_settings.view_transform='AgX'
+def vue(p,c,lens):
+    co.location=p; co.rotation_euler=(Vector(c)-Vector(p)).to_track_quat('-Z','Y').to_euler(); cam.lens=lens
+for nom,p,c,l in(("large",(-9.5,-13,4.6),(0,0,.9),42),("pres",(-5.6,-4.6,1.9),(-2.2,.2,1.0),32)):
+    vue(p,c,l)
+    for C,k in((A,"avant"),(B,"apres")):
+        A.hide_render=C is not A; B.hide_render=C is not B
+        S.render.filepath=os.path.join(SORTIE,f"{nom}-{k}.png"); bpy.ops.render.render(write_still=True)
