@@ -202,6 +202,19 @@ func pack_pages(taille_capture := Vector2i.ZERO, verifier_reponse := false) -> v
 			var libelles := app.find_children("*", "Label", true, false).filter(func(l): return l.is_visible_in_tree() and l.text == "Mouvement réduit · mode calme")
 			check(libelles.size() == 1 and (libelles[0] as Label).get_theme_color("font_color").get_luminance() > 0.5, "Paramètres : libellés lisibles sur le fond sombre")
 			verifier_largeur(calme)
+			# Cartes de l'écran Réglages (27/12/2026) : le curseur suit le champ du volume et inversement.
+			var curseur := node("PreferencesVolumeCurseur") as HSlider
+			check(curseur != null and curseur.is_visible_in_tree() and volume != null and int(curseur.value) == int(volume.value), "Paramètres : curseur du volume à la valeur du profil")
+			if curseur != null and volume != null:
+				var volume_avant := int(volume.value)
+				curseur.value = 40
+				await settle(4)
+				check(int(volume.value) == 40 and int(app.user_preferences.data.volume) == 40, "Paramètres : le curseur règle et enregistre le volume")
+				volume.value = volume_avant
+				await settle(4)
+				check(int(curseur.value) == volume_avant and int(app.user_preferences.data.volume) == volume_avant, "Paramètres : le champ ramène le curseur")
+			var etoiles := app.find_child("LeagueDetailStars", true, false) as Control
+			check(etoiles == null or not etoiles.is_visible_in_tree(), "Paramètres : vitesse du monde en cadran, sans étoiles")
 			if taille_capture != Vector2i.ZERO: shot("accueil-parametres-" + dimensions, taille_capture)
 			if onglets != null:
 				for index in onglets.get_tab_count():

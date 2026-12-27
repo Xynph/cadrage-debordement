@@ -1,7 +1,7 @@
 'use strict';
 // Libellés Godot d'un fait d'en-but (écran intermédiaire 2D, ligne d'état de la 3D, bandeau de la liaison) : l'équipe
 // qui attaque est nommée pour l'en-avant, le porteur tenu et le coup de pied aplati. Les faits viennent du VRAI moteur :
-// matchs de la carrière du film (scripts/match-filme.ps1 : club 102), graines cherchées par le test, projection `live.direct` de
+// match de la carrière du film (scripts/match-filme.ps1 : club 102) où le test pose des ballons d'en-but, projection `live.direct` de
 // native/engine/match-direct.cjs (plans des temps forts, déroulé 2D) et journal. Ignoré sans SDK Godot.
 const fs = require('node:fs'), os = require('node:os'), path = require('node:path'), assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
@@ -12,13 +12,16 @@ const { skipMatchTalk } = require('./helpers/scene-match-talks.cjs');
 
 const CAUSES = ['held-up', 'ingoal-knock-on', 'attacking-kick-grounded'];
 const faits = [], legendes = [];
-// Carrière du film (scripts/match-filme.ps1 : club 102, cadence hebdomadaire) préparée une fois, arrêtée au coup d'envoi ; le
-// match est rejoué avec des graines successives (import de la même carrière, aléas différents) par le vrai moteur, jusqu'à avoir
-// assez de plans ET de déroulés 2D d'en-but réels (au moins 2 de chaque, d'au moins 2 causes différentes : le libellé se choisit par
-// cause, avec le même code pour un plan et pour un déroulé ; deux de chaque sur deux causes exercent donc les deux chemins et deux
-// causes, plus n'ajouterait que des répétitions). Aucune graine imposée. Borne de 400 s pour cette partie (suites Godot : 900 s
-// en CI, ci/run-godot-suites.sh), sinon échec listant les graines vues ; chaque rejeu s'arrête dès que les faits voulus sont vus.
-const debut = Date.now(), BORNE = 400000, MINUTES = 80;
+// Carrière du film (scripts/match-filme.ps1 : club 102, cadence hebdomadaire) préparée une fois, arrêtée au coup d'envoi. Dans le
+// match, une action sur six de l'équipe qui attaque arrive dans l'en-but et s'y termine par l'une des trois causes, tour à tour
+// (resolveInGoal, la fonction du moteur) : le fait, sa scène, le renvoi et la projection sont ceux du jeu. On joue jusqu'à avoir
+// assez de plans ET de déroulés 2D (au moins 2 de chaque, d'au moins 2 causes différentes : le libellé se choisit par cause, avec
+// le même code pour un plan et pour un déroulé ; deux de chaque sur deux causes exercent donc les deux chemins et deux causes, plus
+// n'ajouterait que des répétitions). Un match suffit ; trois au plus, sinon échec.
+const MINUTES = 80, MATCHS = 3;
+const POSER = `{const jouer=advanceCausalPlay,causes=${JSON.stringify(CAUSES)};let n=0,k=0;advanceCausalPlay=function(l){
+  if(l!==S.live||l.flow.advantage||l.minute>=periodBoundary(l)||++n%6)return jouer.apply(this,arguments);
+  l.territory=l.possession===0?97:3;return resolveInGoal(l,l.possession,causes[k++%causes.length])}}0`;
 const suffisant = () => faits.filter(f => f.source === 'plan').length >= 2 && faits.filter(f => f.source === 'deroule').length >= 2 && new Set(faits.map(f => f.fait.cause)).size >= 2;
 const base = ouvrir({ seed: 1, hebdomadaire: true });
 let texte;
@@ -29,12 +32,13 @@ try {
   base.call('begin_match');
   texte = base.call('export').meta.exportText;
 } finally { base.fermer(); }
-const essais = [];
-for (let graine = 11; !suffisant() && Date.now() - debut < BORNE; graine++) {
-  const jeu = ouvrir({ seed: graine, hebdomadaire: true, leanModel: true, deferredCommits: true, journal: true, savePolicy: 'mois' });
+const essais = [], premiere = Number(process.env.CD_GRAINE_ESSAI || 11);
+for (let graine = premiere; !suffisant() && graine < premiere + MATCHS; graine++) {
+  const jeu = ouvrir({ seed: graine, hebdomadaire: true, testVm: true, leanModel: true, deferredCommits: true, journal: true, savePolicy: 'mois' });
   const avant = faits.length, vus = new Set();
   try {
     jeu.call('import', { text: texte });
+    jeu.bridge.vm.run(POSER);
     let model = skipMatchTalk(jeu.call('begin_match'), jeu.call);
     const lire = live => {
       const equipes = live.teams;
@@ -54,7 +58,7 @@ for (let graine = 11; !suffisant() && Date.now() - debut < BORNE; graine++) {
         faits.push({ source: 'deroule', graine, index: d.i, equipes, item: d, fait: { kind: fait.kind, cause: fait.cause, team: fait.team }, texte: live.events[d.i].text });
       }
     };
-    for (let ticks = 0; ticks < 120 && !model.live.finished && model.live.minute < MINUTES && !suffisant() && Date.now() - debut < BORNE; ticks++) {
+    for (let ticks = 0; ticks < 120 && !model.live.finished && model.live.minute < MINUTES && !suffisant(); ticks++) {
       model = skipMatchTalk(model, jeu.call);
       if (model.live.paused) model = jeu.call('pause', { paused: false });
       model = jeu.call('tick', { minute: true, temps_forts: 'dynamique' });

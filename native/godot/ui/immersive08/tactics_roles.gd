@@ -4,6 +4,8 @@ extends RefCounted
 ## (native/engine/model.cjs, playerRolesView) et reçoit les choix par `set_tactics` avec `roles`.
 ## Premier choix de chaque liste : « Choix du staff » (celui que le staff juge le meilleur à ce rôle).
 const C = preload("res://ui/immersive08/components.gd")
+const Charte = preload("res://ui/charte.gd")
+const G = preload("res://ui/game_skin.gd")
 const PersonName = preload("res://ui/person_name.gd")
 
 ## Projection des rôles (vide si le moteur ne la donne pas).
@@ -37,18 +39,20 @@ static func _details(person: Variant) -> String:
 		parts.append("sang-froid %d–%d" % [int(sang_froid.get("min", 0)), int(sang_froid.get("max", 0))])
 	return "" if parts.is_empty() else " · " + " · ".join(parts)
 
-## Membre du staff qui juge (« Entraîneur des arrières … ») : texte vide sans projection.
-static func judge_text(model: Dictionary) -> String:
-	var avis: Variant = view(model).get("avis")
-	if not avis is Dictionary: return ""
+## Membres du staff qui jugent, « P. Nom (poste) » : vide sans projection.
+static func judges(model: Dictionary) -> PackedStringArray:
 	var names := PackedStringArray()
+	var avis: Variant = view(model).get("avis")
+	if not avis is Dictionary: return names
 	for key: String in ["arrieres", "avants"]:
 		var judge: Variant = avis.get(key)
 		if judge is Dictionary and not str(judge.get("name", "")).is_empty():
 			var label := "%s (%s)" % [PersonName.initial_and_surname(str(judge.get("name", ""))), str(judge.get("roleLabel", ""))]
 			if not names.has(label): names.append(label)
-	if names.is_empty(): return ""
-	return "Avis de %s, d’après ce que le staff a vu : il peut s’écarter de la fiche. Le sang-froid se révèle dans les fins de match serrées." % " et ".join(names)
+	return names
+
+static func judge_text(model: Dictionary) -> String:
+	return " · ".join(judges(model))
 
 ## Lignes de l'écran : pour chaque rôle, libellés de la liste (staff d'abord), identifiants
 ## (chaîne vide = choix du staff) et index retenu.
@@ -73,7 +77,8 @@ static func rows(model: Dictionary) -> Array:
 			labels.append("%s · hors du XV · %s %s" % [_name(chosen), attribute, _value(chosen)])
 			ids.append(chosen_id)
 			selected = ids.size() - 1
-		result.append({"id": str(role.get("id", "")), "label": str(role.get("label", "")), "labels": labels, "ids": ids, "selected": selected, "outside": not chosen_id.is_empty() and not bool(role.get("inLineup", true))})
+		result.append({"id": str(role.get("id", "")), "label": str(role.get("label", "")), "labels": labels, "ids": ids, "selected": selected,
+			"player": chosen_id if not chosen_id.is_empty() else str(staff.get("id", "")) if staff is Dictionary else "", "outside": not chosen_id.is_empty() and not bool(role.get("inLineup", true))})
 	return result
 
 ## Charge utile de `set_tactics` pour un choix (consignes d'équipe inchangées).
@@ -87,23 +92,39 @@ static func warning(model: Dictionary) -> String:
 	if not alerte is Dictionary: return ""
 	return "Le staff te met en garde : %s tire à %s au but, %s à %s. Sur une saison, l’écart se paie en points." % [str(alerte.get("name", "")), _value(alerte), str(alerte.get("staffName", "")), str(int(alerte.get("staffValue", 0)))]
 
-## Corps de la fenêtre : une liste par rôle. `on_choice` reçoit la charge utile de `set_tactics`.
+static func _portrait(model: Dictionary, id: String) -> Control:
+	for person: Variant in model.get("squad", []):
+		if person is Dictionary and str(person.get("id", "")) == id and not id.is_empty(): return G.portrait(int(person.get("portraitIndex", 0)), C.px(80), person)
+	return C.icon("people", 48, Charte.IVOIRE_3)
+
+## Corps de la page : une carte par rôle (visage du joueur désigné, rôle, liste des candidats). `on_choice` reçoit la charge
+## utile de `set_tactics`.
 static func body(model: Dictionary, on_choice: Callable) -> VBoxContainer:
-	var box := C.v(10)
+	var box := C.v(12)
 	box.name = "TacticsRolesBody"
 	var editable := bool(view(model).get("editable", false))
-	box.add_child(C.wrap("Le staff désigne par défaut celui qu’il juge le meilleur à chaque rôle. Tes choix valent pour les prochains matchs, dès le coup d’envoi.", 18))
 	var judge := judge_text(model)
 	if not judge.is_empty():
-		var note := C.wrap(judge, 16, C.MUTED)
+		var note := C.h(12)
 		note.name = "TacticsRolesJudge"
+		note.add_child(C.chip("AVIS DU STAFF", Charte.MORAL))
+		note.add_child(C.label(judge, 21, Charte.IVOIRE_2, true, 600))
 		box.add_child(note)
 	for row: Dictionary in rows(model):
-		var line := C.h(12)
+		var card := PanelContainer.new()
+		card.add_theme_stylebox_override("panel", C.box(Charte.PANNEAU_2, Color.TRANSPARENT, Charte.RAYON_PETIT, 12))
+		box.add_child(card)
+		var line := C.h(24)
 		line.name = "TacticsRoleRow_" + row.id
-		box.add_child(line)
-		var caption := C.wrap(row.label, 20, C.IVORY, false, 700)
-		caption.custom_minimum_size.x = 250
+		card.add_child(line)
+		var face := _portrait(model, str(row.player))
+		face.custom_minimum_size = Vector2(C.px(80), C.px(80))
+		face.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		line.add_child(face)
+		var caption := C.wrap(row.label, 28, C.IVORY, true, 800)
+		caption.custom_minimum_size.x = C.px(330)
+		caption.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		caption.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		line.add_child(caption)
 		var choice := OptionButton.new()
 		choice.name = "TacticsRole_" + row.id
@@ -111,18 +132,23 @@ static func body(model: Dictionary, on_choice: Callable) -> VBoxContainer:
 		for label: String in row.labels: choice.add_item(label)
 		choice.select(int(row.selected))
 		choice.disabled = not editable
-		choice.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		load("res://ui/reglages_images.gd").habiller_liste(choice, 0)
+		choice.custom_minimum_size.y = maxi(25, C.px(60))
+		for look: String in ["normal", "hover", "pressed", "disabled"]: choice.add_theme_stylebox_override(look, C.box(Charte.PANNEAU_3, Charte.FILET, Charte.RAYON_PILULE, 16))
+		choice.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		var ids: Array = row.ids
 		var role_id: String = row.id
 		choice.item_selected.connect(func(index: int): on_choice.call(payload(model, role_id, str(ids[index]))))
 		line.add_child(choice)
 		if row.outside:
-			box.add_child(C.wrap("Ce joueur n’est pas dans le XV de départ : le suivant prend le relais.", 16, C.AMBER))
+			var hors := C.chip("HORS DU XV", Charte.INTENSIF)
+			hors.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			line.add_child(hors)
 	var text := warning(model)
 	if not text.is_empty():
-		var alert := C.wrap(text, 18, C.ALERT, false, 700)
+		var alert := C.wrap(text, 22, C.ALERT, false, 700)
 		alert.name = "TacticsRolesWarning"
 		box.add_child(alert)
 	if not editable:
-		box.add_child(C.wrap("Les tireurs et le lanceur se désignent avant le coup d’envoi.", 16, C.MUTED))
+		box.add_child(C.wrap("Les tireurs et le lanceur se désignent avant le coup d’envoi.", 20, C.MUTED))
 	return box

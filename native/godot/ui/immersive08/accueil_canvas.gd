@@ -98,7 +98,7 @@ static func home(app: Control, nom_jeu: String = "RUGBY LEGACY 27") -> Control:
 	emplacement.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	emplacement.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	pied.add_child(emplacement)
-	var lieu := str(club.get("stadium", ""))
+	var lieu := "" if app.Immersive.Selections.nation_only(app.model) else str(club.get("stadium", ""))
 	if not lieu.is_empty():
 		var ligne := C.label(lieu, 18, Charte.IVOIRE, false, 500)
 		ligne.name = "EntryPlace"
@@ -303,7 +303,8 @@ static func _identite(app: Control, club: Dictionary, meta: Dictionary) -> Contr
 	nom.name = "EntryClubName"
 	texte.add_child(nom)
 	var morceaux: Array[String] = ["Saison %s" % G.season_label(meta.get("season", 1))]
-	var division: String = app._wait_division() if app.has_method("_wait_division") else ""
+	# Sélectionneur sans club : le club simulé derrière la sélection ne se montre pas (division, stade).
+	var division: String = app._wait_division() if not national and app.has_method("_wait_division") else ""
 	if division.is_empty() and not national and not str(club.get("division", "")).is_empty(): division = Club.competition_name(str(club.division), app.model)
 	var tour := str(meta.get("roundLabel", ""))
 	# Le libellé de journée porte parfois déjà la division : jamais deux fois.

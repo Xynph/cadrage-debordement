@@ -69,6 +69,6 @@ test('Le courrier hôte archivé quitte la fiche nationale et sélectionne l’A
   assert.equal(ui.international_editions.year, 2031);
   assert.equal(ui.international_editions.edition, id);
   assert.equal(ui.international_editions.mode, 2);
-  assert.match(vue, /if not host\.is_empty\(\): modes\.append\("Accueil"\)[\s\S]*?2: _edition_host\(list, host\)/);
+  assert.match(vue, /if not host\.is_empty\(\): modes\.append\("Accueil"\)[\s\S]*?if mode == 2: Classement\.accueil\(app, view, host, titre, couleur\)/);
   assert.ok(jeu.call('national_edition', { editionId: ui.international_editions.edition }).nationalEdition.host);
 });

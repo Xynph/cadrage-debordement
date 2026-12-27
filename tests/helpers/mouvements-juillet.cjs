@@ -132,6 +132,7 @@ const MARQUES_APRES_BASE = [
   { marque: 'genesSaison', date: '2026-12-25' }, // absences en sélection, classement et courriers du week-end : aucun match pendant la bascule
   { marque: 'moralResultats', date: '2026-12-26' }, // moral des clubs ramené vers leurs cinq derniers matchs : aucun match pendant la bascule
   { marque: 'gestionAvance', date: '2026-12-25' }, // défense de l'équipe qui mène en fin de match : aucun match pendant la bascule
+  { marque: 'argentVrai', date: '2026-12-27' }, // vente pour rembourser l'actionnaire au plafond, fin de saison prévue : pas de club prêteur ni de semaine close dans ces bases
   { marque: 'preContratHerite', date: '2026-12-25' }, // pré-contrats signés par un club avant l'arrivée du manager : sans effet sur ces bases (même club)
   { marque: 'preContratQuitte', date: '2026-12-24' }, // pré-contrats d'un club quitté en cours de saison : sans effet sur ces bases (même club)
   { marque: 'blessuresReelles', date: '2026-12-22' }, // blessures de match à la durée du rugby pro réel // piste C2 : les clubs gérés repèrent les bons libres pendant la fenêtre

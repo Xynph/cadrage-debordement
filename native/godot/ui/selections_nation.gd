@@ -177,7 +177,10 @@ static func _resultat(d: Dictionary, f: Dictionary) -> Control:
 		var domicile: bool = str(f.get("homeId", "")) == str(d.id)
 		var lettre := Agenda._code_nation(res, domicile, str(d.id))
 		var couleur := PastillesClub.VERT if lettre == "V" else (PastillesClub.ROUGE if lettre == "D" else Charte.IVOIRE_2)
-		return _pastille("%s %d – %d" % [lettre, int(res.get("home", 0)), int(res.get("away", 0))], couleur, "", 23)
+		# Score de son côté d'abord, comme le calendrier du sélectionneur et le Bureau.
+		var pour := int(res.get("home" if domicile else "away", 0))
+		var contre := int(res.get("away" if domicile else "home", 0))
+		return _pastille("%s %d – %d" % [lettre, pour, contre], couleur, "", 23)
 	var date := str(f.get("date", "")).substr(0, 10)
 	return _pastille("À venir", PastillesClub.BLEU, "clock", 20) if date >= str(d.today) else _pastille("—", Charte.IVOIRE_2, "", 20)
 

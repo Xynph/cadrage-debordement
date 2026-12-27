@@ -21,6 +21,7 @@ const COULEURS_POULES := [Charte.MORAL, Charte.CONFIANCE, Charte.REPOS, Charte.C
 
 static var _couleurs_nations := {}
 
+static func nom_poule(poule: String) -> String: return load("res://ui/selections_classement.gd").nom_poule(poule)
 static func _agenda() -> GDScript: return load("res://ui/agenda_calendrier.gd")
 static func _iv() -> GDScript: return load("res://ui/international_view.gd")
 
@@ -34,7 +35,7 @@ static func lignes(app: Control, edition: Dictionary, noms: Dictionary) -> Array
 		var r: Dictionary = _agenda().ligne_rencontre(app, edition, f, noms, nation)
 		var phase := str(f.get("phase", ""))
 		var poule := str(f.get("pool")) if f.get("pool") is String else ""
-		r.phase = ("Poule " + poule) if not poule.is_empty() else "Journée %d" % int(f.get("round", 0)) if phase == "league" and f.get("round") != null else "Test" if phase == "test" else ClubViews.phase_name(phase)
+		r.phase = nom_poule(poule) if not poule.is_empty() else "Journée %d" % int(f.get("round", 0)) if phase == "league" and f.get("round") != null else "Test" if phase == "test" else ClubViews.phase_name(phase)
 		r.phase_cle = phase
 		r.poule = poule
 		r.a_nous = str(r.dom.id) == nation or str(r.ext.id) == nation
@@ -301,7 +302,7 @@ static func vue(app: Control, parent: Control, edition: Dictionary, noms: Dictio
 	pastilles.append(Visuel._filtre_pastille(app, etat, "rencontres", "avenir", "À jouer", compte.call("avenir"), Charte.INTENSIF, "hourglass"))
 	for p: Control in pastilles:
 		if p is Button:
-			p.add_theme_font_size_override("font_size", C.px(23))
+			p.add_theme_font_size_override("font_size", maxi(13, C.px(23)))
 			p.add_theme_constant_override("icon_max_width", C.px(30 if p.name == "Filtre_rencontres_nous" else 22))
 			p.custom_minimum_size.y = maxi(25, C.px(C.reach(44)))
 	var filtres: Control = Visuel._barre_filtres(pastilles)
@@ -420,7 +421,7 @@ static func _ligne(app: Control, r: Dictionary, _rang: int, ma_couleur: Color) -
 	for n: Control in _cote(app, r, r.ext, false, 25, 40): c.add_child(n)
 	# Tour : poule colorée ou tour court
 	c = _cellule(rangee, COLONNES[4][1])
-	var tour := ("Poule " + str(r.poule)) if not str(r.poule).is_empty() else ("J%d" % int(r.brut.get("round", 0))) if str(r.phase_cle) == "league" else str(PHASES_COURTES.get(str(r.phase_cle), r.phase))
+	var tour := nom_poule(str(r.poule)) if not str(r.poule).is_empty() else ("J%d" % int(r.brut.get("round", 0))) if str(r.phase_cle) == "league" else str(PHASES_COURTES.get(str(r.phase_cle), r.phase))
 	var puce: Control = Visuel._puce(tour, _couleur_tour(r), "", 19)
 	puce.tooltip_text = str(r.phase)
 	c.add_child(puce)

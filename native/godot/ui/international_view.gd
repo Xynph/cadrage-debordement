@@ -415,10 +415,16 @@ static func _default_year(years: Array[int], today: String) -> int:
 	return years.back()
 
 static func _picker(parent: Node, id: String, caption: String, choices: Array, selected: int, action: Callable) -> void:
-	parent.add_child(G.label(caption, 14, G.MUTED))
-	var picker := OptionButton.new()
-	picker.name = id
+	var legende := C.label(caption.to_upper(), 19, C.Charte.IVOIRE_3, true, 700)
+	legende.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	legende.set_meta("immersive_style_applied", true)
+	parent.add_child(legende)
+	# Liste en pastille de l'écran Réglages.
+	var picker: OptionButton = load("res://ui/reglages_images.gd")._liste(id, 0)
 	picker.accessibility_name = caption
+	picker.fit_to_longest_item = true
+	picker.clip_text = false
+	picker.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	for choice: Variant in choices: picker.add_item(str(choice))
 	picker.select(selected)
 	picker.item_selected.connect(action)
@@ -495,11 +501,12 @@ static func _editions(app: Control, international: Dictionary, names: Dictionary
 		G.fill(view, true)
 		load("res://ui/selections_rencontres.gd").vue(app, view, current, names, SelVue._sans_annee(_edition_title(current, year)) + " " + str(year))
 		return view
-	var list := G.panel(view)
-	list.add_child(G.section(_edition_title(current, year)))
-	match mode:
-		0: _edition_standings(app, list, current.get("tables", []), names, state)
-		2: _edition_host(list, host)
+	G.fill(view, true)
+	var titre: String = SelVue._sans_annee(_edition_title(current, year)) + " " + str(year)
+	var couleur := couleur_competition(str(current.get("id", "")) + " " + str(current.get("name", "")))
+	var Classement: GDScript = load("res://ui/selections_classement.gd")
+	if mode == 2: Classement.accueil(app, view, host, titre, couleur)
+	else: Classement.vue(app, view, current.get("tables", []), names, state, titre, couleur)
 	return view
 
 static func _host_data(edition: Dictionary) -> Dictionary:
@@ -509,51 +516,6 @@ static func _host_data(edition: Dictionary) -> Dictionary:
 static func _host_text(data: Dictionary, key: String) -> String:
 	var value: Variant = data.get(key)
 	return value.strip_edges() if value is String else ""
-
-static func _edition_host(parent: Control, host: Dictionary) -> void:
-	var card := G.v(8)
-	card.name = "InternationalHostDetails"
-	parent.add_child(card)
-	var countries: Variant = host.get("countries")
-	var country_names := {}
-	if countries is Array:
-		for country: Dictionary in countries:
-			var name := _host_text(country, "name")
-			if name.is_empty(): continue
-			country_names[country.get("id", name)] = name
-			var capital := _host_text(country, "capital")
-			card.add_child(G.section(name, "Capitale · " + capital if not capital.is_empty() else ""))
-			var details: Variant = country.get("details")
-			if details is Array:
-				for detail: Variant in details:
-					if detail is String and not detail.strip_edges().is_empty():
-						card.add_child(G.wrap(detail, 15, G.INK))
-	var final_country := _host_text(host, "finalCountry")
-	var final_site: Array[String] = []
-	for part: String in [_host_text(host, "stadium"), _host_text(host, "city"), str(country_names.get(final_country, final_country))]:
-		if not part.is_empty(): final_site.append(part)
-	if not final_site.is_empty():
-		card.add_child(G.section("Finale", " · ".join(final_site)))
-	for date_field: Array in [["opens", "Ouverture"], ["ends", "Clôture"], ["announcementDate", "Annonce"]]:
-		var date := P.fixture_date({"date":_host_text(host, date_field[0])})
-		if not date.is_empty(): card.add_child(G.wrap(date_field[1] + " · " + date, 15, G.INK))
-
-static func _edition_standings(app: Control, list: Control, tables: Array, names: Dictionary, state: Dictionary) -> void:
-	if tables.is_empty():
-		list.add_child(G.wrap("Aucun classement pour cette édition."))
-		return
-	var pool := clampi(int(state.get("pool", 0)), 0, tables.size() - 1)
-	if tables.size() > 1:
-		var options := tables.map(func(table: Dictionary): return "Poule " + str(table.pool) if table.get("pool") != null else "Classement")
-		var controls := G.h()
-		list.add_child(controls)
-		_picker(controls, "InternationalEditionPool", "Poule", options, pool, func(selected: int):
-			state.pool = selected
-			_refresh_editions(app, "InternationalEditionPool"))
-	for row: Dictionary in tables[pool].get("rows", []):
-		var team: String = row.get("teamId", "")
-		var caption := "%s. %s · %s J · %s pts" % [G.n(row.rank), names.get(team, team), G.n(row.played), G.n(row.points)]
-		list.add_child(_projected_reading(app, G.wrap(caption, 15, G.INK), {"kind":"nation", "id":team}, "InternationalStandingNation_" + team.validate_node_name(), str(names.get(team, team))))
 
 static func _take(app: Control, nation: String, name: String, role: String) -> void:
 	var detail := "Tu continueras à diriger ton club et prendras en charge cette sélection." if role == "dual" else "Ta carrière se poursuivra à la tête de cette sélection."

@@ -201,23 +201,24 @@ static func _offre(fond: Control, y: float, fee: float, offre: Dictionary, a: Di
 
 static func _budget(app: Control, fond: Control, y: float, offre: Dictionary, a: Dictionary, etat: String, fee: float) -> void:
 	var instant := instantane(app)
-	var retour := int(offre.get("budgetReturn", 0)) if not offre.is_empty() else 0
 	var maintenant := int(instant.disponible)
 	var ancien: Variant = maintenant
-	var nouveau: Variant = maintenant + retour
-	var delta: Variant = retour
+	# Disponible après la vente calculé par le moteur : la caisse et sa réserve comptent, pas seulement la part rendue.
+	var nouveau: Variant = int(offre.get("budgetAfter", maintenant))
+	var delta: Variant = int(nouveau) - maintenant
 	if etat == "conclue":
 		var accord: Dictionary = a.get("accord", {}) if a.get("accord") is Dictionary else {}
 		ancien = accord.get("budgetAvant")
 		nouveau = accord.get("budgetApres")
 		delta = accord.get("budgetRendu")
+		if ancien != null and nouveau != null: delta = int(nouveau) - int(ancien)
 	elif not ["recue", "relevee"].has(etat):
 		delta = 0
 		nouveau = maintenant
 	if delta != null and int(delta) > 0:
 		T.chiffre(fond, 380, y + 52, "▲ " + T.argent(delta), Charte.GAIN, 38, 260).name = "Transfert_vente_budget_delta"
 	elif delta != null and etat in ["recue", "relevee", "conclue"]:
-		T.pastille(fond, 380, y + 16, "Enveloppe au plafond" if etat != "conclue" else "Budget inchangé", Charte.IVOIRE_2, "shield", "Transfert_vente_budget_plafond")
+		T.pastille(fond, 380, y + 16, "Budget inchangé", Charte.IVOIRE_2, "shield", "Transfert_vente_budget_plafond")
 	else:
 		T.chiffre(fond, 380, y + 52, "—", Charte.IVOIRE_3, 38, 120).name = "Transfert_vente_budget_aucun"
 	if nouveau != null and etat in ["recue", "relevee", "conclue"]:
