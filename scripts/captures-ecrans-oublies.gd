@@ -207,6 +207,7 @@ func club() -> void:
 			await attendre()
 			chemin.append("%s@%d" % [lieu(), app.navigation_controller.cursor])
 		print("OUBLIES-HISTORIQUE ", sens, " ", " | ".join(chemin))
+	await planche("composition-tireurs", func(): load("res://ui/immersive08/tactics_sous_pages.gd").ouvrir(app, "roles"))
 	await planche("calendrier-liste", func(): app._navigate("Calendrier"))
 
 func selectionneur() -> void:
