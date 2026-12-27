@@ -386,7 +386,8 @@ const MAX_CARTES_DEPART = 60;
       const ecart = rang === null ? null : o.target - rang;
       tendance = ecart === null ? 'à lancer' : ecart >= 2 ? 'en avance' : ecart >= 0 ? 'dans l’objectif' : ecart >= -2 ? 'à portée' : 'en retard';
     }
-    return 'Objectif du conseil : ' + (o.target > 1 ? 'Top ' + o.target : 'Titre') + ' · ' + tendance + '.';
+    // « Top 14 » est le nom d'un championnat : à un club de 2e division, on écrit la place demandée.
+    return 'Objectif du conseil : ' + (o.target === 14 && !anciennesDecisions() ? '14e ou mieux' : o.target > 1 ? 'Top ' + o.target : 'Titre') + ' · ' + tendance + '.';
   };
   // Ligne de journal sans marque de direction (club-directions.cjs, RULES) : courrier du président sans le jalon, comme main.
   const ancienCourrier = () => typeof nativeDirectionRulesVersion !== 'undefined' && nativeDirectionRulesVersion < 2;
