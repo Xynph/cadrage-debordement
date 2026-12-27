@@ -9,7 +9,8 @@ extends RefCounted
 const TAILLES: Array[Vector2i] = [Vector2i(1280, 720), Vector2i(1440, 900), Vector2i(1920, 1080)]
 ## Vues prises aux trois tailles ; les autres en 1280 × 720 seulement.
 const VUES_COMPLETES := ["large", "mi-temps", "sortie", "abri"]
-const VUES := ["large", "touche-proche", "coin", "poteaux", "mi-temps", "abri", "sortie"]
+## « en-face » : essai de placement, les abris reportés sur la touche opposée, devant la caméra TV.
+const VUES := ["large", "touche-proche", "coin", "poteaux", "en-face", "mi-temps", "abri", "sortie"]
 const MESUREES := ["large", "mi-temps", "sortie"]
 const IMAGES_MESURE := 40
 const ABRIS: Array[Vector2] = [Vector2(-18.0, 43.1), Vector2(18.0, 43.1)]
@@ -38,7 +39,7 @@ func observer(regie: Node, delta: float) -> bool:
 	if stage._ball.visible and stage._ball.position.y < 1.5:
 		for d in _drapeaux(stage):
 			proches.ballon_drapeau = minf(proches.ballon_drapeau, d.distance_to(Vector2(stage._ball.position.x, stage._ball.position.z)))
-	return vu >= delai and regie.phase != "" and not stage.rejeu_en_cours()
+	return vu >= delai and regie.phase != "" and not stage.rejeu_actif()
 
 
 func _drapeaux(stage: Node3D) -> Array[Vector2]:
@@ -82,6 +83,12 @@ func photographier(film: SceneTree, regie: Node, dossier: String) -> void:
 	_large = stage._camera.global_transform
 	_champ = stage._camera.fov
 	for vue: String in VUES:
+		if vue == "en-face" and stage.get_node_or_null("BordTerrain") == null:
+			continue
+		for piece: String in ["Abri", "Vitre", "Siege"]:
+			var noeud: Node3D = stage.get_node_or_null("BordTerrain/" + piece)
+			if noeud != null:
+				noeud.rotation.y = PI if vue == "en-face" else 0.0
 		if vue == "sortie":
 			stage.sortir_du_terrain(true)
 			for i in 60:
@@ -140,7 +147,7 @@ func _cadrer(stage: Node3D, vue: String) -> void:
 			var ballon: Vector3 = stage._ball.position
 			var cadrage: RefCounted = stage._cadrage
 			stage._cadrage = null
-			stage._ball.position = {"touche-proche": Vector3(18.0, 0.3, 32.0), "coin": Vector3(47.0, 0.3, -31.0), "poteaux": Vector3(46.0, 0.3, 0.0)}[vue]
+			stage._ball.position = {"touche-proche": Vector3(18.0, 0.3, 32.0), "coin": Vector3(47.0, 0.3, -31.0), "poteaux": Vector3(46.0, 0.3, 0.0), "en-face": Vector3(-14.0, 0.3, -8.0)}[vue]
 			stage._fit_camera(0.0, true)
 			stage._ball.position = ballon
 			stage._cadrage = cadrage

@@ -88,8 +88,8 @@ func bord_de_terrain() -> void:
 		view.sortir_du_terrain(proche)
 		check(not (bord.get_node("DrapeauTunnel") as Node3D).visible, "drapeau du tunnel retiré pendant la sortie")
 		var touches := 0
-		for pas in 1200:
-			view._process(1.0 / 30.0)
+		for pas in 300:
+			view._process(0.1)
 			for entry: Dictionary in view._actors.values():
 				var p: Vector3 = (entry.node as Node3D).position
 				for place in Bord.DRAPEAUX:

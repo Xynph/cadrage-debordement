@@ -3,7 +3,7 @@
 # Usage, sous un affichage (xvfb) et projet importé : bash tools/match-filme/photos-decor.sh <avant|apres|joueurs> <dossier> [référence git]
 #   avant   : décor de la référence (défaut FETCH_HEAD = main sur le runner en ligne), vues et mesures
 #   apres   : décor de la branche, vues et mesures
-#   joueurs : quatre minutes de 3D, distances des joueurs aux objets du bord de terrain
+#   joueurs : un peu plus de deux minutes de match 3D, distances des joueurs aux objets du bord de terrain
 set -euo pipefail
 cas="${1:?cas}"; mkdir -p "${2:?dossier}"; out="$(cd "$2" && pwd)"; ref="${3:-FETCH_HEAD}"
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"; cd "$root"
@@ -20,7 +20,7 @@ if [[ $cas == avant ]]; then
   done < <(git diff --name-only "$ref" -- 'native/godot/match_*.gd')
   echo "Décor de référence : ${fichiers[*]:-aucune différence}"
 fi
-delai=20; duree=400; [[ $cas == joueurs ]] && { delai=9999; duree=240; }
+delai=20; duree=400; [[ $cas == joueurs ]] && { delai=9999; duree=140; }
 CD_PHOTOS_DECOR=$delai CD_GODOT_DATA_DIR="$travail/PrototypeGodot" CD_NODE_EXECUTABLE="$(command -v node)" \
   "$CD_GODOT_EXECUTABLE" --path native/godot --rendering-driver opengl3 --audio-driver Dummy --windowed --resolution 1280x720 \
   --fixed-fps 30 --disable-vsync --script "$root/tools/match-filme/match_filme.gd" -- --match-filme --sortie "$out" --export "$carriere" \
