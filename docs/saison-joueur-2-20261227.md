@@ -123,7 +123,7 @@ Mesure sur 16 carrières, avant et après (`scripts/sonde-recuperation-semaine.c
 | --- | --- | --- |
 | Blessures | 336 (1,26 par match) | 341 (1,28 par match) |
 | Blessures par semaine, écart moyen par carrière | | + 0,025 ± 0,022 |
-| Condition des 23 la veille du match, écart entre clubs | 80 à 84 % | 93 à 96 % |
+| Condition des 23 la veille du match, selon la carrière | 80 à 84 % | 93 à 96 % |
 | Lettres « joueur gêné » la veille du match | 120 | 9 |
 | Lettres « surcharge » | 8 | 3 |
 
