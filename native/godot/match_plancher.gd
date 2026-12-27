@@ -86,6 +86,7 @@ const ROTATION_BRAS_MAX := 0.6
 ## ballon porté) : après le corps, les bras des joueurs liés sortent aussi des bras de leurs voisins liés, en
 ## BALAYAGES tours (chacun son tour, sur les bras déjà déplacés).
 const BALAYAGES := 5
+const PASSES_BALAYAGE := 6
 const TOLERANCE_FINALE := 0.028
 ## Continuité (27/12/2026 : résolue de zéro à chaque image, la sortie changeait de côté et la main sautait de
 ## plusieurs dizaines de cm) : chaque image repart de la correction de la précédente, qui s'efface à OUBLI_BRAS par
@@ -106,6 +107,8 @@ const PASSES_SEPARATION := 4
 ## Deux joueurs liés (27/12/2026) : contact serré, têtes et bustes mêlés de LIES_SERRES m au plus (un joueur poussé en
 ## arrivant, ou qui change de place dans le paquet, y entrait de 9 à 20 cm pendant quelques images).
 const LIES_SERRES := 0.055
+## Bustes plus éloignés que cela (m) : ni têtes ni bustes ne se touchent.
+const LIES_PORTEE := 0.9
 
 ## id -> {"rotations": {os: Quaternion}, "positions": {os: Vector3}, "y": float}
 var _origines: Dictionary = {}
@@ -337,7 +340,7 @@ func separer(actors: Dictionary, delta: float, exclus: Dictionary = {}, porteur:
 			if exclus.has(a) and exclus.has(b):
 				if demis.has(a) != demis.has(b):
 					couples_demis.append([b, a] if demis.has(a) else [a, b])
-				elif not demis.has(a):
+				elif not demis.has(a) and (bustes[a][1][1] as Vector3).distance_to(bustes[b][1][1]) < LIES_PORTEE:
 					couples_lies.append([a, b])
 				continue
 			(couples_entiers if entiers.has(a) or entiers.has(b) else couples).append([a, b])
@@ -520,7 +523,7 @@ func _sortir_les_bras(actors: Dictionary, ids: Array, corps: Dictionary, racines
 			var autres: Array = (voisins[a] as Array).duplicate()
 			for b: String in proches[a]:
 				autres.append_array(bras[b])
-			if _rentrer(a, actors[a].rig, autres, racines[a]):
+			if _rentrer(a, actors[a].rig, autres, racines[a], TOLERANCE_BRAS, PASSES_BALAYAGE, PAS_BRAS):
 				bras[a] = _volumes(actors[a].rig, VOLUMES_BRAS)
 				tournes[a] = true
 				for b: String in proches[a]:
@@ -541,7 +544,8 @@ func _sortir_les_bras(actors: Dictionary, ids: Array, corps: Dictionary, racines
 
 
 ## Bras de `a` sortis des volumes `autres` ; rend vrai si un bras a tourné.
-func _rentrer(a: String, rig: Skeleton3D, autres: Array, racine: Vector3, tolerance: float = TOLERANCE_BRAS) -> bool:
+func _rentrer(a: String, rig: Skeleton3D, autres: Array, racine: Vector3, tolerance: float = TOLERANCE_BRAS, passes: int = PASSES_BRAS,
+		part: float = 1.0) -> bool:
 	var o: Dictionary = _origines.get(a, {"rotations": {}, "positions": {}})
 	var tourne := false
 	for cote: String in BRAS:
@@ -554,8 +558,8 @@ func _rentrer(a: String, rig: Skeleton3D, autres: Array, racine: Vector3, tolera
 				a_portee.append(v)
 		if a_portee.is_empty():
 			continue
-		for passe in PASSES_BRAS:
-			if not _sortir_bras(rig, BRAS[cote], a_portee, racine, o, tolerance):
+		for passe in passes:
+			if not _sortir_bras(rig, BRAS[cote], a_portee, racine, o, tolerance, part):
 				break
 			tourne = true
 	if tourne:
@@ -576,7 +580,7 @@ func _rentrer(a: String, rig: Skeleton3D, autres: Array, racine: Vector3, tolera
 ## Une passe pour un bras (`segments` de BRAS) : son point le plus enfoncé dans les volumes `autres` est
 ## ramené au contact par la rotation d'un pivot (coude pour l'avant-bras, sinon épaule). Rend vrai si un
 ## os a tourné.
-func _sortir_bras(rig: Skeleton3D, segments: Array, autres: Array, racine: Vector3, o: Dictionary, tolerance: float = TOLERANCE_BRAS) -> bool:
+func _sortir_bras(rig: Skeleton3D, segments: Array, autres: Array, racine: Vector3, o: Dictionary, tolerance: float = TOLERANCE_BRAS, part: float = 1.0) -> bool:
 	var g := rig.global_transform
 	var pire := tolerance
 	var point := Vector3.ZERO
@@ -635,7 +639,7 @@ func _sortir_bras(rig: Skeleton3D, segments: Array, autres: Array, racine: Vecto
 			perpendiculaire = perp
 	if meilleur >= 0:
 		var i := meilleur
-		var angle := asin(clampf(voulu_m / effet, 0.0, sin(ROTATION_BRAS_MAX))) * PAS_BRAS
+		var angle := asin(clampf(voulu_m / effet, 0.0, sin(ROTATION_BRAS_MAX))) * part
 		var monde := Quaternion(levier.cross(perpendiculaire).normalized(), angle)
 		var r := rig.global_basis.orthonormalized().get_rotation_quaternion()
 		var actuel := rig.get_bone_global_pose(i).basis.get_rotation_quaternion()
