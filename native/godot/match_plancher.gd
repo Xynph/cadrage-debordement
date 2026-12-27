@@ -426,6 +426,10 @@ func rentrer_bras(actors: Dictionary, garder: Dictionary = {}, lies: Dictionary 
 				bouge = true
 		if not bouge:
 			break
+	# Le corps d'abord : un bras écarté d'un autre ne reste pas dans un buste.
+	for a: String in liaisons:
+		if voisins.has(a) and not tiennent.has(a):
+			_rentrer(a, actors[a].rig, voisins[a], racines[a])
 
 
 ## Bras de `a` sortis des volumes `autres` ; rend vrai si un bras a tourné.

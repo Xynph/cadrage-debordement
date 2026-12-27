@@ -36,7 +36,9 @@ func _start_maul() -> void:
 	var front := {"jumper": Vector2.ZERO, "lift_front": Vector2(0.0, -0.6), "lift_back": Vector2(0.0, 0.6)}
 	# La défense engage aussi ses autres avants de l'alignement : liés sur les flancs du
 	# ballon porté, buste engagé, au lieu de rester debout à côté (loi 16 : liés, sur leurs pieds).
-	var flanks: Array[Vector2] = [Vector2(0.75, -1.15), Vector2(0.75, 1.15)]
+	# 27/12/2026 : chacun du côté d'où il vient (l'un traversait tout le paquet pour gagner l'autre flanc) ; si le
+	# flanc est pris, il pousse derrière le bloc de saut adverse, du même côté.
+	var flanks := _flancs(r)
 	# Le porteur désigné peut être un arrière hors de l’alignement. Lui réserver
 	# une place avant de distribuer les autres : un marcheur n’a pas de slot.
 	var carrier_slot: Vector2 = rear[-1]
@@ -58,8 +60,8 @@ func _start_maul() -> void:
 			# Seul le bloc de saut adverse, déjà au contact, s'oppose à la poussée ; les autres
 			# rejoignent leur place de la scène à allure de course.
 			if not front.has(member.role):
-				if member.role == "line" and not flanks.is_empty():
-					next.merge({"role": "opp_pack", "slot": flanks.pop_front()})
+				if flanks.has(id):
+					next.merge({"role": "opp_pack", "slot": flanks[id]})
 					keep[id] = next
 					continue
 				keep[id] = _walker(id, member)
@@ -79,7 +81,6 @@ func _start_maul() -> void:
 	cast = keep
 	# Chacun prend la place la plus proche de lui (même groupe, mêmes places) : personne ne traverse le paquet.
 	_places_proches(cast.keys().filter(func(id: String) -> bool: return cast[id].role == "pack" and id != carrier and (cast[id].slot as Vector2).x < 0.0), u, r)
-	_places_proches(cast.keys().filter(func(id: String) -> bool: return cast[id].role == "opp_pack" and absf((cast[id].slot as Vector2).y) > 1.0), u, r)
 	# Le porteur désigné par le moteur prend la queue du ballon porté.
 	var tail := ""
 	var deepest := 1.0
@@ -104,6 +105,22 @@ func _start_maul() -> void:
 	phase = "maul"
 	time = 0.0
 	done = false
+
+
+## Les deux avants adverses de l'alignement les plus proches et leur place : flanc de leur côté, sinon derrière le bloc.
+func _flancs(r: Vector3) -> Dictionary:
+	var proches: Array = []
+	for id: String in cast:
+		if cast[id].team != side and cast[id].role == "line":
+			var ecart: Vector3 = view._actors[id].node.position - center_from
+			proches.append([ecart.length(), id, 1.0 if ecart.dot(r) >= 0.0 else -1.0])
+	proches.sort()
+	var places := {}
+	var pris := {}
+	for p: Array in proches.slice(0, 2):
+		places[p[1]] = Vector2(2.05, float(p[2]) * 0.6) if pris.has(p[2]) else Vector2(0.75, float(p[2]) * 1.15)
+		pris[p[2]] = true
+	return places
 
 
 ## Répartit entre `ids` leurs propres places du ballon porté : somme des carrés des trajets la plus courte (les
@@ -139,7 +156,7 @@ func _maul_entree(member: Dictionary, distance: float) -> Vector2:
 	var slot: Vector2 = member.slot
 	var vers := Vector2.ZERO
 	if member.role == "opp_pack":
-		vers = Vector2(0.35, signf(slot.y)) if absf(slot.y) > 1.0 else Vector2(1.0, 0.0)
+		vers = Vector2(0.35, signf(slot.y)) if absf(slot.y) > 1.0 else Vector2(1.0, signf(slot.y) * (0.6 if slot.x > 2.0 else 0.0))
 	elif member.role in ["pack", "tail"] and slot.x < 0.0:
 		vers = Vector2(-1.0, signf(slot.y) * 0.8)
 	return vers.normalized() * minf(MAUL_ENTREE, distance * 0.45)

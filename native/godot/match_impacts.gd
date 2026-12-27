@@ -503,7 +503,10 @@ func _poser_plaqueur(delta: float) -> void:
 		lateral = -lateral
 	var choc := smoothstep(0.0, float(PLAQUEUR_TEMPS[0]), t)
 	var chute := clampf((t - float(PLAQUEUR_TEMPS[0])) / (float(PLAQUEUR_TEMPS[1]) - float(PLAQUEUR_TEMPS[0])), 0.0, 1.0)
-	var releve := smoothstep(float(PLAQUEUR_TEMPS[2]), float(PLAQUEUR_TEMPS[3]), t)
+	# Relevé : il se redresse d'abord sur ses appuis (le buste quitte le porteur), puis gagne sa place du ruck.
+	var debout: float = lerpf(float(PLAQUEUR_TEMPS[2]), float(PLAQUEUR_TEMPS[3]), 0.45)
+	var releve := smoothstep(float(PLAQUEUR_TEMPS[2]), debout, t)
+	var marche := smoothstep(lerpf(float(PLAQUEUR_TEMPS[2]), debout, 0.6), float(PLAQUEUR_TEMPS[3]), t)
 	var pitch := lerpf(lerpf(float(prise.penche), float(PLAQUEUR_PENCHE[1]), choc), float(PLAQUEUR_PENCHE[2]), chute * chute)
 	# Du choc (d'où il vient) vers son angle au sol, à côté du porteur qui tombe devant lui.
 	var depart: Vector3 = prise.de - _point_plat(bassin) if t <= delta * 1.5 else prise.vers
@@ -515,12 +518,16 @@ func _poser_plaqueur(delta: float) -> void:
 	var vers := Vector3(sin(angle), 0.0, cos(angle))
 	var epaules := float(entry.get("tete_m", Presentation.HAUTEUR_TETE_REFERENCE)) * EPAULES
 	var place := _point_plat(bassin) + vers * (PLAQUEUR_PRISE + epaules * sin(pitch))
+	if releve > 0.0:
+		place = prise.pieds
+	else:
+		prise.pieds = place
 	var cap := atan2(-vers.x, -vers.z)
 	var tenu: Dictionary = ruck.get(id, {})
 	if releve > 0.0 and not tenu.is_empty():
-		place = place.lerp(tenu.place, releve)
+		place = place.lerp(tenu.place, marche)
 		var ballon: Vector3 = centre - (tenu.place as Vector3)
-		cap = lerp_angle(cap, atan2(ballon.x, ballon.z), releve)
+		cap = lerp_angle(cap, atan2(ballon.x, ballon.z), marche)
 		pitch = lerpf(pitch, float(RUCK_PENCHE[0]), releve)
 	# Racine : jamais plus vite qu'une course ; la vue repart d'ici à l'image suivante.
 	var avant: Vector3 = prise.de
