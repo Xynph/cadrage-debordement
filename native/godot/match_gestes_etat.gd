@@ -55,7 +55,9 @@ const MAUL_FACE := Vector2(1.3, 0.3)
 ## avant de se pencher (MAUL_LIAISON s avant d'être lié : fin du virage, début de la flexion).
 const MAUL_ENTREE := 1.5
 const MAUL_MAINS := 0.19
-const MAUL_PRISE := {"pack": -0.16, "opp_pack": 0.1}
+## Hauteur des mains (m, sous ou sur la poitrine) : attaque en bas, défense en haut.
+const MAUL_PRISE_ATTAQUE := -0.16
+const MAUL_PRISE_DEFENSE := 0.1
 const MAUL_COUDES := Vector3(0.3, -1.0, -0.1)
 const MAUL_LIAISON := 0.55
 const MAUL_ECART := 3.0

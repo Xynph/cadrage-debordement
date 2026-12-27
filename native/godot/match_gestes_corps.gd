@@ -232,7 +232,7 @@ func _bind(id: String, weight: float) -> void:
 	var forward := actor.global_basis.z.normalized()
 	var lateral := actor.global_basis.x.normalized()
 	# Un camp serre au-dessus, l'autre en dessous : face à face, les bras ne se disputent pas la même place.
-	var reach := chest + forward * 0.34 + Vector3.UP * float(MAUL_PRISE["opp_pack" if member.role == "opp_pack" else "pack"])
+	var reach := chest + forward * 0.34 + Vector3.UP * (MAUL_PRISE_DEFENSE if member.role == "opp_pack" else MAUL_PRISE_ATTAQUE)
 	# Mains à MAUL_MAINS m de l'axe, coudes bas : à 0,3 m, les bras de voisins liés à 0,6 m se croisaient (27/12/2026).
 	_arms(id, reach + lateral * MAUL_MAINS, reach - lateral * MAUL_MAINS, weight, false, MAUL_COUDES)
 
