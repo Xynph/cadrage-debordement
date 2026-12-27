@@ -80,7 +80,7 @@ const VOLUMES_BRAS := [["UpperArm.L", "LowerArm.L", 0.06], ["UpperArm.R", "Lower
 	["LowerArm.L", "Palm.L", 0.05], ["LowerArm.R", "Palm.R", 0.05]]
 const TOLERANCE_BRAS := 0.02
 const JEU_BRAS := 0.005
-const PASSES_BRAS := 6
+const PASSES_BRAS := 12
 const ROTATION_BRAS_MAX := 0.6
 ## Bras croisés des liaisons (27/12/2026, sonde des contacts : bras l'un dans l'autre jusqu'à 12 cm en mêlée et au
 ## ballon porté) : après le corps, les bras des joueurs liés sortent aussi des bras de leurs voisins liés, en

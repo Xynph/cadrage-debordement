@@ -21,6 +21,10 @@ var _camera_pres: Camera3D
 var _vue_pres: SubViewport
 
 
+## CD_FILM_GENRES : genres voulus, séparés par des virgules (tous par défaut).
+var genres: PackedStringArray = OS.get_environment("CD_FILM_GENRES").split(",", false)
+
+
 func _init() -> void:
 	dossier = OS.get_environment("CD_FILM_PLANCHES")
 
@@ -67,6 +71,8 @@ func _guetter(vue: Node, temps: float) -> void:
 	if trouves.is_empty() and vue._ball_attached and vue._actors.has(porteur) and float(vue._actors[porteur].get("allure", 0.0)) > 3.0:
 		trouves["porteur"] = porteur
 	for genre: String in GENRES:
+		if not genres.is_empty() and genre not in genres:
+			continue
 		if not trouves.has(genre):
 			_armes.erase(genre)
 			continue
