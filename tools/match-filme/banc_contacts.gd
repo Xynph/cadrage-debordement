@@ -33,8 +33,49 @@ func _vue():
 
 func _pas(view, n: int) -> void:
 	for i in n:
+		var coupe: bool = view._camera_cut
+		var debut := Time.get_ticks_usec()
 		view._process(STEP)
+		calcul_us += Time.get_ticks_usec() - debut
 		sonde._process(STEP)
+		_continuite(view, coupe)
+
+
+## Continuité d'une image à l'autre des joueurs de la mêlée ou du ballon porté : main (repère du joueur) et corps écarté
+## de sa place. phase -> [plus grand saut de main (m), sauts de plus de 10 cm, plus grand saut du corps (m), mains mesurées].
+var continuite := {}
+var _avant := {}
+var calcul_us := 0
+func _continuite(view, coupe: bool) -> void:
+	var qui := {}
+	var f = view._formations
+	if f != null and f.active() and str(f.formation.type) in ["melee", "sortie_melee"]:
+		for id: String in f.formation.places:
+			qui[id] = "melee"
+	if str(view.mise_en_scene().phase) in ["maul", "essai_maul"]:
+		for id: String in view.mise_en_scene().cast:
+			qui[id] = "maul"
+	var vus := {}
+	for id: String in view._actors:
+		var entry: Dictionary = view._actors[id]
+		if entry.rig == null:
+			continue
+		var node: Node3D = entry.node
+		var places: Array = [(entry.model as Node3D).position]
+		for main: String in ["Palm.L", "Palm.R"]:
+			places.append(node.to_local(entry.rig.to_global(entry.rig.get_bone_global_pose(entry.rig.find_bone(main)).origin)))
+		vus[id] = places
+		if coupe or not _avant.has(id) or not qui.has(id) or id == view._carrier_id:
+			continue
+		var c: Array = continuite.get(qui[id], [0.0, 0, 0.0, 0])
+		c[2] = maxf(c[2], snappedf((places[0] as Vector3).distance_to(_avant[id][0]), 0.001))
+		for k in [1, 2]:
+			var saut: float = (places[k] as Vector3).distance_to(_avant[id][k])
+			c[0] = maxf(c[0], snappedf(saut, 0.001))
+			c[1] += 1 if saut > 0.1 else 0
+			c[3] += 1
+		continuite[qui[id]] = c
+	_avant = vus
 
 
 ## Mêlée du moteur (mêmes places que tests/godot-match-formations.gd), avec du jeu courant avant et après.
@@ -71,6 +112,7 @@ func _melee(graine: int) -> void:
 	_pas(view, 60)
 	view.apply_frame({"scene": _scene("carry", "suite%d" % graine, bx + 8.0, 30.0, possession, "s%d_12" % possession, 3.0)})
 	_pas(view, 60)
+	_avant = {}
 	view.free()
 
 
@@ -110,6 +152,7 @@ func _maul(graine: int) -> void:
 			since = 0.0
 			view.apply_frame(_direct(frames, index))
 		_pas(view, 1)
+	_avant = {}
 	view.free()
 
 
@@ -127,6 +170,7 @@ func run() -> void:
 			_maul(int(g))
 	var bilan: Dictionary = sonde.bilan()
 	bilan["bras_croises_tous"] = sonde.bras_pires
+	bilan["continuite"] = continuite
 	var sortie := _option("--sortie", "")
 	if not sortie.is_empty():
 		FileAccess.open(sortie, FileAccess.WRITE).store_string(JSON.stringify(bilan))
@@ -136,5 +180,6 @@ func run() -> void:
 			print("BANC_CONTACTS ", p, " couples=", r.couples_images_proches, " bras_bras=", r.membres.bras_bras.max_m, "/", r.membres.bras_bras.au_dela_4_cm,
 				" bras_corps=", r.membres.bras_corps.max_m, "/", r.membres.bras_corps.couples, " bustes_tetes=", r.tronc_tete_max_m, "/", r.couples_franc_tronc_tete,
 				" jambes=", r.membres.jambes.max_m, "/", r.membres.jambes.couples)
-	print("BANC_CONTACTS_FIN images=", sonde.images, " duree_s=", (Time.get_ticks_msec() - debut) / 1000.0)
+	print("BANC_CONTACTS_MAINS ", JSON.stringify(continuite))
+	print("BANC_CONTACTS_FIN images=", sonde.images, " calcul_ms_par_image=", snappedf(calcul_us / 1000.0 / maxf(1.0, sonde.images), 0.01), " duree_s=", (Time.get_ticks_msec() - debut) / 1000.0)
 	quit()
