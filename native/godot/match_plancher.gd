@@ -87,6 +87,12 @@ const ROTATION_BRAS_MAX := 0.6
 ## BALAYAGES tours (chacun son tour, sur les bras déjà déplacés).
 const BALAYAGES := 5
 const TOLERANCE_FINALE := 0.035
+## Continuité (27/12/2026 : résolue de zéro à chaque image, la sortie changeait de côté et la main sautait de
+## plusieurs dizaines de cm) : chaque image repart de la correction de la précédente, qui s'efface à OUBLI_BRAS par
+## seconde, et une correction ne tourne pas de plus de TOUR_BRAS rad/s.
+const OUBLI_BRAS := 5.0
+const TOUR_BRAS := 7.0
+const OS_BRAS := ["UpperArm.L", "LowerArm.L", "UpperArm.R", "LowerArm.R"]
 ## Haut du bras touché à moins de EPAULE_BRAS (m) de l'épaule : contact du tronc, laissé (sonde : « epaule »).
 const EPAULE_BRAS := 0.06
 ## 25/11/2026 : 2,6 m (comme la sonde des contacts) au lieu de 1,8 m : penché en mêlée, un avant a la
@@ -100,6 +106,8 @@ var _origines: Dictionary = {}
 var _ecarts: Dictionary = {}
 ## id -> écart horizontal du modèle (monde) de la séparation des joueurs debout.
 var _separations: Dictionary = {}
+## id -> {os: correction du bras (rotation locale) de l'image précédente}.
+var _bras_corriges: Dictionary = {}
 ## Part de l'écart du porteur suivie par le ballon tenu (0 à la prise, 1 après PRISE s).
 var _poids_ballon := 0.0
 ## Corrections faites (tests, mesures).
@@ -130,6 +138,7 @@ func oublier() -> void:
 	_origines.clear()
 	_ecarts.clear()
 	_separations.clear()
+	_bras_corriges.clear()
 
 
 ## Dernière pose de l'image.
@@ -385,7 +394,7 @@ func separer(actors: Dictionary, delta: float, exclus: Dictionary = {}, porteur:
 ## quels (porteur qui tient le ballon). `lies` : joueurs liés (mêlée, ballon porté), dont les bras ne se traversent
 ## pas non plus entre eux ; `tiennent` : liés qui ont le ballon en main, leurs bras restent dessus et ce sont ceux des
 ## autres qui s'écartent. Retiré au début de l'image suivante (`restaurer`).
-func rentrer_bras(actors: Dictionary, garder: Dictionary = {}, lies: Dictionary = {}, tiennent: Dictionary = {}) -> void:
+func rentrer_bras(actors: Dictionary, garder: Dictionary = {}, lies: Dictionary = {}, tiennent: Dictionary = {}, delta: float = 0.0) -> void:
 	var ids: Array = []
 	var corps: Dictionary = {}
 	var racines: Dictionary = {}
@@ -397,6 +406,63 @@ func rentrer_bras(actors: Dictionary, garder: Dictionary = {}, lies: Dictionary 
 		corps[id] = _volumes(rig, CORPS_SANS_BRAS)
 		racines[id] = (actors[id].node as Node3D).global_position
 	var voisins: Dictionary = {}
+	var bases: Dictionary = {}
+	for a: String in ids:
+		if not garder.has(a):
+			bases[a] = _reprendre_bras(a, actors[a].rig, delta)
+	_sortir_les_bras(actors, ids, corps, racines, voisins, garder, lies, tiennent)
+	for a: String in _bras_corriges.keys():
+		if not bases.has(a):
+			_bras_corriges.erase(a)
+	for a: String in bases:
+		_retenir_bras(a, actors[a].rig, bases[a], delta)
+
+
+## Bras remis à la correction de l'image précédente (en partie effacée) ; rend leurs rotations d'avant.
+func _reprendre_bras(a: String, rig: Skeleton3D, delta: float) -> Dictionary:
+	var base := {}
+	var avant: Dictionary = _bras_corriges.get(a, {})
+	for nom: String in OS_BRAS:
+		var i := rig.find_bone(nom)
+		if i < 0:
+			continue
+		base[i] = rig.get_bone_pose_rotation(i)
+		if avant.has(i):
+			var reste := Quaternion.IDENTITY.slerp(avant[i], exp(-OUBLI_BRAS * delta))
+			avant[i] = reste
+			_tourner(a, rig, i, (reste * (base[i] as Quaternion)).normalized())
+	return base
+
+
+## Correction de cette image, bornée en vitesse par rapport à la précédente, gardée pour la suivante.
+func _retenir_bras(a: String, rig: Skeleton3D, base: Dictionary, delta: float) -> void:
+	var avant: Dictionary = _bras_corriges.get(a, {})
+	var garde := {}
+	for i: int in base:
+		var voulue := (rig.get_bone_pose_rotation(i) * (base[i] as Quaternion).inverse()).normalized()
+		var de: Quaternion = avant.get(i, Quaternion.IDENTITY)
+		var angle := de.angle_to(voulue)
+		if delta > 0.0 and angle > TOUR_BRAS * delta:
+			voulue = de.slerp(voulue, TOUR_BRAS * delta / angle).normalized()
+			_tourner(a, rig, i, (voulue * (base[i] as Quaternion)).normalized())
+		if voulue.angle_to(Quaternion.IDENTITY) > 0.002:
+			garde[i] = voulue
+	if garde.is_empty():
+		_bras_corriges.erase(a)
+	else:
+		_bras_corriges[a] = garde
+
+
+func _tourner(a: String, rig: Skeleton3D, i: int, rotation_: Quaternion) -> void:
+	var o: Dictionary = _origines.get(a, {"rotations": {}, "positions": {}})
+	if not o.rotations.has(i):
+		o.rotations[i] = rig.get_bone_pose_rotation(i)
+	rig.set_bone_pose_rotation(i, rotation_)
+	_origines[a] = o
+
+
+func _sortir_les_bras(actors: Dictionary, ids: Array, corps: Dictionary, racines: Dictionary, voisins: Dictionary, garder: Dictionary,
+		lies: Dictionary, tiennent: Dictionary) -> void:
 	for a: String in ids:
 		if garder.has(a):
 			continue

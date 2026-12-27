@@ -857,7 +857,7 @@ func _process(delta: float) -> void:
 		for id: String in mise_en_scene().cast:
 			if str(mise_en_scene().cast[id].get("role", "")) in ["pack", "opp_pack", "tail"]:
 				serres[id] = true
-	_plancher.rentrer_bras(_actors, garder, serres, demis)
+	_plancher.rentrer_bras(_actors, garder, serres, demis, delta)
 	if tenu:
 		_ball.global_position += Plancher.mains(_actors[_carrier_id].rig) - mains
 	# Porteur plaqué au sol : le ballon est posé à côté de lui, une main dessus (dernière place du ballon de l'image).
