@@ -355,7 +355,7 @@ const MAX_CARTES_DEPART = 60;
   };
   // Ligne de journal d'avant le 27/12/2026 (marque vraiesDecisions) : courriers et avis de Gabi d'origine.
   const anciennesDecisions = () => globalThis.nativeAnciennesDecisions === true;
-  // Joker médical ou joueur prêté : il repart chez lui, la presse n'en fait pas une rumeur de départ (joker signé la veille, 27/12/2026).
+  // Joker médical ou joueur prêté : il repart chez lui, ni rumeur de départ dans la presse, ni agent qui réclame une prolongation (joker signé la veille, 27/12/2026).
   const dePassage = p => typeof jokerMedicalEst === 'function' && jokerMedicalEst(p.id) || typeof pretEntrantEst === 'function' && pretEntrantEst(p.id);
   const renvoiManager = () => typeof nativeSystems === 'undefined' ? null : nativeSystems.domain('renvoiManager');
   const captain = F => {
@@ -712,14 +712,14 @@ const MAX_CARTES_DEPART = 60;
     },
     contrats(F) {
       if (F.dow !== 4 || !(F.s.round >= 6)) return [];
-      const list = F.players.filter(p => p.contractEnd === F.s.season).sort((a, b) => b.rating - a.rating);
+      const list = F.players.filter(p => p.contractEnd === F.s.season && (anciennesDecisions() || !dePassage(p))).sort((a, b) => b.rating - a.rating);
       if (!list.length) return [];
       const relais = typeof dsContratsActif === 'function' && dsContratsActif() ? ' Comme convenu, ceux que tu n’auras pas réglés d’ici mars, je les trancherai moi-même et je te tiendrai au courant.' : '';
       return [{ key: F.d.slice(0, 7), vars: { relais, n: list.length, liste: list.slice(0, 5).map(p => p.name + ' (' + String(p.pos || '').toLowerCase() + ')').join(', ') + (list.length > 5 ? ' et ' + (list.length - 5) + ' autre(s)' : '') } }];
     },
     prolongation(F) {
       if (!(F.s.round >= 8) || F.dow !== 1) return [];
-      const top = [...F.players].sort((a, b) => b.rating - a.rating).slice(0, 10).filter(p => p.contractEnd === F.s.season && (p.satisfaction?.score ?? 65) >= 55);
+      const top = [...F.players].sort((a, b) => b.rating - a.rating).slice(0, 10).filter(p => p.contractEnd === F.s.season && (p.satisfaction?.score ?? 65) >= 55 && (anciennesDecisions() || !dePassage(p)));
       const p = top[0]; if (!p) return [];
       return [{ key: p.id + ':' + F.s.season, player: p.id, vars: playerVars(p) }];
     },
