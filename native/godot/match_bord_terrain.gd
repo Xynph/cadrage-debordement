@@ -59,7 +59,8 @@ static func construire(v: NativeMatchView) -> void:
 	_poser(racine, modele, "Abri", neutre, abris)
 	_poser(racine, modele, "Vitre", vitre, abris, false)
 	_poser(racine, modele, "Siege", club, sieges)
-	_poser(racine, modele, "Protection", club, _droits(POTEAUX))
+	# Sans ombre portée : la mousse s'ombrait elle-même (stries de bois) ; le poteau garde la sienne.
+	_poser(racine, modele, "Protection", club, _droits(POTEAUX), false)
 	_poser(racine, modele, "Bande", neutre, _droits(POTEAUX), false)
 	_poser(racine, modele, "Hampe", neutre, _droits(DRAPEAUX))
 	_poser(racine, modele, "Toile", toile, _droits(DRAPEAUX), false)

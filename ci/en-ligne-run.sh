@@ -69,7 +69,7 @@ if [[ "${CD_EL_CAPTURES:-false}" == "true" ]]; then
   # « toutes » = vraiment toutes, sauf match-rendu (57 min sous llvmpipe : à demander à part).
   [[ "$quoi" == *" toutes "* ]] && quoi=" intro finitions fiche-club feuille-espoir reception reception-medicale presse meteo pilotage equipe vestiaire banque-images avis-staff prolongations-staff investissements sante proprietaire regles-financieres dilemmes comparateur creation centre derby audio "
   for q in $quoi; do
-    case "$q" in decor-match|intro|finitions|fiche-club|feuille-espoir|match-rendu|comparateur|audio|reception|reception-medicale|creation|derby|avis-staff|meteo|presse|banque-images|prolongations-staff|investissements|sante|proprietaire|regles-financieres|equipe|pilotage|vestiaire|dilemmes|centre|centres|mobilite|retour-club|menu-selection|groupe-selection|direct-seul|direct-fin|renvoi|frise-selections|plancher-pot|strategie-finances|mots-finances|precedemment|filet|coque|sauvegardes|ecrans|finances-recrutement|espacements|genes|presaison) ;;
+    case "$q" in decor-match|decor-joueurs|intro|finitions|fiche-club|feuille-espoir|match-rendu|comparateur|audio|reception|reception-medicale|creation|derby|avis-staff|meteo|presse|banque-images|prolongations-staff|investissements|sante|proprietaire|regles-financieres|equipe|pilotage|vestiaire|dilemmes|centre|centres|mobilite|retour-club|menu-selection|groupe-selection|direct-seul|direct-fin|renvoi|frise-selections|plancher-pot|strategie-finances|mots-finances|precedemment|filet|coque|sauvegardes|ecrans|finances-recrutement|espacements|genes|presaison) ;;
       *) echo "Capture inconnue : $q" >> "$out/echecs.txt"; echo "- ECHEC : capture inconnue $q" >> "$out/resume.md"; failed=1 ;; esac
   done
   veut() { [[ "$quoi" == *" $1 "* ]]; }
@@ -197,10 +197,14 @@ if [[ "${CD_EL_CAPTURES:-false}" == "true" ]]; then
   fi
   if veut decor-match; then
     # Décor du match 3D dans le vrai match : main puis branche, mêmes vues ; FETCH_HEAD = main (étape « Outils en ligne »).
-    for cas in avant apres joueurs; do
+    for cas in avant apres; do
       mkdir -p "$cap/decor-match/$cas"
       phase "décor du match 3D ($cas)" "captures-decor-match-$cas.log" bash tools/match-filme/photos-decor.sh "$cas" "$cap/decor-match/$cas"
     done
+  fi
+  if veut decor-joueurs; then
+    mkdir -p "$cap/decor-joueurs"
+    phase "joueurs au bord du terrain (match 3D)" captures-decor-joueurs.log bash tools/match-filme/photos-decor.sh joueurs "$cap/decor-joueurs"
   fi
   if veut presse; then
     mkdir -p "$cap/presse"
