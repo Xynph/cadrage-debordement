@@ -30,7 +30,8 @@ func observer(regie: Node, delta: float) -> bool:
 	if regie == null or regie.etat != regie.JEU:
 		return false
 	var stage: Node3D = regie.stage
-	if stage._actors.size() < 30:
+	# Carton ou blessé : moins de trente joueurs, la photo se fait quand même.
+	if stage._actors.size() < 20:
 		return false
 	vu += delta
 	images += 1
