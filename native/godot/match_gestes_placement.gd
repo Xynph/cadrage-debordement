@@ -287,10 +287,20 @@ func _walk(id: String, member: Dictionary, actor: Node3D) -> void:
 		member.heading = actor.rotation.y
 		member.look = false
 		member.erase("maul_cote")
+		member.erase("maul_decal")
 		_plan(id, member)
 	var avant := actor.position
 	var droit := _run(member, member.mark)
-	actor.position = _hors_du_maul(member, droit)
+	var decal := _hors_du_maul(member, droit) - droit
+	if not decal.is_zero_approx() or member.has("maul_decal"):
+		# Écart pris et rendu sans jamais dépasser l'allure d'une course (fin du ballon porté comprise).
+		var suivi: Vector3 = droit + (member.get("maul_decal", Vector3.ZERO) as Vector3).move_toward(decal, 4.0 * _dt)
+		actor.position = avant.move_toward(suivi, PACE_MAX * 0.95 * _dt)
+		member.maul_decal = actor.position - droit
+		if decal.is_zero_approx() and (member.maul_decal as Vector3).length() < 0.01:
+			member.erase("maul_decal")
+	else:
+		actor.position = droit
 	var travel: Vector3 = member.mark - member.from
 	var pas := actor.position - avant
 	if not actor.position.is_equal_approx(droit) and pas.length() > 1.2 * _dt:
