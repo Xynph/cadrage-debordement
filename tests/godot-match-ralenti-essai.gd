@@ -743,13 +743,12 @@ func ralenti_joueurs_serres(abrege: bool) -> void:
 	var view = prepare[0]
 	# Deux joueurs loin de l'essai, sortis de la scène de célébration pour rester là où le test les met.
 	var libres := ["0-13", "0-14"]
-	for id: String in libres:
-		view._gestes.cast.erase(id)
-	var a: Node3D = view._actors[libres[0]].node
-	var b: Node3D = view._actors[libres[1]].node
-	for k in 6:
-		b.position = a.position + Vector3(0.12, 0.0, 0.0)
-		image_de_jeu(view, prepare[1])
+	var ici: Vector3 = (view._actors[libres[0]].node as Node3D).position
+	for k in 2:
+		view._gestes.cast.erase(libres[k])
+		view._actors[libres[k]].from = ici + Vector3(0.12 * k, 0.0, 0.0)
+		view._actors[libres[k]].target = view._actors[libres[k]].from
+	for k in 6: image_de_jeu(view, prepare[1])
 	var avant: Dictionary = view._rejeu.capturer()
 	var ecarts: float = (view._plancher._separations.get(libres[0], Vector3.ZERO) as Vector3).length() + (view._plancher._separations.get(libres[1], Vector3.ZERO) as Vector3).length()
 	check(ecarts > 0.05, "Les deux joueurs serrés sont écartés avant le ralenti (%.3f m)" % ecarts)
