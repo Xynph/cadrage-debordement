@@ -92,8 +92,9 @@ const TOLERANCE_FINALE := 0.028
 ## seconde, et une correction ne tourne pas de plus de TOUR_BRAS rad/s (mêlée et ballon porté seulement).
 const OUBLI_BRAS := 5.0
 const TOUR_BRAS := 18.0
-## Borne de la seconde sortie, celle des bras freinés qui sont encore dans un autre.
+## Borne des REPRISES_BRAS sorties suivantes, quand un bras freiné est encore dans un autre.
 const TOUR_BRAS_COINCE := 26.0
+const REPRISES_BRAS := 3
 ## Part de la sortie faite à chaque passe : un bras pris entre deux corps se pose entre les deux au lieu d'osciller.
 const PAS_BRAS := 0.6
 ## Longueur du bras, rayons compris (m) : au-delà, un volume ne peut pas toucher ce bras.
@@ -471,16 +472,15 @@ func rentrer_bras(actors: Dictionary, garder: Dictionary = {}, lies: Dictionary 
 		if not bases.has(a):
 			_bras_corriges.erase(a)
 	var precedentes := _bras_corriges.duplicate()
-	var retenus := false
-	for a: String in bases:
-		retenus = _retenir_bras(a, actors[a].rig, bases[a], TOUR_BRAS * delta, precedentes) or retenus
-	if not retenus:
-		return
-	# Bras freiné en chemin (28/12/2026 : deux liés qui arrivent au contact, bras croisés jusqu'à 12 cm quelques
-	# images) : de là où il est, il sort encore de ce qu'il touche, au plus court.
-	_sortir_les_bras(actors, ids, corps, racines, voisins, garder, lies, tiennent)
-	for a: String in bases:
-		_retenir_bras(a, actors[a].rig, bases[a], TOUR_BRAS_COINCE * delta, precedentes)
+	# Bras freiné en chemin (28/12/2026 : deux joueurs serrés qui arrivent au contact ou se quittent) : de là où il est, il
+	# sort encore de ce qu'il touche, au plus court, et ses voisins s'écartent de lui.
+	for reprise in REPRISES_BRAS + 1:
+		var freines := false
+		for a: String in bases:
+			freines = _retenir_bras(a, actors[a].rig, bases[a], (TOUR_BRAS if reprise == 0 else TOUR_BRAS_COINCE) * delta, precedentes) or freines
+		if not freines or reprise == REPRISES_BRAS:
+			break
+		_sortir_les_bras(actors, ids, corps, racines, voisins, garder, lies, tiennent)
 
 
 ## Bras remis à la correction de l'image précédente (en partie effacée) ; rend leurs rotations d'avant.
