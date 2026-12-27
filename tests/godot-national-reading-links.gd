@@ -1,5 +1,6 @@
 extends SceneTree
 const International = preload("res://ui/international_view.gd")
+const Classement = preload("res://ui/selections_classement.gd")
 
 class Navigation extends Node:
 	var targets: Array = []
@@ -54,8 +55,12 @@ func run() -> void:
 	check(app.navigation_controller.targets.back() == {"kind":"player", "id":"known"}, "Joueur transmis par identifiant stable")
 	var standings := VBoxContainer.new()
 	app.add_child(standings)
-	International._edition_standings(app, standings, [{"rows":[{"teamId":"FRA", "rank":1,"played":3,"points":14},{"teamId":"UNKNOWN","rank":2,"played":3,"points":8}]}], names, {})
-	check(words(standings).contains("1. France · 3 J · 14 pts"), "Classement et points inchangés")
+	# Classement en tableau (27/12/2026) : mêmes données en colonnes ; un chiffre non publié reste « — ».
+	Classement.lignes(app, standings, [{"teamId":"FRA", "rank":1,"played":3,"won":3,"pointDifference":21,"points":14},{"teamId":"UNKNOWN","rank":2,"played":3,"points":8}], names)
+	var france: Control = standings.get_child(0)
+	check(words(france).begins_with("1\nFrance\n3\n3\n"), "Rang, nation, joués, victoires : " + words(france).c_escape())
+	check((france.find_child("Valeur_points", true, false) as Label).text == "14" and (france.find_child("Valeur_pointDifference", true, false) as Label).text == "+21", "Classement et points inchangés")
+	check((standings.get_child(1).find_child("Valeur_won", true, false) as Label).text == "—", "Chiffre non publié : jamais inventé")
 	var row := standings.find_child("InternationalStandingNation_FRA", true, false) as Button
 	check(row != null and row.focus_mode == Control.FOCUS_ALL, "Classement nation accessible au clavier")
 	check(standings.find_child("InternationalStandingNation_UNKNOWN", true, false) == null and words(standings).contains("Nation non publiée"), "Nation sans destination conserve son texte sans faux lien")

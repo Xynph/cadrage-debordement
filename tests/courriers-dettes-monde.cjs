@@ -16,6 +16,8 @@ test('Monde : la confirmation de vente pour le prêt annonce le solde réellemen
     creer(jeu, 19);
     const id = lire(jeu, `
       const c = club(), joueur = c.players[c.players.length - 1];
+      // Joueur encore sous contrat, dont l'indemnité peut atteindre 100 000 € (plafond : 4 000 € × 52).
+      joueur.salary = 4000; joueur.contractEnd = S.season + 1;
       pretsEtat()[c.id] = { restant: 300000, annuite: 100000, saison: S.season - 1, dernier: 300000,
         vente: { joueur: joueur.id, prix: 100000 } };
       worldClub(c.id).debt = 300000;

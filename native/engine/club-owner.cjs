@@ -134,10 +134,15 @@ function pretRestituer(id,montant,avant){
 function pretVenteProposee(restant){
  if(typeof transferValue!=='function')return null;
  const c=club(),cadres=new Set(c.players.slice().sort((a,b)=>(typeof niveauMatch==='function'?niveauMatch(b):b.rating)-(typeof niveauMatch==='function'?niveauMatch(a):a.rating)||String(a.id).localeCompare(String(b.id))).slice(0,10).map(p=>p.id));
- const libres=c.players.filter(p=>!cadres.has(p.id)&&p.age>=23&&!(typeof saleBlocked==='function'&&saleBlocked(p)));
- const p=libres.map(p=>({p,v:transferValue(p)})).sort((a,b)=>b.v-a.v||String(a.p.id).localeCompare(String(b.p.id)))[0];
+ const libres=c.players.filter(p=>!cadres.has(p.id)&&p.age>=23&&pretVendable(p)&&!(typeof saleBlocked==='function'&&saleBlocked(p)));
+ const p=libres.map(p=>({p,v:pretPrix(p,transferValue(p))})).sort((a,b)=>b.v-a.v||String(a.p.id).localeCompare(String(b.p.id)))[0];
  return p?{joueur:p.p.id,prix:p.v}:null;
 }
+// Prix de la vente proposée : jamais au-dessus du plafond de l'indemnité (calendrier-mutations.cjs, calIndemnite), comme toute vente.
+// Ligne de journal d'avant la marque « argentVrai » : prix d'avant, sans plafond.
+const pretPrix=(p,prix)=>globalThis.nativeAncienArgentVrai||typeof calIndemnite!=='function'?prix:Math.min(prix,calIndemnite(p,prix));
+// Joueur encore vendable : en fin de contrat, aucun club ne l'achète (même règle que la mise en vente).
+const pretVendable=p=>!!globalThis.nativeAncienArgentVrai||typeof calRaisonVenteFin!=='function'||!calRaisonVenteFin(p);
 function pretAcheteur(p,prix){
  const lg=typeof budgetLigue==='function'?budgetLigue(S.club):null;
  return S.clubs.filter(c=>c.id!==S.club&&(typeof professionalPlaces!=='function'||professionalPlaces(c)>0)&&c.cash-350000>=prix&&((worldClub(c.id)?.debt)||0)<2000000)
@@ -146,11 +151,11 @@ function pretAcheteur(p,prix){
 // Courrier du président (club-mail.cjs, déclencheur « pret_actionnaire ») : la saison qui suit le prêt.
 function pretCourrier(){
  const p=S.pretsActionnaires?.[S.club];if(!p||p.saison!==S.season-1||p.repondu)return null;
- const j=p.vente?club().players.find(x=>x.id===p.vente.joueur):null;
+ const j=p.vente?club().players.find(x=>x.id===p.vente.joueur&&pretVendable(x)):null,prix=j?pretPrix(j,p.vente.prix):0;
  const f=pretFenetre();
- const solde=j&&(!budgetDettesCourantes()||p.vente.prix>=p.restant);
- const proposition=j?(solde?'Si tu préfères solder tout de suite, j’ai un acheteur pour ':'J’ai un acheteur pour ')+j.name+' ('+j.pos+') : '+nativeClubBudget.euros(p.vente.prix)+'. Le prix de la vente irait directement au remboursement'+(solde?', et tu repartirais avec toute ta marge salariale.':'.')
-  +(f?(f.bascule?' Les transferts prennent effet au changement de saison : la vente serait conclue et le prêt remboursé tout de suite, mais il ne partirait que le ':' Nous sommes hors période des mutations : la vente serait conclue tout de suite, mais il ne partirait et le prêt ne serait remboursé que le ')+nativeVenteJoueurs.dateFr(f.reouverture)+'.':'')
+ const solde=j&&(!budgetDettesCourantes()||prix>=p.restant),partiel=!solde&&!globalThis.nativeAncienArgentVrai;
+ const proposition=j?(solde?'Si tu préfères solder tout de suite, j’ai un acheteur pour ':'J’ai un acheteur pour ')+j.name+' ('+j.pos+') : '+nativeClubBudget.euros(prix)+'. Le prix de la vente irait directement au remboursement'+(solde?', et tu repartirais avec toute ta marge salariale.':'.')
+  +(f?(f.bascule?' Les transferts prennent effet au changement de saison : la vente serait conclue et '+(partiel?'l’argent versé':'le prêt remboursé')+' tout de suite, mais il ne partirait que le ':' Nous sommes hors période des mutations : la vente serait conclue tout de suite, mais il ne partirait et '+(partiel?'l’argent ne serait versé':'le prêt ne serait remboursé')+' que le ')+nativeVenteJoueurs.dateFr(f.reouverture)+'.':'')
   :'Je ne vois personne à vendre sans affaiblir le groupe : il faudra rembourser sur la durée.';
  return {montant:nativeClubBudget.euros(p.dernier),encours:nativeClubBudget.euros(p.restant),annuite:nativeClubBudget.euros(p.annuite),saisons:Math.max(1,Math.ceil(p.restant/p.annuite)),proposition,joueur:j?j.name:''};
 }
@@ -163,11 +168,12 @@ function pretFenetre(){
 function pretVenteRefus(){
  const p=S.pretsActionnaires?.[S.club];if(!p||p.repondu)return 'Le président a déjà tranché.';
  const j=p.vente?club().players.find(x=>x.id===p.vente.joueur):null;if(!j)return 'Le joueur proposé ne fait plus partie de l’effectif.';
+ if(!pretVendable(j))return calRaisonVenteFin(j);
  if(typeof venteAccord==='function'&&venteAccord(j.id))return 'Une vente est déjà conclue pour ce joueur.';
  if(typeof calRaisonRetraite==='function'&&calRaisonRetraite(j))return calRaisonRetraite(j);
  if(typeof saleBlocked==='function'&&saleBlocked(j))return saleBlocked(j);
  if(S.live)return 'La vente se fera une fois la journée de championnat close.';
- if(!pretAcheteur(j,p.vente.prix))return 'Aucun club n’a les moyens de l’acheter aujourd’hui.';
+ if(!pretAcheteur(j,pretPrix(j,p.vente.prix)))return 'Aucun club n’a les moyens de l’acheter aujourd’hui.';
  return '';
 }
 // Solde du prêt une fois le prix de la vente affecté au remboursement (courrier de confirmation).
@@ -185,19 +191,19 @@ function pretRepondre(choix){
  pretSoldeVente=null;
  if(choix==='vendre'){
   if(pretVenteRefus())return false;
-  pretSoldeVente=Math.max(0,p.restant-p.vente.prix);
-  const j=club().players.find(x=>x.id===p.vente.joueur),acheteur=pretAcheteur(j,p.vente.prix),id='pret-'+S.season+'-'+j.id,f=pretFenetre();
+  const j=club().players.find(x=>x.id===p.vente.joueur),prix=pretPrix(j,p.vente.prix),acheteur=pretAcheteur(j,prix),id='pret-'+S.season+'-'+j.id,f=pretFenetre();
+  pretSoldeVente=Math.max(0,p.restant-prix);
   if(f){
-   venteNouvelAccord({playerId:j.id,joueur:j.name,buyer:acheteur.id,acheteur:acheteur.name,fee:p.vente.prix,date:f.reouverture,imposee:true,pret:true});
+   venteNouvelAccord({playerId:j.id,joueur:j.name,buyer:acheteur.id,acheteur:acheteur.name,fee:prix,date:f.reouverture,imposee:true,pret:true});
    delete S.economy.listings[j.id];S.economy.offers=S.economy.offers.filter(o=>o.playerId!==j.id);
-   transferEvent('Vente conclue pour rembourser le prêt de l’actionnaire : '+j.name+' rejoindra '+acheteur.name+' le '+nativeVenteJoueurs.dateFr(f.reouverture)+' pour '+money(p.vente.prix)+'.');
+   transferEvent('Vente conclue pour rembourser le prêt de l’actionnaire : '+j.name+' rejoindra '+acheteur.name+' le '+nativeVenteJoueurs.dateFr(f.reouverture)+' pour '+money(prix)+'.');
    const reste=S.pretsActionnaires?.[S.club];if(reste)reste.repondu=true;
    return true;
   }
-  S.economy.offers.push({id,playerId:j.id,buyer:acheteur.id,fee:p.vente.prix,expires:S.economy.week});
+  S.economy.offers.push({id,playerId:j.id,buyer:acheteur.id,fee:prix,expires:S.economy.week});
   // Vente imposée pour rembourser le prêt : rien ne revient au budget de transferts (budget-transferts.cjs).
   if((typeof budgetTransfertsImposee==='function'?budgetTransfertsImposee(()=>acceptSale(id)):acceptSale(id))!==true)return false;
-  const rembourse=Math.min(p.restant,p.vente.prix);
+  const rembourse=Math.min(p.restant,prix);
   ledgerEntryV1('Remboursement anticipé du prêt de l’actionnaire',-rembourse);pretRembourser(S.club,rembourse,true);
  }
  const reste=S.pretsActionnaires?.[S.club];if(reste)reste.repondu=true;

@@ -12,6 +12,7 @@ const path = require('node:path');
 const { createBridge } = require('../../native/engine/worker.cjs');
 const { settleClubMeetings } = require('./club-meetings.cjs');
 const { skipMatchTalk } = require('./scene-match-talks.cjs');
+const { graine } = require('./graines.cjs');
 
 // `hebdomadaire: true` : cadence de la semaine (sans `dailyCalendar`, comme les autres tests Monde de main) :
 // un match = `begin_match`, `delegate`, `finish_round`, la semaine suivante s'ouvre d'elle-même. Plus rapide ;
@@ -32,7 +33,7 @@ function ouvrir(options = {}) {
   if (simulation) options = { deferredCommits: true, journal: true, savePolicy: 'mois', ...options };
   const dataDir = options.dataDir || fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-notes-monde-'));
   const { dataDir: ignore, ...reste } = options;
-  const bridge = createBridge({ dataDir, seed: 4242, now: 1794315600000, dailyCalendar: true, mandatoryPress: true, internationalCareer: true, matchHighlights: 'dynamique', ...reste });
+  const bridge = createBridge({ dataDir, seed: 4242, now: 1794315600000, dailyCalendar: true, mandatoryPress: true, internationalCareer: true, matchHighlights: 'dynamique', ...reste, ...(process.env.CD_GRAINE_ESSAI ? { seed: graine(4242) } : {}) });
   let id = 0;
   if (simulation) bridge.vm.run('save=()=>{}');
   const brut = (command, payload = {}) => bridge.handle({ id: ++id, command, payload });

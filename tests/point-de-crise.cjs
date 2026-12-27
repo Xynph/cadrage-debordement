@@ -7,6 +7,7 @@ const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const DATA = require('../native/engine/club-mail.json');
 const M = require('./helpers/carriere-monde.cjs');
+const { decalerNiveau } = require('./helpers/situation.cjs');
 
 const JOUR = 86400000;
 const plus = (iso, n) => new Date(Date.parse(iso + 'T00:00:00Z') + n * JOUR).toISOString().slice(0, 10);
@@ -180,10 +181,10 @@ test('Le XV : aucun remplaçant de niveau (tous indisponibles) : pas d’échang
 test('Vraie carrière : point de crise après la 3e défaite jouée, chiffres de l’historique, leviers libres puis faits par les vraies commandes, sauvegarde valide', { timeout: 1500000 }, () => {
   const jeu = M.ouvrir({ testVm: true, mandatoryPress: false, internationalCareer: false });
   try {
-    // Club faible (Vannes) : la série de défaites arrive dès le début de saison. Renvois et cartons d'avant realismeMatchs
-    // (25/12/2026) : ce test porte sur le courrier, et avec les nouveaux matchs la série n'arrive qu'en novembre.
-    vm(jeu, 'globalThis.nativeAncienRealisme=true');
-    let model = jeu.regler(jeu.call('new_career', { mode: 'world-champ', club: 13 }));
+    let model = jeu.regler(jeu.call('new_career', { mode: 'world-champ', club: 13, start: 'veille' }));
+    // Équipe nettement plus faible que toutes les autres : la série de défaites vient de vrais matchs, dès le début de saison,
+    // quels que soient la graine et les réglages du match.
+    decalerNiveau(jeu, -25);
     jeu.brut('set_delegation', { key: 'feuille', mode: 'manuel' });
     jeu.brut('set_delegation', { key: 'lineup', enabled: false });
     jeu.brut('set_delegation', { key: 'training', enabled: false });

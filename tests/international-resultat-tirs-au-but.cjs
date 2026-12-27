@@ -69,6 +69,6 @@ test('Agenda, bilan et ligne de la fiche appliquent le même verdict', () => {
     'L’agenda transmet la nation au calcul du verdict');
   assert.ok(/static func lire\([\s\S]*?var lettre := Agenda\._code_nation\(res, domicile, id\)\s+if lettre == "V": bilan\.v \+= 1\s+elif lettre == "D": bilan\.d \+= 1\s+else: bilan\.n \+= 1/.test(fiche),
     'Le bilan compte le verdict');
-  assert.ok(/static func _resultat\([\s\S]*?var lettre := Agenda\._code_nation\(res, domicile, str\(d\.id\)\)[\s\S]*?\[lettre, int\(res\.get\("home", 0\)\), int\(res\.get\("away", 0\)\)\]/.test(fiche),
-    'La fiche affiche le verdict avec le score d’origine');
+  assert.ok(/static func _resultat\([\s\S]*?var lettre := Agenda\._code_nation\(res, domicile, str\(d\.id\)\)[\s\S]*?var pour := int\(res\.get\("home" if domicile else "away", 0\)\)\s+var contre := int\(res\.get\("away" if domicile else "home", 0\)\)\s+return _pastille\("%s %d – %d" % \[lettre, pour, contre\]/.test(fiche),
+    'La fiche affiche le verdict avec le score du moteur, celui de la sélection d’abord (27/12/2026, comme l’agenda)');
 });

@@ -261,6 +261,11 @@ func verifier_bilan(id: String) -> void:
 	var f: Dictionary = cible.rencontres[0]
 	f.result = {"home": 24, "away": 17}
 	await aller_fiche(id)
+	# Score de la fiche : le sien d'abord, comme la lettre qui le précède (27/12/2026).
+	var chez_soi := str(f.get("homeId", "")) == id
+	var rencontre := nomme("NationRencontre_" + str(f.get("id", "")).validate_node_name())
+	var attendu := "V 24 – 17" if chez_soi else "D 17 – 24"
+	check(rencontre != null and rencontre.find_children("*", "Label", true, false).any(func(l: Label): return l.text == attendu), "Derniers résultats : « %s »" % attendu)
 	await clic(nomme("NationChiffreBilanLien"), "Tuile Bilan")
 	verifier_competition(str(cible.titre), str(cible.edition.get("id", "")), "Tuile Bilan")
 	await retour_fiche(id, "Tuile Bilan")

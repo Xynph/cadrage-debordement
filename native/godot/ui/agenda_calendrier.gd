@@ -285,7 +285,7 @@ static func ligne_rencontre(app: Control, edition: Dictionary, f: Dictionary, no
 		score = "%s – %s" % [GameSkin.n(nous), GameSkin.n(eux)]
 	var phase := str(f.get("phase", ""))
 	var etiquette := "J%d" % int(f.get("round", 0)) if phase == "league" and f.get("round") != null else "Test" if phase == "test" else ClubViews.phase_name(phase)
-	if f.get("pool") is String and not str(f.get("pool")).is_empty(): etiquette += " · Poule " + str(f.get("pool"))
+	if f.get("pool") is String and not str(f.get("pool")).is_empty(): etiquette += " · " + load("res://ui/selections_classement.gd").nom_poule(str(f.get("pool")))
 	var genre := "neutral" if bool(f.get("neutralVenue", false)) else "home" if domicile else "away"
 	var h: Dictionary = {"id": hid, "nom": str(noms.get(hid, hid)) if not hid.is_empty() else "À déterminer", "brut": iv.team_by_id(app.model, hid)}
 	var a: Dictionary = {"id": aid, "nom": str(noms.get(aid, aid)) if not aid.is_empty() else "À déterminer", "brut": iv.team_by_id(app.model, aid)}
