@@ -13,6 +13,7 @@ extends Node
 
 const FRANC := 0.08
 const LEGER := 0.03
+const FIN := 0.04
 const PORTEE := 2.6
 const COUCHE := 0.45
 const CORPS := [["Hips", "Abdomen", 0.13], ["Abdomen", "Torso", 0.14], ["Torso", "Neck", 0.14], ["Head", 0.22, 0.1],
@@ -53,6 +54,8 @@ var _capture_info: Dictionary = {}
 var melee_tt: Array = []
 ## Ballon porté : mêmes épisodes (26/11/2026 : têtes l'une dans l'autre en arrivant au ballon porté).
 var maul_tt: Array = []
+## Bras contre bras au-delà de FIN en mêlée et au ballon porté : les pires, avec le rôle de chacun.
+var bras_pires: Array = []
 var _vitrine_debut: Dictionary = {}
 var _vitrines: Dictionary = {}
 var _precedents_tt: Dictionary = {}
@@ -80,7 +83,7 @@ func _init() -> void:
 	for p: String in PHASES:
 		var membres := {}
 		for c: String in CATEGORIES:
-			membres[c] = {"couples": 0, "episodes": 0, "images": 0, "max_m": 0.0, "somme_m": 0.0}
+			membres[c] = {"couples": 0, "episodes": 0, "images": 0, "max_m": 0.0, "somme_m": 0.0, "fins": 0}
 		par_phase[p] = {"images_couples": 0, "images_franc": 0, "couples_franc": 0, "episodes_franc": 0, "couples_leger": 0,
 			"episodes_leger": 0, "penetration_max_m": 0.0, "somme_franc_m": 0.0, "os": {}, "couples_franc_tronc_tete": 0,
 			"tronc_tete_max_m": 0.0, "os_tronc_tete": {}, "membres": membres}
@@ -224,6 +227,17 @@ func _etat_maul(id: String) -> Dictionary:
 	return e
 
 
+func _qui(id: String) -> String:
+	var g = vue.mise_en_scene()
+	if g != null and (g.cast as Dictionary).has(id):
+		return "%s %s%s %s" % [id.right(5), g.cast[id].get("role", ""), g.cast[id].get("team", ""), g.cast[id].get("slot", "")]
+	var f = vue.get("_formations")
+	if f != null and (f.formation.get("places", {}) as Dictionary).has(id):
+		var p: Vector2 = f.formation.places[id]
+		return "%s %s (%.2f, %.2f)" % [id.right(5), f.formation.roles.get(id, ""), p.x - float(f.formation.centre.x), p.y - float(f.formation.centre.y)]
+	return id.right(5)
+
+
 func _photographier(info: Dictionary) -> void:
 	var p: Vector3 = info.point
 	var a: Node3D = vue._actors[info.a].node
@@ -310,6 +324,7 @@ func _process(delta: float) -> void:
 			var max_t := -INF
 			var detail_t := ""
 			var max_m := {}
+			var max_os := {}
 			for s1: Array in corps[a]:
 				var ligne: Dictionary = _categories[s1[3]]
 				for s2: Array in corps[b]:
@@ -321,6 +336,7 @@ func _process(delta: float) -> void:
 						cat = "epaule"
 					if p > float(max_m.get(cat, -INF)):
 						max_m[cat] = p
+						max_os[cat] = "%s/%s" % [s1[3], s2[3]]
 					if p > max_p:
 						max_p = p
 						detail = "%s/%s" % [s1[3], s2[3]]
@@ -336,12 +352,21 @@ func _process(delta: float) -> void:
 					"a": _etat_maul(a), "b": _etat_maul(b)})
 			vus_tt[a + ">" + b] = max_t > FRANC
 			for cat: String in max_m:
+				var m: Dictionary = par_phase[phase].membres[cat]
+				# Maximum relevé même sous FRANC, et couples-images au-delà de FIN (bras croisés des liaisons).
+				m.max_m = maxf(float(m.max_m), snappedf(float(max_m[cat]), 0.001))
+				if float(max_m[cat]) > FIN:
+					m.fins += 1
+					if cat == "bras_bras" and phase in ["melee", "maul"]:
+						bras_pires.append({"t": snappedf(temps, 0.01), "phase": phase, "p": snappedf(float(max_m[cat]), 0.001), "os": max_os[cat],
+							"a": _qui(a), "b": _qui(b)})
+						if bras_pires.size() > 400:
+							bras_pires.sort_custom(func(x, y): return x.p > y.p)
+							bras_pires.resize(60)
 				if float(max_m[cat]) <= FRANC:
 					continue
-				var m: Dictionary = par_phase[phase].membres[cat]
 				var cle_m := a + ">" + b + ":" + cat
 				m.couples += 1
-				m.max_m = maxf(float(m.max_m), snappedf(float(max_m[cat]), 0.001))
 				m.somme_m = float(m.somme_m) + float(max_m[cat])
 				touchees_m[phase + ":" + cat] = true
 				vus_m[cle_m] = true
@@ -477,7 +502,7 @@ func bilan() -> Dictionary:
 		var membres := {}
 		for c: String in CATEGORIES:
 			var m: Dictionary = s.membres[c]
-			membres[c] = {"couples": m.couples, "episodes": m.episodes, "images": m.images, "max_m": m.max_m,
+			membres[c] = {"couples": m.couples, "episodes": m.episodes, "images": m.images, "max_m": m.max_m, "au_dela_4_cm": m.fins,
 				"moyenne_m": snappedf(float(m.somme_m) / float(m.couples), 0.001) if int(m.couples) > 0 else 0.0}
 		resume[p] = {"images_franc": s.images_franc, "couples_franc": s.couples_franc, "episodes_franc": s.episodes_franc,
 			"couples_leger": s.couples_leger, "episodes_leger": s.episodes_leger, "penetration_max_m": s.penetration_max_m,
@@ -485,6 +510,7 @@ func bilan() -> Dictionary:
 			"membres": membres,
 			"couples_images_proches": s.images_couples, "os": os_tries.slice(0, 6),
 			"couples_franc_tronc_tete": s.couples_franc_tronc_tete, "tronc_tete_max_m": s.tronc_tete_max_m, "os_tronc_tete": os_tt.slice(0, 6)}
-	return {"images": images, "images_rejeu_ignorees": images_rejeu, "seuil_franc_m": FRANC, "seuil_leger_m": LEGER,
+	bras_pires.sort_custom(func(x, y): return x.p > y.p)
+	return {"bras_croises": bras_pires.slice(0, 40), "images": images, "images_rejeu_ignorees": images_rejeu, "seuil_franc_m": FRANC, "seuil_leger_m": LEGER,
 		"resume": resume, "pires": pires, "captures": captures, "melee_bustes_tetes": melee_tt, "maul_bustes_tetes": maul_tt,
 		"sortie_n8": sortie_n8}

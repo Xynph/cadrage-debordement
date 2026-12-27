@@ -12,6 +12,7 @@ extends SceneTree
 ##     --match-filme --sortie <dossier> --export <carriere.json> [--camera tv|tactical|action] \
 ##     [--cadence 2] [--cadence-moments 0.5] [--duree-max 600] [--minutes 0] [--niveau dynamique] [--taille 1280x720] \
 ##     [--attente libre|figee] [--sans-planche]
+##     --rendu-rare : ne dessine que les images gardées (mesures sur machine sans carte graphique ; mêmes poses)
 ##   (ajouter --fixed-fps 30 --disable-vsync avant --script pour calculer le film au plus vite)
 ##
 ## Film calculé au plus vite (19/11/2026) : l'horloge du film est le temps de jeu simulé (somme des
@@ -50,7 +51,7 @@ func _initialize() -> void:
 
 static func defauts() -> Dictionary:
 	return {"sortie": "", "export": "", "camera": "tv", "cadence": 2.0, "cadence_moments": 0.5, "duree_max": 600.0, "minutes": 0,
-		"niveau": "dynamique", "taille": Vector2i(1280, 720), "planche": true, "attente": "reelle"}
+		"niveau": "dynamique", "taille": Vector2i(1280, 720), "planche": true, "attente": "reelle", "rendu_rare": false}
 
 ## Vitesse du temps de jeu (Engine.time_scale) pour l'image suivante. Hors attente du moteur : 1.
 ## Pendant l'attente : « figee » 0 ; « reelle » la durée murale de la dernière image rapportée au pas
@@ -189,6 +190,9 @@ static func lire_options(args: PackedStringArray) -> Dictionary:
 			continue
 		if arg == "--sans-planche":
 			o.planche = false
+			continue
+		if arg == "--rendu-rare":
+			o.rendu_rare = true
 			continue
 		if not arg in ["--sortie", "--export", "--camera", "--cadence", "--cadence-moments", "--duree-max", "--minutes", "--niveau", "--taille", "--attente"]:
 			erreurs.append("Argument inconnu : " + arg)
@@ -339,6 +343,11 @@ func run() -> void:
 	if OS.get_environment("CD_MESURE_CONTACTS") == "1":
 		sonde_contacts = (load((get_script() as Script).resource_path.get_base_dir().path_join("sonde_contacts.gd")) as GDScript).new()
 		root.add_child(sonde_contacts)
+	# Planches de gestes (CD_FILM_PLANCHES=<dossier>) : ballon porté, plaquage, mêlée, porteur, image par image.
+	var planches_gestes: Node = null
+	if not OS.get_environment("CD_FILM_PLANCHES").is_empty():
+		planches_gestes = (load((get_script() as Script).resource_path.get_base_dir().path_join("planches_gestes.gd")) as GDScript).new()
+		root.add_child(planches_gestes)
 	for signal_fenetre: Signal in [root.size_changed, root.focus_entered]:
 		if signal_fenetre.is_connected(app._keep_filled_display): signal_fenetre.disconnect(app._keep_filled_display)
 	await process_frame
@@ -379,6 +388,7 @@ func run() -> void:
 		return
 	couper_le_son()
 	print("MATCH_FILME direct ouvert")
+	if o.rendu_rare: RenderingServer.render_loop_enabled = false
 	var report := {"options": {"camera": o.camera, "cadence": o.cadence, "cadence_moments": o.cadence_moments, "duree_max": o.duree_max, "minutes": o.minutes, "niveau": o.niveau, "taille": [o.taille.x, o.taille.y], "attente": o.attente},
 		"pilote": RenderingServer.get_current_rendering_driver_name(), "carte": RenderingServer.get_video_adapter_name(), "audio": AudioServer.get_driver_name(),
 		"fenetre": {"taille": [DisplayServer.window_get_size().x, DisplayServer.window_get_size().y], "mode": DisplayServer.window_get_mode()},
@@ -427,6 +437,7 @@ func run() -> void:
 		var delta: float = root.get_process_delta_time()
 		temps += delta
 		images_rendues += 1
+		if planches_gestes != null: planches_gestes.observer(temps)
 		murs.append(maintenant)
 		simules.append(temps)
 		# Attente du moteur Node : en temps de jeu, sa durée réelle (reelle), rien (figee) ou un pas entier par image (libre).
@@ -451,6 +462,7 @@ func run() -> void:
 				legendes.append(e)
 		# Pelouse vide : l'image rendue de la précédente détection est gardée (les 12 premières).
 		if vide_a_garder != "":
+			if o.rendu_rare: RenderingServer.force_draw(false)
 			var vide_image := root.get_texture().get_image()
 			if vide_image != null: vide_image.save_png(str(o.sortie).path_join(vide_a_garder))
 			vide_a_garder = ""
@@ -550,6 +562,7 @@ func run() -> void:
 		depuis_capture += delta
 		if depuis_capture < (cadence_moments if not moment.is_empty() else cadence): continue
 		depuis_capture = 0.0
+		if o.rendu_rare: RenderingServer.force_draw(false)
 		var image := root.get_texture().get_image()
 		if image == null: continue
 		var nom := "image-%04d.png" % (report.images.size() + 1)
@@ -569,6 +582,8 @@ func run() -> void:
 			"score": live.get("score", dernier.get("score", [0, 0])), "etat": etat, "moment": moment, "ralenti": ralenti_vu.ralenti, "mention_ralenti": ralenti_vu.mention,
 			"luminance": lum, "foule": foule_de(app), "affichage": affichage_de(vue, regie, live)})
 	Engine.time_scale = 1.0
+	RenderingServer.render_loop_enabled = true
+	if planches_gestes != null: report["planches_gestes"] = planches_gestes.liste
 	var duree_murale := (Time.get_ticks_msec() - debut) / 1000.0
 	# duree_s : temps de jeu simulé ; duree_reelle_s : horloge murale du direct.
 	report["duree_s"] = snappedf(temps, 0.1)
@@ -582,6 +597,10 @@ func run() -> void:
 	if sonde_contacts != null:
 		report["contacts"] = sonde_contacts.bilan()
 		print("MATCH_FILME_CONTACTS ", JSON.stringify(report.contacts.resume))
+		# Bilan de la sonde à part (le rapport entier pèse plusieurs Mo).
+		var bilan_contacts := FileAccess.open(str(o.sortie).path_join("contacts.json"), FileAccess.WRITE)
+		bilan_contacts.store_string(JSON.stringify(report.contacts, " "))
+		bilan_contacts.close()
 	report["pelouse"] = sonde_pelouse.bilan()
 	print("MATCH_FILME_PELOUSE ", JSON.stringify({"images_3d": report.pelouse.images_3d, "pelouse_vide": report.pelouse.pelouse_vide}))
 	report["pas_fixe"] = pas
