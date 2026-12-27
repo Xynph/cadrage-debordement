@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Banc des contacts du match 3D (tools/match-filme/banc_contacts.gd), sans affichage : quatre lots en parallèle.
+# Banc des contacts du match 3D (tools/match-filme/banc_contacts.gd), sans affichage : six lots en parallèle.
 # Usage : CD_GODOT_EXECUTABLE=<godot> bash scripts/banc-contacts.sh <sortie>      (en ligne : --captures banc-contacts)
 # Rend <lot>.json (bilan de la sonde) et <lot>.log par lot.
 set -uo pipefail
@@ -15,6 +15,8 @@ lot melee 1,2,3 melee-a & pids+=($!)
 lot melee 4,5,6 melee-b & pids+=($!)
 lot maul 0,1,2 maul-a & pids+=($!)
 lot maul 3,4,5 maul-b & pids+=($!)
+lot maul 6,7,8 maul-c & pids+=($!)
+lot maul 9,10,11 maul-d & pids+=($!)
 code=0; for p in "${pids[@]}"; do wait "$p" || code=1; done
 for f in "$sortie"/*.log; do echo "== $(basename "$f")"; grep -E '^BANC_CONTACTS|ERROR' "$f" | head -20; grep -q BANC_CONTACTS_FIN "$f" || code=1; done
 exit $code
