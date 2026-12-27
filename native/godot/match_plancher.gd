@@ -94,6 +94,8 @@ const OUBLI_BRAS := 5.0
 const TOUR_BRAS := 18.0
 ## Part de la sortie faite à chaque passe : un bras pris entre deux corps se pose entre les deux au lieu d'osciller.
 const PAS_BRAS := 0.6
+## Longueur du bras, rayons compris (m) : au-delà, un volume ne peut pas toucher ce bras.
+const PORTEE_BRAS := 0.9
 const OS_BRAS := ["UpperArm.L", "LowerArm.L", "UpperArm.R", "LowerArm.R"]
 ## Haut du bras touché à moins de EPAULE_BRAS (m) de l'épaule : contact du tronc, laissé (sonde : « epaule »).
 const EPAULE_BRAS := 0.06
@@ -532,8 +534,17 @@ func _rentrer(a: String, rig: Skeleton3D, autres: Array, racine: Vector3, tolera
 	var o: Dictionary = _origines.get(a, {"rotations": {}, "positions": {}})
 	var tourne := false
 	for cote: String in BRAS:
+		# Seuls les volumes à portée de ce bras (calcul divisé d'autant dans un paquet de seize joueurs).
+		var epaule := _monde(rig, rig.find_bone(BRAS[cote][0][0])).origin
+		var proches: Array = []
+		for v: Array in autres:
+			var portee := PORTEE_BRAS + (v[0] as Vector3).distance_to(v[1]) * 0.5
+			if (((v[0] as Vector3) + (v[1] as Vector3)) * 0.5).distance_squared_to(epaule) < portee * portee:
+				proches.append(v)
+		if proches.is_empty():
+			continue
 		for passe in PASSES_BRAS:
-			if not _sortir_bras(rig, BRAS[cote], autres, racine, o, tolerance):
+			if not _sortir_bras(rig, BRAS[cote], proches, racine, o, tolerance):
 				break
 			tourne = true
 	if tourne:
