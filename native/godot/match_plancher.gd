@@ -85,7 +85,7 @@ const ROTATION_BRAS_MAX := 0.6
 ## Bras croisés des liaisons (27/12/2026, sonde des contacts : bras l'un dans l'autre jusqu'à 12 cm en mêlée et au
 ## ballon porté) : après le corps, les bras des joueurs liés sortent aussi des bras de leurs voisins liés, en
 ## BALAYAGES tours (chacun son tour, sur les bras déjà déplacés).
-const BALAYAGES := 5
+const BALAYAGES := 4
 const TOLERANCE_FINALE := 0.028
 ## Continuité (27/12/2026 : résolue de zéro à chaque image, la sortie changeait de côté et la main sautait de
 ## plusieurs dizaines de cm) : chaque image repart de la correction de la précédente, qui s'efface à OUBLI_BRAS par
@@ -484,47 +484,58 @@ func _tourner(a: String, rig: Skeleton3D, i: int, rotation_: Quaternion) -> void
 
 func _sortir_les_bras(actors: Dictionary, ids: Array, corps: Dictionary, racines: Dictionary, voisins: Dictionary, garder: Dictionary,
 		lies: Dictionary, tiennent: Dictionary) -> void:
+	var proches: Dictionary = {}
 	for a: String in ids:
 		if garder.has(a):
 			continue
 		var autres: Array = []
+		var pres: Array = []
 		for b: String in ids:
 			if b != a and (racines[a] as Vector3).distance_to(racines[b]) <= PORTEE_DEBOUT:
 				autres.append_array(corps[b])
+				if lies.has(b):
+					pres.append(b)
 		voisins[a] = autres
-		if not autres.is_empty():
+		proches[a] = pres
+		# Un lié est sorti des corps et des bras à la fois, plus bas.
+		if not autres.is_empty() and (not lies.has(a) or tiennent.has(a) or pres.is_empty()):
 			_rentrer(a, actors[a].rig, autres, racines[a])
-	var liaisons: Array = ids.filter(func(id: String) -> bool: return lies.has(id))
+	var liaisons: Array = ids.filter(func(id: String) -> bool: return lies.has(id) and voisins.has(id) and not (proches[id] as Array).is_empty())
 	if liaisons.size() < 2:
 		return
 	var bras: Dictionary = {}
-	for id: String in liaisons:
-		bras[id] = _volumes(actors[id].rig, VOLUMES_BRAS)
+	for id: String in ids:
+		if lies.has(id):
+			bras[id] = _volumes(actors[id].rig, VOLUMES_BRAS)
+	# Au tour suivant, seulement ceux dont un voisin vient de bouger les bras.
+	var a_revoir: Dictionary = {}
+	for a: String in liaisons:
+		a_revoir[a] = true
+	var tournes: Dictionary = {}
 	for balayage in BALAYAGES:
-		var bouge := false
+		var suivants: Dictionary = {}
 		for a: String in liaisons:
-			if garder.has(a) or tiennent.has(a):
+			if tiennent.has(a) or not a_revoir.has(a):
 				continue
 			var autres: Array = (voisins[a] as Array).duplicate()
-			for b: String in liaisons:
-				if b != a and (racines[a] as Vector3).distance_to(racines[b]) <= PORTEE_DEBOUT:
-					autres.append_array(bras[b])
+			for b: String in proches[a]:
+				autres.append_array(bras[b])
 			if _rentrer(a, actors[a].rig, autres, racines[a]):
 				bras[a] = _volumes(actors[a].rig, VOLUMES_BRAS)
-				bouge = true
-		if not bouge:
+				tournes[a] = true
+				for b: String in proches[a]:
+					suivants[b] = true
+		if suivants.is_empty():
 			break
+		a_revoir = suivants
 	for a: String in liaisons:
-		if garder.has(a):
-			continue
 		if tiennent.has(a):
 			# Porteur du ballon : ses bras ne bougent que si un voisin n'a pas pu s'en écarter.
 			var autres: Array = []
-			for b: String in liaisons:
-				if b != a and (racines[a] as Vector3).distance_to(racines[b]) <= PORTEE_DEBOUT:
-					autres.append_array(bras[b])
+			for b: String in proches[a]:
+				autres.append_array(bras[b])
 			_rentrer(a, actors[a].rig, autres, racines[a], TOLERANCE_FINALE)
-		else:
+		elif tournes.has(a):
 			# Le corps d'abord : un bras écarté d'un autre ne reste pas dans un buste.
 			_rentrer(a, actors[a].rig, voisins[a], racines[a], TOLERANCE_FINALE)
 
@@ -536,15 +547,15 @@ func _rentrer(a: String, rig: Skeleton3D, autres: Array, racine: Vector3, tolera
 	for cote: String in BRAS:
 		# Seuls les volumes à portée de ce bras (calcul divisé d'autant dans un paquet de seize joueurs).
 		var epaule := _monde(rig, rig.find_bone(BRAS[cote][0][0])).origin
-		var proches: Array = []
+		var a_portee: Array = []
 		for v: Array in autres:
 			var portee := PORTEE_BRAS + (v[0] as Vector3).distance_to(v[1]) * 0.5
 			if (((v[0] as Vector3) + (v[1] as Vector3)) * 0.5).distance_squared_to(epaule) < portee * portee:
-				proches.append(v)
-		if proches.is_empty():
+				a_portee.append(v)
+		if a_portee.is_empty():
 			continue
 		for passe in PASSES_BRAS:
-			if not _sortir_bras(rig, BRAS[cote], proches, racine, o, tolerance):
+			if not _sortir_bras(rig, BRAS[cote], a_portee, racine, o, tolerance):
 				break
 			tourne = true
 	if tourne:

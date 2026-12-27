@@ -104,8 +104,8 @@ func arm_in_body(view, a: String, b: String) -> float:
 var mains_liees := {}
 var mains_bilan := [0.0, 0, 0]
 var mains_detail := {}
-## Calcul d'une image de ballon porté : [microsecondes, images] (relevé, non contrôlé : dépend de la machine).
-var cout_maul := [0, 0]
+## Calcul d'une image de ballon porté, puis de touche (repère de la machine) : [microsecondes, images] (relevé, non contrôlé : dépend de la machine).
+var cout_maul := [0, 0, 0, 0]
 func mesurer_mains(view, gestes) -> void:
 	var vues := {}
 	for id: String in gestes.cast:
@@ -398,6 +398,9 @@ func run() -> void:
 		if gestes.phase in ["maul", "essai_maul"]:
 			cout_maul[0] += Time.get_ticks_usec() - chrono
 			cout_maul[1] += 1
+		elif gestes.phase == "touche":
+			cout_maul[2] += Time.get_ticks_usec() - chrono
+			cout_maul[3] += 1
 		clock += STEP
 		if clock > 60.0:
 			break
@@ -623,7 +626,7 @@ func run() -> void:
 	for cle: String in contacts_pires:
 		if float(contacts_pires[cle][0]) > ARMS_CROSSED_MAX:
 			print("MATCH_GESTES_MAUL_PIRE ", cle, " ", contacts_pires[cle])
-	print("MATCH_GESTES_MAUL_MAINS ", mains_bilan, " calcul_ms_par_image=", snappedf(float(cout_maul[0]) / 1000.0 / maxf(1.0, cout_maul[1]), 0.01))
+	print("MATCH_GESTES_MAUL_MAINS ", mains_bilan, " calcul_ms_par_image=", snappedf(float(cout_maul[0]) / 1000.0 / maxf(1.0, cout_maul[1]), 0.01), " touche=", snappedf(float(cout_maul[2]) / 1000.0 / maxf(1.0, cout_maul[3]), 0.01))
 	for cle: String in mains_detail:
 		print("MATCH_GESTES_MAUL_SAUTS ", cle, " ", mains_detail[cle])
 	print("MATCH_GESTES_MAUL_BUSTES ", JSON.stringify({"couples_images": maul_busts_merged, "pire_m": snappedf(maul_busts_worst, 0.001), "bras_pire_m": snappedf(maul_arm_worst, 0.001), "bras_couples_images": maul_arm_frames, "bras_croises_m": snappedf(maul_arms_crossed, 0.001)}))
