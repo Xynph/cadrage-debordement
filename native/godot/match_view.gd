@@ -33,6 +33,9 @@ const VueStade = preload("res://match_vue_stade.gd")
 const CUT_SECONDS := 0.30
 ## Joueurs d'une mêlée ou d'un ballon porté encore suivis (épaules, bras) après la fin de la phase (s).
 const SERRES_APRES := 1.5
+## Joueur debout à moins de SERRES_PRES (m) d'un joueur du paquet : suivi lui aussi, le temps de s'en éloigner (s).
+const SERRES_PRES := 1.3
+const SERRES_PASSAGE := 0.3
 ## Réglages de la caméra (match_vue_camera.gd), des poteaux (match_vue_visee.gd) et de la sortie vers le
 ## tunnel (match_vue_joueurs.gd), décrits là-bas : repris ici pour la régie, le cadrage et les tests.
 const TV_OFFSET := VueCamera.TV_OFFSET
@@ -917,6 +920,16 @@ func _serres(lies: Dictionary, delta: float) -> Dictionary:
 	var serres := lies.duplicate()
 	for id: String in _serres_restes:
 		serres[id] = true
+	# Joueur de passage au contact du paquet (demi, soutien) ; ceux d'un plaquage ou d'un ruck gardent leur propre règle.
+	var paquet: Array = _serres_restes.keys().filter(func(id: String) -> bool: return float(_serres_restes[id]) > SERRES_PASSAGE)
+	var au_contact := _impacts.au_contact()
+	for id: String in _actors:
+		if serres.has(id) or au_contact.has(id) or _actors[id].rig == null:
+			continue
+		var ici: Vector3 = (_actors[id].node as Node3D).position
+		if paquet.any(func(p: String) -> bool: return (_actors[p].node as Node3D).position.distance_squared_to(ici) < SERRES_PRES * SERRES_PRES):
+			_serres_restes[id] = SERRES_PASSAGE
+			serres[id] = true
 	return serres
 
 
