@@ -33,6 +33,7 @@ const PLAQUEUR_TEMPS := [0.15, 0.62, 1.05, 1.8]
 ## Écart (m) entre ses épaules et l'axe du bassin tenu ; hauteur des épaules, en part de celle de la tête.
 const PLAQUEUR_PRISE := 0.66
 const EPAULES := 0.86
+const PLAQUEUR_CUISSES := 0.2
 ## Direction du plaqueur vu du bassin du porteur au sol : [dans l'axe de la chute, sur le côté].
 const PLAQUEUR_ANGLE := [0.64, 0.77]
 const PLAQUEUR_ALLURE := 6.5
@@ -527,7 +528,8 @@ func _poser_plaqueur(delta: float) -> void:
 	var angle := lerp_angle(angle_de, atan2(au_sol_vers.x, au_sol_vers.z), smoothstep(0.0, float(PLAQUEUR_TEMPS[1]), t))
 	var vers := Vector3(sin(angle), 0.0, cos(angle))
 	var epaules := float(entry.get("tete_m", Presentation.HAUTEUR_TETE_REFERENCE)) * EPAULES
-	var place := _point_plat(bassin) + vers * (PLAQUEUR_PRISE + epaules * sin(pitch))
+	# Au sol, il tient les cuisses : sa tête reste à côté du bassin, loin des bras du porteur.
+	var place := _point_plat(bassin) - axe * PLAQUEUR_CUISSES * chute + vers * (PLAQUEUR_PRISE + epaules * sin(pitch))
 	if releve > 0.0:
 		place = prise.pieds
 	else:
@@ -560,7 +562,7 @@ func _poser_plaqueur(delta: float) -> void:
 		for cote_bras in ["L", "R"]:
 			var signe := 1.0 if cote_bras == "L" else -1.0
 			var travers := actor.global_basis.x.normalized() * signe
-			Presentation._solve_arm(rig, cote_bras, bassin + vers * 0.03 + travers * 0.13 + Vector3.UP * hauteur, travers * 0.7 + Vector3.UP * lerpf(-0.5, 0.15, chute), serre)
+			Presentation._solve_arm(rig, cote_bras, bassin - axe * PLAQUEUR_CUISSES * chute + vers * 0.1 + travers * 0.2 + Vector3.UP * hauteur, travers * 0.7 + Vector3.UP * lerpf(-0.5, 0.15, chute), serre)
 	if t >= float(PLAQUEUR_TEMPS[3]):
 		# Debout, penché sur le ballon : le ruck prend la suite.
 		if not tenu.is_empty():

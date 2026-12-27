@@ -107,7 +107,7 @@ const PASSES_SEPARATION := 4
 ## arrivant, ou qui change de place dans le paquet, y entrait de 9 à 20 cm pendant quelques images).
 const LIES_SERRES := 0.055
 ## Bustes plus éloignés que cela (m) : ni têtes ni bustes ne se touchent.
-const LIES_PORTEE := 0.9
+const LIES_PORTEE := 1.25
 
 ## id -> {"rotations": {os: Quaternion}, "positions": {os: Vector3}, "y": float}
 var _origines: Dictionary = {}
