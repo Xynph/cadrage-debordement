@@ -208,7 +208,7 @@ func _exit_tree() -> void:
 func retient(live: Dictionary) -> bool:
 	if etat == JEU or etat == SORTIE: return true
 	# Mi-temps ou fin pas encore montrées : le terrain 2D finit de jouer.
-	if etat == INTER and not cle_sortie(live).is_empty(): return false
+	if etat == INTER and not cle_sortie(live).is_empty() and _image_en_retard(): return true
 	# Arrêt-décision tombé sur la toute dernière action de la période : le terrain n'a plus rien à jouer, mais la décision
 	# (ouverte ou attendue sous une fenêtre) passe avant la causerie, qui ne la recouvre jamais.
 	if etat == INTER and not cle_sortie(live).is_empty() and (not arret.is_empty() or not _arret_attendu.is_empty()): return true

@@ -102,6 +102,7 @@ static func _ligne(app: Control, bloc: Control, action: Variant, zone: Rect2) ->
 	elif ecran is String and not str(ecran).is_empty():
 		if etat != "fait": libelle = "Voir"
 		if etat != "fait": appui = _ouvrir.bind(app, str(ecran))
+	if etat == "fait": libelle = "✓ Fait"
 	var hauteur := 62.0 if C.dense() else 46.0
 	var bouton := D.button(fond, Rect2(l - 176, (zone.size.y - hauteur) / 2.0, 164, hauteur), libelle, appui, false, "", true, app.accent, "CriseBouton_" + id)
 	C.style_bouton_contour(bouton, 23)

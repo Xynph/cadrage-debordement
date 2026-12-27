@@ -20,7 +20,7 @@ static func etat_du_fait(kind: String, camp: int, x: float, equipes: Array) -> S
 ## Genre de la ligne d'état d'un fait d'en-but : sa cause (« En-avant dans l'en-but — X »…) quand le moteur la donne,
 ## sinon le genre inchangé (ballon mort : « X a le ballon… »).
 static func genre_en_but(kind: String, cause: String) -> String:
-	return kind
+	return cause if kind == "ingoal" and cause in ["ingoal-knock-on", "held-up", "attacking-kick-grounded"] else kind
 
 ## Ligne d'état d'un fait du terrain 2D (élément de direct.deroule), « » si inexploitable.
 static func etat_du_deroule(item: Dictionary, equipes: Array) -> String:

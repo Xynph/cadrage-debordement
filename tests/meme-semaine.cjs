@@ -51,7 +51,8 @@ try {
   groupeAuComplet(jeu);
   const forfait = m.feuille.lineup[0];
   vm().run(`S.clubs[S.club].players.find(p=>p.id===${JSON.stringify(forfait)}).injury=3;0`);
-  model = jeu.regler(jeu.call('snapshot'));
+  // Le jeu ne voit la blessure qu'à la commande suivante : elle fait naître le point médical, réglé avant de poursuivre.
+  model = jeu.regler(jeu.call('auto_lineup'));
   assert.equal(model.meta.trained, false);
   const club = () => 'S.clubs[S.club].players';
   const dejaPris = new Set([...m.feuille.lineup, ...m.feuille.reserves]);
