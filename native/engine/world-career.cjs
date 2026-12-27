@@ -145,6 +145,8 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
   if(globalThis.nativeAncienSeanceAvantMatch===true||s.trained||s.live||s.phase==='ended'||s.preseason||feuilleMode()==='historique')return;
   if(hasClubRole(s)&&userFixture(s)?.date===calendarToday(s))trainWeek();
  }
+ // Les autres matins : la condition montrée avance vers celle du jour du match (recuperation-semaine.cjs).
+ const conditionDuJour=s=>{if(typeof nativeSystems!=='undefined')nativeSystems.domain('recuperation')?.jour(s);};
  function matchRoster(s,team){
   const sel=selectionDirecte(s);if(sel&&(sel.homeId===team.id||sel.awayId===team.id))return team;
   const friendly=amical(s);
@@ -207,12 +209,14 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
    // en carrière Monde, la chaîne aboutit à finishWeek (installHooks), une seule fois.
    if(weekChain)finishRound(afterTraining);else finishWeek(afterTraining);
    fixerMeteo(s);
+   conditionDuJour(s);
    prepareDailySheet(s);
    return true;
   }
   s.worldMode.day++;
   fixerMeteo(s);
   seanceDuMatin(s);
+  conditionDuJour(s);
   prepareDailySheet(s);
   return false;
  }

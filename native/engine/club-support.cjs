@@ -189,7 +189,7 @@ function factory(){
  const responsable=tache=>typeof nativeResponsableNiveau==='function'?nativeResponsableNiveau(tache):null;
  const adviceBriefing=d=>{const e=v69Evidence(d),lv=responsable('briefing'),seuil=lv===null?4:lv<55?6:lv<65?5:lv>=75?3:4;return e.danger>=seuil?'couverture':Math.max(e.pack,e.backs)>=seuil?(e.pack>=e.backs?'pack':'espaces'):'neutre';};
  // Préparateur : mêmes seuils que son alerte (charge d'un titulaire à 45 et plus, ou XV sous 70 de condition).
- const adviceTraining=()=>{const xv=starters();return xv.some(p=>physicalLoadValue(p)>=45)||xv.length&&xv.reduce((a,p)=>a+p.condition,0)/xv.length<70?'proteger':'equilibrer';};
+ const adviceTraining=()=>{const xv=starters();return xv.some(p=>physicalLoadValue(p)>=45)||xv.length&&xv.reduce((a,p)=>a+conditionSemaineBase(p),0)/xv.length<70?'proteger':'equilibrer';};
  // Médecin : rééducation prudente pour les blessés sans choix, reprise progressive au retour (sans délégation, seulement
  // pour le joueur resté en reprise une semaine sans décision : installHooks, repriseConseillee). `takeOver` (au moment de
  // confier) : il reprend aussi les blessés restés au suivi standard.

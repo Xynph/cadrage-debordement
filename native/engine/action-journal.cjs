@@ -204,6 +204,8 @@
 // fin d'entretien accordée à un bilan très bon (club-mail.cjs, conversations.cjs, 27/12/2026) ; sans cette marque, comme avant.
 // "repriseArrivee":true : la première saison, le programme des amicaux et le stage se décident au plus tôt le jour de l'arrivée du
 // manager (reprise.cjs, 27/12/2026) ; sans cette marque, un club déjà au travail les voyait arrêtés à la création.
+// "recupSemaine":true : la condition des joueurs du manager remonte un peu chaque jour jusqu'à la séance de la semaine, même valeur le jour du
+// match (recuperation-semaine.cjs, 27/12/2026) ; sans cette marque, elle attend la séance.
 // "seanceAvantMatch":true : la séance de la semaine est faite le matin du match du club, avant la feuille : condition et retours de
 // blessure affichés sont ceux du coup d'envoi (world-career.cjs, 27/12/2026) ; sans cette marque, elle tombe au coup d'envoi.
 // "gestionAvance":true : dans les matchs créés par la commande, l'équipe qui mène de deux scores en fin de match gère et défend plus

@@ -132,6 +132,7 @@ const MARQUES_APRES_BASE = [
   { marque: 'genesSaison', date: '2026-12-25' }, // absences en sélection, classement et courriers du week-end : aucun match pendant la bascule
   { marque: 'vraiesDecisions', date: '2026-12-27' }, // courriers et fin d'entretien : aucun mouvement de juillet
   { marque: 'repriseArrivee', date: '2026-12-27' }, // choix de pré-saison le jour de l'arrivée : première saison seulement
+  { marque: 'recupSemaine', date: '2026-12-27' }, // condition montrée jour par jour : aucun mouvement de juillet
   { marque: 'seanceAvantMatch', date: '2026-12-27' }, // séance de la semaine le matin du match : aucun match pendant la bascule
   { marque: 'moralResultats', date: '2026-12-26' }, // moral des clubs ramené vers leurs cinq derniers matchs : aucun match pendant la bascule
   { marque: 'gestionAvance', date: '2026-12-25' }, // défense de l'équipe qui mène en fin de match : aucun match pendant la bascule

@@ -76,7 +76,7 @@ function factory(){
  // d.chargesStaff : par joueur réglé, [réglage qu'il avait, réglage posé par le staff].
  function avisDe(p,lv){
   if(lv===null)return avisKine(p);
-  const charge=physicalLoadValue(p),forme=Number(p.condition)||0,e=ecart(lv);
+  const charge=physicalLoadValue(p),forme=Number(conditionSemaineBase(p))||0,e=ecart(lv);
   if(charge>=55-e||forme<60+e)return 'repos';
   return avisKine(p)==='repos'?'normal':avisKine(p);
  }

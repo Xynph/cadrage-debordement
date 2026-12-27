@@ -162,6 +162,8 @@ function factory(){
   }
   return true;
  }
- return {project,validate,execute,installHooks,programme,releveAdjoint,chargesAdjoint};
+ // Condition que le programme ajoute (ou retire) après la séance, pour ce joueur (recuperation-semaine.cjs).
+ const conditionDuProgramme=(s,p)=>{const e=effets(s),c=e&&(e.camps?e.camps[p.fam<=3?'avants':'arrieres']:e)?.condition;return Number.isFinite(c)?Math.round(c):0;};
+ return {project,validate,execute,installHooks,programme,conditionDuProgramme,releveAdjoint,chargesAdjoint};
 }
 module.exports={files,commands,factory};
