@@ -308,6 +308,15 @@ function venteRetourBudget(fee){
  const ctx=typeof budgetTransfertsContexte==='function'?budgetTransfertsContexte():null;
  return ctx?nativeBudgetTransferts.rendu(ctx.e,fee,ctx.recettes,nativeBudgetTransferts.REGLAGES):0;
 }
+const venteDisponible=()=>{const v=typeof budgetTransfertsVue==='function'?budgetTransfertsVue():null;return v?.actif?v.disponible:Math.round(club().cash);};
+// Disponible pour recruter une fois l'offre acceptée : même calcul que le budget de transferts, caisse et réserve comprises.
+// Hors bascule et période fermée, l'argent n'arrive qu'au départ : rien ne change à l'accord.
+function venteDisponibleApres(fee,f){
+ const ctx=typeof budgetTransfertsContexte==='function'?budgetTransfertsContexte():null,recu=f.ouverte||f.bascule||!f.reouverture?fee:0;
+ if(!ctx)return Math.round(club().cash+recu);
+ const rendu=nativeBudgetTransferts.rendu(ctx.e,recu,ctx.recettes,nativeBudgetTransferts.REGLAGES);
+ return Math.round(nativeBudgetTransferts.disponible({...ctx.e,reconstitue:ctx.e.reconstitue+rendu},ctx.cash+recu,ctx.matelas));
+}
 // Vue d'un joueur de l'effectif : squad[].sale.
 function venteVueJoueur(p,loans=venteLoans()){
  const o=(S.economy?.offers||[]).find(x=>x.playerId===p.id&&x.expires>=S.economy.week),a=venteAccord(p.id);
@@ -329,7 +338,7 @@ function venteVue(){
    lastWeek:o.expires,weeksLeft:o.expires-e.week,spontaneous:!!o.spontaneous,listed:!!e.listings[p.id],countered:o.countered??null,onSheet:sheet.has(p.id),
    accept:{available:!raison,reason:raison},counter:{available:!relance,reason:relance,percents:venteReglages().relances.pourcents.slice(),
     availablePercents:relance?[]:venteReglages().relances.pourcents.filter(n=>!venteRaisonPlafond(p,nativeVenteJoueurs.relance(o.fee,n,venteReglages())))},
-   budgetReturn:venteRetourBudget(o.fee),cashAfter:own.cash+o.fee,squadAfter:own.players.length-1,fillers:venteComplements(own.players.length-1),jiff:venteJiff(p),consequences:venteConsequences(p).textes,
+   budgetReturn:venteRetourBudget(o.fee),budgetAfter:venteDisponibleApres(o.fee,f),cashAfter:own.cash+o.fee,squadAfter:own.players.length-1,fillers:venteComplements(own.players.length-1),jiff:venteJiff(p),consequences:venteConsequences(p).textes,
    deferred:f.ouverte?null:{date:f.reouverture,dateLabel:f.reouverture?nativeVenteJoueurs.dateFr(f.reouverture):'',note:venteNoteAccord(f)}};
  }).filter(Boolean);
  const pending=venteEtat().accords.filter(a=>a.clubId===S.club&&a.sens!=='achat').map(venteVueAccord);
@@ -383,23 +392,23 @@ function venteRepondre(p){
   return {saleAnswer:{offerId:o.id,action:'counter',playerId:j.id,raised:true,fee,message}};
  }
  const raison=venteRaisonAccepter(o);if(raison)throw Error(raison);
- const f=venteFenetre();
+ const f=venteFenetre(),libreAvant=venteDisponible(),gain=()=>Math.max(0,venteDisponible()-libreAvant);
  if(!f.ouverte&&f.reouverture){
   // Hors période des mutations : accord conclu, exécuté à l'ouverture ; le joueur reste et joue jusque-là.
   // v2 (bascule) : vente encaissée tout de suite, part du budget de transferts rendue tout de suite (venteEncaisser).
   const a=venteNouvelAccord({playerId:j.id,joueur:j.name,buyer:buyer.id,acheteur:buyer.name,fee:o.fee,date:f.reouverture,spontaneous:!!o.spontaneous,...(f.bascule?{bascule:true}:{})});
   delete S.economy.listings[j.id];S.economy.offers=S.economy.offers.filter(x=>x.playerId!==j.id);
-  const rendu=a.rendu||0;
+  const rendu=a.rendu||0,libere=gain();
   transferEvent('Accord conclu : '+j.name+' rejoindra '+buyer.name+' le '+nativeVenteJoueurs.dateFr(a.date)+' pour '+venteEuros(a.fee)+(a.paye?', encaissés dès maintenant.':'.'));
   return {saleAnswer:{offerId:o.id,action:'accept',playerId:j.id,fee:o.fee,deferred:true,date:a.date,budgetReturn:rendu,squadSize:club().players.length,
-   message:'Accord conclu avec '+buyer.name+' : '+j.name+' partira le '+nativeVenteJoueurs.dateFr(a.date)+' contre '+venteEuros(a.fee)+(a.paye?', encaissés dès maintenant'+(rendu>0?' ('+venteEuros(rendu)+' reviennent au budget de transferts)':''):'')+'. Il reste au club et joue jusque-là.'}};
+   message:'Accord conclu avec '+buyer.name+' : '+j.name+' partira le '+nativeVenteJoueurs.dateFr(a.date)+' contre '+venteEuros(a.fee)+(a.paye?', encaissés dès maintenant'+(libere>0?' ('+venteEuros(libere)+' reviennent au budget de transferts)':''):'')+'. Il reste au club et joue jusque-là.'}};
  }
  const avant=S.budgetTransferts?.reconstitue??0,fee=o.fee,name=j.name,buyerName=buyer.name,cons=venteConsequences(j);
  if(acceptSale(o.id)!==true)throw Error('Cette offre n’est plus disponible.');
  venteAppliquerConsequences(cons);
- const rendu=Math.max(0,(S.budgetTransferts?.reconstitue??0)-avant);
+ const rendu=Math.max(0,(S.budgetTransferts?.reconstitue??0)-avant),libere=gain();
  return {saleAnswer:{offerId:o.id,action:'accept',playerId:j.id,fee,budgetReturn:rendu,squadSize:club().players.length,consequences:cons.textes,
-  message:name+' rejoint '+buyerName+' pour '+venteEuros(fee)+'.'+(rendu>0?' '+venteEuros(rendu)+' reviennent au budget de transferts.':'')+' Vérifie ta feuille à 23.'}};
+  message:name+' rejoint '+buyerName+' pour '+venteEuros(fee)+'.'+(libere>0?' '+venteEuros(libere)+' reviennent au budget de transferts.':'')+' Vérifie ta feuille à 23.'}};
 }
 // Courrier « offre_transfert » (club-mail.cjs) : une offre en cours = un courrier (clé = id de l'offre). Lecture seule.
 function venteCourriers(s){

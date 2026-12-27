@@ -148,12 +148,11 @@ func executer() -> void:
 		verifier(noeud(app, "Transfert_vente_refuser") != null, "« Refuser »")
 		# Mêmes valeurs exactes que l'ancienne confirmation, lues AVANT le clic : caisse + montant de l'offre (tout de suite ;
 		# départ au 1er juillet contrôlé plus haut), effectif après la vente = offre.squadAfter du moteur, budget de transferts
-		# après = disponible du budget du moteur + part rendue par l'offre (offre.budgetReturn).
+		# après = offre.budgetAfter du moteur (disponible réel une fois la vente conclue).
 		var caisse := textes_de(noeud(app, "Transfert_vente_caisse"))
 		var effectif_apres := noeud(app, "Transfert_vente_effectif_apres") as Label
 		var budget_apres := noeud(app, "Transfert_vente_budget_apres") as Label
-		var disponible := int(load("res://ui/immersive08/transfert_vente.gd").instantane(app).disponible)
-		var budget_attendu: String = Kit.argent(disponible + int(offre.get("budgetReturn", 0)))
+		var budget_attendu: String = Kit.argent(int(offre.get("budgetAfter", -1)))
 		verifier(caisse.contains("+" + Kit.argent(offre.fee)) and effectif_apres != null and offre.has("squadAfter") and effectif_apres.text == str(int(offre.squadAfter)) and budget_apres != null and budget_apres.text == budget_attendu, "caisse, effectif après et budget lus avant de répondre (caisse « %s », effectif %s / %s, budget %s / %s)" % [caisse, effectif_apres.text if effectif_apres != null else "—", str(offre.get("squadAfter", "—")), budget_apres.text if budget_apres != null else "—", budget_attendu])
 		verifier(noeud(app, "Transfert_vente_confirmer") == null, "aucun bouton Confirmer : un clic répond")
 		textes_lisibles(noeud(app, "RecrutementSubpage_offre_recue"), "écran Offre reçue", true)

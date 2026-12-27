@@ -50,9 +50,12 @@ test('Vente de joueurs : offres reçues, confirmation, fiche, Effectif et courri
         if(!S.clubMail)nativeSystems.domain('clubMail').recevoir(S,CDWorldCareer.calendarToday(S));
         const c=venteCourriers(S).find(x=>x.key==='godot-offre'),st=S.clubMail;
         st.mails.push({id:'mail-'+(++st.seq),type:'offre_transfert',date:CDWorldCareer.calendarToday(S),f:0,vars:c.vars,player:c.player,club:c.club,status:'info',choice:null});})()`);
+      // Caisse sous la réserve intouchable : la vente libère moins que la moitié rendue à l'enveloppe, et l'écran doit le dire.
+      run('club().cash=budgetTransfertsContexte().matelas-' + Math.round(.75 * lire("S.economy.offers.find(o=>o.id==='godot-offre').fee")));
       m = jeu.call('snapshot');
       const offres = Object.fromEntries(m.sales.offers.map(o => [o.id, o]));
       assert.equal(offres['godot-offre'].accept.available, true);
+      assert.ok(offres['godot-offre'].budgetAfter > 0 && offres['godot-offre'].budgetAfter < m.finance.transferBudget.disponible + offres['godot-offre'].budgetReturn, 'vente limitée par la caisse');
       assert.match(offres['godot-fauche'].accept.reason, /^Plus disponible : .+ n’a plus les moyens ou plus de place dans son effectif\.$/);
       assert.equal(offres['godot-spontanee'].spontaneous, true);
       assert.equal(m.sales.pending.length, 1);
