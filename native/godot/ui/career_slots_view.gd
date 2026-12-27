@@ -67,9 +67,13 @@ static func describe(entry: Dictionary) -> String:
 static func est_nommee(entry: Dictionary) -> bool:
 	return entry.get("nom") != null and not str(entry.nom).is_empty()
 
+## Partie mise de côté par un retour à la sauvegarde précédente (career-slots.cjs, `avantRetour`) : dit devant le club.
+static func avant_retour(entry: Dictionary) -> String:
+	return "Avant retour · " if entry.get("avantRetour") == true and not est_nommee(entry) else ""
+
 ## Titre d'une ligne : le nom choisi par le joueur, sinon le club.
 static func titre_entree(entry: Dictionary) -> String:
-	return str(entry.nom) if est_nommee(entry) else str(entry.get("club", "Carrière"))
+	return str(entry.nom) if est_nommee(entry) else avant_retour(entry) + str(entry.get("club", "Carrière"))
 
 ## Date du jeu au moment de la sauvegarde : « 17 nov. 2026 » ; vide pour les carrières rangées avant le 24/12/2026.
 static func jour_jeu(entry: Dictionary) -> String:
@@ -911,7 +915,7 @@ func _ligne(entry: Dictionary) -> void:
 	pile.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	C.fill(pile)
 	ligne.add_child(pile)
-	var nom := _texte(str(club.name).to_upper(), 34, Charte.IVOIRE, Charte.TITRE_FICHE)
+	var nom := _texte((avant_retour(entry) + str(club.name)).to_upper(), 34, Charte.IVOIRE, Charte.TITRE_FICHE)
 	nom.name = "CareerSlotsName"
 	# Nom choisi par le joueur : tel qu'il l'a écrit.
 	if nommee: nom.text = str(entry.nom)

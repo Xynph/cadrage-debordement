@@ -72,6 +72,7 @@ test('journée bloquée : la sauvegarde précédente est proposée, on y revient
     assert.equal(model.meta.calendarToday, depart); assert.ok(!model.meta.recoveryRequired);
     assert.notEqual(model.tactics.attack, consigne, 'partie d’avant la consigne');
     assert.equal(r.careerSlots.saved.length, 1, 'partie en cours dans « Mes carrières »');
+    assert.equal(r.careerSlots.saved[0].avantRetour, true, 'dite « Avant retour »');
     // Second clic : refusé, rien ne bouge.
     const double = j.revenir(p);
     assert.equal(double.ok, false); assert.match(double.error, /plus disponible/);

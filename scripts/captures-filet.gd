@@ -146,6 +146,8 @@ func retour_precedente() -> void:
 		app.open_career_slots()
 		await attendre_moteur()
 		await poser(30)
+		var nom := app.get_node("CareerSlots").find_child("CareerSlotsOpen_*", true, false).find_child("CareerSlotsName", true, false) as Label
+		verifier(nom.text.begins_with("AVANT RETOUR · ") and nom.get_visible_line_count() >= nom.get_line_count(), "partie quittée nommée en entier à %d : « %s »" % [t.x, nom.text])
 		if DisplayServer.get_name() != "headless": root.get_texture().get_image().save_png(sortie.path_join("retour-mes-carrieres-%d.png" % t.x))
 		app.get_node("CareerSlots")._fermer()
 		await poser()
