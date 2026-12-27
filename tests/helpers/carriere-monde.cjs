@@ -33,7 +33,7 @@ function ouvrir(options = {}) {
   if (simulation) options = { deferredCommits: true, journal: true, savePolicy: 'mois', ...options };
   const dataDir = options.dataDir || fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-notes-monde-'));
   const { dataDir: ignore, ...reste } = options;
-  const bridge = createBridge({ dataDir, seed: 4242, now: 1794315600000, dailyCalendar: true, mandatoryPress: true, internationalCareer: true, matchHighlights: 'dynamique', ...reste, seed: graine(reste.seed ?? 4242) });
+  const bridge = createBridge({ dataDir, seed: 4242, now: 1794315600000, dailyCalendar: true, mandatoryPress: true, internationalCareer: true, matchHighlights: 'dynamique', ...reste, ...(process.env.CD_GRAINE_ESSAI ? { seed: graine(4242) } : {}) });
   let id = 0;
   if (simulation) bridge.vm.run('save=()=>{}');
   const brut = (command, payload = {}) => bridge.handle({ id: ++id, command, payload });

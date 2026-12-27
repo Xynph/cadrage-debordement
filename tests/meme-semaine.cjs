@@ -129,10 +129,13 @@ try {
   assert.deepEqual(Object.keys(S('S.memeSemaine')).sort(), ['entrainement', 'feuille', 'round', 'season', 'v']);
   assert.ok(dejaPris.size > 0);
   // 4. Blessé, suspendu, parti depuis : remplacés comme le jeu le fait, sans erreur.
+  // Le départ efface aussi ce qui le visait au marché (offre reçue, mise en vente), comme un vrai départ ; sinon la partie est refusée.
   const m2 = S('S.memeSemaine');
   const [t0, t1, t2] = m2.feuille.lineup.slice(1, 4);
   vm().run(`{const c=${club()};c.find(p=>p.id===${JSON.stringify(t0)}).injury=3;c.find(p=>p.id===${JSON.stringify(t1)}).suspension=2;
-   S.clubs[S.club].players=c.filter(p=>p.id!==${JSON.stringify(t2)});S.lineup=S.lineup.map(id=>id===${JSON.stringify(t2)}?null:id);}`);
+   S.clubs[S.club].players=c.filter(p=>p.id!==${JSON.stringify(t2)});
+   S.economy.offers=S.economy.offers.filter(o=>o.playerId!==${JSON.stringify(t2)});delete S.economy.listings[${JSON.stringify(t2)}];
+   S.lineup=S.lineup.map(id=>id===${JSON.stringify(t2)}?null:id);}`);
   // Un blessé fait naître un point médical à régler en Réception, comme pour toute décision : on le règle d'abord.
   model = jeu.regler(jeu.call('snapshot'));
   vm().run(`S.lineup=S.lineup.slice().reverse();S.reserves=[null,null,null,null,null,null,null,null];`);
