@@ -57,7 +57,7 @@ func run() -> void:
 	var phrase := "Possession de 33 % : chercher des séquences plus courtes et la conservation."
 	check(ecran._au_tableau(phrase, direct(false)).is_empty(), "Tableau à 56 % : pas de « Possession de 33 % »")
 	bas.tableau[0].valeurs = [61, 39]
-	check(ecran._au_tableau(phrase, bas).begins_with("Possession de 39 % : chercher"), "Tableau à 39 % : Gabi dit 39 % (%s)" % ecran._au_tableau(phrase, bas))
+	check(ecran._au_tableau(phrase, bas).begins_with("Possession de 39 % : chercher"), "Tableau à 39 %% : Gabi dit 39 %% (%s)" % ecran._au_tableau(phrase, bas))
 	live.finished = true
 	ecran.update_frame({}, live, direct(true), func(_c): pass)
 	for i in 6: await process_frame
