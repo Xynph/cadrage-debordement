@@ -77,7 +77,6 @@ se rejoue comme avant, les nouvelles règles valent pour la suite. Captures : `d
    fini ; « Le groupe est juste » ne provoque rien.
 8. « Personne de disponible au poste de pilier droit » : le même avertissement chaque lundi, pendant dix semaines.
 9. Trois ou quatre courriers pour une seule blessure (bulletin, diagnostic, infirmerie, protocole).
-
 10. Saison finie, le courrier ne le sait pas : en juin et juillet des joueurs réclament encore du temps de jeu, et on propose un joker médical.
 
 **Ça se corrige vite**
@@ -98,18 +97,17 @@ baisse de salaire ; valeur affichée 180 000 € pour une vente plafonnée à 40
 
 ## Ce qui donne envie de continuer
 
-La conférence de bilan qui ressort ma phrase d'il y a 45 semaines, la négociation, les causeries où chaque joueur réagit, le direct avec le classement qui bouge, une promesse tenue qui revient en
-remerciement, la conférence de presse qui parle du match qu'on vient de perdre, et surtout l'histoire de cette saison : on s'accroche à la
-14e place avec un gamin en première ligne, et on finit dixième. Aurillac, battu
-ce soir-là, est descendu.
+La conférence de bilan qui ressort ma phrase d'il y a 45 semaines, la négociation, les causeries où chaque joueur réagit, le direct avec le
+classement qui bouge, une promesse tenue qui revient en remerciement, et surtout l'histoire de cette saison : on s'accroche à la 14e place
+avec un gamin en première ligne, et on finit dixième. Aurillac, battu ce soir-là, est descendu.
 
 ## À trancher par Léo
 
 - **Le staff et ses lettres.** Il classe un D devant un A sans dire pourquoi.
   A : tel quel, le staff se trompe, c'est voulu. B : sa proposition suit les lettres qu'il affiche. C : A, avec une raison écrite sur chaque
   choix surprenant (« plus frais », « meilleur en mêlée »). **Conseil : C.**
-- **Le moral après une série.** La règle ramène vers les résultats, mais gâteaux, sorties et félicitations le tiennent à 89 en pleine crise.
-  A : tel quel. B : ces petits gestes ne rapportent plus rien pendant une série de trois défaites. C : seulement le mot du capitaine suit la
-  série, sans toucher au moral. **Conseil : B.**
+- **Gabi et le capitaine pendant une série de défaites** (sans toucher à la règle du moral, déjà tranchée). Ils font comme si tout allait bien.
+  A : tel quel. B : le mot du capitaine suit la série (« ça ne rigole plus »). C : B, et Gabi ne conseille plus gâteaux ni sorties après trois
+  défaites. **Conseil : C.**
 - **La condition en semaine.** A : elle remonte d'un coup avec la séance, le matin du match (aujourd'hui). B : elle remonte un peu chaque
   jour, pour que lettres, dilemmes et Composition disent vrai toute la semaine. **Conseil : B**, à mesurer d'abord sur les blessures.
