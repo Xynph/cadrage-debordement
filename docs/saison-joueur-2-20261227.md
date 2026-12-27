@@ -5,13 +5,18 @@ Linux, rendu logiciel, vrais clics) sur `b453260f0`, puis sur cette branche à p
 
 ## Jusqu'où, et qui a décidé
 
-@@JUSQUOU@@
+**Saison jouée en entier** : création, reprise, trois amicaux, trente journées, intersaison, conférence de bilan, récap,
+jusqu'à l'ouverture de 2027-2028 (nouvel objectif du conseil : 13e ou mieux).
+Résultat : **10e, 15 victoires et 15 défaites**, trois objectifs sur trois tenus, confiance du conseil de 63 à 88. Quinzième
+début mars (place de barragiste) après onze défaites en quinze matchs ; je dirige moi-même le match de la peur contre Aurillac (14e), je
+passe au jeu au près contre leur mêlée faible, 38-23, puis six victoires sur les sept derniers matchs.
 
 **Décidé à la main** : point avec la direction (priorité effectif), entretiens, programme et séances de juillet, stage foncier, deux
 recrues négociées (Horomona, 2e ligne ; Navarro, centre, après un refus sec), un prêt entrant (Duhamel, ouvreur), un joker médical
 (Colombo, après un premier refus), une vente (Barbier, 40 040 €), un prêt sortant (Ybert), six prolongations négociées (Fia, Heitz,
 Sangare, Tuala, Navarro, Boukhari ; Heitz refuse le premier échange), un jeune passé pro (Hébrard, 19 ans), mon XV et mes consignes,
-**cinq matchs dirigés en direct** (Tbilissi en amical, Narbonne, Valence, Nice, Nevers) avec causeries, consignes et remplacements.
+un dilemme de prime tranché,
+**six matchs dirigés en direct** (Tbilissi en amical, Narbonne, Valence, Nice, Nevers, Aurillac) avec causeries, consignes et remplacements.
 
 **Délégué ou automatique** : les autres matchs menés par le staff, sur sa proposition retouchée (quatre à six places imposées) ; à partir
 d'octobre, le courrier de routine répondu selon l'avis de Gabi et la presse selon un ton choisi d'avance ; les séances de la semaine
@@ -21,10 +26,12 @@ laissées au staff après août. Aucun joueur vendu à contrecœur, aucun change
 
 - **Mes décisions se voient.** La négociation est le meilleur moment du jeu : on échange une prime de match contre 500 € de salaire et on
   sait pourquoi l'agent dit non (« Non, ça il le garde »). J'ai promis des matchs à Navarro, il les a eus, il est revenu dire merci.
+- **Un choix de jeu semble avoir retourné la saison.** « Jeu au près » choisi contre Aurillac et gardé ensuite : 38-23, 42-19, 45-14, 37-26. C'est ce que je
+  voulais vivre. Mais je ne peux pas le prouver (le pilier droit titulaire revenait aussi), et rien dans le jeu ne m'aide à le savoir.
 - **Le direct tient.** Mené 3-9 contre Narbonne, passage au large, 16-12. Battu à Nice après la sirène. Le classement et les scores des
   autres qui bougent pendant le match donnent envie de rester. **Les fins de match se ressentent**, dans les deux sens.
 - **La pré-saison se ressent** : trois amicaux choisis, un stage qui a un prix, des séances qu'on place. C'était le trou de la première saison.
-- **Le moral, non.** Quatre défaites de suite en novembre, cinq sur six en janvier et février, 13e : le capitaine écrit toujours « le
+- **Le moral, non.** Quatre défaites de suite en novembre, cinq de suite en janvier et février, 13e : le capitaine écrit toujours « le
   groupe vit bien, ça rigole à la muscu », moral 89 sur 100. Les gâteaux, sorties et félicitations conseillés par Gabi effacent les
   défaites plus vite qu'elles n'arrivent. Le conseil et la presse, eux, durcissent bien le ton.
 - **Une blessure fait vraiment une saison** : le pilier droit titulaire absent quatorze semaines, son joker signé puis blessé à son tour, un
@@ -56,7 +63,8 @@ se rejoue comme avant, les nouvelles règles valent pour la suite. Captures : `d
 
 **Je ne comprends pas**
 1. Le moral ne suit pas une série de défaites (voir plus haut) ; le mot du capitaine non plus.
-2. Le staff ne suit pas ses propres lettres : Fia (A) remplaçant de Fortin (D), Hébrard « B » moins bon que Soulier « C+ ».
+2. Le staff ne suit pas ses propres lettres ni ses conseils : Fia (A) remplaçant de Fortin (D), Hébrard « B » moins bon que Soulier « C+ » ;
+   en mars il prolonge Garreau et Leclere, qu'il conseillait en rouge de « Laisser partir ».
 3. Joker médical : la liste ne dit pas qu'un joueur est retenu en sélection. Colombo, signé le vendredi matin, est parti avec l'Italie le même
    vendredi, avant le match.
 4. Recruter fait baisser la lettre de tous les autres : le Niveau est relatif au groupe, rien ne l'explique au moment de la signature.
@@ -65,21 +73,24 @@ se rejoue comme avant, les nouvelles règles valent pour la suite. Captures : `d
 
 **Ça m'ennuie**
 
-7. Le point avec la direction revient toutes les quatre semaines avec les mêmes questions et les mêmes réponses ; « Le groupe est juste » ne
-   provoque rien.
+7. Le point avec la direction revient toutes les quatre semaines avec les mêmes questions et les mêmes réponses, même en juin, championnat
+   fini ; « Le groupe est juste » ne provoque rien.
 8. « Personne de disponible au poste de pilier droit » : le même avertissement chaque lundi, pendant dix semaines.
 9. Trois ou quatre courriers pour une seule blessure (bulletin, diagnostic, infirmerie, protocole).
 
+10. Saison finie, le courrier ne le sait pas : en juin et juillet des joueurs réclament encore du temps de jeu, et on propose un joker médical.
+
 **Ça se corrige vite**
 
-10. « Homme du match » pris chez le perdant dans trois des cinq premières journées.
-11. Le recruteur recommande « Pilier droit », la liste ouverte mêle droite et gauche.
-12. « Prolonger » conseillé pour un joueur prêté ; il compte aussi dans les fins de contrat.
-13. Presse : « Joueur concerné » sur des questions qui visent le manager ou la direction.
-14. Amicaux absents de « Forme : aucun match joué » ; une convocation du 27 juillet annoncée le 17 août.
-15. « Préparer la causerie → » ouvre le Vestiaire sans causerie ; « Infirmerie : aucun indisponible » le jour d'une hernie.
-16. Page Passerelles du centre : pictogramme sur le texte, états vides peu clairs ; joker médical : la date de retour recouvre « Hors plafond ».
-17. Vidéo d'après-match : « Défense · 0 plaq. » sans explication ; courbe du score jusqu'à 100 minutes pour un match de 81.
+11. Match confié au staff puis repris : « Je dirige » est coché, le bouton doré dit toujours « SIMULER ».
+12. « Homme du match » pris chez le perdant dans trois des cinq premières journées.
+13. Le recruteur recommande « Pilier droit », la liste ouverte mêle droite et gauche.
+14. « Prolonger » conseillé pour un joueur prêté ; il compte aussi dans les fins de contrat.
+15. Presse : « Joueur concerné » sur des questions qui visent le manager ou la direction.
+16. Amicaux absents de « Forme : aucun match joué » ; une convocation du 27 juillet annoncée le 17 août.
+17. « Préparer la causerie → » ouvre le Vestiaire sans causerie ; « Infirmerie : aucun indisponible » le jour d'une hernie.
+18. Page Passerelles du centre : pictogramme sur le texte, états vides peu clairs ; joker médical : la date de retour recouvre « Hors plafond ».
+19. Vidéo d'après-match : « Défense · 0 plaq. » sans explication ; courbe du score jusqu'à 100 minutes pour un match de 81.
 
 Signalé sur #591 (zone argent et négociation) : prime à la signature dont le montant n'apparaît qu'une fois l'échange accepté ;
 « Logement · 0e saison » ; masse salariale sans unité sur les Prêts ; agents qui acceptent presque toujours une prime de match contre une
@@ -87,9 +98,10 @@ baisse de salaire ; valeur affichée 180 000 € pour une vente plafonnée à 40
 
 ## Ce qui donne envie de continuer
 
-La négociation, les causeries où chaque joueur réagit, le direct avec le classement qui bouge, une promesse tenue qui revient en
+La conférence de bilan qui ressort ma phrase d'il y a 45 semaines, la négociation, les causeries où chaque joueur réagit, le direct avec le classement qui bouge, une promesse tenue qui revient en
 remerciement, la conférence de presse qui parle du match qu'on vient de perdre, et surtout l'histoire de cette saison : on s'accroche à la
-14e place avec un gamin en première ligne.
+14e place avec un gamin en première ligne, et on finit dixième. Aurillac, battu
+ce soir-là, est descendu.
 
 ## À trancher par Léo
 
