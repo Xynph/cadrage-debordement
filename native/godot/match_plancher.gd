@@ -99,6 +99,18 @@ const PORTEE_BRAS := 0.9
 const OS_BRAS := ["UpperArm.L", "LowerArm.L", "UpperArm.R", "LowerArm.R"]
 ## Haut du bras touché à moins de EPAULE_BRAS (m) de l'épaule : contact du tronc, laissé (sonde : « epaule »).
 const EPAULE_BRAS := 0.06
+## Bras coincé (28/12/2026, banc des contacts : bras croisés de 10 à 12 cm plusieurs secondes, quand la sortie d'un corps
+## ramène au bras voisin et inversement) : enfoncé de plus de COINCE m après les balayages, il prend la pose libre la plus
+## proche parmi des rotations essayées à l'épaule puis au coude (rad), à DIRECTIONS caps autour de l'os.
+const COINCE := 0.032
+const DIRECTIONS := 8
+const ESSAIS_EPAULE := [0.2, 0.45, 0.75, 1.1]
+const ESSAIS_COUDE := [0.35, 0.8, 1.3]
+## Meilleures poses d'épaule reprises avec le coude ; coude jamais plus plié que COUDE_MIN (rad entre les deux os).
+const EPAULES_GARDEES := 4
+const COUDE_MIN := 0.7
+## Prix d'une rotation (m d'enfoncement par rad) : de deux poses libres, la plus proche.
+const PRIX_ROTATION := 0.004
 ## 25/11/2026 : 2,6 m (comme la sonde des contacts) au lieu de 1,8 m : penché en mêlée, un avant a la
 ## tête 1,1 m devant ses pieds ; à 1,8 m, le demi qui se tourne contre un flanker n'était pas vu.
 const PORTEE_DEBOUT := 2.6
@@ -556,6 +568,99 @@ func _sortir_les_bras(actors: Dictionary, ids: Array, corps: Dictionary, racines
 		elif tournes.has(a):
 			# Le corps d'abord : un bras écarté d'un autre ne reste pas dans un buste.
 			_rentrer(a, actors[a].rig, voisins[a], racines[a], TOLERANCE_FINALE)
+	for a: String in liaisons:
+		if tournes.has(a):
+			bras[a] = _volumes(actors[a].rig, VOLUMES_BRAS)
+	for a: String in liaisons:
+		if tiennent.has(a) or not tournes.has(a):
+			continue
+		var autres: Array = (voisins[a] as Array).duplicate()
+		for b: String in proches[a]:
+			autres.append_array(bras[b])
+		if _decoincer(a, actors[a].rig, autres):
+			bras[a] = _volumes(actors[a].rig, VOLUMES_BRAS)
+
+
+## Bras de `a` encore enfoncés de plus de COINCE m dans `autres` : pose libre la plus proche ; rend vrai si un bras a tourné.
+func _decoincer(a: String, rig: Skeleton3D, autres: Array) -> bool:
+	var tourne := false
+	for cote: String in BRAS:
+		var haut := rig.find_bone(BRAS[cote][0][0])
+		var coude := rig.find_bone(BRAS[cote][1][0])
+		var main := rig.find_bone(BRAS[cote][1][1])
+		if haut < 0 or coude < 0 or main < 0:
+			continue
+		var p0 := _monde(rig, haut).origin
+		var bras := _monde(rig, coude).origin - p0
+		var avant := _monde(rig, main).origin - p0 - bras
+		var a_portee: Array = []
+		for v: Array in autres:
+			var portee := PORTEE_BRAS + (v[0] as Vector3).distance_to(v[1]) * 0.5
+			if (((v[0] as Vector3) + (v[1] as Vector3)) * 0.5).distance_squared_to(p0) < portee * portee:
+				a_portee.append(v)
+		var depart := _enfoncement(p0, bras, avant, a_portee)
+		if depart <= COINCE:
+			continue
+		var essais: Array = [[depart, Quaternion.IDENTITY, Quaternion.IDENTITY]]
+		for axe: Vector3 in _axes(bras):
+			for angle: float in ESSAIS_EPAULE:
+				var q := Quaternion(axe, angle)
+				essais.append([_enfoncement(p0, q * bras, q * avant, a_portee) + angle * PRIX_ROTATION, q, Quaternion.IDENTITY])
+		essais.sort_custom(func(x: Array, y: Array) -> bool: return x[0] < y[0])
+		var meilleur: Array = essais[0]
+		for essai: Array in essais.slice(0, EPAULES_GARDEES):
+			var q: Quaternion = essai[1]
+			for axe: Vector3 in _axes(avant):
+				for angle: float in ESSAIS_COUDE:
+					var e := Quaternion(axe, angle)
+					var plie: Vector3 = e * avant
+					if (-bras).angle_to(plie) < COUDE_MIN:
+						continue
+					var prix := _enfoncement(p0, q * bras, q * plie, a_portee) + (q.get_angle() + angle) * PRIX_ROTATION
+					if prix < float(meilleur[0]):
+						meilleur = [prix, q, e]
+		if float(meilleur[0]) > depart - 0.01:
+			continue
+		_tourner_monde(a, rig, haut, meilleur[1])
+		# Le coude a déjà suivi l'épaule : sa rotation est exprimée après elle.
+		_tourner_monde(a, rig, coude, (meilleur[1] as Quaternion) * (meilleur[2] as Quaternion) * (meilleur[1] as Quaternion).inverse())
+		tourne = true
+	if tourne:
+		corrections += 1
+	return tourne
+
+
+## DIRECTIONS axes de rotation autour d'un os, perpendiculaires à lui.
+static func _axes(os_: Vector3) -> Array:
+	var d := os_.normalized()
+	var u := d.cross(Vector3.UP if absf(d.y) < 0.9 else Vector3.RIGHT).normalized()
+	var sortie: Array = []
+	for i in DIRECTIONS:
+		sortie.append(u.rotated(d, TAU * i / DIRECTIONS))
+	return sortie
+
+
+## Plus fort enfoncement (m) d'un bras (épaule `p0`, os `bras` puis `avant`) dans `autres`, ou main sous la pelouse.
+static func _enfoncement(p0: Vector3, bras: Vector3, avant: Vector3, autres: Array) -> float:
+	var p1 := p0 + bras
+	var p2 := p1 + avant
+	var pire := maxf(0.0, 0.1 - p2.y)
+	for v: Array in autres:
+		var r := Geometry3D.get_closest_points_between_segments(p0, p1, v[0], v[1])
+		if (r[0] as Vector3).distance_to(p0) >= EPAULE_BRAS:
+			pire = maxf(pire, 0.06 + float(v[2]) - (r[0] as Vector3).distance_to(r[1]))
+		r = Geometry3D.get_closest_points_between_segments(p1, p2, v[0], v[1])
+		pire = maxf(pire, 0.05 + float(v[2]) - (r[0] as Vector3).distance_to(r[1]))
+	return pire
+
+
+## Os tourné de `rotation_` (monde), la pose d'origine gardée pour `restaurer`.
+func _tourner_monde(a: String, rig: Skeleton3D, i: int, rotation_: Quaternion) -> void:
+	var r := rig.global_basis.orthonormalized().get_rotation_quaternion()
+	var voulu := r.inverse() * rotation_ * r * rig.get_bone_global_pose(i).basis.get_rotation_quaternion()
+	var parent := rig.get_bone_parent(i)
+	var parent_rot := rig.get_bone_global_pose(parent).basis.get_rotation_quaternion() if parent >= 0 else Quaternion.IDENTITY
+	_tourner(a, rig, i, (parent_rot.inverse() * voulu).normalized())
 
 
 ## Bras de `a` sortis des volumes `autres` ; rend vrai si un bras a tourné.

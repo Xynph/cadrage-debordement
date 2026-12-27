@@ -117,6 +117,7 @@ func run() -> void:
 	sonde = load(ProjectSettings.globalize_path("res://").path_join("../../tools/match-filme/sonde_contacts.gd")).new()
 	root.add_child(sonde)
 	sonde.set_process(false)
+	sonde.bras_pires_max = 1000000
 	var debut := Time.get_ticks_msec()
 	var cas := _option("--cas", "melee,maul").split(",")
 	for g: String in _option("--graines", "0,1,2,3").split(","):
@@ -125,6 +126,7 @@ func run() -> void:
 		if "maul" in cas:
 			_maul(int(g))
 	var bilan: Dictionary = sonde.bilan()
+	bilan["bras_croises_tous"] = sonde.bras_pires
 	var sortie := _option("--sortie", "")
 	if not sortie.is_empty():
 		FileAccess.open(sortie, FileAccess.WRITE).store_string(JSON.stringify(bilan))
