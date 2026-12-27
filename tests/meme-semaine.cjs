@@ -8,6 +8,7 @@
 //  6. un second clic ne change plus rien ; la reprise ne touche à rien d'autre que ce qu'elle annonce.
 const assert = require('node:assert/strict');
 const { ouvrir, creer, jouer, jusquAuMatch, jouerLeMatch } = require('./helpers/carriere-monde.cjs');
+const { groupeAuComplet } = require('./helpers/situation.cjs');
 
 const jeu = ouvrir({ testVm: true });
 try {
@@ -46,7 +47,11 @@ try {
   vm().run('S.memeSemaine=' + sauve);
 
   // 3. Réglages de cette semaine différents de ceux de la semaine passée, puis un clic.
-  model = jeu.call('snapshot');
+  // Blessés de la semaine posés, pas subis : tout le groupe est apte, sauf le pilier gauche titulaire (l'appelé du banc débute).
+  groupeAuComplet(jeu);
+  const forfait = m.feuille.lineup[0];
+  vm().run(`S.clubs[S.club].players.find(p=>p.id===${JSON.stringify(forfait)}).injury=3;0`);
+  model = jeu.regler(jeu.call('snapshot'));
   assert.equal(model.meta.trained, false);
   const club = () => 'S.clubs[S.club].players';
   const dejaPris = new Set([...m.feuille.lineup, ...m.feuille.reserves]);
@@ -66,7 +71,7 @@ try {
   const horsAvant = hors();
   const graine = vm().seed();
   model = jeu.call('meme_semaine');
-  // Blessés au match d'alors : remplacés par le jeu ; tous les autres retrouvent leur place. Seule exception : un remplaçant
+  // Blessé depuis : remplacé par le jeu ; tous les autres retrouvent leur place. Seule exception : un remplaçant
   // que le jeu titularise à la place d'un titulaire blessé (pilier gauche blessé : celui du banc débute).
   const apte = id => S(`${club()}.some(p=>p.id===${JSON.stringify(id)}&&!p.injury&&!(p.suspension>0))`);
   const voulu0 = [...m.feuille.lineup, ...m.feuille.reserves], reprise0 = feuille().flat();
@@ -76,7 +81,7 @@ try {
     if (monte >= 0) assert.ok(!apte(voulu0[monte]), 'remplaçant ' + i + ' titularisé seulement pour un titulaire absent');
     else assert.equal(reprise0[i], id, 'place ' + i + ' reprise');
   });
-  assert.ok(voulu0.filter(apte).length >= 18, 'l’essentiel de la feuille est repris');
+  assert.deepEqual(voulu0.filter(id => !apte(id)), [forfait], 'un seul absent, celui posé');
   assert.equal(S('S.training'), m.entrainement.mode);
   assert.equal(S('S.collectiveFocus'), m.entrainement.focus);
   assert.deepEqual(S('S.intensiteAuto'), m.entrainement.auto);

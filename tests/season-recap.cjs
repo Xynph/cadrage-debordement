@@ -1,7 +1,7 @@
 'use strict';
 // Récap de la saison passée (model.seasonRecap, native/engine/season-recap.cjs) et compteur des blessures de la saison
 // (S.blessuresSaison, native/engine/blessures-saison.cjs) sur de vraies saisons Monde jouées jusqu'à l'arrêt :
-// une saison réussie (club 40, titre en URC, graine 4242) et une saison ratée (club 13, relégué du Top 14).
+// une saison réussie (club 40, URC, effectif renforcé) et une saison ratée (club 13, Top 14, effectif affaibli), quelle que soit la graine.
 // Contrôles : absent avant l'arrêt, cohérence des chiffres, barème recalculé ici, verdict, citations, déterminisme,
 // S intact après le calcul, sauvegarde exportée puis importée (même récap, même compteur), ancienne sauvegarde sans
 // compteur acceptée (compteur à zéro), blessure comptée, compteur remis à zéro à la saison suivante.
@@ -10,6 +10,7 @@ const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const { spawn } = require('node:child_process');
 const M = require('./helpers/carriere-monde.cjs');
+const { decalerNiveau } = require('./helpers/situation.cjs');
 const { signerExport } = require('./helpers/signature-export.cjs');
 const { verifierTrophees } = require('./helpers/recap-trophees.cjs');
 
@@ -198,14 +199,8 @@ function scenario(club, attendu) {
   const compteur = () => JSON.parse(run('JSON.stringify(S.blessuresSaison??null)'));
   try {
     let model = M.creer(jeu, club);
-    // Courbe d'âge d'avant la piste D (22/12/2026) : ce test porte sur le récap ; la saison ratée du club 13 reste celle d'avant.
-    run('globalThis.nativeAncienCourbeAge = true');
-    // De même, carton tiré au hasard comme avant #2017 (23/12/2026) : le carton au fautif change toute la saison du club 40.
-    run('globalThis.nativeAncienAttribution = true');
-    // De même, renvois et cartons d'avant realismeMatchs (25/12/2026) : ils changent toute la saison du club 40.
-    run('globalThis.nativeAncienRealisme = true');
-    // De même, moral d'avant moralResultats (26/12/2026) : il pèse sur chaque match, donc sur toute la saison du club 40.
-    run('globalThis.nativeAncienMoralResultats = true');
+    // Le niveau de l'effectif, posé avant le premier match, décide du sort de la saison : aucun ancien réglage du jeu à garder.
+    decalerNiveau(jeu, attendu === 'reussie' ? 15 : -20);
     assert.equal(model.seasonRecap, null, 'pas de récap en début de saison');
     run('while(S.round<15&&S.phase!=="ended")finishRound();""');
     model = jeu.call('snapshot');

@@ -1,0 +1,36 @@
+name: Alerte version Windows
+# Prévient sur #591 quand la recette Windows échoue à deux passages programmés de suite sur main, puis quand elle redevient
+# verte (accord de Léo du 27/12/2026). N'est jamais requis et ne bloque rien. Règle et textes : ci/alerte-windows.cjs.
+on:
+  workflow_run:
+    workflows: ["Windows — constructeur officiel et recette EXE"]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+# Un passage à la fois : deux fins rapprochées ne postent pas deux fois.
+concurrency:
+  group: alerte-windows
+  cancel-in-progress: false
+
+jobs:
+  alerte:
+    if: ${{ github.event.workflow_run.event == 'schedule' && github.event.workflow_run.conclusion != 'cancelled' && github.event.workflow_run.conclusion != 'skipped' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout: ci/alerte-windows.cjs
+          sparse-checkout-cone-mode: false
+      - name: Prévenir une seule fois
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node ci/alerte-windows.cjs

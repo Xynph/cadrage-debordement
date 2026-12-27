@@ -5,6 +5,7 @@
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const M = require('./helpers/carriere-monde.cjs');
+const { jourDeMatchPret } = require('./helpers/situation.cjs');
 
 const vm = (jeu, code) => jeu.bridge.vm.run(code);
 const json = (jeu, code) => JSON.parse(vm(jeu, 'JSON.stringify(' + code + ')'));
@@ -58,11 +59,8 @@ function finir(jeu) {
 test('Brassard : capitaine, vice, suppléants dans l’ordre, puis le plus capé ; Leadership sur nos pénalités', { timeout: 900000 }, () => {
   let { jeu, model } = carriere();
   try {
-    // Moral d'avant moralResultats (26/12/2026) : ce test porte sur le brassard ; le nouveau moral change les matchs d'avant, et l'un
-    // des suppléants désignés n'est plus sur la feuille.
-    vm(jeu, 'globalThis.nativeAncienMoralResultats=true');
-    model = M.jusquAuMatch(jeu, model);
-    if (!model.selection.valid) model = jeu.call('auto_lineup');
+    // Séance faite et groupe au complet : aucun des joueurs désignés ne peut quitter la feuille avant le coup d'envoi.
+    model = jourDeMatchPret(jeu, M.jusquAuMatch(jeu, model));
     assert.equal(vue(jeu).porteur, null, 'sans désignation : personne');
     const lead = id => vm(jeu, `CDBrassard.leadership(player(${JSON.stringify(id)}))`);
     const xv = vue(jeu).candidats.filter(c => c.xv).sort((a, b) => lead(b.id) - lead(a.id) || (a.id < b.id ? -1 : 1)), cap = xv[0].id, vice = xv[1].id;
@@ -145,9 +143,15 @@ test('Carrière d’avant (sans la marque) : aucun état, commandes refusées, c
 test('Match confié au staff : consignes du manager et brassard au coup d’envoi, les réglages du staff ne sont pas gardés', { timeout: 900000 }, () => {
   let { jeu, model } = carriere();
   try {
-    // Fins de match d'avant gestionAvance (25/12/2026) : ce test porte sur le brassard, et avec les nouvelles le capitaine désigné se
-    // blesse (dix semaines) avant le quatrième match ; un suppléant porte alors le brassard, comme prévu.
-    vm(jeu, 'globalThis.nativeAncienneAvance=true');
+    // Un adjoint très compétent, et avant chaque match un groupe au complet avec le capitaine désigné sur la feuille : une blessure
+    // ou une rotation des matchs d'avant ne change rien à ce que ce test regarde.
+    vm(jeu, 'niveauStaff=()=>99');
+    const pret = (m, cap) => {
+      m = jourDeMatchPret(jeu, m);
+      if (vm(jeu, `S.lineup.includes(${JSON.stringify(cap)})`)) return m;
+      return jeu.call('set_lineup', { slot: posteDuCap, playerId: cap });
+    };
+    let posteDuCap;
     const { skipMatchTalk } = require('./helpers/scene-match-talks.cjs');
     const lead = id => vm(jeu, `CDBrassard.leadership(player(${JSON.stringify(id)}))`);
     const memoire = () => json(jeu, 'S.consignesCapitaine.clubs[S.club]');
@@ -162,9 +166,9 @@ test('Match confié au staff : consignes du manager et brassard au coup d’envo
       assert.ok(f < 1 && f >= .92, 'un meneur : nos pénalités baissent, de 8 % au plus (' + f + ')');
       assert.equal(vm(jeu, 'CDBrassard.facteur(S.live,1-S.live.userSide)'), 1, 'rien pour l’adversaire');
     };
-    model = M.jusquAuMatch(jeu, model);
-    if (!model.selection.valid) model = jeu.call('auto_lineup');
+    model = jourDeMatchPret(jeu, M.jusquAuMatch(jeu, model));
     const cap = vue(jeu).candidats.filter(c => c.xv).sort((a, b) => lead(b.id) - lead(a.id) || (a.id < b.id ? -1 : 1))[0].id;
+    posteDuCap = vm(jeu, `S.lineup.indexOf(${JSON.stringify(cap)})`);
     jeu.call('consignes_match', { axe: 'rythme', valeur: 'rapide' });
     jeu.call('consignes_match', { axe: 'rucks', valeur: 'agressive' });
     jeu.call('brassard', { role: 'capitaine', playerId: cap });
@@ -174,10 +178,11 @@ test('Match confié au staff : consignes du manager et brassard au coup d’envo
     // d'envoi délégué (begin_match { delegated }, feuille du manager gardée).
     let duStaff = 0, surNosAxes = 0;
     for (const depart of [{}, { delegated: true, composition: false }]) {
-      model = jeu.regler(model);
-      if (!model.selection.valid) model = jeu.call('auto_lineup');
+      model = pret(model, cap);
       skipMatchTalk(jeu.call('begin_match', depart), jeu.call);
       coupDEnvoi(cap);
+      // Arbitre très sévère au sol : dès la 5e minute, l'adjoint passe les rucks sur « prudente », contre le choix du manager.
+      vm(jeu, 'S.live.pilotage.arbitre.rucks=5');
       skipMatchTalk(jeu.call('delegate'), jeu.call);
       assert.equal(vm(jeu, 'S.live.finished'), true);
       duStaff += vm(jeu, "S.live.pilotage.journal.filter(j=>j.auteur==='staff').length");
@@ -191,7 +196,7 @@ test('Match confié au staff : consignes du manager et brassard au coup d’envo
     // et le suivant repart encore des consignes du manager.
     model = M.jouerLeMatch(jeu, model);
     assert.deepEqual(memoire(), avant);
-    model = M.jouerLeMatch(jeu, M.jusquAuMatch(jeu, model), { delegue: false });
+    model = M.jouerLeMatch(jeu, pret(M.jusquAuMatch(jeu, model), cap), { delegue: false });
     coupDEnvoi(cap);
     vm(jeu, 'validateCareer(S)');
   } finally { jeu.fermer(); }
