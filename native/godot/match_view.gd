@@ -716,7 +716,7 @@ func finir_rejeu() -> void:
 	_rejeu.finir()
 	# État d'avant remis (sans plancher) : le plancher repart de lui.
 	_plancher.oublier()
-	_poser_plancher()
+	_reposer_apres_rejeu()
 	rejeu_fini.emit()
 
 
@@ -764,8 +764,10 @@ func _process(delta: float) -> void:
 		for id: String in _actors:
 			_plancher.restaurer(id, _actors[id])
 		var encore: bool = _rejeu.lire(delta)
-		_poser_plancher()
-		if not encore:
+		if encore:
+			_poser_plancher()
+		else:
+			_reposer_apres_rejeu()
 			rejeu_fini.emit()
 		return
 	# Ralenti de l'essai : tout ce que la vue anime avance moins vite (présentation seule).
@@ -837,33 +839,7 @@ func _process(delta: float) -> void:
 	# Poses définitives de l'image : enregistrées pour le ralenti de l'essai (une coupe le recommence).
 	# Plancher : dernière pose de l'image (après le ballon et les formations), enregistrée par le rejeu.
 	_poser_plancher()
-	# Puis les jambes des joueurs debout sortent du corps des joueurs couchés (ruck), à l'horizontale.
-	_plancher.degager(_actors, delta, _carrier_id, _ball if _ball_attached and _ball.visible else null)
-	# Et les joueurs debout ne se traversent plus entre eux (sauf mêlée et ballon porté, liés exprès).
-	var lies := _lies()
-	var demis := _demis_lies(lies)
-	var serres := _serres(lies, delta)
-	_plancher.separer(_actors, delta, lies, _carrier_id, _ball if _ball_attached and _ball.visible else null,
-		_formations.entiers() if _formations != null else {}, demis, serres, _en_melee())
-	# Enfin, les bras qui entrent dans le corps d'un autre sont tournés au coude ou à l'épaule ; aucun joueur
-	# n'est déplacé. Le ballon tenu suit les mains de son porteur.
-	var tenu: bool = _ball_attached and _ball.visible and _actors.has(_carrier_id) and _actors[_carrier_id].rig != null
-	var mains := Plancher.mains(_actors[_carrier_id].rig) if tenu else Vector3.ZERO
-	# Pistes du chorégraphe : le ballon suit sa piste près des mains du porteur, ses bras restent tels quels.
-	var garder := {}
-	if choregraphie_active():
-		for id: String in [str(_choregraphie.porteur()), _carrier_id]:
-			if not id.is_empty():
-				garder[id] = true
-	if lies.has(_carrier_id):
-		demis[_carrier_id] = true
-	if mise_en_scene().owns_ball():
-		demis[mise_en_scene().carrier] = true
-	# Bras jamais l'un dans l'autre : liés, avants qui vont se lier, joueurs du plaquage et du ruck.
-	serres.merge(_impacts.au_contact())
-	_plancher.rentrer_bras(_actors, garder, serres, demis, delta, _camera_cut)
-	if tenu:
-		_ball.global_position += Plancher.mains(_actors[_carrier_id].rig) - mains
+	_poser_contacts(delta)
 	# Porteur plaqué au sol : le ballon est posé à côté de lui, une main dessus (dernière place du ballon de l'image).
 	_impacts.poser_ballon()
 	VueBallon.ajuster_taille(self, delta)
@@ -899,6 +875,46 @@ func _lies() -> Dictionary:
 			if _choregraphie.stages(id) and str(_choregraphie.etat(id)) in ["melee", "maul"]:
 				lies[id] = true
 	return lies
+
+
+## Après le plancher : les joueurs sortent les uns des autres, puis leurs bras.
+func _poser_contacts(delta: float) -> void:
+	# Les jambes des joueurs debout sortent du corps des joueurs couchés (ruck), à l'horizontale.
+	_plancher.degager(_actors, delta, _carrier_id, _ball if _ball_attached and _ball.visible else null)
+	# Et les joueurs debout ne se traversent plus entre eux (sauf mêlée et ballon porté, liés exprès).
+	var lies := _lies()
+	var demis := _demis_lies(lies)
+	var serres := _serres(lies, delta)
+	_plancher.separer(_actors, delta, lies, _carrier_id, _ball if _ball_attached and _ball.visible else null,
+		_formations.entiers() if _formations != null else {}, demis, serres, _en_melee())
+	# Enfin, les bras qui entrent dans le corps d'un autre sont tournés au coude ou à l'épaule ; aucun joueur
+	# n'est déplacé. Le ballon tenu suit les mains de son porteur.
+	var tenu: bool = _ball_attached and _ball.visible and _actors.has(_carrier_id) and _actors[_carrier_id].rig != null
+	var mains := Plancher.mains(_actors[_carrier_id].rig) if tenu else Vector3.ZERO
+	# Pistes du chorégraphe : le ballon suit sa piste près des mains du porteur, ses bras restent tels quels.
+	var garder := {}
+	if choregraphie_active():
+		for id: String in [str(_choregraphie.porteur()), _carrier_id]:
+			if not id.is_empty():
+				garder[id] = true
+	if lies.has(_carrier_id):
+		demis[_carrier_id] = true
+	if mise_en_scene().owns_ball():
+		demis[mise_en_scene().carrier] = true
+	# Bras jamais l'un dans l'autre : liés, avants qui vont se lier, joueurs du plaquage et du ruck.
+	serres.merge(_impacts.au_contact())
+	_plancher.rentrer_bras(_actors, garder, serres, demis, delta, _camera_cut)
+	if tenu:
+		_ball.global_position += Plancher.mains(_actors[_carrier_id].rig) - mains
+
+
+## Image où le ralenti rend la main : l'état d'avant, tel qu'il était montré (plancher, écarts, bras). Le ballon remis
+## porte déjà ses propres écarts. 28/12/2026 : sans cela, deux joueurs qui se repliaient étaient l'un dans l'autre une image.
+func _reposer_apres_rejeu() -> void:
+	_poser_plancher()
+	var ballon := _ball.global_transform
+	_poser_contacts(0.0)
+	_ball.global_transform = ballon
 
 
 ## Une mêlée est formée, ou son ballon sort.

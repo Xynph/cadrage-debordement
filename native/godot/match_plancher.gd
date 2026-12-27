@@ -170,8 +170,7 @@ func restaurer(id: String, entry: Dictionary) -> void:
 
 
 ## L'état des poses a été remis d'ailleurs (fin du ralenti) : rien à retirer. Les écarts et les corrections des bras d'avant
-## le ralenti restent (28/12/2026 : repartis de zéro, deux joueurs qui se repliaient se retrouvaient l'un dans l'autre
-## une image, jusqu'à 21 cm).
+## le ralenti restent, pour être reposés tels quels.
 func oublier() -> void:
 	_origines.clear()
 

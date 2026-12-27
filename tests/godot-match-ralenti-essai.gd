@@ -720,15 +720,46 @@ func ralenti_abrege() -> void:
 	view.finir_rejeu()
 	check(not view.rejeu_actif() and fins == 1, "Ralenti abrégé, fin signalée une fois (%d)" % fins)
 	check(Rejeu.ecart(avant, view._rejeu.capturer()) < 0.0001 and camera.global_transform.is_equal_approx(camera_avant), "Abrégé : état d'avant remis à l'identique")
-	# Une nouvelle image de la régie pendant un ralenti le termine d'abord (aucun mélange d'états).
+	# 28/12/2026 : deux joueurs serrés l'un contre l'autre avant le ralenti restent écartés à l'image où il rend la main
+	# (ils étaient l'un dans l'autre, jusqu'à 21 cm, le temps de cette image).
 	view.queue_free()
 	await process_frame
+	for abrege: bool in [true, false]:
+		await ralenti_joueurs_serres(abrege)
+	# Une nouvelle image de la régie pendant un ralenti le termine d'abord (aucun mélange d'états).
 	fins = 0
 	prepare = await preparer_essai(true)
 	view = prepare[0]
 	check(view.commencer_rejeu(Rejeu.VITESSE), "Troisième essai : le ralenti part")
 	view.apply_frame(image(scene("goal", "[61,\"essai\",\"try\"]:transformation", joueurs("0-14", Vector2(100, 40)), Vector2(100, 40), Vector2(78, 40)), true))
 	check(not view.rejeu_actif() and fins == 1, "Une nouvelle image termine le ralenti")
+	view.queue_free()
+	await process_frame
+
+
+func ralenti_joueurs_serres(abrege: bool) -> void:
+	fins = 0
+	var prepare: Array = await preparer_essai(true)
+	var view = prepare[0]
+	var libres: Array = view._actors.keys().filter(func(id: String) -> bool: return not view.mise_en_scene().stages(id) and id != view._carrier_id)
+	check(libres.size() >= 2, "Deux joueurs hors de la célébration (%d)" % libres.size())
+	var a: Node3D = view._actors[libres[0]].node
+	var b: Node3D = view._actors[libres[1]].node
+	for k in 6:
+		b.position = a.position + Vector3(0.12, 0.0, 0.0)
+		image_de_jeu(view, prepare[1])
+	var avant: Dictionary = view._rejeu.capturer()
+	var ecarts: float = (view._plancher._separations.get(libres[0], Vector3.ZERO) as Vector3).length() + (view._plancher._separations.get(libres[1], Vector3.ZERO) as Vector3).length()
+	check(ecarts > 0.05, "Les deux joueurs serrés sont écartés avant le ralenti (%.3f m)" % ecarts)
+	check(view.commencer_rejeu(Rejeu.VITESSE), "Joueurs serrés : le ralenti part")
+	if abrege:
+		view.finir_rejeu()
+	var pas := 0
+	while view.rejeu_actif() and pas < 600:
+		view._process(STEP)
+		pas += 1
+	var remis := Rejeu.ecart(avant, view._rejeu.capturer())
+	check(not view.rejeu_actif() and remis < 0.005, "Joueurs serrés : montrés comme avant quand le ralenti %s (écart %.3f m)" % ["est abrégé" if abrege else "finit", minf(remis, 999.0)])
 	view.queue_free()
 	await process_frame
 
