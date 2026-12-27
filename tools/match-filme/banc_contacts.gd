@@ -2,9 +2,10 @@ extends SceneTree
 ## Banc des contacts du match 3D : la sonde du match filmé (sonde_contacts.gd) sur des phases posées exprès, sans match à
 ## jouer (ballons portés rares dans un film) : mêlées formées de plusieurs façons, ballons portés variés jusqu'aux
 ## replis d'après l'essai. Rapide (sans affichage) et identique d'une version à l'autre : avant/après comparables.
-##   godot --headless --path native/godot --script <dépôt>/tools/match-filme/banc_contacts.gd -- [--cas melee,maul] [--graines 1,2,3] [--sortie x.json]
+##   godot --headless --path native/godot --script <dépôt>/tools/match-filme/banc_contacts.gd -- [--cas melee,maul] [--graines 1,2,3] [--ips 30] [--sortie x.json]
 
-const STEP := 1.0 / 30.0
+## Durée d'une image (s), option --ips.
+var pas := 1.0 / 30.0
 const TICK := 0.32
 
 var sonde: Node
@@ -32,13 +33,18 @@ func _vue():
 
 
 func _pas(view, n: int) -> void:
-	for i in n:
-		var coupe: bool = view._camera_cut
-		var debut := Time.get_ticks_usec()
-		view._process(STEP)
-		calcul_us += Time.get_ticks_usec() - debut
-		sonde._process(STEP)
-		_continuite(view, coupe)
+	# `n` : images à 30 par seconde.
+	for i in roundi(n / 30.0 / pas):
+		_image(view)
+
+
+func _image(view) -> void:
+	var coupe: bool = view._camera_cut
+	var debut := Time.get_ticks_usec()
+	view._process(pas)
+	calcul_us += Time.get_ticks_usec() - debut
+	sonde._process(pas)
+	_continuite(view, coupe)
 
 
 ## Continuité d'une image à l'autre des joueurs de la mêlée ou du ballon porté : main (repère du joueur) et corps écarté
@@ -145,13 +151,13 @@ func _maul(graine: int) -> void:
 	var since := 0.0
 	var clock := 0.0
 	while (index < frames.size() - 1 or gestes.active()) and clock < 60.0:
-		since += STEP
-		clock += STEP
+		since += pas
+		clock += pas
 		if index < frames.size() - 1 and since >= TICK and not view.is_presenting_extended_pass():
 			index += 1
 			since = 0.0
 			view.apply_frame(_direct(frames, index))
-		_pas(view, 1)
+		_image(view)
 	_avant = {}
 	view.free()
 
@@ -162,6 +168,7 @@ func run() -> void:
 	sonde.set_process(false)
 	sonde.bras_pires_max = 1000000
 	var debut := Time.get_ticks_msec()
+	pas = 1.0 / float(_option("--ips", "30"))
 	var cas := _option("--cas", "melee,maul").split(",")
 	for g: String in _option("--graines", "0,1,2,3").split(","):
 		if "melee" in cas:

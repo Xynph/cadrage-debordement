@@ -172,10 +172,13 @@ Contexte commun : mesures de `tools/match-filme/sonde_contacts.gd` (testée par 
 - Critère de fin : option proposée au créateur en captures (clavicule tournée de peu ou contact accepté), sinon laisser.
 
 ### P3-2. Bras qui se croisent dans les liaisons — traité le 27/12/2026
-- `match_plancher.gd` (`rentrer_bras`) sort aussi les bras des liés de ceux de leurs voisins et repart de la correction de l'image précédente (les mains ne sautent plus). Restent des images isolées quand deux liés arrivent au contact ou se quittent (jusqu'à 12 cm, une ou quelques images).
+- `match_plancher.gd` (`rentrer_bras`) sort aussi les bras des liés de ceux de leurs voisins et repart de la correction de l'image précédente (les mains ne sautent plus).
+- 28/12/2026 : les épaules l'une dans l'autre sont écartées par les corps (`EPAULES`), un bras coincé cherche la pose libre la plus proche (`_decoincer`), et les joueurs d'une mêlée ou d'un ballon porté restent suivis jusqu'à l'ouverture du paquet, joie et replis compris (`match_view.gd`, `_serres`). Restent quelques images isolées (6 à 7 cm) quand un bras est freiné pour que la main ne saute pas.
+- Mesurer en deux minutes : `bash ci/en-ligne.sh --ref <branche> --captures banc-contacts` (`tools/match-filme/banc_contacts.gd`, phases posées exprès) ; suite : `tests/godot-match-bras-lies.cjs`.
 
 ### P3-3. Arrivées en course au ballon porté — traité le 27/12/2026
 - `match_gestes_essai.gd` : chacun prend la place la plus proche, contourne le paquet et ralentit jusqu'au contact.
+- 28/12/2026 : replis d'après l'essai et sortie de mêlée, bustes l'un dans l'autre de 8 à 10 cm : séparation en 12 passes au lieu de 4 (`PASSES_SEPARATION`).
 
 ### P3-4. Divers 3D — en partie traité le 27/12/2026
 - Fait (`match_impacts.gd`) : le plaqueur ceinture le porteur et tombe avec lui, pieds au sol, ballon posé à côté du buste, ballon tenu ramené à 36 × 22 cm.
