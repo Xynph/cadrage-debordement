@@ -108,6 +108,15 @@ test('conseil : trois temps, une lettre à chaque étape, jamais sans nouveau bi
  assert.doesNotThrow(()=>c.run('validateCareer(S)'));
 });
 
+// Seuil de l’ultimatum passé de 30 à 35 (décision de Léo, 27/12/2026, marque `seuilUltimatum`) : une ligne sans la marque garde 30.
+test('conseil : ultimatum sous 35 ; une ligne de journal d’avant garde 30',{timeout:900000},()=>{
+ const c=saison();
+ const a=trust=>{c.restore(base14);reunion(c,39);return reunion(c,trust);};
+ assert.deepEqual([a(35),a(34),a(32),a(30)],['averti','ultimatum','ultimatum','ultimatum']);
+ c.run('globalThis.nativeAncienSeuilUltimatum=true');
+ try{assert.deepEqual([a(34),a(32),a(30),a(29)],['averti','averti','averti','ultimatum']);}finally{c.run('delete globalThis.nativeAncienSeuilUltimatum');}
+});
+
 test('conseil : l’ultimatum manqué et la confiance sous 15 mènent au renvoi ; sans club, le temps avance',{timeout:900000},()=>{
  for(const cas of ['echeance','sous15']){
   const c=saison(),Q=REGLES.seuils,ancien=c.run('S.club'),semaine=c.run('S.worldMode.week');
@@ -304,6 +313,7 @@ test('conseil : sauvegarde rouverte au même point, journal rejoué à l’ident
   assert.deepEqual([m.clubLife.renvoiManager.attendu,m.clubLife.renvoiManager.lundi],[cible.clubId,true]);
   const lignes=fs.readFileSync(path.join(dir,'PrototypeGodot','journal-actions.jsonl'),'utf8').split('\n').filter(Boolean).slice(1).map(l=>JSON.parse(l));
   assert.ok(lignes.some(l=>l.c==='manager_career_accept')&&lignes.every(l=>l.renvoiManager===true),'marque renvoiManager sur chaque ligne');
+  assert.ok(lignes.every(l=>l.seuilUltimatum===true),'marque seuilUltimatum sur chaque ligne');
   rejeu=rouvrir();assert.equal(etat(rejeu),etat(jeu),'candidature rejouée à l’identique');rejeu.bridge.close();rejeu=null;
   for(let j=0;j<9&&vm('S.national.role.club===false');j++)m=jeu.regler(jeu.call('advance_day',{fromDate:m.meta.calendarToday}));
   assert.deepEqual(JSON.parse(vm('JSON.stringify([S.club,S.worldMode.day,S.managerMobility.pending])')),[cible.clubId,0,null],'poste pris à l’ouverture de la semaine');

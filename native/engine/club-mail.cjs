@@ -357,6 +357,10 @@ const MAX_CARTES_DEPART = 60;
   const anciennesDecisions = () => globalThis.nativeAnciennesDecisions === true;
   // Joker médical ou joueur prêté : il repart chez lui, ni rumeur de départ dans la presse, ni agent qui réclame une prolongation (joker signé la veille, 27/12/2026).
   const dePassage = p => typeof jokerMedicalEst === 'function' && jokerMedicalEst(p.id) || typeof pretEntrantEst === 'function' && pretEntrantEst(p.id);
+  // Série de défaites (décision de Léo, 27/12/2026, marque serieDefaites) : dès deux de suite, le capitaine écrit sur un ton
+  // grave ; dès trois, Gabi ne conseille plus ni gâteau ni sortie (réponses « fete »). Le moral n'est pas touché.
+  const SERIE = { capitaine: 2, gabi: 3 };
+  const serieAncienne = () => globalThis.nativeAncienSerieDefaites === true;
   const renvoiManager = () => typeof nativeSystems === 'undefined' ? null : nativeSystems.domain('renvoiManager');
   const captain = F => {
     let lead = null; try { lead = typeof CDRelationsV70 !== 'undefined' ? CDRelationsV70.leader(F.s) : null; } catch { lead = null; }
@@ -532,8 +536,9 @@ const MAX_CARTES_DEPART = 60;
     moral_groupe(F) {
       if (F.dow !== 2) return [];
       const cap = captain(F); if (!cap) return [];
+      const n = serieAncienne() ? 0 : F.streak('D');
       const m = Math.round(F.s.morale ?? 70), band = m >= 75 ? 'haut' : m >= 55 ? 'moyen' : 'bas';
-      return [{ key: F.d, player: cap.id, vars: { capitaine: cap.name, moral: m, humeur: pick(D.humeurs?.[band], F.d + band) } }];
+      return [{ key: F.d, player: cap.id, vars: { capitaine: cap.name, moral: m, humeur: pick(D.humeurs?.[band], F.d + band), ...(n >= SERIE.capitaine ? { defaites: n } : {}) }, ...(n >= SERIE.capitaine ? { motif: 'defaites' } : {}) }];
     },
     temps_de_jeu(F, t, st) {
       if (!(F.s.round >= 3) || F.dow === 5) return [];
@@ -1303,6 +1308,12 @@ const MAX_CARTES_DEPART = 60;
       const n = (t.formulations || []).filter(x => !x.motif).length || 1;
       let f = hash(d + '|' + s.club + '|' + key) % n;
       if (n > 1 && st.memo.lastF[c.type] === f) f = (f + 1) % n;
+      if (c.motif) {
+        const graves = t.formulations.map((x, i) => x.motif === c.motif ? i : -1).filter(i => i >= 0);
+        let k = hash(d + '|' + s.club + '|' + key) % graves.length;
+        if (graves[k] === st.memo.lastF[c.type]) k = (k + 1) % graves.length;
+        f = graves[k];
+      }
       if (c.repos) {
         const r = st.memo.repos ??= { joueurs: {}, types: {}, par: {} }, propre = r.par[c.type] || { motifs: [] };
         const cap = captain(F), motifs = c.repos.motifs;
@@ -1647,7 +1658,8 @@ const MAX_CARTES_DEPART = 60;
     // écran à qui la donne lui-même (« Le préserver » : délégué, rien ne s'ouvre).
     const dit = m.vars?.avis && reponsesDe(m).find(r => r.id === m.vars.avis && dispo(r) && (m.type !== 'gene' || r.id !== 'preserver' || retrait(s, m.player)));
     if (dit) return dit;
-    const options = reponsesDe(m).filter(r => !r.ouvrir && dispo(r));
+    let options = reponsesDe(m).filter(r => !r.ouvrir && dispo(r));
+    if (!serieAncienne() && options.some(r => r.fete) && facts(s, todayOf(s)).streak('D') >= SERIE.gabi) options = options.filter(r => !r.fete);
     if (!options.length) return null;
     const x = contexteAdjoint(s, m);
     let best = null, top = -Infinity;
