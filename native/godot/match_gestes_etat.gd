@@ -58,6 +58,7 @@ const MAUL_MAINS := 0.19
 const MAUL_PRISE := {"pack": -0.16, "opp_pack": 0.1}
 const MAUL_COUDES := Vector3(0.3, -1.0, -0.1)
 const MAUL_LIAISON := 0.55
+const MAUL_ECART := 3.0
 const LEGS := ["UpperLeg.L", "LowerLeg.L", "Foot.L", "UpperLeg.R", "LowerLeg.R", "Foot.R"]
 const DIVE_REACH := 1.95   # distance pieds -> ballon d'un plongeon bras tendus
 const DIVE_SECONDS := 0.95

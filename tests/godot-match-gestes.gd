@@ -343,6 +343,7 @@ func run() -> void:
 	var maul_arm_worst := 0.0
 	var maul_arm_frames := 0
 	var maul_arms_crossed := 0.0
+	var maul_passants := 0.0
 	var maul_arms_crossed_frames := 0
 	var maul_try_follows_seen := false
 	var maul_lead := 0.0
@@ -482,6 +483,12 @@ func run() -> void:
 					if bras_dedans > BUST_OVERLAP_MAX:
 						maul_arm_frames += 1
 			mesurer_mains(view, gestes)
+			for id: String in gestes.cast:
+				# Joueur de passage, non lié : jamais au milieu du paquet (27/12/2026).
+				if str(gestes.cast[id].get("role", "")) == "walk" and float(gestes.cast[id].t) > 1.0:
+					for lie: String in gestes.cast:
+						if gestes.lie(lie):
+							maul_passants = maxf(maul_passants, busts_overlap(view, id, lie))
 			var center: Vector3 = gestes._frame().center
 			if last_drive_phase == gestes.phase and last_center.is_finite():
 				var moved: float = Vector2(center.x - last_center.x, center.z - last_center.z).length()
@@ -623,6 +630,7 @@ func run() -> void:
 	check(maul_arm_frames <= ARMS_IN_BODY_MAX, "Ballon porté : bras posés sur le corps de l'autre, pas dedans (%d couples-images au-delà de %.2f m, pire %.3f m)" % [maul_arm_frames, BUST_OVERLAP_MAX, maul_arm_worst])
 	check(maul_arms_crossed_frames <= ARMS_CROSSED_FRAMES_MAX, "Ballon porté : %d couples-images de bras liés croisés de plus de %.2f m (%d au plus ; pire %.3f m)" % [maul_arms_crossed_frames, ARMS_CROSSED_MAX, ARMS_CROSSED_FRAMES_MAX, maul_arms_crossed])
 	check(int(mains_bilan[1]) <= HAND_JUMPS_MAX and float(mains_bilan[0]) <= 0.5, "Ballon porté : mains posées, sans sauts d'une image à l'autre (%d sauts de plus de 10 cm, pire %.2f m)" % [mains_bilan[1], mains_bilan[0]])
+	check(maul_passants <= BUST_OVERLAP_MAX, "Ballon porté : un joueur de passage contourne le paquet (%.3f m dans un lié au pire)" % maul_passants)
 	check(maul_busts_worst <= BUST_OVERLAP_MAX, "Ballon porté : personne n'entre en courant dans les liés (%.3f m au pire)" % maul_busts_worst)
 	check(maul_busts_merged <= BUSTS_MERGED_MAX, "Ballon porté : aucun buste ni aucune tête dans un autre (%d couples-images au-delà de %.2f m, pire %.2f m)" % [maul_busts_merged, BUST_OVERLAP_MAX, maul_busts_worst])
 	check(try_checked, "L'essai prolonge le ballon porté")
