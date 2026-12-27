@@ -554,7 +554,7 @@
       "categorie": "vestiaire", "declencheur": "recrue", "priorite": 45, "nature": "routine", "ecran": "Vestiaire",
       "expediteur": "{capitaine}, capitaine",
       "formulations": [
-        { "sujet": "Comment va {joueur} ?", "corps": "{joueur} est là depuis quelques semaines. {integration}" },
+        { "sujet": "Comment va {joueur} ?", "corps": "{joueur} est là depuis quelques semaines : {integration}" },
         { "sujet": "L’intégration de {joueur}", "corps": "Je te fais un point sur notre recrue {joueur} : {integration}" }
       ],
       "variantes": {

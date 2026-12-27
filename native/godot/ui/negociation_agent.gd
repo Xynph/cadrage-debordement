@@ -1061,10 +1061,14 @@ static func ouvrir_disponibilite(page: Control, app: Control, joueur: Dictionary
 		_dispo_clubs(page, app, joueur, contenu, prets, clubs)
 		Offre._marquer(contenu)
 		return
+	# Prêt d'un professionnel : il se conclut dans Effectif › Prêts. La fenêtre le disait impossible (« Sous contrat jusqu'au bout de
+	# la saison ») parce qu'elle ne connaissait que les prêts du centre ; la ligne y mène, joueur choisi.
+	var page_prets: GDScript = load("res://ui/immersive08/prets_page.gd")
+	var pret_pro: bool = not str(prets.motif).is_empty() and page_prets.ouverts(app)
 	var lignes := [
 		["garde", "Pas disponible", "lock", Charte.IVOIRE, not liste, ""],
 		["liste", "Liste des transferts", "money", Pieces.ORANGE, liste, "" if liste or bloque.is_empty() else "Bloqué"],
-		["pret", "Prêt", "bus", Offre.COULEUR_PRIME, false, str(prets.motif)],
+		["pret", "Prêt", "bus", Offre.COULEUR_PRIME, false, "" if pret_pro else str(prets.motif)],
 	]
 	var y := 196.0
 	for l: Array in lignes:
@@ -1078,7 +1082,8 @@ static func ouvrir_disponibilite(page: Control, app: Control, joueur: Dictionary
 		_icone(ligne, Rect2(24, 20, 34, 34), str(l[2]), couleur)
 		_gros(ligne, 76, 48, str(l[1]).to_upper(), couleur if l[3] != Charte.IVOIRE else Charte.IVOIRE, 28, 420)
 		if cle == "liste": Pieces.pastille(ligne, 470, 20, "Valeur " + G.euros(sale.get("value", 0)), "money", "NegoDispoValeur", "", Offre.COULEUR_PRIME)
-		if cle == "pret" and motif.is_empty(): Pieces.pastille(ligne, 470, 20, "%d clubs" % clubs.size(), "bus", "NegoDispoClubs", "", Offre.COULEUR_PRIME)
+		if cle == "pret" and pret_pro: Pieces.pastille(ligne, 470, 20, "Clubs d’accueil", "bus", "NegoDispoClubs", "", Offre.COULEUR_PRIME)
+		elif cle == "pret" and motif.is_empty(): Pieces.pastille(ligne, 470, 20, "%d clubs" % clubs.size(), "bus", "NegoDispoClubs", "", Offre.COULEUR_PRIME)
 		if cle == "liste" and not motif.is_empty(): Ferme.etiquette(ligne, Rect2(844 - 24 - 190, 0, 190, 74), _cle_blocage(bloque), "NegoDispoBloque_liste", bloque)
 		elif not motif.is_empty(): Pieces.pastille(ligne, 844 - 24 - Pieces.largeur_pastille(motif, "warning"), 20, motif, "warning", "NegoDispoBloque_" + cle, bloque if cle == "liste" else "", Pieces.ROUGE)
 		elif actif: _icone(ligne, Rect2(844 - 56, 20, 34, 34), "check", Pieces.VERT).name = "NegoDispoActif"
@@ -1090,7 +1095,16 @@ static func ouvrir_disponibilite(page: Control, app: Control, joueur: Dictionary
 						Fenetre.fermer(page, "NegoDispo")
 						load("res://ui/player_sales_view.gd").toggle(app, joueur)
 				"pret":
-					action = func(): ouvrir_disponibilite(page, app, joueur, "clubs")
+					action = func():
+						if not pret_pro:
+							ouvrir_disponibilite(page, app, joueur, "clubs")
+							return
+						Fenetre.fermer(page, "NegoDispo")
+						app.management_ui.roster.immersive_tab = load("res://ui/immersive08/squad_socle.gd").ONGLET_PRETS
+						app.management_ui.roster.pret_joueur = str(joueur.get("id", ""))
+						app.set_meta("immersive08_full_player", false)
+						if app.route == "Effectif": app._render()
+						else: app._navigate("Effectif")
 			Pieces.rendre_cliquable(ligne, Vector2(844, 74), action, "NegoDispoChoixLien_" + cle, str(l[1]), "", Charte.RAYON_PETIT)
 		y += 86
 	var tuiles := [[G.euros(sale.get("value", 0)), "valeur estimée", Offre.COULEUR_PRIME, "money"], [G.salary(joueur.get("salary", 0)), "salaire", Pieces.BLEU, "people"], [G.contract_year(joueur.get("contractEnd")) if joueur.get("contractEnd") != null else "—", "fin de contrat", Offre.COULEUR_DUREE, "calendar"]]

@@ -138,6 +138,13 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
   clearReleasedSlots(s);
   if(feuilleMode()==='vides'&&sheetErrors().length)repairSheet();
  }
+ // Matin du match du club : la séance de la semaine est faite avant la feuille (marque seanceAvantMatch). Avant, elle tombait au
+ // coup d'envoi : la Composition montrait toute la journée la fatigue du match précédent (65 % affichés, 95 % au coup d'envoi) et
+ // le staff reposait des joueurs frais. Même séance, une fois par semaine ; feuille « historique » : composée au coup d'envoi.
+ function seanceDuMatin(s){
+  if(globalThis.nativeAncienSeanceAvantMatch===true||s.trained||s.live||s.phase==='ended'||s.preseason||feuilleMode()==='historique')return;
+  if(hasClubRole(s)&&userFixture(s)?.date===calendarToday(s))trainWeek();
+ }
  function matchRoster(s,team){
   const sel=selectionDirecte(s);if(sel&&(sel.homeId===team.id||sel.awayId===team.id))return team;
   const friendly=amical(s);
@@ -205,6 +212,7 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
   }
   s.worldMode.day++;
   fixerMeteo(s);
+  seanceDuMatin(s);
   prepareDailySheet(s);
   return false;
  }

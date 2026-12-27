@@ -318,7 +318,7 @@ function factory(donnees){
   c.patience-=d==='tres_mal'?2:d==='mal'?1:0;
   const su=sujet(c.sujet),bilan=degreDe(tot),b=bucket(d);let issue='',suite='',m=null,base,liste,ton=d;
   // Bilan en hausse après un moment tendu (ou un dernier mot tiède) : une fin mitigée, pas un grand merci.
-  const mitigee=tot>0&&!!BANQUE.fin_mitigee&&(rs.some(x=>x<0)||!ph.fin&&r<=0);
+  const mitigee=tot>0&&!!BANQUE.fin_mitigee&&(rs.some(x=>x<0)||!ph.fin&&r<=0&&(bilan!=='tres_bien'||globalThis.nativeAnciennesDecisions===true));
   const conclusion=()=>{base=mitigee?'mitigee':'limite.'+bilan;liste=mitigee?BANQUE.fin_mitigee:BANQUE.fin_limite[bilan];ton=bilan;};
   if(ph.fin){issue='conclue';ton=bilan;
    // À la Réception, c'est lui qui est venu : la fin commune, pas celle d'un sujet où tu l'as fait venir.

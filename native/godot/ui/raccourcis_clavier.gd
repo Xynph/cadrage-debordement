@@ -77,7 +77,9 @@ func _input(event: InputEvent) -> void:
 		if _continuer(): get_viewport().set_input_as_handled()
 	# Courrier à lire ou à trancher (ui/regle_courrier.gd) : Espace y va aussi quand un clic a laissé le focus sur une
 	# ligne de la boîte ou un autre bouton. Au clavier (Tab, flèches), le contrôle ciblé garde Espace.
-	elif focus is BaseButton and _courrier_attend() and actif():
+	# Même chose sans courrier : onglet, « Je dirige » ou ligne gardent le focus après un clic, et Espace les recliquait au lieu de
+	# faire ce que le bouton doré annonce (saison jouée du 27/12/2026). Une place de la feuille garde Espace : prendre, puis poser.
+	elif focus is BaseButton and (_courrier_attend() or not str(focus.name).begins_with("LineupSlot")) and actif():
 		var bouton: Button = app.primary_button
 		if is_instance_valid(bouton) and not bouton.disabled and bouton.is_visible_in_tree():
 			get_viewport().set_input_as_handled()

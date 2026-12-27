@@ -21,14 +21,14 @@ function matchV61Advice(view){
  let attack=typeof l.tactics[side]==='string'?l.tactics[side]:'equilibre';
  let attackReason=ready?'Les indicateurs ne justifient pas de changement offensif prioritaire.':
   'Pas assez d’observations pour interpréter la possession et l’occupation. Conservez la consigne en place.';
- if(margin<=-7&&minute>=50){attack='large';attackReason='Retard de '+(-margin)+' points apres la 50e minute : tenter davantage de franchissements, avec un risque de faute de main accru.'}
+ if(margin<=-7&&minute>=50){attack='large';attackReason='Retard de '+(-margin)+' points après la 50e minute : tenter davantage de franchissements, avec un risque de faute de main accru.'}
  else if(occupation!==null&&occupation<43&&minute<70){attack='occupation';attackReason='Occupation de '+occupation+' % : rechercher du terrain au pied, au prix de possessions rendues.'}
- else if(possession!==null&&possession<42){attack='conquete';attackReason='Possession de '+possession+' % : chercher des sequences plus courtes et la conservation.'}
+ else if(possession!==null&&possession<42){attack='conquete';attackReason='Possession de '+possession+' % : chercher des séquences plus courtes et la conservation.'}
  const defenceAvailable=typeof tacticalRules==='function'&&tacticalRules(l)&&Array.isArray(l.defences);
  let defence=defenceAvailable?l.defences[side]:'equilibre',defenceReason='Aucun signal défensif prioritaire. Conservez la consigne en place.';
- if(penaltyGap>=3){defence='prudente';defenceReason=penaltyGap+' penalites de plus que l\'adversaire : limiter les risques en defense.'}
- else if(margin<=-7&&minute>=55){defence='pression';defenceReason='Retard en fin de rencontre : une montee plus agressive peut creer des erreurs, avec un risque accru.'}
- else if(margin>=7&&minute>=65){defence='prudente';defenceReason='Avance de '+margin+' points en fin de rencontre : proteger la profondeur et maitriser la depense physique.'}
+ if(penaltyGap>=3){defence='prudente';defenceReason=penaltyGap+' pénalités de plus que l’adversaire : limiter les risques en défense.'}
+ else if(margin<=-7&&minute>=55){defence='pression';defenceReason='Retard en fin de rencontre : une montée plus agressive peut créer des erreurs, avec un risque accru.'}
+ else if(margin>=7&&minute>=65){defence='prudente';defenceReason='Avance de '+margin+' points en fin de rencontre : protéger la profondeur et maîtriser la dépense physique.'}
  const canAct=!!l.paused&&!l.finished&&!(typeof presentationPending==='function'&&presentationPending(l));
  return {attack,attackReason,defence,defenceReason,canAct,defenceAvailable,margin,minute,possession,occupation,penaltyGap,
   attackChanged:l.tactics[side]!==attack,defenceChanged:defenceAvailable&&l.defences[side]!==defence};

@@ -200,6 +200,12 @@
 // l'indemnité et ne vise plus un joueur en fin de contrat (club-owner.cjs) ; la fin de saison prévue ne compte plus deux fois la réception de
 // la semaine close et suit les dépenses de la semaine (club-budget.cjs), et la direction s'alarme sur ce même montant
 // (club-meetings.cjs, 27/12/2026) ; sans cette marque, calculs d'avant.
+// "vraiesDecisions":true : signature d'un joueur libre annoncée dans la semaine ou pas du tout, avis de Gabi accordé à la vidéo de l'analyste,
+// fin d'entretien accordée à un bilan très bon (club-mail.cjs, conversations.cjs, 27/12/2026) ; sans cette marque, comme avant.
+// "repriseArrivee":true : la première saison, le programme des amicaux et le stage se décident au plus tôt le jour de l'arrivée du
+// manager (reprise.cjs, 27/12/2026) ; sans cette marque, un club déjà au travail les voyait arrêtés à la création.
+// "seanceAvantMatch":true : la séance de la semaine est faite le matin du match du club, avant la feuille : condition et retours de
+// blessure affichés sont ceux du coup d'envoi (world-career.cjs, 27/12/2026) ; sans cette marque, elle tombe au coup d'envoi.
 // "gestionAvance":true : dans les matchs créés par la commande, l'équipe qui mène de deux scores en fin de match gère et défend plus
 // bas, selon son avance et sa consigne « Fin de match » (dist/tactical-plans.js, 25/12/2026) ; sans ce champ, défense d'avant.
 // "preContratHerite":true : un pré-contrat signé par un club avant que le manager le rejoigne est honoré au 1er juillet, et son joueur

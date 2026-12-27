@@ -318,6 +318,7 @@ function factory(){
  }
 
  // ------------------------------------------------------------ décisions de la préparation
+ const ARRIVEE=dayOf('2026-07-13'); // premier jour d'une carrière
  // Jours dus de la saison en cours (club du manager) : programme des amicaux le jour de la reprise,
  // orientation du stage une semaine plus tard (au plus tard la veille de la 1re rencontre). Aucune
  // décision quand le staff gère la préparation (départ « veille ») ou une fois les effets appliqués.
@@ -325,7 +326,11 @@ function factory(){
   const st=s.reprise;if(!active(s)||!hasClub(s)||!st||st.auto||st.season!==s.season||s.phase==='ended')return null;
   const r=planClub(st,s.club);if(r&&r[4])return null;
   const rep=decide(s,s.club,st),first=fmDay(s,s.club);if(rep===null||first===null)return null;
-  return {amicaux:rep,stage:Math.min(rep+WEEK,first-1)};
+  const jours={amicaux:rep,stage:Math.min(rep+WEEK,first-1)};
+  // Première saison : un club déjà au travail avant l'arrivée du manager (Pro D2 : reprise le 6 juillet, arrivée le 13) lui laisse
+  // ces choix le jour de son arrivée (marque repriseArrivee) ; avant, le programme était arrêté « à ta place » dès la création.
+  if(s.season===1&&g.nativeAncienneRepriseArrivee!==true)for(const k of DECISION_KEYS)jours[k]=Math.min(first-1,Math.max(jours[k],ARRIVEE));
+  return jours;
  }
  // Décisions attendues aujourd'hui (jour dû atteint, pas encore prises) : arrêt de « Continuer ».
  function due(s){
