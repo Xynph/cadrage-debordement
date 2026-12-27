@@ -545,7 +545,7 @@ static func raison_staff(app: Control, person: Dictionary, slot: int) -> String:
 		if not id in ids: continue
 		var autre := Selection.player(app.model, id)
 		# Un rival que le manager voit comme tel : au poste (naturel ou secondaire), avec une meilleure lettre.
-		if autre.is_empty() or (slot < 15 and Selection.familiarite(app.model, autre, slot) < 2): continue
+		if autre.is_empty() or Selection.familiarite(app.model, autre, slot) < 2: continue
 		var rang := Notation.rang_lettre(Selection.lettre_principale(app.model, autre))
 		if rang > meilleur:
 			meilleur = rang
