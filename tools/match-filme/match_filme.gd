@@ -339,6 +339,10 @@ func run() -> void:
 	if OS.get_environment("CD_MESURE_CONTACTS") == "1":
 		sonde_contacts = (load((get_script() as Script).resource_path.get_base_dir().path_join("sonde_contacts.gd")) as GDScript).new()
 		root.add_child(sonde_contacts)
+	# Décor du stade (CD_PHOTOS_DECOR=<secondes de jeu 3D>) : joueurs au bord du terrain, puis vues fixes et mesures.
+	var photos_decor: RefCounted = null
+	if OS.get_environment("CD_PHOTOS_DECOR").is_valid_float():
+		photos_decor = (load((get_script() as Script).resource_path.get_base_dir().path_join("photos_decor.gd")) as GDScript).new()
 	for signal_fenetre: Signal in [root.size_changed, root.focus_entered]:
 		if signal_fenetre.is_connected(app._keep_filled_display): signal_fenetre.disconnect(app._keep_filled_display)
 	await process_frame
@@ -461,6 +465,9 @@ func run() -> void:
 			if sonde_pelouse.pires.size() > episodes_avant or int(episode.get("images", 1)) == 4:
 				vide_a_garder = "vide-%02d-%d.png" % [sonde_pelouse.pires.size(), int(episode.get("images", 1))]
 				episode["fichiers"] = (episode.get("fichiers", []) as Array) + [vide_a_garder]
+		if photos_decor != null and photos_decor.observer(regie, delta):
+			await photos_decor.photographier(self, regie, str(o.sortie))
+			break
 		if not live.is_empty():
 			dernier = {"score": live.get("score", [0, 0]).duplicate(), "minute": int(live.get("minute", 0)), "termine": bool(live.get("finished", false))}
 			if dernier.minute != minute_vue:
@@ -582,6 +589,9 @@ func run() -> void:
 	if sonde_contacts != null:
 		report["contacts"] = sonde_contacts.bilan()
 		print("MATCH_FILME_CONTACTS ", JSON.stringify(report.contacts.resume))
+	if photos_decor != null:
+		report["decor"] = photos_decor.bilan()
+		print("MATCH_FILME_DECOR ", JSON.stringify(report.decor))
 	report["pelouse"] = sonde_pelouse.bilan()
 	print("MATCH_FILME_PELOUSE ", JSON.stringify({"images_3d": report.pelouse.images_3d, "pelouse_vide": report.pelouse.pelouse_vide}))
 	report["pas_fixe"] = pas
