@@ -71,7 +71,7 @@ def build(args):
     # architecture-specific; macOS selects Godot's native slice on each runner.
     (source / "export_presets.cfg").write_text(preset.replace("{{ARCH}}", "universal"))
     editor = sdk / "editor/Godot.app/Contents/MacOS/Godot"
-    app = out / "Oval Legacy 27.app"
+    app = out / "Rugby Legacy 27.app"
     for name, tail in (("import", ["--import"]), ("export", ["--export-release", "macOS", str(app)])):
         with (out / (name + ".log")).open("w") as log:
             run(editor, "--headless", "--path", source, *tail, stdout=log, stderr=subprocess.STDOUT, timeout=600)
@@ -105,7 +105,7 @@ def build(args):
         shutil.copy2(ROOT / src, licenses / Path(src).name)
     shutil.copytree(ROOT / "dist/match3d/assets", licenses / "modele3d", ignore=shutil.ignore_patterns("*.glb", "*.gltf", "*.bin", "*.png", "*.jpg"))
     (app / "Contents/Resources/LISEZ-MOI.txt").write_text(
-        "Oval Legacy 27 — préalpha macOS\nOuvrir Oval Legacy 27.app. Node et Godot sont embarqués.\n"
+        "Rugby Legacy 27 — préalpha macOS\nOuvrir Rugby Legacy 27.app. Node et Godot sont embarqués.\n"
         "Carrières : ~/Library/Application Support/CadrageDebordement/PrototypeGodot\n"
         "À la création, ouvrez Personnalisation. En carrière, ouvrez Menu → Paramètres → Personnalisation.\n"
         "Choisissez « Importer un fichier » et sélectionnez un ZIP.\n"
@@ -118,7 +118,7 @@ def build(args):
     run("codesign", "--force", "--sign", "-", helpers / "node")
     run("codesign", "--force", "--deep", "--sign", "-", app)
     run("codesign", "--verify", "--deep", "--strict", app)
-    package = out / f"OvalLegacy27-macOS-{arch}.zip"
+    package = out / f"RugbyLegacy27-macOS-{arch}.zip"
     run("ditto", "-c", "-k", "--keepParent", app, package)
     manifest = {**provenance, "architecture": arch, "package": package.name, "sha256": digest(package), "signing": "ad-hoc", "notarized": False,
                 "files": {str(p.relative_to(app)): digest(p) for p in app.rglob("*") if p.is_file()}}
