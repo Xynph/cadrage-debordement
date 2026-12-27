@@ -72,6 +72,19 @@ function factory(){
   const semaines=gains.map((g,i)=>{solde+=courant+g+(i===reste-1?dernier:0);return {semaine:maintenant+i+1,cash:i===reste-1?fin:Math.round(solde)};});
   return {fin,depart:b.depart,entrees:Math.round(b.recettesCompte+Math.max(0,hors)),sorties:Math.round(b.chargesCompte+Math.max(0,-hors)+b.rembourseCompte),semaines,rendezVous:rendezVous.sort((x,y)=>x.semaine-y.semaine)};
  }
+ // Saison finie : Finances montre les comptes que la clôture arrête, les mêmes que le récap (fonds de la ligue, amende de quota et
+ // primes de prolongation compris). Affichage seul : hors projection de l'écran, rien ne change.
+ function arreter(f){
+  const c=S.phase==='ended'&&typeof nativeProjectionActive==='function'&&nativeProjectionActive()&&typeof nativeSeasonRecap!=='undefined'?nativeSeasonRecap.cloture():null;
+  if(!c||!Number.isFinite(c.cash))return f;
+  f.finPrevue=f.baseForecast=f.projection.forecast=Math.round(c.cash);f.projection.otherInflows=f.finPrevue-f.cash-f.projection.marginTotal;
+  const b=f.budget,k=b?.cascade;
+  if(!b||!k||!c.quota||!Number.isFinite(c.resultat))return f;
+  k.ligue+=c.quota.bonus;k.recettes+=c.quota.bonus;k.amende+=c.quota.amende;
+  k.horsBudget=c.resultat-(k.recettes-k.charges-k.amende-k.apport);k.resultat=c.resultat;
+  b.recettesPrevues=k.recettes;b.amendePrevue=k.amende;b.horsBudget=k.horsBudget;b.resultatPrevu=k.resultat;b.tresoreriePrevue=f.finPrevue;
+  return f;
+ }
  function withLevers(f,partner,academy,upkeep,wage){
   // Lecture de la prévision : marge courante (hors guichet, primes et soutien) et reste de la prévision, de sorte que
   // trésorerie + marge courante + autres apports = trésorerie prévue. Une seule définition pour tous les écrans.
@@ -245,7 +258,7 @@ function factory(){
   return plan;
  }
  function project(){
-  const out=projectBase();if(!out)return out;
+  const out=projectBase();if(!out)return out;arreter(out.finance);
   try{out.board.plan=boardPlan(out.board);}catch(e){}
   // Les cinq dirigeants du rendez-vous (club-directions.cjs, boardPeople) : lecture pure, dans tous les types de carrière.
   try{if(typeof nativeClubDirections!=='undefined')out.board.people=nativeClubDirections.boardPeople(S.club);}catch(e){}

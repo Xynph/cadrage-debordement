@@ -182,7 +182,9 @@ module.exports={
     else if(p.injury<=0&&p.stage==='reprise'&&old?.stage!=='reprise')add(st,'medical',reasons.reprise,'medical:'+c.season+':'+c.club+':'+p.id+':reprise:'+now.episode,p.id);
    }
    const board=strategy?.board,objectives=(board?.objectives||[]).map(o=>({id:o.id,status:o.status}));
-   const finance=strategy?.finance,warning=finance?.cash<0?'cash':finance?.baseForecast<0?'forecast':'none';
+   // Même fin de saison que les écrans (finPrevue : partenaire, formation et entretien compris) : la direction ne s'alarme pas d'une
+   // perte que Finances n'annonce pas.
+   const finance=strategy?.finance,fin=globalThis.nativeAncienArgentVrai?finance?.baseForecast:finance?.finPrevue??finance?.baseForecast,warning=finance?.cash<0?'cash':fin<0?'forecast':'none';
    if(board&&same(strategy.context,c)){
     if(fresh)add(st,'board',reasons.intro,'board:intro:'+c.season+':'+c.club);
     else if(advanced&&scope&&Math.floor(c.week/4)>Math.floor(previous.context.week/4))add(st,'board',reasons.periodic,'board:periodic:'+c.season+':'+c.club+':'+Math.floor(c.week/4));

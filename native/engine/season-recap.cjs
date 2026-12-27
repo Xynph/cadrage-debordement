@@ -18,7 +18,7 @@ module.exports=function nativeSeasonRecapFactory(){
  const pick=(list,key)=>{let h=2166136261;for(const ch of key){h^=ch.charCodeAt(0);h=Math.imul(h,16777619);}return list[(h>>>0)%list.length];};
  const lastName=name=>String(name||'').trim().split(/\s+/).pop()||'';
  // Identité de S par WeakMap (pas WeakRef : une WeakRef garde S en vie jusqu'à la fin du tour de boucle, soit toute une partie jouée en synchrone, et les sauvegardes rouvertes s'empilaient en mémoire).
- let cacheKey=null,cacheText=null,cacheState=new WeakMap();
+ let cacheKey=null,cacheText=null,cacheState=new WeakMap(),derniereCloture=null;
 
  // Barème (contrat, choix du chef de chantier) : indices 0 (A+) → 9 (D).
  function gradeResults(f){
@@ -390,13 +390,17 @@ module.exports=function nativeSeasonRecapFactory(){
   // Tests : oublie la mémoire (calcul refait au prochain appel).
   reset(){cacheKey=cacheText=null;cacheState=new WeakMap();},
   // Récap à l'arrêt de fin de saison, null ailleurs (et pour un sélectionneur sans club : S.club reste l'ancien club). `club(id)` : résumé de club du model ({id,name,abbr,color,presentation}).
+  // Dernière clôture lue par ce récap (null hors de l'arrêt de fin de saison) : Finances la reprend (club-strategy.cjs).
+  cloture(){return derniereCloture;},
   project(m,club){
+   derniereCloture=null;
    if(!S||S.phase!=='ended'||S.live||S.national?.role?.club===false)return null;
    // Sélection en attente de la prochaine ouverture : « saison suivante » grisée, récap inaccessible ; ni récap ni solde
    // clos (copie de la bascule, ≈ 3 s) ces jours-là. Même règle que canAdvanceSeason (international-native.cjs).
    if(typeof nativeSaisonEnAttente==='function'&&nativeSaisonEnAttente())return null;
    const own=S.clubs[S.club];
    const cloture=typeof budgetBilanCloture==='function'?budgetBilanCloture():null;
+   derniereCloture=cloture;
    // Mémoire : même carrière (objet S), même saison, semaine et historique ; plus les rares données qui bougent encore à
    // l'arrêt (trésorerie, effectif, confiance, blessures).
    const key=[S.season,S.worldMode?.week,S.history.length,S.club,own?.cash,own?.players?.length,S.trust,S.blessuresSaison?.nombre,S.blessuresSaison?.semaines,cloture?.cash,cloture?.recettes,cloture?.charges,JSON.stringify(S.manager?.recapContrats??null),S.clubMail?.seq,S.manager?.delegation?.contracts,typeof calJoueMouvements==='function'?calJoueMouvements().length:0].join(':');
