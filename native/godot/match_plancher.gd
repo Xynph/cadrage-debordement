@@ -129,9 +129,11 @@ const LIES_SERRES := 0.055
 const LIES_PORTEE := 1.25
 ## Épaules de deux joueurs serrés (28/12/2026, banc des contacts : 9 bras croisés sur 10 au ballon porté étaient deux
 ## épaules l'une dans l'autre) : aucune pose du bras ne les sépare, ce sont les modèles qui s'écartent de quelques cm.
-## Écart au plus (m) d'un joueur d'une mêlée ou d'un ballon porté à sa place : poussé plus loin par la cohue de l'arrivée, il se
-## liait du mauvais côté de son voisin et devait le retraverser.
+## Écart au plus (m) d'un joueur lié (mêlée, ballon porté) à sa place : poussé plus loin par la cohue de l'arrivée, il se
+## liait du mauvais côté de son voisin et devait le retraverser. Ramené à SERRAGE (m/s), jamais d'un coup ; un joueur qui
+## arrive, passe ou se replie n'est pas borné (28/12/2026 : il ne pouvait plus contourner, bustes mêlés de 15 cm).
 const ECART_SERRES := 0.5
+const SERRAGE := 2.0
 const EPAULES := [["UpperArm.L", 0.02, 0.045], ["UpperArm.R", 0.02, 0.045]]
 
 ## id -> {"rotations": {os: Quaternion}, "positions": {os: Vector3}, "y": float}
@@ -428,8 +430,8 @@ func separer(actors: Dictionary, delta: float, exclus: Dictionary = {}, porteur:
 				poussees[b] += dehors.normalized() * p
 				bouge = true
 		for id: String in epaules:
-			if not demis.has(id):
-				poussees[id] = (poussees[id] as Vector3).limit_length(ECART_SERRES)
+			if exclus.has(id) and not demis.has(id):
+				poussees[id] = (poussees[id] as Vector3).limit_length(maxf(ECART_SERRES, (_separations.get(id, Vector3.ZERO) as Vector3).length() - SERRAGE * delta))
 		if not bouge:
 			break
 	for id: String in ids:
