@@ -89,9 +89,9 @@ const BALAYAGES := 5
 const TOLERANCE_FINALE := 0.035
 ## Continuité (27/12/2026 : résolue de zéro à chaque image, la sortie changeait de côté et la main sautait de
 ## plusieurs dizaines de cm) : chaque image repart de la correction de la précédente, qui s'efface à OUBLI_BRAS par
-## seconde, et une correction ne tourne pas de plus de TOUR_BRAS rad/s.
+## seconde ; en mêlée et au ballon porté, elle ne tourne pas de plus de TOUR_BRAS rad/s.
 const OUBLI_BRAS := 5.0
-const TOUR_BRAS := 11.0
+const TOUR_BRAS := 18.0
 ## Part de la sortie faite à chaque passe : un bras pris entre deux corps se pose entre les deux au lieu d'osciller.
 const PAS_BRAS := 0.6
 const OS_BRAS := ["UpperArm.L", "LowerArm.L", "UpperArm.R", "LowerArm.R"]
@@ -393,7 +393,7 @@ func separer(actors: Dictionary, delta: float, exclus: Dictionary = {}, porteur:
 ## au coude ou à l'épaule, juste assez pour revenir au contact (JEU_BRAS) : liaisons de mêlée et de ballon
 ## porté, bras du plaqueur et des joueurs du ruck posés sur le corps, pas dedans. Ni racine ni modèle ne
 ## bougent (aucun joueur écarté), têtes et bustes inchangés. `garder` : joueurs dont les bras restent tels
-## quels (porteur qui tient le ballon). `lies` : joueurs liés (mêlée, ballon porté), dont les bras ne se traversent
+## quels (porteur qui tient le ballon). `lies` : joueurs serrés (vrai : mêlée ou ballon porté, faux : plaquage ou ruck), dont les bras ne se traversent
 ## pas non plus entre eux ; `tiennent` : liés qui ont le ballon en main, leurs bras restent dessus et ce sont ceux des
 ## autres qui s'écartent. Retiré au début de l'image suivante (`restaurer`).
 func rentrer_bras(actors: Dictionary, garder: Dictionary = {}, lies: Dictionary = {}, tiennent: Dictionary = {}, delta: float = 0.0) -> void:
@@ -417,7 +417,7 @@ func rentrer_bras(actors: Dictionary, garder: Dictionary = {}, lies: Dictionary 
 		if not bases.has(a):
 			_bras_corriges.erase(a)
 	for a: String in bases:
-		_retenir_bras(a, actors[a].rig, bases[a], delta)
+		_retenir_bras(a, actors[a].rig, bases[a], delta if bool(lies.get(a, false)) else 0.0)
 
 
 ## Bras remis à la correction de l'image précédente (en partie effacée) ; rend leurs rotations d'avant.
@@ -436,7 +436,7 @@ func _reprendre_bras(a: String, rig: Skeleton3D, delta: float) -> Dictionary:
 	return base
 
 
-## Correction de cette image, bornée en vitesse par rapport à la précédente, gardée pour la suivante.
+## Correction de cette image, bornée en vitesse par rapport à la précédente (delta nul : sans borne), gardée pour la suivante.
 func _retenir_bras(a: String, rig: Skeleton3D, base: Dictionary, delta: float) -> void:
 	var avant: Dictionary = _bras_corriges.get(a, {})
 	var garde := {}

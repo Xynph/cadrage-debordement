@@ -142,11 +142,11 @@ func tient() -> bool:
 func au_contact() -> Dictionary:
 	var ids := {}
 	for id: String in ruck:
-		ids[id] = true
+		ids[id] = false
 	if not prise.is_empty():
-		ids[prise.id] = true
+		ids[prise.id] = false
 	if not au_sol.is_empty():
-		ids[au_sol] = true
+		ids[au_sol] = false
 	return ids
 
 

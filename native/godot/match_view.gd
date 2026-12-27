@@ -849,7 +849,6 @@ func _process(delta: float) -> void:
 		demis[mise_en_scene().carrier] = true
 	# Bras jamais l'un dans l'autre : liés, avants qui vont se lier, joueurs du plaquage et du ruck.
 	var serres := lies.duplicate()
-	serres.merge(_impacts.au_contact())
 	if _formations != null and _formations.active() and str(_formations.formation.type) in ["melee", "sortie_melee"]:
 		for id: String in _formations.formation.places:
 			serres[id] = true
@@ -857,6 +856,7 @@ func _process(delta: float) -> void:
 		for id: String in mise_en_scene().cast:
 			if str(mise_en_scene().cast[id].get("role", "")) in ["pack", "opp_pack", "tail"]:
 				serres[id] = true
+	serres.merge(_impacts.au_contact())
 	_plancher.rentrer_bras(_actors, garder, serres, demis, delta)
 	if tenu:
 		_ball.global_position += Plancher.mains(_actors[_carrier_id].rig) - mains
