@@ -67,11 +67,23 @@ func busts_overlap(view, a: String, b: String, liste: Array = BUSTES) -> float:
 
 ## Plus forte pénétration (m) d'un bras de `a` (haut du bras hors articulation de l'épaule, avant-bras) dans le
 ## corps de `b` (bras exclus), joueurs à moins de 2,6 m.
+## 27/12/2026 : bras de deux avants liés l'un dans l'autre (m), jusqu'à 12 cm avant.
+const BRAS_CROISES_MAX := 0.04
 const BRAS := [["UpperArm.L", "LowerArm.L", 0.06], ["UpperArm.R", "LowerArm.R", 0.06], ["LowerArm.L", "Palm.L", 0.05], ["LowerArm.R", "Palm.R", 0.05]]
 const SANS_BRAS := BUSTES + [["UpperLeg.L", "LowerLeg.L", 0.08], ["UpperLeg.R", "LowerLeg.R", 0.08], ["LowerLeg.L", "Foot.L", 0.06],
 	["LowerLeg.R", "Foot.R", 0.06]]
 const EPAULE := 0.06
 const ARM_IN_BODY_MAX := 0.03
+
+func bras_croises(view, a: String, b: String) -> float:
+	var worst := 0.0
+	if (view._actors[a].node as Node3D).global_position.distance_to((view._actors[b].node as Node3D).global_position) > 2.6:
+		return worst
+	for s1: Array in _busts(view._actors[a].rig, BRAS):
+		for s2: Array in _busts(view._actors[b].rig, BRAS):
+			var r := Geometry3D.get_closest_points_between_segments(s1[0], s1[1], s2[0], s2[1])
+			worst = maxf(worst, float(s1[2]) + float(s2[2]) - (r[0] as Vector3).distance_to(r[1]))
+	return worst
 
 func arm_in_body(view, a: String, b: String) -> float:
 	if (view._actors[a].node as Node3D).global_position.distance_to((view._actors[b].node as Node3D).global_position) > 2.6:
@@ -311,11 +323,16 @@ func check_view(view: Node3D) -> void:
 	metrics.scrum_bust_overlap_m = snappedf(pack_fondu, 0.001)
 	# Bras liés posés sur le corps du voisin, pas dedans (26/11/2026, sonde des contacts : jusqu'à 20 cm).
 	var pack_bras := 0.0
+	var pack_croises := 0.0
 	for a in 18:
 		for b in 18:
 			if a != b:
 				pack_bras = maxf(pack_bras, arm_in_body(view, "s%d_%d" % [a / 9, a % 9], "s%d_%d" % [b / 9, b % 9]))
+				if a < b:
+					pack_croises = maxf(pack_croises, bras_croises(view, "s%d_%d" % [a / 9, a % 9], "s%d_%d" % [b / 9, b % 9]))
 	check(pack_bras <= ARM_IN_BODY_MAX, "Bound scrum: arms rest on the other bodies, not inside (%.3f m, %.2f m allowed)" % [pack_bras, ARM_IN_BODY_MAX])
+	check(pack_croises <= BRAS_CROISES_MAX, "Bound scrum: no arm through another arm (%.3f m, %.2f m allowed)" % [pack_croises, BRAS_CROISES_MAX])
+	metrics.scrum_arms_crossed_m = snappedf(pack_croises, 0.001)
 	metrics.scrum_arm_in_body_m = snappedf(pack_bras, 0.001)
 	metrics.scrum_pack_head_max_m = snappedf(pack_head, 0.01)
 	metrics.scrum_head_gap_m = snappedf(head_gap, 0.001)

@@ -47,7 +47,7 @@ static func ball_anchor(actor: Node3D, rig: Skeleton3D) -> Vector3:
 static func hold_ball(actor: Node3D, rig: Skeleton3D, center: Vector3, weight: float) -> void:
 	for side in ["L", "R"]:
 		var sign_ := 1.0 if side == "L" else -1.0
-		var hand := center + actor.global_basis * Vector3(sign_ * 0.21, -0.045, 0.015)
+		var hand := center + actor.global_basis * Vector3(sign_ * PRISE_POINTES, -0.045, 0.015)
 		var pole := actor.global_basis * Vector3(sign_ * 0.7, -0.8, -0.15)
 		_solve_arm(rig, side, hand, pole, weight)
 		var palm := rig.find_bone("Palm." + side)
@@ -64,7 +64,10 @@ static func hold_ball(actor: Node3D, rig: Skeleton3D, center: Vector3, weight: f
 ## receveur, 1 = gauche du passeur). Les bras sont posés sur la pose d'animation, puis le ballon
 ## est replacé d'après les poignets réellement atteints : il ne flotte jamais hors des mains.
 ## Rend [centre du ballon, orientation du ballon].
-const POIGNET := Vector3(0.165, -0.035, -0.045)
+## 27/12/2026 : poignets rapprochés avec le ballon tenu, presque ramené à sa vraie taille (match_vue_ballon.gd, TAILLE_TENU) ;
+## PRISE_POINTES : écart des poignets au centre quand le ballon est tenu en travers, par ses pointes.
+const POIGNET := Vector3(0.14, -0.035, -0.045)
+const PRISE_POINTES := 0.165
 
 static func carry_ball(actor: Node3D, rig: Skeleton3D, weight: float, tuck: float, side: float, swing: float = -1.0, toward: float = 1.0) -> Array:
 	var torso := rig.find_bone("Torso")
@@ -78,7 +81,7 @@ static func carry_ball(actor: Node3D, rig: Skeleton3D, weight: float, tuck: floa
 		centre = chest + b * Vector3(-toward * 0.26, -0.26, 0.18).lerp(Vector3(toward * 0.36, -0.08, 0.44), k)
 		axe = Vector3(toward * 0.5 * k, -0.35, 1.0)
 		tuck = 0.0
-	var cale := chest + b * Vector3(side * 0.17, -0.19, 0.12)
+	var cale := chest + b * Vector3(side * 0.215, -0.17, 0.17)
 	centre = centre.lerp(cale, tuck)
 	axe = axe.lerp(Vector3(side * 0.12, -0.25, 1.0), tuck)
 	var long := (b * axe).normalized()
@@ -92,7 +95,7 @@ static func carry_ball(actor: Node3D, rig: Skeleton3D, weight: float, tuck: floa
 		if tuck > 0.0:
 			if sg == side:
 				# Bras qui cale le ballon contre les côtes : main sur la pointe avant, coude en arrière.
-				main = main.lerp(centre + long * 0.13 + b * Vector3(side * 0.06, -0.04, 0.0), tuck)
+				main = main.lerp(centre + long * 0.13 + b * Vector3(side * 0.01, -0.1, 0.0), tuck)
 				pole = pole.lerp(b * Vector3(side * 0.45, -0.55, -0.75), tuck)
 			else:
 				w = weight * (1.0 - tuck)

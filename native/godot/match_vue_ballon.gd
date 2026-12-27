@@ -10,6 +10,7 @@ const Contact = preload("res://match_contact.gd")
 const Pass = preload("res://match_pass.gd")
 const ApresEssai = preload("res://match_apres_essai.gd")
 const VueDrop = preload("res://match_vue_drop.gd")
+const VueStade = preload("res://match_vue_stade.gd")
 
 
 ## Port du ballon par le porteur : deux mains (prise, passe proche, allure modérée) ou calé sous
@@ -17,7 +18,26 @@ const VueDrop = preload("res://match_vue_drop.gd")
 const PORT_SOUS_LE_BRAS := 4.3     # allure (m/s) à partir de laquelle le ballon est calé sous le bras
 const PORT_APRES_PRISE := 0.5      # deux mains au moins pendant ce temps après la prise
 const PASSE_ARMEE := 0.42          # armé de la passe avant le lâcher, en secondes
+## Taille du ballon (27/12/2026, « ballon trop gros dans les mains » : 50 × 30 cm, grossi pour rester lisible de loin).
+## Tenu, il tient dans les mains (36 × 22 cm, le réel en fait 29 × 19 : à sa vraie taille, il disparaissait sous
+## l'avant-bras au plan habituel du match) ; en l'air ou au sol, il garde la taille lisible. Le passage prend TAILLE_SECONDES s, autour de la prise et du lâcher.
+const TAILLE_TENU := 0.9
+const TAILLE_SECONDES := 0.25
 const PASSE_FIN := 0.3             # fin du geste de passe après le lâcher
+
+## Ballon tenu à une taille de vrai ballon, sinon à la taille lisible de loin ; après toutes les poses de l’image.
+static func ajuster_taille(v: NativeMatchView, delta: float) -> void:
+	var gestes: RefCounted = v.mise_en_scene()
+	var tenu: bool = v._ball_attached or (gestes.owns_ball() and v._actors.has(gestes.carrier) and gestes._ball_in_hands())
+	poser_taille(v, move_toward(v.taille_ballon, 1.0 if tenu else 0.0, delta / TAILLE_SECONDES))
+
+
+static func poser_taille(v: NativeMatchView, part: float) -> void:
+	v.taille_ballon = part
+	var corps := v._ball.get_node_or_null("BallBody") as Node3D
+	if corps != null:
+		corps.scale = Vector3.ONE * lerpf(VueStade.BALLON_LISIBLE, TAILLE_TENU, smoothstep(0.0, 1.0, part))
+
 
 static func _porter_ballon(v: NativeMatchView, id: String, entry: Dictionary, delta: float) -> void:
 	var actor: Node3D = entry.node

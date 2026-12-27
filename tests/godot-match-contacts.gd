@@ -74,6 +74,19 @@ static func bras_dans(va: Array, vb: Array) -> float:
 			pire = maxf(pire, float(va[x][2]) + float(s2[2]) - (r[0] as Vector3).distance_to(r[1]))
 	return pire
 
+## Pire contact par couple : [pénétration (m), instant après le contact (s), images au-delà de 3 cm].
+var couples_pires := {}
+func noter(view, genre: String, a: String, b: String, p: float) -> void:
+	if p <= BRAS_TOLERE:
+		return
+	var cle := "%s %s%s>%s%s" % [genre, a, "*" if a == view._impacts.plaqueur else "", b, "*" if b == view._impacts.plaqueur else ""]
+	var avant: Array = couples_pires.get(cle, [0.0, 0.0, 0])
+	avant[2] = int(avant[2]) + 1
+	if p > float(avant[0]):
+		avant[0] = snappedf(p, 0.001)
+		avant[1] = snappedf(view._impacts.depuis, 0.01)
+	couples_pires[cle] = avant
+
 ## Plus fortes pénétrations de l'image : buste ou tête dans un buste ou une tête (tous couples), et jambe d'un
 ## joueur debout dans le corps d'un joueur couché (buste à moins de 0,45 m).
 func contacts(view) -> Dictionary:
@@ -91,13 +104,17 @@ func contacts(view) -> Dictionary:
 			if ra.global_position.distance_to(rb.global_position) > 2.6:
 				continue
 			if i < j:
-				sortie.tronc_tete = maxf(sortie.tronc_tete, penetration(volumes(ra, TRONC_TETE), volumes(rb, TRONC_TETE)))
+				var tt := penetration(volumes(ra, TRONC_TETE), volumes(rb, TRONC_TETE))
+				sortie.tronc_tete = maxf(sortie.tronc_tete, tt)
+				noter(view, "buste", ids[i], ids[j], tt)
 			var torse_a := (ra.global_transform * ra.get_bone_global_pose(ra.find_bone("Torso"))).origin.y
 			var torse_b := (rb.global_transform * rb.get_bone_global_pose(rb.find_bone("Torso"))).origin.y
 			if torse_a >= 0.45 and torse_b < 0.45:
 				sortie.jambe_couche = maxf(sortie.jambe_couche, penetration(volumes(ra, JAMBES), volumes(rb, CORPS)))
 			# Bras dans le corps d'un autre (26/11/2026), porteur du ballon compris.
-			sortie.bras_corps = maxf(sortie.bras_corps, bras_dans(volumes(ra, BRAS), volumes(rb, SANS_BRAS)))
+			var bras := bras_dans(volumes(ra, BRAS), volumes(rb, SANS_BRAS))
+			sortie.bras_corps = maxf(sortie.bras_corps, bras)
+			noter(view, "bras", ids[i], ids[j], bras)
 	return sortie
 
 ## Ruck (26/11/2026, sonde du ruck : tibia d'un joueur debout planté dans la cuisse d'un couché, jusqu'à 14-18 cm,
@@ -117,6 +134,24 @@ func jambe_en_travers() -> void:
 
 func clip_de(view, id: String) -> String:
 	return str((view._actors[id].animation as AnimationPlayer).current_animation)
+
+## Plaquage : plus courte distance des mains du plaqueur au bassin du porteur, buste du plaqueur au plus bas, pied du
+## porteur au plus haut une fois couché, instant où le porteur est couché.
+var plaquage := {"mains": INF, "buste": INF, "pieds": 0.0, "a_plat": INF}
+
+static func os_monde(rig: Skeleton3D, nom: String) -> Vector3:
+	return rig.to_global(rig.get_bone_global_pose(rig.find_bone(nom)).origin)
+
+func suivre_plaquage(view, id: String, t: float) -> void:
+	var a: Skeleton3D = view._actors[id].rig
+	var c: Skeleton3D = view._actors.c.rig
+	var bassin := os_monde(c, "Hips")
+	if t < 1.0:
+		plaquage.mains = minf(plaquage.mains, maxf(os_monde(a, "Palm.L").distance_to(bassin), os_monde(a, "Palm.R").distance_to(bassin)))
+	plaquage.buste = minf(plaquage.buste, os_monde(a, "Torso").y)
+	if os_monde(c, "Torso").y < 0.4:
+		plaquage.a_plat = minf(plaquage.a_plat, t)
+		plaquage.pieds = maxf(plaquage.pieds, maxf(os_monde(c, "Foot.L").y, os_monde(c, "Foot.R").y))
 
 func run() -> void:
 	var Motion = load("res://match_motion.gd")
@@ -162,6 +197,8 @@ func run() -> void:
 			metrics.contact_distance_m = snappedf(porteur.distance_to(plaqueur), 0.01)
 			check(porteur.distance_to(plaqueur) < 1.5, "The tackler is within 1.5 m of the carrier at contact (%.2f m)" % porteur.distance_to(plaqueur))
 			check(porteur.distance_to(arret) < 0.7, "Contact happens where the engine stops the carry, not 15 m before")
+		if contact_at >= 0.0 and view._actors.has(view._impacts.plaqueur):
+			suivre_plaquage(view, view._impacts.plaqueur, t - contact_at)
 		if contact_at >= 0.0 and clip_de(view, "c").ends_with("Man_Death"):
 			chute = true
 		if contact_at >= 0.0 and t > contact_at + 2.2:
@@ -174,7 +211,16 @@ func run() -> void:
 	metrics.tackle_ruck_arm_in_body_max_m = snappedf(float(pires.bras_corps), 0.001)
 	check(float(pires.bras_corps) <= BRAS_TOLERE, "Tackle and ruck: no arm inside another body (%.3f m)" % pires.bras_corps)
 	check(chute, "The tackled carrier plays the fall clip")
+	# 27/12/2026 : le plaqueur ceinture le porteur et tombe avec lui ; personne ne garde les pieds en l'air.
+	check(float(plaquage.mains) <= 0.3, "The tackler wraps the carrier: hands on his hips (%.2f m)" % plaquage.mains)
+	check(float(plaquage.buste) <= 0.55, "The tackler goes to ground with the carrier (chest %.2f m high)" % plaquage.buste)
+	check(float(plaquage.pieds) <= 0.3, "The grounded carrier keeps his feet down (%.2f m)" % plaquage.pieds)
+	check(float(plaquage.a_plat) <= 0.9, "The carrier is on the ground within 0.9 s of the hit (%.2f s)" % plaquage.a_plat)
+	metrics.tackle = plaquage.duplicate()
+	var taille: float = (view._ball.get_node("BallBody") as Node3D).scale.x
+	check(absf(taille - 0.9) < 0.01, "The ball in hand fits the hands (%.2f)" % taille)
 	check(peak <= Motion.ALLURE_MAX + ALLURE_TOLERANCE, "Tackler and ruck support never exceed sprint pace (peak %.1f m/s)" % peak)
+	metrics.pires = couples_pires.duplicate()
 	metrics.contact_s = snappedf(contact_at, 0.01)
 	metrics.support_peak_mps = snappedf(peak, 0.01)
 	# Ruck : 2 à 4 joueurs de chaque camp penchés autour du ballon au sol.
