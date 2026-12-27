@@ -252,6 +252,8 @@ func _publish() -> void:
 		answers.append({"questionId":question.id, "answerId":choices[str(question.id)]})
 	_request_in_flight = true
 	_relance_dans = -1.0
+	# Qui était visé par chaque question : le compte rendu aligne le joueur sur sa bande (le bilan ne le dit pas).
+	app.set_meta("press_sujets", {"cle": _context, "joueurs": _questions().map(func(q: Dictionary): return str(q.get("player", {}).get("id", "")))})
 	# Contexte, invitation et objectif relus sur la projection confirmée la plus récente : une vue restée sur une
 	# ancienne projection n'envoie jamais un contexte périmé.
 	var source := _projection_confirmee()
