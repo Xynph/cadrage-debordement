@@ -31,6 +31,8 @@ const VueJoueurs = preload("res://match_vue_joueurs.gd")
 const VueBallon = preload("res://match_vue_ballon.gd")
 const VueStade = preload("res://match_vue_stade.gd")
 const CUT_SECONDS := 0.30
+## Joueurs d'une mêlée ou d'un ballon porté encore suivis (épaules, bras) après la fin de la phase (s).
+const SERRES_APRES := 1.5
 ## Réglages de la caméra (match_vue_camera.gd), des poteaux (match_vue_visee.gd) et de la sortie vers le
 ## tunnel (match_vue_joueurs.gd), décrits là-bas : repris ici pour la régie, le cadrage et les tests.
 const TV_OFFSET := VueCamera.TV_OFFSET
@@ -67,6 +69,8 @@ func inclinaison_max() -> float:
 func plongee_max() -> float:
 	return PLONGEE_MAX if _camera_mode == "action" else PLONGEE_TV_MAX
 const STADIUM_EVENING_SCRIPT := "res://match_stadium_evening.gd"
+## id -> temps (s) pendant lequel il compte encore parmi les joueurs serrés.
+var _serres_restes: Dictionary = {}
 var _players: Node3D
 var _ball: Node3D
 var _camera: Camera3D
@@ -835,8 +839,9 @@ func _process(delta: float) -> void:
 	# Et les joueurs debout ne se traversent plus entre eux (sauf mêlée et ballon porté, liés exprès).
 	var lies := _lies()
 	var demis := _demis_lies(lies)
+	var serres := _serres(lies, delta)
 	_plancher.separer(_actors, delta, lies, _carrier_id, _ball if _ball_attached and _ball.visible else null,
-		_formations.entiers() if _formations != null else {}, demis)
+		_formations.entiers() if _formations != null else {}, demis, serres)
 	# Enfin, les bras qui entrent dans le corps d'un autre sont tournés au coude ou à l'épaule ; aucun joueur
 	# n'est déplacé. Le ballon tenu suit les mains de son porteur.
 	var tenu: bool = _ball_attached and _ball.visible and _actors.has(_carrier_id) and _actors[_carrier_id].rig != null
@@ -852,14 +857,6 @@ func _process(delta: float) -> void:
 	if mise_en_scene().owns_ball():
 		demis[mise_en_scene().carrier] = true
 	# Bras jamais l'un dans l'autre : liés, avants qui vont se lier, joueurs du plaquage et du ruck.
-	var serres := lies.duplicate()
-	if _formations != null and _formations.active() and str(_formations.formation.type) in ["melee", "sortie_melee"]:
-		for id: String in _formations.formation.places:
-			serres[id] = true
-	if str(mise_en_scene().phase) in ["maul", "essai_maul"]:
-		# 28/12/2026 : tous ceux de la scène, joie et replis d'après l'essai compris (ils se quittent serrés).
-		for id: String in mise_en_scene().cast:
-			serres[id] = true
 	serres.merge(_impacts.au_contact())
 	_plancher.rentrer_bras(_actors, garder, serres, demis, delta, _camera_cut)
 	if tenu:
@@ -899,6 +896,28 @@ func _lies() -> Dictionary:
 			if _choregraphie.stages(id) and str(_choregraphie.etat(id)) in ["melee", "maul"]:
 				lies[id] = true
 	return lies
+
+
+## Joueurs serrés d'une mêlée ou d'un ballon porté : les liés, ceux qui arrivent et ceux qui se quittent. Leurs épaules et
+## leurs bras ne se mêlent pas (match_plancher.gd).
+func _serres(lies: Dictionary, delta: float) -> Dictionary:
+	# 28/12/2026 : suivis encore SERRES_APRES s, le temps que le paquet s'ouvre (les seize avants cessaient de l'être à
+	# l'instant où ils se relevaient, encore l'un contre l'autre) ; une coupe de caméra n'a rien à raccorder.
+	for id: String in _serres_restes.keys():
+		_serres_restes[id] = float(_serres_restes[id]) - delta
+		if _camera_cut or float(_serres_restes[id]) <= 0.0 or not _actors.has(id):
+			_serres_restes.erase(id)
+	if _formations != null and _formations.active() and str(_formations.formation.type) in ["melee", "sortie_melee"]:
+		for id: String in _formations.formation.places:
+			_serres_restes[id] = SERRES_APRES
+	if str(mise_en_scene().phase) in ["maul", "essai_maul"]:
+		# Tous ceux de la scène, joie et replis d'après l'essai compris.
+		for id: String in mise_en_scene().cast:
+			_serres_restes[id] = SERRES_APRES
+	var serres := lies.duplicate()
+	for id: String in _serres_restes:
+		serres[id] = true
+	return serres
 
 
 ## Liés de la mêlée qui ne sont pas des avants (demis tenus au tunnel) : la séparation sort leur buste

@@ -124,6 +124,9 @@ const PASSES_SEPARATION := 12
 const LIES_SERRES := 0.055
 ## Bustes plus éloignés que cela (m) : ni têtes ni bustes ne se touchent.
 const LIES_PORTEE := 1.25
+## Épaules de deux joueurs serrés (28/12/2026, banc des contacts : 9 bras croisés sur 10 au ballon porté étaient deux
+## épaules l'une dans l'autre) : aucune pose du bras ne les sépare, ce sont les modèles qui s'écartent de quelques cm.
+const EPAULES := [["UpperArm.L", 0.02, 0.045], ["UpperArm.R", 0.02, 0.045]]
 
 ## id -> {"rotations": {os: Quaternion}, "positions": {os: Vector3}, "y": float}
 var _origines: Dictionary = {}
@@ -288,8 +291,10 @@ func degager(actors: Dictionary, delta: float, porteur: String = "", ballon: Nod
 ## `demis` (parmi les `exclus`) : demis de mêlée liés au tunnel ; 26/11/2026 (sonde des contacts : tête du
 ## demi qui introduit dans le buste de son pilier, jusqu'à 23 cm, pendant qu'il s'accroupit) : leur buste et
 ## leur tête sortent de ceux des avants liés, et c'est le demi seul qui s'écarte (les paquets ne bougent pas).
-func separer(actors: Dictionary, delta: float, exclus: Dictionary = {}, porteur: String = "", ballon: Node3D = null, entiers: Dictionary = {}, demis: Dictionary = {}) -> void:
+## `serres` : joueurs d'une même mêlée ou d'un même ballon porté, liés ou non, dont les épaules ne se mêlent pas (EPAULES).
+func separer(actors: Dictionary, delta: float, exclus: Dictionary = {}, porteur: String = "", ballon: Node3D = null, entiers: Dictionary = {}, demis: Dictionary = {}, serres: Dictionary = {}) -> void:
 	var ids: Array = []
+	var epaules: Dictionary = {}
 	var volumes: Dictionary = {}
 	var complets: Dictionary = {}
 	var bustes: Dictionary = {}
@@ -313,6 +318,8 @@ func separer(actors: Dictionary, delta: float, exclus: Dictionary = {}, porteur:
 			complets[id] = _volumes(rig, CORPS_ENTIER)
 		if exclus.has(id):
 			bustes[id] = _volumes(rig, BUSTE_TETE)
+		if serres.has(id):
+			epaules[id] = _volumes(rig, EPAULES)
 		racines[id] = (entry.node as Node3D).global_position
 	# Écart de cette image : l'écart précédent (qui revient doucement) puis les poussées.
 	var poussees: Dictionary = {}
@@ -369,6 +376,8 @@ func separer(actors: Dictionary, delta: float, exclus: Dictionary = {}, porteur:
 			var fixe_b := exclus.has(b)
 			var entier := entiers.has(a) or entiers.has(b)
 			var p := _poussee_mutuelle(complets[a] if entier else volumes[a], poussees[a], complets[b] if entier else volumes[b], poussees[b], racines[a] - racines[b])
+			if p.is_zero_approx() and epaules.has(a) and epaules.has(b):
+				p = _poussee_mutuelle(epaules[a], poussees[a], epaules[b], poussees[b], racines[a] - racines[b])
 			if p.is_zero_approx():
 				continue
 			# Lié (exclu) : jamais déplacé ; gardé entier : l'autre s'écarte de tout l'écart.
@@ -386,9 +395,13 @@ func separer(actors: Dictionary, delta: float, exclus: Dictionary = {}, porteur:
 			var a: String = couple[0]
 			var b: String = couple[1]
 			var exces := _penetration(bustes[a], poussees[a], bustes[b], poussees[b]) - LIES_SERRES
-			if exces <= 0.0:
+			var p := Vector3.ZERO
+			if exces > 0.0:
+				p = _poussee_mutuelle(bustes[a], poussees[a], bustes[b], poussees[b], racines[a] - racines[b]).normalized() * exces
+			elif epaules.has(a) and epaules.has(b):
+				p = _poussee_mutuelle(epaules[a], poussees[a], epaules[b], poussees[b], racines[a] - racines[b])
+			if p.is_zero_approx():
 				continue
-			var p := _poussee_mutuelle(bustes[a], poussees[a], bustes[b], poussees[b], racines[a] - racines[b]).normalized() * exces
 			poussees[a] += p * 0.5
 			poussees[b] -= p * 0.5
 			bouge = true
@@ -579,15 +592,16 @@ func _sortir_les_bras(actors: Dictionary, ids: Array, corps: Dictionary, racines
 	for a: String in liaisons:
 		if tiennent.has(a) or not tournes.has(a):
 			continue
-		var autres: Array = (voisins[a] as Array).duplicate()
+		var autres: Array = []
 		for b: String in proches[a]:
 			autres.append_array(bras[b])
-		if _decoincer(a, actors[a].rig, autres):
+		if _decoincer(a, actors[a].rig, voisins[a], autres):
 			bras[a] = _volumes(actors[a].rig, VOLUMES_BRAS)
 
 
-## Bras de `a` encore enfoncés de plus de COINCE m dans `autres` : pose libre la plus proche ; rend vrai si un bras a tourné.
-func _decoincer(a: String, rig: Skeleton3D, autres: Array) -> bool:
+## Bras de `a` encore enfoncés de plus de COINCE m dans les corps ou les `bras` voisins : pose libre la plus proche ; rend
+## vrai si un bras a tourné.
+func _decoincer(a: String, rig: Skeleton3D, corps: Array, bras_voisins: Array) -> bool:
 	var tourne := false
 	for cote: String in BRAS:
 		var haut := rig.find_bone(BRAS[cote][0][0])
@@ -598,11 +612,13 @@ func _decoincer(a: String, rig: Skeleton3D, autres: Array) -> bool:
 		var p0 := _monde(rig, haut).origin
 		var bras := _monde(rig, coude).origin - p0
 		var avant := _monde(rig, main).origin - p0 - bras
+		# [volume, distance à l'épaule en deçà de laquelle le contact est celui du tronc] : contre un autre bras, tout compte.
 		var a_portee: Array = []
-		for v: Array in autres:
-			var portee := PORTEE_BRAS + (v[0] as Vector3).distance_to(v[1]) * 0.5
-			if (((v[0] as Vector3) + (v[1] as Vector3)) * 0.5).distance_squared_to(p0) < portee * portee:
-				a_portee.append(v)
+		for liste: Array in [[corps, EPAULE_BRAS], [bras_voisins, 0.0]]:
+			for v: Array in liste[0]:
+				var portee := PORTEE_BRAS + (v[0] as Vector3).distance_to(v[1]) * 0.5
+				if (((v[0] as Vector3) + (v[1] as Vector3)) * 0.5).distance_squared_to(p0) < portee * portee:
+					a_portee.append([v[0], v[1], v[2], liste[1]])
 		var depart := _enfoncement(p0, bras, avant, a_portee)
 		if depart <= COINCE:
 			continue
@@ -652,7 +668,7 @@ static func _enfoncement(p0: Vector3, bras: Vector3, avant: Vector3, autres: Arr
 	var pire := maxf(0.0, 0.1 - p2.y)
 	for v: Array in autres:
 		var r := Geometry3D.get_closest_points_between_segments(p0, p1, v[0], v[1])
-		if (r[0] as Vector3).distance_to(p0) >= EPAULE_BRAS:
+		if (r[0] as Vector3).distance_to(p0) >= float(v[3]):
 			pire = maxf(pire, 0.06 + float(v[2]) - (r[0] as Vector3).distance_to(r[1]))
 		r = Geometry3D.get_closest_points_between_segments(p1, p2, v[0], v[1])
 		pire = maxf(pire, 0.05 + float(v[2]) - (r[0] as Vector3).distance_to(r[1]))
