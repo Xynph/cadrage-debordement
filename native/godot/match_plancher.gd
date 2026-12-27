@@ -92,6 +92,8 @@ const TOLERANCE_FINALE := 0.035
 ## seconde, et une correction ne tourne pas de plus de TOUR_BRAS rad/s.
 const OUBLI_BRAS := 5.0
 const TOUR_BRAS := 11.0
+## Part de la sortie faite à chaque passe : un bras pris entre deux corps se pose entre les deux au lieu d'osciller.
+const PAS_BRAS := 0.6
 const OS_BRAS := ["UpperArm.L", "LowerArm.L", "UpperArm.R", "LowerArm.R"]
 ## Haut du bras touché à moins de EPAULE_BRAS (m) de l'épaule : contact du tronc, laissé (sonde : « epaule »).
 const EPAULE_BRAS := 0.06
@@ -594,7 +596,7 @@ func _sortir_bras(rig: Skeleton3D, segments: Array, autres: Array, racine: Vecto
 			perpendiculaire = perp
 	if meilleur >= 0:
 		var i := meilleur
-		var angle := asin(clampf(voulu_m / effet, 0.0, sin(ROTATION_BRAS_MAX)))
+		var angle := asin(clampf(voulu_m / effet, 0.0, sin(ROTATION_BRAS_MAX))) * PAS_BRAS
 		var monde := Quaternion(levier.cross(perpendiculaire).normalized(), angle)
 		var r := rig.global_basis.orthonormalized().get_rotation_quaternion()
 		var actuel := rig.get_bone_global_pose(i).basis.get_rotation_quaternion()
