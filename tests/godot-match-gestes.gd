@@ -99,6 +99,26 @@ func arm_in_body(view, a: String, b: String) -> float:
 			worst = maxf(worst, float(bras[x][2]) + float(s2[2]) - (r[0] as Vector3).distance_to(r[1]))
 	return worst
 
+## Mains des liés, image par image, dans le repère de leur joueur : [plus grand déplacement (m), déplacements de plus
+## de 10 cm en une image, images mesurées]. Un bras qui saute d'une place à l'autre se voit plus qu'un bras croisé.
+var mains_liees := {}
+var mains_bilan := [0.0, 0, 0]
+func mesurer_mains(view, gestes) -> void:
+	var vues := {}
+	for id: String in gestes.cast:
+		if not gestes.lie(id) or id == gestes.carrier:
+			continue
+		var rig: Skeleton3D = view._actors[id].rig
+		for main: String in ["Palm.L", "Palm.R"]:
+			var p: Vector3 = (view._actors[id].node as Node3D).to_local(rig.to_global(rig.get_bone_global_pose(rig.find_bone(main)).origin))
+			vues[id + main] = p
+			if mains_liees.has(id + main):
+				var saut: float = p.distance_to(mains_liees[id + main])
+				mains_bilan[0] = maxf(mains_bilan[0], saut)
+				mains_bilan[1] += 1 if saut > 0.1 else 0
+				mains_bilan[2] += 1
+	mains_liees = vues
+
 ## Pire contact par genre et par couple (rôle, place, jonction de chacun) : dit qui corriger.
 var contacts_pires := {}
 func noter_contact(gestes, genre: String, a: String, b: String, p: float) -> void:
@@ -446,6 +466,7 @@ func run() -> void:
 					noter_contact(gestes, "bras", staged[i], staged[j], bras_dedans)
 					if bras_dedans > BUST_OVERLAP_MAX:
 						maul_arm_frames += 1
+			mesurer_mains(view, gestes)
 			var center: Vector3 = gestes._frame().center
 			if last_drive_phase == gestes.phase and last_center.is_finite():
 				var moved: float = Vector2(center.x - last_center.x, center.z - last_center.z).length()
@@ -582,6 +603,7 @@ func run() -> void:
 	for cle: String in contacts_pires:
 		if float(contacts_pires[cle][0]) > ARMS_CROSSED_MAX:
 			print("MATCH_GESTES_MAUL_PIRE ", cle, " ", contacts_pires[cle])
+	print("MATCH_GESTES_MAUL_MAINS ", mains_bilan)
 	print("MATCH_GESTES_MAUL_BUSTES ", JSON.stringify({"couples_images": maul_busts_merged, "pire_m": snappedf(maul_busts_worst, 0.001), "bras_pire_m": snappedf(maul_arm_worst, 0.001), "bras_couples_images": maul_arm_frames, "bras_croises_m": snappedf(maul_arms_crossed, 0.001)}))
 	check(maul_arm_frames <= ARMS_IN_BODY_MAX, "Ballon porté : bras posés sur le corps de l'autre, pas dedans (%d couples-images au-delà de %.2f m, pire %.3f m)" % [maul_arm_frames, BUST_OVERLAP_MAX, maul_arm_worst])
 	check(maul_arms_crossed <= ARMS_CROSSED_MAX, "Ballon porté : bras liés croisés de %.3f m au pire (%.2f m au plus)" % [maul_arms_crossed, ARMS_CROSSED_MAX])
