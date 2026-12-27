@@ -134,3 +134,22 @@ Rejouer : `CD_RECALIBRAGE='{"ESSAIS.porte":1.1}' node tests/match-highlights.cjs
 - Les suites de ce document utilisent `tests/harness.cjs` (moteur du `dist/` sans carrière Monde, comme avant) ; seules `match-regles` et `match-rating-curve` passent par la carrière Monde.
 - Un scénario forcé dépend de l'**ordre** des tirages du moteur (la séquence `courseReussie`, `[HAUT, HAUT]` avant la pénaltouche). Si le moteur ajoute ou retire un tirage de décision,
   le scénario échoue bruyamment (scènes obtenues listées) au lieu de passer par hasard : c'est voulu, mais il faudra ajuster la séquence.
+
+## 6. Une situation de carrière se pose, elle ne s'attend pas (27 décembre 2026)
+
+Trois nuits rouges de suite (25, 26, 27/12 : #2062, #2072, #2075). Une partie venait de vrais défauts ; le reste, de suites qui attendaient
+d'une vraie saison un événement précis (trois défaites de suite, une finale, un carton à la mi-temps, tel joueur disponible). Chaque
+changement voulu du match, du moral ou de l'entraînement les cassait, et on les réparait en les faisant jouer avec d'anciens réglages :
+elles ne testaient plus le jeu d'aujourd'hui.
+
+**Règle pour toute suite de carrière, nouvelle ou réparée :**
+1. **Poser la situation** avant de la vérifier : effectif (`tests/helpers/situation.cjs` : `decalerNiveau`, `groupeAuComplet`,
+   `jourDeMatchPret`), blessure ou suspension écrite sur le joueur, carton par `giveMatchCard` (Godot : `tests/helpers/carton-pose.cjs`), série dans
+   `S.history`. Les matchs restent vraiment joués et les commandes restent celles du jeu.
+2. **Ne jamais chercher une graine** qui donne la situation, ni boucler sur des matchs « jusqu'à ce que » : la durée dépend alors du hasard.
+3. **Ne pas garder un ancien réglage** (`nativeAncien…=true`) pour retrouver un résultat. Il est réservé aux témoins : rejeu à
+   l'identique d'une ancienne carrière, ou comparaison avant / après de la règle testée.
+4. **Prouver** : `node tests/helpers/graines.cjs tests/<suite>.cjs` (cinq graines, l'une après l'autre) tout vert, puis rouge quand on casse exprès
+   la règle surveillée.
+5. Une modification directe de l'état (`vm.run`) dans une suite qui rejoue un journal est suivie d'un `save` complet : le journal ne la connaît pas.
+6. Ni test désactivé, ni seuil ou délai élargi, ni contrôle retiré.

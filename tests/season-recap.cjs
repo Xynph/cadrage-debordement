@@ -200,7 +200,7 @@ function scenario(club, attendu) {
   try {
     let model = M.creer(jeu, club);
     // Le niveau de l'effectif, posé avant le premier match, décide du sort de la saison : aucun ancien réglage du jeu à garder.
-    decalerNiveau(jeu, attendu === 'reussie' ? 15 : -20);
+    decalerNiveau(jeu, attendu === 'reussie' ? 25 : -25);
     assert.equal(model.seasonRecap, null, 'pas de récap en début de saison');
     run('while(S.round<15&&S.phase!=="ended")finishRound();""');
     model = jeu.call('snapshot');
