@@ -11,6 +11,7 @@ const Entry = preload("res://ui/entry_screens.gd")
 const Lecture = preload("res://ui/management_state.gd")
 const Apercu = preload("res://ui/creation_options/kit.gd")
 const Preferences = preload("res://ui/preferences_dialog.gd")
+const PastillesClub = preload("res://ui/immersive08/pastilles_club.gd")
 const Slots = preload("res://ui/career_slots_view.gd")
 const META := "accueil_sub"
 const RETOUR_CREATION := "creation_parametres"
@@ -168,7 +169,7 @@ class Carrieres extends VBoxContainer:
 	func _init(app: Control) -> void:
 		_app = app
 		name = "AccueilCarrieres"
-		add_theme_constant_override("separation", C.px(12))
+		add_theme_constant_override("separation", C.px(16))
 	func _ready() -> void:
 		_app.bridge.career_slots_changed.connect(_on_slots)
 		_app.bridge.command_failed.connect(_on_failure)
@@ -188,7 +189,7 @@ class Carrieres extends VBoxContainer:
 		bouton.focus_mode = Control.FOCUS_ALL
 		bouton.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		bouton.pressed.connect(appel)
-		C.style_bouton_lien(bouton, 24)
+		load("res://ui/reglages_images.gd").habiller_action(bouton)
 		bouton.disabled = _app.waiting or not _pending.is_empty()
 		parent.add_child(bouton)
 		return bouton
@@ -217,7 +218,6 @@ class Carrieres extends VBoxContainer:
 			remove_child(enfant)
 			enfant.queue_free()
 		var slots: Dictionary = _app.bridge.career_slots
-		add_child(C.wrap("Chaque carrière garde sa progression. Ta carrière en cours est enregistrée avant d'en ouvrir une autre ou d'en commencer une nouvelle.", 24, Charte.IVOIRE_2, false, 500))
 		var actuelle: Variant = slots.get("active")
 		if actuelle is Dictionary: _carte(actuelle, true)
 		var rangees: Array = slots.get("saved", [])
@@ -230,7 +230,12 @@ class Carrieres extends VBoxContainer:
 			_lien(actions, "Supprimer", "CareerSlotsRemove_" + id, func(): _confirmer(pile, entry))
 		if not actuelle is Dictionary and rangees.is_empty() and not slots.is_empty():
 			add_child(C.wrap("Aucune carrière enregistrée pour l'instant.", 24, Charte.IVOIRE_2, false, 500))
-		_lien(self, "Nouvelle carrière", "CareerSlotsNew", func(): _envoyer("new", {}, "Enregistrement de ta carrière en cours…"))
+		var pied := C.h(16)
+		add_child(pied)
+		_lien(pied, "Nouvelle carrière", "CareerSlotsNew", func(): _envoyer("new", {}, "Enregistrement de ta carrière en cours…"))
+		var regle := PastillesClub.info("Chaque carrière garde sa progression. Ta carrière en cours est enregistrée avant d'en ouvrir une autre ou d'en commencer une nouvelle.", "i", "CareerSlotsInfo")
+		regle.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		pied.add_child(regle)
 		_etat = C.wrap("", 22, Charte.IVOIRE_2, false, 500)
 		_etat.name = "CareerSlotsStatus"
 		add_child(_etat)

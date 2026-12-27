@@ -875,10 +875,13 @@ static func _barre(app: Control, ctx: Dictionary) -> Control:
 		var etat := "on" if k == en_cours else ("fait" if k < en_cours else "")
 		_etape(steps, k + 1, str(ecran[1]), etat, func(): Identite.aller(app, cible), str(ecran[2]), not Identite.accessible(fiche, cible))
 		steps.add_child(C.label("›", 20, C.FAINT, false))
-	_etape(steps, rang_club, "Club", "on" if not identite else "", func(): Identite.aller_club(app), "CreationStepClub", not Identite.pret(fiche))
-	steps.add_child(C.label("›", 20, C.FAINT, false))
+	var selection_seule := str(ctx.get("role", "club")) == "nation"
+	_etape(steps, rang_club, "Sélection" if selection_seule else "Club", "on" if not identite else "", func(): Identite.aller_club(app), "CreationStepClub", not Identite.pret(fiche))
 	var selected: Dictionary = ctx.get("selected", {})
-	if selected.is_empty():
+	# Sélection seule : dernière étape, la carrière se lance d'ici.
+	if not selection_seule: steps.add_child(C.label("›", 20, C.FAINT, false))
+	if selection_seule: pass
+	elif selected.is_empty():
 		var second := _etape(steps, rang_club + 1, "Carrière", "", Callable(), "CreationStepCareer", true)
 		second.tooltip_text = "Choisis d’abord un club"
 		second.mouse_filter = Control.MOUSE_FILTER_PASS

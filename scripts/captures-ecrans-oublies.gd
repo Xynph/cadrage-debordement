@@ -49,7 +49,12 @@ func echap() -> void:
 	await settle()
 
 func gabi() -> void:
-	if is_instance_valid(app.coach): app.coach.close()
+	if not is_instance_valid(app.coach): return
+	app.coach.close()
+	# Premiers pas masqués : le spot de Gabi assombrit l'écran photographié.
+	if app.coach.get("profile") != null: load("res://guide/gabi_premiers_pas.gd").masquer(app.coach.profile)
+	var guidage := app.get_node_or_null("GabiGuidage")
+	if guidage != null and guidage.has_method("lever_spot"): guidage.lever_spot()
 
 func tailler(t: Vector2i) -> void:
 	if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(t)
@@ -144,6 +149,13 @@ func club() -> void:
 	await Flow.settle_club_meetings(app, self, dire)
 	gabi()
 	await planche("accueil-en-cours", func(): app._navigate("Accueil"))
+	await planche("accueil-parametres-carriere", func():
+		app._navigate("Accueil")
+		load("res://ui/immersive08/accueil_pages.gd").ouvrir(app, "parametres"))
+	await planche("accueil-carrieres-en-cours", func():
+		app._navigate("Accueil")
+		load("res://ui/immersive08/accueil_pages.gd").ouvrir(app, "carrieres"))
+	load("res://ui/immersive08/accueil_pages.gd").fermer(app)
 	await planche("reglages", func(): app._navigate("Réglages"))
 	for t: Vector2i in TAILLES:
 		await tailler(t)
@@ -156,21 +168,19 @@ func club() -> void:
 		if defile != null:
 			defile.scroll_vertical = 100000
 			await prendre("reglages-bas")
-	for k in 3:
-		await planche("fenetre-parametres-%d" % k, func():
-			app._clear_dialogs()
-			app._navigate("Bureau")
-			await settle()
-			app.preferences_window()
-			await settle()
-			for n: Node in root.find_children("PreferencesTabs", "", true, false):
-				if (n as Control).is_visible_in_tree(): (n as TabContainer).current_tab = [0, 2, 3][k])
-	app._clear_dialogs()
 	for section: String in ["callups", "editions", "offers", "availability"]:
 		await planche("selections-" + section, func():
 			app._navigate("Sélections")
 			await settle()
 			await appuyer("InternationalTab_" + section))
+	await planche("selections-hote", func():
+		var edition: Dictionary = (app.model.international.editions as Array).back()
+		edition.host = {"countries": [{"id": "NZL", "name": "Nouvelle-Zélande", "capital": "Wellington", "details": ["Accueil du groupe A."]}, {"id": "AUS", "name": "Australie", "capital": "Canberra", "details": []}],
+			"finalCountry": "AUS", "city": "Sydney", "stadium": "Stade du Parc", "opens": "2027-10-01", "ends": "2027-11-13", "announcementDate": "2026-08-17"}
+		var vue: Script = load("res://ui/international_view.gd")
+		app.management_ui.international_editions = {"year": vue._edition_year(edition), "edition": edition.id, "mode": 2, "page": 0, "pool": 0}
+		app.management_ui.international_section = "editions"
+		app._navigate("Sélections"))
 	await planche("selections-fiche", func(): app.navigation_controller.open_entity({"kind": "nation", "id": "FRA"}))
 	await planche("selections-fiche-competitions", func():
 		app.navigation_controller.open_entity({"kind": "nation", "id": "FRA"})

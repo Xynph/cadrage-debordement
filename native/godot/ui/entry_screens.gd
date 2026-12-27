@@ -666,7 +666,8 @@ static func role_controls(app: Control, teams: Array, role: String) -> HBoxConta
 		nations.add_item(str(teams[index].name))
 		if teams[index].id == app.management_ui.get("creation_nation", ""): nations.select(index)
 	nations.add_theme_font_size_override("font_size", C.font_px(17))
-	nations.visible = role != "club"
+	# Sélection seule : la nation se choisit dans la liste de la page (ui/creation_selection.gd).
+	nations.visible = role == "dual" or role == "nation" and app.pack_manager.creation_mode != "auto"
 	nations.disabled = roles_list.disabled
 	group.add_child(nations)
 	roles_list.item_selected.connect(func(index: int):
@@ -725,7 +726,13 @@ static func creation(app: Control) -> Control:
 		top.add_child(choose)
 		top.move_child(choose, manage.get_index())
 	if role == "nation":
-		_nation_creation(app, page, mode, nation, modern)
+		if modern:
+			page.free()
+			var selection: Control = load("res://ui/creation_selection.gd").page(app, {"role": role, "nation": nation, "teams": teams, "mode": mode, "selected": {}, "preferred": preferred,
+				"pack_name": "Jeu de base" if preferred == "base" else PackViews.titre_personnalisation(app, preferred, "creation")})
+			if app.waiting and app.last_command == "new_career": _show_creation_waiting(app, selection)
+			return selection
+		_nation_creation(app, page, mode, nation)
 		return page
 	var candidates: Array = app.pack_manager.creation_catalogue()
 	var playable: Array = candidates.filter(func(club: Dictionary): return club.get("playable", true))
@@ -1088,7 +1095,7 @@ static func _career_options(app: Control, page: Control, selected: Dictionary, m
 	load("res://ui/creation_lignes.gd").etape2(app, page, selected, mode, role, nation, candidates, preferred)
 	if app.waiting and app.last_command == "new_career": _show_creation_waiting(app, page)
 
-static func _nation_creation(app: Control, page: Control, mode: String, nation: Dictionary, modern: bool) -> void:
+static func _nation_creation(app: Control, page: Control, mode: String, nation: Dictionary) -> void:
 	var panel := G.panel(page)
 	panel.name = "CreationNationalDossier"
 	var identity := C.h(20)
@@ -1099,14 +1106,10 @@ static func _nation_creation(app: Control, page: Control, mode: String, nation: 
 	var nation_name := str(nation.get("name", "Ta sélection"))
 	details.add_child(C.label("MANDAT INTERNATIONAL", 24, C.GOLD, true, 700))
 	details.add_child(C.label(nation_name, 48, C.IVORY, true, 700))
-	_career_variation_controls(app,panel,modern)
+	_career_variation_controls(app,panel,false)
 	var start := G.button("Diriger " + nation_name + "  →", _create.bind(app, {}, mode), true)
 	start.name = "CreationStart"
 	start.disabled = app.waiting or nation.is_empty()
-	if modern:
-		Editorial.surface(panel.get_parent(), Charte.PANNEAU, Editorial.LINE, 14)
-		Editorial.action(start, true, false, maxi(40, C.px(72)))
-		start.add_theme_font_size_override("font_size", maxi(20, C.px(41)))
 	panel.add_child(start)
 	if app.waiting and app.last_command == "new_career": _show_creation_waiting(app, page)
 
