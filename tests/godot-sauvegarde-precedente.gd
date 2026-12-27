@@ -106,6 +106,10 @@ func _run() -> void:
 	_check(app.model.get("club") == null and app.route == "Accueil", "Profil abîmé : accueil sans carrière (route %s)" % app.route)
 	_check(meta.get("recoveryRequired", false), "Profil abîmé signalé")
 	_check(meta.get("previousSave") is Dictionary, "Sauvegarde précédente annoncée par le moteur")
+	var constat := app.root_content.find_child("EntryRecoveryReason", true, false) as Label
+	var attendu_constat := OS.get_environment("CD_TEST_CONSTAT")
+	_check(constat != null and constat.is_visible_in_tree() and constat.text == attendu_constat, "Constat de l'accueil : « %s », attendu « %s »" % [constat.text if constat != null else "", attendu_constat])
+	await _captures()
 	var reprendre := app.root_content.find_child("EntryRestorePrevious", true, false) as Button
 	var zero := app.root_content.find_child("EntryRecover", true, false) as Button
 	_check(reprendre != null and reprendre.is_visible_in_tree() and not reprendre.disabled, "Lien de reprise visible et utilisable")
@@ -140,6 +144,26 @@ func _run() -> void:
 		# Comme après une copie de sécurité reprise : le joueur arrive dans sa carrière, sans second clic.
 		_check(app.route != "Accueil", "Le joueur arrive dans sa carrière (route %s)" % app.route)
 	await _fin()
+
+## Accueil avec la sauvegarde perdue, à 720p, 1080p et 1440p (seulement avec CD_SECOURS_CAPTURES, hors headless).
+func _captures() -> void:
+	var dossier := OS.get_environment("CD_SECOURS_CAPTURES")
+	if dossier.is_empty() or DisplayServer.get_name() == "headless": return
+	var depart := root.size
+	# Le jeu repasse en plein écran dès qu'on le réduit (_keep_filled_display) : suspendu le temps des captures.
+	app.closing = true
+	for t: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(2560, 1440)]:
+		root.mode = Window.MODE_WINDOWED
+		root.size = t
+		DisplayServer.window_set_size(t)
+		app._render()
+		for i in 10: await process_frame
+		if is_instance_valid(app.coach): app.coach.close()
+		for i in 30: await process_frame
+		await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_png(dossier.path_join("%s-%d.png" % [OS.get_environment("CD_SECOURS_NOM"), t.y]))
+	root.size = depart
+	app.closing = false
 
 func _fin() -> void:
 	_check(error_messages.is_empty(), "Aucune erreur du moteur : %s" % str(error_messages))
