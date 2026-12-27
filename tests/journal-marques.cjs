@@ -63,7 +63,7 @@ const ANCIEN = [
   ["nativeAncienPlaintesSuivantes", "replay.plaintesSuivantes!==true"],
   ["nativeAncienRenvoi", "replay.renvoiManager!==true"],
   ["nativeAncienAvisMiSaison", "replay.avisMiSaison!==true&&replay.c!=='set_tactics'"],
-  ["nativeAncienUltimatum35", "replay.ultimatum35!==true&&replay.c!=='set_tactics'"],
+  ["nativeAncienSeuilUltimatum", "replay.seuilUltimatum!==true&&replay.c!=='set_tactics'"],
   ["nativeAncienPreContratQuitte", "replay.preContratQuitte!==true"],
   ["nativeAncienRealisme", "replay.realismeMatchs!==true"],
   ["nativeAncienneAvance", "replay.gestionAvance!==true"],

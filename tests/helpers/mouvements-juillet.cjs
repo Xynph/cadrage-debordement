@@ -128,7 +128,7 @@ const MARQUES_APRES_BASE = [
   { marque: 'jaugeConseil', date: '2026-12-22' }, // une seule confiance du conseil : objectif et défis sur celle du jeu
   { marque: 'renvoiManager', date: '2026-12-22' }, // le conseil peut renvoyer le manager : carrières créées avec la règle seulement
   { marque: 'avisMiSaison', date: '2026-12-25' }, // lettre du conseil à la mi-saison : aucun effet sur ces bases (pas de conseil exigeant)
-  { marque: 'ultimatum35', date: '2026-12-27' }, // ultimatum du conseil sous 35 : aucun effet sur ces bases (pas de conseil exigeant)
+  { marque: 'seuilUltimatum', date: '2026-12-27' }, // ultimatum du conseil sous 35 : aucun effet sur ces bases (pas de conseil exigeant)
   { marque: 'realismeMatchs', date: '2026-12-25' }, // renvois et cartons des matchs : aucun match pendant la bascule
   { marque: 'genesSaison', date: '2026-12-25' }, // absences en sélection, classement et courriers du week-end : aucun match pendant la bascule
   { marque: 'vraiesDecisions', date: '2026-12-27' }, // courriers et fin d'entretien : aucun mouvement de juillet
