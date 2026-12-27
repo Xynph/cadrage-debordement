@@ -38,7 +38,8 @@ func exported_state() -> Dictionary:
 func write_json(name_: String, value: Variant) -> void:
 	var file := FileAccess.open(output.path_join(name_), FileAccess.WRITE)
 	check(file != null, "Receipt file writable")
-	if file != null: file.store_string(JSON.stringify(value)); file.close()
+	# Full precision: the resumed state is compared with this file, decimal for decimal.
+	if file != null: file.store_string(JSON.stringify(value, "", true, true)); file.close()
 
 func has_text(node: Node, text: String) -> bool:
 	# The Home prints its edition in capitals: compare case-insensitively, which also
