@@ -85,7 +85,7 @@ const ROTATION_BRAS_MAX := 0.6
 ## Bras croisés des liaisons (27/12/2026, sonde des contacts : bras l'un dans l'autre jusqu'à 12 cm en mêlée et au
 ## ballon porté) : après le corps, les bras des joueurs liés sortent aussi des bras de leurs voisins liés, en
 ## BALAYAGES tours (chacun son tour, sur les bras déjà déplacés).
-const BALAYAGES := 4
+const BALAYAGES := 5
 const TOLERANCE_FINALE := 0.028
 ## Continuité (27/12/2026 : résolue de zéro à chaque image, la sortie changeait de côté et la main sautait de
 ## plusieurs dizaines de cm) : chaque image repart de la correction de la précédente, qui s'efface à OUBLI_BRAS par
@@ -536,8 +536,8 @@ func _sortir_les_bras(actors: Dictionary, ids: Array, corps: Dictionary, racines
 				autres.append_array(bras[b])
 			_rentrer(a, actors[a].rig, autres, racines[a], TOLERANCE_FINALE)
 		elif tournes.has(a):
-			# Le corps d'abord : un bras écarté d'un autre ne reste pas dans un buste.
-			_rentrer(a, actors[a].rig, voisins[a], racines[a], TOLERANCE_FINALE)
+			# Le corps d'abord : un bras écarté d'un autre ne reste pas dans un buste (au plaquage, tolérance ordinaire).
+			_rentrer(a, actors[a].rig, voisins[a], racines[a], TOLERANCE_FINALE if bool(lies[a]) else TOLERANCE_BRAS)
 
 
 ## Bras de `a` sortis des volumes `autres` ; rend vrai si un bras a tourné.
