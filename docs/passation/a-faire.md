@@ -164,16 +164,17 @@ Contexte commun : mesures de `tools/match-filme/sonde_contacts.gd` (testée par 
 - Mêlée 70–356 images, plaquage 438–620, jusqu'à 15–19 cm. Écarter les joueurs a été refusé (le contact doit rester serré) ; tourner la clavicule est visible et risqué.
 - Critère de fin : option proposée au créateur en captures (clavicule tournée de peu ou contact accepté), sinon laisser.
 
-### P3-2. Bras qui se croisent dans les liaisons
-- Jusqu'à 12 cm dans les liaisons (mêlée, maul). Mesurable par la sonde.
-- Critère de fin : bras croisés sous 4 cm sur 3 films, sans que la liaison perde son aspect.
+### P3-2. Bras qui se croisent dans les liaisons — traité le 27/12/2026
+- `match_plancher.gd` (`rentrer_bras`) sort aussi les bras des liés de ceux de leurs voisins et repart de la correction de l'image précédente (les mains ne sautent plus). Restent des images isolées quand deux liés arrivent au contact ou se quittent (jusqu'à 12 cm, une ou quelques images).
 
-### P3-3. Arrivées en course au ballon porté
-- Joueurs qui arrivent en courant et entrent dans les liés (buste ou tête jusqu'à 24–28 cm, 2 films sur 4).
-- Critère de fin : sonde sous 8 cm sur 4 films ; arrivées qui s'arrêtent au contact.
+### P3-3. Arrivées en course au ballon porté — traité le 27/12/2026
+- `match_gestes_essai.gd` : chacun prend la place la plus proche, contourne le paquet et ralentit jusqu'au contact.
 
-### P3-4. Divers 3D
-- Pieds parfois en l'air pendant le plaquage, quelques facettes sur le maillot, ballon gros dans les mains. Le **geste du botteur au drop** demande un pack d'animations privé (hors dépôt) : décision du créateur requise, ne rien intégrer.
+### P3-4. Divers 3D — en partie traité le 27/12/2026
+- Fait (`match_impacts.gd`) : le plaqueur ceinture le porteur et tombe avec lui, pieds au sol, ballon posé à côté du buste, ballon tenu ramené à 36 × 22 cm.
+- Reste : quelques facettes sur le maillot ; le porteur se relève d'un coup au fait suivant. Le **geste du botteur au drop** demande un pack d'animations privé (hors dépôt) : décision du créateur requise, ne rien intégrer.
+- Mesurer et revoir : `bash ci/en-ligne.sh --ref <branche> --captures contacts` (temps forts, plaquages) ou `--captures contacts-maul` (match entier, ballons portés et mêlées) : `contacts.json` et planches image par image, par graine.
+- Rappel : la 3D est coupée dans le jeu livré (`native/godot/match_3d.gd`, décision du 08/12/2026) ; rien de tout cela ne se voit tant qu'elle n'est pas rallumée.
 
 ## P3 — Outillage et hygiène
 

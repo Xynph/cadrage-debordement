@@ -103,7 +103,6 @@ func arm_in_body(view, a: String, b: String) -> float:
 ## de 10 cm en une image, images mesurées]. Un bras qui saute d'une place à l'autre se voit plus qu'un bras croisé.
 var mains_liees := {}
 var mains_bilan := [0.0, 0, 0]
-var mains_detail := {}
 ## Calcul d'une image de ballon porté, puis de touche (repère de la machine) : [microsecondes, images] (relevé, non contrôlé : dépend de la machine).
 var cout_maul := [0, 0, 0, 0]
 func mesurer_mains(view, gestes) -> void:
@@ -119,13 +118,6 @@ func mesurer_mains(view, gestes) -> void:
 				var saut: float = p.distance_to(mains_liees[id + main])
 				mains_bilan[0] = maxf(mains_bilan[0], saut)
 				mains_bilan[1] += 1 if saut > 0.1 else 0
-				if saut > 0.1:
-					var cle := "%s %s%s%s" % [id.right(4), gestes.cast[id].role, gestes.cast[id].team, gestes.cast[id].get("slot", "")]
-					var d: Array = mains_detail.get(cle, [0, 0.0, []])
-					d[0] = int(d[0]) + 1
-					d[1] = maxf(d[1], snappedf(saut, 0.01))
-					if (d[2] as Array).size() < 25: d[2].append(snappedf(gestes.time, 0.01))
-					mains_detail[cle] = d
 				mains_bilan[2] += 1
 	mains_liees = vues
 
@@ -627,8 +619,6 @@ func run() -> void:
 		if float(contacts_pires[cle][0]) > ARMS_CROSSED_MAX:
 			print("MATCH_GESTES_MAUL_PIRE ", cle, " ", contacts_pires[cle])
 	print("MATCH_GESTES_MAUL_MAINS ", mains_bilan, " calcul_ms_par_image=", snappedf(float(cout_maul[0]) / 1000.0 / maxf(1.0, cout_maul[1]), 0.01), " touche=", snappedf(float(cout_maul[2]) / 1000.0 / maxf(1.0, cout_maul[3]), 0.01))
-	for cle: String in mains_detail:
-		print("MATCH_GESTES_MAUL_SAUTS ", cle, " ", mains_detail[cle])
 	print("MATCH_GESTES_MAUL_BUSTES ", JSON.stringify({"couples_images": maul_busts_merged, "pire_m": snappedf(maul_busts_worst, 0.001), "bras_pire_m": snappedf(maul_arm_worst, 0.001), "bras_couples_images": maul_arm_frames, "bras_croises_m": snappedf(maul_arms_crossed, 0.001)}))
 	check(maul_arm_frames <= ARMS_IN_BODY_MAX, "Ballon porté : bras posés sur le corps de l'autre, pas dedans (%d couples-images au-delà de %.2f m, pire %.3f m)" % [maul_arm_frames, BUST_OVERLAP_MAX, maul_arm_worst])
 	check(maul_arms_crossed_frames <= ARMS_CROSSED_FRAMES_MAX, "Ballon porté : %d couples-images de bras liés croisés de plus de %.2f m (%d au plus ; pire %.3f m)" % [maul_arms_crossed_frames, ARMS_CROSSED_MAX, ARMS_CROSSED_FRAMES_MAX, maul_arms_crossed])
