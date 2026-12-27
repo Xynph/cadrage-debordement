@@ -41,7 +41,9 @@ func write_json(name_: String, value: Variant) -> void:
 	if file != null: file.store_string(JSON.stringify(value)); file.close()
 
 func has_text(node: Node, text: String) -> bool:
-	if node is Label and text in node.text: return true
+	# The Home prints its edition in capitals: compare case-insensitively, which also
+	# keeps the Windows-only labels forbidden below from slipping through in capitals.
+	if node is Label and text.to_upper() in node.text.to_upper(): return true
 	for child in node.get_children():
 		if has_text(child, text): return true
 	return false
