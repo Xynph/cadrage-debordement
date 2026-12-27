@@ -2,7 +2,7 @@
 // Contrats délégués : un groupe complet d'abord (décision de Léo, 27/12/2026, docs/bilan-trois-saisons-20261227.md, point 1, B ;
 // native/engine/prolongations-staff.cjs planifierGroupe, marque de journal groupeComplet).
 //   1. Plan pur, sur un deuxième été de gros club : une ou deux vedettes trop chères partent, une quarantaine de joueurs restent
-//      payables, dans la limite et sous le plafond ; groupe déjà complet ou budget large : les mêmes choix qu'avant.
+//      au club, dans la limite et sous le plafond, sans lâcher un cadre pour des recrues hypothétiques ; groupe déjà complet ou budget large : les mêmes choix qu'avant.
 //   2. Carrière Monde (Toulouse) : plus de joueurs gardés que sous l'ancienne règle, masse sous la limite, sauvegarde valide, le
 //      manager peut encore garder la vedette ; ligne de journal sans la marque : décisions d'origine.
 const assert = require('node:assert/strict');
@@ -25,8 +25,7 @@ test('Plan pur : une ou deux vedettes partent, le groupe reste complet et payabl
   console.log(`avant ${20 + ancien.length} joueurs, après ${20 + nouveau.length}`);
   assert.ok(20 + ancien.length <= 33, 'sans la règle, le groupe fond');
   assert.ok(20 + nouveau.length >= 36, 'groupe gardé');
-  const masse = x.engage + somme(nouveau);
-  assert.ok(masse + (P.GROUPE.cible - 20 - nouveau.length) * x.place <= x.limite, 'le reste du groupe est payable');
+  assert.ok(x.engage + somme(nouveau) <= x.limite, 'dans la limite du club');
   const vedette = x.limite / P.GROUPE.cible * P.GROUPE.salaireVedette, parties = plan.filter(d => d.raison === 'groupe' && ETE.find(c => c.id === d.id).demande >= vedette);
   assert.ok(parties.length >= 1 && nouveau.some(c => c.demande >= vedette), 'des vedettes partent, pas toutes');
   assert.ok(nouveau.filter(c => c.estime >= 80).length >= ancien.filter(c => c.estime >= 80).length, 'autant de cadres qu’avant');
@@ -46,6 +45,9 @@ test('Plan pur : rien ne change si le groupe est complet ou si l’argent suffit
   assert.ok(econome.engage + somme(gardes(P.planifier(ETE, econome))) <= econome.limite * P.CONSIGNES.econome.part);
   const serre = contexte({ plafond: 9000 * K });
   assert.ok(serre.engage + somme(gardes(P.planifier(ETE, serre))) <= serre.plafond, 'jamais au-dessus du plafond de la ligue');
+  // Petit club, un seul cadre à trancher : il ne part pas pour garder l'argent de recrues qui n'existent pas.
+  const seul = [{ ...ETE[0], demande: 3500 }], petit = contexte({ engage: 45000, limite: 50000, plafond: 50000, restants: 30, place: 1000 });
+  assert.equal(gardes(P.planifier(seul, petit), seul).length, 1);
   // Contrats en cours déjà au-dessus de la limite, caisse vide, liste vide : aucun plantage, personne prolongé.
   assert.equal(gardes(P.planifier(ETE, contexte({ engage: 12000 * K }))).length, 0);
   assert.equal(gardes(P.planifier(ETE, contexte({ tresorerie: 0 }))).length, 0);

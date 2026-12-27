@@ -86,7 +86,8 @@ function planifier(candidats, x) {
 }
 
 // Un groupe complet d'abord. Du plus utile au moins utile, un joueur n'est prolongé que s'il reste ensuite de quoi
-// remplir le groupe au moins cher (candidats suivants, sinon joueurs de complément au salaire « place »). S'il manque
+// remplir le groupe au moins cher avec les candidats suivants (chacun compté au salaire d'un joueur de complément,
+// « place », au plus) : un cadre ne part jamais pour garder l'argent d'une recrue qui n'existe pas. S'il manque
 // encore du monde, une ou deux vedettes, et des joueurs trop payés pour ce qu'ils apportent, sont laissés partir si
 // l'argent ainsi rendu garde plus de valeur dans le groupe. Groupe complet : aucune vedette sacrifiée.
 function planifierGroupe(candidats, x) {
@@ -98,11 +99,11 @@ function planifierGroupe(candidats, x) {
   const essayer = sacrifies => {
     let engage = x.engage, caisse = Number.isFinite(x.tresorerie) ? x.tresorerie : Infinity, apport = 0;
     const out = [], gardes = [];
-    // Le moins qu'il faille garder pour remplir le groupe après le candidat i.
+    // Le moins qu'il faille garder pour remplir le groupe après le candidat i, avec les joueurs du club qui restent à trancher.
     const reserve = (i, places) => {
       if (places <= 0) return 0;
       const suivants = tries.slice(i + 1).filter(c => c.valeur >= complement && !sacrifies.includes(c.id)).map(c => Math.min(c.demande, x.place)).sort((a, b) => a - b).slice(0, places);
-      return suivants.reduce((t, n) => t + n, 0) + (places - suivants.length) * x.place;
+      return suivants.reduce((t, n) => t + n, 0);
     };
     tries.forEach((c, i) => {
       const effectif = x.restants + gardes.length, libere = raison => out.push({ id: c.id, decision: 'libere', raison });
