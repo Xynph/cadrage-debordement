@@ -298,7 +298,7 @@ func run() -> void:
 		await click_id("NegoDispoChoixLien_pret")
 		await settle(20)
 		await wait_worker()
-		check(found("PretsListe") != null and str(app.management_ui.roster.pret_joueur) == pro, "« Prêt » ouvre Effectif › Prêts, joueur choisi (%s)" % str(app.management_ui.roster.pret_joueur))
+		check(found("PretsListe") != null and str(app.management_ui.roster.pret_joueur) == pro, "« Prêt » ouvre Effectif › Prêts, joueur choisi (page %s, choisi %s, attendu %s)" % [str(found("PretsListe") != null), str(app.management_ui.roster.pret_joueur), pro])
 	# Trois des nôtres dans le même club : tous cliquables, et ce club reste en première page pour chaque joueur.
 	await onglet()
 	var vue: Dictionary = Prets.lue(app)

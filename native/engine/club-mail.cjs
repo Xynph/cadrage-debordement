@@ -355,6 +355,8 @@ const MAX_CARTES_DEPART = 60;
   };
   // Ligne de journal d'avant le 27/12/2026 (marque vraiesDecisions) : courriers et avis de Gabi d'origine.
   const anciennesDecisions = () => globalThis.nativeAnciennesDecisions === true;
+  // Joker médical ou joueur prêté : il repart chez lui, la presse n'en fait pas une rumeur de départ (joker signé la veille, 27/12/2026).
+  const dePassage = p => typeof jokerMedicalEst === 'function' && jokerMedicalEst(p.id) || typeof pretEntrantEst === 'function' && pretEntrantEst(p.id);
   const renvoiManager = () => typeof nativeSystems === 'undefined' ? null : nativeSystems.domain('renvoiManager');
   const captain = F => {
     let lead = null; try { lead = typeof CDRelationsV70 !== 'undefined' ? CDRelationsV70.leader(F.s) : null; } catch { lead = null; }
@@ -728,7 +730,7 @@ const MAX_CARTES_DEPART = 60;
     },
     rumeur(F) {
       if (F.dow !== 5 || !(F.s.round >= 4)) return [];
-      const p = [...F.players].sort((a, b) => b.rating - a.rating).slice(0, 8).find(x => x.contractEnd === F.s.season);
+      const p = [...F.players].sort((a, b) => b.rating - a.rating).slice(0, 8).find(x => x.contractEnd === F.s.season && (anciennesDecisions() || !dePassage(x)));
       if (!p) return [];
       return [{ key: p.id + ':' + F.s.season, player: p.id, vars: playerVars(p) }];
     },

@@ -58,3 +58,15 @@ test('vidéo d’avant-match : le conseil de Gabi suit la faiblesse annoncée, �
     try{const x=nativeSystems.domain('clubMail').project().mails.find(x=>x.id===m.id);return x.sujet+' '+x.corps}finally{delete globalThis.nativeAnciennesDecisions;m.vars.adversaire=nom}})()`);
   assert.doesNotMatch(corps(false), /\bde Aurillac/);
 });
+
+test('rumeur de départ : jamais sur un joker médical ou un joueur prêté', () => {
+  const rumeur = (joker, ancien) => json(`(()=>{const s=nativeJsonCopy(S),c=s.clubs[s.club];s.round=6;s.clubMail.mails=[];
+    for(const p of c.players)p.contractEnd=s.season+2;const p=[...c.players].sort((a,b)=>b.rating-a.rating)[0];p.contractEnd=s.season;
+    const est=globalThis.jokerMedicalEst;globalThis.jokerMedicalEst=id=>${joker}&&id===p.id;globalThis.nativeAnciennesDecisions=${ancien};
+    try{let d=CDWorldCareer.calendarToday(s);for(let i=0;i<7;i++){d=new Date(Date.parse(d)+864e5).toISOString().slice(0,10);nativeSystems.domain('clubMail').recevoir(s,d)}
+      return s.clubMail.mails.some(m=>m.type==='rumeur'&&m.player===p.id)}
+    finally{globalThis.jokerMedicalEst=est;delete globalThis.nativeAnciennesDecisions}})()`);
+  assert.equal(rumeur(false, false), true, 'fin de contrat ordinaire : la presse en parle');
+  assert.equal(rumeur(true, false), false, 'joker médical : rien');
+  assert.equal(rumeur(true, true), true, 'ligne d’avant la marque : ancien comportement');
+});

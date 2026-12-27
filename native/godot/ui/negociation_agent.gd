@@ -1064,7 +1064,9 @@ static func ouvrir_disponibilite(page: Control, app: Control, joueur: Dictionary
 	# Prêt d'un professionnel : il se conclut dans Effectif › Prêts. La fenêtre le disait impossible (« Sous contrat jusqu'au bout de
 	# la saison ») parce qu'elle ne connaissait que les prêts du centre ; la ligne y mène, joueur choisi.
 	var page_prets: GDScript = load("res://ui/immersive08/prets_page.gd")
-	var pret_pro: bool = not str(prets.motif).is_empty() and page_prets.ouverts(app)
+	var dans_les_23: bool = joueur.get("shirtNumber") != null
+	var pret_pro: bool = not str(prets.motif).is_empty() and page_prets.ouverts(app) and not dans_les_23
+	if not str(prets.motif).is_empty() and not pret_pro and dans_les_23: prets.motif = "Dans les 23"
 	var lignes := [
 		["garde", "Pas disponible", "lock", Charte.IVOIRE, not liste, ""],
 		["liste", "Liste des transferts", "money", Pieces.ORANGE, liste, "" if liste or bloque.is_empty() else "Bloqué"],
@@ -1102,6 +1104,8 @@ static func ouvrir_disponibilite(page: Control, app: Control, joueur: Dictionary
 						Fenetre.fermer(page, "NegoDispo")
 						app.management_ui.roster.immersive_tab = load("res://ui/immersive08/squad_socle.gd").ONGLET_PRETS
 						app.management_ui.roster.pret_joueur = str(joueur.get("id", ""))
+						app.management_ui.profile_scroll = 0
+						app.selected_player = ""
 						app.set_meta("immersive08_full_player", false)
 						if app.route == "Effectif": app._render()
 						else: app._navigate("Effectif")
