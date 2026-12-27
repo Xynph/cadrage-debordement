@@ -120,6 +120,12 @@ function repriseFenetre(c){
  if(c.id!==S.club||typeof venteFenetre!=='function'||typeof venteNouvelAccord!=='function')return null;
  const f=venteFenetre();return f.ouverte||!f.reouverture?null:f;
 }
+// Prix de la vente pressée, jamais au-dessus du plafond de l'indemnité (calendrier-mutations.cjs, calIndemnite), comme toute
+// vente. Ligne de journal d'avant la marque « venteImposeePlafond » : prix d'avant, sans plafond.
+function reprisePrix(p){
+ const prix=Math.max(20000,Math.round(transferValue(p)*nativePresidentReprise.DECOTE/10000)*10000);
+ return globalThis.nativeAncienVenteImposee||typeof calIndemnite!=='function'?prix:Math.min(prix,calIndemnite(p,prix));
+}
 // Calendrier v2 (décision de Léo du 20/11/2026) : la vente est un accord payé tout de suite, le joueur part au 1er juillet
 // (club joué : accord imposé de vente-joueurs.cjs ; club géré : calIANouvelAccord) ; l'acheteur a la place et la masse de sa
 // saison suivante.
@@ -129,7 +135,7 @@ function repriseVendre(c,plan,reserve){
  for(const j of plan.joueurs){
   if(c.cash+attendu>=reserve)break;
   const p=c.players.find(x=>x.id===j.id);if(!p||saleBlocked(p)||typeof pretEntrantEst==='function'&&pretEntrantEst(p.id)||differe&&(venteAccord(p.id)||venteRaisonListe(p))||v2&&c.id!==S.club&&calIAIndisponible(p.id,p))continue;
-  const fee=Math.max(20000,Math.round(transferValue(p)*nativePresidentReprise.DECOTE/10000)*10000);
+  const fee=reprisePrix(p);
   const b=S.clubs.filter(x=>x.id!==c.id&&x.id!==S.club&&x.cash-fee>=400000&&(v2?calIAPeutAcheter(x,p.salary):professionalPlaces(x)>0&&aiRosterPayroll(x)+p.salary<=aiRosterWageLimit(x)))
    .sort((x,y)=>y.cash-x.cash||x.id-y.id)[0];
   if(!b)continue;

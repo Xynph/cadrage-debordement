@@ -71,6 +71,7 @@ const ANCIEN = [
   ["nativeAnciennesDecisions", "replay.vraiesDecisions!==true&&replay.c!=='set_tactics'"],
   ["nativeAncienneRepriseArrivee", "replay.repriseArrivee!==true&&replay.c!=='set_tactics'"],
   ["nativeAncienSeanceAvantMatch", "replay.seanceAvantMatch!==true&&replay.c!=='set_tactics'"],
+  ["nativeAncienVenteImposee", "replay.venteImposeePlafond!==true"],
   ["nativeAncienArgentVrai", "replay.argentVrai!==true"],
   ["nativeAncienPreContratHerite", "replay.preContratHerite!==true"],
   ["nativeAncienNomsBlessures", "replay.nomsBlessures!==true"],
