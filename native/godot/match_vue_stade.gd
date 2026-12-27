@@ -5,6 +5,7 @@ extends RefCounted
 ## découpées de match_view.gd le 24/11/2026 sans changement de comportement.
 
 const Tactique = preload("res://match_tactique.gd")
+const BordTerrain = preload("res://match_bord_terrain.gd")
 
 const STADIUM_FONT := "res://fonts/BarlowCondensed-SemiBold.ttf"
 
@@ -91,12 +92,7 @@ static func _build_ground(v: NativeMatchView) -> void:
 	for x in [-50.0, 50.0]:
 		for z in [-2.8, 2.8]:
 			_box(v, Vector3(0.17, 12, 0.17), Vector3(x, 6, z), paint)
-			_box(v, Vector3(0.42, 1.6, 0.42), Vector3(x, 0.8, z), _material(Color("263b49")))
 		_box(v, Vector3(0.17, 0.17, 5.6), Vector3(x, 3, 0), paint)
-	for x in [-50.0, 50.0]:
-		for z in [-35.0, 35.0]:
-			_box(v, Vector3(0.07, 1.4, 0.07), Vector3(x, 0.7, z), paint)
-			_box(v, Vector3(0.48, 0.3, 0.025), Vector3(x + 0.2, 1.3, z), _material(Color("e1ba66")))
 	# Le rendu moderne projette les ombres de contact sur ces seuls éléments.
 	for index in range(first_child, v.get_child_count()):
 		if v.get_child(index) is MeshInstance3D:
@@ -176,11 +172,6 @@ static func _build_stadium(v: NativeMatchView) -> void:
 		_venue_box(v, Vector3(0.14, 0.12, 87), Vector3(side * 73.8, 5.9, 0), steel)
 		for z in [-22.0, 22.0]:
 			_venue_box(v, Vector3(0.22, 1.05, 21), Vector3(side * 60.1, 0.58, z), anthracite)
-		# Empty technical shelters are architecture, not invented staff/substitutes.
-		_venue_box(v, Vector3(11.5, 0.14, 2.2), Vector3(side * 18, 2.2, 43.1), ivory)
-		_venue_box(v, Vector3(11.5, 2.2, 0.18), Vector3(side * 18, 1.1, 44.1), anthracite)
-		for x in [-5.6, 5.6]:
-			_venue_box(v, Vector3(0.12, 2.2, 2.2), Vector3(side * 18 + x, 1.1, 43.1), steel)
 	# Four compact light heads. No expensive spotlights, GI or volumetric effects.
 	for x in [-62.0, 62.0]:
 		for z in [-43.5, 43.5]:
@@ -194,6 +185,7 @@ static func _build_stadium(v: NativeMatchView) -> void:
 	_build_spectators(v, spectator_positions, spectator_rotations, rng)
 	_venue_box(v, Vector3(43, 3.8, 0.24), Vector3(0, 10.6, -54.8), anthracite)
 	_build_club_branding(v)
+	BordTerrain.construire(v)
 
 
 static func _build_club_branding(v: NativeMatchView) -> void:

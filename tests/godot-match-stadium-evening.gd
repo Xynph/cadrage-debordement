@@ -37,6 +37,70 @@ func fixture() -> Dictionary:
 	}
 
 
+## Bord du terrain (27/12/2026) : modèles posés, places réglementaires, couleurs lisibles, vue et joueurs jamais gênés.
+func bord_de_terrain() -> void:
+	const Bord := preload("res://match_bord_terrain.gd")
+	var bord := view._bord_terrain
+	for piece: Array in [["Abri", 2], ["Vitre", 2], ["Siege", 24], ["Protection", 4], ["Bande", 4], ["Hampe", 13], ["Toile", 13], ["DrapeauTunnel/Hampe", 1], ["DrapeauTunnel/Toile", 1]]:
+		var lot := bord.get_node_or_null(str(piece[0])) as MultiMeshInstance3D
+		check(lot != null and lot.multimesh.instance_count == int(piece[1]) and lot.multimesh.mesh.get_surface_count() == 1, "pièce posée : " + str(piece[0]))
+	var abri := (bord.get_node("Abri") as MultiMeshInstance3D).multimesh.mesh
+	check(abri.get_aabb().size.distance_to(Bord.ABRI_TAILLE) < 0.02, "abri aux dimensions d'origine %s" % abri.get_aabb().size)
+	check(abri.surface_get_format(0) & Mesh.ARRAY_FORMAT_COLOR != 0, "teintes neutres de l'abri")
+	# Règle 1 : 14 drapeaux de 1,20 m au moins ; protections à 0,50 m au plus du poteau.
+	var drapeaux: Array[Vector3] = Bord.DRAPEAUX.duplicate()
+	drapeaux.append(Bord.DRAPEAU_TUNNEL)
+	check(drapeaux.size() == 14 and (bord.get_node("Hampe") as MultiMeshInstance3D).multimesh.mesh.get_aabb().size.y >= 1.2, "14 drapeaux réglementaires")
+	for place in drapeaux:
+		check((absf(place.z) == 35.0 and absf(place.x) in [50.0, 55.0]) or (absf(place.z) == 37.0 and absf(place.x) in [0.0, 28.0]), "drapeau à sa place %s" % place)
+	check((bord.get_node("Protection") as MultiMeshInstance3D).multimesh.mesh.get_aabb().size.x * 0.5 <= 0.5, "protection réglementaire")
+	# Couleur du club qui reçoit, lisible même blanche ou noire.
+	var peinture := (bord.get_node("Siege") as MultiMeshInstance3D).material_override as StandardMaterial3D
+	check(peinture.albedo_color.is_equal_approx(Bord.couleur_lisible(Color("#a12f41"))), "sièges à la couleur du club qui reçoit")
+	for couleur: Color in [Color.WHITE, Color.BLACK, Color("0b1a3a"), Color("ffee00"), Color("a12f41")]:
+		var clarte := Bord.couleur_lisible(couleur).get_luminance()
+		check(clarte >= Bord.CLARTE_MIN - 0.001 and clarte <= Bord.CLARTE_MAX + 0.001, "couleur lisible %s" % couleur.to_html())
+	# Caméras suivies : ni abri ni drapeau entre l'objectif et le ballon, où que soit le jeu.
+	var obstacles: Array[AABB] = []
+	for place in Bord.ABRIS:
+		obstacles.append(AABB(place - Vector3(Bord.ABRI_TAILLE.x * 0.5, 0.0, Bord.ABRI_TAILLE.z * 0.5), Bord.ABRI_TAILLE))
+	for place in drapeaux:
+		if absf(place.z) == 37.0:
+			obstacles.append(AABB(place - Vector3(0.1, 0.0, 0.1), Vector3(0.6, 1.5, 0.2)))
+	var ballon := view._ball.position
+	var masques: Array[String] = []
+	for mode: String in ["tv", "action"]:
+		view.set_camera(mode)
+		for x in range(-54, 55, 6):
+			for z in [-34.0, -20.0, 0.0, 20.0, 28.0, 34.0]:
+				view._ball.position = Vector3(x, 1.0, z)
+				view._fit_camera(0.0, true)
+				for obstacle in obstacles:
+					if obstacle.intersects_segment(view._camera.global_position, view._ball.position) != null:
+						masques.append("%s %s" % [mode, view._ball.position])
+	check(masques.is_empty(), "vue du ballon dégagée : " + str(masques.slice(0, 5)))
+	view._ball.position = ballon
+	view.set_camera("tv")
+	# Sortie vers le tunnel : le drapeau de la ligne médiane est retiré, aucun joueur ne traverse le reste.
+	for proche: bool in [false, true]:
+		view.apply_frame(fixture())
+		check((bord.get_node("DrapeauTunnel") as Node3D).visible, "drapeau du tunnel en place pendant le jeu")
+		view.sortir_du_terrain(proche)
+		check(not (bord.get_node("DrapeauTunnel") as Node3D).visible, "drapeau du tunnel retiré pendant la sortie")
+		var touches := 0
+		for pas in 1200:
+			view._process(1.0 / 30.0)
+			for entry: Dictionary in view._actors.values():
+				var p: Vector3 = (entry.node as Node3D).position
+				for place in Bord.DRAPEAUX:
+					touches += 1 if Vector2(p.x - place.x, p.z - place.z).length() < 0.25 else 0
+				for i in 2:
+					touches += 1 if obstacles[i].grow(0.25).has_point(p + Vector3.UP) else 0
+		check(touches == 0, "sortie sans traverser le bord de terrain (%d)" % touches)
+	view.apply_frame(fixture())
+	view._process(1.0)
+
+
 func handle_input(event: InputEvent) -> void:
 	if not event is InputEventKey or not event.pressed or event.echo:
 		return
@@ -57,6 +121,7 @@ func run() -> void:
 	view.apply_frame(frame)
 	view._process(1.0)
 	check(view._actors.size() == 30, "30 joueurs présents")
+	bord_de_terrain()
 	var original_actors := view._actors.keys()
 	var original_ball := view._ball.position
 	var environment := view.find_children("*", "WorldEnvironment", false, false)[0] as WorldEnvironment

@@ -111,6 +111,8 @@ var _ball_travel := 1.0
 ## Drop en cours (match_vue_drop.gd) : {"id", "t", "main"} ; vide sinon.
 var _drop: Dictionary = {}
 var _grass: ShaderMaterial
+## Abris, protections des poteaux et drapeaux de touche (match_bord_terrain.gd).
+var _bord_terrain: Node3D
 var _contact_plan: Dictionary = {}
 var _action_key := ""
 var _action_motion := true
@@ -452,6 +454,7 @@ func apply_frame(live: Dictionary) -> void:
 		_camera_cut = true
 	sortie = false
 	plan_sortie = false
+	VueStade.BordTerrain.suivre_sortie(self)
 	foule.observer(live) # Public : l'image montrée (22 mètres, essai, arrêt de jeu).
 	_ambiance.observer(live) # Météo annoncée par le moteur : pluie décorative.
 	var scene: Dictionary = live.get("scene", {})
@@ -482,6 +485,7 @@ func apply_frame(live: Dictionary) -> void:
 	if colors_changed:
 		# A home-colour change can also change the away contrast decision.
 		_refresh_kits()
+		VueStade.BordTerrain.colorer(self)
 		Athlete.clear_palette()
 		JoueurV5.vider_palette()
 		for entry: Dictionary in _actors.values():

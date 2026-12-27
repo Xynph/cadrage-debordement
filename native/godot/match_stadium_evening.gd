@@ -1,6 +1,8 @@
 extends Node3D
 ## Kit de présentation autonome pour le stade générique du MatchView.
 
+const BordTerrain = preload("res://match_bord_terrain.gd")
+
 var _world_environment: WorldEnvironment
 var _sun: DirectionalLight3D
 var _day: Environment
@@ -36,7 +38,7 @@ func set_evening(enabled: bool) -> void:
 
 
 func _build_modules() -> void:
-	var metal: Array[Transform3D] = []
+	var abris: Array[Transform3D] = []
 	var bright: Array[Transform3D] = []
 	var floodlights := Node3D.new()
 	floodlights.name = "Floodlights"
@@ -61,15 +63,15 @@ func _build_modules() -> void:
 			light.spot_angle_attenuation = 0.65
 			light.shadow_enabled = false
 	for side in [-1.0, 1.0]:
-		# Liserés discrets sur les panneaux, assise et fascia sous les abris.
+		# Liserés discrets sur les panneaux.
 		for panel in 8:
 			bright.append(_box(Vector3(-56.0 + panel * 16.0, 1.15, side * 41.04),
 				Vector3(14.7, 0.035, 0.04)))
-		var x: float = side * 18.0
-		metal.append(_box(Vector3(x, 0.52, 43.5), Vector3(10.5, 0.16, 0.48)))
-		metal.append(_box(Vector3(x, 0.27, 43.5), Vector3(10.5, 0.38, 0.11)))
-		bright.append(_box(Vector3(x, 2.10, 42.08), Vector3(10.7, 0.09, 0.035)))
-	_batch("BenchModules", metal, Color("28465f"), false)
+	for abri: Vector3 in BordTerrain.ABRIS:
+		# Liseré sur le bandeau de l'abri, rampe claire sous le bord du toit.
+		bright.append(_box(abri + Vector3(0.0, 2.19, -1.085), Vector3(11.3, 0.035, 0.02)))
+		abris.append(_box(abri + Vector3(0.0, 2.09, -0.97), Vector3(11.0, 0.03, 0.06)))
+	_batch("ShelterLights", abris, Color("f4ead2"), true)
 	_batch("LightModules", bright, Color("b9def7"), true)
 
 

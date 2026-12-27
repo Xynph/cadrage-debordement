@@ -1,11 +1,16 @@
 # Abri de touche du match 3D : modèle original du projet, validé par Léo le 27/12/2026 (rendu Blender).
 # Lancement (cloud, sans Blender installé) : python3 -m venv /tmp/bv && /tmp/bv/bin/pip install bpy==5.3.1
 #   /tmp/bv/bin/python tools/blender/abri_touche.py <dossier de sortie>
-# Écrit abri-touche.glb et quatre images avant/après. Terrain vers -Y dans Blender ; matériau « Siege_club » = couleur du club.
+# Écrit bord-terrain.glb (à copier dans native/godot/art/bord_terrain/bord_terrain.glb) et quatre images avant/après.
+# Terrain vers -Y dans Blender (+Z dans le glb). Pièces du glb, une surface chacune, matières posées par
+# native/godot/match_bord_terrain.gd : Abri, Bande et Hampe (couleurs neutres par sommet, valeurs sRGB), Vitre,
+# Siege (un baquet, posé en instances), Protection (mousse de poteau) et Toile (drapeau).
+# « --sans-images » : le glb seul. Aucun objet téléchargé, aucune marque.
 import os
-import bpy, math, sys
+import bpy, bmesh, math, sys
 from mathutils import Vector
-SORTIE=os.path.abspath(sys.argv[1] if len(sys.argv)>1 else '.'); os.makedirs(SORTIE,exist_ok=True)
+IMAGES='--sans-images' not in sys.argv; ARGS=[a for a in sys.argv[1:] if not a.startswith('--')]
+SORTIE=os.path.abspath(ARGS[0] if ARGS else '.'); os.makedirs(SORTIE,exist_ok=True)
 L,P,H=11.5,2.2,2.2          # dimensions de l'abri actuel du jeu
 bpy.ops.wm.read_factory_settings(use_empty=True)
 S=bpy.context.scene
@@ -35,7 +40,7 @@ def box(s,p,m,col,bev=0):
 def mesh(n,v,f,m,col,smooth=True):
     d=bpy.data.meshes.new(n); d.from_pydata(v,[],f); d.update(); o=bpy.data.objects.new(n,d); S.collection.objects.link(o)
     return add(o,m,col,0,smooth)
-def tube(pts,r,m,col,k=8):
+def tube(pts,r,m,col,k=6):
     v=[];f=[]
     for i,p in enumerate(pts):
         p=Vector(p); a=Vector(pts[max(i-1,0)]); b=Vector(pts[min(i+1,len(pts)-1)]); t=(b-a).normalized()
@@ -54,7 +59,7 @@ box((10.5,.48,.16),(0,.4,.52),mat("Banc",(.02,.06,.11)),A); box((10.5,.11,.38),(
 # apres
 B=bpy.data.collections.new("apres"); S.collection.children.link(B)
 box((L,P,.10),(0,0,.05),sol,B,.02)
-def prof(n=12,d=0.):
+def prof(n=8,d=0.):
     r=[(1.0-d,.10),(1.0-d,1.25)]
     for i in range(1,n+1):
         q=math.pi/2*i/n; r.append((1.0-d-(.95)*(1-math.cos(q)),1.25+(.93-d)*math.sin(q)))
@@ -63,7 +68,7 @@ pr=prof()
 for i in range(6):
     x=-L/2+.06+i*(L-.12)/5; tube([(x,y,z) for y,z in pr],.045,steel,B)
 for y,z in((1.0,1.25),(-1.02,2.18),(.05,2.18)): tube([(-L/2+.06,y,z),(L/2-.06,y,z)],.035,steel,B)
-pv=prof(12,.02)[1:]; v=[];f=[]
+pv=prof(8,.02)[1:]; v=[];f=[]
 for y,z in pv: v+=[(-L/2+.08,y,z),(L/2-.08,y,z)]
 for i in range(len(pv)-1): f.append((2*i,2*i+1,2*i+3,2*i+2))
 mesh("Toit",v,f,vitre,B); box((L-.16,.05,1.12),(0,.98,.68),anth,B,.01)
@@ -74,7 +79,7 @@ box((L-.1,.05,.17),(0,-1.05,2.13),anth,B,.012); box((L-.1,.012,.03),(0,-1.082,2.
 # sieges baquets : 12 places
 def siege_mesh():
     c=[(-.23,.44),(-.10,.41),(.08,.40),(.19,.44),(.25,.56),(.29,.76),(.32,.97),(.33,1.06)]
-    w=[.21,.235,.24,.24,.24,.235,.215,.16]; n=6; v=[];f=[]
+    w=[.21,.235,.24,.24,.24,.235,.215,.16]; n=4; v=[];f=[]
     for (y,z),h in zip(c,w):
         for j in range(n+1):
             t=-1+2*j/n; up=.055*abs(t)**2.4
@@ -94,13 +99,49 @@ def tris(C):
         m=o.evaluated_get(dg).to_mesh(); m.calc_loop_triangles(); t+=len(m.loop_triangles)
     return t
 print("TRIANGLES avant",tris(A),"apres",tris(B))
-# export (axe terrain = -Y Blender)
-for o in bpy.data.objects: o.select_set(o.name in B.objects)
-bpy.context.view_layer.objects.active=B.objects[0]
-bpy.ops.object.duplicate(); dup=list(bpy.context.selected_objects); bpy.context.view_layer.objects.active=dup[0]
-bpy.ops.object.convert(target='MESH'); bpy.ops.object.join(); j=bpy.context.object; j.name="AbriTouche"
-bpy.ops.export_scene.gltf(filepath=os.path.join(SORTIE,"abri-touche.glb"),use_selection=True,export_format='GLB',export_yup=True)
-print("DIM",[round(d,2) for d in j.dimensions],"materiaux",len(j.data.materials)); bpy.data.objects.remove(j)
+# protection de poteau : mousse carrée à angles ronds, 0,42 m de côté et 1,60 m de haut, volume déjà connu des caméras du jeu (règle 1.7 : 0,50 m au plus du
+# poteau au bord extérieur) ; drapeau de touche : hampe de 1,50 m (règle 1.8 : 1,20 m au moins), toile de 0,40 × 0,28 m.
+C=bpy.data.collections.new("pieces"); S.collection.children.link(C)
+def carre(z0,z1,d,m,ch=.03,r=.07,k=3):
+    tour=lambda e:[(sx*(d-e-r)+r*math.cos(q),sy*(d-e-r)+r*math.sin(q)) for (sx,sy),q0 in zip(((1,1),(-1,1),(-1,-1),(1,-1)),(0,90,180,270)) for q in [math.radians(q0+90*i/k) for i in range(k+1)]]
+    et=[(z0,0),(z1-ch,0),(z1,ch)]; t=len(tour(0)); v=[(x,y,z) for z,e in et for x,y in tour(e)]
+    f=[(i*t+j,i*t+(j+1)%t,(i+1)*t+(j+1)%t,(i+1)*t+j) for i in range(len(et)-1) for j in range(t)]+[tuple(range((len(et)-1)*t,len(et)*t))]
+    return mesh("Mousse",v,f,m,C,False)
+carre(0,1.60,.21,siege).name="Protection"
+carre(1.20,1.30,.214,ivory,.001).name="Bande"
+hampe=tube([(0,0,0),(0,0,1.5)],.022,ivory,C); hampe.name="Hampe"
+tv=[(.02+.40*i/5,0,1.19+.28*j/2) for j in range(3) for i in range(6)]
+mesh("Toile",tv,[(j*6+i,j*6+i+1,(j+1)*6+i+1,(j+1)*6+i) for j in range(2) for i in range(5)],siege,C)
+# export : une pièce = un objet, les teintes neutres passent par sommet
+def srgb(c): return 12.92*c if c<=.0031308 else 1.055*c**(1/2.4)-.055
+def piece(nom,objets,teinte=False,centre=None):
+    dg=bpy.context.evaluated_depsgraph_get(); v=[];f=[];cols=[];lisse=[]
+    for o in objets:
+        m=o.evaluated_get(dg).to_mesh(); m.calc_loop_triangles(); d=len(v); c=o.material_slots[0].material.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value
+        v+=[tuple(o.matrix_world@p.co-Vector(centre or (0,0,0))) for p in m.vertices]; cols+=[(srgb(c[0]),srgb(c[1]),srgb(c[2]),1)]*len(m.vertices)
+        for t in m.loop_triangles: f.append(tuple(d+i for i in t.vertices)); lisse.append(m.polygons[t.polygon_index].use_smooth)
+    d=bpy.data.meshes.new(nom); d.from_pydata(v,[],f); d.update()
+    for p,l in zip(d.polygons,lisse): p.use_smooth=l
+    b=bmesh.new(); b.from_mesh(d); bmesh.ops.recalc_face_normals(b,faces=b.faces); b.to_mesh(d); b.free()  # faces vers l'extérieur (Godot cache les autres)
+    if teinte:
+        a=d.color_attributes.new("Col","FLOAT_COLOR","POINT")
+        for i,c in enumerate(cols): a.data[i].color=c
+        d.color_attributes.active_color=a
+    o=bpy.data.objects.new(nom,d); S.collection.objects.link(o); print("PIECE",nom,len(f),"triangles",[round(x,2) for x in o.dimensions]); return o
+par=lambda m,col:[o for o in col.objects if o.material_slots[0].material==m]
+sieges=par(siege,B); pieds=[o for o in B.objects if o not in sieges and o not in par(vitre,B)]
+xs=-L/2+.5+pas*.5
+anciens=[o for o in C.objects]
+for o in anciens+list(B.objects): o.name="src_"+o.name
+for d in list(bpy.data.meshes): d.name="src_"+d.name
+g=lambda n:[o for o in anciens if o.name=="src_"+n]
+sortie=[piece("Abri",pieds,True),piece("Vitre",par(vitre,B)),piece("Siege",sieges[:1],centre=(xs,0,0)),piece("Protection",g("Protection")),piece("Bande",g("Bande"),True),piece("Hampe",g("Hampe"),True),piece("Toile",g("Toile"))]
+for o in bpy.data.objects: o.select_set(o in sortie)
+bpy.context.view_layer.objects.active=sortie[0]
+bpy.ops.export_scene.gltf(filepath=os.path.join(SORTIE,"bord-terrain.glb"),use_selection=True,export_format='GLB',export_yup=True,export_materials='NONE',export_vertex_color='ACTIVE',export_all_vertex_colors=False,export_texcoords=False)
+for o in sortie: bpy.data.objects.remove(o)
+C.hide_render=True
+if not IMAGES: sys.exit(0)
 # decor de rendu
 D=bpy.data.collections.new("decor"); S.collection.children.link(D)
 box((60,40,.02),(0,0,-.01),mat("Herbe",(.055,.17,.035),.95),D); box((60,.10,.012),(0,-2.6,.006),mat("Ligne",(.85,.85,.85)),D)
