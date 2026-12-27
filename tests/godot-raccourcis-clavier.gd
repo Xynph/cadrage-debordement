@@ -392,6 +392,29 @@ func run() -> void:
 	await settle(2)
 	await key(KEY_SPACE)
 	check(presses[0] == 1 and compteur[0] == 0, "Bouton ciblé + Espace : le bouton est activé, pas Continuer (" + str(presses[0]) + "/" + str(compteur[0]) + ")")
+	# Bouton resté ciblé après un clic de souris (onglet, ligne) : Espace suit le bouton doré ; une place de la feuille le garde.
+	for nom: String in ["LineupSlotTest", "BoutonTestRaccourci"]:
+		autre.name = nom
+		var clic := InputEventMouseButton.new()
+		clic.button_index = MOUSE_BUTTON_LEFT
+		clic.position = Vector2(960, 1070)
+		for bas in [true, false]:
+			clic = clic.duplicate()
+			clic.pressed = bas
+			Input.parse_input_event(clic)
+			await process_frame
+		autre.grab_focus()
+		await settle(2)
+		var dore: Button = app.primary_button
+		var avance := [0]
+		var compte := func(): avance[0] += 1
+		dore.pressed.connect(compte)
+		var avant_presses: int = presses[0]
+		await key(KEY_SPACE)
+		if nom.begins_with("LineupSlot"): check(avance[0] == 0 and presses[0] == avant_presses + 1, "Place de la feuille cliquée + Espace : elle garde Espace (%d/%d)" % [avance[0], presses[0] - avant_presses])
+		else: check(avance[0] == 1 and presses[0] == avant_presses, "Bouton cliqué + Espace : le bouton doré (%d/%d)" % [avance[0], presses[0] - avant_presses])
+		if is_instance_valid(dore) and dore.pressed.is_connected(compte): dore.pressed.disconnect(compte)
+		await wait_idle()
 	autre.queue_free()
 	await wait_idle()
 	finish()

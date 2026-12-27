@@ -31,7 +31,7 @@ test('Rencontre : adversaire, lieu et score viennent de l’origine, même sans 
   const p = { injuryOrigin: match(), injuryCause: 'match', injuryDate: D };
   assert.equal(mail.blessures.cause(p, [], name, D), 'Il est sorti touché à domicile contre Exeter Devon XV (31-38, le 18/10).');
   const dehors = { ...p, injuryOrigin: match({ home: false, us: 12, them: 9 }) };
-  assert.equal(mail.blessures.cause(dehors, [], name, D), 'Il est sorti touché sur le terrain de Exeter Devon XV (12-9, le 18/10).');
+  assert.equal(mail.blessures.cause(dehors, [], name, D), 'Il est sorti touché sur le terrain d’Exeter Devon XV (12-9, le 18/10).');
 });
 
 test('Rencontre de coupe d’Europe : l’origine prime sur le dernier résultat archivé', () => {
@@ -61,7 +61,7 @@ test('Club hors base : le nom gardé à la blessure remplace « l’adversaire �
 test('Anciennes sauvegardes : sans origine enregistrée, le journal et le dernier résultat servent encore', () => {
   const p = { injuryCause: 'match', injuryDate: D };
   const resultats = [{ date: '2026-10-18', opp: 32, home: false, us: 5, them: 6 }];
-  assert.match(mail.blessures.cause(p, resultats, name, D), /sur le terrain de Exeter Devon XV \(5-6/);
+  assert.match(mail.blessures.cause(p, resultats, name, D), /sur le terrain d’Exeter Devon XV \(5-6/);
   assert.equal(mail.blessures.cause({ injuryCause: 'rechute', injuryDate: D }, [], name, D), "Il a rechuté à l'entraînement, le 19/10, à son retour de blessure.");
 });
 

@@ -872,6 +872,10 @@ static func _bloc_saison(app: Control, parent: Node, selected: Dictionary, start
 	if start == "veille": etapes.append({"cle": "eve", "nom": "Veille du match", "date": str(reprise.get("eve", "")), "attente": state == "pending"})
 	etapes.append({"cle": "fixture", "nom": "1re journée"})
 	var arrivee := {"premiers-clubs": 0, "club": 1, "veille": 3}.get(start, -1) as int
+	# Club déjà au travail avant l'arrivée du manager (Pro D2 : 6 juillet, arrivée le 13) : sa reprise passe devant, « Sans toi ».
+	if start == "premiers-clubs" and not club_date.is_empty() and club_date < str(etapes[0].date):
+		etapes.insert(0, etapes.pop_at(1))
+		arrivee = 1
 	for i in etapes.size():
 		var e: Dictionary = etapes[i]
 		var ici := i == arrivee
@@ -896,7 +900,7 @@ static func _bloc_saison(app: Control, parent: Node, selected: Dictionary, start
 			"friendlies": _amicaux(detail, data, start, state)
 			"fixture": _premier_match(app, detail, data, state)
 			"club":
-				if start == "premiers-clubs": detail.add_child(_puce("À fixer", Charte.MORAL, "calendar", 16))
+				if start == "premiers-clubs" and not avant: detail.add_child(_puce("À fixer", Charte.MORAL, "calendar", 16))
 				elif start == "veille": detail.add_child(_puce("Staff", Charte.IVOIRE_2, "people", 16))
 		if ici:
 			var a := _puce("Ton arrivée", Charte.V, "flag", 17)
@@ -1162,7 +1166,7 @@ static func _bloc_gabi(app: Control, parent: Node, start: String) -> void:
 ## Mot de Gabi selon le départ choisi (une phrase courte, au masculin).
 static func mot_gabi(start: String) -> String:
 	match start:
-		"premiers-clubs": return "Le 13 juillet, c’est toi qui fixes la reprise."
+		"premiers-clubs": return "Dès le 13 juillet, amicaux et stage : à toi de décider."
 		"club": return "Tu arrives le jour de la reprise, le groupe t’attend."
 		"veille": return "Tu arrives la veille du match : j’aurai tout préparé."
 	return "Je suis là dès ton arrivée."

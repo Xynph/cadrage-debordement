@@ -149,14 +149,16 @@ func _remplir_adjoint(conseil: Variant, live: Dictionary, direct: Dictionary, ap
 		phrases.append([texte, IVOIRE, str(alerte.id)])
 	var raisons: Array = []
 	if conseil is Dictionary:
-		for raison in [conseil.get("attackReason", ""), conseil.get("defenceReason", "")]:
-			if not str(raison).is_empty(): raisons.append(str(raison))
+		# Consigne déjà en place : Gabi ne la conseille pas une seconde fois (« rechercher du terrain au pied » en plan Occupation).
+		for camp: String in ["attack", "defence"]:
+			var raison := _au_tableau(str(conseil.get(camp + "Reason", "")), direct)
+			if not raison.is_empty() and (muette(raison) or bool(conseil.get(camp + "Changed", true))): raisons.append(raison)
 	var lecture := _lecture(direct)
 	if not lecture.is_empty(): raisons.push_front(lecture)
 	raisons = _sans_redites(raisons)
 	var parlantes := raisons.filter(func(r: String): return not muette(r))
 	# Lecture générale sans alerte : ton posé et en retrait (ivoire atténué), l'alerte garde la couleur.
-	if phrases.is_empty() and parlantes.is_empty(): phrases.append([_lecture_generale(direct), DOUX])
+	if phrases.is_empty() and parlantes.is_empty(): phrases.append([_lecture_generale(direct, conseil), DOUX])
 	if phrases.is_empty() and not raisons.is_empty(): phrases.append([_phrase_forte(raisons), IVOIRE])
 	for phrase: Array in phrases:
 		var etiquette := _texte("« %s »" % str(phrase[0]), 22, phrase[1], true)
@@ -277,7 +279,20 @@ func _passe(model: Dictionary, live: Dictionary, direct: Dictionary) -> Dictiona
 
 ## Lecture utile dès la première minute (quand le conseil du moteur n'a encore rien à dire) :
 ## occupation, possession et score de ce qui a été montré.
-func _lecture_generale(direct: Dictionary) -> String:
+## « Possession de 33 % » à côté d'un tableau qui dit 48 % (saison jouée du 27/12/2026) : le conseil compte autrement que les
+## chiffres du match. Gabi cite le chiffre affiché, et se tait quand ce chiffre ne dit plus la même chose.
+static func _au_tableau(raison: String, direct: Dictionary) -> String:
+	var camp := int(direct.get("camp", -1))
+	for mot: Array in [["Possession de ", "possession"], ["Occupation de ", "occupation"]]:
+		if not raison.begins_with(mot[0]) or not camp in [0, 1]: continue
+		for rang: Variant in direct.get("tableau", []):
+			if not (rang is Dictionary) or str(rang.get("cle", "")) != mot[1] or bool(rang.get("vide", false)): continue
+			var affiche := int(rang.get("valeurs", [0, 0])[camp])
+			if affiche >= 45: return ""
+			return "%s%d%s" % [mot[0], affiche, raison.substr(raison.find(" %"))]
+	return raison
+
+func _lecture_generale(direct: Dictionary, conseil: Variant = null) -> String:
 	var camp := int(direct.get("camp", -1))
 	if not camp in [0, 1] or est_court(direct): return "Le match se met en place : je te signale le premier joueur en difficulté."
 	var valeurs := {}
@@ -288,7 +303,10 @@ func _lecture_generale(direct: Dictionary) -> String:
 	if valeurs.has("occupation"):
 		var o := int(valeurs.occupation[camp])
 		if o >= SEUIL_LECTURE: return ("On joue dans leur moitié (%d %% d’occupation) : restons patients, les points viendront." % o) if ecart <= 0 else ("On mène et on occupe leur camp (%d %%) : garde cette pression." % o)
-		if o <= 100 - SEUIL_LECTURE: return "On joue beaucoup dans notre moitié (%d %% d’occupation) : un dégagement au pied nous ferait du bien." % o
+		if o <= 100 - SEUIL_LECTURE:
+			var deja: bool = conseil is Dictionary and str(conseil.get("attack", "")) == "occupation" and not bool(conseil.get("attackChanged", true))
+			if deja: return "On joue beaucoup dans notre moitié (%d %% d’occupation), même en tapant : gardons le ballon plus longtemps." % o
+			return "On joue beaucoup dans notre moitié (%d %% d’occupation) : un dégagement au pied nous ferait du bien." % o
 	if valeurs.has("possession"):
 		var p := int(valeurs.possession[camp])
 		if p >= SEUIL_LECTURE: return "On a le ballon (%d %%) : cherchons maintenant à gagner la ligne d’avantage." % p

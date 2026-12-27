@@ -74,7 +74,7 @@ static func texte(id: String, model: Dictionary, court: bool = false, impose: St
 	var info := identite(id, model)
 	var nom := str(info.court) if court and not str(info.court).is_empty() else str(info.nom)
 	if nom.is_empty(): nom = str(info.court)
-	if nom.is_empty(): nom = "Compétition" if id.is_empty() else id
+	if nom.is_empty(): nom = "Compétition" if id.is_empty() else ("Club invité" if id == "guest" else id)
 	return nom
 
 ## Logo de la compétition devant un texte déjà posé, écrit dans sa couleur (rangée pour les conteneurs).

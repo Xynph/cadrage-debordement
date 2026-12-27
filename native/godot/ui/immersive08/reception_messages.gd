@@ -146,7 +146,7 @@ static func _texte_detail(ligne: Array) -> String:
 
 ## L'avis du staff : la réponse que Gabi donnerait aujourd'hui, selon le moteur.
 static func _conseillee(mail: Dictionary, option: Dictionary) -> bool:
-	var adjoint: Variant = mail.get("adjoint")
+	var adjoint: Variant = mail.get("avisGabi", mail.get("adjoint"))
 	return adjoint is String and option.get("disponible", false) and adjoint == str(option.get("id", ""))
 
 ## Lignes du contenu d'une tuile : [lignes du libellé, lignes de chaque détail…] (retour à la ligne, jamais d'ellipse).

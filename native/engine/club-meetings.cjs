@@ -28,6 +28,9 @@ module.exports={
   // écran : ce choix ne doit ni attendre un rendez-vous ni en faire naître un qu'on ne pourrait pas ouvrir d'ici.
   const presentationCommands=['pack_inspect','pack_install','pack_select','club_follow','recap_contract','interclub_follow','renvoi_detente'];
   const reponseCommands=['club_mail_reply','dilemme_decider','dilemme_revenir','imprevu_decider'];
+  // Composer sa feuille et régler ses consignes : ni temps ni match (saison jouée du 27/12/2026 : Gabi montrait « Proposition du
+  // staff », et le jeu la refusait tant que la conférence de presse d'arrivée attendait). Même garde que les réponses.
+  const feuilleCommands=['auto_lineup','set_lineup','set_tactics','finisseurs_plan','espoir_appeler','playbook_combo'];
   const passive=command=>readCommands.includes(command)||presentationCommands.includes(command);
   // Refus d'une action pendant un rendez-vous obligatoire : nommer CE rendez-vous et dire où le trouver (recette native
   // du 16/11/2026 : le message générique laissait le joueur sans piste en début de carrière).
@@ -218,7 +221,7 @@ module.exports={
    // Répondre à un courrier, trancher un dilemme ou un imprévu : ni temps ni match, donc possible pendant qu'un rendez-vous attend
    // (saison jouée du 25/12/2026 : fêter un anniversaire était refusé tant que la conférence de presse attendait). Le rendez-vous
    // reste dû avant d'avancer. Règle plus permissive seulement : aucune ligne de journal acceptée avant n'y change.
-   if(reponseCommands.includes(command)&&!S.live)return true;
+   if((reponseCommands.includes(command)||feuilleCommands.includes(command))&&!S.live)return true;
    // Discussion avec la direction (07/12/2026) : la première décision achève le rendez-vous et en garde le reçu ; les
    // décisions suivantes de la même discussion (jalons, projet) restent permises tant qu'il est ouvert, dans son contexte.
    // Règle plus permissive seulement : une ligne de journal acceptée avant elle l'est toujours, rejouée à l'identique.

@@ -197,7 +197,7 @@ const MAX_CARTES_DEPART = 60;
     const r = [...results].filter(x => !x.date || x.date <= (p.injuryDate || d)).pop();
     if (!r) return 'Il est sorti touché lors du dernier match.';
     const opp = name(r.opp) || "l'adversaire";
-    return 'Il est sorti touché ' + (r.home ? 'à domicile contre ' + opp : 'sur le terrain de ' + opp) + ' (' + r.us + '-' + r.them + (r.date ? ', le ' + shortDate(r.date) : '') + ').';
+    return 'Il est sorti touché ' + (r.home ? 'à domicile contre ' + opp : 'sur le terrain ' + (VOYELLE.test(opp) && !anciennesDecisions() ? 'd’' : 'de ') + opp) + ' (' + r.us + '-' + r.them + (r.date ? ', le ' + shortDate(r.date) : '') + ').';
   }
   // Rencontre enregistrée sur la blessure (id de la rencontre, adversaire, lieu, score) : l'adversaire se nomme par
   // son identifiant dans la base du monde, puis par le nom gardé à la blessure (club hors base du championnat,
@@ -208,7 +208,7 @@ const MAX_CARTES_DEPART = 60;
     const home = typeof o.home === 'boolean' ? o.home : archived?.home;
     const us = Number.isFinite(o.us) ? o.us : archived?.us, them = Number.isFinite(o.them) ? o.them : archived?.them;
     const when = o.date || archived?.date;
-    const where = home === undefined || o.neutral === true ? 'contre ' + opp : home ? 'à domicile contre ' + opp : 'sur le terrain de ' + opp;
+    const where = home === undefined || o.neutral === true ? 'contre ' + opp : home ? 'à domicile contre ' + opp : 'sur le terrain ' + (VOYELLE.test(opp) && !anciennesDecisions() ? 'd’' : 'de ') + opp;
     return 'Il est sorti touché ' + where + (Number.isFinite(us) && Number.isFinite(them) ? ' (' + us + '-' + them + (when ? ', le ' + shortDate(when) : '') + ')' : '') + '.';
   }
   const injuryLabel = key => BL.types?.[key]?.libelle || 'Blessure';
@@ -353,6 +353,10 @@ const MAX_CARTES_DEPART = 60;
     const t = TYPES[m.type] || {}, propres = t.formulations?.[m.f]?.reponses;
     return propres ? (t.reponses || []).map(r => ({ ...r, ...(propres[r.id] || {}) })) : t.reponses || [];
   };
+  // Ligne de journal d'avant le 27/12/2026 (marque vraiesDecisions) : courriers et avis de Gabi d'origine.
+  const anciennesDecisions = () => globalThis.nativeAnciennesDecisions === true;
+  // Joker médical ou joueur prêté : il repart chez lui, ni rumeur de départ dans la presse, ni agent qui réclame une prolongation (joker signé la veille, 27/12/2026).
+  const dePassage = p => typeof jokerMedicalEst === 'function' && jokerMedicalEst(p.id) || typeof pretEntrantEst === 'function' && pretEntrantEst(p.id);
   const renvoiManager = () => typeof nativeSystems === 'undefined' ? null : nativeSystems.domain('renvoiManager');
   const captain = F => {
     let lead = null; try { lead = typeof CDRelationsV70 !== 'undefined' ? CDRelationsV70.leader(F.s) : null; } catch { lead = null; }
@@ -384,7 +388,8 @@ const MAX_CARTES_DEPART = 60;
       const ecart = rang === null ? null : o.target - rang;
       tendance = ecart === null ? 'à lancer' : ecart >= 2 ? 'en avance' : ecart >= 0 ? 'dans l’objectif' : ecart >= -2 ? 'à portée' : 'en retard';
     }
-    return 'Objectif du conseil : ' + (o.target > 1 ? 'Top ' + o.target : 'Titre') + ' · ' + tendance + '.';
+    // « Top 14 » est le nom d'un championnat : à un club de 2e division, on écrit la place demandée.
+    return 'Objectif du conseil : ' + (o.target === 14 && !anciennesDecisions() ? '14e ou mieux' : o.target > 1 ? 'Top ' + o.target : 'Titre') + ' · ' + tendance + '.';
   };
   // Ligne de journal sans marque de direction (club-directions.cjs, RULES) : courrier du président sans le jalon, comme main.
   const ancienCourrier = () => typeof nativeDirectionRulesVersion !== 'undefined' && nativeDirectionRulesVersion < 2;
@@ -635,7 +640,9 @@ const MAX_CARTES_DEPART = 60;
       const sum = k => recent.reduce((a, x) => a + (Number(x[k]) || 0), 0);
       const scrum = sum('scrums') ? sum('scrumsWon') / sum('scrums') : 1, touche = sum('lineouts') ? sum('lineoutsWon') / sum('lineouts') : 1, pens = recent.length ? sum('penalties') / recent.length : 0;
       const faiblesse = scrum < 0.7 ? 'leur mêlée, qui recule sous la pression' : touche < 0.8 ? 'leur alignement en touche' : pens >= 10 ? 'leur discipline, ils concèdent beaucoup de pénalités' : 'leur défense sur les extérieurs';
-      return [{ key: F.next.id, club: opp, vars: { adversaire: F.name(opp), forme: F.form(opp) || 'inconnue', faiblesse } }];
+      // Gabi suit ce que dit la vidéo : conquête si leur mêlée ou leur touche est faible, sinon notre plan (marque vraiesDecisions).
+      const avis = anciennesDecisions() ? {} : { avis: scrum < 0.7 || touche < 0.8 ? 'conquete' : 'plan' };
+      return [{ key: F.next.id, club: opp, vars: { adversaire: F.name(opp), forme: F.form(opp) || 'inconnue', faiblesse, ...avis } }];
     },
     tests_physiques(F) {
       if (F.dow !== 0 || Number(F.d.slice(8)) > 7) return [];
@@ -705,14 +712,14 @@ const MAX_CARTES_DEPART = 60;
     },
     contrats(F) {
       if (F.dow !== 4 || !(F.s.round >= 6)) return [];
-      const list = F.players.filter(p => p.contractEnd === F.s.season).sort((a, b) => b.rating - a.rating);
+      const list = F.players.filter(p => p.contractEnd === F.s.season && (anciennesDecisions() || !dePassage(p))).sort((a, b) => b.rating - a.rating);
       if (!list.length) return [];
       const relais = typeof dsContratsActif === 'function' && dsContratsActif() ? ' Comme convenu, ceux que tu n’auras pas réglés d’ici mars, je les trancherai moi-même et je te tiendrai au courant.' : '';
       return [{ key: F.d.slice(0, 7), vars: { relais, n: list.length, liste: list.slice(0, 5).map(p => p.name + ' (' + String(p.pos || '').toLowerCase() + ')').join(', ') + (list.length > 5 ? ' et ' + (list.length - 5) + ' autre(s)' : '') } }];
     },
     prolongation(F) {
       if (!(F.s.round >= 8) || F.dow !== 1) return [];
-      const top = [...F.players].sort((a, b) => b.rating - a.rating).slice(0, 10).filter(p => p.contractEnd === F.s.season && (p.satisfaction?.score ?? 65) >= 55);
+      const top = [...F.players].sort((a, b) => b.rating - a.rating).slice(0, 10).filter(p => p.contractEnd === F.s.season && (p.satisfaction?.score ?? 65) >= 55 && (anciennesDecisions() || !dePassage(p)));
       const p = top[0]; if (!p) return [];
       return [{ key: p.id + ':' + F.s.season, player: p.id, vars: playerVars(p) }];
     },
@@ -723,7 +730,7 @@ const MAX_CARTES_DEPART = 60;
     },
     rumeur(F) {
       if (F.dow !== 5 || !(F.s.round >= 4)) return [];
-      const p = [...F.players].sort((a, b) => b.rating - a.rating).slice(0, 8).find(x => x.contractEnd === F.s.season);
+      const p = [...F.players].sort((a, b) => b.rating - a.rating).slice(0, 8).find(x => x.contractEnd === F.s.season && (anciennesDecisions() || !dePassage(x)));
       if (!p) return [];
       return [{ key: p.id + ':' + F.s.season, player: p.id, vars: playerVars(p) }];
     },
@@ -857,7 +864,12 @@ const MAX_CARTES_DEPART = 60;
     transferts_dernier_jour(F) { return typeof djCourriers === 'function' ? djCourriers(F.s, F.d) : []; },
     // Affaires de transfert (affaires-transferts.cjs) : « [joueur] a signé » ; ouvre l'écran de l'affaire (affaireId).
     affaire_signature(F) { return typeof affairesTransfertsCourriers === 'function' ? affairesTransfertsCourriers(F.s) : []; },
-    affaire_signature_libre(F) { return typeof affairesTransfertsCourriersLibres === 'function' ? affairesTransfertsCourriersLibres(F.s) : []; },
+    // Signé il y a plus d'une semaine (joueur libre pris en juillet : le courrier du club s'ouvre le 17 août) : on ne l'annonce plus
+    // comme une nouvelle « il rejoint le groupe dès maintenant », il a déjà joué les amicaux (marque vraiesDecisions).
+    affaire_signature_libre(F) {
+      const liste = typeof affairesTransfertsCourriersLibres === 'function' ? affairesTransfertsCourriersLibres(F.s) : [];
+      return anciennesDecisions() ? liste : liste.filter(c => { const le = F.s.affairesTransferts.affaires[c.affaire]?.conclu; return !date(le) || le >= shift(F.d, -7); });
+    },
     // Affaire perdue : un club rival a pris le joueur (sans montant du rival).
     affaire_perdue(F) { return typeof affairesTransfertsCourriersPerdus === 'function' ? affairesTransfertsCourriersPerdus(F.s) : []; },
     vente_executee(F) { return typeof venteCourriersAccords === 'function' ? venteCourriersAccords(F.s, 'executee', F.d) : []; },
@@ -1339,7 +1351,10 @@ const MAX_CARTES_DEPART = 60;
 
   // ------------------------------------------------------------------ affichage
   // {poste_bas} se déduit du poste au rendu : vaut aussi pour les courriers déjà enregistrés.
-  const fill = (template, vars) => String(template || '').replace(/\{([^}]+)\}/g, (_, k) => k === 'poste_bas' ? String(vars.poste ?? '').toLowerCase() : vars[k] === undefined ? '' : String(vars[k]));
+  // Élision devant un nom posé dans la phrase : « les derniers matchs d’Aurillac », « le terrain d’Aurillac ».
+  const VOYELLE = /^[aeiouyàâäéèêëîïôöùûüœæ]/i;
+  const elider = (template, vars) => template.replace(/\b([Dd])e \{(adversaire|prochain|joueur|vendeur|acheteur|rival)\}/g, (tout, d, k) => VOYELLE.test(String(vars[k] ?? '')) ? d + '’{' + k + '}' : tout);
+  const fill = (template, vars) => elider(String(template || ''), vars || {}).replace(/\{([^}]+)\}/g, (_, k) => k === 'poste_bas' ? String(vars.poste ?? '').toLowerCase() : vars[k] === undefined ? '' : String(vars[k]));
   const pluriel = n => Number(n) > 1 ? 's' : '';
   const accorderListe = liste => String(liste ?? '').replace(/( et (\d+) autre)\(s\)$/, (_, texte, n) => texte + pluriel(n));
   // Commotion : la date du protocole fait foi partout (bulletin, bilan d'infirmerie, dossier). Tout ce qui suit ne
@@ -1450,7 +1465,12 @@ const MAX_CARTES_DEPART = 60;
         dont_xv_type: titulaires > 0 ? `, dont ${titulaires} de ton XV type` : '',
         dont_titulaires_habituels: titulaires > 0 ? `, dont ${titulaires} ${titulaires === 1 ? 'titulaire habituel' : 'titulaires habituels'}` : '' };
     }
-    const modele = m.contrats || !form.corpsBase ? form.corps : form.corpsBase;
+    let modele = m.contrats || !form.corpsBase ? form.corps : form.corpsBase;
+    // Avant la 1re journée : « ça donne aucun match joué sur les derniers matchs » ne voulait rien dire, trois amicaux joués ou non.
+    if (vars.forme === 'aucun match joué') modele = String(modele).replace('Sur le terrain, ça donne {forme} sur les derniers matchs.', 'Sur le terrain, on n’attend plus que la 1re journée.')
+      .replace('Forme récente {forme}, on est {classement}. Les gars le savent, ils en parlent', 'Le championnat n’a pas commencé. Les gars l’attendent, ils en parlent').replace('Forme récente {forme} : le groupe', 'Le championnat n’a pas commencé : le groupe');
+    // Stade plein : on ne propose pas de brader les places pour le remplir.
+    if (m.type === 'affluence' && (t.variantes?.plein || []).includes(vars.ambiance)) modele = String(modele).replace('On peut relancer avec une opération places à petit prix.', 'Pour remercier ce public, je peux monter une opération places à petit prix.').replace('Je propose une opération tarifaire', 'Pour remercier ce public, je propose une opération tarifaire');
     let corps = fill(typeof accordCourrier === 'function' ? accordCourrier(modele) : modele, vars);
     // Courrier en liste (mercato) : puces et titres vides retirés.
     // « 1er juillet » ne se coupe pas en fin de ligne (espace insécable).
@@ -1727,6 +1747,9 @@ const MAX_CARTES_DEPART = 60;
         mail.reponses = reponsesDe(m).filter(x => !x.conversation).map(x => { const raison = raisons[x.id] = unavailable(S, m, x); return { id: x.id, libelle: x.libelle, effets: effectText(x.effets || {}, m.player ? S.clubs[S.club]?.players?.find(y => y.id === m.player) : null, todayOf(S) || m.date, m) || (x.renvoi ? renvoiManager()?.annonce(x.renvoi) ?? '' : ''), disponible: !raison, raison, ouvrir: !!x.ouvrir, genre: genre(x) }; });
         // Réponse que Gabi donnerait s'il recevait la délégation (null : pas de délégation possible).
         mail.adjoint = adjoint(S, m, x => !raisons[x.id])?.id ?? null;
+        // Plan adverse : le conseil est dans la lettre (« une défense glissée prudente… ») ; la pastille « Avis de Gabi » le suit au lieu
+        // de se poser sur « Garder notre plan ». Délégué, il ne touche toujours ni feuille ni consignes. Lecture seule.
+        if (m.type === 'plan_adverse') mail.avisGabi = /défense|consigne/i.test(String(m.vars.conseil)) ? 'consignes' : /garde ton plan/i.test(String(m.vars.conseil)) ? 'rien' : 'composition';
         return mail;
       }),
       reponses, attente: st.mails.filter(m => m.status === 'nouveau').length,
