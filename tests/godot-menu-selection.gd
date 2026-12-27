@@ -71,7 +71,21 @@ func fil() -> Array:
 	return app.find_children("ImmersiveCrumb*", "Button", true, false).filter(func(b: Button): return b.is_visible_in_tree()).map(func(b: Button): return b.text)
 
 func tester() -> void:
-	if not await Parcours.command_wait(app, self, verifier, "new_career", {"mode": "world-champ", "nationalRole": "nation", "nation": "ENG"}): return
+	# Carrière lancée comme le joueur (27/12/2026) : création « Sélection seule », clic sur la nation, « Diriger … ».
+	load("res://ui/entry_screens.gd").begin_creation(app)
+	if not await calme(): return
+	app.management_ui["creation_role"] = "nation"
+	app._render()
+	if not await calme(): return
+	for nom: String in ["CreationNation_ENG", "CreationStart"]:
+		var bouton := noeud(nom) as Button
+		verifier(bouton != null and not bouton.disabled, "Création « Sélection seule » : " + nom)
+		if bouton == null: return
+		bouton.pressed.emit()
+		if not await calme(): return
+	var mandat: Dictionary = app.model.get("international", {})
+	verifier(mandat.get("role") == "nation" and mandat.get("nation") == "ENG", "« Diriger » ouvre la carrière de l'Angleterre")
+	if mandat.get("nation") != "ENG": return
 	var Menu: Script = load("res://ui/menu_selection.gd")
 	# Hors rassemblement : pas de feuille, donc pas d'entrée qui ne mènerait nulle part.
 	app._navigate("Sélections")
