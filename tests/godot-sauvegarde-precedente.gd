@@ -56,6 +56,36 @@ func _retour() -> void:
 	_check(str(app.model.meta.calendarToday) == str(precedente.jour) and str(precedente.jour) < veille, "Partie reprise au %s (%s)" % [precedente.jour, app.model.meta.calendarToday])
 	_check((app.bridge.career_slots.get("saved", []) as Array).size() == 1, "Partie quittée rangée dans « Mes carrières »")
 	_check(app.route != "Accueil", "Le joueur arrive dans sa carrière (route %s)" % app.route)
+	await _nom_avant_retour()
+
+## « Mes carrières » : la partie quittée s'appelle « Avant retour · <club> », en entier à 1280 et 1920, même avec un nom très long.
+func _nom_avant_retour() -> void:
+	var rangees: Array = app.bridge.career_slots.get("saved", [])
+	if rangees.is_empty(): return
+	app.open_career_slots()
+	await _wait(90000)
+	for club: String in ["", "Union Sportive de Saint-Barthélemy-les-Deux-Rivières Rugby"]:
+		if not club.is_empty():
+			var liste: Dictionary = app.bridge.career_slots.duplicate(true)
+			liste.saved[0]["club"] = club
+			if liste.saved[0].get("apercu") is Dictionary and liste.saved[0].apercu.get("club") is Dictionary: liste.saved[0].apercu.club["name"] = club
+			app.bridge.career_slots = liste
+			app.bridge.career_slots_changed.emit(liste)
+		for t: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080)]:
+			root.size = t
+			app.size = Vector2(t)
+			for i in 20: await process_frame
+			var ligne := app.find_child("CareerSlotsOpen_*", true, false) as Button
+			var nom := ligne.find_child("CareerSlotsName", true, false) as Label if ligne != null else null
+			_check(nom != null, "Ligne de la partie quittée à %d" % t.x)
+			if nom == null: continue
+			print("NOM ", t.x, " ", nom.text)
+			_check(nom.text.begins_with("AVANT RETOUR · ") and (club.is_empty() or nom.text.ends_with(club.to_upper())), "Nom de la partie quittée à %d : « %s »" % [t.x, nom.text])
+			_check(nom.get_visible_line_count() >= nom.get_line_count() and nom.text_overrun_behavior == TextServer.OVERRUN_NO_TRIMMING, "Nom entier à %d" % t.x)
+			_check(ligne.get_global_rect().grow(1.0).encloses(nom.get_global_rect()), "Nom dans sa ligne à %d (%s, %s)" % [t.x, ligne.get_global_rect(), nom.get_global_rect()])
+	var vue := app.get_node_or_null("CareerSlots")
+	if vue != null: vue._fermer()
+	for i in 5: await process_frame
 
 func _run() -> void:
 	if DisplayServer.get_name() == "headless":

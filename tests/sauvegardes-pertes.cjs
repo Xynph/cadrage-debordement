@@ -233,10 +233,18 @@ test('retour à la sauvegarde précédente : elle s’ouvre, la partie en cours 
   const double = revenir(dir, { repere });
   assert.equal(double.ok, false); assert.match(double.error, /plus disponible/);
   assert.deepEqual(vue(dir), { ouverte: '7/4', secours: null, liste: ['7/6', '8/3'] });
-  // La partie rangée se rouvre telle quelle, avec son secours.
+  // Elle seule est dite « Avant retour », même si son résumé est perdu et refait depuis la carrière.
+  const marquees = () => slots.list(dir).filter(e => e.avantRetour).map(e => e.round);
+  assert.deepEqual(marquees(), [6]);
   const id = slots.list(dir).find(e => e.round === 6).id;
+  fs.unlinkSync(path.join(dir, 'Carrieres', id, 'resume.json'));
+  assert.deepEqual(marquees(), [6], 'résumé refait');
+  assert.equal(slots.list(dir).find(e => e.id === id).nom, undefined, 'pas une sauvegarde nommée');
+  // La partie rangée se rouvre telle quelle, avec son secours.
   slots.stash(dir); slots.restore(dir, id);
   assert.deepEqual(vue(dir), { ouverte: '7/6', secours: '7/5', liste: ['7/4', '8/3'] });
+  // Rouverte puis rangée comme les autres : elle ne porte plus ce nom.
+  slots.stash(dir); assert.deepEqual(marquees(), []);
 });
 
 test('retour refusé : sans confirmation, autre carrière, fichier changé, illisible ou absent ; rien ne bouge', t => {
