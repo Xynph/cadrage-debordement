@@ -24,6 +24,7 @@ function semaine(ancien) {
     model = jeu.regler(model);
     jours.push({ date: model.meta.calendarToday, seance: vm('S.trained'), joueurs: json(JOUEURS), prevue: vm('S.trained') ? null : prevue(), garde: vm('!!S.recupSemaine') });
     if (k === 1) vm('globalThis.mardi=nativeJsonCopy(S)');
+    if (!vm('S.trained')) vm('globalThis.veille=nativeJsonCopy(S)');
     if (model.meta.calendarCadence.matchReady) break;
     model = jeu.call('advance_day', { fromDate: model.meta.calendarToday });
   }
@@ -65,4 +66,16 @@ test('un effet reçu dans la semaine reste après la séance ; la semaine se sau
   assert.equal(r.p, 55, 'la perte reçue en semaine est gardée');
   assert.equal(r.q, 61.37, 'valeur rendue au centième près');
   assert.equal(r.reste, true);
+});
+
+// Match joué en direct : condition à décimales. 99,4 + 1 point arrondi donnait 100,4 et la carrière refusait tout enregistrement.
+test('une condition à décimales ne dépasse jamais 100 ni la valeur du jour du match', () => {
+  const r = neuf.json(`(()=>{const garde=S,D=nativeSystems.domain('recuperation');try{S=nativeJsonCopy(veille);D.rendre(S);
+    const ps=S.clubs[S.club].players.filter(p=>!p.injury);ps.forEach((p,i)=>p.condition=Math.round((100-(i%30)*.1)*100)/100);
+    const avant=ps.map(p=>p.condition),vise=ps.map(p=>physicalTrainingOutcome(p,physicalModeFor(p,S.club)).condition+Math.max(0,nativeSystems.domain('weekProgram').conditionDuProgramme(S,p)));
+    D.jour(S);const montree=ps.map(p=>p.condition);validateCareer(S);D.rendre(S);
+    return {avant,vise,montree,rendue:ps.map(p=>p.condition)};}finally{S=garde;}})()`);
+  assert.ok(r.montree.some((c, i) => c > r.avant[i]), 'des joueurs montent');
+  r.montree.forEach((c, i) => assert.ok(c <= 100 && c <= Math.max(r.vise[i], r.avant[i]), r.avant[i] + ' → ' + c + ' (jour du match ' + r.vise[i] + ')'));
+  assert.deepEqual(r.rendue, r.avant);
 });

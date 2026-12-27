@@ -43,7 +43,7 @@ function factory(){
    if(!Number.isFinite(p.condition)||W.clubReleaseOn(s,p.id,today))continue;
    const avant=p.condition,vise=borne(physicalTrainingOutcome(p,physicalModeFor(p,s.club)).condition+(p.injury?0:seance.conditionDuProgramme(s,p)),20,100);
    const plus=Math.round((vise-avant)*part);
-   if(plus>0)joueurs[p.id]=[avant,avant+plus];
+   if(plus>0)joueurs[p.id]=[avant,Math.min(vise,avant+plus)]; // condition à décimales : l'arrondi ne dépasse pas le but
   }
   for(const p of s.clubs[s.club].players)if(joueurs[p.id])p.condition=joueurs[p.id][1];
   if(Object.keys(joueurs).length)s.recupSemaine={club:s.club,joueurs};
