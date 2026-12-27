@@ -279,6 +279,26 @@ func run() -> void:
 			else:
 				check(rappel == null and found("PretsSansRetour") != null, "Sans clause : pas de bouton, la raison en pastille")
 				check(not str(prete[0].get("raison", "")).is_empty(), "La raison du refus de rappel vient du moteur")
+	# Fiche d'un professionnel, « Disponibilité » → « Prêt » : mène ici, joueur choisi, au lieu d'un faux refus (saison jouée du 27/12/2026).
+	var pros: Array = Prets.lue(app).get("joueurs", []).filter(func(p: Dictionary) -> bool: return bool(p.ok) and int(p.age) >= 24)
+	check(not pros.is_empty(), "Un professionnel prêtable")
+	if not pros.is_empty():
+		var pro := str(pros[0].id)
+		app.selected_player = pro
+		app.set_meta("immersive08_full_player", true)
+		app._render()
+		await settle(20)
+		var fiche_pro: Dictionary = {}
+		for p: Dictionary in app.model.squad:
+			if str(p.id) == pro: fiche_pro = p
+		load("res://ui/negociation_agent.gd").ouvrir_disponibilite(found("ImmersivePlayerFull"), app, fiche_pro)
+		await settle(20)
+		check(found("NegoDispoChoix_pret") != null and found("NegoDispoBloque_pret") == null, "« Prêt » proposé pour un professionnel")
+		await capture("disponibilite")
+		await click_id("NegoDispoChoixLien_pret")
+		await settle(20)
+		await wait_worker()
+		check(found("PretsListe") != null and str(app.management_ui.roster.pret_joueur) == pro, "« Prêt » ouvre Effectif › Prêts, joueur choisi (%s)" % str(app.management_ui.roster.pret_joueur))
 	# Trois des nôtres dans le même club : tous cliquables, et ce club reste en première page pour chaque joueur.
 	await onglet()
 	var vue: Dictionary = Prets.lue(app)

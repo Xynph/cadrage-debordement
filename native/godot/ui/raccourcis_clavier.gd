@@ -24,6 +24,8 @@ const TABLE := [
 var app: Control
 # Vrai après Tab ou une flèche : Espace appartient alors au bouton ciblé, pas à « Continuer ».
 var _focus_clavier := false
+# Vrai après un clic de souris, jusqu'à la prochaine touche de déplacement : le bouton ciblé l'est parce qu'on vient d'y cliquer.
+var _apres_clic := false
 
 ## Pied de page : « Espace Continuer   ·   1 à 9 Menus … ».
 static func pied_de_page() -> String:
@@ -47,6 +49,7 @@ static func installer(owner_app: Control) -> void:
 func _input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed:
 		_focus_clavier = false
+		_apres_clic = true
 		# Boutons latéraux de la souris : précédent / suivant dans l'historique (comme Alt+← / →).
 		if event.button_index in [MOUSE_BUTTON_XBUTTON1, MOUSE_BUTTON_XBUTTON2] and _historique(event.button_index == MOUSE_BUTTON_XBUTTON2):
 			get_viewport().set_input_as_handled()
@@ -64,7 +67,9 @@ func _input(event: InputEvent) -> void:
 		if _onglet_voisin(vers_avant):
 			get_viewport().set_input_as_handled()
 			return
-	if touche.keycode in [KEY_TAB, KEY_BACKTAB, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT]: _focus_clavier = true
+	if touche.keycode in [KEY_TAB, KEY_BACKTAB, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT]:
+		_focus_clavier = true
+		_apres_clic = false
 	# Petite fenêtre, bulle de Gabi ou panneau de conversation ouvert : Espace n'active pas le bouton resté ciblé derrière
 	# (« Continuer » après un clic) ; un bouton de la fenêtre elle-même le garde, un champ de saisie aussi (il l'écrit).
 	if _est_continuer(touche) and is_instance_valid(app) and (PetiteFenetre.ouverte(get_tree()) != null or PetiteFenetre.muet(get_tree())):
@@ -77,9 +82,9 @@ func _input(event: InputEvent) -> void:
 		if _continuer(): get_viewport().set_input_as_handled()
 	# Courrier à lire ou à trancher (ui/regle_courrier.gd) : Espace y va aussi quand un clic a laissé le focus sur une
 	# ligne de la boîte ou un autre bouton. Au clavier (Tab, flèches), le contrôle ciblé garde Espace.
-	# Même chose sans courrier : onglet, « Je dirige » ou ligne gardent le focus après un clic, et Espace les recliquait au lieu de
+	# Même chose sans courrier, après un clic de souris : onglet, « Je dirige » ou ligne gardent le focus, et Espace les recliquait au lieu de
 	# faire ce que le bouton doré annonce (saison jouée du 27/12/2026). Une place de la feuille garde Espace : prendre, puis poser.
-	elif focus is BaseButton and (_courrier_attend() or not str(focus.name).begins_with("LineupSlot")) and actif():
+	elif focus is BaseButton and (_courrier_attend() or (_apres_clic and not str(focus.name).begins_with("LineupSlot"))) and actif():
 		var bouton: Button = app.primary_button
 		if is_instance_valid(bouton) and not bouton.disabled and bouton.is_visible_in_tree():
 			get_viewport().set_input_as_handled()
