@@ -83,13 +83,14 @@ static func page(app: Control, profile: RefCounted, depuis_accueil: bool = false
 	reset.custom_minimum_size.y = maxi(36,C.px(52))
 	footer.add_child(reset)
 	if depuis_accueil:
+		parts.introduction.hide()
 		var tabs: TabContainer = parts.tabs
-		# Même habillage que les Réglages en carrière : sans lui, les libellés restent foncés sur le fond foncé.
+		# Cartes de l'écran Réglages, puis l'habillage commun pour ce qui reste (onglets, message d'erreur).
+		load("res://ui/preferences_accueil.gd").habiller(parts, content)
 		Legacy.apply(content, PackViews.Editorial.BRASS)
 		_ajouter_identites(app, tabs)
 		var afficher_reglages := func(index: int):
 			var reglages := tabs.get_tab_title(index) != ONGLET_IDENTITES
-			parts.introduction.visible = reglages
 			filet.visible = reglages
 			footer.visible = reglages
 			if reglages: parts.refresh.call()
@@ -147,6 +148,8 @@ static func _fill(app: Control, profile: RefCounted, content: VBoxContainer, qui
 	for reglage: Control in [camera,quality]: reglage.get_parent().visible = Match3D.actif()
 	# Carrière Monde : championnats en détail complet ou en consultation, modifiables en cours
 	# de partie (effet dès la semaine suivante, comme le niveau de détail de FM).
+	var jauge := Callable()
+	var lire_vitesse: Array[Callable] = []
 	var leagues: Variant = app.model.get("clubLife", {}).get("leagueDetail", {})
 	if leagues is Dictionary and bool(leagues.get("available", false)):
 		comfort.add_child(C.label("VITESSE DU MONDE",20,C.GOLD,true,700))
@@ -154,6 +157,7 @@ static func _fill(app: Control, profile: RefCounted, content: VBoxContainer, qui
 		for league: Dictionary in leagues.get("leagues", []):
 			if bool(league.get("next", league.get("detailed", true))): detailed.append(str(league.get("id", "")))
 		var detail_count := C.label("%d championnat%s en détail" % [detailed.size(), "s" if detailed.size() > 1 else ""],17,C.MUTED)
+		detail_count.name = "PreferencesLeagueCount"
 		detail_count.tooltip_text = "Les autres championnats sont suivis en consultation."
 		comfort.add_child(detail_count)
 		LeagueDetail.request_benchmark(app)
@@ -161,7 +165,11 @@ static func _fill(app: Control, profile: RefCounted, content: VBoxContainer, qui
 		gauge_box.name = "PreferencesLeagueSpeed"
 		comfort.add_child(gauge_box)
 		var refresh_gauge := LeagueDetail.gauge(gauge_box, app, detailed, true)
-		LeagueDetail.watch_benchmark(app, gauge_box, refresh_gauge)
+		jauge = refresh_gauge
+		# L'Accueil ajoute son cadran à la relecture (ui/preferences_accueil.gd).
+		LeagueDetail.watch_benchmark(app, gauge_box, func():
+			refresh_gauge.call()
+			for lire: Callable in lire_vitesse: lire.call())
 		var choose := G.button("Championnats suivis…", func():
 			leave.call()
 			LeagueDetail.open_career(app))
@@ -212,7 +220,7 @@ static func _fill(app: Control, profile: RefCounted, content: VBoxContainer, qui
 	var interface_volume := _volume(sound,"Sons d’interface","PreferencesInterfaceVolume")
 	var stadium_volume := _volume(sound,"Ambiance du stade","PreferencesStadiumVolume")
 	var match_sounds := _flag(sound,"Sons de match (public, sifflets, ambiance du stade)","PreferencesMatchSounds")
-	var music_volume := _volume(sound,"Musique","PreferencesMusicVolume")
+	var music_volume := _volume(sound,"Volume de la musique","PreferencesMusicVolume")
 	var music_on := _flag(sound,"Musique","PreferencesMusicOn")
 	if SonPrefs.coupe():
 		titre_son.visible = false
@@ -362,7 +370,7 @@ static func _fill(app: Control, profile: RefCounted, content: VBoxContainer, qui
 			bouton.text = bouton.text.trim_suffix("…") + " · disponible après le match"
 			bouton.tooltip_text = "Disponible après le match."
 			bouton.disabled = true
-	return {"refresh":refresh, "focus":motion if SonPrefs.coupe() else volume.get_line_edit(), "reset":func(): profile.reset_defaults(); refresh.call(), "tabs":tabs, "introduction":introduction, "error":error}
+	return {"refresh":refresh, "focus":motion if SonPrefs.coupe() else volume.get_line_edit(), "reset":func(): profile.reset_defaults(); refresh.call(), "tabs":tabs, "introduction":introduction, "error":error, "jauge":jauge, "lire_vitesse":lire_vitesse}
 
 static func _tabs(content: VBoxContainer) -> TabContainer:
 	var tabs := TabContainer.new()

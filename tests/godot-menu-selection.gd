@@ -71,7 +71,21 @@ func fil() -> Array:
 	return app.find_children("ImmersiveCrumb*", "Button", true, false).filter(func(b: Button): return b.is_visible_in_tree()).map(func(b: Button): return b.text)
 
 func tester() -> void:
-	if not await Parcours.command_wait(app, self, verifier, "new_career", {"mode": "world-champ", "nationalRole": "nation", "nation": "ENG"}): return
+	# Carrière lancée comme le joueur (27/12/2026) : création « Sélection seule », clic sur la nation, « Diriger … ».
+	load("res://ui/entry_screens.gd").begin_creation(app)
+	if not await calme(): return
+	app.management_ui["creation_role"] = "nation"
+	app._render()
+	if not await calme(): return
+	for nom: String in ["CreationNation_ENG", "CreationStart"]:
+		var bouton := noeud(nom) as Button
+		verifier(bouton != null and not bouton.disabled, "Création « Sélection seule » : " + nom)
+		if bouton == null: return
+		bouton.pressed.emit()
+		if not await calme(): return
+	var mandat: Dictionary = app.model.get("international", {})
+	verifier(mandat.get("role") == "nation" and mandat.get("nation") == "ENG", "« Diriger » ouvre la carrière de l'Angleterre")
+	if mandat.get("nation") != "ENG": return
 	var Menu: Script = load("res://ui/menu_selection.gd")
 	# Hors rassemblement : pas de feuille, donc pas d'entrée qui ne mènerait nulle part.
 	app._navigate("Sélections")
@@ -105,6 +119,21 @@ func tester() -> void:
 				verifier(app.heading.text == nom.to_upper(), "Titre de la page « %s »" % app.heading.text)
 			if nom == "Bureau": verifier(noeud("InternationalNationDirectory") == null and noeud("NationChiffreConvoques") == null, "Bureau : ni retour ni joueurs du club")
 			await capturer("%d-%s" % [noms.find(nom) + 1, nom.to_lower().replace(" ", "-").replace("é", "e").replace("è", "e")])
+	# Classement d'une édition (27/12/2026) : tableau de la poule, notre sélection et sa fiche au clic ; poules en français.
+	if not await entree("Compétitions"): return
+	var vue := noeud("InternationalEditionMode") as OptionButton
+	vue.select(0)
+	vue.item_selected.emit(0)
+	if not await calme(): return
+	var lignes := app.find_children("InternationalStandingNation_*", "Button", true, false)
+	verifier(noeud("InternationalStandings") != null and lignes.size() >= 4, "Classement : une ligne par sélection (%d)" % lignes.size())
+	for pastille: Button in app.find_children("InternationalEditionPool_*", "Button", true, false):
+		verifier(not pastille.text.to_lower().contains("north") and not pastille.text.to_lower().contains("south"), "Poule en français : " + pastille.text)
+	var points: Array = lignes.map(func(b: Button): return int((b.find_child("Valeur_points", true, false) as Label).text))
+	var tries: Array = points.duplicate()
+	tries.sort()
+	tries.reverse()
+	verifier(points == tries, "Classement dans l'ordre des points %s" % [points])
 	# Les cartes de Convocations mènent aux entrées, et Précédent en revient.
 	for cas: Array in [["InternationalFigureEditionsLien", "Compétitions"], ["InternationalFigureJobsLien", "Sélections libres"], ["InternationalFigureReturnLien", "Calendrier"], ["InternationalCallupsSome", "Feuille de match"]]:
 		if not await entree("Convocations"): return

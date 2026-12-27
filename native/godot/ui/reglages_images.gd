@@ -459,6 +459,10 @@ static func _ecran_de_jeu(parent: Node, profile: RefCounted, majs: Array[Callabl
 static func _liste(nom: String, largeur: float) -> OptionButton:
 	var liste := OptionButton.new()
 	liste.name = nom
+	habiller_liste(liste, largeur)
+	return liste
+
+static func habiller_liste(liste: OptionButton, largeur: float) -> void:
 	liste.set_meta("immersive_style_applied", true)
 	liste.fit_to_longest_item = false
 	liste.clip_text = true
@@ -469,7 +473,6 @@ static func _liste(nom: String, largeur: float) -> OptionButton:
 	for etat: String in ["normal", "hover", "pressed", "disabled"]: liste.add_theme_stylebox_override(etat, fond)
 	liste.add_theme_stylebox_override("focus", _anneau())
 	_styler_menu(liste.get_popup())
-	return liste
 
 ## Liste déroulée aux couleurs de la charte : cadre net, lignes à la taille du bouton, ronds de choix visibles.
 static func _styler_menu(menu: PopupMenu) -> void:
@@ -499,6 +502,24 @@ static func _rond(plein: bool) -> Texture2D:
 	if image.load_svg_from_string(svg) != OK: return null
 	return ImageTexture.create_from_image(image)
 
+## Cadran de la vitesse posé au-dessus de la jauge commune, dont les étoiles se cachent ; rend la relecture.
+static func cadran_vitesse(vitesse: Control, jauge: Callable) -> Callable:
+	var etoiles := vitesse.find_child("LeagueDetailStars", true, false) as Control
+	etoiles.visible = false
+	var cadran := Cadran.new()
+	cadran.name = "ReglagesCadran"
+	cadran.custom_minimum_size = Vector2(C.px(220), C.px(112))
+	cadran.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	cadran.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	vitesse.add_child(cadran)
+	vitesse.move_child(cadran, 0)
+	var lire := func():
+		jauge.call()
+		cadran.crans = int(etoiles.get_meta("stars", 0))
+		cadran.queue_redraw()
+	lire.call()
+	return lire
+
 static func _bande_monde(parent: Node, app: Control, ligues: Dictionary) -> void:
 	var parts := _bande(parent, "Monde", SVG_GLOBE, "MONDE", VERT)
 	var colonne: VBoxContainer = parts[1]
@@ -516,25 +537,12 @@ static func _bande_monde(parent: Node, app: Control, ligues: Dictionary) -> void
 	vitesse.name = "PreferencesLeagueSpeed"
 	vitesse.alignment = BoxContainer.ALIGNMENT_CENTER
 	zone.add_child(vitesse)
-	var cadran := Cadran.new()
-	cadran.name = "ReglagesCadran"
-	cadran.custom_minimum_size = Vector2(C.px(220), C.px(112))
-	cadran.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	cadran.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	vitesse.add_child(cadran)
 	# La jauge commune garde le calcul ; ses étoiles sont remplacées à l'écran par le cadran.
 	var legende := _legende("", 0)
 	legende.text = "Vitesse de jeu estimée"
 	legende.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var jauge := LeagueDetail.gauge(vitesse, app, detaillees, true, false, legende)
-	var etoiles := vitesse.find_child("LeagueDetailStars", true, false) as Control
-	etoiles.visible = false
-	var lire := func():
-		jauge.call()
-		cadran.crans = int(etoiles.get_meta("stars", 0))
-		cadran.queue_redraw()
-	lire.call()
-	LeagueDetail.watch_benchmark(app, vitesse, lire)
+	LeagueDetail.watch_benchmark(app, vitesse, cadran_vitesse(vitesse, jauge))
 	zone.add_child(_filet_vertical())
 	var liste := C.v(10)
 	liste.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -622,12 +630,16 @@ static func _bande_partie(parent: Node, app: Control, profile: RefCounted, majs:
 	zone.add_child(_filet_vertical())
 	var raccourcis := _groupe(zone, "RACCOURCIS CLAVIER")
 	(raccourcis.get_child(0) as Control).name = "PreferencesShortcuts"
+	touches(raccourcis, 3)
+
+## Raccourcis en touches dessinées, `colonnes` par ligne.
+static func touches(parent: Node, colonnes: int) -> void:
 	var grille := GridContainer.new()
 	grille.name = "ReglagesTouches"
-	grille.columns = 3
+	grille.columns = colonnes
 	grille.add_theme_constant_override("h_separation", C.px(24))
 	grille.add_theme_constant_override("v_separation", C.px(8))
-	raccourcis.add_child(grille)
+	parent.add_child(grille)
 	for ligne: Array in Raccourcis.TABLE:
 		var rang := C.h(8)
 		rang.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -825,6 +837,11 @@ static func _action(texte: String, nom: String, appel: Callable) -> Button:
 	var bouton := Button.new()
 	bouton.name = nom
 	bouton.text = texte
+	habiller_action(bouton)
+	bouton.pressed.connect(appel)
+	return bouton
+
+static func habiller_action(bouton: Button) -> void:
 	bouton.set_meta("immersive_style_applied", true)
 	_police(bouton, 22)
 	bouton.custom_minimum_size.y = maxi(25, C.px(46))
@@ -835,8 +852,6 @@ static func _action(texte: String, nom: String, appel: Callable) -> Button:
 	bouton.add_theme_stylebox_override("disabled", _pastille(Charte.PANNEAU_2, 22))
 	bouton.add_theme_stylebox_override("focus", _anneau())
 	for etat: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: bouton.add_theme_color_override(etat, Charte.IVOIRE)
-	bouton.pressed.connect(appel)
-	return bouton
 
 ## Rail sombre d'un choix à plusieurs pastilles.
 static func _piste(parent: Node) -> HBoxContainer:
@@ -967,6 +982,11 @@ static func _interrupteur(nom: String, accessible: String) -> CheckButton:
 	bouton.name = nom
 	bouton.accessibility_name = accessible
 	bouton.tooltip_text = accessible
+	habiller_interrupteur(bouton)
+	return bouton
+
+## Bascule verte ou grise, sur une case à cocher ou un interrupteur.
+static func habiller_interrupteur(bouton: Button) -> void:
 	bouton.set_meta("immersive_style_applied", true)
 	for etat: String in ["normal", "hover", "pressed", "hover_pressed", "disabled"]: bouton.add_theme_stylebox_override(etat, StyleBoxEmpty.new())
 	bouton.add_theme_stylebox_override("focus", _anneau())
@@ -982,7 +1002,6 @@ static func _interrupteur(nom: String, accessible: String) -> CheckButton:
 		bouton.add_theme_icon_override(paire[0], _images.get(cle))
 		bouton.add_theme_icon_override(str(paire[0]) + "_mirrored", _images.get(cle))
 	bouton.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	return bouton
 
 ## Vignette cliquable : le dessin, son nom dessous, entourée de la couleur de la bande quand elle est choisie.
 static func _vignette(parent: Node, nom: String, sorte: String, libelle: String, largeur: float, majs: Array[Callable], choisie: Callable, appel: Callable, differe: Callable = Callable()) -> void:

@@ -14,7 +14,7 @@ Une question claire chacune. En son absence : préparer les options (captures AP
 7. Bureau avec un blessé : la ligne « ! Blessés » garde sa place, le joueur surveillé se range à droite des pastilles ⚠/⚑ (#1347). OK ?
 8. Match plein écran très chargé : le banc devient défilable (ses 8 lignes gardées, #1345). OK ?
 9. « Déléguer le match » : un clic dans le quart de seconde qui suit l'ouverture de l'avant-match est ignoré. Négligeable ?
-10. Compte rendu de presse : le refaire comme l'écran des questions (grand titre, cartes de couleur, jauges) ? Oui / non.
+10. Compte rendu de presse : A (une bande par question : qui, quoi, ce que ça change ; joueurs en portraits à droite ; conseillée), B (les deux colonnes d'aujourd'hui avec visages et fonds calmes) ou ne rien changer ? Captures du 27/12/2026 dans la PR « écrans oubliés ».
 11. Calendrier, bouton « ? » : l'ouvrir dans une petite fenêtre ? Oui / non.
 12. Incertitude : quelle grammaire commune avant d'agir (A pastille du staff, B fourchette ou palier, C flèche ▲▼) pour entraînement, staff, rapport de force, offres, blessures, courrier, vestiaire, énergie, phases arrêtées, conseil ? Suggestion : C. Et la note au poste exacte (Composition, rapport, changements) passe-t-elle en lettre ?
 13. Pression du conseil (« 58 / 100 ») et moral/confiance d'un joueur en conférence : mot de palier seul ou chiffre gardé ?

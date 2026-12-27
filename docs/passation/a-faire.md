@@ -125,12 +125,20 @@ Source détaillée : [moteur-match.md](moteur-match.md). Toujours : calage réel
 - Contexte : beaucoup d'écrans ont été refaits du 19 au 25/11 (charte, Effectif, survol, couleurs). D'autres n'ont pas été revus.
 - Faire : `git log --since=2026-11-17 --name-only -- native/godot/ui` pour lister les fichiers d'écran touchés ; comparer à `docs/carte-code/ECRANS.md` ; les écrans de la carte absents de ce journal sont à auditer. Utiliser l'agent `eclaireur`, puis la commande `/ux-review` ; faire des captures **après** seulement.
 - Critère de fin : liste des écrans non touchés avec, pour chacun, les écarts à la charte (voir P2-2) ; lots courts d'une famille d'écrans.
+- Fait le 27/12/2026 sur 50 captures de `main` en 1920×1080 : Accueil, Paramètres, « Sélection seule », Compétitions des sélections, « Tireurs et lanceur » repris. Restent, du plus au moins vu par le joueur :
+  1. Préparation › « Préparer la suite » : page de texte, trois listes superposées, quinze lignes sans mise en forme (`ui/manager_planning.gd`).
+  2. Formation › Passerelles et Encadrement : textes très petits, icône sur le poste du joueur, liens empilés, grand vide.
+  3. Composition › « Rotation première ligne » : tableau de texte sans visages (`ui/immersive08/tactics_rotation.gd`).
+  4. Club › Staff › « Engagements du staff » : un paragraphe de texte, montants sans séparateur (`ui/staff_career_view.gd`, `engagements_page`).
+  5. Compétitions › Rivalités › « Carnet complet » : phrases explicatives, ancien style (`ui/club_memory_view.gd`).
+  6. États vides à une ligne en haut d'un grand panneau : Rivalités (Échos, Palmarès), Formation › Nouvelle génération, Club › Notre jeu avant le premier match.
 
 ### P2-2. Cohérence avec la charte finale
 - Points à contrôler écran par écran : panneaux de rayon 18 sans bordure, cartes 12, cases 6, un seul aplat doré (le bouton « Continuer ») ; Anton (droit) pour les grands titres ; **aucune phrase explicative** ; couleurs de donnée communes ; ombres 4 px sur panneaux, cartes et tuiles seulement ; survol de ligne ; mini-fiche seulement via « (i) » après 0,5 s ; clic nom = fiche complète ; tout élément cliquable ouvre quelque chose ; clic direct sans confirmation ; écrans de scène obligatoire sans navigation de sortie.
 - Fichiers : `design/art/art-bible.md`, `native/godot/ui/charte.gd`, `docs/carte-code/ECRANS.md`.
 - Point de départ connu (état au 25/11) : une vingtaine de fichiers utilisent encore l'ancienne `MiniFiche.lier` (mini-fiche immédiate au survol du nom) au lieu de `CarteSurvol.lier_info` ; chercher avec `node scripts/carte-code.cjs --cherche "MiniFiche.lier"`. Préparation (joueurs à surveiller) était citée.
-- Critère de fin : zéro appel à l'ancien survol dans les écrans de carrière ; une suite qui clique chaque élément créé.
+- 27/12/2026 : zéro appel à l'ancien survol (le dernier, « Accompagner les jeunes », passe par `CarteSurvol.lier_info`).
+- Critère de fin : une suite qui clique chaque élément créé.
 
 ### P2-3. Résolutions : 1280×720, 1440p, 2560
 - Contexte : cibles du créateur : 2560×1440 (sa résolution) et 1920×1080 ; match : 2560 et 1920, 1280 ignoré ; la mise en page des autres écrans est testée de 720p à 1440p par `godot-interface-layout`. Bureau large 2560 : dernier résultat cliquable (#1347). Point en suspens : sur un écran très chargé, le banc du match devient défilable (ses 8 lignes sont gardées).
@@ -143,8 +151,8 @@ Source détaillée : [moteur-match.md](moteur-match.md). Toujours : calage réel
 - Critère de fin : inventaire versé dans `docs/`, options en captures, et rien d'intégré avant la réponse.
 
 ### P2-5. Écrans signalés en suspens
-- Compte rendu de presse : mise en page ancienne (petits textes serrés à droite, grand vide à gauche, image sombre) alors que l'écran des questions est refait ; proposition : le refaire comme l'écran des questions (question dans [decisions-a-valider.md](decisions-a-valider.md)).
-- Calendrier, bouton « ? » : un clic n'ouvre rien (l'aide se replie faute de place, même en 1920×1080) ; proposition : une petite fenêtre.
+- Compte rendu de presse : déjà en cartes de couleur ; deux propositions en captures (27/12/2026, PR « écrans oubliés ») attendent le choix de Léo ([decisions-a-valider.md](decisions-a-valider.md)).
+- Calendrier, bouton « ? » : fait (petite fenêtre, `tests/godot-calendrier-aide`).
 - Sauvegardes Monde : une carrière Monde dépasse la limite d'une sauvegarde ordinaire (24 Mio) et sort en format réduit (≈ 19 Mio, ≈ 5 Mio de marge) ; le relevé hebdomadaire des qualités de chaque joueur est la première source à alléger (questions dans [decisions-a-valider.md](decisions-a-valider.md)).
 
 ## P2 — Moteur : économie et saisons
@@ -199,10 +207,9 @@ Contexte commun : mesures de `tools/match-filme/sonde_contacts.gd` (testée par 
 - La bulle ouverte se referme seule après le temps de lecture.
 
 ### P3. Restes du chantier « écrans restants de l'audit » (01-02/12/2026)
-- Sélections : Précédent/Suivant tourne en rond sur la vue d'ensemble après Disponibilités > Convocations > une nation ; la page Compétitions ouverte depuis la fiche nationale garde l'ancien style ; seules les nations ayant une fiche moteur sont cliquables au classement mondial.
-- Création de carrière : l'écran « Sélection seule » garde l'ancien style ; Échap à l'étape 2 (et depuis les packs) revient à l'Accueil, pas à l'étape précédente ; président et rivalités souvent absents des données (« — »).
-- Accueil et Réglages pas encore passés à la charte (Réglages : « Y aller » vers une conférence à vérifier, étoiles de vitesse, textes très petits).
-- Agenda : la petite fenêtre d'un match écrit « 25 – 19 » puis « D 19 – 25 » ; les bandes du sélectionneur n'affichent pas l'année ; à 1920×1080 et plus un club garde Compétitions › Calendrier (à confirmer par Léo s'il veut l'agenda).
+- Sélections, création « Sélection seule », Accueil et Réglages, agenda : faits ou contrôlés sur captures le 27/12/2026 (Précédent / Suivant ne tourne plus, Échap à l'étape Carrière revient au club, un seul score dans la petite fenêtre, années en bandes).
+- Sélections : seules les nations ayant une fiche moteur sont cliquables au classement mondial. Création : président et rivalités souvent absents des données (« — »).
+- À 1920×1080 et plus un club garde Compétitions › Calendrier (à confirmer par Léo s'il veut l'agenda).
 - Gabi : sur les écrans denses la bulle ouverte au clic passe sur des lignes de la page ; les raccourcis de navigation peuvent rester bloqués tant qu'une infobulle est affichée (`navigation_controller._has_popup`) ; pas d'art pour « pointer du doigt » ni pour la joie ; ovale du médaillon doré ou crème : Léo n'a pas répondu.
 - Données : de vrais noms de stades s'affichent (liste des clubs, calendrier de sélection) : traité à part par le directeur.
 

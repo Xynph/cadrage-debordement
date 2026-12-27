@@ -6,7 +6,7 @@ const U = preload("res://ui/management_state.gd")
 const Dialogs = preload("res://ui/immersive08/dialogs.gd")
 const C = preload("res://ui/immersive08/components.gd")
 const Charte = preload("res://ui/charte.gd")
-const MiniFiche = preload("res://ui/immersive08/mini_fiche.gd")
+const CarteSurvol = preload("res://ui/carte_joueur_survol.gd")
 const Jauges = preload("res://ui/jeune_jauges.gd")
 const Notation = preload("res://ui/notation_staff.gd")
 const K = preload("res://ui/player_knowledge_text.gd")
@@ -99,7 +99,7 @@ func _carte(parent: Node) -> VBoxContainer:
 	carte.add_child(contenu)
 	return contenu
 
-## Nom du jeune : clic = fiche complète, survol (ou focus + I) = mini-fiche. Sans fiche à ouvrir, simple texte (jamais de faux lien).
+## Nom du jeune : clic = fiche complète, (i) au survol = carte du joueur. Sans fiche à ouvrir, simple texte (jamais de faux lien).
 func _nom(parent: Container, person: Dictionary) -> Control:
 	var id := str(person.get("id", ""))
 	var professionnel := str(person.get("stage", "")) == "professional"
@@ -129,7 +129,7 @@ func _nom(parent: Container, person: Dictionary) -> Control:
 	# Largeur du texte seulement : le « i » se pose juste après le nom, pas au bout de la colonne.
 	lien.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	parent.add_child(lien)
-	MiniFiche.lier(app, lien, id, "squad" if professionnel else "academy")
+	CarteSurvol.lier_info(app, lien, id, "squad" if professionnel else "academy")
 	return lien
 
 func _data() -> Dictionary:
