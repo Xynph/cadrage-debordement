@@ -114,6 +114,8 @@ const EPAULES_GARDEES := 4
 const COUDE_MIN := 0.7
 ## Prix d'une rotation (m d'enfoncement par rad) : de deux poses libres, la plus proche.
 const PRIX_ROTATION := 0.004
+## Prix d'une main au-dessus de l'épaule (m d'enfoncement par m) : lié, on tient un maillot, on ne lève pas le bras.
+const PRIX_MAIN_LEVEE := 0.06
 ## 25/11/2026 : 2,6 m (comme la sonde des contacts) au lieu de 1,8 m : penché en mêlée, un avant a la
 ## tête 1,1 m devant ses pieds ; à 1,8 m, le demi qui se tourne contre un flanker n'était pas vu.
 const PORTEE_DEBOUT := 2.6
@@ -631,7 +633,7 @@ func _decoincer(a: String, rig: Skeleton3D, corps: Array, bras_voisins: Array) -
 		for axe: Vector3 in _axes(bras):
 			for angle: float in ESSAIS_EPAULE:
 				var q := Quaternion(axe, angle)
-				essais.append([_enfoncement(p0, q * bras, q * avant, a_portee) + angle * PRIX_ROTATION, q, Quaternion.IDENTITY])
+				essais.append([_enfoncement(p0, q * bras, q * avant, a_portee) + angle * PRIX_ROTATION + _main_levee(q * (bras + avant)), q, Quaternion.IDENTITY])
 		essais.sort_custom(func(x: Array, y: Array) -> bool: return x[0] < y[0])
 		var meilleur: Array = essais[0]
 		for essai: Array in essais.slice(0, EPAULES_GARDEES):
@@ -642,7 +644,7 @@ func _decoincer(a: String, rig: Skeleton3D, corps: Array, bras_voisins: Array) -
 					var plie: Vector3 = e * avant
 					if (-bras).angle_to(plie) < COUDE_MIN:
 						continue
-					var prix := _enfoncement(p0, q * bras, q * plie, a_portee) + (q.get_angle() + angle) * PRIX_ROTATION
+					var prix := _enfoncement(p0, q * bras, q * plie, a_portee) + (q.get_angle() + angle) * PRIX_ROTATION + _main_levee(q * (bras + plie))
 					if prix < float(meilleur[0]):
 						meilleur = [prix, q, e]
 		if float(meilleur[0]) > depart - 0.01:
@@ -654,6 +656,11 @@ func _decoincer(a: String, rig: Skeleton3D, corps: Array, bras_voisins: Array) -
 	if tourne:
 		corrections += 1
 	return tourne
+
+
+## Prix (m) d'une pose dont la main est à `main` de l'épaule.
+static func _main_levee(main: Vector3) -> float:
+	return maxf(0.0, main.y) * PRIX_MAIN_LEVEE
 
 
 ## DIRECTIONS axes de rotation autour d'un os, perpendiculaires à lui.
