@@ -138,15 +138,13 @@ func tient() -> bool:
 	return phase == "contact" and depuis < TENUE
 
 
-## Joueurs au contact du plaquage et du ruck : leurs bras ne se traversent pas (match_plancher.gd, rentrer_bras).
+## Joueurs du ruck : leurs bras ne se traversent pas (match_plancher.gd, rentrer_bras). Le plaqueur en action n'en est
+## pas : ses bras ceinturent le porteur, seuls les corps les arrêtent.
 func au_contact() -> Dictionary:
 	var ids := {}
 	for id: String in ruck:
-		ids[id] = false
-	if not prise.is_empty():
-		ids[prise.id] = false
-	if not au_sol.is_empty():
-		ids[au_sol] = false
+		if prise.is_empty() or prise.id != id:
+			ids[id] = false
 	return ids
 
 
