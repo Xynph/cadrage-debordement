@@ -201,7 +201,7 @@ func _garder(id: String, rig: Skeleton3D, noms: Array) -> void:
 
 func avancer(delta: float) -> void:
 	_poser_ruck(delta)
-	_poser_plaqueur(delta)
+	_poser_plaqueur(0.0 if view._paused else delta)
 	_poser_plaque()
 	_applaudir()
 	_tenir_au_sol()
@@ -521,7 +521,7 @@ func _poser_plaqueur(delta: float) -> void:
 	var marche := smoothstep(lerpf(float(PLAQUEUR_TEMPS[2]), debout, 0.6), float(PLAQUEUR_TEMPS[3]), t)
 	var pitch := lerpf(lerpf(float(prise.penche), float(PLAQUEUR_PENCHE[1]), choc), float(PLAQUEUR_PENCHE[2]), chute * chute)
 	# Du choc (d'où il vient) vers son angle au sol, à côté du porteur qui tombe devant lui.
-	var depart: Vector3 = prise.de - _point_plat(bassin) if t <= delta * 1.5 else prise.vers
+	var depart: Vector3 = prise.de - _point_plat(bassin) if not prise.has("vers") else prise.vers
 	depart.y = 0.0
 	prise.vers = depart
 	var angle_de := atan2(depart.x, depart.z)

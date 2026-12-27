@@ -104,6 +104,8 @@ func arm_in_body(view, a: String, b: String) -> float:
 var mains_liees := {}
 var mains_bilan := [0.0, 0, 0]
 var mains_detail := {}
+## Calcul d'une image de ballon porté : [microsecondes, images] (relevé, non contrôlé : dépend de la machine).
+var cout_maul := [0, 0]
 func mesurer_mains(view, gestes) -> void:
 	var vues := {}
 	for id: String in gestes.cast:
@@ -142,7 +144,7 @@ func noter_contact(gestes, genre: String, a: String, b: String, p: float) -> voi
 	contacts_pires[cle] = avant
 
 ## Bras de deux liés l'un dans l'autre (27/12/2026, sonde des contacts : jusqu'à 12 cm avant).
-## Restent des images isolées, quand deux liés arrivent au contact ou se quittent (2 041 couples-images avant).
+## Restent des images isolées, quand deux liés arrivent au contact ou se quittent (2 046 couples-images avant).
 const ARMS_CROSSED_MAX := 0.04
 const ARMS_CROSSED_FRAMES_MAX := 12
 ## Sauts de main de plus de 10 cm en une image, essai et bras levés compris (1 103 avant, jusqu'à 0,99 m).
@@ -391,7 +393,11 @@ func run() -> void:
 			index += 1
 			since = 0.0
 			view.apply_frame(live(frames, index))
+		var chrono := Time.get_ticks_usec()
 		view._process(STEP)
+		if gestes.phase in ["maul", "essai_maul"]:
+			cout_maul[0] += Time.get_ticks_usec() - chrono
+			cout_maul[1] += 1
 		clock += STEP
 		if clock > 60.0:
 			break
@@ -617,7 +623,7 @@ func run() -> void:
 	for cle: String in contacts_pires:
 		if float(contacts_pires[cle][0]) > ARMS_CROSSED_MAX:
 			print("MATCH_GESTES_MAUL_PIRE ", cle, " ", contacts_pires[cle])
-	print("MATCH_GESTES_MAUL_MAINS ", mains_bilan)
+	print("MATCH_GESTES_MAUL_MAINS ", mains_bilan, " calcul_ms_par_image=", snappedf(float(cout_maul[0]) / 1000.0 / maxf(1.0, cout_maul[1]), 0.01))
 	for cle: String in mains_detail:
 		print("MATCH_GESTES_MAUL_SAUTS ", cle, " ", mains_detail[cle])
 	print("MATCH_GESTES_MAUL_BUSTES ", JSON.stringify({"couples_images": maul_busts_merged, "pire_m": snappedf(maul_busts_worst, 0.001), "bras_pire_m": snappedf(maul_arm_worst, 0.001), "bras_couples_images": maul_arm_frames, "bras_croises_m": snappedf(maul_arms_crossed, 0.001)}))

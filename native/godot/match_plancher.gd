@@ -101,6 +101,9 @@ const EPAULE_BRAS := 0.06
 ## tête 1,1 m devant ses pieds ; à 1,8 m, le demi qui se tourne contre un flanker n'était pas vu.
 const PORTEE_DEBOUT := 2.6
 const PASSES_SEPARATION := 4
+## Deux joueurs liés (27/12/2026) : contact serré, têtes et bustes mêlés de LIES_SERRES m au plus (un joueur poussé en
+## arrivant, ou qui change de place dans le paquet, y entrait de 9 à 20 cm pendant quelques images).
+const LIES_SERRES := 0.055
 
 ## id -> {"rotations": {os: Quaternion}, "positions": {os: Vector3}, "y": float}
 var _origines: Dictionary = {}
@@ -288,7 +291,7 @@ func separer(actors: Dictionary, delta: float, exclus: Dictionary = {}, porteur:
 		volumes[id] = _volumes(rig, TRONC_DEBOUT)
 		if not entiers.is_empty():
 			complets[id] = _volumes(rig, CORPS_ENTIER)
-		if not demis.is_empty() and exclus.has(id):
+		if exclus.has(id):
 			bustes[id] = _volumes(rig, BUSTE_TETE)
 		racines[id] = (entry.node as Node3D).global_position
 	# Écart de cette image : l'écart précédent (qui revient doucement) puis les poussées.
@@ -322,6 +325,7 @@ func separer(actors: Dictionary, delta: float, exclus: Dictionary = {}, porteur:
 	var couples: Array = []
 	var couples_entiers: Array = []
 	var couples_demis: Array = []
+	var couples_lies: Array = []
 	for i in ids.size():
 		for j in range(i + 1, ids.size()):
 			var a: String = ids[i]
@@ -331,6 +335,8 @@ func separer(actors: Dictionary, delta: float, exclus: Dictionary = {}, porteur:
 			if exclus.has(a) and exclus.has(b):
 				if demis.has(a) != demis.has(b):
 					couples_demis.append([b, a] if demis.has(a) else [a, b])
+				elif not demis.has(a):
+					couples_lies.append([a, b])
 				continue
 			(couples_entiers if entiers.has(a) or entiers.has(b) else couples).append([a, b])
 	couples.append_array(couples_entiers)
@@ -355,6 +361,17 @@ func separer(actors: Dictionary, delta: float, exclus: Dictionary = {}, porteur:
 			if not p.is_zero_approx():
 				poussees[id] += p
 				bouge = true
+		# Deux liés : ils restent serrés ; seul l'excès de têtes ou de bustes l'un dans l'autre est rendu.
+		for couple: Array in couples_lies:
+			var a: String = couple[0]
+			var b: String = couple[1]
+			var exces := _penetration(bustes[a], poussees[a], bustes[b], poussees[b]) - LIES_SERRES
+			if exces <= 0.0:
+				continue
+			var p := _poussee_mutuelle(bustes[a], poussees[a], bustes[b], poussees[b], racines[a] - racines[b]).normalized() * exces
+			poussees[a] += p * 0.5
+			poussees[b] -= p * 0.5
+			bouge = true
 		# [avant lié, demi] : le demi s'écarte de tout l'écart, buste et tête seulement, toujours du côté
 		# où il se tient (de la racine de l'avant vers la sienne) : jamais poussé à travers le paquet.
 		for couple: Array in couples_demis:
@@ -393,9 +410,9 @@ func separer(actors: Dictionary, delta: float, exclus: Dictionary = {}, porteur:
 ## au coude ou à l'épaule, juste assez pour revenir au contact (JEU_BRAS) : liaisons de mêlée et de ballon
 ## porté, bras du plaqueur et des joueurs du ruck posés sur le corps, pas dedans. Ni racine ni modèle ne
 ## bougent (aucun joueur écarté), têtes et bustes inchangés. `garder` : joueurs dont les bras restent tels
-## quels (porteur qui tient le ballon). `lies` : joueurs serrés (vrai : mêlée ou ballon porté, faux : plaquage ou ruck), dont les bras ne se traversent
-## pas non plus entre eux ; `tiennent` : liés qui ont le ballon en main, leurs bras restent dessus et ce sont ceux des
-## autres qui s'écartent. Retiré au début de l'image suivante (`restaurer`).
+## quels (porteur qui tient le ballon). `lies` : joueurs serrés (vrai : mêlée ou ballon porté, faux : plaquage ou
+## ruck), dont les bras ne se traversent pas non plus entre eux ; `tiennent` : liés qui ont le ballon en main, leurs
+## bras restent dessus et ce sont ceux des autres qui s'écartent. Retiré au début de l'image suivante (`restaurer`).
 func rentrer_bras(actors: Dictionary, garder: Dictionary = {}, lies: Dictionary = {}, tiennent: Dictionary = {}, delta: float = 0.0) -> void:
 	var ids: Array = []
 	var corps: Dictionary = {}
