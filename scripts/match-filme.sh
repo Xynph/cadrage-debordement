@@ -15,7 +15,8 @@ un_film() {
   local g="$1" d="$travail/$1" out="$sortie/graine-$1"
   mkdir -p "$d/PrototypeGodot" "$d/film" "$out/planches"
   node "$root/tools/match-filme/preparer-carriere.cjs" "$d/carriere.json" --club "${CD_FILM_CLUB:-102}" --graine "$g" > "$out/godot.log" 2>&1 || return 1
-  CD_GODOT_DATA_DIR="$d/PrototypeGodot" CD_NODE_EXECUTABLE="$(command -v node)" CD_MESURE_CONTACTS=1 CD_FILM_PLANCHES="$out/planches" \
+  # CD_MATCH_3D=1 : la 3D est coupée dans le jeu livré (native/godot/match_3d.gd).
+  CD_MATCH_3D=1 CD_GODOT_DATA_DIR="$d/PrototypeGodot" CD_NODE_EXECUTABLE="$(command -v node)" CD_MESURE_CONTACTS=1 CD_FILM_PLANCHES="$out/planches" \
     "$godot" --path "$root/native/godot" --rendering-driver opengl3 --audio-driver Dummy --windowed --resolution 1280x720 \
     --fixed-fps 30 --disable-vsync --script "$root/tools/match-filme/match_filme.gd" -- --match-filme --sortie "$d/film" \
     --export "$d/carriere.json" --cadence 60 --cadence-moments 30 --duree-max "${CD_FILM_DUREE:-1500}" --attente figee --rendu-rare --sans-planche \
