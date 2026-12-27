@@ -844,7 +844,7 @@ func _process(delta: float) -> void:
 	var demis := _demis_lies(lies)
 	var serres := _serres(lies, delta)
 	_plancher.separer(_actors, delta, lies, _carrier_id, _ball if _ball_attached and _ball.visible else null,
-		_formations.entiers() if _formations != null else {}, demis, serres)
+		_formations.entiers() if _formations != null else {}, demis, serres, _en_melee())
 	# Enfin, les bras qui entrent dans le corps d'un autre sont tournés au coude ou à l'épaule ; aucun joueur
 	# n'est déplacé. Le ballon tenu suit les mains de son porteur.
 	var tenu: bool = _ball_attached and _ball.visible and _actors.has(_carrier_id) and _actors[_carrier_id].rig != null
@@ -901,6 +901,11 @@ func _lies() -> Dictionary:
 	return lies
 
 
+## Une mêlée est formée, ou son ballon sort.
+func _en_melee() -> bool:
+	return _formations != null and _formations.active() and str(_formations.formation.type) in ["melee", "sortie_melee"]
+
+
 ## Joueurs serrés d'une mêlée ou d'un ballon porté : les liés, ceux qui arrivent et ceux qui se quittent. Leurs épaules et
 ## leurs bras ne se mêlent pas (match_plancher.gd).
 func _serres(lies: Dictionary, delta: float) -> Dictionary:
@@ -910,7 +915,7 @@ func _serres(lies: Dictionary, delta: float) -> Dictionary:
 		_serres_restes[id] = float(_serres_restes[id]) - delta
 		if _camera_cut or float(_serres_restes[id]) <= 0.0 or not _actors.has(id):
 			_serres_restes.erase(id)
-	if _formations != null and _formations.active() and str(_formations.formation.type) in ["melee", "sortie_melee"]:
+	if _en_melee():
 		for id: String in _formations.formation.places:
 			_serres_restes[id] = SERRES_APRES
 	if str(mise_en_scene().phase) in ["maul", "essai_maul"]:
@@ -937,7 +942,7 @@ func _serres(lies: Dictionary, delta: float) -> Dictionary:
 ## et leur tête de ceux des avants liés, sans bouger les paquets (match_plancher.gd, `separer`).
 func _demis_lies(lies: Dictionary) -> Dictionary:
 	var demis := {}
-	if _formations == null or not _formations.active() or str(_formations.formation.type) not in ["melee", "sortie_melee"]:
+	if not _en_melee():
 		return demis
 	for id: String in lies:
 		if (_formations.formation.places as Dictionary).has(id) and str(_formations.formation.roles.get(id, "")) != "pack":

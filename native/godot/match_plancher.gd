@@ -129,7 +129,7 @@ const LIES_SERRES := 0.055
 const LIES_PORTEE := 1.25
 ## Épaules de deux joueurs serrés (28/12/2026, banc des contacts : 9 bras croisés sur 10 au ballon porté étaient deux
 ## épaules l'une dans l'autre) : aucune pose du bras ne les sépare, ce sont les modèles qui s'écartent de quelques cm.
-## Écart au plus (m) d'un joueur lié (mêlée, ballon porté) à sa place : poussé plus loin par la cohue de l'arrivée, il se
+## Écart au plus (m) d'un avant lié en mêlée à sa place : poussé plus loin par la cohue de l'arrivée, il se
 ## liait du mauvais côté de son voisin et devait le retraverser. Ramené à SERRAGE (m/s), jamais d'un coup ; un joueur qui
 ## arrive, passe ou se replie n'est pas borné (28/12/2026 : il ne pouvait plus contourner, bustes mêlés de 15 cm).
 const ECART_SERRES := 0.5
@@ -299,7 +299,8 @@ func degager(actors: Dictionary, delta: float, porteur: String = "", ballon: Nod
 ## demi qui introduit dans le buste de son pilier, jusqu'à 23 cm, pendant qu'il s'accroupit) : leur buste et
 ## leur tête sortent de ceux des avants liés, et c'est le demi seul qui s'écarte (les paquets ne bougent pas).
 ## `serres` : joueurs d'une même mêlée ou d'un même ballon porté, liés ou non, dont les épaules ne se mêlent pas (EPAULES).
-func separer(actors: Dictionary, delta: float, exclus: Dictionary = {}, porteur: String = "", ballon: Node3D = null, entiers: Dictionary = {}, demis: Dictionary = {}, serres: Dictionary = {}) -> void:
+## `melee` : paquets formés sur des places fixes ; un avant arrivé du mauvais côté de son voisin revient vers la sienne.
+func separer(actors: Dictionary, delta: float, exclus: Dictionary = {}, porteur: String = "", ballon: Node3D = null, entiers: Dictionary = {}, demis: Dictionary = {}, serres: Dictionary = {}, melee: bool = false) -> void:
 	var ids: Array = []
 	var epaules: Dictionary = {}
 	var volumes: Dictionary = {}
@@ -409,7 +410,7 @@ func separer(actors: Dictionary, delta: float, exclus: Dictionary = {}, porteur:
 				# au lieu de se bloquer (28/12/2026, banc à 60 images par seconde : un avant 27 cm dans un autre toute la mêlée).
 				var places: Vector3 = racines[a] - racines[b]
 				places.y = 0.0
-				if places.length() > 0.2 and p.dot(places) < 0.0:
+				if melee and places.length() > 0.2 and p.dot(places) < 0.0:
 					p = places.normalized() * exces
 			elif epaules.has(a) and epaules.has(b):
 				p = _poussee_mutuelle(epaules[a], poussees[a], epaules[b], poussees[b], racines[a] - racines[b])
@@ -430,7 +431,7 @@ func separer(actors: Dictionary, delta: float, exclus: Dictionary = {}, porteur:
 				poussees[b] += dehors.normalized() * p
 				bouge = true
 		for id: String in epaules:
-			if exclus.has(id) and not demis.has(id):
+			if melee and exclus.has(id) and not demis.has(id):
 				poussees[id] = (poussees[id] as Vector3).limit_length(maxf(ECART_SERRES, (_separations.get(id, Vector3.ZERO) as Vector3).length() - SERRAGE * delta))
 		if not bouge:
 			break
