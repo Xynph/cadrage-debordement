@@ -530,6 +530,28 @@ static func _cellule_ajoutee(app: Control, contenu: Control, cle: String, place:
 	D.text(contenu, place[0], base, texte, taille - 1, Charte.IVOIRE_2, 600, place[1], HORIZONTAL_ALIGNMENT_LEFT, true).name = "TacticsRow_" + cle
 
 ## Lettre d'une ligne : au poste de la place pour le XV (la même que sur le maillot), au poste principal sinon.
+## Choix surprenant du staff : le titulaire de la place porte une lettre moins bonne qu'un joueur disponible à ce
+## poste. Le moteur dit ce qui a fait pencher le staff face à lui (selection.slots[].raisons) ; "" sinon.
+static func raison_staff(app: Control, person: Dictionary, slot: int) -> String:
+	if slot < 0 or person.is_empty() or Selection.nation(app): return ""
+	var place := Selection.slot(app.model, slot)
+	var raisons: Dictionary = place.get("raisons", {})
+	if raisons.is_empty(): return ""
+	var meilleur := Notation.rang_lettre(_lettre(app, person, slot))
+	if meilleur < 0.0: return ""
+	var mot := ""
+	var ids: Array = place.get("eligibleIds", [])
+	for id: String in raisons:
+		if not id in ids: continue
+		var autre := Selection.player(app.model, id)
+		# Un rival que le manager voit comme tel : au poste (naturel ou secondaire), avec une meilleure lettre.
+		if autre.is_empty() or (slot < 15 and Selection.familiarite(app.model, autre, slot) < 2): continue
+		var rang := Notation.rang_lettre(Selection.lettre_principale(app.model, autre))
+		if rang > meilleur:
+			meilleur = rang
+			mot = str(raisons[id])
+	return mot
+
 static func _lettre(app: Control, person: Dictionary, slot: int) -> Dictionary:
 	return Selection.lettre(app.model, person, slot) if slot >= 0 and slot < 15 else Selection.lettre_principale(app.model, person)
 
@@ -943,6 +965,10 @@ static func _etats(app: Control, bouton: Button, contenu: Control, zone: Rect2, 
 	if slot >= 0 and avis.has(slot):
 		tags.append(["! Avis staff", Charte.INTENSIF, "TacticsStaffAdviceMark%02d" % (slot + 1) if slot >= 15 else "TacticsRowAdvice%02d" % (slot + 1)])
 		lu += " · " + str(avis[slot])
+	var raison := raison_staff(app, person, slot)
+	if not raison.is_empty():
+		tags.append([raison, Charte.IVOIRE, "TacticsStaffReason%02d" % (slot + 1)])
+		lu += " · " + raison
 	if slot >= 0 and slot < 15 and not person.is_empty():
 		var familiarite := Selection.familiarite(app.model, person, slot)
 		if familiarite in [1, 2]:

@@ -226,6 +226,7 @@
     "tests/godot-atomic-file.cjs": 2,
     "tests/godot-avant-match-bilan.cjs": 2,
     "tests/godot-avis-staff.cjs": 2,
+    "tests/raisons-staff.cjs": 6,
     "tests/godot-ballon-texture.cjs": 2,
     "tests/godot-banc-2d.cjs": 2,
     "tests/godot-banc-lisible.cjs": 2,
