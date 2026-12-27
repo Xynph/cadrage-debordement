@@ -68,7 +68,7 @@ static func build(app: Control, page: Control, kind: String) -> void:
 			fermer(app))
 		return
 	# Les pages courtes (espoir, renforts) n'ont pas à dérouler un grand panneau vide : hauteur au contenu.
-	var bloc := D.rect(page, Rect2(0, 146, 1500, 760 if kind == "roles" else HAUTEUR_COURTE), Charte.PANNEAU, Charte.RAYON_PANNEAU)
+	var bloc := D.rect(page, Rect2(0, 146, 1500, 640 if kind == "roles" else HAUTEUR_COURTE), Charte.PANNEAU, Charte.RAYON_PANNEAU)
 	bloc.name = "CompositionSubpage_" + kind
 	bloc.mouse_filter = Control.MOUSE_FILTER_PASS
 	match kind:
@@ -95,7 +95,6 @@ static func _roles(app: Control, bloc: Control) -> void:
 	var contenu := Roles.body(app.model, func(data: Dictionary): app._command("set_tactics", data))
 	contenu.name = "TacticsRoles"
 	corps.add_child(contenu)
-	_charte(contenu)
 
 ## Appel d'un espoir du centre (feuille incomplète) : choix du jeune, puis la commande espoir_appeler.
 static func _espoir(app: Control, bloc: Control) -> void:

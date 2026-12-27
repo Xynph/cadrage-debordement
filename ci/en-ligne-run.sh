@@ -181,9 +181,6 @@ if [[ "${CD_EL_CAPTURES:-false}" == "true" ]]; then
       phase "captures écrans oubliés ($p)" "captures-oublies-${p%%,*}.log" \
         env CD_OUBLIES_PARTIES="$p" CD_OUBLIES_OUTPUT="$cap/oublies" node scripts/captures-ecrans-oublies.cjs
     done
-    mkdir -p "$cap/audit"
-    phase "TEMPORAIRE : audit des écrans jamais revus (1080)" captures-audit.log \
-      env CD_ECRANS_TAILLE=1080 CD_ECRANS_OUTPUT="$cap/audit" CD_ECRANS_VUES=preparation-dossier,preparation-consignes,preparation-entrainement,plan-de-jeu-0,plan-de-jeu-1,plan-de-jeu-2,suivi,club-jeu,club-direction,club-infrastructure,club-history,travail-du-club,strategie-0,strategie-1,strategie-2,rivalites-0,rivalites-1,rivalites-2,rivalites-3,formation-onglet-1,formation-onglet-2,formation-onglet-3,suivi-des-jeunes,carriere-summary,carriere-plan,carriere-details,vestiaire-history,effectif-developpement,competitions-openarchives,competitions-competitionstats,plus-carnet,plus-copies,plus-carrieres,plus-discussion-joueur,plus-prepa-planning,plus-prepa-reprise,plus-prepa-reperes,plus-prepa-conseils,plus-prepa-xv,plus-compo-roles,plus-compo-rotation,plus-dernier-jour,plus-staff-mentorat,plus-staff-engagements,plus-formation-suivi,plus-formation-revue,plus-entrainement-groupes,plus-entrainement-mois,plus-marche-entre-clubs,plus-affaires-en-cours node scripts/captures-ecrans.cjs
   fi
   if veut coque; then
     mkdir -p "$cap/coque"

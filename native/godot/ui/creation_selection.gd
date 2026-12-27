@@ -112,7 +112,6 @@ static func _liste(app: Control, rang: Control, ctx: Dictionary, ecran: Vector2i
 		(pieces[0] as Button).get_node("SurvolLigne").rang_fixe = int(i / float(colonnes))
 		(pieces[0] as Button).size_flags_vertical = Control.SIZE_EXPAND_FILL
 		(pieces[0] as Button).accessibility_name = str(equipe.name)
-		(pieces[0] as Button).disabled = app.waiting and app.last_command == "new_career"
 		var rangee: HBoxContainer = pieces[1]
 		rangee.add_theme_constant_override("separation", C.px(16))
 		rangee.add_child(_badge(equipe, 56))

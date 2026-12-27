@@ -66,9 +66,6 @@ static func habiller(parts: Dictionary, page: Control) -> void:
 		# Anciens titres de rubrique : leurs noms restent lus par les autres écrans, la carte les remplace ici.
 		for reste: Control in colonne.get_children():
 			reste.hide()
-		var bulle := colonne.find_child("PreferencesSoundInfo", true, false) as Control
-		if bulle != null and cotes[0].get_child_count() > 0:
-			bulle.reparent(cotes[0].get_child(0).find_child("Entete", true, false), false)
 		colonne.add_child(cartes)
 		Visuel.marquer(cartes)
 	var jauge: Callable = parts.get("jauge", Callable())
@@ -99,7 +96,6 @@ static func _carte(parent: Control, titre: String, couleur: Color, svg: String) 
 	var pile := C.v(12)
 	carte.add_child(pile)
 	var entete := C.h(16)
-	entete.name = "Entete"
 	pile.add_child(entete)
 	var picto := Rg._image(svg, couleur, 38)
 	picto.size_flags_vertical = Control.SIZE_SHRINK_CENTER

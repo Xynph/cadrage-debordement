@@ -147,8 +147,7 @@ static func _ligne(app: Control, row: Dictionary, noms: Dictionary, nation: Stri
 		if str(col[1]) == "pointDifference" and connu:
 			if float(valeur) > 0.0: texte = "+" + texte
 			teinte = Charte.GAIN if float(valeur) > 0.0 else Charte.PERTE if float(valeur) < 0.0 else Charte.IVOIRE_2
-		var chiffre := Rencontres._t(texte, 25, teinte, 700)
-		if str(col[1]) == "points": chiffre = Rencontres._t(texte, 30, Charte.IVOIRE, 800, Charte.TITRE_EXTRA)
+		var chiffre: Label = Rencontres._t(texte, 30, Charte.IVOIRE, 800, Charte.TITRE_EXTRA) if str(col[1]) == "points" else Rencontres._t(texte, 25, teinte, 700)
 		chiffre.name = "Valeur_" + str(col[1])
 		c.add_child(chiffre)
 	return cadre

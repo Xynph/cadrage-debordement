@@ -359,6 +359,23 @@ func echap_selection_seule() -> void:
 	await settle()
 	await wait_engine()
 	check(node("CreationBackToClubs") == null, "Sélection seule : écran unique")
+	# Page à la charte (27/12/2026) : une ligne par sélection, un clic la choisit, le bouton du dossier la nomme.
+	var equipes: Array = app.model.get("international", {}).get("teams", [])
+	var grille := node("CreationNationGrid")
+	check(grille != null and grille.get_child_count() == equipes.size() and not equipes.is_empty(), "Sélection seule : une ligne par sélection (%d)" % equipes.size())
+	var ecran := Rect2(Vector2.ZERO, Vector2(root.size)).grow(1.0)
+	for nation: String in ["FRA", "JPN"]:
+		var ligne := node("CreationNation_" + nation) as Button
+		check(ligne != null and not ligne.disabled, "Sélection seule : ligne " + nation)
+		if ligne == null: continue
+		ligne.pressed.emit()
+		await settle()
+		await wait_engine()
+		var equipe: Dictionary = equipes.filter(func(t: Dictionary) -> bool: return t.id == nation).front()
+		var lancer := node("CreationStart") as Button
+		check(str(app.management_ui.get("creation_nation", "")) == nation and lancer != null and not lancer.disabled and lancer.text.contains(str(equipe.name)), "Sélection seule : %s choisie d'un clic" % equipe.name)
+		check(lancer != null and ecran.encloses(lancer.get_global_rect()), "Sélection seule : bouton de départ entier à l'écran")
+	check(node("CreationVaryCurrent") is CheckBox and node("CreationStepCareer") == null, "Sélection seule : niveau de départ réglable, dernière étape du fil")
 	await echap()
 	check(app.route == "Accueil", "Sélection seule : Échap mène à l'Accueil (" + app.route + ")")
 
