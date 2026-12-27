@@ -74,6 +74,19 @@ static func bras_dans(va: Array, vb: Array) -> float:
 			pire = maxf(pire, float(va[x][2]) + float(s2[2]) - (r[0] as Vector3).distance_to(r[1]))
 	return pire
 
+## Pire contact par couple : [pénétration (m), instant après le contact (s), images au-delà de 3 cm].
+var couples_pires := {}
+func noter(view, genre: String, a: String, b: String, p: float) -> void:
+	if p <= BRAS_TOLERE:
+		return
+	var cle := "%s %s%s>%s%s" % [genre, a, "*" if a == view._impacts.plaqueur else "", b, "*" if b == view._impacts.plaqueur else ""]
+	var avant: Array = couples_pires.get(cle, [0.0, 0.0, 0])
+	avant[2] = int(avant[2]) + 1
+	if p > float(avant[0]):
+		avant[0] = snappedf(p, 0.001)
+		avant[1] = snappedf(view._impacts.depuis, 0.01)
+	couples_pires[cle] = avant
+
 ## Plus fortes pénétrations de l'image : buste ou tête dans un buste ou une tête (tous couples), et jambe d'un
 ## joueur debout dans le corps d'un joueur couché (buste à moins de 0,45 m).
 func contacts(view) -> Dictionary:
@@ -91,13 +104,17 @@ func contacts(view) -> Dictionary:
 			if ra.global_position.distance_to(rb.global_position) > 2.6:
 				continue
 			if i < j:
-				sortie.tronc_tete = maxf(sortie.tronc_tete, penetration(volumes(ra, TRONC_TETE), volumes(rb, TRONC_TETE)))
+				var tt := penetration(volumes(ra, TRONC_TETE), volumes(rb, TRONC_TETE))
+				sortie.tronc_tete = maxf(sortie.tronc_tete, tt)
+				noter(view, "buste", ids[i], ids[j], tt)
 			var torse_a := (ra.global_transform * ra.get_bone_global_pose(ra.find_bone("Torso"))).origin.y
 			var torse_b := (rb.global_transform * rb.get_bone_global_pose(rb.find_bone("Torso"))).origin.y
 			if torse_a >= 0.45 and torse_b < 0.45:
 				sortie.jambe_couche = maxf(sortie.jambe_couche, penetration(volumes(ra, JAMBES), volumes(rb, CORPS)))
 			# Bras dans le corps d'un autre (26/11/2026), porteur du ballon compris.
-			sortie.bras_corps = maxf(sortie.bras_corps, bras_dans(volumes(ra, BRAS), volumes(rb, SANS_BRAS)))
+			var bras := bras_dans(volumes(ra, BRAS), volumes(rb, SANS_BRAS))
+			sortie.bras_corps = maxf(sortie.bras_corps, bras)
+			noter(view, "bras", ids[i], ids[j], bras)
 	return sortie
 
 ## Ruck (26/11/2026, sonde du ruck : tibia d'un joueur debout planté dans la cuisse d'un couché, jusqu'à 14-18 cm,
@@ -203,6 +220,7 @@ func run() -> void:
 	var taille: float = (view._ball.get_node("BallBody") as Node3D).scale.x
 	check(absf(taille - 0.8) < 0.01, "The ball in hand has its true size (%.2f)" % taille)
 	check(peak <= Motion.ALLURE_MAX + ALLURE_TOLERANCE, "Tackler and ruck support never exceed sprint pace (peak %.1f m/s)" % peak)
+	metrics.pires = couples_pires.duplicate()
 	metrics.contact_s = snappedf(contact_at, 0.01)
 	metrics.support_peak_mps = snappedf(peak, 0.01)
 	# Ruck : 2 à 4 joueurs de chaque camp penchés autour du ballon au sol.

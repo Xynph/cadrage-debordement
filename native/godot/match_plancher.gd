@@ -382,8 +382,9 @@ func separer(actors: Dictionary, delta: float, exclus: Dictionary = {}, porteur:
 ## porté, bras du plaqueur et des joueurs du ruck posés sur le corps, pas dedans. Ni racine ni modèle ne
 ## bougent (aucun joueur écarté), têtes et bustes inchangés. `garder` : joueurs dont les bras restent tels
 ## quels (porteur qui tient le ballon). `lies` : joueurs liés (mêlée, ballon porté), dont les bras ne se traversent
-## pas non plus entre eux. Retiré au début de l'image suivante (`restaurer`).
-func rentrer_bras(actors: Dictionary, garder: Dictionary = {}, lies: Dictionary = {}) -> void:
+## pas non plus entre eux ; `tiennent` : liés qui ont le ballon en main, leurs bras restent dessus et ce sont ceux des
+## autres qui s'écartent. Retiré au début de l'image suivante (`restaurer`).
+func rentrer_bras(actors: Dictionary, garder: Dictionary = {}, lies: Dictionary = {}, tiennent: Dictionary = {}) -> void:
 	var ids: Array = []
 	var corps: Dictionary = {}
 	var racines: Dictionary = {}
@@ -414,7 +415,7 @@ func rentrer_bras(actors: Dictionary, garder: Dictionary = {}, lies: Dictionary 
 	for balayage in BALAYAGES:
 		var bouge := false
 		for a: String in liaisons:
-			if garder.has(a):
+			if garder.has(a) or tiennent.has(a):
 				continue
 			var autres: Array = (voisins[a] as Array).duplicate()
 			for b: String in liaisons:

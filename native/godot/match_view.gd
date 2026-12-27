@@ -830,8 +830,9 @@ func _process(delta: float) -> void:
 	_plancher.degager(_actors, delta, _carrier_id, _ball if _ball_attached and _ball.visible else null)
 	# Et les joueurs debout ne se traversent plus entre eux (sauf mêlée et ballon porté, liés exprès).
 	var lies := _lies()
+	var demis := _demis_lies(lies)
 	_plancher.separer(_actors, delta, lies, _carrier_id, _ball if _ball_attached and _ball.visible else null,
-		_formations.entiers() if _formations != null else {}, _demis_lies(lies))
+		_formations.entiers() if _formations != null else {}, demis)
 	# Enfin, les bras qui entrent dans le corps d'un autre sont tournés au coude ou à l'épaule ; aucun joueur
 	# n'est déplacé. Le ballon tenu suit les mains de son porteur.
 	var tenu: bool = _ball_attached and _ball.visible and _actors.has(_carrier_id) and _actors[_carrier_id].rig != null
@@ -842,7 +843,11 @@ func _process(delta: float) -> void:
 		for id: String in [str(_choregraphie.porteur()), _carrier_id]:
 			if not id.is_empty():
 				garder[id] = true
-	_plancher.rentrer_bras(_actors, garder, lies)
+	if lies.has(_carrier_id):
+		demis[_carrier_id] = true
+	if mise_en_scene().owns_ball():
+		demis[mise_en_scene().carrier] = true
+	_plancher.rentrer_bras(_actors, garder, lies, demis)
 	if tenu:
 		_ball.global_position += Plancher.mains(_actors[_carrier_id].rig) - mains
 	# Porteur plaqué au sol : le ballon est posé à côté de lui, une main dessus (dernière place du ballon de l'image).
