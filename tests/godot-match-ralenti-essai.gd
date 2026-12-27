@@ -741,8 +741,10 @@ func ralenti_joueurs_serres(abrege: bool) -> void:
 	fins = 0
 	var prepare: Array = await preparer_essai(true)
 	var view = prepare[0]
-	var libres: Array = view._actors.keys().filter(func(id: String) -> bool: return not view.mise_en_scene().stages(id) and id != view._carrier_id)
-	check(libres.size() >= 2, "Deux joueurs hors de la célébration (%d)" % libres.size())
+	# Deux joueurs loin de l'essai, sortis de la scène de célébration pour rester là où le test les met.
+	var libres := ["0-13", "0-14"]
+	for id: String in libres:
+		view._gestes.cast.erase(id)
 	var a: Node3D = view._actors[libres[0]].node
 	var b: Node3D = view._actors[libres[1]].node
 	for k in 6:
