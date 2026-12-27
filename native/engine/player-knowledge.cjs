@@ -228,9 +228,10 @@ function factory(){
  // Convoqués du rassemblement en cours de SA sélection : le sélectionneur les connaît, ils ne sont jamais « jamais observés »
  // (une seule note, sur sa feuille comme sur la fiche de leur club).
  function convoquesSelection(s){
-  const nat=s?.national,nation=nat?.role?.nation,date=nat?.career?.date,today=s?.preseason?.today;
+  const nat=s?.national,nation=nat?.role?.nation;if(!nation)return new Set(); // sans sélection : la date du jour n'est pas lue
+  const date=nat?.career?.date,today=s?.preseason?.today;
   const vu=today&&today<date?today:date;
-  return new Set(nation?(nat.career?.callups||[]).filter(c=>c.nation===nation&&c.from<=vu&&vu<=c.through).flatMap(c=>c.playerIds||[]):[]);
+  return new Set((nat.career?.callups||[]).filter(c=>c.nation===nation&&c.from<=vu&&vu<=c.through).flatMap(c=>c.playerIds||[]));
  }
  // Fourchette de potentiel d'un joueur du club, telle que l'écran la montre (lue aussi par le prix de fidélisation, academy.cjs).
  const fourchetteClub=(s,pid,plafond)=>interval(plafond,5,salt(s)+':'+pid+':club:potential:'+plafond);

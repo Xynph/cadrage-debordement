@@ -504,6 +504,8 @@ function createBridge(options={}){
     const career=S?.national?.career;
     // Avant-saison : « En sélection » suit le jour du jeu, pas la date (ouverture) de la carrière internationale.
     const today=career&&S?.preseason!==undefined&&typeof CDPreseason!=='undefined'&&CDPreseason.pending(S)&&CDPreseason.opening(S)===career.date?CDPreseason.pending(S).today:undefined;
+    // État gardé d'un joueur à l'autre : ses entrées sont relues à chaque fois, pour le relevé des lectures (state-versions.cjs).
+    if(career){void career.date;void career.callups;void career.appearances;void career.archivedCaps;}
     let status=career&&nativeInternationalStatus.get(career);
     if(career&&(!status||status.today!==today)){status={...nativeCallups.internationalStatus(career,CDWorldCareer.active(S)?camp=>CDWorldCareer.clubReleaseFrom(S,camp):undefined,today),today};nativeInternationalStatus.set(career,status);}
     return {...nativeAttributeStore.project(p),...nativePositionAptitudes.project(p),playerFacts:{...nativeFacts.project(p.id,status?.caps.get(p.id),p),onInternationalDuty:(status?.released.has(p.id)??false)||nativeEnTournee(p.id),listeElite:nativeSystems.domain('doublons').isListed(S,p.id)}};
