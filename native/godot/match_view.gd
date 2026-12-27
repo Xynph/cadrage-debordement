@@ -857,11 +857,11 @@ func _process(delta: float) -> void:
 		for id: String in _formations.formation.places:
 			serres[id] = true
 	if str(mise_en_scene().phase) in ["maul", "essai_maul"]:
+		# 28/12/2026 : tous ceux de la scène, joie et replis d'après l'essai compris (ils se quittent serrés).
 		for id: String in mise_en_scene().cast:
-			if str(mise_en_scene().cast[id].get("role", "")) in ["pack", "opp_pack", "tail"]:
-				serres[id] = true
+			serres[id] = true
 	serres.merge(_impacts.au_contact())
-	_plancher.rentrer_bras(_actors, garder, serres, demis, delta)
+	_plancher.rentrer_bras(_actors, garder, serres, demis, delta, _camera_cut)
 	if tenu:
 		_ball.global_position += Plancher.mains(_actors[_carrier_id].rig) - mains
 	# Porteur plaqué au sol : le ballon est posé à côté de lui, une main dessus (dernière place du ballon de l'image).

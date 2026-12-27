@@ -417,7 +417,11 @@ func separer(actors: Dictionary, delta: float, exclus: Dictionary = {}, porteur:
 ## quels (porteur qui tient le ballon). `lies` : joueurs serrés (vrai : mêlée ou ballon porté, faux : plaquage ou
 ## ruck), dont les bras ne se traversent pas non plus entre eux ; `tiennent` : liés qui ont le ballon en main, leurs
 ## bras restent dessus et ce sont ceux des autres qui s'écartent. Retiré au début de l'image suivante (`restaurer`).
-func rentrer_bras(actors: Dictionary, garder: Dictionary = {}, lies: Dictionary = {}, tiennent: Dictionary = {}, delta: float = 0.0) -> void:
+## `coupe` : la caméra vient de couper, rien à raccorder à l'image précédente.
+func rentrer_bras(actors: Dictionary, garder: Dictionary = {}, lies: Dictionary = {}, tiennent: Dictionary = {}, delta: float = 0.0, coupe: bool = false) -> void:
+	if coupe:
+		_bras_corriges.clear()
+		delta = 0.0
 	var ids: Array = []
 	var corps: Dictionary = {}
 	var racines: Dictionary = {}
@@ -437,8 +441,16 @@ func rentrer_bras(actors: Dictionary, garder: Dictionary = {}, lies: Dictionary 
 	for a: String in _bras_corriges.keys():
 		if not bases.has(a):
 			_bras_corriges.erase(a)
+	var retenus := false
 	for a: String in bases:
-		_retenir_bras(a, actors[a].rig, bases[a], delta)
+		retenus = _retenir_bras(a, actors[a].rig, bases[a], delta) or retenus
+	if not retenus:
+		return
+	# Bras freiné en chemin (28/12/2026 : deux liés qui arrivent au contact, bras croisés jusqu'à 12 cm quelques
+	# images) : de là où il est, il sort encore de ce qu'il touche, au plus court.
+	_sortir_les_bras(actors, ids, corps, racines, voisins, garder, lies, tiennent)
+	for a: String in bases:
+		_retenir_bras(a, actors[a].rig, bases[a], 0.0)
 
 
 ## Bras remis à la correction de l'image précédente (en partie effacée) ; rend leurs rotations d'avant.
@@ -457,8 +469,10 @@ func _reprendre_bras(a: String, rig: Skeleton3D, delta: float) -> Dictionary:
 	return base
 
 
-## Correction de cette image, bornée en vitesse par rapport à la précédente (delta nul : sans borne), gardée pour la suivante.
-func _retenir_bras(a: String, rig: Skeleton3D, base: Dictionary, delta: float) -> void:
+## Correction de cette image, bornée en vitesse par rapport à la précédente (delta nul : sans borne), gardée pour la suivante ;
+## rend vrai si elle a été freinée.
+func _retenir_bras(a: String, rig: Skeleton3D, base: Dictionary, delta: float) -> bool:
+	var freine := false
 	var avant: Dictionary = _bras_corriges.get(a, {})
 	var garde := {}
 	for i: int in base:
@@ -466,6 +480,7 @@ func _retenir_bras(a: String, rig: Skeleton3D, base: Dictionary, delta: float) -
 		var de: Quaternion = avant.get(i, Quaternion.IDENTITY)
 		var angle := de.angle_to(voulue)
 		if delta > 0.0 and angle > TOUR_BRAS * delta:
+			freine = true
 			voulue = de.slerp(voulue, TOUR_BRAS * delta / angle).normalized()
 			_tourner(a, rig, i, (voulue * (base[i] as Quaternion)).normalized())
 		if voulue.angle_to(Quaternion.IDENTITY) > 0.002:
@@ -474,6 +489,7 @@ func _retenir_bras(a: String, rig: Skeleton3D, base: Dictionary, delta: float) -
 		_bras_corriges.erase(a)
 	else:
 		_bras_corriges[a] = garde
+	return freine
 
 
 func _tourner(a: String, rig: Skeleton3D, i: int, rotation_: Quaternion) -> void:
