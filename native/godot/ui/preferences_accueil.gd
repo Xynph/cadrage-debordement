@@ -115,6 +115,7 @@ static func _habiller_ligne(ligne: Control) -> void:
 	for n: Node in [ligne] + ligne.find_children("*", "Control", true, false):
 		if n is OptionButton:
 			Rg.habiller_liste(n, 0)
+			for etat: String in ["normal", "hover", "pressed", "disabled"]: n.add_theme_stylebox_override(etat, Rg._pastille(Charte.PANNEAU_3, 18))
 			n.fit_to_longest_item = true
 			n.clip_text = false
 			n.size_flags_horizontal = Control.SIZE_SHRINK_END

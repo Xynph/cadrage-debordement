@@ -220,7 +220,7 @@ static func _fill(app: Control, profile: RefCounted, content: VBoxContainer, qui
 	var interface_volume := _volume(sound,"Sons d’interface","PreferencesInterfaceVolume")
 	var stadium_volume := _volume(sound,"Ambiance du stade","PreferencesStadiumVolume")
 	var match_sounds := _flag(sound,"Sons de match (public, sifflets, ambiance du stade)","PreferencesMatchSounds")
-	var music_volume := _volume(sound,"Musique","PreferencesMusicVolume")
+	var music_volume := _volume(sound,"Volume de la musique","PreferencesMusicVolume")
 	var music_on := _flag(sound,"Musique","PreferencesMusicOn")
 	if SonPrefs.coupe():
 		titre_son.visible = false

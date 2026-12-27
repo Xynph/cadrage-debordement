@@ -252,3 +252,14 @@ func presse() -> void:
 	for t: Vector2i in TAILLES:
 		await tailler(t)
 		await prendre("presse-compte-rendu")
+	# Propositions du compte rendu (rien d'intégré) : montées par-dessus la même conférence, puis la page du jeu revient.
+	var salle: Control = root.find_child("PressFmPage", true, false)
+	while salle != null and not salle.has_method("_current_outcome"): salle = salle.get_parent() as Control
+	if salle == null: return
+	for lettre: String in ["a", "b"]:
+		for t: Vector2i in TAILLES:
+			await tailler(t)
+			salle._render_ui()
+			await settle(4)
+			load(get_script().resource_path.get_base_dir().path_join("propositions_presse.gd")).call(lettre, salle, salle._current_outcome())
+			await prendre("presse-proposition-" + lettre)

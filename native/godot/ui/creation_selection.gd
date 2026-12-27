@@ -87,30 +87,30 @@ static func _dossier(app: Control, rang: Control, ctx: Dictionary, ecran: Vector
 	var bascule := Lignes._bascule("Varie ±3", "Tel quel", varie, Charte.MORAL, "CreationVaryCurrent", func(v: bool) -> void: app.management_ui.creation_vary_current = v)
 	bascule.tooltip_text = "±3 · potentiel ±5"
 	niveau.add_child(Lignes._centrer(bascule))
-	var ressort := Control.new()
-	ressort.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	contenu.add_child(C.fill(ressort, true))
 	var pret: bool = not app.waiting and not nation.is_empty()
 	contenu.add_child(Lignes._bouton_or("Diriger %s  →" % str(nation.get("name", "ta sélection")),
 		func() -> void: _entry()._create(app, {}, str(ctx.mode)), "CreationStart", pret, 30))
 
 static func _liste(app: Control, rang: Control, ctx: Dictionary, ecran: Vector2i) -> void:
 	var equipes: Array = (ctx.teams as Array).duplicate()
-	equipes.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return str(a.name).naturalnocasecmp_to(str(b.name)) < 0)
+	equipes.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return _canvas().normaliser(str(a.name)) < _canvas().normaliser(str(b.name)))
 	var colonnes := 2 if ecran.x < 1600 else 3
 	var grille := GridContainer.new()
 	grille.name = "CreationNationGrid"
 	grille.columns = colonnes
 	grille.add_theme_constant_override("h_separation", C.px(16))
 	grille.add_theme_constant_override("v_separation", 0)
-	C.fill(grille)
+	C.fill(grille, true)
 	for i in equipes.size():
 		var equipe: Dictionary = equipes[i]
 		var choisie: bool = equipe.id == (ctx.nation as Dictionary).get("id")
-		var pieces: Array = Lignes._ligne_bouton(grille, "CreationNation_" + str(equipe.id).validate_node_name(), 92, int(i / float(colonnes)),
+		var pieces: Array = Lignes._ligne_bouton(grille, "CreationNation_" + str(equipe.id).validate_node_name(), 88, 1,
 			func() -> void:
 				app.management_ui.creation_nation = str(equipe.id)
 				app._render(false), choisie)
+		# Rayure par rangée de la grille ; les rangées se partagent la hauteur du panneau.
+		(pieces[0] as Button).get_node("SurvolLigne").rang_fixe = int(i / float(colonnes))
+		(pieces[0] as Button).size_flags_vertical = Control.SIZE_EXPAND_FILL
 		(pieces[0] as Button).accessibility_name = str(equipe.name)
 		(pieces[0] as Button).disabled = app.waiting and app.last_command == "new_career"
 		var rangee: HBoxContainer = pieces[1]

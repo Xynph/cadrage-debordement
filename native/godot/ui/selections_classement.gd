@@ -8,7 +8,7 @@ const C = preload("res://ui/immersive08/components.gd")
 const G = preload("res://ui/game_skin.gd")
 const Visuel = preload("res://ui/selections_visuel.gd")
 const Rencontres = preload("res://ui/selections_rencontres.gd")
-const Projection = preload("res://ui/immersive08/projection.gd")
+const Affichage = preload("res://ui/immersive08/projection.gd")
 const SurvolLigne = preload("res://ui/survol_ligne.gd")
 
 ## Poules nommées par le moteur en anglais ; les autres gardent leur lettre.
@@ -200,7 +200,7 @@ static func accueil(app: Control, parent: Control, hote: Dictionary, titre: Stri
 	dates.add_theme_constant_override("v_separation", C.px(8))
 	page.add_child(dates)
 	for champ: Array in [["opens", "Ouverture", Charte.GAIN], ["ends", "Clôture", Charte.CONFIANCE], ["announcementDate", "Annonce", Charte.IVOIRE_2]]:
-		var date: String = Projection.fixture_date({"date": iv._host_text(hote, champ[0])})
+		var date: String = Affichage.fixture_date({"date": iv._host_text(hote, champ[0])})
 		if not date.is_empty(): dates.add_child(Visuel._puce(str(champ[1]) + " · " + date, champ[2], "calendar", 23))
 	Visuel.marquer(page)
 
