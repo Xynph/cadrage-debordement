@@ -178,7 +178,7 @@ Contexte commun : mesures de `tools/match-filme/sonde_contacts.gd` (testée par 
 
 ### P3-3. Arrivées en course au ballon porté — traité le 27/12/2026
 - `match_gestes_essai.gd` : chacun prend la place la plus proche, contourne le paquet et ralentit jusqu'au contact.
-- 28/12/2026 : replis d'après l'essai et sortie de mêlée, bustes l'un dans l'autre de 8 à 10 cm : séparation en 12 passes au lieu de 4 (`PASSES_SEPARATION`).
+- 28/12/2026 : replis d'après l'essai et sortie de mêlée, bustes l'un dans l'autre de 8 à 10 cm : séparation en 12 passes au lieu de 4 (`PASSES_SEPARATION`). L'image où le ralenti de l'essai finit repose aussi ces écarts (`match_view.gd`, `_reposer_apres_rejeu`). En mêlée, un avant arrivé du mauvais côté de son voisin revient vers sa place (`ECART_SERRES`, `SERRAGE`).
 
 ### P3-4. Divers 3D — en partie traité le 27/12/2026
 - Fait (`match_impacts.gd`) : le plaqueur ceinture le porteur et tombe avec lui, pieds au sol, ballon posé à côté du buste, ballon tenu ramené à 36 × 22 cm.

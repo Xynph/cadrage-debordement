@@ -1307,7 +1307,7 @@
       "tests/godot-match-animations.cjs": 2,
       "tests/godot-match-annonces-synchro.cjs": 165,
       "tests/godot-match-apres-essai.cjs": 3,
-      "tests/godot-match-bras-lies.cjs": 45,
+      "tests/godot-match-bras-lies.cjs": 25,
       "tests/godot-match-cadrage-arret.cjs": 3,
       "tests/godot-match-camera-retouches.cjs": 22,
       "tests/godot-match-choregraphie-capture.cjs": 2,
