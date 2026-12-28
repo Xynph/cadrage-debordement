@@ -81,8 +81,7 @@ function proposer(catalogue, ancienneDouceur = false) {
     douceur: jouables.filter(c => { const i = info.get(c.id), o = objectifDu(c, i.n); return c.division !== 'nationale' && (c.cashMillions || 0) >= i.mediane && o && (ancienneDouceur || o.rang >= 6) && ecart(i.effectif - o.rang) <= 2; })
       .map(c => { const i = info.get(c.id), o = objectifDu(c, i.n);
         return club(c, ecart(i.effectif - o.rang), o.objectif, o.rang, `Effectif ${ordinal(i.effectif)} de sa division, trésorerie confortable.`); })
-      // Pro D2 d'abord à difficulté égale : les comptes hebdomadaires y sont bien moins tendus qu'en élite.
-      .sort((a, b) => a.difficulte - b.difficulte || (ancienneDouceur ? 1 : -1) * ((a.division === 'elite' ? -1 : 0) - (b.division === 'elite' ? -1 : 0)) || info.get(a.club).effectif - info.get(b.club).effectif),
+      .sort((a, b) => a.difficulte - b.difficulte || (a.division === 'elite' ? -1 : 0) - (b.division === 'elite' ? -1 : 0) || info.get(a.club).effectif - info.get(b.club).effectif),
     promu: jouables.filter(promu).map(c => { const i = info.get(c.id);
       return club(c, ecart(i.effectif - i.regle.sur) + (i.argent > i.n * 2 / 3 ? 1 : 0), 'Maintien', i.regle.sur, `Monté la saison passée, effectif ${ordinal(i.effectif)} sur ${i.n}.`); })
       .sort((a, b) => b.difficulte - a.difficulte),
