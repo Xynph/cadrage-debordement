@@ -25,6 +25,19 @@
         "nombre": 2
       }
     },
+    "credible": {
+      "_doc": "Libres crédibles (audit du 28/12/2026) : un joueur sans club demande au plus le salaire des joueurs sous contrat de son niveau (à ±ecartNote, élargi jusqu'à pairsMin joueurs ; « centile » des salaires), moins baisseParMois par mois sans club après moisSansBaisse (baisseMax au plus). À ageRetraite sans club, il raccroche ; au-delà de parClub libres par club, les divisions inférieures engagent les moins bons (les jeunes du centre dans leur première saison ne sont ni comptés ni concernés). Chaque poste garde au moins reservePoste fois le minimum de libres du marché. Le complément annuel en joueurs tirés des petits clubs ne joue que sous renfortParClub libres par club.",
+      "ecartNote": 2,
+      "pairsMin": 12,
+      "centile": 0.75,
+      "moisSansBaisse": 1,
+      "baisseParMois": 0.04,
+      "baisseMax": 0.35,
+      "parClub": 2,
+      "renfortParClub": 1,
+      "reservePoste": 3,
+      "ageRetraite": 36
+    },
     "deValeur": {
       "_doc": "Libres de valeur (choix de Léo du 28/12/2026) : pendant une fenêtre de recrutement, un club géré signe un libre noté « note » ou plus et au moins « ecart » points au-dessus de son titulaire au poste, même à 40 joueurs ou plus (jamais au-delà de sa capacité), dans sa trésorerie et sa limite de salaires (en libérant au besoin un ou deux remplaçants) ; « parClub » au plus par club et par fenêtre. La garde de clubsGeres reste.",
       "note": 75,

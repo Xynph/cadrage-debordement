@@ -28,6 +28,8 @@ test('Monde : le Bureau peut mandater au plafond et le libre conserve sa demande
     const libre = JSON.parse(run(`JSON.stringify((() => {
       const role = 'titulaire';
       S.startingSalaries.calage[budgetLigue(S.club)] = 10;
+      // Un libre ne demande pas plus que ses pairs (libresCredibles) : ils sont ici au maximum, sa demande le dépasse encore.
+      for (const c of S.clubs) if (c.id !== S.club) for (const p of c.players) p.salary = CONTRACT_MAX_WEEKLY_WAGE;
       for (const p of S.market) {
         const copie = { ...p, age: 32, rating: 99, dev: { ...p.dev, potential: 99, retireAge: 36 } };
         const seuil = roleContratAvec(copie,role,()=>reservationWage(copie,'recruit',3));
