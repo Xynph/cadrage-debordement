@@ -141,6 +141,7 @@
     "tests/defis-conseil-declencheurs.cjs": 154,
     "tests/defis-conseil-variete.cjs": 105,
     "tests/defis-conseil.cjs": 126,
+    "tests/depart-serein.cjs": 110,
     "tests/defis-depart.cjs": 31,
     "tests/delivery-readiness.cjs": 2,
     "tests/demarrage-rapide.cjs": 2,

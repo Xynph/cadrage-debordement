@@ -94,7 +94,7 @@ function managerMobilityOnSeasonStart(){
  const departed={clubId:oldId,season:S.season,ledger:JSON.parse(JSON.stringify(S.ledger)),boardHistory:JSON.parse(JSON.stringify(S.careerManagement.boardHistory)),academyInvestment:S.careerManagement.academyInvestment};
  m.archives=m.archives.filter(a=>a.clubId!==oldId);m.archives.push(departed);
  const oldAcademy=S.development.academy;S.development.academy=target.players;target.players=oldAcademy;target.clubId=oldId;target.intakeSeason=S.season;S.development.intakeSeason=S.season;
- S.clubs[oldId].morale=S.morale;S.club=p.toClub;S.morale=clamp(S.clubs[S.club].morale??75,0,100);S.trust=60;
+ S.clubs[oldId].morale=S.morale;S.club=p.toClub;S.morale=clamp(S.clubs[S.club].morale??75,0,100);S.trust=S.departSerein?nativeJaugeConseilReglages.depart.autre:60;
  S.ledger=archive?JSON.parse(JSON.stringify(archive.ledger)):[];
  S.careerManagement.boardHistory=archive?JSON.parse(JSON.stringify(archive.boardHistory)):[];
  S.careerManagement.academyInvestment=archive?.academyInvestment??0;
