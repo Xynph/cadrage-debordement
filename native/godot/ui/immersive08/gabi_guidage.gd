@@ -380,7 +380,9 @@ func fleche() -> PackedVector2Array:
 	var arrivee := Vector2(trou.get_center().x, trou.end.y)
 	var sens := Vector2.DOWN
 	if cible_rail:
-		arrivee = Vector2(trou.end.x, trou.get_center().y)
+		# Au menu, la flèche tient dans la ligne, à droite du mot : elle ne mord pas sur la page.
+		longueur = maxf(24.0, 40.0 * k)
+		arrivee = Vector2(cible.end.x - longueur - maxf(6.0, 8.0 * k), cible.get_center().y)
 		sens = Vector2.RIGHT
 	elif arrivee.y + longueur > size.y:
 		arrivee.y = trou.position.y

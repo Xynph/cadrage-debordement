@@ -166,6 +166,7 @@ func run() -> void:
 	# Flèche courte, collée à la cible : elle ne traverse plus l'écran (audit du 28/12).
 	var trace: PackedVector2Array = g.fleche()
 	check(trace[0].distance_to(trace[1]) <= 90.0 and trace[1].distance_to(g.cible.get_center()) <= g.cible.size.x / 2.0 + 30.0, "Flèche courte près de la cible")
+	check(g.cible.has_point(trace[0]) and g.cible.has_point(trace[1]), "Flèche du menu dans la ligne du menu")
 	# Pendant un entretien, le pas est suspendu : le menu n'y répond pas.
 	var entretien := Control.new()
 	entretien.name = "ConversationEchange"
