@@ -102,6 +102,7 @@ const MARQUES = Object.freeze([
   {ancien:"nativeAncienConqueteObtenue",marque:"conqueteObtenue",doc:"Avant conqueteObtenue : une mêlée ou une touche finie par une pénalité pour l'équipe qui introduit ou lance comptait comme perdue (dist/tactical-plans.js compterConqueteObtenue : pénalité et coup franc, 28/12/2026)."},
   {ancien:"nativeAncienBudgetSalaires",marque:"budgetSalaires",seulement:"new_career",doc:"Avant budgetSalaires : carrière créée sans budget des salaires du conseil (S.budgetSalaires absent ; budget-salaires.cjs, 28/12/2026)."},
   {ancien:"nativeAncienLibresCredibles",marque:"libresCredibles",doc:"Avant libresCredibles : un joueur sans club demandait le salaire juste sans borne ni baisse avec le temps, gardait en salaire celui de son ancien contrat, et le marché libre montait jusqu'à un millier de noms (club-budget.cjs, dist/ai-roster-cycle.js, affaires-transferts.json libre.credible, 28/12/2026)."},
+  {ancien:"nativeAncienPlafondMoral",marque:"plafondMoral",sauf:"set_tactics",doc:"Avant plafondMoral : un gain de moral comptait en entier jusqu'au maximum, et le moral pouvait rester à 100 (moral-vestiaire.cjs freiner, 28/12/2026)."},
 ].map(Object.freeze));
 
 // Au rejeu d'une ligne : pose chaque drapeau « ancien » selon les marques de la ligne.

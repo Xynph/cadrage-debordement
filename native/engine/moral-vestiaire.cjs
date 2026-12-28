@@ -56,6 +56,23 @@ function factory(){
   if(!actif())return null;
   const P=R().resultat;return dansBornes(avant+(d>0?P.victoire:d<0?P.defaite:P.nul));
  }
+ // Montée freinée près de 100 (Léo, 28/12/2026 ; marque `plafondMoral`) : au-delà du seuil, chaque point reçu compte d'autant
+ // moins que le moral est haut (ce qui sépare de 100 fond de 1/e tous les `100-seuil` points reçus). Les baisses restent entières.
+ function freine(avant,apres){
+  if(!(apres>avant))return apres;
+  const seuil=R().frein.seuil,pas=100-seuil,sous=Math.max(0,Math.min(apres,seuil)-avant),depart=Math.max(avant,seuil),reste=apres-avant-sous;
+  if(reste<=0)return apres;
+  return Math.max(avant,Math.round(100-(100-depart)*Math.exp(-reste/pas)));
+ }
+ // Fin d'une commande : `club`, `saison`, `avant` = le moral d'avant elle. Changement de club ou de saison : ce n'est pas un gain.
+ function freiner(club,saison,avant){
+  if(!actif()||globalThis.nativeAncienPlafondMoral||S.club!==club||S.season!==saison||!Number.isFinite(avant)||!Number.isFinite(S.morale))return;
+  if(!(S.morale>avant))return;
+  const brut=S.morale;S.morale=freine(avant,brut);
+  // Le bilan de la conférence qui vient d'être tenue montre le moral réel.
+  const o=S.pressConference?.lastOutcome;
+  if(o&&o.after.morale===brut&&o.before.morale===avant){o.after.morale=S.morale;o.delta.morale=S.morale-avant;}
+ }
  // Clôture de la semaine : `resultats`, matchs de la semaine.
  function lundi(resultats){
   if(!actif())return false;
@@ -94,6 +111,6 @@ function factory(){
   };
   return true;
  }
- return {project(){return null;},validate(){return true;},execute(){throw Error('Aucune commande du moral du vestiaire.');},installHooks,resultat,lundi,cause,chances,valeur,vise:ci=>vise(ci,derniers([ci]).get(ci))};
+ return {freine,freiner,project(){return null;},validate(){return true;},execute(){throw Error('Aucune commande du moral du vestiaire.');},installHooks,resultat,lundi,cause,chances,valeur,vise:ci=>vise(ci,derniers([ci]).get(ci))};
 }
 module.exports={files,commands,factory,prelude};
