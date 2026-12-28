@@ -1765,6 +1765,8 @@ function rabaisSansClub(p,r){
 function demandeLibreCredible(res,p,kind,s){
  const r=libresCredibles();
  if(!r||kind!=='recruit'||s!==S||!budgetActif()||!p||typeof p.id!=='string'||!Number.isFinite(res?.asked)||recrueSousContrat(p))return res;
+ // Une demande au-dessus du maximum légal déjà annoncée dans la négociation de la semaine tient jusqu'à son terme.
+ if(typeof talkKey==='function'&&S.economy?.talks?.[talkKey(p.id,'recruit')]?.demandeExterne)return res;
  const plancher=budgetPlancherHebdo();
  const asked=Math.max(plancher,Math.round(Math.min(res.asked,salaireDesPairs(p.rating,r))*rabaisSansClub(p,r)/10)*10);
  return asked<res.asked?{...res,asked}:res;
