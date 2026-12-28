@@ -19,6 +19,9 @@ test('Monde : le salaire du joker entre dans la masse et le contrat au plafond i
       // (surcoutTitulaire) ; la demande reste au-dessus du plafond individuel et sous la marge de la masse, comme avant.
       (S.startingSalaries.calage ??= {})[division] = 8;
 
+      // Un libre ne demande pas plus que ses pairs sous contrat (libresCredibles, 28/12/2026) : ici ils touchent le maximum.
+      for (const c of S.clubs) if (c.id !== S.club) for (const p of c.players) p.salary = CONTRACT_MAX_WEEKLY_WAGE;
+
       const candidats = [...new Map([...S.economy.freeAgents, ...S.market].map(p => [p.id, p])).values()]
         .filter(p => p.pos === POS[0]);
       for (const p of candidats) {
