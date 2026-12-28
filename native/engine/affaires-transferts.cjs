@@ -368,6 +368,8 @@ function factory() {
  const horsBudget = fee => typeof budgetTransfertsRefus === 'function' ? budgetTransfertsRefus(fee) : null;
  // Une seule masse : celle de Finances (club-budget.cjs : salaires + avantages). « Engagée » : plus les accords déjà signés pour le 1er juillet.
  function masse() { return Math.round(typeof budgetMasse === 'function' ? budgetMasse(vm().clubs[vm().club]) : vm().clubs[vm().club].players.reduce((n, p) => n + p.salary, 0)); }
+ // Hors budget des salaires du conseil (budget-salaires.cjs) : clé présente seulement quand c'est le cas.
+ function horsSalaires(w) { return typeof budgetSalairesRefus === 'function' && budgetSalairesRefus(w) ? { horsSalaires: true } : {}; }
  function engagee() { return Math.round(typeof masseEngagee === 'function' ? masseEngagee(vm().clubs[vm().club]) : masse()); }
  // ------------------------------------------------------------------ achat : devis (indemnité)
  function palierIndemnite(s, dv, fee) {
@@ -555,10 +557,10 @@ function factory() {
    arrivee: arrivee(IM().periode()),
    // Demande pour chaque durée (lecture seule) : jamais sous le minimum de l'agent pour cette durée ; la reprendre conclut.
    demandes: Object.fromEntries(saisons.map(y => [y, Math.max(demande.salaire, minimums[y])])),
-   saisons, paliers: paliersSalaire.map((w, i) => ({ salaire: w, a2r: typeof a2rRefusRecrue === 'function' ? !!a2rRefusRecrue(w) : false, masseApres: engagee() + w * 1, accueil: Object.fromEntries(saisons.map(y => [y, grille[y][i]])) })),
+   saisons, paliers: paliersSalaire.map((w, i) => ({ salaire: w, a2r: typeof a2rRefusRecrue === 'function' ? !!a2rRefusRecrue(w) : false, ...horsSalaires(w), masseApres: engagee() + w * 1, accueil: Object.fromEntries(saisons.map(y => [y, grille[y][i]])) })),
    masse: { actuelle, caisse: Math.round(s.clubs[s.club].cash) }, indemnite: a.indemnite, propositions: { ...a.propositions },
    ...(maximum < SALAIRE_MAX ? { salaireMax: maximum } : {}),
-   ...(p.salaire !== undefined ? { salaireLibre: { salaire: p.salaire, a2r: typeof a2rRefusRecrue === 'function' ? !!a2rRefusRecrue(p.salaire) : false, masseApres: engagee() + p.salaire,
+   ...(p.salaire !== undefined ? { salaireLibre: { salaire: p.salaire, a2r: typeof a2rRefusRecrue === 'function' ? !!a2rRefusRecrue(p.salaire) : false, ...horsSalaires(p.salaire), masseApres: engagee() + p.salaire,
     accueil: Object.fromEntries(saisons.map(y => [y, accueilDe(p.salaire, estimes[y])])), bornes: salaireBornes(1000, maximum) } } : {}) } };
  }
  function niveauReaction(ratio, humeur) {
@@ -715,7 +717,7 @@ function factory() {
   const actuelle = masse(), nom = typeof tonAgentNom === 'function' ? tonAgentNom(pl.id) : 'L’agent';
   const maximum = salaireMax(pl, ouverte);
   const ouverteDemande = ouverte?.agent.demande || { salaire: Math.max(base, voulues ? seuil : 0), saisons: voulues };
-  const palier = w => ({ salaire: w, a2r: typeof a2rRefusRecrue === 'function' ? !!a2rRefusRecrue(w) : false, masseApres: engagee() + w,
+  const palier = w => ({ salaire: w, a2r: typeof a2rRefusRecrue === 'function' ? !!a2rRefusRecrue(w) : false, ...horsSalaires(w), masseApres: engagee() + w,
    accueil: Object.fromEntries(saisons.map(y => [y, w / estime[y] >= G.accueil.bon ? 'bon' : w / estime[y] >= G.accueil.incertain ? 'incertain' : 'mal'])) });
   return { devis: { id: ouverte ? ouverte.id : null, libre: true, playerId: pl.id, joueur: { nom: pl.name, poste: pl.pos, age: pl.age },
    agent: { nom, demande: ouverteDemande, saisonsVoulues: voulues },

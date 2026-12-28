@@ -45,6 +45,8 @@ const UNTOUCHED = Object.freeze({
   interclub_follow: NONE,
   // Rallonge du conseil (budget-transferts.cjs) : budgetTransferts, confiance et nouvelles (sections légères).
   transfer_budget_extension: NONE,
+  // Virement entre transferts et salaires (budget-salaires.cjs) : budgetSalaires, budgetTransferts et nouvelles.
+  salary_budget_shift: NONE,
   // Séance d'un jour remplacée (calendar-planning.cjs swapSession) : planning des entraînements (section légère).
   calendar_session: NONE,
   // Calendrier à deux lignes : même planning ; « suivre l'adjoint » règle aussi les charges des joueurs du club.
