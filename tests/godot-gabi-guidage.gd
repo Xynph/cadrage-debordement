@@ -449,8 +449,11 @@ func choisir(cle: String) -> void:
 			if b is Button and not (b as Button).disabled: option = b; break
 	check(option != null, "Une option ouverte pour « %s »" % cle)
 	if option == null: return
+	printerr("TRACE ", cle, " rect=", rect(option), " fen=", root.size, " waiting=", app.waiting, " cmd=", app.last_command, " route=", app.route, " sub=", app.management_ui.get("preparation", {}).get("sub"), " texte=", option.text, " guide=", guide().cible if guide() != null else null)
+	option.pressed.connect(func(): printerr("TRACE pressed ", cle))
 	await cliquer(rect(option).get_center())
 	await wait_model(); await settle()
+	printerr("TRACE apres waiting=", app.waiting, " cmd=", app.last_command, " ok=", app.bridge.last_response_ok, " survol=", root.gui_get_hovered_control().get_path() if root.gui_get_hovered_control() != null else "")
 
 ## Bureau C2 (08/12/2026) : plus de Gabi en pied ; pendant le guidage celui de gauche, sinon Gabi du bandeau. Le bloc
 ## « Le club », calé en pied de page, ne bouge pas quand le guide et son bandeau vont et viennent.
