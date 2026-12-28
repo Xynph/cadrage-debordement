@@ -78,7 +78,7 @@ func run() -> void:
 	var options: Array = []
 	# Six tons, un par déclaration (match-pilotage.js) : calme, exigeant, encourageant, furieux, rassurant, affirmé.
 	var tones := [["calm","Calme"],["demanding","Exigeant"],["warm","Encourageant"],["furious","Furieux"],["protective","Rassurant"],["assertive","Affirmé"]]
-	for i in 6: options.append({"id":"test:choice:%d" % i,"text":"Une déclaration courte %d." % i,"tone":tones[i][0],"toneLabel":tones[i][1],"intent":"focus"})
+	for i in 6: options.append({"id":"test:choice:%d" % i,"text":"Une déclaration courte %d." % i,"tone":tones[i][0],"toneLabel":tones[i][1],"intent":"focus","tendance":["porte","crispe","divise","neutre"][i % 4],"gabi":i == 0})
 	# Une phrase longue (comme la vraie déclaration furieuse à l'extérieur) : jamais coupée sur sa carte.
 	options[4].text = "On se déplace pour gagner, pas pour subir. Soyez durs dès le coup d'envoi et ne lâchez rien jusqu'au bout."
 	var scene := {"key":"test:fixture","phase":"pre","context":{"score":[0,0]},"participants":participants,"options":options,"decision":null}
@@ -109,6 +109,7 @@ func run() -> void:
 	var furious: Button = director.view.options_grid.find_child("TalkChoice_furious", true, false)
 	check(furious != null and furious.get_meta("choice_id") == "test:choice:3" and str(furious.get_meta("text")) == "Une déclaration courte 3.", "furious declaration keeps its sentence under the tone")
 	check(director.view.tone_label({"tone":"furious"}) == "Furieux" and director.view.tone_label({"tone":"warm","toneLabel":"Encourageant"}) == "Encourageant", "tone label falls back on the six French tones")
+	check(director.view.options_grid.find_children("TalkChoiceTrend", "Label", true, false).size() == 6 and director.view.options_grid.find_children("TalkChoiceGabi", "Label", true, false).size() == 1, "each declaration shows the expected reaction, one carries Gabi's advice")
 	# Captures : causerie avant la décision (six cartes de ton), en 1080p puis en 720p.
 	await taille(Vector2i(1920,1080)); await photographier("avant-1920x1080")
 	await taille(Vector2i(1280,720)); await photographier("avant-1280x720")

@@ -84,7 +84,20 @@ function lecteur(){
    const energie=l.userSide>=0?[l.userSide,1-l.userSide].map(side=>{const on=l.sheets[side].on.map(id=>id==null?null:matchPlayer(l,side,id)).filter(Boolean);return on.length?Math.round(on.reduce((n,p)=>n+(p.condition??100),0)/on.length):null;}):null;
    // Barème du bonus de la rencontre (match-bonus.cjs), null hors phase de classement.
    const bonus=typeof nativeMatchBonus!=='undefined'?nativeMatchBonus.regleDuMatch(l):null;
-   return {bonus,notes,energie,rencontre:[S.season,S.round,S.phase,l.pair.join('-')].join(':'),horloge:matchClock(l),camp:l.userSide,possession:l.possession,territoire:l.territory,cartons,effectifAdverse,xvAdverseActuel,
+   // Choix du manager et rapport de force (« Pourquoi » d'après-match) : relus, jamais enregistrés.
+   let choix=null;
+   if(l.userSide>=0&&l.finished){
+    const u=l.userSide,titulaires=l.sheets[u].initial.map((id,i)=>({p:id==null?null:matchPlayer(l,u,id),i})).filter(x=>x.p);
+    const pre=S.contextualMatch?.current?.phases?.[0]?.context;
+    const niveau=typeof nativePositionAptitudes!=='undefined'?x=>nativePositionAptitudes.project(x.p).positionFamiliarityLevels?.[x.i]:null;
+    const defense=l.defences?.[1-u]||'equilibre',attaque=l.tactics?.[u]||'equilibre';
+    const nomAttaque=attaque==='equilibre'?'jeu équilibré':TACTICS[attaque]?.[0]||attaque;
+    choix={force:pre?(pre.pronostic==='favorite'?'favori':pre.pronostic==='underdog'?'outsider':'egal'):null,
+     horsPoste:niveau?titulaires.filter(x=>niveau(x)<=1).map(x=>x.p.name):[],
+     causerie:l.pilotage?.etats?l.sheets[u].initial.concat(l.sheets[u].bench).map(id=>l.pilotage.etats[id]).filter(x=>x&&!x.adverse).map(x=>x.etat):[],
+     plan:l.tacticalStats&&(attaque!=='equilibre'||defense!=='equilibre')?{attaque:nomAttaque,defense:'défense '+(DEFENCES[defense]?.[0]||defense),pertes:[l.tacticalStats[u].handErrors||0,l.tacticalStats[1-u].handErrors||0]}:null};
+   }
+   return {bonus,notes,energie,choix,rencontre:[S.season,S.round,S.phase,l.pair.join('-')].join(':'),horloge:matchClock(l),camp:l.userSide,possession:l.possession,territoire:l.territory,cartons,effectifAdverse,xvAdverseActuel,
     tactique:l.tacticalStats?l.tacticalStats.map(s=>({longGains:s.longGains,handErrors:s.handErrors,metres:Math.round(s.metres)})):null};
   }
  };
@@ -535,7 +548,7 @@ function project(model,niveau,lire,options={}){
  }
  // « Pourquoi » d'après-match : trois raisons au plus, tirées des faits mesurés ci-dessus (match-pourquoi.cjs).
  if(live.finished&&borne>=events.length){
-  try{const f=pourquoi.faits(direct,{energie:Array.isArray(etat.energie)&&etat.energie.every(Number.isFinite)?etat.energie:null,noms:etat.notes?.noms||{}});
+  try{const f=pourquoi.faits(direct,{energie:Array.isArray(etat.energie)&&etat.energie.every(Number.isFinite)?etat.energie:null,noms:etat.notes?.noms||{},choix:etat.choix||null});
    direct.pourquoi=pourquoi.raisons(f,live.pair?.indexOf(live.decision?.winner),direct.camp);}
   catch(error){direct.pourquoi={issue:null,raisons:[]};}
   // Fil du score de l'après-match : chaque essai et chaque coup de pied réussi, son auteur (clé `joueur`, comme

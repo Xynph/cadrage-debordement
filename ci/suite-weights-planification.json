@@ -733,6 +733,7 @@
     "tests/match-pass-live.cjs": 2,
     "tests/match-pilotage.cjs": 1209,
     "tests/match-pourquoi.cjs": 2,
+    "tests/prepa-depart.cjs": 20,
     "tests/match-regles.cjs": 18,
     "tests/match-remplacants.cjs": 263,
     "tests/match-renvoi-calendrier.cjs": 78,

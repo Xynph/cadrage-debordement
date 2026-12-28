@@ -32,6 +32,11 @@ try {
   assert.equal(rangement.ok, true, rangement.error);
   assert.equal(rangement.model?.club ?? null, null, 'aucun club après le rangement');
 
+  // Accueil (« Nouvelle carrière » puis « ← Accueil ») : la carrière rangée reste proposée à la reprise.
+  const propose = slots.proposerReprise(dir, host.bridge.handle({ id: ++requete, command: 'snapshot', payload: {} }));
+  const modele = require('../native/engine/model-delta.cjs').materialize(propose).model;
+  assert.equal(modele.meta.derniereCarriere?.id, rangement.careerSlots.saved[0].id, 'carrière rangée proposée à la reprise');
+
   // Sans club : la liste répond sans modèle, plusieurs fois de suite la même.
   for (let fois = 0; fois < 3; fois++) {
     const liste = commander('list');
