@@ -1,0 +1,41 @@
+'use strict';
+
+// Pyramide stable (marque pyramideStable) : hors des grands championnats, jeunes moins forts et progression freinée
+// au-dessus du niveau de la division ; grands championnats et anciennes carrières inchangés.
+const assert = require('node:assert/strict');
+const { test } = require('node:test');
+const { ouvrir, creer } = require('./helpers/carriere-monde.cjs');
+
+test('La règle ne touche que les petites divisions, et rien dans une ancienne carrière', t => {
+  const jeu = ouvrir({ hebdomadaire: true, rapide: true, testVm: true });
+  t.after(() => jeu.fermer());
+  creer(jeu, 71);
+
+  const r = JSON.parse(jeu.bridge.vm.run(`JSON.stringify((() => {
+    const clubDe = ligue => S.clubs.find(c => CDWorldCareer.leagueId(S, c.id) === ligue);
+    const mesurer = (ligue, ancien) => {
+      globalThis.nativeAncienPyramideStable = ancien;
+      try {
+        const c = clubDe(ligue), p = c.players[0], note = p.rating;
+        p.rating = 70;
+        const frein = freinPyramide(p);
+        p.rating = note;
+        const jeunes = [];
+        for (let i = 0; i < 30; i++) {
+          const j = academyPlayer(c.id, i % 15, 2, 500 + i, false, c);
+          jeunes.push([j.rating, j.dev.potential]);
+        }
+        return { frein, jeunes };
+      } finally { delete globalThis.nativeAncienPyramideStable; }
+    };
+    return Object.fromEntries(['elite', 'nationale'].map(l => [l, { avant: mesurer(l, true), apres: mesurer(l, false) }]));
+  })())`));
+
+  const moyenne = (l, i) => l.reduce((n, j) => n + j[i], 0) / l.length;
+  assert.equal(r.elite.apres.frein, 1, 'aucun frein en première division');
+  assert.equal(r.nationale.avant.frein, 1, 'aucun frein dans une ancienne carrière');
+  assert.ok(r.nationale.apres.frein < 1, 'frein au-dessus du niveau de la Nationale');
+  assert.ok(moyenne(r.nationale.apres.jeunes, 0) < moyenne(r.nationale.avant.jeunes, 0) - 4, 'jeunes moins forts');
+  assert.ok(moyenne(r.nationale.apres.jeunes, 1) < moyenne(r.nationale.avant.jeunes, 1), 'potentiels plus bas');
+  assert.ok(r.elite.apres.jeunes.every(([note], i) => note === r.elite.avant.jeunes[i][0]), 'niveaux inchangés en haut');
+});

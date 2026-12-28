@@ -864,6 +864,7 @@
     "tests/prolongations-staff-reception.cjs": 45,
     "tests/prolongations-staff-salaire-promis.cjs": 42,
     "tests/promesse-minutes-arrets-de-jeu.cjs": 52,
+    "tests/pyramide-stable.cjs": 40,
     "tests/qualites-fourchette.cjs": 128,
     "tests/rafraichissement-ecrans-table.cjs": 2,
     "tests/reactivite-projection-rapide.cjs": 54,
