@@ -58,7 +58,7 @@ func _filters(positions: Array) -> void:
 		# la liste suivie (archives comprises) ; mêmes pastilles, un clic applique, un clic sur l'active la retire.
 		if _releve():
 			var r := Releve.donnees(app)
-			var suivis := "Suivis %d/%d" % [(r.get("shortlist", []) as Array).size(), int(r.get("shortlistLimit", 30))]
+			var suivis := "Suivi %d/%d" % [(r.get("shortlist", []) as Array).size(), int(r.get("shortlistLimit", 30))]
 			groupes.remove_at(1)
 			groupes.append_array([
 				["ReleveOrigine", "releve_origine", "Toutes", "school", Releve.ORIGINES, ["Centres", "Petits clubs"]],
