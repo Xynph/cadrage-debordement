@@ -25,7 +25,8 @@ static func build(owner_app: Control) -> Control:
 func _build() -> void:
 	name = "CarnetSquad"
 	# La page prend la hauteur que la coque laisse réellement, pas seulement le gabarit.
-	haut_page = HAUT_PAGE + preload("res://ui/immersive08/barre_qui_mene.gd").place_en_plus(app, HAUT_PAGE)
+	haut_page = HAUT_PAGE
+	if not C.dense(): haut_page += preload("res://ui/immersive08/barre_qui_mene.gd").place_en_plus(app, HAUT_PAGE)
 	custom_minimum_size = Vector2(LARGEUR, haut_page) * C.density
 	C.fill(self, true)
 	state = app.management_ui.roster
