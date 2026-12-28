@@ -21,6 +21,15 @@
     "pointsNettement": -16,
     "placesNettement": 3
   },
+  "depart": {
+    "_doc": "Confiance au premier jour d'une carrière marquée departSerein (« Solide » à partir de 70). favori : le président vise au plus cette part du classement (0 = premier, 1 = dernier).",
+    "favoriJusqua": 0.35,
+    "favori": 78,
+    "autre": 72,
+    "_caisse": "Caisse de départ : si la fin de saison prévue passe sous le matelas du club, elle est portée à matelasVise fois le matelas (arrondi au-dessus).",
+    "matelasVise": 1.1,
+    "arrondiCaisse": 100000
+  },
   "acquis": {
     "_doc": "Points gagnés ou perdus par l'objectif du président (+10 tenu, objectifRate sinon) et les défis du conseil (+2 / -2) : ajoutés tout de suite à la confiance, puis à la note visée par chaque bilan. report : part gardée d'une saison à la suivante ; plafond : total retenu, en plus ou en moins.",
     "report": 0.5,
