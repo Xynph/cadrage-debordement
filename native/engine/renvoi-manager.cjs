@@ -6,6 +6,8 @@
 //  - Le conseil se réunit une fois par semaine, à l'ouverture de la semaine (lundi, aucun match ouvert). Il ne lit que S.trust,
 //    la confiance affichée (jauge-conseil.cjs). Entre deux étapes, il faut au moins un nouveau bilan de direction.
 //  - Une baisse depuis le dernier bilan (caisse dans le rouge, semaine sans match) ne déclenche rien : il juge ce bilan (23/12/2026).
+//  - À l’échéance de l’ultimatum, confiance et classement nettement remontés depuis qu’il est posé : un court sursis, une seule
+//    fois, annoncé par une lettre (28/12/2026).
 //  - Objectif de classement tenu : avertissement possible, mais ni ultimatum ni renvoi (22/12/2026).
 //  - À la mi-saison du championnat du club (moitié de ses matchs joués), trois places de retard ou plus sur l'objectif : une lettre
 //    d'avertissement, même si la confiance tient (décision de Léo, 25/12/2026). Elle ne touche ni l'étape, ni la date de la dernière
@@ -24,7 +26,7 @@
 //
 // Sauvegarde, posée à la création seulement (worker.cjs, marque de journal `renvoiManager`) ; une carrière d'avant n'a rien :
 //  S.renvoi = {version:1, club, depuis:{saison, semaine}, saison, etape:'serein'|'averti'|'ultimatum', semaine:clé|null,
-//   lettre:semaine|null (dernière lettre de la saison), ultimatum:null|{semaine, echeance, date},
+//   lettre:semaine|null (dernière lettre de la saison), ultimatum:null|{semaine, echeance, date, confiance?, rang?, remontee?},
 //   ultimatumSaison:bool, detente:bool, offres:[{club, semaine}] (clubs qui ont écrit cette saison),
 //   renvois:[{saison, semaine, club, motif}]}.
 // Projection : clubLife.renvoiManager = {etape (« sans_club » sans club), echeance, detente, postes (lettres ouvertes), renvois,
@@ -113,7 +115,20 @@ function factory(){
   const w=semaine(s),n=R().delais.ultimatum,d=aujourdhui(s);
   st.etape='ultimatum';st.lettre=w;st.ultimatumSaison=true;
   st.ultimatum={semaine:w,echeance:w+n,date:d?plus(d,7*n):null};
+  // Point de départ de la remontée ; une ligne de journal d'avant la règle ne note rien.
+  if(globalThis.nativeAncienSursisRemontee!==true)Object.assign(st.ultimatum,{confiance:jugee(s),rang:rang(s,s.club)});
   ecrire(s,'renvoi_ultimatum',s.club,{...faits(s),echeance:st.ultimatum.date?jourMois(st.ultimatum.date):'dans '+pluriel(n,'semaine'),semaines:pluriel(n,'semaine')},{attente:true});
+ }
+ // Échéance manquée de peu : la confiance et la place disent que le redressement est en route. Une seule fois par ultimatum.
+ function remonter(s,st,t){
+  const u=st.ultimatum,M=R().remontee,r=rang(s,s.club);
+  if(globalThis.nativeAncienSursisRemontee===true||u.remontee||u.confiance===undefined||r<1||t-u.confiance<M.confiance||u.rang-r<M.places)return false;
+  const avant=ordinal(u.rang);
+  u.remontee=true;u.echeance=semaine(s)+M.sursis;if(u.date)u.date=plus(u.date,7*M.sursis);
+  const semaines=pluriel(M.sursis,'semaine');
+  ecrire(s,'renvoi_remontee',s.club,{...faits(s),avant,echeance:u.date?'le '+jourMois(u.date):'dans '+semaines,semaines});
+  if(typeof news==='function')news('Le conseil t’accorde un sursis : l’équipe remonte.');
+  return true;
  }
  // Ultimatum levé ou coupé : sa lettre n'attend plus de réponse.
  function calmer(st,etape='serein'){
@@ -164,7 +179,7 @@ function factory(){
   // Objectif tenu : le conseil peut s'inquiéter, jamais aller plus loin (un ultimatum parti plus tôt tombe).
   if(tenu(s)){if(st.etape==='ultimatum'){suspendre(st,'averti');if(typeof news==='function')news('Le conseil lève son ultimatum : l’objectif est tenu.');}return;}
   if(t<Q.renvoi)return renvoyer(s,st,'confiance');
-  if(st.etape==='ultimatum'){if(w>=st.ultimatum.echeance)renvoyer(s,st,'ultimatum');return;}
+  if(st.etape==='ultimatum'){if(w>=st.ultimatum.echeance&&!remonter(s,st,t))renvoyer(s,st,'ultimatum');return;}
   if(t<(globalThis.nativeAncienSeuilUltimatum===true?Q.ultimatumAncien:Q.ultimatum)&&!st.ultimatumSaison&&restants(s,s.club,w+R().delais.ultimatum)>=R().matchsRestantsMin)ultimer(s,st);
  }
  // Première réunion après la moitié des matchs de championnat du club, quel que soit le format : une seule semaine par saison.
@@ -310,7 +325,7 @@ function factory(){
   const st=s?.renvoi;if(st===undefined)return true;
   const club=x=>int(x,0,s.clubs.length-1),date=x=>obj(x)&&int(x.saison,1,s.season)&&int(x.semaine,0,200),forme=(x,cles)=>obj(x)&&Object.keys(x).length===cles.length&&cles.every(k=>Object.hasOwn(x,k));
   check(forme(st,['version','club','depuis','saison','etape','semaine','lettre','ultimatum','ultimatumSaison','detente','offres','renvois'])&&st.version===VERSION&&club(st.club)&&forme(st.depuis,['saison','semaine'])&&date(st.depuis)&&int(st.saison,1,s.season)&&ETAPES.includes(st.etape)&&(st.semaine===null||typeof st.semaine==='string'&&/^\d{1,3}:\d{1,3}$/.test(st.semaine))&&(st.lettre===null||int(st.lettre,0,200))&&typeof st.ultimatumSaison==='boolean'&&typeof st.detente==='boolean','état invalide');
-  check((st.ultimatum===null)===(st.etape!=='ultimatum')&&(st.ultimatum===null||forme(st.ultimatum,['semaine','echeance','date'])&&int(st.ultimatum.semaine,0,200)&&int(st.ultimatum.echeance,st.ultimatum.semaine,300)&&(st.ultimatum.date===null||/^\d{4}-\d{2}-\d{2}$/.test(st.ultimatum.date))),'ultimatum invalide');
+  check((st.ultimatum===null)===(st.etape!=='ultimatum')&&(st.ultimatum===null||(forme(st.ultimatum,['semaine','echeance','date'])||(forme(st.ultimatum,['semaine','echeance','date','confiance','rang'])||forme(st.ultimatum,['semaine','echeance','date','confiance','rang','remontee'])&&st.ultimatum.remontee===true)&&int(st.ultimatum.confiance,0,100)&&int(st.ultimatum.rang,0,60))&&int(st.ultimatum.semaine,0,200)&&int(st.ultimatum.echeance,st.ultimatum.semaine,300)&&(st.ultimatum.date===null||/^\d{4}-\d{2}-\d{2}$/.test(st.ultimatum.date))),'ultimatum invalide');
   check(Array.isArray(st.offres)&&st.offres.length<=MAX_OFFRES&&new Set(st.offres.map(o=>o?.club)).size===st.offres.length&&st.offres.every(o=>forme(o,['club','semaine'])&&club(o.club)&&int(o.semaine,0,200)),'offres invalides');
   check(Array.isArray(st.renvois)&&st.renvois.length<=MAX_RENVOIS&&st.renvois.every(r=>forme(r,['saison','semaine','club','motif'])&&date(r)&&club(r.club)&&MOTIFS.includes(r.motif)),'renvois passés invalides');
   return true;
