@@ -178,6 +178,8 @@ function factory(){
   const masseApres=masseCompteur(s)+(horsPlafond?0:salaire*52),plafond=plafondClub(s),places=nonFormes(s),formeFrance=forme(s,p);
   let verrou=null,raison='';
   if(s.jokerMedical.refus[p.id]===s.season&&origine){verrou='refus_club';raison='Refus de son club';}
+  // Très bon libre qui attend mieux au début de la saison (ai-roster-cycle.js) ; en joker, le rôle ne compte pas.
+  else if(!origine&&typeof aiRosterLibreRefus==='function'&&aiRosterLibreRefus(p,'titulaire')){verrou='offre';raison='Il attend une meilleure offre';}
   else if(!horsPlafond&&plafond!==null&&masseApres>plafond){verrou='plafond';raison='Plafond salarial dépassé';}
   else if(!formeFrance&&forme(s,blesse)&&places.utilises+1>places.max){verrou='non_forme';raison='Plus de place de non formé en France';}
   else if(typeof a2rRefusRecrue==='function'){const r=a2rRefusRecrue(salaire);if(r){verrou='gestion';raison=r;}}
