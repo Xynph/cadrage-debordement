@@ -995,6 +995,17 @@
         {"id":"temps","libelle":"Demander du temps","effets":{},"renvoi":"temps","resultat":"Le conseil accepte et réduit l’enveloppe des transferts."}
       ]
     },
+    "renvoi_remontee": {
+      "_doc": "Sursis de remontée (renvoi-manager.cjs, remonter) : à l’échéance de l’ultimatum, confiance et classement en nette hausse ; le manager en prend acte.",
+      "categorie": "direction", "declencheur": "suite", "priorite": 1, "nature": "action", "ecran": "Club",
+      "expediteur": "Le président",
+      "formulations": [
+        {"sujet":"Le conseil t’accorde un sursis","corps":"Coach, la confiance n’est pas encore revenue, mais le conseil a vu la remontée : on était {avant}, on est {classement}.\n\nPas de décision aujourd’hui. Tu as {semaines} de plus : on refait le point {echeance}. Il faudra avoir confirmé."},
+        {"sujet":"Un délai de plus","corps":"Coach, à l’ultimatum on était {avant} ; aujourd’hui, on est {classement}. J’ai fait valoir que ce n’était pas le moment de changer.\n\nLe conseil te laisse {semaines}. Rendez-vous {echeance}, et cette fois il n’y aura pas d’autre délai."},
+        {"sujet":"On continue, pour l’instant","corps":"Coach, l’équipe remonte : {avant} quand le conseil a fixé l’échéance, {classement} aujourd’hui. Personne ne veut casser cet élan.\n\nTon sursis : {semaines}. La confiance doit être revenue {echeance}, sinon on se séparera."}
+      ],
+      "reponses": [{"id": "compris", "libelle": "Compris", "effets": {}, "resultat": "Le conseil jugera sur les résultats à l’échéance."}]
+    },
     "renvoi_conseil": {
       "categorie": "direction", "declencheur": "suite", "priorite": 1, "nature": "info", "ecran": "Carrière",
       "expediteur": "Le président",

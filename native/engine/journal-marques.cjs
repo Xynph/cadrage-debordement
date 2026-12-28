@@ -101,6 +101,7 @@ const MARQUES = Object.freeze([
   {ancien:"nativeAncienDivisionChangee",marque:"divisionChangee",doc:"Avant divisionChangee : après une montée ou une descente, les effectifs gérés ne bougeaient pas et l'objectif suivait la réputation."},
   {ancien:"nativeAncienBudgetSalaires",marque:"budgetSalaires",seulement:"new_career",doc:"Avant budgetSalaires : carrière créée sans budget des salaires du conseil (S.budgetSalaires absent ; budget-salaires.cjs, 28/12/2026)."},
   {ancien:"nativeAncienLibresCredibles",marque:"libresCredibles",doc:"Avant libresCredibles : un joueur sans club demandait le salaire juste sans borne ni baisse avec le temps, gardait en salaire celui de son ancien contrat, et le marché libre montait jusqu'à un millier de noms (club-budget.cjs, dist/ai-roster-cycle.js, affaires-transferts.json libre.credible, 28/12/2026)."},
+  {ancien:"nativeAncienSursisRemontee",marque:"sursisRemontee",sauf:"set_tactics",doc:"Avant sursisRemontee : un ultimatum manqué menait au renvoi à l’échéance, même avec confiance et classement en nette hausse (renvoi-manager.cjs, 28/12/2026)."},
 ].map(Object.freeze));
 
 // Au rejeu d'une ligne : pose chaque drapeau « ancien » selon les marques de la ligne.
