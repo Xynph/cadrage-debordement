@@ -108,8 +108,10 @@ module.exports=function nativeModel(){
   const fee=contractFee(p,'recruit'),horsBudget=transferBudget?budgetTransfertsRefus(fee,transferBudget):null;
   // Calendrier du recrutement (calendrier-mutations.cjs) : raison écrite avec la date de réouverture.
   const vedette=typeof vedetteRefus==='function'?vedetteRefus(source):'';
-  const reason=S.live?'Match en cours':vedette?vedette:calendrierFerme?calendrierFerme:places<=0?'Effectif complet':cash<p.price?'Trésorerie insuffisante':horsBudget?horsBudget:maxYears<1?'Retraite prévue':withdrawn?withdrawnReason:'';
-  const available=!S.live&&!vedette&&!calendrierFerme&&places>0&&cash>=p.price&&!horsBudget&&maxYears>=1&&!withdrawn;
+  // Préférences d'un très bon libre (ai-roster-cycle.js) : ici au mieux (place de titulaire promise).
+  const envie=vedette||typeof aiRosterLibreRefus!=='function'?'':aiRosterLibreRefus(source,'titulaire')?.raison??'';
+  const reason=S.live?'Match en cours':vedette?vedette:envie?envie:calendrierFerme?calendrierFerme:places<=0?'Effectif complet':cash<p.price?'Trésorerie insuffisante':horsBudget?horsBudget:maxYears<1?'Retraite prévue':withdrawn?withdrawnReason:'';
+  const available=!S.live&&!vedette&&!envie&&!calendrierFerme&&places>0&&cash>=p.price&&!horsBudget&&maxYears>=1&&!withdrawn;
   return {...(p.appearanceBankVersion===undefined?{}:{appearanceBankVersion:p.appearanceBankVersion}),...(p.appearanceId===undefined?{}:{appearanceId:p.appearanceId}),id:p.id,name:p.name,pos:p.pos,age:p.age,rating:p.rating,...nativePlayerAttributes(p),
    // Demandes lues sur le joueur du marché (`source`), pas sur sa copie : la passe ne les calcule qu'une fois par joueur.
    ...(typeof salaireMaxVue==='function'?salaireMaxVue(source,'recruit'):{}),
