@@ -217,7 +217,7 @@ static func _plan(app: Control, page: Container, data: Dictionary, locked: bool,
 			var j: Array = JALONS.get(genre, [genre, "target", Charte.IVOIRE_2, "≥"])
 			var nom := C.h(12)
 			nom.add_child(C.icon(str(j[1]), 26, j[2]))
-			nom.add_child(Lignes._texte("%s %s %s · S%d" % [j[0], j[3], G.euros(goal.target) if genre == "cash" else G.n(goal.target), int(goal.deadline)], 22))
+			nom.add_child(Lignes._texte("%s %s %s · %s" % [j[0], j[3], G.euros(goal.target) if genre == "cash" else G.n(goal.target), SemaineDate.echeance(app.model, int(goal.deadline))], 22))
 			var s: Array = STATUTS.get(str(goal.status), [str(goal.status), "info"])
 			card.add_child(Lignes.ligne("BoardGoal_" + genre, [[nom, 0], [Tuile.pastille(s[0], Charte.GRIS_VERT, s[1]), 200]], func(): _ouvrir_objectif(app, genre), 52))
 	else:
@@ -453,7 +453,7 @@ static func _jalon(app: Control, bloc: VBoxContainer, data: Dictionary, locked: 
 	haut.add_child(vide)
 	if season_over: haut.add_child(Tuile.pastille("Saison terminée", Charte.GRIS_VERT, "clock"))
 	elif not pose.is_empty():
-		var marque := Tuile.pastille("Posé · S%d" % int(pose.deadline), Charte.V, "check")
+		var marque := Tuile.pastille("Posé · %s" % SemaineDate.echeance(app.model, int(pose.deadline)), Charte.V, "check")
 		marque.name = "BoardObjectivePose"
 		haut.add_child(marque)
 	haut.add_child(_etiquette("Cible"))

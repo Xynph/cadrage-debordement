@@ -1,5 +1,6 @@
 extends "res://ui/immersive08/club_socle.gd"
 ## Écran Club, vue d'ensemble : cadres communs, fiche du club, le conseil et les objectifs de la saison.
+const SemaineDate = preload("res://ui/semaine_date.gd")
 const LF = preload("res://ui/libelles_finance.gd")
 const Defi = preload("res://ui/immersive08/office_defi.gd")
 
@@ -168,7 +169,7 @@ static func _objectifs(panneau: Panel, app: Control, finance: Dictionary, board:
 		var avance: Dictionary = defi.get("progres", {}) if defi.get("progres") is Dictionary else {}
 		var sur := float(avance.get("sur", 0))
 		var etat_defi := str(defi.get("etat", "en-cours"))
-		lignes.append({"texte": "Défi · %s" % str(defi.get("titre", "")), "detail": "%s · avant la sem. %s" % [str(avance.get("texte", "")), G.n(defi.get("echeance", "—"))], "part": clampf(float(avance.get("fait", 0)) / sur, 0.0, 1.0) if sur > 0.0 else -1.0, "statut": Defi.mot_etat(etat_defi), "couleur": Pastilles.VERT if etat_defi == "tenu" else (Pastilles.ROUGE if etat_defi == "manque" else Charte.IVOIRE_2)})
+		lignes.append({"texte": "Défi · %s" % str(defi.get("titre", "")), "detail": "Avant le %s · %s" % [SemaineDate.debut(app.model, int(defi.get("echeance", 0))), str(avance.get("texte", ""))], "part": clampf(float(avance.get("fait", 0)) / sur, 0.0, 1.0) if sur > 0.0 else -1.0, "statut": Defi.mot_etat(etat_defi), "couleur": Pastilles.VERT if etat_defi == "tenu" else (Pastilles.ROUGE if etat_defi == "manque" else Charte.IVOIRE_2)})
 	var promesses: Variant = app.model.get("clubLife", {}).get("pressPromises", {})
 	var actives: Array = promesses.get("active", []) if promesses is Dictionary else []
 	for i in mini(2, actives.size()):
@@ -192,7 +193,7 @@ static func _objectifs(panneau: Panel, app: Control, finance: Dictionary, board:
 		# Avancement lu dans les mesures du moteur ; une place au classement n'a pas de jauge.
 		var part := -1.0
 		if genre != "rank" and metriques.get(genre) != null and cible != null and float(cible) > 0.0: part = clampf(float(metriques[genre]) / float(cible), 0.0, 1.0)
-		lignes.append({"texte": "Jalon · %s" % str(GOALS.get(genre, "conseil")).to_lower(), "detail": "%s · sem. %s" % [chiffre, G.n(objectif.get("deadline", "—"))], "part": part, "statut": GOAL_STATUS.get(statut, statut), "couleur": Pastilles.VERT if statut == "met" else (Pastilles.ROUGE if statut == "missed" else Charte.IVOIRE_2)})
+		lignes.append({"texte": "Jalon · %s" % str(GOALS.get(genre, "conseil")).to_lower(), "detail": "%s · %s" % [chiffre, SemaineDate.echeance(app.model, int(objectif.deadline)) if objectif.has("deadline") else "—"], "part": part, "statut": GOAL_STATUS.get(statut, statut), "couleur": Pastilles.VERT if statut == "met" else (Pastilles.ROUGE if statut == "missed" else Charte.IVOIRE_2)})
 	for i in lignes.size():
 		var ligne: Dictionary = lignes[i]
 		var haut := 184.0 + i * 64.0
@@ -244,7 +245,7 @@ static func _frise(panneau: Panel, app: Control, finance: Dictionary, objectifs:
 		var repere := _rangee(frise, Rect2(x - 16, 4, 32, 40), "ClubSeasonMark%d" % i, "Jalon, semaine %d" % echeances[i], func(): _open_strategy(app, 1), false)
 		D.rect(repere, Rect2(9, 4, 14, 32), Charte.PANNEAU, 4, Pastilles.TURQUOISE)
 		if x - dernier_texte >= 104.0:
-			Kit.texte(frise, clampf(x, 52.0, largeur - 52.0), 66, "sem. %d" % echeances[i], Charte.IVOIRE_2, 100, 17, HORIZONTAL_ALIGNMENT_CENTER)
+			Kit.texte(frise, clampf(x, 52.0, largeur - 52.0), 66, SemaineDate.echeance(app.model, echeances[i]), Charte.IVOIRE_2, 100, 17, HORIZONTAL_ALIGNMENT_CENTER)
 			dernier_texte = x
 	var courante := clampi(semaines - int(finance.remainingWeeks), 0, semaines)
 	var disque := D.rect(frise, Rect2(gauche + longueur * float(courante) / semaines - 12, 12, 24, 24), Pastilles.BLEU, Charte.RAYON_PILULE)
