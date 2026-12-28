@@ -70,11 +70,11 @@ static func engagements(data: Dictionary, model: Dictionary = {}) -> Array:
 			n += 1
 			var statut := str(h.get("status", ""))
 			if statut == "promise":
-				debut = "J%d" % (int(h.get("round", 0)) + 1)
+				debut = SemaineDate.debut(model, int(h.get("round", 0)))
 				continue
 			if statut not in ["kept", "broken"]: continue
 			lignes.append({"id": id, "sorte": "temps", "etat": "honored" if statut == "kept" else "broken", "minutes": int(options.get(str(h.get("target", "")), 0)),
-				"le": debut if not debut.is_empty() else "J%d" % (int(h.get("round", 0)) + 1), "echeance": "J%d" % (int(h.get("round", 0)) + 1),
+				"le": debut if not debut.is_empty() else SemaineDate.debut(model, int(h.get("round", 0))), "echeance": SemaineDate.debut(model, int(h.get("round", 0))),
 				"cle_echeance": float(h.get("season", 0)) * 10000.0 + float(h.get("round", 0)), "avance": 100.0, "ordre": n})
 			debut = ""
 		var promise: Variant = p.get("promise")

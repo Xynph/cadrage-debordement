@@ -121,6 +121,16 @@ func mise_en_page(suffixe: String) -> void:
 		check(a.size.x * a.size.y < 1.0, "La bulle ne couvre pas « %s »" % bouton.name + suffixe)
 		check(b.size.x * b.size.y < 1.0, "Gabi ne couvre pas « %s »" % bouton.name + suffixe)
 
+## Amicaux arrêtés : la Préparation montre le premier amical et son adversaire, jamais une page vide.
+func preparation_de_l_amical() -> void:
+	var amical: Dictionary = preload("res://ui/amicaux.gd").prochain(app.model)
+	check(not amical.is_empty(), "Un amical précède la première journée")
+	await aller("Préparation")
+	app.management_ui.preparation.sub = ""; app._render(); await create_timer(.8).timeout; await settle()
+	check(app.root_content.find_child("PreparationCrestThem", true, false) != null, "Préparation : l'affiche de l'amical")
+	check(app.root_content.find_child("PreparationTheirXI", true, false) != null, "Préparation : le XV de l'adversaire de l'amical")
+	app.management_ui.preparation.sub = "reprise"; app._render(); await create_timer(.8).timeout; await settle()
+
 func run() -> void:
 	app = load("res://main.tscn").instantiate(); root.add_child(app); await wait_model(); app.timer.stop()
 	await taille(Vector2i(1920, 1080))
@@ -153,6 +163,20 @@ func run() -> void:
 	check(cle_courante() == "amicaux" and g.index == 1, "Le guide avance : pas 2 MAINTENANT, les amicaux (" + cle_courante() + ")")
 	check(g.nom_cible == "Nav_Bureau" and g.spot_visible(), "Depuis le Club, Gabi montre le Bureau (" + str(g.nom_cible) + ")")
 	await mise_en_page(" (Club 1920×1080)")
+	# Flèche courte, collée à la cible : elle ne traverse plus l'écran (audit du 28/12).
+	var trace: PackedVector2Array = g.fleche()
+	check(trace[0].distance_to(trace[1]) <= 90.0 and trace[1].distance_to(g.cible.get_center()) <= g.cible.size.x / 2.0 + 30.0, "Flèche courte près de la cible")
+	check(g.cible.has_point(trace[0]) and g.cible.has_point(trace[1]), "Flèche du menu dans la ligne du menu")
+	# Pendant un entretien, le pas est suspendu : le menu n'y répond pas.
+	var entretien := Control.new()
+	entretien.name = "ConversationEchange"
+	app.add_child(entretien)
+	g.actualiser()
+	check(not g.visible, "Entretien à l'écran : Gabi ne montre aucun pas")
+	app.remove_child(entretien)
+	entretien.free()
+	g.actualiser()
+	check(g.visible and g.spot_visible(), "Entretien fini : le pas revient")
 	# Clic ailleurs : le spot se lève, rien d'autre ne bouge.
 	await cliquer(g.zone.position + Vector2(4, 4))
 	check(g.spot_leve and not g.spot_visible(), "Clic ailleurs : spot levé")
@@ -269,6 +293,9 @@ func run() -> void:
 	await cible_reprise("stage")
 	await choisir("stage")
 	await attendre_reaction()
+	await preparation_de_l_amical()
+	await aller("Préparation")
+	app.management_ui.preparation.sub = "reprise"; app._render(); await create_timer(.8).timeout; await settle()
 	g = guide()
 	check(cle_courante() == "composition", "Le guide avance : pas 4, le XV (" + cle_courante() + ")")
 	# Pas 4 : depuis « La reprise », l'entrée Tactique du menu ; sur la Composition, « Proposition du staff ».
@@ -416,6 +443,7 @@ func cible_reprise(cle: String) -> void:
 
 ## Vrai clic sur la première option ouverte de la décision ; attend la réponse du moteur.
 func choisir(cle: String) -> void:
+	await wait_model(); await settle()  # le XV de l'adversaire amical peut être en cours de lecture
 	var rangee: Control = app.root_content.find_child("RepriseDecisionOptions_" + cle, true, false)
 	var option: Button = null
 	if rangee != null:
