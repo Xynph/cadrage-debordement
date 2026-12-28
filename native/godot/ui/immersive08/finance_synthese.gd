@@ -35,7 +35,7 @@ const PERTE := Charte.PERTE
 
 static func construire(app: Control, canvas: Control, accounts: Dictionary, finance: Dictionary, ledger: Array, v: Dictionary) -> void:
 	_colonnes(app, canvas, accounts, finance, ledger, v)
-	var solde := Brique._panneau(canvas, Rect2(0, Y_SOLDE, LARGEUR, F.BAS - Y_SOLDE), "Solde sur 12 mois", "FinanceSolde")
+	var solde := Brique._panneau(canvas, Rect2(0, Y_SOLDE, LARGEUR, F.BAS - Y_SOLDE + (0.0 if C.dense() else preload("res://ui/immersive08/barre_qui_mene.gd").place_en_plus(app, F.BAS))), "Solde sur 12 mois", "FinanceSolde")
 	_anton(solde)
 	Solde._solde(app, canvas, solde, accounts, LARGEUR)
 

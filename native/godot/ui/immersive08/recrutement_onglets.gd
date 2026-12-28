@@ -59,7 +59,7 @@ static func construire(page: Control, app: Control, actif: int, y: float = 32.0,
 		["MarketTabPlan", "Plan d’effectif", PLAN, func(): aller(app, PLAN, "MarketTabPlan")],
 		["MarketTabXV", "Meilleur XV", XV, func(): aller(app, XV, "MarketTabXV")],
 		["MarketTabRecherches", "Recherches", RECHERCHES, func(): aller(app, RECHERCHES, "MarketTabRecherches")],
-		["MarketFollowed", "Suivis" + ("  %d" % suivis if suivis > 0 else ""), SUIVIS, func(): aller(app, SUIVIS, "MarketFollowed")],
+		["MarketFollowed", "Suivi" + ("  %d" % suivis if suivis > 0 else ""), SUIVIS, func(): aller(app, SUIVIS, "MarketFollowed")],
 		["MarketTabEnCours", "En cours", -1, func(): load("res://ui/immersive08/transfert_kit.gd").ouvrir_liste(app, "tous")],
 	]
 	if Joker.disponible(app.model):

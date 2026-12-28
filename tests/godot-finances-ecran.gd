@@ -288,9 +288,81 @@ func run() -> void:
 		for a in zones.size():
 			for b in range(a + 1, zones.size()):
 				check(not (zones[a][1] as Rect2).grow(-1).intersects((zones[b][1] as Rect2).grow(-1)), "1280 · %s : « %s » chevauche « %s » %s %s" % [tab, zones[a][0], zones[b][0], str(zones[a][1]), str(zones[b][1])])
+	await arrivees()
 	if failures.is_empty(): print("OK finances-ecran : %d vérifications" % checks)
 	else: printerr("ÉCHECS : %d / %d" % [failures.size(), checks])
 	quit(0 if failures.is_empty() else 1)
+
+## Vue « Arrivées » : une ligne par joueur déjà engagé (vraies signatures), clic = sa fiche.
+func arrivees() -> void:
+	root.size = Vector2i(1920, 1080)
+	DisplayServer.window_set_size(root.size)
+	# Carrière sans signature : la vue le dit.
+	app.management_ui[Mercato.VUE] = "arrivees"
+	await ouvrir("transfers")
+	check(named("FinanceArrivalsEmpty") != null and named("FinanceArrivals") == null, "Sans signature : « Aucune arrivée »")
+	await command("import", {"text":FileAccess.get_file_as_string(proof.path_join("arrivees.json"))})
+	await ContextualFlow.settle_club_meetings(app, self, check)
+	var venus: Array = Mercato.arrivants(app.model)
+	check(venus.size() == 3, "Trois arrivées attendues : %s" % str(venus.map(func(j: Dictionary): return j.nom)))
+	app.management_ui.erase(Mercato.VUE)
+	await ouvrir("transfers")
+	var onglet := named("FinanceTransferViewArrivals") as Button
+	check(onglet != null and onglet.text == "ARRIVÉES · 3", "Onglet « Arrivées » chiffré")
+	if onglet == null or venus.is_empty(): return
+	onglet.pressed.emit()
+	await settle()
+	for joueur: Dictionary in venus:
+		var ligne := named("FinanceArrival_" + str(joueur.id).validate_node_name()) as Button
+		check(ligne != null and ligne.is_visible_in_tree(), "Ligne d'arrivée · " + str(joueur.nom))
+		check(not (joueur.personne as Dictionary).is_empty() and str(joueur.pos) != "" and str(joueur.club) != "—" and str(joueur.arrivee) != "—", "Âge, poste, club d'origine et date connus : %s" % str([joueur.nom, joueur.pos, joueur.club, joueur.arrivee]))
+	check(named("FinancePosteRow0") == null, "La vue « Arrivées » remplace le tableau par poste")
+	var sortie := OS.get_environment("CD_FINANCES_CAPTURE")
+	if not sortie.is_empty() and DisplayServer.get_name() != "headless":
+		DirAccess.make_dir_recursive_absolute(sortie)
+		for taille: Vector2i in [Vector2i(1920, 1080), Vector2i(1280, 720)]:
+			for essai in 3:
+				if Vector2i(root.get_texture().get_size()) != taille:
+					root.mode = Window.MODE_WINDOWED
+					DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+					root.borderless = true
+					root.size = taille
+					DisplayServer.window_set_size(taille)
+					await create_timer(0.5).timeout
+				await ouvrir("transfers")
+			for vue: String in ["arrivees", ""]:
+				app.management_ui[Mercato.VUE] = vue
+				await ouvrir("transfers")
+				if is_instance_valid(app.coach):
+					if app.coach.has_method("fermer_bulle"): app.coach.fermer_bulle()
+					app.coach.close()
+				await create_timer(1.0).timeout
+				root.get_texture().get_image().save_png(sortie.path_join("%s-%d.png" % ["arrivees" if vue != "" else "par-poste", taille.x]))
+		app.management_ui[Mercato.VUE] = "arrivees"
+	await ouvrir("transfers")
+	var premier := named("FinanceArrival_" + str(venus[0].id).validate_node_name()) as Button
+	if premier != null:
+		premier.pressed.emit()
+		await settle()
+		check(app.route != "Finances", "Un clic sur le nom ouvre sa fiche (%s)" % app.route)
+		if not sortie.is_empty() and DisplayServer.get_name() != "headless":
+			await create_timer(1.5).timeout
+			root.get_texture().get_image().save_png(sortie.path_join("fiche-depuis-arrivees.png"))
+	# Liste pleine et noms très longs, à 1280 × 720 : la liste défile dans le panneau, la page reste entière.
+	var origine := root.size
+	root.size = Vector2i(1280, 720)
+	DisplayServer.window_set_size(root.size)
+	var achats: Array = []
+	for i in 30: achats.append({"playerId": "long%d" % i, "name": "Jean-Baptiste-Alexandre de la Fontaine-Beaumarchais %d" % i, "seller": "Association sportive des très grands clubs réunis", "date": "2027-07-01", "dateLabel": "1er juillet 2027"})
+	app.model["mutations"] = {"available": true, "purchases": achats}
+	app.management_ui[Mercato.VUE] = "arrivees"
+	await ouvrir("transfers")
+	var liste := named("FinanceArrivals") as ScrollContainer
+	check(liste != null and liste.get_child(0).size.y > liste.size.y, "Trente arrivées : la liste défile")
+	check(liste != null and root.get_visible_rect().encloses(liste.get_global_rect()), "La liste tient dans l'écran à 1280 × 720")
+	root.size = origine
+	DisplayServer.window_set_size(origine)
+	app.management_ui.erase(Mercato.VUE)
 
 ## Salaires « Échéancier » (maquette B) : contrats rangés par année de fin, « Prolonger » sur ceux de la saison, tri à
 ## plat, masse qui se libère, cinq portes, et aucun défilement de la page à 1920 × 1080 comme à 1280 × 720.
