@@ -1686,7 +1686,11 @@ func run() -> void:
 			# défaut, 470 + 24) : le tableau prend le reste de la largeur du gabarit ; le bandeau des filtres est aligné sur lui,
 			# recherche à 16 de sa gauche (marge intérieure).
 			# Haut de page à 24 au lieu de 22 depuis l'échelle d'espacements (oui de Léo, 25/12/2026) : tout descend de 2.
-			reference_rects({"ImmersiveRosterTable":Rect2(774,474,1754,872),
+			# Le tableau descend jusqu’au bas libre de la coque (audit du 28/12 : bande vide) : sa hauteur suit la page.
+			var page_effectif := app.find_child("CarnetSquad", true, false)
+			var en_plus: float = page_effectif.haut_page - page_effectif.HAUT_PAGE
+			check(en_plus > 0.0, "En 1440p, l’effectif prend la place libre sous le gabarit (%.0f)" % en_plus)
+			reference_rects({"ImmersiveRosterTable":Rect2(774,474,1754,872 + en_plus),
 				"RosterTab0":Rect2(280,232,185,44), "RosterSearch":Rect2(790,298,300,42), "RosterSearchGlyph":Rect2(804,308,21,21)})
 			check(app.find_child("PlayerDossier",true,false) == null and app.find_child("SelectedPlayerCard",true,false) == null, "Plus de dossier fixe à droite de l'effectif")
 			var list: VBoxContainer = app.find_child("ImmersiveRosterRows", true, false)
