@@ -239,16 +239,14 @@ func _remplir_pourquoi(colonne: VBoxContainer, direct: Dictionary, actions: HBox
 	var routes := {}
 	for raison: Variant in bloc.raisons:
 		if not raison is Dictionary: continue
-		var ligne := S.G.h(px(10))
+		var ligne := S.G.v(px(2))
 		ligne.name = "MatchWhy%d" % int(raison.get("rang", 0))
 		colonne.add_child(ligne)
 		var levier := _texte(str(raison.get("levierLabel", "")).to_upper(), 18, LEVIER_TEINTES.get(str(raison.get("levier", "")), FAIBLE))
-		levier.custom_minimum_size.x = px(150)
-		levier.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 		ligne.add_child(levier)
 		var texte := _texte(str(raison.get("texte", "")), 22, Charte.V if raison.get("sens") == "positif" else IVOIRE, true)
 		texte.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		texte.max_lines_visible = 2
+		texte.max_lines_visible = 3
 		texte.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		texte.tooltip_text = str(raison.get("texte", ""))
 		texte.mouse_filter = Control.MOUSE_FILTER_PASS

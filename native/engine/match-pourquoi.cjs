@@ -85,7 +85,7 @@ function candidats(f) {
   }
   const horsPoste = f.choix?.horsPoste || [];
   if (horsPoste.length >= 2) {
-    const noms = horsPoste.slice(0, 3).join(', ') + (horsPoste.length > 3 ? '…' : '');
+    const noms = horsPoste.slice(0, 2).join(', ') + (horsPoste.length > 2 ? '…' : '');
     // La feuille pèse plus que les notes basses qui en découlent : même levier, une seule ligne.
     add('composition', horsPoste.length * POIDS.horsPoste, horsPoste.length + ' titulaires alignés hors de leur poste (' + noms + ') : on l’a payé.');
   }
