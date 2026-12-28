@@ -59,6 +59,9 @@ signal pastille_survolee(cle: String)
 signal pastille_choisie(cle: String)
 ## Taille des pastilles (1 : terrain plein écran ; plus petit sur le terrain de l'entracte en tuiles).
 var taille_pastilles := 1.0
+## Marge autour du terrain en px ; < 0 : la marge ordinaire. La vue « grand terrain » du direct la réduit (les deux mètres de
+## dégagement de chaque côté suffisent aux pastilles de touche à cette taille).
+var marge_fixe := -1.0
 ## Plancher du rayon des pastilles en pixels ; négatif : celui du terrain plein écran (9 px, 20 px en 1440p). L'écran 2D
 ## du direct le met à 0 : les pastilles suivent l'échelle du terrain (jamais une masse de ronds qui se chevauchent).
 var plancher_pastilles := -1.0
@@ -518,7 +521,7 @@ func _notification(what: int) -> void:
 func champ() -> Rect2:
 	# Marge intérieure : une pastille posée sur une ligne de touche (y jusqu'à -2 ou 72) reste
 	# entière dans le cadre, même sur un petit terrain (entracte en tableau de bord).
-	var marge := maxf(9.0, px(20)) + 3.0
+	var marge := marge_fixe if marge_fixe >= 0.0 else maxf(9.0, px(20)) + 3.0
 	var libre := size - Vector2(px(24) + 2.0 * marge, 2.0 * marge)
 	libre.y *= LARGEUR / (LARGEUR + 4.0)
 	var echelle := minf(libre.x / (100.0 + 2.0 * EN_BUT), libre.y / LARGEUR)

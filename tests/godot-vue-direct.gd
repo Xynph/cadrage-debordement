@@ -143,11 +143,16 @@ func run() -> void:
 	for taille: Vector2i in [Vector2i(1920, 1080), Vector2i(2560, 1440), Vector2i(1280, 720)]:
 		await tailler(taille)
 		check(defauts(ecran).is_empty(), "%s : tout tient, 12 px au moins (%s)" % [str(taille), str(defauts(ecran).slice(0, 6))])
+		if taille.x >= 1920:
+			var part := _part_terrain(ecran)
+			check(part >= 0.45, "%s : le terrain prend au moins 45 %% de l'écran (%.1f %%)" % [str(taille), part * 100.0])
+		_noms(ecran, str(taille))
 		await capture("direct-bascule-terrain-%dx%d" % [taille.x, taille.y])
 	await tailler(Vector2i(1920, 1080))
 	sans_bascule(view, "Grand terrain")
 	_listes(ecran)
 	check(ecran.adjoint_cadre.is_visible_in_tree(), "Gabi à l'écran")
+	await _conseil(ecran)
 	await _volets(ecran)
 
 	# Clic sur un de nos joueurs : la même petite fenêtre que sur l'écran ordinaire.
@@ -216,6 +221,48 @@ func _listes(ecran: Control) -> void:
 			if ligne != null and ligne.is_visible_in_tree() and not (ligne.find_child("Nom", true, false) as Label).text.is_empty(): noms += 1
 		check(noms >= 13, "Camp %d : les noms des XV (%d)" % [k, noms])
 	check(not ecran.terrain.centres_dessin.is_empty() and not ecran.vue_c.noms.noms.is_empty(), "Noms sous les pastilles")
+
+## Part de l'écran prise par le rectangle de jeu (en-buts compris).
+func _part_terrain(ecran: Control) -> float:
+	var champ: Rect2 = ecran.terrain.get_global_transform() * ecran.terrain.champ()
+	return champ.get_area() / ecran.get_viewport_rect().get_area()
+
+## Chaque pastille a son nom, et aucune étiquette n'en recouvre une autre.
+func _noms(ecran: Control, quoi: String) -> void:
+	var cadres: Dictionary = ecran.vue_c.noms.cadres
+	var sans: Array = ecran.terrain.centres_dessin.keys().filter(func(cle: String): return not cadres.has(cle))
+	check(not cadres.is_empty() and sans.is_empty(), "%s : tous les joueurs ont leur nom (sans : %s)" % [quoi, str(sans)])
+	var liste: Array = cadres.values()
+	var croises := 0
+	for i in liste.size():
+		for j in range(i + 1, liste.size()):
+			if (liste[i] as Rect2).intersects(liste[j]): croises += 1
+	check(croises == 0, "%s : aucun nom sur un autre (%d)" % [quoi, croises])
+
+## Quand Gabi propose une action, son bouton est à l'écran et cliquable dans la barre basse.
+func _conseil(ecran: Control) -> void:
+	var appliques: Array = []
+	var live: Dictionary = app.model.live.duplicate(true)
+	# Sans file d'arrêts : la consigne conseillée a son bouton sur la carte de Gabi.
+	live.erase("pilotage")
+	var direct: Dictionary = live.get("direct", {})
+	ecran._remplir_adjoint({"attackReason": "Jouer au pied pour gagner du terrain.", "attackChanged": true, "canAct": true, "defenceAvailable": true},
+		live, direct, func(_c: Variant): appliques.append(1))
+	ecran.vue_c.gabi()
+	await settle(20)
+	var actions: Array = ecran.adjoint.find_children("MatchBetween*", "Button", true, false)
+	check(not actions.is_empty(), "Gabi propose une action")
+	if actions.is_empty(): return
+	var bouton := actions[0] as Button
+	check(bouton.is_visible_in_tree() and Rect2(Vector2.ZERO, Vector2(root.size)).encloses(bouton.get_global_rect()), "Son bouton est à l'écran")
+	if not defauts(ecran).is_empty():
+		for n: Node in ecran.adjoint_cadre.find_children("*", "Control", true, false):
+			print("GABI ", n.get_class(), " ", n.name, " ", (n as Control).size, " min ", (n as Control).get_combined_minimum_size(), " ", str(n.get("text")).left(60))
+	check(defauts(ecran).is_empty(), "Avec l'action de Gabi, tout tient (%s)" % str(defauts(ecran).slice(0, 6)))
+	await capture("direct-bascule-conseil")
+	if str(bouton.name) == "MatchBetweenApplyAdvice":
+		await clic(bouton, "action de Gabi")
+		check(appliques.size() == 1, "Son bouton répond au clic")
 
 func _volets(ecran: Control) -> void:
 	var tiroir := ecran.find_child("MatchTerrainDrawer", true, false) as Control

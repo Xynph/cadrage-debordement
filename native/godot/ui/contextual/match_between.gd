@@ -1057,6 +1057,7 @@ func repeindre() -> void:
 	_remplir_banc(live) # une 2e fois : le titulaire désigné comme sortant vient d'être recalculé avec Mon XV
 	_remplir_compos_fm(passe.lineup, direct)
 	_remplir_adjoint(conseil, live, direct, appliquer)
+	if vue_c != null: vue_c.gabi()
 	if bulles != null: bulles.apres_adjoint()
 	_appliquer_blocage()
 

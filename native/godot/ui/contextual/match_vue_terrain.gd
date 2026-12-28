@@ -8,12 +8,17 @@ const NOM := "MatchVueTerrain"
 const VOLETS := [["chiffres", "Chiffres"], ["domination", "Domination"], ["banc", "Banc"],
 	["classement", "Classement"], ["matchs", "Matchs"], ["evenements", "Événements"], ["bonus", "Bonus"]]
 
-## Nom des joueurs près des pastilles ; dans un regroupement sans place libre, le nom reste aux listes des côtés.
+## Nom de chaque joueur près de sa pastille, sans chevauchement : dans un regroupement, le nom s'écarte et un trait le relie.
 class Noms extends Control:
 	var terrain: Control
+	var meteo: Control
 	var noms: Dictionary = {}
 	var corps := 17
 	var police: Font
+	## Étiquettes posées à la dernière image (clé de pastille → cadre).
+	var cadres: Dictionary = {}
+	## Place tenue d'une image à l'autre : un nom ne saute pas tant que la sienne reste libre.
+	var _places: Dictionary = {}
 	func _process(_delta: float) -> void:
 		if is_visible_in_tree(): queue_redraw()
 	func _draw() -> void:
@@ -21,30 +26,61 @@ class Noms extends Control:
 		var r: float = terrain.rayon_dessin
 		var pris: Array[Rect2] = []
 		var centres: Dictionary = terrain.centres_dessin
+		cadres = {}
 		for cle: String in centres:
 			pris.append(Rect2(centres[cle] - Vector2(r, r), Vector2(r, r) * 2.0))
+		if is_instance_valid(meteo) and meteo.is_visible_in_tree():
+			pris.append(get_global_transform().affine_inverse() * meteo.get_global_rect())
+		var voisins := {}
 		for cle: String in centres:
+			var n := 0
+			for autre: String in centres:
+				if (centres[cle] as Vector2).distance_to(centres[autre]) < r * 4.0: n += 1
+			voisins[cle] = n
+		var ordre: Array = centres.keys()
+		# Les isolés d'abord : leur nom reste contre eux, ceux d'un regroupement s'écartent ensuite.
+		ordre.sort_custom(func(a: String, z: String): return voisins[a] < voisins[z] if voisins[a] != voisins[z] else a < z)
+		var traits: Array = []
+		var poses: Array = []
+		for cle: String in ordre:
 			var nom: String = noms.get(cle, "")
 			if nom.is_empty(): continue
 			var c: Vector2 = centres[cle]
 			var taille := police.get_string_size(nom, HORIZONTAL_ALIGNMENT_LEFT, -1, corps) + Vector2(8, 0)
-			var choix: Array[Vector2] = [Vector2(-taille.x / 2, r + 1), Vector2(-taille.x / 2, -r - 1 - taille.y),
-				Vector2(r + 2, -taille.y / 2), Vector2(-r - 2 - taille.x, -taille.y / 2), Vector2(r, r), Vector2(-r - taille.x, r),
-				Vector2(r, -r - taille.y), Vector2(-r - taille.x, -r - taille.y), Vector2(-taille.x / 2, r + 2 + taille.y),
-				Vector2(-taille.x / 2, -r - 2 - 2 * taille.y)]
-			var cadre := Rect2()
-			for decalage in choix:
-				var essai := Rect2(c + decalage, taille)
-				if Rect2(Vector2.ZERO, size).encloses(essai) and not pris.any(func(p: Rect2): return p.intersects(essai)):
-					cadre = essai
-					break
+			var cadre := _placer(cle, c, taille, r, pris)
 			if not cadre.has_area(): continue
 			pris.append(cadre)
+			cadres[cle] = cadre
 			var proche := Vector2(clampf(c.x, cadre.position.x, cadre.end.x), clampf(c.y, cadre.position.y, cadre.end.y))
-			if proche.distance_to(c) > r + 7: draw_line(c + (proche - c).normalized() * r, proche, Color(1, 1, 1, 0.55), 1.0)
+			if proche.distance_to(c) > r + 7: traits.append([c + (proche - c).normalized() * r, proche])
+			poses.append([cle, nom, cadre])
+		# Les traits sous les étiquettes : aucun ne barre un nom.
+		for t: Array in traits: draw_line(t[0], t[1], Color(1, 1, 1, 0.55), 1.0)
+		for pose: Array in poses:
+			var cadre: Rect2 = pose[2]
 			draw_rect(cadre, Color(0.04, 0.07, 0.06, 0.82))
-			draw_string(police, cadre.position + Vector2(4, police.get_ascent(corps)), nom, HORIZONTAL_ALIGNMENT_LEFT, -1, corps,
-				Color("f3eedd") if cle.begins_with(str(terrain.camp)) else Color("f2cd5c"))
+			draw_string(police, cadre.position + Vector2(4, police.get_ascent(corps)), pose[1], HORIZONTAL_ALIGNMENT_LEFT, -1, corps,
+				Color("f3eedd") if str(pose[0]).begins_with(str(terrain.camp)) else Color("f2cd5c"))
+
+	func _placer(cle: String, c: Vector2, taille: Vector2, r: float, pris: Array[Rect2]) -> Rect2:
+		var dedans := Rect2(Vector2.ZERO, size)
+		var libre := func(essai: Rect2) -> bool: return dedans.encloses(essai) and not pris.any(func(p: Rect2): return p.intersects(essai))
+		if _places.has(cle):
+			var garde := Rect2(c + _places[cle], taille)
+			var proche := Vector2(clampf(c.x, garde.position.x, garde.end.x), clampf(c.y, garde.position.y, garde.end.y))
+			# Seule une place au contact se garde : une place écartée se rapproche dès que le regroupement se défait.
+			if proche.distance_to(c) <= r + 8 and libre.call(garde): return garde
+		# Anneaux de plus en plus larges autour de la pastille : sous elle d'abord, puis dessus et sur les côtés.
+		for anneau in 24:
+			var ecart := r + 1.0 + anneau * taille.y * 0.55
+			for angle: float in [90.0, 270.0, 0.0, 180.0, 45.0, 135.0, 315.0, 225.0, 67.5, 112.5, 292.5, 247.5, 22.5, 157.5, 337.5, 202.5]:
+				var sens := Vector2.from_angle(deg_to_rad(angle))
+				var milieu := c + Vector2(sens.x * (ecart + taille.x * 0.5 * absf(sens.x)), sens.y * (ecart + taille.y * 0.5 * absf(sens.y)))
+				var essai := Rect2(milieu - taille * 0.5, taille)
+				if libre.call(essai):
+					_places[cle] = essai.position - c
+					return essai
+		return Rect2()
 
 var b: Control
 var zone: Control
@@ -95,6 +131,9 @@ func _monter() -> void:
 
 	var vue := b._boite(false, b.GOUTTIERE) as BoxContainer
 	vue.name = "MatchTerrainView"
+	# Peu de vide entre les blocs et en bas : la hauteur va au terrain.
+	vue.add_theme_constant_override("separation", px.call(8))
+	page.offset_bottom = 0
 	b.S.G.fill(vue, true, 1.0)
 	page.add_child(vue)
 	zone = Control.new()
@@ -108,10 +147,12 @@ func _monter() -> void:
 	listes[0] = _liste(corps, 0)
 	var centre := b._boite(false, b.GOUTTIERE) as BoxContainer
 	b.S.G.fill(centre, true, 1.0)
+	centre.add_theme_constant_override("separation", px.call(6))
 	corps.add_child(centre)
 	listes[1] = _liste(corps, 1)
-	_deplacer(b.phrase_fm, centre)
+	_ligne_du_jeu(centre)
 	_deplacer(tuile_terrain, centre)
+	_terrain_seul(tuile_terrain)
 
 	var bas := b._boite(true, b.GOUTTIERE) as BoxContainer
 	bas.name = "MatchTerrainBottom"
@@ -121,7 +162,7 @@ func _monter() -> void:
 	b.adjoint_cadre.size_flags_vertical = Control.SIZE_FILL
 	var grille_boutons := GridContainer.new()
 	grille_boutons.name = "MatchTerrainButtons"
-	grille_boutons.columns = 4
+	grille_boutons.columns = VOLETS.size()
 	grille_boutons.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	grille_boutons.add_theme_constant_override("h_separation", px.call(8))
 	grille_boutons.add_theme_constant_override("v_separation", px.call(8))
@@ -130,7 +171,7 @@ func _monter() -> void:
 		var cle: String = entree[0]
 		var bouton: Button = b._bouton(str(entree[1]).to_upper(), basculer.bind(cle), true)
 		bouton.name = "MatchTerrainButton_" + cle
-		bouton.custom_minimum_size = Vector2(px.call(190), maxi(26, px.call(48)))
+		bouton.custom_minimum_size = Vector2(0, maxi(26, px.call(44)))
 		bouton.set_meta("contextual_enabled", true)
 		bouton.toggle_mode = false
 		b._style_segment(bouton)
@@ -202,15 +243,75 @@ func _monter() -> void:
 	terrain.remplir = false
 	terrain.plancher_pastilles = -1.0
 	terrain.taille_pastilles = 1.05
+	terrain.marge_fixe = float(px.call(4))
 	noms = Noms.new()
 	noms.name = "MatchTerrainNames"
 	noms.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	noms.terrain = terrain
+	noms.meteo = b.meteo_pastille
 	noms.corps = b.fpx(18)
 	noms.police = b.TITRES
 	terrain.add_child(noms)
 	noms.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	tree_exiting.connect(func(): if is_instance_valid(noms): noms.free())
+
+## Au-dessus du terrain, une seule ligne fine : minute du dernier fait, qui a le ballon, le commentaire.
+func _ligne_du_jeu(parent: Control) -> void:
+	var ligne := b.S.G.h(b.px(10)) as HBoxContainer
+	ligne.name = "MatchTerrainLine"
+	parent.add_child(ligne)
+	_deplacer(b.fait_tete, ligne)
+	b.fait_tete.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_deplacer(b.phrase_fm, ligne)
+	b.S.G.fill(b.phrase_fm)
+	var style := (b.phrase_fm.get_theme_stylebox("panel") as StyleBoxFlat).duplicate() as StyleBoxFlat
+	style.set_content_margin_all(b.px(4))
+	style.content_margin_left = b.px(12)
+	b.phrase_fm.add_theme_stylebox_override("panel", style)
+	(b.phrase_trait_fm as Control).custom_minimum_size.y = b.px(26)
+	b.etat.add_theme_font_size_override("font_size", b.fpx(22))
+	b.etat.set_meta("taille_base", b.fpx(22))
+	if b.fil is BoxContainer: (b.fil as BoxContainer).alignment = BoxContainer.ALIGNMENT_CENTER
+	_deplacer(b.bandeau, ligne)
+	b.S.G.fill(b.bandeau)
+	b.bandeau.size_flags_stretch_ratio = 1.2
+	b.bandeau.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+
+## La tuile ne garde que le terrain : en-tête et momentum (repris dans le volet Domination) s'effacent.
+func _terrain_seul(tuile: Control) -> void:
+	var tete := tuile.find_child("MatchBetweenPitchHeader", true, false) as Control
+	if tete != null: tete.visible = false
+	var marge := tuile.get_child(0) as MarginContainer
+	if marge != null:
+		for cote in ["margin_left", "margin_right", "margin_top", "margin_bottom"]: marge.add_theme_constant_override(cote, b.px(4))
+	var scene := tuile.find_child("MatchBetweenScene", true, false) as Control
+	scene.custom_minimum_size = Vector2(b.px(420), b.px(210))
+
+## Gabi sur une ligne ou deux : portrait entier plus petit, sa phrase, puis ses boutons à droite quand il en propose.
+## Appelé après chaque reconstruction de sa carte.
+func gabi() -> void:
+	if b.adjoint.get_child_count() < 1: return
+	var carte := b.adjoint.get_child(0) as HBoxContainer
+	if carte == null: return
+	var marge := b.adjoint_cadre.get_child(0) as MarginContainer
+	if marge != null:
+		for cote in ["margin_left", "margin_right", "margin_top", "margin_bottom"]: marge.add_theme_constant_override(cote, b.px(6))
+	for enfant: Node in carte.get_children():
+		if enfant is Control and (enfant as Control).custom_minimum_size.y > b.px(56):
+			var c := enfant as Control
+			c.custom_minimum_size = Vector2(minf(c.custom_minimum_size.x, b.px(56)), b.px(56))
+	var signature := carte.find_child("MatchBetweenAdviceName", true, false) as Control
+	if signature != null:
+		signature.visible = false
+		var colonne := signature.get_parent()
+		var phrases := colonne.get_children().filter(func(n: Node): return n is Label and n != signature)
+		for etiquette: Label in phrases:
+			etiquette.max_lines_visible = 2
+			etiquette.set_meta("lignes_origine", 2)
+			etiquette.custom_minimum_size.y = b.hauteur_lignes(etiquette, 2 if phrases.size() == 1 else 1)
+	# La rangée d'actions suit la carte dans l'adjoint ; elle passe au bout de la ligne.
+	if b.adjoint.get_child_count() > 1 and b.adjoint.get_child(1) is HBoxContainer:
+		_deplacer(b.adjoint.get_child(1) as Control, carte)
 
 func _liste(parent: Control, k: int) -> Dictionary:
 	var cadre: VBoxContainer = b._panneau(parent, b.px(10))
