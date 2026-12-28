@@ -420,7 +420,9 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
       annonce.playerIds.every(id => id && sheetId(id)) && new Set(annonce.playerIds).size === annonce.playerIds.length;
   }
 
-  function validate(profile) {
+  // `libre` : le mandat sans club est jugé sur la carrière qui porte le profil ; à l'import, celle qu'on lit, pas celle
+  // qui est ouverte (sinon la sauvegarde d'après un renvoi est refusée depuis l'écran titre).
+  function validate(profile, libre = mandatLibre()) {
     if (profile === null) return;
     if (!profile || Object.keys(profile).some(key => !profileKeys.includes(key)) || !profile.career || !Array.isArray(profile.mail) ||
       (profile.sheet !== undefined && !validSheet(profile.sheet)) ||
@@ -436,7 +438,7 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
         profile.candidatures.every(item => item && typeof item === 'object' && Object.keys(item).every(key => candidatureKeys.includes(key)) &&
           teamIds.includes(item.nation) && isoDate(item.envoi) && isoDate(item.reponse) && item.envoi < item.reponse && item.chance in ACCORD &&
           (item.resultat === undefined || ['acceptee','refusee'].includes(item.resultat))))) || profile.mail.length > limit ||
-      !manager.validateManagerRole(profile.role, { supportedNations: teamIds, date: profile.career.date, libre: mandatLibre() }) ||
+      !manager.validateManagerRole(profile.role, { supportedNations: teamIds, date: profile.career.date, libre }) ||
       profile.mail.some(mail => !mail || typeof mail.id !== 'string' || !mail.id.length || mail.id.length > 240 ||
         Object.keys(mail).some(key => !mailKeys.includes(key)) ||
         ['kind','title','body','date'].some(key => typeof mail[key] !== 'string' || !mail[key].length || mail[key].length > 1000) ||
@@ -668,7 +670,7 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
     run("if(typeof managerMobilityActive==='function'&&!managerMobilityActive()&&!S.live)try{managerMobilityEnable()}catch(e){}");
   }
   // Mandat sans club ni sélection : seulement dans une carrière où le conseil peut renvoyer (renvoi-manager.cjs).
-  function mandatLibre() { return run("typeof S!=='undefined'&&!!S&&!!S.renvoi&&globalThis.nativeAncienRenvoi!==true") === true; }
+  function mandatLibre(etat = 'S') { return run("typeof " + etat + "!=='undefined'&&!!" + etat + "&&!!" + etat + ".renvoi&&globalThis.nativeAncienRenvoi!==true") === true; }
   // Prise de poste effectuée au passage de saison (managerMobilityOnSeasonStart) : le mandat redevient « double »,
   // la sélection est gardée (règle applyManagerRole : une prise de poste effective en club est exigée).
   function reprendreClub() {
@@ -1258,6 +1260,6 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
       candidats: candidats.map(p => ({ ...lignes[p.id], ...base(p), estimeSelection: true })) };
   }
 
-  return { groupe, directDuJour, directFeuilles, directProjection, directClore, initialize, validate, advance, avantSaison, advanceTo, advanceToward, checkSeason, ouvrirCandidatures, reprendreClub, command, project, lignesNiveauTexte, isNationalOnly, read, calendarOverride, archivedEdition, probableXV, attenteReouverture };
+  return { groupe, directDuJour, directFeuilles, directProjection, directClore, initialize, validate, mandatLibre, advance, avantSaison, advanceTo, advanceToward, checkSeason, ouvrirCandidatures, reprendreClub, command, project, lignesNiveauTexte, isNationalOnly, read, calendarOverride, archivedEdition, probableXV, attenteReouverture };
 };
 module.exports.regleAttenteReouverture = regleAttenteReouverture;
