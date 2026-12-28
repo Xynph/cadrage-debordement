@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "source": "Audit du 28/12/2026 (gestion, point 2) : budget des salaires fixé par le conseil, comme Football Manager",
+  "partMarge": 0.1,
+  "ambition": { "mecene": 1.4, "entreprise": 1.0, "association": 0.7 },
+  "confiance": { "neutre": 60, "min": 0.6, "max": 1.3 },
+  "margeMinimale": 1500,
+  "confianceMaintien": 50,
+  "recul": 0.92,
+  "arrondi": 100,
+  "pasVirement": 500,
+  "semainesParVirement": 52
+}
