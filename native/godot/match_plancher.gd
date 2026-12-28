@@ -373,11 +373,15 @@ func separer(actors: Dictionary, delta: float, exclus: Dictionary = {}, porteur:
 				continue
 			(couples_entiers if entiers.has(a) or entiers.has(b) else couples).append([a, b])
 	couples.append_array(couples_entiers)
+	# Couple sans contact dont aucun des deux n'a été poussé depuis (`poussees` à ce moment-là) : pas recalculé.
+	var libres: Dictionary = {}
 	for passe in PASSES_SEPARATION * (2 if not couples_entiers.is_empty() else 1):
 		var bouge := false
 		for couple: Array in couples:
 			var a: String = couple[0]
 			var b: String = couple[1]
+			if libres.has(couple) and libres[couple][0] == poussees[a] and libres[couple][1] == poussees[b]:
+				continue
 			var fixe_a := exclus.has(a)
 			var fixe_b := exclus.has(b)
 			var entier := entiers.has(a) or entiers.has(b) or (fixe_a and passants.has(b)) or (fixe_b and passants.has(a))
@@ -385,6 +389,7 @@ func separer(actors: Dictionary, delta: float, exclus: Dictionary = {}, porteur:
 			if p.is_zero_approx() and epaules.has(a) and epaules.has(b):
 				p = _poussee_mutuelle(epaules[a], poussees[a], epaules[b], poussees[b], racines[a] - racines[b])
 			if p.is_zero_approx():
+				libres[couple] = [poussees[a], poussees[b]]
 				continue
 			if melee and serres.has(a) and serres.has(b):
 				p = _de_son_cote(p, racines[a] - racines[b])
@@ -402,6 +407,8 @@ func separer(actors: Dictionary, delta: float, exclus: Dictionary = {}, porteur:
 		for couple: Array in couples_lies:
 			var a: String = couple[0]
 			var b: String = couple[1]
+			if libres.has(couple) and libres[couple][0] == poussees[a] and libres[couple][1] == poussees[b]:
+				continue
 			var exces := _penetration(bustes[a], poussees[a], bustes[b], poussees[b]) - LIES_SERRES
 			var p := Vector3.ZERO
 			if exces > 0.0:
@@ -411,6 +418,7 @@ func separer(actors: Dictionary, delta: float, exclus: Dictionary = {}, porteur:
 			elif epaules.has(a) and epaules.has(b):
 				p = _poussee_mutuelle(epaules[a], poussees[a], epaules[b], poussees[b], racines[a] - racines[b])
 			if p.is_zero_approx():
+				libres[couple] = [poussees[a], poussees[b]]
 				continue
 			poussees[a] += p * 0.5
 			poussees[b] -= p * 0.5
@@ -489,11 +497,12 @@ func rentrer_bras(actors: Dictionary, garder: Dictionary = {}, lies: Dictionary 
 		corps[id] = _volumes(rig, CORPS_SANS_BRAS)
 		racines[id] = (actors[id].node as Node3D).global_position
 	var voisins: Dictionary = {}
+	var proches: Dictionary = {}
 	var bases: Dictionary = {}
 	for a: String in ids:
 		if bool(lies.get(a, false)) and not garder.has(a):
 			bases[a] = _reprendre_bras(a, actors[a].rig, delta)
-	_sortir_les_bras(actors, ids, corps, racines, voisins, garder, lies, tiennent)
+	_sortir_les_bras(actors, ids, corps, racines, voisins, garder, lies, tiennent, proches)
 	for a: String in _bras_corriges.keys():
 		if not bases.has(a):
 			_bras_corriges.erase(a)
@@ -506,7 +515,7 @@ func rentrer_bras(actors: Dictionary, garder: Dictionary = {}, lies: Dictionary 
 			freines = _retenir_bras(a, actors[a].rig, bases[a], (TOUR_BRAS if reprise == 0 else TOUR_BRAS_COINCE) * delta, precedentes) or freines
 		if not freines or reprise == REPRISES_BRAS:
 			break
-		_sortir_les_bras(actors, ids, corps, racines, voisins, garder, lies, tiennent)
+		_sortir_les_bras(actors, ids, corps, racines, voisins, garder, lies, tiennent, proches)
 
 
 ## Bras remis à la correction de l'image précédente (en partie effacée) ; rend leurs rotations d'avant.
@@ -557,20 +566,23 @@ func _tourner(a: String, rig: Skeleton3D, i: int, rotation_: Quaternion) -> void
 
 
 func _sortir_les_bras(actors: Dictionary, ids: Array, corps: Dictionary, racines: Dictionary, voisins: Dictionary, garder: Dictionary,
-		lies: Dictionary, tiennent: Dictionary) -> void:
-	var proches: Dictionary = {}
+		lies: Dictionary, tiennent: Dictionary, proches: Dictionary) -> void:
 	for a: String in ids:
 		if garder.has(a):
 			continue
-		var autres: Array = []
-		var pres: Array = []
-		for b: String in ids:
-			if b != a and (racines[a] as Vector3).distance_to(racines[b]) <= PORTEE_DEBOUT:
-				autres.append_array(corps[b])
-				if lies.has(b):
-					pres.append(b)
-		voisins[a] = autres
-		proches[a] = pres
+		# Racines et corps ne bougent pas d'une reprise à l'autre : voisins cherchés une seule fois.
+		if not proches.has(a):
+			var corps_voisins: Array = []
+			var lies_voisins: Array = []
+			for b: String in ids:
+				if b != a and (racines[a] as Vector3).distance_to(racines[b]) <= PORTEE_DEBOUT:
+					corps_voisins.append_array(corps[b])
+					if lies.has(b):
+						lies_voisins.append(b)
+			voisins[a] = corps_voisins
+			proches[a] = lies_voisins
+		var autres: Array = voisins[a]
+		var pres: Array = proches[a]
 		# Un lié est sorti des corps et des bras à la fois, plus bas.
 		if not autres.is_empty() and (not bool(lies.get(a, false)) or tiennent.has(a) or pres.is_empty()):
 			_rentrer(a, actors[a].rig, autres, racines[a])
