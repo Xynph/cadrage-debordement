@@ -139,7 +139,7 @@ static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
 			m.queued_action.clear()
 		if is_instance_valid(m.navigation_controller): m.navigation_controller.reset()
 		FicheClub.invalidate(m)
-		for key in ["press_draft_context", "press_draft_choices", "press_mail_origin", "recherche_ciblee_brouillons", "recherche_ciblee_envoi", "staff_contract_observer"]:
+		for key in ["press_draft_context", "press_draft_choices", "press_sujets", "press_mail_origin", "recherche_ciblee_brouillons", "recherche_ciblee_envoi", "staff_contract_observer"]:
 			if m.has_meta(key): m.remove_meta(key)
 	elif response_ok and (received_command == "finish_round" or (_result_confirmed(value) and not _result_confirmed(model_before))):
 		FicheClub.invalidate(m)

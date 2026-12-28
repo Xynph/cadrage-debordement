@@ -165,7 +165,7 @@ function factory(){
   if(tenu(s)){if(st.etape==='ultimatum'){suspendre(st,'averti');if(typeof news==='function')news('Le conseil lève son ultimatum : l’objectif est tenu.');}return;}
   if(t<Q.renvoi)return renvoyer(s,st,'confiance');
   if(st.etape==='ultimatum'){if(w>=st.ultimatum.echeance)renvoyer(s,st,'ultimatum');return;}
-  if(t<Q.ultimatum&&!st.ultimatumSaison&&restants(s,s.club,w+R().delais.ultimatum)>=R().matchsRestantsMin)ultimer(s,st);
+  if(t<(globalThis.nativeAncienSeuilUltimatum===true?Q.ultimatumAncien:Q.ultimatum)&&!st.ultimatumSaison&&restants(s,s.club,w+R().delais.ultimatum)>=R().matchsRestantsMin)ultimer(s,st);
  }
  // Première réunion après la moitié des matchs de championnat du club, quel que soit le format : une seule semaine par saison.
  const miSaison=s=>{const w=semaine(s),moitie=restants(s,s.club,0)/2;return moitie>0&&restants(s,s.club,w)<=moitie&&restants(s,s.club,w-1)>moitie;};

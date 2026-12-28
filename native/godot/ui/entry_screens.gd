@@ -132,11 +132,11 @@ static func home(app: Control) -> Control:
 	if not str(meta.get("legacyPurgeNotice", "")).is_empty():
 		choices.add_child(G.wrap(str(meta.legacyPurgeNotice), 13, G.MUTED))
 	if meta.get("recoveryRequired", false) and meta.get("previousSave") is Dictionary:
-		choices.add_child(G.wrap("Sauvegarde abîmée.", 13, G.ALERT))
+		choices.add_child(G.wrap(constat_sauvegarde(meta), 13, G.ALERT))
 		choices.add_child(G.button("REPRENDRE LA SAUVEGARDE DU " + app.previous_save_label().to_upper(), app.restore_previous))
 		choices.add_child(G.button("REPARTIR DE ZÉRO", app.recover_profile))
 	elif meta.get("recoveryRequired", false):
-		choices.add_child(G.wrap("Le profil ne peut pas être chargé. Sa copie sera conservée avant toute récupération.", 13, G.ALERT))
+		choices.add_child(G.wrap("Sauvegarde introuvable. Relance le jeu pour réessayer." if meta.get("recoveryCause") == "disparue" else "Le profil ne peut pas être chargé. Sa copie sera conservée avant toute récupération.", 13, G.ALERT))
 		choices.add_child(G.button("RÉCUPÉRER LE PROFIL", app.recover_profile))
 	elif app.connection_error or not app.last_error.is_empty():
 		choices.add_child(G.wrap(app.last_error, 13, G.ALERT))
@@ -149,6 +149,13 @@ static func home(app: Control) -> Control:
 	footer.add_child(note)
 	footer.add_child(G.button("CRÉDITS", app._credits))
 	return page
+
+## Ce qui est arrivé à la sauvegarde principale, quand la précédente est proposée.
+static func constat_sauvegarde(meta: Dictionary) -> String:
+	match str(meta.get("recoveryCause", "")):
+		"disparue": return "Sauvegarde introuvable."
+		"sans-carriere": return "Aucune carrière dans la sauvegarde."
+	return "Sauvegarde abîmée."
 
 const CREATION_COUNTRIES := {
 	"FR": ["France", preload("res://art/flags/fr.svg")],

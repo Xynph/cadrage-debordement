@@ -115,7 +115,7 @@ Source détaillée : [moteur-match.md](moteur-match.md). Toujours : calage réel
 - Reste ouvert :
   - Décision de Léo : aucun fichier laissé par une coupure n'est effacé (`donnees.tmp-*`, `donnees-precedentes.rollback-*`, `.preparation-*`, `.remplacee-*`, `.doublon-*`, copies `conservees`). Ils prennent environ 25 Mo chacun. Reposé et confirmé le 25/12/2026 : **on ne les efface pas pour l'instant**, n'ajouter aucun nettoyage ; y revenir demande un nouvel accord.
   - Horloge reculée entre le démarrage du jeu et la pose de son verrou (quelques secondes) : une seconde fenêtre peut croire le verrou abandonné et ouvrir la même carrière. Noter l'heure de démarrage du processus dans le verrou coûterait environ 1 s à chaque lancement sous Windows : non forcé.
-  - Accueil : la ligne « Sauvegarde abîmée. » s'affiche aussi quand le fichier a disparu ou ne contient plus de carrière (`accueil_canvas.gd`) ; texte seul.
+  - Corrigé (27/12) : l'accueil dit « Sauvegarde introuvable. » quand le fichier a disparu et « Aucune carrière dans la sauvegarde. » quand il n'en contient plus (`meta.recoveryCause`).
   - Outil extérieur qui remplace un fichier dans une fenêtre étroite : principal remplacé entre la lecture et l'écriture. Non traité.
 - Texte à ne pas reprendre tel quel : « Reprendre la dernière sauvegarde lisible ? » promet un ordre que le moteur ne garantit pas.
 
@@ -160,8 +160,8 @@ Source détaillée : [moteur-match.md](moteur-match.md). Toujours : calage réel
 - Équilibre financier Pro D2 / D2 japonaise : clubs dans le rouge en saisons 2 et 3 corrigés par un propriétaire qui dépasse jusqu'à 30 % de sa promesse (choix à faire, voir [decisions-a-valider.md](decisions-a-valider.md)). Un vérificateur doit rejouer la VRAIE saison (graines 4242, 7, 2026) avant tout « c'est fait ».
 - Bug de sauvegarde en saison 2 (club 80, D2 japonaise) corrigé à la source pour les gros staffs (#1280), cas exact jamais reproduit : en attente de la carrière du créateur.
 - Ce que le jeu annonce sur l'argent (page de vente, prêt de l'actionnaire, récap, fin de saison prévue) : corrigé le 27/12/2026, garde
-  `tests/argent-annonce-vrai.cjs`. Reste, sans effet visible constaté : les ventes imposées par le président (`president-reprise.cjs`) ne
-  lisent pas le plafond de l'indemnité ; au budget de transferts elles ne visent plus le club joué, seulement les clubs gérés.
+  `tests/argent-annonce-vrai.cjs`. Les ventes imposées par le président
+  (`president-reprise.cjs`) lisent aussi le plafond (marque `venteImposeePlafond`).
 
 ## P3 — Restes 3D connus (non traités, décision du directeur et du créateur)
 

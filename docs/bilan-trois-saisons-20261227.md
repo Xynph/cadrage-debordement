@@ -103,6 +103,20 @@ averti dans quatre premières saisons sur cinq.
   reste ; il laisse donc partir une ou deux vedettes trop chères. *Conseillé : déléguer ne doit pas ruiner une carrière.*
 - **C. Prévenir seulement** : un courrier au printemps, « il ne restera que 31 joueurs, et le budget est plein ».
 
+Choix de Léo (27/12/2026) : **B**, en place (`planifierGroupe`, `native/engine/prolongations-staff.cjs`, marque `groupeComplet`).
+Toulouse, quatre carrières reprises du même deuxième été, tout délégué :
+
+| Carrière | Effectif après 2 saisons, avant → après | Après 3 saisons, avant → après | 23 meilleurs, après 2 saisons |
+| --- | --- | --- | --- |
+| 1 | 33 → 40 | 28 → 39 | 86,9 → 86,3 |
+| 3 | 35 → 40 | 28 → manager renvoyé | 85,9 → 85,5 |
+| 4242 | 34 → 40 | 26 → manager renvoyé | 86,0 → 86,1 |
+| 7 | 32 → 40 | manager renvoyé → 37 | 86,9 → 86,3 |
+
+Le prix : les 23 meilleurs perdent environ un demi-point au deuxième été et 1,3 point au troisième (carrière 1 : 86,3 → 85,0). Classements finaux : 1er, 5e, 5e
+et 4e la deuxième saison, comme avant ; 3e et 2e la troisième (avant : 11e, 3e et 6e). Trop peu de carrières pour juger les renvois
+(un avant, deux après). Bayonne ne change pas ; Valence garde un joueur de plus.
+
 **2. Les promus en Top 14.**
 - **A. Laisser ainsi**, avec un vrai club ascenseur. *Conseillé pour l'instant : en vrai aussi, les promus peinent à durer.*
 - **B. Un recrutement de montée** : les promus gérés se renforcent un peu plus l'été de la montée.
