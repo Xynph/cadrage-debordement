@@ -63,6 +63,7 @@ const ANCIEN = [
   ["nativeAncienPlaintesSuivantes", "replay.plaintesSuivantes!==true"],
   ["nativeAncienRenvoi", "replay.renvoiManager!==true"],
   ["nativeAncienAvisMiSaison", "replay.avisMiSaison!==true&&replay.c!=='set_tactics'"],
+  ["nativeAncienAvisZoneRelegation", "replay.avisZoneRelegation!==true&&replay.c!=='set_tactics'"],
   ["nativeAncienPreContratQuitte", "replay.preContratQuitte!==true"],
   ["nativeAncienRealisme", "replay.realismeMatchs!==true"],
   ["nativeAncienneAvance", "replay.gestionAvance!==true"],

@@ -10,6 +10,8 @@
 //  - À la mi-saison du championnat du club (moitié de ses matchs joués), trois places de retard ou plus sur l'objectif : une lettre
 //    d'avertissement, même si la confiance tient (décision de Léo, 25/12/2026). Elle ne touche ni l'étape, ni la date de la dernière
 //    lettre, ni la confiance : aucun ultimatum ni renvoi n'en dépend. Rien si un avertissement ou un ultimatum court déjà.
+//    Dans la zone de relégation (world-standings-zones.json, barrage compris), une ou deux places de retard suffisent : une lettre
+//    qui parle de relégation, à la place de la précédente (décision de Léo, 27/12/2026).
 //  - Rien pendant les premières semaines dans un poste, avant le premier bilan de la saison, ni quand il reste trop peu de matchs
 //    de championnat à jouer (donc rien après la dernière journée).
 //  - Renvoyé, le manager est sans club : S.national.role.club passe à false, l'état du sélectionneur seul (sans sélection :
@@ -167,14 +169,18 @@ function factory(){
  }
  // Première réunion après la moitié des matchs de championnat du club, quel que soit le format : une seule semaine par saison.
  const miSaison=s=>{const w=semaine(s),moitie=restants(s,s.club,0)/2;return moitie>0&&restants(s,s.club,w)<=moitie&&restants(s,s.club,w-1)>moitie;};
+ // Rang dans la zone de relégation du championnat, barrage compris (zones que le moteur de fin de saison applique).
+ const menace=(s,r)=>(typeof CDWorldStandingsZones==='undefined'?[]:CDWorldStandingsZones.competitions?.[CDWorldCareer.leagueId(s,s.club)]?.zones||[]).some(z=>String(z.kind).startsWith('relegation')&&r>=z.from&&r<=z.to);
  function avisMiSaison(s,st){
   if(globalThis.nativeAncienAvisMiSaison===true||sansClub(s)||st.etape!=='serein'||!miSaison(s)||!siege(s,st))return;
   // Averti il y a peu, puis confiance revenue : la lettre a déjà dit la place et l'objectif.
   if(st.lettre!==null&&semaine(s)-st.lettre<R().delais.rappel)return;
   const o=vise(s),r=rang(s,s.club);
-  if(!o||r<1||r-o.target<R().miSaison.placesRetard)return;
+  if(!o||r<1)return;
+  const loin=r-o.target>=R().miSaison.placesRetard;
+  if(!loin&&(globalThis.nativeAncienAvisZoneRelegation===true||r<=o.target||!menace(s,r)))return;
   const f=faits(s);
-  ecrire(s,'renvoi_mi_saison',s.club,{club:f.club,classement:f.classement,objectif:f.objectif,retard:pluriel(r-o.target,'place')});
+  ecrire(s,loin?'renvoi_mi_saison':'renvoi_zone',s.club,{club:f.club,classement:f.classement,objectif:f.objectif,retard:pluriel(r-o.target,'place')});
  }
  // Sans club : chaque lundi, un club peut écrire.
  function marche(s,st){
