@@ -553,8 +553,9 @@ const MAX_CARTES_DEPART = 60;
       // Marque pertinenceCourrier (audit du 28/12) : seul un titulaire ou un joueur de rotation à son poste réclame, après un
       // vrai manque (5 ou 8 matchs où il était disponible, un joué au plus), et une seule fois par saison.
       const juste = globalThis.nativeAncienPertinenceCourrier !== true;
-      const attendu = p => { const role = p.roleContrat?.role || (typeof roleContratDeduire === 'function' ? roleContratDeduire(p) : null);
-        return role === 'titulaire' ? 5 : role === 'rotation' ? 8 : 0; };
+      // La place compte au mieux : rôle écrit au contrat ou rang actuel à son poste (un joueur devenu le meilleur réclame).
+      const attendu = p => { const roles = [p.roleContrat?.role, nativeSystems.domain('roleContrat')?.deduire(p, F.players)];
+        return roles.includes('titulaire') ? 5 : roles.includes('rotation') ? 8 : 0; };
       const manque = p => { const seuil = attendu(p); return seuil > 0 && played - missed(p) >= seuil && (Number(p.dev?.appearances) || 0) <= 1
         && !Object.keys(st?.sent || {}).some(k => k.startsWith('temps_de_jeu:' + p.id + ':' + F.s.season + ':')); };
       const list = F.players.filter(p => !F.sheet.has(p.id) && !(p.injury > 0) && (p.age || 0) >= 20 && p.rating >= median - 2 && !p.satisfaction?.promise && !(p.rolePromis?.palier > 0) && !parti(p) && (juste ? manque(p) : deficit(p)))
