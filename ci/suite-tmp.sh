@@ -38,8 +38,13 @@ cd_feuille_harnais() {
   # Règle du courrier (10/12/2026) : on n'avance pas avec du courrier non lu ou à trancher. Les suites écrites avant la
   # règle le tiennent pour lu et tranché (ui/regle_courrier.gd) ; la suite de la règle y reçoit 0.
   case "$1" in
-    tests/godot-regle-courrier.cjs|tests/godot-renvoi-parcours.cjs) export CD_HARNAIS_COURRIER_LU=0 ;;
+    tests/godot-regle-courrier.cjs|tests/godot-renvoi-parcours.cjs|tests/godot-presse-arrivee.cjs) export CD_HARNAIS_COURRIER_LU=0 ;;
     *) export CD_HARNAIS_COURRIER_LU=1 ;;
+  esac
+  # Conférence d'arrivée le premier jour (28/12/2026) : les suites écrites avant la règle créent leur carrière sans elle.
+  case "$1" in
+    tests/godot-presse-arrivee.cjs|tests/presse-arrivee.cjs) unset CD_HARNAIS_PRESSE_ARRIVEE ;;
+    *) export CD_HARNAIS_PRESSE_ARRIVEE=0 ;;
   esac
   # Accueil de Gabi (20/12/2026) : jamais sur une suite qui ne le teste pas (il ne doit pas masquer le menu).
   case "$1" in

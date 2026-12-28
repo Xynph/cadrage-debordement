@@ -163,6 +163,7 @@ func _menu(rang: int) -> bool:
 	if rang >= entrees.size(): return false
 	var bouton: Button = entrees[rang]
 	if bouton.disabled or not bouton.is_visible_in_tree(): return false
+	if is_instance_valid(app.get("continue_progress")): app.continue_progress.fermer_arrivee()
 	bouton.pressed.emit()
 	return true
 

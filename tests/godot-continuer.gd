@@ -145,7 +145,11 @@ func run() -> void:
 	var arrivee = load("res://ui/continuer_arrivee.gd")
 	check(arrivee.obligatoire(app.model) or not app.has_meta(arrivee.META_DERNIER) or app.route == str(app.get_meta(arrivee.META_DERNIER)), "Arrivée de Continuer : l'écran atteint est l'écran choisi (" + app.route + ")")
 	await create_timer(3.4).timeout
-	check(not app.continue_progress.visible, "Le panneau s'efface de lui-même")
+	check(app.continue_progress.visible and app.continue_progress.modulate.a == 1.0, "Le panneau reste jusqu'à un geste du joueur")
+	var or_rect: Rect2 = app.primary_button.get_global_rect()
+	check(not app.continue_progress._has_point(app.continue_progress.get_global_transform().affine_inverse() * or_rect.get_center()), "Le bouton principal allumé reçoit son clic à travers le panneau")
+	app.continue_progress.fermer_arrivee()
+	check(not app.continue_progress.visible, "Le panneau se ferme au geste du joueur")
 	await Flow.settle_club_meetings(app, self, check)
 	# « Jour suivant » : un seul jour, par le bouton puis par Ctrl+J.
 	app._navigate("Bureau")
