@@ -110,6 +110,10 @@ func _run() -> void:
 	var attendu_constat := OS.get_environment("CD_TEST_CONSTAT")
 	_check(constat != null and constat.is_visible_in_tree() and constat.text == attendu_constat, "Constat de l'accueil : « %s », attendu « %s »" % [constat.text if constat != null else "", attendu_constat])
 	await _captures()
+	# Liens fermés pendant la récupération : chacun garde son nom (jamais deux « À récupérer » identiques).
+	for lien: Array in [["EntryCareerSlots", "Mes carrières"], ["EntryImportCareer", "Importer une carrière"]]:
+		var b := app.root_content.find_child(lien[0], true, false) as Button
+		_check(b != null and b.disabled and b.text == lien[1], "%s fermé avec son nom : « %s »" % [lien[0], b.text if b != null else "absent"])
 	var reprendre := app.root_content.find_child("EntryRestorePrevious", true, false) as Button
 	var zero := app.root_content.find_child("EntryRecover", true, false) as Button
 	_check(reprendre != null and reprendre.is_visible_in_tree() and not reprendre.disabled, "Lien de reprise visible et utilisable")

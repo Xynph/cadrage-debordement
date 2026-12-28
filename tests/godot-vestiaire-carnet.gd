@@ -126,6 +126,9 @@ func run() -> void:
 	var promesses: Array = []
 	for i in 7: promesses.append(texte(host, "LockerCarnetPromesse_%d" % i))
 	check("200 MIN · 3 MATCHS" in promesses, "Promesse en cours lue en minutes : %s" % [promesses])
+	# Les promesses passées sont datées (semaine du moteur), jamais en numéro de journée « J5 ».
+	var dates: Array = lignes.filter(func(l): return l.sorte == "temps").map(func(l): return str(l.le) + " " + str(l.echeance))
+	check(not dates.is_empty() and dates.all(func(t): return not (str(t).begins_with("J") or " J" in str(t))), "Promesses de temps de jeu sans « J » : %s" % [dates])
 	# Tri par état (clic sur l'en-tête), puis retour à l'ordre par défaut.
 	var tri := host.find_child("LockerCarnetTri_etat", true, false) as Button
 	check(tri != null, "En-tête État triable")

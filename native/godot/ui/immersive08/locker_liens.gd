@@ -626,7 +626,8 @@ static func _joueur(app: Control, racine: Control, data: Dictionary, id: String)
 	var icone := C.icon("clock", 20, C.MUTED)
 	carte.add_child(icone)
 	D.place(icone, Rect2(24, 256, 20, 20))
-	D.text(carte, 50, 274, "LUI PROMETTRE · %s" % ("J%d" % derniere if derniere > 0 else "—"), 19, C.MUTED, 700, 360)
+	# En Monde, la limite du moteur est une semaine (round) : écrite en date.
+	D.text(carte, 50, 274, "LUI PROMETTRE · %s" % ("JUSQU’AU %s" % SemaineDate.echeance(app.model, derniere).to_upper() if derniere > 0 else "—"), 19, C.MUTED, 700, 330)
 	var context: Dictionary = data.get("context", {})
 	var promise: Variant = p.get("promise")
 	if promise is Dictionary:
@@ -656,12 +657,12 @@ static func _fenetre_echanges(app: Control, id: String, entretiens: Array, evene
 	var blocs: Array = []
 	for h: Dictionary in entretiens:
 		var choix := str(h.get("choice", ""))
-		var souvenir := V.souvenir(choix, str(CHOIX_ENTRETIEN.get(choix, "Entretien")), "", "%s J%d" % [G.season_label(h.get("season")), int(h.get("round", 0)) + 1], h.get("before"), h.get("after"))
+		var souvenir := V.souvenir(choix, str(CHOIX_ENTRETIEN.get(choix, "Entretien")), "", "%s · %s" % [G.season_label(h.get("season")), SemaineDate.debut(app.model, int(h.get("round", 0)))], h.get("before"), h.get("after"))
 		souvenir.name = "RelationshipConversationMemory"
 		blocs.append(souvenir)
 	for h: Dictionary in evenements:
 		var choix := str(h.get("choice", ""))
-		var souvenir := V.souvenir(choix, str(CHOIX_GROUPE.get(choix, "Décision prise")), str(h.get("title", "")), "%s S%d" % [G.season_label(h.get("season")), int(h.get("week", 0)) + 1], null, null)
+		var souvenir := V.souvenir(choix, str(CHOIX_GROUPE.get(choix, "Décision prise")), str(h.get("title", "")), "%s · %s" % [G.season_label(h.get("season")), SemaineDate.debut(app.model, int(h.get("week", 0)))], null, null)
 		souvenir.name = "RelationshipEventMemory"
 		blocs.append(souvenir)
 	Fenetre.petite_fenetre(app, "RelationshipExchangesWindow", "Nos derniers échanges · " + _court(_nom(app, id)), blocs)
