@@ -1632,6 +1632,49 @@
         { "sujet": "Joker médical pour {joueur}", "corps": "Longue absence pour {joueur} ({poste_bas}), retour vers le {retour}. Le club peut prendre un joker médical jusqu’au {limite}." }
       ]
     },
+    "quota_alerte": {
+      "categorie": "competition",
+      "declencheur": "quota_alerte",
+      "priorite": 25,
+      "intervalle": 28,
+      "nature": "action",
+      "ecran": "Effectif",
+      "expediteur": "La ligue",
+      "formulations": [
+        {
+          "sujet": "Quota JIFF : {points} point{points_s} en jeu",
+          "corps": "Moyenne actuelle : {moyenne} JIFF par feuille, pour {objectif} exigés. En finissant ainsi, c’est {points} point{points_s} de pénalité la saison prochaine.\n\nIl reste {restants} journée{restants_s} : {besoin} JIFF par feuille suffisent pour revenir. L’effectif en compte {formes}."
+        },
+        {
+          "sujet": "Quota JIFF : nous sommes sous le seuil",
+          "corps": "{moyenne} JIFF de moyenne, {objectif} attendus. Pénalité encourue : {points} point{points_s}, à la saison prochaine.\n\nÀ viser sur les {restants} journée{restants_s} restante{restants_s} : {besoin} JIFF par feuille. Joueurs formés en France dans le groupe : {formes}."
+        }
+      ],
+      "reponses": [
+        {
+          "id": "effectif",
+          "libelle": "Voir l’effectif",
+          "effets": {},
+          "resultat": "L’effectif s’ouvre.",
+          "ouvrir": true
+        },
+        {
+          "id": "jeunes",
+          "libelle": "Planifier plus de jeunes",
+          "effets": {
+            "consigneDS": "jeunes",
+            "confiance": 1
+          },
+          "resultat": "Consigne passée au directeur sportif : il privilégiera les jeunes du centre et les joueurs formés en France pour les prochains contrats."
+        },
+        {
+          "id": "lu",
+          "libelle": "Pris note",
+          "effets": {},
+          "resultat": "Courrier de la ligue classé."
+        }
+      ]
+    },
     "quota_retrait": {
       "categorie": "competition",
       "declencheur": "quota_retrait",
@@ -1643,7 +1686,7 @@
       "formulations": [
         {
           "sujet": "Quota JIFF : retrait de points",
-          "corps": "Ta saison s’est terminée avec une moyenne de {moyenne} JIFF par feuille sur {feuilles} journée{feuilles_s} {de_ligue}, sous les {objectif} exigés. Le règlement est net : {points} point{points_s} de pénalité à valoir sur le classement de cette saison.\n\nLe retrait figure déjà au classement. Pour ne plus le subir, il faudra plus de joueurs issus de nos filières de formation sur la feuille, et les recruter ou les former à temps."
+          "corps": "Ta saison s’est terminée avec une moyenne de {moyenne} JIFF par feuille sur {feuilles} journée{feuilles_s} {de_ligue}, sous les {objectif} exigés. Le règlement est net : {points} point{points_s} de pénalité à valoir sur le classement de la saison qui commence.\n\nLe retrait figure déjà au classement. Pour ne plus le subir, il faudra plus de joueurs issus de nos filières de formation sur la feuille, et les recruter ou les former à temps."
         },
         {
           "sujet": "Commission des quotas : pénalité",

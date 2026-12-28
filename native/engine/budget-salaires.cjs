@@ -86,7 +86,7 @@ if(typeof calPreContratDevis==='function')calPreContratDevis=budgetSalairesEnJui
 if(typeof preContratProposer==='function')preContratProposer=budgetSalairesEnJuillet(preContratProposer);
 // Le directeur sportif reste dans le budget du conseil, et le manager aussi quand il rattrape un joueur libéré.
 const dsContratsLimitesSalairesV1=dsContratsLimites;
-dsContratsLimites=function(){const r=dsContratsLimitesSalairesV1.apply(this,arguments),e=budgetSalairesEtat();return e?{...r,limite:Math.min(r.limite,e.budget)}:r;};
+dsContratsLimites=function(){const r=dsContratsLimitesSalairesV1.apply(this,arguments),e=budgetSalairesEtat();return e?{...r,limite:Math.min(r.limite,e.budget),conseil:e.budget}:r;};
 const dsContratsRefusSalairesV1=dsContratsRefus;
 dsContratsRefus=function(kind,id){
  const r=dsContratsRefusSalairesV1.apply(this,arguments);if(r||kind!=='forcer')return r;
