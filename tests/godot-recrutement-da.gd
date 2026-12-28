@@ -114,11 +114,66 @@ func run() -> void:
 	await observation_ligne()
 	await offer_page()
 	shot("recrutement-1920x1080")
+	await budgets_entiers()
 	finish()
 
 func finish() -> void:
 	print("RECRUTEMENT_DA ", JSON.stringify({"checks": checks, "failures": failures}))
 	quit(0 if failures.is_empty() else 1)
+
+## Carte « Budgets » : chaque libellé et chaque montant entiers, 12 px au moins, sans se toucher, dans leur ligne et leur carte,
+## avec les montants de la carrière puis avec une masse salariale très longue.
+func budgets_entiers() -> void:
+	# Un club dont le championnat a un plafond salarial : le club 102 n’en a pas, la ligne « Masse salariale » y est absente.
+	await command("new_career", {"mode": "world-champ", "club": 7, "start": "veille"})
+	await Flow.settle_club_meetings(app, self, check)
+	app.management_ui.market.immersive_tab = 6
+	app.management_ui.erase("recrutement_page")
+	app._navigate("Recrutement", false)
+	await wait_engine()
+	check(node("BasePage") != null, "Base des joueurs ouverte")
+	if node("BasePage") == null: return
+	check(app.model.clubLife.has("jauges") and app.model.clubLife.jauges.seasons[0].get("cap") != null, "Club à plafond salarial")
+	if not app.model.clubLife.has("jauges"): return
+	var taille_avant: Vector2i = root.size
+	var saison: Dictionary = app.model.clubLife.jauges.seasons[0]
+	var vrais := [saison.wageBill, saison.cap]
+	for taille: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(2560, 1440)]:
+		root.size = taille
+		await settle()
+		for montants: Array in [vrais, [112400000, 115000000]]:
+			var cas := "%d×%d · %s" % [taille.x, taille.y, "montant long" if montants != vrais else "montant de la carrière"]
+			saison = app.model.clubLife.jauges.seasons[0]
+			saison.wageBill = montants[0]
+			saison.cap = montants[1]
+			app._render(false)
+			await settle()
+			var carte := node("BaseBudgets")
+			check(carte != null and node("BaseMassePlafond") != null, "Carte Budgets avec la masse salariale · " + cas)
+			if carte == null or node("BaseMassePlafond") == null: continue
+			var bas_precedent := carte.get_global_rect().position.y
+			for id: String in ["BaseTresorerie", "BaseSalairesLibres", "BaseMassePlafond"]:
+				var ligne := node(id)
+				if ligne == null: continue
+				var cadre := ligne.get_global_rect()
+				check(cadre.position.y >= bas_precedent - 1.0 and carte.get_global_rect().grow(1).encloses(cadre), "%s : ligne à sa place dans la carte · %s" % [id, cas])
+				bas_precedent = cadre.end.y
+				var zones: Array[Rect2] = []
+				for l: Label in [ligne.get_meta("mot"), ligne.get_meta("valeur")]:
+					var corps := l.get_theme_font_size("font_size")
+					var voulu := l.get_theme_font("font").get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, corps)
+					check(voulu.x <= l.size.x + .5 and voulu.y <= l.size.y + .5, "« %s » entier (%d×%d pour %d×%d) · %s" % [l.text, voulu.x, voulu.y, l.size.x, l.size.y, cas])
+					check(corps * l.get_global_transform_with_canvas().get_scale().y >= 11.99, "« %s » : 12 px au moins · %s" % [l.text, cas])
+					check(cadre.grow(1).encloses(l.get_global_rect()), "« %s » dans sa ligne · %s" % [l.text, cas])
+					zones.append(l.get_global_rect())
+				check(not zones[0].intersects(zones[1]), "%s : libellé et montant ne se touchent pas · %s" % [id, cas])
+			check(node("BaseCartes").get_global_rect().end.y <= node("BasePage").get_global_rect().end.y + 1.0, "Colonne de gauche dans la page · " + cas)
+	saison = app.model.clubLife.jauges.seasons[0]
+	saison.wageBill = vrais[0]
+	saison.cap = vrais[1]
+	root.size = taille_avant
+	app._render(false)
+	await settle()
 
 ## Fin de défilement : la dernière ligne est entièrement visible, à l'écart des coins arrondis du panneau.
 func bas_du_tableau() -> void:
