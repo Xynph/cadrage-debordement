@@ -7,7 +7,8 @@
 //   nationale    : clubs de Nationale (3e division) ; le champion monte, le finaliste joue un barrage.
 //   petit-budget : trésorerie de départ dans le dernier tiers de sa division, effectif qui tient la route.
 //   geant        : club au palmarès national lourd, aujourd'hui en bas de tableau ou à l'étage inférieur.
-//   douceur      : départ confortable pour apprendre (milieu de tableau, trésorerie au-dessus de la médiane).
+//   douceur      : départ confortable pour apprendre : ni titre ni Top 4 demandé (objectif à partir du 6e rang), effectif
+//                  mieux classé que cet objectif, trésorerie au moins à la médiane (audit du 28/12/2026).
 // Lecture seule et déterministe : même catalogue, mêmes défis. Les noms de clubs ne sont pas copiés (le jeu les
 // lit dans le catalogue, packs compris).
 
@@ -21,7 +22,7 @@ const DIVISIONS = Object.freeze({
 const PALMARES_ELITE = ['elite', 'prem', 'urc'];
 const LIBELLES = ['', 'Accessible', 'Abordable', 'Exigeant', 'Difficile', 'Très difficile'];
 const DEFIS = Object.freeze([
-  { id: 'douceur', titre: 'Débuter en douceur', accroche: 'Un club sain, un effectif solide, du temps pour apprendre le métier.' },
+  { id: 'douceur', titre: 'Débuter en douceur', accroche: 'Pas de titre à décrocher, un effectif au-dessus de l’objectif : du temps pour apprendre le métier.' },
   { id: 'promu', titre: 'Sauver un promu', accroche: 'Ils viennent de monter. Personne ne les voit rester. Toi, si.' },
   { id: 'nationale', titre: 'Faire monter un club de la Division fédérale française', accroche: 'Petits moyens, grande faim : un seul billet direct pour l’étage au-dessus.' },
   { id: 'petit-budget', titre: 'Gagner avec un petit budget', accroche: 'Moins d’argent que les autres, pas moins d’ambition.' },
@@ -60,7 +61,8 @@ function objectifDu(c, n) {
 }
 
 // Catalogue de création (meta.champCatalogue) → liste des défis, chacun avec ses clubs (meilleur choix d'abord).
-function proposer(catalogue) {
+// `ancienneDouceur` : critère d'avant le 28/12/2026, gardé pour rejouer une création déjà écrite au journal.
+function proposer(catalogue, ancienneDouceur = false) {
   const jouables = (Array.isArray(catalogue) ? catalogue : []).filter(c => c && Number.isInteger(c.id) && c.playable !== false && DIVISIONS[c.division]);
   const parDivision = new Map();
   for (const c of jouables) { if (!parDivision.has(c.division)) parDivision.set(c.division, []); parDivision.get(c.division).push(c); }
@@ -76,10 +78,11 @@ function proposer(catalogue) {
     return { club: c.id, division: c.division, difficulte: d, niveau: LIBELLES[d], objectif, rang, raison };
   };
   const listes = {
-    douceur: jouables.filter(c => { const i = info.get(c.id), o = objectifDu(c, i.n); return c.division !== 'nationale' && (c.cashMillions || 0) >= i.mediane && o && ecart(i.effectif - o.rang) <= 2; })
+    douceur: jouables.filter(c => { const i = info.get(c.id), o = objectifDu(c, i.n); return c.division !== 'nationale' && (c.cashMillions || 0) >= i.mediane && o && (ancienneDouceur || o.rang >= 6) && ecart(i.effectif - o.rang) <= 2; })
       .map(c => { const i = info.get(c.id), o = objectifDu(c, i.n);
         return club(c, ecart(i.effectif - o.rang), o.objectif, o.rang, `Effectif ${ordinal(i.effectif)} de sa division, trésorerie confortable.`); })
-      .sort((a, b) => a.difficulte - b.difficulte || (a.division === 'elite' ? -1 : 0) - (b.division === 'elite' ? -1 : 0) || info.get(a.club).effectif - info.get(b.club).effectif),
+      // Pro D2 d'abord à difficulté égale : les comptes hebdomadaires y sont bien moins tendus qu'en élite.
+      .sort((a, b) => a.difficulte - b.difficulte || (ancienneDouceur ? 1 : -1) * ((a.division === 'elite' ? -1 : 0) - (b.division === 'elite' ? -1 : 0)) || info.get(a.club).effectif - info.get(b.club).effectif),
     promu: jouables.filter(promu).map(c => { const i = info.get(c.id);
       return club(c, ecart(i.effectif - i.regle.sur) + (i.argent > i.n * 2 / 3 ? 1 : 0), 'Maintien', i.regle.sur, `Monté la saison passée, effectif ${ordinal(i.effectif)} sur ${i.n}.`); })
       .sort((a, b) => b.difficulte - a.difficulte),
@@ -104,8 +107,8 @@ function proposer(catalogue) {
 }
 
 function trouver(catalogue, id, clubId) {
-  const defi = proposer(catalogue).find(d => d.id === id);
-  const offre = defi?.clubs.find(c => c.club === clubId);
+  const chercher = liste => { const d = liste.find(x => x.id === id), o = d?.clubs.find(c => c.club === clubId); return o ? [d, o] : null; };
+  const [defi, offre] = chercher(proposer(catalogue)) ?? (id === 'douceur' ? chercher(proposer(catalogue, true)) : null) ?? [];
   return offre ? { id: defi.id, titre: defi.titre, ...offre } : null;
 }
 
