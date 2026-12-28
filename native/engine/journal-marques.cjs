@@ -100,6 +100,7 @@ const MARQUES = Object.freeze([
   {ancien:"nativeAncienPyramideStable",marque:"pyramideStable",doc:"Avant pyramideStable : les jeunes des centres arrivaient au même niveau dans toutes les divisions, les potentiels de 90 et plus étaient fréquents et le bilan de saison les montait jusqu’à 99 (pyramide.json, 28/12/2026)."},
   {ancien:"nativeAncienDivisionChangee",marque:"divisionChangee",doc:"Avant divisionChangee : après une montée ou une descente, les effectifs gérés ne bougeaient pas et l'objectif suivait la réputation."},
   {ancien:"nativeAncienBudgetSalaires",marque:"budgetSalaires",seulement:"new_career",doc:"Avant budgetSalaires : carrière créée sans budget des salaires du conseil (S.budgetSalaires absent ; budget-salaires.cjs, 28/12/2026)."},
+  {ancien:"nativeAncienLibresCredibles",marque:"libresCredibles",doc:"Avant libresCredibles : un joueur sans club demandait le salaire juste sans borne ni baisse avec le temps, gardait en salaire celui de son ancien contrat, et le marché libre montait jusqu'à un millier de noms (club-budget.cjs, dist/ai-roster-cycle.js, affaires-transferts.json libre.credible, 28/12/2026)."},
 ].map(Object.freeze));
 
 // Au rejeu d'une ligne : pose chaque drapeau « ancien » selon les marques de la ligne.

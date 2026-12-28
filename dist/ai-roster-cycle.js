@@ -874,6 +874,31 @@ function aiRosterTrimFreeAgents(){
   S.market=S.market.filter(p=>!gone.has(p.id));
   aiRosterPopulationReport().departed+=unsigned.length;
  }
+ // Les divisions inférieures engagent le surplus (marque libresCredibles, affaires-transferts.json libre.credible) ; jamais un
+ // joueur suivi ou en discussion avec le manager, ni un jeune du centre dans sa première saison (il la fait entière, 14/12).
+ const credible=globalThis.nativeAncienLibresCredibles!==true&&typeof nativeAffairesReglages!=='undefined'?nativeAffairesReglages?.libre?.credible:null;
+ if(credible){
+  // À « ageRetraite » sans club, il raccroche ; au-delà de « parClub » libres par club, les moins bons partent.
+  const held=aiRosterYouthEngaged(new Set(pool.map(p=>p.id)));
+  const retraites=new Set(pool.filter(p=>p.age>=credible.ageRetraite&&!held.has(p.id)).map(p=>p.id));
+  const autres=pool.filter(p=>!retraites.has(p.id)&&!(p.population.origin==='academy'&&p.joinedSeason===undefined));
+  const surplus=Math.max(0,autres.length-S.clubs.length*credible.parClub);
+  // Chaque poste garde « reservePoste » fois le minimum de libres garanti par aiRosterPrepareMarket : les clubs y puisent ensuite,
+  // et un poste vidé ferait créer des joueurs.
+  const gone=new Set(retraites),quota=Math.max(2,Math.ceil(S.clubs.length/14)),postes=p=>AI_POPULATION_DEPTH.filter(([slot])=>naturalSlot(p,slot)).map(([slot])=>slot);
+  const reste=new Map();for(const p of autres)if(p.age<p.dev.retireAge-1)for(const slot of postes(p))reste.set(slot,(reste.get(slot)||0)+1);
+  let partants=surplus;
+  for(const p of autres.filter(p=>!held.has(p.id)).sort((a,b)=>a.rating-b.rating||a.population.availableSince-b.population.availableSince||b.age-a.age||a.id.localeCompare(b.id))){
+   if(!partants)break;
+   const ses=p.age<p.dev.retireAge-1?postes(p):[];
+   if(ses.some(slot=>reste.get(slot)<=quota*credible.reservePoste))continue;
+   for(const slot of ses)reste.set(slot,reste.get(slot)-1);
+   gone.add(p.id);partants--;
+  }
+  pool.splice(0,pool.length,...pool.filter(p=>!gone.has(p.id)));
+  S.market=S.market.filter(p=>!gone.has(p.id));
+  aiRosterPopulationReport().departed+=gone.size;
+ }
  const limit=aiRosterFreeAgentLimit(),remove=Math.max(0,pool.length-limit);
  if(remove){
   // First release the oldest availability, never sort by inaccessible talent.
@@ -923,7 +948,11 @@ function aiRosterPrepareMarket(){
  }
  // A bounded annual supply replaces departures in the accessible professional and adult-candidate world.
  // Academy minors are never counted as recruitable replacements.
- while(emerged<emergenceLimit&&S.economy.freeAgents.length<limit&&
+ // Libres crédibles : les plus faibles partent dans les divisions inférieures ; les remplacer par des joueurs tirés au sort
+ // créerait de nouveaux très bons libres. Ce complément ne joue plus que si le marché libre est presque vide.
+ const credible=globalThis.nativeAncienLibresCredibles!==true&&typeof nativeAffairesReglages!=='undefined'?nativeAffairesReglages?.libre?.credible:null;
+ const plafond=credible?Math.min(limit,S.clubs.length*credible.renfortParClub):limit;
+ while(emerged<emergenceLimit&&S.economy.freeAgents.length<plafond&&
   aiRosterAccessibleCount()<state.referenceAccessible){
   const slots=AI_POPULATION_DEPTH.map(([slot,weight])=>({slot,weight,count:S.economy.freeAgents.filter(p=>p.age>=18&&naturalSlot(p,slot)).length}))
    .sort((a,b)=>a.count/a.weight-b.count/b.weight||a.slot-b.slot);
