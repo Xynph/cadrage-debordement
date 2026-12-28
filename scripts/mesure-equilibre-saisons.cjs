@@ -7,6 +7,8 @@
 // Plusieurs saisons d'affilée (27/12/2026, docs/bilan-trois-saisons-20261227.md) :
 //   --recrute : le manager de test garde un effectif jouable (un joueur au plus par semaine, à son prix, dans son budget) ;
 //   --etats <dossier> : état de la carrière au début de chaque saison (.br) ; --depuis <état.br> : reprend de là (même graine, même club).
+//   --controle : chaque jour, le contrôle de la sauvegarde (validateCareer, coupé par le mode rapide) est rejoué et tout refus noté
+//     (`refusSauvegarde`) ; chaque semaine, mémoire (node --expose-gc) et point de reprise tournant dans --etats (`-recent.gz`).
 // Relevés ajoutés : matchs et force des deux clubs, moral, demandes de départ, condition à la 1re journée, palmarès, jeunes arrivés, temps et poids.
 // Tableaux de plusieurs carrières : node scripts/tableau-equilibre.cjs m1.json m2.json …
 // Mode d'emploi et premiers chiffres : docs/bilan-equilibre-20261224.md. Environ 1,5 Go : une carrière à la fois sur 8 Go.
@@ -24,11 +26,24 @@ const ouvrirJeu = () => ouvrir({ testVm: true, rapide: true, projectionMinimale:
 let jeu = ouvrirJeu();
 const run = src => jeu.bridge.vm.run(src), lire = src => JSON.parse(run('JSON.stringify(' + src + ')'));
 const RECRUTE = args.includes('--recrute'), ETATS = opt('--etats', null), DEPUIS = opt('--depuis', null);
+const CONTROLE = args.includes('--controle');
+const mo = n => Math.round(n / 1048576);
+// Contrôle du jour : même fonction que la vraie sauvegarde ; un refus est noté avec sa date, une fois par message.
+function controler() {
+  const refus = run("(()=>{try{validateCareer(S);return null;}catch(e){return String(e&&e.message);}})()");
+  if (refus === null) return;
+  const L = saison.refusSauvegarde ||= [], vu = L.find(x => x.message === refus);
+  if (vu) { vu.jours++; return; }
+  L.push({ date: run('CDWorldCareer.calendarToday(S)'), jours: 1, message: refus });
+  process.stderr.write('REFUS DE SAUVEGARDE ' + JSON.stringify(L.at(-1)) + '\n'); garderEtat('refus-' + L.length); ecrire();
+}
+const garderEtat = nom => { if (ETATS) { fs.mkdirSync(ETATS, { recursive: true }); fs.writeFileSync(path.join(ETATS, `g${GRAINE}-c${CLUB}-${nom}.gz`), zlib.gzipSync(JSON.stringify({ ...jeu.bridge.vm.etat(), postesDepart, dernierAchat }), { level: 1 })); } };
+function releverMemoire(w) { global.gc?.(); const m = process.memoryUsage(); (saison.memoire ||= []).push([w, mo(m.heapUsed), mo(m.rss)]); }
 const creer = () => jeu.regler(jeu.call('new_career', { mode: 'world-champ', club: CLUB, feuille: 'staff', start: 'premiers-clubs', varyCurrent: true, detailedLeagues: LIGUES }));
 let model = creer();
 
 let clubSuivi = CLUB, postesDepart = null, dernierAchat = -9; // mémoire du manager de test, gardée avec l'état
-if (DEPUIS) { const e = JSON.parse(zlib.brotliDecompressSync(fs.readFileSync(DEPUIS))); jeu.bridge.vm.reprendre(e); postesDepart = e.postesDepart ?? null; dernierAchat = e.dernierAchat ?? -9; model = jeu.regler(jeu.call('snapshot')); }
+if (DEPUIS) { const e = JSON.parse((DEPUIS.endsWith('.gz') ? zlib.gunzipSync : zlib.brotliDecompressSync)(fs.readFileSync(DEPUIS))); jeu.bridge.vm.reprendre(e); postesDepart = e.postesDepart ?? null; dernierAchat = e.dernierAchat ?? -9; model = jeu.regler(jeu.call('snapshot')); }
 const N1 = run('S.season'), CIBLE = Number(opt('--cible', 0));
 
 // Notes de match : lues au moment où le moteur les pose (même crochet que tests/homme-du-match-postes.cjs).
@@ -130,8 +145,9 @@ for (let n = N1; n < N1 + SAISONS; n++) {
     if (!saison.matchs.some(m => m[1] === 'league' && m[2].includes(run('S.club'))) && model.meta.calendarCadence?.matchReady && model.next) saison.condition = lire(CONDITION); // la dernière relevée est celle de la 1re journée
     if (model.meta.calendarCadence?.matchReady && model.next) model = jouerLeMatch(jeu, model);
     else model = jeu.call('advance_day', { fromDate: model.meta.calendarToday });
+    if (CONTROLE) controler();
     const w = run('S.worldMode.week');
-    if (w !== semaine) { semaine = w; etat(); if (RECRUTE) { model = jeu.regler(model); recruter(w); } if (w % 5 === 0) process.stderr.write(`g${GRAINE} c${CLUB} s${n} sem. ${w}, ${Math.round((Date.now() - t0) / 1000)} s\n`); }
+    if (w !== semaine) { semaine = w; etat(); if (CONTROLE) { releverMemoire(w); garderEtat('recent'); } if (RECRUTE) { model = jeu.regler(model); recruter(w); } if (w % 5 === 0) process.stderr.write(`g${GRAINE} c${CLUB} s${n} sem. ${w}, ${Math.round((Date.now() - t0) / 1000)} s\n`); }
   }
   etat();
   saison.fin = lire(CLUBS); saison.poidsFin = poids(); saison.renvoi = lire('S.renvoi??null'); saison.bilans = lire('(S.careerManagement?.boardHistory||[]).map(b=>[b.season,b.round,b.before??null,b.after??null])');
@@ -141,7 +157,7 @@ for (let n = N1; n < N1 + SAISONS; n++) {
   if (run('S.phase') !== 'ended') { saison.incomplete = true; ecrire(); break; }
   model = jeu.regler(jeu.call('snapshot')); // conférence ou rendez-vous né avec la fin de saison
   // Intersaison jour par jour, jusqu'au jour où « Nouvelle saison » s'ouvre (le modèle réduit ne porte pas ce bouton).
-  for (let j = 0; j < 120 && run('S.national.career.date<(CDReprise.jourOuverture(S)??CDWorldCareer.nextOpening(S))'); j++) model = jeu.regler(jeu.call('advance_day', { fromDate: run('S.national.career.date') }));
+  for (let j = 0; j < 120 && run('S.national.career.date<(CDReprise.jourOuverture(S)??CDWorldCareer.nextOpening(S))'); j++) { model = jeu.regler(jeu.call('advance_day', { fromDate: run('S.national.career.date') })); if (CONTROLE) controler(); }
   model = jeu.regler(jeu.call('next_season', { confirmed: true }));
   saison.apresBascule = lire(CLUBS); saison.libres.push(lire(LIBRES));
   const apres = lire(JOUEURS);

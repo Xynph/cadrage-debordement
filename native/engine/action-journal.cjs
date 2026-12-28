@@ -199,6 +199,8 @@
 // (moral-vestiaire.cjs, 26/12/2026) ; sans cette marque, une ligne se rejoue avec l'ancien calcul.
 // "venteImposeePlafond":true : la vente que le président impose, au club joué comme aux clubs gérés, respecte le plafond de
 // l'indemnité (president-reprise.cjs, 27/12/2026) ; sans cette marque, 80 % de la valeur sans plafond.
+// "avisZoneRelegation":true : le conseil écrit aussi à la mi-saison quand le club est dans la zone de relégation, à une ou
+// deux places de son objectif (renvoi-manager.cjs, 27/12/2026) ; sans ce champ, aucune lettre sous trois places de retard.
 // "argentVrai":true : la vente proposée par le président pour rembourser le prêt de l'actionnaire respecte le plafond de
 // l'indemnité et ne vise plus un joueur en fin de contrat (club-owner.cjs) ; la fin de saison prévue ne compte plus deux fois la réception de
 // la semaine close et suit les dépenses de la semaine (club-budget.cjs), et la direction s'alarme sur ce même montant

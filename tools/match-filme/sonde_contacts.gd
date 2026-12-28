@@ -58,6 +58,7 @@ var melee_tt: Array = []
 var maul_tt: Array = []
 ## Bras contre bras au-delà de FIN en mêlée et au ballon porté : les pires, avec le rôle de chacun.
 var bras_pires: Array = []
+var bras_pires_max := 400
 var _vitrine_debut: Dictionary = {}
 var _vitrines: Dictionary = {}
 var _precedents_tt: Dictionary = {}
@@ -329,6 +330,7 @@ func _process(delta: float) -> void:
 			var detail_t := ""
 			var max_m := {}
 			var max_os := {}
+			var max_ou: Array = []
 			for s1: Array in corps[a]:
 				var ligne: Dictionary = _categories[s1[3]]
 				for s2: Array in corps[b]:
@@ -341,6 +343,9 @@ func _process(delta: float) -> void:
 					if p > float(max_m.get(cat, -INF)):
 						max_m[cat] = p
 						max_os[cat] = "%s/%s" % [s1[3], s2[3]]
+						if cat == "bras_bras":
+							# Distance (cm) du contact au haut de chaque os : 0 = épaule contre épaule, qu'aucune pose du bras ne sépare.
+							max_ou = [roundi((r[0] as Vector3).distance_to(s1[0]) * 100.0), roundi((r[1] as Vector3).distance_to(s2[0]) * 100.0)]
 					if p > max_p:
 						max_p = p
 						detail = "%s/%s" % [s1[3], s2[3]]
@@ -363,8 +368,8 @@ func _process(delta: float) -> void:
 					m.fins += 1
 					if cat == "bras_bras" and phase in ["melee", "maul"]:
 						bras_pires.append({"t": snappedf(temps, 0.01), "phase": phase, "p": snappedf(float(max_m[cat]), 0.001), "os": max_os[cat],
-							"a": _qui(a), "b": _qui(b)})
-						if bras_pires.size() > 400:
+							"a": _qui(a), "b": _qui(b), "ou_cm": max_ou, "porteur": str(vue._carrier_id) in [a, b]})
+						if bras_pires.size() > bras_pires_max:
 							bras_pires.sort_custom(func(x, y): return x.p > y.p)
 							bras_pires.resize(60)
 				if float(max_m[cat]) <= FRANC:

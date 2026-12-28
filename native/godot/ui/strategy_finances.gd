@@ -8,6 +8,7 @@ extends RefCounted
 ## directeur commercial est un mot. Les décisions partent au clic par `actions.appliquer` (strategy_view.gd).
 ## Exemple : `Finances.construire(app, page, data, locked, {"appliquer": ..., "club": ..., "onglet": ...})`.
 const LF = preload("res://ui/libelles_finance.gd")
+const SemaineDate = preload("res://ui/semaine_date.gd")
 const Ferme = preload("res://ui/ferme.gd")
 const Charte = preload("res://ui/charte.gd")
 const C = preload("res://ui/immersive08/components.gd")
@@ -458,7 +459,7 @@ static func _direction(app: Control, parent: Container, data: Dictionary, action
 	else:
 		var o: Dictionary = attente[0]
 		var cible := G.euros(o.target) if str(o.type) == "cash" else G.n(o.target)
-		_texte(jalon, "%s%s · S%d" % [JALONS.get(str(o.type), ""), cible, int(o.deadline)], 22, Charte.IVOIRE, 700)
+		_texte(jalon, "%s%s · %s" % [JALONS.get(str(o.type), ""), cible, SemaineDate.echeance(app.model, int(o.deadline))], 22, Charte.IVOIRE, 700)
 	_ecart(jalon)
 	_lien(jalon, "Fixer un jalon →" if attente.is_empty() else "Les jalons →", "StrategieJalons", func(): (actions.onglet as Callable).call(1))
 

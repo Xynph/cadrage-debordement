@@ -92,6 +92,9 @@ const TOLERANCE_FINALE := 0.028
 ## seconde, et une correction ne tourne pas de plus de TOUR_BRAS rad/s (mêlée et ballon porté seulement).
 const OUBLI_BRAS := 5.0
 const TOUR_BRAS := 18.0
+## Borne des REPRISES_BRAS sorties suivantes, quand un bras freiné est encore dans un autre.
+const TOUR_BRAS_COINCE := 26.0
+const REPRISES_BRAS := 3
 ## Part de la sortie faite à chaque passe : un bras pris entre deux corps se pose entre les deux au lieu d'osciller.
 const PAS_BRAS := 0.6
 ## Longueur du bras, rayons compris (m) : au-delà, un volume ne peut pas toucher ce bras.
@@ -99,15 +102,37 @@ const PORTEE_BRAS := 0.9
 const OS_BRAS := ["UpperArm.L", "LowerArm.L", "UpperArm.R", "LowerArm.R"]
 ## Haut du bras touché à moins de EPAULE_BRAS (m) de l'épaule : contact du tronc, laissé (sonde : « epaule »).
 const EPAULE_BRAS := 0.06
+## Bras coincé (28/12/2026, banc des contacts : bras croisés de 10 à 12 cm plusieurs secondes, quand la sortie d'un corps
+## ramène au bras voisin et inversement) : enfoncé de plus de COINCE m après les balayages, il prend la pose libre la plus
+## proche parmi des rotations essayées à l'épaule puis au coude (rad), à DIRECTIONS caps autour de l'os.
+const COINCE := 0.032
+const DIRECTIONS := 8
+const ESSAIS_EPAULE := [0.2, 0.45, 0.75, 1.1]
+const ESSAIS_COUDE := [0.35, 0.8, 1.3]
+## Meilleures poses d'épaule reprises avec le coude ; coude jamais plus plié que COUDE_MIN (rad entre les deux os).
+const EPAULES_GARDEES := 4
+const COUDE_MIN := 0.7
+## Prix d'une rotation (m d'enfoncement par rad) : de deux poses libres, la plus proche.
+const PRIX_ROTATION := 0.004
+## Prix d'une main au-dessus de l'épaule (m d'enfoncement par m) : lié, on tient un maillot, on ne lève pas le bras.
+const PRIX_MAIN_LEVEE := 0.06
 ## 25/11/2026 : 2,6 m (comme la sonde des contacts) au lieu de 1,8 m : penché en mêlée, un avant a la
 ## tête 1,1 m devant ses pieds ; à 1,8 m, le demi qui se tourne contre un flanker n'était pas vu.
 const PORTEE_DEBOUT := 2.6
-const PASSES_SEPARATION := 4
+## 28/12/2026 (banc des contacts) : 4 passes laissaient de 8 à 10 cm de buste dans un autre quand plusieurs joueurs se
+## replient ensemble au milieu du paquet qui s'ouvre ; la boucle s'arrête d'elle-même dès que plus personne ne se touche.
+const PASSES_SEPARATION := 12
 ## Deux joueurs liés (27/12/2026) : contact serré, têtes et bustes mêlés de LIES_SERRES m au plus (un joueur poussé en
 ## arrivant, ou qui change de place dans le paquet, y entrait de 9 à 20 cm pendant quelques images).
 const LIES_SERRES := 0.055
 ## Bustes plus éloignés que cela (m) : ni têtes ni bustes ne se touchent.
 const LIES_PORTEE := 1.25
+## Écart d'un avant de mêlée : PAS_MELEE m/s au plus, il glisse autour de son voisin sans sauter. Pas à la sortie du
+## n° 8 (`entiers`) : il doit s'écarter aussitôt.
+const PAS_MELEE := 4.0
+## Épaules de deux joueurs serrés (28/12/2026, banc des contacts : 9 bras croisés sur 10 au ballon porté étaient deux
+## épaules l'une dans l'autre) : aucune pose du bras ne les sépare, ce sont les modèles qui s'écartent de quelques cm.
+const EPAULES := [["UpperArm.L", 0.02, 0.045], ["UpperArm.R", 0.02, 0.045]]
 
 ## id -> {"rotations": {os: Quaternion}, "positions": {os: Vector3}, "y": float}
 var _origines: Dictionary = {}
@@ -142,12 +167,10 @@ func restaurer(id: String, entry: Dictionary) -> void:
 		(entry.model as Node3D).position.y = float(o.y)
 
 
-## L'état des poses a été remis d'ailleurs (fin du ralenti) : rien à retirer.
+## L'état des poses a été remis d'ailleurs (fin du ralenti) : rien à retirer. Les écarts et les corrections des bras d'avant
+## le ralenti restent, pour être reposés tels quels.
 func oublier() -> void:
 	_origines.clear()
-	_ecarts.clear()
-	_separations.clear()
-	_bras_corriges.clear()
 
 
 ## Dernière pose de l'image.
@@ -272,8 +295,12 @@ func degager(actors: Dictionary, delta: float, porteur: String = "", ballon: Nod
 ## `demis` (parmi les `exclus`) : demis de mêlée liés au tunnel ; 26/11/2026 (sonde des contacts : tête du
 ## demi qui introduit dans le buste de son pilier, jusqu'à 23 cm, pendant qu'il s'accroupit) : leur buste et
 ## leur tête sortent de ceux des avants liés, et c'est le demi seul qui s'écarte (les paquets ne bougent pas).
-func separer(actors: Dictionary, delta: float, exclus: Dictionary = {}, porteur: String = "", ballon: Node3D = null, entiers: Dictionary = {}, demis: Dictionary = {}) -> void:
+## `serres` : joueurs d'une même mêlée ou d'un même ballon porté, liés ou non, dont les épaules ne se mêlent pas (EPAULES).
+## `melee` : paquets formés sur des places fixes ; deux avants s'écartent toujours chacun du côté de sa place.
+## `passants` : joueurs de passage au contact d'un paquet ; ils en contournent aussi les bras et les jambes.
+func separer(actors: Dictionary, delta: float, exclus: Dictionary = {}, porteur: String = "", ballon: Node3D = null, entiers: Dictionary = {}, demis: Dictionary = {}, serres: Dictionary = {}, melee: bool = false, passants: Dictionary = {}) -> void:
 	var ids: Array = []
+	var epaules: Dictionary = {}
 	var volumes: Dictionary = {}
 	var complets: Dictionary = {}
 	var bustes: Dictionary = {}
@@ -293,10 +320,12 @@ func separer(actors: Dictionary, delta: float, exclus: Dictionary = {}, porteur:
 			continue
 		ids.append(id)
 		volumes[id] = _volumes(rig, TRONC_DEBOUT)
-		if not entiers.is_empty():
+		if not entiers.is_empty() or not passants.is_empty() and (exclus.has(id) or passants.has(id)):
 			complets[id] = _volumes(rig, CORPS_ENTIER)
 		if exclus.has(id):
 			bustes[id] = _volumes(rig, BUSTE_TETE)
+		if serres.has(id):
+			epaules[id] = _volumes(rig, EPAULES)
 		racines[id] = (entry.node as Node3D).global_position
 	# Écart de cette image : l'écart précédent (qui revient doucement) puis les poussées.
 	var poussees: Dictionary = {}
@@ -344,17 +373,26 @@ func separer(actors: Dictionary, delta: float, exclus: Dictionary = {}, porteur:
 				continue
 			(couples_entiers if entiers.has(a) or entiers.has(b) else couples).append([a, b])
 	couples.append_array(couples_entiers)
+	# Couple sans contact dont aucun des deux n'a été poussé depuis (`poussees` à ce moment-là) : pas recalculé.
+	var libres: Dictionary = {}
 	for passe in PASSES_SEPARATION * (2 if not couples_entiers.is_empty() else 1):
 		var bouge := false
 		for couple: Array in couples:
 			var a: String = couple[0]
 			var b: String = couple[1]
+			if libres.has(couple) and libres[couple][0] == poussees[a] and libres[couple][1] == poussees[b]:
+				continue
 			var fixe_a := exclus.has(a)
 			var fixe_b := exclus.has(b)
-			var entier := entiers.has(a) or entiers.has(b)
+			var entier := entiers.has(a) or entiers.has(b) or (fixe_a and passants.has(b)) or (fixe_b and passants.has(a))
 			var p := _poussee_mutuelle(complets[a] if entier else volumes[a], poussees[a], complets[b] if entier else volumes[b], poussees[b], racines[a] - racines[b])
+			if p.is_zero_approx() and epaules.has(a) and epaules.has(b):
+				p = _poussee_mutuelle(epaules[a], poussees[a], epaules[b], poussees[b], racines[a] - racines[b])
 			if p.is_zero_approx():
+				libres[couple] = [poussees[a], poussees[b]]
 				continue
+			if melee and serres.has(a) and serres.has(b):
+				p = _de_son_cote(p, racines[a] - racines[b])
 			# Lié (exclu) : jamais déplacé ; gardé entier : l'autre s'écarte de tout l'écart.
 			var part_a := 0.0 if fixe_a else (1.0 if fixe_b else (0.0 if entiers.has(a) and not entiers.has(b) else (1.0 if entiers.has(b) and not entiers.has(a) else 0.5)))
 			poussees[a] += p * part_a
@@ -369,10 +407,19 @@ func separer(actors: Dictionary, delta: float, exclus: Dictionary = {}, porteur:
 		for couple: Array in couples_lies:
 			var a: String = couple[0]
 			var b: String = couple[1]
-			var exces := _penetration(bustes[a], poussees[a], bustes[b], poussees[b]) - LIES_SERRES
-			if exces <= 0.0:
+			if libres.has(couple) and libres[couple][0] == poussees[a] and libres[couple][1] == poussees[b]:
 				continue
-			var p := _poussee_mutuelle(bustes[a], poussees[a], bustes[b], poussees[b], racines[a] - racines[b]).normalized() * exces
+			var exces := _penetration(bustes[a], poussees[a], bustes[b], poussees[b]) - LIES_SERRES
+			var p := Vector3.ZERO
+			if exces > 0.0:
+				p = _poussee_mutuelle(bustes[a], poussees[a], bustes[b], poussees[b], racines[a] - racines[b]).normalized() * exces
+				if melee:
+					p = _de_son_cote(p, racines[a] - racines[b])
+			elif epaules.has(a) and epaules.has(b):
+				p = _poussee_mutuelle(epaules[a], poussees[a], epaules[b], poussees[b], racines[a] - racines[b])
+			if p.is_zero_approx():
+				libres[couple] = [poussees[a], poussees[b]]
+				continue
 			poussees[a] += p * 0.5
 			poussees[b] -= p * 0.5
 			bouge = true
@@ -391,6 +438,9 @@ func separer(actors: Dictionary, delta: float, exclus: Dictionary = {}, porteur:
 			break
 	for id: String in ids:
 		var ecart: Vector3 = poussees[id]
+		if melee and entiers.is_empty() and epaules.has(id) and not demis.has(id) and delta > 0.0:
+			var precedent: Vector3 = _separations.get(id, Vector3.ZERO)
+			ecart = precedent + (ecart - precedent).limit_length(PAS_MELEE * delta)
 		# Joueur qui vient de se lier (ballon porté, mêlée) : plus poussé, son écart d'arrivée se résorbe (27/12/2026 :
 		# il revenait d'un coup à sa place, dans les liés).
 		if ecart.is_zero_approx():
@@ -409,6 +459,20 @@ func separer(actors: Dictionary, delta: float, exclus: Dictionary = {}, porteur:
 		corrections += 1
 
 
+## Poussée de deux avants d'une mêlée, arrivée comprise : jamais contre le sens de leurs racines, ils glissent l'un autour
+## de l'autre vers leur côté. 28/12/2026 : poussés du mauvais côté dans la cohue, ils restaient bloqués (27 cm l'un dans
+## l'autre toute la mêlée au banc à 60 images par seconde).
+static func _de_son_cote(p: Vector3, racines: Vector3) -> Vector3:
+	racines.y = 0.0
+	if racines.length() < 0.2 or p.dot(racines) >= 0.0:
+		return p
+	var sens := racines.normalized()
+	var cote := p - sens * p.dot(sens)
+	if cote.length() < 0.01:
+		cote = sens.cross(Vector3.UP)
+	return cote.normalized() * p.length()
+
+
 ## Bras, après `separer` (dernière pose de l'image) : le haut du bras ou l'avant-bras d'un joueur qui entre
 ## dans le corps d'un autre (CORPS_SANS_BRAS, à moins de PORTEE_DEBOUT) au-delà de TOLERANCE_BRAS est tourné
 ## au coude ou à l'épaule, juste assez pour revenir au contact (JEU_BRAS) : liaisons de mêlée et de ballon
@@ -417,7 +481,11 @@ func separer(actors: Dictionary, delta: float, exclus: Dictionary = {}, porteur:
 ## quels (porteur qui tient le ballon). `lies` : joueurs serrés (vrai : mêlée ou ballon porté, faux : plaquage ou
 ## ruck), dont les bras ne se traversent pas non plus entre eux ; `tiennent` : liés qui ont le ballon en main, leurs
 ## bras restent dessus et ce sont ceux des autres qui s'écartent. Retiré au début de l'image suivante (`restaurer`).
-func rentrer_bras(actors: Dictionary, garder: Dictionary = {}, lies: Dictionary = {}, tiennent: Dictionary = {}, delta: float = 0.0) -> void:
+## `coupe` : la caméra vient de couper, rien à raccorder à l'image précédente.
+func rentrer_bras(actors: Dictionary, garder: Dictionary = {}, lies: Dictionary = {}, tiennent: Dictionary = {}, delta: float = 0.0, coupe: bool = false) -> void:
+	if coupe:
+		_bras_corriges.clear()
+		delta = 0.0
 	var ids: Array = []
 	var corps: Dictionary = {}
 	var racines: Dictionary = {}
@@ -429,16 +497,25 @@ func rentrer_bras(actors: Dictionary, garder: Dictionary = {}, lies: Dictionary 
 		corps[id] = _volumes(rig, CORPS_SANS_BRAS)
 		racines[id] = (actors[id].node as Node3D).global_position
 	var voisins: Dictionary = {}
+	var proches: Dictionary = {}
 	var bases: Dictionary = {}
 	for a: String in ids:
 		if bool(lies.get(a, false)) and not garder.has(a):
 			bases[a] = _reprendre_bras(a, actors[a].rig, delta)
-	_sortir_les_bras(actors, ids, corps, racines, voisins, garder, lies, tiennent)
+	_sortir_les_bras(actors, ids, corps, racines, voisins, garder, lies, tiennent, proches)
 	for a: String in _bras_corriges.keys():
 		if not bases.has(a):
 			_bras_corriges.erase(a)
-	for a: String in bases:
-		_retenir_bras(a, actors[a].rig, bases[a], delta)
+	var precedentes := _bras_corriges.duplicate()
+	# Bras freiné en chemin (28/12/2026 : deux joueurs serrés qui arrivent au contact ou se quittent) : de là où il est, il
+	# sort encore de ce qu'il touche, au plus court, et ses voisins s'écartent de lui.
+	for reprise in REPRISES_BRAS + 1:
+		var freines := false
+		for a: String in bases:
+			freines = _retenir_bras(a, actors[a].rig, bases[a], (TOUR_BRAS if reprise == 0 else TOUR_BRAS_COINCE) * delta, precedentes) or freines
+		if not freines or reprise == REPRISES_BRAS:
+			break
+		_sortir_les_bras(actors, ids, corps, racines, voisins, garder, lies, tiennent, proches)
 
 
 ## Bras remis à la correction de l'image précédente (en partie effacée) ; rend leurs rotations d'avant.
@@ -457,16 +534,19 @@ func _reprendre_bras(a: String, rig: Skeleton3D, delta: float) -> Dictionary:
 	return base
 
 
-## Correction de cette image, bornée en vitesse par rapport à la précédente (delta nul : sans borne), gardée pour la suivante.
-func _retenir_bras(a: String, rig: Skeleton3D, base: Dictionary, delta: float) -> void:
-	var avant: Dictionary = _bras_corriges.get(a, {})
+## Correction de cette image, à `tour` rad au plus (nul : sans borne) de celle de l'image précédente (`precedentes`), gardée
+## pour la suivante ; rend vrai si elle a été freinée.
+func _retenir_bras(a: String, rig: Skeleton3D, base: Dictionary, tour: float, precedentes: Dictionary) -> bool:
+	var freine := false
+	var avant: Dictionary = precedentes.get(a, {})
 	var garde := {}
 	for i: int in base:
 		var voulue := (rig.get_bone_pose_rotation(i) * (base[i] as Quaternion).inverse()).normalized()
 		var de: Quaternion = avant.get(i, Quaternion.IDENTITY)
 		var angle := de.angle_to(voulue)
-		if delta > 0.0 and angle > TOUR_BRAS * delta:
-			voulue = de.slerp(voulue, TOUR_BRAS * delta / angle).normalized()
+		if tour > 0.0 and angle > tour:
+			freine = true
+			voulue = de.slerp(voulue, tour / angle).normalized()
 			_tourner(a, rig, i, (voulue * (base[i] as Quaternion)).normalized())
 		if voulue.angle_to(Quaternion.IDENTITY) > 0.002:
 			garde[i] = voulue
@@ -474,6 +554,7 @@ func _retenir_bras(a: String, rig: Skeleton3D, base: Dictionary, delta: float) -
 		_bras_corriges.erase(a)
 	else:
 		_bras_corriges[a] = garde
+	return freine
 
 
 func _tourner(a: String, rig: Skeleton3D, i: int, rotation_: Quaternion) -> void:
@@ -485,20 +566,23 @@ func _tourner(a: String, rig: Skeleton3D, i: int, rotation_: Quaternion) -> void
 
 
 func _sortir_les_bras(actors: Dictionary, ids: Array, corps: Dictionary, racines: Dictionary, voisins: Dictionary, garder: Dictionary,
-		lies: Dictionary, tiennent: Dictionary) -> void:
-	var proches: Dictionary = {}
+		lies: Dictionary, tiennent: Dictionary, proches: Dictionary) -> void:
 	for a: String in ids:
 		if garder.has(a):
 			continue
-		var autres: Array = []
-		var pres: Array = []
-		for b: String in ids:
-			if b != a and (racines[a] as Vector3).distance_to(racines[b]) <= PORTEE_DEBOUT:
-				autres.append_array(corps[b])
-				if lies.has(b):
-					pres.append(b)
-		voisins[a] = autres
-		proches[a] = pres
+		# Racines et corps ne bougent pas d'une reprise à l'autre : voisins cherchés une seule fois.
+		if not proches.has(a):
+			var corps_voisins: Array = []
+			var lies_voisins: Array = []
+			for b: String in ids:
+				if b != a and (racines[a] as Vector3).distance_to(racines[b]) <= PORTEE_DEBOUT:
+					corps_voisins.append_array(corps[b])
+					if lies.has(b):
+						lies_voisins.append(b)
+			voisins[a] = corps_voisins
+			proches[a] = lies_voisins
+		var autres: Array = voisins[a]
+		var pres: Array = proches[a]
 		# Un lié est sorti des corps et des bras à la fois, plus bas.
 		if not autres.is_empty() and (not bool(lies.get(a, false)) or tiennent.has(a) or pres.is_empty()):
 			_rentrer(a, actors[a].rig, autres, racines[a])
@@ -540,6 +624,108 @@ func _sortir_les_bras(actors: Dictionary, ids: Array, corps: Dictionary, racines
 		elif tournes.has(a):
 			# Le corps d'abord : un bras écarté d'un autre ne reste pas dans un buste.
 			_rentrer(a, actors[a].rig, voisins[a], racines[a], TOLERANCE_FINALE)
+	for a: String in liaisons:
+		if tournes.has(a):
+			bras[a] = _volumes(actors[a].rig, VOLUMES_BRAS)
+	for a: String in liaisons:
+		# Plaquage et ruck (`lies` faux) : pas de raccord à l'image précédente, la pose libre changerait d'une image à l'autre.
+		if tiennent.has(a) or not tournes.has(a) or not lies[a]:
+			continue
+		var autres: Array = []
+		for b: String in proches[a]:
+			autres.append_array(bras[b])
+		if _decoincer(a, actors[a].rig, voisins[a], autres):
+			bras[a] = _volumes(actors[a].rig, VOLUMES_BRAS)
+
+
+## Bras de `a` encore enfoncés de plus de COINCE m dans les corps ou les `bras` voisins : pose libre la plus proche ; rend
+## vrai si un bras a tourné.
+func _decoincer(a: String, rig: Skeleton3D, corps: Array, bras_voisins: Array) -> bool:
+	var tourne := false
+	for cote: String in BRAS:
+		var haut := rig.find_bone(BRAS[cote][0][0])
+		var coude := rig.find_bone(BRAS[cote][1][0])
+		var main := rig.find_bone(BRAS[cote][1][1])
+		if haut < 0 or coude < 0 or main < 0:
+			continue
+		var p0 := _monde(rig, haut).origin
+		var bras := _monde(rig, coude).origin - p0
+		var avant := _monde(rig, main).origin - p0 - bras
+		# [volume, distance à l'épaule en deçà de laquelle le contact est celui du tronc] : contre un autre bras, tout compte.
+		var a_portee: Array = []
+		for liste: Array in [[corps, EPAULE_BRAS], [bras_voisins, 0.0]]:
+			for v: Array in liste[0]:
+				var portee := PORTEE_BRAS + (v[0] as Vector3).distance_to(v[1]) * 0.5
+				if (((v[0] as Vector3) + (v[1] as Vector3)) * 0.5).distance_squared_to(p0) < portee * portee:
+					a_portee.append([v[0], v[1], v[2], liste[1]])
+		var depart := _enfoncement(p0, bras, avant, a_portee)
+		if depart <= COINCE:
+			continue
+		var essais: Array = [[depart, Quaternion.IDENTITY, Quaternion.IDENTITY]]
+		for axe: Vector3 in _axes(bras):
+			for angle: float in ESSAIS_EPAULE:
+				var q := Quaternion(axe, angle)
+				essais.append([_enfoncement(p0, q * bras, q * avant, a_portee) + angle * PRIX_ROTATION + _main_levee(q * (bras + avant)), q, Quaternion.IDENTITY])
+		essais.sort_custom(func(x: Array, y: Array) -> bool: return x[0] < y[0])
+		var meilleur: Array = essais[0]
+		for essai: Array in essais.slice(0, EPAULES_GARDEES):
+			var q: Quaternion = essai[1]
+			for axe: Vector3 in _axes(avant):
+				for angle: float in ESSAIS_COUDE:
+					var e := Quaternion(axe, angle)
+					var plie: Vector3 = e * avant
+					if (-bras).angle_to(plie) < COUDE_MIN:
+						continue
+					var prix := _enfoncement(p0, q * bras, q * plie, a_portee) + (q.get_angle() + angle) * PRIX_ROTATION + _main_levee(q * (bras + plie))
+					if prix < float(meilleur[0]):
+						meilleur = [prix, q, e]
+		if float(meilleur[0]) > depart - 0.01:
+			continue
+		_tourner_monde(a, rig, haut, meilleur[1])
+		# Le coude a déjà suivi l'épaule : sa rotation est exprimée après elle.
+		_tourner_monde(a, rig, coude, (meilleur[1] as Quaternion) * (meilleur[2] as Quaternion) * (meilleur[1] as Quaternion).inverse())
+		tourne = true
+	if tourne:
+		corrections += 1
+	return tourne
+
+
+## Prix (m) d'une pose dont la main est à `main` de l'épaule.
+static func _main_levee(main: Vector3) -> float:
+	return maxf(0.0, main.y) * PRIX_MAIN_LEVEE
+
+
+## DIRECTIONS axes de rotation autour d'un os, perpendiculaires à lui.
+static func _axes(os_: Vector3) -> Array:
+	var d := os_.normalized()
+	var u := d.cross(Vector3.UP if absf(d.y) < 0.9 else Vector3.RIGHT).normalized()
+	var sortie: Array = []
+	for i in DIRECTIONS:
+		sortie.append(u.rotated(d, TAU * i / DIRECTIONS))
+	return sortie
+
+
+## Plus fort enfoncement (m) d'un bras (épaule `p0`, os `bras` puis `avant`) dans `autres`, ou main sous la pelouse.
+static func _enfoncement(p0: Vector3, bras: Vector3, avant: Vector3, autres: Array) -> float:
+	var p1 := p0 + bras
+	var p2 := p1 + avant
+	var pire := maxf(0.0, 0.1 - p2.y)
+	for v: Array in autres:
+		var r := Geometry3D.get_closest_points_between_segments(p0, p1, v[0], v[1])
+		if (r[0] as Vector3).distance_to(p0) >= float(v[3]):
+			pire = maxf(pire, 0.06 + float(v[2]) - (r[0] as Vector3).distance_to(r[1]))
+		r = Geometry3D.get_closest_points_between_segments(p1, p2, v[0], v[1])
+		pire = maxf(pire, 0.05 + float(v[2]) - (r[0] as Vector3).distance_to(r[1]))
+	return pire
+
+
+## Os tourné de `rotation_` (monde), la pose d'origine gardée pour `restaurer`.
+func _tourner_monde(a: String, rig: Skeleton3D, i: int, rotation_: Quaternion) -> void:
+	var r := rig.global_basis.orthonormalized().get_rotation_quaternion()
+	var voulu := r.inverse() * rotation_ * r * rig.get_bone_global_pose(i).basis.get_rotation_quaternion()
+	var parent := rig.get_bone_parent(i)
+	var parent_rot := rig.get_bone_global_pose(parent).basis.get_rotation_quaternion() if parent >= 0 else Quaternion.IDENTITY
+	_tourner(a, rig, i, (parent_rot.inverse() * voulu).normalized())
 
 
 ## Bras de `a` sortis des volumes `autres` ; rend vrai si un bras a tourné.

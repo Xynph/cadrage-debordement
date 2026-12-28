@@ -971,6 +971,17 @@
       ],
       "reponses": []
     },
+    "renvoi_zone": {
+      "_doc": "Mi-saison dans la zone de relégation, à moins de trois places de l’objectif (renvoi-manager.cjs, avisZoneRelegation) : même règle que renvoi_mi_saison, aucun ultimatum n’en dépend.",
+      "categorie": "direction", "declencheur": "suite", "priorite": 3, "nature": "info", "ecran": "Club",
+      "expediteur": "Le président",
+      "formulations": [
+        {"sujet":"Mi-saison : on est en zone rouge","corps":"Coach, le conseil a fait le point à la moitié du championnat. On est {classement}, dans la zone de relégation, pour un objectif fixé à {objectif} : {retard} de retard.\n\nTu gardes notre confiance. Mais le conseil attend que le club sorte de là, et vite."},
+        {"sujet":"La relégation inquiète le conseil","corps":"Coach, la moitié du championnat est jouée et on est {classement}. {retard} de retard sur {objectif}, ça paraît peu, mais à cette place on joue la relégation.\n\nPersonne ne remet ton travail en cause. Le conseil veut voir l’équipe remonter dès les prochains matchs et finir à {objectif}."},
+        {"sujet":"Le classement inquiète le conseil","corps":"Coach, les administrateurs ont sorti le classement ce matin. {classement} à la mi-saison : on est sous la menace de la relégation, et l’objectif, c’est {objectif}.\n\nIl reste une moitié de championnat. Le conseil attend que tu ramènes le club à {objectif}."}
+      ],
+      "reponses": []
+    },
     "renvoi_ultimatum": {
       "categorie": "direction", "declencheur": "suite", "priorite": 1, "nature": "action", "ecran": "Club",
       "expediteur": "Le président",
