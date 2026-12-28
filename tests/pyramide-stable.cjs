@@ -40,4 +40,21 @@ test('La règle ne touche que les petites divisions, et rien dans une ancienne c
   assert.ok(moyenne(r.nationale.apres.jeunes, 0) < moyenne(r.nationale.avant.jeunes, 0) - 4, 'jeunes moins forts');
   assert.ok(moyenne(r.nationale.apres.jeunes, 1) < moyenne(r.nationale.avant.jeunes, 1), 'potentiels plus bas');
   assert.ok(r.elite.apres.jeunes.every(([note], i) => note === r.elite.avant.jeunes[i][0]), 'niveaux inchangés en haut');
+
+  // Renforts créés par le jeu (depth-…, secours) : note au poste = niveau, sinon ils deviennent des vedettes en grandissant.
+  const renforts = JSON.parse(jeu.bridge.vm.run(`JSON.stringify({
+    signes: S.clubs.flatMap(c => c.players).filter(p => p.id.startsWith('depth-')).map(p => roleNote(p) - p.rating),
+    avant: (() => {
+      const creer = () => { const p = academyPlayer(S.clubs[0].id, 7, 2, 900, true); p.rating = 56; delete p.skills; ensureSkills(p); return p; };
+      const neuf = creer(), vieux = creer();
+      renfortAuNiveau(neuf);
+      globalThis.nativeAncienPyramideStable = true;
+      try { renfortAuNiveau(vieux); } finally { delete globalThis.nativeAncienPyramideStable; }
+      return [roleNote(neuf) - neuf.rating, roleNote(vieux) - vieux.rating];
+    })(),
+  })`));
+  assert.ok(renforts.signes.length > 0, 'des joueurs de complément existent');
+  assert.ok(renforts.signes.every(ecart => ecart <= 1), 'compléments notés au plus à leur niveau');
+  assert.ok(Math.abs(renforts.avant[0]) <= 1, 'renfort de secours à son niveau');
+  assert.ok(renforts.avant[1] > 5, 'ancienne carrière : renfort inchangé');
 });
