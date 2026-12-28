@@ -242,9 +242,9 @@ static func _recherche(app: Control) -> Control:
 		field.add_theme_stylebox_override(state, _flat(Color(0, 0, 0, 0), Color(0, 0, 0, 0), Vector2(2, 2)))
 	field.add_theme_color_override("font_color", C.IVORY)
 	field.add_theme_color_override("font_placeholder_color", C.MUTED)
-	field.accessibility_name = "Rechercher un club (Ctrl F)"
+	field.accessibility_name = "Rechercher un club (Ctrl K)"
 	line.add_child(C.fill(field))
-	var key := _touche("Ctrl F")
+	var key := _touche("Ctrl K")
 	line.add_child(key)
 	# Ctrl F / Ctrl K donnent le focus à la recherche.
 	var catcher := RaccourciRecherche.new()
