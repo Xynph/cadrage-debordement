@@ -122,6 +122,7 @@ const MARQUES_APRES_BASE = [
   { marque: 'primeLibreValeur', date: '2026-12-21' }, // piste A : prime d'un libre ou d'un pré-contrat qui suit la valeur
   { marque: 'surcoutTitulaire', date: '2026-12-21' }, // piste B : un futur titulaire libre ou en fin de contrat demande plus
   { marque: 'clubsGeresLibres', date: '2026-12-21', coupee: true },
+  { marque: 'pyramideStable', date: '2026-12-28', coupee: true }, // jeunes créés : niveau et potentiel par division, bilan de saison borné
   { marque: 'libresDeValeur', date: '2026-12-28', coupee: true }, // clubs gérés : signature des libres nettement meilleurs que leurs titulaires
   { marque: 'divisionChangee', date: '2026-12-28', coupee: true }, // montée ou descente : départs du relégué, recrues du promu, objectif selon l'effectif
   { marque: 'libresCredibles', date: '2026-12-28', coupee: true }, // joueurs sans club : demande bornée et marché libre par club
