@@ -2,20 +2,29 @@ extends "res://ui/contract_review_socle.gd"
 ## Échéances des contrats : pastilles, tuiles, fenêtre de joueurs, adaptation de la mise en page (découpe sans changement).
 ## Chaîne d'héritage : socle ← aides ← corps ← ce fichier public (contract_review.gd).
 
+## Pastilles d'une carte, alignées sur ses lignes.
+func _decalee(pile: Node) -> MarginContainer:
+	var marge := MarginContainer.new()
+	marge.add_theme_constant_override("margin_left", C.px(12))
+	pile.add_child(marge)
+	return marge
+
 ## Délégation des prolongations au directeur sportif (mode Monde : la clé « contracts » n'existe qu'alors).
-func _delegation_staff(delegation: Dictionary) -> void:
+func _delegation_staff(parent: Node, delegation: Dictionary) -> void:
 	var box := CheckBox.new()
 	box.name = "ContractDelegationStaff"
-	box.text = "Confier aussi les prolongations au staff"
+	box.text = "Prolongations au staff"
+	box.accessibility_name = "Confier aussi les prolongations au staff"
 	box.button_pressed = bool(delegation.get("contracts", true))
 	box.tooltip_text = "Le directeur sportif tranche en mars les fins de contrat que tu n'as pas réglées, dans la masse salariale que le club s'autorise et sous le plafond de la ligue."
-	box.custom_minimum_size.y = 36
-	box.add_theme_font_size_override("font_size", maxi(16, C.px(20)))
+	box.custom_minimum_size.y = maxi(36, hauteur_ligne() + 4)
+	box.add_theme_font_size_override("font_size", corps())
 	const FermeLocal = preload("res://ui/ferme.gd")
 	FermeLocal.si(box, not app._live().is_empty(), "match", "", FermeLocal.ECRAN)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 12)
-	add_child(row)
+	var row := HFlowContainer.new()
+	row.add_theme_constant_override("h_separation", 8)
+	row.add_theme_constant_override("v_separation", 4)
+	_decalee(parent).add_child(row)
 	row.add_child(box)
 	# Le paragraphe d'aide devient une pastille compacte (icône + « Staff · mars · consigne ») ; le texte complet
 	# reste en infobulle derrière le « i ». Le libellé complet est gardé dans ce nœud masqué (lecture et tests).
@@ -47,52 +56,13 @@ func _label(text: String, size: int = 18, color: Color = C.IVORY, width: float =
 		label.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	return label
 
-## Une colonne du tableau : largeur minimale réduite, le reste partagé selon le poids (même règle en-tête et lignes).
-## Tuile de chiffre (libellé + nombre), cliquable : ouvre le marché des transferts.
-func _tile(caption: String, value: int, id: String, tip: String, color: Color, glyph: String) -> Button:
-	var tile := Button.new()
-	tile.name = id
-	tile.custom_minimum_size = Vector2(0, 66)
-	tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	tile.tooltip_text = tip
-	tile.accessibility_name = "%s : %d" % [caption, value]
-	tile.add_theme_stylebox_override("normal", C.box(Charte.PANNEAU_3, Charte.FILET, Charte.RAYON_CARTE, 10))
-	tile.add_theme_stylebox_override("hover", C.box(Charte.PANNEAU_2, C.FAINT, Charte.RAYON_CARTE, 10))
-	tile.add_theme_stylebox_override("pressed", C.box(Charte.SELECTION, C.IVORY, Charte.RAYON_CARTE, 10))
-	tile.add_theme_stylebox_override("focus", C.box(Color.TRANSPARENT, C.GOLD, Charte.RAYON_CARTE, 10))
-	var content := VBoxContainer.new()
-	content.alignment = BoxContainer.ALIGNMENT_CENTER
-	content.add_theme_constant_override("separation", 0)
-	content.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	tile.add_child(content)
-	content.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var tint := color if value > 0 else Charte.GRIS_VERT
-	var top_line := HBoxContainer.new()
-	top_line.alignment = BoxContainer.ALIGNMENT_CENTER
-	top_line.add_theme_constant_override("separation", 8)
-	top_line.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	content.add_child(top_line)
-	top_line.add_child(C.icon(glyph, 24, tint))
-	var number := _label(str(value), 28, tint)
-	number.autowrap_mode = TextServer.AUTOWRAP_OFF
-	number.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	number.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	top_line.add_child(number)
-	var name_label := _label(caption, 16, C.MUTED)
-	name_label.autowrap_mode = TextServer.AUTOWRAP_OFF
-	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	content.add_child(name_label)
-	tile.pressed.connect(func(): load("res://ui/immersive08/transfert_kit.gd").ouvrir_liste(app, "vente"))
-	return tile
-
 ## Contenu non cliquable lui-même : tous les enfants laissent passer la souris au bouton qui les porte.
 func _ignore_mouse(node: Node) -> void:
 	if node is Control: (node as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for child in node.get_children(): _ignore_mouse(child)
 
 ## Bouton à contenu libre (tuile, pastille, ligne de barre) : fond teinté, survol, focus en anneau, curseur main.
-func _link_button(id: String, content: Control, fill: Color, tip: String, action: Callable, radius: int = Charte.RAYON_CARTE, margin: int = 10) -> Button:
+func _link_button(id: String, content: Control, fill: Color, tip: String, action: Callable, radius: int = Charte.RAYON_CARTE, margin: int = 10, marge_haut: int = -1) -> Button:
 	var link := Button.new()
 	link.name = id
 	link.tooltip_text = tip
@@ -104,8 +74,20 @@ func _link_button(id: String, content: Control, fill: Color, tip: String, action
 	link.add_theme_stylebox_override("focus", C.box(Color.TRANSPARENT, Charte.IVOIRE, radius, margin))
 	_ignore_mouse(content)
 	link.add_child(content)
-	link.custom_minimum_size = content.get_combined_minimum_size() + Vector2(margin * 2, margin * 2)
+	# `marge_haut` : pastille basse, dans une ligne de tableau.
+	var vertical := margin if marge_haut < 0 else marge_haut
+	link.custom_minimum_size = content.get_combined_minimum_size() + Vector2(margin * 2, vertical * 2)
+	if marge_haut >= 0:
+		for etat: String in ["normal", "hover", "pressed", "focus"]:
+			var boite := link.get_theme_stylebox(etat) as StyleBoxFlat
+			boite.content_margin_top = marge_haut
+			boite.content_margin_bottom = marge_haut
 	content.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, margin)
+	content.offset_top = vertical
+	content.offset_bottom = -vertical
+	# La police de l'écran se pose après coup : la pastille suit la largeur réelle de son texte.
+	if marge_haut >= 0:
+		content.minimum_size_changed.connect(func(): link.custom_minimum_size.x = content.get_combined_minimum_size().x + margin * 2)
 	link.pressed.connect(action)
 	return link
 
@@ -118,7 +100,7 @@ func _chip_button(id: String, glyph: String, tint: Color, text: String, tip: Str
 	label.autowrap_mode = TextServer.AUTOWRAP_OFF
 	row.add_child(label)
 	if info: row.add_child(C.icon("info", 16, C.MUTED))
-	var chip := _link_button(id, row, Charte.PANNEAU_3, tip, action, Charte.RAYON_PILULE, 6)
+	var chip := _link_button(id, row, Charte.PANNEAU_3, tip, action, Charte.RAYON_PILULE, 8, 3)
 	chip.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	chip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	chip.set_meta("label", label)
@@ -248,9 +230,9 @@ func _apply_filter(values: Dictionary, focus: String) -> void:
 func _sync_choices() -> void:
 	for index in _season.item_count:
 		if int(_season.get_item_metadata(index)) == int(state.season): _season.select(index)
-	_select_text(_status_choice, str(state.status), "Contrats : tous")
+	_select_text(_status_choice, str(state.status), "Contrats")
 	_select_text(_precision_choice, str(state.precision), "Échéances")
-	_select_text(_position, str(state.position), "Tous les postes")
+	_select_text(_position, str(state.position), "Postes")
 
 func _select_text(choice: OptionButton, value: String, first: String) -> void:
 	if choice == null: return
@@ -261,7 +243,7 @@ func _select_text(choice: OptionButton, value: String, first: String) -> void:
 func _fit(control: Control, key: String) -> Control:
 	for column: Array in COLS:
 		if column[0] == key:
-			control.custom_minimum_size.x = column[1]
+			control.custom_minimum_size.x = floorf(column[1] * corps() / 16.0)
 			control.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			control.size_flags_stretch_ratio = column[2]
 	return control
@@ -272,12 +254,12 @@ func _adapt() -> void:
 	var width := host.size.x if host != null and host.size.x > 0 else size.x
 	var wide := width >= LARGEUR_DEUX_COLONNES
 	_columns.vertical = not wide
-	var main_box := _columns.get_child(0) as Control
-	var sidebar_box := _columns.get_child(1) as Control
-	sidebar_box.custom_minimum_size = Vector2(440, 0) if wide else Vector2(0, 360)
-	main_box.size_flags_stretch_ratio = 3.6 if wide else 1.0
-	main_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	sidebar_box.size_flags_stretch_ratio = 1.0
+	var principal := _columns.get_meta("tableau") as Control
+	# Large : les cartes à gauche du tableau ; étroit : dessous.
+	_columns.move_child(_cote, 0 if wide else 1)
+	_cote.custom_minimum_size = Vector2(C.px(Commun.COLONNE), 0) if wide else Vector2.ZERO
+	_cote.size_flags_horizontal = Control.SIZE_FILL if wide else Control.SIZE_EXPAND_FILL
+	principal.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	# Page étroite : le panneau passe sous le tableau ; la page s'allonge (et défile) pour qu'il reste lisible.
 	if host != null:
 		if not host.has_meta("hauteur_page"): host.set_meta("hauteur_page", host.custom_minimum_size.y)
@@ -291,7 +273,7 @@ func _reprendre_place() -> void:
 	var place: Vector2 = get_meta("place")
 	# Fenêtre plus haute que 16:9 : la liste prend la place libre jusqu'au pied de page.
 	var defile: Variant = app.get("body_scroll")
-	if defile is ScrollContainer and is_instance_valid(defile): place.y = maxf(place.y, (defile as ScrollContainer).size.y - position.y - C.px(40))
+	if defile is ScrollContainer and is_instance_valid(defile): place.y = maxf(place.y, (defile as ScrollContainer).size.y - position.y - C.px(8))
 	if size.distance_to(place.max(get_combined_minimum_size())) > .5: size = place
 
 func _button(text: String, id: String, action: Callable) -> Button:
@@ -311,12 +293,3 @@ func _button(text: String, id: String, action: Callable) -> Button:
 	button.pressed.connect(action)
 	return button
 
-func _panel(parent: Node) -> VBoxContainer:
-	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", C.box(C.PANEL, C.LINE, 4, 10))
-	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	parent.add_child(panel)
-	var body := VBoxContainer.new()
-	body.add_theme_constant_override("separation", 8)
-	panel.add_child(body)
-	return body

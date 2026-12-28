@@ -68,7 +68,8 @@ func run() -> void:
 	var view: Control = pair[1]
 	var box := view.find_child("ContractDelegationStaff", true, false) as CheckBox
 	var detail := view.find_child("ContractDelegationDetail", true, false) as Label
-	check(box != null and box.text == "Confier aussi les prolongations au staff", "Case « Confier aussi les prolongations au staff » présente")
+	# Carte « Salaires » à gauche du tableau (choix A de Léo, 28/12/2026) : mot court à l'écran, nom complet pour la lecture.
+	check(box != null and box.text == "Prolongations au staff" and box.accessibility_name == "Confier aussi les prolongations au staff", "Case « Confier aussi les prolongations au staff » présente")
 	check(box != null and box.button_pressed and not box.disabled and box.custom_minimum_size.y == 36, "Cochée, active, hauteur 36")
 	check(box != null and not box.tooltip_text.is_empty(), "Infobulle présente")
 	check(detail != null and detail.text.contains("Le directeur sportif tranche en mars") and detail.text.contains("plafond de la ligue") and detail.text.contains("annulable"), "Détail cochée : principe du directeur sportif")

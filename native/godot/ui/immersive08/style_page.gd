@@ -17,9 +17,9 @@ const Kit = preload("res://ui/immersive08/tactics_kit.gd")
 
 const CLE := "style_vue"
 const LARGEUR := 2248.0
-const Y_BANDEAUX := 190.0
+const Y_BANDEAUX := 152.0
 const H_BANDEAU := 88.0
-const Y_TABLE := 292.0
+const Y_TABLE := 254.0
 const H_ENTETE := 44.0
 const HAUTEUR_MIN := 1180.0
 const ETATS := {"atout": ["▲", "ATOUT", Color("57d98a")], "correct": ["=", "CORRECT", Color("b9c4bf")], "manque": ["▼", "MANQUE", Color("ff6b66")], "inconnu": ["", "—", Color("7f8c87")]}
