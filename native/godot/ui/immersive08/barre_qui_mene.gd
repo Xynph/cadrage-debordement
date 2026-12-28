@@ -80,7 +80,7 @@ static func lien_reglages(app: Control) -> Button:
 
 ## Hauteur libre de l'espace de travail au-delà des 1230 unités de la page (le Bureau descend jusque-là). Calculée avant
 ## la mise en page, avec les mesures de la coque (shell.gd) : barre du haut, rail, marges et pied de page.
-static func place_en_plus(app: Control) -> float:
+static func place_en_plus(app: Control, base: float = 1230.0) -> float:
 	var marge: Control = app.get("workspace_inset")
 	if marge == null or not is_instance_valid(marge): return 0.0
 	var scene := marge.get_parent() as Control
@@ -98,7 +98,7 @@ static func place_en_plus(app: Control) -> float:
 	var pied := maxf(C.px(44), 38.0 / gabarit.scale.y)
 	var libre := (gabarit.size.y - dessus) / facteur - marge.get_theme_constant("margin_top") - marge.get_theme_constant("margin_bottom") - pied - C.px(16)
 	# 4 unités de marge : les arrondis au pixel ne font jamais apparaître de barre de défilement (720p).
-	return clampf(floorf(libre / C.density - 1230.0) - 4.0, 0.0, 160.0)
+	return clampf(floorf(libre / C.density - base) - 4.0, 0.0, 200.0)
 
 ## « sam. 28 nov. · 14:30 ».
 static func _quand(next: Dictionary) -> String:

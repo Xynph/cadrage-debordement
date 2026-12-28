@@ -38,6 +38,8 @@ const Y_FILTRES := 196.0
 const Y_ENTETE := 254.0
 const Y_LIGNES := 292.0
 const Y_PIED := 1206.0
+## Grand écran (1440 de haut et plus) : lignes plus serrées, pour montrer plus de joueurs au lieu de les grossir.
+const ROW_HEIGHT_GRAND := 30
 ## Postes de l'équilibre du groupe : libellé et numéros de poste principal.
 const POSTES := [["Pilier gauche",[1]],["Talonneur",[2]],["Pilier droit",[3]],["Deuxième ligne",[4,5]],["3e ligne aile",[6,7]],["Numéro 8",[8]],["Demi de mêlée",[9]],["Ouvreur",[10]],["Ailier",[11,14]],["Centre",[12,13]],["Arrière",[15]]]
 const VUES := ["Vue d’ensemble","Condition","Contrats","Développement","Planificateur","Style de jeu"]
@@ -62,6 +64,15 @@ var _restaurant := false
 ## Panneaux latéraux à gauche (panneaux_effectif.gd) : décalage et largeur du tableau.
 var _x0 := 0.0
 var _lt := LARGEUR
+## Bas réel de la page (HAUT_PAGE plus la place libre sous la coque) ; posé par squad_canvas.
+var haut_page := HAUT_PAGE
+
+func y_pied() -> float:
+	return Y_PIED + haut_page - HAUT_PAGE
+
+func _rang() -> float:
+	return float(ROW_HEIGHT_GRAND if C.density >= 1.0 else ROW_HEIGHT)
+
 ## Rangées au-dessus du tableau (choix de Léo du 21/11/2026) : tuiles des totaux de la liste filtrée, puis pastilles de poste.
 const Y_TOTAUX := Y_FILTRES + 52.0
 const Y_POSTES := Y_FILTRES + 122.0
