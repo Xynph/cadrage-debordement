@@ -97,6 +97,7 @@ const MARQUES = Object.freeze([
   {ancien:"nativeAncienNiveauClassique",marque:"niveauClassique",doc:"Avant niveauClassique : un niveau adverse Découverte ou Expert choisi par le manager restait en vigueur (worker.cjs ; choix retiré du jeu, 23/12/2026)."},
   {ancien:"nativeAncienSeuilUltimatum",marque:"seuilUltimatum",sauf:"set_tactics",doc:"Avant seuilUltimatum : le conseil ne posait son ultimatum que sous 30 de confiance, pas sous 35 (renvoi-manager.cjs, 27/12/2026)."},
   {ancien:"nativeAncienLibresDeValeur",marque:"libresDeValeur",doc:"Avant libresDeValeur : un club géré à 40 joueurs ou plus ne signait aucun libre, même bien meilleur que ses titulaires ; les meilleurs restaient sans club puis quittaient le jeu (dist/ai-roster-cycle.js, affaires-transferts.json libre.deValeur, 28/12/2026)."},
+  {ancien:"nativeAncienBudgetSalaires",marque:"budgetSalaires",seulement:"new_career",doc:"Avant budgetSalaires : carrière créée sans budget des salaires du conseil (S.budgetSalaires absent ; budget-salaires.cjs, 28/12/2026)."},
   {ancien:"nativeAncienLibresCredibles",marque:"libresCredibles",doc:"Avant libresCredibles : un joueur sans club demandait le salaire juste sans borne ni baisse avec le temps, gardait en salaire celui de son ancien contrat, et le marché libre montait jusqu'à un millier de noms (club-budget.cjs, dist/ai-roster-cycle.js, affaires-transferts.json libre.credible, 28/12/2026)."},
 ].map(Object.freeze));
 

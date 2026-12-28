@@ -20,6 +20,7 @@ const Visuel = preload("res://ui/immersive08/centre_visuel.gd")
 const Decisions = preload("res://ui/decision_views.gd")
 const F = preload("res://ui/immersive08/finance_canvas.gd")
 const Brique = preload("res://ui/immersive08/finance_briques.gd")
+const Budget = preload("res://ui/transfer_budget.gd")
 const Listes = preload("res://ui/immersive08/finance_listes.gd")
 
 ## [famille, couleur, postes du moteur] : anneau des visages et segments de « Masse qui se libère ».
@@ -266,10 +267,35 @@ static func _prolongation(app: Control, lignes: Control, zone: Rect2, joueur: Di
 
 static func _colonne(app: Control, canvas: Control, zone: Rect2, finance: Dictionary) -> void:
 	var y := zone.position.y
+	y = _budget_conseil(app, canvas, Rect2(zone.position.x, y, zone.size.x, 150))
 	y = _plafond(app, canvas, Rect2(zone.position.x, y, zone.size.x, 104), finance)
 	y = _quota(app, canvas, Rect2(zone.position.x, y, zone.size.x, 104))
 	y = _liberee(app, canvas, Vector2(zone.position.x, y), zone.size.x)
 	_portes(app, canvas, Rect2(zone.position.x, y, zone.size.x, zone.end.y - y))
+
+## Budget des salaires du conseil : engagé sur le budget, et deux virements avec le budget de transferts.
+static func _budget_conseil(app: Control, canvas: Control, zone: Rect2) -> float:
+	var budget := Budget.salaries(app.model)
+	if budget.is_empty(): return zone.position.y
+	var total := float(budget.get("budget", 0))
+	var engage := float(budget.get("engage", 0))
+	var pas := int(budget.get("pas", 0))
+	var cout := G.euros(int(budget.get("coutPas", 0)))
+	var panneau := Brique._panneau(canvas, zone, "", "FinanceWagesBudgetPanel")
+	var largeur := zone.size.x
+	D.text(panneau, 24, 34, "BUDGET SALAIRES", 19, Charte.IVOIRE_2, 700, largeur * .4)
+	var reste := total - engage
+	var chiffre := D.text(panneau, largeur - 24, 36, ("Reste " + G.salary(int(reste))) if reste >= 0.0 else ("Dépassé de " + G.salary(int(-reste))), 24, Pieces.VERT if reste >= 0.0 else Pieces.ROUGE, 800, largeur * .6 - 20, HORIZONTAL_ALIGNMENT_RIGHT)
+	chiffre.name = "FinanceWagesBudgetValue"
+	D.bar(panneau, Rect2(24, 52, largeur - 48, 12), clampf(engage / maxf(1.0, total), 0.0, 1.0) * 100.0, Pieces.VERT if reste >= 0.0 else Pieces.ROUGE)
+	var legende := D.text(panneau, 24, 90, "Conseil %s · engagé %s" % [G.salary(int(total)), G.salary(int(engage))], 17, Charte.IVOIRE_2, 600, largeur - 40)
+	legende.name = "FinanceWagesBudgetDetail"
+	var demi := (largeur - 56.0) * .5
+	var plus := Brique._bouton(panneau, Rect2(24, 102, demi, 38), "Salaires + %s" % G.salary(pas), Budget.shift_salaries.bind(app, pas), "ivoire", "", "FinanceWagesBudgetUp")
+	Ferme.si(plus, not bool(budget.get("peutMonter", false)), "match" if Ferme.periode(app) == "match" else "budget")
+	var moins := Brique._bouton(panneau, Rect2(32 + demi, 102, demi, 38), "Transferts + %s" % cout, Budget.shift_salaries.bind(app, -pas), "ivoire", "", "FinanceWagesBudgetDown")
+	Ferme.si(moins, not bool(budget.get("peutBaisser", false)), "match" if Ferme.periode(app) == "match" else "engage")
+	return zone.end.y + ECART
 
 ## Jauge d'un repère du championnat. Renvoie l'ordonnée libre sous elle.
 static func _jauge(canvas: Control, zone: Rect2, id: String, titre: String, valeur: String, couleur: Color, detail: String, part: float, repere: float, bulle: String, action: Callable) -> float:

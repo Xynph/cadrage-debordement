@@ -625,7 +625,10 @@ function factory() {
    souhaits.push({ sujet: k, valeur: k === 'salaire' ? d.accord.salaire : x[k].valeur, etoiles: d.connus[k] ? x[k].etoiles : null, etat, ...(k === 'clause' && x.clause.fin ? { finSaison: true } : {}) });
   }
   const sansPossibles = [...new Set(EXIGENCES.concat(AVANTAGES))].filter(k => d.accord[k]);
-  return { cle: d.cle, playerId: d.playerId, kind: d.kind, libre: !!d.libre, ...(d.affaireId ? { affaireId: d.affaireId, vendeur: d.vendeur } : {}),
+  // Budget des salaires du conseil (budget-salaires.cjs) : l'accord actuel passe-t-il ? (clé absente quand il passe).
+  const horsSalaires = d.statut !== 'ouvert' || typeof budgetSalairesRefus !== 'function' ? ''
+   : d.kind === 'renew' ? budgetSalairesRefusProlongation(c?.p, d.accord.salaire) : budgetSalairesRefus(d.accord.salaire);
+  return { ...(horsSalaires ? { horsSalaires } : {}), cle: d.cle, playerId: d.playerId, kind: d.kind, libre: !!d.libre, ...(d.affaireId ? { affaireId: d.affaireId, vendeur: d.vendeur } : {}),
    statut: d.statut, tour: d.tour, toursMax: R().toursMax, humeur: humeur(d), questions: R().questionsMax - d.questions,
    joueur: c ? { nom: c.p.name, poste: c.p.pos, age: c.p.age, actuel: d.kind === 'renew' ? c.p.salary : null, fin: d.kind === 'renew' ? c.p.contractEnd : null } : null,
    agent: ag ? { id: ag.id, nom: ag.a?.nom || '', agence: ag.a?.agence || '', caractere: typeof tonAgentCaractereMot === 'function' ? tonAgentCaractereMot(ag.id) : '' } : null,

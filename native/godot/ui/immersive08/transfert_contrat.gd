@@ -461,7 +461,9 @@ static func _carte_salaire(app: Control, barre: Control, zone: Rect2, d: Diction
 	var xa := 420.0
 	var ya := 64.0 + 19.0
 	# Estimation du staff (moteur) pour ce salaire × la durée choisie ; hors plafond ou hors budget à sa place.
-	if bool(sl.get("a2r", false)):
+	if bool(sl.get("horsSalaires", false)):
+		T.pastille(carte, xa, ya, "Hors budget salaires", Pieces.ROUGE, "lock", "Transfert_contrat_hors_salaires")
+	elif bool(sl.get("a2r", false)):
 		T.pastille(carte, xa, ya, "Hors plafond", Pieces.ROUGE, "lock", "Transfert_contrat_hors_plafond")
 	elif not financier.is_empty():
 		var f: Dictionary = financier[0]

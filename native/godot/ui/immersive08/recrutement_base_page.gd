@@ -328,10 +328,17 @@ func _pied() -> void:
 	var caisse: Variant = app.model.get("club", {}).get("cash")
 	B.texte(budgets, Esp.BORD, 92, LF.libelle("budget_transferts") + "  " + Budget.remaining(budget) if not budget.is_empty() else LF.libelle("tresorerie") + "  " + G.euros(caisse), 31, Charte.IVOIRE, 800, 560)
 	var vue := Jauges.donnees(app)
+	# Deuxième ligne : ce que le budget salaires du conseil laisse libre, puis le plafond de la compétition.
+	var salaires := Budget.salaries(app.model)
+	var libres := "" if salaires.is_empty() else "Salaires libres " + G.salary(maxi(0, int(salaires.get("reste", 0))))
 	if Jauges.a_masse(vue):
 		var masse := float(vue.seasons[0].wageBill)
 		var plafond := float(vue.seasons[0].cap)
-		B.texte(budgets, Esp.BORD, 138, LF.libelle("masse_plafond") + "  %s / %s M€" % [("%.1f" % (masse / 1000000.0)).replace(".", ","), ("%.1f" % (plafond / 1000000.0)).replace(".", ",")], 31, Plan.ROUGE_FRANC if masse > plafond else B.ORANGE, 800, 560)
+		var part := "%s / %s M€" % [("%.1f" % (masse / 1000000.0)).replace(".", ","), ("%.1f" % (plafond / 1000000.0)).replace(".", ",")]
+		var ligne: String = LF.libelle("masse_plafond") + "  " + part if libres.is_empty() else libres + "  ·  Plafond " + part
+		B.texte(budgets, Esp.BORD, 138, ligne, 31 if libres.is_empty() else 25, Plan.ROUGE_FRANC if masse > plafond else B.ORANGE, 800, 580)
+	elif not libres.is_empty():
+		B.texte(budgets, Esp.BORD, 138, libres, 27, Charte.IVOIRE, 700, 560)
 
 	var conseils := _carte(Rect2(1372, y, LARGEUR - 1372, PIED_H), "Le recruteur recommande", "BaseBesoins")
 	var x := Esp.BORD
