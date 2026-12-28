@@ -24,7 +24,10 @@ static func build(owner_app: Control) -> Control:
 
 func _build() -> void:
 	name = "CarnetSquad"
-	custom_minimum_size = Vector2(LARGEUR, HAUT_PAGE) * C.density
+	# La page prend la hauteur que la coque laisse réellement, pas seulement le gabarit.
+	haut_page = HAUT_PAGE
+	if not C.dense(): haut_page += preload("res://ui/immersive08/barre_qui_mene.gd").place_en_plus(app, HAUT_PAGE)
+	custom_minimum_size = Vector2(LARGEUR, haut_page) * C.density
 	C.fill(self, true)
 	state = app.management_ui.roster
 	state.family = app.roster_filter
@@ -41,25 +44,25 @@ func _build() -> void:
 	_onglets()
 	if int(state.get("immersive_tab", 0)) == ONGLET_CAPITAINES:
 		# Capitaines (22/12/2026, comme FM) : capitaine, vice et suppléants pour la saison (capitaines_page.gd).
-		capitaines.construire(self, app, HAUT_PAGE - 4)
+		capitaines.construire(self, app, haut_page - 4)
 		return
 	if int(state.get("immersive_tab", 0)) == ONGLET_PRETS:
 		# Prêts (maquette B du 08/12/2026) : glisser un joueur sur un club d'accueil (prets_page.gd).
-		prets.construire(self, app, HAUT_PAGE - 4)
+		prets.construire(self, app, haut_page - 4)
 		return
 	if int(state.get("immersive_tab", 0)) == 2:
 		var review := preload("res://ui/contract_review.gd").build(app)
 		add_child(review)
-		review.set_meta("place", Vector2(LARGEUR, HAUT_PAGE - Y_FILTRES - 40) * C.density)
-		D.place(review, Rect2(0, Y_FILTRES, LARGEUR, HAUT_PAGE - Y_FILTRES - 40))
+		review.set_meta("place", Vector2(LARGEUR, haut_page - Y_FILTRES - 40) * C.density)
+		D.place(review, Rect2(0, Y_FILTRES, LARGEUR, haut_page - Y_FILTRES - 40))
 		return
 	if int(state.get("immersive_tab", 0)) == 4:
 		# Planificateur d'effectif (revue FM27, idée 11) : terrain en visages + poste choisi, saisons à venir (planificateur.gd).
-		preload("res://ui/immersive08/planificateur.gd").construire(self, app, HAUT_PAGE - 4)
+		preload("res://ui/immersive08/planificateur.gd").construire(self, app, haut_page - 4)
 		return
 	if int(state.get("immersive_tab", 0)) == 5:
 		# Style de jeu (maquette A du 07/12/2026) : mon effectif sait-il jouer le style que je veux ? (style_page.gd).
-		preload("res://ui/immersive08/style_page.gd").construire(self, app, HAUT_PAGE - 4)
+		preload("res://ui/immersive08/style_page.gd").construire(self, app, haut_page - 4)
 		return
 	_dy = DY_RANGEES + GardeesRangee.hauteur(Gardees.liste(app, Gardees.EFFECTIF).size(), Gardees.EFFECTIF)
 	_poste = int(state.get("etoiles_poste", 0))
@@ -70,7 +73,7 @@ func _build() -> void:
 	_rangees_listes()
 	_tableau()
 	_bandeau_filtres()
-	Panneaux.construire(self, app, Y_FILTRES - 10.0, HAUT_PAGE - 4)
+	Panneaux.construire(self, app, Y_FILTRES - 10.0, haut_page - 4)
 	_refresh(true)
 	_restaurer()
 
