@@ -441,6 +441,43 @@ function aiRosterLibresGardes(pool){
  return new Set(pool.filter(p=>p.rating>=g.note&&!(typeof vedetteRefus==='function'&&vedetteRefus(p)))
   .sort((a,b)=>b.rating-a.rating||(a.id<b.id?-1:a.id>b.id?1:0)).slice(0,g.nombre).map(p=>p.id));
 }
+// Libres de valeur (choix de Léo du 28/12/2026, marque libresDeValeur ; réglages affaires-transferts.json libre.deValeur) :
+// pendant une fenêtre, un club géré signe un libre nettement meilleur que son titulaire au poste, même à 40 joueurs ou plus
+// (jamais au-delà de sa capacité), dans sa trésorerie et sa limite de salaires, en libérant au besoin un ou deux remplaçants.
+function aiRosterValeurReglages(){
+ const r=typeof nativeAffairesReglages!=='undefined'?nativeAffairesReglages?.libre?.deValeur:null;
+ return r&&globalThis.nativeAncienLibresDeValeur!==true?r:null;
+}
+// Titulaires d'un club : le meilleur encore disponible à chaque poste naturel, joueur par joueur.
+function aiRosterTitulaires(c){
+ const ranked=c.players.slice().sort((a,b)=>b.rating-a.rating||(a.id<b.id?-1:a.id>b.id?1:0)),pris=new Set();
+ return Array.from({length:15},(_,slot)=>{const q=ranked.find(x=>!pris.has(x.id)&&naturalSlot(x,slot));if(q)pris.add(q.id);return q||null;});
+}
+// Clubs qui veulent ce libre, le plus prestigieux d'abord ; « libres » : départs nécessaires sous la limite de salaires.
+function aiRosterValeurOffres(p,clubs,xv,r){
+ const offres=[];
+ for(const c of clubs){
+  const info=worldClub(c.id);
+  if(!info||info.debt>=2000000||professionalPlaces(c)<=0)continue;
+  if(typeof calIASuivante==='function'){const s=calIASuivante(c);if(s.effectif>=s.capacite)continue;}
+  const note=aiRosterEvidenceLibre(c,p).quality,titulaires=xv.get(c.id);
+  let ecart=-Infinity;
+  for(let slot=0;slot<15;slot++)if(naturalSlot(p,slot))ecart=Math.max(ecart,note-(titulaires[slot]?.rating??0));
+  if(ecart<r.ecart)continue;
+  if(!CDReputation.recruitmentReach({clubReputation:info.reputation,playerReputation:clamp(Math.round(note),0,100),tolerance:15}).reachable)continue;
+  const finance=recruitmentFinance(c,p);
+  if(c.cash-finance.fee<400000)continue;
+  const depasse=aiRosterPayroll(c)+p.salary-aiRosterWageLimitFenetre(c);
+  // Jamais un titulaire, ni un joueur déjà promis ailleurs (accord ou pré-contrat, le nôtre compris).
+  const gardes=new Set(titulaires.filter(Boolean).map(q=>q.id));
+  if(depasse>0)for(const q of c.players)if(aiRosterEngage(q))gardes.add(q.id);
+  const libres=aiRosterRoomPicks(c,depasse,gardes);
+  if(!libres)continue;
+  offres.push({c,finance,libres,ecart,reputation:info.reputation});
+ }
+ return offres.sort((a,b)=>b.reputation-a.reputation||b.ecart-a.ecart||a.c.id-b.c.id);
+}
+function aiRosterEngage(p){return typeof calIAIndisponible==='function'&&!!calIAIndisponible(p.id,p)}
 function aiRosterMarketProposals(clubs,pool){
  const proposals=[];
  for(const {c,urgent} of clubs){
@@ -522,6 +559,32 @@ function aiRosterRecruitmentWeek(){
    count++;signed++;
   }
   if(!signed)break;
+ }
+ const r=worldActive()?aiRosterValeurReglages():null;
+ if(r){
+  const owned=new Set();for(const x of S.clubs)for(const y of x.players)owned.add(y.id);
+  const clubs=S.clubs.filter(c=>c.id!==S.club),xv=new Map(clubs.map(c=>[c.id,aiRosterTitulaires(c)])),servis=new Map();
+  const vivier=[...new Map([...S.market,...e.freeAgents].map(p=>[p.id,p])).values()]
+   .filter(p=>p.age>=18&&!owned.has(p.id)&&p.age<p.dev.retireAge-1&&!aiRosterEngage(p));
+  // Les meilleurs libres que la garde laisse à notre portée le restent.
+  const garde=gardes||aiRosterLibresGardes(vivier);
+  for(const p of vivier.filter(p=>p.rating>=r.note&&!garde.has(p.id)).sort((a,b)=>b.rating-a.rating||(a.id<b.id?-1:1))){
+   const offres=aiRosterValeurOffres(p,clubs.filter(c=>(servis.get(c.id)||0)<r.parClub),xv,r);
+   if(!offres.length)continue;
+   const {c,finance,libres}=offres[0];
+   if(libres.length){c.players=c.players.filter(q=>!libres.includes(q));for(const q of libres)aiRosterReleaseForRoom(c,q);}
+   c.cash-=finance.fee;
+   p.contractEnd=S.season+Math.min(2,Math.max(1,p.dev.retireAge-p.age-1));
+   p.joinedSeason=S.season;p.joinedRound=S.round;c.players.push(p);
+   S.market=S.market.filter(x=>x.id!==p.id);
+   e.freeAgents=e.freeAgents.filter(x=>x.id!==p.id);
+   e.transfers.unshift({season:S.season,round:S.round,text:c.name+' recrute '+p.name+' pour '+money(finance.fee)+
+    (offres.length>1?' ('+offres.length+' clubs intéressés)':'')+'.'});
+   e.transfers=e.transfers.slice(0,80);
+   aiRosterEvent(c.id,'recruit',p,finance.fee);
+   servis.set(c.id,(servis.get(c.id)||0)+1);xv.set(c.id,aiRosterTitulaires(c));
+   count++;
+  }
  }
  return count;
 }

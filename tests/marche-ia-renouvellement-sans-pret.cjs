@@ -115,6 +115,29 @@ try {
   assert.deepEqual(garde.gardes, garde.attendu, 'les deux meilleurs sont laissés pour nous');
   assert.deepEqual(gardes(true).gardes, [], 'sans la marque, aucun libre n’est laissé');
   console.log('Garde des deux meilleurs libres pendant la fenêtre : OK');
+  // Libres de valeur (28/12/2026, marque libresDeValeur) : trois libres bien meilleurs que tous les titulaires trouvent un club à
+  // la fenêtre, y compris un club à 40 joueurs ou plus, jamais au-delà de sa capacité ni de sa limite de salaires.
+  const valeur = JSON.parse(jeu.bridge.vm.run(`JSON.stringify((() => {
+    const clubs = S.clubs.filter(c => c.id !== S.club);
+    const stars = S.economy.freeAgents.filter(p => p.age >= 18 && p.age < 30).slice(-3);
+    stars.forEach((p, i) => { p.rating = 99 - i; p.salary = 2000; p.price = 0; });
+    const xv = new Map(clubs.map(c => [c.id, aiRosterTitulaires(c)])), r = aiRosterValeurReglages();
+    const offres = aiRosterValeurOffres(stars[0], clubs, xv, r);
+    globalThis.nativeAncienLibresDeValeur = true;
+    const coupee = aiRosterValeurReglages();
+    delete globalThis.nativeAncienLibresDeValeur;
+    S.round = 13; S.economy.aiRecruitmentWindow = null;
+    aiRosterRecruitmentWeek();
+    const chez = stars.map(p => S.clubs.find(c => c.players.some(q => q.id === p.id)));
+    return { coupee, offres: offres.length, grands: offres.filter(o => o.c.players.length >= 40).length,
+      signes: chez.filter(Boolean).length, libres: stars.filter(p => S.economy.freeAgents.some(q => q.id === p.id)).length,
+      capacite: chez.every(c => !c || c.players.length <= professionalCapacity(c)),
+      salaires: chez.every(c => !c || aiRosterPayroll(c) <= aiRosterWageLimitFenetre(c)), tailles: chez.map(c => c?.players.length) };
+  })())`));
+  assert.equal(valeur.coupee, null, 'ligne sans la marque : pas de signature de valeur');
+  assert.ok(valeur.offres > 0 && valeur.grands > 0, 'des clubs à 40 joueurs ou plus le veulent : ' + JSON.stringify(valeur));
+  assert.deepEqual([valeur.signes, valeur.libres, valeur.capacite, valeur.salaires], [3, 0, true, true], JSON.stringify(valeur));
+  console.log('Libres de valeur signés par les clubs gérés (' + valeur.tailles.join(', ') + ' joueurs) : OK');
 } finally {
   jeu.fermer();
 }
