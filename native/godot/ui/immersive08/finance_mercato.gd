@@ -30,6 +30,9 @@ const LIGNES := [
 	["11 · 14 · 15", "Ailiers · arrière", ["Ailier", "Arrière"], [10, 13, 14]],
 ]
 const BANDEAU_H := 176.0
+## Vue du tableau : "" = par poste ; "arrivees" = la liste nominative des joueurs déjà engagés.
+const VUE := "finance_mercato_vue"
+const LIGNE_ARRIVEE := 62.0
 
 static func _mercato(app: Control, canvas: Control, zone: Rect2, ledger: Array) -> void:
 	_bandeau(app, canvas, Rect2(zone.position.x, zone.position.y, zone.size.x, BANDEAU_H))
@@ -161,14 +164,12 @@ static func poste_cherche(besoins: Array, postes: Array) -> String:
 ## les joueurs de l'effectif qui ont signé ailleurs (`preContract`, hors simple approche) ou dont la vente est conclue
 ## (`sale.pending`), y compris conclue avant l'arrivée du manager.
 static func accords(model: Dictionary) -> Dictionary:
-	var mutations: Dictionary = model.get("mutations", {}) if model.get("mutations") is Dictionary else {}
 	var postes := {}
 	for joueur: Dictionary in model.get("squad", []) + model.get("market", []): postes[str(joueur.get("id", ""))] = str(joueur.get("pos", ""))
 	var arrivees: Array = []
 	var departs: Array = []
-	var pre: Dictionary = mutations.get("preContracts", {}) if mutations.get("preContracts") is Dictionary else {}
-	for item: Dictionary in pre.get("arrivals", []) + mutations.get("purchases", []):
-		arrivees.append(str(item.get("pos", postes.get(str(item.get("playerId", "")), ""))))
+	for joueur: Dictionary in arrivants(model):
+		arrivees.append(str(joueur.pos) if str(joueur.pos) != "" else str(postes.get(str(joueur.id), "")))
 	for joueur: Dictionary in model.get("squad", []):
 		var signe: Dictionary = joueur.get("preContract") if joueur.get("preContract") is Dictionary else {}
 		var vente: Dictionary = joueur.get("sale") if joueur.get("sale") is Dictionary else {}
@@ -176,9 +177,34 @@ static func accords(model: Dictionary) -> Dictionary:
 			departs.append(str(joueur.get("pos", "")))
 	return {"arrivees": arrivees, "departs": departs}
 
+## Joueurs déjà engagés pour le club (pré-contrats signés et achats conclus, ceux d'avant le manager compris), par date
+## puis nom. L'âge, le poste et la fiche de Niveau viennent du marché entre clubs, où le joueur est encore à son club.
+static func arrivants(model: Dictionary) -> Array:
+	var mutations: Dictionary = model.get("mutations", {}) if model.get("mutations") is Dictionary else {}
+	var pre: Dictionary = mutations.get("preContracts", {}) if mutations.get("preContracts") is Dictionary else {}
+	var lignes: Array = []
+	for item: Dictionary in pre.get("arrivals", []):
+		if str(item.get("state", "")) == "approche": continue
+		lignes.append({"id": str(item.get("playerId", "")), "nom": str(item.get("name", "—")), "pos": str(item.get("pos", "")),
+			"club": str(item.get("club", "—")), "date": str(item.get("arrival", "")), "arrivee": str(item.get("arrivalLabel", "—")), "personne": {}})
+	for item: Dictionary in mutations.get("purchases", []):
+		lignes.append({"id": str(item.get("playerId", "")), "nom": str(item.get("name", "—")), "pos": str(item.get("pos", "")),
+			"club": str(item.get("seller", "—")), "date": str(item.get("date", "")), "arrivee": str(item.get("dateLabel", "—")), "personne": {}})
+	if lignes.is_empty(): return lignes
+	var cherches := {}
+	for ligne: Dictionary in lignes: cherches[ligne.id] = ligne
+	var marche: Variant = model.get("clubLife", {}).get("interclubMarket", {})
+	for p: Variant in (marche.get("candidates", []) if marche is Dictionary else []):
+		if not p is Dictionary or not cherches.has(str(p.get("id", ""))): continue
+		var ligne: Dictionary = cherches[str(p.get("id", ""))]
+		ligne.personne = p
+		if ligne.pos == "": ligne.pos = str(p.get("pos", ""))
+	lignes.sort_custom(func(a: Dictionary, b: Dictionary): return a.nom < b.nom if a.date == b.date else a.date < b.date)
+	return lignes
+
 static func _tableau(app: Control, canvas: Control, zone: Rect2, ledger: Array) -> void:
 	var largeur := zone.size.x
-	var panneau := Brique._panneau(canvas, zone, "Mercato par poste", "FinanceTransferPositions")
+	var panneau := Brique._panneau(canvas, zone, "Mercato" if str(app.management_ui.get(VUE, "")) == "arrivees" else "Mercato par poste", "FinanceTransferPositions")
 	var mouvements := ledger.filter(func(entree: Dictionary): return Journal._category(str(entree.get("title", "")))[0] == "Contrat").size()
 	var texte := P.plural(mouvements, "mouvement enregistré", "mouvements enregistrés")
 	var droite := largeur - 24.0
@@ -186,6 +212,15 @@ static func _tableau(app: Control, canvas: Control, zone: Rect2, ledger: Array) 
 	droite -= 206.0 + Pieces.largeur_pastille(texte, "renew")
 	Pieces.pastille(panneau, droite, 15, texte, "renew", "FinanceTransferMoves", "Contrats et transferts passés en caisse", Charte.IVOIRE, Charte.PANNEAU_3, func(): F._ouvrir_onglet(app, "cash"))
 	var etroit := Brique._etroit()
+	var venus := arrivants(app.model)
+	var vue := str(app.management_ui.get(VUE, ""))
+	var onglets := [["", "PAR POSTE", "FinanceTransferViewPositions"], ["arrivees", "ARRIVÉES · %d" % venus.size(), "FinanceTransferViewArrivals"]]
+	for i in onglets.size():
+		var onglet: Array = onglets[i]
+		Brique._bouton(panneau, Rect2(440 + i * 232, 12, 220, 40), onglet[1], func(): U.select(app, VUE, onglet[0], onglet[2]), "onglet", "", onglet[2], vue == onglet[0])
+	if vue == "arrivees":
+		_arrivees(app, panneau, Vector2(largeur, zone.size.y), venus)
+		return
 	# Colonnes : en 1280, « Mouv. » et « Staff » passent en pastilles sous le nom du poste.
 	var col := {"numero": 24.0, "poste": 190.0, "effectif": 500.0, "niveau": 860.0, "fins": 950.0, "mouv": 1460.0, "marche": 1610.0, "staff": 1880.0, "chercher": 2052.0}
 	if etroit: col = {"numero": 24.0, "poste": 190.0, "effectif": 560.0, "niveau": 950.0, "fins": 1060.0, "marche": 1690.0, "chercher": 2030.0}
@@ -194,6 +229,7 @@ static func _tableau(app: Control, canvas: Control, zone: Rect2, ledger: Array) 
 	Brique._bloc(panneau, Rect2(8, 64, largeur - 16, 34), Charte.PANNEAU_2)
 	for cle: String in titres:
 		if col.has(cle): D.text(panneau, col[cle], 87, str(titres[cle]).to_upper(), 16, Charte.IVOIRE_2, 700, 420)
+	var voir_arrivees := func(): U.select(app, VUE, "arrivees", "FinanceTransferViewArrivals")
 	var besoins: Array = app.model.get("decisions", {}).get("recruitment", {}).get("needs", [])
 	var conclus := accords(app.model)
 	var market: Array = app.model.get("market", [])
@@ -233,8 +269,10 @@ static func _tableau(app: Control, canvas: Control, zone: Rect2, ledger: Array) 
 		if etroit:
 			var px: float = col.poste
 			px += Pieces.pastille(panneau, px, cy + 4, avis_staff[0], "", "FinancePosteStaff%d" % i, avis_staff[2], avis_staff[1]) + 6.0
-			if entrees + sorties > 0: Pieces.pastille(panneau, px, cy + 4, "+%d −%d" % [entrees, sorties], "", "FinancePosteMouv%d" % i, "Arrivées et départs déjà conclus", Charte.IVOIRE)
+			if entrees + sorties > 0: Pieces.pastille(panneau, px, cy + 4, "+%d −%d" % [entrees, sorties], "", "FinancePosteMouv%d" % i, "Arrivées et départs déjà conclus", Charte.IVOIRE,
+				Charte.PANNEAU_3, voir_arrivees if entrees > 0 else Callable())
 		else:
+			if entrees > 0: Brique._zone(panneau, Rect2(col.mouv - 8, cy - 22, 62, 44), voir_arrivees, "FinancePosteArrivees%d" % i, "Voir les arrivées")
 			var mouv := D.text(panneau, col.mouv, cy + 8, "↓ %d" % entrees, 22, Charte.GAIN if entrees > 0 else Charte.IVOIRE_2, 700, 60)
 			mouv.name = "FinancePosteMouv%d" % i
 			D.text(panneau, col.mouv + 62, cy + 8, "↑ %d" % sorties, 22, Charte.PERTE if sorties > 0 else Charte.IVOIRE_2, 700, 60)
@@ -242,6 +280,54 @@ static func _tableau(app: Control, canvas: Control, zone: Rect2, ledger: Array) 
 		D.bar(panneau, Rect2(col.marche, cy - 6, 180, 12), par_ligne[i] * 100.0 / plus_grand, Charte.MORAL)
 		D.text(panneau, col.marche + 196, cy + 10, str(par_ligne[i]), 28, Charte.MORAL if par_ligne[i] > 0 else Charte.IVOIRE_2, 800, 70)
 		Brique._bouton(panneau, Rect2(col.chercher, cy - 24, largeur - col.chercher - 22.0, 48), "CHERCHER", chercher, "ivoire", "search", "FinancePosteChercher%d" % i).alignment = HORIZONTAL_ALIGNMENT_CENTER
+
+## Les arrivées une par une, façon Effectif : clic sur la ligne = fiche du joueur.
+static func _arrivees(app: Control, panneau: Control, taille: Vector2, venus: Array) -> void:
+	var largeur := taille.x
+	var colonnes := {"visage": 24.0, "nom": 96.0, "poste": largeur * .30, "age": largeur * .46, "niveau": largeur * .53, "club": largeur * .61, "arrivee": largeur * .82}
+	var titres := {"nom": "Joueur", "poste": "Poste", "age": "Âge", "niveau": "Niv.", "club": "Club d’origine", "arrivee": "Arrivée"}
+	Brique._bloc(panneau, Rect2(8, 64, largeur - 16, 34), Charte.PANNEAU_2)
+	for cle: String in titres: D.text(panneau, colonnes[cle], 87, str(titres[cle]).to_upper(), 16, Charte.IVOIRE_2, 700, 300)
+	if venus.is_empty():
+		D.text(panneau, colonnes.nom, 146, "Aucune arrivée", 24, Charte.IVOIRE_2, 600).name = "FinanceArrivalsEmpty"
+		return
+	# La lettre du staff vient de la fiche du club d'origine (lecture seule), une par une : la réponse redessine la page.
+	var Prospect: Script = load("res://ui/prospect_profile.gd")
+	for joueur: Dictionary in venus:
+		var vu: Dictionary = joueur.personne
+		if not vu.is_empty() and not Prospect.qualites_chargees(app, vu):
+			Prospect.demander_qualites(app, vu)
+			break
+	var defilement := ScrollContainer.new()
+	defilement.name = "FinanceArrivals"
+	defilement.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	defilement.follow_focus = true
+	panneau.add_child(defilement)
+	D.place(defilement, Rect2(8, 102, largeur - 16, taille.y - 110))
+	var liste := Control.new()
+	liste.custom_minimum_size = Vector2(0, venus.size() * LIGNE_ARRIVEE * C.density)
+	liste.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	liste.mouse_filter = Control.MOUSE_FILTER_PASS
+	defilement.add_child(liste)
+	var Marche: Script = load("res://ui/immersive08/marche_entre_clubs.gd")
+	var Kit: Script = load("res://ui/immersive08/transfert_kit.gd")
+	for i in venus.size():
+		var joueur: Dictionary = venus[i]
+		var y := i * LIGNE_ARRIVEE
+		var cy := y + LIGNE_ARRIVEE * .5
+		var id: String = joueur.id
+		Brique._rayer(liste, Rect2(0, y, largeur - 16, LIGNE_ARRIVEE), i)
+		var zone := Brique._zone(liste, Rect2(0, y, largeur - 16, LIGNE_ARRIVEE - 2), func(): Kit.ouvrir_fiche(app, id), "FinanceArrival_" + id.validate_node_name(), "Fiche · " + str(joueur.nom), true)
+		zone.mouse_filter = Control.MOUSE_FILTER_PASS
+		var personne: Dictionary = joueur.personne
+		Visuel.portrait(liste, Rect2(colonnes.visage - 8, cy - 23, 46, 46), personne, Charte.PANNEAU, true)
+		D.text(liste, colonnes.nom - 8, cy + 9, str(joueur.nom), 26, Charte.IVOIRE, 800, colonnes.poste - colonnes.nom - 12, HORIZONTAL_ALIGNMENT_LEFT, true)
+		D.text(liste, colonnes.poste - 8, cy + 8, str(joueur.pos), 22, Charte.IVOIRE_2, 600, colonnes.age - colonnes.poste - 12, HORIZONTAL_ALIGNMENT_LEFT, true)
+		D.text(liste, colonnes.age - 8, cy + 8, G.n(personne.get("age", "—")), 24, Charte.IVOIRE, 700, 90)
+		if personne.is_empty(): D.text(liste, colonnes.niveau - 8, cy + 8, "—", 22, Charte.IVOIRE_2, 600)
+		else: Notation.pastille_note(liste, colonnes.niveau - 8, cy, Marche._lettre_niveau(app, personne), 42, "FinanceArrivalLevel%d" % i)
+		D.text(liste, colonnes.club - 8, cy + 8, str(joueur.club), 22, Charte.IVOIRE, 600, colonnes.arrivee - colonnes.club - 12, HORIZONTAL_ALIGNMENT_LEFT, true)
+		D.text(liste, colonnes.arrivee - 8, cy + 8, str(joueur.arrivee), 22, Charte.IVOIRE_2, 600, largeur - colonnes.arrivee - 20, HORIZONTAL_ALIGNMENT_LEFT, true)
 
 static func _nom_court(joueur: Dictionary) -> String:
 	var nom := str(joueur.get("name", "—"))

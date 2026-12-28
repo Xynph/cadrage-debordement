@@ -296,7 +296,7 @@ static func _entete(ctx: Dictionary) -> void:
 		["Occupees", G.n(data.get("occupied", "—")), "/" + G.n(data.get("capacity", "—")), Charte.MORAL, "people", "Places occupées", func(): app._navigate("Effectif")],
 		["Libres", G.n(data.get("places", "—")), "libres", Charte.GAIN, "shield", "Places disponibles", func(): app._navigate("Recrutement")],
 		["Candidatures", str(data.get("applications", []).size()), "candidatures", Charte.CONFIANCE, "mail", "Candidatures", func(): fenetre_candidatures(ctx)],
-		["Suivis", str(data.get("watch", []).size()), "suivis", Charte.REPOS, "search", "Profils suivis", func(): fenetre_carnet(ctx, true)],
+		["Suivi", str(data.get("watch", []).size()), "suivis", Charte.REPOS, "search", "Profils suivis", func(): fenetre_carnet(ctx, true)],
 		["Carnet", str(carnet.size()), "carnet", Charte.INTENSIF, "folder", "Carnet du recrutement", func(): fenetre_carnet(ctx, false)],
 		["Parcours", str(data.get("history", []).size()), "parcours", Charte.IVOIRE_2, "clock", "Le parcours", func(): fenetre_parcours(ctx)],
 	]

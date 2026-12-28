@@ -30,7 +30,8 @@ func lecture() -> Dictionary:
 		"scroll": sc.scroll_vertical if sc != null else -1, "champ": rech.text if rech != null else "?",
 		"roster_filter": app.roster_filter, "roster_sort": app.roster_sort, "ids": ids_visibles()}
 func run() -> void:
-	root.size = Vector2i(1920, 1080)
+	# 1280 × 720 : la liste filtrée y dépasse, le défilement à retrouver reste réel (en 1080p elle tient désormais entière).
+	root.size = Vector2i(1280, 720)
 	app = load("res://main.tscn").instantiate()
 	root.add_child(app)
 	if is_instance_valid(app.coach): app.coach.speech.set_muted(true)
