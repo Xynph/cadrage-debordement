@@ -20,6 +20,7 @@
     50772493290
   ],
   "weights": {
+    "tests/marche-libres-debut-saison.cjs": 31,
     "tests/a2r-audit-intersaison-monde.cjs": 47,
     "tests/a2r-sanctions-reprise-monde.cjs": 31,
     "tests/a2r-soutien-ordinaire.cjs": 37,
@@ -57,6 +58,7 @@
     "tests/board-planning.cjs": 2,
     "tests/budget-leviers.cjs": 36,
     "tests/budget-realiste-defaut.cjs": 67,
+    "tests/budget-salaires.cjs": 25,
     "tests/bulles-phrases-gardees.cjs": 2,
     "tests/calendar-mail.cjs": 2,
     "tests/calendar-planning.cjs": 2,

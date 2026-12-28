@@ -158,8 +158,11 @@ function factory() {
   const of = d.kind !== 'renew' && !d.libre && typeof clausesOffreClause === 'function' ? clausesOffreClause(p) : offreClauses(p, d.kind), france = paysClub(s) === 'FR';
   const sujets = {};
   // Rôle : un cran au-dessus de l'attendu (deux pour un espoir ou un appoint), si le joueur peut le recevoir.
-  const voulu = attendu === 'titulaire' ? null : attendu === 'rotation' ? 'titulaire' : 'rotation';
-  if (voulu && !roleRefus(p, voulu)) sujets.role = { etoiles: etoile('role:', g, ambition >= 70 ? 3 : ambition >= 45 ? 2 : 1), souhait: true, valeur: voulu };
+  // Très bon libre aux préférences (ai-roster-cycle.js) : la place qu'il exige est de l'accord dès l'ouverture.
+  const minimal = d.libre && d.kind === 'recruit' && typeof aiRosterLibreRole === 'function' ? aiRosterLibreRole(p) : null;
+  const exige = minimal && NIV[attendu] < NIV[minimal] && !roleRefus(p, minimal) ? minimal : null;
+  const voulu = exige ?? (attendu === 'titulaire' ? null : attendu === 'rotation' ? 'titulaire' : 'rotation');
+  if (voulu && !roleRefus(p, voulu)) sujets.role = { etoiles: etoile('role:', g, ambition >= 70 ? 3 : ambition >= 45 ? 2 : 1), souhait: true, valeur: voulu, ...(exige ? { exigence: true } : {}) };
   const voulues = borne(p.age >= 30 ? 3 : p.age >= 26 ? 3 : 2, c.min, c.max);
   sujets.saisons = { etoiles: etoile('saisons:', g, p.age >= 30 ? 3 : p.age >= 26 ? 2 : 1), souhait: true, valeur: voulues };
   sujets.salaire = { etoiles: etoile('salaire:', g, car === 'gourmand' || car === 'poker' ? 3 : 2), souhait: true };
@@ -217,7 +220,7 @@ function factory() {
   Object.assign(d, { B: pr.B, attendu: pr.attendu, sujets: pr.sujets, caractere: pr.caractere });
   // Accord de départ : ses exigences, la durée juste sous celle qu'il veut (la saison de plus est un jeton), le rôle attendu.
   const saisons0 = borne(pr.voulues > c.min ? pr.voulues - 1 : pr.voulues, c.min, c.max);
-  const a = accordVide(d, saisons0, pr.attendu);
+  const a = accordVide(d, saisons0, pr.sujets.role?.exigence ? pr.sujets.role.valeur : pr.attendu);
   for (const x of EXIGENCES) if (d.sujets[x]?.exigence) a[x === 'clause' ? 'clause' : x] = d.sujets[x].valeur;
   const affiche = deja?.affiche ?? demandeAffichee(c.p, d);
   const sansSalaire = valeur(d, a);
@@ -306,6 +309,7 @@ function factory() {
   if (ancien && ancien.statut === 'rompu' && ancien.journee === journee(s)) return { negoDonnant: { cle, statut: 'rompu' } };
   if (ancien && ancien.statut === 'ouvert' && ancien.saison === s.season && (ancien.affaireId || null) === (p.id || null) && cadre(s, ancien)) return { negoDonnant: { cle, statut: 'ouvert' } };
   const t = trouver(p.playerId); if (!t) fail('Joueur introuvable.');
+  const envie = p.kind === 'recruit' && t.clubId === -1 && typeof aiRosterLibreRefus === 'function' ? aiRosterLibreRefus(t.p, 'titulaire') : null; if (envie) fail(envie.raison);
   if (p.kind === 'renew' && t.clubId !== s.club) fail('Ce joueur n’est pas au club.');
   if (p.kind === 'renew' && typeof pretEntrantEst === 'function' && pretEntrantEst(p.playerId)) fail('Un joueur en prêt ne se prolonge pas : son contrat reste à son club.');
   if (p.kind === 'renew' && typeof rolePromisDepart === 'function' && rolePromisDepart(p.playerId)) fail(rolePromisDepart(p.playerId));
@@ -621,7 +625,10 @@ function factory() {
    souhaits.push({ sujet: k, valeur: k === 'salaire' ? d.accord.salaire : x[k].valeur, etoiles: d.connus[k] ? x[k].etoiles : null, etat, ...(k === 'clause' && x.clause.fin ? { finSaison: true } : {}) });
   }
   const sansPossibles = [...new Set(EXIGENCES.concat(AVANTAGES))].filter(k => d.accord[k]);
-  return { cle: d.cle, playerId: d.playerId, kind: d.kind, libre: !!d.libre, ...(d.affaireId ? { affaireId: d.affaireId, vendeur: d.vendeur } : {}),
+  // Budget des salaires du conseil (budget-salaires.cjs) : l'accord actuel passe-t-il ? (clé absente quand il passe).
+  const horsSalaires = d.statut !== 'ouvert' || typeof budgetSalairesRefus !== 'function' ? ''
+   : d.kind === 'renew' ? budgetSalairesRefusProlongation(c?.p, d.accord.salaire) : budgetSalairesRefus(d.accord.salaire);
+  return { ...(horsSalaires ? { horsSalaires } : {}), cle: d.cle, playerId: d.playerId, kind: d.kind, libre: !!d.libre, ...(d.affaireId ? { affaireId: d.affaireId, vendeur: d.vendeur } : {}),
    statut: d.statut, tour: d.tour, toursMax: R().toursMax, humeur: humeur(d), questions: R().questionsMax - d.questions,
    joueur: c ? { nom: c.p.name, poste: c.p.pos, age: c.p.age, actuel: d.kind === 'renew' ? c.p.salary : null, fin: d.kind === 'renew' ? c.p.contractEnd : null } : null,
    agent: ag ? { id: ag.id, nom: ag.a?.nom || '', agence: ag.a?.agence || '', caractere: typeof tonAgentCaractereMot === 'function' ? tonAgentCaractereMot(ag.id) : '' } : null,
