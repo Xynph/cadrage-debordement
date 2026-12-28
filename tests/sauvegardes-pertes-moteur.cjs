@@ -57,6 +57,7 @@ test('point 3 : fichier principal absent, secours tenu un instant : rien n’est
   try {
     const { meta } = tenu(PRECEDENTE, () => jeu.call('snapshot'));
     assert.equal(meta.recoveryRequired, true, 'pas d’accueil vide');
+    assert.equal(meta.recoveryCause, 'disparue');
     assert.equal(meta.previousSave, null);
     assert.equal(tenu(PRECEDENTE, () => jeu.brut('new_career', { mode: 'world-champ', club: 103 })).ok, false);
     // De nouveau lisible : proposée avant toute récupération.
@@ -80,6 +81,7 @@ test('point 7 : principal sans carrière, club 102 dans le secours : proposé, p
   try {
     const { meta } = jeu.call('snapshot');
     assert.ok(meta.recoveryRequired && meta.previousSave, 'la sauvegarde du club 102 est proposée');
+    assert.equal(meta.recoveryCause, 'sans-carriere');
     panne('EBUSY', 'renameSync', de => path.basename(de) === PRECEDENTE, () => jeu.call('recover_profile', { confirmed: true }));
     jeu.call('new_career', { mode: 'world-champ', club: 103 });
     jeu.call('save');
@@ -105,7 +107,9 @@ test('point 4 : sauvegarde abîmée, le journal rend les décisions prises depui
   const jeu = jouer(c.dataDir);
   let host = null;
   try {
-    assert.ok(jeu.call('snapshot').meta.previousSave);
+    const { meta } = jeu.call('snapshot');
+    assert.ok(meta.previousSave);
+    assert.equal(meta.recoveryCause, undefined, 'fichier abîmé : pas d’autre cause');
     const r = reprendre(c, jeu);
     host = r.host;
     assert.equal(r.reponse.ok, true, r.reponse.error);
