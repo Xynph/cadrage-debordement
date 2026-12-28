@@ -215,7 +215,7 @@ func _tableau() -> void:
 	table.name = "ImmersiveRosterTable"
 	table.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(table)
-	D.place(table, Rect2(_x0, Y_ENTETE + _dy, _lt, HAUT_PAGE - Y_ENTETE - _dy))
+	D.place(table, Rect2(_x0, Y_ENTETE + _dy, _lt, haut_page - Y_ENTETE - _dy))
 	var vue := ColonnesVue.lire(app, _cle_vue(), CATALOGUE.keys(), "joueur")
 	if vue.is_empty():
 		_colonnes_actives = _colonnes(int(state.get("immersive_tab", 0)), _etroit(), state.family == U.WATCH_FILTER)
@@ -267,19 +267,19 @@ func _tableau() -> void:
 	defile.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	defile.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 	table.add_child(defile)
-	D.place(defile, Rect2(0, Y_LIGNES - Y_ENTETE + Bandeau.ECART_LIGNES, _lt, Y_PIED - Y_LIGNES - 8 - _dy - Bandeau.ECART_LIGNES))
+	D.place(defile, Rect2(0, Y_LIGNES - Y_ENTETE + Bandeau.ECART_LIGNES, _lt, y_pied() - Y_LIGNES - 8 - _dy - Bandeau.ECART_LIGNES))
 	rows = C.v(2)
 	rows.add_theme_constant_override("separation", C.px(2))
 	rows.name = "ImmersiveRosterRows"
 	rows.custom_minimum_size.x = C.px(_lt)
 	C.fill(rows)
 	defile.add_child(rows)
-	count = D.text(table, 0, Y_PIED - Y_ENTETE - _dy + 26, "", 18, C.MUTED, 500, 1000, HORIZONTAL_ALIGNMENT_LEFT, true)
+	count = D.text(table, 0, y_pied() - Y_ENTETE - _dy + 26, "", 18, C.MUTED, 500, 1000, HORIZONTAL_ALIGNMENT_LEFT, true)
 	count.name = "RosterCount"
-	ColonnesVue.bouton(table, Rect2(_lt - 236, Y_PIED - Y_ENTETE - _dy + 2, 168, C.reach(34)), "RosterColumnsOpen", _fenetre_colonnes)
+	ColonnesVue.bouton(table, Rect2(_lt - 236, y_pied() - Y_ENTETE - _dy + 2, 168, C.reach(34)), "RosterColumnsOpen", _fenetre_colonnes)
 	# Raccourcis clavier derrière un « ? » (21/11) : plus de ligne de mode d'emploi au pied du tableau.
 	var aide := "Raccourcis\n↑↓ : choisir un joueur\nEntrée : fiche complète\nMaj Espace : comparer\n/ : chercher dans le tableau\nCtrl Tab : onglet suivant\nÉchap : Menu\nSurvol d'un nom : aperçu · clic : fiche"
-	R.rond(table, _lt - 30, Y_PIED - Y_ENTETE - _dy + 18, aide, "?", "RosterScrollHint", 28)
+	R.rond(table, _lt - 30, y_pied() - Y_ENTETE - _dy + 18, aide, "?", "RosterScrollHint", 28)
 
 
 ## Panneaux dépliés : colonnes après « Joueur » resserrées dans la largeur restante.

@@ -278,7 +278,7 @@ func _actions(resume: Button) -> void:
 	_action("PauseExport", "Exporter", "download", "export", Rect2(x, 265, half, 50))
 	_action("PauseImport", "Importer", "folder", "import", Rect2(x + half + 10, 265, half, 50))
 	_rule(x, 328, width)
-	_action("PauseSettings", "Paramètres", "settings", "settings", Rect2(x, 342, width, 50))
+	_action("PauseSettings", "Paramètres" if str(_app.route) == "Accueil" else "Réglages", "settings", "settings", Rect2(x, 342, width, 50))
 	_action("PauseHome", "Accueil", "screen", "home", Rect2(x, 398, half, 50))
 	var quit := _action("PauseQuit", "Quitter", "exit", "quit", Rect2(x + half + 10, 398, half, 50), Charte.PERTE)
 	_key(quit, half, "Alt F4", Charte.GRIS_VERT)
