@@ -75,7 +75,7 @@ static func _decider(panneau: Panel, app: Control, finance: Dictionary, board: D
 	else:
 		var jalon: Dictionary = en_attente[0]
 		var libelle := str(GOALS.get(str(jalon.get("type", "")), "conseil")).to_lower()
-		elements.append({"id": "ClubNextMilestone", "icone": "flag", "teinte": Pastilles.BLEU, "titre": ("Jalon : %s" if C.dense() else "Prochain jalon : %s") % libelle, "detail": "sem. %s" % G.n(jalon.get("deadline", "—")), "action": "Suivre", "ouvrir": suivi})
+		elements.append({"id": "ClubNextMilestone", "icone": "flag", "teinte": Pastilles.BLEU, "titre": ("Jalon : %s" if C.dense() else "Prochain jalon : %s") % libelle, "detail": SemaineDate.echeance(app.model, int(jalon.deadline)) if jalon.has("deadline") else "—", "action": "Suivre", "ouvrir": suivi})
 	var devis: Variant = finance.get("facility")
 	if devis is Dictionary and not devis.get("used", false):
 		var element := {"id": "ClubQuoteLink", "icone": "home", "teinte": Pastilles.ORANGE, "titre": "Devis : centre niveau %s" % G.n(devis.nextLevel), "detail": Pastilles.euros_courts(devis.cost), "bulle": "%s · 1 par saison" % G.euros(devis.cost), "action": "Voir le devis", "ouvrir": func(): _tab(app, "infrastructure", "ClubTab_infrastructure")}
