@@ -160,8 +160,8 @@ Source détaillée : [moteur-match.md](moteur-match.md). Toujours : calage réel
 - Équilibre financier Pro D2 / D2 japonaise : clubs dans le rouge en saisons 2 et 3 corrigés par un propriétaire qui dépasse jusqu'à 30 % de sa promesse (choix à faire, voir [decisions-a-valider.md](decisions-a-valider.md)). Un vérificateur doit rejouer la VRAIE saison (graines 4242, 7, 2026) avant tout « c'est fait ».
 - Bug de sauvegarde en saison 2 (club 80, D2 japonaise) corrigé à la source pour les gros staffs (#1280), cas exact jamais reproduit : en attente de la carrière du créateur.
 - Ce que le jeu annonce sur l'argent (page de vente, prêt de l'actionnaire, récap, fin de saison prévue) : corrigé le 27/12/2026, garde
-  `tests/argent-annonce-vrai.cjs`. Reste, sans effet visible constaté : les ventes imposées par le président (`president-reprise.cjs`) ne
-  lisent pas le plafond de l'indemnité ; au budget de transferts elles ne visent plus le club joué, seulement les clubs gérés.
+  `tests/argent-annonce-vrai.cjs`. Les ventes imposées par le président
+  (`president-reprise.cjs`) lisent aussi le plafond (marque `venteImposeePlafond`).
 
 ## P3 — Restes 3D connus (non traités, décision du directeur et du créateur)
 

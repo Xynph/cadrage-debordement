@@ -138,6 +138,7 @@ const MARQUES_APRES_BASE = [
   { marque: 'seanceAvantMatch', date: '2026-12-27' }, // séance de la semaine le matin du match : aucun match pendant la bascule
   { marque: 'moralResultats', date: '2026-12-26' }, // moral des clubs ramené vers leurs cinq derniers matchs : aucun match pendant la bascule
   { marque: 'gestionAvance', date: '2026-12-25' }, // défense de l'équipe qui mène en fin de match : aucun match pendant la bascule
+  { marque: 'venteImposeePlafond', date: '2026-12-27' }, // vente imposée par le président au plafond : aucune vente imposée dans ces bases
   { marque: 'argentVrai', date: '2026-12-27' }, // vente pour rembourser l'actionnaire au plafond, fin de saison prévue : pas de club prêteur ni de semaine close dans ces bases
   { marque: 'preContratHerite', date: '2026-12-25' }, // pré-contrats signés par un club avant l'arrivée du manager : sans effet sur ces bases (même club)
   { marque: 'preContratQuitte', date: '2026-12-24' }, // pré-contrats d'un club quitté en cours de saison : sans effet sur ces bases (même club)
