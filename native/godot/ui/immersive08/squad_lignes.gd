@@ -80,7 +80,7 @@ func _ovale(row: Control, zone: Rect2, plein: bool) -> void:
 
 func _row(player:Dictionary,index:int) -> void:
 	var id := str(player.id)
-	var h := float(C.reach(ROW_HEIGHT))
+	var h := float(C.reach(_rang()))
 	var base := h / 2.0 + 7.0
 	var selectionne: bool = id == app.selected_player
 	var statut := _statut(player)
@@ -396,7 +396,7 @@ func _row_key(event: InputEvent, current: Button) -> void:
 	if items.is_empty(): return
 	var index := items.find(current)
 	var scroll := find_child("SquadScroll",true,false) as ScrollContainer
-	var stride := maxi(1,floori(scroll.size.y / float(C.px(C.reach(ROW_HEIGHT))+C.px(2)))-1)
+	var stride := maxi(1,floori(scroll.size.y / float(C.px(C.reach(_rang()))+C.px(2)))-1)
 	var target := 0 if event.keycode == KEY_HOME else items.size()-1 if event.keycode == KEY_END else clampi(index+(-stride if event.keycode == KEY_PAGEUP else stride),0,items.size()-1)
 	get_viewport().set_input_as_handled()
 	items[target].grab_focus()

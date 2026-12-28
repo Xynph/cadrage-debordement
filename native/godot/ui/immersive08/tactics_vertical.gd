@@ -229,7 +229,7 @@ static func carte(app: Control, page: Control, zone: Rect2, slot: int, choisir: 
 		var total := maxf(0.0, morceaux.size() - 1) * 6.0
 		for l: float in morceaux: total += l
 		var x := (w - total) / 2.0
-		var y := bas_y + 30.0
+		var y := bas_y + (32.0 if C.dense() else 30.0)  # petite fenêtre : la condition ne colle pas au nom
 		if not texte_forme.is_empty():
 			var lf := Kit.largeur(texte_forme, 17) + 6
 			var cond := D.text(bouton, x, y + 18, texte_forme, 17, Visuels.couleur_condition(float(forme)), 700, lf, HORIZONTAL_ALIGNMENT_LEFT, true)
