@@ -16,6 +16,8 @@ test('Monde : le devis et le reçu engagent les salaires du joker et des espoirs
         if (slotEligible(p, 0) || benchEligible(p, 1)) p.injury = 2;
       }
       (S.startingSalaries.calage ??= {})[budgetLigue(S.club)] = 10;
+      // Un libre ne demande pas plus que ses pairs (libresCredibles) : ils sont ici au maximum, sa demande le dépasse encore.
+      for (const c of S.clubs) if (c.id !== S.club) for (const p of c.players) p.salary = CONTRACT_MAX_WEEKLY_WAGE;
       const libres = new Map([...S.economy.freeAgents, ...S.market].map(p => [p.id, p]));
       const piliers = [...libres.values()].filter(p => p.pos === POS[0]);
       for (const p of piliers) {
