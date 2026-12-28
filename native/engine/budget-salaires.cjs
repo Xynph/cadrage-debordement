@@ -1,0 +1,129 @@
+'use strict';
+// Budget des salaires fixé par le conseil, comme Football Manager (audit du 28/12/2026) : en début de saison, le conseil
+// donne un plafond hebdomadaire ; recrues, prêts, pré-contrats et augmentations qui le dépassent sont refusés. Le manager
+// peut virer du budget de transferts vers les salaires, et l'inverse (commande salary_budget_shift).
+// Carrières créées avec la règle seulement (S.budgetSalaires posé à la création, marque de journal `budgetSalaires`) : les
+// autres ne sont jamais touchées. Le joker médical remplace un blessé : il n'entre pas dans ce contrôle.
+// État : S.budgetSalaires = {version:1, saison, clubId, budget (€ par semaine, virements compris), vire (net viré des
+// transferts, peut être négatif)}. Réglages : budget-salaires.json.
+const REGLAGES = require('./budget-salaires.json');
+
+const fini = x => typeof x === 'number' && Number.isFinite(x);
+const borne = (x, a, b) => Math.max(a, Math.min(b, x));
+const euros = n => String(Math.round(Math.abs(n))).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' €';
+const valide = e => !!e && typeof e === 'object' && e.version === 1 && Number.isInteger(e.saison) && Number.isInteger(e.clubId) && fini(e.budget) && e.budget >= 0 && fini(e.vire);
+
+// Budget de la saison, en € par semaine.
+//   masse : salaires actuels du club ; type : propriétaire ; confiance : 0-100 ; limite : ce que les recettes du club
+//   et le plafond de la ligue portent (0 ou absent : inconnu) ; precedent : budget de la saison passée (même club).
+// La masse actuelle plus une marge (ambition du propriétaire, confiance), jamais sous le budget de la saison passée (un peu
+// moins si la confiance est basse), et jamais au-delà de ce que le club peut porter (la marge minimale reste toujours).
+function fixer({ masse, type, confiance, limite, precedent = null }, R = REGLAGES) {
+  const m = fini(masse) && masse > 0 ? masse : 0, c = fini(confiance) ? confiance : R.confiance.neutre;
+  const marge = Math.max(R.margeMinimale, m * R.partMarge * (R.ambition[type] ?? 1) * borne(c / R.confiance.neutre, R.confiance.min, R.confiance.max));
+  let budget = m + marge;
+  if (fini(precedent) && precedent > 0) budget = Math.max(budget, precedent * (c >= R.confianceMaintien ? 1 : R.recul));
+  if (fini(limite) && limite > 0) budget = Math.min(budget, Math.max(limite, m + R.margeMinimale));
+  return Math.max(Math.ceil(m), Math.floor(budget / R.arrondi) * R.arrondi);
+}
+
+// Raison du refus, ou '' : masse (salaires engagés avant l'ajout), ajout (salaire en plus par semaine).
+function refus(budget, masse, ajout) {
+  if (!(ajout > 0) || masse + ajout <= budget) return '';
+  const reste = Math.floor(budget - masse);
+  return reste > 0 ? `Hors budget salaires : il reste ${euros(reste)} par semaine.` : 'Hors budget salaires : le budget du conseil est déjà engagé.';
+}
+
+// Code exécuté dans le moteur (après budget-transferts.cjs, calendrier-mutations.cjs et prolongations-staff.cjs).
+const BRANCHEMENT = `
+const budgetSalairesActif=()=>!!S&&!!S.budgetSalaires&&budgetActif()&&budgetMonde();
+const budgetSalairesLimite=()=>{const l=budgetLimites(false).get(S.club);return l?Math.floor(l.limite/52):0;};
+function budgetSalairesNeuf(){
+ const forces=budgetForces(),p=S.budgetSalaires,k=budgetLisible(S.clubBudget)&&S.clubBudget.saison===S.season?S.clubBudget.clubs[S.club]:null;
+ const budget=nativeBudgetSalaires.fixer({masse:budgetMasse(club()),type:k?.type??nativeClubBudget.proprietaire(forces,S.club).type,confiance:S.trust,
+  limite:budgetSalairesLimite(),precedent:p&&p.clubId===S.club&&p.saison===S.season-1?p.budget:null});
+ return {version:1,saison:S.season,clubId:S.club,budget,vire:0};
+}
+// Budget de la saison et du club en cours ; recalculé à la volée sinon (changement de club), sans écrire en lecture.
+function budgetSalairesEtat(ecrire=false){
+ if(!budgetSalairesActif())return null;
+ const e=S.budgetSalaires;if(nativeBudgetSalaires.valide(e)&&e.saison===S.season&&e.clubId===S.club)return e;
+ const neuf=budgetSalairesNeuf();if(ecrire)S.budgetSalaires=neuf;return neuf;
+}
+function budgetSalairesFixer(){
+ if(!budgetSalairesActif())return;
+ const e=S.budgetSalaires=budgetSalairesNeuf();
+ if(typeof news==='function')news('Le conseil fixe le budget salaires à '+nativeBudgetSalaires.euros(e.budget)+' par semaine.');
+}
+// Création d'une carrière (worker.cjs, après les salaires de départ et l'ouverture des comptes).
+function budgetSalairesCreer(){
+ if(!budgetActif()||!budgetMonde())return;
+ S.budgetSalaires={version:1,saison:0,clubId:S.club,budget:0,vire:0};budgetSalairesFixer();
+}
+const budgetOuvrirSalairesV1=budgetOuvrir;
+budgetOuvrir=function(annoncer){const r=budgetOuvrirSalairesV1.apply(this,arguments);if(annoncer===true&&S.budgetSalaires&&S.budgetSalaires.saison>0&&S.budgetSalaires.saison!==S.season)budgetSalairesFixer();return r;};
+// Salaires hebdomadaires de la saison suivante : contrats qui continuent et arrivées conclues (hors joueur \`sauf\`).
+const budgetSalairesSuivants=sauf=>dsContratsMasseSuivante(club().players.filter(p=>p.id!==sauf&&dsContratsContinue(p)));
+const budgetSalairesEngage=()=>Math.round(Math.max(S.phase==='ended'?0:masseEngagee(club()),budgetSalairesSuivants(null)));
+// Pré-contrat, ou transfert qui prendra effet au 1er juillet : jugé sur les salaires de la saison suivante.
+let budgetSalairesJuillet=false;
+function budgetSalairesRefus(salaire){
+ const e=budgetSalairesEtat();if(!e)return '';
+ const juillet=budgetSalairesJuillet||typeof calBascule==='function'&&calBascule();
+ return nativeBudgetSalaires.refus(e.budget,juillet?budgetSalairesSuivants(null):budgetSalairesEngage(),salaire);
+}
+// Prolongation : seule l'augmentation peut être refusée.
+function budgetSalairesRefusProlongation(p,salaire){
+ const e=budgetSalairesEtat();if(!e||!p||!(salaire>p.salary))return '';
+ const autres=Math.max(S.phase==='ended'?0:masseEngagee(club())-p.salary,budgetSalairesSuivants(p.id));
+ return nativeBudgetSalaires.refus(e.budget,autres,salaire);
+}
+// Toute recrue passe par le contrôle de gestion (a2r.cjs) : le budget du conseil s'y ajoute. Le joker médical garde l'ancien.
+const a2rRefusSansBudget=a2rRefusRecrue;
+a2rRefusRecrue=function(salaire){return a2rRefusSansBudget(salaire)||budgetSalairesRefus(salaire);};
+const budgetSalairesEnJuillet=fn=>function(){const avant=budgetSalairesJuillet;budgetSalairesJuillet=true;try{return fn.apply(this,arguments);}finally{budgetSalairesJuillet=avant;}};
+if(typeof calPreContratDevis==='function')calPreContratDevis=budgetSalairesEnJuillet(calPreContratDevis);
+if(typeof preContratProposer==='function')preContratProposer=budgetSalairesEnJuillet(preContratProposer);
+// Le directeur sportif reste dans le budget du conseil, et le manager aussi quand il rattrape un joueur libéré.
+const dsContratsLimitesSalairesV1=dsContratsLimites;
+dsContratsLimites=function(){const r=dsContratsLimitesSalairesV1.apply(this,arguments),e=budgetSalairesEtat();return e?{...r,limite:Math.min(r.limite,e.budget)}:r;};
+const dsContratsRefusSalairesV1=dsContratsRefus;
+dsContratsRefus=function(kind,id){
+ const r=dsContratsRefusSalairesV1.apply(this,arguments);if(r||kind!=='forcer')return r;
+ const p=club().players.find(x=>x.id===id);return p?budgetSalairesRefusProlongation(p,dsContratsSalaireDemande(p)):r;
+};
+// Commande salary_budget_shift {amount, confirmed:true} : amount en € par semaine, positif = des transferts vers les
+// salaires. Une semaine virée vaut une saison de salaire (52 semaines) dans le budget de transferts.
+function budgetSalairesVirer(q){
+ const R=nativeBudgetSalaires.REGLAGES,non=m=>{throw Error(m);};
+ if(!budgetSalairesActif())non('Budget salaires indisponible dans cette carrière.');
+ if(q?.confirmed!==true)non('Confirme le virement au conseil.');
+ if(!Number.isInteger(q.amount)||q.amount===0||q.amount%R.pasVirement!==0||Math.abs(q.amount)>1e6)non('Montant de virement invalide.');
+ if(S.live)non('Le conseil ne se réunit pas pendant un match.');
+ if(!budgetTransfertsActif())non('Budget de transferts indisponible dans cette carrière.');
+ const somme=Math.abs(q.amount)*R.semainesParVirement,e=budgetSalairesEtat(true);
+ if(q.amount>0){
+  const ctx=budgetTransfertsContexte();
+  if(somme>nativeBudgetTransferts.disponible(ctx.e,ctx.cash,ctx.matelas))non('Le budget de transferts ne suffit pas.');
+  const limite=budgetSalairesLimite();
+  if(limite>0&&e.budget+q.amount>Math.max(limite,budgetSalairesEngage()+R.margeMinimale))non('Le conseil refuse : les recettes du club ne portent pas plus de salaires.');
+  budgetTransfertsDepenser(somme);
+ }else{
+  if(e.budget+q.amount<budgetSalairesEngage())non('Ces salaires sont déjà engagés.');
+  budgetTransfertsRendre(budgetTransfertsEtat(true),somme);
+ }
+ e.budget+=q.amount;e.vire+=q.amount;
+ if(typeof news==='function')news('Budget salaires : '+nativeBudgetSalaires.euros(e.budget)+' par semaine après virement '+(q.amount>0?'depuis les transferts.':'vers les transferts.'));
+ return {budget:e.budget,montant:q.amount};
+}
+// Vue Finances / Recrutement (finance.salaryBudget), en € par semaine ; absente sans la règle.
+function budgetSalairesVue(){
+ const e=budgetSalairesEtat();if(!e)return null;
+ const R=nativeBudgetSalaires.REGLAGES,engage=budgetSalairesEngage(),limite=budgetSalairesLimite(),somme=R.pasVirement*R.semainesParVirement,ctx=budgetTransfertsContexte();
+ return {budget:e.budget,engage,reste:e.budget-engage,vire:e.vire,pas:R.pasVirement,coutPas:somme,
+  peutMonter:!!ctx&&!S.live&&somme<=nativeBudgetTransferts.disponible(ctx.e,ctx.cash,ctx.matelas)&&!(limite>0&&e.budget+R.pasVirement>Math.max(limite,engage+R.margeMinimale)),
+  peutBaisser:!!ctx&&!S.live&&e.budget-R.pasVirement>=engage};
+}
+`;
+
+module.exports = Object.freeze({ REGLAGES, euros, valide, fixer, refus, BRANCHEMENT });

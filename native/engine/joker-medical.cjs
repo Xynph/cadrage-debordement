@@ -180,7 +180,7 @@ function factory(){
   if(s.jokerMedical.refus[p.id]===s.season&&origine){verrou='refus_club';raison='Refus de son club';}
   else if(!horsPlafond&&plafond!==null&&masseApres>plafond){verrou='plafond';raison='Plafond salarial dépassé';}
   else if(!formeFrance&&forme(s,blesse)&&places.utilises+1>places.max){verrou='non_forme';raison='Plus de place de non formé en France';}
-  else if(typeof a2rRefusRecrue==='function'){const r=a2rRefusRecrue(salaire);if(r){verrou='gestion';raison=r;}}
+  else if(typeof a2rRefusRecrue==='function'){const r=(typeof a2rRefusSansBudget==='function'?a2rRefusSansBudget:a2rRefusRecrue)(salaire);if(r){verrou='gestion';raison=r;}}
   return {horsPlafond,masseApres,plafond,formeFrance,verrou,raison};
  }
  // Date de retour annoncée partout : jamais avant le retour minimum (le blessé remplacé est retenu jusque-là).
