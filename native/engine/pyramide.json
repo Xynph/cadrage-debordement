@@ -1,6 +1,6 @@
 {
-  "note": "Pyramide stable sur la durée (marque pyramideStable, 28/12/2026). Jeunes des centres : sous les grands championnats ils arrivent moins forts (niveau et potentiel baissés selon l’écart de titulaire avec la référence) ; au-dessus du plafond de potentiel, seule une pépite sur quelques-unes le garde ; prodige de 15 ans plus rare. Bilan de saison : un joueur créé par le jeu gagne moins de potentiel et ne dépasse pas le plafond par ce seul bilan. Bassin des petits clubs : potentiel borné.",
-  "jeunes": { "reference": 79, "niveauParPoint": 0.5, "potentielParPoint": 0.25, "plafondPotentiel": 89, "pepiteSur": 8, "prodigeSur": 60 },
+  "note": "Pyramide stable sur la durée (marque pyramideStable, 28/12/2026). Jeunes des centres : sous les grands championnats ils arrivent moins forts (niveau et potentiel baissés selon l’écart de titulaire avec la référence) ; au-dessus du plafond de potentiel, seule une pépite sur quelques-unes le garde (le prodige de 15 ans reste comme avant). Bilan de saison : un joueur créé par le jeu gagne moins de potentiel et ne dépasse pas le plafond par ce seul bilan. Bassin des petits clubs : potentiel borné.",
+  "jeunes": { "reference": 79, "niveauParPoint": 0.5, "potentielParPoint": 0.25, "plafondPotentiel": 89, "pepiteSur": 8 },
   "bilan": { "gainMax": 4, "plafond": 92 },
   "bassin": { "potentielMax": 86 }
 }

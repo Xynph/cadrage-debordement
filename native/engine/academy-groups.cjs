@@ -135,7 +135,6 @@ module.exports = function academyGroups() {
     for (const p of players) if (p.age <= 17) { const family = FAMILY(POS.indexOf(p.pos)); counts.set(family, (counts.get(family) || 0) + 1); }
     return family => 2 * familySlots()[family] - (counts.get(family) || 0);
   }
-  const prodigeSur = () => typeof nativePyramide !== 'undefined' && globalThis.nativeAncienPyramideStable !== true ? nativePyramide.jeunes.prodigeSur : 20;
   // Proposition déterministe : aucun tirage du RNG de simulation.
   function proposal(s, club, players, ids) {
     const size = INTAKE_MIN + hash(`intake:${club.id}:${s.season}:size`) % (INTAKE_MAX - INTAKE_MIN + 1);
@@ -157,7 +156,7 @@ module.exports = function academyGroups() {
       }
     }
     // Rarement, un jeune de 15 ans exceptionnellement fort (environ 1 club sur 20 par saison).
-    if (chosen.length && hash(`intake:${club.id}:${s.season}:prodige`) % prodigeSur() === 0) {
+    if (chosen.length && hash(`intake:${club.id}:${s.season}:prodige`) % 20 === 0) {
       const p = chosen[hash(`intake:${club.id}:${s.season}:prodige:who`) % chosen.length];
       p.age = 15;
       p.dev.potential = Math.min(99, Math.max(p.dev.potential, 90 + hash(p.id + ':prodige') % 6, p.rating + 4));
