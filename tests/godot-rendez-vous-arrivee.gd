@@ -1,6 +1,6 @@
 extends SceneTree
 ## Début de carrière Monde (world-champ) avec la conférence de presse d'arrivée en attente (recette native du 16/11/2026) :
-## 1. une décision refusée nomme la conférence et n'allume pas « Stockage à vérifier » ;
+## 1. les consignes restent réglables ; une autre décision est refusée, nomme la conférence et n'allume pas « Stockage à vérifier » ;
 ## 2. les invitations du club disent qu'elles viennent après la conférence et y mènent, sans « OUVRIR » voué au refus ;
 ## 3. le bouton rouge « ACTION À FAIRE » ouvre la vraie salle de presse ;
 ## 4. un libellé long du bouton principal (« Décision attendue ») n'est jamais rogné.
@@ -84,12 +84,18 @@ func run() -> void:
 	var meeting: Variant = app.model.get("clubLife", {}).get("clubMeetings", {}).get("scene")
 	check(meeting is Dictionary and meeting.get("kind") == "press", "Conférence de presse d'arrivée en attente")
 
-	# 1. Décision refusée : message explicite, aucun voyant de stockage.
+	# 1. Feuille et consignes : permises pendant l'attente (règle du 27/12/2026, #2081).
 	app._navigate("Tactique")
 	await frames()
 	var tactics: Dictionary = app.model.get("tactics", {})
 	var attacks: Array = tactics.get("attacks", [])
 	app._command("set_tactics", {"attack": attacks[1].id if attacks.size() > 1 else tactics.get("attack"), "defense": tactics.get("defense")})
+	await idle()
+	check(str(app.last_error).is_empty(), "Les consignes se règlent pendant l'attente de la conférence : " + str(app.last_error))
+	# Toute autre décision (ici la charge d'un joueur) est refusée : message explicite, aucun voyant de stockage.
+	var players: Array = app.model.get("squad", [])
+	check(not players.is_empty(), "Effectif chargé")
+	app._command("set_player_load", {"playerId": players[0].id if not players.is_empty() else "", "mode": "repos"})
 	await idle()
 	check(str(app.last_error).contains("conférence de presse"), "Le refus nomme la conférence de presse : " + str(app.last_error))
 	check(app.has_method("_storage_has_error") and not app._storage_has_error(), "Une décision refusée n'est pas un problème de stockage")
