@@ -32,7 +32,7 @@ func _colonnes(vue: int, etroit: bool, surveillance: bool) -> Array:
 				colonnes = [num, joueur, {"k": "poste", "t": "POSTE", "s": "Poste", "x": 600.0, "w": 235.0, "a": gauche}, {"k": "autres", "t": "AUTRES", "s": "Autres postes", "x": 850.0, "w": 160.0, "a": gauche}, {"k": "niveau", "t": "NIV.", "s": "Niveau", "x": 1130.0, "w": 80.0, "a": centre}, {"k": "cond", "t": "CONDITION", "s": "Condition", "x": 1240.0, "w": 260.0, "a": gauche}, {"k": "contrat", "t": "FIN DE CONTRAT", "s": "Échéance", "x": 1530.0, "w": 310.0, "a": gauche}, {"k": "statut", "t": "STATUT", "s": "Statut", "x": 1860.0, "w": 370.0, "a": gauche}]
 			else:
 				# Forme récente dans la vue d'ensemble (choix de Léo du 21/11/2026).
-				colonnes = [num, joueur, {"k": "poste", "t": "POSTE", "s": "Poste", "x": 560.0, "w": 200.0, "a": gauche}, {"k": "autres", "t": "AUTRES", "s": "Autres postes", "x": 775.0, "w": 140.0, "a": gauche}, {"k": "niveau", "t": "NIV.", "s": "Niveau", "x": 1022.0, "w": 70.0, "a": centre}, {"k": "pot", "t": "POT.", "s": "Potentiel", "x": 1105.0, "w": 80.0, "a": centre}, {"k": "cond", "t": "CONDITION", "s": "Condition", "x": 1195.0, "w": 165.0, "a": gauche}, {"k": "forme", "t": "FORME", "s": "Forme", "x": 1375.0, "w": 200.0, "a": gauche}, {"k": "age", "t": "ÂGE", "s": "Âge", "x": 1582.0, "w": 55.0, "a": droite}, {"k": "salaire", "t": "SAL. " + G.salary_period(true).to_upper(), "s": "Salaire", "x": 1645.0, "w": 150.0, "a": droite, "periode_en_tete": true}, {"k": "contrat", "t": "CONTRAT", "id": "FIN DE CONTRAT", "s": "Échéance", "x": 1820.0, "w": 160.0, "a": gauche}, {"k": "statut", "t": "STATUT", "s": "Statut", "x": 1992.0, "w": 235.0, "a": gauche}]
+				colonnes = [num, joueur, {"k": "poste", "t": "POSTE", "s": "Poste", "x": 560.0, "w": 200.0, "a": gauche}, {"k": "autres", "t": "AUTRES", "s": "Autres postes", "x": 775.0, "w": 140.0, "a": gauche}, {"k": "niveau", "t": "NIV.", "s": "Niveau", "x": 1022.0, "w": 70.0, "a": centre}, {"k": "pot", "t": "POT.", "s": "Potentiel", "x": 1105.0, "w": 80.0, "a": centre}, {"k": "cond", "t": "CONDITION", "s": "Condition", "x": 1195.0, "w": 165.0, "a": gauche}, {"k": "forme", "t": "FORME", "s": "Forme", "x": 1375.0, "w": 200.0, "a": gauche}, {"k": "age", "t": "ÂGE", "s": "Âge", "x": 1582.0, "w": 55.0, "a": droite}, {"k": "salaire", "t": "SAL. " + G.salary_period(true).to_upper(), "s": "Salaire", "x": 1645.0, "w": 150.0, "a": droite, "periode_en_tete": true}, {"k": "contrat", "t": "FIN DE CONTRAT", "s": "Échéance", "x": 1820.0, "w": 183.0, "a": gauche}, {"k": "statut", "t": "STATUT", "s": "Statut", "x": 2013.0, "w": 214.0, "a": gauche}]
 	if surveillance:
 		var sans: Array = colonnes.filter(func(c: Dictionary): return c.k not in ["age", "contrat", "salaire", "forme", "min", "moy"])
 		var index := 0
@@ -241,7 +241,7 @@ func _tableau() -> void:
 		# L'ancre de D.text suit l'alignement : l'en-tête reste au-dessus de sa colonne, là où on la prend et la dépose.
 		var ancre: float = x + largeur if colonne.a == HORIZONTAL_ALIGNMENT_RIGHT else (x + largeur / 2.0 if colonne.a == HORIZONTAL_ALIGNMENT_CENTER else x)
 		var legende := D.text(entete, ancre, 26, colonne.t, 17, C.MUTED, 700, largeur, colonne.a)
-		legende.name = noms.get(cle, "RosterColumn_" + str(colonne.get("id", colonne.t)))
+		legende.name = noms.get(cle, "RosterColumn_" + str(colonne.t))
 		legende.tooltip_text = ""
 		var tri := ColonnesVue.Entete.new()
 		tri.brancher(_cle_vue(), cle_colonne, titre_glisse, _deplacer_colonne, _fenetre_colonnes)
