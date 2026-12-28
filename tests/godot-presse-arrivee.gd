@@ -59,7 +59,8 @@ func run() -> void:
 		await wait_engine()
 		etat("appui " + str(i + 1))
 		if today() != avant: break
-		if not app.actions_obligatoires().is_empty(): break
+		# Les courriers non lus passent d'abord, un par appui ; puis « ACTION À FAIRE ».
+		if not app.actions_obligatoires().is_empty() and Regle.compte(app) == 0: break
 	# Entretiens « À répondre » : le courrier lu, la date ne bouge toujours pas ; déclinés depuis la Réception, elle avance.
 	var depart := today()
 	check(app.actions_obligatoires().any(func(a): return a.type == "entretien"), "Un entretien en attente retient « Continuer »")
