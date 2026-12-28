@@ -192,8 +192,8 @@ static func ajuster(lower: ScrollContainer, more: VBoxContainer, banner: Control
 			more.add_theme_constant_override("separation", maxi(plancher_ecart, ecart - ceili(manque / maxf(1.0, intervalles))))
 			return
 		# Puis le titre « PALMARÈS » : les trophées se reconnaissent sans lui, et les lignes restent.
-		var titre := liste.get_child(0) as Control
-		if titre.visible:
+		var titre := liste.get_child(0) as Control if liste.get_child_count() > 1 else null
+		if titre != null and titre.visible:
 			titre.hide()
 			return
 		liste.hide()
