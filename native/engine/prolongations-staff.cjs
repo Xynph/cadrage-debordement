@@ -47,15 +47,13 @@ const RAISONS = Object.freeze({
 const GROUPE = Object.freeze({ cible: 40, ecart: 16, ageJeune: 23, place: 8, vedettes: 2, salaireVedette: 1.75, gain: 0.2 });
 
 // Effectif complet et quota de formation (28/12/2026, marque quotaStaff) : joueurs à garder au moins par famille de poste
-// (pilier, talonneur, deuxième ligne, troisième ligne, mêlée, ouverture, ailier, centre, arrière) et joueurs formés en France
-// à garder pour aligner 16 par feuille malgré les blessures.
-const POSTES_MINIMUM = Object.freeze([4, 3, 3, 4, 2, 2, 3, 3, 2]);
-// Sous ce plancher (titulaire et remplaçant), la limite que le club s'autorise ne retient plus le staff.
-const POSTES_PLANCHER = Object.freeze([3, 2, 3, 3, 2, 2, 2, 2, 2]);
-const FORMES_MINIMUM = 22;
+// (pilier, talonneur, deuxième ligne, troisième ligne, mêlée, ouverture, ailier, centre, arrière). Pour le quota, on garde
+// l'exigé par feuille et six formés en France de réserve contre les blessures.
+const POSTES_MINIMUM = Object.freeze([4, 2, 2, 2, 2, 2, 2, 2, 2]);
+const FORMES_RESERVE = 6;
 
-// Après le plan : reprend les moins chers des joueurs écartés tant qu'un poste ou le quota manque. Jamais au-dessus du plafond
-// de la ligue ni de la trésorerie. La limite que le club s'autorise n'est dépassée que pour le plancher par poste et le quota.
+// Après le plan : reprend les moins chers des joueurs écartés tant qu'un poste ou le quota manque. La limite que le club
+// s'autorise peut être dépassée pour cela ; jamais le plafond de la ligue ni la trésorerie.
 // x.postes : joueurs sous contrat la saison prochaine par famille ; x.formes : {min, restants} (null hors quota).
 function completer(plan, candidats, x) {
   const par = new Map(candidats.map(c => [c.id, c])), out = new Map(plan.map(d => [d.id, d]));
@@ -64,20 +62,18 @@ function completer(plan, candidats, x) {
   let caisse = (Number.isFinite(x.tresorerie) ? x.tresorerie : Infinity) - gardes.reduce((t, c) => t + c.prime, 0);
   const moinsChers = candidats.filter(c => out.get(c.id).decision !== 'prolonge')
     .sort((a, b) => a.demande - b.demande || b.estime - a.estime || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
-  const garder = (manque, convient, raison, sousLimite) => {
+  const garder = (manque, convient, raison) => {
     for (const c of moinsChers) {
       if (manque <= 0) return;
       if (!convient(c) || out.get(c.id).decision === 'prolonge') continue;
-      const bornes = x.bornesAvec?.(c, gardes) || x, plafond = Math.min(bornes.plafond ?? Infinity, sousLimite ? bornes.limite ?? Infinity : Infinity);
+      const plafond = x.bornesAvec?.(c, gardes).plafond ?? x.plafond ?? Infinity;
       if (engage + c.demande > plafond || c.prime > caisse) continue;
       engage += c.demande; caisse -= c.prime; gardes.push(c); manque--;
       out.set(c.id, { id: c.id, decision: 'prolonge', raison });
     }
   };
-  const postes = (minima, sousLimite) => minima.forEach((min, fam) => garder(min - x.postes[fam] - gardes.filter(c => c.fam === fam).length, c => c.fam === fam, 'profondeur', sousLimite));
-  postes(POSTES_PLANCHER, false);
-  if (x.formes) garder(x.formes.min - x.formes.restants - gardes.filter(c => c.forme).length, c => c.forme, 'quota', false);
-  postes(POSTES_MINIMUM, true);
+  POSTES_MINIMUM.forEach((min, fam) => garder(min - x.postes[fam] - gardes.filter(c => c.fam === fam).length, c => c.fam === fam, 'profondeur'));
+  if (x.formes) garder(x.formes.min - x.formes.restants - gardes.filter(c => c.forme).length, c => c.forme, 'quota');
   return plan.map(d => out.get(d.id));
 }
 
@@ -434,7 +430,7 @@ function dsContratsBesoins(restants,candidats){
  if(q?.kind!=='jiff')return {postes,formes:null};
  const tous=new Map(S.clubs.flatMap(c=>c.players.map(p=>[p.id,p]))),forme=p=>CDJiff.isJiff(S,tous.get(p.id)||p);
  for(const c of candidats)c.forme=forme(c);
- return {postes,formes:{min:nativeProlongations.FORMES_MINIMUM,restants:restants.filter(forme).length}};
+ return {postes,formes:{min:q.target+nativeProlongations.FORMES_RESERVE,restants:restants.filter(forme).length}};
 }
 // Tranche toutes les fins de contrat encore ouvertes. final : bascule de saison (pas de courrier, filet seulement).
 function dsContratsTrancher(final){
@@ -665,4 +661,4 @@ function valider(m, saison) {
   return true;
 }
 
-module.exports = Object.freeze({ CHOIX_RECAP, FENETRE, CONSIGNES, RAISONS, CONSEILS, RAISONS_CONSEIL, GROUPE, POSTES_MINIMUM, POSTES_PLANCHER, FORMES_MINIMUM, valeur, planifier, conseiller, saisonsAjoutees, joueurEnAttente, conditionsSignature, annonce, corrigerPromesses, valider, BRANCHEMENT });
+module.exports = Object.freeze({ CHOIX_RECAP, FENETRE, CONSIGNES, RAISONS, CONSEILS, RAISONS_CONSEIL, GROUPE, POSTES_MINIMUM, FORMES_RESERVE, valeur, planifier, conseiller, saisonsAjoutees, joueurEnAttente, conditionsSignature, annonce, corrigerPromesses, valider, BRANCHEMENT });

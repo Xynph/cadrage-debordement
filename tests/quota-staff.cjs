@@ -24,16 +24,9 @@ test('Effectif complet : le moins cher du poste manquant reste, même au-delà d
   assert.ok(out.filter(d => d.decision === 'prolonge').every(d => d.raison === 'profondeur'));
 });
 
-test('Effectif complet : au-dessus du plancher, la limite du club tient', () => {
-  const postes = COMPLETS.slice(); postes[0] = P.POSTES_PLANCHER[0];
-  const liste = [candidat('pilier', 0, 60, 100)];
-  assert.deepEqual(gardes(plan(liste, { postes, formes: null })), [], 'le quatrième pilier attend : masse déjà à la limite');
-  assert.deepEqual(gardes(plan(liste, { postes, formes: null, limite: 1100 })), ['pilier']);
-});
-
 test('Quota : les formés en France manquants restent ; jamais au-dessus du plafond ni sans trésorerie', () => {
   const liste = [candidat('a', 7, 60, 200, true), candidat('b', 7, 60, 300, true), candidat('c', 7, 60, 100, false)];
-  const x = { postes: COMPLETS, formes: { min: P.FORMES_MINIMUM, restants: P.FORMES_MINIMUM - 2 } };
+  const x = { postes: COMPLETS, formes: { min: (16 + P.FORMES_RESERVE), restants: (16 + P.FORMES_RESERVE) - 2 } };
   const out = plan(liste, x);
   assert.deepEqual(gardes(out), ['a', 'b']);
   assert.ok(out.filter(d => d.decision === 'prolonge').every(d => d.raison === 'quota' && P.RAISONS[d.raison]));
