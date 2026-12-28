@@ -28,7 +28,7 @@ var _precision_choice: OptionButton
 var _headers: Dictionary = {}
 ## Colonnes du tableau : [clé, largeur minimale, poids]. Les poids donnent la place aux noms et aux statuts (1920 : plus aucun texte coupé) ; le tableau
 ## se partage la largeur du panneau au lieu de la dépasser (1920, 1280, échelle d'interface 90-130 %).
-const COLS := [["name", 126, 250], ["pos", 116, 134], ["rating", 40, 50], ["age", 40, 45], ["salary", 90, 110], ["share", 90, 130], ["playtime", 140, 200], ["contractEnd", 150, 170], ["conseil", 140, 175], ["actions", 96, 100]]
+const COLS := [["name", 126, 250], ["pos", 116, 134], ["rating", 40, 50], ["age", 40, 45], ["salary", 90, 110], ["share", 90, 130], ["playtime", 140, 180], ["contractEnd", 160, 190], ["conseil", 140, 175], ["actions", 96, 100]]
 const COL_GAP := 4
 ## Couleurs franches par sens (jamais seules : chaque couleur accompagne un chiffre, une icône ou un mot).
 const ORANGE := Color("e0a04a")

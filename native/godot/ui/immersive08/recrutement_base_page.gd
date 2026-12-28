@@ -377,9 +377,11 @@ func _dessiner_volet() -> void:
 	if not bool(_etat().get("base_panneau", false)): return
 	var f := _f()
 	var lu := Donnees.feuille(app)
-	var voile := B.zone_ligne(_volet, Rect2(0, Commun.Y_ENTETE, 1288, bas - Commun.Y_ENTETE), "BaseVoile", "Fermer les filtres", _fermer, Color(0, 0, 0, .45), 14)
-	voile.add_theme_stylebox_override("hover", C.box(Color(0, 0, 0, .45), Color.TRANSPARENT, 14, 0))
-	voile.focus_mode = Control.FOCUS_NONE
+	# Un voile sur la liste, un sur les cartes : la recherche de la bande reste utilisable.
+	for zone_voile: Array in [["BaseVoile", Rect2(X_TABLE, Commun.Y_ENTETE, 1288 - X_TABLE, bas - Commun.Y_ENTETE)], ["BaseVoileCartes", Rect2(0, Commun.Y_BANDE, Commun.COLONNE, bas - Commun.Y_BANDE)]]:
+		var voile := B.zone_ligne(_volet, zone_voile[1], zone_voile[0], "Fermer les filtres", _fermer, Color(0, 0, 0, .45), 14)
+		voile.add_theme_stylebox_override("hover", C.box(Color(0, 0, 0, .45), Color.TRANSPARENT, 14, 0))
+		voile.focus_mode = Control.FOCUS_NONE
 	var zone := Rect2(1288, Onglets.HAUT, LARGEUR - 1288, bas - Onglets.HAUT)
 	var fond := D.rect(_volet, zone, Charte.PANNEAU_2, Charte.RAYON_PANNEAU, Charte.FILET)
 	fond.name = "BaseFiltresPanneau"
