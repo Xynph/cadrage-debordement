@@ -200,6 +200,10 @@ func run() -> void:
 	check(noeud("ColonnesFenetre") != null, "La fenêtre reste ouverte après un choix")
 	check("age" not in colonnes_effectif(), "Âge retiré")
 	check(app.management_ui.roster.sort == "Poste", "Tri d'une colonne retirée : retour au poste")
+	# Le salaire est une colonne de départ depuis le tableau commun (choix A de Léo, 28/12/2026) : retiré, puis ajouté.
+	check("salaire" in colonnes_effectif(), "Salaire présent au départ")
+	await cliquer("ColonnesTuile_salaire")
+	check("salaire" not in colonnes_effectif() and noeud("RosterSalary") == null, "Salaire retiré")
 	await cliquer("ColonnesTuile_salaire")
 	check("salaire" in colonnes_effectif(), "Salaire ajouté")
 	check(noeud("RosterSalary") != null, "Les lignes montrent le salaire")

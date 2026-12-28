@@ -19,7 +19,7 @@ const Echelle = preload("res://ui/echelle_attributs.gd")
 const Socle = preload("res://ui/immersive08/squad_socle.gd")
 
 const LARGEUR := 2248.0
-const Y0 := 196.0
+const Y0 := 156.0
 const HAUTEUR_MIN := 1180.0
 const H_ENTETE := 44.0
 const H_LIGNE := 46.0

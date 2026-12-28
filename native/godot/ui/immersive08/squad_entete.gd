@@ -8,17 +8,16 @@ const Equilibre = preload("res://ui/immersive08/equilibre_postes.gd")
 func _entete_page() -> void:
 	var saison := int(app.model.get("meta", {}).get("season", 1))
 	var joueurs: Array = app.model.get("squad", [])
-	var titre_effectif := D.text(self, 0, 64, "EFFECTIF", 58, C.IVORY, 800, 600)
-	titre_effectif.add_theme_font_override("font", Charte.TITRE_FICHE)
-	titre_effectif.name = "RosterTitre"
-	# Sous le titre : deux pastilles neutres « 36 joueurs » et « 2026-27 » (plus de phrase, 21/11).
-	var nombre := R.pastille(self, 0, 104, "%d joueur%s" % [joueurs.size(), "s" if joueurs.size() > 1 else ""], Charte.IVOIRE_2, "people", "RosterSousTitre")
+	Commun.titre(self, "EFFECTIF", "RosterTitre")
+	var largeur_titre := Commun.largeur_titre("EFFECTIF")
+	# À droite du titre : deux pastilles neutres « 36 joueurs » et « 2026-27 ». Planificateur : sous le titre, ses onglets sont à droite.
+	var x0 := 0.0 if _planificateur() else largeur_titre + 24.0
+	var y0 := 104.0 if _planificateur() else 50.0
+	var nombre := R.pastille(self, x0, y0, "%d joueur%s" % [joueurs.size(), "s" if joueurs.size() > 1 else ""], Charte.IVOIRE_2, "people", "RosterSousTitre")
 	R.cliquable(nombre, _tous_les_joueurs, "RosterSousTitreOuvrir", "Tous les joueurs sous contrat")
-	var saison_p := R.pastille(self, nombre.size.x / C.density + 10, 104, _saison_courte(G.season_label(saison)), Charte.IVOIRE_2, "calendar", "RosterSaison")
+	var saison_p := R.pastille(self, x0 + nombre.size.x / C.density + 10, y0, _saison_courte(G.season_label(saison)), Charte.IVOIRE_2, "calendar", "RosterSaison")
 	R.cliquable(saison_p, func(): app._navigate("Calendrier"), "RosterSaisonOuvrir", "Calendrier de la saison " + G.season_label(saison))
 	# Planificateur (maquette du 07/12) : les onglets se rangent à droite du titre et de ses pastilles.
-	var police: Font = Charte.TITRE_FICHE
-	var largeur_titre := police.get_string_size("EFFECTIF", HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(58))).x / C.density
 	set_meta("titre_droite", maxf(largeur_titre, (nombre.size.x + saison_p.size.x) / C.density + 10.0))
 	# Prêts : les tuiles de l'effectif laissent la place aux repères de la règle (maquette B).
 	if int(state.get("immersive_tab", 0)) != ONGLET_PRETS: _tuiles(joueurs, saison)
@@ -180,7 +179,7 @@ func _onglets() -> void:
 	var y_liens := 120.0 if planif else Y_ONGLETS
 	for i in VUES.size():
 		# Planificateur en petite fenêtre : la rangée partage sa ligne avec les tuiles, ses onglets se resserrent.
-		var largeur := _largeur(VUES[i], 19) + (20.0 if planif and _etroit() else 44.0)
+		var largeur := _largeur_onglet(VUES[i])
 		var onglet := _lien(self, Rect2(x, y, largeur, 44), VUES[i], func():
 			state.immersive_tab = i
 			state.erase("plan_fenetre")
@@ -190,20 +189,11 @@ func _onglets() -> void:
 			app._render(), "RosterTab" + str(i), Charte.IVOIRE if i == courant else Charte.IVOIRE_2, 19.0, HORIZONTAL_ALIGNMENT_CENTER)
 		onglet.accessibility_name = "Onglet " + VUES[i] + (" · actif" if i == courant else "")
 		# Charte §7.1 : onglet en pilule, même rendu que les onglets de la coque (D.tab_state, sans icône).
-		D.tab_state(onglet, Vector2(largeur, 44), i == courant, "")
-		onglet.icon = null
-		if planif and _etroit():
-			for etat: String in ["normal", "hover", "pressed", "hover_pressed"]:
-				var boite := onglet.get_theme_stylebox(etat) as StyleBoxFlat
-				boite.content_margin_left = C.px(8)
-				boite.content_margin_right = C.px(8)
-		var focus_onglet := _plat(Color.TRANSPARENT, Charte.IVOIRE, 2, Charte.RAYON_PILULE)
-		focus_onglet.set_expand_margin_all(2)
-		onglet.add_theme_stylebox_override("focus", focus_onglet)
+		Commun.habiller_onglet(onglet, Vector2(largeur, 44), i == courant)
 		x += largeur + (6.0 if planif and _etroit() else 8.0)
 	if preload("res://ui/immersive08/prets_page.gd").ouverts(app):
 		_onglet_prets(x, y, courant)
-		x += _largeur("Prêts", 19) + 44.0 + (36.0 if preload("res://ui/immersive08/prets_page.gd").en_cours(app.model) > 0 else 0.0) + 8.0
+		x += _largeur_onglet("Prêts") + (36.0 if preload("res://ui/immersive08/prets_page.gd").en_cours(app.model) > 0 else 0.0) + 8.0
 	if preload("res://ui/immersive08/capitaines_page.gd").ouverts(app): _onglet_capitaines(x, y, courant)
 	# Prêts : la droite de la rangée porte les repères de la règle.
 	if courant == ONGLET_PRETS: return
@@ -211,7 +201,8 @@ func _onglets() -> void:
 	var droite := LARGEUR
 	var largeur_vestiaire := _largeur("Vestiaire →", 19) + 24.0 if planif else 170.0
 	var vestiaire := _lien(self, Rect2(droite - largeur_vestiaire, y_liens, largeur_vestiaire, 44), "Vestiaire →", func(): app._navigate("Vestiaire"), "RosterOpenLocker", Charte.IVOIRE, 19.0, HORIZONTAL_ALIGNMENT_CENTER, true)
-	vestiaire.tooltip_text = "Ouvrir le vestiaire"
+	vestiaire.tooltip_text = ""
+	vestiaire.accessibility_name = "Ouvrir le vestiaire"
 	droite -= largeur_vestiaire + (4.0 if planif else 16.0)
 	var texte := "Comparer %d/2 →" % app.management_ui.compare.size()
 	var largeur_comparer := _largeur("Comparer 2/2 →", 19) + (24.0 if planif else 36.0)
@@ -230,22 +221,18 @@ func _onglets() -> void:
 func _onglet_prets(x: float, y: float, courant: int) -> void:
 	var nombre: int = preload("res://ui/immersive08/prets_page.gd").en_cours(app.model)
 	var actif := courant == ONGLET_PRETS
-	var largeur := _largeur("Prêts", 19) + 44.0 + (36.0 if nombre > 0 else 0.0)
+	var largeur := _largeur_onglet("Prêts") + (36.0 if nombre > 0 else 0.0)
 	var onglet := _lien(self, Rect2(x, y, largeur, 44), "Prêts", func():
 		state.immersive_tab = ONGLET_PRETS
 		state.erase("plan_fenetre")
 		app._render(), "RosterTab%d" % ONGLET_PRETS, Charte.IVOIRE if actif else Charte.IVOIRE_2, 19.0, HORIZONTAL_ALIGNMENT_CENTER)
 	onglet.accessibility_name = "Onglet Prêts" + (" · actif" if actif else "")
-	D.tab_state(onglet, Vector2(largeur, 44), actif, "")
-	onglet.icon = null
-	var focus_onglet := _plat(Color.TRANSPARENT, Charte.IVOIRE, 2, Charte.RAYON_PILULE)
-	focus_onglet.set_expand_margin_all(2)
-	onglet.add_theme_stylebox_override("focus", focus_onglet)
+	Commun.habiller_onglet(onglet, Vector2(largeur, 44), actif)
 	if nombre > 0:
 		onglet.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		for etat: String in ["normal", "hover", "pressed", "hover_pressed"]:
 			var style := onglet.get_theme_stylebox(etat) as StyleBoxFlat
-			if style != null: style.content_margin_left = C.px(24)
+			if style != null: style.content_margin_left = C.px(16)
 		var badge := D.rect(onglet, Rect2(largeur - 46, 8, 28, 28), Color("4fd1c5"), 999)
 		badge.name = "PretsBadge"
 		D.text(badge, 14, 21, str(nombre), 17, Charte.ENCRE, 800, 28, HORIZONTAL_ALIGNMENT_CENTER)
@@ -253,23 +240,17 @@ func _onglet_prets(x: float, y: float, courant: int) -> void:
 ## Onglet « Capitaines » (carrières qui ont le brassard).
 func _onglet_capitaines(x: float, y: float, courant: int) -> void:
 	var actif := courant == ONGLET_CAPITAINES
-	var serre := _planificateur() and _etroit()
-	var largeur := _largeur("Capitaines", 19) + (20.0 if serre else 44.0)
+	var largeur := _largeur_onglet("Capitaines")
 	var onglet := _lien(self, Rect2(x, y, largeur, 44), "Capitaines", func():
 		state.immersive_tab = ONGLET_CAPITAINES
 		state.erase("plan_fenetre")
 		app._render(), "RosterTab%d" % ONGLET_CAPITAINES, Charte.IVOIRE if actif else Charte.IVOIRE_2, 19.0, HORIZONTAL_ALIGNMENT_CENTER)
 	onglet.accessibility_name = "Onglet Capitaines" + (" · actif" if actif else "")
-	D.tab_state(onglet, Vector2(largeur, 44), actif, "")
-	onglet.icon = null
-	if serre:
-		for etat: String in ["normal", "hover", "pressed", "hover_pressed"]:
-			var boite := onglet.get_theme_stylebox(etat) as StyleBoxFlat
-			boite.content_margin_left = C.px(8)
-			boite.content_margin_right = C.px(8)
-	var focus_onglet := _plat(Color.TRANSPARENT, Charte.IVOIRE, 2, Charte.RAYON_PILULE)
-	focus_onglet.set_expand_margin_all(2)
-	onglet.add_theme_stylebox_override("focus", focus_onglet)
+	Commun.habiller_onglet(onglet, Vector2(largeur, 44), actif)
+
+## Planificateur en petite fenêtre : la rangée partage sa ligne avec les tuiles, ses onglets se resserrent.
+func _largeur_onglet(mot: String) -> float:
+	return Commun.largeur(mot) + (18.0 if _planificateur() and _etroit() else 36.0)
 
 func _planificateur() -> bool:
 	return int(state.get("immersive_tab", 0)) == 4

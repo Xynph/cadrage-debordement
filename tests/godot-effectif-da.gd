@@ -58,6 +58,20 @@ func press(id: String) -> bool:
 	await settle(8)
 	return true
 
+## Choix dans le menu « Poste » de la bande de filtres (postes et groupes, comme au clic).
+func choisir_poste(valeur: String) -> bool:
+	var menu := app.find_child("RosterPosition", true, false) as OptionButton
+	check(menu != null and menu.is_visible_in_tree(), "Menu Poste présent")
+	if menu == null: return false
+	for i in menu.item_count:
+		if str(menu.get_item_metadata(i)) != valeur: continue
+		menu.select(i)
+		menu.item_selected.emit(i)
+		await settle(12)
+		return true
+	check(false, "Entrée du menu Poste : " + valeur)
+	return false
+
 func is_gold(color: Color) -> bool:
 	return color.is_equal_approx(Charte.OR) or color.is_equal_approx(Charte.OR_VIF)
 
@@ -193,14 +207,15 @@ func run() -> void:
 	await press("Sort_Âge")
 	check((page().sort_headers["Âge"].label as Label).text.right(1) != fleche, "Second clic : sens du tri inversé")
 	var deuxieme := squad.filter(func(p: Dictionary): return Listes.groupe_de(p) == "deuxieme").size()
-	check(app.find_child("PostePastille_tous", true, false) is Button, "Pastille Tous postes")
-	await press("PostePastille_deuxieme")
-	check(player_rows().size() == deuxieme, "Pastille 2e ligne : %d lignes" % deuxieme)
+	# Choix A de Léo (28/12/2026) : les groupes de postes sont dans le menu Poste de la bande, avec leur nombre.
+	await choisir_poste("groupe=deuxieme")
+	check((app.find_child("RosterPosition", true, false) as OptionButton).text.ends_with(" %d" % deuxieme), "Menu Poste : 2e ligne et son nombre")
+	check(player_rows().size() == deuxieme, "Menu Poste, 2e ligne : %d lignes" % deuxieme)
 	var total_joueurs := app.find_child("TotalTuile_Joueurs", true, false)
 	check(total_joueurs != null and (total_joueurs.find_child("TuileValeur", true, false) as Label).text == str(deuxieme), "Tuile Joueurs : suit le filtre de poste")
 	check(app.find_child("TotalTuile_Fins", true, false) == null, "Pas de tuile Fins de contrat (déjà en haut de l'écran)")
-	await press("PostePastille_tous")
-	check(player_rows().size() == squad.size(), "Pastille Tous postes : tout le groupe")
+	await choisir_poste("Tous")
+	check(player_rows().size() == squad.size(), "Menu Poste, Tous : tout le groupe")
 	await press("TotalTuileOuvrir_Niveau")
 	check(page().state.sort == "Niveau", "Tuile Niveau moyen : trie par niveau")
 	await press("TotalTuileOuvrir_Masse")
