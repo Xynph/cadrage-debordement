@@ -48,8 +48,10 @@ func _image(view) -> void:
 
 
 ## Continuité d'une image à l'autre des joueurs de la mêlée ou du ballon porté : main (repère du joueur) et corps écarté
-## de sa place. phase -> [plus grand saut de main (m), sauts de plus de 10 cm, plus grand saut du corps (m), mains mesurées].
+## de sa place, mesuré au sol. phase -> [plus grand saut de main (m), sauts de plus de 10 cm, plus grand saut du corps (m),
+## mains mesurées, sauts du corps de plus de 15 cm].
 var continuite := {}
+var sauts_corps: Array = []
 var _avant := {}
 var calcul_us := 0
 func _continuite(view, coupe: bool) -> void:
@@ -67,14 +69,18 @@ func _continuite(view, coupe: bool) -> void:
 		if entry.rig == null:
 			continue
 		var node: Node3D = entry.node
-		var places: Array = [(entry.model as Node3D).position]
+		var places: Array = [(entry.model as Node3D).global_position - node.global_position]
 		for main: String in ["Palm.L", "Palm.R"]:
 			places.append(node.to_local(entry.rig.to_global(entry.rig.get_bone_global_pose(entry.rig.find_bone(main)).origin)))
 		vus[id] = places
 		if coupe or not _avant.has(id) or not qui.has(id) or id == view._carrier_id:
 			continue
-		var c: Array = continuite.get(qui[id], [0.0, 0, 0.0, 0])
-		c[2] = maxf(c[2], snappedf((places[0] as Vector3).distance_to(_avant[id][0]), 0.001))
+		var c: Array = continuite.get(qui[id], [0.0, 0, 0.0, 0, 0])
+		var pas_corps := snappedf((places[0] as Vector3).distance_to(_avant[id][0]), 0.001)
+		c[2] = maxf(c[2], pas_corps)
+		c[4] += 1 if pas_corps > 0.15 else 0
+		if pas_corps > 0.1:
+			sauts_corps.append([pas_corps, qui[id], id, sonde.images, snappedf((places[0] as Vector3).length(), 0.01)])
 		for k in [1, 2]:
 			var saut: float = (places[k] as Vector3).distance_to(_avant[id][k])
 			c[0] = maxf(c[0], snappedf(saut, 0.001))
@@ -178,6 +184,8 @@ func run() -> void:
 	var bilan: Dictionary = sonde.bilan()
 	bilan["bras_croises_tous"] = sonde.bras_pires
 	bilan["continuite"] = continuite
+	sauts_corps.sort_custom(func(x: Array, y: Array) -> bool: return x[0] > y[0])
+	bilan["sauts_corps"] = sauts_corps.slice(0, 40)
 	var sortie := _option("--sortie", "")
 	if not sortie.is_empty():
 		FileAccess.open(sortie, FileAccess.WRITE).store_string(JSON.stringify(bilan))

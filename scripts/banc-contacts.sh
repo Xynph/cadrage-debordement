@@ -21,5 +21,5 @@ lot maul 9,10,11 maul-d & pids+=($!)
 lot melee,maul 2 lent-15ips 15 & pids+=($!)
 lot melee,maul 2 rapide-60ips 60 & pids+=($!)
 code=0; for p in "${pids[@]}"; do wait "$p" || code=1; done
-for f in "$sortie"/*.log; do echo "== $(basename "$f")"; grep -E '^BANC_CONTACTS|ERROR' "$f" | head -20; grep -q BANC_CONTACTS_FIN "$f" || code=1; done
+for f in "$sortie"/*.log; do echo "== $(basename "$f")"; grep -E '^BANC_CONTACTS|ERROR' "$f" | head -20; grep -q 'BANC_CONTACTS_FIN images=[1-9]' "$f" || code=1; ! grep -q 'SCRIPT ERROR' "$f" || code=1; done
 exit $code

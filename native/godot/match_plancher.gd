@@ -610,7 +610,8 @@ func _sortir_les_bras(actors: Dictionary, ids: Array, corps: Dictionary, racines
 		if tournes.has(a):
 			bras[a] = _volumes(actors[a].rig, VOLUMES_BRAS)
 	for a: String in liaisons:
-		if tiennent.has(a) or not tournes.has(a):
+		# Plaquage et ruck (`lies` faux) : pas de raccord à l'image précédente, la pose libre changerait d'une image à l'autre.
+		if tiennent.has(a) or not tournes.has(a) or not lies[a]:
 			continue
 		var autres: Array = []
 		for b: String in proches[a]:

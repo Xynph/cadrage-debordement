@@ -703,7 +703,10 @@ func commencer_rejeu(vitesse: float = Rejeu.VITESSE) -> bool:
 		_plancher.restaurer(id, _actors[id])
 	_chute_physique.annuler()
 	var lance: bool = _rejeu.commencer(vitesse)
-	_poser_plancher()
+	if lance:
+		_poser_plancher()
+	else:
+		_reposer_apres_rejeu()
 	return lance
 
 
@@ -910,11 +913,11 @@ func _poser_contacts(delta: float) -> void:
 		_ball.global_position += Plancher.mains(_actors[_carrier_id].rig) - mains
 
 
-## Image où le ralenti rend la main : l'état d'avant, tel qu'il était montré (plancher, écarts, bras). Le ballon remis
+## Image où le ralenti rend la main, ou ne part pas : l'état d'avant, tel qu'il était montré (plancher, écarts, bras). Le ballon remis
 ## porte déjà ses propres écarts. 28/12/2026 : sans cela, deux joueurs qui se repliaient étaient l'un dans l'autre une image.
 func _reposer_apres_rejeu() -> void:
-	_poser_plancher()
 	var ballon := _ball.global_transform
+	_poser_plancher()
 	_poser_contacts(0.0)
 	_ball.global_transform = ballon
 
@@ -933,12 +936,14 @@ func _serres(lies: Dictionary, delta: float) -> Dictionary:
 		_serres_restes[id] = float(_serres_restes[id]) - delta
 		if _camera_cut or float(_serres_restes[id]) <= 0.0 or not _actors.has(id):
 			_serres_restes.erase(id)
+	# Liés (pistes du chorégraphe comprises), places de la mêlée, et tous ceux d'un ballon porté, joie et replis compris.
+	var paquets: Array = lies.keys()
 	if _en_melee():
-		for id: String in _formations.formation.places:
-			_serres_restes[id] = SERRES_APRES
+		paquets.append_array(_formations.formation.places.keys())
 	if str(mise_en_scene().phase) in ["maul", "essai_maul"]:
-		# Tous ceux de la scène, joie et replis d'après l'essai compris.
-		for id: String in mise_en_scene().cast:
+		paquets.append_array(mise_en_scene().cast.keys())
+	for id: String in paquets:
+		if _actors.has(id):
 			_serres_restes[id] = SERRES_APRES
 	var serres := lies.duplicate()
 	for id: String in _serres_restes:
