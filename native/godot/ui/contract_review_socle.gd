@@ -12,6 +12,8 @@ const PetiteFenetre = preload("res://ui/petite_fenetre.gd")
 const Bandeau = preload("res://ui/bandeau_filtres.gd")
 const Role = preload("res://ui/role_contrat.gd")
 const Notation = preload("res://ui/notation_staff.gd")
+## Bande de filtres, en-têtes, hauteur des lignes et cartes de gauche : communs à l'Effectif et au Recrutement.
+const Commun = preload("res://ui/immersive08/tableau_commun.gd")
 const STATUS_OPTIONS := ["Tous","Prolongation accessible","Discussion en cours","Échanges clos","Sans contrat renseigné"]
 var app: Control
 var state: Dictionary
@@ -26,7 +28,7 @@ var _precision_choice: OptionButton
 var _headers: Dictionary = {}
 ## Colonnes du tableau : [clé, largeur minimale, poids]. Les poids donnent la place aux noms et aux statuts (1920 : plus aucun texte coupé) ; le tableau
 ## se partage la largeur du panneau au lieu de la dépasser (1920, 1280, échelle d'interface 90-130 %).
-const COLS := [["name", 126, 250], ["pos", 116, 134], ["rating", 40, 50], ["age", 40, 45], ["salary", 90, 110], ["share", 90, 130], ["playtime", 140, 200], ["contractEnd", 150, 170], ["conseil", 140, 175], ["actions", 96, 80]]
+const COLS := [["name", 126, 250], ["pos", 116, 134], ["rating", 40, 50], ["age", 40, 45], ["salary", 90, 110], ["share", 90, 130], ["playtime", 140, 200], ["contractEnd", 150, 170], ["conseil", 140, 175], ["actions", 96, 100]]
 const COL_GAP := 4
 ## Couleurs franches par sens (jamais seules : chaque couleur accompagne un chiffre, une icône ou un mot).
 const ORANGE := Color("e0a04a")
@@ -34,9 +36,19 @@ const VERT := Color("7fbf7a")
 const BLEU := Color("5b9bd5")
 const CITRON := Color("d4e35c")
 const ROUGE := Color("d9534a")
-## Largeur de la page en dessous de laquelle le panneau « Échéances » passe sous le tableau.
+## Corps du texte des lignes et des filtres (16 px au moins) et hauteur d'une ligne (px).
+static func corps() -> int:
+	return maxi(16, C.px(Commun.CORPS_TEXTE))
+
+static func hauteur_ligne() -> int:
+	return maxi(25, C.px(Commun.ligne()))
+
+## Largeur de la page en dessous de laquelle les cartes de gauche passent sous le tableau.
 const LARGEUR_DEUX_COLONNES := 1500.0
 var _columns: BoxContainer
+## Cartes de gauche (prolongations, transferts, échéances, postes) et bout de l'en-tête, réglé sur la barre de défilement.
+var _cote: VBoxContainer
+var _bout_entete: Control
 var _fenetre: Control
 const SORT_KEYS := ["name","pos","rating","age","salary","share","playtime","contractEnd","conseil"]
 

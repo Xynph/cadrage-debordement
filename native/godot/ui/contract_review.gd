@@ -32,7 +32,7 @@ func _ligne_vide(player: Dictionary) -> HBoxContainer:
 	var panel := PanelContainer.new()
 	panel.name = action_id("ContractRow", str(player.id))
 	panel.set_meta("player_id", str(player.id))
-	panel.custom_minimum_size.y = 40
+	panel.custom_minimum_size.y = hauteur_ligne()
 	var style := C.box(Color.TRANSPARENT, Color.TRANSPARENT, 0, 0)
 	style.content_margin_left = 8
 	style.content_margin_right = 8
@@ -50,16 +50,16 @@ func _identite(line: HBoxContainer, player: Dictionary) -> void:
 	identity.add_theme_constant_override("separation", 8)
 	_fit(identity, "name")
 	line.add_child(identity)
-	var portrait: Control = G.portrait(int(player.get("portraitIndex", 0)), 34, player)
+	var portrait: Control = G.portrait(int(player.get("portraitIndex", 0)), hauteur_ligne() - 2, player)
 	portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	identity.add_child(_reading_cell(portrait, player, "ContractPortraitLink"))
-	var nom := _cell(str(player.get("name", "Joueur")), 0, C.IVORY, 16)
+	var nom := _cell(str(player.get("name", "Joueur")), 0, C.IVORY, corps())
 	# Nom complet si la colonne le permet, sinon prénom en initiale, sinon un cran plus petit : jamais coupé (nom entier dans l'info-bulle).
 	nom.resized.connect(func(): _nom_tenant(nom, str(player.get("name", "Joueur"))))
 	identity.add_child(_fit(_reading_cell(nom, player, "ContractNameLink"), "name"))
 	identity.get_child(1).custom_minimum_size.x = 60
 
-## Forme du nom qui tient dans la largeur du libellé, en 16 px : complet, initiale du prénom, puis 14 et 12 px seulement si rien d'autre ne tient.
+## Forme du nom qui tient dans la largeur du libellé, au corps des lignes (16 px au moins) : complet, initiale du prénom, puis 14 et 12 px seulement si rien d'autre ne tient.
 static func _nom_tenant(label: Label, complet: String) -> void:
 	var largeur := label.size.x
 	if largeur < 4.0: return
@@ -69,9 +69,9 @@ static func _nom_tenant(label: Label, complet: String) -> void:
 	# Dernier cran : 12 px RÉELS (13 dès que le gabarit de la coque est réduit, 0,977 à 1280 × 720), jamais moins.
 	var echelle := absf(label.get_global_transform_with_canvas().get_scale().y)
 	var plancher := maxi(12, ceili(12.0 / (echelle if echelle > 0.1 else 1.0) - .001))
-	var choix := [[complet, 16], [court, 16], [court, maxi(14, plancher)], [court, plancher]]
+	var choix := [[complet, corps()], [court, corps()], [court, maxi(14, plancher)], [court, plancher]]
 	# Colonne étroite : tous les noms à la même forme, jamais « Ben BOWERS » à côté de « P. SLINGSBY ».
-	if largeur < 170.0: choix[0] = [court, 16]
+	if largeur < 170.0: choix[0] = [court, corps()]
 	var retenu: Array = choix[3]
 	for forme: Array in choix:
 		if police.get_string_size(forme[0], HORIZONTAL_ALIGNMENT_LEFT, -1, forme[1]).x <= largeur - 3.0:
@@ -86,13 +86,13 @@ func _cellule_conseil(player: Dictionary) -> Control:
 	var def: Array = CONSEILS[id]
 	var ligne := HBoxContainer.new()
 	ligne.add_theme_constant_override("separation", 6)
-	ligne.add_child(C.icon(str(def[1]), 18, def[2]))
-	var mot := _label(str(def[0]), 16, def[2])
+	ligne.add_child(C.icon(str(def[1]), 16, def[2]))
+	var mot := _label(str(def[0]), corps(), def[2])
 	mot.autowrap_mode = TextServer.AUTOWRAP_OFF
 	ligne.add_child(mot)
 	var pid := str(player.id)
 	var c: Variant = player.get("conseilStaff")
-	var bouton := _link_button(action_id("ContractConseil", pid), ligne, Charte.PANNEAU_3.lerp(def[2], 0.16), "Conseil du staff : " + str(def[0]), func(): _agir_conseil(pid, id), Charte.RAYON_PILULE, 5)
+	var bouton := _link_button(action_id("ContractConseil", pid), ligne, Charte.PANNEAU_3.lerp(def[2], 0.16), "Conseil du staff : " + str(def[0]), func(): _agir_conseil(pid, id), Charte.RAYON_PILULE, 5, 1)
 	bouton.set_meta("conseil", id)
 	if c is Dictionary: bouton.set_meta("raison", str(c.get("raison", "")))
 	bouton.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
@@ -129,7 +129,7 @@ func _cellule_masse(player: Dictionary) -> Control:
 	barre.add_theme_stylebox_override("background", C.box(Charte.PANNEAU_3, Color.TRANSPARENT, 3, 0))
 	barre.add_theme_stylebox_override("fill", C.box(BLEU, Color.TRANSPARENT, 3, 0))
 	ligne.add_child(barre)
-	var chiffre := _label(pourcent(part), 16, BLEU)
+	var chiffre := _label(pourcent(part), corps(), BLEU)
 	chiffre.autowrap_mode = TextServer.AUTOWRAP_OFF
 	chiffre.custom_minimum_size.x = 56
 	chiffre.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -145,7 +145,7 @@ func _cellule_jeu(player: Dictionary) -> Control:
 	var role := Role.role(player)
 	var ligne := HBoxContainer.new()
 	ligne.add_theme_constant_override("separation", 8)
-	if not role.is_empty(): ligne.add_child(Role.pastille(role, 16))
+	if not role.is_empty(): ligne.add_child(Role.pastille(role, corps()))
 	var barre := ProgressBar.new()
 	barre.custom_minimum_size = Vector2(40, 10)
 	barre.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -171,18 +171,18 @@ func _cellule_echeance(player: Dictionary) -> Control:
 	ligne.add_theme_constant_override("separation", 6)
 	if player.get("pretEntrant") is Dictionary:
 		var retour := str(player.pretEntrant.get("fin", ""))
-		ligne.add_child(_cell("Prêt → %s/%s" % [retour.substr(8, 2), retour.substr(5, 2)], 0, C.MUTED, 16))
+		ligne.add_child(_cell("Prêt → %s/%s" % [retour.substr(8, 2), retour.substr(5, 2)], 0, C.MUTED, corps()))
 	elif horizon(player) < 0:
-		ligne.add_child(_cell("Non renseignée", 0, C.MUTED, 16))
+		ligne.add_child(_cell("Non renseignée", 0, C.MUTED, corps()))
 	else:
 		var fond := PanelContainer.new()
 		fond.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		fond.add_theme_stylebox_override("panel", Charte.style_pilule(Charte.PANNEAU.lerp(couleur, 0.22), Color.TRANSPARENT, 10, 2))
+		fond.add_theme_stylebox_override("panel", Charte.style_pilule(Charte.PANNEAU.lerp(couleur, 0.22), Color.TRANSPARENT, 10, 0))
 		var interieur := HBoxContainer.new()
 		interieur.add_theme_constant_override("separation", 4)
 		fond.add_child(interieur)
 		interieur.add_child(C.icon("hourglass", 16, couleur))
-		var txt := _label(G.contract_year(horizon(player)) + " · " + duree_texte(mois), 16, couleur)
+		var txt := _label(G.contract_year(horizon(player)) + " · " + duree_texte(mois), corps(), couleur)
 		txt.autowrap_mode = TextServer.AUTOWRAP_OFF
 		interieur.add_child(txt)
 		ligne.add_child(fond)
@@ -194,7 +194,7 @@ func _row(player: Dictionary) -> void:
 	var line := _ligne_vide(player)
 	_identite(line, player)
 	var id := str(player.id)
-	var position := _fit(_cell(position_text(player), 0, C.MUTED, 16), "pos")
+	var position := _fit(_cell(position_text(player), 0, C.MUTED, corps()), "pos")
 	position.name = action_id("ContractPosition", id)
 	position.tooltip_text = "Poste principal · " + position_caption(player)
 	line.add_child(position)
@@ -206,15 +206,15 @@ func _row(player: Dictionary) -> void:
 	var lettre := Notation.lettre_champ(player, "rating", true, app.model if app != null else {})
 	var porte := Control.new()
 	porte.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var taille := 32.0
-	porte.custom_minimum_size = Vector2(C.px(Notation.largeur_note(lettre, taille)), C.px(taille))
+	var taille := float(hauteur_ligne() - 3) / C.density
+	porte.custom_minimum_size = Vector2(C.px(Notation.largeur_note(lettre, taille)), hauteur_ligne() - 3)
 	level.add_child(porte)
 	var pastille := Notation.pastille_note(porte, 0, taille / 2.0, lettre, taille, "ContractLevelLettre")
 	level.set_meta("lettre", pastille.get_meta("lettre", ""))
 	line.add_child(level)
-	line.add_child(_fit(_cell(G.n(player.age) if player.get("age") != null else "—", 0, C.MUTED, 16), "age"))
+	line.add_child(_fit(_cell(G.n(player.age) if player.get("age") != null else "—", 0, C.MUTED, corps()), "age"))
 	var salary: Variant = player.get("salary")
-	var salary_cell := _cell(G.salary_amount(salary) if salary is int or salary is float else "Non fourni", 0, C.IVORY, 16)
+	var salary_cell := _cell(G.salary_amount(salary) if salary is int or salary is float else "Non fourni", 0, C.IVORY, corps())
 	salary_cell.name = action_id("ContractSalary", id)
 	line.add_child(_fit(_reading_cell(salary_cell, player, "ContractSalaryLink", "contract"), "salary"))
 	line.add_child(_cellule_masse(player))

@@ -122,7 +122,7 @@ func _row(player:Dictionary,index:int) -> void:
 			"joueur": _cellule_joueur(row, player, index, h, base, x, x + l if colonne.get("compose", false) else 548.0)
 			"salaire":
 				var salaire: Variant = player.get("salary")
-				D.text(row,x+l,base,G.salary_amount(salaire) + " " + G.salary_period(true) if salaire is float or salaire is int else "—",18,C.MUTED,500,l,HORIZONTAL_ALIGNMENT_RIGHT,true).name = "RosterSalary"
+				D.text(row,x+l,base,G.salary_amount(salaire) + ("" if colonne.get("periode_en_tete", false) else " " + G.salary_period(true)) if salaire is float or salaire is int else "—",18,C.MUTED,500,l,HORIZONTAL_ALIGNMENT_RIGHT,true).name = "RosterSalary"
 			"moral":
 				var palier: Variant = player.get("palierMoral")
 				var vertical: Script = load("res://ui/immersive08/tactics_vertical.gd")
@@ -188,12 +188,15 @@ func _row(player:Dictionary,index:int) -> void:
 				PastilleCap.poser(row, player, x, h / 2.0, "RosterEvolution")
 			"pot":
 				var note_p := Notation.resume(app.model,player,true)
-				Notation.pastille(row,x+l/2.0-19,h/2.0,int(note_p.potentiel),32,"RosterPotential")
+				# Lettre estompée quand le potentiel est incertain, comme au Recrutement.
+				if Notation.en_etoiles(): Notation.pastille(row,x+l/2.0-19,h/2.0,int(note_p.potentiel),32,"RosterPotential")
+				else: Notation.pastille_note(row,x+l/2.0-19,h/2.0,note_p.potentiel_note,32,"RosterPotential")
 			"cond":
 				var condition: float = float(player.get("condition",0))
 				var ton := C.MINT if condition >= 85 else (C.AMBER if condition >= 60 else C.ALERT)
-				D.bar(row,Rect2(x,h/2.0-3,l-110,6),condition,ton)
-				var repere := D.rect(row,Rect2(x + (l - 110) * .8 - 1,h/2.0-8,2,16),Charte.IVOIRE_2)
+				var jauge := maxf(24.0, l - _largeur("100 %", 19) - 12.0)
+				D.bar(row,Rect2(x,h/2.0-3,jauge,6),condition,ton)
+				var repere := D.rect(row,Rect2(x + jauge * .8 - 1,h/2.0-8,2,16),Charte.IVOIRE_2)
 				repere.name = "RosterCondition80"
 				D.text(row,x+l,base,"%d %%" % condition,19,C.IVORY,600,100,HORIZONTAL_ALIGNMENT_RIGHT,true).name = "RosterCondition"
 			"fat":
@@ -208,7 +211,9 @@ func _row(player:Dictionary,index:int) -> void:
 				if echeance.contains("⧗"):
 					# Fin de saison : pastille sablier + année (21/11) ; la précision dans l'infobulle.
 					var annee := echeance.get_slice(" ⧗", 0)
-					R.pastille(row, x, base, "⧗ " + annee, R.ORANGE, "", "RosterContractEnd", 21).tooltip_text = annee + " · fin de contrat en fin de saison"
+					# Pastille centrée, jamais plus haute que la ligne.
+					var corps_annee := mini(21, int(h) - 13)
+					R.pastille(row, x, h / 2.0 + corps_annee * .28, "⧗ " + annee, R.ORANGE, "", "RosterContractEnd", corps_annee).tooltip_text = annee + " · fin de contrat en fin de saison"
 				else:
 					D.text(row,x,base,echeance,19,C.MUTED,500,l,HORIZONTAL_ALIGNMENT_LEFT,true).name = "RosterContractEnd"
 				_lien_lecture(row, Rect2(x - 6, 2, l + 8, h - 4), player, "contract", "SquadOpenContract_")

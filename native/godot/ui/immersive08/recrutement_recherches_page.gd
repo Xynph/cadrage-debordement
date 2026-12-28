@@ -20,7 +20,7 @@ const PlanPage = preload("res://ui/immersive08/recrutement_plan_page.gd")
 const Roles = preload("res://ui/immersive08/fiche_roles.gd")
 
 const LARGEUR := 2248.0
-const HAUT := 92.0       ## même haut que recrutement_onglets.gd HAUT
+const HAUT := preload("res://ui/immersive08/tableau_commun.gd").Y_BANDE  ## même haut que recrutement_onglets.gd HAUT
 const GAUCHE := 720.0
 const COMMANDE := "scout_mission"
 ## [id, mot, couleur, rythme].
@@ -212,15 +212,15 @@ static func construire(page: Control, app: Control) -> void:
 static func _liste(page: Control, app: Control, choisie: Dictionary, bas: float) -> void:
 	var state: Dictionary = app.management_ui.market
 	var toutes := recherches(app)
-	B.intertitre(page, 0, 124, "En cours  %d / %d" % [actives(app), int(donnees(app).get("maxRecherches", 4))]).name = "RecherchesCompte"
+	B.intertitre(page, 0, HAUT + 32, "En cours  %d / %d" % [actives(app), int(donnees(app).get("maxRecherches", 4))]).name = "RecherchesCompte"
 	var hauteur_nouvelle := 100.0
 	var defile := ScrollContainer.new()
 	defile.name = "RecherchesDefile"
 	defile.follow_focus = true
 	defile.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	page.add_child(defile)
-	var zone_liste := minf(bas - 148 - hauteur_nouvelle - 16, toutes.size() * 232.0)
-	D.place(defile, Rect2(0, 148, GAUCHE, zone_liste))
+	var zone_liste := minf(bas - HAUT - 56 - hauteur_nouvelle - 16, toutes.size() * 232.0)
+	D.place(defile, Rect2(0, HAUT + 56, GAUCHE, zone_liste))
 	var corps := Control.new()
 	corps.mouse_filter = Control.MOUSE_FILTER_PASS
 	defile.add_child(corps)
@@ -248,7 +248,7 @@ static func _liste(page: Control, app: Control, choisie: Dictionary, bas: float)
 		D.rect(carte, Rect2(24, 188, large - 48, 12), Charte.PANNEAU_3, 6)
 		if float(etape[1]) > 0.0: D.rect(carte, Rect2(24, 188, (large - 48) * float(etape[1]), 12), etape[2], 6)
 	corps.custom_minimum_size = Vector2(0, C.px(toutes.size() * 232.0))
-	var y := 148 + zone_liste + (4.0 if not toutes.is_empty() else 0.0)
+	var y := HAUT + 56 + zone_liste + (4.0 if not toutes.is_empty() else 0.0)
 	var nouvelle := B.pilule(page, Rect2(0, y + 8, GAUCHE, 84), "+  Nouvelle recherche", "RechercheNouvelle", func(): ouvrir_fenetre(app), toutes.is_empty(), 32, Charte.PANNEAU, Charte.IVOIRE, Charte.FILET)
 	if Ferme.si(nouvelle, pleine(app), "complet"):
 		# Grande commande fermée : le cadenas suit le bord intérieur des cartes, il ne touche pas le cerne de sélection.

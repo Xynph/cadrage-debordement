@@ -40,6 +40,24 @@ func press(id: String) -> bool:
 	await settle(12)
 	return true
 
+## Choix dans le menu « Poste » de la bande de filtres (postes et groupes, comme au clic).
+func choisir_poste(valeur: String) -> bool:
+	var menu := app.find_child("RosterPosition", true, false) as OptionButton
+	check(menu != null and menu.is_visible_in_tree(), "Menu Poste présent")
+	if menu == null: return false
+	for i in menu.item_count:
+		if str(menu.get_item_metadata(i)) != valeur: continue
+		menu.select(i)
+		menu.item_selected.emit(i)
+		await settle(12)
+		return true
+	check(false, "Entrée du menu Poste : " + valeur)
+	return false
+
+func poste_choisi() -> bool:
+	var menu := found("RosterPosition") as OptionButton
+	return menu != null and range(menu.item_count).any(func(i: int): return str(menu.get_item_metadata(i)).begins_with("groupe=poste:"))
+
 func page() -> Control: return app.find_child("CarnetSquad", true, false)
 
 func lignes_joueurs() -> Array:
@@ -159,8 +177,9 @@ func run() -> void:
 	affiches.sort()
 	check(found("EquilibrePostes") == null and affiches == attendus, "Ligne « %s » : liste filtrée (%d/%d)" % [donnees[3].nom, affiches.size(), attendus.size()])
 	await capture("filtre")
-	await press("PostePastille_choisi")
-	check(lignes_joueurs().size() == squad.size() and found("PostePastille_choisi") == null, "Pastille du poste : tout le groupe revient")
+	check(poste_choisi() and (found("RosterPosition") as OptionButton).text.begins_with("Poste : "), "Menu Poste : le poste choisi est écrit")
+	await choisir_poste("Tous")
+	check(lignes_joueurs().size() == squad.size() and not poste_choisi(), "Menu Poste, Tous : tout le groupe revient")
 
 	# Compte en tête : les aptes seuls (action de l'ancienne tuile).
 	await ouvrir()

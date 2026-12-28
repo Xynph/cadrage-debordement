@@ -32,9 +32,9 @@ func _colonnes(vue: int, etroit: bool, surveillance: bool) -> Array:
 				colonnes = [num, joueur, {"k": "poste", "t": "POSTE", "s": "Poste", "x": 600.0, "w": 235.0, "a": gauche}, {"k": "autres", "t": "AUTRES", "s": "Autres postes", "x": 850.0, "w": 160.0, "a": gauche}, {"k": "niveau", "t": "NIV.", "s": "Niveau", "x": 1130.0, "w": 80.0, "a": centre}, {"k": "cond", "t": "CONDITION", "s": "Condition", "x": 1240.0, "w": 260.0, "a": gauche}, {"k": "contrat", "t": "FIN DE CONTRAT", "s": "Échéance", "x": 1530.0, "w": 310.0, "a": gauche}, {"k": "statut", "t": "STATUT", "s": "Statut", "x": 1860.0, "w": 370.0, "a": gauche}]
 			else:
 				# Forme récente dans la vue d'ensemble (choix de Léo du 21/11/2026).
-				colonnes = [num, joueur, {"k": "poste", "t": "POSTE", "s": "Poste", "x": 560.0, "w": 200.0, "a": gauche}, {"k": "autres", "t": "AUTRES", "s": "Autres postes", "x": 775.0, "w": 140.0, "a": gauche}, {"k": "niveau", "t": "NIV.", "s": "Niveau", "x": 1022.0, "w": 70.0, "a": centre}, {"k": "pot", "t": "POT.", "s": "Potentiel", "x": 1105.0, "w": 80.0, "a": centre}, {"k": "cond", "t": "CONDITION", "s": "Condition", "x": 1195.0, "w": 225.0, "a": gauche}, {"k": "forme", "t": "FORME", "s": "Forme", "x": 1435.0, "w": 210.0, "a": gauche}, {"k": "age", "t": "ÂGE", "s": "Âge", "x": 1660.0, "w": 55.0, "a": droite}, {"k": "contrat", "t": "FIN DE CONTRAT", "s": "Échéance", "x": 1742.0, "w": 183.0, "a": gauche}, {"k": "statut", "t": "STATUT", "s": "Statut", "x": 1940.0, "w": 255.0, "a": gauche}]
+				colonnes = [num, joueur, {"k": "poste", "t": "POSTE", "s": "Poste", "x": 560.0, "w": 200.0, "a": gauche}, {"k": "autres", "t": "AUTRES", "s": "Autres postes", "x": 775.0, "w": 140.0, "a": gauche}, {"k": "niveau", "t": "NIV.", "s": "Niveau", "x": 1022.0, "w": 70.0, "a": centre}, {"k": "pot", "t": "POT.", "s": "Potentiel", "x": 1105.0, "w": 80.0, "a": centre}, {"k": "cond", "t": "CONDITION", "s": "Condition", "x": 1195.0, "w": 165.0, "a": gauche}, {"k": "forme", "t": "FORME", "s": "Forme", "x": 1375.0, "w": 200.0, "a": gauche}, {"k": "age", "t": "ÂGE", "s": "Âge", "x": 1582.0, "w": 55.0, "a": droite}, {"k": "salaire", "t": "SAL. " + G.salary_period(true).to_upper(), "s": "Salaire", "x": 1645.0, "w": 150.0, "a": droite, "periode_en_tete": true}, {"k": "contrat", "t": "CONTRAT", "id": "FIN DE CONTRAT", "s": "Échéance", "x": 1820.0, "w": 160.0, "a": gauche}, {"k": "statut", "t": "STATUT", "s": "Statut", "x": 1992.0, "w": 235.0, "a": gauche}]
 	if surveillance:
-		var sans: Array = colonnes.filter(func(c: Dictionary): return c.k not in ["age", "contrat", "forme", "min", "moy"])
+		var sans: Array = colonnes.filter(func(c: Dictionary): return c.k not in ["age", "contrat", "salaire", "forme", "min", "moy"])
 		var index := 0
 		for i in sans.size():
 			if sans[i].k == "statut": index = i
@@ -242,7 +242,7 @@ func _tableau() -> void:
 		# L'ancre de D.text suit l'alignement : l'en-tête reste au-dessus de sa colonne, là où on la prend et la dépose.
 		var ancre: float = x + largeur if colonne.a == HORIZONTAL_ALIGNMENT_RIGHT else (x + largeur / 2.0 if colonne.a == HORIZONTAL_ALIGNMENT_CENTER else x)
 		var legende := D.text(entete, ancre, 26, colonne.t, 17, C.MUTED, 700, largeur, colonne.a)
-		legende.name = noms.get(cle, "RosterColumn_" + str(colonne.t))
+		legende.name = noms.get(cle, "RosterColumn_" + str(colonne.get("id", colonne.t)))
 		legende.tooltip_text = ""
 		var tri := ColonnesVue.Entete.new()
 		tri.brancher(_cle_vue(), cle_colonne, titre_glisse, _deplacer_colonne, _fenetre_colonnes)
@@ -263,6 +263,7 @@ func _tableau() -> void:
 		if cle == "Info": tri.tooltip_text = "Trier par gravité"
 	var defile := ScrollContainer.new()
 	defile.name = "SquadScroll"
+	Commun.fond_liste(defile)
 	defile.follow_focus = true
 	defile.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	defile.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
@@ -274,9 +275,9 @@ func _tableau() -> void:
 	rows.custom_minimum_size.x = C.px(_lt)
 	C.fill(rows)
 	defile.add_child(rows)
-	count = D.text(table, 0, y_pied() - Y_ENTETE - _dy + 26, "", 18, C.MUTED, 500, 1000, HORIZONTAL_ALIGNMENT_LEFT, true)
+	count = D.text(table, 0, y_pied() - Y_ENTETE - _dy + 26, "", 18, C.MUTED, 500, 180 if not _etroit() else 600, HORIZONTAL_ALIGNMENT_LEFT, true)
 	count.name = "RosterCount"
-	ColonnesVue.bouton(table, Rect2(_lt - 236, y_pied() - Y_ENTETE - _dy + 2, 168, C.reach(34)), "RosterColumnsOpen", _fenetre_colonnes)
+	if _etroit(): ColonnesVue.bouton(table, Rect2(_lt - 236, y_pied() - Y_ENTETE - _dy, 168, _h_pied()), "RosterColumnsOpen", _fenetre_colonnes)
 	# Raccourcis clavier derrière un « ? » (21/11) : plus de ligne de mode d'emploi au pied du tableau.
 	var aide := "Raccourcis\n↑↓ : choisir un joueur\nEntrée : fiche complète\nMaj Espace : comparer\n/ : chercher dans le tableau\nCtrl Tab : onglet suivant\nÉchap : Menu\nSurvol d'un nom : aperçu · clic : fiche"
 	R.rond(table, _lt - 30, y_pied() - Y_ENTETE - _dy + 18, aide, "?", "RosterScrollHint", 28)
@@ -472,18 +473,19 @@ func _totaux(players: Array) -> void:
 		_bandeau_totaux.remove_child(enfant)
 		enfant.queue_free()
 	var x := 0.0
+	var h := _h_pied()
 	var definitions := _definitions_totaux(players)
 	# [corps du chiffre, marge, largeur minimale, écart] : le premier réglage qui tient dans la rangée (1280 × 720, montants à l'an).
-	var place := _lt - 2.0 * Bandeau.MARGE
+	var place := _bandeau_totaux.size.x / C.density
 	var reglage: Array = []
-	for essai: Array in [[34, 52.0, 180.0, 12.0], [34, 44.0, 120.0, 10.0], [30, 40.0, 0.0, 8.0], [26, 38.0, 0.0, 6.0]]:
+	for essai: Array in [[24, 48.0, 0.0, 10.0], [24, 38.0, 0.0, 6.0], [22, 36.0, 0.0, 4.0]]:
 		reglage = essai
 		var total := -float(essai[3])
 		for d: Dictionary in definitions: total += _largeur_total(d, essai) + float(essai[3])
 		if total <= place: break
 	for d: Dictionary in definitions:
 		var l := _largeur_total(d, reglage)
-		var tuile := R.tuile(_bandeau_totaux, Rect2(x, 0, l, 60), str(d.v), str(d.cap), d.c, "TotalTuile_" + str(d.id), int(reglage[0]))
+		var tuile := R.tuile(_bandeau_totaux, Rect2(x, 0, l, h), str(d.v), str(d.cap), d.c, "TotalTuile_" + str(d.id), int(reglage[0]))
 		var bouton := R.cliquable(tuile, d.act, "TotalTuileOuvrir_" + str(d.id), str(d.cap))
 		# Mini-courbe au survol (relevé hebdomadaire du moteur, mêmes bulles que le Bureau et l'Entraînement).
 		if str(d.id) == "Condition": Courbe.lier(app, bouton, "condition", "Condition du groupe")

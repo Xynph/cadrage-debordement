@@ -31,6 +31,19 @@ func press(name: String) -> bool:
 	b.pressed.emit()
 	await settle(12)
 	return true
+## Choix dans le menu « Poste » de la bande de filtres (postes et groupes, comme au clic).
+func choisir_poste(valeur: String) -> bool:
+	var menu := app.find_child("RosterPosition", true, false) as OptionButton
+	check(menu != null and menu.is_visible_in_tree(), "Menu Poste présent")
+	if menu == null: return false
+	for i in menu.item_count:
+		if str(menu.get_item_metadata(i)) != valeur: continue
+		menu.select(i)
+		menu.item_selected.emit(i)
+		await settle(12)
+		return true
+	check(false, "Entrée du menu Poste : " + valeur)
+	return false
 func focus() -> String:
 	var f := app.get_viewport().gui_get_focus_owner()
 	return str(f.name) if f != null else ""
@@ -169,7 +182,7 @@ func garder() -> void:
 		await press("RosterChip_" + puce)
 		await press("RosterSaveSearch")
 	check(liste_effectif().size() == 7, "Effectif : sept recherches (%d)" % liste_effectif().size())
-	await press("PostePastille_" + str(load("res://ui/immersive08/listes_joueurs.gd").GROUPES[0][0]))
+	await choisir_poste("groupe=" + str(load("res://ui/immersive08/listes_joueurs.gd").GROUPES[0][0]))
 	await press("RosterSaveSearch")
 	check(liste_effectif().size() == Gardees.MAX, "Effectif : huit recherches")
 	await press("RosterChip_tous")
@@ -177,7 +190,7 @@ func garder() -> void:
 	check(plein.disabled and plein.text == "Garder 8/8", "Effectif : rangée pleine, « Garder 8/8 » éteint")
 	for t: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080)]:
 		await taille(t)
-		rien_ne_se_chevauche("Effectif %d, huit recherches" % t.x, "CarnetSquad", ["SavedSearch", "PostePastille_", "RosterSaveSearch"], "ImmersiveRosterTable")
+		rien_ne_se_chevauche("Effectif %d, huit recherches" % t.x, "CarnetSquad", ["SavedSearch", "RosterSaveSearch", "RosterChip_", "RosterPosition", "OpenComparison", "RosterOpenLocker"], "ImmersiveRosterTable")
 		for i in 8: check(not (node("SavedSearch_%d" % i) as Button).text.contains("…"), "Effectif %d : pastille gardée %d entière, aucun mot coupé (%s)" % [t.x, i, (node("SavedSearch_%d" % i) as Button).text])
 		await capture("effectif-huit-%d" % t.x)
 	for i in 6: await press("SavedSearchDelete_%d" % (liste_effectif().size() - 1))

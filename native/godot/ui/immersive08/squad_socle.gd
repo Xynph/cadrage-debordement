@@ -26,20 +26,21 @@ const ColonnesVue = preload("res://ui/immersive08/colonnes_vue.gd")
 const Gardees = preload("res://ui/immersive08/recherches_gardees.gd")
 const GardeesRangee = preload("res://ui/immersive08/gardees_rangee.gd")
 const PastilleAction = preload("res://ui/immersive08/pastille_action.gd")
-const ROW_HEIGHT := 34
+## Titre, onglets, bande de filtres, lignes : communs à l'Effectif, aux Contrats et au Recrutement.
+const Commun = preload("res://ui/immersive08/tableau_commun.gd")
 const GROUP_HEIGHT := 30
 const FIRST_ROWS := 26
 const ROWS_PER_FRAME := 18
 const VISIBLE_MARGIN := 6
 const LARGEUR := 2248.0
 const HAUT_PAGE := 1244.0
-const Y_ONGLETS := 130.0
-const Y_FILTRES := 196.0
-const Y_ENTETE := 254.0
-const Y_LIGNES := 292.0
-const Y_PIED := 1206.0
-## Grand écran (1440 de haut et plus) : lignes plus serrées, pour montrer plus de joueurs au lieu de les grossir.
-const ROW_HEIGHT_GRAND := 30
+const Y_ONGLETS := Commun.Y_ONGLETS
+const Y_FILTRES := Commun.Y_FILTRES
+const Y_ENTETE := Commun.Y_ENTETE
+const Y_LIGNES := Y_ENTETE + 38.0
+## Rangée sous les filtres, présente seulement avec une recherche gardée ou un poste choisi sur le terrain XV.
+const Y_RANGEE := Y_FILTRES + 50.0
+const H_POSTE_CHOISI := 46.0
 ## Postes de l'équilibre du groupe : libellé et numéros de poste principal.
 const POSTES := [["Pilier gauche",[1]],["Talonneur",[2]],["Pilier droit",[3]],["Deuxième ligne",[4,5]],["3e ligne aile",[6,7]],["Numéro 8",[8]],["Demi de mêlée",[9]],["Ouvreur",[10]],["Ailier",[11,14]],["Centre",[12,13]],["Arrière",[15]]]
 const VUES := ["Vue d’ensemble","Condition","Contrats","Développement","Planificateur","Style de jeu"]
@@ -67,16 +68,16 @@ var _lt := LARGEUR
 ## Bas réel de la page (HAUT_PAGE plus la place libre sous la coque) ; posé par squad_canvas.
 var haut_page := HAUT_PAGE
 
+## Pied du tableau : compte, totaux de la liste, aide. Petite fenêtre : les totaux ont leur propre rangée.
+func _h_pied() -> float:
+	return C.reach(36.0)
+
 func y_pied() -> float:
-	return Y_PIED + haut_page - HAUT_PAGE
+	return haut_page - 2.0 - _h_pied() * (2.0 if _etroit() else 1.0) - (12.0 if _etroit() else 0.0)
 
 func _rang() -> float:
-	return float(ROW_HEIGHT_GRAND if C.density >= 1.0 else ROW_HEIGHT)
+	return Commun.LIGNE_GRAND if C.density >= 1.0 else Commun.LIGNE
 
-## Rangées au-dessus du tableau (choix de Léo du 21/11/2026) : tuiles des totaux de la liste filtrée, puis pastilles de poste.
-const Y_TOTAUX := Y_FILTRES + 52.0
-const Y_POSTES := Y_FILTRES + 122.0
-const DY_RANGEES := 118.0
 var _dy := 0.0
 var _bandeau_totaux: Control
 ## Recherches gardées : pastille « Garder » et indice de la recherche gardée affichée (-2 : rangée pas encore posée).

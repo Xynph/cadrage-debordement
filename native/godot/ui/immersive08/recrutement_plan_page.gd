@@ -196,7 +196,7 @@ static func construire_plan(page: Control, app: Control) -> void:
 		D.place(b, Rect2(x, Onglets.HAUT, largeur, h))
 		x += largeur + 8.0
 
-	var zone := Rect2(0, 166, 1232, hauteur(app) - 166)
+	var zone := Rect2(0, Onglets.HAUT + 68.0, 1232, hauteur(app) - Onglets.HAUT - 68.0)
 	_pelouse(page, zone, "PlanEffectifTerrain")
 	var numeros_choisis: Array = Plan.POSTES[choisi].n
 	for n: int in PLACES:

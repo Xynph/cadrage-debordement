@@ -22,11 +22,15 @@ const PlanPage = preload("res://ui/immersive08/recrutement_plan_page.gd")
 
 const LARGEUR := 2248.0
 const PAQUET := 40
-const HAUT_ACCES := Onglets.HAUT + 64.0 + Esp.CARTE
-const HAUT_LISTE := HAUT_ACCES + 52.0 + Esp.BORD
-const PIED_H := 166.0
-const COLONNES := [["nom", "Joueur", 148.0, 390.0], ["", "Club", 560.0, 360.0], ["", "Poste", 940.0, 250.0], ["age", "Âge", 1190.0, 90.0],
-	["niveau", "Niveau", 1300.0, 140.0], ["pot", "Pot.", 1450.0, 90.0], ["salaire", "Salaire /sem.", 1560.0, 180.0], ["prix", "Indemnité", 1760.0, 160.0], ["", "Statut", 1940.0, 200.0]]
+## Titre, onglets, bande de filtres, en-têtes, lignes et cartes de gauche : communs à l'Effectif et aux Contrats.
+const Commun = preload("res://ui/immersive08/tableau_commun.gd")
+const X_TABLE := Commun.COLONNE + Commun.GOUTTIERE
+const L_TABLE := LARGEUR - X_TABLE
+const MARGE := 16.0
+const L_RECHERCHE := 320.0
+## Colonnes : [clé de tri, titre, x, largeur, alignement].
+const COLONNES := [["nom", "JOUEUR", 112.0, 290.0, 0], ["", "CLUB", 410.0, 280.0, 0], ["", "POSTE", 700.0, 215.0, 0], ["age", "ÂGE", 915.0, 55.0, 2],
+	["niveau", "NIV.", 985.0, 90.0, 1], ["pot", "POT.", 1080.0, 90.0, 1], ["salaire", "SAL. /SEM.", 1175.0, 145.0, 2], ["prix", "INDEMNITÉ", 1340.0, 130.0, 2], ["", "STATUT", 1495.0, 235.0, 0]]
 
 var app: Control
 var bas := 1290.0
@@ -69,30 +73,23 @@ static func _vider(noeud: Node) -> void:
 		enfant.queue_free()
 
 func _dessiner() -> void:
+	Commun.bande(_bloc("BaseBande"), X_TABLE, L_TABLE)
 	var champ := LineEdit.new()
 	champ.name = "BaseRecherche"
-	champ.placeholder_text = "Rechercher un joueur, un club…"
+	champ.placeholder_text = "Joueur, club…"
+	champ.accessibility_name = "Rechercher un joueur, un club"
 	champ.text = str(_f().q)
-	champ.add_theme_font_override("font", C.font(600))
-	champ.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(27)))
-	champ.add_theme_color_override("font_color", Charte.IVOIRE)
-	champ.add_theme_color_override("font_placeholder_color", Charte.IVOIRE_3)
-	for etat: String in ["normal", "focus"]:
-		var boite := C.box(Charte.PANNEAU if etat == "normal" else Color.TRANSPARENT, Charte.IVOIRE if etat == "focus" else Color.TRANSPARENT, Charte.RAYON_PILULE, 0)
-		boite.content_margin_left = C.px(Esp.BORD)
-		if etat == "focus": boite.set_border_width_all(2)
-		champ.add_theme_stylebox_override(etat, boite)
+	Commun.habiller_champ(champ)
 	champ.text_changed.connect(func(v: String):
 		_f().q = v
 		_etat().focus = "BaseRecherche"
 		_etat().base_scroll = 0
 		_actualiser())
 	add_child(champ)
-	D.place(champ, Rect2(0, Onglets.HAUT, 520, maxf(64, C.reach(40))))
+	D.place(champ, C.reach_rect(Rect2(X_TABLE + MARGE, Commun.Y_FILTRES, L_RECHERCHE, Commun.HAUT_FILTRE)))
 	_liste = _bloc("BaseListe")
 	_barre = _bloc("BaseBarre")
-	_acces()
-	_pied()
+	_cartes()
 	_volet = _bloc("BaseVolet")
 	_actualiser()
 	_dessiner_volet()
@@ -122,30 +119,55 @@ func _dessiner_barre() -> void:
 	var lu := Donnees.feuille(app)
 	var puces := Donnees.puces(f, lu)
 	var ouvert := bool(_etat().get("base_panneau", false))
-	B.pilule(_barre, Rect2(520 + Esp.CARTE, Onglets.HAUT, 220, 64), "Filtres" + ("  ·  %d" % puces.size() if not puces.is_empty() else ""), "BaseFiltres", func():
+	var y := Commun.Y_FILTRES
+	# À droite de la bande : observés, mission, comparateur, vue détaillée.
+	var droite := LARGEUR - MARGE
+	var boutons: Array = [
+		["BaseVueDetaillee", "Vue détaillée", false, func(): Onglets.aller(app, 1, "MarketSearch")],
+		["BaseComparer", "Comparer", false, func(): load("res://ui/immersive08/comparateur_canvas.gd").ouvrir(app)],
+		["BaseMission", "Mission", false, func(): PlanPage.ouvrir_recherche(app, 0, "")],
+		["BaseObserves", "Observés", bool(f.observes), func():
+			_f().observes = not _f().observes
+			_appliquer("BaseObserves")],
+	]
+	for b: Array in boutons:
+		droite -= Commun.largeur(str(b[1])) + 34.0
+		Commun.puce(_barre, droite, y, str(b[1]), str(b[0]), b[3], bool(b[2]))
+		droite -= Esp.LIGNE
+	# Étoiles fermées (liste de suivi pleine, match en cours) : dit une fois ici, cadenas seul sur les lignes.
+	if not Etoile.motif(app).is_empty():
+		droite -= 230.0
+		Ferme.entete(_barre, Rect2(droite, y, 230, Commun.HAUT_FILTRE), Etoile.motif(app), "BaseSuiviFerme")
+		droite -= Esp.LIGNE
+	var x := X_TABLE + MARGE + L_RECHERCHE + Esp.CARTE
+	x += Commun.puce(_barre, x, y, "Filtres" + ("  ·  %d" % puces.size() if not puces.is_empty() else ""), "BaseFiltres", func():
 		_etat().base_panneau = not ouvert
-		_appliquer("BaseFiltres" if ouvert else "BaseFiltresFermer"), ouvert, 29, Charte.PANNEAU, Charte.IVOIRE, Charte.FILET)
-	var x := 520.0 + 220.0 + Esp.CARTE + Esp.BORD
+		_appliquer("BaseFiltres" if ouvert else "BaseFiltresFermer"), ouvert) + Esp.CARTE
+	var l_suite := Commun.largeur("+99") + 34.0 + Esp.LIGNE
 	for i in puces.size():
 		var puce: Array = puces[i]
 		var libelle := "%s  ✕" % puce[0]
-		var large := B.largeur(libelle, 25) + 32.0
-		if x + large > 1500.0:
-			B.pilule(_barre, Rect2(x, 98, 90, 52), "+%d" % (puces.size() - i), "BasePucesSuite", func():
+		var large := Commun.largeur(libelle) + 34.0
+		if x + large + (l_suite if i < puces.size() - 1 else 0.0) > droite:
+			Commun.puce(_barre, x, y, "+%d" % (puces.size() - i), "BasePucesSuite", func():
 				_etat().base_panneau = true
-				_appliquer("BaseFiltresFermer"), false, 25, Color("1f4a34"))
+				_appliquer("BaseFiltresFermer"))
 			break
-		B.pilule(_barre, Rect2(x, 98, large, 52), libelle, "BasePuce_%d" % i, func():
+		x += Commun.puce(_barre, x, y, libelle, "BasePuce_%d" % i, func():
 			Donnees.retirer(_f(), str(puce[1]), puce[2])
-			_appliquer("BaseFiltres"), false, 25, Color("1f4a34"))
-		x += large + Esp.LIGNE
-	B.pilule(_barre, Rect2(1540, 98, 300, 52), ("●  " if f.observes else "○  ") + "Observés seulement", "BaseObserves", func():
-		_f().observes = not _f().observes
-		_appliquer("BaseObserves"), f.observes, 25, Color.TRANSPARENT, Charte.IVOIRE_2)
-	# Étoiles fermées (liste de suivi pleine, match en cours) : dit une fois ici, cadenas seul sur les lignes.
-	if not Etoile.motif(app).is_empty(): Ferme.entete(_barre, Rect2(x + Esp.BLOC, 98, 230, 52), Etoile.motif(app), "BaseSuiviFerme")
+			_appliquer("BaseFiltres")) + Esp.LIGNE
+	# En haut à droite de la page : budget, fenêtre des joueurs libres, compte de la liste.
 	var n := trouves.size()
-	B.texte(_barre, 2244, 136, "%s joueur%s" % [_milliers(n), "s" if n > 1 else ""], 34, Charte.IVOIRE, 800, 398, HORIZONTAL_ALIGNMENT_RIGHT).name = "BaseCompte"
+	var cases: Array = []
+	var budget := Budget.data(app.model)
+	if not budget.is_empty(): cases.append([LF.libelle("budget_transferts"), Budget.remaining(budget), Charte.IVOIRE, "BaseCaseBudget", _vers_finances])
+	cases.append(["Joueur" + ("s" if n > 1 else ""), _milliers(n), Charte.IVOIRE, "BaseCompte", func():
+		_etat().base_panneau = true
+		_appliquer("BaseFiltresFermer")])
+	Commun.cases_chiffres(_barre, cases)
+
+func _vers_finances() -> void:
+	app.navigation_controller.open_entity({"kind": "finance", "id": "transfers"})
 
 static func _milliers(n: int) -> String:
 	return G.euros(n).trim_suffix(" €")
@@ -154,34 +176,36 @@ static func _milliers(n: int) -> String:
 
 func _dessiner_table() -> void:
 	_vider(_liste)
-	# Outils (recherche et accès) : 12 entre leurs deux rangées, puis 24 avant la liste et 24 avant les cartes du bas.
-	var zone := Rect2(0, HAUT_LISTE, LARGEUR, bas - HAUT_LISTE - PIED_H - Esp.BORD)
-	D.rect(_liste, zone, Charte.PANNEAU, Charte.RAYON_PANNEAU).name = "BaseTableau"
 	var tri := str(_etat().get("base_tri", "niveau"))
 	var croissant := bool(_etat().get("base_croissant", false))
-	var h_entete := C.reach(48.0)
+	var h_entete := Commun.HAUT_ENTETE
+	var fond := Control.new()
+	fond.name = "BaseTableau"
+	fond.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_liste.add_child(fond)
+	D.place(fond, Rect2(X_TABLE, Commun.Y_ENTETE, L_TABLE, bas - Commun.Y_ENTETE))
 	for colonne: Array in COLONNES:
 		var cle := str(colonne[0])
 		var libelle := str(colonne[1])
-		if cle.is_empty():
-			B.texte(_liste, colonne[2], zone.position.y + h_entete * .68, libelle, 24, Charte.IVOIRE_2, 800, colonne[3])
-			continue
-		var actif := cle == tri
-		var bouton := B.zone_ligne(_liste, Rect2(colonne[2] - 10, zone.position.y + 4, colonne[3], h_entete - 4), "BaseTri_" + cle, "Trier · " + libelle, func():
-			if str(_etat().get("base_tri", "niveau")) == cle: _etat().base_croissant = not bool(_etat().get("base_croissant", false))
-			else:
-				_etat().base_tri = cle
-				_etat().base_croissant = cle in ["nom", "age", "prix"]
-			_appliquer("BaseTri_" + cle))
-		var t := B.texte(bouton, 10, h_entete * .68 - 4, libelle + ((" ▲" if croissant else " ▼") if actif else ""), 24, Charte.IVOIRE if actif else Charte.IVOIRE_2, 800, colonne[3] - 10)
-		t.name = "BaseTriTexte_" + cle
-	D.rect(_liste, Rect2(14, zone.position.y + h_entete + 2, LARGEUR - 28, 2), Charte.FILET)
+		var aligne: HorizontalAlignment = [HORIZONTAL_ALIGNMENT_LEFT, HORIZONTAL_ALIGNMENT_CENTER, HORIZONTAL_ALIGNMENT_RIGHT][colonne[4]]
+		var actif := cle == tri and not cle.is_empty()
+		var ancre: float = colonne[2] + (0.0 if colonne[4] == 0 else colonne[3] / 2.0 if colonne[4] == 1 else colonne[3])
+		var titre := libelle + ((" ▲" if croissant else " ▼") if actif else "")
+		if not cle.is_empty():
+			B.zone_ligne(fond, C.reach_rect(Rect2(colonne[2] - 8, 2, colonne[3] + 16, h_entete - 4)), "BaseTri_" + cle, "Trier · " + libelle, func():
+				if str(_etat().get("base_tri", "niveau")) == cle: _etat().base_croissant = not bool(_etat().get("base_croissant", false))
+				else:
+					_etat().base_tri = cle
+					_etat().base_croissant = cle in ["nom", "age", "prix"]
+				_appliquer("BaseTri_" + cle))
+		B.texte(fond, ancre, 26, titre, Commun.CORPS_ENTETE, Charte.IVOIRE if actif else Charte.IVOIRE_2, 700, colonne[3] + 10.0, aligne).name = "BaseTriTexte_" + (cle if not cle.is_empty() else libelle)
 	_defile = ScrollContainer.new()
 	_defile.name = "BaseDefile"
+	Commun.fond_liste(_defile)
 	_defile.follow_focus = true
 	_defile.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_liste.add_child(_defile)
-	D.place(_defile, Rect2(6, zone.position.y + h_entete + 8, LARGEUR - 12, zone.size.y - h_entete - 16))
+	fond.add_child(_defile)
+	D.place(_defile, Rect2(0, h_entete + 8, L_TABLE, bas - Commun.Y_ENTETE - h_entete - 12))
 	_lignes = Control.new()
 	_lignes.name = "BaseLignes"
 	_lignes.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -194,13 +218,20 @@ func _dessiner_table() -> void:
 	var barre := _defile.get_v_scroll_bar()
 	barre.value_changed.connect(func(v: float):
 		_etat().base_scroll = int(v)
-		if v + barre.page >= C.px(_h_ligne() * _montrees) - C.px(_h_ligne() * 8): _ajouter(_montrees + PAQUET))
+		if v + barre.page >= C.px(_h_ligne() * _montrees) - C.px(_h_ligne() * 8): _paquet())
 	if garde > 0: _defile.set_deferred("scroll_vertical", garde)
-	if trouves.is_empty(): B.texte(_liste, LARGEUR / 2.0, zone.position.y + 200, "Aucun joueur", 40, B.ORANGE, 800, LARGEUR, HORIZONTAL_ALIGNMENT_CENTER).name = "BaseVide"
+	if trouves.is_empty(): B.texte(fond, L_TABLE / 2.0, 200, "Aucun joueur", 40, B.ORANGE, 800, L_TABLE, HORIZONTAL_ALIGNMENT_CENTER).name = "BaseVide"
 
 static func _h_ligne() -> float:
-	# Grand écran : lignes plus serrées, plus de joueurs visibles.
-	return 46.0 if C.density >= 1.0 else maxf(54.0, C.reach(50.0))
+	return Commun.ligne() + Commun.ECART_LIGNE
+
+## Suite de la liste pendant le défilement : le paquet est construit en deux images, sans à-coup.
+func _paquet() -> void:
+	_ajouter(_montrees + PAQUET / 2)
+	if not get_tree().process_frame.is_connected(_paquet_fin): get_tree().process_frame.connect(_paquet_fin, CONNECT_ONE_SHOT)
+
+func _paquet_fin() -> void:
+	if is_instance_valid(_lignes): _ajouter(_montrees + PAQUET / 2)
 
 ## Construit les lignes jusqu'à `jusqu_a` (paquets : la liste entière compte des milliers de joueurs).
 func _ajouter(jusqu_a: int) -> void:
@@ -217,32 +248,41 @@ func _ligne(e: Dictionary, i: int, h: float) -> void:
 	conteneur.name = "BaseRang_%d" % i
 	conteneur.mouse_filter = Control.MOUSE_FILTER_PASS
 	_lignes.add_child(conteneur)
-	D.place(conteneur, Rect2(0, i * h, LARGEUR - 24, h))
-	var l := B.zone_ligne(conteneur, Rect2(0, 1, LARGEUR - 24, h - 2), "BaseJoueur_" + cle, str(e.nom), _ouvrir.bind(id, bool(e.notre)), Color.TRANSPARENT)
+	D.place(conteneur, Rect2(0, i * h, L_TABLE - 14, h))
+	var l := B.zone_ligne(conteneur, Rect2(0, 1, L_TABLE - 14, h - 2), "BaseJoueur_" + cle, str(e.nom), _ouvrir.bind(id, bool(e.notre)), Color.TRANSPARENT)
 	load("res://ui/survol_ligne.gd").rayer_ligne(l, i)
 	l.mouse_filter = Control.MOUSE_FILTER_PASS
 	l.set_meta("joueur", id)
-	if not e.notre: Etoile.poser(app, conteneur, id, str(e.nom), "cibles", Rect2(8, (h - C.reach(40.0)) / 2.0, C.reach(56.0), C.reach(40.0)))
-	var milieu := h / 2.0 + 9.0
-	load("res://ui/immersive08/recruitment_socle.gd")._portrait(l, Rect2(84, (h - 46) / 2.0, 46, 46), e.p, id)
-	B.texte(l, 142, milieu, str(e.nom), 29, Charte.IVOIRE, 800, 400)
-	B.texte(l, 554, milieu, str(e.club), 25, Charte.IVOIRE_2, 700, 370)
-	B.texte(l, 934, milieu, str(e.pos), 25, Charte.IVOIRE_2, 700, 240)
-	B.texte(l, 1215, milieu, str(e.age) if e.age > 0 else "—", 27, Charte.IVOIRE, 800, 90, HORIZONTAL_ALIGNMENT_CENTER)
+	if not e.notre: Etoile.poser(app, conteneur, id, str(e.nom), "cibles", Rect2(6, 0, 52, h))
+	var base := h / 2.0 + 7.0
+	var cote := minf(h - 4.0, 40.0)
+	load("res://ui/immersive08/recruitment_socle.gd")._portrait(l, Rect2(66, (h - 2 - cote) / 2.0, cote, cote), e.p, id)
+	var x: Array = COLONNES.map(func(c: Array): return float(c[2]) + (0.0 if c[4] == 0 else float(c[3]) / 2.0 if c[4] == 1 else float(c[3])))
+	var note := h - 5.0
+	_mot(l, x[0], base, str(e.nom), Commun.CORPS_NOM, Charte.IVOIRE, 290)
+	_mot(l, x[1], base, str(e.club), Commun.CORPS_TEXTE, Charte.IVOIRE_2, 280)
+	_mot(l, x[2], base, str(e.pos), Commun.CORPS_TEXTE, Charte.IVOIRE_2, 215)
+	_mot(l, x[3], base, str(e.age) if e.age > 0 else "—", Commun.CORPS_TEXTE, Charte.IVOIRE_2, 55, HORIZONTAL_ALIGNMENT_RIGHT)
 	# Jamais observé : aucune note, un simple tiret (comme FM).
-	if e.niveau >= 0: Notation.pastille_centree(l, 1322, h / 2.0, e.niveau_note, 44, "BaseNiveau")
-	else: B.texte(l, 1322, milieu, "—", 28, Charte.IVOIRE_3, 800, 44, HORIZONTAL_ALIGNMENT_CENTER).name = "BaseSansNote"
-	if e.pot >= 0: Notation.pastille_centree(l, 1484, h / 2.0, e.pot_note, 44, "BasePot")
-	else: B.texte(l, 1484, milieu, "—", 28, Charte.IVOIRE_3, 800, 44, HORIZONTAL_ALIGNMENT_CENTER)
-	B.texte(l, 1554, milieu, G.euros(e.salaire) if e.salaire >= 0 else "—", 26, Charte.IVOIRE, 800, 190)
-	B.texte(l, 1754, milieu, "—" if e.notre else "Libre" if e.prix <= 0 else Plan_argent(e.prix), 26, Charte.IVOIRE, 800, 170)
+	if e.niveau >= 0: Notation.pastille_centree(l, x[4], h / 2.0 - 1, e.niveau_note, note, "BaseNiveau")
+	else: _mot(l, x[4], base, "—", Commun.CORPS_TEXTE, Charte.IVOIRE_3, 44, HORIZONTAL_ALIGNMENT_CENTER).name = "BaseSansNote"
+	if e.pot >= 0: Notation.pastille_centree(l, x[5], h / 2.0 - 1, e.pot_note, note, "BasePot")
+	else: _mot(l, x[5], base, "—", Commun.CORPS_TEXTE, Charte.IVOIRE_3, 44, HORIZONTAL_ALIGNMENT_CENTER)
+	_mot(l, x[6], base, G.euros(e.salaire) if e.salaire >= 0 else "—", Commun.CORPS_TEXTE, Charte.IVOIRE, 145, HORIZONTAL_ALIGNMENT_RIGHT)
+	_mot(l, x[7], base, "—" if e.notre else "Libre" if e.prix <= 0 else Plan_argent(e.prix), Commun.CORPS_TEXTE, Charte.IVOIRE, 130, HORIZONTAL_ALIGNMENT_RIGHT)
 	var statut := "Mon club" if e.notre else "En cours · %d sem." % e.semaines if e.semaines >= 0 else "Observé" if e.observe else "Non observé"
 	var couleur := Charte.IVOIRE if e.notre or e.observe else Charte.IVOIRE_3
 	if e.semaines >= 0: couleur = B.ORANGE
 	if float(e.blesse) > 0.0:
 		statut = "Blessé"
 		couleur = Plan.ROUGE_FRANC
-	B.texte(l, 1934, milieu, statut, 24, couleur, 800, 280).name = "BaseStatut"
+	_mot(l, x[8], base, statut, Commun.CORPS_TEXTE, couleur, 225).name = "BaseStatut"
+
+static func _mot(parent: Node, x: float, base: float, valeur: String, taille: int, couleur: Color, large: float, aligne: HorizontalAlignment = HORIZONTAL_ALIGNMENT_LEFT) -> Label:
+	var l := D.text(parent, x, base, valeur, taille, couleur, 500, large, aligne, true)
+	l.tooltip_text = ""
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return l
 
 static func Plan_argent(montant: int) -> String:
 	if montant >= 1000000: return ("%.1f M€" % (montant / 1000000.0)).replace(".", ",")
@@ -254,32 +294,56 @@ func _ouvrir(id: String, notre: bool) -> void:
 	if notre: Plan.ouvrir_nom(app, id, false)
 	else: load("res://ui/immersive08/transfert_kit.gd").ouvrir_fiche(app, id)
 
-# ---------------------------------------------------------------- accès d'avant, à un clic
+# ---------------------------------------------------------------- cartes de gauche
 
-## Les accès de l'ancien tableau (offres reçues, marché entre clubs, mission, relève, fins de contrat, comparateur) et la vue
-## détaillée : une rangée de pastilles sous la barre de recherche. Le nombre à traiter est en orange.
-func _acces() -> void:
-	var kit: Script = load("res://ui/immersive08/transfert_kit.gd")
+## Marché (dates, et les accès de l'ancien tableau : offres reçues, marché entre clubs, fins de contrat, relève), budgets,
+## postes recommandés par le recruteur. Le nombre à traiter est en orange.
+func _cartes() -> void:
+	var colonne := VBoxContainer.new()
+	colonne.name = "BaseCartes"
+	colonne.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	colonne.add_theme_constant_override("separation", C.px(12))
+	add_child(colonne)
+	D.place(colonne, Rect2(0, Commun.Y_BANDE, Commun.COLONNE, bas - Commun.Y_BANDE - 4))
 	var offres := (load("res://ui/player_sales_view.gd").sales(app.model).get("offers", []) as Array).size()
 	var fins: int = (app.model.get("decisions", {}).get("recruitment", {}).get("expiring", []) as Array).size()
 	var releve: int = (load("res://ui/immersive08/recruitment_releve.gd").donnees(app).get("candidates", []) as Array).size()
-	var entrees: Array = [
-		["BaseOffres", "Offres reçues" + ("  %d" % offres if offres > 0 else ""), offres > 0, func(): kit.ouvrir_liste(app, "vente")],
-		["BaseMarcheClubs", "Marché entre clubs", false, func(): load("res://ui/immersive08/recruitment_pages.gd").ouvrir(app, "interclub")],
-		["BaseMission", "Mission", false, func(): PlanPage.ouvrir_recherche(app, 0, "")],
-		["BaseReleve", "Relève  %d" % releve, false, _vers_releve],
-	]
-	if fins > 0: entrees.append(["BaseFins", "Fins  %d" % fins, true, _vers_fins])
-	entrees.append(["BaseComparer", "Comparer", false, func(): load("res://ui/immersive08/comparateur_canvas.gd").ouvrir(app)])
-	var x := 0.0
-	for entree: Array in entrees:
-		var libelle := str(entree[1])
-		var large := B.largeur(libelle, 24) + 48.0
-		B.pilule(self, Rect2(x, HAUT_ACCES, large, 52), libelle, str(entree[0]), entree[3], false, 24, Charte.PANNEAU, B.ORANGE if bool(entree[2]) else Charte.IVOIRE, Charte.FILET)
-		x += large + Esp.LIGNE
-	var vue := "Vue détaillée"
-	var large_vue := B.largeur(vue, 24) + 48.0
-	B.pilule(self, Rect2(LARGEUR - large_vue, HAUT_ACCES, large_vue, 52), vue, "BaseVueDetaillee", func(): Onglets.aller(app, 1, "MarketSearch"), false, 24, Charte.PANNEAU, Charte.IVOIRE, Charte.FILET)
+	var marche := Commun.carte(colonne, "Marché", "BaseMarche")
+	var calendrier: Dictionary = app.model.get("mutations", {}) if app.model.get("mutations") is Dictionary else {}
+	if calendrier.get("available", false):
+		var libres: Dictionary = calendrier.get("freeAgents", {}) if calendrier.get("freeAgents") is Dictionary else {}
+		var court: String = load("res://ui/immersive08/recruitment_entete.gd").fenetre_courte(str(calendrier.get("summary", "")))
+		Commun.ligne_carte(marche, "Libres", court, B.VERT if libres.get("open", true) else Plan.ROUGE_FRANC, "BaseLibres")
+	var clubs: Dictionary = app.model.get("clubLife", {}).get("interclubMarket", {}).get("window", {})
+	var ouverture := "›" if clubs.is_empty() else "Ouvert" if clubs.get("open", false) else "%s" % clubs.get("reopensLabel", "—")
+	Commun.ligne_carte(marche, "Marché entre clubs", ouverture, B.VERT if clubs.get("open", false) else Charte.IVOIRE, "BaseMarcheClubs", func(): load("res://ui/immersive08/recruitment_pages.gd").ouvrir(app, "interclub"))
+	Commun.ligne_carte(marche, "Offres reçues", str(offres), B.ORANGE if offres > 0 else Charte.IVOIRE, "BaseOffres", func(): load("res://ui/immersive08/transfert_kit.gd").ouvrir_liste(app, "vente"))
+	if fins > 0: Commun.ligne_carte(marche, "Fins de contrat", str(fins), B.ORANGE, "BaseFins", _vers_fins)
+	Commun.ligne_carte(marche, "Relève", str(releve), Charte.IVOIRE, "BaseReleve", _vers_releve)
+
+	# Le budget de transferts est en haut à droite de la page.
+	var budgets := Commun.carte(colonne, "Budgets", "BaseBudgets")
+	Commun.ligne_carte(budgets, LF.libelle("tresorerie"), G.euros(app.model.get("club", {}).get("cash")), Charte.IVOIRE, "BaseTresorerie", _vers_finances)
+	var vue := Jauges.donnees(app)
+	if Jauges.a_masse(vue):
+		var masse := float(vue.seasons[0].wageBill)
+		var plafond := float(vue.seasons[0].cap)
+		Commun.ligne_carte(budgets, LF.libelle("masse_plafond"), "%s / %s M€" % [("%.1f" % (masse / 1000000.0)).replace(".", ","), ("%.1f" % (plafond / 1000000.0)).replace(".", ",")], Plan.ROUGE_FRANC if masse > plafond else B.ORANGE, "BaseMassePlafond")
+
+	var conseils := Commun.carte(colonne, "Le recruteur recommande", "BaseBesoins")
+	(conseils.get_parent() as Control).size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var vus: Array = []
+	for besoin: Variant in app.model.get("decisions", {}).get("recruitment", {}).get("needs", []):
+		if not besoin is Dictionary or str(besoin.get("pos", "")) in vus or vus.size() >= 6: continue
+		var poste := str(besoin.get("pos", ""))
+		var index := -1
+		for k in Donnees.POSTES.size():
+			if poste in Donnees.POSTES[k][1]: index = k
+		if index < 0: continue
+		vus.append(poste)
+		Commun.ligne_carte(conseils, poste, "›", B.ORANGE, "BaseBesoin_%d" % (vus.size() - 1), func():
+			_f().postes = [index]
+			_appliquer("BaseFiltres"))
 
 func _vers_releve() -> void:
 	var etat := _etat()
@@ -302,55 +366,6 @@ func _vers_fins() -> void:
 	app.roster_sort = "Échéance"
 	app._navigate("Effectif")
 
-# ---------------------------------------------------------------- panneaux du bas
-
-func _carte(zone: Rect2, titre: String, nom: String) -> Control:
-	var c := D.rect(self, zone, Charte.PANNEAU, Charte.RAYON_PANNEAU)
-	c.name = nom
-	c.mouse_filter = Control.MOUSE_FILTER_PASS
-	B.intertitre(c, Esp.BORD, 40, titre)
-	return c
-
-func _pied() -> void:
-	var y := bas - PIED_H
-	var marche := _carte(Rect2(0, y, 720, PIED_H), "Marché", "BaseMarche")
-	var calendrier: Dictionary = app.model.get("mutations", {}) if app.model.get("mutations") is Dictionary else {}
-	if calendrier.get("available", false):
-		var libres: Dictionary = calendrier.get("freeAgents", {}) if calendrier.get("freeAgents") is Dictionary else {}
-		var court: String = load("res://ui/immersive08/recruitment_entete.gd").fenetre_courte(str(calendrier.get("summary", "")))
-		B.texte(marche, Esp.BORD, 92, "Libres  " + court, 31, B.VERT if libres.get("open", true) else Plan.ROUGE_FRANC, 800, 480)
-	var clubs: Dictionary = app.model.get("clubLife", {}).get("interclubMarket", {}).get("window", {})
-	if not clubs.is_empty():
-		B.texte(marche, Esp.BORD, 138, "Autres clubs  " + ("ouvert" if clubs.get("open", false) else "arrivée au %s" % clubs.get("reopensLabel", "—")), 27, Charte.IVOIRE, 700, 480)
-
-	var budgets := _carte(Rect2(736, y, 620, PIED_H), "Budgets", "BaseBudgets")
-	var budget := Budget.data(app.model)
-	var caisse: Variant = app.model.get("club", {}).get("cash")
-	B.texte(budgets, Esp.BORD, 92, LF.libelle("budget_transferts") + "  " + Budget.remaining(budget) if not budget.is_empty() else LF.libelle("tresorerie") + "  " + G.euros(caisse), 31, Charte.IVOIRE, 800, 560)
-	var vue := Jauges.donnees(app)
-	if Jauges.a_masse(vue):
-		var masse := float(vue.seasons[0].wageBill)
-		var plafond := float(vue.seasons[0].cap)
-		B.texte(budgets, Esp.BORD, 138, LF.libelle("masse_plafond") + "  %s / %s M€" % [("%.1f" % (masse / 1000000.0)).replace(".", ","), ("%.1f" % (plafond / 1000000.0)).replace(".", ",")], 31, Plan.ROUGE_FRANC if masse > plafond else B.ORANGE, 800, 560)
-
-	var conseils := _carte(Rect2(1372, y, LARGEUR - 1372, PIED_H), "Le recruteur recommande", "BaseBesoins")
-	var x := Esp.BORD
-	var vus: Array = []
-	for besoin: Variant in app.model.get("decisions", {}).get("recruitment", {}).get("needs", []):
-		if not besoin is Dictionary or str(besoin.get("pos", "")) in vus or vus.size() >= 3: continue
-		var poste := str(besoin.get("pos", ""))
-		var index := -1
-		for k in Donnees.POSTES.size():
-			if poste in Donnees.POSTES[k][1]: index = k
-		if index < 0: continue
-		var large := B.largeur(poste, 26) + 48.0
-		if x + large > LARGEUR - 1372 - Esp.BORD: break
-		vus.append(poste)
-		B.pilule(conseils, Rect2(x, 70, large, 60), poste, "BaseBesoin_%d" % (vus.size() - 1), func():
-			_f().postes = [index]
-			_appliquer("BaseFiltres"), false, 26)
-		x += large + Esp.CARTE
-
 # ---------------------------------------------------------------- panneau des filtres
 
 func _fermer() -> void:
@@ -367,7 +382,7 @@ func _dessiner_volet() -> void:
 	if not bool(_etat().get("base_panneau", false)): return
 	var f := _f()
 	var lu := Donnees.feuille(app)
-	var voile := B.zone_ligne(_volet, Rect2(0, HAUT_ACCES - Esp.SERRE, 1288, bas - HAUT_ACCES + Esp.SERRE), "BaseVoile", "Fermer les filtres", _fermer, Color(0, 0, 0, .45), 14)
+	var voile := B.zone_ligne(_volet, Rect2(0, Commun.Y_ENTETE, 1288, bas - Commun.Y_ENTETE), "BaseVoile", "Fermer les filtres", _fermer, Color(0, 0, 0, .45), 14)
 	voile.add_theme_stylebox_override("hover", C.box(Color(0, 0, 0, .45), Color.TRANSPARENT, 14, 0))
 	voile.focus_mode = Control.FOCUS_NONE
 	var zone := Rect2(1288, Onglets.HAUT, LARGEUR - 1288, bas - Onglets.HAUT)

@@ -16,7 +16,7 @@ const Notation = preload("res://ui/notation_staff.gd")
 const PersonName = preload("res://ui/person_name.gd")
 
 const LARGEUR := 2248.0
-const Y_ZONE := 196.0
+const Y_ZONE := 156.0
 const LARGEUR_GAUCHE := 480.0
 const HAUT_RANGEE_JOUEUR := 98.0
 const HAUT_RANGEE_CLUB := 106.0
@@ -174,7 +174,7 @@ func _entete() -> void:
 		var t: Array = textes[i]
 		var l := R.largeur(str(t[0]), 21) + 28.0
 		x -= l
-		var puce := R.pastille(self, x, 160, str(t[0]), t[1], "", str(t[2]), 21)
+		var puce := R.pastille(self, x, 126, str(t[0]), t[1], "", str(t[2]), 21)
 		puce.mouse_filter = Control.MOUSE_FILTER_PASS
 		puce.tooltip_text = str(t[3])
 		x -= 14.0

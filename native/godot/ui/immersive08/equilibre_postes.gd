@@ -293,7 +293,7 @@ static func _filtrer(page: Control, groupe: String) -> void:
 		if str(state.sort) == "Note au poste":
 			state.sort = "Poste"; state.descending = false; app.roster_sort = "Poste"
 	state.scroll = 0
-	state.focus = "PostePastille_choisi"
+	state.focus = "RosterPosition"
 	app._render(false)
 
 static func _bouton(parent: Control, zone: Rect2, id: String, aide: String, rayon: int, repos: Color = Color.TRANSPARENT) -> Button:

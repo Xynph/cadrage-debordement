@@ -1690,8 +1690,10 @@ func run() -> void:
 			var page_effectif := app.find_child("CarnetSquad", true, false)
 			var en_plus: float = page_effectif.haut_page - page_effectif.HAUT_PAGE
 			check(en_plus > 0.0, "En 1440p, l’effectif prend la place libre sous le gabarit (%.0f)" % en_plus)
-			reference_rects({"ImmersiveRosterTable":Rect2(774,474,1754,872 + en_plus),
-				"RosterTab0":Rect2(280,232,185,44), "RosterSearch":Rect2(790,298,300,42), "RosterSearchGlyph":Rect2(804,308,21,21)})
+			# Tableaux communs (choix A de Léo, 28/12/2026) : onglets sous le titre, une seule rangée de filtres au-dessus des
+			# en-têtes ; le tableau commence 156 plus haut et finit au même pied.
+			reference_rects({"ImmersiveRosterTable":Rect2(774,318,1754,1028 + en_plus),
+				"RosterTab0":Rect2(280,198,153,44), "RosterSearch":Rect2(790,264,273,42), "RosterSearchGlyph":Rect2(804,274,21,21)})
 			check(app.find_child("PlayerDossier",true,false) == null and app.find_child("SelectedPlayerCard",true,false) == null, "Plus de dossier fixe à droite de l'effectif")
 			var list: VBoxContainer = app.find_child("ImmersiveRosterRows", true, false)
 			var row_buttons: Array = list.get_children().filter(func(node:Node):return node is Button)

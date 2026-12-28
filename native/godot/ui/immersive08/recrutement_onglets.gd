@@ -6,6 +6,7 @@ const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const Charte = preload("res://ui/charte.gd")
 const Kit = preload("res://ui/immersive08/tactics_kit.gd")
+const Commun = preload("res://ui/immersive08/tableau_commun.gd")
 
 const SUIVIS := 2
 const JOKER := 4
@@ -15,9 +16,9 @@ const PLAN := 7
 const XV := 8
 const RECHERCHES := 9
 const LARGEUR := 2248.0
-## Haut du contenu sous la rangée d’onglets (bas à 59) : espacements.gd SECTION.
-const HAUT := 92.0
-const TAILLE := 27
+## Haut du contenu sous la rangée d’onglets : celui de la bande de filtres commune (titre, puis onglets dessous, comme l'Effectif).
+const HAUT := Commun.Y_BANDE
+const TAILLE := Commun.CORPS_ONGLET
 
 static func nouveau(onglet: int) -> bool:
 	return onglet >= BASE
@@ -44,13 +45,9 @@ static func construire_compact(page: Control, app: Control, y: float, x: float) 
 		x = _onglet(page, x, y, id, str(entree[1]), false, func(): aller(app, onglet, id), 22, 22.0 if C.plancher > C.px(22) else 40.0) + 4.0
 
 ## Titre « Recrutement » (seulement avec `titre`) et rangée des onglets, centrée sur `y`.
-static func construire(page: Control, app: Control, actif: int, y: float = 32.0, titre: bool = true) -> void:
+static func construire(page: Control, app: Control, actif: int, y: float = Commun.Y_ONGLETS + Commun.HAUT_ONGLET / 2.0, titre: bool = true) -> void:
 	var x := 0.0
-	if titre:
-		var nom := Kit.titre_page(page, 0, 50, "Recrutement", 46, 320)
-		nom.name = "RecruitmentTitle"
-		nom.tooltip_text = ""
-		x = 320.0
+	if titre: Commun.titre(page, "Recrutement", "RecruitmentTitle")
 	var Joker: Script = load("res://ui/immersive08/joker_medical_page.gd")
 	var Emprunts: Script = load("res://ui/immersive08/prets_entrants_page.gd")
 	var suivis: int = app.management_ui.shortlist.size()
@@ -73,28 +70,17 @@ static func construire(page: Control, app: Control, actif: int, y: float = 32.0,
 			Emprunts.preparer(app)
 			app._render(false)])
 	for entree: Array in entrees:
-		x = _onglet(page, x, y, str(entree[0]), str(entree[1]), int(entree[2]) == actif, entree[3]) + 4.0
+		x = _onglet(page, x, y, str(entree[0]), str(entree[1]), int(entree[2]) == actif, entree[3]) + 8.0
 
-static func _onglet(page: Control, x: float, y: float, id: String, libelle: String, choisi: bool, action: Callable, taille: int = TAILLE, marge: float = 40.0) -> float:
-	var largeur := Kit.largeur(libelle, taille) + marge
-	var h := C.reach(54.0)
+static func _onglet(page: Control, x: float, y: float, id: String, libelle: String, choisi: bool, action: Callable, taille: int = TAILLE, marge: float = 36.0) -> float:
+	var largeur := Commun.largeur(libelle, taille) + marge
+	var h := C.reach(Commun.HAUT_ONGLET)
 	var bouton := Button.new()
 	bouton.name = id
 	bouton.text = libelle
 	bouton.focus_mode = Control.FOCUS_ALL
 	bouton.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	bouton.add_theme_font_override("font", Charte.TITRE_GRAS if choisi else Charte.TITRE)
-	bouton.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(taille)))
-	D.tab_state(bouton, Vector2(largeur, h), choisi, "")
-	bouton.icon = null
-	for etat: String in ["normal", "hover", "pressed", "hover_pressed"]:
-		var boite := bouton.get_theme_stylebox(etat) as StyleBoxFlat
-		boite.content_margin_left = C.px(8)
-		boite.content_margin_right = C.px(8)
-	var focus := C.box(Color.TRANSPARENT, Charte.IVOIRE, Charte.RAYON_PILULE, 0)
-	focus.set_border_width_all(2)
-	focus.set_expand_margin_all(2)
-	bouton.add_theme_stylebox_override("focus", focus)
+	Commun.habiller_onglet(bouton, Vector2(largeur, h), choisi, taille)
 	bouton.set_meta(&"onglet_actif", choisi)
 	bouton.toggle_mode = true
 	bouton.button_pressed = choisi
