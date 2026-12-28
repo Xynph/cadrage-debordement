@@ -2418,7 +2418,7 @@ function createBridge(options={}){
       if(libresDebut)run('if(CDWorldCareer.active(S)){S.libresDebut={depart:S.preseason?.today??CDWorldCareer.calendarToday(S),passage:0};S.libresPreferences=1;}');
       // Départ serein (jauge-conseil.cjs, décision de Léo du 28/12/2026) ; marque `departSerein`. Tests : `departSerein: true`.
       // Posé après les budgets de la première saison, qui restent ceux d'une confiance de 60.
-      if(replay?replay.departSerein===true:options.departSerein??options.partieJoueur===true)run("if(CDWorldCareer.active(S))nativeSystems.domain('jaugeConseil').depart()");
+      if(replay?replay.departSerein===true:options.departSerein??options.partieJoueur===true)run("if(CDWorldCareer.active(S)){nativeSystems.domain('jaugeConseil').depart();nativeSystems.domain('jaugeConseil').caisseDepart();}");
      }
      else if(command==='next_season'){run('CDNativeAcademyGroups.afterSeason(S,'+previousAcademyClub+');');national.reprendreClub();}
      // Sélectionneur seul : les candidatures de club s'activent une fois, sur une commande qui fait avancer la carrière ou

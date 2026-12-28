@@ -30,7 +30,8 @@ test('Premier jour : un club de chaque championnat, confiance « Solide » et fi
     const lire = code => JSON.parse(jeu.bridge.vm.run('JSON.stringify(' + code + ')'));
     jeu.call('new_career', { mode: 'world-champ', club: 29 });
     const clubs = lire('Object.values(S.worldMode.leagues).map(l=>l.members.at(-1))');
-    for (const club of [0, ...clubs]) {
+    // 97 (Albi, Nationale) : seul club des 114 dont la saison prévue finissait sous son matelas, avant la caisse de départ.
+    for (const club of [0, 97, ...clubs]) {
       // Carrières créées à la suite dans le même dossier d'essai : ses copies de sécurité rempliraient leur quota.
       fs.rmSync(path.join(jeu.dataDir, 'PrototypeGodot', 'Copies-securite'), { recursive: true, force: true });
       const modele = jeu.call('new_career', { mode: 'world-champ', club }), d = lire(JOUR);
