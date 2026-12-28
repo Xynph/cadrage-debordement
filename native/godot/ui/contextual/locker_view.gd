@@ -972,7 +972,7 @@ func _reperes_ton(words: Control, option: Dictionary) -> void:
 	var rangee := HFlowContainer.new()
 	rangee.name = "TalkChoiceMarks"
 	rangee.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	rangee.add_theme_constant_override("h_separation", u(10))
+	rangee.add_theme_constant_override("h_separation", u(8))
 	words.add_child(rangee)
 	var tendance := _text(str(repere[0]).to_upper(), maxi(12, u(13)), repere[1], Charte.TITRE_GRAS)
 	tendance.name = "TalkChoiceTrend"
