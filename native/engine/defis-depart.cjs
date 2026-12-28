@@ -22,7 +22,7 @@ const DIVISIONS = Object.freeze({
 const PALMARES_ELITE = ['elite', 'prem', 'urc'];
 const LIBELLES = ['', 'Accessible', 'Abordable', 'Exigeant', 'Difficile', 'Très difficile'];
 const DEFIS = Object.freeze([
-  { id: 'douceur', titre: 'Débuter en douceur', accroche: 'Pas de titre à décrocher, un effectif au-dessus de l’objectif : du temps pour apprendre le métier.' },
+  { id: 'douceur', titre: 'Débuter en douceur', accroche: 'Pas de titre à viser, un effectif solide, du temps pour apprendre.' },
   { id: 'promu', titre: 'Sauver un promu', accroche: 'Ils viennent de monter. Personne ne les voit rester. Toi, si.' },
   { id: 'nationale', titre: 'Faire monter un club de la Division fédérale française', accroche: 'Petits moyens, grande faim : un seul billet direct pour l’étage au-dessus.' },
   { id: 'petit-budget', titre: 'Gagner avec un petit budget', accroche: 'Moins d’argent que les autres, pas moins d’ambition.' },
