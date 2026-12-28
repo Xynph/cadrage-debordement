@@ -910,6 +910,19 @@ const MAX_CARTES_DEPART = 60;
       return (d?.ouvertures(F.s) || []).map(o => ({ key: o.playerId + ':' + F.s.season + ':' + o.debut, player: o.playerId,
         vars: { joueur: o.name, poste: o.pos, retour: shortDate(o.retour), limite: shortDate(o.limite) } }));
     },
+    // Avant tout retrait (marque quotaStaff) : la moyenne de la saison est passée sous l'exigé. Deux lettres au plus par saison,
+    // la seconde quand il reste huit journées ou moins.
+    quota_alerte(F) {
+      if (globalThis.nativeAncienQuotaStaff || typeof CDJiff === 'undefined' || !CDJiff || F.s.jiff?.version !== 1) return [];
+      const st = CDJiff.standing(F.s, F.s.club);
+      if (!st || st.kind !== 'jiff' || st.sheets < 3 || !st.remaining || st.average >= st.target) return [];
+      const points = F.s.reglesOfficielles ? CDJiff.officialDeduction(st.average, st.target) : CDJiff.deductionFor(st.average);
+      if (!points) return [];
+      const c = F.s.clubs[F.s.club], fr = n => String(n).replace('.', ',');
+      const formes = c.players.filter(p => CDJiff.isJiff(F.s, p)).length;
+      return [{ key: F.s.season + ':' + (st.remaining > 8 ? 'alerte' : 'fin'), vars: { moyenne: fr(st.average), objectif: fr(st.target), points, points_s: points > 1 ? 's' : '', feuilles: st.sheets,
+        restants: st.remaining, restants_s: st.remaining > 1 ? 's' : '', besoin: st.need, formes, formes_s: formes > 1 ? 's' : '' } }];
+    },
     quota_retrait(F) { return quotaLigue(F, r => r.deduction > 0); },
     quota_amende(F) { return quotaLigue(F, r => r.fine > 0); },
     quota_prime(F) { return quotaLigue(F, r => r.bonus > 0 && !(r.deduction > 0)); },

@@ -37,6 +37,7 @@ const RAISONS = Object.freeze({
   plafond: 'Le plafond salarial de la ligue ne le permet pas.',
   groupe: 'Au salaire qu’il demande, je ne pourrais plus payer un groupe complet la saison prochaine.',
   tresorerie: 'La trésorerie ne permet pas de payer la prime de signature.',
+  quota: 'Formé en France : il nous le faut pour le quota.',
 });
 
 // Groupe complet (planifierGroupe) : effectif à atteindre ; écart au niveau du club accepté pour y arriver, et âge jusqu'où
@@ -44,6 +45,41 @@ const RAISONS = Object.freeze({
 // vedettes sacrifiées au plus par saison, salaire qui en fait une (en parts égales du budget) et gain demandé pour en
 // sacrifier une (part de ce qu'elle apporte au-dessus d'un joueur de complément).
 const GROUPE = Object.freeze({ cible: 40, ecart: 16, ageJeune: 23, place: 8, vedettes: 2, salaireVedette: 1.75, gain: 0.2 });
+
+// Effectif complet et quota de formation (28/12/2026, marque quotaStaff) : joueurs à garder au moins par famille de poste
+// (pilier, talonneur, deuxième ligne, troisième ligne, mêlée, ouverture, ailier, centre, arrière) et joueurs formés en France
+// à garder pour aligner 16 par feuille malgré les blessures.
+const POSTES_MINIMUM = Object.freeze([4, 3, 3, 4, 2, 2, 3, 3, 2]);
+// Sous ce plancher (titulaire et remplaçant), la limite que le club s'autorise ne retient plus le staff.
+const POSTES_PLANCHER = Object.freeze([3, 2, 3, 3, 2, 2, 2, 2, 2]);
+const FORMES_MINIMUM = 22;
+
+// Après le plan : reprend les moins chers des joueurs écartés tant qu'un poste ou le quota manque. Jamais au-dessus du plafond
+// de la ligue ni de la trésorerie. La limite que le club s'autorise n'est dépassée que pour le plancher par poste et le quota.
+// x.postes : joueurs sous contrat la saison prochaine par famille ; x.formes : {min, restants} (null hors quota).
+function completer(plan, candidats, x) {
+  const par = new Map(candidats.map(c => [c.id, c])), out = new Map(plan.map(d => [d.id, d]));
+  const gardes = plan.filter(d => d.decision === 'prolonge').map(d => par.get(d.id));
+  let engage = x.engage + gardes.reduce((t, c) => t + c.demande, 0);
+  let caisse = (Number.isFinite(x.tresorerie) ? x.tresorerie : Infinity) - gardes.reduce((t, c) => t + c.prime, 0);
+  const moinsChers = candidats.filter(c => out.get(c.id).decision !== 'prolonge')
+    .sort((a, b) => a.demande - b.demande || b.estime - a.estime || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  const garder = (manque, convient, raison, sousLimite) => {
+    for (const c of moinsChers) {
+      if (manque <= 0) return;
+      if (!convient(c) || out.get(c.id).decision === 'prolonge') continue;
+      const bornes = x.bornesAvec?.(c, gardes) || x, plafond = Math.min(bornes.plafond ?? Infinity, sousLimite ? bornes.limite ?? Infinity : Infinity);
+      if (engage + c.demande > plafond || c.prime > caisse) continue;
+      engage += c.demande; caisse -= c.prime; gardes.push(c); manque--;
+      out.set(c.id, { id: c.id, decision: 'prolonge', raison });
+    }
+  };
+  const postes = (minima, sousLimite) => minima.forEach((min, fam) => garder(min - x.postes[fam] - gardes.filter(c => c.fam === fam).length, c => c.fam === fam, 'profondeur', sousLimite));
+  postes(POSTES_PLANCHER, false);
+  if (x.formes) garder(x.formes.min - x.formes.restants - gardes.filter(c => c.forme).length, c => c.forme, 'quota', false);
+  postes(POSTES_MINIMUM, true);
+  return plan.map(d => out.get(d.id));
+}
 
 // Valeur perçue d'un joueur pour le club, selon la consigne du manager.
 function valeur(c, consigne) {
@@ -61,6 +97,7 @@ function valeur(c, consigne) {
 // bornesAvec(candidat, gardes) permet de compter les crédits de formation des prolongations proposées.
 // place : salaire hebdomadaire d'un joueur de complément ; s'il est donné, un groupe complet passe d'abord (planifierGroupe).
 function planifier(candidats, x) {
+  if (x.postes) return completer(planifier(candidats, { ...x, postes: null }), candidats, x);
   if (Number.isFinite(x.place)) return planifierGroupe(candidats, x);
   const consigne = CONSIGNES[x.consigne] ? x.consigne : 'equilibre';
   const bornesFixes = { limite: x.limite, plafond: Number.isFinite(x.plafond) ? x.plafond : Infinity };
@@ -389,6 +426,16 @@ function dsContratsGroupe(c){
  const salaires=c.players.map(p=>p.salary).filter(n=>n>0).sort((a,b)=>a-b);
  return salaires.length?{place:salaires[Math.floor(salaires.length/3)]}:{};
 }
+// Ce qui manque aux joueurs déjà sous contrat la saison prochaine (marque quotaStaff). Rien pour une ligne d'avant.
+function dsContratsBesoins(restants,candidats){
+ if(globalThis.nativeAncienQuotaStaff===true)return {};
+ const postes=Array(9).fill(0);for(const p of restants)if(p.fam>=0&&p.fam<9)postes[p.fam]++;
+ const q=typeof CDJiff!=='undefined'&&CDJiff&&S.jiff?.version===1?CDJiff.quota(S,S.club):null;
+ if(q?.kind!=='jiff')return {postes,formes:null};
+ const tous=new Map(S.clubs.flatMap(c=>c.players.map(p=>[p.id,p]))),forme=p=>CDJiff.isJiff(S,tous.get(p.id)||p);
+ for(const c of candidats)c.forme=forme(c);
+ return {postes,formes:{min:nativeProlongations.FORMES_MINIMUM,restants:restants.filter(forme).length}};
+}
 // Tranche toutes les fins de contrat encore ouvertes. final : bascule de saison (pas de courrier, filet seulement).
 function dsContratsTrancher(final){
  if(!dsContratsActif()||S.live)return 0;
@@ -403,19 +450,19 @@ function dsContratsTrancher(final){
   const partants=dsContratsPrets().partants,restants=c.players.filter(p=>!ids.has(p.id)&&!partants.has(p.id)&&dsContratsContinue(p));
   const engage=dsContratsMasseSuivante(restants),{limite,plafond}=dsContratsLimites();
   const cible=typeof aiRosterTarget==='function'?aiRosterTarget(c):32;
-  candidats=liste.map(p=>({id:p.id,age:p.age,...dsContratsVue(p,ds.evaluation),demande:dsContratsSalaireDemande(p),prime:contractFee(p,'renew'),profondeur:restants.filter(q=>q.fam===p.fam).length}));
-  plan=nativeProlongations.planifier(candidats,{base:c.base,engage,limite,plafond,tresorerie:c.cash,restants:restants.length,cible,consigne:dsContratsConsigne(),...dsContratsGroupe(c)});
+  candidats=liste.map(p=>({id:p.id,fam:p.fam,age:p.age,...dsContratsVue(p,ds.evaluation),demande:dsContratsSalaireDemande(p),prime:contractFee(p,'renew'),profondeur:restants.filter(q=>q.fam===p.fam).length}));
+  plan=nativeProlongations.planifier(candidats,{base:c.base,engage,limite,plafond,tresorerie:c.cash,restants:restants.length,cible,consigne:dsContratsConsigne(),...dsContratsGroupe(c),...dsContratsBesoins(restants,candidats)});
  }else{
   const restants=dsContratsProjection(mouvements),engage=dsContratsMasseProjetee(restants);
   const cible=typeof aiRosterTarget==='function'?aiRosterTarget(c):32;
   candidats=liste.map(p=>{
    const demande=dsContratsSalaireDemande(p);
-   return {id:p.id,age:p.age,...dsContratsVue(p,ds.evaluation),demande,prime:contractFee(p,'renew'),
+   return {id:p.id,fam:p.fam,age:p.age,...dsContratsVue(p,ds.evaluation),demande,prime:contractFee(p,'renew'),
     profondeur:restants.filter(q=>q.fam===p.fam).length,juillet:dsContratsJoueurProjete(p,demande)};
   });
   const bornes=typeof budgetActif==='function'&&budgetActif()?budgetBornesJuillet(c,dsContratsLiguesJuillet()):null;
   const bornesAvec=(candidat,gardes)=>dsContratsLimites(restants.concat(gardes.map(q=>q.juillet),candidat.juillet),bornes);
-  plan=nativeProlongations.planifier(candidats,{base:c.base,engage,bornesAvec,tresorerie:c.cash,restants:restants.length,cible,consigne:dsContratsConsigne(),...dsContratsGroupe(c)});
+  plan=nativeProlongations.planifier(candidats,{base:c.base,engage,bornesAvec,tresorerie:c.cash,restants:restants.length,cible,consigne:dsContratsConsigne(),...dsContratsGroupe(c),...dsContratsBesoins(restants,candidats)});
  }
  const date=dsContratsAujourdhui()||'';let n=0;
  for(const d of plan){
@@ -618,4 +665,4 @@ function valider(m, saison) {
   return true;
 }
 
-module.exports = Object.freeze({ CHOIX_RECAP, FENETRE, CONSIGNES, RAISONS, CONSEILS, RAISONS_CONSEIL, GROUPE, valeur, planifier, conseiller, saisonsAjoutees, joueurEnAttente, conditionsSignature, annonce, corrigerPromesses, valider, BRANCHEMENT });
+module.exports = Object.freeze({ CHOIX_RECAP, FENETRE, CONSIGNES, RAISONS, CONSEILS, RAISONS_CONSEIL, GROUPE, POSTES_MINIMUM, POSTES_PLANCHER, FORMES_MINIMUM, valeur, planifier, conseiller, saisonsAjoutees, joueurEnAttente, conditionsSignature, annonce, corrigerPromesses, valider, BRANCHEMENT });

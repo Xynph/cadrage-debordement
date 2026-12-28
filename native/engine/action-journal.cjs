@@ -223,6 +223,9 @@
 // 40 joueurs ou plus, dans son budget (ai-roster-cycle.js, affaires-transferts.json libre.deValeur, 28/12/2026) ; sans ce champ, non.
 // "preContratHerite":true : un pré-contrat signé par un club avant que le manager le rejoigne est honoré au 1er juillet, et son joueur
 // engagé ailleurs n'est plus prolongé ni approché (calendrier-mutations.cjs, 25/12/2026) ; sans ce champ, il tombe.
+// "quotaStaff":true : une lettre prévient quand la moyenne du quota de formation passe sous l'exigé, le conseil juge un club
+// sanctionné sur son classement réel, et le directeur sportif garde de quoi tenir chaque poste et le quota (club-mail.cjs,
+// jauge-conseil.cjs, prolongations-staff.cjs, 28/12/2026) ; sans ce champ, comme avant.
 // "relaisSuspendu":true : la feuille du staff ne remplace plus un international au repos par un joueur suspendu
 // (doublons.cjs, 25/12/2026) ; sans ce champ, le suspendu peut y entrer comme avant.
 // "doublonPostes":true : le XV type de la semaine de doublon met chacun à son poste (semaine-doublon.cjs, 25/12/2026) ; sans ce
