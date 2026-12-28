@@ -12,7 +12,7 @@
 //    partir un bon : comme les choix de joueurs façon FM.
 //  - Il prolonge les joueurs utiles au salaire qu'ils demandent (askingWage), dans la limite de la masse que le club
 //    s'autorise (budgetLimites) et jamais au-dessus du plafond de la ligue ; les autres partent à l'échéance.
-//  - Un groupe complet d'abord (décision de Léo, 27/12/2026, marque groupeComplet) : il met de côté de quoi payer une
+//  - Un groupe complet d'abord (décision de Léo, 27/12/2026, marque groupeComplet) : il garde de quoi payer une
 //    quarantaine de joueurs, puis sert les cadres avec le reste, quitte à laisser partir une ou deux vedettes trop
 //    chères (planifierGroupe). Avant : les mieux notés jusqu'au bout du budget, et un gros club à 30 joueurs en deux ans.
 //  - Il n'empiète pas sur le manager : un joueur en discussion avec lui, ou qui a rompu les discussions, est laissé.
@@ -39,10 +39,11 @@ const RAISONS = Object.freeze({
   tresorerie: 'La trésorerie ne permet pas de payer la prime de signature.',
 });
 
-// Groupe complet (planifierGroupe) : effectif à pouvoir payer ; écart au niveau du club accepté pour y arriver ; ce que vaut
-// une place remplie, en points de valeur ; vedettes sacrifiées au plus par saison, salaire qui en fait une (en parts
-// égales du budget) et gain demandé pour en sacrifier une (part de ce qu'elle apporte au-dessus d'un complément).
-const GROUPE = Object.freeze({ cible: 40, ecart: 16, place: 8, vedettes: 2, salaireVedette: 1.75, gain: 0.2 });
+// Groupe complet (planifierGroupe) : effectif à atteindre ; écart au niveau du club accepté pour y arriver, et âge jusqu'où
+// un joueur bon marché y a sa place quel que soit son niveau ; ce que vaut une place remplie, en points de valeur ;
+// vedettes sacrifiées au plus par saison, salaire qui en fait une (en parts égales du budget) et gain demandé pour en
+// sacrifier une (part de ce qu'elle apporte au-dessus d'un joueur de complément).
+const GROUPE = Object.freeze({ cible: 40, ecart: 16, ageJeune: 23, place: 8, vedettes: 2, salaireVedette: 1.75, gain: 0.2 });
 
 // Valeur perçue d'un joueur pour le club, selon la consigne du manager.
 function valeur(c, consigne) {
@@ -58,7 +59,7 @@ function valeur(c, consigne) {
 // profondeur}, contexte {base, engage (masse hebdo déjà engagée la saison prochaine), limite, plafond, tresorerie,
 // restants (joueurs sous contrat la saison prochaine), cible (effectif visé), consigne}.
 // bornesAvec(candidat, gardes) permet de compter les crédits de formation des prolongations proposées.
-// place : salaire hebdomadaire d'un joueur de complément ; s'il est donné, un groupe complet passe d'abord.
+// place : salaire hebdomadaire d'un joueur de complément ; s'il est donné, un groupe complet passe d'abord (planifierGroupe).
 function planifier(candidats, x) {
   if (Number.isFinite(x.place)) return planifierGroupe(candidats, x);
   const consigne = CONSIGNES[x.consigne] ? x.consigne : 'equilibre';
@@ -85,57 +86,59 @@ function planifier(candidats, x) {
   return out;
 }
 
-// Un groupe complet d'abord. Du plus utile au moins utile, un joueur n'est prolongé que s'il reste ensuite de quoi
-// remplir le groupe au moins cher avec les candidats suivants (chacun compté au salaire d'un joueur de complément,
-// « place », au plus) : un cadre ne part jamais pour garder l'argent d'une recrue qui n'existe pas. S'il manque
-// encore du monde, une ou deux vedettes, et des joueurs trop payés pour ce qu'ils apportent, sont laissés partir si
-// l'argent ainsi rendu garde plus de valeur dans le groupe. Groupe complet : aucune vedette sacrifiée.
+// Un groupe complet d'abord. Même ordre que planifier (du plus utile au moins utile, jusqu'au bout du budget), mais tant
+// qu'il manque du monde, le directeur sportif laisse partir un joueur trop cher si l'argent rendu garde, parmi ceux qui
+// restent à trancher, plus de valeur dans le groupe : une ou deux vedettes au plus, jamais pour l'argent d'une recrue
+// qui n'existe pas. Groupe complet : personne n'est sacrifié.
 function planifierGroupe(candidats, x) {
   const consigne = CONSIGNES[x.consigne] ? x.consigne : 'equilibre', part = CONSIGNES[consigne].part;
   const bornesFixes = { limite: x.limite, plafond: Number.isFinite(x.plafond) ? x.plafond : Infinity };
   const complement = x.base - GROUPE.ecart;
+  // Fait nombre : pas trop loin du niveau, ou jeune au salaire d'un joueur de complément.
+  const faitNombre = c => c.valeur >= complement || c.age <= GROUPE.ageJeune && c.demande <= x.place;
   const tries = candidats.map(c => ({ ...c, valeur: valeur(c, consigne) }))
     .sort((a, b) => b.valeur - a.valeur || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   const essayer = sacrifies => {
     let engage = x.engage, caisse = Number.isFinite(x.tresorerie) ? x.tresorerie : Infinity, apport = 0;
     const out = [], gardes = [];
-    // Le moins qu'il faille garder pour remplir le groupe après le candidat i, avec les joueurs du club qui restent à trancher.
-    const reserve = (i, places) => {
-      if (places <= 0) return 0;
-      const suivants = tries.slice(i + 1).filter(c => c.valeur >= complement && !sacrifies.includes(c.id)).map(c => Math.min(c.demande, x.place)).sort((a, b) => a - b).slice(0, places);
-      return suivants.reduce((t, n) => t + n, 0);
-    };
-    tries.forEach((c, i) => {
+    for (const c of tries) {
       const effectif = x.restants + gardes.length, libere = raison => out.push({ id: c.id, decision: 'libere', raison });
       let motif = null;
       if (c.valeur >= x.base - 6) motif = c.age <= 23 && c.potentiel - c.estime >= 4 ? 'jeune' : 'cadre';
       else if (c.profondeur < 2 && c.valeur >= x.base - 12) motif = 'profondeur';
-      else if (effectif < x.cible && c.valeur >= x.base - 10 || effectif < GROUPE.cible && c.valeur >= complement) motif = 'effectif';
+      else if (effectif < x.cible && c.valeur >= x.base - 10 || effectif < GROUPE.cible && faitNombre(c)) motif = 'effectif';
       else if (consigne === 'jeunes' && c.age <= 22 && c.potentiel >= x.base - 4) motif = 'jeune';
-      if (!motif) return libere('niveau');
-      if (sacrifies.includes(c.id)) return libere('groupe');
+      if (!motif) { libere('niveau'); continue; }
+      if (sacrifies.has(c.id)) { libere(sacrifies.get(c.id)); continue; }
       const bornes = x.bornesAvec?.(c, gardes) ?? bornesFixes, limite = bornes.limite * part, masse = engage + c.demande;
-      if (masse > bornes.plafond) return libere('plafond');
-      if (masse > limite) return libere('budget');
-      if (c.demande > x.place && masse + reserve(i, GROUPE.cible - effectif - 1) > Math.min(limite, bornes.plafond)) return libere('groupe');
-      if (c.prime > caisse) return libere('tresorerie');
+      if (masse > bornes.plafond) { libere('plafond'); continue; }
+      if (masse > limite) { libere('budget'); continue; }
+      if (c.prime > caisse) { libere('tresorerie'); continue; }
       engage = masse; caisse -= c.prime; gardes.push(c); apport += Math.max(0, c.valeur - complement) + (effectif < GROUPE.cible ? GROUPE.place : 0);
       out.push({ id: c.id, decision: 'prolonge', raison: motif });
-    });
+    }
     return { out, gardes, apport };
   };
   const vedette = (x.bornesAvec?.(tries[0], []) ?? bornesFixes).limite * part / GROUPE.cible * GROUPE.salaireVedette;
-  let sacrifies = [], vedettes = 0, plan = essayer(sacrifies);
+  const star = c => c.demande >= vedette, prix = c => star(c) ? Math.max(1, (c.valeur - complement) * GROUPE.gain) : 1;
+  const sacrifies = new Map(); // id → raison
+  let plan = essayer(sacrifies), vedettes = 0;
   while (x.restants + plan.gardes.length < GROUPE.cible) {
+    const gardes = new Set(plan.gardes), chers = tries.filter(c => c.demande > x.place && !sacrifies.has(c.id));
     let mieux = null;
-    for (const c of plan.gardes) {
-      const star = c.demande >= vedette;
-      if (c.demande <= x.place || star && vedettes >= GROUPE.vedettes) continue;
-      const essai = essayer([...sacrifies, c.id]), gain = essai.apport - plan.apport;
-      if (gain >= (star ? Math.max(1, (c.valeur - complement) * GROUPE.gain) : 1) && (!mieux || gain > mieux.gain)) mieux = { gain, essai, id: c.id, star };
-    }
+    const tenter = ecartes => {
+      const departs = ecartes.filter(c => gardes.has(c)), stars = departs.filter(star).length;
+      if (!departs.length || stars && vedettes + stars > GROUPE.vedettes) return;
+      const essai = essayer(new Map([...sacrifies, ...ecartes.map(c => [c.id, gardes.has(c) ? 'groupe' : 'budget'])]));
+      const gain = essai.apport - plan.apport;
+      if (gain >= departs.reduce((t, c) => t + prix(c), 0) && (!mieux || gain > mieux.gain)) mieux = { gain, essai, ecartes, stars };
+    };
+    for (const c of chers) tenter([c]);
+    // Un départ seul ne suffit pas toujours : deux ensemble, ou un départ sans reprendre aussitôt un autre joueur cher.
+    if (!mieux) chers.forEach((a, k) => chers.slice(k + 1).forEach(b => tenter([a, b])));
     if (!mieux) break;
-    sacrifies = [...sacrifies, mieux.id]; plan = mieux.essai; vedettes += Number(mieux.star);
+    for (const c of mieux.ecartes) sacrifies.set(c.id, gardes.has(c) ? 'groupe' : 'budget');
+    plan = mieux.essai; vedettes += mieux.stars;
   }
   return plan.out;
 }
