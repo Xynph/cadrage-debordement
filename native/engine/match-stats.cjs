@@ -217,6 +217,8 @@ function fabrique(){
    if(Array.isArray(s.on)&&s.on.length===2)on=s.on.map(x=>Array.isArray(x)?x.slice():[]);
    if(s.plans)minute.plans=s.plans;
    const kind=s.kind,team=s.team===0||s.team===1?s.team:null;
+   // Pénalité ou coup franc obtenu sur son introduction ou son lancer (dist/tactical-plans.js) : le moteur le compte gagné, la feuille aussi.
+   if(team!==null&&(e.obtenue==='touches'||e.obtenue==='melees'))equipes[team][e.obtenue].gagnees++;
    if(kind==='end'){fini=true;continue}
    if(!NEUTRES.has(kind)){
     minute.faits++;if(s.possession===0||s.possession===1){minute.tenus[s.possession]++;equipes[s.possession].faitsPossession++;possession=s.possession}

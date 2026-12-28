@@ -37,7 +37,7 @@ const JOUER = `(pair,seed,cfg)=>{
   __setSeed(seed);
   const l=createRugbyMatch(pair,null,false,null);initPilotage(l);S.live=l;
   const releve=()=>{const u=l.userSide,o=1-u,s=l.stats[u];
-    return {coups:l.tacticalStats[u].kicks,touches:s.lineouts,touchesG:s.lineoutsWon,penalites:s.penalties,actions:l.chrono.actions,
+    return {coups:l.tacticalStats[u].kicks,touches:s.lineouts,touchesG:s.lineoutsWon-(s.lineoutsObtenues||0),penalites:s.penalties,actions:l.chrono.actions,
       points:l.score[u],encaisses:l.score[o],tirs:s.goalAttempts||0,porte:l.events.filter(e=>e.scene?.porte&&e.scene?.team===u).length,
       penMelee:l.events.filter(e=>e.type==='penalty'&&e.scene?.cause==='scrum').length}};
   let avant=null,debut=null,ok=true;

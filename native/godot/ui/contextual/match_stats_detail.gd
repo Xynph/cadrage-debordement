@@ -134,7 +134,7 @@ static func releve(events: Array, nous: int, valeurs: Dictionary = {}, attribues
 			if not issue.is_empty():
 				var a := int(attente.k)
 				if str(attente.kind) == "scrum":
-					_melee(r, a, float(attente.x), issue, int(attente.min))
+					_melee(r, a, float(attente.x), issue, int(attente.min), e.has("obtenue"))
 					if issue in ["pen_nous", "pen_eux"]: _cote_melee(etat, i, 0 if issue == "pen_nous" else 1)
 				else:
 					r.touche.total[a][0] += 1
@@ -143,6 +143,11 @@ static func releve(events: Array, nous: int, valeurs: Dictionary = {}, attribues
 					var lanceur := str(postes[a][1]) if presents[a][1] else ""
 					var sien: Array = r.touche.lanceurs[a].get(lanceur, [0, 0])
 					sien[1] += 1
+					# Pénalité ou coup franc obtenu sur son lancer : gagné, comme au moteur.
+					if e.has("obtenue"):
+						r.touche.total[a][1] += 1
+						r.touche.lanceur[a][0] += 1
+						sien[0] += 1
 					match issue:
 						"gagnee":
 							r.touche.total[a][1] += 1
@@ -249,9 +254,9 @@ static func _lignes_sauteurs(etat: Dictionary, camp: int) -> Array:
 	lignes.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0] or (a[0] == b[0] and a[5] and not b[5]))
 	return lignes
 
-static func _melee(r: Dictionary, k: int, x: float, issue: String, minute: int) -> void:
+static func _melee(r: Dictionary, k: int, x: float, issue: String, minute: int, obtenue := false) -> void:
 	r.melee.total[k][0] += 1
-	if issue == "gagnee": r.melee.total[k][1] += 1
+	if issue == "gagnee" or obtenue: r.melee.total[k][1] += 1
 	if issue == "pen_nous": r.melee.pen[0] += 1
 	if issue == "pen_eux": r.melee.pen[1] += 1
 	r.melee.liste.append([x, k, issue, minute])
