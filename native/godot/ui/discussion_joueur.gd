@@ -19,6 +19,7 @@ const Tableau = preload("res://ui/contextual/match_tableau_widgets.gd")
 const CarteSurvol = preload("res://ui/carte_joueur_survol.gd")
 const Role = preload("res://ui/role_contrat.gd")
 const TempsJeu = preload("res://ui/immersive08/fiche_temps_jeu.gd")
+const SemaineDate = preload("res://ui/semaine_date.gd")
 
 const NOM := "DiscussionFenetre"
 const CLE := "discussion"
@@ -137,7 +138,7 @@ static func donnees(app: Control, id: String) -> Dictionary:
 		"trait": preload("res://ui/caractere.gd").texte(str(personnalite.get("trait", ""))) if personnalite is Dictionary else "", "disc": disc,
 		"forme": NotesMatch.forme(NotesMatch.joueur(app.model, id)), "tempsJeu": identite.get("tempsJeu") if identite.get("tempsJeu") is Dictionary else {},
 		"libre": not etat.has("envoi") and not (disc.get("phrases", []) as Array).is_empty(),
-		"contexte": rel.get("context", {}), "etat": etat}
+		"contexte": rel.get("context", {}), "etat": etat, "calendrier": {"calendar": app.model.get("calendar")}}
 
 ## Nos mots : la phrase s'affiche aussitôt dans le fil, le moteur répond, la fenêtre revient au nouveau rendu.
 static func _dire(app: Control, d: Dictionary, phrase: Dictionary) -> void:
@@ -189,7 +190,7 @@ static func _fil(d: Dictionary, envoi: Dictionary) -> Array:
 	# Discussion d'une semaine passée : un repère (date et effet) avant la nouvelle.
 	if not derniere.is_empty() and not courante:
 		var ligne := C.h(10)
-		ligne.add_child(Pastilles.pastille("%s J%d" % [G.season_label(derniere.get("season")), int(derniere.get("round", 0)) + 1], Charte.IVOIRE_3, "calendar", "Dernière discussion", 15, "DiscussionDateAvant"))
+		ligne.add_child(Pastilles.pastille("%s · %s" % [G.season_label(derniere.get("season")), SemaineDate.debut(d.get("calendrier", {}), int(derniere.get("round", 0)))], Charte.IVOIRE_3, "calendar", "Dernière discussion", 15, "DiscussionDateAvant"))
 		ligne.add_child(_effet(derniere, "DiscussionEffetAvant", 15))
 		fil.append({"qui": "repere", "id": "DiscussionAvant", "controle": ligne})
 	fil.append({"qui": "lui", "id": "DiscussionBulleAccueil", "texte": str(disc.get("accueil", "Oui, coach ?")), "couleur": Pastilles.BLEU})

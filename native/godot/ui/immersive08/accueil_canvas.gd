@@ -237,10 +237,11 @@ static func _carnet(app: Control, club: Dictionary, meta: Dictionary) -> Control
 		if creer.disabled: raisons.append("Nouvelle carrière indisponible : %s" % ("le profil doit d'abord être récupéré." if verrou else "aucun club à choisir."))
 	var carrieres := _lien(liens, "Mes carrières", func(): Pages.ouvrir(app, "carrieres"), "EntryCareerSlots")
 	var a_recuperer: bool = meta.get("recoveryRequired", false)
-	Ferme.si(carrieres, a_recuperer, "a_recuperer")
+	# Grisés en gardant leur nom (la raison est écrite sous les liens) : sinon deux « À récupérer » identiques.
+	Ferme.si(carrieres, a_recuperer, "a_recuperer", "", Ferme.ECRAN)
 	Ferme.occupe(carrieres, verrou)
 	var importer := _lien(liens, "Importer une carrière", func(): app.open_file(true), "EntryImportCareer")
-	Ferme.si(importer, a_recuperer, "a_recuperer")
+	Ferme.si(importer, a_recuperer, "a_recuperer", "", Ferme.ECRAN)
 	Ferme.occupe(importer, verrou)
 	var rangee := C.h(16)
 	liens.add_child(rangee)
