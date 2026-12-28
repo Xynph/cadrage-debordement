@@ -28,6 +28,33 @@ func finish() -> void:
 	print("accueil carrières sans club : %d contrôles, %d échecs, %d réponses de liste" % [checks, failures.size(), listes])
 	await app._close(0 if failures.is_empty() else 1)
 
+## « Nouvelle carrière » puis « ← Accueil » : la carrière rangée reste à un clic (audit du 28/12).
+func nouvelle_puis_accueil() -> void:
+	app._command("new_career", {"club": 0, "mode": "world-champ", "start": "premiers-clubs"})
+	await wait_engine()
+	app._navigate("Accueil")
+	await settle()
+	var fermeture := app.find_child("AccueilRetour", true, false) as Button
+	if fermeture != null:
+		fermeture.pressed.emit()
+		await settle()
+	var nouvelle := app.find_child("EntryNewCareer", true, false) as Button
+	check(nouvelle != null, "Accueil avec carrière : « Nouvelle carrière »")
+	if nouvelle == null: return
+	nouvelle.pressed.emit()
+	await wait_engine()
+	var retour := app.find_child("CreationBackHome", true, false) as Button
+	check(retour != null, "Création ouverte avec « ← Accueil »")
+	if retour == null: return
+	retour.pressed.emit()
+	await settle()
+	var reprendre := app.find_child("EntryResume", true, false) as Button
+	check(reprendre != null and not reprendre.disabled, "Accueil : « Reprendre la carrière » toujours là")
+	if reprendre == null: return
+	reprendre.pressed.emit()
+	await wait_engine()
+	check(app._has_career(), "La carrière rangée se rouvre")
+
 func run() -> void:
 	root.size = Vector2i(2560, 1440)
 	app = load("res://main.tscn").instantiate()
@@ -56,4 +83,5 @@ func run() -> void:
 	check(not app.waiting, "Aucune attente du moteur en cours")
 	var nouvelle := app.find_child("CareerSlotsNew", true, false) as Button
 	check(nouvelle != null and not nouvelle.disabled, "« Nouvelle carrière » proposé et actif")
+	await nouvelle_puis_accueil()
 	await finish()

@@ -3233,6 +3233,7 @@ if(require.main===module){
     result=bridge.handle(request);
     if(result.ok&&careerLoadCommands.has(request.command))careerSlotHost.archivedOnExit=null;
    }
+   careerSlots.proposerReprise(bridgeOptions.dataDir,result);
   }catch(e){result={id:null,ok:false,model:null,error:e.message};}
   // La réponse part d'abord ; la décision courante en attente est écrite ensuite, pendant que l'interface affiche.
   // Par étapes (voir flushStep) : une commande arrivée entre deux étapes est lue sans attendre la fin de l'écriture.

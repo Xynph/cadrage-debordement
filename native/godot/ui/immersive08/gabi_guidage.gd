@@ -1,8 +1,8 @@
 extends Control
 ## Premiers pas : Gabi montre le pas MAINTENANT (choix de Léo du 01/12, option 2). Gabi vit dans le creux du rail
 ## (il suit le joueur d'un écran à l'autre), parle dans une bulle de BD à UNE seule queue tournée vers lui (numéro du
-## pas + un mot), et une flèche séparée part de sa bulle vers la cible ; le reste de l'écran est légèrement assombri
-## (spot). Quand le pas est fait, il réagit (geste d'approbation existant, pastille FAIT) puis montre le pas suivant.
+## pas + un mot) ; la cible est entourée et une flèche courte se pose juste à côté d'elle, sans assombrir ni
+## traverser l'écran (audit du 28/12). Retiré pendant un entretien. Quand le pas est fait, il réagit (geste d'approbation existant, pastille FAIT) puis montre le pas suivant.
 ## Jamais bloquant : le calque laisse passer tous les clics (la cible reste cliquable à travers le spot) ; un clic
 ## ailleurs ou Échap lève le spot pour ce pas sur cet écran. Absent pendant une scène obligatoire, le direct, la visite de Gabi ;
 ## absent aussi tant qu'une petite fenêtre ou une boîte est ouverte ; masqué avec les premiers pas (« Masquer » du Bureau,
@@ -122,6 +122,9 @@ func actif() -> bool:
 	var vestiaire := app.get_node_or_null("GabiVestiaire")
 	if vestiaire != null and not vestiaire.is_queued_for_deletion(): return false
 	if "contextual_director" in app and is_instance_valid(app.contextual_director) and app.contextual_director.active(): return false
+	# Entretien à l'écran : le menu ne répond pas, le pas attend la fin.
+	var entretien := app.find_child("ConversationEchange", true, false) as Control
+	if entretien != null and entretien.is_visible_in_tree(): return false
 	# Fenêtre TRAITEMENT de Continuer à l'écran : Gabi se retire et revient sur le même pas à sa fermeture.
 	if "continue_progress" in app and is_instance_valid(app.continue_progress) and app.continue_progress.visible: return false
 	# Une petite fenêtre (liste des pas comprise) ou une boîte de dialogue ouverte : Gabi se retire le temps qu'elle se ferme.
@@ -336,7 +339,7 @@ func _draw() -> void:
 	if spot_visible(): _dessiner_spot(k)
 	if disque.size.x > 0.0: draw_circle(disque.get_center(), disque.size.x / 2.0 + maxf(2.0, 4.0 * k), Charte.MORAL if reaction <= 0.0 else Charte.CONDITION, true, -1.0, true)
 	if bulle.size.x > 0.0: _dessiner_bulle(k)
-	if cible.size.x > 0.0 and bulle.size.x > 0.0: _dessiner_fleche(k)
+	if spot_visible(): _dessiner_fleche(k)
 
 func _contour(r: Rect2, rayon: float, couleur: Color, epaisseur: float) -> void:
 	var style := StyleBoxFlat.new()
@@ -363,35 +366,35 @@ func _voile(trou: Rect2, couleur: Color) -> void:
 	draw_rect(Rect2(0, trou.position.y, trou.position.x, trou.size.y), couleur)
 	draw_rect(Rect2(trou.end.x, trou.position.y, s.x - trou.end.x, trou.size.y), couleur)
 
-## Voile léger partout sauf autour de la cible (le calque ignore la souris : rien n'est bloqué).
+## La cible est entourée, sans voile : le reste de l'écran garde ses couleurs.
 func _dessiner_spot(k: float) -> void:
 	var trou := cible.grow(maxf(6.0, 12.0 * k))
-	_voile(trou, Color(0, 0, 0, .42))
 	_contour(trou, trou.size.y / 2.0 if cible_rail else maxf(8.0, 14.0 * k), Color(Charte.CREME, .85), maxf(2.0, 3.0 * k))
 
-## Flèche courbe de la bulle vers la cible, séparée de la queue de la bulle (tournée vers Gabi).
-func _dessiner_fleche(k: float) -> void:
-	var trou := cible.grow(maxf(6.0, 12.0 * k) + maxf(4.0, 8.0 * k))
-	var depart := Vector2(bulle.end.x - bulle.size.y * .3, bulle.position.y) if trou.get_center().y < bulle.position.y else Vector2(bulle.end.x, bulle.get_center().y)
-	# Hors du rail, la flèche monte sous la cible (elle arrive par le bas, sans barrer les boutons voisins de sa rangée).
+## Flèche courte, posée à côté de la cible : à sa droite pour une entrée du menu, sinon dessous (dessus en bas d'écran).
+## Rien ne traverse l'écran.
+func fleche() -> PackedVector2Array:
+	var k := C.density
+	var trou := cible.grow(maxf(6.0, 12.0 * k) + maxf(3.0, 5.0 * k))
+	var longueur := maxf(34.0, 80.0 * k)
 	var arrivee := Vector2(trou.get_center().x, trou.end.y)
-	var controle := Vector2(arrivee.x, (depart.y + arrivee.y) / 2.0)
-	# Cible plus bas que la bulle (options de « La reprise ») : la flèche part à l'horizontale et descend sur son bord haut.
-	if trou.get_center().y > depart.y:
-		arrivee = Vector2(trou.get_center().x, trou.position.y)
-		controle = Vector2(arrivee.x, depart.y)
+	var sens := Vector2.DOWN
 	if cible_rail:
-		arrivee = Vector2(trou.end.x - trou.size.y * .5, trou.end.y)
-		controle = Vector2(maxf(depart.x, arrivee.x) + 60.0 * k, (depart.y + arrivee.y) / 2.0)
-	var points := PackedVector2Array()
-	for i in 25:
-		var t := i / 24.0
-		points.append(depart.lerp(controle, t).lerp(controle.lerp(arrivee, t), t))
-	var epaisseur := maxf(3.0, 6.0 * k)
-	draw_polyline(points, Color(0, 0, 0, .5), epaisseur + 3.0, true)
-	draw_polyline(points, Charte.CREME, epaisseur, true)
-	var dir := (arrivee - points[21]).normalized()
+		arrivee = Vector2(trou.end.x, trou.get_center().y)
+		sens = Vector2.RIGHT
+	elif arrivee.y + longueur > size.y:
+		arrivee.y = trou.position.y
+		sens = Vector2.UP
+	return PackedVector2Array([arrivee + sens * longueur, arrivee])
+
+func _dessiner_fleche(k: float) -> void:
+	var points := fleche()
+	var arrivee := points[1]
+	var dir := (arrivee - points[0]).normalized()
 	var pointe := maxf(12.0, 24.0 * k)
+	var epaisseur := maxf(3.0, 6.0 * k)
+	draw_line(points[0], arrivee - dir * pointe * .5, Color(0, 0, 0, .5), epaisseur + 3.0, true)
+	draw_line(points[0], arrivee - dir * pointe * .5, Charte.CREME, epaisseur, true)
 	draw_colored_polygon(PackedVector2Array([arrivee, arrivee - dir * pointe + dir.orthogonal() * pointe * .6, arrivee - dir * pointe - dir.orthogonal() * pointe * .6]), Charte.CREME)
 
 ## Bout de la queue : à hauteur de la bouche de Gabi (le disque du guide), juste à droite de son visage.
