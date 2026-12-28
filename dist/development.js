@@ -126,6 +126,17 @@ function ensureDevelopment(p){if(p.dev)return p;const h=seedHash(p.id),young=p.a
 function potentialAtRole(p){ensureDevelopment(p);return roleNote({...p,rating:p.dev.potential})}
 // Courbe d'âge (piste D, 22/12/2026) : facteurs en données (native/engine/progression-age.json, marque courbeAge).
 function ageGrowth(p){const t=typeof nativeProgressionAge!=='undefined'&&globalThis.nativeAncienCourbeAge!==true?nativeProgressionAge.croissance:null;if(t){for(const [m,f] of t)if(p.age<=m)return f;return 0}return p.age<=22?1.4:p.age<=26?1:p.age<=29?.5:p.age<=31?.15:0}
+// Pyramide stable (native/engine/pyramide.json, marque pyramideStable) : hors des grands championnats, un joueur déjà
+// au-dessus du niveau d'un titulaire de sa division apprend moins vite. Club retrouvé à coup sûr (cache revérifié).
+const clubsDesJoueurs=new WeakMap();
+function freinPyramide(p){
+ const R=typeof nativePyramide!=='undefined'&&globalThis.nativeAncienPyramideStable!==true?nativePyramide.croissance:null;
+ if(!R||!S?.worldMode?.leagues||typeof CDWorldCareer==='undefined')return 1;
+ let c=clubsDesJoueurs.get(p);
+ if(!c||!S.clubs.includes(c)||!c.players.includes(p)){c=S.clubs.find(x=>x.players.includes(p));if(!c)return 1;clubsDesJoueurs.set(p,c)}
+ const seuil=R.titulaires[CDWorldCareer.leagueId(S,c.id)];
+ return Number.isFinite(seuil)?Math.max(R.plancher,1-Math.max(0,p.rating-seuil)/R.etendue):1;
+}
 function growPlayer(p,xp,allowFocus=true){
  ensureDevelopment(p);
  // V12: activity/training feeds the single annual V11 curve, not legacy rating XP.
@@ -138,6 +149,7 @@ function growPlayer(p,xp,allowFocus=true){
   return 0;
  }
  ensureSkills(p);
+ xp*=freinPyramide(p);
  const s=p.dev.specialization,focused=allowFocus&&focusedGrowthAllowed(p);
  const before=p.rating;
  const planned=allowFocus&&typeof CDYouthDevelopment!=='undefined'&&typeof CDYouthDevelopment.growthShare==='function'?CDYouthDevelopment.growthShare(S,p,allowFocus):null;
