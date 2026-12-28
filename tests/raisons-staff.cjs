@@ -38,7 +38,7 @@ test('avis du staff : quand seul son jugement fait la différence, aucune qualit
 
 test('penchant du staff : expérience ou forme, quand c’est lui qui fait la différence', () => {
   assert.equal(jouer('(y,x)=>{y.age=32;x.skills.scrum=73}', {y: {penchant: 6}}), 'Plus expérimenté');
-  assert.equal(jouer('(y,x)=>{x.skills.scrum=73}', {y: {penchant: 6, kind: 'forme'}}), 'Meilleure forme');
+  assert.equal(jouer('(y,x)=>{x.skills.scrum=73;S.matchNotes={...S.matchNotes,joueurs:{...S.matchNotes?.joueurs,[y.id]:{f:[75]},[x.id]:{f:[55]}}}}', {y: {penchant: 6, kind: 'forme'}}), 'Meilleure forme');
 });
 
 test('jamais « plus expérimenté » pour le plus jeune, ni « meilleure forme » sans forme connue', () => {
@@ -62,7 +62,7 @@ test('obligations de la feuille : quota JIFF et international au repos, nommés 
   assert.equal(quota, 'Quota JIFF');
   const repos = setup().run(`${DUEL};(()=>{const orig=nativeSystems.domain;let rival;
     nativeSystems.domain=n=>n==='doublons'?{project:()=>({players:[{id:rival,mustRest:true}]})}:orig.call(nativeSystems,n);
-    try{return duel((y,x)=>{rival=x.id},null).raison}finally{nativeSystems.domain=orig}})()`);
+    try{return duel((y,x)=>{rival=x.id;x.skills.scrum=85},null).raison}finally{nativeSystems.domain=orig}})()`);
   assert.equal(repos, 'Concurrent au repos');
   // L'autre est ailleurs sur la feuille du staff : le quota ne peut pas être la raison.
   const banc = setup().run(`${DUEL};(()=>{const orig=CDJiff.qualifierFor,v=S.jiff,f=staffSheetReasons;S.jiff={...S.jiff,version:1};let cible,rival;
