@@ -227,6 +227,8 @@
 // 40 joueurs ou plus, dans son budget (ai-roster-cycle.js, affaires-transferts.json libre.deValeur, 28/12/2026) ; sans ce champ, non.
 // "libresCredibles":true : un joueur sans club ne demande pas plus que ses pairs sous contrat et baisse ses exigences avec le temps ; le
 // marché libre est borné par club (club-budget.cjs, ai-roster-cycle.js, affaires-transferts.json libre.credible, 28/12/2026) ; sans ce champ, non.
+// Ligne new_career seulement, `occasionsMarche` : certaines saisons, à une date tirée de la carrière, un bon joueur se retrouve libre
+// et nous écoute quelques semaines (affaires-transferts.json libre.occasions, 28/12/2026) ; sans ce champ, jamais.
 // Ligne new_career seulement, `libresDebut` : première saison, les clubs gérés signent les libres de valeur dès la création puis au fil des
 // premiers jours (ai-roster-cycle.js, affaires-transferts.json libre.deValeur.debut, 28/12/2026) ; sans ce champ, rien avant la semaine 13.
 // "preContratHerite":true : un pré-contrat signé par un club avant que le manager le rejoigne est honoré au 1er juillet, et son joueur

@@ -478,10 +478,62 @@ function aiRosterValeurOffres(p,clubs,xv,r){
  return offres.sort((a,b)=>b.reputation-a.reputation||b.ecart-a.ecart||a.c.id-b.c.id);
 }
 function aiRosterEngage(p){return typeof calIAIndisponible==='function'&&!!calIAIndisponible(p.id,p)}
+// Occasions de marché (demande de Léo du 28/12/2026 : « il faut tout de même qu'il puisse y avoir qlq surprises » ; réglages
+// affaires-transferts.json libre.occasions). Certaines saisons, à une date tirée de la carrière, un bon joueur pour NOTRE
+// niveau se retrouve libre et nous écoute quelques semaines : contrat rompu chez un club géré où il ne joue pas, ou libre
+// encore sans club. Pendant ce temps les clubs gérés le laissent, la taille du club ne le rebute pas et sa demande reste à
+// notre portée. S.occasions = {graine, saison, id, fin} (graine posée à la création, ligne new_career `occasionsMarche`) ; sans elle, rien.
+function aiRosterJour(){return S.preseason?.today??CDWorldCareer.calendarToday(S)}
+function aiRosterOccasion(p){const st=S?.occasions;return !!st&&!!p&&st.id===p.id&&st.saison===S.season&&st.fin>=aiRosterJour()}
+// Salaire à notre portée : au plus celui de notre troisième joueur le mieux payé.
+function aiRosterOccasionSalaire(){return S.clubs[S.club].players.map(q=>q.salary).filter(Number.isFinite).sort((a,b)=>b-a)[2]??Infinity}
+// Tirage de la saison : null une saison sans occasion ; sinon la date, le genre et le hasard du choix.
+function aiRosterOccasionTirage(graine,saison,jour,r){
+ const h=cle=>seedHash('occasion:'+graine+':'+saison+':'+cle)>>>0;
+ if(h('presence')%100>=r.chance)return null;
+ const an=+jour.slice(0,4)-(+jour.slice(5,7)>=7?0:1);
+ return {date:new Date(Date.UTC(an,8,15)+h('date')%r.etalement*864e5).toISOString().slice(0,10),rupture:h('genre')%100<r.rupture,choix:h('choix'),ecart:h('ecart')};
+}
+// Niveau visé : le meilleur XV de notre club (nos 15 meilleurs) plus un écart tiré ; jamais sous « noteMin » ni au-dessus de « noteMax ».
+function aiRosterOccasionNote(t,r){
+ const notes=S.clubs[S.club].players.map(q=>q.rating).filter(Number.isFinite).sort((a,b)=>b-a).slice(0,15);
+ const moyenne=notes.reduce((n,v)=>n+v,0)/Math.max(1,notes.length);
+ return clamp(Math.round(moyenne)+r.ecartMin+t.ecart%(r.ecartMax-r.ecartMin+1),r.noteMin,r.noteMax);
+}
+function aiRosterOccasionCandidats(t,cible,r){
+ const convient=p=>p.age>=r.ageMin&&p.age<=r.ageMax&&Math.abs(p.rating-cible)<=r.marge&&!(p.injury>0)&&p.age<p.dev.retireAge-1&&!aiRosterEngage(p);
+ const libres=()=>aiRosterValeurVivier().filter(convient).map(p=>({p,c:null}));
+ const ruptures=()=>S.clubs.filter(c=>c.id!==S.club).flatMap(c=>{const xv=new Set(aiRosterTitulaires(c).filter(Boolean).map(q=>q.id));
+  return c.players.filter(p=>!xv.has(p.id)&&p.joinedSeason!==S.season&&convient(p)&&aiRosterReleasable(c,p,new Set())).map(p=>({p,c}));});
+ const premiers=t.rupture?ruptures():libres(),liste=premiers.length?premiers:t.rupture?libres():ruptures();
+ return liste.sort((a,b)=>a.p.id<b.p.id?-1:a.p.id>b.p.id?1:0);
+}
+// Jour après jour : à la date tirée, l'occasion de la saison s'ouvre (une seule par saison) et le courrier l'annonce.
+function aiRosterOccasionObserver(){
+ const st=S?.occasions,r=typeof nativeAffairesReglages!=='undefined'?nativeAffairesReglages?.libre?.occasions:null;
+ if(!st||!r||st.saison===S.season||!worldActive()||!aiRosterActive()||S.live||S.phase!=='league')return null;
+ const jour=aiRosterJour(),t=aiRosterOccasionTirage(st.graine,S.season,jour,r);
+ if(t&&jour<t.date)return null;
+ st.saison=S.season;
+ if(!t)return null;
+ const liste=aiRosterOccasionCandidats(t,aiRosterOccasionNote(t,r),r);
+ if(!liste.length)return null;
+ const {p,c}=liste[t.choix%liste.length];
+ if(c){c.players=c.players.filter(q=>q.id!==p.id);aiRosterReleaseForRoom(c,p);S.market.push(p);}
+ // Une seule fiche : la liste du marché et celle des sans-club montrent le même joueur.
+ else{S.market=S.market.map(q=>q.id===p.id?p:q);S.economy.freeAgents=S.economy.freeAgents.map(q=>q.id===p.id?p:q);}
+ // Sans club, il ne garde pas le salaire d'un grand club.
+ p.salary=Math.min(p.salary,aiRosterOccasionSalaire());p.price=Math.round(p.salary*2/1000)*1000;
+ st.id=p.id;st.fin=new Date(Date.parse(jour)+r.jours*864e5).toISOString().slice(0,10);
+ const fin=typeof calDateFr==='function'?calDateFr(st.fin):st.fin;
+ managerMessage(p.name+(c?' rompt son contrat':' est toujours libre'),
+  (c?'Il quitte '+c.name+'. ':'')+p.pos+', '+p.age+' ans. Il veut jouer et vous écoute jusqu’au '+fin+'.','recruitment','recruitment');
+ return p;
+}
 function aiRosterValeurVivier(){
  const owned=new Set();for(const x of S.clubs)for(const y of x.players)owned.add(y.id);
  return [...new Map([...S.market,...S.economy.freeAgents].map(p=>[p.id,p])).values()]
-  .filter(p=>p.age>=18&&!owned.has(p.id)&&p.age<p.dev.retireAge-1&&!aiRosterEngage(p));
+  .filter(p=>p.age>=18&&!owned.has(p.id)&&p.age<p.dev.retireAge-1&&!aiRosterEngage(p)&&!aiRosterOccasion(p));
 }
 function aiRosterValeurCibles(vivier,garde,r){
  return vivier.filter(p=>p.rating>=r.note&&!garde.has(p.id)).sort((a,b)=>b.rating-a.rating||(a.id<b.id?-1:1));
@@ -533,7 +585,7 @@ function aiRosterLibreRefus(p,role){
  const lire=()=>new Map(clubs.map(c=>[c.id,aiRosterTitulaires(c)])),xv=typeof recrueMemoValeur==='function'?recrueMemoValeur('libres:titulaires',lire):lire();
  const offres=aiRosterValeurOffres(p,clubs.filter(c=>(servis.get(c.id)||0)<r.parClub),xv,r);
  const marge=f.marge[caractere]??f.marge.neutre;
- return offres.length&&worldClub(S.club).reputation+marge<offres[0].reputation?{code:'offre',raison:'Il attend une meilleure offre.'}:null;
+ return !aiRosterOccasion(p)&&offres.length&&worldClub(S.club).reputation+marge<offres[0].reputation?{code:'offre',raison:'Il attend une meilleure offre.'}:null;
 }
 // Début de la première saison (marque libresDebut, réglages libre.deValeur.debut) : avant la première fenêtre (semaine 13), les
 // clubs gérés se servent au fil des premiers jours. Un premier lot à la création, puis un tous les « tousLes » jours jusqu'à
@@ -566,7 +618,7 @@ function aiRosterMarketProposals(clubs,pool){
    worldActive()&&worldClub(c.id).debt>=2000000)continue;
   const candidates=aiRosterPopulationActive()?aiRosterPopulationTargets(c,pool):recruitmentTargets(c,pool,false);
   const eligible=candidates
-   .filter(t=>t.within&&(aiRosterPopulationActive()?t.need.score>=20:t.need.score>=45)&&t.p.salary<=Math.max(1000,c.base*250)&&
+   .filter(t=>t.within&&!aiRosterOccasion(t.p)&&(aiRosterPopulationActive()?t.need.score>=20:t.need.score>=45)&&t.p.salary<=Math.max(1000,c.base*250)&&
     aiRosterPayroll(c)+t.p.salary<=aiRosterWageLimitFenetre(c)&&c.cash-t.finance.fee>=400000);
   const best=aiRosterRecruitmentChoice(c,eligible);
   if(!best)continue;
