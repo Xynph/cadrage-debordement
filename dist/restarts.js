@@ -102,7 +102,9 @@ function coupFrancConquete(l,team,kind){
  const side=Math.random()<.5?team:1-team,motifs=COUP_FRANC_MOTIFS[kind],motif=motifs[(l.minute+coupFrancRang(l))%motifs.length];
  // Mêlée ou touche formée puis arrêtée sur le coup franc : comptée comme jouée (comme une pénalité de conquête).
  l.stats[team][kind==='scrum'?'scrums':'lineouts']++;
- addEvent(l,`Coup franc pour ${S.clubs[l.pair[side]].abbr} : ${motif} (${S.clubs[l.pair[1-side]].abbr}).`,'play',{kind:'message',team:side,loi:'coup-franc'});
+ // Coup franc pour l'équipe qui introduit ou lance : conquête gagnée (dist/tactical-plans.js compterConqueteObtenue).
+ const obtenue=side===team&&compterConqueteObtenue(l,team,kind==='scrum');
+ addEvent(l,`Coup franc pour ${S.clubs[l.pair[side]].abbr} : ${motif} (${S.clubs[l.pair[1-side]].abbr}).`,'play',{kind:'message',team:side,loi:'coup-franc'});if(obtenue)l.events[l.events.length-1].obtenue=kind==='scrum'?'melees':'touches';
  // Mêlée ou touche accordée et jouée en coup franc : la suite (touche, coup de pied, fin de période à la sirène) ne
  // la fait jamais passer pour refusée (sinon une pénalité « mêlée » retomberait en pénaltouche après le sifflet).
  jouerCoupFranc(l,side);return true;

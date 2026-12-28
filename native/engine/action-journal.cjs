@@ -221,8 +221,8 @@
 // bas, selon son avance et sa consigne « Fin de match » (dist/tactical-plans.js, 25/12/2026) ; sans ce champ, défense d'avant.
 // "libresDeValeur":true : pendant une fenêtre de recrutement, un club géré signe un libre nettement meilleur que son titulaire, même à
 // 40 joueurs ou plus, dans son budget (ai-roster-cycle.js, affaires-transferts.json libre.deValeur, 28/12/2026) ; sans ce champ, non.
-// "conqueteObtenue":true : un match créé compte « gagnée » la mêlée ou la touche finie par une pénalité pour l'équipe qui introduit
-// ou lance (dist/tactical-plans.js penaliteConquete, 28/12/2026) ; sans ce champ, elle compte comme perdue.
+// "conqueteObtenue":true : un match créé compte « gagnée » la mêlée ou la touche finie par une pénalité ou un coup franc pour l'équipe qui introduit
+// ou lance (dist/tactical-plans.js compterConqueteObtenue, 28/12/2026) ; sans ce champ, elle compte comme perdue.
 // "preContratHerite":true : un pré-contrat signé par un club avant que le manager le rejoigne est honoré au 1er juillet, et son joueur
 // engagé ailleurs n'est plus prolongé ni approché (calendrier-mutations.cjs, 25/12/2026) ; sans ce champ, il tombe.
 // "relaisSuspendu":true : la feuille du staff ne remplace plus un international au repos par un joueur suspendu

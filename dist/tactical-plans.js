@@ -142,6 +142,16 @@ function penalitesRules(l){return essaisRules(l)&&l.penalitesVersion===1}
 const TOUCHE_CHAMPIONNATS={urc:.4,prem:.45,srp:.45,champ:.4,'jlo-d1':.4,'jlo-d2':.4,champions:.15,challenge:.25};
 // Consigne « Ballon porté » du banc (dist/match-pilotage.js, pilotagePenaltouche) : part de pénaltouche plus ou moins grande.
 function pretereTouche(l,side){if(!(penalitesRules(l)&&l.minute<80&&(l.penaltyPolicies?.[side]||'auto')==='auto'))return false;const c0=TOUCHE_CHAMPIONNATS[l.worldContext?.competitionId]||0,c=l.pilotage&&typeof pilotagePenaltouche==='function'?pilotagePenaltouche(l,side,c0):c0;return Math.random()<(l.iaDecisionsVersion===1?partToucheChampionnat(l,side,c):c)}
+// Pénalité (ou coup franc, dist/restarts.js) obtenue sur sa propre introduction ou son propre lancer (marque
+// `conqueteObtenue`) : conquête gagnée. Compté à part aussi (`…Obtenues`) : le staff, lui, réagit aux mêmes ballons
+// qu'avant. Aucun tirage ajouté.
+function compterConqueteObtenue(l,side,melee){
+ if(l.conqueteVersion!==CONQUETE_VERSION)return false;
+ const st=l.stats[side],c=melee?'scrums':'lineouts';st[c+'Won']++;st[c+'Obtenues']=(st[c+'Obtenues']||0)+1;
+ // Relevé des lancers joués (native/engine/performance-analysis.cjs) : un lancer compté gagné est aussi compté joué.
+ if(!melee&&Number.isInteger(st.lineoutThrows))st.lineoutThrows++;
+ return true;
+}
 // Pénalité de mêlée ou de touche, tirée avant la conquête : rend vrai si la phase s'arrête sur une pénalité.
 function penaliteConquete(l,side,kind,a,b){
  // Pas de pénalité de conquête à la minute d'un coup d'envoi : une pénalité réussie dans la même minute fermerait
@@ -152,12 +162,7 @@ function penaliteConquete(l,side,kind,a,b){
  if(Math.random()>=(melee?PENALITES.melee*(typeof pilotageScrumPenalty==='function'?pilotageScrumPenalty(l):1)*pm.freq:PENALITES.touche))return false;
  const pourLanceur=melee?clamp(.55+(a-b)*PENALITES.meleeDominant+pm.biais+(typeof combiBiaisMelee==='function'?combiBiaisMelee(l,side):0)+(typeof fraicheurMelee==='function'?fraicheurMelee(l,side):0),.2,.9):.65;
  const beneficiaire=Math.random()<pourLanceur?side:1-side;
- // Pénalité obtenue sur sa propre introduction ou son propre lancer (marque `conqueteObtenue`) : conquête gagnée.
- // Compté à part aussi (`…Obtenues`) : le staff, lui, réagit aux mêmes ballons qu'avant. Aucun tirage ajouté.
- const obtenue=beneficiaire===side&&l.conqueteVersion===CONQUETE_VERSION,depuis=l.events.length;
- if(obtenue){const st=l.stats[side],c=melee?'scrums':'lineouts';st[c+'Won']++;st[c+'Obtenues']=(st[c+'Obtenues']||0)+1;
-  // Relevé des lancers joués (native/engine/performance-analysis.cjs) : un lancer compté gagné est aussi compté joué.
-  if(!melee&&Number.isInteger(st.lineoutThrows))st.lineoutThrows++}
+ const obtenue=beneficiaire===side&&compterConqueteObtenue(l,side,melee),depuis=l.events.length;
  awardPenalty(l,beneficiaire,{phase:melee?'melee':'touche',incident:melee?'scrum':'maul',lanceur:side});
  if(obtenue){const e=l.events.slice(depuis).find(e=>e.type==='penalty');if(e)e.obtenue=melee?'melees':'touches'}
  return true;
