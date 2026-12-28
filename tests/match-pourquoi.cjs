@@ -83,3 +83,22 @@ test('Match équilibré : aucune raison inventée ; même entrée, même sortie 
   const masque = { camp: 0, score: [3, 30], tableau: [{ cle: 'penalites', valeurs: [12, 2], vide: true }] };
   assert.deepEqual(P.raisons(P.faits(masque)).raisons, []);
 });
+
+test('Choix du manager et rapport de force : en tête le pronostic, les hors poste avant les plaquages', () => {
+  const d = direct([0, 44], { manques: [40, 15] });
+  const r = P.raisons(P.faits(d, { choix: { force: 'egal', horsPoste: ['Simmons', 'Gannon', 'Abbott', 'Bond'] } }));
+  assert.equal(r.raisons[0].levier, 'rapport');
+  assert.equal(r.raisons[0].route, '');
+  assert.match(r.raisons[0].texte, /même niveau/);
+  assert.match(r.raisons[1].texte, /4 titulaires alignés hors de leur poste/);
+  assert.ok(!r.raisons.some(x => /plaquage/.test(x.texte)), 'la feuille explique la défense');
+});
+
+test('Causerie mal reçue et plan face à leur défense : dits quand l’écart est net', () => {
+  const d = direct([12, 20]);
+  const causerie = [...Array(10).fill('vexe'), ...Array(3).fill('motive')];
+  const r = P.raisons(P.faits(d, { choix: { horsPoste: [], causerie, plan: { attaque: 'Jeu au large', defense: 'défense montée agressive', pertes: [15, 6] } } }));
+  assert.ok(r.raisons.some(x => x.levier === 'preparation' && /10 joueurs crispés ou vexés, 3 portés/.test(x.texte)));
+  assert.ok(r.raisons.some(x => x.levier === 'tactique' && /jeu au large face à leur défense montée agressive : 15 ballons perdus/.test(x.texte)));
+  assert.deepEqual(P.raisons(P.faits(d, { choix: { horsPoste: [], causerie: ['motive', 'vexe'] } })).raisons, []);
+});

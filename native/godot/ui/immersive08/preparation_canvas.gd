@@ -123,6 +123,12 @@ func _build() -> void:
 	active_tab = clampi(int(state.tab), 0, 1)
 	reports = app.model.get("decisions", {}).get("preparation") if app.model.get("decisions", {}).get("preparation") is Dictionary else {}
 	fixture = app.model.get("next") if app.model.get("next") is Dictionary else {}
+	# Un amical avant la prochaine rencontre officielle : c'est lui qu'on prépare (il n'est pas dans model.next
+	# avant son jour, et le dossier du moteur ne porte que sur les rencontres officielles).
+	var amical := Amicaux.prochain(app.model)
+	if not amical.is_empty() and not Amicaux.est(fixture):
+		fixture = amical
+		reports = {}
 	supplement = _place_en_plus()
 	_heading()
 	var hauteur := 1230.0
@@ -423,6 +429,7 @@ func _dossier() -> float:
 			Link.name_link(app, vide, C.reach_rect(Rect2(222, 80, 1250, 60)), "club", str(int(opponent.get("id", -1))) if opponent.get("id") != null else "", G.club_name(opponent), 48, Charte.IVOIRE, "PreparationKnownOpponent")
 		var champ_preparing := fixture.is_empty() and SeasonPreparation.is_champ(app.model.meta) and not SeasonPreparation.data(app.model.meta).is_empty()
 		var message := CHAMP_DOSSIER_PENDING if champ_preparing else "Aucun dossier disponible pour cette rencontre."
+		if Amicaux.est(fixture): message = str(fixture.get("label", "Amical"))
 		_pill(vide, 40 if opponent.is_empty() else 226, 184, message, R.BLEU, "info", "PreparationUnknownState", 21)
 		_lien_entete(vide, 340, 396, "Voir le calendrier", "calendar", func(): app._navigate("Calendrier"), "PreparationOpenCalendar", 22, true)
 		_a_faire(section, Rect2(1532, 0, 716, 232))
@@ -463,6 +470,7 @@ func montrer_consignes_match(ouvrir: bool) -> void:
 
 ## Une rencontre à venir, pas encore commencée.
 func _qui_mene_visible() -> bool:
+	if Amicaux.est(fixture) and not Amicaux.est(app.model.get("next")): return false  # le choix se fait le jour venu
 	return not fixture.is_empty() and app._live().is_empty()
 
 ## Au même endroit sur le dossier et sur les consignes : en bas de la page.

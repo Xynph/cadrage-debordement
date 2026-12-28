@@ -32,6 +32,12 @@ try {
       if (defi.id === 'geant') assert.ok(club.history.results.some(r => r.titles >= 3), 'palmarès lourd');
     }
   }
+  // « Débuter en douceur » tient sa promesse : ni titre ni Top 4 demandé.
+  for (const offre of liste.find(d => d.id === 'douceur').clubs) assert.ok(offre.rang >= 6, 'objectif doux : ' + offre.objectif);
+  // Une création écrite au journal avec l'ancienne offre se rejoue.
+  const ancienne = defis.proposer(catalogue, true).find(d => d.id === 'douceur').clubs[0];
+  assert.equal(defis.trouver(catalogue, 'douceur', ancienne.club)?.difficulte, ancienne.difficulte);
+  console.log('douceur : ' + liste.find(d => d.id === 'douceur').clubs.map(c => parId.get(c.club).name + ' (' + c.objectif + ', ' + c.niveau + ')').join(', '));
   // Déterminisme.
   assert.deepEqual(call('start_challenges').meta.startChallenges, liste);
 
