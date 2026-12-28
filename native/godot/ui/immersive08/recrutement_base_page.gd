@@ -30,7 +30,7 @@ const MARGE := 16.0
 const L_RECHERCHE := 320.0
 ## Colonnes : [clé de tri, titre, x, largeur, alignement].
 const COLONNES := [["nom", "JOUEUR", 112.0, 290.0, 0], ["", "CLUB", 410.0, 280.0, 0], ["", "POSTE", 700.0, 215.0, 0], ["age", "ÂGE", 915.0, 55.0, 2],
-	["niveau", "NIV.", 985.0, 90.0, 1], ["pot", "POT.", 1080.0, 90.0, 1], ["salaire", "SAL. /SEM.", 1175.0, 145.0, 2], ["prix", "INDEMNITÉ", 1340.0, 130.0, 2], ["", "STATUT", 1495.0, 235.0, 0]]
+	["niveau", "NIV.", 985.0, 100.0, 1], ["pot", "POT.", 1106.0, 94.0, 1], ["salaire", "SAL. /SEM.", 1216.0, 104.0, 2], ["prix", "INDEMNITÉ", 1340.0, 130.0, 2], ["", "STATUT", 1495.0, 235.0, 0]]
 
 var app: Control
 var bas := 1290.0
@@ -260,7 +260,7 @@ func _ligne(e: Dictionary, i: int, h: float) -> void:
 	else: _mot(l, x[4], base, "—", Commun.CORPS_TEXTE, Charte.IVOIRE_3, 44, HORIZONTAL_ALIGNMENT_CENTER).name = "BaseSansNote"
 	if e.pot >= 0: Notation.pastille_centree(l, x[5], h / 2.0 - 1, e.pot_note, note, "BasePot")
 	else: _mot(l, x[5], base, "—", Commun.CORPS_TEXTE, Charte.IVOIRE_3, 44, HORIZONTAL_ALIGNMENT_CENTER)
-	_mot(l, x[6], base, G.euros(e.salaire) if e.salaire >= 0 else "—", Commun.CORPS_TEXTE, Charte.IVOIRE, 145, HORIZONTAL_ALIGNMENT_RIGHT)
+	_mot(l, x[6], base, G.euros(e.salaire) if e.salaire >= 0 else "—", Commun.CORPS_TEXTE, Charte.IVOIRE, 104, HORIZONTAL_ALIGNMENT_RIGHT)
 	_mot(l, x[7], base, "—" if e.notre else "Libre" if e.prix <= 0 else Plan_argent(e.prix), Commun.CORPS_TEXTE, Charte.IVOIRE, 130, HORIZONTAL_ALIGNMENT_RIGHT)
 	var statut := "Mon club" if e.notre else "En cours · %d sem." % e.semaines if e.semaines >= 0 else "Observé" if e.observe else "Non observé"
 	var couleur := Charte.IVOIRE if e.notre or e.observe else Charte.IVOIRE_3

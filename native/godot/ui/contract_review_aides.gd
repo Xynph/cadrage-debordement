@@ -17,7 +17,7 @@ func _delegation_staff(parent: Node, delegation: Dictionary) -> void:
 	box.accessibility_name = "Confier aussi les prolongations au staff"
 	box.button_pressed = bool(delegation.get("contracts", true))
 	box.tooltip_text = "Le directeur sportif tranche en mars les fins de contrat que tu n'as pas réglées, dans la masse salariale que le club s'autorise et sous le plafond de la ligue."
-	box.custom_minimum_size.y = hauteur_ligne() + 4
+	box.custom_minimum_size.y = maxi(36, hauteur_ligne() + 4)
 	box.add_theme_font_size_override("font_size", corps())
 	const FermeLocal = preload("res://ui/ferme.gd")
 	FermeLocal.si(box, not app._live().is_empty(), "match", "", FermeLocal.ECRAN)

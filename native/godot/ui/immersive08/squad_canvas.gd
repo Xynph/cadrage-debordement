@@ -65,7 +65,7 @@ func _build() -> void:
 		preload("res://ui/immersive08/style_page.gd").construire(self, app, haut_page - 4)
 		return
 	_poste = int(state.get("etoiles_poste", 0))
-	_dy = GardeesRangee.hauteur(Gardees.liste(app, Gardees.EFFECTIF).size(), Gardees.EFFECTIF) + (H_POSTE_CHOISI if _poste > 0 else 0.0)
+	_dy = _decalage_rangee() + GardeesRangee.hauteur(Gardees.liste(app, Gardees.EFFECTIF).size(), Gardees.EFFECTIF) + (H_POSTE_CHOISI if _poste > 0 else 0.0)
 	# Panneaux latéraux à gauche : bandeau des filtres, totaux, pastilles de poste et tableau prennent la largeur restante.
 	_x0 = Panneaux.reserve(app)
 	_lt = LARGEUR - _x0

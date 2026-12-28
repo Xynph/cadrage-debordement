@@ -99,8 +99,12 @@ func _filtres() -> void:
 		libre = hors_puces + 24.0 - ecart_recherche - l_mots - definitions.size() * (2.0 * _retrait_puce + ecart_nombre) - (definitions.size() - 1) * ecart_puces
 		recherche.placeholder_text = "Rechercher"
 		Commun.habiller_champ(recherche, 40.0, 12.0)
+		# La place qui reste se partage entre la recherche et le menu Poste.
 		l_rech = _largeur("Rechercher", 19) + 40.0 + 14.0 + 6.0
-		l_poste = maxf(_largeur("Poste : Tous", 19) + 2.0 * marge_champ + 44.0, libre - l_rech)
+		l_poste = _largeur("Poste : Tous", 19) + 2.0 * marge_champ + 44.0
+		var reste := maxf(0.0, libre - l_rech - l_poste)
+		l_rech += floorf(reste / 2.0)
+		l_poste += floorf(reste / 2.0)
 	elif l_rech + l_poste > libre:
 		var reduction := maxf(libre, 330.0) / (l_rech + l_poste)
 		l_rech = maxf(170.0, floorf(l_rech * reduction))
@@ -245,6 +249,10 @@ func _choix_menu(id: int) -> void:
 
 # ---------------------------------------------------------------- recherches gardées
 
+## Petite fenêtre : les puces, agrandies à la cible minimale, débordent un peu ; la rangée gardée descend d'autant.
+func _decalage_rangee() -> float:
+	return 12.0 if _etroit() and not Gardees.liste(app, Gardees.EFFECTIF).is_empty() else 0.0
+
 ## « Garder » : éteint sans rien à garder ou si c'est déjà fait ; la recherche gardée affichée est allumée. Appelé à chaque
 ## rafraîchissement de la liste (saisie, puces et tri ne reconstruisent pas l'écran).
 func _maj_gardees() -> void:
@@ -260,7 +268,7 @@ func _maj_gardees() -> void:
 		remove_child(ancienne)
 		ancienne.queue_free()
 	if recherches.is_empty(): return
-	GardeesRangee.poser(self, Gardees.EFFECTIF, "RosterSavedSearches", _x0 + Bandeau.MARGE, _x0 + _lt - Bandeau.MARGE, Y_RANGEE, active,
+	GardeesRangee.poser(self, Gardees.EFFECTIF, "RosterSavedSearches", _x0 + Bandeau.MARGE, _x0 + _lt - Bandeau.MARGE, Y_RANGEE + _decalage_rangee(), active,
 		func(c: Dictionary, i: int):
 			Gardees.appliquer(state, c, Gardees.EFFECTIF)
 			app.roster_filter = state.family
