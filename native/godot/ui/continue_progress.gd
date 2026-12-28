@@ -156,6 +156,8 @@ var _serre := false
 ## Courriers déjà montrés dans une avance précédente (id → vrai) : ils ne reviennent pas dans le fil, même s'ils arrêtent
 ## l'avance suivante (le motif reste alors au-dessus du fil). Remis à zéro pour un autre club ou un retour en arrière (chargement).
 var _deja_montres: Dictionary = {}
+## Nouveautés de la Réception hors courriers du club, comptées à l'arrivée (ajouter_recus).
+var _recus_hors_fil := 0
 var _montres_club: Variant = null
 var _montres_jour := ""
 
@@ -610,6 +612,7 @@ func begin(context: Dictionary, animate: bool = true) -> void:
 	detail.text = ""
 	detail.hide()
 	_courriers.clear()
+	_recus_hors_fil = 0
 	_vus.clear()
 	_cible = {}
 	_filtre = ""
@@ -801,22 +804,13 @@ func finish(info: Dictionary, model: Dictionary = {}) -> void:
 
 
 ## Après l'arrivée : les autres nouveautés de la Réception (presse, invitations, actualités, avis du calendrier), que le
-## bouton principal compte aussi, remplissent un fil resté vide et son compte : jamais « 0 courrier » sous « Nouveau message ».
-func ajouter_recus(messages: Array, expediteur: Callable) -> void:
-	# Fil vide seulement : sinon le courrier du club, à l'heure du moteur, raconte déjà l'arrivée.
+## bouton principal compte aussi, entrent dans le compte quand aucun courrier du club n'est arrivé : jamais « 0 courrier »
+## sous « Nouveau message ». Pas de ligne ajoutée au fil : il ne montre que des courriers à l'heure du moteur.
+func ajouter_recus(messages: Array) -> void:
 	if not _verdict_on or _seul() or not _courriers.is_empty(): return
-	var liste: Array = []
+	_recus_hors_fil = 0
 	for m: Dictionary in messages:
-		if m.has("club_mail") or m.has("international_event"): continue
-		var id := str(m.get("id", ""))
-		if _deja_montres.has(id): continue
-		var presse := m.has("press_invitation")
-		liste.append({"id": id, "date": str(m.get("jour", _today)), "heure": str(m.get("hour", "")), "categorie": "presse" if presse else "",
-			"categorieLabel": "", "expediteur": str(expediteur.call(m)), "sujet": str(m.get("subject", m.get("text", ""))),
-			"type": null, "joueur": null, "club": null, "agent": null})
-	if liste.is_empty(): return
-	_ajouter_courriers(liste)
-	for c: Dictionary in liste: _deja_montres[c.id] = true
+		if not (m.has("club_mail") or m.has("international_event")) and not _deja_montres.has(str(m.get("id", ""))): _recus_hors_fil += 1
 	_compter()
 
 
@@ -910,7 +904,7 @@ func _show_calendar() -> void:
 func _compter() -> void:
 	# Le courrier qui a arrêté l'avance compte, même absent du modèle rendu, sauf s'il a déjà été montré.
 	var arret_hors_fil := 1 if not _seul() and not _mail_arret.is_empty() and not _courriers.has(_mail_arret) and not _deja_montres.has(_mail_arret) else 0
-	var valeurs := [_seances_faites().size(), _blesses(), _courriers.size() + arret_hors_fil]
+	var valeurs := [_seances_faites().size(), _blesses(), maxi(_courriers.size() + arret_hors_fil, _recus_hors_fil)]
 	for i in _comptes.size():
 		var c: Array = _comptes[i]
 		(c[0] as Label).text = str(valeurs[i])

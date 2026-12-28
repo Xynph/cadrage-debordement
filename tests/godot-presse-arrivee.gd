@@ -60,6 +60,25 @@ func run() -> void:
 		etat("appui " + str(i + 1))
 		if today() != avant: break
 		if not app.actions_obligatoires().is_empty(): break
+	# Entretiens « À répondre » : le courrier lu, la date ne bouge toujours pas ; déclinés depuis la Réception, elle avance.
+	var depart := today()
+	check(app.actions_obligatoires().any(func(a): return a.type == "entretien"), "Un entretien en attente retient « Continuer »")
+	for i in 6:
+		if not app.actions_obligatoires().any(func(a): return a.type == "entretien"): break
+		app.primary_action()
+		await wait_engine()
+		var refus := app.find_child("InboxDeclineSceneInvitation", true, false) as Button
+		check(app.route == "Réception" and refus != null and not refus.disabled and today() == depart, "L'entretien s'ouvre en Réception, déclinable, sans avancer")
+		if refus == null: break
+		refus.pressed.emit()
+		await wait_engine()
+		etat("decline " + str(i + 1))
+	for i in 12:
+		if today() != depart: break
+		app.primary_action()
+		await wait_engine()
+		etat("reprise " + str(i + 1))
+	check(today() != depart, "Tout répondu, « Continuer » avance")
 	var fenetre: Control = app.continue_progress
 	if fenetre.visible:
 		await create_timer(3.4).timeout
