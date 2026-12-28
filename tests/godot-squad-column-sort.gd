@@ -1,64 +1,10 @@
-extends SceneTree
-const Squad = preload("res://ui/immersive08/squad_canvas.gd")
-const U = preload("res://ui/management_state.gd")
+extends "helpers/tri_effectif.gd"
+## Tri de l'Effectif sur le vrai tableau, en carrière Monde. Règles de tri sans écran : godot-effectif-tri-regles.
 const Flow = preload("helpers/contextual_flow.gd")
 var app: Control
-var checks := 0
-var failures: Array[String] = []
-var output := OS.get_environment("CD_SQUAD_SORT_OUTPUT")
-func _initialize() -> void: call_deferred("run")
-func check(value: bool,message: String) -> void:
-	checks += 1
-	if not value: failures.append(message); printerr("FAIL: ",message)
+
 func settle() -> void:
 	for i in 8: await process_frame
-func person(id: String) -> Dictionary:
-	return {"id":id,"name":id,"pos":"Pilier gauche","fam":0,"age":25,"shirtNumber":1,"rating":70,"potential":null,"potentialRange":{"min":70,"max":80},"condition":95,"physicalLoad":10,"note":70,"salary":1000,"contractEnd":2,"minutes":0,"status":"Titulaire","injury":0}
-func names(players: Array) -> Array:
-	return players.map(func(player: Dictionary):return player.id)
-func projections() -> void:
-	check(Squad.G.contract_year(1)=="2027" and Squad.G.contract_year(3)=="2029","Fin de contrat exprimée en année civile réelle")
-	check(Squad.G.contract_year(null)=="—" and Squad.G.contract_year(1.5)=="—","Année inconnue non inventée")
-	# Niveau et Potentiel trient sur la lettre MONTRÉE du staff (notation façon FM, Notation.tri_champ), plus sur le chiffre.
-	var numeric := {"Numéro":"shirtNumber","Âge":"age","Condition":"condition","Fatigue":"physicalLoad","Salaire":"salary","Échéance":"contractEnd","Minutes":"minutes"}
-	for key: String in numeric:
-		var source: Array = []
-		for pair in [["h",10],["u",null],["b",2],["a",2],["z",0]]:
-			var player := person(pair[0])
-			if key == "Potentiel":
-				# The published potential is an interval; a legacy exact value must not
-				# override its lower bound, and a missing interval remains unknown.
-				player.potential = 99
-				player.potentialRange = null if pair[1] == null else {"min":pair[1],"max":pair[1]+5}
-			else: player[numeric[key]] = pair[1]
-			source.append(player)
-		var before := JSON.stringify(source)
-		var reading := U.defaults(); reading.sort = key
-		check(names(Squad.ordered_players(source,reading,1)) == ["z","a","b","h","u"],"Numérique croissant, zéro connu, nul dernier et égalités ID : "+key)
-		reading.descending = true
-		check(names(Squad.ordered_players(source,reading,1)) == ["h","a","b","z","u"],"Numérique décroissant, inconnu toujours dernier : "+key)
-		check(JSON.stringify(source) == before,"Source numérique intacte : "+key)
-	var source: Array = []
-	for pair in [["z","Zoé"],["u",null],["b","émile"],["a","Émile"]]:
-		var player := person(pair[0]);player.name = pair[1];source.append(player)
-	var reading := U.defaults();reading.sort = "Nom"
-	check(names(Squad.ordered_players(source,reading,1)) == ["a","b","z","u"],"Texte accentué plié et égalités ID stables")
-	reading.descending = true
-	check(names(Squad.ordered_players(source,reading,1)) == ["z","a","b","u"],"Texte décroissant et inconnu dernier")
-	source = [person("b"),person("a"),person("u")]
-	source[0].status = "Titulaire";source[1].status = "Hors groupe";source[2].status = null
-	reading.sort = "Statut";reading.descending = false
-	check(names(Squad.ordered_players(source,reading,1)) == ["a","b","u"],"Statut trié comme texte affiché")
-	reading.descending = true
-	check(names(Squad.ordered_players(source,reading,1)) == ["b","a","u"],"Statut décroissant conserve les inconnus derniers")
-	source[1].injury = 2
-	check(Squad.sort_value(source[1],"Statut") == "blesse","Blessure utilise le statut effectivement affiché")
-	source = [person("c"),person("a"),person("b"),person("u")]
-	source[0].condition = 70;source[1].physicalLoad = 80;source[2].physicalLoad = 80
-	reading.sort = "Motif";reading.descending = false
-	check(names(Squad.ordered_players(source,reading,1)) == ["a","b","c","u"],"Motif de surveillance textuel, vide dernier")
-	reading.descending = true
-	check(names(Squad.ordered_players(source,reading,1)) == ["c","a","b","u"],"Motif décroissant et égalités stables")
 func wait_engine() -> void:
 	var deadline := Time.get_ticks_msec()+60000
 	while (app.waiting or app.model.is_empty()) and Time.get_ticks_msec()<deadline:await process_frame
@@ -83,7 +29,6 @@ func capture(name: String) -> void:
 	await RenderingServer.frame_post_draw
 	check(root.get_texture().get_image().save_png(output.path_join(name+".png"))==OK,"Capture "+name)
 func run() -> void:
-	projections()
 	root.size=Vector2i(2560,1440)
 	if DisplayServer.get_name()!="headless":DisplayServer.window_set_size(root.size)
 	app=load("res://main.tscn").instantiate();root.add_child(app);await wait_engine()
@@ -171,7 +116,5 @@ func run() -> void:
 	await capture("effectif-motif-cas-controle-1440")
 	app.model=original
 	check(app.bridge._next_id==commands and FileAccess.get_sha256(file)==hash,"Tri et défilement sans commande ni mutation de carrière")
-	var report:=FileAccess.open(output.path_join("report.json"),FileAccess.WRITE)
-	report.store_string(JSON.stringify({"checks":checks,"failures":failures,"display":DisplayServer.get_name(),"profile_unchanged":FileAccess.get_sha256(file)==hash},"  "));report.close()
-	print("EFFECTIF TRI : %d contrôles ; %d échecs" % [checks,failures.size()])
+	write_report({"profile_unchanged":FileAccess.get_sha256(file)==hash})
 	await app._close(0 if failures.is_empty() else 1)
