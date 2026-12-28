@@ -2,6 +2,8 @@ extends Control
 ## Premier contact avec Gabi (maquette A, décision de Léo, 08/12/2026) : au vestiaire, Gabi salue le nouveau
 ## manager, annonce l'objectif réel du club, trois réponses en un clic, Gabi réagit, puis fin. Plein écran :
 ## on ne sort qu'en répondant. Ni son ni bulle au survol, aucune écriture de carrière ni de profil.
+## Avec sa réaction, le choix de la vue du match en deux images (un clic) : `vue` le porte, l'appelant l'enregistre ;
+## « Allons-y » garde la vue ordinaire.
 ##
 ## Entrée :
 ##     var scene = preload("res://guide/gabi_vestiaire.gd").ouvrir(app, app.model)
@@ -47,6 +49,11 @@ const REACTIONS := {
 
 var modele := {}
 var reponse := ""
+## Vue du match choisie ici (« complete » ou « terrain »), "" si le manager n'a pas touché aux images.
+var vue := ""
+
+var _vues: Array[Button] = []
+var _vues_titre: Label
 
 var _portrait: TextureRect
 var _fond := TextureRect.new()
@@ -210,6 +217,26 @@ func _poser() -> void:
 		bouton.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 		pose.call(bouton, x, 940, largeur, 62)
 		x += largeur + 20.0
+	# À droite de Gabi, l'une sous l'autre ; la vue ordinaire est cerclée d'or (celle que « Allons-y » garde).
+	for index in _vues.size():
+		var carte := _vues[index]
+		var repos := _boite(PANNEAU, 10 * k, DORE if index == 0 else Color(Charte.IVOIRE, 0.35), (3 if index == 0 else 2) * k)
+		var survol := _boite(PANNEAU, 10 * k, DORE.lightened(0.18), 4 * k)
+		carte.add_theme_stylebox_override("normal", repos)
+		carte.add_theme_stylebox_override("hover", survol)
+		carte.add_theme_stylebox_override("pressed", survol)
+		carte.add_theme_stylebox_override("focus", survol)
+		pose.call(carte, 1320, 60 + 330 * index, 500, 318)
+		var image := carte.get_node("Image") as Control
+		image.position = Vector2(8, 8) * k
+		image.size = Vector2(484, 272) * k
+		var libelle := carte.get_node("Libelle") as Label
+		libelle.position = Vector2(0, 278) * k
+		libelle.size = Vector2(500, 36) * k
+		libelle.add_theme_font_size_override("font_size", maxi(12, roundi(28 * k)))
+	if _vues_titre != null:
+		_vues_titre.add_theme_font_size_override("font_size", maxi(12, roundi(30 * k)))
+		pose.call(_vues_titre, 1320, 14, 500, 40)
 	for index in _pas.size():
 		pose.call(_pas[index], 1470 + 56 * index, 962, 46, 8)
 
@@ -223,9 +250,42 @@ func _repondre(id: String) -> void:
 		bouton.queue_free()
 	_boutons.clear()
 	_bouton("suite", "Allons-y", _finir)
+	_poser_vues()
 	_poser()
 	_boutons[0].grab_focus()
 	_portrait.set_moment({"id": "vestiaire-" + id, "categorie": reaction.categorie, "ton": reaction.ton})
+
+## Les deux vues du match, chacune en image (captures du jeu) : un clic choisit et ferme la scène.
+func _poser_vues() -> void:
+	_vues_titre = Label.new()
+	_vues_titre.name = "GabiVestiaireVuesTitre"
+	_ecrit(_vues_titre, "VUE DU MATCH", TITRE, Charte.IVOIRE)
+	for choix: Array in [["complete", "Complète"], ["terrain", "Grand terrain"]]:
+		var carte := Button.new()
+		carte.name = "GabiVestiaireVue_" + choix[0]
+		carte.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		carte.pressed.connect(_choisir_vue.bind(choix[0]))
+		var image := TextureRect.new()
+		image.name = "Image"
+		image.texture = load("res://art/vues/vue-%s.webp" % choix[0])
+		image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		image.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		carte.add_child(image)
+		var libelle := Label.new()
+		libelle.name = "Libelle"
+		libelle.text = str(choix[1]).to_upper()
+		libelle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		libelle.add_theme_font_override("font", TITRE)
+		libelle.add_theme_color_override("font_color", Charte.IVOIRE)
+		libelle.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		carte.add_child(libelle)
+		add_child(carte)
+		_vues.append(carte)
+
+func _choisir_vue(id: String) -> void:
+	vue = id
+	_finir()
 
 func _finir() -> void:
 	if is_queued_for_deletion(): return

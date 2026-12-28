@@ -242,6 +242,7 @@ static func _fill(app: Control, profile: RefCounted, content: VBoxContainer, qui
 	screen.tooltip_text = "Automatique conserve l’écran choisi au lancement. Un écran sélectionné est mémorisé."
 	var salary_period := _choice(display,"Affichage des salaires",["Hebdomadaire","Mensuel","Annuel"],"PreferencesSalaryPeriod")
 	var attribute_scale := _choice(display,"Échelle des qualités",["Sur 100","Sur 20"],"PreferencesAttributeScale")
+	var vue_match := _choice(display,"Vue du match",["Complète","Grand terrain"],"PreferencesMatchView")
 	var stadium := _choice(display,"Éclairage du stade",["Jour","Soirée"],"PreferencesStadiumLighting")
 	stadium.get_parent().visible = Match3D.actif()
 	# « Continuer » s'arrête toujours sur un match, un rendez-vous ou une décision obligatoire ; en plus :
@@ -276,6 +277,7 @@ static func _fill(app: Control, profile: RefCounted, content: VBoxContainer, qui
 		quality.select(["economy","balanced","detail"].find(profile.data.quality))
 		salary_period.select(["weekly","monthly","annual"].find(profile.data.salary_period))
 		attribute_scale.select(maxi(0,["100","20"].find(str(profile.data.get("attributs_echelle","100")))))
+		vue_match.select(1 if profile.data.get("vue_direct","complete") == "terrain" else 0)
 		stadium.select(1 if profile.data.stadium == "evening" else 0)
 		continue_injuries.select(1 if profile.data.get("continue_injuries") == "effectif" else 0)
 		continue_rythme.select(maxi(0,["express","equilibre","complet"].find(str(profile.data.get("continue_rythme","equilibre")))))
@@ -318,6 +320,7 @@ static func _fill(app: Control, profile: RefCounted, content: VBoxContainer, qui
 		profile.set_value("attributs_echelle",["100","20"][index])
 		refresh.call()
 		if en_page: app.call_deferred("_render",false))
+	vue_match.item_selected.connect(func(index: int): profile.set_value("vue_direct",["complete","terrain"][index]); refresh.call())
 	quality.item_selected.connect(func(index: int): profile.set_value("quality",["economy","balanced","detail"][index]); refresh.call())
 	screen.item_selected.connect(func(index: int): profile.set_value("display_screen",index-1); refresh.call())
 	stadium.item_selected.connect(func(index: int): profile.set_value("stadium",["day","evening"][index]); refresh.call())

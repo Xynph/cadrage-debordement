@@ -649,6 +649,99 @@ function aiRosterRecruitmentWeek(){
  }
  return count;
 }
+// Après une montée ou une descente (marque divisionChangee ; réglages affaires-transferts.json divisionChangee) : un club
+// relégué perd ses joueurs trop forts pour sa nouvelle division, vendus à un club de celle qu'il quitte ; un club promu
+// recrute des libres avec sa propre trésorerie, dans sa limite de salaires. Clubs gérés seulement, aucune aide.
+function aiRosterDivisionReglages(){
+ const r=typeof nativeAffairesReglages!=='undefined'?nativeAffairesReglages?.divisionChangee:null;
+ return r&&worldActive()&&globalThis.nativeAncienDivisionChangee!==true?r:null;
+}
+function aiRosterArrivee(c,p,fee,verbe){
+ p.contractEnd=S.season+Math.min(2,Math.max(1,p.dev.retireAge-p.age-1));
+ p.joinedSeason=S.season;p.joinedRound=S.round;c.players.push(p);
+ S.economy.transfers.unshift({season:S.season,round:S.round,text:c.name+' '+verbe+' '+p.name+' pour '+money(fee)+'.'});
+ S.economy.transfers=S.economy.transfers.slice(0,80);
+ aiRosterEvent(c.id,'recruit',p,fee);
+}
+function aiRosterPretes(){
+ return new Set((S.clubDirections?.loans||[]).map(l=>l.playerId).concat((typeof pretsProsSortants==='function'?pretsProsSortants(S):[]).map(l=>l.id)));
+}
+function aiRosterEcartTitulaire(xv,p){
+ let ecart=-Infinity;
+ for(let slot=0;slot<15;slot++)if(naturalSlot(p,slot))ecart=Math.max(ecart,p.rating-(xv[slot]?.rating??0));
+ return ecart;
+}
+function aiRosterAccessible(c,p){
+ const info=worldClub(c.id);
+ return !!info&&info.debt<2000000&&CDReputation.recruitmentReach({clubReputation:info.reputation,playerReputation:clamp(Math.round(p.rating),0,100),tolerance:15}).reachable;
+}
+// mouvements : club → 1 (monte) ou -1 (descend) ; divisions : club → division quittée.
+function aiRosterRelegues(mouvements,divisions){
+ const r=aiRosterDivisionReglages();
+ // Championnats du Monde seulement : sans le module Monde, il n'y a pas de division à quitter.
+ if(!r||typeof CDWorldCareer==='undefined')return 0;
+ const d=r.depart,pretes=aiRosterPretes();let departs=0;
+ for(const c of S.clubs.filter(c=>c.id!==S.club&&mouvements.get(c.id)===-1).sort((a,b)=>a.id-b.id)){
+  const ligue=CDWorldCareer.leagueId(S,c.id);
+  // Niveau ordinaire de la nouvelle division : titulaires des clubs qui y étaient déjà.
+  const voisins=S.clubs.filter(x=>x.id!==c.id&&!mouvements.has(x.id)&&CDWorldCareer.leagueId(S,x.id)===ligue).flatMap(x=>aiRosterTitulaires(x).filter(Boolean));
+  if(!voisins.length)continue;
+  const niveau=voisins.reduce((n,p)=>n+p.rating,0)/voisins.length;
+  const partants=c.players.filter(p=>p.rating>=niveau+d.ecart&&p.age<p.dev.retireAge-1&&!pretes.has(p.id)&&!aiRosterEngage(p))
+   .sort((a,b)=>b.rating-a.rating||(a.id<b.id?-1:1));
+  const acheteurs=S.clubs.filter(x=>x.id!==S.club&&x.id!==c.id&&budgetLigue(x.id)===divisions.get(c.id));
+  let vendus=0;
+  for(const p of partants){
+   if(vendus>=d.max||c.players.length<=d.effectif)break;
+   const fee=Math.round(p.salary*d.semaines/1000)*1000;
+   let choix=null;
+   for(const a of acheteurs){
+    if(professionalPlaces(a)<=0||!aiRosterAccessible(a,p)||a.cash-fee<r.reserve)continue;
+    const masse=aiRosterPayroll(a)+p.salary,limite=Math.min(aiRosterWageLimit(a),aiRosterLeagueCap(a));
+    if(masse>limite||aiRosterEcartTitulaire(aiRosterTitulaires(a),p)<=0)continue;
+    // Le club à qui il reste le plus de marge sous sa limite.
+    const marge=(limite-masse)/limite;
+    if(!choix||marge>choix.marge)choix={a,marge};
+   }
+   if(!choix)continue;
+   c.players=c.players.filter(q=>q!==p);p.formerClub=c.name;
+   c.cash+=fee;choix.a.cash-=fee;
+   aiRosterArrivee(choix.a,p,fee,'achète à '+c.name);
+   vendus++;departs++;
+  }
+ }
+ return departs;
+}
+function aiRosterPromus(mouvements){
+ const r=aiRosterDivisionReglages();
+ if(!r)return 0;
+ const m=r.promu,promus=S.clubs.filter(c=>c.id!==S.club&&mouvements.get(c.id)===1).sort((a,b)=>a.id-b.id);
+ if(!promus.length)return 0;
+ let vivier=aiRosterValeurVivier();
+ // Les meilleurs libres que la garde laisse à notre portée le restent.
+ const garde=aiRosterLibresGardes(vivier);
+ vivier=vivier.filter(p=>!garde.has(p.id)).sort((a,b)=>b.rating-a.rating||(a.id<b.id?-1:1));
+ const pris=new Set(),servis=new Map();let signes=0;
+ // Un joueur par club et par tour : aucun promu ne vide le vivier avant les autres.
+ for(let tour=0;tour<m.max;tour++){
+  let tourSigne=0;
+  for(const c of promus){
+   if((servis.get(c.id)||0)>=m.max||professionalPlaces(c)<=0)continue;
+   const xv=aiRosterTitulaires(c),limite=Math.min(aiRosterWageLimit(c)*m.part,aiRosterLeagueCap(c)),masse=aiRosterPayroll(c);
+   const p=vivier.find(p=>!pris.has(p.id)&&masse+p.salary<=limite&&aiRosterAccessible(c,p)&&
+    c.cash-recruitmentFinance(c,p).fee>=r.reserve&&aiRosterEcartTitulaire(xv,p)>=m.ecart);
+   if(!p)continue;
+   const fee=recruitmentFinance(c,p).fee;
+   c.cash-=fee;pris.add(p.id);
+   S.market=S.market.filter(x=>x.id!==p.id);
+   S.economy.freeAgents=S.economy.freeAgents.filter(x=>x.id!==p.id);
+   aiRosterArrivee(c,p,fee,'recrute');
+   servis.set(c.id,(servis.get(c.id)||0)+1);tourSigne++;signes++;
+  }
+  if(!tourSigne)break;
+ }
+ return signes;
+}
 function aiRosterPanel(){
  if(!aiRosterActive())return '<section class="card"><h2>Évolution des effectifs IA</h2>'+
  '<p class="help">Cette ancienne carrière conserve la gestion historique. Activation volontaire de contrats, formations et décisions financières plus sélectifs pour les clubs adverses.</p>'+

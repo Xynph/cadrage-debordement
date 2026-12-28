@@ -483,6 +483,9 @@ func _choix_pastille(cle: String) -> void:
 
 ## Met le focus sur la ligne du poste dans Mon XV et la fait défiler dans la vue.
 func selectionner_joueur(poste: int) -> void:
+	if vue_c != null:
+		vue_c.selectionner(poste)
+		return
 	var ligne := xv.find_child("MatchBetweenPlayer%d" % (poste + 1), false, false) as Control
 	if ligne == null: return
 	ligne.grab_focus()
