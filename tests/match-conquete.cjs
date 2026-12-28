@@ -22,7 +22,7 @@ const RELEVE = `(()=>{globalThis.__conquete=[];const orig=contestSetPiece;contes
  const st=l.stats[side],k=kind==='scrum'?'scrums':'lineouts',w=kind==='scrum'?'scrumsWon':'lineoutsWon',n0=st[k],w0=st[w],e0=l.events.length;
  const f=kind==='scrum'?p=>p.fam<=2:p=>p.fam===1||p.fam===2,d=unit(l,side,kind,f)-unit(l,1-side,kind,f);
  const r=orig.apply(this,arguments);
- // Une pénalité obtenue compte « gagnée » depuis le 28/12/2026 (événement marqué `obtenue`) : elle reste une pénalité ici.
+ // Une pénalité obtenue compte « gagnée » depuis le 28/12/2026 (événement marqué « obtenue ») : elle reste une pénalité ici.
  if(st[k]>n0){const evs=l.events.slice(e0);let o=st[w]>w0&&!evs.some(e=>e.obtenue)?'win':evs.some(e=>e.type==='penalty')?'pen':'loss';
   if(o!=='pen'&&evs.some(e=>/non disputée/.test(e.text)))o='unc';
   globalThis.__conquete.push([kind,o,d,meteoNiveau(l,'pluie')])}

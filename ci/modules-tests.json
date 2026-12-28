@@ -130,6 +130,8 @@
       "fichiers": [
         "native/engine/affaires-transferts.cjs",
         "native/engine/affaires-transferts.json",
+        "native/engine/budget-salaires.cjs",
+        "native/engine/budget-salaires.json",
         "native/engine/budget-transferts.cjs",
         "native/engine/budget-transferts.json",
         "native/engine/calendrier-mutations.cjs",
@@ -143,6 +145,7 @@
       "suites": [
         "tests/transfert-rejeu-purge-signature-differee.cjs",
         "tests/transfert-vente-avant-plafond.cjs",
+        "tests/budget-salaires.cjs",
         "tests/budget-transferts.cjs",
         "tests/dernier-jour-transferts-carriere.cjs",
         "tests/transferts-1er-juillet.cjs",
