@@ -20,6 +20,7 @@
     "favori": 0.75
   },
   "bornes": { "min": 25, "max": 98 },
+  "frein": { "_doc": "Au-delà de `seuil`, les gains de moral comptent de moins en moins jusqu'à 100 ; les baisses restent entières (marque `plafondMoral`).", "seuil": 80 },
   "ecartMots": 6,
   "phrases": {
     "aucun": "La saison n’a pas encore parlé : le groupe vit sur sa préparation.",

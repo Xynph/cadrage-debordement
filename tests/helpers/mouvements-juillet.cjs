@@ -122,10 +122,12 @@ const MARQUES_APRES_BASE = [
   { marque: 'primeLibreValeur', date: '2026-12-21' }, // piste A : prime d'un libre ou d'un pré-contrat qui suit la valeur
   { marque: 'surcoutTitulaire', date: '2026-12-21' }, // piste B : un futur titulaire libre ou en fin de contrat demande plus
   { marque: 'clubsGeresLibres', date: '2026-12-21', coupee: true },
+  { marque: 'pyramideStable', date: '2026-12-28', coupee: true }, // jeunes créés : niveau et potentiel par division, bilan de saison borné
   { marque: 'pertinenceCourrier', date: '2026-12-28' }, // courriers et défi plus justes : aucun mouvement de juillet
   { marque: 'libresDeValeur', date: '2026-12-28', coupee: true }, // clubs gérés : signature des libres nettement meilleurs que leurs titulaires
   { marque: 'divisionChangee', date: '2026-12-28', coupee: true }, // montée ou descente : départs du relégué, recrues du promu, objectif selon l'effectif
   { marque: 'libresCredibles', date: '2026-12-28', coupee: true }, // joueurs sans club : demande bornée et marché libre par club
+  { marque: 'conqueteObtenue', date: '2026-12-28' }, // conquête finie par une pénalité pour soi comptée gagnée (statistiques seules)
   { marque: 'quotaStaff', date: '2026-12-28', coupee: true }, // le directeur sportif garde chaque poste servi et le quota de formation
   { marque: 'groupeSelection', date: '2026-12-22' }, // groupe de sélection retouché par le manager
   { marque: 'courbeAge', date: '2026-12-22', coupee: true }, // piste D : progression par âge et déclin de l'âge en données
@@ -164,6 +166,7 @@ const MARQUES_APRES_BASE = [
   { marque: 'dilemmeSalaires', date: '2026-12-25' }, // argent des dilemmes : ces bases n'ont pas de dilemme
   { marque: 'perteNommee', date: '2026-12-24' }, // ballon perdu toujours nommé dans le journal du match
   { marque: 'budgetSalaires', date: '2026-12-28' }, // budget salaires fixé par le conseil : carrières créées avec la règle seulement
+  { marque: 'plafondMoral', date: '2026-12-28' }, // montée du moral freinée près de 100 : aucun mouvement de juillet
 ];
 const registre = require('../../native/engine/journal-marques.cjs').MARQUES;
 const REGLES_APRES_BASE = MARQUES_APRES_BASE.filter(m => m.coupee).map(m => {

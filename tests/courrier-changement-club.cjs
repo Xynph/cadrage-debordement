@@ -160,6 +160,9 @@ test('conseil : protégé les premières semaines, après la dernière journée 
 test('sans club : un club écrit le lundi, sa lettre se décline ou se prend, poste pris le lundi',{timeout:900000},()=>{
  const c=saison();
  c.run("S.careerManagement.sponsor={key:'prudent',season:S.season};S.cashHistory=[{date:'2026-10-01',saison:1,cash:1}]");
+ // Décor : les 14 semaines ont avancé sans lever le courrier ; leurs cartons sont tenus pour déjà notifiés, sinon la convocation
+ // de discipline tombe d'un coup après le renvoi (son amende à l'ancien club, règle voulue, est vérifiée par le premier test).
+ c.run("S.clubMail.memo.cartons=99");
  const ancien=c.run('S.club'),caisse=c.run('S.clubs[S.club].cash'),effectif=c.run('S.clubs[S.club].players.length'),semaine=c.run('S.worldMode.week');
  renvoyer(c);
  const attendu=lire(c,D+'.candidats(S)')[0],[premiere,...trop]=lundi(c);

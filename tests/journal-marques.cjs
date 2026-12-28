@@ -54,8 +54,10 @@ const ANCIEN = [
   ["nativeAncienPlafondRecit", "replay.plafondRecit!==true"],
   ["nativeAncienClubsGeresLibres", "replay.clubsGeresLibres!==true"],
   ["nativeAncienLibresDeValeur", "replay.libresDeValeur!==true"],
+  ["nativeAncienPyramideStable", "replay.pyramideStable!==true"],
   ["nativeAncienPertinenceCourrier", "replay.pertinenceCourrier!==true"],
   ["nativeAncienDivisionChangee", "replay.divisionChangee!==true"],
+  ["nativeAncienConqueteObtenue", "replay.conqueteObtenue!==true"],
   ["nativeAncienBudgetSalaires", "replay.budgetSalaires!==true&&replay.c==='new_career'"],
   ["nativeAncienLibresCredibles", "replay.libresCredibles!==true"],
   ["nativeAncienCourbeAge", "replay.courbeAge!==true"],
@@ -98,6 +100,7 @@ const ANCIEN = [
   ["nativeAncienAttribution", "replay.attributionMatch!==true"],
   ["nativeAncienPerteNommee", "replay.perteNommee!==true"],
   ["nativeAncienNiveauClassique", "replay.niveauClassique!==true"],
+  ["nativeAncienPlafondMoral", "replay.plafondMoral!==true&&replay.c!=='set_tactics'"],
   ["nativeAncienQuotaStaff", "replay.quotaStaff!==true&&replay.c!=='set_tactics'"]
 ];
 assert.strictEqual(MARQUES.length, ANCIEN.length, 'autant de marques que dans le bloc d origine');

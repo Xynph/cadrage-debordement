@@ -204,6 +204,8 @@
 // courrier du staff recruté nomme la personne (25/12/2026) ; sans cette marque, une ligne se rejoue comme avant.
 // "moralResultats":true : chaque lundi, le moral de tous les clubs revient d'un quart vers leurs cinq derniers matchs
 // (moral-vestiaire.cjs, 26/12/2026) ; sans cette marque, une ligne se rejoue avec l'ancien calcul.
+// "plafondMoral":true : au-delà de 80, un gain de moral compte d'autant moins que le moral est haut ; les baisses restent entières
+// (moral-vestiaire.cjs, freiner, 28/12/2026) ; sans cette marque, tout gain compte en entier.
 // "venteImposeePlafond":true : la vente que le président impose, au club joué comme aux clubs gérés, respecte le plafond de
 // l'indemnité (president-reprise.cjs, 27/12/2026) ; sans cette marque, 80 % de la valeur sans plafond.
 // "avisZoneRelegation":true : le conseil écrit aussi à la mi-saison quand le club est dans la zone de relégation, à une ou
@@ -234,6 +236,8 @@
 // des joueurs payables au prix de leur fiche, défi de classement borné par l'objectif (club-mail.cjs, defis-conseil.cjs, 28/12/2026) ; sans ce champ, règles d'avant.
 // "libresCredibles":true : un joueur sans club ne demande pas plus que ses pairs sous contrat et baisse ses exigences avec le temps ; le
 // marché libre est borné par club (club-budget.cjs, ai-roster-cycle.js, affaires-transferts.json libre.credible, 28/12/2026) ; sans ce champ, non.
+// "conqueteObtenue":true : un match créé compte « gagnée » la mêlée ou la touche finie par une pénalité ou un coup franc pour l'équipe qui introduit
+// ou lance (dist/tactical-plans.js compterConqueteObtenue, 28/12/2026) ; sans ce champ, elle compte comme perdue.
 // Ligne new_career seulement, `occasionsMarche` : certaines saisons, à une date tirée de la carrière, un bon joueur se retrouve libre
 // et nous écoute quelques semaines (affaires-transferts.json libre.occasions, 28/12/2026) ; sans ce champ, jamais.
 // Ligne new_career seulement, `libresDebut` : première saison, les clubs gérés signent les libres de valeur dès la création puis au fil des
@@ -261,9 +265,12 @@
 // d'aucune (worker.cjs, 28/12/2026) ; sans ce champ, la carrière se rejoue sans préparation choisie.
 // "niveauClassique":true : la commande joue au niveau Classique, quel que soit le niveau enregistré (choix de difficulté
 // retiré du jeu, 23/12/2026, worker.cjs) ; sans ce champ, le niveau choisi alors reste en vigueur.
+// "pyramideStable":true : les jeunes des centres arrivent moins forts sous les grands championnats, les potentiels de 90 et plus sont
+// plus rares et le bilan de saison borne la hausse d'un joueur créé par le jeu ;
+// un joueur déjà au-dessus de sa petite division apprend moins vite et un renfort créé par le jeu est noté à son niveau (pyramide.json, 28/12/2026) ; sans ce champ, règles d'avant.
 // "divisionChangee":true : à l'intersaison, un club géré relégué vend ses joueurs trop forts, un promu recrute des libres avec ses
 // moyens, et leur objectif suit la force de l'effectif (affaires-transferts.json divisionChangee, 28/12/2026) ; sans ce champ, non.
-// Journal léger : `vRegion`, `niveauClassique`, `attributionMatch`, `vedettes`, `berceaux`, `enfantsPays`, `relaisSuspendu`, `doublonPostes`, `dilemmeSalaires`, `demiEnveloppe`, `vedettesEcart`, `resteNote`, `blessuresLongues`, `blessuresReelles`, `nomsBlessures`, `enveloppeBudget`, `plafondRecit`, `plaintesSuivantes`, `prolongeTitulaires`, `primeLibreValeur`, `surcoutTitulaire`, `clubsGeresLibres`, `libresDeValeur`, `libresCredibles`, `divisionChangee`, `jaugeConseil`, `renvoiManager`, `avisMiSaison`, `seuilUltimatum`, `courbeAge`, `formulationDepots`, `riviereCentre`, `prodigesSansContrat` et `semaineDoublon` sont absents des lignes set_tactics (aucun effet sur elles).
+// Journal léger : `vRegion`, `niveauClassique`, `attributionMatch`, `vedettes`, `berceaux`, `enfantsPays`, `relaisSuspendu`, `doublonPostes`, `dilemmeSalaires`, `demiEnveloppe`, `vedettesEcart`, `resteNote`, `blessuresLongues`, `blessuresReelles`, `nomsBlessures`, `enveloppeBudget`, `plafondRecit`, `plaintesSuivantes`, `prolongeTitulaires`, `primeLibreValeur`, `surcoutTitulaire`, `clubsGeresLibres`, `libresDeValeur`, `libresCredibles`, `divisionChangee`, `pyramideStable`, `conqueteObtenue`, `jaugeConseil`, `renvoiManager`, `avisMiSaison`, `seuilUltimatum`, `courbeAge`, `formulationDepots`, `riviereCentre`, `prodigesSansContrat` et `semaineDoublon` sont absents des lignes set_tactics (aucun effet sur elles).
 // La marque « publication » est écrite avant le renommage du nouveau profil : si l'application s'arrête entre ce
 // renommage et la remise à zéro du journal, les actions qui précèdent la marque sont déjà dans le profil publié.
 // Une dernière ligne incomplète (coupure pendant l'ajout) n'a jamais été confirmée au joueur : elle est ignorée.

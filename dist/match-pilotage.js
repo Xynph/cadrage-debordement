@@ -133,7 +133,7 @@ function initPilotage(l){
 function pilotageReleve(l,u=l.userSide){
  const o=1-u,s=l.stats[u],t=l.tacticalStats?.[u]||{},to=l.tacticalStats?.[o]||{};
  return {minute:l.minute,penalites:s.penalties||0,cartons:(s.yellows||0)+(s.reds||0),coups:t.kicks||0,porteurs:t.carries||0,avancees:t.advances||0,metres:t.metres||0,
-  pertes:t.handErrors||0,arraches:to.handErrors||0,touches:s.lineouts||0,touchesGagnees:s.lineoutsWon||0,penalitesAdverses:l.stats[o].penalties||0,
+  pertes:t.handErrors||0,arraches:to.handErrors||0,touches:s.lineouts||0,touchesGagnees:s.lineoutsWon||0,...(s.lineoutsObtenues?{touchesObtenues:s.lineoutsObtenues}:{}),penalitesAdverses:l.stats[o].penalties||0,
   melees:s.scrums||0,meleesGagnees:s.scrumsWon||0,points:l.score[u]||0,encaisses:l.score[o]||0,essais:l.tries?.[u]||0,ev:l.events?.length||0};
 }
 function setConsigne(l,axe,valeur,auteur='manager'){
@@ -883,8 +883,10 @@ function reglesDuStaff(l,side,c,lv,graine,recent,maintenant,poser){
  if(l.minute<=5&&a.rucks>=4&&voit('arbitre-rucks'))poser('rucks','prudente',`${a.nom} siffle beaucoup les rucks.`);
  const penalites=maintenant.penalites-recent.penalites;
  if(penalites>=2&&c.discipline!=='stricte'&&voit('discipline'))poser('discipline','stricte',`${pl(penalites,'pénalité concédée','pénalités concédées')} en 5 minutes.`);
- const touchesPerdues=(maintenant.touches-recent.touches)-(maintenant.touchesGagnees-recent.touchesGagnees);
- if(touchesPerdues>=2&&c.touche!=='sure'&&voit('touche'))poser('touche','sure',`${pl(touchesPerdues,'touche perdue','touches perdues')} en 5 minutes.`);
+ // Une pénalité obtenue sur son lancer reste un ballon non joué en touche : même déclencheur qu'avant le comptage.
+ const obtenues=(maintenant.touchesObtenues||0)-(recent.touchesObtenues||0);
+ const touchesPerdues=(maintenant.touches-recent.touches)-(maintenant.touchesGagnees-recent.touchesGagnees)+obtenues;
+ if(touchesPerdues>=2&&c.touche!=='sure'&&voit('touche'))poser('touche','sure',obtenues?`${touchesPerdues} lancers disputés en 5 minutes.`:`${pl(touchesPerdues,'touche perdue','touches perdues')} en 5 minutes.`);
  if(l.minute>=55&&ecart<0&&voit('poursuite')){const r=`Mené de ${-ecart} : il faut garder le ballon et accélérer.`;poser('rythme','rapide',r);poser('piedJeu','moins',r)}
  else if(l.minute>=65&&ecart>0&&ecart<=10&&voit('gestion')){const r=`${ecart} point${ecart>1?'s':''} d’avance à tenir : jouer dans leur camp.`;poser('piedJeu','plus',r);poser('rythme','lent',r)}
  // Dix dernières minutes : jouer la montre devant d'un score au plus, tout tenter mené de deux scores au plus.

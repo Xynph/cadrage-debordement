@@ -125,6 +125,8 @@ function rejouer(sansRepere, visages = true) {
     producteur.bridge.vm.run('globalThis.nativeAncienConsignesCapitaine=true');
     // Même règle pour l'enveloppe de transferts (20/12/2026) : 1,5 % des recettes, comme les lignes sans marque « enveloppeBudget ».
     producteur.bridge.vm.run('globalThis.nativeAncienEnveloppe=true');
+    // Même règle pour la pyramide des championnats (28/12/2026) : les renforts créés par le jeu gardent leurs notes d'avant.
+    producteur.bridge.vm.run('globalThis.nativeAncienPyramideStable=true');
     try { preparer(producteur); } finally { producteur.fermer(); }
 
     const base = fs.readFileSync(fichier);

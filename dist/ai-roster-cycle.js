@@ -979,7 +979,7 @@ function aiRosterSmallClubPlayer(slot,index){
  // d'une douzaine de points (des « S+ » au salaire d'un joueur moyen). Ligne de journal sans marque « vedettes » : comme avant.
  if(!globalThis.nativeAncienVedettes&&typeof youthSkillsAtLevel==='function')youthSkillsAtLevel(p);
  delete p.dev;ensureDevelopment(p);
- p.dev.potential=Math.max(p.rating,Math.min(94,p.rating+4+(h>>>10)%15));
+ p.dev.potential=Math.max(p.rating,Math.min(typeof nativePyramide!=='undefined'&&globalThis.nativeAncienPyramideStable!==true?nativePyramide.bassin.potentielMax:94,p.rating+4+(h>>>10)%15));
  p.formerClub='Bassin des petits clubs (simulation abstraite)';
  return p;
 }
@@ -1077,7 +1077,7 @@ function aiRosterPopulationYouthIntake(){
    if(c.players.length>=Math.max(40,aiRosterTarget(c))||professionalPlaces(c)<=0)continue;
    const p=academyPlayer(c.id,target,S.season,100+serial++,true);
    p.rating=clamp(c.base-15+seedHash(p.id)%9,54,82);
-   delete p.skills;ensureSkills(p);delete p.dev;ensureDevelopment(p);
+   delete p.skills;ensureSkills(p);renfortAuNiveau(p);delete p.dev;ensureDevelopment(p);
    if(!aiRosterFitWage(c,p,true))continue;
    p.contractEnd=S.season+Math.min(2,Math.max(1,p.dev.retireAge-p.age-1));p.academy=false;
    p.joinedSeason=S.season;p.joinedRound=S.round;c.players.push(p);aiRosterEvent(c.id,'emergency',p);sheet=buildSheet(c);
