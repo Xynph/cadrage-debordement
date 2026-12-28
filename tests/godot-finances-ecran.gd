@@ -297,6 +297,10 @@ func run() -> void:
 func arrivees() -> void:
 	root.size = Vector2i(1920, 1080)
 	DisplayServer.window_set_size(root.size)
+	# Carrière sans signature : la vue le dit.
+	app.management_ui[Mercato.VUE] = "arrivees"
+	await ouvrir("transfers")
+	check(named("FinanceArrivalsEmpty") != null and named("FinanceArrivals") == null, "Sans signature : « Aucune arrivée »")
 	await command("import", {"text":FileAccess.get_file_as_string(proof.path_join("arrivees.json"))})
 	await ContextualFlow.settle_club_meetings(app, self, check)
 	var venus: Array = Mercato.arrivants(app.model)
@@ -344,6 +348,20 @@ func arrivees() -> void:
 		if not sortie.is_empty() and DisplayServer.get_name() != "headless":
 			await create_timer(1.5).timeout
 			root.get_texture().get_image().save_png(sortie.path_join("fiche-depuis-arrivees.png"))
+	# Liste pleine et noms très longs, à 1280 × 720 : la liste défile dans le panneau, la page reste entière.
+	var origine := root.size
+	root.size = Vector2i(1280, 720)
+	DisplayServer.window_set_size(root.size)
+	var achats: Array = []
+	for i in 30: achats.append({"playerId": "long%d" % i, "name": "Jean-Baptiste-Alexandre de la Fontaine-Beaumarchais %d" % i, "seller": "Association sportive des très grands clubs réunis", "date": "2027-07-01", "dateLabel": "1er juillet 2027"})
+	app.model["mutations"] = {"available": true, "purchases": achats}
+	app.management_ui[Mercato.VUE] = "arrivees"
+	await ouvrir("transfers")
+	var liste := named("FinanceArrivals") as ScrollContainer
+	check(liste != null and liste.get_child(0).size.y > liste.size.y, "Trente arrivées : la liste défile")
+	check(liste != null and root.get_visible_rect().encloses(liste.get_global_rect()), "La liste tient dans l'écran à 1280 × 720")
+	root.size = origine
+	DisplayServer.window_set_size(origine)
 	app.management_ui.erase(Mercato.VUE)
 
 ## Salaires « Échéancier » (maquette B) : contrats rangés par année de fin, « Prolonger » sur ceux de la saison, tri à
