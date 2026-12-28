@@ -115,7 +115,7 @@ Source détaillée : [moteur-match.md](moteur-match.md). Toujours : calage réel
 - Reste ouvert :
   - Décision de Léo : aucun fichier laissé par une coupure n'est effacé (`donnees.tmp-*`, `donnees-precedentes.rollback-*`, `.preparation-*`, `.remplacee-*`, `.doublon-*`, copies `conservees`). Ils prennent environ 25 Mo chacun. Reposé et confirmé le 25/12/2026 : **on ne les efface pas pour l'instant**, n'ajouter aucun nettoyage ; y revenir demande un nouvel accord.
   - Horloge reculée entre le démarrage du jeu et la pose de son verrou (quelques secondes) : une seconde fenêtre peut croire le verrou abandonné et ouvrir la même carrière. Noter l'heure de démarrage du processus dans le verrou coûterait environ 1 s à chaque lancement sous Windows : non forcé.
-  - Accueil : la ligne « Sauvegarde abîmée. » s'affiche aussi quand le fichier a disparu ou ne contient plus de carrière (`accueil_canvas.gd`) ; texte seul.
+  - Corrigé (27/12) : l'accueil dit « Sauvegarde introuvable. » quand le fichier a disparu et « Aucune carrière dans la sauvegarde. » quand il n'en contient plus (`meta.recoveryCause`).
   - Outil extérieur qui remplace un fichier dans une fenêtre étroite : principal remplacé entre la lecture et l'écriture. Non traité.
 - Texte à ne pas reprendre tel quel : « Reprendre la dernière sauvegarde lisible ? » promet un ordre que le moteur ne garantit pas.
 
