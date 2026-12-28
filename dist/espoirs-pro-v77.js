@@ -31,6 +31,9 @@
       !s.clubs[s.club].players.some(q=>q.id===p.id));
   }
   function salary(p,years){
+    // Carrières S.salairesCredibles : contrat espoir du club (club-budget.cjs salaireJeunePro).
+    const espoir=typeof salaireJeunePro==='function'?salaireJeunePro(p,years):null;
+    if(espoir!==null)return espoir;
     return Math.min(100000,Math.max(2000,Math.round((p.rating*46+
       Math.max(0,(p.dev?.potential??p.potential??p.rating)-p.rating)*32+
       (years-1)*280)/100)*100));

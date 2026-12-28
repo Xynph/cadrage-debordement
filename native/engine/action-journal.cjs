@@ -95,6 +95,9 @@
 // choix-formation.cjs, 22/12/2026) ; sans ce champ, règles d'avant.
 // "preSaison":true (seulement sur les lignes new_career et next_season) : programme de pré-saison dès la reprise du club, pour tous
 // les clubs (S.preSaison, programme-presaison.cjs, 25/12/2026) ; sans ce champ, aucune séance avant l'ouverture du calendrier.
+// "salairesCredibles":true (seulement sur la ligne new_career) : salaires de départ resserrés avec un plancher par championnat,
+// contrat espoir pour un jeune promu et jeunes du centre nettement sous les pros (S.salairesCredibles, starting-salaries.cjs,
+// 28/12/2026) ; sans ce champ, règles d'avant.
 // "prixFidelisation":true (seulement sur la ligne new_career) : fidéliser un jeune convoité coûte selon ce qu'il pourra valoir
 // (S.prixFidelisation, choix-formation.json `fideliser.valeur`, 24/12/2026) ; sans ce champ, prix d'avant.
 // "consignesCapitaine":true (seulement sur la ligne new_career) : la carrière garde les consignes de match d'une rencontre à l'autre et
