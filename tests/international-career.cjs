@@ -182,3 +182,20 @@ test('keeps seasons playable and retains cumulative caps while bounding the deta
   // La Géorgie joue désormais chaque année (Rugby Europe Championship, tests).
   assert.ok(project(game, reopened, 'GEO').nextFixture.date.startsWith('2057-'));
 });
+
+test('joueurs des clubs lus à la demande : même carrière qu’avec la liste, aucune lecture un jour sans rassemblement', () => {
+  const game = create();
+  let lectures = 0;
+  const liste = () => { lectures++; return players; };
+  let direct = game.initial('2026-12-01', 42), paresseux = direct;
+  // Jour par jour jusqu'à la veille du premier match de la France : ouverture des rassemblements et matchs des autres.
+  for (let jour = '2026-12-02'; jour <= '2027-02-06'; jour = new Date(Date.parse(jour) + 86400000).toISOString().slice(0, 10)) {
+    const avant = lectures;
+    const a = advance(game, direct, jour, { annonce: null }), b = advance(game, paresseux, jour, { annonce: null, players: liste });
+    assert.deepEqual(b, a, jour);
+    if (jour < '2027-01-01') assert.equal(lectures, avant, jour + ' : aucun joueur lu');
+    direct = a.state; paresseux = b.state;
+  }
+  assert.ok(lectures > 0, 'les rassemblements lisent les joueurs');
+  assert.ok(paresseux.callups.some(camp => camp.nation === 'FRA' && camp.playerIds.includes('lnr:hook')));
+});

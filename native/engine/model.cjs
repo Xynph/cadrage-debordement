@@ -111,8 +111,9 @@ module.exports=function nativeModel(){
   const reason=S.live?'Match en cours':vedette?vedette:calendrierFerme?calendrierFerme:places<=0?'Effectif complet':cash<p.price?'Trésorerie insuffisante':horsBudget?horsBudget:maxYears<1?'Retraite prévue':withdrawn?withdrawnReason:'';
   const available=!S.live&&!vedette&&!calendrierFerme&&places>0&&cash>=p.price&&!horsBudget&&maxYears>=1&&!withdrawn;
   return {...(p.appearanceBankVersion===undefined?{}:{appearanceBankVersion:p.appearanceBankVersion}),...(p.appearanceId===undefined?{}:{appearanceId:p.appearanceId}),id:p.id,name:p.name,pos:p.pos,age:p.age,rating:p.rating,...nativePlayerAttributes(p),
-   ...(typeof salaireMaxVue==='function'?salaireMaxVue(p,'recruit'):{}),
-   salary:askingWage(p,'recruit'),...annonceLibre(source),fee,minYears:1,maxYears,available,reason,...(vedette?{vedette:true}:{}),loan:pretPiste(p),...(typeof clausesOffre==='function'?{offre:clausesOffre(p,'recruit')}:{}),...(negotiation?{negotiation}:{}),...(quotaBadge(p)?{quota:quotaBadge(p)}:{}),...(formeRecente(p.id)?{formeRecente:formeRecente(p.id)}:{}),...(typeof roleContratRoles==='function'?{roles:roleContratRoles(source,'recruit')}:{}),...(typeof tonAgentVue==='function'?{agent:tonAgentVue(p.id)}:{})};
+   // Demandes lues sur le joueur du marché (`source`), pas sur sa copie : la passe ne les calcule qu'une fois par joueur.
+   ...(typeof salaireMaxVue==='function'?salaireMaxVue(source,'recruit'):{}),
+   salary:askingWage(source,'recruit'),...annonceLibre(source),fee,minYears:1,maxYears,available,reason,...(vedette?{vedette:true}:{}),loan:pretPiste(p),...(typeof clausesOffre==='function'?{offre:clausesOffre(source,'recruit')}:{}),...(negotiation?{negotiation}:{}),...(quotaBadge(p)?{quota:quotaBadge(p)}:{}),...(formeRecente(p.id)?{formeRecente:formeRecente(p.id)}:{}),...(typeof roleContratRoles==='function'?{roles:roleContratRoles(source,'recruit')}:{}),...(typeof tonAgentVue==='function'?{agent:tonAgentVue(p.id)}:{})};
  }));
  const pair=nextMatch(),l=S.live;
  // Météo vue par le manager : libellé, conseil du staff (sans la phrase du vent, composée par l'écran avec

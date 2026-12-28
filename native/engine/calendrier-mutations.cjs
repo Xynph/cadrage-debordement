@@ -184,6 +184,7 @@ function calInterclub(){return nativeCalendrierMutations.interclub(calJour(),nat
 // (« 1er juillet »), pour tous les clubs. Faux avec le réglage « semaines » (ancien comportement, mesure).
 // Lue une fois par passe de lecture (club-budget.cjs, recrueMemoAvec : rien ne change dans la carrière pendant la passe).
 const calPasse=(cle,fn)=>typeof recrueMemoValeur==='function'?recrueMemoValeur(cle,fn):fn();
+const calTrouver=(cle,liste,garde,id)=>typeof recrueMemoTrouver==='function'?recrueMemoTrouver(cle,liste,garde,id):liste().find(x=>x.playerId===id&&garde(x))||null;
 const calBascule=()=>calPasse('cal:bascule',()=>calActif()&&nativeCalendrierMutations.calendrierClubs(calR())==='mutations');
 const calArrivee=()=>nativeCalendrierMutations.preContratDates(calAnneeFin(S.season),calR()).arrivee;
 // Fenêtre des accords du club joué (vente-joueurs.cjs venteFenetre) : toujours différés jusqu'à la bascule.
@@ -204,7 +205,7 @@ function calendrierApresRecrue(id){
 // Jokers (renforts pris parmi les joueurs sans club, jokers médicaux des clubs gérés) : jusqu'au 31 mars.
 function calendrierJokersOuverts(){const j=calJour();return !j||nativeCalendrierMutations.jokers(j,calR()).ouverte;}
 // Accords d'achat différés (vente-joueurs.cjs, sens « achat »).
-const calAccordAchat=id=>typeof venteEtat==='function'?venteEtat().accords.find(a=>a.sens==='achat'&&a.playerId===id&&a.clubId===S.club)||null:null;
+const calAccordAchat=id=>typeof venteEtat==='function'?calTrouver('cal:achat',()=>venteEtat().accords,a=>a.sens==='achat'&&a.clubId===S.club,id):null;
 function calExecuterAchat(a){const d=nativeSystems.domain('interclubMarket');return d&&typeof d.executerAchat==='function'?d.executerAchat(a):false;}
 
 // ---- Retraite annoncée à l'avance (décision de Léo du 20/11/2026, GDD § 3 quater) ----
@@ -250,8 +251,8 @@ function calRaisonPlaceSuivante(c=club()){
 }
 
 // ---- Pré-contrats ----
-const calPreDates=p=>nativeCalendrierMutations.preContratDates(calAnneeFin(p.contractEnd),calR());
-const calPre=id=>calEtat().preContrats.find(x=>x.playerId===id&&(x.etat==='approche'||x.etat==='signe'))||null;
+const calPreDates=p=>calPasse('cal:dates:'+p.contractEnd,()=>nativeCalendrierMutations.preContratDates(calAnneeFin(p.contractEnd),calR()));
+const calPre=id=>calTrouver('cal:pre',()=>calEtat().preContrats,x=>x.etat==='approche'||x.etat==='signe',id);
 function preContratSigne(id){const x=calPre(id);return x&&x.etat==='signe'?x:null;}
 // Prolongation refusée pour un joueur qui a signé ailleurs ('' sinon).
 // Joueur du club joué engagé avec le club que le manager a quitté (il l'avait signé là-bas) : ce pré-contrat, null sinon.
@@ -276,14 +277,14 @@ function calPreSignesSaison(){return calEtat().preContrats.filter(x=>x.sens==='a
 function calRaisonPreContrat(c,p){
  const P=calR().preContrats;if(!P.actifs||!calActif())return 'Pré-contrats indisponibles dans cette carrière.';
  // Déjà signé par le club avant l'arrivée du manager : même phrase que ses propres pré-contrats.
- const h=calHerites().find(h=>h.type==='precontrat'&&h.x.playerId===p.id&&h.x.acheteurId===S.club);if(h)return 'Pré-contrat signé : il rejoindra ton club le '+calDateFr(calArrivee())+'.';
+ const h=calPasse('cal:herites',calHerites).find(h=>h.type==='precontrat'&&h.x.playerId===p.id&&h.x.acheteurId===S.club);if(h)return 'Pré-contrat signé : il rejoindra ton club le '+calDateFr(calArrivee())+'.';
  const ia=calIAReserve(p.id);if(ia)return ia;
  const x=calPre(p.id);
  if(x)return x.sens==='arrivee'&&x.clubId===S.club?'Pré-contrat signé : il rejoindra ton club le '+calDateFr(x.arrivee)+'.':'Il a déjà signé un pré-contrat avec un autre club.';
  if(S.live)return 'Match en cours : attends la fin de la journée.';
  const rt=calRaisonRetraite(p);if(rt)return rt;
  const vedette=typeof vedetteRefus==='function'?vedetteRefus(p):'';if(vedette)return vedette;
- const j=calJour();if(!j)return 'Pré-contrats indisponibles dans cette carrière.';
+ const j=calPasse('cal:jour',calJour);if(!j)return 'Pré-contrats indisponibles dans cette carrière.';
  if(p.contractEnd!==S.season)return 'Son contrat ne s’achève pas cette saison.';
  const d=calPreDates(p);
  if(j<d.debut)return 'Pré-contrat possible à partir du '+calDateFr(d.debut)+', à moins de '+P.moisAvantFin+' mois de la fin de son contrat.';
@@ -649,8 +650,8 @@ function calGarder(liste,borne,enAttente){
  let exces=liste.length-Math.max(1,borne|0);if(exces<=0)return liste;
  return liste.filter(x=>{if(exces>0&&!enAttente(x)){exces--;return false;}return true;});
 }
-const calIAAccord=id=>calIAListe('accordsIA').find(a=>a.playerId===id&&a.saison===S.season)||null;
-const calIAPre=id=>calIAListe('ia').find(x=>x.playerId===id&&x.etat==='signe'&&x.saison===S.season)||null;
+const calIAAccord=id=>calTrouver('cal:accordsIA',()=>calIAListe('accordsIA'),a=>a.saison===S.season,id);
+const calIAPre=id=>calTrouver('cal:ia',()=>calIAListe('ia'),x=>x.etat==='signe'&&x.saison===S.season,id);
 const calPoste=p=>String(p.pos||'').toLowerCase();
 const calJourMois=iso=>nativeCalendrierMutations.jourMois(iso.slice(5));
 // Joueur engagé par un club géré : raison, '' sinon.

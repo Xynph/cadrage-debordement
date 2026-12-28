@@ -118,6 +118,9 @@ const playersUntouched = (command, payload) => PLAYERS_STABLE.has(command) || un
 //     `clubs~roster` (liste des clés de chaque joueur du club, dans l'ordre), `clubs~p:<champ>` (valeurs d'un champ pour
 //     les joueurs du club). Sans club du manager exploitable, la section garde un seul jeton `clubs`.
 //   - manager : `manager~keys` (clés) et `manager~.<clé>` (valeur de chaque clé).
+//   - national : pareil, et un niveau plus bas pour la carrière internationale (`national~.career~keys`,
+//     `national~.career.<clé>`) : sa date change chaque jour dès la 2e saison, ses convocations rarement. Lue en entier, la
+//     section faisait recalculer toutes les listes du marché à chaque journée.
 // Le relevé des lectures (trace) passe par des mandataires sur S, S.clubs, le club du manager, ses joueurs et S.manager.
 // Lire un champ absent rend aussi dépendant de la liste des clés (un champ qui apparaît périme la lecture) ; une
 // énumération (clés, JSON, copie) dépend de la liste des clés et de chaque valeur lue.
@@ -175,14 +178,22 @@ const SOURCE = `const nativeStateVersions=(()=>{
   }
   return out;
  }
+ // Sous-objets suivis clé par clé dans une section découpée (chemin « section~.clé »).
+ const INNER=new Set(['national~.career']);
  function objectParts(key,v){
   const out=new Map();
   if(!plain(v)){out.set(key+'~keys','v'+JSON.stringify(v));return out;}
   out.set(key+'~keys',JSON.stringify(Object.keys(v)));
-  for(const k of Object.keys(v))out.set(key+'~.'+k,String(JSON.stringify(v[k])));
+  for(const k of Object.keys(v)){
+   const path=key+'~.'+k,w=v[k];
+   if(!INNER.has(path)){out.set(path,String(JSON.stringify(w)));continue;}
+   // Sous-objet : nature et clés, puis valeur clé par clé (valeur non objet : tout est dans « ~keys »).
+   out.set(path+'~keys',plain(w)?JSON.stringify(Object.keys(w)):'v'+JSON.stringify(w));
+   if(plain(w))for(const x of Object.keys(w))out.set(path+'.'+x,String(JSON.stringify(w[x])));
+  }
   return out;
  }
- const SPLIT=new Set(['manager']);
+ const SPLIT=new Set(['manager','national']);
  const changed=(key,command)=>Error('Section de carrière modifiée par une commande déclarée sans effet sur elle : '+key+' ('+command+').');
  function refresh(trustedList,verify,ownList){
   const trusted=new Set(trustedList||[]),own=new Set(ownList||[]),same=S===state,out=new Map();verifying=!!verify;
@@ -227,7 +238,7 @@ const SOURCE = `const nativeStateVersions=(()=>{
  // chaque jeton lu va dans tous les collecteurs de la pile. « fast » retient les jetons déjà notés depuis le dernier
  // changement de pile (les mandataires sont sur des chemins chauds : salaires, devis…).
  const stack=[];let fast=Object.create(null),fastField=Object.create(null),fineDepth=0;
- const FK=Object.create(null),MK=Object.create(null);
+ const FK=Object.create(null);
  const note=k=>{if(fast[k]===1)return;fast[k]=1;for(const c of stack)c.read.add(k);};
  const resetFast=()=>{fast=Object.create(null);fastField=Object.create(null);};
  const push=fine=>{const c={read:new Set(),all:false,fine};stack.push(c);if(fine)fineDepth++;resetFast();return c;};
@@ -241,11 +252,13 @@ const SOURCE = `const nativeStateVersions=(()=>{
   const own=clubsKeys&&clubsKeys.includes('clubs~others')?ownClub(real):null;
   // Tableaux ou objets figés : pas de mandataire (invariants des Proxy), section lue en entier.
   const club=own&&Object.isExtensible(real.clubs)&&Object.isExtensible(own)&&Object.isExtensible(own.players)?own:null;
-  const managerFine=fine&&!!partsOf.get('manager')&&plain(real.manager)&&Object.isExtensible(real.manager);
+  // Sections découpées clé par clé (SPLIT) que cette carrière permet de suivre ainsi.
+  const splitFine=k=>SPLIT.has(k)&&fine&&!!partsOf.get(k)&&plain(real[k])&&Object.isExtensible(real[k]);
+  const fineOf=new Map([...SPLIT].map(k=>[k,splitFine(k)]));
   const addAll=filter=>{for(const k of clubsKeys)if(filter(k))note(k);};
   const everything=()=>addAll(()=>true),playersAll=()=>addAll(k=>k==='clubs~roster'||k.startsWith('clubs~p:'));
   const roster=()=>{if(fast['clubs~roster']!==1)note('clubs~roster');};
-  let clubsP=null,ownP=null,playersP=null,managerP=null;const pp=new Map();
+  let clubsP=null,ownP=null,playersP=null;const pp=new Map();
   const nested=new Map(),NK=Object.create(null);
   // Sous-objet suivi clé par clé (chemin f : « dev », « dev.specialization ») ; un sous-objet de SUBSPLIT est mandaté à
   // son tour, sinon (valeur non objet ou figée) toutes ses parties sont lues.
@@ -297,24 +310,38 @@ const SOURCE = `const nativeStateVersions=(()=>{
    has(t,k){note('clubs~others');return k in t;},
    ownKeys(t){everything();return Reflect.ownKeys(t);},
    getOwnPropertyDescriptor(t,k){note('clubs~others');if(k===o)everything();return Reflect.getOwnPropertyDescriptor(t,k);}});
-  const managerKeys=()=>{for(const k of partsOf.get('manager'))note(k);};
-  const manager=()=>managerP??=new Proxy(real.manager,{
-   get(t,k){if(typeof k==='string'){note(MK[k]??=('manager~.'+k));if(!Object.hasOwn(t,k))note('manager~keys');}return t[k];},
-   has(t,k){note('manager~keys');return k in t;},
-   ownKeys(t){note('manager~keys');return Reflect.ownKeys(t);},
-   getOwnPropertyDescriptor(t,k){note('manager~keys');return Reflect.getOwnPropertyDescriptor(t,k);}});
+  const splitKeys=key=>{for(const k of partsOf.get(key)||[key+'~keys'])note(k);};
+  // Mandataire d'un objet découpé : keys, jeton de ses clés ; at, préfixe de ses valeurs.
+  const splitP=new Map();
+  const split=(id,real,keys,at)=>{let x=splitP.get(id);if(!x){const NK=Object.create(null);x=new Proxy(real,{
+   get(t,k){
+    if(typeof k!=='string')return t[k];
+    if(!Object.hasOwn(t,k))note(keys);
+    const path=NK[k]??=(at+k);
+    if(!INNER.has(path)){note(path);return t[k];}
+    // Sous-objet suivi à son tour ; figé, il est lu en entier.
+    const v=t[k],all=()=>{for(const p of partsOf.get(id))if(p===path+'~keys'||p.startsWith(path+'.'))note(p);};
+    note(path+'~keys');if(!plain(v))return v;
+    if(!Object.isExtensible(v)){all();return v;}
+    return split(path,v,path+'~keys',path+'.');
+   },
+   has(t,k){note(keys);return k in t;},
+   ownKeys(t){note(keys);return Reflect.ownKeys(t);},
+   getOwnPropertyDescriptor(t,k){note(keys);return Reflect.getOwnPropertyDescriptor(t,k);}});splitP.set(id,x);}return x;};
+  const section=k=>split(k,real[k],k+'~keys',k+'~.');
   const proxy=new Proxy(real,{
    get(t,k){
     if(typeof k==='string'){
      if(k==='clubs'){if(club)return clubs();if(own)everything();else note(k);}
-     else if(k==='manager'){if(managerFine)return manager();note(k);}
+     // Section absente ou figée : tous ses jetons (« ~keys » seul si absente : la lecture périme quand elle apparaît).
+     else if(fineOf.has(k)){if(fineOf.get(k))return section(k);splitKeys(k);}
      else note(k);
     }
     return Reflect.get(t,k,t);
    },
-   has(t,k){if(typeof k==='string'){if(k==='clubs'&&own)note('clubs~others');else if(k==='manager'&&managerFine)note('manager~keys');else note(k);}return Reflect.has(t,k);},
+   has(t,k){if(typeof k==='string'){if(k==='clubs'&&own)note('clubs~others');else if(fineOf.has(k))note(k+'~keys');else note(k);}return Reflect.has(t,k);},
    ownKeys(t){noteAll();return Reflect.ownKeys(t);},
-   getOwnPropertyDescriptor(t,k){if(typeof k==='string'){if(k==='clubs'&&own)everything();else if(k==='manager'&&managerFine)managerKeys();else note(k);}return Reflect.getOwnPropertyDescriptor(t,k);}
+   getOwnPropertyDescriptor(t,k){if(typeof k==='string'){if(k==='clubs'&&own)everything();else if(fineOf.has(k))splitKeys(k);else note(k);}return Reflect.getOwnPropertyDescriptor(t,k);}
   });
   return {proxy,read:c.read,all:()=>c.all,done:()=>pop(c)};
  }

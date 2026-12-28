@@ -55,9 +55,9 @@ test('contrôle de la carrière accéléré : mêmes refus ; liste « Entre club
     // Liste du marché entre clubs, puis la même sans mémoire de passe (chaque valeur relue à chaque ligne).
     const liste = () => run(`JSON.stringify(nativeSystems.domain('interclubMarket').project())`);
     const avec = liste();
-    run('globalThis.__valeur=recrueMemoValeur;globalThis.recrueMemoValeur=(cle,fn)=>fn();');
+    run('globalThis.__valeur=recrueMemoValeur;globalThis.__trouver=recrueMemoTrouver;globalThis.recrueMemoValeur=(cle,fn)=>fn();globalThis.recrueMemoTrouver=(cle,liste,garde,id)=>liste().find(x=>x.playerId===id&&garde(x))||null;');
     const sans = liste();
-    run('globalThis.recrueMemoValeur=__valeur;');
+    run('globalThis.recrueMemoValeur=__valeur;globalThis.recrueMemoTrouver=__trouver;');
     assert.ok(JSON.parse(avec).candidates.length > 3000, 'liste complète');
     assert.ok(avec === sans, 'la mémoire de passe ne change aucune ligne');
     // Changement réel entre deux lectures : la passe suivante le voit (rien n'est gardé d'une passe à l'autre).
