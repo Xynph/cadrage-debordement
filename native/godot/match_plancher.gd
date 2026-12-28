@@ -127,10 +127,10 @@ const PASSES_SEPARATION := 12
 const LIES_SERRES := 0.055
 ## Bustes plus éloignés que cela (m) : ni têtes ni bustes ne se touchent.
 const LIES_PORTEE := 1.25
-## Épaules de deux joueurs serrés (28/12/2026, banc des contacts : 9 bras croisés sur 10 au ballon porté étaient deux
-## épaules l'une dans l'autre) : aucune pose du bras ne les sépare, ce sont les modèles qui s'écartent de quelques cm.
 ## Écart d'un avant de mêlée : PAS_MELEE m/s au plus, il glisse autour de son voisin sans sauter.
 const PAS_MELEE := 4.0
+## Épaules de deux joueurs serrés (28/12/2026, banc des contacts : 9 bras croisés sur 10 au ballon porté étaient deux
+## épaules l'une dans l'autre) : aucune pose du bras ne les sépare, ce sont les modèles qui s'écartent de quelques cm.
 const EPAULES := [["UpperArm.L", 0.02, 0.045], ["UpperArm.R", 0.02, 0.045]]
 
 ## id -> {"rotations": {os: Quaternion}, "positions": {os: Vector3}, "y": float}
