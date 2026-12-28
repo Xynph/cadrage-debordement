@@ -2887,7 +2887,7 @@ function createBridge(options={}){
    if(pendingCommit||pendingFailure||undoPending)return false;
    return journal.count()===0&&typeof store['bdt-v1']==='string'&&memeQuePublie();
   };
-  const afficher=ligne=>remplacement?remplacement(ligne):ligne;
+  const afficher=ligne=>staff.titresAdjoint(remplacement?remplacement(ligne):ligne);
   // Match ouvert : career-slots.cjs refuse alors « Sauvegarder sous ».
   const enMatch=()=>!!preMatch||matchOpenNow();
   Object.assign(handle,{flush,pending,flushStep:flushNext,filetSeul,publieIntact,enMatch,afficher});

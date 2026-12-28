@@ -401,7 +401,7 @@ static func _entete_plan(page, panneau: Panel, conseil: Dictionary) -> void:
 		large_nom = minf(460.0, R.largeur(nom, 36, 800) + 12.0)
 		var lien := Link.name_link(page.app, panneau, C.reach_rect(Rect2(x - 4, 54, large_nom, 40)), "staff", str(adjoint.get("id", "")), nom, 36, Charte.IVOIRE, "PreparationAdviceStaff")
 		lien.add_theme_font_override("font", Charte.TITRE_EXTRA)
-		D.text(panneau, x, 114, str(adjoint.get("roleLabel", "Entraîneur adjoint")), 17, Charte.IVOIRE_2, 500, 460, HORIZONTAL_ALIGNMENT_LEFT, true)
+		D.text(panneau, x, 114, str(adjoint.get("roleLabel", "Entraîneur coordinateur")), 17, Charte.IVOIRE_2, 500, 460, HORIZONTAL_ALIGNMENT_LEFT, true)
 	var aide := AIDE_ZONES
 	if not str(page.reports.get("notice", "")).is_empty(): aide += "\n" + str(page.reports.get("notice", ""))
 	R.rond(panneau, x + (large_nom + 14.0 if large_nom > 0.0 else R.largeur("LE PLAN DU STAFF", 21, 800) + 16.0), 74 if large_nom > 0.0 else 40, aide, "i", "PreparationAdviceInfo", 32)

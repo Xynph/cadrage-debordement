@@ -63,7 +63,7 @@ function factory(){
  // Écart au préparateur moyen : de -10 (niveau le plus bas) à +10 (le plus haut) ; il voit la fatigue plus tard ou plus tôt.
  const ecart=lv=>Math.max(-10,Math.min(10,Math.round((lv-65)/2)));
  const empreinte=x=>{let h=2166136261;for(const c of String(x))h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0;};
- const bref=p=>({id:p.id,level:p.level,name:p.name,roleLabel:p.roleLabel||null});
+ const bref=p=>({id:p.id,level:p.level,name:p.name,roleLabel:p.roleLabel?completion.titreChezMoi(p.roleLabel):null});
  // Chance de se tromper d'un membre choisi : nulle au niveau 85, une fois sur trois vers 52. Aucun tirage.
  const trompe=(p,cle,facteur=1)=>empreinte(p.id+'|'+cle)%100<Math.max(0,Math.min(90,(85-p.level)*facteur));
  // Un adjoint choisi moins bon laisse certaines semaines sans le détail par camp (calendar-planning.cjs).
@@ -296,7 +296,7 @@ function factory(){
   }
   return {responsabilite:{key,value}};
  }
- const resume=j=>j&&j.name?{id:String(j.id),name:j.name,level:j.level,roleLabel:j.roleLabel}:null;
+ const resume=j=>j&&j.name?{id:String(j.id),name:j.name,level:j.level,roleLabel:j.roleLabel&&completion.titreChezMoi(j.roleLabel)}:null;
  function project(){
   const s=state(),d=delegation(s);
   if(!d)return {available:false};

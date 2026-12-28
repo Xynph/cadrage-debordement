@@ -683,7 +683,7 @@ static func _mise_en_page(app: Control, cadre: Control, r: Dictionary) -> void:
 	D.line(cadre, Vector2(24, 172), Vector2(LARGEUR - 24, 172), Charte.FILET)
 	# Colonne 1 : les deux lectures du staff, puis les qualités clés.
 	_avis(cadre, 192, "Recruteur", "AVIS DU RECRUTEUR", _avis_recruteur(app.model, r))
-	_avis(cadre, 360, "Adjoint", "AVIS DE L’ADJOINT", _avis_adjoint(app.model, r))
+	_avis(cadre, 360, "Adjoint", "AVIS DU STAFF", _avis_adjoint(app.model, r))
 	_qualites(cadre, r, 28, 538, 470)
 	# Colonne 2 : pour / contre.
 	var y := _raisons(cadre, 522, 206, 366, "POUR", "check", Pieces.VERT, r.pour, "RapportRecruteurPour", 62, 6)

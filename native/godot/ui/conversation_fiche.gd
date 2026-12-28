@@ -277,7 +277,7 @@ static func fiche_staff(_model: Dictionary, c: Dictionary, p: Dictionary) -> Con
 	colonne.add_child(tete)
 	var morceaux: Array[String] = []
 	if not str(n[0]).is_empty(): morceaux.append(str(n[0]))
-	var role := _casse(str(c.get("roleLabel", p.get("roleLabel", p.get("role", "")))))
+	var role := _casse(str(p.get("roleLabel", c.get("roleLabel", p.get("role", "")))))
 	if not role.is_empty(): morceaux.append(role)
 	var civil := C.wrap(" · ".join(morceaux), 24, Charte.CREME, false, 600)
 	civil.name = "ConversationIdentite"

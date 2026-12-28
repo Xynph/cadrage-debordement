@@ -585,7 +585,7 @@ func _adjoint() -> Dictionary:
 	for equipe: Dictionary in equipes:
 		for membre: Dictionary in equipe.get("members", []):
 			var fonction := (str(membre.get("roleLabel", "")) + " " + str(membre.get("role", ""))).to_lower()
-			if not (fonction.contains("adjoint") or str(membre.get("role", "")) == "assistant"): continue
+			if not (fonction.contains("adjoint") or fonction.contains("coordinateur") or str(membre.get("role", "")) == "assistant"): continue
 			if equipe.get("id") == club_id: return membre
 			if trouve.is_empty(): trouve = membre
 	return trouve

@@ -193,7 +193,7 @@ static func match_notes(app: Control, parent: Container, model: Dictionary) -> v
 	var live: Dictionary = model.live if model.get("live") is Dictionary else {}
 	var advice: Variant = data.get("liveAdvice")
 	if not live.is_empty() and not live.get("finished", false) and advice is Dictionary:
-		parent.add_child(G.section("Le regard de l'adjoint"))
+		parent.add_child(G.section("Le regard du staff"))
 		parent.add_child(G.wrap(advice.attackReason, 13))
 		parent.add_child(G.wrap(advice.defenceReason, 13))
 		var adopt := G.button("APPLIQUER CES CONSIGNES", func(): app._command("set_tactics", {"attack":advice.attack, "defense":advice.defence}))
