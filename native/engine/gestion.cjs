@@ -200,6 +200,7 @@ module.exports.contratSigner=function nativeContratSigner(command,p,options){
  const ferme=kind==='recruit'&&typeof calendrierRefusRecrue==='function'?calendrierRefusRecrue():'';requireThat(!ferme,ferme);
  // Vedette (club-budget.cjs) : un accord déjà trouvé avec l'agent (primeConvenue) reste honoré.
  const vedette=kind==='recruit'&&options?.primeConvenue===undefined&&typeof vedetteRefus==='function'?vedetteRefus(target):'';requireThat(!vedette,vedette);
+ const envie=kind==='recruit'&&options?.primeConvenue===undefined&&typeof aiRosterLibreRefus==='function'?aiRosterLibreRefus(target,p.role):null;requireThat(!envie,envie?.raison);
  requireThat(!(kind==='renew'&&typeof jokerMedicalEst==='function'&&jokerMedicalEst(p.playerId)),'Un joker médical ne se prolonge pas.');
  requireThat(!(kind==='renew'&&typeof pretEntrantEst==='function'&&pretEntrantEst(p.playerId)),'Un joueur en prêt ne se prolonge pas : son contrat reste à son club.');
  const parti=kind==='renew'&&typeof preContratRefusProlongation==='function'?preContratRefusProlongation(p.playerId):'';requireThat(!parti,parti);
