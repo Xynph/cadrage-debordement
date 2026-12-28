@@ -2,7 +2,7 @@
 // Moral du vestiaire sur une vraie saison Monde, avant et après la règle « le moral suit les résultats » (moral-vestiaire.cjs).
 // Jour par jour, règles de la vraie partie, matchs confiés au staff, conférences tenues selon --presse. Lecture seule : aucun
 // tirage de la carrière ajouté. Usage (≈ 1,5 Go, une à la fois sur 8 Go) :
-//   node --max-old-space-size=3000 scripts/sonde-moral-vestiaire.cjs --graine 7 --club 29 [--ancien] [--presse prudent|hasard|moral] [--sortie m.json]
+//   node --max-old-space-size=3000 scripts/sonde-moral-vestiaire.cjs --graine 7 --club 29 [--ancien] [--sans-plafond] [--presse prudent|hasard|moral] [--sortie m.json]
 //   node scripts/sonde-moral-vestiaire.cjs --tableau m1.json m2.json …
 const fs = require('node:fs');
 const args = process.argv.slice(2), opt = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : d; };
@@ -12,7 +12,7 @@ function resume(r) {
   const S = r.semaines.filter(s => s.joues > 0), m = S.map(s => s.moral), ia = S.flatMap(s => s.ligue);
   const favoris = r.matchs.filter(x => Math.abs(x.ecart) >= 1), gagne = favoris.filter(x => Math.sign(x.marge) === Math.sign(x.ecart)).length;
   const F = r.semaines.at(-1);
-  return { graine: r.graine, club: r.nom, regle: r.ancien ? 'avant' : 'après', presse: r.presse, bilan: F.bilan.join('-'), rang: F.rang, moralMoyen: r1(moyenne(m)), bas: Math.min(...m), haut: Math.max(...m),
+  return { graine: r.graine, club: r.nom, regle: r.ancien ? 'avant' : 'après', presse: r.presse, bilan: F.bilan.join('-'), rang: F.rang, moralMoyen: r1(moyenne(m)), moyenJours: r1(moyenne(r.jours ?? [])), a100: r1(100 * moyenne((r.jours ?? []).map(x => +(x >= 100)))), des95: r1(100 * moyenne((r.jours ?? []).map(x => +(x >= 95)))), bas: Math.min(...m), haut: Math.max(...m),
     autresMoyen: r1(moyenne(ia)), autresBas: Math.min(...ia), autresHaut: Math.max(...ia), favori: r1(100 * gagne / favoris.length), confiance: F.trust, confianceBasse: Math.min(...S.map(s => s.trust)),
     conseil: r.renvoi, departs: r.departs, progression: Math.round(100 * (r.fin.niveau - r.debut.niveau)) / 100, blessures: r.blessures, finie: r.finie };
 }
@@ -27,6 +27,7 @@ const { ouvrir, jouerLeMatch } = require('../tests/helpers/carriere-monde.cjs');
 const GRAINE = Number(opt('--graine', 7)), CLUB = Number(opt('--club', 29)), PRESSE = opt('--presse', 'prudent'), ANCIEN = args.includes('--ancien'), SORTIE = opt('--sortie', null), SEMAINES = Number(opt('--semaines', Infinity));
 const jeu = ouvrir({ testVm: true, rapide: true, projectionMinimale: true, partieJoueur: true, seed: GRAINE });
 const run = src => jeu.bridge.vm.run(src), lire = src => JSON.parse(run('JSON.stringify(' + src + ')'));
+if (args.includes('--sans-plafond')) run('globalThis.nativeAncienPlafondMoral=true;0');
 if (ANCIEN) run('globalThis.nativeAncienMoralResultats=true;0');
 let x = (GRAINE * 7919) >>> 0;
 const alea = () => (x = (Math.imul(x, 1664525) + 1013904223) >>> 0) / 4294967296;
@@ -57,7 +58,7 @@ const SEMAINE = `(()=>{const l=CDWorldCareer.leagueId(S,S.club),t=CDWorldCareer.
  joues:S.history.filter(h=>h.pair.includes(S.club)).length,bilan:S.history.filter(h=>h.pair.includes(S.club)).reduce((n,h)=>{const i=h.pair.indexOf(S.club),d=h.score[i]-h.score[1-i];n[d>0?0:d<0?2:1]++;return n;},[0,0,0]),ligue:S.clubs.filter(c=>c.id!==S.club&&CDWorldCareer.leagueId(S,c.id)===l).map(c=>c.morale??75),
  blesses:S.clubs[S.club].players.filter(p=>p.injury>0).map(p=>p.id),cause:nativeSystems.domain('relationships').project?.()?.moraleCause?.texte??null};})()`;
 const NIVEAU = `(()=>{const c=S.clubs[S.club],n=c.players.map(p=>roleNote(p)).sort((a,b)=>b-a).slice(0,23);return {niveau:n.reduce((a,b)=>a+b,0)/n.length,base:c.base};})()`;
-const rapport = { graine: GRAINE, club: CLUB, nom: run('S.clubs[S.club].abbr'), ancien: ANCIEN, presse: PRESSE, semaines: [], matchs: [], departs: 0, blessures: 0, debut: lire(NIVEAU) };
+const rapport = { graine: GRAINE, club: CLUB, nom: run('S.clubs[S.club].abbr'), ancien: ANCIEN, presse: PRESSE, semaines: [], jours: [], matchs: [], departs: 0, blessures: 0, debut: lire(NIVEAU) };
 const t0 = Date.now(), vus = new Set(); let niveaux = lire(NIVEAUX), lus = 0, semaine = run('S.worldMode.week'), blesses = new Set();
 const types = {};
 const releve = () => {
@@ -81,6 +82,7 @@ for (let garde = 0; garde < 500 && run('S.phase') !== 'ended' && semaine < SEMAI
   if (run('S.phase') === 'ended') break;
   if (model.meta.calendarCadence?.matchReady && model.next) model = jouerLeMatch(partie, model);
   else model = jeu.call('advance_day', { fromDate: model.meta.calendarToday });
+  rapport.jours.push(run('S.morale'));
   const w = run('S.worldMode.week');
   if (w !== semaine) { semaine = w; releve(); if (w % 5 === 0) { ecrire(); process.stderr.write(`g${GRAINE} c${CLUB} sem. ${w}, moral ${run('S.morale')}, ${Math.round((Date.now() - t0) / 1000)} s\n`); } }
 }

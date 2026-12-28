@@ -93,7 +93,8 @@ const ANCIEN = [
   ["nativeAncienParcours", "replay.parcoursJoueur!==true"],
   ["nativeAncienAttribution", "replay.attributionMatch!==true"],
   ["nativeAncienPerteNommee", "replay.perteNommee!==true"],
-  ["nativeAncienNiveauClassique", "replay.niveauClassique!==true"]
+  ["nativeAncienNiveauClassique", "replay.niveauClassique!==true"],
+  ["nativeAncienPlafondMoral", "replay.plafondMoral!==true&&replay.c!=='set_tactics'"]
 ];
 assert.strictEqual(MARQUES.length, ANCIEN.length, 'autant de marques que dans le bloc d origine');
 assert.strictEqual(new Set(MARQUES.map(m => m.ancien)).size, MARQUES.length, 'drapeau en double');

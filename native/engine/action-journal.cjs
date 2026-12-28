@@ -199,6 +199,8 @@
 // courrier du staff recruté nomme la personne (25/12/2026) ; sans cette marque, une ligne se rejoue comme avant.
 // "moralResultats":true : chaque lundi, le moral de tous les clubs revient d'un quart vers leurs cinq derniers matchs
 // (moral-vestiaire.cjs, 26/12/2026) ; sans cette marque, une ligne se rejoue avec l'ancien calcul.
+// "plafondMoral":true : au-delà de 80, un gain de moral compte d'autant moins que le moral est haut ; les baisses restent entières
+// (moral-vestiaire.cjs, freiner, 28/12/2026) ; sans cette marque, tout gain compte en entier.
 // "venteImposeePlafond":true : la vente que le président impose, au club joué comme aux clubs gérés, respecte le plafond de
 // l'indemnité (president-reprise.cjs, 27/12/2026) ; sans cette marque, 80 % de la valeur sans plafond.
 // "avisZoneRelegation":true : le conseil écrit aussi à la mi-saison quand le club est dans la zone de relégation, à une ou
