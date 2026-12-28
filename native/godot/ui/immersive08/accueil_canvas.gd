@@ -196,8 +196,11 @@ static func _carnet(app: Control, club: Dictionary, meta: Dictionary) -> Control
 	carte.add_child(pile)
 	var en_cours := not club.is_empty()
 	var verrou: bool = app.model.is_empty() or meta.get("recoveryRequired", false)
-	pile.add_child(_police("OUVRIR LE CARNET" if en_cours else "PREMIÈRE CARRIÈRE", 18, Charte.IVOIRE_2, Charte.TITRE_GRAS))
-	var titre := _police("TON PROCHAIN CHAPITRE" if en_cours else "UNE SAISON À ÉCRIRE", 40, Charte.IVOIRE, Charte.TITRE_EXTRA_ITALIQUE)
+	# Aucune carrière ouverte mais une carrière rangée (création quittée par « ← Accueil ») : elle reste à portée.
+	var rangee_recente: Dictionary = meta.get("derniereCarriere") if meta.get("derniereCarriere") is Dictionary else {}
+	var reprise: bool = not en_cours and not rangee_recente.is_empty() and not meta.get("recoveryRequired", false)
+	pile.add_child(_police("OUVRIR LE CARNET" if en_cours or reprise else "PREMIÈRE CARRIÈRE", 18, Charte.IVOIRE_2, Charte.TITRE_GRAS))
+	var titre := _police("TON PROCHAIN CHAPITRE" if en_cours or reprise else "UNE SAISON À ÉCRIRE", 40, Charte.IVOIRE, Charte.TITRE_EXTRA_ITALIQUE)
 	titre.name = "EntryCardTitle"
 	pile.add_child(titre)
 	if en_cours:
@@ -208,12 +211,21 @@ static func _carnet(app: Control, club: Dictionary, meta: Dictionary) -> Control
 		var trace := C.label("✓ " + str(sauvegarde[0]), 18, sauvegarde[1], false, 500)
 		trace.name = "EntrySaveLine"
 		pile.add_child(trace)
+	elif reprise:
+		var nom := str(rangee_recente.get("nom", rangee_recente.get("club", "")))
+		var saison: Variant = rangee_recente.get("season")
+		var ligne_rangee := C.label(nom + (" · Saison %d" % int(saison) if saison != null else ""), 24, Charte.IVOIRE, false, 600)
+		ligne_rangee.name = "EntryStashedCareer"
+		pile.add_child(ligne_rangee)
 	else:
 		var monde := _ligne_monde(app)
 		if monde != null: pile.add_child(monde)
 	var principal: Button
 	if en_cours:
 		principal = _principal_or("REPRENDRE LA CARRIÈRE", func(): app._navigate("Réception"), "EntryResume")
+	elif reprise:
+		principal = _principal_or("REPRENDRE LA CARRIÈRE", func(): app._command("career_slots", {"action": "open", "id": str(rangee_recente.get("id", ""))}, "Réception"), "EntryResume")
+		Ferme.occupe(principal, verrou)
 	else:
 		principal = Button.new()
 		principal.name = "EntryNewCareer"
@@ -227,12 +239,12 @@ static func _carnet(app: Control, club: Dictionary, meta: Dictionary) -> Control
 		_rappel_entree(principal)
 	pile.add_child(principal)
 	var raisons: Array[String] = []
-	if not en_cours and principal.disabled:
+	if not en_cours and not reprise and principal.disabled:
 		raisons.append("Nouvelle carrière indisponible : %s" % ("le profil doit d'abord être récupéré." if verrou else "aucun club à choisir."))
 	var liens := C.v(0)
 	pile.add_child(liens)
-	if en_cours:
-		var creer := _lien(liens, "Nouvelle carrière", func(): Pages.nouvelle_carriere(app), "EntryNewCareer")
+	if en_cours or reprise:
+		var creer := _lien(liens, "Nouvelle carrière", (func(): Entry.begin_creation(app, true)) if reprise else (func(): Pages.nouvelle_carriere(app)), "EntryNewCareer")
 		creer.disabled = verrou or app.catalogue.is_empty()
 		if creer.disabled: raisons.append("Nouvelle carrière indisponible : %s" % ("le profil doit d'abord être récupéré." if verrou else "aucun club à choisir."))
 	var carrieres := _lien(liens, "Mes carrières", func(): Pages.ouvrir(app, "carrieres"), "EntryCareerSlots")

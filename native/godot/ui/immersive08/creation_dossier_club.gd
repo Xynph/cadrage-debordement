@@ -162,7 +162,7 @@ static func ajouter_photo(parent: VBoxContainer, club: Dictionary, densifier: bo
 	return true
 
 ## S’il manque de la place, dans l’ordre : le bandeau se resserre, la photo de ville cède de la hauteur (elle reste entière),
-## les interlignes se resserrent, le palmarès se replie en bouton,puis « Fondé en », la localisation et la saison passée s’effacent.
+## les interlignes se resserrent, le titre « PALMARÈS » s’efface, le palmarès se replie en bouton, puis « Fondé en », la localisation et la saison passée s’effacent.
 static func ajuster(lower: ScrollContainer, more: VBoxContainer, banner: Control, facts: GridContainer) -> void:
 	if lower.size.y <= 0 or more.size.x <= 0 or banner == null: return
 	var hauteur := banner.custom_minimum_size.y
@@ -190,6 +190,11 @@ static func ajuster(lower: ScrollContainer, more: VBoxContainer, banner: Control
 		if ecart > plancher_ecart:
 			var intervalles := more.get_children().filter(func(n: Node) -> bool: return n is Control and (n as Control).visible).size() - 1
 			more.add_theme_constant_override("separation", maxi(plancher_ecart, ecart - ceili(manque / maxf(1.0, intervalles))))
+			return
+		# Puis le titre « PALMARÈS » : les trophées se reconnaissent sans lui, et les lignes restent.
+		var titre := liste.get_child(0) as Control if liste.get_child_count() > 1 else null
+		if titre != null and titre.visible:
+			titre.hide()
 			return
 		liste.hide()
 		(more.get_node("CreationPalmaresBouton") as Button).show()
