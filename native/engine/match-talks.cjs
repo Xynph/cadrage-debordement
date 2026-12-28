@@ -12,6 +12,8 @@ module.exports={
   const keys=(x,fields)=>object(x)&&Object.keys(x).every(k=>fields.includes(k));
   const equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
   const check=(ok,detail)=>{if(!ok)throw Error('Causerie de match incohérente : '+detail+'.');};
+  // Joueurs attendus portés (ou crispés) à partir desquels un ton le signale.
+  const SEUIL_TENDANCE=4;
   const phases=['pre','half','post'],bankPhases={pre:'pre_match',half:'half_time',post:'post_match'};
   // Six tons de causerie (match-pilotage.js) : calme, exigeant, encourageant, furieux, rassurant, affirmé.
   const tones=typeof TONS_CAUSERIE!=='undefined'?TONS_CAUSERIE:['calm','demanding','warm','furious','protective','assertive'];
@@ -153,11 +155,26 @@ module.exports={
    if(s.live.finished)check(r.phases.some(x=>x.phase==='post'),'débrief manquant');
    return true;
   }
+  // Ce que le staff attend de chaque ton avant de parler (« on choisit à l'aveugle », audit du 28/12/2026) : une
+  // tendance du vestiaire sans la part d'imprévu de la réaction, donc sans garantie, et le ton que le staff prendrait
+  // (le même qu'en match confié). Lecture pure, jamais enregistrée ; rien après la parole ni après le match.
+  function conseils(r,p,list){
+   if(p.phase==='post'||p.decision||typeof reactionAttendue!=='function'||typeof tonDuStaff!=='function')return list;
+   const people=new Map(roster(S,r).map(x=>[x.id,x])),joueurs=r.participants.map(x=>people.get(x.id)).filter(Boolean);
+   // Favori avant le match : le même avis que la préparation (complaisance, avant-match.cjs).
+   const avis=p.phase==='pre'&&p.context.pronostic==='favorite'?'demanding':tonDuStaff(joueurs,p.phase,p.context,r.key,list.map(o=>o.tone));
+   return list.map(o=>{
+    let portes=0,crispes=0;
+    for(const x of joueurs){const v=reactionAttendue(x,o.tone,p.phase,p.context);if(v>=.7)portes++;else if(v<=-.7)crispes++;}
+    const porte=portes>=SEUIL_TENDANCE,crispe=crispes>=SEUIL_TENDANCE;
+    return {...o,tendance:porte&&crispe?'divise':porte?'porte':crispe?'crispe':'neutre',gabi:o.tone===avis};
+   });
+  }
   function project(){
    const st=S?.contextualMatch,r=st?.current,p=r&&matches(S,r)?pending(r):null;
    // Déclarations du manager accordées à la présentation seulement : la carrière enregistre le texte de la banque.
    const dit=x=>x&&typeof accordTexte==='function'?{...x,text:accordTexte(x.text)}:x;
-   return {scene:p?{key:r.key,phase:p.phase,context:{...copy(r.context),...copy(p.context)},participants:copy(r.participants),options:options(r.key,p).map(dit),decision:dit(copy(p.decision))}:null,receipts:copy(st?.receipts||[])};
+   return {scene:p?{key:r.key,phase:p.phase,context:{...copy(r.context),...copy(p.context)},participants:copy(r.participants),options:conseils(r,p,options(r.key,p)).map(dit),decision:dit(copy(p.decision))}:null,receipts:copy(st?.receipts||[])};
   }
   function decide(r,p,choice,audience,ids,par){
    const feedback=reactions(S,r,ids,choice.tone,p.phase,p.context);
