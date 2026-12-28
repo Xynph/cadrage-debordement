@@ -721,6 +721,20 @@ function aiRosterTrimFreeAgents(){
   S.market=S.market.filter(p=>!gone.has(p.id));
   aiRosterPopulationReport().departed+=unsigned.length;
  }
+ // Les divisions inférieures engagent le surplus (marque libresCredibles, affaires-transferts.json libre.credible) ; jamais un
+ // joueur suivi ou en discussion avec le manager.
+ const credible=globalThis.nativeAncienLibresCredibles!==true&&typeof nativeAffairesReglages!=='undefined'?nativeAffairesReglages?.libre?.credible:null;
+ if(credible){
+  // À « ageRetraite » sans club, il raccroche ; au-delà de « parClub » libres par club, les moins bons partent.
+  const held=aiRosterYouthEngaged(new Set(pool.map(p=>p.id)));
+  const retraites=new Set(pool.filter(p=>p.age>=credible.ageRetraite&&!held.has(p.id)).map(p=>p.id));
+  const surplus=Math.max(0,pool.length-retraites.size-S.clubs.length*credible.parClub);
+  const gone=new Set([...retraites,...pool.filter(p=>!held.has(p.id)&&!retraites.has(p.id)).sort((a,b)=>a.rating-b.rating||a.population.availableSince-b.population.availableSince||
+   b.age-a.age||a.id.localeCompare(b.id)).slice(0,surplus).map(p=>p.id)]);
+  pool.splice(0,pool.length,...pool.filter(p=>!gone.has(p.id)));
+  S.market=S.market.filter(p=>!gone.has(p.id));
+  aiRosterPopulationReport().departed+=gone.size;
+ }
  const limit=aiRosterFreeAgentLimit(),remove=Math.max(0,pool.length-limit);
  if(remove){
   // First release the oldest availability, never sort by inaccessible talent.

@@ -1734,10 +1734,41 @@ globalThis.recrueNiveauJoueur=p=>{
 salaryDemandBreakdown=function(p,kind='renew',s=S){
  if(recrueMemo&&kind==='recruit'&&s===S&&p&&typeof p==='object'){
   const m=recrueMemo[recruePlancherActif?1:0],v=m.get(p);if(v)return v;
-  const r=demandeSurcout(salaryDemandBreakdownRecrue(p,kind,s),p,kind,s);m.set(p,r);return r;
+  const r=demandeSurcout(demandeLibreCredible(salaryDemandBreakdownRecrue(p,kind,s),p,kind,s),p,kind,s);m.set(p,r);return r;
  }
- return demandeSurcout(salaryDemandBreakdownRecrue(p,kind,s),p,kind,s);
+ return demandeSurcout(demandeLibreCredible(salaryDemandBreakdownRecrue(p,kind,s),p,kind,s),p,kind,s);
 };
+// Libres crédibles (audit du 28/12/2026, marque libresCredibles ; réglages affaires-transferts.json libre.credible) : un joueur
+// sans club ne demande pas plus que ce que touchent ses pairs sous contrat (niveau à ±ecartNote, au rang « centile » des salaires),
+// et rabat ses exigences de baisseParMois par mois sans club après moisSansBaisse, jusqu'à baisseMax.
+function libresCredibles(){
+ const r=typeof nativeAffairesReglages!=='undefined'?nativeAffairesReglages?.libre?.credible:null;
+ return r&&globalThis.nativeAncienLibresCredibles!==true?r:null;
+}
+function salaireDesPairs(note,r){
+ const tous=recrueMemoValeur('libres:pairs',()=>{const t=[];for(const c of S.clubs)for(const q of c.players)if(q.salary>0&&Number.isFinite(q.rating))t.push([q.rating,q.salary]);return t;});
+ const n=Math.round(note);
+ return recrueMemoValeur('libres:pairs:'+n,()=>{
+  let ecart=r.ecartNote,v=[];
+  for(;ecart<100;ecart++){v=tous.filter(x=>Math.abs(x[0]-n)<=ecart);if(v.length>=r.pairsMin)break;}
+  if(!v.length)return Infinity;
+  const s=v.map(x=>x[1]).sort((a,b)=>a-b);
+  return s[Math.min(s.length-1,Math.floor(r.centile*s.length))];
+ });
+}
+function rabaisSansClub(p,r){
+ const depuis=p.population?.availableSince;
+ if(!Number.isFinite(depuis))return 1;
+ const mois=Math.floor(Math.max(0,(S.season-depuis)*52+(S.round||0))/4);
+ return Math.max(1-r.baisseMax,1-r.baisseParMois*Math.max(0,mois-r.moisSansBaisse));
+}
+function demandeLibreCredible(res,p,kind,s){
+ const r=libresCredibles();
+ if(!r||kind!=='recruit'||s!==S||!budgetActif()||!p||typeof p.id!=='string'||!Number.isFinite(res?.asked)||recrueSousContrat(p))return res;
+ const plancher=budgetPlancherHebdo();
+ const asked=Math.max(plancher,Math.round(Math.min(res.asked,salaireDesPairs(p.rating,r))*rabaisSansClub(p,r)/10)*10);
+ return asked<res.asked?{...res,asked}:res;
+}
 // Surcoût d'un futur titulaire (surcoutTitulaire, piste B) sur la demande finale, arrondi à la dizaine comme elle.
 function demandeSurcout(r,p,kind,s){
  const k=kind==='renew'?1:surcoutTitulaire(p,s);
@@ -1854,6 +1885,14 @@ aiRosterTrimFreeAgents=function(){
  if(budgetActif()&&S.economy&&Array.isArray(S.economy.freeAgents)){
   const plancher=nativeStartingSalaries.plancherHebdo(S,null);
   for(const p of S.economy.freeAgents)if(p&&Number.isFinite(p.salary)&&p.salary<plancher){p.salary=plancher;p.price=Math.max(p.price||0,Math.round(p.salary*2/1000)*1000);}
+  // Le salaire d'un joueur sans club n'est plus celui de son ancien contrat : au plus sa valeur de marché et ce que touchent ses
+  // pairs, moins le temps passé sans club (jamais en hausse : un nouvel appel ne cumule rien).
+  const r=libresCredibles();
+  if(r)for(const p of S.economy.freeAgents){
+   if(!p||!Number.isFinite(p.salary)||!Number.isFinite(p.rating))continue;
+   const cible=Math.max(plancher,Math.round(Math.min(nativeStartingSalaries.marche(p),salaireDesPairs(p.rating,r))*rabaisSansClub(p,r)/10)*10);
+   if(cible<p.salary){p.salary=cible;p.price=Math.max(0,Math.round(cible*2/1000)*1000);}
+  }
  }
  return aiRosterTrimFreeAgentsV1();
 };
