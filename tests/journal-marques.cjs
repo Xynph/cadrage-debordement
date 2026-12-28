@@ -55,6 +55,7 @@ const ANCIEN = [
   ["nativeAncienClubsGeresLibres", "replay.clubsGeresLibres!==true"],
   ["nativeAncienLibresDeValeur", "replay.libresDeValeur!==true"],
   ["nativeAncienPertinenceCourrier", "replay.pertinenceCourrier!==true"],
+  ["nativeAncienBudgetSalaires", "replay.budgetSalaires!==true&&replay.c==='new_career'"],
   ["nativeAncienCourbeAge", "replay.courbeAge!==true"],
   ["nativeAncienFormulationDepots", "replay.formulationDepots!==true"],
   ["nativeAncienJaugeConseil", "replay.jaugeConseil!==true"],
