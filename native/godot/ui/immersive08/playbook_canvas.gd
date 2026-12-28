@@ -315,7 +315,7 @@ func _choix(tile: Control, y: float, cle: String, option: Dictionary, selected: 
 		Pastilles.poser_a_droite(tile, retenu, 20 + CHOIX_L - 16, y + (CHOIX_H - retenu.get_combined_minimum_size().y / C.density) / 2.0)
 
 func _advice() -> void:
-	var analysis := D.panel(advice_page, Rect2(0, 0, 1476, haut_page), "Ce que voit l’adjoint", "people", "", "PlaybookAdviceAnalysis")
+	var analysis := D.panel(advice_page, Rect2(0, 0, 1476, haut_page), "Ce que voit le staff", "people", "", "PlaybookAdviceAnalysis")
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.follow_focus = true

@@ -277,8 +277,8 @@ static func _reunion(app: Control, p: Panel, data: Dictionary, qui: Dictionary, 
 	_pastille(p, x, y + 24, etat, Charte.CONDITION if tenue else Charte.IVOIRE_2, "SemaineReunionEtat")
 	var adjoint: Dictionary = qui.adjoint
 	if not adjoint.is_empty():
-		var lien := _lien(p, GAUCHE - MARGE, y + 24, "Voir l’adjoint →", "SemaineAdjoint", func(): parler(app, adjoint))
-		lien.accessibility_name = "Voir l’adjoint · " + str(adjoint.get("name", ""))
+		var lien := _lien(p, GAUCHE - MARGE, y + 24, "Voir le coordinateur →", "SemaineAdjoint", func(): parler(app, adjoint))
+		lien.accessibility_name = "Voir le coordinateur · " + str(adjoint.get("name", ""))
 	var largeur := (L - 24.0) / 3.0
 	var i := 0
 	for option: Dictionary in reunion.options:
@@ -415,7 +415,7 @@ static func _briefing(app: Control, p: Panel, data: Dictionary, qui: Dictionary,
 	var fait: bool = not b.available or manuel or confie
 	var x := _titre(p, y, "Briefing du match")
 	if b.available:
-		var etat := "Choisi" if manuel else "À l’adjoint" if confie else "À choisir"
+		var etat := "Choisi" if manuel else "Au staff" if confie else "À choisir"
 		x += _pastille(p, x, y + 24, etat, Charte.CONDITION if fait else Charte.INTENSIF, "SemaineBriefingEtat") + 16.0
 		var affiche := _adversaire(app)
 		if b.evidence is Dictionary:

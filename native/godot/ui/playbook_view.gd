@@ -140,7 +140,7 @@ static func _advice(app: Control, parent: Container, data: Dictionary, available
 	var advice: Dictionary = data.staffAdvice
 	var card := G.panel(parent)
 	var tete := _rangee(card)
-	tete.add_child(G.label("Ce que voit l’adjoint", 19, G.INK, true))
+	tete.add_child(G.label("Ce que voit le staff", 19, G.INK, true))
 	tete.add_child(Pastilles.info("Un conseil de situation, jamais un changement automatique.", "i", "PlaybookAdviceInfo"))
 	# Rapport de force en lignes : libellé + chiffre en pastille ; puis pastilles (score, météo, exclusions).
 	var terrain := C.v(6)

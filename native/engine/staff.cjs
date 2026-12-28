@@ -73,6 +73,22 @@ function presentateur(textes){
  const remplacer=morceau=>morceau.replace(motif,x=>formes.get(x));
  return ligne=>horsExport(ligne,remplacer);
 }
+// Gabi est le seul adjoint du manager (audit du 28/12) : un membre du staff titré « adjoint » s'affiche sous un autre
+// titre (fiches, courriers, journal). Affichage seulement : la sauvegarde garde l'intitulé d'origine.
+const ADJOINTS=[
+ // « Responsable de … – Entraîneur adjoint » : la responsabilité suffit ; la suite (« rucks… ») reste.
+ [/(Responsable [^"–]+?) – Entraîneur adjoint(?= [^"–])/g,'$1 –'],
+ [/(Responsable [^"–]+?) – Entraîneur adjoint/g,'$1'],
+ [/Entraîneur adjoint – Responsable/gi,'Responsable'],
+ [/Adjoint Préparateur physique/gi,'Préparateur physique'],
+ [/Directeur sportif adjoint/gi,'Chargé du recrutement'],
+ [/Entraîneur adjoint(?= des )/gi,'Entraîneur'],
+ [/Entraîneur adjoint/gi,'Entraîneur coordinateur'],
+];
+function titresAdjoint(ligne){
+ if(!/djoint/i.test(ligne))return ligne;
+ return horsExport(ligne,morceau=>ADJOINTS.reduce((t,[motif,titre])=>t.replace(motif,(x,debut)=>{const r=titre.replace('$1',()=>debut);return x.charAt(0)===x.charAt(0).toLowerCase()?r.charAt(0).toLowerCase()+r.slice(1):r;}),morceau));
+}
 // Textes de la carrière qui ont pu recopier une fonction : fiches enregistrées, lots du directeur sportif, courriers qui les
 // résument. Évalué dans la VM ; null sans carrière.
 const TEXTES_ENREGISTRES='S?[...new Set((S.staffCareer?.people??[]).flat().map(p=>p.roleLabel))].concat((S.manager?.staffDesk?.lots??[]).flatMap(l=>[...l.prolonges,...l.departs,...l.recrues].map(x=>x.role)),(S.clubMail?.mails??[]).map(m=>m.vars?.resume).filter(Boolean)):null';
@@ -218,4 +234,4 @@ function applyCareerPresentation(model){
  for(const team of career.teams||[])dedoublerVisages(team.members);
  return model;
 }
-module.exports={project,applyCareerPresentation,dedoublerVisages,cleVisage,presentateur,TEXTES_ENREGISTRES,anterieurs:ANTERIEURS,signature,ids,registry,worldIds,worldRegistry,isWorld,forDatabase};
+module.exports={project,applyCareerPresentation,dedoublerVisages,cleVisage,presentateur,titresAdjoint,TEXTES_ENREGISTRES,anterieurs:ANTERIEURS,signature,ids,registry,worldIds,worldRegistry,isWorld,forDatabase};

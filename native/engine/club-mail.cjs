@@ -550,7 +550,15 @@ const MAX_CARTES_DEPART = 60;
       const parti = p => !genesAvant() && !!CDWorldCareer.clubReleaseOn(F.s, p.id, F.d);
       // Sans absence : règle d'origine ; avec, on juge sur au moins trois matchs où il était disponible.
       const deficit = p => { const m = missed(p), dispo = played - m; return (m === 0 || dispo >= 3) && (Number(p.dev?.appearances) || 0) <= Math.floor(dispo / 3); };
-      const list = F.players.filter(p => !F.sheet.has(p.id) && !(p.injury > 0) && (p.age || 0) >= 20 && p.rating >= median - 2 && !p.satisfaction?.promise && !(p.rolePromis?.palier > 0) && !parti(p) && deficit(p))
+      // Marque pertinenceCourrier (audit du 28/12) : seul un titulaire ou un joueur de rotation à son poste réclame, après un
+      // vrai manque (5 ou 8 matchs où il était disponible, un joué au plus), et une seule fois par saison.
+      const juste = globalThis.nativeAncienPertinenceCourrier !== true;
+      // La place compte au mieux : rôle écrit au contrat ou rang actuel à son poste (un joueur devenu le meilleur réclame).
+      const attendu = p => { const roles = [p.roleContrat?.role, nativeSystems.domain('roleContrat')?.deduire(p, F.players)];
+        return roles.includes('titulaire') ? 5 : roles.includes('rotation') ? 8 : 0; };
+      const manque = p => { const seuil = attendu(p); return seuil > 0 && played - missed(p) >= seuil && (Number(p.dev?.appearances) || 0) <= 1
+        && !Object.keys(st?.sent || {}).some(k => k.startsWith('temps_de_jeu:' + p.id + ':' + F.s.season + ':')); };
+      const list = F.players.filter(p => !F.sheet.has(p.id) && !(p.injury > 0) && (p.age || 0) >= 20 && p.rating >= median - 2 && !p.satisfaction?.promise && !(p.rolePromis?.palier > 0) && !parti(p) && (juste ? manque(p) : deficit(p)))
         .sort((a, b) => b.rating - a.rating || String(a.id).localeCompare(String(b.id)));
       // Le plus lésé qui n'a pas déjà écrit dans cette fenêtre de 30 jours (marque plaintesSuivantes) ; avant, un joueur
       // déjà servi bloquait la plainte de tous les autres jusqu'à la fenêtre suivante.
@@ -683,10 +691,16 @@ const MAX_CARTES_DEPART = 60;
     agent(F) {
       if (F.dow !== 2 || !(F.s.round >= 2) || typeof managerPool !== 'function') return [];
       let pool = []; try { pool = managerPool(); } catch { pool = []; }
-      const top = pool.filter(p => (p.age || 0) >= 21 && (p.age || 0) <= 31 && !(p.injury > 0)).sort((a, b) => b.rating - a.rating || String(a.id).localeCompare(String(b.id))).slice(0, 12);
+      // Marque pertinenceCourrier : un agent ne propose qu'un joueur que le club peut payer (au plus 15 % au-dessus du
+      // mieux payé de l'effectif), et annonce le même salaire que sa fiche de recrutement.
+      const juste = globalThis.nativeAncienPertinenceCourrier !== true;
+      const demande = p => juste && typeof askingWage === 'function'
+        ? (typeof negoDemandeLibre === 'function' && negoDemandeLibre(p)) || askingWage(p, 'recruit') : Number(p.salary) || 0;
+      const plafond = juste ? 1.15 * Math.max(0, ...F.players.map(p => Number(p.salary) || 0)) : Infinity;
+      const top = pool.filter(p => (p.age || 0) >= 21 && (p.age || 0) <= 31 && !(p.injury > 0) && (!juste || demande(p) <= plafond)).sort((a, b) => b.rating - a.rating || String(a.id).localeCompare(String(b.id))).slice(0, 12);
       const p = top.length ? top[hash(F.d + ':' + F.s.club) % top.length] : null;
       if (!p) return [];
-      return [{ key: String(p.id), player: String(p.id), vars: { ...playerVars(p), salaire: euros(Number(p.salary) || 0) } }];
+      return [{ key: String(p.id), player: String(p.id), vars: { ...playerVars(p), salaire: euros(demande(p)) } }];
     },
     // Décisions du directeur sportif sur les fins de contrat (prolongations-staff.cjs) : une par mail.
     ds_contrats(F, t) {

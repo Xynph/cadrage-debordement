@@ -294,7 +294,7 @@ function factory(){
   const AFFICHE_DS=/^\s*directeur sportif\s*$/i;
   const display=p=>{
    const maxYears=Math.max(0,Math.min(3,p.retireAge-p.age-(base-s.season))),minYears=p.clubId===s.club?Math.max(1,p.contractEnd-base+2):1;
-   return {...copy(p),...(AFFICHE_DS.test(String(p.roleLabel||''))?{roleLabel:'Responsable du recrutement'}:{}),...(p.sourceKind==='generated'?{identityStatus:'fictional',portraitStatus:'synthetic'}:{}),identity:{id:p.sourcePlayerId??p.sourceStaffId??p.appearanceId??p.id,name:p.name,...(p.sourceKind==='generated'?{identityStatus:'fictional',portraitStatus:'synthetic'}:{})},maxYears,minYears,
+   return {...copy(p),...(AFFICHE_DS.test(String(p.roleLabel||''))?{roleLabel:'Responsable du recrutement'}:p.clubId===s.club?{roleLabel:completion.titreChezMoi(p.roleLabel)}:{}),...(p.sourceKind==='generated'?{identityStatus:'fictional',portraitStatus:'synthetic'}:{}),identity:{id:p.sourcePlayerId??p.sourceStaffId??p.appearanceId??p.id,name:p.name,...(p.sourceKind==='generated'?{identityStatus:'fictional',portraitStatus:'synthetic'}:{})},maxYears,minYears,
     canHire:!s.live&&p.clubId===null&&maxYears>=1,canRenew:!s.live&&p.clubId===s.club&&maxYears>=minYears,
     canRelease:!s.live&&p.clubId===s.club,canRetire:!s.live&&p.clubId===s.club&&p.age>=60};
   };

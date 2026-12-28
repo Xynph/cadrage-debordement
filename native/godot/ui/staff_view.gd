@@ -76,7 +76,7 @@ static func _delegations(app: Control, page: Container) -> void:
 	var decisions: Dictionary = app.model.get("decisions", {})
 	var delegation: Dictionary = decisions.get("delegation", {})
 	var indisponible: bool = not app._live().is_empty() or not decisions.has("delegation") or app.model.meta.get("phase") == "ended"
-	for entry in [["lineup", "L’adjoint prépare les 23", "Prépare les 23 après la séance, selon les postes et les joueurs disponibles."], ["training", "Le préparateur dose la charge", "Choisit récupération sous 75 % de condition moyenne du XV ; charge normale sinon."]]:
+	for entry in [["lineup", "Le staff prépare les 23", "Prépare les 23 après la séance, selon les postes et les joueurs disponibles."], ["training", "Le préparateur dose la charge", "Choisit récupération sous 75 % de condition moyenne du XV ; charge normale sinon."]]:
 		if entry[0] == "lineup" and FeuilleMatch.mode(app) != "historique":
 			var feuille := FeuilleMatch.liste(app, bool(delegation.get("lineup", false)))
 			Ferme.si(feuille, indisponible, "match" if not app._live().is_empty() else "saison_finie" if app.model.meta.get("phase") == "ended" else "indisponible", "", Ferme.ECRAN)

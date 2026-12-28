@@ -29,7 +29,7 @@ const MOT_ACCORD := {"proche": "Proche", "moyen": "Ouvert", "loin": "Loin"}
 const COULEUR_ACCORD := {"proche": Pieces.VERT, "moyen": Pieces.ORANGE, "loin": Pieces.ROUGE}
 const MOT_AVIS := {"bon_choix": "Bon choix", "bon_prix": "Bon prix", "moins_bon": "Moins bon", "trop_cher": "Trop cher", "sans_avis": "Sans avis"}
 const COULEUR_AVIS := {"bon_choix": Pieces.VERT, "bon_prix": Pieces.VERT, "moins_bon": Pieces.ORANGE, "trop_cher": Pieces.ORANGE, "sans_avis": Charte.IVOIRE_3}
-const MOT_CONSEILLER := {"adjoint": "Adjoint", "medecin": "Médecin", "intendance": "Intendance"}
+const MOT_CONSEILLER := {"adjoint": "Coordinateur", "medecin": "Médecin", "intendance": "Intendance"}
 
 static func vue(app: Control) -> Dictionary:
 	var v: Variant = app.model.get("clubLife", {}).get("staffNegociation")
