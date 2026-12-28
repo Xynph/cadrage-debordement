@@ -218,9 +218,18 @@ module.exports=function clubDirections(T,N){
  // Montée ou descente de la saison (marque divisionChangee) : l'objectif suit la force de l'effectif dans la nouvelle
  // division (moyenne des 23 meilleures notes), pas la réputation gardée de l'ancienne.
  const force=c=>{const r=c.players.map(p=>p.rating).sort((a,b)=>b-a).slice(0,23);return r.reduce((n,x)=>n+x,0)/Math.max(1,r.length);};
+ // Club resté dans sa division, à partir de la deuxième saison (marque objectifEffectif) : son rang mêle celui de sa force
+ // et celui de sa réputation (part de la force : affaires-transferts.json objectifEffectif). Un grand club affaibli baisse
+ // ses ambitions sans être traité comme un petit.
  function objectiveFor(c,peers,d){
   const change=d.moved&&d.movedSeason===S.season&&globalThis.nativeAncienDivisionChangee!==true;
-  const order=change?peers.slice().sort((a,b)=>force(b)-force(a)||a.id-b.id):peers.slice().sort((a,b)=>reputation(b)-reputation(a)||b.base-a.base||a.id-b.id);
+  const byForce=(a,b)=>force(b)-force(a)||a.id-b.id,byReputation=(a,b)=>reputation(b)-reputation(a)||b.base-a.base||a.id-b.id;
+  let order=peers.slice().sort(change?byForce:byReputation);
+  const part=typeof nativeAffairesReglages!=='undefined'?nativeAffairesReglages.objectifEffectif?.part:null;
+  if(!change&&part&&S.season>1&&globalThis.nativeAncienObjectifEffectif!==true){
+   const f=peers.slice().sort(byForce),note=x=>part*f.indexOf(x)+(1-part)*order.indexOf(x),rep=order;
+   order=rep.slice().sort((a,b)=>note(a)-note(b)||rep.indexOf(a)-rep.indexOf(b));
+  }
   const rank=order.findIndex(x=>x.id===c.id)+1,amb=d.president.traits.ambition;
   const vise=rank-(amb>=75?2:amb>=60?1:0)+(amb<=25?1:0);
   // Après un changement : l'ambition ne déplace la cible que d'une place, et le maintien n'est jamais demandé au-delà
