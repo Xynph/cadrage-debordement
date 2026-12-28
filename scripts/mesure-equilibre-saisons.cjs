@@ -6,7 +6,7 @@
 // Usage : node --max-old-space-size=3000 scripts/mesure-equilibre-saisons.cjs --graine 7 [--club 29] [--saisons 2] [--sortie m.json]
 // Plusieurs saisons d'affilée (27/12/2026, docs/bilan-trois-saisons-20261227.md) :
 //   --recrute : le manager de test garde un effectif jouable (un joueur au plus par semaine, à son prix, dans son budget) ;
-//   --etats <dossier> : état de la carrière au début de chaque saison (.br) ; --depuis <état.br> : reprend de là (même graine, même club).
+//   --etats <dossier> : état de la carrière au début de chaque saison et juste avant « Nouvelle saison » (-avant.br) ; --depuis <état.br> : reprend de là (même graine, même club).
 //   --controle : chaque jour, le contrôle de la sauvegarde (validateCareer, coupé par le mode rapide) est rejoué et tout refus noté
 //     (`refusSauvegarde`) ; chaque semaine, mémoire (node --expose-gc) et point de reprise tournant dans --etats (`-recent.gz`).
 // Relevés ajoutés : matchs et force des deux clubs, moral, demandes de départ, condition à la 1re journée, palmarès, jeunes arrivés, temps et poids.
@@ -158,6 +158,8 @@ for (let n = N1; n < N1 + SAISONS; n++) {
   model = jeu.regler(jeu.call('snapshot')); // conférence ou rendez-vous né avec la fin de saison
   // Intersaison jour par jour, jusqu'au jour où « Nouvelle saison » s'ouvre (le modèle réduit ne porte pas ce bouton).
   for (let j = 0; j < 120 && run('S.national.career.date<(CDReprise.jourOuverture(S)??CDWorldCareer.nextOpening(S))'); j++) { model = jeu.regler(jeu.call('advance_day', { fromDate: run('S.national.career.date') })); if (CONTROLE) controler(); }
+  // État juste avant « Nouvelle saison » : --depuis le reprend pour rejouer la même bascule avec d'autres règles.
+  if (ETATS) { fs.mkdirSync(ETATS, { recursive: true }); fs.writeFileSync(path.join(ETATS, `g${GRAINE}-c${CLUB}-s${n}-avant.br`), zlib.brotliCompressSync(JSON.stringify({ ...jeu.bridge.vm.etat(), postesDepart, dernierAchat }), { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 5, [zlib.constants.BROTLI_PARAM_LGWIN]: 24 } })); }
   model = jeu.regler(jeu.call('next_season', { confirmed: true }));
   saison.apresBascule = lire(CLUBS); saison.libres.push(lire(LIBRES));
   const apres = lire(JOUEURS);

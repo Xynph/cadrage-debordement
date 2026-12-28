@@ -12,6 +12,10 @@ signal horloge_choisie(valeur: String)
 signal delegation_demandee
 ## Un joueur de Mon XV choisi : la fenêtre Équipe s'ouvre sur lui.
 signal joueur_choisi(poste: int)
+## Vue « grand terrain » (réglage du manager, match_vue_terrain.gd) ; préférences posées par la régie.
+var reglages: Variant = null
+var vue_terrain := false
+var vue_c: Node = null
 ## « Pourquoi » d'après-match : l'action d'une raison ouvre l'écran de son levier (route du jeu).
 signal levier_choisi(route: String)
 ## Score du dernier fait joué sur le terrain (le moteur a parfois une minute d'avance).
