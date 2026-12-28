@@ -173,6 +173,8 @@
 // "annonceListe":true (seulement sur la ligne new_career) : le sélectionneur annonce sa liste dix jours avant le rassemblement
 // (S.national.annonce, international-career.cjs, 22/12/2026) ; sans ce champ, la liste sort le premier jour, comme avant.
 // Avec ce champ, un sélectionneur sans club ne reçoit plus ni dilemme ni imprévu du club de fond.
+// "presseArrivee":true (seulement sur la ligne new_career) : la conférence de presse d'arrivée est convoquée le premier jour
+// (press.cjs, 28/12/2026) ; sans ce champ, la semaine du premier match officiel, comme avant.
 // "directSelectionSeul":true (seulement sur la ligne new_career) : le sélectionneur sans club dirige ses matchs en direct
 // (S.national.directSeul, international-native.cjs, 22/12/2026) ; sans ce champ, ils sont simulés, comme avant.
 // "courbeAge":true : progression par âge et déclin de l'âge réglés en données (progression-age.json, development.js ageGrowth,
@@ -243,9 +245,13 @@
 // ballon injouable nommé lui aussi (dist/rugby.js, perteRules, 24/12/2026) ; sans ce champ, journal du match d'avant.
 // Ligne new_career seulement, `rolesPromis` : le rôle promis au contrat est sanctionné (role-contrat.cjs, S.rolesPromis, 22/12/2026) ;
 // sans ce champ, la carrière se rejoue sans avertissement ni demande de départ.
+// "prepaDepart":true : ligne new_career seulement : la carrière neuve part avec la préparation collective « défense » au lieu
+// d'aucune (worker.cjs, 28/12/2026) ; sans ce champ, la carrière se rejoue sans préparation choisie.
 // "niveauClassique":true : la commande joue au niveau Classique, quel que soit le niveau enregistré (choix de difficulté
 // retiré du jeu, 23/12/2026, worker.cjs) ; sans ce champ, le niveau choisi alors reste en vigueur.
-// Journal léger : `vRegion`, `niveauClassique`, `attributionMatch`, `vedettes`, `berceaux`, `enfantsPays`, `relaisSuspendu`, `doublonPostes`, `dilemmeSalaires`, `demiEnveloppe`, `vedettesEcart`, `resteNote`, `blessuresLongues`, `blessuresReelles`, `nomsBlessures`, `enveloppeBudget`, `plafondRecit`, `plaintesSuivantes`, `prolongeTitulaires`, `primeLibreValeur`, `surcoutTitulaire`, `clubsGeresLibres`, `libresDeValeur`, `jaugeConseil`, `renvoiManager`, `avisMiSaison`, `seuilUltimatum`, `courbeAge`, `formulationDepots`, `riviereCentre`, `prodigesSansContrat` et `semaineDoublon` sont absents des lignes set_tactics (aucun effet sur elles).
+// "divisionChangee":true : à l'intersaison, un club géré relégué vend ses joueurs trop forts, un promu recrute des libres avec ses
+// moyens, et leur objectif suit la force de l'effectif (affaires-transferts.json divisionChangee, 28/12/2026) ; sans ce champ, non.
+// Journal léger : `vRegion`, `niveauClassique`, `attributionMatch`, `vedettes`, `berceaux`, `enfantsPays`, `relaisSuspendu`, `doublonPostes`, `dilemmeSalaires`, `demiEnveloppe`, `vedettesEcart`, `resteNote`, `blessuresLongues`, `blessuresReelles`, `nomsBlessures`, `enveloppeBudget`, `plafondRecit`, `plaintesSuivantes`, `prolongeTitulaires`, `primeLibreValeur`, `surcoutTitulaire`, `clubsGeresLibres`, `libresDeValeur`, `divisionChangee`, `jaugeConseil`, `renvoiManager`, `avisMiSaison`, `seuilUltimatum`, `courbeAge`, `formulationDepots`, `riviereCentre`, `prodigesSansContrat` et `semaineDoublon` sont absents des lignes set_tactics (aucun effet sur elles).
 // La marque « publication » est écrite avant le renommage du nouveau profil : si l'application s'arrête entre ce
 // renommage et la remise à zéro du journal, les actions qui précèdent la marque sont déjà dans le profil publié.
 // Une dernière ligne incomplète (coupure pendant l'ajout) n'a jamais été confirmée au joueur : elle est ignorée.

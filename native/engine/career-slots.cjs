@@ -397,6 +397,19 @@ function enregistrer(host, id) {
   const intact = typeof host.bridge.handle.publieIntact === 'function' && host.bridge.handle.publieIntact();
   return intact ? { id, ok: true, skipped: true } : host.bridge.handle({ id, command: 'save', payload: {} });
 }
+// Dossier des carrières pour un dossier de données donné (celui de l'interface ou son parent).
+const dossierProfil = base => path.resolve(base, path.basename(base) === 'PrototypeGodot' ? '' : 'PrototypeGodot');
+// Aucune carrière ouverte mais des carrières rangées (« Nouvelle carrière » puis « ← Accueil », création abandonnée) :
+// le modèle porte la plus récente dans `meta.derniereCarriere`, pour que l'Accueil propose toujours de la reprendre.
+// Ajout d'affichage seul, rien n'est écrit.
+function proposerReprise(base, result) {
+  const model = result?.model;
+  if (!result?.ok || !model?.meta || model.club) return result;
+  let derniere = null;
+  try { derniere = list(dossierProfil(base)).find(entry => !entry.avantRetour) ?? null; } catch { /* liste illisible : l'Accueil reste tel quel */ }
+  if (derniere) { model.meta.derniereCarriere = derniere; delete model[TEXTS]; }
+  return result;
+}
 // Commande `career_slots` du moteur (worker.cjs, mode stdio) : {action:'list'|'new'|'open'|'delete'|'save_as'|'previous', id?, confirmed?}.
 // `previous` {confirmed, repere, jour?, apercu?} : `open` de la sauvegarde précédente (commande `restore_previous`, profil-secours.cjs).
 // `save_as` {nom, id? (sauvegarde nommée à remplacer), confirmed?, apercu?} : enregistre puis copie, moteur laissé ouvert.
@@ -404,8 +417,7 @@ function enregistrer(host, id) {
 // la réponse porte alors le modèle complet de la carrière ouverte. Toutes les réponses portent `careerSlots`.
 function command(request, host) {
   const id = request.id ?? null, payload = request.payload || {}, action = payload.action;
-  const base = host.options.dataDir;
-  const dataDir = path.resolve(base, path.basename(base) === 'PrototypeGodot' ? '' : 'PrototypeGodot');
+  const dataDir = dossierProfil(host.options.dataDir);
   // Profil refusé (trop volumineux, illisible) : aucune carrière ouverte, la liste répond quand même (pas de boucle à l'Accueil).
   const openCareer = () => { try { return active(dataDir); } catch (error) { if (error.profileRefused) return null; throw error; } };
   const describe = () => ({ active: openCareer(), saved: list(dataDir) });
@@ -483,4 +495,4 @@ function command(request, host) {
     return { id, ok: false, model: null, error: error.syscall === undefined ? error.message : 'Opération impossible : ' + causeClaire(error), careerSlots: { active: attempt(() => active(dataDir), null), saved: attempt(() => list(dataDir), []) } };
   }
 }
-module.exports = { CAREER_KEYS, NOM_MAX, sauverSous, apercu, heureLocale, finirRangements, list, active, stash, restore, remove, summarize, command, archivedCareer };
+module.exports = { CAREER_KEYS, NOM_MAX, sauverSous, apercu, heureLocale, finirRangements, list, active, stash, restore, remove, summarize, command, archivedCareer, proposerReprise };

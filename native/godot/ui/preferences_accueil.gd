@@ -28,7 +28,7 @@ static func _plan() -> Dictionary:
 			["MUSIQUE", Rg.VIOLET, Rg.SVG_SON, ["PreferencesMusicVolume", "PreferencesMusicOn"]],
 			["INTERFACE", Rg.TURQUOISE, Rg.SVG_MAIN, ["PreferencesInterfaceVolume"]]],
 		"Affichage": [
-			["FENÊTRE", Rg.VIOLET, Rg.SVG_ECRAN, ["PreferencesDisplayScreen", "PreferencesFullscreen"]],
+			["FENÊTRE", Rg.VIOLET, Rg.SVG_ECRAN, ["PreferencesDisplayScreen", "PreferencesFullscreen", "PreferencesMatchView"]],
 			["UNITÉS", Rg.VERT, SVG_MONNAIE, ["PreferencesSalaryPeriod", "PreferencesAttributeScale"]],
 			["CONTINUER", Rg.ORANGE, Rg.SVG_AVANCE, ["PreferencesContinueRythme"]],
 			["STADE", Rg.BLEU, Rg.SVG_STADE, ["PreferencesStadiumLighting"]],

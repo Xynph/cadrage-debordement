@@ -532,12 +532,10 @@ func nom_long_et_blesse(dossier: String) -> void:
 	var stop := {"kind": "info", "type": "courrier", "label": "Courrier", "detail": "Le médecin du club : " + str(mail.sujet), "nature": "info", "ecran": "Réception", "mail": "mail-990003", "joueur": mail.joueur}
 	fenetre.begin({"date": hier, "model": app.model}, false)
 	fenetre.finish({"to": jour, "stop": stop}, app.model)
-	fenetre._closing.stop()
 	for taille: Vector2i in [Vector2i(1280, 720), Vector2i(2560, 1440)]:
 		root.size = taille
 		if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(taille)
 		await settle(8)
-		fenetre._closing.stop()
 		var carte: Control = fenetre.card
 		var visage := avatar_de(carte, str(mail.sujet))
 		check(visage != null and visage.is_visible_in_tree() and str(visage.get_meta("source", "")) == "joueur", "%d : visage du blessé sur sa ligne (%s)" % [taille.x, str(visage.get_meta("source", "")) if visage != null else "absent"])
@@ -561,7 +559,6 @@ func nom_long_et_blesse(dossier: String) -> void:
 		root.size = taille
 		if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(taille)
 		await settle(8)
-		fenetre._closing.stop()
 		rien_de_coupe(fenetre, "nom long %d" % taille.x)
 		capture(dossier, "traitement-nom-long-%d" % taille.x)
 	fenetre.dismiss()
@@ -600,7 +597,6 @@ func motif_courrier_synthetique() -> void:
 		fenetre.begin({"date": hier, "model": {}}, false)
 		fenetre.advance_to({"today": jour, "days": 1, "messages": messages})
 		fenetre.finish({"to": jour, "stop": c[1]}, {})
-		fenetre._closing.stop()
 		await settle(6)
 		var visible: bool = fenetre.title.is_visible_in_tree() and fenetre.detail.is_visible_in_tree() and fenetre.detail.text == str(c[1].detail)
 		check(visible == c[2], "Motif %s : %s (« %s » / « %s »)" % [c[0], "visible" if c[2] else "retiré", fenetre.title.text, fenetre.detail.text])
@@ -858,7 +854,6 @@ func avance_tardive(dossier: String, jour_debut: String) -> void:
 				root.size = taille
 				if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(taille)
 				await settle(8)
-				fenetre._closing.stop()
 				if taille.x != 1920: mesurer_carte(fenetre, "arrivee")
 				capture(dossier, "traitement-arrivee-%d" % taille.x)
 		elif observee: check(false, "Arrivée de l'avance observée : fenêtre ouverte (%s)" % fenetre.title.text)

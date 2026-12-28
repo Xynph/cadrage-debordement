@@ -43,6 +43,12 @@
       }
     }
   },
+  "divisionChangee": {
+    "_doc": "Après une montée ou une descente (28/12/2026). depart : chez un club géré relégué, les joueurs notés au moins « ecart » points au-dessus du titulaire moyen de leur nouvelle division partent vers un club de la division quittée qui les paie (indemnité : « semaines » de salaire), « max » au plus, sans passer sous « effectif ». promu : un club géré qui monte signe, avec sa trésorerie et sa limite de salaires, les libres qui battent d'au moins « ecart » points son titulaire au poste, « max » au plus, jusqu'à « part » de sa limite. « reserve » : trésorerie minimale après indemnité.",
+    "depart": { "ecart": 4, "max": 8, "effectif": 34, "semaines": 26 },
+    "promu": { "ecart": 2, "max": 10, "part": 0.92 },
+    "reserve": 400000
+  },
   "vedette": { "ecart": 5 },
   "etapes": {
     "achat": { "1": "Offre au club", "2": "Réponse du club", "3": "Contrat du joueur", "4": "Accord de principe" },

@@ -393,6 +393,17 @@ static func _bande_image(parent: Node, app: Control, profile: RefCounted, majs: 
 		func(v: String):
 			regler.call("attributs_echelle", v)
 			app.call_deferred("_render", false))
+	# Vue du direct : « Complète » ou « Grand terrain » (même choix qu'au vestiaire et dans les réglages du match).
+	var vue_match := C.h(10)
+	if en_3d:
+		droite.add_child(vue_match)
+		vue_match.add_child(_legende("VUE DU MATCH", 120))
+	else:
+		_groupe(zone, "VUE DU MATCH").add_child(vue_match)
+		zone.add_child(_filet_vertical())
+	_segments(vue_match, "PreferencesMatchView", ["Complète", "Grand terrain"], ["complete", "terrain"], majs,
+		func() -> String: return str(profile.data.get("vue_direct", "complete")),
+		func(v: String): regler.call("vue_direct", v))
 	var calme_rang := C.h(10)
 	if en_3d: droite.add_child(calme_rang)
 	else: _groupe(zone, "ACCESSIBILITÉ").add_child(calme_rang)

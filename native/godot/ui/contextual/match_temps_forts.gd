@@ -42,6 +42,7 @@ func setup(owner_view: Control, container: Control, target: SubViewport, space: 
 	view.add_child(mention)
 	view.move_child(mention, bandeau.get_index() + 1)
 	between = Between.new()
+	between.reglages = app.get("user_preferences")
 	between.horloge = horloge
 	between.hote_barre = view.get("bande_temps_forts")
 	space.add_child(between)

@@ -117,6 +117,7 @@ static func ready(m: Control) -> void:
 	m.add_child(command_wait_overlay)
 	var continue_progress := ContinueProgress.new()
 	m.continue_progress = continue_progress
+	continue_progress.bouton_principal = func() -> Control: return m.primary_button
 	m.add_child(continue_progress)
 	# Ligne du fil cliquée dans la fenêtre TRAITEMENT : courrier en Réception, séance à l'Entraînement.
 	continue_progress.ouverture_demandee.connect(ouvrir_depuis_traitement.bind(m))
