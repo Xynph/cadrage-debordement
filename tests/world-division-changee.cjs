@@ -20,8 +20,10 @@ try {
     assert.deepEqual(lire(`[S.worldMode.leagues.accession.members.includes(${dernier}),S.worldMode.leagues.elite.members.includes(${premier}),S.club===${premier}||S.club===${dernier}]`), [true, true, false]);
     const relegue = dernier, promu = premier;
     const club = id => lire(`(c=>({ids:c.players.map(p=>p.id),masse:aiRosterPayroll(c),limite:aiRosterWageLimit(c),cash:c.cash,objectif:S.clubDirections.clubs[c.id].objective}))(S.clubs[${id}])`);
+    // Rang de force (23 meilleurs) dans la division où le club joue désormais, et objectif que la direction lui donne.
+    const rang = (id, ligue) => lire(`(()=>{const f=i=>{const n=S.clubs[i].players.map(p=>p.rating).sort((a,b)=>b-a).slice(0,23);return n.reduce((t,x)=>t+x,0)/n.length};return 1+S.worldMode.leagues.${ligue}.members.filter(i=>f(i)>f(${id})).length})()`);
     const elite = new Set(lire('S.worldMode.leagues.elite.members.flatMap(id=>S.clubs[id].players.map(p=>p.id))'));
-    return { relegue: club(relegue), promu: club(promu), elite };
+    return { relegue: { ...club(relegue), rang: rang(relegue, 'accession') }, promu: { ...club(promu), rang: rang(promu, 'elite') }, elite };
   };
   const avant = bascule(true), apres = bascule(false);
   const partis = avant.relegue.ids.filter(id => !apres.relegue.ids.includes(id) && apres.elite.has(id));
@@ -34,8 +36,10 @@ try {
   assert.ok(apres.promu.cash >= 400000, 'le promu garde sa réserve : ' + apres.promu.cash);
   assert.ok(apres.promu.masse <= apres.promu.limite, 'le promu reste sous sa limite : ' + apres.promu.masse + ' / ' + apres.promu.limite);
 
-  assert.ok(apres.relegue.objectif <= 3, 'relégué : objectif de haut de tableau, ' + apres.relegue.objectif);
-  assert.ok(apres.promu.objectif >= 8, 'promu : objectif de maintien, ' + apres.promu.objectif);
+  // Objectifs : la force réelle dans la nouvelle division, à une place près (12e au plus en élite, place de maintien).
+  console.log('rangs de force et objectifs : relégué ' + apres.relegue.rang + ' → ' + apres.relegue.objectif + ', promu ' + apres.promu.rang + ' → ' + apres.promu.objectif);
+  assert.ok(Math.abs(apres.relegue.objectif - apres.relegue.rang) <= 1 && apres.relegue.objectif <= 7, 'relégué : objectif de première moitié selon sa force, ' + apres.relegue.objectif);
+  assert.ok(Math.abs(apres.promu.objectif - Math.min(12, apres.promu.rang)) <= 1 && apres.promu.objectif >= 8, 'promu : objectif de maintien selon sa force, ' + apres.promu.objectif);
   console.log('PASS division changée : ' + partis.length + ' départs du relégué, ' + recrues.length + ' recrues du promu, objectifs ' +
     apres.relegue.objectif + ' et ' + apres.promu.objectif + ' (avant ' + avant.relegue.objectif + ' et ' + avant.promu.objectif + ').');
 } finally {
