@@ -199,7 +199,8 @@ func _dessiner_table() -> void:
 	if trouves.is_empty(): B.texte(_liste, LARGEUR / 2.0, zone.position.y + 200, "Aucun joueur", 40, B.ORANGE, 800, LARGEUR, HORIZONTAL_ALIGNMENT_CENTER).name = "BaseVide"
 
 static func _h_ligne() -> float:
-	return maxf(54.0, C.reach(50.0))
+	# Grand écran : lignes plus serrées, plus de joueurs visibles.
+	return 46.0 if C.density >= 1.0 else maxf(54.0, C.reach(50.0))
 
 ## Construit les lignes jusqu'à `jusqu_a` (paquets : la liste entière compte des milliers de joueurs).
 func _ajouter(jusqu_a: int) -> void:
