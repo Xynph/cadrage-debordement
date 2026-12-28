@@ -127,7 +127,8 @@ const PASSES_SEPARATION := 12
 const LIES_SERRES := 0.055
 ## Bustes plus éloignés que cela (m) : ni têtes ni bustes ne se touchent.
 const LIES_PORTEE := 1.25
-## Écart d'un avant de mêlée : PAS_MELEE m/s au plus, il glisse autour de son voisin sans sauter.
+## Écart d'un avant de mêlée : PAS_MELEE m/s au plus, il glisse autour de son voisin sans sauter. Pas à la sortie du
+## n° 8 (`entiers`) : il doit s'écarter aussitôt.
 const PAS_MELEE := 4.0
 ## Épaules de deux joueurs serrés (28/12/2026, banc des contacts : 9 bras croisés sur 10 au ballon porté étaient deux
 ## épaules l'une dans l'autre) : aucune pose du bras ne les sépare, ce sont les modèles qui s'écartent de quelques cm.
@@ -429,7 +430,7 @@ func separer(actors: Dictionary, delta: float, exclus: Dictionary = {}, porteur:
 			break
 	for id: String in ids:
 		var ecart: Vector3 = poussees[id]
-		if melee and epaules.has(id) and not demis.has(id) and delta > 0.0:
+		if melee and entiers.is_empty() and epaules.has(id) and not demis.has(id) and delta > 0.0:
 			var precedent: Vector3 = _separations.get(id, Vector3.ZERO)
 			ecart = precedent + (ecart - precedent).limit_length(PAS_MELEE * delta)
 		# Joueur qui vient de se lier (ballon porté, mêlée) : plus poussé, son écart d'arrivée se résorbe (27/12/2026 :
