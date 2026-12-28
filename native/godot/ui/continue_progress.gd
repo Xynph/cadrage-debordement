@@ -801,9 +801,10 @@ func finish(info: Dictionary, model: Dictionary = {}) -> void:
 
 
 ## Après l'arrivée : les autres nouveautés de la Réception (presse, invitations, actualités, avis du calendrier), que le
-## bouton principal compte aussi, rejoignent le fil et le compte des courriers. Le courrier du club et des sélections y est déjà.
+## bouton principal compte aussi, remplissent un fil resté vide et son compte : jamais « 0 courrier » sous « Nouveau message ».
 func ajouter_recus(messages: Array, expediteur: Callable) -> void:
-	if not _verdict_on or _seul(): return
+	# Fil vide seulement : sinon le courrier du club, à l'heure du moteur, raconte déjà l'arrivée.
+	if not _verdict_on or _seul() or not _courriers.is_empty(): return
 	var liste: Array = []
 	for m: Dictionary in messages:
 		if m.has("club_mail") or m.has("international_event"): continue

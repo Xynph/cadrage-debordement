@@ -12,7 +12,7 @@ test('Premier jour : rien ne se saute tant qu’une réponse est attendue', { sk
   try {
     const r = spawnSync(godot, ['--headless', '--audio-driver', 'Dummy', '--path', 'native/godot', '--script', path.resolve(__dirname, 'godot-presse-arrivee.gd')], {
       cwd: racine, encoding: 'utf8', timeout: 540000, maxBuffer: 1 << 26,
-      env: { ...process.env, CD_GODOT_SELF_TEST: '0', CD_GODOT_GUIDE_MODULE_TEST: '1', CD_NODE_EXECUTABLE: process.execPath, CD_GODOT_DATA_DIR: profil, CD_GODOT_SEED: '3', CD_HARNAIS_COURRIER_LU: '0', CD_HARNAIS_PRESSE_ARRIVEE: '1' },
+      env: { ...process.env, CD_GODOT_SELF_TEST: '0', CD_GODOT_GUIDE_MODULE_TEST: '1', CD_NODE_EXECUTABLE: process.execPath, CD_GODOT_DATA_DIR: profil, CD_GODOT_SEED: '3', CD_HARNAIS_COURRIER_LU: '0', CD_HARNAIS_FEUILLE_HISTORIQUE: '0', CD_HARNAIS_PRESSE_ARRIVEE: '1' },
     });
     const journal = (r.stdout || '') + (r.stderr || '');
     console.log(journal.slice(-12000));

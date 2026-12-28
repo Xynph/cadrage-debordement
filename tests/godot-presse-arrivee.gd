@@ -26,7 +26,7 @@ func today() -> String:
 	return str(app.model.get("meta", {}).get("calendarToday", ""))
 
 func etat(t: String) -> void:
-	var lab := app.primary_button.get_node_or_null("ContinueLabel") as Label
+	var lab := app.primary_button.get_node_or_null("ContinueLabel") as Label if is_instance_valid(app.primary_button) else null
 	print("== ", t, " | ", today(), " route=", app.route, " bouton=", lab.text if lab else "?", " bloquants=", Regle.compte(app), " nonlus=", Reception.unread(app), " actions=", app.actions_obligatoires().map(func(a): return a.type), " stop=", app.model.get("meta", {}).get("advanceUntilEvent", {}).get("stop"))
 	var marks: Dictionary = Reception._state(app).marks
 	for m: Dictionary in Reception._messages(app):
