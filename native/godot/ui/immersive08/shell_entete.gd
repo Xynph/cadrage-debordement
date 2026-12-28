@@ -202,7 +202,7 @@ static func _position_footer(row: Control) -> void:
 	var right := (feedback.position.x if feedback!=null else row.size.x)-gap
 	var shortcuts: Label = row.get_node_or_null("ImmersiveShortcuts")
 	var compact := C.px(24)*factor<14.0
-	var side_by_side := shortcuts != null and not compact and row.size.x*factor>=1650
+	var side_by_side := shortcuts != null and not compact and row.size.x*factor>=1560
 	var shortcuts_x := maxf(C.px(782),630.0/factor)
 	var pixels := maxi(C.px(17),ceili(14.0/factor))
 	var font := status.get_theme_font("font")

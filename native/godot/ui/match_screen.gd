@@ -292,7 +292,7 @@ func apply_preferences() -> void:
 	if is_instance_valid(_quality_control): _quality_control.select(["economy", "balanced", "detail"].find(quality))
 	for button: Button in _camera_controls:
 		button.disabled = bool(preferences.data.reduced_motion)
-		button.tooltip_text = "Mode calme : caméra tactique fixe. Tu peux modifier ce réglage dans Paramètres." if button.disabled else "Choix conservé pour les prochains matchs."
+		button.tooltip_text = "Mode calme : caméra tactique fixe. Tu peux modifier ce réglage dans les Réglages." if button.disabled else "Choix conservé pour les prochains matchs."
 
 func update_frame(value:Dictionary) -> void:
 	model=value

@@ -14,8 +14,8 @@ const Navigation = preload("res://ui/navigation_controller.gd")
 const TABLE := [
 	["Espace", "Continuer", "Suite du calendrier", true],
 	["1 à 9", "Menus", "Écran du menu de gauche", true],
-	["Échap", "Retour", "Ferme la fiche ou la fenêtre", true],
-	["Ctrl F", "Rechercher", "Joueur, club ou écran", true],
+	["Échap", "Fermer", "Ferme la fiche ou la fenêtre", true],
+	["Ctrl K", "Rechercher", "Joueur, club ou écran", true],
 	["F1", "Aide", "Conseils de Gabi", true],
 	["Ctrl S", "Sauvegarder", "Sauvegarde de la carrière", false],
 	["Alt ← / →", "Historique", "Écran précédent ou suivant", false],
