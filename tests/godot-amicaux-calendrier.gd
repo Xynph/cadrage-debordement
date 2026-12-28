@@ -145,7 +145,6 @@ func traitement(cle: String, prochain: Dictionary, suivants: int) -> void:
 	var fenetre: Control = app.continue_progress
 	fenetre.begin({"date": today(), "model": app.model}, false)
 	fenetre.finish({"to": today(), "stop": {"kind": "a_noter", "label": "À noter", "detail": "Semaine de préparation"}}, app.model)
-	fenetre._closing.stop()
 	await settle(10)
 	var affiche := vivant(fenetre.card, "ContinueProgressIdleMatch")
 	var texte := textes(affiche)
