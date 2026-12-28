@@ -15,7 +15,8 @@
  function mode(p,key,isStarter){
   if(p.injury)return 'repos';
   const fatigue=Number.isFinite(p.physicalLoad?.fatigue)?p.physicalLoad.fatigue:0;
-  const condition=Number.isFinite(p.condition)?p.condition:100;
+  // La séance part de la condition d'après-match, pas de celle montrée en cours de semaine (recuperation-semaine.cjs).
+  const depart=typeof conditionSeance==='function'?conditionSeance(p):p.condition,condition=Number.isFinite(depart)?depart:100;
   if(key==='proteger')return isStarter?'repos':'normal';
   if(key==='relever'){
    if(isStarter&&(condition<75||fatigue>=45))return 'repos';

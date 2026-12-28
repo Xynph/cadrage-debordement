@@ -167,7 +167,8 @@ function bootstrap(){
   const original=globalThis[name];if(typeof original!=='function')continue;
   const observed=function(){if(typeof S!=='undefined'&&S)CDYouthDevelopment.observe(S,name);const result=original.apply(this,arguments);if(typeof S!=='undefined'&&S)CDYouthDevelopment.observe(S,name);return result;};
   Object.assign(observed,original);globalThis[name]=observed;
- }`;
+ }
+ nativeSystems.domain('recuperation').autourSeance();`;
 }
 // Extend the closed registry after its definitions, away from the shared domain list.
 domains.managerPlanning=require('./manager-planning.cjs');
@@ -295,4 +296,6 @@ domains.renvoiManager=require('./renvoi-manager.cjs');
 domains.enfantsPays=require('./enfants-pays.cjs');
 // Programme de pré-saison du jour de reprise à la 1re journée, pour tous les clubs ; inactif sans S.preSaison (native/engine/programme-presaison.cjs).
 domains.preSaison=require('./programme-presaison.cjs');
+// Condition du club du manager qui remonte un peu chaque jour jusqu'à la séance de la semaine (native/engine/recuperation-semaine.cjs).
+domains.recuperation=require('./recuperation-semaine.cjs');
 module.exports={files:allFiles,commands:Object.freeze([...commandesPrets,...domains.listeEurope.commands,...domains.negoDonnant.commands,...domains.renvoiManager.commands,...domains.memeSemaine.commands,...domains.listeSuivi.commands,...domains.rechercheCiblee.commands,...domains.consignesCapitaine.commands,...domains.enfantsPays.commands]),bootstrap};

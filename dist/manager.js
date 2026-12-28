@@ -35,7 +35,7 @@ const STAFF_TRAINING_RECEIPT='Entraînement confié au préparateur';
 function staffTrainingDecision(s,mode){
  if(!s?.manager?.delegation?.training||s.live)return {mode,delegated:false};
  const players=s.clubs[s.club].players;
- const meanFitness=mean(s.lineup.map(id=>players.find(p=>p.id===id)).filter(Boolean).map(p=>p.condition));
+ const meanFitness=mean(s.lineup.map(id=>players.find(p=>p.id===id)).filter(Boolean).map(p=>conditionSeance(p)));
  return {mode:meanFitness<75?'repos':'normal',delegated:true,meanFitness};
 }
 function staffTrainingReceipt(s){

@@ -111,3 +111,21 @@ avec un gamin en première ligne, et on finit dixième. Aurillac, battu ce soir-
   défaites. **Conseil : C.**
 - **La condition en semaine.** A : elle remonte d'un coup avec la séance, le matin du match (aujourd'hui). B : elle remonte un peu chaque
   jour, pour que lettres, dilemmes et Composition disent vrai toute la semaine. **Conseil : B**, à mesurer d'abord sur les blessures.
+
+### Fait : la condition en semaine (choix B)
+
+La condition affichée fait chaque jour une part du chemin entre l'après-match et le matin du match suivant. La séance repart toujours de la
+condition d'après-match : la valeur du jour du match ne change pas. Joueurs retenus en sélection et avant-saison : comme avant.
+
+Mesure sur 16 carrières, avant et après (`scripts/sonde-recuperation-semaine.cjs`, 267 matchs de chaque côté) :
+
+| | Avant | Après |
+| --- | --- | --- |
+| Blessures | 336 (1,26 par match) | 341 (1,28 par match) |
+| Blessures par semaine, écart moyen par carrière | | + 0,025 ± 0,022 |
+| Condition des 23 la veille du match, selon la carrière | 80 à 84 % | 93 à 96 % |
+| Lettres « joueur gêné » la veille du match | 120 | 9 |
+| Lettres « surcharge » | 8 | 3 |
+
+La lettre « joueur gêné » part quand un titulaire est sous 72 % la veille du match. Elle visait des joueurs qui remontaient le lendemain ; elle
+devient rare. **À trancher par Léo** : la laisser rare, ou relever son seuil.

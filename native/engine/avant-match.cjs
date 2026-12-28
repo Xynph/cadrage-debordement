@@ -162,7 +162,7 @@ function factory(){
    const libere=id=>{try{return typeof CDWorldCareer!=='undefined'&&typeof CDWorldCareer.clubReleaseOn==='function'&&!!CDWorldCareer.clubReleaseOn(s,id,f.date);}catch(e){return false;}};
    const c={...base,players:base.players.filter(p=>!libere(p.id))};
    const notreXV=(Array.isArray(s.lineup)?s.lineup:[]).filter(Boolean);
-   const cond=(club,ids)=>{const ps=ids.map(id=>club.players.find(p=>p.id===id)).filter(Boolean);return ps.length?ps.reduce((n,p)=>n+(p.condition??100),0)/ps.length:100;};
+   const cond=(club,ids)=>{const ps=ids.map(id=>club.players.find(p=>p.id===id)).filter(Boolean);return ps.length?ps.reduce((n,p)=>n+(conditionSemaineBase(p)??100),0)/ps.length:100;};
    const europe=typeof europeAutour==='function'?!!europeAutour(f,adv):false;
    const ctxDe=ids=>({opp:nous,oppIds:notreXV,gap:(c.base??0)-(nous.base??0),fatigue:cond(c,ids)-cond(nous,notreXV),europe});
    const feuille=managerSheet(c,nous,weather,level,europe,ctxDe(buildSheet(c).lineup));

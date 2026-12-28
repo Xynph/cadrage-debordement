@@ -57,11 +57,15 @@ static func _motif_bloque(app: Control) -> String:
 	return "seance_faite" if cle == "ferme" else cle
 
 static func niveau_forme(app: Control, p: Dictionary) -> int:
-	var c := float(p.get("condition", 0))
+	var c := forme(p)
 	var n := 0
 	for seuil: Variant in seuils(app):
 		if c >= float(seuil): n += 1
 	return n
+
+## Forme que lit la séance : condition d'après-match (moteur : conditionSeance, absente quand la condition montrée est la même).
+static func forme(p: Dictionary) -> float:
+	return float(p.get("conditionSeance", p.get("condition", 0)))
 
 static func auto(p: Dictionary) -> bool:
 	return str(p.get("loadPlan", "collective")) == "collective" and float(p.get("injury", 0)) <= 0
@@ -89,7 +93,7 @@ static func intensite(app: Control, p: Dictionary) -> String:
 	if moteur in MODES: return moteur
 	var cran: int = {"repos":-1, "normal":0, "intense":1}.get(str(regles(app)[niveau_forme(app, p)]), 0)
 	var mode: String = MODES[clampi(MODES.find(base) + cran, 0, 2)]
-	return "normal" if mode == "intense" and not (float(p.get("condition", 0)) >= 90.0 and float(p.get("physicalLoad", 0)) < float(_moteur(app).get("chargeBasse", 25))) else mode
+	return "normal" if mode == "intense" and not (forme(p) >= 90.0 and float(p.get("physicalLoad", 0)) < float(_moteur(app).get("chargeBasse", 25))) else mode
 
 ## Avis du kiné (moteur : avisKine, dist/development.js).
 static func kine(p: Dictionary) -> String:
@@ -182,7 +186,7 @@ static func _trier(app: Control, liste: Array, tri: String) -> Array:
 		match tri:
 			"nom": return str(a.get("name", "")) < str(b.get("name", ""))
 			"forme":
-				if float(a.get("condition", 0)) != float(b.get("condition", 0)): return float(a.get("condition", 0)) < float(b.get("condition", 0))
+				if forme(a) != forme(b): return forme(a) < forme(b)
 			"fragilite":
 				if float(a.get("fragilite", 50)) != float(b.get("fragilite", 50)): return float(a.get("fragilite", 50)) > float(b.get("fragilite", 50))
 			"charge":
@@ -209,7 +213,7 @@ static func fenetre_joueur(app: Control, page: Control, p: Dictionary, bloque: b
 	_portrait(fond, p, Rect2(28, 78, 92, 100))
 	var niveau := niveau_forme(app, p)
 	_coeur(fond, Rect2(140, 84, 40, 40), niveau)
-	D.text(fond, 192, 114, "%s %%" % G.n(p.get("condition", 0)), 26, couleur_forme(niveau), 800, 120)
+	D.text(fond, 192, 114, "%s %%" % G.n(forme(p)), 26, couleur_forme(niveau), 800, 120)
 	D.text(fond, 140, 162, str(p.get("pos", "")), 18, Charte.IVOIRE_2, 600, 260)
 	var nr := niveau_risque(app, p)
 	_pastille(fond, Rect2(420, 86, 190, 36), RISQUES[nr], couleur_risque(nr), 18)
@@ -291,7 +295,7 @@ static func build(app: Control, page: Control, state: Dictionary, squad: Array, 
 		var niveau := niveau_forme(app, p)
 		D.text(ligne, 396, m + 7, str(p.get("pos", "")), 17, Charte.IVOIRE_2, 500, 170)
 		_coeur(ligne, Rect2(578, m - 14, 28, 28), niveau)
-		D.text(ligne, 614, m + 7, "%s %%" % G.n(p.get("condition", 0)), 19, couleur_forme(niveau), 700, 90)
+		D.text(ligne, 614, m + 7, "%s %%" % G.n(forme(p)), 19, couleur_forme(niveau), 700, 90)
 		var charge := float(p.get("physicalLoad", 0))
 		_jauge(ligne, Rect2(740, m - 5, 92, 10), charge, Charte.INTENSIF if charge >= 55 else Charte.NORMAL)
 		D.text(ligne, 840, m + 7, G.n(charge), 17, Charte.IVOIRE, 600, 40)
