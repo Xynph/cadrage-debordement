@@ -131,6 +131,16 @@ test('nouveau club : joueur déjà acheté avant l’arrivée du manager, annonc
  assert.ok(a);assert.equal(a.fee,50000);basculeGeres();assert.deepEqual(ou(x.p),[x.nous]);
 });
 
+// Nuit du 27/12 : la carrière d'après un renvoi était refusée à l'import dès qu'aucune carrière ouverte ne connaissait le renvoi.
+test('sauvegarde d’après un renvoi, sans club puis reparti : importée depuis l’écran titre',()=>{
+ const importer=text=>{const jeu=M.ouvrir({testVm:true,mandatoryPress:false,renvoiManager:true});
+  try{const r=jeu.brut('import',{text,confirmed:true});assert.equal(r.ok,true,r.error);return JSON.parse(jeu.bridge.vm.run('JSON.stringify([S.club,S.national.role.club])'));}finally{jeu.fermer();}};
+ c.restore(depart);renvoyer();
+ assert.deepEqual(importer(c.command('export').meta.exportText),[29,false],'sans club');
+ const m=lettre();c.command('club_mail_reply',{id:m.id,choice:'prendre_poste'});
+ assert.deepEqual(importer(c.command('export').meta.exportText),[m.club,true],'au nouveau club');
+});
+
 test('Express : « Continuer » s’arrête sur l’avertissement, l’ultimatum et le renvoi',{timeout:1200000},()=>{
  const jeu=M.ouvrir({testVm:true,mandatoryPress:false,renvoiManager:true});
  try{

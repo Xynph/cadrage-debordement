@@ -2290,7 +2290,7 @@ function createBridge(options={}){
       if(typeof payload.text!=='string')throw Error('Texte JSON d’import requis.');
       if(Buffer.byteLength(payload.text,'utf8')>CHAMP_IMPORT_LIMIT_BYTES)throw Error('Fichier trop volumineux (24 Mio UTF-8 maximum).');
       run("pendingSave=parseSaveDocument(nativePayload.text);if(pendingSave.state.lnrMode)throw Error('Cette édition de carrière n’est pas prise en charge.');if(!nativeLegacyModes&&CDWorldEditions.forState(pendingSave.state)?.mode!=='world-champ')throw Error(nativeLegacyCareerMessage);");
-      national.validate(national.read('pendingSave.state'));
+      national.validate(national.read('pendingSave.state'),national.mandatLibre('pendingSave.state'));
       validateCalendarState(calendarState('pendingSave.state'));
       // La liaison validée dans la sauvegarde survit au repli de présentation du profil courant.
       // Après « Nouvelle carrière » annulée, le profil est vide mais la carrière lue vient d'être rangée.
