@@ -14,7 +14,7 @@ const res=h.run(`(()=>{const out=[];const toutes=S.worldMode.fixtures.filter(f=>
  const jouer=(g,i,ancien)=>{const f={...g,id:'conquete-'+i,week:S.round};
   for(const id of [f.homeId,f.awayId]){CDFranceCareer.ensureAISheet(S.clubs[id]);for(const p of S.clubs[id].players){p.condition=100;p.injury=0;p.suspension=0}}
   S.worldMode.fixtures.push(f);let x=(1000+i)>>>0;Math.random=()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296};
-  globalThis.nativeAncienConqueteObtenue=ancien;const l=createRugbyMatch([f.homeId,f.awayId],null,true);
+  globalThis.nativeAncienConqueteObtenue=ancien;const l=createRugbyMatch([f.homeId,f.awayId],null,!mien(f));
   for(let n=0;!l.finished&&n<700;n++){l.paused=false;advanceRugby(l)}
   return{fini:l.finished,version:l.conqueteVersion||0,score:l.score,textes:l.events.map(e=>e.text).join('|'),retire:S.worldMode.fixtures.splice(S.worldMode.fixtures.indexOf(f),1).length,stats:l.stats.map(s=>({...s})),events:l.events.filter(e=>e.obtenue).map(e=>e.obtenue)}};
  const alea=Math.random;
