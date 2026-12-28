@@ -25,7 +25,7 @@ cd_feuille_harnais() {
     tests/feuille-fm.cjs|tests/feuille-fm-[0-9]*.cjs|tests/feuille-reprise-ancienne.cjs|tests/feuille-reprise-ancienne-[0-9]*.cjs|\
     tests/feuille-selection.cjs|tests/feuille-selection-[0-9]*.cjs|tests/godot-feuille-selection.cjs|tests/godot-selection-direct.cjs|\
     tests/godot-feuille-fm.cjs|tests/godot-feuille-continuer.cjs|\
-    tests/godot-delegue-composition.cjs|tests/godot-premiere-heure.cjs|tests/godot-doublon-ecran.cjs) export CD_HARNAIS_FEUILLE_HISTORIQUE=0 ;;
+    tests/godot-delegue-composition.cjs|tests/godot-premiere-heure.cjs|tests/godot-doublon-ecran.cjs|tests/godot-presse-arrivee.cjs) export CD_HARNAIS_FEUILLE_HISTORIQUE=0 ;;
     *) export CD_HARNAIS_FEUILLE_HISTORIQUE=1 ;;
   esac
   # Négociation salariale « donnant-donnant » (10/12/2026) : les suites écrites pour l'ancienne fenêtre de prolongation et
@@ -38,8 +38,13 @@ cd_feuille_harnais() {
   # Règle du courrier (10/12/2026) : on n'avance pas avec du courrier non lu ou à trancher. Les suites écrites avant la
   # règle le tiennent pour lu et tranché (ui/regle_courrier.gd) ; la suite de la règle y reçoit 0.
   case "$1" in
-    tests/godot-regle-courrier.cjs|tests/godot-renvoi-parcours.cjs) export CD_HARNAIS_COURRIER_LU=0 ;;
+    tests/godot-regle-courrier.cjs|tests/godot-renvoi-parcours.cjs|tests/godot-presse-arrivee.cjs) export CD_HARNAIS_COURRIER_LU=0 ;;
     *) export CD_HARNAIS_COURRIER_LU=1 ;;
+  esac
+  # Conférence d'arrivée le premier jour (28/12/2026) : les suites écrites avant la règle créent leur carrière sans elle.
+  case "$1" in
+    tests/godot-presse-arrivee.cjs|tests/presse-arrivee.cjs) unset CD_HARNAIS_PRESSE_ARRIVEE ;;
+    *) export CD_HARNAIS_PRESSE_ARRIVEE=0 ;;
   esac
   # Accueil de Gabi (20/12/2026) : jamais sur une suite qui ne le teste pas (il ne doit pas masquer le menu).
   case "$1" in

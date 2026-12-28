@@ -78,15 +78,17 @@ static func en_traitement(app: Control) -> bool:
 	return bool(app.get("waiting")) and str(app.get("last_command")) == load("res://ui/career_progression.gd").CONTINUE_COMMAND
 
 static func _messages_recus(app: Control) -> int:
+	return messages_recus(app).size()
+
+## Messages de la Réception non lus, arrivés depuis le départ de la dernière avance de Continuer.
+static func messages_recus(app: Control) -> Array:
 	var avant: Variant = app.get_meta(META_AVANCE) if app.has_meta(META_AVANCE) else null
-	if not avant is Dictionary: return 0
+	if not avant is Dictionary: return []
 	var reception: Variant = load("res://ui/immersive08/reception_canvas.gd")
 	var marques: Dictionary = reception._state(app).marks
-	var n := 0
-	for message: Dictionary in reception._messages(app):
+	return reception._messages(app).filter(func(message: Dictionary):
 		var id := str(message.id)
-		if not (avant as Dictionary).has(id) and not bool(marques.get(id, {}).get("read", false)): n += 1
-	return n
+		return not (avant as Dictionary).has(id) and not bool(marques.get(id, {}).get("read", false)))
 
 ## Courriers non lus arrivés pendant la dernière avance de Continuer.
 static func non_lus_avance(app: Control) -> int:

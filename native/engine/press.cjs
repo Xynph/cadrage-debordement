@@ -217,8 +217,10 @@ function factory(){
   if(affiche(s)||Math.abs(r.for-r.against)>=20||run>=4||run<=-3||weekOf(s)-lastPressWeek(s)>=QUIET_WEEKS)return true;
   return (s.trust??50)<35||(s.pressRelations?.boardPressure??0)>=75;
  }
- function invitationKind(s,previous,current,created){
+ function invitationKind(s,previous,current,created,arrivee){
   if(s.phase==='ended')return 'season_review';
+  // Carrière créée avec la marque `presseArrivee` : la conférence d'arrivée annoncée à la création tombe le premier jour.
+  if(created&&arrivee)return 'arrival';
   if(slotOf(current))return world(s)&&weekFixture(s)&&notableResult(s)&&ordinaryAllowed(s)?'postmatch':null;
   if(previous&&previous.club!==current.club&&!created)return 'arrival';
   if(!world(s))return created?'arrival':'weekly';
@@ -241,14 +243,14 @@ function factory(){
   if(rumour(s))return 'rumeur';
   return null;
  }
- function observeInvitation(previous=null,created=false){
+ function observeInvitation(previous=null,created=false,arrivee=false){
   if(!mandatory()||!S||S.live&&!afterMatch(S))return;
   const current=context(S);
   const id=invitationId(current);
   const entries=S.pressInvitations?.entries??[];
   for(const entry of entries)entry.status=invitationStatus(S,entry);
   if(entries.some(i=>i.id===id))return;
-  const kind=invitationKind(S,previous,current,created);
+  const kind=invitationKind(S,previous,current,created,arrivee);
   if(!kind)return;
   const published=recorded(S,current),entry={id,context:current,kind,status:'pending'};
   if(!published&&(prepareBase(S,entry,questionCount(S,entry))?.length??0)<2)return;

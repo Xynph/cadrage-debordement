@@ -215,10 +215,28 @@ module.exports=function clubDirections(T,N){
   if(!memo.tables.has(key)){let rows=[];try{rows=CDWorldCareer.rows(S,lg,S.season,{coachForm})||[];}catch{rows=[];}memo.tables.set(key,rows);}
   return memo.tables.get(key);
  }
+ // Montée ou descente de la saison (marque divisionChangee) : l'objectif suit la force de l'effectif dans la nouvelle
+ // division (moyenne des 23 meilleures notes), pas la réputation gardée de l'ancienne.
+ const force=c=>{const r=c.players.map(p=>p.rating).sort((a,b)=>b-a).slice(0,23);return r.reduce((n,x)=>n+x,0)/Math.max(1,r.length);};
  function objectiveFor(c,peers,d){
-  const order=peers.slice().sort((a,b)=>reputation(b)-reputation(a)||b.base-a.base||a.id-b.id);
+  const change=d.moved&&d.movedSeason===S.season&&globalThis.nativeAncienDivisionChangee!==true;
+  const order=change?peers.slice().sort((a,b)=>force(b)-force(a)||a.id-b.id):peers.slice().sort((a,b)=>reputation(b)-reputation(a)||b.base-a.base||a.id-b.id);
   const rank=order.findIndex(x=>x.id===c.id)+1,amb=d.president.traits.ambition;
-  return clamp(rank-(amb>=75?2:amb>=60?1:0)+(amb<=25?1:0),1,peers.length);
+  const vise=rank-(amb>=75?2:amb>=60?1:0)+(amb<=25?1:0);
+  // Après un changement : l'ambition ne déplace la cible que d'une place, et le maintien n'est jamais demandé au-delà
+  // de la dernière place sûre.
+  if(change)return clamp(clamp(vise,rank-1,rank+1),1,Math.max(1,Math.min(peers.length-1,{elite:12,accession:14,nationale:13}[leagueOf(c.id)]??peers.length-2)));
+  return clamp(vise,1,peers.length);
+ }
+ // À l'intersaison, après les départs et les arrivées : l'objectif affiché ne reste pas celui de l'ancienne division.
+ function reclasser(mouvements){
+  if(!active()||globalThis.nativeAncienDivisionChangee===true)return false;
+  const d=state(),rows=leagueRows(true);
+  for(const peers of Object.values(rows))for(const c of peers){
+   const x=d.clubs[c.id],sens=mouvements.get(c.id);if(!x||!sens)continue;
+   x.moved=sens;x.movedSeason=S.season;x.objective=objectiveFor(c,peers,x);
+  }
+  return true;
  }
  function situation(c,peers,d){
   const lg=leagueOf(c.id),rows=table(lg),i=rows.findIndex(r=>r.clubId===c.id),row=rows[i]||null;
@@ -281,7 +299,8 @@ module.exports=function clubDirections(T,N){
    }else if(moved===-1){x.missed=Math.min(3,(x.missed||0)+1);x.confidence=clamp(x.confidence-25,0,100);}
    else if(moved===1)x.confidence=clamp(x.confidence+20,0,100);
    x.lastRank=moved?null:lastRank;x.league=lg;
-   if(c.id===S.club)continue;
+   // Club joué : sa direction n'est plus revue, mais son objectif affiché suit aussi la montée ou la descente.
+   if(c.id===S.club){if(moved&&globalThis.nativeAncienDivisionChangee!==true)x.objective=objectiveFor(c,peers,x);continue;}
    syncCoach(c,x);
    // Président : reprise après une crise, ou passage de relais.
    const crisis=(typeof detteDeCrise==='function'?detteDeCrise(c.id):(worldClub(c.id)?.debt||0))>0||c.cash<500000;
@@ -837,6 +856,6 @@ module.exports=function clubDirections(T,N){
    return {key,role,id,name,age:48+e(id,'age')%25,temper,...(own?{traits:{...own.traits}}:{})};
   });
  }
- return {VERSION,RULES,STRATEGIES,active,create,openWindow,weekly,profile,validate,rentrerPrets,estimate,scores,situation,needs,profileText,tally,firstDismissal,boardPeople,
+ return {VERSION,RULES,STRATEGIES,active,create,reclasser,openWindow,weekly,profile,validate,rentrerPrets,estimate,scores,situation,needs,profileText,tally,firstDismissal,boardPeople,
   _internal:{seasonReview,plansFor,returnLoans,medicalJokers,count}};
 };

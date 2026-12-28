@@ -309,6 +309,7 @@ func montrer_droite(vue: String) -> void:
 	if vue_droite == "journee": _largeur_multiplex.call_deferred()
 	_montrer_journee_direct()
 	_poser_principal(arret_montre)
+	if vue_c != null: vue_c.suivre()
 
 func _poser_principal(arret_montre: bool) -> void:
 	if not is_instance_valid(equipe) or _equipe_pleine == not arret_montre: return

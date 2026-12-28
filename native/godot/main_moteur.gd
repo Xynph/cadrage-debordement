@@ -134,6 +134,8 @@ static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
 	SquadViews.U.sync(m, reset_career_ui)
 	# Marques de la Réception (lu, favori, archivé) gardées entre deux lancements : ui/immersive08/reception_memoire.gd.
 	if received_command != "tick": Immersive.Reception.Memoire.recevoir(m, received_command, response_ok)
+	if response_ok and received_command == CareerProgression.CONTINUE_COMMAND and is_instance_valid(m.continue_progress) and m.continue_progress.visible:
+		m.continue_progress.ajouter_recus(load("res://ui/barre_temps.gd").messages_recus(m))
 	if reset_career_ui:
 		if str(m.queued_action.get("command", "")) in ["scout_mission", "staff_renew", "staff_hire", "staff_employment_renew", "staff_employment_hire"]:
 			m.queued_action.clear()

@@ -46,7 +46,6 @@ func taille(t: Vector2i) -> void:
 	root.size = t
 	if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(t)
 	await settle(8)
-	app.continue_progress._closing.stop()
 
 func cliquer_continuer() -> bool:
 	await Flow.settle_club_meetings(app, self, check)
@@ -165,7 +164,6 @@ func run() -> void:
 		await wait_idle()
 		await settle(4)
 		if not fenetre.visible: continue
-		fenetre._closing.stop()
 		var quand := "arrivée %d (%s)" % [essai + 1, today()]
 		if lignes_fil(fenetre.card).is_empty(): vides += 1
 		colonne_remplie(fenetre, quand)
@@ -200,7 +198,6 @@ func run() -> void:
 	var base := {"categorie": "staff", "categorieLabel": "Staff", "expediteur": "Le staff technique", "status": "nouveau"}
 	arrivee.clubLife = {"clubMail": {"mails": [base.merged({"id": "fv-avant", "date": jour, "sujet": "Déjà là"}), base.merged({"id": "fv-apres", "date": jour, "sujet": "Arrivé pendant"}), base.merged({"id": "fv-arret", "date": jour, "sujet": "Motif"})]}}
 	fenetre.finish({"to": jour, "stop": {"kind": "info", "type": "courrier", "label": "Courrier", "detail": "Le staff technique : Motif", "mail": "fv-arret"}}, arrivee)
-	fenetre._closing.stop()
 	await settle(6)
 	check(fenetre._courriers.has("fv-apres"), "Courrier du jour de départ arrivé après le départ : dans le fil")
 	check(fenetre._courriers.has("fv-arret"), "Courrier qui a arrêté l'avance : dans le fil, même avant l'heure du départ")
@@ -217,7 +214,6 @@ func run() -> void:
 	suite.meta = meta3
 	fenetre.begin({"date": jour, "model": arrivee}, false)
 	fenetre.finish({"to": jour, "stop": {"kind": "info", "type": "courrier", "label": "Courrier", "detail": "Le staff technique : Arrivé pendant", "mail": "fv-apres"}}, suite)
-	fenetre._closing.stop()
 	await settle(6)
 	check(fenetre._courriers.is_empty(), "Courrier déjà montré : il ne revient pas dans le fil (%s)" % str(fenetre._courriers.keys()))
 	check(fenetre.title.is_visible_in_tree() and fenetre.detail.is_visible_in_tree() and fenetre.detail.text == "Le staff technique : Arrivé pendant", "Courrier déjà montré : motif de l'arrêt au-dessus du fil")

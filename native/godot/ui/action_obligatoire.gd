@@ -17,7 +17,9 @@ extends RefCounted
 ## Dernier jour des transferts (08/12/2026) : son courrier attend une réponse (« Voir le dernier jour » ou « Laisser filer »).
 ## Courrier à trancher le jour même (ui/regle_courrier.gd, 10/12/2026) : courrier du club qui exige une réponse, et
 ## changement de date d'une rencontre.
-const TYPES := ["rendez_vous", "selection", "conference", "conversation", "imprevu", "dilemme", "doublon", "dernier_jour", "courrier"]
+## Entretien « À répondre » (audit « débutant », 28/12/2026) : ouvrir son courrier ne le règle pas ; l'avance attend qu'il
+## soit tenu ou décliné (les deux depuis la Réception). Même interrupteur de harnais que la règle du courrier.
+const TYPES := ["rendez_vous", "selection", "conference", "conversation", "imprevu", "dilemme", "doublon", "dernier_jour", "courrier", "entretien"]
 
 ## Actions obligatoires en attente dans le modèle, la plus ancienne d'abord ([] = Continuer disponible).
 static func en_attente(model: Dictionary) -> Array:
@@ -93,6 +95,16 @@ static func _trouver(type: String, model: Dictionary) -> Array:
 			return []
 		"courrier":
 			return load("res://ui/regle_courrier.gd").decisions(model).map(func(id: String): return {"type": type, "id": id, "ouvrir": "reception"})
+		"entretien":
+			if not load("res://ui/regle_courrier.gd").active() or load("res://ui/immersive08/shell.gd").Selections.nation_only(model): return []
+			var scenes: Variant = model.get("clubLife", {}).get("sceneInvitations")
+			if not scenes is Dictionary: return []
+			var attente: Array = []
+			# Le moteur les donne de la plus récente à la plus ancienne.
+			for scene: Variant in scenes.get("invitations", []):
+				if scene is Dictionary and scene.get("status") == "pending" and scene.get("available", false):
+					attente.push_front({"type": type, "id": "invitation:" + str(scene.id), "ouvrir": "reception"})
+			return attente
 	return []
 
 ## Rendez-vous du club obligatoire : celui de la presse (conférence d'arrivée) passe par son courrier comme la conférence convoquée.
