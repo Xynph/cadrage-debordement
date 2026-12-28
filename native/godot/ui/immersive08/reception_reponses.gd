@@ -139,7 +139,7 @@ static func _actions(card: Panel, app: Control, state: Dictionary, message: Dict
 	# Écrans liés en pilules à contour : les réponses du courrier sont les tuiles en pied.
 	for action in card.find_children("*", "Button", true, false):
 		var id := str(action.name)
-		if id.begins_with("InboxOpen") or id in ["InboxClubMailOpen", "InboxRecalibratePreparation"]:
+		if id.begins_with("InboxOpen") or id in ["InboxClubMailOpen", "InboxRecalibratePreparation", "InboxDeclineSceneInvitation"]:
 			C.style_bouton_contour(action, 19)
 			# 12 px réels à l'écran : le gabarit est ajusté au pied de page (échelle ≈ 0,977 à 1280 × 720).
 			var gabarit: Control = app.root_content.get_node_or_null("ImmersiveLayout") if is_instance_valid(app.get("root_content")) else null
@@ -156,7 +156,7 @@ static func _actions(card: Panel, app: Control, state: Dictionary, message: Dict
 
 ## Chaque action à la largeur de son libellé, côte à côte.
 static func _serrer(card: Panel) -> void:
-	var actions: Array = card.get_children().filter(func(n: Node) -> bool: return n is Button and (str(n.name).begins_with("InboxOpen") or str(n.name) in ["InboxClubMailOpen", "InboxClubMailRecevoir", "InboxTirageOpen", "InboxRecalibratePreparation", "InboxKeepPreparation"]))
+	var actions: Array = card.get_children().filter(func(n: Node) -> bool: return n is Button and (str(n.name).begins_with("InboxOpen") or str(n.name) in ["InboxClubMailOpen", "InboxClubMailRecevoir", "InboxTirageOpen", "InboxRecalibratePreparation", "InboxKeepPreparation", "InboxDeclineSceneInvitation"]))
 	actions.sort_custom(func(a: Button, b: Button) -> bool: return a.position.x < b.position.x)
 	var x := float(C.px(Canvas.PAD))
 	for action: Button in actions:
