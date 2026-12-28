@@ -223,6 +223,8 @@
 // 40 joueurs ou plus, dans son budget (ai-roster-cycle.js, affaires-transferts.json libre.deValeur, 28/12/2026) ; sans ce champ, non.
 // "pertinenceCourrier":true : plaintes de temps de jeu réservées aux titulaires et à la rotation après un vrai manque, agents avec
 // des joueurs payables au prix de leur fiche, défi de classement borné par l'objectif (club-mail.cjs, defis-conseil.cjs, 28/12/2026) ; sans ce champ, règles d'avant.
+// Ligne new_career seulement, `libresDebut` : première saison, les clubs gérés signent les libres de valeur dès la création puis au fil des
+// premiers jours (ai-roster-cycle.js, affaires-transferts.json libre.deValeur.debut, 28/12/2026) ; sans ce champ, rien avant la semaine 13.
 // "preContratHerite":true : un pré-contrat signé par un club avant que le manager le rejoigne est honoré au 1er juillet, et son joueur
 // engagé ailleurs n'est plus prolongé ni approché (calendrier-mutations.cjs, 25/12/2026) ; sans ce champ, il tombe.
 // "relaisSuspendu":true : la feuille du staff ne remplace plus un international au repos par un joueur suspendu
