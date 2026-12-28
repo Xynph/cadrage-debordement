@@ -83,6 +83,11 @@ func tout_trancher() -> void:
 				await command("club_mail_reply", {"id": str(mail.id), "choice": str(reponse.id)})
 				break
 
+## Un entretien en attente retient aussi « Continuer » (28/12/2026) : décliné, comme depuis son courrier.
+func decliner_entretiens() -> void:
+	for action: Dictionary in app.actions_obligatoires():
+		if action.type == "entretien": await command("scene_invitation_close", {"id": str(action.id).trim_prefix("invitation:"), "dismiss": true})
+
 func run() -> void:
 	root.size = Vector2i(1600, 900)
 	app = load("res://main.tscn").instantiate()
@@ -191,6 +196,7 @@ func avance() -> void:
 		await tout_lire()
 		await tout_trancher()
 		await Flow.settle_club_meetings(app, self, check)
+		await decliner_entretiens()
 		app._navigate("Bureau")
 		await settle()
 		await tout_lire()

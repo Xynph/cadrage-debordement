@@ -121,6 +121,8 @@ une partie du raisonnement sont perdus au changement).
   - règle du courrier (10/12/2026) : on n'avance pas avec du courrier non lu ou à trancher. La CI pose
     `CD_HARNAIS_COURRIER_LU=1` (courrier tenu pour lu et tranché) sauf pour `tests/godot-regle-courrier.cjs` ;
     en local, poser la variable à la main pour les suites écrites avant la règle ;
+  - conférence d'arrivée le premier jour (28/12/2026) : la CI pose `CD_HARNAIS_PRESSE_ARRIVEE=0` sauf pour les suites
+    `presse-arrivee` ; en local, la poser pour les suites de jeu écrites avant ;
   - projet Godot : `godot --path native/godot`.
 - PC de Léo indisponible : voir `AGENTS.md` (tests en ligne via `bash ci/en-ligne.sh`).
 

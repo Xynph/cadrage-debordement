@@ -683,6 +683,9 @@ function createBridge(options={}){
   ctx.nativeSaisonEnAttente=()=>national.attenteReouverture()&&peek("(S?.national?.career?.date??'')>=CDWorldCareer.calendarToday(S)");
   // Sans club (renvoi-manager.cjs) : réponses aux lettres du conseil et des clubs.
   const sansClubPermise=(command,payload)=>{ctx.nativeSansClub=[command,payload];try{return run("nativeSystems.domain('renvoiManager').permise(...nativeSansClub)")===true;}finally{delete ctx.nativeSansClub;}};
+  // Conférence d'arrivée convoquée dès la création (28/12/2026) : carrières de la partie du joueur ; tests : `presseArrivee: true`.
+  // CD_HARNAIS_PRESSE_ARRIVEE=0 (ci/suite-tmp.sh) : suites écrites avant la règle.
+  const presseArrivee=()=>options.presseArrivee??(options.partieJoueur===true&&process.env.CD_HARNAIS_PRESSE_ARRIVEE!=='0');
   const updatePressPolicy=()=>{ctx.nativeMandatoryPress=options.mandatoryPress===true&&!national.isNationalOnly();};
   try{if(options.dailyCalendar)run('nativeEnableDailyCalendar()');national.initialize(seed);updatePressPolicy();}
   catch(e){profileError=profilSecours.profilIllisible(e);run('S=null;');}
@@ -1533,6 +1536,7 @@ function createBridge(options={}){
     if(command==='national_set_groupe')action.groupeSelection=true;
     if(command==='new_career'&&(options.annonceListe??options.partieJoueur===true))action.annonceListe=true;
     if(command==='new_career'&&(options.directSelectionSeul??options.partieJoueur===true))action.directSelectionSeul=true;
+    if(command==='new_career'&&presseArrivee())action.presseArrivee=true;
     if(command==='train')action.seanceEte=true;
     // La première décision prise après la reprise part de la pause imposée au manager.
     if(pauseReprise)action.pauseReprise=true;
@@ -2429,7 +2433,7 @@ function createBridge(options={}){
      // Reprise choisie : le plan de la saison se fige dès que l'avant-saison s'achève (jour suivant, avance).
      run('if(S)CDReprise.sync(S)');
      updatePressPolicy();
-     if(advancesCareer||command==='new_career'||command==='import')run('nativeSystems.domain("press").observeInvitation(nativePressPrevious,'+(command==='new_career')+');');
+     if(advancesCareer||command==='new_career'||command==='import')run('nativeSystems.domain("press").observeInvitation(nativePressPrevious,'+(command==='new_career')+','+(command==='new_career'&&(replay?replay.presseArrivee===true:presseArrivee()))+');');
      ctx.nativeKnowledgeVerify=stablePlayers==='verify';
      run(`if(nativeKnowledge.observe(S,nativeKnowledgeBefore,nativeKnowledgeCommand,nativePayload,{observedPlayerIds:nativeKnowledgeCommand==='academy_center_scout'?(nativeSystems.domain('academyPathways').project().centers||[]).find(c=>c.id===nativePayload.centerId)?.candidates.map(p=>p.id)||[]:[],regionPlayerIds:nativeKnowledgeCommand==='academy_discover'?nativeSystems.domain('academyPathways').regionSeen():[]})&&nativeKnowledgeVerify)throw Error('Commande déclarée sans effet sur les joueurs : connaissance nouvelle ('+nativeKnowledgeCommand+').');`);
      run("nativeSystems.domain('matchTalks').observe(nativeCommand);nativeSystems.domain('sceneInvitations').observe(nativeCommand);nativeSystems.domain('clubMeetings').observe(nativeCommand,nativePayload);");

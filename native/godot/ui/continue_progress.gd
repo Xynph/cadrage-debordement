@@ -16,7 +16,8 @@ extends Control
 ## Croix (ou Échap) : la fenêtre se ferme, le temps continue dans la barre du haut (TRAITEMENT), et l'avance s'arrête
 ## au plus tôt ({stop:true} à la tranche suivante). Un clic sur TRAITEMENT la rouvre (rouvrir, décision de Léo du 04/12
 ## « comme FM ») sans rien envoyer au moteur.
-## À l'arrêt : motif (libellé, détail du moteur), puis effacement (ou croix) ; un clic dans la fenêtre la garde ouverte.
+## À l'arrêt : motif (libellé, détail du moteur). La fenêtre reste jusqu'à un geste du joueur (« Fermer », croix, Échap, bouton
+## principal ou Espace, qui agissent aussitôt) : jamais de fermeture seule (audit « débutant » du 28/12/2026).
 ## Mode calme : la barre ne glisse pas, les lignes apparaissent sans fondu.
 ## Aucun texte d'explication : chiffres, étiquettes, icônes. Couleurs, polices, formes : ui/charte.gd.
 
@@ -35,8 +36,6 @@ const WEEKDAYS := ["DIM.", "LUN.", "MAR.", "MER.", "JEU.", "VEN.", "SAM."]
 const WEEKDAYS_SHORT := ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."]
 const JOURS_ENTIERS := ["Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"]
 const MOIS_ENTIERS := ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"]
-## Durée d'affichage de l'arrivée avant l'effacement (secondes), tant que le joueur n'a rien cliqué dans la fenêtre.
-const VERDICT_SECONDS := 2.4
 ## Fenêtre de la maquette à 1920×1080 (px de la fenêtre, avant mise à l'échelle) ; 1280×720 : 1180×660 réels.
 const GRANDE := Vector2(1400, 880)
 const PART_LARGE := 0.922
@@ -136,7 +135,8 @@ var _plan: Dictionary = {}
 var _model: Dictionary = {}
 var _motion := true
 var _tween: Tween
-var _closing := Timer.new()
+## Bouton principal du jeu (Callable rendant un Control) : à l'arrivée, le clic le traverse la fenêtre.
+var bouton_principal := Callable()
 var _verdict_on := false
 ## Courriers montrés : id → {id, date, heure, categorie, categorieLabel, expediteur, sujet, type, joueur, club, agent}.
 var _courriers: Dictionary = {}
@@ -156,6 +156,8 @@ var _serre := false
 ## Courriers déjà montrés dans une avance précédente (id → vrai) : ils ne reviennent pas dans le fil, même s'ils arrêtent
 ## l'avance suivante (le motif reste alors au-dessus du fil). Remis à zéro pour un autre club ou un retour en arrière (chargement).
 var _deja_montres: Dictionary = {}
+## Nouveautés de la Réception hors courriers du club, comptées à l'arrivée (ajouter_recus).
+var _recus_hors_fil := 0
 var _montres_club: Variant = null
 var _montres_jour := ""
 
@@ -190,9 +192,6 @@ func _ready() -> void:
 	_corps_juillet.hide()
 	_pile.add_child(_corps_juillet)
 	_pile.add_child(_pied())
-	_closing.one_shot = true
-	add_child(_closing)
-	_closing.timeout.connect(_fade_out)
 	resized.connect(_layout)
 	set_process(false)
 	hide()
@@ -525,12 +524,19 @@ func _input(event: InputEvent) -> void:
 			arreter()
 			get_viewport().set_input_as_handled()
 		return
-	# Arrivée : un clic dans la fenêtre (filtre, défilement, ligne) la garde ouverte jusqu'à la croix.
-	var souris := event as InputEventMouseButton
-	if _verdict_on and souris != null and souris.pressed and card.get_global_rect().has_point(souris.global_position):
-		_closing.stop()
-		_kill_tween()
-		modulate.a = 1.0
+
+
+## À l'arrivée, le bouton principal resté allumé répond : la fenêtre ne prend pas son clic.
+func _has_point(point: Vector2) -> bool:
+	if _verdict_on and bouton_principal.is_valid():
+		var bouton := bouton_principal.call() as Control
+		if is_instance_valid(bouton) and bouton.is_visible_in_tree() and bouton.get_global_rect().has_point(get_global_transform() * point): return false
+	return Rect2(Vector2.ZERO, size).has_point(point)
+
+
+## Fenêtre d'arrivée encore ouverte : le geste du joueur la ferme (bouton principal, Espace, menu au clavier).
+func fermer_arrivee() -> void:
+	if visible and _verdict_on: dismiss()
 
 
 ## Espace pendant l'avance = Arrêter, après les contrôles : un bouton ciblé garde Espace (comme raccourcis_clavier.gd).
@@ -578,7 +584,6 @@ func _resserrer(serre: bool) -> void:
 
 ## Début d'une avance. `context` : date du jour, prochaine rencontre ({date, opponent}), modèle.
 func begin(context: Dictionary, animate: bool = true) -> void:
-	_closing.stop()
 	_kill_tween()
 	running = true
 	stopping = false
@@ -607,6 +612,7 @@ func begin(context: Dictionary, animate: bool = true) -> void:
 	detail.text = ""
 	detail.hide()
 	_courriers.clear()
+	_recus_hors_fil = 0
 	_vus.clear()
 	_cible = {}
 	_filtre = ""
@@ -734,7 +740,7 @@ func _ouvrir(cible: Dictionary) -> void:
 	ouverture_demandee.emit(cible)
 
 
-## Fin de l'avance : motif d'arrêt (libellé, détail), puis effacement. `model` : modèle rendu à l'arrêt (courriers).
+## Fin de l'avance : motif d'arrêt (libellé, détail). `model` : modèle rendu à l'arrêt (courriers).
 func finish(info: Dictionary, model: Dictionary = {}) -> void:
 	alerte_vue_palier = -1
 	running = false
@@ -795,8 +801,17 @@ func finish(info: Dictionary, model: Dictionary = {}) -> void:
 	if _juillet:
 		alerte_vue_palier = int(stop.get("palier", -1))
 		halt_button.grab_focus.call_deferred()
-		return
-	_closing.start(VERDICT_SECONDS if _motion else VERDICT_SECONDS + 0.6)
+
+
+## Après l'arrivée : les autres nouveautés de la Réception (presse, invitations, actualités, avis du calendrier), que le
+## bouton principal compte aussi, entrent dans le compte quand aucun courrier du club n'est arrivé : jamais « 0 courrier »
+## sous « Nouveau message ». Pas de ligne ajoutée au fil : il ne montre que des courriers à l'heure du moteur.
+func ajouter_recus(messages: Array) -> void:
+	if not _verdict_on or _seul() or not _courriers.is_empty(): return
+	_recus_hors_fil = 0
+	for m: Dictionary in messages:
+		if not (m.has("club_mail") or m.has("international_event")) and not _deja_montres.has(str(m.get("id", ""))): _recus_hors_fil += 1
+	_compter()
 
 
 ## Arrêt « Effectif au 1er juillet » : le corps de la maquette A' remplace le fil ; au pied « Plus tard » (Échap), puis
@@ -831,18 +846,10 @@ func dismiss() -> void:
 	stopping = false
 	_verdict_on = false
 	_cible = {}
-	_closing.stop()
 	_kill_tween()
 	set_process(false)
 	bar.set_process(false)
 	hide()
-
-
-func _fade_out() -> void:
-	_kill_tween()
-	_tween = create_tween()
-	_tween.tween_property(self, "modulate:a", 0.0, 0.2 if _motion else 0.01)
-	_tween.tween_callback(dismiss)
 
 
 func _kill_tween() -> void:
@@ -897,7 +904,7 @@ func _show_calendar() -> void:
 func _compter() -> void:
 	# Le courrier qui a arrêté l'avance compte, même absent du modèle rendu, sauf s'il a déjà été montré.
 	var arret_hors_fil := 1 if not _seul() and not _mail_arret.is_empty() and not _courriers.has(_mail_arret) and not _deja_montres.has(_mail_arret) else 0
-	var valeurs := [_seances_faites().size(), _blesses(), _courriers.size() + arret_hors_fil]
+	var valeurs := [_seances_faites().size(), _blesses(), maxi(_courriers.size() + arret_hors_fil, _recus_hors_fil)]
 	for i in _comptes.size():
 		var c: Array = _comptes[i]
 		(c[0] as Label).text = str(valeurs[i])
