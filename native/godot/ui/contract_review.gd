@@ -70,6 +70,8 @@ static func _nom_tenant(label: Label, complet: String) -> void:
 	var echelle := absf(label.get_global_transform_with_canvas().get_scale().y)
 	var plancher := maxi(12, ceili(12.0 / (echelle if echelle > 0.1 else 1.0) - .001))
 	var choix := [[complet, 16], [court, 16], [court, maxi(14, plancher)], [court, plancher]]
+	# Colonne étroite : tous les noms à la même forme, jamais « Ben BOWERS » à côté de « P. SLINGSBY ».
+	if largeur < 170.0: choix[0] = [court, 16]
 	var retenu: Array = choix[3]
 	for forme: Array in choix:
 		if police.get_string_size(forme[0], HORIZONTAL_ALIGNMENT_LEFT, -1, forme[1]).x <= largeur - 3.0:

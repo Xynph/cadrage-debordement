@@ -210,7 +210,9 @@ static func _topbar(parent: Node, app: Control, layout: Control) -> void:
 		if fil_entier.call(essai[0], essai[1]):
 			place_rebours = essai[0]
 			break
-	right -= Rebours.poser(panel, app, right + 12.0, ch, cy, Callable(Outils, "_shell_button"), place_rebours)
+	var pris: float = Rebours.poser(panel, app, right + 12.0, ch, cy, Callable(Outils, "_shell_button"), place_rebours)
+	if pris > 0.0: _delai_une_fois(calendar)
+	right -= pris
 	# Recherche : 400 (300 px à 1920), réduite jusqu'à 293 (220 px) si le fil manque de place.
 	var search_width := clampf(right - crumbs_left - minf(crumbs_width, 520.0) - 27.0, 293.0, 400.0)
 	var depliee: LineEdit = null
@@ -612,3 +614,13 @@ static func _pulsation(button: Button, plate: Variant, active: bool) -> void:
 	tween.tween_property(plate, "modulate:a", .8, 1.2).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	tween.tween_property(plate, "modulate:a", 1.0, 1.2).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	button.set_meta("pulsation", tween)
+
+## Le compte à rebours dit déjà « J-n » : sous la date, l’adversaire reste seul (jamais deux fois le même délai).
+static func _delai_une_fois(calendrier: Button) -> void:
+	var delai := calendrier.get_node_or_null("BarreDelai") as Label
+	var adversaire := calendrier.get_node_or_null("BarreProchain") as Label
+	if delai == null or adversaire == null or adversaire.text.is_empty(): return
+	if not (delai.text.begins_with("Dans ") or delai.text == "Demain"): return
+	delai.visible = false
+	adversaire.text = adversaire.text.trim_suffix(" · ")
+	adversaire.size.x = delai.position.x + delai.size.x - adversaire.position.x
