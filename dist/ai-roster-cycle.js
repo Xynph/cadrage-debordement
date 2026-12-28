@@ -478,6 +478,82 @@ function aiRosterValeurOffres(p,clubs,xv,r){
  return offres.sort((a,b)=>b.reputation-a.reputation||b.ecart-a.ecart||a.c.id-b.c.id);
 }
 function aiRosterEngage(p){return typeof calIAIndisponible==='function'&&!!calIAIndisponible(p.id,p)}
+function aiRosterValeurVivier(){
+ const owned=new Set();for(const x of S.clubs)for(const y of x.players)owned.add(y.id);
+ return [...new Map([...S.market,...S.economy.freeAgents].map(p=>[p.id,p])).values()]
+  .filter(p=>p.age>=18&&!owned.has(p.id)&&p.age<p.dev.retireAge-1&&!aiRosterEngage(p));
+}
+function aiRosterValeurCibles(vivier,garde,r){
+ return vivier.filter(p=>p.rating>=r.note&&!garde.has(p.id)).sort((a,b)=>b.rating-a.rating||(a.id<b.id?-1:1));
+}
+// Signe au plus « lot » libres de la liste, le meilleur d'abord ; « servis » : signatures déjà faites par club.
+function aiRosterValeurSigner(cibles,r,servis,lot){
+ const e=S.economy,clubs=S.clubs.filter(c=>c.id!==S.club),xv=new Map(clubs.map(c=>[c.id,aiRosterTitulaires(c)]));
+ let count=0;
+ for(const p of cibles){
+  if(count>=lot)break;
+  const offres=aiRosterValeurOffres(p,clubs.filter(c=>(servis.get(c.id)||0)<r.parClub),xv,r);
+  if(!offres.length)continue;
+  const {c,finance,libres}=offres[0];
+  if(libres.length){c.players=c.players.filter(q=>!libres.includes(q));for(const q of libres)aiRosterReleaseForRoom(c,q);}
+  c.cash-=finance.fee;
+  p.contractEnd=S.season+Math.min(2,Math.max(1,p.dev.retireAge-p.age-1));
+  p.joinedSeason=S.season;p.joinedRound=S.round;c.players.push(p);
+  S.market=S.market.filter(x=>x.id!==p.id);
+  e.freeAgents=e.freeAgents.filter(x=>x.id!==p.id);
+  e.transfers.unshift({season:S.season,round:S.round,text:c.name+' recrute '+p.name+' pour '+money(finance.fee)+
+   (offres.length>1?' ('+offres.length+' clubs intéressés)':'')+'.'});
+  e.transfers=e.transfers.slice(0,80);
+  aiRosterEvent(c.id,'recruit',p,finance.fee);
+  servis.set(c.id,(servis.get(c.id)||0)+1);xv.set(c.id,aiRosterTitulaires(c));
+  count++;
+ }
+ return count;
+}
+// Préférences d'un très bon libre envers notre club (suite du 28/12/2026, S.libresPreferences posé à la création, marque
+// libresDebut ; réglages libre.deValeur.preferences). Deux motifs, sans chiffre : il veut jouer davantage (rôle promis, sinon
+// déduit de notre hiérarchie) ; au début de la première saison, il attend mieux si un club nettement plus huppé que le nôtre
+// le veut. Les deux meilleurs gardés à notre portée n'attendent personne. Rend {code, raison} ou null ; ne modifie rien.
+function aiRosterLibreRefus(p,role){
+ const r=S?.libresPreferences?aiRosterValeurReglages():null,f=r?.preferences;
+ if(!f||!worldActive()||!p||!(p.rating>=r.note)||S.clubs.some(c=>c.players.some(q=>q.id===p.id)))return null;
+ const caractere=nativeLeagueEconomy.temperament(String(p.id)),rang={titulaire:3,rotation:2,espoir:1,appoint:1};
+ const recu=role||nativeSystems.domain('roleContrat').deduire(p,S.clubs[S.club].players);
+ const voulu=p.age<=f.ageTitulaire||caractere==='ambitieux'?'titulaire':'rotation';
+ if(rang[recu]<rang[voulu])return {code:'temps',raison:'Il veut jouer davantage.'};
+ const st=S.libresDebut;
+ if(!st||S.season!==1||st.gardes?.includes(p.id))return null;
+ const clubs=S.clubs.filter(c=>c.id!==S.club),servis=new Map(S.aiRoster.reports.filter(x=>x.season===S.season).map(x=>[x.clubId,x.recruited]));
+ // Titulaires des clubs : lus une fois par passe de lecture (liste du marché).
+ const lire=()=>new Map(clubs.map(c=>[c.id,aiRosterTitulaires(c)])),xv=typeof recrueMemoValeur==='function'?recrueMemoValeur('libres:titulaires',lire):lire();
+ const offres=aiRosterValeurOffres(p,clubs.filter(c=>(servis.get(c.id)||0)<r.parClub),xv,r);
+ const marge=f.marge[caractere]??f.marge.neutre;
+ return offres.length&&worldClub(S.club).reputation+marge<offres[0].reputation?{code:'offre',raison:'Il attend une meilleure offre.'}:null;
+}
+// Début de la première saison (marque libresDebut, réglages libre.deValeur.debut) : avant la première fenêtre (semaine 13), les
+// clubs gérés se servent au fil des premiers jours. Un premier lot à la création, puis un tous les « tousLes » jours jusqu'à
+// « jours » ; la garde des meilleurs libres laissés à notre portée reste. S.libresDebut = {depart, passage}, effacé à la fin.
+function aiRosterLibresDebut(){
+ const st=S?.libresDebut;if(!st)return 0;
+ if(S.season!==1){delete S.libresDebut;return 0;}
+ const r=aiRosterValeurReglages(),d=r?.debut;
+ if(!d||!worldActive()||!aiRosterActive()||S.live||S.phase!=='league')return 0;
+ const jour=S.preseason?.today??CDWorldCareer.calendarToday(S),dernier=Math.floor(d.jours/d.tousLes);
+ const du=Math.min(dernier,Math.floor((Date.parse(jour)-Date.parse(st.depart))/864e5/d.tousLes));
+ let count=0;
+ for(;st.passage<=du;st.passage++){
+  const vivier=aiRosterValeurVivier();
+  // Les gardés sont fixés à la création : en signer un n'en ouvre pas un autre.
+  st.gardes??=[...aiRosterLibresGardes(vivier)];
+  const cibles=aiRosterValeurCibles(vivier,new Set(st.gardes),r);
+  if(!cibles.length)continue;
+  // Un club ne se sert que « parClub » fois sur toute la période.
+  const servis=new Map(S.aiRoster.reports.filter(x=>x.season===S.season).map(x=>[x.clubId,x.recruited]));
+  count+=aiRosterValeurSigner(cibles,r,servis,Math.ceil(cibles.length/(st.passage?dernier+1-st.passage:d.premierePart)));
+ }
+ if(st.passage>dernier)delete S.libresDebut;
+ return count;
+}
 function aiRosterMarketProposals(clubs,pool){
  const proposals=[];
  for(const {c,urgent} of clubs){
@@ -562,29 +638,9 @@ function aiRosterRecruitmentWeek(){
  }
  const r=worldActive()?aiRosterValeurReglages():null;
  if(r){
-  const owned=new Set();for(const x of S.clubs)for(const y of x.players)owned.add(y.id);
-  const clubs=S.clubs.filter(c=>c.id!==S.club),xv=new Map(clubs.map(c=>[c.id,aiRosterTitulaires(c)])),servis=new Map();
-  const vivier=[...new Map([...S.market,...e.freeAgents].map(p=>[p.id,p])).values()]
-   .filter(p=>p.age>=18&&!owned.has(p.id)&&p.age<p.dev.retireAge-1&&!aiRosterEngage(p));
   // Les meilleurs libres que la garde laisse à notre portée le restent.
-  const garde=gardes||aiRosterLibresGardes(vivier);
-  for(const p of vivier.filter(p=>p.rating>=r.note&&!garde.has(p.id)).sort((a,b)=>b.rating-a.rating||(a.id<b.id?-1:1))){
-   const offres=aiRosterValeurOffres(p,clubs.filter(c=>(servis.get(c.id)||0)<r.parClub),xv,r);
-   if(!offres.length)continue;
-   const {c,finance,libres}=offres[0];
-   if(libres.length){c.players=c.players.filter(q=>!libres.includes(q));for(const q of libres)aiRosterReleaseForRoom(c,q);}
-   c.cash-=finance.fee;
-   p.contractEnd=S.season+Math.min(2,Math.max(1,p.dev.retireAge-p.age-1));
-   p.joinedSeason=S.season;p.joinedRound=S.round;c.players.push(p);
-   S.market=S.market.filter(x=>x.id!==p.id);
-   e.freeAgents=e.freeAgents.filter(x=>x.id!==p.id);
-   e.transfers.unshift({season:S.season,round:S.round,text:c.name+' recrute '+p.name+' pour '+money(finance.fee)+
-    (offres.length>1?' ('+offres.length+' clubs intéressés)':'')+'.'});
-   e.transfers=e.transfers.slice(0,80);
-   aiRosterEvent(c.id,'recruit',p,finance.fee);
-   servis.set(c.id,(servis.get(c.id)||0)+1);xv.set(c.id,aiRosterTitulaires(c));
-   count++;
-  }
+  const vivier=aiRosterValeurVivier(),garde=gardes||aiRosterLibresGardes(vivier);
+  count+=aiRosterValeurSigner(aiRosterValeurCibles(vivier,garde,r),r,new Map(),Infinity);
  }
  return count;
 }

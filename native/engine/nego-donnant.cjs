@@ -306,6 +306,7 @@ function factory() {
   if (ancien && ancien.statut === 'rompu' && ancien.journee === journee(s)) return { negoDonnant: { cle, statut: 'rompu' } };
   if (ancien && ancien.statut === 'ouvert' && ancien.saison === s.season && (ancien.affaireId || null) === (p.id || null) && cadre(s, ancien)) return { negoDonnant: { cle, statut: 'ouvert' } };
   const t = trouver(p.playerId); if (!t) fail('Joueur introuvable.');
+  const envie = p.kind === 'recruit' && t.clubId === -1 && typeof aiRosterLibreRefus === 'function' ? aiRosterLibreRefus(t.p, 'titulaire') : null; if (envie) fail(envie.raison);
   if (p.kind === 'renew' && t.clubId !== s.club) fail('Ce joueur n’est pas au club.');
   if (p.kind === 'renew' && typeof pretEntrantEst === 'function' && pretEntrantEst(p.playerId)) fail('Un joueur en prêt ne se prolonge pas : son contrat reste à son club.');
   if (p.kind === 'renew' && typeof rolePromisDepart === 'function' && rolePromisDepart(p.playerId)) fail(rolePromisDepart(p.playerId));

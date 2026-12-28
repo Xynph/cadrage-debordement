@@ -17,6 +17,8 @@ func _cle_approche(player: Dictionary) -> String:
 	if r.contains("ffectif complet"): return "complet"
 	if r.contains("prêt"): return "en_pret"
 	if r.contains("aison terminée"): return "saison_finie"
+	if r.contains("meilleure offre"): return "attend_mieux"
+	if r.contains("jouer davantage"): return "veut_jouer"
 	return "indisponible"
 
 ## Observation refusée : mot court (clé de ui/ferme.gd) d’après la phrase du moteur (player-knowledge.cjs).
