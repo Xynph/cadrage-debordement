@@ -141,7 +141,7 @@ func run() -> void:
 	await charger("sursis")
 	await aller("Bureau")
 	check(Regle.non_lus(app).any(func(m: Dictionary): return str(m.get("club_mail", {}).get("type", "")) == "renvoi_remontee"), "Express : la lettre du sursis retient « Continuer »")
-	await lettre("renvoi_remontee", "sursis", [])
+	await lettre("renvoi_remontee", "sursis", ["compris"])
 	# Express : l'avertissement non lu retient « Continuer » et s'ouvre, sans que le temps avance.
 	await charger("avertissement")
 	app.user_preferences.data["continue_rythme"] = "express"

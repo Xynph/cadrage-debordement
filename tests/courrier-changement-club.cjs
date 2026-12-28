@@ -293,6 +293,11 @@ test('conseil : à l’échéance, confiance et classement en nette hausse valen
  assert.deepEqual([lettre.vars.avant,lettre.vars.semaines],[(rang+P.places)+'e',P.sursis+' semaines']);
  assert.match(lettre.vars.echeance,/^le \d/);
  assert.equal(c.command('snapshot').clubLife.renvoiManager.echeance,u.date,'l’échéance affichée suit');
+ // La lettre donne une échéance : le manager en prend acte, sans effet sur la confiance.
+ const avis=c.command('snapshot').clubLife.clubMail.mails.find(m=>m.type==='renvoi_remontee'),jugee=c.run('S.trust');
+ assert.deepEqual(avis.reponses.map(r=>r.id),['compris']);
+ c.command('club_mail_reply',{id:avis.id,choice:'compris'});
+ assert.equal(c.run('S.trust'),jugee,'sans effet');
  assert.doesNotThrow(()=>c.run('validateCareer(S)'));
  // Une seule fois : à la nouvelle échéance, toujours sous le seuil de retour, c’est fini.
  c.run('S.renvoi.ultimatum.echeance=S.worldMode.week');reunion(c,DEPART+P.confiance);

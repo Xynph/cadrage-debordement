@@ -126,7 +126,7 @@ function factory(){
   const avant=ordinal(u.rang);
   u.remontee=true;u.echeance=semaine(s)+M.sursis;if(u.date)u.date=plus(u.date,7*M.sursis);
   const semaines=pluriel(M.sursis,'semaine');
-  ecrire(s,'renvoi_remontee',s.club,{...faits(s),avant,echeance:u.date?'le '+jourMois(u.date):'dans '+semaines,semaines});
+  ecrire(s,'renvoi_remontee',s.club,{...faits(s),avant,echeance:u.date?'le '+jourMois(u.date):'dans '+semaines,semaines},{attente:true});
   return true;
  }
  // Ultimatum levé ou coupé : sa lettre n'attend plus de réponse.
