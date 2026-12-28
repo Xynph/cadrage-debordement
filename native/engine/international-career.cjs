@@ -37,7 +37,19 @@ function createInternationalCareer(competitions, callups, playerFacts = {}, nomm
  const campKey = camp => [camp.competitionId, camp.nation, camp.from].join('/');
  // Vivier de complément : seul le nom (affichage, jamais enregistré) change. `players` : joueurs des clubs, pour qu'aucun
  // sélectionnable de la nation ne porte le même nom qu'un joueur de complément.
- const plie = name => String(name).normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase();
+ const plies = new Map();
+ const plie = name => {
+  let texte = plies.get(name);
+  if (texte === undefined) {
+   texte = String(name).normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase();
+   if (plies.size >= 30000) plies.clear();
+   plies.set(name, texte);
+  }
+  return texte;
+ };
+ // Joueurs des clubs : liste, ou fonction qui la rend (`advance`), appelée seulement si le jour en a besoin (convocations,
+ // match, liste du sélectionneur) : la plupart des jours n'en lisent aucun.
+ const joueurs = lecture => typeof lecture === 'function' ? lecture() : lecture;
  const pool = (nation, players = []) => {
   const rows = callups.nationalReservePool(nation, 91 - 2.05 * Math.max(0, ranking.indexOf(nation)));
   if (!nommer) return rows;
@@ -274,7 +286,7 @@ function createInternationalCareer(competitions, callups, playerFacts = {}, nomm
  // Liste en cours d'annonce : celle déjà tenue tant que son rassemblement n'a pas commencé, sinon la proposition du staff
  // pour le prochain rassemblement de `nation` s'il commence dans ANNONCE_JOURS jours au plus. null sinon (rassemblement en
  // cours compris : la suivante attend sa fin).
- function announceList(state, editions, date, players, nation, annonce) {
+ function announceList(state, editions, date, lecture, nation, annonce) {
   if (!nation) return null;
   const future = windows(editions).filter(camp => camp.nation === nation && camp.from > date);
   if (annonce && annonce.nation === nation) {
@@ -282,7 +294,7 @@ function createInternationalCareer(competitions, callups, playerFacts = {}, nomm
    if (camp) {
     // Joueur sorti du jeu depuis l'annonce (retraite, départ du monde suivi) : remplacé tout de suite par le premier choix
     // du staff, la liste garde sa taille. Blessés et suspendus restent : ils sont remplacés au premier jour (confirmList).
-    const squad = [...players, ...pool(nation, players)], connus = new Set(squad.map(player => player.id));
+    const players = joueurs(lecture), squad = [...players, ...pool(nation, players)], connus = new Set(squad.map(player => player.id));
     if (annonce.playerIds.every(id => connus.has(id))) return { ...camp, playerIds: annonce.playerIds };
     const rest = callable(state, camp, date, squad, representedNations(state), annonce.playerIds);
     return { ...camp, playerIds: annonce.playerIds.map(id => {
@@ -295,7 +307,7 @@ function createInternationalCareer(competitions, callups, playerFacts = {}, nomm
   }
   const camp = future[0];
   if (!camp || shift(camp.from, -ANNONCE_JOURS) > date || state.callups.some(row => row.nation === nation && isActive(row, date))) return null;
-  const represented = representedNations(state);
+  const represented = representedNations(state), players = joueurs(lecture);
   // Liste donnée dix jours avant : choisie sur le niveau et la forme en club, pas sur la condition du jour de l'annonce
   // (elle aura changé au premier jour ; un joueur fatigué ce jour-là n'est pas écarté).
   const frais = player => Number.isFinite(player.condition) ? { ...player, condition: 100 } : player;
@@ -306,7 +318,7 @@ function createInternationalCareer(competitions, callups, playerFacts = {}, nomm
   }) };
  }
 
- function openCamps(state, editions, date, players, managedNation, clubPlayerIds, mail, notifyActive = false, annonce = null) {
+ function openCamps(state, editions, date, lecture, managedNation, clubPlayerIds, mail, notifyActive = false, annonce = null) {
   const active = windows(editions).filter(camp => isActive(camp, date));
   const priority = camp => camp.nation === lions ? -1 : Number(camp.nation !== managedNation);
   active.sort((a, b) => compare(a.from, b.from) || priority(a) - priority(b) || compare(campKey(a), campKey(b)));
@@ -314,6 +326,7 @@ function createInternationalCareer(competitions, callups, playerFacts = {}, nomm
   for (const camp of active) {
    if (state.callups.some(row => campKey(row) === campKey(camp))) continue;
    represented ??= representedNations(state);
+   const players = joueurs(lecture);
    const unavailableIds = state.callups.filter(row => overlap(row, camp)).flatMap(row => row.playerIds);
    const confirmed = annonce && camp.nation === managedNation && campKey(annonce) === campKey(camp)
     ? confirmList(state, camp, date, [...players, ...pool(camp.nation, players)], represented, annonce) : null;
@@ -594,7 +607,7 @@ function createInternationalCareer(competitions, callups, playerFacts = {}, nomm
       throw error;
      }
      check(fixture.homeId && fixture.awayId, 'Rencontre internationale encore sans équipes.');
-     editions[i] = playFixture(next, editions[i], fixture, players);
+     editions[i] = playFixture(next, editions[i], fixture, joueurs(players));
      refreshWindows(next, [editions[i]]);
      announceNextHost(next, editions[i], date, mail);
     }

@@ -305,7 +305,7 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
   // jour, toutes sélections confondues, puis tous les retours du même jour. Titre court, une ligne par sélection
   // (pays, compétition, joueurs, dates), identifiants des joueurs pour les liens vers leurs fiches.
   function groupWaves(messages, state, players, clubPlayerIds) {
-    const club = new Set(clubPlayerIds), names = new Map(players.map(p => [p.id, p.name]));
+    const club = new Set(clubPlayerIds);
     const camps = new Map(state.callups.map(camp => [campKey(camp), camp]));
     const out = [], waves = new Map();
     for (const mail of messages) {
@@ -316,6 +316,7 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
       if (!waves.has(key)) { const wave = { kind, date: mail.date, rows: [] }; waves.set(key, wave); out.push(wave); }
       waves.get(key).rows.push({ camp, ids: kind === 'release' ? camp.playerIds.filter(id => club.has(id)) : mail.players || [] });
     }
+    const names = waves.size ? new Map((typeof players === 'function' ? players() : players).map(p => [p.id, p.name])) : null;
     return out.map(item => item.rows ? waveMail(item, names) : item).filter(Boolean);
   }
   function waveMail(wave, names) {
@@ -359,7 +360,7 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
 
   function matchMail(state, players, nation, profile) {
     if (!nation) return [];
-    const fixture = career.currentFixture ? career.currentFixture(state,nation) : career.project(state, {players,managedNation:nation}).currentFixture;
+    const fixture = career.currentFixture ? career.currentFixture(state,nation) : career.project(state, {players:typeof players === 'function' ? players() : players,managedNation:nation}).currentFixture;
     if (!fixture || fixture.result) return [];
     return [{
       id:'match-day/'+fixture.id,kind:'international_match',title:'Jour de match avec ta sélection',
@@ -397,10 +398,12 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
   }
 
   function advanceProfile(profile, to, notifyActive = false) {
-    const players = roster();
+    // Tous les joueurs du monde : lus au plus une fois, et seulement si le jour en a besoin (rien ne change dans la
+    // carrière pendant ce calcul ; le profil avancé est écrit ensuite par l'appelant).
+    let lus = null;
+    const players = () => lus ??= roster();
     const managed = role(profile);
-    const clubId = run('S.club');
-    const clubPlayerIds = managed.club ? players.filter(p => p.clubId === clubId).map(p => p.id) : [];
+    const clubPlayerIds = managed.club ? JSON.parse(run('JSON.stringify(S.clubs.filter(c=>c.id===S.club).flatMap(c=>c.players.map(p=>p.id)))')) : [];
     const moved = career.advance(profile.career, {from:profile.career.date,to,players,managedNation:managed.nation,
       clubPlayerIds,notifyActive,annonce:profile.annonce});
     const messages = mergeWaves(profile,groupWaves(dutyMail(profile.career,moved.state,moved.mail,clubPlayerIds,dejaAnnonces(moved.state.date)),moved.state,players,clubPlayerIds));

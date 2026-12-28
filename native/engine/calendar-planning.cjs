@@ -81,10 +81,16 @@ const validFixtureId = value => typeof value === 'string' && value.length > 0 &&
  && !['__proto__','constructor','prototype'].includes(value);
 const programmeExists = id => typeof id === 'string' && owns(programmes,id);
 
+// Dates déjà contrôlées (calcul pur) : les mêmes quelques centaines de dates sont relues des milliers de fois par réponse.
+const datesVues = new Map();
 function isDate(value) {
  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
- const time = Date.parse(value);
- return Number.isFinite(time) && new Date(time).toISOString().slice(0,10) === value;
+ const vue = datesVues.get(value);
+ if (vue !== undefined) return vue;
+ const time = Date.parse(value), valide = Number.isFinite(time) && new Date(time).toISOString().slice(0,10) === value;
+ if (datesVues.size >= 5000) datesVues.clear();
+ datesVues.set(value,valide);
+ return valide;
 }
 
 function dayOffset(date, days) {

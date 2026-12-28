@@ -41,9 +41,10 @@ function factory(){
   const h=hash(p.id),margin=String(p.id).startsWith('academy-')?10+h%9:p.age<=22?8+h%14:p.age<=26?4+h%9:p.age<=29?1+h%5:h%3;
   return Math.min(99,p.rating+margin);
  }
- function players(s){
+ // `notres` : seulement nos joueurs (mêmes fiches), sans décrire les milliers d'autres.
+ function players(s,notres=false){
   const found=new Map();
-  const add=(p,owned=false)=>{if(!p||!id(p.id)||!number(p.rating))return;const old=found.get(p.id);if(!old||owned)found.set(p.id,{id:p.id,name:p.name??p.id,pos:p.pos??null,age:p.age??null,clubId:p.clubId??null,family:p.fam??null,rating:p.rating,potential:potential(p),owned:owned||old?.owned===true,joinedSeason:Number.isSafeInteger(p.joinedSeason)?p.joinedSeason:null,joinedRound:Number.isSafeInteger(p.joinedRound)?p.joinedRound:null});};
+  const add=(p,owned=false)=>{if(notres&&!owned||!p||!id(p.id)||!number(p.rating))return;const old=found.get(p.id);if(!old||owned)found.set(p.id,{id:p.id,name:p.name??p.id,pos:p.pos??null,age:p.age??null,clubId:p.clubId??null,family:p.fam??null,rating:p.rating,potential:potential(p),owned:owned||old?.owned===true,joinedSeason:Number.isSafeInteger(p.joinedSeason)?p.joinedSeason:null,joinedRound:Number.isSafeInteger(p.joinedRound)?p.joinedRound:null});};
   const clubOwned=s?.national?.role?.club!==false;
   const ownedLoans=new Set([s?.v78to81,...Object.values(s?.nativeAcademy?.offices||{}).map(o=>o.v78to81)].flatMap(o=>o?.loans||[]).filter(l=>l.from===s.club&&l.season===s.season).map(l=>l.id)
    // Prêts de pros sortants (prets-pros.cjs) : notre joueur prêté reste connu comme le nôtre (même Niveau et même potentiel avant, pendant et après le prêt).
@@ -108,14 +109,16 @@ function factory(){
   return records;
  }
  function records(s){const out=legacy(s);for(const r of unpack(s?.playerKnowledge))out.set(r.id,r);return out;}
- function before(s){return {club:s?.club,owned:[...players(s).values()].filter(p=>p.owned),events:eventTokens(s),known:[...records(s).values()]};}
+ function before(s){return {club:s?.club,owned:[...players(s,true).values()],events:eventTokens(s),known:[...records(s).values()]};}
  function eventTokens(s){return new Set((s?.manager?.reports||[]).map(r=>'mission:'+r.mission+':'+r.playerId));}
  function observe(s,prior,command,payload={},facts={}){
   if(!s||!prior||['new_career','import','save'].includes(command))return false;
-  const people=players(s),out=new Map((prior.known||[]).map(r=>[r.id,r]));for(const r of unpack(s.playerKnowledge))out.set(r.id,r);let changed=false;
+  // Tous les joueurs du monde : décrits seulement si un fait nouveau en désigne un (la plupart des commandes n'en ont pas).
+  let tous=null;const people={get:pid=>(tous??=players(s)).get(pid)},notres=players(s,true);
+  const out=new Map((prior.known||[]).map(r=>[r.id,r]));for(const r of unpack(s.playerKnowledge))out.set(r.id,r);let changed=false;
   const add=(p,token,at={season:s.season,week:week(s)},deep=false)=>{if(!p)return;const old=out.get(p.id);if(old?.tokens.includes(token))return;out.set(p.id,record(s,p,token,at,old,deep));changed=true;};
   for(const r of s.manager?.reports||[]){const token='mission:'+r.mission+':'+r.playerId;if(!prior.events.has(token))add(people.get(r.playerId),'mission:'+r.mission,{season:s.season,week:week(s)});}
-  for(const p of prior.owned)if(!people.get(p.id)?.owned)add(p,'club:'+prior.club+':'+s.season+':'+week(s),undefined,true);
+  for(const p of prior.owned)if(!notres.has(p.id))add(p,'club:'+prior.club+':'+s.season+':'+week(s),undefined,true);
   if(command==='academy_watch')add(people.get(payload.playerId),'academy:'+s.season+':'+week(s)+':'+(s.v95to100?.network?.players.find(p=>p.id===payload.playerId)?.scouted??0));
   // Observer la région (vRegion 1, 08/12/2026) : les jeunes réellement visés par le passage (academy.cjs, regionSeen),
   // estimation du staff du même niveau qu'une observation individuelle ; un 2e passage sur un jeune l'affine.

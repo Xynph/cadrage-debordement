@@ -1008,8 +1008,7 @@ const budgetPlancherHebdo=()=>nativeStartingSalaries.plancherHebdo(S,budgetLigue
 function salaireMaxProposable(p,kind,demandes){
  const borne=CONTRACT_MAX_WEEKLY_WAGE;
  if(globalThis.nativeReglesSalaireMaxJournal===0||!budgetActif()||!budgetMonde()||!p)return borne;
- const pays=CDWorldCareer.edition(S)?.registry?.clubs?.find(c=>c.id===S.club)?.country??null;
- const palier=nativeLeagueEconomy.salaireMaxPalier(budgetLigue(S.club),pays,S.club);
+ const palier=recrueMemoValeur('salaireMax:palier',()=>{const pays=CDWorldCareer.edition(S)?.registry?.clubs?.find(c=>c.id===S.club)?.country??null;return nativeLeagueEconomy.salaireMaxPalier(budgetLigue(S.club),pays,S.club);});
  if(palier===null)return borne;
  let demande=askingWage(p,kind);
  if(kind==='recruit'&&typeof recrueDemandeOuverture==='function')demande=Math.max(demande,recrueDemandeOuverture(p));
@@ -1715,6 +1714,13 @@ globalThis.recrueDemandeOuverture=p=>{if(recruePlancherActif)return askingWage(p
 // recrueMemoValeur(cle, fn) : valeur calculée une fois par passe (index des affaires ouvertes, affaires-transferts.cjs).
 let recrueMemo=null,recrueMemoValeurs=null;
 globalThis.recrueMemoAvec=fn=>{if(recrueMemo)return fn();recrueMemo=[new Map(),new Map()];recrueMemoValeurs=new Map();try{return fn();}finally{recrueMemo=null;recrueMemoValeurs=null;}};
+// Premier élément de liste() dont le joueur est id et que garde(x) accepte, null sinon. Dans une passe : la liste (accords et
+// pré-contrats, de plus en plus longue au fil des saisons) est rangée une fois par joueur, au lieu d'être parcourue pour
+// chacun des milliers de joueurs lus.
+globalThis.recrueMemoTrouver=(cle,liste,garde,id)=>{
+ if(!recrueMemoValeurs)return liste().find(x=>x.playerId===id&&garde(x))||null;
+ return recrueMemoValeur(cle,()=>{const m=new Map();for(const x of liste())if(!m.has(x.playerId)&&garde(x))m.set(x.playerId,x);return m;}).get(id)||null;
+};
 globalThis.recrueMemoValeur=(cle,fn)=>{if(!recrueMemoValeurs)return fn();if(!recrueMemoValeurs.has(cle))recrueMemoValeurs.set(cle,fn());return recrueMemoValeurs.get(cle);};
 // Niveau calculé d'un joueur (niveau-calcule.cjs), lu par la vedette et par la lettre « Niv. » de la même ligne : une fois
 // par joueur et par passe (même objet rendu, lu seulement ; une erreur est rendue telle quelle à chaque lecture).
