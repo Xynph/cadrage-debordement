@@ -678,7 +678,8 @@ function aiRosterAccessible(c,p){
 // mouvements : club → 1 (monte) ou -1 (descend) ; divisions : club → division quittée.
 function aiRosterRelegues(mouvements,divisions){
  const r=aiRosterDivisionReglages();
- if(!r)return 0;
+ // Championnats du Monde seulement : sans le module Monde, il n'y a pas de division à quitter.
+ if(!r||typeof CDWorldCareer==='undefined')return 0;
  const d=r.depart,pretes=aiRosterPretes();let departs=0;
  for(const c of S.clubs.filter(c=>c.id!==S.club&&mouvements.get(c.id)===-1).sort((a,b)=>a.id-b.id)){
   const ligue=CDWorldCareer.leagueId(S,c.id);

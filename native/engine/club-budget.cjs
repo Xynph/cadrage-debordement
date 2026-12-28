@@ -1000,6 +1000,8 @@ function budgetBornesJuillet(c,ligues){
  };
 }
 const budgetPlancherHebdo=()=>nativeStartingSalaries.plancherHebdo(S,budgetLigue(S.club));
+// Premier contrat d'un jeune du centre du manager (carrières S.salairesCredibles) ; null : règle d'avant.
+function salaireJeunePro(p,annees=1){return budgetActif()&&S.salairesCredibles===1?nativeStartingSalaries.jeune(S,budgetForcesDemande(),S.club,p,nativeLeagueEconomy,annees):null;}
 // Salaire hebdomadaire le plus haut que le manager peut proposer à un joueur : le palier de son club dans un championnat
 // sans plafond salarial (league-economy.cjs, salaireMaxPalier), jamais sous ce que le joueur demande (avec une marge), ni
 // sous la contre-offre qu'il vient de faire, ni sous les montants de « demandes » (agent d'une affaire, pré-contrat).
