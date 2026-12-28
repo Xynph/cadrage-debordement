@@ -222,7 +222,13 @@ func rencontre_au_vestiaire() -> void:
 	if not app._has_career() or str(app.model.get("meta", {}).get("mode", "")) != "world" or app.route in ["Accueil", "Création", "Packs"]: return
 	app.set_meta("gabi_vestiaire", false)
 	_bienvenue_dite()
-	Vestiaire.ouvrir(app, app.model).termine.connect(_sortir_du_vestiaire)
+	var scene: Control = Vestiaire.ouvrir(app, app.model)
+	scene.termine.connect(func(reponse: String):
+		# Vue du match choisie sur une image (affichage seulement) : le même réglage que dans les paramètres.
+		var preferences: Variant = app.get("user_preferences")
+		if not str(scene.vue).is_empty() and preferences != null and not preferences.set_value("vue_direct", scene.vue):
+			app.notice("Réglage non enregistré", preferences.last_error)
+		_sortir_du_vestiaire(reponse))
 
 ## Puis le Bureau, où Gabi montre le premier pas ; « Je connais la maison » lui épargne la visite (Réglages la remet).
 func _sortir_du_vestiaire(reponse: String) -> void:

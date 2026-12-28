@@ -395,11 +395,15 @@ test('Direct (Monde) : « Pourquoi » au coup de sifflet final, trois raisons au
   const [nous, eux] = [d.score[d.camp], d.score[1 - d.camp]];
   assert.equal(d.pourquoi.issue, nous > eux ? 'victoire' : nous < eux ? 'defaite' : 'nul');
   assert.ok(d.pourquoi.raisons.length <= P.MAX);
+  assert.equal(d.pourquoi.raisons[0]?.levier, 'rapport', 'le pronostic du coup d’envoi ouvre l’explication');
   assert.equal(new Set(d.pourquoi.raisons.map(r => r.levier)).size, d.pourquoi.raisons.length, 'un levier une seule fois');
   for (const r of d.pourquoi.raisons) {
     assert.ok(P.LEVIERS[r.levier], r.levier);
     assert.equal(r.route, P.LEVIERS[r.levier].route);
-    assert.ok(r.texte.length > 20 && Math.abs(r.poids) >= P.SEUIL, JSON.stringify(r));
+    // Rapport de force (audit du 28/12) : contexte du coup d'envoi, sans poids ni levier à actionner, toujours en tête.
+    if (r.levier === 'rapport') assert.deepEqual([r.rang, r.poids, r.sens, r.route], [1, 0, 'neutre', ''], JSON.stringify(r));
+    else assert.ok(Math.abs(r.poids) >= P.SEUIL, JSON.stringify(r));
+    assert.ok(r.texte.length > 20, JSON.stringify(r));
   }
   console.log('Pourquoi :', d.pourquoi.issue, JSON.stringify(d.pourquoi.raisons.map(r => [r.levier, r.texte])));
 });

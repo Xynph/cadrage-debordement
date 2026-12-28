@@ -27,6 +27,10 @@ const RYTHME_DEFAUT := "equilibre"
 ## l'échelle ; affichage seulement, le moteur garde 0-100 (ui/echelle_attributs.gd).
 const ECHELLE_KEY := "attributs_echelle"
 const ECHELLES := ["100","20"]
+## Vue du direct : « complete » (défaut, plus d'infos) ou « terrain » (grand terrain, les deux XV sur les côtés). Clé
+## facultative, écrite seulement quand le manager choisit ; affichage seulement.
+const VUE_KEY := "vue_direct"
+const VUES_DIRECT := ["complete","terrain"]
 ## Ce que le match montre : des temps forts choisis (« dynamique » par défaut) au match complet.
 const MATCH_HIGHLIGHTS := ["aucun","resume","cles","etendus","dynamique","integral"]
 ## Anciennes clés ignorées à la lecture (jamais refusées, jamais réécrites) : l'introduction se joue toujours en entier.
@@ -51,7 +55,7 @@ func _validated(candidate: Variant) -> Dictionary:
 		return {}
 	for key in candidate:
 		if key in RETIRED_KEYS: continue
-		if not DEFAULTS.has(key) and key not in LEGACY_KEYS and key != PANNEAUX_KEY and key != RYTHME_KEY and key != ECHELLE_KEY:
+		if not DEFAULTS.has(key) and key not in LEGACY_KEYS and key != PANNEAUX_KEY and key != RYTHME_KEY and key != ECHELLE_KEY and key != VUE_KEY:
 			_fail("Préférences refusées : champ inconnu « %s ». Le fichier original est conservé." % key)
 			return {}
 	for key in DEFAULTS:
@@ -111,6 +115,12 @@ func _validated(candidate: Variant) -> Dictionary:
 			_fail("Échelle des qualités refusée : choisis Sur 100 ou Sur 20.")
 			return {}
 		sortie[ECHELLE_KEY] = echelle
+	if candidate.has(VUE_KEY):
+		var vue: Variant = candidate[VUE_KEY]
+		if not vue is String or vue not in VUES_DIRECT:
+			_fail("Vue du match refusée : choisis Complète ou Grand terrain.")
+			return {}
+		sortie[VUE_KEY] = vue
 	if candidate.has(PANNEAUX_KEY):
 		var panneaux: Variant = candidate[PANNEAUX_KEY]
 		if not panneaux is Dictionary or panneaux.keys().any(func(k): return not PANNEAUX_DEFAULTS.has(k)) or panneaux.values().any(func(v): return not v is bool):
@@ -189,7 +199,7 @@ func _save(candidate: Dictionary) -> bool:
 func set_value(key: String, value: Variant) -> bool:
 	if not _available:
 		return _fail(last_error if not last_error.is_empty() else "Préférences non chargées : aucun dossier de repli ne sera utilisé.")
-	if key == "version" or (not DEFAULTS.has(key) and key != PANNEAUX_KEY and key != RYTHME_KEY and key != ECHELLE_KEY): return _fail("Préférence inconnue : « %s »." % key)
+	if key == "version" or (not DEFAULTS.has(key) and key != PANNEAUX_KEY and key != RYTHME_KEY and key != ECHELLE_KEY and key != VUE_KEY): return _fail("Préférence inconnue : « %s »." % key)
 	var candidate := data.duplicate(true)
 	candidate[key] = value
 	var normalized := _validated(candidate)

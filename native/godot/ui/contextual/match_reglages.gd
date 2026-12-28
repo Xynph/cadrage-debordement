@@ -397,6 +397,8 @@ func _affichage() -> void:
 		["100", "20"].find(str(profile.data.get("attributs_echelle", "100"))), BLEU, func(i: int):
 			_regler("attributs_echelle", ["100", "20"][i])
 			app.call_deferred("_render", false))
+	_segments(_ligne("Vue du match", "ecran", BLEU), "PreferencesMatchView", ["Complète", "Grand terrain"],
+		1 if profile.data.get("vue_direct", "complete") == "terrain" else 0, BLEU, func(i: int): _regler("vue_direct", ["complete", "terrain"][i]))
 	if Match3D.actif():
 		var eclairage := _segments(_ligne("Éclairage du stade", "lumiere", BLEU), "PreferencesStadiumLighting", ["Jour", "Soirée"],
 			1 if profile.data.stadium == "evening" else 0, BLEU, func(i: int): _regler("stadium", ["day", "evening"][i]))
@@ -413,6 +415,9 @@ func _affichage() -> void:
 	_groupe("Ailleurs", "cadenas", DORE)
 	_apres_le_match(_ligne("Personnalisation", "perso", DORE), "PreferencesPack")
 	_apres_le_match(_ligne("Aide du coach", "aide", DORE), "PreferencesCoachHelp")
+	# Onglet le plus haut : en petite fenêtre, ses lignes se resserrent pour que la fenêtre tienne sous le score.
+	for rang: Node in _corps.get_children():
+		if rang is HBoxContainer and (rang as HBoxContainer).custom_minimum_size.y > 0: (rang as HBoxContainer).custom_minimum_size.y = m(53, 35)
 
 func _ecrans(ligne: HBoxContainer) -> void:
 	var nombre := 0 if DisplayServer.get_name() == "headless" else DisplayServer.get_screen_count()
