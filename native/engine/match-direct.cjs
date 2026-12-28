@@ -395,6 +395,7 @@ function periodes(vues,events,finIndice,rencontre,lire,feuille=null){
    // termine sans « setpiece-* » mais le moteur le compte. Gagné : « setpiece-win » de l'équipe qui lance.
    if(l.kind==='setpiece-win')conquete[l.touche?'touches':'melees'][l.equipe][0]++;
    else if((l.kind==='lineout'||l.kind==='scrum')&&l.type==='setup')conquete[l.kind==='lineout'?'touches':'melees'][l.equipe][1]++;
+   else if(events[l.i]?.obtenue)conquete[events[l.i].obtenue][l.equipe][0]++;
    else if(l.kind==='scrum'&&/non disputée/.test(String(events[l.i]?.text||''))){const c=conquete.melees[l.equipe];c[0]++;c[1]++}
   }
   for(const c of ['melees','touches'])valeurs[c]=[0,1].map(s=>conquete[c][s][0]);

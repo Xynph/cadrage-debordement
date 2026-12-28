@@ -99,6 +99,9 @@ function bancRules(l){return l?.bancVersion===BANC_VERSION}
 // (match-stats.cjs) et la note (match-notes.cjs) lisent ce champ. Rencontre créée en rejouant une ligne de journal sans
 // marque `attributionMatch`, ou avant le lot : ni version ni champ, attribution d'avant. Aucun tirage ajouté.
 const ATTRIBUTION_VERSION=1;
+// Conquête (marque `conqueteObtenue`, penaliteConquete) : un match créé compte « gagnée » la mêlée ou la touche qui finit
+// par une pénalité pour l'équipe qui introduit ou lance ; avant, elle comptait comme perdue.
+const CONQUETE_VERSION=1;
 function attributionRules(l){return l?.attributionVersion===ATTRIBUTION_VERSION}
 // Ballon perdu toujours nommé (24/12/2026) : pénalité jouée vite et grattée, ballon injouable dans un maul arrêté. Le fait
 // porte le joueur pris (`offender`), comme les autres pertes. Rencontre créée en rejouant une ligne sans marque
@@ -152,7 +155,7 @@ function penaltyOffender(l,foul,cause,u){
 const AVANCE_VERSION=1;
 function avanceRules(l){return l?.avanceVersion===AVANCE_VERSION}
 function ancienneAvance(l){return globalThis.nativeAncienneAvance===true||ancienRealisme(l)||l.userSide<0&&!!S.live?.worldContext&&!avanceRules(S.live)}
-function initializeMatchRules(l){if(globalThis.nativeAncienAttribution!==true)l.attributionVersion=ATTRIBUTION_VERSION;if(l.userSide>=0&&attributionRules(l)&&globalThis.nativeAncienPerteNommee!==true){l.perteVersion=PERTE_VERSION;globalThis.nativePerteCree=true}if(!ancienRealisme(l))l.realismeVersion=REALISME_VERSION;if(!ancienneAvance(l))l.avanceVersion=AVANCE_VERSION;if(bancRegime()===BANC_VERSION)l.bancVersion=BANC_VERSION;l.frontRowVersion=1;l.uncontestedScrums=[0,0];l.rulesProfile=MATCH_RULES;for(const sh of l.sheets){sh.nominated=[...sh.on,...sh.bench].filter(Boolean);sh.tacticalReturns=0;sh.redCards=[];sh.front={exclusions:[],held:[],uncontested:false,prepared:false}}}
+function initializeMatchRules(l){if(globalThis.nativeAncienConqueteObtenue!==true)l.conqueteVersion=CONQUETE_VERSION;if(globalThis.nativeAncienAttribution!==true)l.attributionVersion=ATTRIBUTION_VERSION;if(l.userSide>=0&&attributionRules(l)&&globalThis.nativeAncienPerteNommee!==true){l.perteVersion=PERTE_VERSION;globalThis.nativePerteCree=true}if(!ancienRealisme(l))l.realismeVersion=REALISME_VERSION;if(!ancienneAvance(l))l.avanceVersion=AVANCE_VERSION;if(bancRegime()===BANC_VERSION)l.bancVersion=BANC_VERSION;l.frontRowVersion=1;l.uncontestedScrums=[0,0];l.rulesProfile=MATCH_RULES;for(const sh of l.sheets){sh.nominated=[...sh.on,...sh.bench].filter(Boolean);sh.tacticalReturns=0;sh.redCards=[];sh.front={exclusions:[],held:[],uncontested:false,prepared:false}}}
 function replacementRed(l,side,slot){return l.sheets[side].redCards?.find(c=>c.slot===slot&&!c.filled&&c.until!==null&&c.until<=l.minute)}
 // Protocole commotion (native/engine/club-support.cjs, carrière Monde) : choc à la tête pendant le match (HIA1 avec
 // remplacement temporaire, ou sortie définitive sur signes évidents), puis diagnostic après la rencontre.
