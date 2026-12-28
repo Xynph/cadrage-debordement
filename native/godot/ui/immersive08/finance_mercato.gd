@@ -157,18 +157,23 @@ static func poste_cherche(besoins: Array, postes: Array) -> String:
 			meilleur = str(besoin.pos)
 	return meilleur
 
-## Arrivées et départs déjà conclus (calendrier des mutations : pré-contrats et accords d'achat), par poste.
-static func _accords(app: Control) -> Dictionary:
-	var mutations: Dictionary = app.model.get("mutations", {}) if app.model.get("mutations") is Dictionary else {}
+## Arrivées et départs déjà conclus, par poste. Arrivées : pré-contrats et accords d'achat (calendrier des mutations). Départs :
+## les joueurs de l'effectif qui ont signé ailleurs (`preContract`, hors simple approche) ou dont la vente est conclue
+## (`sale.pending`), y compris conclue avant l'arrivée du manager.
+static func accords(model: Dictionary) -> Dictionary:
+	var mutations: Dictionary = model.get("mutations", {}) if model.get("mutations") is Dictionary else {}
 	var postes := {}
-	for joueur: Dictionary in app.model.get("squad", []) + app.model.get("market", []): postes[str(joueur.get("id", ""))] = str(joueur.get("pos", ""))
+	for joueur: Dictionary in model.get("squad", []) + model.get("market", []): postes[str(joueur.get("id", ""))] = str(joueur.get("pos", ""))
 	var arrivees: Array = []
 	var departs: Array = []
 	var pre: Dictionary = mutations.get("preContracts", {}) if mutations.get("preContracts") is Dictionary else {}
 	for item: Dictionary in pre.get("arrivals", []) + mutations.get("purchases", []):
 		arrivees.append(str(item.get("pos", postes.get(str(item.get("playerId", "")), ""))))
-	for item: Dictionary in pre.get("departures", []):
-		departs.append(str(item.get("pos", postes.get(str(item.get("playerId", "")), ""))))
+	for joueur: Dictionary in model.get("squad", []):
+		var signe: Dictionary = joueur.get("preContract") if joueur.get("preContract") is Dictionary else {}
+		var vente: Dictionary = joueur.get("sale") if joueur.get("sale") is Dictionary else {}
+		if (not signe.is_empty() and str(signe.get("state", "")) != "approche") or vente.get("pending") is Dictionary:
+			departs.append(str(joueur.get("pos", "")))
 	return {"arrivees": arrivees, "departs": departs}
 
 static func _tableau(app: Control, canvas: Control, zone: Rect2, ledger: Array) -> void:
@@ -190,7 +195,7 @@ static func _tableau(app: Control, canvas: Control, zone: Rect2, ledger: Array) 
 	for cle: String in titres:
 		if col.has(cle): D.text(panneau, col[cle], 87, str(titres[cle]).to_upper(), 16, Charte.IVOIRE_2, 700, 420)
 	var besoins: Array = app.model.get("decisions", {}).get("recruitment", {}).get("needs", [])
-	var accords := _accords(app)
+	var conclus := accords(app.model)
 	var market: Array = app.model.get("market", [])
 	var plus_grand := 1
 	var par_ligne: Array = []
@@ -222,8 +227,8 @@ static func _tableau(app: Control, canvas: Control, zone: Rect2, ledger: Array) 
 		if meilleur >= 0: Notation.pastille(panneau, col.niveau, cy, meilleur, 46, "FinancePosteNiveau%d" % i)
 		else: D.text(panneau, col.niveau + 14, cy + 8, "—", 22, Charte.IVOIRE_2, 600)
 		_fins(app, panneau, groupe, saison, col.fins, cy, (col.mouv if col.has("mouv") else col.marche) - col.fins - 16.0, i)
-		var entrees := (accords.arrivees as Array).filter(func(p: String): return p in ligne[2]).size()
-		var sorties := (accords.departs as Array).filter(func(p: String): return p in ligne[2]).size()
+		var entrees := (conclus.arrivees as Array).filter(func(p: String): return p in ligne[2]).size()
+		var sorties := (conclus.departs as Array).filter(func(p: String): return p in ligne[2]).size()
 		var avis_staff := avis(besoins, ligne[3])
 		if etroit:
 			var px: float = col.poste

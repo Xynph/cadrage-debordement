@@ -155,6 +155,11 @@ func run() -> void:
 	# Avis du staff : lu dans les besoins du recrutement (besoin sans deux joueurs aptes = urgent).
 	for cas: Array in [[[], "—"], [[{"slot": 0, "need": false, "healthy": 3}], "Couvert"], [[{"slot": 0, "need": true, "healthy": 2}], "À prévoir"], [[{"slot": 0, "need": false, "healthy": 3}, {"slot": 2, "need": true, "healthy": 1}], "Urgent"], [[{"slot": 1, "need": true, "healthy": 0}], "—"]]:
 		check(str(Mercato.avis(cas[0], [0, 2])[0]) == str(cas[1]), "Avis du staff %s pour %s" % [cas[1], str(cas[0])])
+	# Colonne « Mouv. » : une vente conclue compte comme un départ, comme un pré-contrat signé ; une approche non.
+	var conclus: Dictionary = Mercato.accords({"squad": [{"id": "a", "pos": "Ailier", "preContract": {"state": "signe"}}, {"id": "b", "pos": "Centre", "sale": {"pending": {}}},
+		{"id": "c", "pos": "Arrière", "preContract": {"state": "approche"}}, {"id": "d", "pos": "Talonneur", "sale": {"pending": null}}],
+		"mutations": {"purchases": [{"playerId": "e", "pos": "Pilier droit"}]}})
+	check(conclus.departs == ["Ailier", "Centre"] and conclus.arrivees == ["Pilier droit"], "Arrivées et départs conclus : %s" % str(conclus))
 	# Ctrl+Tab : onglet suivant.
 	await ouvrir("summary")
 	var touche := InputEventKey.new()
