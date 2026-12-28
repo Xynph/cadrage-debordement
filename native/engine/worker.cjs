@@ -1099,14 +1099,15 @@ function createBridge(options={}){
    return out;
   };
   // Carrière internationale (international-native.cjs, projectCareer) : reprise tant que ses entrées sont les mêmes
-  // (carrière internationale, effectifs vus par les sélections, club, phase, absents de la tournée d'été). En
+  // (carrière internationale, effectifs vus par les sélections, club, phase, absents de la tournée d'été, réputation du
+  // manager : confiance, classement et parole donnée à la presse la font bouger). En
   // vérification, recalculée et comparée.
   // Sa présentation (section `international` du modèle) est elle-même reprise quand son texte brut et les réglages
   // globaux sont ceux de la réponse précédente (projection-sections.cjs) ; `nationalRaw` note qu'elle est suivie ainsi.
   let nationalMemo=null,nationalRaw=null;
   const memoNational=compute=>{
    const roster=run('nativeStateVersions.memoText("roster",()=>nativeInternationalRoster())');
-   const inputs=run(`JSON.stringify([S?.national??null,S?.club??null,S?.phase??null,S?.manager?.delegation?.feuille??null,(()=>{try{return typeof CDReprise!=='undefined'?CDReprise.absentees(S):null}catch(e){return 'indisponible'}})(),S?.preseason?.today??null])`);
+   const inputs=run(`JSON.stringify([S?.national??null,S?.club??null,S?.phase??null,S?.manager?.delegation?.feuille??null,(()=>{try{return typeof CDReprise!=='undefined'?CDReprise.absentees(S):null}catch(e){return 'indisponible'}})(),S?.preseason?.today??null,typeof managerMobilityProfile==='function'&&S&&Number.isInteger(S.club)?managerMobilityProfile():null])`);
    // Niveau des convoqués (lignes de la fiche de leur club, international-native.cjs) : leurs qualités changent sans changer
    // l'effectif lu ; relues pour les mêmes convoqués et comparées.
    const hit=nationalMemo&&nationalMemo.roster===roster&&nationalMemo.inputs===inputs&&nationalMemo.niveaux===national.lignesNiveauTexte(nationalMemo.convoques)?nationalMemo:null;
