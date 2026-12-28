@@ -447,6 +447,8 @@ function staffSheetReasons(proposee=null){
   const a=view(y),out={};
   for(const x of own.players){
    if(x.id===id||(i<15?xv:sheet).has(x.id)||!clubMatchEligible(x)||!(i<15?slotEligible(x,i):benchEligible(x,i-15)))continue;
+   // Seulement un rival que le manager voit comme tel : au poste (naturel ou secondaire).
+   if(aptitudes&&!aptitudes.specialiste(x,i))continue;
    const b=view(x);
    if(b.v>=a.v-E){
     // Le staff noterait l'autre aussi haut : seul un repos ou le quota explique qu'il reste hors de sa feuille.
