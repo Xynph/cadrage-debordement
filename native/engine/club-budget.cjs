@@ -1871,6 +1871,8 @@ function budgetJoker(slot,exclus){
  recrueMemoAvec(()=>{for(const p of S.economy?.freeAgents||[]){
   if(!p||exclus.has(p.id)||p.injury>0||!(p.rating>=niveau)||!slotEligible(p,slot)||p.age>=(p.dev?.retireAge??40))continue;
   if(meilleur&&p.rating<=meilleur.rating||vedetteRefus(p))continue;
+  // Un très bon libre qui nous refuserait (préférences, ai-roster-cycle.js) ne vient pas en dépannage.
+  if(typeof aiRosterLibreRefus==='function'&&aiRosterLibreRefus(p))continue;
   const demande=salaryDemandBreakdown(p,'recruit').asked;
   if(!Number.isFinite(demande))continue;
   const salairePropose=contractRulesVersion()<0?demande:Math.min(demande,CONTRACT_MAX_WEEKLY_WAGE);
