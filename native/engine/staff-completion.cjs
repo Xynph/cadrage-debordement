@@ -106,6 +106,11 @@ function factory(){
   const byId=new Map(clubs.map(c=>[c.id,c])),used=new Set(registry.clubs.flatMap(c=>c.members.map(p=>norm(p.name))));
   return {...registry,completionPolicy:POLICY,clubs:registry.clubs.map(c=>{const club=byId.get(c.id)||{id:c.id,base:65};return {...c,completion:{policy:POLICY,base:club.base??65,country:club.country||'FR',target:target(club.base)},members:completeClub({databaseId,club,members:c.members},used).members};})};
  }
- return {POLICY,FUNCTIONS,MINIMUM,EXTRA,norm,hash,role,careerRole,capabilities,coverage,target,profile,uniqueProfile,completeClub,completeRegistry};
+ function titreChezMoi(label){
+  const x=norm(label);
+  if(!/entraineur principal|head coach|senior coach|first team coach|allenatore capo|capo allenatore/.test(x)||/academ|espoir|jeune|junior|format/.test(x))return label;
+  return /arriere|back|trois.quarts/.test(x)?'Entraîneur des arrières':/avant|forward/.test(x)?'Entraîneur des avants':'Entraîneur coordinateur';
+ }
+ return {POLICY,titreChezMoi,FUNCTIONS,MINIMUM,EXTRA,norm,hash,role,careerRole,capabilities,coverage,target,profile,uniqueProfile,completeClub,completeRegistry};
 }
 module.exports={factory,...factory()};

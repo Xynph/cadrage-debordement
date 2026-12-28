@@ -24,10 +24,10 @@ const MOTS := ["Faible", "Moyen", "Correct", "Bon", "Excellent"]
 const SOINS := ["doctor", "physio", "rehab"]
 const ZONES := {"forwards": "Avants", "backs": "Arrières", "defence": "Défense"}
 ## Mot sous le visage, par poste tenu puis par métier.
-const COURTS := {"director": "Dir. sportif", "assistant": "Adjoint", "forwards": "Avants", "backs": "Arrières", "defence": "Défense",
+const COURTS := {"director": "Dir. sportif", "assistant": "Coordinateur", "forwards": "Avants", "backs": "Arrières", "defence": "Défense",
 	"fitnessLead": "Responsable", "conditioning": "Préparateur", "rehab": "Réathlé.", "doctor": "Médecin", "physio": "Kiné",
 	"scout": "Recruteur", "analyst": "Analyste", "formation": "Formation", "teamManager": "Team man.", "equipment": "Intendant"}
-const COURTS_METIER := {"coach": "Entraîneur", "assistant": "Adjoint", "medical": "Paraméd.", "fitness": "Prépa",
+const COURTS_METIER := {"coach": "Entraîneur", "assistant": "Coordinateur", "medical": "Paraméd.", "fitness": "Prépa",
 	"scout": "Recrut.", "analyst": "Analyste", "formation": "Formation", "support": "Encadr."}
 
 static func service(id: String) -> Array:
@@ -186,5 +186,5 @@ static func recents(app: Control, e: Dictionary) -> Array:
 		out.append(["%d rapports" % rapports, Pastilles.ORANGE, "search", func(): app._navigate("Recrutement")])
 	if "billetterie" in e.tags: out.append(["Billetterie", Pastilles.ORANGE, "money", func(): app._navigate("Stratégie")])
 	if "enplus" in e.tags: out.append(["En plus", Pastilles.VIOLET, "check", func(): app._navigate("Staff")])
-	if "surnombre" in e.tags: out.append(["Surnombre", Charte.IVOIRE_2, "people", func(): app._navigate("Staff")])
+	if "surnombre" in e.tags: out.append(["Sans poste · aucun bonus", Charte.IVOIRE_2, "people", func(): app._navigate("Staff")])
 	return out

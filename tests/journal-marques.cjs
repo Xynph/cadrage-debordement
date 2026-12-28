@@ -55,6 +55,7 @@ const ANCIEN = [
   ["nativeAncienClubsGeresLibres", "replay.clubsGeresLibres!==true"],
   ["nativeAncienLibresDeValeur", "replay.libresDeValeur!==true"],
   ["nativeAncienPyramideStable", "replay.pyramideStable!==true"],
+  ["nativeAncienPertinenceCourrier", "replay.pertinenceCourrier!==true"],
   ["nativeAncienDivisionChangee", "replay.divisionChangee!==true"],
   ["nativeAncienConqueteObtenue", "replay.conqueteObtenue!==true"],
   ["nativeAncienBudgetSalaires", "replay.budgetSalaires!==true&&replay.c==='new_career'"],
@@ -71,6 +72,7 @@ const ANCIEN = [
   ["nativeAncienAvisMiSaison", "replay.avisMiSaison!==true&&replay.c!=='set_tactics'"],
   ["nativeAncienSeuilUltimatum", "replay.seuilUltimatum!==true&&replay.c!=='set_tactics'"],
   ["nativeAncienAvisZoneRelegation", "replay.avisZoneRelegation!==true&&replay.c!=='set_tactics'"],
+  ["nativeAncienSursisRemontee", "replay.sursisRemontee!==true&&replay.c!=='set_tactics'"],
   ["nativeAncienPreContratQuitte", "replay.preContratQuitte!==true"],
   ["nativeAncienRealisme", "replay.realismeMatchs!==true"],
   ["nativeAncienneAvance", "replay.gestionAvance!==true"],
@@ -99,6 +101,7 @@ const ANCIEN = [
   ["nativeAncienPerteNommee", "replay.perteNommee!==true"],
   ["nativeAncienNiveauClassique", "replay.niveauClassique!==true"],
   ["nativeAncienPlafondMoral", "replay.plafondMoral!==true&&replay.c!=='set_tactics'"]
+  ["nativeAncienQuotaStaff", "replay.quotaStaff!==true&&replay.c!=='set_tactics'"]
 ];
 assert.strictEqual(MARQUES.length, ANCIEN.length, 'autant de marques que dans le bloc d origine');
 assert.strictEqual(new Set(MARQUES.map(m => m.ancien)).size, MARQUES.length, 'drapeau en double');

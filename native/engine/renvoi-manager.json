@@ -16,6 +16,12 @@
     "protection": 10,
     "rappel": 8
   },
+  "remontee": {
+    "_doc": "Sursis de remontée (28/12/2026, marque de journal sursisRemontee) : à l’échéance d’un ultimatum, si la confiance et la place au classement ont gagné au moins ces écarts depuis qu’il est posé, le conseil ajoute des semaines, une seule fois par ultimatum.",
+    "confiance": 8,
+    "places": 3,
+    "sursis": 3
+  },
   "miSaison": {
     "_doc": "Avertissement de la mi-saison (décision de Léo, 25/12/2026) : places de retard sur l'objectif à partir desquelles le conseil écrit, même si la confiance tient. Dans la zone de relégation, tout retard suffit (27/12/2026).",
     "placesRetard": 3

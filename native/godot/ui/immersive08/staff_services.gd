@@ -32,7 +32,7 @@ const H_LIGNE := 56.0
 const H_LIGNE_MIN := 41.0
 const COLONNES := [["coaching", "fitness"], ["medical", "club"]]
 ## Affectation écrite en pastille sur la ligne des entraîneurs.
-const AFFECTATIONS := {"assistant": "Adjoint", "forwards": "Avants", "backs": "Arrières", "defence": "Défense"}
+const AFFECTATIONS := {"assistant": "Coordinateur", "forwards": "Avants", "backs": "Arrières", "defence": "Défense"}
 const CLE_VUE := "staff_services_vue"
 
 ## Présentation des services du moteur (mêmes identifiants et fonctions que staff-services.cjs).
@@ -42,7 +42,7 @@ const SERVICES := {
 	"medical": {"titre": "Médical", "icone": "heart", "bonus": "Soins", "couleur": Pastilles.ROUGE},
 	"club": {"titre": "Recrutement et club", "icone": "search", "bonus": "Coût d’observation", "couleur": Pastilles.VIOLET},
 }
-const FONCTIONS := {"assistant": "Adjoint", "forwards": "Avants · mêlée, touche", "backs": "Arrières · attaque, pied", "defence": "Défense",
+const FONCTIONS := {"assistant": "Coordinateur", "forwards": "Avants · mêlée, touche", "backs": "Arrières · attaque, pied", "defence": "Défense",
 	"fitnessLead": "Responsable", "conditioning": "Préparateur", "rehab": "Réathlétisation", "doctor": "Médecin", "physio": "Kinésithérapeute",
 	"scout": "Recruteur", "analyst": "Analyste vidéo", "formation": "Formation", "teamManager": "Team manager", "equipment": "Intendant"}
 ## Signe du bonus : la prévention et l'observation baissent un risque ou un coût.
@@ -316,7 +316,7 @@ static func _lignes(service: Dictionary, par: Dictionary, avec_surnombre: bool) 
 		rang += 1
 	if avec_surnombre:
 		for p: Dictionary in par.get("surnombre:" + id, []):
-			lignes.append({"p": p, "role": str(p.get("roleLabel", "")), "poste": "Surnombre", "noeud": "StaffEnPlusSilhouette_%s_%d" % [id, rang], "genre": "surnombre"})
+			lignes.append({"p": p, "role": str(p.get("roleLabel", "")), "poste": "Sans poste", "noeud": "StaffEnPlusSilhouette_%s_%d" % [id, rang], "genre": "surnombre"})
 			rang += 1
 	return lignes
 
@@ -448,14 +448,14 @@ static func _membre(app: Control, parent: Control, zone: Rect2, ligne: Dictionar
 		var rangee := _boite(bouton, Rect2(64, 0, largeur_texte, h), 10)
 		_mot(rangee, nom_texte, 21, couleur_nom, 700)
 		# L'affectation en pastille dit déjà le rôle des entraîneurs.
-		if str(ligne.poste) in ["", "En plus", "Surnombre"] and str(ligne.role) != "En plus":
+		if str(ligne.poste) in ["", "En plus", "Sans poste"] and str(ligne.role) != "En plus":
 			var role := _mot(rangee, str(ligne.role), 18, Charte.IVOIRE_2, 600)
 			role.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			role.clip_text = true
 			role.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	var poste := str(ligne.poste)
 	if not poste.is_empty():
-		var couleur := Charte.DORE if poste == "En plus" else (Charte.IVOIRE_2 if poste == "Surnombre" else Pastilles.BLEU)
+		var couleur := Charte.DORE if poste == "En plus" else (Charte.IVOIRE_2 if poste == "Sans poste" else Pastilles.BLEU)
 		# L'étiquette finit avant la lettre du niveau : « SURNOMBRE » au plancher de 12 px (1280 × 720) recule au lieu de la toucher.
 		_etiquette(bouton, zone.size.x - 180.0, h, poste, couleur, zone.size.x - 16.0 - minf(h - 8.0, 38.0))
 	if not p.is_empty():
@@ -504,7 +504,7 @@ static func _en_plus(app: Control, p: Control, service: Dictionary, par: Diction
 			var case := _case(rangee, cote, cote)
 			var b := _ligne(case, Rect2(0, 0, cote, cote), "StaffEnPlusSilhouette_%s_%d" % [id, rang + i], func(): pass)
 			_lier(app, b, membre)
-			b.accessibility_name = "%s · en surnombre" % membre.get("name", "")
+			b.accessibility_name = "%s · sans poste" % membre.get("name", "")
 			_visage(b, Rect2(2, 2, cote - 4, cote - 4), membre)
 		if surnombre.size() > place: _mot(rangee, "+%d" % (surnombre.size() - place), 18, Charte.IVOIRE_3)
 	_ressort(rangee)
@@ -571,12 +571,12 @@ static func _delegations(app: Control) -> Array:
 	var delegation: Dictionary = decisions.get("delegation", {})
 	var mode := FeuilleMatch.mode(app)
 	var composition: Array = [["off", "Moi-même", "", {"key": "lineup", "enabled": false}, "Je fais moi-même"],
-		["on", "Adjoint", "assistant", {"key": "lineup", "enabled": true}, "Le staff fait la composition"]]
+		["on", "Coordinateur", "assistant", {"key": "lineup", "enabled": true}, "Le staff fait la composition"]]
 	var choisi := "on" if bool(delegation.get("lineup", false)) else "off"
 	if mode != "historique":
 		composition = []
 		for m: String in FeuilleMatch.MODES:
-			composition.append([m, {"manuel": "Moi-même", "vides": "Absents", "staff": "Adjoint"}[m], "" if m == "manuel" else "assistant",
+			composition.append([m, {"manuel": "Moi-même", "vides": "Absents", "staff": "Coordinateur"}[m], "" if m == "manuel" else "assistant",
 				{"key": "feuille", "mode": m}, FeuilleMatch.libelle(m)])
 		choisi = mode
 	var charge := bool(delegation.get("training", false))
@@ -584,7 +584,7 @@ static func _delegations(app: Control) -> Array:
 		{"cle": "training", "titre": "Charge d’entraînement", "porteur": "Prép. physique", "delegue": charge, "choisi": "on" if charge else "off",
 			"choix": [["off", "Moi-même", "", {"key": "training", "enabled": false}, "Je dose la charge"],
 				["on", "Prép. physique", "fitnessLead", {"key": "training", "enabled": true}, "Le préparateur dose la charge"]]},
-		{"cle": "lineup", "titre": "Composition des équipes", "porteur": "Adjoint", "delegue": choisi in ["on", "staff", "vides"], "choisi": choisi, "choix": composition},
+		{"cle": "lineup", "titre": "Composition des équipes", "porteur": "Coordinateur", "delegue": choisi in ["on", "staff", "vides"], "choisi": choisi, "choix": composition},
 	]
 
 static func _responsabilites(app: Control, p: Panel, largeur: float, par: Dictionary) -> void:

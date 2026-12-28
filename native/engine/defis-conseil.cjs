@@ -44,6 +44,8 @@ function factory(){
  const adversaire=(s,f)=>f.homeId===s.club?f.awayId:f.homeId;
  const ligue=s=>{try{return CDWorldCareer.leagueId(s);}catch(e){return null;}};
  const rang=s=>{try{const lid=ligue(s),rows=lid?CDWorldCareer.rows(s,lid):[];const i=(rows||[]).findIndex(r=>r.clubId===s.club);return i>=0?i+1:null;}catch(e){return null;}};
+ // Place que le conseil demande pour la saison (même lecture que renvoi-manager.cjs) ; null sans objectif chiffré.
+ const objectifSaison=s=>{const o=(s.nativeBoardCalendar?.objectives||[]).find(x=>x?.type==='rank'&&Number(x.target)>0);const t=Number(o?o.target:s.clubDirections?.clubs?.[s.club]?.objective);return Number.isInteger(t)&&t>0?t:null;};
  const tailleLigue=s=>{const lid=ligue(s);const m=lid?s.worldMode.leagues?.[lid]?.members:null;return Array.isArray(m)?m.length:0;};
  // Semaine de la dernière journée de championnat du club : rien ne court au-delà.
  const finReguliere=s=>{let fin=-1;for(const f of nosRencontres(s))if(f.phase==='league'&&Number.isInteger(f.week)&&f.week>fin)fin=f.week;return fin;};
@@ -139,7 +141,11 @@ function factory(){
   if(jd.length>=2&&dans(dur).length>=2&&jeunesAlignes(s,{saison:s.season,debut:w-4,echeance:w}).length===0)cands.push({...base,genre:'jeunes',echeance:w+dur,cible:2,titre:'Faire jouer 2 joueurs de '+AGE_JEUNE+' ans ou moins'});
   const r=rang(s),n=tailleLigue(s);
   // Classement : seulement après trois journées jouées (avant, le tableau ne dit encore rien).
-  if(r&&n>=4&&res.filter(x=>x.phase==='league').length>=3){const c=r<=Math.ceil(n/3)?r:r-1;cands.push({...base,genre:'classement',echeance:w+dur,cible:c,titre:c===r?'Rester '+ordinal(c)+' ou mieux':'Gagner une place : '+ordinal(c)+' ou mieux'});}
+  if(r&&n>=4&&res.filter(x=>x.phase==='league').length>=3){let c=r<=Math.ceil(n/3)?r:r-1;
+   // Marque pertinenceCourrier : un club en avance sur son objectif n'a jamais à faire mieux que le milieu du chemin
+   // entre sa place et cet objectif (2e pour un objectif de 12e : « rester 7e ou mieux »).
+   const but=objectifSaison(s);if(globalThis.nativeAncienPertinenceCourrier!==true&&but&&r<but)c=Math.ceil((r+but)/2);
+   cands.push({...base,genre:'classement',echeance:w+dur,cible:c,titre:c>=r?'Rester '+ordinal(c)+' ou mieux':'Gagner une place : '+ordinal(c)+' ou mieux'});}
   // Variété : jamais deux fois de suite le même genre, au plus deux défis de classement et quatre défis par saison.
   const deSaison=st.clos.filter(x=>x.saison===s.season),dernier=st.clos.at(-1);
   if(deSaison.length>=MAX_SAISON)return [];

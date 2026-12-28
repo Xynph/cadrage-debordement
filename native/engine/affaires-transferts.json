@@ -38,7 +38,21 @@
       "reservePoste": 3,
       "ageRetraite": 36
     },
-    "deValeur": {
+    "occasions": {
+  "_doc": "Occasions de marché (demande de Léo du 28/12/2026, ai-roster-cycle.js) : une saison sur « chance » (%), à une date tirée de la carrière dans les « etalement » jours après le 15 septembre, un joueur noté comme notre XV plus « ecartMin » à « ecartMax » points (entre « noteMin » et « noteMax », à « marge » près) se retrouve libre : contrat rompu chez un club géré où il n'est pas titulaire (« rupture » %), ou libre encore sans club. Il nous écoute « jours » jours.",
+  "chance": 55,
+  "etalement": 180,
+  "rupture": 60,
+  "ecartMin": 2,
+  "ecartMax": 8,
+  "noteMin": 66,
+  "noteMax": 86,
+  "marge": 2,
+  "ageMin": 20,
+  "ageMax": 32,
+  "jours": 28
+ },
+ "deValeur": {
       "_doc": "Libres de valeur (choix de Léo du 28/12/2026) : pendant une fenêtre de recrutement, un club géré signe un libre noté « note » ou plus et au moins « ecart » points au-dessus de son titulaire au poste, même à 40 joueurs ou plus (jamais au-delà de sa capacité), dans sa trésorerie et sa limite de salaires (en libérant au besoin un ou deux remplaçants) ; « parClub » au plus par club et par fenêtre. La garde de clubsGeres reste.",
       "note": 75,
       "ecart": 5,

@@ -198,7 +198,7 @@ func _adjoint(r: Rect2) -> void:
 		if not s.is_empty() and not bool(s.get("adjointSuivi", false)): app._command("calendar_follow_assistant", {"weekStart": s.weekStart}))
 	Ferme.si(b, verrou or semaine.is_empty(), _motif_ferme(), "", Ferme.ECRAN)
 	var nom := str(fiche.get("nom")) if fiche.get("nom") != null else str(fiche.get("role", ""))
-	b.accessibility_name = ("Avis de l’adjoint suivi · " if suivi else "Suivre l’adjoint · ") + nom
+	b.accessibility_name = ("Avis du staff suivi · " if suivi else "Suivre le staff · ") + nom
 	var id := str(fiche.get("id")) if fiche.get("id") != null else ""
 	var personne := {"id": id, "name": nom}
 	for team: Dictionary in app.model.get("staff", {}).get("teams", []):
@@ -210,7 +210,7 @@ func _adjoint(r: Rect2) -> void:
 	b.add_child(visage)
 	D.place(visage, Rect2(8, 2, 56, 56))
 	var encre: Color = Charte.ENCRE if suivi else Charte.IVOIRE
-	var haut := D.text(b, 76, 28, "✓ ADJOINT SUIVI" if suivi else "SUIVRE L’ADJOINT", 26, encre, 800, r.size.x - 86)
+	var haut := D.text(b, 76, 28, "✓ AVIS SUIVI" if suivi else "SUIVRE LE STAFF", 26, encre, 800, r.size.x - 86)
 	haut.add_theme_font_override("font", C.Charte.TITRE_FICHE)
 	haut.name = "TrainingAssistantState"
 	var bas := D.text(b, 76, 52, nom, 20, encre if suivi else Charte.IVOIRE_2, 600, r.size.x - 86)
@@ -253,7 +253,7 @@ func _semaine(s: Dictionary, indice: int, y: float) -> void:
 		phase.name = "TrainingWeekPhase_%d" % (indice - depart)
 		phase.tooltip_text = str(s.phase.get("nom", ""))
 	elif bool(s.get("adjointSuivi", false)):
-		var suivi := D.text(self, 94, y + 29, "✓ ADJOINT", 22, Charte.GAIN, 800, 160, HORIZONTAL_ALIGNMENT_CENTER)
+		var suivi := D.text(self, 94, y + 29, "✓ STAFF", 22, Charte.GAIN, 800, 160, HORIZONTAL_ALIGNMENT_CENTER)
 		suivi.name = "TrainingWeekFollowed_%d" % (indice - depart)
 	for l in 2:
 		var h := (h_cases - 8) / 2.0

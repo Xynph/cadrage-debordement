@@ -15,6 +15,10 @@
     "placeTenue": 65,
     "parPlace": 10
   },
+  "retrait": {
+    "_doc": "Points retirés par la ligue pour le quota de formation : tant qu'ils comptent, la note des résultats ne dépasse pas celle du classement réel, moins parPoint par point retiré.",
+    "parPoint": 1
+  },
   "objectifRate": {
     "_doc": "Objectif de classement du président raté : points selon le nombre de places de retard (nettement à partir de placesNettement). Tenu : +10 (board-calendar.js).",
     "points": -8,

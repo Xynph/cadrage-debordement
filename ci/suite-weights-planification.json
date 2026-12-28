@@ -21,6 +21,7 @@
   ],
   "weights": {
     "tests/conquete-penalite.cjs": 18,
+    "tests/staff-gabi-seul-adjoint.cjs": 9,
     "tests/marche-libres-debut-saison.cjs": 31,
     "tests/a2r-audit-intersaison-monde.cjs": 47,
     "tests/a2r-sanctions-reprise-monde.cjs": 31,
@@ -720,6 +721,7 @@
     "tests/marche-depart-postes.cjs": 22,
     "tests/marche-ia-demande-hors-liste.cjs": 37,
     "tests/marche-libres-credibles.cjs": 10,
+    "tests/marche-occasions.cjs": 25,
     "tests/marche-jeunes-sortie.cjs": 131,
     "tests/masse-unique.cjs": 156,
     "tests/match-actions.cjs": 2,
@@ -870,6 +872,7 @@
     "tests/prolongations-staff-engagement-retraite.cjs": 42,
     "tests/prolongations-staff-engagements.cjs": 18,
     "tests/prolongations-staff-groupe-complet.cjs": 16,
+    "tests/quota-staff.cjs": 35,
     "tests/prolongations-staff-promesse-reprise.cjs": 54,
     "tests/prolongations-staff-reception.cjs": 45,
     "tests/prolongations-staff-salaire-promis.cjs": 42,

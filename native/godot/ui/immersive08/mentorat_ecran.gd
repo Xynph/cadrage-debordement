@@ -97,7 +97,7 @@ static func _role(membre: Dictionary, ancien: bool) -> String:
 static func _role_court(membre: Dictionary, largeur: float) -> String:
 	var fonction := _fonction(membre)
 	if _mesure(fonction, 1, 500) <= largeur: return fonction
-	return str({"formation": "Formation", "assistant": "Adjoint"}.get(str(membre.get("role", "")), "Entraîneur"))
+	return str({"formation": "Formation", "assistant": "Coordinateur"}.get(str(membre.get("role", "")), "Entraîneur"))
 
 static func _poste(pos: String) -> String:
 	return pos.replace("Troisième ligne", "3e ligne").replace("Deuxième ligne", "2e ligne").replace("Première ligne", "1re ligne")
