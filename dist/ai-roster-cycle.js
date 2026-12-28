@@ -745,7 +745,7 @@ function aiRosterSmallClubPlayer(slot,index){
  // d'une douzaine de points (des « S+ » au salaire d'un joueur moyen). Ligne de journal sans marque « vedettes » : comme avant.
  if(!globalThis.nativeAncienVedettes&&typeof youthSkillsAtLevel==='function')youthSkillsAtLevel(p);
  delete p.dev;ensureDevelopment(p);
- p.dev.potential=Math.max(p.rating,Math.min(94,p.rating+4+(h>>>10)%15));
+ p.dev.potential=Math.max(p.rating,Math.min(typeof nativePyramide!=='undefined'&&globalThis.nativeAncienPyramideStable!==true?nativePyramide.bassin.potentielMax:94,p.rating+4+(h>>>10)%15));
  p.formerClub='Bassin des petits clubs (simulation abstraite)';
  return p;
 }

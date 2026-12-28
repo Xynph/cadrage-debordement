@@ -54,6 +54,7 @@ const ANCIEN = [
   ["nativeAncienPlafondRecit", "replay.plafondRecit!==true"],
   ["nativeAncienClubsGeresLibres", "replay.clubsGeresLibres!==true"],
   ["nativeAncienLibresDeValeur", "replay.libresDeValeur!==true"],
+  ["nativeAncienPyramideStable", "replay.pyramideStable!==true"],
   ["nativeAncienCourbeAge", "replay.courbeAge!==true"],
   ["nativeAncienFormulationDepots", "replay.formulationDepots!==true"],
   ["nativeAncienJaugeConseil", "replay.jaugeConseil!==true"],

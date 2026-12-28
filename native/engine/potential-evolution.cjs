@@ -107,7 +107,9 @@ module.exports=function potentialEvolution(){
   let delta=0,reason='stable';
   if(young&&strong&&r[C.NET]<8&&draw<20+personality*.55+Math.max(0,form)*12){
    const exceptional=age<=21&&quality>=.88&&form>=.3&&growth>=2&&draw<12+personality*.12;
-   delta=Math.min(exceptional?2:1,8-r[C.NET],99-p.dev.potential);reason=delta?'breakthrough':'stable';r[C.BAD]=0;
+   // Pyramide stable (pyramide.json) : un joueur créé par le jeu gagne moins et ne passe pas le plafond par ce bilan.
+   const R=typeof nativePyramide!=='undefined'&&globalThis.nativeAncienPyramideStable!==true&&/^(youth|small|depth)-/.test(p.id)?nativePyramide.bilan:null;
+   delta=Math.min(exceptional?2:1,8-r[C.NET],99-p.dev.potential);if(R)delta=Math.max(0,Math.min(delta,R.gainMax-r[C.NET],R.plafond-p.dev.potential));reason=delta?'breakthrough':'stable';r[C.BAD]=0;
   }else{
    const poor=age<=28&&r[C.WEEKS]>=16&&quality<.55&&r[C.MINUTES]<320&&growth<=0&&r[C.INJURED]<6;
    r[C.BAD]=poor?Math.min(10,r[C.BAD]+1):0;

@@ -420,13 +420,24 @@ module.exports = function createSeniorCalibration(projectSkills, roleNote, roleW
   function youthPotential(s, club, player, weight = 0) {
     if (worldVersion !== 2 || !s?.worldMode?.leagues || !club) return null;
     const leagueId = Object.entries(s.worldMode.leagues).find(([, l]) => l.members?.includes(club.id))?.[0] ?? 'guest';
-    const Y = scale.academy, anchor = Math.round(leagueScale(leagueId).titulaire + etageBonus(club.id, leagueId));
+    // Pyramide stable (pyramide.json) : hors des grands championnats, le jeune arrive moins fort et vise moins haut.
+    const R = typeof nativePyramide !== 'undefined' && globalThis.nativeAncienPyramideStable !== true ? nativePyramide.jeunes : null;
+    const gap = R ? Math.max(0, R.reference - leagueScale(leagueId).titulaire) : 0;
+    const drop = R ? Math.round(gap * R.niveauParPoint) : 0;
+    if (drop) {
+      player.rating = Math.max(40, player.rating - drop);
+      if (typeof youthSkillsAtLevel === 'function') youthSkillsAtLevel(player);
+    }
+    const Y = scale.academy, anchor = Math.round(leagueScale(leagueId).titulaire + etageBonus(club.id, leagueId) - (R ? gap * R.potentielParPoint : 0));
     const draw = hashText(player.id + ':formation-v2'), percentile = (draw % 10000) / 100, variation = draw >>> 14;
     const elitePercent = Y.elitePercent + Y.elitePerWeight * weight, strong = Y.strongBase + weight;
     const index = percentile >= 100 - elitePercent ? 3 : percentile >= 100 - elitePercent - strong ? 2 : percentile >= 100 - elitePercent - strong - Y.promising ? 1 : 0;
     const [low, high] = Y.bands[index];
     const target = anchor + low + variation % (high - low + 1);
-    return Math.min(99, player.rating + Math.max(4, target - roleNote(player)));
+    const potential = Math.min(99, player.rating + Math.max(4, target - roleNote(player)));
+    if (!R || potential <= R.plafondPotentiel) return potential;
+    const rare = hashText(player.id + ':pepite');
+    return rare % R.pepiteSur === 0 ? potential : Math.max(player.rating + 4, R.plafondPotentiel - (rare >>> 8) % 5);
   }
 
   // Écart de chaque joueur à son effectif, par famille de poste (notes de départ, avant barème).
