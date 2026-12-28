@@ -1,6 +1,6 @@
 'use strict';
 // Du premier avertissement au nouveau poste, dans le vrai jeu (24/12/2026, suite de #2035) : carrière Monde menée par le moteur,
-// cinq moments exportés (mi-saison, avertissement, ultimatum, renvoi, lettre d'un club un lundi), puis ouverts dans Godot l'un après
+// six moments exportés (mi-saison, zone de relégation, avertissement, ultimatum, renvoi, lettre d'un club un lundi), puis ouverts dans Godot l'un après
 // l'autre aux trois tailles. Rythme Express : l'avertissement retient « Continuer ».
 // CD_RENVOI_CAPTURES=<dossier> : rendu réel et captures.
 const assert = require('node:assert/strict');
@@ -10,6 +10,23 @@ const { test } = require('node:test');
 const M = require('./helpers/carriere-monde.cjs');
 const godot = process.env.CD_GODOT_EXECUTABLE || process.env.CD_GODOT_EXE;
 const captures = process.env.CD_RENVOI_CAPTURES || '';
+
+// Zone de relégation (27/12/2026) : une place de retard suffit. Autre carrière, au 13e du Top 14 avant le premier match.
+function momentZone(dossier) {
+  const jeu = M.ouvrir({ testVm: true, mandatoryPress: false, renvoiManager: true });
+  try {
+    const vm = code => jeu.bridge.vm.run(code);
+    const creer = club => jeu.regler(jeu.call('new_career', { mode: 'world-champ', club, start: 'veille', detailedLeagues: [] }));
+    creer(29);
+    creer(vm("CDWorldCareer.rows(S,'elite')[12].clubId"));
+    assert.equal(vm(`(()=>{const w0=S.worldMode.week,j=S.worldMode.day,r=JSON.stringify(S.renvoi);
+      S.nativeBoardCalendar.objectives.find(x=>x.type==='rank'&&String(x.id).startsWith('pres:')).target=12;
+      S.careerManagement.boardHistory=[{season:1,round:9,previous:60,after:60,results:50,finances:50,youth:50,score:60}];S.trust=60;S.worldMode.day=0;
+      const lettre=()=>S.clubMail.mails.find(x=>x.type==='renvoi_zone');for(let w=1;w<46&&!lettre();w++){S.worldMode.week=w;nativeSystems.domain('renvoiManager').observe();}
+      S.worldMode.week=w0;S.worldMode.day=j;S.careerManagement.boardHistory=[];S.renvoi=JSON.parse(r);if(lettre())lettre().date=CDWorldCareer.calendarToday(S);return !!lettre();})()`), true, 'lettre de la zone de relégation');
+    fs.writeFileSync(path.join(dossier, 'zone.json'), jeu.call('export').meta.exportText);
+  } finally { jeu.fermer(); }
+}
 
 function moments(dossier) {
   const jeu = M.ouvrir({ testVm: true, mandatoryPress: false, renvoiManager: true });
@@ -42,6 +59,7 @@ test('Manager renvoyé : avertissement, ultimatum, renvoi, vie sans club, nouvea
   try {
     fs.mkdirSync(dossier); fs.mkdirSync(path.join(profil, 'jeu'));
     moments(dossier);
+    momentZone(dossier);
     if (captures) fs.mkdirSync(captures, { recursive: true });
     const affichage = captures ? ['--display-driver', process.platform === 'win32' ? 'windows' : 'x11', '--rendering-method', 'gl_compatibility', '--windowed', '--resolution', '1920x1080'] : ['--headless'];
     const r = spawnSync(godot, [...affichage, '--max-fps', '120', '--audio-driver', 'Dummy', '--path', path.resolve(__dirname, '../native/godot'), '--script', path.join(__dirname, 'godot-renvoi-parcours.gd')], {

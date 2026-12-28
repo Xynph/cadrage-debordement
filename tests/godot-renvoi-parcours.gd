@@ -132,6 +132,11 @@ func run() -> void:
 	await aller("Bureau")
 	check(Regle.non_lus(app).any(func(m: Dictionary): return str(m.get("club_mail", {}).get("type", "")) == "renvoi_mi_saison"), "Express : la lettre de la mi-saison retient « Continuer »")
 	await lettre("renvoi_mi_saison", "mi-saison", [])
+	# Zone de relégation, une place de retard : sa propre lettre, qui retient elle aussi « Continuer ».
+	await charger("zone")
+	await aller("Bureau")
+	check(Regle.non_lus(app).any(func(m: Dictionary): return str(m.get("club_mail", {}).get("type", "")) == "renvoi_zone"), "Express : la lettre de la zone de relégation retient « Continuer »")
+	await lettre("renvoi_zone", "zone-relegation", [])
 	# Express : l'avertissement non lu retient « Continuer » et s'ouvre, sans que le temps avance.
 	await charger("avertissement")
 	app.user_preferences.data["continue_rythme"] = "express"
