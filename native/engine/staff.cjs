@@ -76,7 +76,9 @@ function presentateur(textes){
 // Gabi est le seul adjoint du manager (audit du 28/12) : un membre du staff titré « adjoint » s'affiche sous un autre
 // titre (fiches, courriers, journal). Affichage seulement : la sauvegarde garde l'intitulé d'origine.
 const ADJOINTS=[
- [/Responsable de la détection – Entraîneur adjoint/gi,'Responsable de la détection'],
+ // « Responsable de … – Entraîneur adjoint » : la responsabilité suffit ; la suite (« rucks… ») reste.
+ [/(Responsable [^"–]+?) – Entraîneur adjoint(?= [^"–])/g,'$1 –'],
+ [/(Responsable [^"–]+?) – Entraîneur adjoint/g,'$1'],
  [/Entraîneur adjoint – Responsable/gi,'Responsable'],
  [/Adjoint Préparateur physique/gi,'Préparateur physique'],
  [/Directeur sportif adjoint/gi,'Chargé du recrutement'],
@@ -85,7 +87,7 @@ const ADJOINTS=[
 ];
 function titresAdjoint(ligne){
  if(!/djoint/i.test(ligne))return ligne;
- return horsExport(ligne,morceau=>ADJOINTS.reduce((t,[motif,titre])=>t.replace(motif,x=>x.charAt(0)===x.charAt(0).toLowerCase()?titre.charAt(0).toLowerCase()+titre.slice(1):titre),morceau));
+ return horsExport(ligne,morceau=>ADJOINTS.reduce((t,[motif,titre])=>t.replace(motif,(x,debut)=>{const r=titre.replace('$1',()=>debut);return x.charAt(0)===x.charAt(0).toLowerCase()?r.charAt(0).toLowerCase()+r.slice(1):r;}),morceau));
 }
 // Textes de la carrière qui ont pu recopier une fonction : fiches enregistrées, lots du directeur sportif, courriers qui les
 // résument. Évalué dans la VM ; null sans carrière.

@@ -20,6 +20,7 @@
     50772493290
   ],
   "weights": {
+    "tests/staff-gabi-seul-adjoint.cjs": 9,
     "tests/a2r-audit-intersaison-monde.cjs": 47,
     "tests/a2r-sanctions-reprise-monde.cjs": 31,
     "tests/a2r-soutien-ordinaire.cjs": 37,

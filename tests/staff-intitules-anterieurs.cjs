@@ -149,7 +149,8 @@ test('Une carrière neuve ne paie aucun balayage des réponses', () => {
     creer(jeu, 34);
     const texte = JSON.stringify([...anciens.values()]);
     jeu.call('snapshot');
-    assert.equal(jeu.bridge.handle.afficher(texte), texte, 'aucun remplacement préparé');
+    // Seule la règle « Gabi seul adjoint » (28/12) touche encore la ligne : aucun remplacement d'intitulés n'est préparé.
+    assert.equal(jeu.bridge.handle.afficher(texte), staff.titresAdjoint(texte), 'aucun remplacement préparé');
   } finally {
     jeu.fermer();
     fs.rmSync(dataDir, { recursive: true, force: true });
