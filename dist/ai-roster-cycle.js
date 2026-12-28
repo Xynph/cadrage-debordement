@@ -736,7 +736,7 @@ function aiRosterTrimFreeAgents(){
 function aiRosterSmallClubPlayer(slot,index){
  const id='small-'+S.season+'-'+slot+'-'+index,h=seedHash(id);
  const p=academyPlayer(99,slot,S.season,900+slot*30+index);
- p.id=id;p.age=18+h%9;p.rating=54+(h>>>5)%(typeof nativePyramide!=='undefined'&&globalThis.nativeAncienPyramideStable!==true?nativePyramide.bassin.etendueNote:25);
+ p.id=id;p.age=18+h%9;p.rating=54+(h>>>5)%25;
  // Carrière récente : nom de la nation que le jeu donne à ce joueur, unique parmi les joueurs libres.
  if(typeof nativeNomsNationalite!=='undefined'&&nativeNomsNationalite.actif(S)){const name=nativeNomsNationalite.joueur(id,new Set((S.economy.freeAgents||[]).map(q=>q.name)));if(name)p.name=name}
  p.salary=Math.max(2000,Math.round((p.rating-45)*230/100)*100);

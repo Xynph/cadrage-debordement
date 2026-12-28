@@ -23,7 +23,9 @@ test('La règle ne touche que les petites divisions, et rien dans une ancienne c
         const jeunes = [];
         for (let i = 0; i < 30; i++) {
           const j = academyPlayer(c.id, i % 15, 2, 500 + i, false, c);
-          jeunes.push([j.rating, j.dev.potential]);
+          // Comme à la promotion annuelle d'un centre (academy-groups.cjs) : potentiel à l'échelle du championnat.
+          const potentiel = CDWorldSeniorCalibration.youthPotential(S, c, j, 0);
+          jeunes.push([j.rating, potentiel]);
         }
         return { frein, jeunes };
       } finally { delete globalThis.nativeAncienPyramideStable; }

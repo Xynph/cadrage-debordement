@@ -12,8 +12,7 @@
   "plafond": 92
  },
  "bassin": {
-  "potentielMax": 86,
-  "etendueNote": 19
+  "potentielMax": 86
  },
  "croissance": {
   "titulaires": {
