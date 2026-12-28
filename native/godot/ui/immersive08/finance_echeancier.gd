@@ -293,10 +293,8 @@ static func _budget_conseil(app: Control, canvas: Control, zone: Rect2) -> float
 	var demi := (largeur - 56.0) * .5
 	var plus := Brique._bouton(panneau, Rect2(24, 102, demi, 38), "Salaires + %s" % G.salary(pas), Budget.shift_salaries.bind(app, pas), "ivoire", "", "FinanceWagesBudgetUp")
 	plus.disabled = not bool(budget.get("peutMonter", false))
-	plus.tooltip_text = "%s pris au budget de transferts" % cout
 	var moins := Brique._bouton(panneau, Rect2(32 + demi, 102, demi, 38), "Transferts + %s" % cout, Budget.shift_salaries.bind(app, -pas), "ivoire", "", "FinanceWagesBudgetDown")
 	moins.disabled = not bool(budget.get("peutBaisser", false))
-	moins.tooltip_text = "%s retirés du budget salaires" % G.salary(pas)
 	return zone.end.y + ECART
 
 ## Jauge d'un repère du championnat. Renvoie l'ordonnée libre sous elle.

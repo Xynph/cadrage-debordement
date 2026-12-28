@@ -71,7 +71,7 @@ static func verdict(app: Control, accounts: Dictionary, finance: Dictionary) -> 
 	var fin: Variant = forecast if forecast != null else cash
 	var palier := -1
 	if (cash != null and float(cash) < 0.0) or (forecast != null and float(forecast) < 0.0): palier = 2
-	elif fin != null: palier = 1 if depasse or float(fin) < matelas else 0
+	elif fin != null: palier = 1 if depasse or (float(fin) < matelas and (margin == null or margin < 0.0)) else 0
 	var phrase := "Les chiffres de la saison ne sont pas disponibles."
 	match palier:
 		0: phrase = "Trésorerie prévue à %s en fin de saison." % U.amount(fin)

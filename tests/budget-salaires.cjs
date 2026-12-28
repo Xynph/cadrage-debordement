@@ -23,7 +23,7 @@ test('Formule : marge, plancher de marge, budget de la saison passée, plafond d
 });
 
 test('Carrière : budget posé à la création, refus au-delà, virement, prolongation ; sans la règle, rien', () => {
-  const jeu = ouvrir({ hebdomadaire: true, budgetSalaires: true }), sans = ouvrir({ hebdomadaire: true });
+  const jeu = ouvrir({ testVm: true, hebdomadaire: true, budgetSalaires: true }), sans = ouvrir({ testVm: true, hebdomadaire: true });
   try {
     const run = s => jeu.bridge.vm.run(s), lire = s => JSON.parse(run('JSON.stringify(' + s + ')'));
     let m = creer(jeu, 29);
