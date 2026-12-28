@@ -28,6 +28,10 @@ try {
   console.log('DIAG', JSON.stringify(lire(`(c=>{const v=[...new Map([...(S.market||[]),...S.economy.freeAgents].map(p=>[p.id,p])).values()],xv=aiRosterTitulaires(c),lim=Math.min(aiRosterWageLimit(c)*.92,aiRosterLeagueCap(c)),m=aiRosterPayroll(c),e=v.filter(p=>aiRosterEcartTitulaire(xv,p)>=2),acc=e.filter(p=>aiRosterAccessible(c,p));
 return {rep:worldClub(c.id).reputation,dette:worldClub(c.id).debt,cash:c.cash,m,lim,places:professionalPlaces(c),eff:c.players.length,vivier:v.length,mieux:e.length,acc:acc.length,payables:acc.filter(p=>m+p.salary<=lim).length,xv:xv.map(p=>p&&p.rating),ex:e.slice(0,12).map(p=>[p.rating,p.salary,p.age]),haut:v.map(p=>p.rating).sort((a,b)=>b-a).slice(0,20)};})(S.clubs[${apres.id.promu}])`)));
 
+  console.log('DIAG2', JSON.stringify({avant:avant.promu.ids.length,apres:apres.promu.ids.length,neuf:apres.promu.ids.filter(i=>!avant.promu.ids.includes(i)).length,
+    promus:apres.transferts.filter(t=>t.includes(' recrute ')).slice(0,20),autres:apres.transferts.slice(0,6),
+    rapport:lire(`aiRosterReport(${apres.id.promu})`),re:lire(`aiRosterPromus(new Map([[${apres.id.promu},1]]))`),
+    div:lire(`[budgetLigue(${apres.id.promu}),S.clubBudget.clubs[${apres.id.promu}].division,!!aiRosterDivisionReglages(),typeof aiRosterPromus,String(worldNewSeason).includes('aiRosterPromus')]`)}));
   const partis = avant.relegue.ids.filter(id => !apres.relegue.ids.includes(id) && apres.elite.has(id));
   assert.ok(partis.length >= 3, 'le relégué vend des joueurs à des clubs de la division quittée : ' + partis.length);
   assert.ok(apres.relegue.ids.length >= 34, 'le relégué garde un groupe : ' + apres.relegue.ids.length);
