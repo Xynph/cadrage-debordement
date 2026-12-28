@@ -266,12 +266,14 @@ static func _carnet(app: Control, club: Dictionary, meta: Dictionary) -> Control
 	var legacy := str(meta.get("legacyPurgeNotice", ""))
 	if not legacy.is_empty(): pile.add_child(C.wrap(legacy, 18, Charte.IVOIRE_2, false, 500))
 	if meta.get("recoveryRequired", false) and meta.get("previousSave") is Dictionary:
-		# Sauvegarde abîmée, précédente intacte : elle est proposée en premier.
-		pile.add_child(C.wrap("Sauvegarde abîmée.", 19, Charte.D))
+		# Sauvegarde perdue, précédente intacte : elle est proposée en premier.
+		var constat := C.wrap(Entry.constat_sauvegarde(meta), 19, Charte.D)
+		constat.name = "EntryRecoveryReason"
+		pile.add_child(constat)
 		_lien(pile, "Reprendre la sauvegarde du " + app.previous_save_label(), app.restore_previous, "EntryRestorePrevious")
 		_lien(pile, "Repartir de zéro", app.recover_profile, "EntryRecover")
 	elif meta.get("recoveryRequired", false):
-		pile.add_child(C.wrap("Le profil ne peut pas être chargé. Sa copie sera conservée avant récupération.", 19, Charte.D))
+		pile.add_child(C.wrap("Sauvegarde introuvable. Relance le jeu pour réessayer." if meta.get("recoveryCause") == "disparue" else "Le profil ne peut pas être chargé. Sa copie sera conservée avant récupération.", 19, Charte.D))
 		_lien(pile, "Récupérer le profil", app.recover_profile, "EntryRecover")
 	elif app.connection_error:
 		pile.add_child(C.wrap(app.last_error, 19, Charte.D))

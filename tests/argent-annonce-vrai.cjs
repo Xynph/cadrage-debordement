@@ -1,6 +1,6 @@
 'use strict';
 // Ce que le jeu annonce sur l'argent est ce qui arrive (27/12/2026) : page de vente, vente proposée par le président pour
-// rembourser le prêt de l'actionnaire, récap de fin de saison. Chaque situation est posée, jamais attendue d'une saison jouée.
+// rembourser le prêt de l'actionnaire, vente qu'il impose, récap de fin de saison. Chaque situation est posée, jamais attendue d'une saison jouée.
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const { ouvrir, creer } = require('./helpers/carriere-monde.cjs');
@@ -74,6 +74,38 @@ test('Monde : la vente proposée pour le prêt respecte le plafond et le courrie
       S.pretsActionnaires[S.club] = { restant: 900000, annuite: 334000, saison: 1, dernier: 1000000, vente: { joueur: p.id, prix: 90000 } };
       return { lettre: pretCourrier(), refus: pretVenteRefus() }; })()`);
     assert.equal(fin.lettre.joueur, ''); assert.match(fin.refus, /contrat s’achève/);
+  } finally { jeu.fermer(); }
+});
+
+test('Monde : la vente imposée par le président à un club géré respecte le plafond de l’indemnité', () => {
+  const jeu = ouvrir({ testVm: true, hebdomadaire: true });
+  try {
+    creer(jeu, 19);
+    const { lire } = outils(jeu);
+    // Caisse d'un club géré sous sa réserve, ventes confiées au président : il vend à la clôture de la semaine.
+    const vendre = () => lire(`(() => {
+      const c = S.clubs.find(c => c.id !== S.club && c.players.some(p => !saleBlocked(p) && p.contractEnd > S.season));
+      const p = c.players.find(p => !saleBlocked(p) && p.contractEnd > S.season && !calIAIndisponible(p.id, p));
+      p.salary = 320; p.contractEnd = S.season + 1;
+      for (const x of S.clubs) if (x.id !== S.club && x !== c) x.cash = Math.max(x.cash, 3e6);
+      c.cash = 0;
+      repriseEtat().clubs[c.id] = { date: repriseJour(), echeance: repriseJour(), joueurs: [{ id: p.id, name: p.name }],
+        etat: 'en_cours', saison: S.season, tresorerie: 0, reserve: 500000, delai: false, confie: true };
+      const valeur = transferValue(p), plafond = calIndemnite(p, 1e9);
+      repriseSemaine();
+      const a = S.calendrierMutations.accordsIA.find(a => a.playerId === p.id && a.vendeurId === c.id);
+      delete S.presidentReprise.clubs[c.id];
+      return { valeur, plafond, prix: a.montant, caisse: c.cash };
+    })()`);
+    const v = vendre();
+    assert.equal(v.plafond, 16640);
+    assert.ok(v.valeur * 0.8 > v.plafond, 'situation posée : valeur ' + v.valeur);
+    assert.equal(v.prix, 16640);
+    assert.equal(v.caisse, 16640);
+    // Ligne de journal d'avant la marque : prix d'avant, sans plafond.
+    jeu.bridge.vm.run('globalThis.nativeAncienVenteImposee = true');
+    const avant = vendre();
+    assert.equal(avant.prix, Math.max(20000, Math.round(avant.valeur * 0.8 / 10000) * 10000));
   } finally { jeu.fermer(); }
 });
 
