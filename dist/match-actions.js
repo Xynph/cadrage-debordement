@@ -385,10 +385,10 @@ function staffSheetBetter(){
 // Avis du staff sur la feuille du manager : feuille que le staff composerait (sa perception, sans les choix du
 // manager) comparée à la feuille actuelle, poste par poste. Seulement les postes litigieux (écart perçu), avec
 // la raison qui pèse le plus dans l'avis du staff ; le staff peut se tromper (sa perception, pas la vérité).
-function staffSheetAdvice(){
+function staffSheetAdvice(proposee=null){
  if(!STAFF_JUDGEMENT_RULES||!S||S.live||S.phase==='ended')return null;
  const own=club(),judges=staffSheetJudges(own);if(!judges)return null;
- const A=STAFF_JUDGEMENT.composition.avis,staff=buildSheet(own),mine=[...S.lineup,...S.reserves],theirs=[...staff.lineup,...staff.bench],xv=new Set(S.lineup.filter(Boolean));
+ const A=STAFF_JUDGEMENT.composition.avis,staff=proposee||buildSheet(own),mine=[...S.lineup,...S.reserves],theirs=[...staff.lineup,...staff.bench],xv=new Set(S.lineup.filter(Boolean));
  const P=id=>own.players.find(p=>p.id===id),cond=p=>Math.round(p.condition);
  const de=n=>(/^[aeiouyhàâéèêîôû]/i.test(n)?'d’':'de ')+n;const who=j=>j?.name?`Ton ${String(j.roleLabel||'adjoint').toLowerCase()}, ${j.name},`:'Ton staff';
  const conseils=[],{admis}=staffSheetRules(own,mine);
@@ -410,6 +410,71 @@ function staffSheetAdvice(){
  }
  conseils.sort((a,b)=>b.ecart-a.ecart||a.slot-b.slot);
  return {conseils:conseils.slice(0,A.max),total:conseils.length};
+}
+// Raison d'un choix surprenant (choix C de Léo, 27/12/2026) : là où la feuille suit le staff, ce qui l'a fait
+// pencher pour le titulaire face à chaque autre joueur possible de la place. L'écran n'en montre une que si ce
+// joueur porte une meilleure lettre. L'avance du titulaire se découpe en fraîcheur, penchant, qualités et avis
+// personnel du staff : la part la plus lourde est dite. Sans cause établie, rien. Lecture seule.
+const STAFF_REASON_QUALITY={scrum:'Meilleur en mêlée',lineout:'Meilleur en touche',tackle:'Meilleur plaqueur',power:'Plus puissant',pass:'Meilleur passeur',
+ kick:'Meilleur au pied',speed:'Plus rapide',stamina:'Plus endurant',mental:'Meilleur mental',goal:'Meilleur buteur',discipline:'Plus discipliné'};
+// Qualité qui sépare le plus `y` de `x` à un poste (même expression que roleNote). Quand les qualités n'expliquent
+// pas la moitié de l'écart de note `gap`, c'est l'aisance au poste.
+function staffReasonQuality(y,x,f,gap){
+ if(roleNote(y,f)-roleNote(x,f)<gap/2)return 'Mieux à ce poste';
+ const q=(p,k)=>clamp(p.skills[k]+p.rating-p.skillBase+(p.dev?.specialization?.version===1?p.dev.specialization.bonuses?.[k]||0:0),15,99);
+ let best=null,most=0;for(const [k,w] of Object.entries(ROLE_WEIGHTS[f]||ROLE_WEIGHTS[7])){const d=(q(y,k)-q(x,k))*w;if(d>most){most=d;best=k}}
+ return best?STAFF_REASON_QUALITY[best]:'Mieux à ce poste';
+}
+function staffSheetReasons(proposee=null){
+ if(!STAFF_JUDGEMENT_RULES||!S||S.live||S.phase==='ended')return null;
+ const own=club(),judges=staffSheetJudges(own);if(!judges)return null;
+ // Championnat japonais : ses quotas recomposent la feuille hors du jugement du staff.
+ if(typeof CDWorldJapanQuota!=='undefined'&&CDWorldJapanQuota.activeClub(S,own.id))return null;
+ const staff=proposee||buildSheet(own),theirs=[...staff.lineup,...staff.bench],mine=[...S.lineup,...S.reserves];
+ const aptitudes=typeof nativePositionAptitudes!=='undefined'?nativePositionAptitudes:null;
+ const doublons=typeof nativeSystems!=='undefined'?nativeSystems.domain('doublons'):null;
+ const bleus=new Set((doublons?.project().players||[]).filter(p=>p.mustRest).map(p=>p.id));
+ const quota=typeof CDJiff!=='undefined'&&CDJiff.qualifierFor&&S.jiff?.version===1?CDJiff.qualifierFor(S,own.id):null;
+ const byId=new Map(own.players.map(p=>[p.id,p])),qualified=quota?theirs.filter(id=>byId.has(id)&&quota.yes(byId.get(id))).length:0;
+ const xv=new Set(S.lineup),sheet=new Set(mine),used=new Set(theirs),E=1e-9;
+ return mine.map((id,i)=>{
+  const y=byId.get(id);if(!y||theirs[i]!==id)return null;
+  const front=i<3||i>=15&&i<18,place=i<15||!aptitudes?null:FAMILIES[aptitudes.positionNumber(i)-1];
+  // Note du moteur au maillot, hors condition, et les deux parts du jugement du staff (déjà pondérées).
+  const view=p=>{const f=i<15?FAMILIES[i]:p.fam,w=.5+p.condition*.005;
+   const note=front?roleNote(p,p.fam):aptitudes?aptitudes.rating(p,i):roleNote(p,f);
+   const x=perceivedParts(judges,p,f);return {w,note,erreur:x.erreur,penchant:x.penchant,kind:x.kind,v:note*w+x.erreur+x.penchant}};
+  const a=view(y),out={};
+  for(const x of own.players){
+   if(x.id===id||(i<15?xv:sheet).has(x.id)||!clubMatchEligible(x)||!(i<15?slotEligible(x,i):benchEligible(x,i-15)))continue;
+   // Seulement un rival que le manager voit comme tel : au poste (naturel ou secondaire).
+   if(aptitudes&&!aptitudes.specialiste(x,i))continue;
+   const b=view(x);
+   if(b.v>=a.v-E){
+    // Le staff noterait l'autre aussi haut : seul un repos ou le quota explique qu'il reste hors de sa feuille.
+    if(used.has(x.id)||b.v<=a.v+E)continue;
+    if(bleus.has(x.id))out[x.id]='Concurrent au repos';
+    else if(quota&&quota.yes(y)&&!quota.yes(x)&&qualified<=quota.target)out[x.id]='Quota '+quota.label;
+    continue;
+   }
+   const base=b.v/b.w,parts=[
+    ['fraicheur',base*(a.w-b.w)],
+    ['penchant',a.penchant-b.penchant*a.w/b.w],
+    ['qualite',(a.note-b.note)*a.w],
+    ['avis',a.erreur-b.erreur*a.w/b.w]];
+   const [cause,weight]=parts.reduce((m,p)=>p[1]>m[1]+E?p:m);
+   if(weight<=E)continue;
+   let raison=null;
+   if(cause==='fraicheur')raison='Plus frais';
+   else if(cause==='avis')raison='Jugé meilleur';
+   else if(cause==='qualite')raison=staffReasonQuality(y,x,place??(i<15?FAMILIES[i]:y.fam),a.note-b.note);
+   // Le penchant pèse aussi la connaissance du joueur : ne le dire que si le fait annoncé est vrai.
+   else if(a.kind==='experience'){if((y.age||26)>(x.age||26))raison='Plus expérimenté'}
+   else{const fy=recentForm(y),fx=recentForm(x);if(fy!==null&&fx!==null&&fy>fx)raison='Meilleure forme'}
+   if(raison)out[x.id]=raison;
+  }
+  return out;
+ });
 }
 // Pour l'interface hors match : choix du staff du club du manager parmi `players` (attribut `key`).
 function staffPickOutsideMatch(players,key){if(!STAFF_JUDGEMENT_RULES)return null;return judgedOrder(S.club,staffJudges(S.club),players,key)[0]||null}
