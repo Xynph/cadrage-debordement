@@ -24,6 +24,12 @@
         "note": 75,
         "nombre": 2
       }
+    },
+    "deValeur": {
+      "_doc": "Libres de valeur (choix de Léo du 28/12/2026) : pendant une fenêtre de recrutement, un club géré signe un libre noté « note » ou plus et au moins « ecart » points au-dessus de son titulaire au poste, même à 40 joueurs ou plus (jamais au-delà de sa capacité), dans sa trésorerie et sa limite de salaires (en libérant au besoin un ou deux remplaçants) ; « parClub » au plus par club et par fenêtre. La garde de clubsGeres reste.",
+      "note": 75,
+      "ecart": 5,
+      "parClub": 1
     }
   },
   "vedette": { "ecart": 5 },

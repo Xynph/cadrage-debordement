@@ -96,6 +96,7 @@ const MARQUES = Object.freeze([
   {ancien:"nativeAncienPerteNommee",marque:"perteNommee",doc:"Avant perteNommee : ballon perdu sur une pénalité jouée vite ou un ballon injouable sans nom dans le journal ; la feuille le donnait au dernier porteur connu (dist/rugby.js perteRules, 24/12/2026)."},
   {ancien:"nativeAncienNiveauClassique",marque:"niveauClassique",doc:"Avant niveauClassique : un niveau adverse Découverte ou Expert choisi par le manager restait en vigueur (worker.cjs ; choix retiré du jeu, 23/12/2026)."},
   {ancien:"nativeAncienSeuilUltimatum",marque:"seuilUltimatum",sauf:"set_tactics",doc:"Avant seuilUltimatum : le conseil ne posait son ultimatum que sous 30 de confiance, pas sous 35 (renvoi-manager.cjs, 27/12/2026)."},
+  {ancien:"nativeAncienLibresDeValeur",marque:"libresDeValeur",doc:"Avant libresDeValeur : un club géré à 40 joueurs ou plus ne signait aucun libre, même bien meilleur que ses titulaires ; les meilleurs restaient sans club puis quittaient le jeu (dist/ai-roster-cycle.js, affaires-transferts.json libre.deValeur, 28/12/2026)."},
 ].map(Object.freeze));
 
 // Au rejeu d'une ligne : pose chaque drapeau « ancien » selon les marques de la ligne.
