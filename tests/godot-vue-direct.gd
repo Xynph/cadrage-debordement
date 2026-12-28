@@ -218,6 +218,7 @@ func _listes(ecran: Control) -> void:
 		var noms := 0
 		for poste in 15:
 			var ligne := ecran.find_child("MatchTerrainRow%d_%d" % [k, poste + 1], true, false) as Button
+			if ligne != null and k != camp: check(ligne.mouse_filter == Control.MOUSE_FILTER_IGNORE and ligne.focus_mode == Control.FOCUS_NONE, "XV adverse : ligne %d à lire seulement" % (poste + 1))
 			if ligne != null and ligne.is_visible_in_tree() and not (ligne.find_child("Nom", true, false) as Label).text.is_empty(): noms += 1
 		check(noms >= 13, "Camp %d : les noms des XV (%d)" % [k, noms])
 	check(not ecran.terrain.centres_dessin.is_empty() and not ecran.vue_c.noms.noms.is_empty(), "Noms sous les pastilles")

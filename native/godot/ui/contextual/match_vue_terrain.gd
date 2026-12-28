@@ -192,7 +192,7 @@ func _monter() -> void:
 	tiroir.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	var colonne := b._boite(false, b.GOUTTIERE) as BoxContainer
 	tiroir.add_child(colonne)
-	var tete := b.S.G.h(px.call(10)) as HBoxContainer
+	var tete := b.S.G.h(px.call(8)) as HBoxContainer
 	colonne.add_child(tete)
 	titre = b._titre_bloc("", 24)
 	b.S.G.fill(titre)
@@ -257,7 +257,7 @@ func _monter() -> void:
 
 ## Au-dessus du terrain, une seule ligne fine : minute du dernier fait, qui a le ballon, le commentaire.
 func _ligne_du_jeu(parent: Control) -> void:
-	var ligne := b.S.G.h(b.px(10)) as HBoxContainer
+	var ligne := b.S.G.h(b.px(8)) as HBoxContainer
 	ligne.name = "MatchTerrainLine"
 	parent.add_child(ligne)
 	_deplacer(b.fait_tete, ligne)
@@ -378,8 +378,11 @@ func remplir(nous: Array, eux: Array, camp: int) -> void:
 			var ligne: Dictionary = liste.lignes[poste]
 			var j: Dictionary = donnees[poste] if poste < donnees.size() else {}
 			ids.append(str(j.get("id", "")) if mien else "")
-			ligne.bouton.disabled = not mien or j.is_empty()
-			ligne.bouton.set_meta("contextual_enabled", mien and not j.is_empty())
+			# Le XV adverse se lit, il ne se commande pas : sa ligne ne prend ni la souris ni le clavier.
+			var cliquable := mien and not j.is_empty()
+			ligne.bouton.mouse_filter = Control.MOUSE_FILTER_STOP if cliquable else Control.MOUSE_FILTER_IGNORE
+			ligne.bouton.focus_mode = Control.FOCUS_ALL if cliquable else Control.FOCUS_NONE
+			ligne.bouton.set_meta("contextual_enabled", cliquable)
 			ligne.bouton.set_meta("player_id", str(j.get("id", "")))
 			ligne.numero.text = str(j.get("num", poste + 1))
 			ligne.nom.text = nom_court(str(j.get("nom", "")))
