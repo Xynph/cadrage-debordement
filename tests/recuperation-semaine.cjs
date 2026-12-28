@@ -13,10 +13,10 @@ const jeux = [];
 after(() => jeux.forEach(j => j.fermer()));
 
 function semaine(ancien) {
-  const jeu = M.ouvrir({ testVm: true, rapide: true, seed: 7 }); jeux.push(jeu);
+  const jeu = M.ouvrir({ testVm: true, rapide: true, projectionMinimale: true, seed: 7 }); jeux.push(jeu);
   const vm = code => jeu.bridge.vm.run(code), json = code => JSON.parse(vm(`JSON.stringify(${code})`));
   if (ancien) vm('globalThis.nativeAncienRecupSemaine=true');
-  let model = M.creer(jeu, 26);
+  let model = jeu.regler(jeu.call('new_career', { mode: 'world-champ', club: 26, start: 'veille' })); // avant-saison passée : elle ne change rien ici
   vm("reglerFeuille('manuel')");
   model = M.jusquALaSemaineSuivante(jeu, M.jouerLeMatch(jeu, M.jusquAuMatch(jeu, model)));
   const jours = [], prevue = () => json('Object.fromEntries(S.clubs[S.club].players.map(p=>[p.id,physicalTrainingOutcome(p,physicalModeFor(p,S.club)).condition]))');
