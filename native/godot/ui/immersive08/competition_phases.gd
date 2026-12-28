@@ -506,7 +506,7 @@ static func _bas(page: Control) -> void:
 		page._entity_area(line, Rect2(milieu + 50, 0, milieu - 66, 42), {"kind":"club", "id":str(clubs[1].get("id", ""))}, "RecentAway_%d" % i, "Ouvrir le club · " + G.club_name(clubs[1]))
 	if results.is_empty():
 		var ouverture: String = page._date({"date": page.league.get("openingDate"), "kickoffLocal": page.league.get("openingKickoffLocal")})
-		D.text(recent, milieu, 150, "Coup d’envoi" if not ouverture.is_empty() else "—", 22, C.MUTED, 700, large - 40, HORIZONTAL_ALIGNMENT_CENTER)
+		D.text(recent, milieu, 150, "Ouverture du championnat" if not ouverture.is_empty() else "—", 22, C.MUTED, 700, large - 40, HORIZONTAL_ALIGNMENT_CENTER)
 		if not ouverture.is_empty(): _centre(recent, milieu, 200, ouverture, 34, C.IVORY, large - 40)
 	var x: float = large + page.GAP
 	var reste: float = page.LEFT - x
