@@ -133,7 +133,7 @@ function initPilotage(l){
 function pilotageReleve(l,u=l.userSide){
  const o=1-u,s=l.stats[u],t=l.tacticalStats?.[u]||{},to=l.tacticalStats?.[o]||{};
  return {minute:l.minute,penalites:s.penalties||0,cartons:(s.yellows||0)+(s.reds||0),coups:t.kicks||0,porteurs:t.carries||0,avancees:t.advances||0,metres:t.metres||0,
-  pertes:t.handErrors||0,arraches:to.handErrors||0,touches:s.lineouts||0,touchesGagnees:s.lineoutsWon||0,touchesObtenues:s.lineoutsObtenues||0,penalitesAdverses:l.stats[o].penalties||0,
+  pertes:t.handErrors||0,arraches:to.handErrors||0,touches:s.lineouts||0,touchesGagnees:s.lineoutsWon||0,...(s.lineoutsObtenues?{touchesObtenues:s.lineoutsObtenues}:{}),penalitesAdverses:l.stats[o].penalties||0,
   melees:s.scrums||0,meleesGagnees:s.scrumsWon||0,points:l.score[u]||0,encaisses:l.score[o]||0,essais:l.tries?.[u]||0,ev:l.events?.length||0};
 }
 function setConsigne(l,axe,valeur,auteur='manager'){
