@@ -124,6 +124,7 @@ const MARQUES_APRES_BASE = [
   { marque: 'clubsGeresLibres', date: '2026-12-21', coupee: true },
   { marque: 'libresDeValeur', date: '2026-12-28', coupee: true }, // clubs gérés : signature des libres nettement meilleurs que leurs titulaires
   { marque: 'divisionChangee', date: '2026-12-28', coupee: true }, // montée ou descente : départs du relégué, recrues du promu, objectif selon l'effectif
+  { marque: 'libresCredibles', date: '2026-12-28', coupee: true }, // joueurs sans club : demande bornée et marché libre par club
   { marque: 'groupeSelection', date: '2026-12-22' }, // groupe de sélection retouché par le manager
   { marque: 'courbeAge', date: '2026-12-22', coupee: true }, // piste D : progression par âge et déclin de l'âge en données
   { marque: 'formulationDepots', date: '2026-12-22' }, // jamais deux fois de suite le même texte d'adieux, de débuts ou de cap
