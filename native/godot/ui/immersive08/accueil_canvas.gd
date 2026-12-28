@@ -225,7 +225,8 @@ static func _carnet(app: Control, club: Dictionary, meta: Dictionary) -> Control
 		principal = _principal_or("REPRENDRE LA CARRIÈRE", func(): app._navigate("Réception"), "EntryResume")
 	elif reprise:
 		principal = _principal_or("REPRENDRE LA CARRIÈRE", func(): app._command("career_slots", {"action": "open", "id": str(rangee_recente.get("id", ""))}, "Réception"), "EntryResume")
-		principal.disabled = verrou
+		Ferme.si(principal, meta.get("recoveryRequired", false), "a_recuperer")
+		Ferme.occupe(principal, verrou)
 	else:
 		principal = Button.new()
 		principal.name = "EntryNewCareer"
