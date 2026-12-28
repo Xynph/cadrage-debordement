@@ -719,6 +719,7 @@
     "tests/marche-depart-postes.cjs": 22,
     "tests/marche-ia-demande-hors-liste.cjs": 37,
     "tests/marche-libres-credibles.cjs": 10,
+    "tests/marche-occasions.cjs": 25,
     "tests/marche-jeunes-sortie.cjs": 131,
     "tests/masse-unique.cjs": 156,
     "tests/match-actions.cjs": 2,

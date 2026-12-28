@@ -1680,6 +1680,8 @@ const recrueRegleMain=()=>globalThis.nativeReglesRecrueJournal===0;
 const VEDETTE_ECART=10,VEDETTE_MOTIF='Il vise un club plus ambitieux.',VEDETTE_MARGE_QUALITES=22;
 function vedetteRefus(p){
  if(globalThis.nativeAncienVedettes||!Number.isFinite(p?.rating))return '';
+ // Occasion de marché (ai-roster-cycle.js) : pendant quelques semaines, il vient pour jouer, quelle que soit notre taille.
+ if(typeof aiRosterOccasion==='function'&&aiRosterOccasion(p))return '';
  // Moyenne de nos 15 meilleurs : lue une fois par passe de la liste « Entre clubs » (recrueMemoValeur), même calcul.
  const moyenne=recrueMemoValeur('vedette:moyenne',()=>{const notes=(S?.clubs?.[S.club]?.players||[]).map(q=>q.rating).filter(Number.isFinite).sort((a,b)=>b-a).slice(0,15);return notes.length<15?null:notes.reduce((n,v)=>n+v,0)/notes.length;});
  if(moyenne===null)return '';
@@ -1744,9 +1746,9 @@ globalThis.recrueNiveauJoueur=p=>{
 salaryDemandBreakdown=function(p,kind='renew',s=S){
  if(recrueMemo&&kind==='recruit'&&s===S&&p&&typeof p==='object'){
   const m=recrueMemo[recruePlancherActif?1:0],v=m.get(p);if(v)return v;
-  const r=demandeSurcout(demandeLibreCredible(salaryDemandBreakdownRecrue(p,kind,s),p,kind,s),p,kind,s);m.set(p,r);return r;
+  const r=demandeOccasion(demandeSurcout(demandeLibreCredible(salaryDemandBreakdownRecrue(p,kind,s),p,kind,s),p,kind,s),p,kind,s);m.set(p,r);return r;
  }
- return demandeSurcout(demandeLibreCredible(salaryDemandBreakdownRecrue(p,kind,s),p,kind,s),p,kind,s);
+ return demandeOccasion(demandeSurcout(demandeLibreCredible(salaryDemandBreakdownRecrue(p,kind,s),p,kind,s),p,kind,s),p,kind,s);
 };
 // Libres crédibles (audit du 28/12/2026, marque libresCredibles ; réglages affaires-transferts.json libre.credible) : un joueur
 // sans club ne demande pas plus que ce que touchent ses pairs sous contrat (niveau à ±ecartNote, au rang « centile » des salaires),
@@ -1782,6 +1784,12 @@ function demandeLibreCredible(res,p,kind,s){
  return asked<res.asked?{...res,asked}:res;
 }
 // Surcoût d'un futur titulaire (surcoutTitulaire, piste B) sur la demande finale, arrondi à la dizaine comme elle.
+// Occasion de marché (ai-roster-cycle.js) : il veut jouer, sa demande reste à notre portée le temps de l'occasion.
+function demandeOccasion(r,p,kind,s){
+ if(kind!=='recruit'||s!==S||typeof aiRosterOccasion!=='function'||!aiRosterOccasion(p)||!Number.isFinite(r?.asked))return r;
+ const asked=Math.min(r.asked,aiRosterOccasionSalaire());
+ return asked<r.asked?{...r,asked}:r;
+}
 function demandeSurcout(r,p,kind,s){
  const k=kind==='renew'?1:surcoutTitulaire(p,s);
  return k===1||!Number.isFinite(r?.asked)?r:{...r,asked:Math.max(r.asked+10,Math.round(r.asked*k/10)*10)};
