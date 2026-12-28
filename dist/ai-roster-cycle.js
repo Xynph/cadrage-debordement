@@ -526,7 +526,10 @@ function aiRosterOccasionObserver(){
  p.salary=Math.min(p.salary,aiRosterOccasionSalaire());p.price=Math.round(p.salary*2/1000)*1000;
  st.id=p.id;st.fin=new Date(Date.parse(jour)+r.jours*864e5).toISOString().slice(0,10);
  const fin=typeof calDateFr==='function'?calDateFr(st.fin):st.fin;
- managerMessage(p.name+(c?' rompt son contrat':' est toujours libre'),
+ // Même titre dans les actualités (ce que lit la Réception) et dans la boîte (le texte, et l'arrêt de « Continuer »).
+ const titre=p.name+(c?' rompt son contrat':' est toujours libre');
+ S.news.unshift(titre);S.news=S.news.slice(0,20);
+ managerMessage(titre,
   (c?'Il quitte '+c.name+'. ':'')+p.pos+', '+p.age+' ans. Il veut jouer et vous écoute jusqu’au '+fin+'.','recruitment','recruitment');
  return p;
 }

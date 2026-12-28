@@ -39,7 +39,7 @@ try {
   assert.equal(lire('aiRosterOccasionObserver()'), null, 'une seule par saison');
   const vue = lire(`(()=>{const p=[...S.market,...S.economy.freeAgents].find(x=>x.id==='${joueur.id}');const troisieme=aiRosterOccasionSalaire();
     const occ={libre:!S.clubs.some(c=>c.players.some(q=>q.id===p.id)),refus:vedetteRefus(p),demande:salaryDemandBreakdown(p,'recruit').asked,troisieme,
-      vivier:aiRosterValeurVivier().some(q=>q.id===p.id),courrier:S.manager.inbox[0],note:p.rating,
+      vivier:aiRosterValeurVivier().some(q=>q.id===p.id),courrier:S.manager.inbox[0],reception:(m=>[m.messages[0],m.corpsActualites[0]])(nativeModel()),note:p.rating,
       xv:S.clubs[S.club].players.map(q=>q.rating).sort((a,b)=>b-a).slice(0,15).reduce((n,v)=>n+v,0)/15};
     const fin=S.occasions.fin;aiRosterJour=()=>'2999-01-01';occ.apres={refus:vedetteRefus(p),active:aiRosterOccasion(p),vivier:aiRosterValeurVivier().some(q=>q.id===p.id)};
     aiRosterJour=()=>'${tirage.date}';occ.fin=fin;return occ;})()`);
@@ -49,6 +49,7 @@ try {
   assert.ok(vue.demande <= vue.troisieme, 'demande à notre portée : ' + vue.demande + ' / ' + vue.troisieme);
   assert.equal(vue.vivier, false, 'les clubs gérés le laissent');
   assert.match(vue.courrier.title, new RegExp(joueur.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')), 'courrier');
+  assert.deepEqual(vue.reception, [vue.courrier.title, vue.courrier.body], 'visible en Réception');
   assert.deepEqual([vue.apres.active, vue.apres.vivier], [false, true], 'ensuite, les règles ordinaires reviennent');
 
   // Il signe par les commandes ordinaires, avec la caisse d'un petit club.
