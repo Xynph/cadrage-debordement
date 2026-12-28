@@ -298,8 +298,9 @@ func degager(actors: Dictionary, delta: float, porteur: String = "", ballon: Nod
 ## demi qui introduit dans le buste de son pilier, jusqu'à 23 cm, pendant qu'il s'accroupit) : leur buste et
 ## leur tête sortent de ceux des avants liés, et c'est le demi seul qui s'écarte (les paquets ne bougent pas).
 ## `serres` : joueurs d'une même mêlée ou d'un même ballon porté, liés ou non, dont les épaules ne se mêlent pas (EPAULES).
-## `melee` : paquets formés sur des places fixes ; un avant arrivé du mauvais côté de son voisin revient vers la sienne.
-func separer(actors: Dictionary, delta: float, exclus: Dictionary = {}, porteur: String = "", ballon: Node3D = null, entiers: Dictionary = {}, demis: Dictionary = {}, serres: Dictionary = {}, melee: bool = false) -> void:
+## `melee` : paquets formés sur des places fixes ; deux avants s'écartent toujours chacun du côté de sa place.
+## `passants` : joueurs de passage au contact d'un paquet ; ils en contournent aussi les bras et les jambes.
+func separer(actors: Dictionary, delta: float, exclus: Dictionary = {}, porteur: String = "", ballon: Node3D = null, entiers: Dictionary = {}, demis: Dictionary = {}, serres: Dictionary = {}, melee: bool = false, passants: Dictionary = {}) -> void:
 	var ids: Array = []
 	var epaules: Dictionary = {}
 	var volumes: Dictionary = {}
@@ -321,7 +322,7 @@ func separer(actors: Dictionary, delta: float, exclus: Dictionary = {}, porteur:
 			continue
 		ids.append(id)
 		volumes[id] = _volumes(rig, TRONC_DEBOUT)
-		if not entiers.is_empty():
+		if not entiers.is_empty() or not passants.is_empty() and (exclus.has(id) or passants.has(id)):
 			complets[id] = _volumes(rig, CORPS_ENTIER)
 		if exclus.has(id):
 			bustes[id] = _volumes(rig, BUSTE_TETE)
@@ -381,12 +382,14 @@ func separer(actors: Dictionary, delta: float, exclus: Dictionary = {}, porteur:
 			var b: String = couple[1]
 			var fixe_a := exclus.has(a)
 			var fixe_b := exclus.has(b)
-			var entier := entiers.has(a) or entiers.has(b)
+			var entier := entiers.has(a) or entiers.has(b) or (fixe_a and passants.has(b)) or (fixe_b and passants.has(a))
 			var p := _poussee_mutuelle(complets[a] if entier else volumes[a], poussees[a], complets[b] if entier else volumes[b], poussees[b], racines[a] - racines[b])
 			if p.is_zero_approx() and epaules.has(a) and epaules.has(b):
 				p = _poussee_mutuelle(epaules[a], poussees[a], epaules[b], poussees[b], racines[a] - racines[b])
 			if p.is_zero_approx():
 				continue
+			if melee and serres.has(a) and serres.has(b):
+				p = _de_son_cote(p, racines[a] - racines[b])
 			# Lié (exclu) : jamais déplacé ; gardé entier : l'autre s'écarte de tout l'écart.
 			var part_a := 0.0 if fixe_a else (1.0 if fixe_b else (0.0 if entiers.has(a) and not entiers.has(b) else (1.0 if entiers.has(b) and not entiers.has(a) else 0.5)))
 			poussees[a] += p * part_a
@@ -405,12 +408,8 @@ func separer(actors: Dictionary, delta: float, exclus: Dictionary = {}, porteur:
 			var p := Vector3.ZERO
 			if exces > 0.0:
 				p = _poussee_mutuelle(bustes[a], poussees[a], bustes[b], poussees[b], racines[a] - racines[b]).normalized() * exces
-				# Arrivés à leur place mais encore écartés du mauvais côté l'un de l'autre : ils se croisent vers leur place
-				# au lieu de se bloquer (28/12/2026, banc à 60 images par seconde : un avant 27 cm dans un autre toute la mêlée).
-				var places: Vector3 = racines[a] - racines[b]
-				places.y = 0.0
-				if melee and places.length() > 0.2 and p.dot(places) < 0.0:
-					p = places.normalized() * exces
+				if melee:
+					p = _de_son_cote(p, racines[a] - racines[b])
 			elif epaules.has(a) and epaules.has(b):
 				p = _poussee_mutuelle(epaules[a], poussees[a], epaules[b], poussees[b], racines[a] - racines[b])
 			if p.is_zero_approx():
@@ -452,6 +451,14 @@ func separer(actors: Dictionary, delta: float, exclus: Dictionary = {}, porteur:
 		if id == porteur and ballon != null:
 			ballon.global_position += Vector3(ecart.x, 0.0, ecart.z) * _poids_ballon
 		corrections += 1
+
+
+## Poussée de deux avants d'une mêlée, arrivée comprise : jamais contre le sens de leurs racines. 28/12/2026 : poussés du
+## mauvais côté l'un de l'autre dans la cohue, ils restaient bloqués (27 cm l'un dans l'autre toute la mêlée au banc à
+## 60 images par seconde) ou se traversaient en se liant.
+static func _de_son_cote(p: Vector3, racines: Vector3) -> Vector3:
+	racines.y = 0.0
+	return racines.normalized() * p.length() if racines.length() > 0.2 and p.dot(racines) < 0.0 else p
 
 
 ## Bras, après `separer` (dernière pose de l'image) : le haut du bras ou l'avant-bras d'un joueur qui entre

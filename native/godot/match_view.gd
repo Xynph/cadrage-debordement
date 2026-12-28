@@ -74,6 +74,8 @@ func plongee_max() -> float:
 const STADIUM_EVENING_SCRIPT := "res://match_stadium_evening.gd"
 ## id -> temps (s) pendant lequel il compte encore parmi les joueurs serrés.
 var _serres_restes: Dictionary = {}
+## Joueurs de passage au contact du paquet à cette image.
+var _passants: Dictionary = {}
 var _players: Node3D
 var _ball: Node3D
 var _camera: Camera3D
@@ -886,7 +888,7 @@ func _poser_contacts(delta: float) -> void:
 	var demis := _demis_lies(lies)
 	var serres := _serres(lies, delta)
 	_plancher.separer(_actors, delta, lies, _carrier_id, _ball if _ball_attached and _ball.visible else null,
-		_formations.entiers() if _formations != null else {}, demis, serres, _en_melee())
+		_formations.entiers() if _formations != null else {}, demis, serres, _en_melee(), _passants)
 	# Enfin, les bras qui entrent dans le corps d'un autre sont tournés au coude ou à l'épaule ; aucun joueur
 	# n'est déplacé. Le ballon tenu suit les mains de son porteur.
 	var tenu: bool = _ball_attached and _ball.visible and _actors.has(_carrier_id) and _actors[_carrier_id].rig != null
@@ -944,6 +946,7 @@ func _serres(lies: Dictionary, delta: float) -> Dictionary:
 	# Joueur de passage au contact du paquet (demi, soutien) ; ceux d'un plaquage ou d'un ruck gardent leur propre règle.
 	var paquet: Array = _serres_restes.keys().filter(func(id: String) -> bool: return float(_serres_restes[id]) > SERRES_PASSAGE)
 	var au_contact: Dictionary = _impacts.au_contact()
+	_passants = {}
 	for id: String in _actors:
 		if serres.has(id) or au_contact.has(id) or _actors[id].rig == null:
 			continue
@@ -951,6 +954,9 @@ func _serres(lies: Dictionary, delta: float) -> Dictionary:
 		if paquet.any(func(p: String) -> bool: return (_actors[p].node as Node3D).position.distance_squared_to(ici) < SERRES_PRES * SERRES_PRES):
 			_serres_restes[id] = SERRES_PASSAGE
 			serres[id] = true
+	for id: String in _serres_restes:
+		if float(_serres_restes[id]) <= SERRES_PASSAGE and not lies.has(id) and not au_contact.has(id):
+			_passants[id] = true
 	return serres
 
 
