@@ -129,11 +129,19 @@ static func _texte(parent: Node, x: float, base: float, valeur: String, taille: 
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return l
 
-static func _pelouse(page: Control, zone: Rect2, nom: String) -> void:
+## `cartes` : blocs posés sur le terrain ; les lignes s'arrêtent à leur bord.
+static func _pelouse(page: Control, zone: Rect2, nom: String, cartes: Array[Rect2] = []) -> void:
 	var fond := D.rect(page, zone, PELOUSE, 18)
 	fond.name = nom
 	for k in [.16, .36, .5, .64, .84]:
-		D.rect(page, Rect2(zone.position.x + 16, zone.position.y + zone.size.y * k, zone.size.x - 32, 2), Color(1, 1, 1, .14), 0)
+		var y: float = zone.position.y + zone.size.y * k
+		var x := zone.position.x + 16.0
+		var fin := zone.end.x - 16.0
+		var coupes: Array = cartes.filter(func(r: Rect2): return y + 2.0 > r.position.y and y < r.end.y)
+		coupes.sort_custom(func(a: Rect2, b: Rect2): return a.position.x < b.position.x)
+		for r: Rect2 in coupes + [Rect2(fin, y, 0, 0)]:
+			if r.position.x - x >= 24.0: D.rect(page, Rect2(x, y, r.position.x - x, 2), Color(1, 1, 1, .14), 0)
+			x = maxf(x, r.end.x)
 
 ## Bouton transparent posé sur un dessin : survol discret, focus = contour ivoire.
 static func _zone(parent: Node, zone: Rect2, id: String, libelle: String, action: Callable, rayon: int = 14, choisi: bool = false, fond: Color = Color.TRANSPARENT) -> Button:
@@ -334,12 +342,21 @@ static func espoirs(app: Control, titulaires: Dictionary) -> Dictionary:
 		ordres.append({"liste": liste})
 	return placer(ordres)
 
+static func _place_xv(n: int, zone: Rect2) -> Vector2:
+	var v: Vector2 = PLACES_XV[n]
+	return Vector2(150 + v.x * (LARGEUR - 300), zone.position.y + 90 + v.y * (zone.size.y - 186))
+
 static func construire_xv(page: Control, app: Control) -> void:
 	var places := placer(Plan.ordres(Plan.projection(app.model, 0)))
 	var jeunes := espoirs(app, places)
 	var bas := hauteur(app)
 	var zone := Rect2(0, Onglets.HAUT, LARGEUR, bas - Onglets.HAUT)
-	_pelouse(page, zone, "MeilleurXVTerrain")
+	var large_actuel := 340.0 if Notation.en_etoiles() else 300.0
+	var cartes: Array[Rect2] = [Rect2(28, zone.position.y + 16, large_actuel + 24, 100), Rect2(LARGEUR - 432, bas - 104, 404, 92)]
+	for n: int in places:
+		var centre := _place_xv(n, zone)
+		cartes.append(Rect2(centre.x - 206, centre.y - 84, 398, 190))
+	_pelouse(page, zone, "MeilleurXVTerrain", cartes)
 	var somme := 0.0
 	var position := 0.0
 	var nombre := 0
@@ -350,7 +367,6 @@ static func construire_xv(page: Control, app: Control) -> void:
 			position += float(montree.get("u", 0.0))
 			nombre += 1
 	var etoiles := Notation.en_etoiles()
-	var large_actuel := 340.0 if etoiles else 300.0
 	var actuel := D.rect(page, Rect2(40, zone.position.y + 28, large_actuel, 76), Charte.PANNEAU, 38)
 	actuel.name = "MeilleurXVNote"
 	_texte(actuel, 34, 49, "PAR NIVEAU", 28, Charte.IVOIRE, 800, 180)
@@ -360,8 +376,7 @@ static func construire_xv(page: Control, app: Control) -> void:
 	var legende := D.rect(page, Rect2(LARGEUR - 420, bas - 92, 380, 68), Charte.PANNEAU, 34)
 	_texte(legende, 190, 45, "▲  Meilleur espoir", 28, VERT, 800, 360, HORIZONTAL_ALIGNMENT_CENTER)
 	for n: int in PLACES_XV:
-		var v: Vector2 = PLACES_XV[n]
-		var c := Vector2(150 + v.x * (LARGEUR - 300), zone.position.y + 90 + v.y * (zone.size.y - 186))
+		var c := _place_xv(n, zone)
 		if not places.has(n): continue
 		var item: Dictionary = places[n]
 		var p: Dictionary = item.e.p

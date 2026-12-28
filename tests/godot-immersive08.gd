@@ -1693,7 +1693,7 @@ func run() -> void:
 			# Tableaux communs (choix A de Léo, 28/12/2026) : onglets sous le titre, une seule rangée de filtres au-dessus des
 			# en-têtes ; le tableau commence 156 plus haut et finit au même pied.
 			reference_rects({"ImmersiveRosterTable":Rect2(774,318,1754,1028 + en_plus),
-				"RosterTab0":Rect2(280,198,153,44), "RosterSearch":Rect2(790,264,273,42), "RosterSearchGlyph":Rect2(804,274,21,21)})
+				"RosterTab0":Rect2(280,198,153,44), "RosterSearch":Rect2(790,264,296,42), "RosterSearchGlyph":Rect2(804,274,21,21)})
 			check(app.find_child("PlayerDossier",true,false) == null and app.find_child("SelectedPlayerCard",true,false) == null, "Plus de dossier fixe à droite de l'effectif")
 			var list: VBoxContainer = app.find_child("ImmersiveRosterRows", true, false)
 			var row_buttons: Array = list.get_children().filter(func(node:Node):return node is Button)

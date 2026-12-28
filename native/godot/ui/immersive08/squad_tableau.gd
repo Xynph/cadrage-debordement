@@ -227,7 +227,6 @@ func _tableau() -> void:
 	entete.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	table.add_child(entete)
 	D.place(entete, Rect2(0, 0, _lt, 36))
-	D.line(entete, Vector2(0, 35), Vector2(_lt, 35), Charte.FILET)
 	var noms := {"Salaire": "RosterColumnSalary", "Potentiel": "RosterColumnPotential", "Poste": "RosterColumn_POSTE", "Autres postes": "RosterColumnSecondaryPositions", "Moyenne": "RosterColumnNote", "Forme": "RosterColumnForm", "Fatigue": "RosterColumnFatigue"}
 	for colonne: Dictionary in _colonnes_actives:
 		var cle := str(colonne.s)

@@ -96,7 +96,7 @@ static func ouvrir(page: Control, ancre: Control) -> void:
 	var zone := ancre.get_global_rect()
 	var origine: Vector2 = calque.get_global_transform().affine_inverse() * zone.position
 	var ecran := app.size
-	var position := Vector2(clampf(origine.x - 4.0, 8.0, maxf(8.0, ecran.x - taille.x - 16.0)),
+	var position := Vector2(clampf(origine.x - 4.0, 8.0, maxf(8.0, ecran.x - taille.x - (48.0 if petit else 16.0))),
 		clampf(origine.y + zone.size.y + 14.0 * C.density, 8.0, maxf(8.0, ecran.y - taille.y - 8.0)))
 	var fiche := Panel.new()
 	fiche.name = "EquilibreFiche"
