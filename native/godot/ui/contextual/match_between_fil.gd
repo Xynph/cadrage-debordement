@@ -622,6 +622,7 @@ func _remplir_compos_fm(lineup: Array, direct: Dictionary) -> void:
 			"brassard": str(terrain.brassard_ids.get(str(a.get("id", "")), ""))})
 		var o: Variant = adverse[poste] if poste < adverse.size() else null
 		donnees[1].append({} if not o is Dictionary else {"nom": str(o.get("nom", "")), "note": float(o.get("note", NOTE_DEPART)), "energie": float(o.get("energie")) if o.get("energie") != null else -1.0, "id": "", "alerte": ""})
+	if vue_c != null: vue_c.remplir(donnees[0], donnees[1], nous)
 	# `donnees` : nous puis eux ; les deux petits terrains suivent le bandeau (k = camp : 0 à gauche).
 	if nous == 1: donnees.reverse()
 	for k in 2:
