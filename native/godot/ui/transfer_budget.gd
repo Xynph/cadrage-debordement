@@ -10,6 +10,18 @@ const EXTENSION_COMMAND := "transfer_budget_extension"
 ## Ligne « Dépensé · reconstitué » du Recrutement : au-delà, rallonge et report restent dans l’infobulle (bandeau à 520 px).
 const MOVES_MAX_CHARS := 50
 
+## Budget des salaires fixé par le conseil (finance.salaryBudget, en € par semaine), ou {} (carrière sans la règle).
+static func salaries(model: Dictionary) -> Dictionary:
+	var finance: Variant = model.get("finance")
+	if not finance is Dictionary: return {}
+	var budget: Variant = finance.get("salaryBudget")
+	return budget if budget is Dictionary else {}
+
+## Virement entre transferts et salaires (commande salary_budget_shift), en € par semaine. Un clic envoie.
+static func shift_salaries(app: Control, amount: int) -> void:
+	if app.waiting or amount == 0: return
+	app._command("salary_budget_shift", {"amount": amount, "confirmed": true})
+
 ## Budget actif du club joué, ou {} (carrière sans budget de saison : on garde la trésorerie).
 static func data(model: Dictionary) -> Dictionary:
 	var finance: Variant = model.get("finance")
@@ -49,7 +61,7 @@ static func detail(budget: Dictionary, cash: Variant) -> String:
 		"Trésorerie : %s" % (G.euros(cash) if cash is int or cash is float else "—"),
 		"Dépensé en indemnités et primes : %s" % G.euros(budget.get("depense", 0)),
 		"Reconstitué par les ventes : %s" % G.euros(budget.get("reconstitue", 0)),
-		"Les salaires n’entrent pas dans ce budget : ils restent dans la masse salariale · joueurs.",
+		"Les salaires ont leur propre budget.",
 	])
 	return "\n".join(lines)
 

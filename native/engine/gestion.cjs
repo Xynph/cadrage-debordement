@@ -165,6 +165,7 @@ module.exports=function nativeGestion(command,p){
  if(command==='recruit'||command==='extend_contract')return nativeContratSigner(command,p);
  // Rallonge demandée au conseil (budget-transferts.cjs, R3 bis) : {amount, confirmed:true} ; réponse dans meta.transferBudgetExtension.
  if(command==='transfer_budget_extension'){requireThat(typeof budgetTransfertsRallonge==='function','Budget de transferts indisponible.');return {transferBudgetExtension:budgetTransfertsRallonge(p)};}
+ if(command==='salary_budget_shift'){requireThat(typeof budgetSalairesVirer==='function','Budget salaires indisponible.');return {salaryBudgetShift:budgetSalairesVirer(p)};}
  // Vente de joueurs (vente-joueurs.cjs) : proposer / retirer un joueur ; répondre à une offre reçue.
  if(command==='sale_list'){requireThat(typeof venteListe==='function'&&S.phase!=='ended','Vente de joueurs indisponible.');return venteListe(p);}
  if(command==='sale_answer'){requireThat(typeof venteRepondre==='function'&&S.phase!=='ended','Vente de joueurs indisponible.');return typeof affairesVenteReponse==='function'?affairesVenteReponse(p,()=>venteRepondre(p)):venteRepondre(p);}
@@ -211,6 +212,8 @@ module.exports.contratSigner=function nativeContratSigner(command,p,options){
  requireThat(club().cash>=contractFee(target,kind),'Trésorerie insuffisante pour la prime.');requireThat(kind!=='recruit'||professionalPlaces()>0,'Effectif complet.');
  // Contrôle de gestion (a2r.cjs) : une recrue que l'A2R n'homologue pas n'est même pas proposée.
  const a2r=kind==='recruit'&&typeof a2rRefusRecrue==='function'?a2rRefusRecrue(p.salary):'';requireThat(!a2r,a2r);
+ // Budget des salaires du conseil (budget-salaires.cjs) : une augmentation à la prolongation y entre aussi.
+ const salaires=kind==='renew'&&typeof budgetSalairesRefusProlongation==='function'?budgetSalairesRefusProlongation(target,p.salary):'';requireThat(!salaires,salaires);
  // Budget de transferts (budget-transferts.cjs) : la prime d'une recrue entre dans l'enveloppe ; une prolongation, jamais.
  const horsBudget=kind==='recruit'&&typeof budgetTransfertsRefus==='function'?budgetTransfertsRefus(contractFee(target,kind)):null;requireThat(!horsBudget,horsBudget);
  const avant=club().cash;
