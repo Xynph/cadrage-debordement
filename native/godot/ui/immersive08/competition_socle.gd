@@ -37,7 +37,7 @@ const PRIMARY := Charte.PANNEAU_3
 const LABELS := {"league": "Championnat", "pool":"Poules", "barrage": "Barrage", "elimination": "Match de barrage", "r16":"Huitième de finale", "quarter":"Quart de finale", "semi": "Demi-finale", "final": "Finale", "third-place": "Petite finale", "access": "Barrage d’accession", "cup": "Coupe", "ended":"Compétition terminée"}
 const JAPAN_COMPETITIONS := ["jlo-d1", "jlo-d2", "jlo-d1-d2"]
 const RESULT_TINTS := {"V": WIN, "N": DRAW, "D": LOSS}
-const AFAR_HINT := "Championnat en consultation : scores, classement, blessures et évolution des joueurs, sans notes individuelles ni feuilles de match. À changer dans Paramètres › Championnats suivis, effet dès la semaine suivante."
+const AFAR_HINT := "Championnat en consultation : scores, classement, blessures et évolution des joueurs, sans notes individuelles ni feuilles de match. À changer dans Réglages › Championnats suivis, effet dès la semaine suivante."
 ## Colonnes du classement : [libellé, centre x, largeur, clé de tri]. Tout en-tête est un bouton de tri.
 const TABLE_COLUMNS := [
 	["#", 108, 60, "rank"], ["J", 650, 50, "played"], ["V", 706, 50, "won"],
