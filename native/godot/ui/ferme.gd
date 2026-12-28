@@ -50,6 +50,9 @@ const MOTS := {
 	"blesse": "Blessé",
 	"suspendu": "Suspendu",
 	"en_pret": "En prêt",
+	# Préférences d’un très bon libre
+	"attend_mieux": "Attend mieux",
+	"veut_jouer": "Veut jouer",
 	"selection": "En sélection",
 	"trop_jeune": "Trop jeune",
 	"trop_age": "Trop âgé",
