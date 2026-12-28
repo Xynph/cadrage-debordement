@@ -29,7 +29,18 @@
       "_doc": "Libres de valeur (choix de Léo du 28/12/2026) : pendant une fenêtre de recrutement, un club géré signe un libre noté « note » ou plus et au moins « ecart » points au-dessus de son titulaire au poste, même à 40 joueurs ou plus (jamais au-delà de sa capacité), dans sa trésorerie et sa limite de salaires (en libérant au besoin un ou deux remplaçants) ; « parClub » au plus par club et par fenêtre. La garde de clubsGeres reste.",
       "note": 75,
       "ecart": 5,
-      "parClub": 1
+      "parClub": 1,
+      "debut": {
+        "_doc": "Début de la première saison (suite validée par Léo le 28/12/2026) : un lot à la création (1 sur « premierePart » des libres de valeur), puis un tous les « tousLes » jours jusqu'à « jours », le reste partagé entre les passages.",
+        "premierePart": 3,
+        "tousLes": 2,
+        "jours": 14
+      },
+      "preferences": {
+        "_doc": "Précision de Léo (28/12/2026) : la rapidité ne suffit pas. Jusqu’à « ageTitulaire » ans (ou ambitieux) il veut une place de titulaire, sinon au moins la rotation. Au début de la première saison, il attend mieux si un club intéressé dépasse notre réputation de plus de « marge » (selon son caractère).",
+        "ageTitulaire": 23,
+        "marge": { "pragmatique": 11, "neutre": 7, "ambitieux": 3 }
+      }
     }
   },
   "divisionChangee": {
