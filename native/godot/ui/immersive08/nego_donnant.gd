@@ -18,6 +18,7 @@ const Pieces = preload("res://ui/immersive08/petites_pieces.gd")
 const Agent = preload("res://ui/agent_joueur.gd")
 const Salary = preload("res://ui/salary_display.gd")
 const G = preload("res://ui/game_skin.gd")
+const Ferme = preload("res://ui/ferme.gd")
 
 const L := 2248.0
 const HAUTEUR := 1250.0
@@ -450,7 +451,7 @@ static func _echanges(app: Control, page: Control, d: Dictionary, b: Dictionary)
 		var signer := Kit.bouton_ivoire(p, Rect2(16, by + 68, (w - 44) * .62, 52), "Signer l’accord actuel", func(): _envoyer(app, "nego_signer", {"cle": str(d.cle)}), "NegoDonnantSigner")
 		# Au-delà du budget des salaires du conseil : signature fermée, la raison sur la carte de l’accord.
 		if d.has("horsSalaires"):
-			signer.disabled = true
+			Ferme.si(signer, true, "budget", "", Ferme.ECRAN)
 			Pieces.pastille(carte_a, 16, 260, "Hors budget salaires", "lock", "NegoDonnantHorsSalaires", "", Pieces.ROUGE)
 		var rompre := Kit.bouton_ivoire(p, Rect2(28 + (w - 44) * .62, by + 68, (w - 44) * .38, 52), "Rompre", func(): _envoyer(app, "nego_rompre", {"cle": str(d.cle)}), "NegoDonnantRompre")
 		rompre.add_theme_color_override("font_color", Pieces.ROUGE)
