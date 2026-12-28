@@ -17,7 +17,7 @@ const Maillots = preload("res://ui/immersive08/club_sheet_canvas.gd")
 const Effectif = preload("res://ui/squad_views_socle.gd")
 
 const LARGEUR := 2248.0
-const HAUTEUR := 1290.0
+const HAUTEUR := 1288.0 # hauteur visible depuis les nouveaux espacements (#2068) : au-delà, le bas est rogné
 const PELOUSE := Color("1f4a34")
 const ORANGE := Color("ffb257")
 const VERT := Color("7fd08a")
