@@ -957,10 +957,30 @@ func _choice_card(option: Dictionary, enabled: bool, rang: int) -> Button:
 	sentence.name = "TalkChoiceText"
 	sentence.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	words.add_child(sentence)
+	_reperes_ton(words, option)
 	# La phrase entière, jamais coupée : toutes les cartes prennent la hauteur de la plus longue (grille régulière).
 	card.set_meta("contenu", margin)
 	margin.minimum_size_changed.connect(_egaliser_cartes)
 	return card
+
+## Tendance attendue du vestiaire et avis de Gabi (moteur, match-talks.cjs) : deux repères courts, sans chiffre.
+const TENDANCES := {"porte": ["▲ Porte", Charte.V], "crispe": ["▼ Crispe", Charte.ATTRIBUT_40], "divise": ["▲▼ Divise", Charte.ATTRIBUT_55], "neutre": ["= Peu d’effet", Charte.IVOIRE_3]}
+
+func _reperes_ton(words: Control, option: Dictionary) -> void:
+	var repere: Array = TENDANCES.get(str(option.get("tendance", "")), [])
+	if repere.is_empty(): return
+	var rangee := HFlowContainer.new()
+	rangee.name = "TalkChoiceMarks"
+	rangee.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rangee.add_theme_constant_override("h_separation", u(10))
+	words.add_child(rangee)
+	var tendance := _text(str(repere[0]).to_upper(), maxi(12, u(13)), repere[1], Charte.TITRE_GRAS)
+	tendance.name = "TalkChoiceTrend"
+	rangee.add_child(tendance)
+	if bool(option.get("gabi", false)):
+		var gabi := _text("AVIS DE GABI", maxi(12, u(13)), Charte.OR, Charte.TITRE_GRAS)
+		gabi.name = "TalkChoiceGabi"
+		rangee.add_child(gabi)
 
 ## Hauteur commune des six cartes de ton : celle du contenu le plus haut (au moins 170 px de la maquette).
 func _egaliser_cartes() -> void:

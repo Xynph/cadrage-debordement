@@ -188,7 +188,7 @@ func phrase_gabi() -> String:
 	var negatif := {}
 	var positif := {}
 	for r: Variant in _raisons():
-		if not r is Dictionary: continue
+		if not r is Dictionary or str(r.get("levier", "")) == "rapport": continue
 		if str(r.get("sens", "")) == "negatif" and negatif.is_empty(): negatif = r
 		if str(r.get("sens", "")) != "negatif" and positif.is_empty(): positif = r
 	var morceaux: Array[String] = []
@@ -221,7 +221,7 @@ func puce_gabi() -> String:
 	if not verdict.is_empty(): return verdict
 	var garder := ""
 	for r: Variant in _raisons():
-		if not r is Dictionary or str(r.get("levierLabel", "")).is_empty(): continue
+		if not r is Dictionary or str(r.get("levierLabel", "")).is_empty() or str(r.get("levier", "")) == "rapport": continue
 		if str(r.get("sens", "")) == "negatif": return "Chantier : " + str(r.levierLabel).to_lower()
 		if garder.is_empty(): garder = str(r.levierLabel).to_lower()
 	return ("À garder : " + garder) if not garder.is_empty() else "Rien d’alarmant"

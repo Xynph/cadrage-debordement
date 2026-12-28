@@ -246,7 +246,7 @@ func _remplir_pourquoi(colonne: VBoxContainer, direct: Dictionary, actions: HBox
 		levier.custom_minimum_size.x = px(150)
 		levier.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 		ligne.add_child(levier)
-		var texte := _texte(str(raison.get("texte", "")), 22, IVOIRE if raison.get("sens") == "negatif" else Charte.V, true)
+		var texte := _texte(str(raison.get("texte", "")), 22, Charte.V if raison.get("sens") == "positif" else IVOIRE, true)
 		texte.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		texte.max_lines_visible = 2
 		texte.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
