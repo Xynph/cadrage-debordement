@@ -510,16 +510,21 @@ function aiRosterValeurSigner(cibles,r,servis,lot){
  }
  return count;
 }
+// Rôle minimal qu'un très bon libre attend de nous ; null s'il n'a pas de préférences (pas concerné).
+function aiRosterLibreRole(p){
+ const r=S?.libresPreferences?aiRosterValeurReglages():null,f=r?.preferences;
+ if(!f||!worldActive()||!p||!(p.rating>=r.note)||S.clubs.some(c=>c.players.some(q=>q.id===p.id)))return null;
+ return p.age<=f.ageTitulaire||nativeLeagueEconomy.temperament(String(p.id))==='ambitieux'?'titulaire':'rotation';
+}
 // Préférences d'un très bon libre envers notre club (suite du 28/12/2026, S.libresPreferences posé à la création, marque
 // libresDebut ; réglages libre.deValeur.preferences). Deux motifs, sans chiffre : il veut jouer davantage (rôle promis, sinon
 // déduit de notre hiérarchie) ; au début de la première saison, il attend mieux si un club nettement plus huppé que le nôtre
 // le veut. Les deux meilleurs gardés à notre portée n'attendent personne. Rend {code, raison} ou null ; ne modifie rien.
 function aiRosterLibreRefus(p,role){
- const r=S?.libresPreferences?aiRosterValeurReglages():null,f=r?.preferences;
- if(!f||!worldActive()||!p||!(p.rating>=r.note)||S.clubs.some(c=>c.players.some(q=>q.id===p.id)))return null;
- const caractere=nativeLeagueEconomy.temperament(String(p.id)),rang={titulaire:3,rotation:2,espoir:1,appoint:1};
+ const voulu=aiRosterLibreRole(p);
+ if(!voulu)return null;
+ const r=aiRosterValeurReglages(),f=r.preferences,caractere=nativeLeagueEconomy.temperament(String(p.id)),rang={titulaire:3,rotation:2,espoir:1,appoint:1};
  const recu=role||nativeSystems.domain('roleContrat').deduire(p,S.clubs[S.club].players);
- const voulu=p.age<=f.ageTitulaire||caractere==='ambitieux'?'titulaire':'rotation';
  if(rang[recu]<rang[voulu])return {code:'temps',raison:'Il veut jouer davantage.'};
  const st=S.libresDebut;
  if(!st||S.season!==1||st.gardes?.includes(p.id))return null;

@@ -33,6 +33,10 @@ function jouer(libresDebut) {
       assert.deepEqual([refus.ok, refus.error], [false, 'Il attend une meilleure offre.']);
       const ligne = jeu.call('snapshot').market.find(p => p.id === attend.id);
       assert.deepEqual([ligne.available, ligne.reason], [false, 'Il attend une meilleure offre.']);
+      // Le renfort de dépannage ne le fait pas venir non plus.
+      assert.equal(jeu.bridge.vm.run(`(() => { const p = S.economy.freeAgents.find(x => x.id === ${JSON.stringify(attend.id)}); if (!p) return false;
+        const autres = new Set(S.economy.freeAgents.filter(x => x !== p).map(x => x.id));
+        return Array.from({ length: 15 }, (_, slot) => budgetJoker(slot, autres)).some(Boolean); })()`), false, 'pas de dépannage');
     }
     for (let jour = 1; jour <= 15; jour++) {
       jeu.regler(jeu.call('advance_day', { fromDate: releve().jour }));
@@ -70,3 +74,20 @@ assert.ok(premier.every(r => r.mot === 'ambition' || r.appoint === 'temps'), 'un
 assert.ok(avec[14].reponses.every(r => r.mot !== 'offre'), 'après le début de saison, plus personne n’attend');
 assert.ok(sans[0].reponses.every(r => r.mot === 'oui' || r.mot === 'ambition') && sans[0].reponses.every(r => r.appoint === 'oui'), 'sans la marque : aucune préférence');
 console.log('Libres de valeur au début de la première saison : OK (' + avec.filter((_, i) => i % 7 === 0).map(r => r.ids.length).join(' → ') + ' sur ' + total + ')');
+
+// Dans un grand club, la place de titulaire qu'il exige se donne en négociation, même si notre hiérarchie le met plus bas.
+const grand = ouvrir({ seed: 2812, testVm: true, libresDebut: true });
+try {
+  creer(grand, 0); // Toulouse
+  const cible = JSON.parse(grand.bridge.vm.run(`JSON.stringify(aiRosterValeurVivier()
+    .filter(p => S.market.some(m => m.id === p.id) && !vedetteRefus(p) && aiRosterLibreRole(p) === 'titulaire' && aiRosterLibreRefus(p)?.code === 'temps')
+    .map(p => p.id))`));
+  assert.ok(cible.length, 'un très bon libre qui exige une place que notre hiérarchie ne lui donne pas');
+  const dossier = grand.call('nego_ouvrir', { playerId: cible[0], kind: 'recruit' }).clubLife.negoDonnant.dossiers['recruit:' + cible[0]];
+  assert.equal(dossier.accord.role, 'titulaire', 'la place exigée est dans l’accord dès l’ouverture');
+  grand.call('nego_signer', { cle: 'recruit:' + cible[0] });
+  assert.ok(grand.bridge.vm.run(`S.clubs[S.club].players.some(p => p.id === ${JSON.stringify(cible[0])})`), 'signé');
+  console.log('Place de titulaire exigée, donnée en négociation : OK');
+} finally {
+  grand.fermer();
+}
