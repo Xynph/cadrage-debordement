@@ -1,4 +1,4 @@
-# Oval Legacy 27 sur Mac
+# Rugby Legacy 27 sur Mac
 
 Le constructeur `ci/build-macos.py` exporte une application autonome par
 architecture : Apple Silicon (`arm64`, macOS 13+) et Intel (`x86_64`, macOS 12+).

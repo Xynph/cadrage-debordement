@@ -132,11 +132,13 @@ const MARQUES_APRES_BASE = [
   { marque: 'realismeMatchs', date: '2026-12-25' }, // renvois et cartons des matchs : aucun match pendant la bascule
   { marque: 'genesSaison', date: '2026-12-25' }, // absences en sélection, classement et courriers du week-end : aucun match pendant la bascule
   { marque: 'vraiesDecisions', date: '2026-12-27' }, // courriers et fin d'entretien : aucun mouvement de juillet
+  { marque: 'serieDefaites', date: '2026-12-27' }, // mot du capitaine et conseil de Gabi : aucun mouvement de juillet
   { marque: 'repriseArrivee', date: '2026-12-27' }, // choix de pré-saison le jour de l'arrivée : première saison seulement
   { marque: 'recupSemaine', date: '2026-12-27' }, // condition montrée jour par jour : aucun mouvement de juillet
   { marque: 'seanceAvantMatch', date: '2026-12-27' }, // séance de la semaine le matin du match : aucun match pendant la bascule
   { marque: 'moralResultats', date: '2026-12-26' }, // moral des clubs ramené vers leurs cinq derniers matchs : aucun match pendant la bascule
   { marque: 'gestionAvance', date: '2026-12-25' }, // défense de l'équipe qui mène en fin de match : aucun match pendant la bascule
+  { marque: 'venteImposeePlafond', date: '2026-12-27' }, // vente imposée par le président au plafond : aucune vente imposée dans ces bases
   { marque: 'argentVrai', date: '2026-12-27' }, // vente pour rembourser l'actionnaire au plafond, fin de saison prévue : pas de club prêteur ni de semaine close dans ces bases
   { marque: 'preContratHerite', date: '2026-12-25' }, // pré-contrats signés par un club avant l'arrivée du manager : sans effet sur ces bases (même club)
   { marque: 'preContratQuitte', date: '2026-12-24' }, // pré-contrats d'un club quitté en cours de saison : sans effet sur ces bases (même club)
