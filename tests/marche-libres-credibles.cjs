@@ -53,6 +53,24 @@ try {
   assert.deepEqual([neuf.vieux, ancien.vieux], [false, true], 'à 37 ans sans club, il raccroche (sans la marque, il reste)');
   assert.equal(ancien.taille, ancien.ajouts, 'sans la marque : aucun départ de plus');
   console.log('Marché libre borné par club : OK');
+
+  // Les places libérées ne sont pas remplies par des joueurs tirés au sort (ils créaient de nouveaux très bons libres).
+  const renfort = ancien => lire(`
+    const state = S.aiRoster.population, avant = { libres: S.economy.freeAgents, market: S.market, etat: JSON.stringify(state) };
+    const modele = avant.libres.find(x => x.age >= 25 && x.age <= 30);
+    S.economy.freeAgents = Array.from({ length: S.clubs.length * nativeAffairesReglages.libre.credible.parClub }, (_, i) => ({ ...modele, id: 'plein-' + i, age: 27,
+      population: { version: 1, origin: 'released', season: S.season, clubId: null, availableSince: S.season } }));
+    state.referenceAccessible = 20000; state.lastPoolSeason = -1;
+    const taille = S.economy.freeAgents.length;
+    ${ancien ? 'globalThis.nativeAncienLibresCredibles = true;' : ''}
+    try {
+      aiRosterPrepareMarket();
+      return { ajoutes: S.economy.freeAgents.length - taille, parPoste: AI_POPULATION_DEPTH.length * Math.max(2, Math.ceil(S.clubs.length / 14)) };
+    } finally { delete globalThis.nativeAncienLibresCredibles; S.economy.freeAgents = avant.libres; S.market = avant.market; Object.assign(state, JSON.parse(avant.etat)); }`);
+  const sobre = renfort(false), large = renfort(true);
+  assert.ok(sobre.ajoutes <= sobre.parPoste, 'seulement de quoi couvrir chaque poste : ' + JSON.stringify(sobre));
+  assert.ok(large.ajoutes > sobre.ajoutes, 'sans la marque, le complément d’avant : ' + JSON.stringify(large));
+  console.log('Pas de remplaçants tirés au sort pour les départs : OK');
 } finally {
   jeu.fermer();
 }

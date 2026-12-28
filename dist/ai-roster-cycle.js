@@ -784,7 +784,11 @@ function aiRosterPrepareMarket(){
  }
  // A bounded annual supply replaces departures in the accessible professional and adult-candidate world.
  // Academy minors are never counted as recruitable replacements.
- while(emerged<emergenceLimit&&S.economy.freeAgents.length<limit&&
+ // Libres crédibles : les plus faibles partent dans les divisions inférieures ; les remplacer par des joueurs tirés au sort
+ // créerait de nouveaux très bons libres. Ce complément ne joue plus que si le marché libre est presque vide.
+ const credible=globalThis.nativeAncienLibresCredibles!==true&&typeof nativeAffairesReglages!=='undefined'?nativeAffairesReglages?.libre?.credible:null;
+ const plafond=credible?Math.min(limit,S.clubs.length*credible.renfortParClub):limit;
+ while(emerged<emergenceLimit&&S.economy.freeAgents.length<plafond&&
   aiRosterAccessibleCount()<state.referenceAccessible){
   const slots=AI_POPULATION_DEPTH.map(([slot,weight])=>({slot,weight,count:S.economy.freeAgents.filter(p=>p.age>=18&&naturalSlot(p,slot)).length}))
    .sort((a,b)=>a.count/a.weight-b.count/b.weight||a.slot-b.slot);

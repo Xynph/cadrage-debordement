@@ -26,7 +26,7 @@
       }
     },
     "credible": {
-      "_doc": "Libres crédibles (audit du 28/12/2026) : un joueur sans club demande au plus le salaire des joueurs sous contrat de son niveau (à ±ecartNote, élargi jusqu'à pairsMin joueurs ; « centile » des salaires), moins baisseParMois par mois sans club après moisSansBaisse (baisseMax au plus). À ageRetraite sans club, il raccroche ; au-delà de parClub libres par club, les divisions inférieures engagent les moins bons.",
+      "_doc": "Libres crédibles (audit du 28/12/2026) : un joueur sans club demande au plus le salaire des joueurs sous contrat de son niveau (à ±ecartNote, élargi jusqu'à pairsMin joueurs ; « centile » des salaires), moins baisseParMois par mois sans club après moisSansBaisse (baisseMax au plus). À ageRetraite sans club, il raccroche ; au-delà de parClub libres par club, les divisions inférieures engagent les moins bons. Le complément annuel en joueurs tirés des petits clubs ne joue que sous renfortParClub libres par club.",
       "ecartNote": 2,
       "pairsMin": 12,
       "centile": 0.75,
@@ -34,6 +34,7 @@
       "baisseParMois": 0.04,
       "baisseMax": 0.35,
       "parClub": 4,
+      "renfortParClub": 2,
       "ageRetraite": 36
     },
     "deValeur": {
