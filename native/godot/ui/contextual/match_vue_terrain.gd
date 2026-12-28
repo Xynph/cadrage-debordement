@@ -181,7 +181,7 @@ func _monter() -> void:
 	tiroir = PanelContainer.new()
 	tiroir.name = "MatchTerrainDrawer"
 	var fond: StyleBoxFlat = b.liserer(b._case(b.PANNEAU, b.Charte.RAYON_PANNEAU))
-	fond.set_content_margin_all(px.call(10))
+	fond.set_content_margin_all(px.call(8))
 	tiroir.add_theme_stylebox_override("panel", fond)
 	tiroir.mouse_filter = Control.MOUSE_FILTER_STOP
 	zone.add_child(tiroir)
