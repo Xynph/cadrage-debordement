@@ -129,11 +129,6 @@ const LIES_SERRES := 0.055
 const LIES_PORTEE := 1.25
 ## Épaules de deux joueurs serrés (28/12/2026, banc des contacts : 9 bras croisés sur 10 au ballon porté étaient deux
 ## épaules l'une dans l'autre) : aucune pose du bras ne les sépare, ce sont les modèles qui s'écartent de quelques cm.
-## Écart au plus (m) d'un avant lié en mêlée à sa place : poussé plus loin par la cohue de l'arrivée, il se
-## liait du mauvais côté de son voisin et devait le retraverser. Ramené à SERRAGE (m/s), jamais d'un coup ; un joueur qui
-## arrive, passe ou se replie n'est pas borné (28/12/2026 : il ne pouvait plus contourner, bustes mêlés de 15 cm).
-const ECART_SERRES := 0.5
-const SERRAGE := 2.0
 const EPAULES := [["UpperArm.L", 0.02, 0.045], ["UpperArm.R", 0.02, 0.045]]
 
 ## id -> {"rotations": {os: Quaternion}, "positions": {os: Vector3}, "y": float}
@@ -428,9 +423,6 @@ func separer(actors: Dictionary, delta: float, exclus: Dictionary = {}, porteur:
 			if p > 0.0 and dehors.length() > 0.001:
 				poussees[b] += dehors.normalized() * p
 				bouge = true
-		for id: String in epaules:
-			if melee and exclus.has(id) and not demis.has(id):
-				poussees[id] = (poussees[id] as Vector3).limit_length(maxf(ECART_SERRES, (_separations.get(id, Vector3.ZERO) as Vector3).length() - SERRAGE * delta))
 		if not bouge:
 			break
 	for id: String in ids:
@@ -453,12 +445,18 @@ func separer(actors: Dictionary, delta: float, exclus: Dictionary = {}, porteur:
 		corrections += 1
 
 
-## Poussée de deux avants d'une mêlée, arrivée comprise : jamais contre le sens de leurs racines. 28/12/2026 : poussés du
-## mauvais côté l'un de l'autre dans la cohue, ils restaient bloqués (27 cm l'un dans l'autre toute la mêlée au banc à
-## 60 images par seconde) ou se traversaient en se liant.
+## Poussée de deux avants d'une mêlée, arrivée comprise : jamais contre le sens de leurs racines, ils glissent l'un autour
+## de l'autre vers leur côté. 28/12/2026 : poussés du mauvais côté dans la cohue, ils restaient bloqués (27 cm l'un dans
+## l'autre toute la mêlée au banc à 60 images par seconde).
 static func _de_son_cote(p: Vector3, racines: Vector3) -> Vector3:
 	racines.y = 0.0
-	return racines.normalized() * p.length() if racines.length() > 0.2 and p.dot(racines) < 0.0 else p
+	if racines.length() < 0.2 or p.dot(racines) >= 0.0:
+		return p
+	var sens := racines.normalized()
+	var cote := p - sens * p.dot(sens)
+	if cote.length() < 0.01:
+		cote = sens.cross(Vector3.UP)
+	return cote.normalized() * p.length()
 
 
 ## Bras, après `separer` (dernière pose de l'image) : le haut du bras ou l'avant-bras d'un joueur qui entre
