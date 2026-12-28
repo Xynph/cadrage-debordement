@@ -22,7 +22,9 @@ const Plan = preload("res://ui/immersive08/planificateur.gd")
 const PlanPage = preload("res://ui/immersive08/recrutement_plan_page.gd")
 
 const LARGEUR := 2248.0
+## Lignes construites à l'ouverture ; ensuite, seulement celles qui entrent dans la fenêtre, avec RESERVE lignes de chaque côté.
 const PAQUET := 40
+const RESERVE := 4
 ## Titre, onglets, bande de filtres, en-têtes, lignes et cartes de gauche : communs à l'Effectif et aux Contrats.
 const Commun = preload("res://ui/immersive08/tableau_commun.gd")
 const X_TABLE := Commun.COLONNE + Commun.GOUTTIERE
@@ -42,7 +44,8 @@ var _liste: Control
 var _barre: Control
 var _volet: Control
 var _lignes: Control
-var _montrees := 0
+## Rangs déjà construits, dans l'ordre de la liste.
+var _construits := PackedInt32Array()
 var _defile: ScrollContainer
 
 static func construire(page: Control, application: Control) -> void:
@@ -215,13 +218,14 @@ func _dessiner_table() -> void:
 	_defile.add_child(_lignes)
 	var h := _h_ligne()
 	_lignes.custom_minimum_size = Vector2(0, C.px(h * trouves.size()))
-	_montrees = 0
+	_construits.clear()
 	var garde := int(_etat().get("base_scroll", 0))
-	_ajouter(maxi(PAQUET, int(ceil(garde / maxf(1.0, float(C.px(h))))) + PAQUET))
+	if garde > 0: _montrer(garde)
+	else: _construire(0, PAQUET)
 	var barre := _defile.get_v_scroll_bar()
 	barre.value_changed.connect(func(v: float):
 		_etat().base_scroll = int(v)
-		if v + barre.page >= C.px(_h_ligne() * _montrees) - C.px(_h_ligne() * 8): _ajouter(_montrees + PAQUET))
+		_montrer(v))
 	if garde > 0: _defile.set_deferred("scroll_vertical", garde)
 	if trouves.is_empty(): B.texte(fond, L_TABLE / 2.0, 200, "Aucun joueur", 40, B.ORANGE, 800, L_TABLE, HORIZONTAL_ALIGNMENT_CENTER).name = "BaseVide"
 
@@ -235,13 +239,21 @@ static func colonnes() -> Array:
 static func _h_ligne() -> float:
 	return Commun.ligne() + Commun.ECART_LIGNE
 
-## Construit les lignes jusqu'à `jusqu_a` (paquets : la liste entière compte des milliers de joueurs).
-func _ajouter(jusqu_a: int) -> void:
-	var fin := mini(jusqu_a, trouves.size())
+## Construit les lignes visibles quand la liste est défilée à `v` pixels, où que le saut ait mené.
+func _montrer(v: float) -> void:
+	var pas := C.density * _h_ligne()
+	_construire(floori(v / pas) - RESERVE, ceili((v + _defile.size.y) / pas) + RESERVE)
+
+## Construit les lignes manquantes de `debut` à `fin` (exclu) : la liste entière compte des milliers de joueurs. Chaque ligne
+## prend son rang parmi ses sœurs : la touche Tab suit l'ordre de la liste, même après un retour en arrière.
+func _construire(debut: int, fin: int) -> void:
 	var h := _h_ligne()
-	for i in range(_montrees, fin):
+	for i in range(maxi(0, debut), mini(fin, trouves.size())):
+		var place := _construits.bsearch(i)
+		if place < _construits.size() and _construits[place] == i: continue
+		_construits.insert(place, i)
 		_ligne(trouves[i], i, h)
-	_montrees = maxi(_montrees, fin)
+		if place < _construits.size() - 1: _lignes.move_child(_lignes.get_child(-1), place)
 
 func _ligne(e: Dictionary, i: int, h: float) -> void:
 	var id: String = e.id
