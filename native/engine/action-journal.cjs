@@ -208,6 +208,8 @@
 // l'indemnité (president-reprise.cjs, 27/12/2026) ; sans cette marque, 80 % de la valeur sans plafond.
 // "avisZoneRelegation":true : le conseil écrit aussi à la mi-saison quand le club est dans la zone de relégation, à une ou
 // deux places de son objectif (renvoi-manager.cjs, 27/12/2026) ; sans ce champ, aucune lettre sous trois places de retard.
+// "sursisRemontee":true : à l’échéance d’un ultimatum, confiance et classement nettement remontés valent un court sursis
+// (renvoi-manager.cjs, 28/12/2026) ; sans ce champ, renvoi à l’échéance.
 // "argentVrai":true : la vente proposée par le président pour rembourser le prêt de l'actionnaire respecte le plafond de
 // l'indemnité et ne vise plus un joueur en fin de contrat (club-owner.cjs) ; la fin de saison prévue ne compte plus deux fois la réception de
 // la semaine close et suit les dépenses de la semaine (club-budget.cjs), et la direction s'alarme sur ce même montant
@@ -232,10 +234,15 @@
 // des joueurs payables au prix de leur fiche, défi de classement borné par l'objectif (club-mail.cjs, defis-conseil.cjs, 28/12/2026) ; sans ce champ, règles d'avant.
 // "libresCredibles":true : un joueur sans club ne demande pas plus que ses pairs sous contrat et baisse ses exigences avec le temps ; le
 // marché libre est borné par club (club-budget.cjs, ai-roster-cycle.js, affaires-transferts.json libre.credible, 28/12/2026) ; sans ce champ, non.
+// Ligne new_career seulement, `occasionsMarche` : certaines saisons, à une date tirée de la carrière, un bon joueur se retrouve libre
+// et nous écoute quelques semaines (affaires-transferts.json libre.occasions, 28/12/2026) ; sans ce champ, jamais.
 // Ligne new_career seulement, `libresDebut` : première saison, les clubs gérés signent les libres de valeur dès la création puis au fil des
 // premiers jours (ai-roster-cycle.js, affaires-transferts.json libre.deValeur.debut, 28/12/2026) ; sans ce champ, rien avant la semaine 13.
 // "preContratHerite":true : un pré-contrat signé par un club avant que le manager le rejoigne est honoré au 1er juillet, et son joueur
 // engagé ailleurs n'est plus prolongé ni approché (calendrier-mutations.cjs, 25/12/2026) ; sans ce champ, il tombe.
+// "quotaStaff":true : une lettre prévient quand la moyenne du quota de formation passe sous l'exigé, le conseil juge un club
+// sanctionné sur son classement réel, et le directeur sportif garde de quoi tenir chaque poste et le quota (club-mail.cjs,
+// jauge-conseil.cjs, prolongations-staff.cjs, 28/12/2026) ; sans ce champ, comme avant.
 // "relaisSuspendu":true : la feuille du staff ne remplace plus un international au repos par un joueur suspendu
 // (doublons.cjs, 25/12/2026) ; sans ce champ, le suspendu peut y entrer comme avant.
 // "doublonPostes":true : le XV type de la semaine de doublon met chacun à son poste (semaine-doublon.cjs, 25/12/2026) ; sans ce

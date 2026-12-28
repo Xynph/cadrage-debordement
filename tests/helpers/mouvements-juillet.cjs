@@ -126,6 +126,7 @@ const MARQUES_APRES_BASE = [
   { marque: 'libresDeValeur', date: '2026-12-28', coupee: true }, // clubs gérés : signature des libres nettement meilleurs que leurs titulaires
   { marque: 'divisionChangee', date: '2026-12-28', coupee: true }, // montée ou descente : départs du relégué, recrues du promu, objectif selon l'effectif
   { marque: 'libresCredibles', date: '2026-12-28', coupee: true }, // joueurs sans club : demande bornée et marché libre par club
+  { marque: 'quotaStaff', date: '2026-12-28', coupee: true }, // le directeur sportif garde chaque poste servi et le quota de formation
   { marque: 'groupeSelection', date: '2026-12-22' }, // groupe de sélection retouché par le manager
   { marque: 'courbeAge', date: '2026-12-22', coupee: true }, // piste D : progression par âge et déclin de l'âge en données
   { marque: 'formulationDepots', date: '2026-12-22' }, // jamais deux fois de suite le même texte d'adieux, de débuts ou de cap
@@ -137,6 +138,7 @@ const MARQUES_APRES_BASE = [
   { marque: 'genesSaison', date: '2026-12-25' }, // absences en sélection, classement et courriers du week-end : aucun match pendant la bascule
   { marque: 'groupeComplet', date: '2026-12-27', coupee: true }, // le directeur sportif garde un groupe complet : autres départs en juillet
   { marque: 'avisZoneRelegation', date: '2026-12-27' }, // lettre du conseil en zone de relégation : aucun effet sur ces bases (pas de conseil exigeant)
+  { marque: 'sursisRemontee', date: '2026-12-28' }, // sursis du conseil à l'échéance d'un ultimatum : aucun effet sur ces bases (pas de conseil exigeant)
   { marque: 'vraiesDecisions', date: '2026-12-27' }, // courriers et fin d'entretien : aucun mouvement de juillet
   { marque: 'serieDefaites', date: '2026-12-27' }, // mot du capitaine et conseil de Gabi : aucun mouvement de juillet
   { marque: 'repriseArrivee', date: '2026-12-27' }, // choix de pré-saison le jour de l'arrivée : première saison seulement
