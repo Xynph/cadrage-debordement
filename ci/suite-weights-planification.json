@@ -179,6 +179,7 @@
     "tests/recuperation-semaine.cjs": 62,
     "tests/rendez-vous-joueur-parti.cjs": 454,
     "tests/genes-saison.cjs": 145,
+    "tests/selections-reputation-reprise.cjs": 9,
     "tests/vraies-decisions.cjs": 95,
     "tests/serie-defaites.cjs": 40,
     "tests/match-gestion-avance.cjs": 80,

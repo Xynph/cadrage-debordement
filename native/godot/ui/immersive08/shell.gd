@@ -169,6 +169,9 @@ static func render(app: Control) -> bool:
 	var inset := C.margin(32)
 	app.workspace_inset = inset
 	inset.add_theme_constant_override("margin_top", C.px(24))
+	# Peu de marge sous la page : le pied suit déjà (audit du 28/12, bande vide en bas).
+	# En petite fenêtre (720p) la marge d’origine reste : le filet du pied y touchait les boutons du bas.
+	if not C.dense(): inset.add_theme_constant_override("margin_bottom", C.px(12))
 	if hors_coque:
 		for edge in ["left", "top", "right", "bottom"]: inset.add_theme_constant_override("margin_" + edge, 0)
 	inset.item_rect_changed.connect(app._layout_coach)

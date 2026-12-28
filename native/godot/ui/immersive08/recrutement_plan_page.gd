@@ -17,7 +17,7 @@ const Maillots = preload("res://ui/immersive08/club_sheet_canvas.gd")
 const Effectif = preload("res://ui/squad_views_socle.gd")
 
 const LARGEUR := 2248.0
-const HAUTEUR := 1290.0
+const HAUTEUR := 1288.0 # hauteur visible depuis les nouveaux espacements (#2068) : au-delà, le bas est rogné
 const PELOUSE := Color("1f4a34")
 const ORANGE := Color("ffb257")
 const VERT := Color("7fd08a")
@@ -46,7 +46,8 @@ const PLACES_XV := {1: Vector2(.22, .0), 2: Vector2(.50, .0), 3: Vector2(.78, .0
 
 ## Hauteur utile de la page : sous 900 px de haut, le pied des raccourcis prend sa place, rien ne doit passer dessous.
 static func hauteur(app: Control) -> float:
-	return 1210.0 if app.get_window().size.y < 900 else HAUTEUR
+	if app.get_window().size.y < 900: return 1210.0
+	return HAUTEUR + preload("res://ui/immersive08/barre_qui_mene.gd").place_en_plus(app, HAUTEUR)
 
 static func poste_de(numero: int) -> int:
 	for i in Plan.POSTES.size():
@@ -352,7 +353,7 @@ static func construire_xv(page: Control, app: Control) -> void:
 	var large_actuel := 340.0 if etoiles else 300.0
 	var actuel := D.rect(page, Rect2(40, zone.position.y + 28, large_actuel, 76), Charte.PANNEAU, 38)
 	actuel.name = "MeilleurXVNote"
-	_texte(actuel, 34, 49, "XV ACTUEL", 28, Charte.IVOIRE, 800, 180)
+	_texte(actuel, 34, 49, "PAR NIVEAU", 28, Charte.IVOIRE, 800, 180)
 	var moyenne := roundi(somme / nombre) if nombre > 0 else -1
 	var x_actuel := large_actuel - MARGE_ETOILES - Notation.demi_encre({"u": 0.0}, 56).x if etoiles else 250.0
 	Notation.pastille_centree(actuel, x_actuel, 38, {"bas": moyenne, "haut": moyenne, "u": position / maxf(1.0, nombre), "conf": "pleine", "marge": 0.05}, 56, "MeilleurXVLettre")
