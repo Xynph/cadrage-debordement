@@ -81,7 +81,8 @@ func _filtres() -> void:
 	# Petite fenêtre (1366 × 768) : les puces gardent leur largeur, la recherche et le menu Poste rétrécissent pour ne rien chevaucher.
 	var l_filtres := _largeur("Filtres & tri", 19) + 22.0 + 40.0
 	# « Colonnes » est dans la bande dès qu'il y a la place ; petite fenêtre : au pied du tableau.
-	var l_colonnes := 0.0 if _etroit() else _largeur("▥ Colonnes", 18) + 48.0
+	# « ▥ » vient d'une police du système : 22 pour lui et son espace, afin que la rangée soit la même sur tous les ordinateurs.
+	var l_colonnes := 0.0 if _etroit() else _largeur("Colonnes", 18) + 22.0 + 48.0
 	var l_mots := 0.0
 	for definition: Array in definitions: l_mots += Commun.largeur(str(definition[1])) + Commun.largeur(str(_compte_puce(str(definition[0]))))
 	var hors_puces := _lt - 2.0 * Bandeau.MARGE - l_filtres - l_colonnes - 20.0 - 24.0 - 12.0
