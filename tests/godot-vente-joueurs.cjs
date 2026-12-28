@@ -51,11 +51,14 @@ test('Vente de joueurs : offres reçues, confirmation, fiche, Effectif et courri
         const c=venteCourriers(S).find(x=>x.key==='godot-offre'),st=S.clubMail;
         st.mails.push({id:'mail-'+(++st.seq),type:'offre_transfert',date:CDWorldCareer.calendarToday(S),f:0,vars:c.vars,player:c.player,club:c.club,status:'info',choice:null});})()`);
       // Caisse sous la réserve intouchable : la vente libère moins que la moitié rendue à l'enveloppe, et l'écran doit le dire.
-      run('club().cash=budgetTransfertsContexte().matelas-' + Math.round(.75 * lire("S.economy.offers.find(o=>o.id==='godot-offre').fee")));
+      // CD_VENTE_SOUS_RESERVE : ce qui manque à la réserve, en parts de l'offre (au-delà de 1, la vente ne libère rien).
+      const manque = Number(process.env.CD_VENTE_SOUS_RESERVE) || .75;
+      run('club().cash=budgetTransfertsContexte().matelas-' + Math.round(manque * lire("S.economy.offers.find(o=>o.id==='godot-offre').fee")));
       m = jeu.call('snapshot');
       const offres = Object.fromEntries(m.sales.offers.map(o => [o.id, o]));
       assert.equal(offres['godot-offre'].accept.available, true);
-      assert.ok(offres['godot-offre'].budgetAfter > 0 && offres['godot-offre'].budgetAfter < m.finance.transferBudget.disponible + offres['godot-offre'].budgetReturn, 'vente limitée par la caisse');
+      if (manque > 1) assert.equal(offres['godot-offre'].budgetAfter, 0, 'la caisse reste sous la réserve : rien à dépenser');
+      else assert.ok(offres['godot-offre'].budgetAfter > 0 && offres['godot-offre'].budgetAfter < m.finance.transferBudget.disponible + offres['godot-offre'].budgetReturn, 'vente limitée par la caisse');
       assert.match(offres['godot-fauche'].accept.reason, /^Plus disponible : .+ n’a plus les moyens ou plus de place dans son effectif\.$/);
       assert.equal(offres['godot-spontanee'].spontaneous, true);
       assert.equal(m.sales.pending.length, 1);
