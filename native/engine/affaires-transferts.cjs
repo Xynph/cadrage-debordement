@@ -655,6 +655,7 @@ function factory() {
   if (s.live && !s.live.finished) r.push({ code: 'match', raison: 'Indisponible pendant un match.' });
   if (cal) r.push({ code: 'calendrier', raison: cal });
   const vedette = typeof vedetteRefus === 'function' ? vedetteRefus(pl) : ''; if (vedette) r.push({ code: 'ambition', raison: vedette });
+  const envie = !vedette && typeof aiRosterLibreRefus === 'function' ? aiRosterLibreRefus(pl, o.role) : null; if (envie) r.push(envie);
   if (fermeLibre(pl.id)) r.push({ code: 'ferme', raison: 'Le joueur ne négociera plus avant la prochaine journée.' });
   if (typeof professionalPlaces === 'function' && professionalPlaces() <= 0) r.push({ code: 'places', raison: 'Effectif complet.' });
   if (s.clubs[s.club].cash < prime) r.push({ code: 'caisse', raison: 'Trésorerie insuffisante pour la prime.' });
