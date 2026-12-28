@@ -32,6 +32,8 @@ test('Lignes sans marque `banc` notées en banc v1 : toutes reprises, rencontres
     jeu.bridge.vm.run('globalThis.nativeAncienAttribution = true');
     // Ni les renvois et cartons des matchs plus réalistes (realismeMatchs, 25/12/2026).
     jeu.bridge.vm.run('globalThis.nativeAncienRealisme = true');
+    // Ni les mêlées et touches finies par une pénalité pour soi comptées gagnées (conqueteObtenue, 28/12/2026).
+    jeu.bridge.vm.run('globalThis.nativeAncienConqueteObtenue = true');
     let model = jeu.regler(jeu.call('new_career', { mode: 'world-champ', club: 102, start: 'veille' }));
     model = M.jouerLeMatch(jeu, M.jusquAuMatch(jeu, model));
     jeu.call('save');

@@ -160,6 +160,9 @@ test('conseil : protégé les premières semaines, après la dernière journée 
 test('sans club : un club écrit le lundi, sa lettre se décline ou se prend, poste pris le lundi',{timeout:900000},()=>{
  const c=saison();
  c.run("S.careerManagement.sponsor={key:'prudent',season:S.season};S.cashHistory=[{date:'2026-10-01',saison:1,cash:1}]");
+ // Décor : les 14 semaines ont avancé sans lever le courrier ; leurs cartons sont tenus pour déjà notifiés, sinon la convocation
+ // de discipline tombe d'un coup après le renvoi (son amende à l'ancien club, règle voulue, est vérifiée par le premier test).
+ c.run("S.clubMail.memo.cartons=99");
  const ancien=c.run('S.club'),caisse=c.run('S.clubs[S.club].cash'),effectif=c.run('S.clubs[S.club].players.length'),semaine=c.run('S.worldMode.week');
  renvoyer(c);
  const attendu=lire(c,D+'.candidats(S)')[0],[premiere,...trop]=lundi(c);
@@ -277,6 +280,44 @@ test('conseil : le prix du sursis est écrit en euros',{timeout:900000},()=>{
  assert.equal(avant-c.run('budgetTransfertsEtat(false).enveloppe'),prix,'le prix annoncé est le prix payé');
 });
 
+// Sursis de remontée (28/12/2026, marque `sursisRemontee`) : vu en carrière longue, renvoi à Noël alors que le club passait de la 13e à la 5e place.
+test('conseil : à l’échéance, confiance et classement en nette hausse valent un court sursis, une seule fois',{timeout:900000},()=>{
+ const c=saison(),Q=REGLES.seuils,P=REGLES.remontee,DEPART=Q.ultimatum-6;
+ const rang=c.run('CDWorldCareer.rows(S,CDWorldCareer.leagueId(S)).findIndex(r=>r.clubId===S.club)')+1;
+ // Ultimatum posé, puis échéance avec `gain` de confiance et `places` gagnées depuis.
+ const echeance=(gain,places,avant='')=>{c.restore(base14);reunion(c,DEPART);assert.equal(reunion(c,DEPART),'ultimatum');
+  c.run(`S.renvoi.ultimatum.rang+=${places};S.renvoi.ultimatum.echeance=S.worldMode.week;${avant}`);reunion(c,DEPART+gain);};
+ echeance(P.confiance,P.places);
+ assert.ok(!libre(c),'sursis accordé');
+ const u=lire(c,'S.renvoi.ultimatum');
+ assert.deepEqual([u.confiance,u.rang,u.remontee,u.echeance-c.run('S.worldMode.week')],[DEPART,rang+P.places,true,P.sursis]);
+ const lettre=lettres(c).at(-1);
+ assert.equal(lettre.type,'renvoi_remontee');
+ assert.deepEqual([lettre.vars.avant,lettre.vars.semaines],[(rang+P.places)+'e',P.sursis+' semaines']);
+ assert.match(lettre.vars.echeance,/^le \d/);
+ assert.equal(c.command('snapshot').clubLife.renvoiManager.echeance,u.date,'l’échéance affichée suit');
+ // La lettre donne une échéance : le manager en prend acte, sans effet sur la confiance.
+ const avis=c.command('snapshot').clubLife.clubMail.mails.find(m=>m.type==='renvoi_remontee'),jugee=c.run('S.trust');
+ assert.deepEqual(avis.reponses.map(r=>r.id),['compris']);
+ c.command('club_mail_reply',{id:avis.id,choice:'compris'});
+ assert.equal(c.run('S.trust'),jugee,'sans effet');
+ assert.doesNotThrow(()=>c.run('validateCareer(S)'));
+ // Une seule fois : à la nouvelle échéance, toujours sous le seuil de retour, c’est fini.
+ c.run('S.renvoi.ultimatum.echeance=S.worldMode.week');reunion(c,DEPART+P.confiance);
+ assert.ok(libre(c),'pas de second sursis');
+ for(const [gain,places,cas] of [[P.confiance-1,P.places,'confiance trop peu remontée'],[P.confiance,P.places-1,'classement trop peu remonté']]){
+  echeance(gain,places);assert.ok(libre(c),cas);
+ }
+ // La confiance effondrée passe avant tout sursis.
+ echeance(Q.renvoi-1-DEPART,P.places);assert.ok(libre(c),'sous 15');
+ // Ligne de journal d’avant la règle : rien de noté à l’ultimatum, renvoi à l’échéance comme avant.
+ c.run('globalThis.nativeAncienSursisRemontee=true');
+ try{c.restore(base14);reunion(c,DEPART);reunion(c,DEPART);
+  assert.deepEqual(Object.keys(lire(c,'S.renvoi.ultimatum')),['semaine','echeance','date']);
+  c.run('S.renvoi.ultimatum.echeance=S.worldMode.week');reunion(c,Q.retour-1);assert.ok(libre(c),'renvoyé comme avant');
+ }finally{c.run('delete globalThis.nativeAncienSursisRemontee');}
+});
+
 test('conseil : sauvegarde rouverte au même point, journal rejoué à l’identique',{timeout:1200000},()=>{
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'rl27-renvoi-')),copie=fs.mkdtempSync(path.join(os.tmpdir(),'rl27-renvoi-rejeu-'));
  const ouvrir=d=>M.ouvrir({dataDir:d,deferredCommits:true,testVm:true,mandatoryPress:false,journal:true,savePolicy:'mois',renvoiManager:true});
@@ -314,6 +355,7 @@ test('conseil : sauvegarde rouverte au même point, journal rejoué à l’ident
   const lignes=fs.readFileSync(path.join(dir,'PrototypeGodot','journal-actions.jsonl'),'utf8').split('\n').filter(Boolean).slice(1).map(l=>JSON.parse(l));
   assert.ok(lignes.some(l=>l.c==='manager_career_accept')&&lignes.every(l=>l.renvoiManager===true),'marque renvoiManager sur chaque ligne');
   assert.ok(lignes.every(l=>l.seuilUltimatum===true),'marque seuilUltimatum sur chaque ligne');
+  assert.ok(lignes.every(l=>l.sursisRemontee===true),'marque sursisRemontee sur chaque ligne');
   rejeu=rouvrir();assert.equal(etat(rejeu),etat(jeu),'candidature rejouée à l’identique');rejeu.bridge.close();rejeu=null;
   for(let j=0;j<9&&vm('S.national.role.club===false');j++)m=jeu.regler(jeu.call('advance_day',{fromDate:m.meta.calendarToday}));
   assert.deepEqual(JSON.parse(vm('JSON.stringify([S.club,S.worldMode.day,S.managerMobility.pending])')),[cible.clubId,0,null],'poste pris à l’ouverture de la semaine');

@@ -126,6 +126,17 @@ function ensureDevelopment(p){if(p.dev)return p;const h=seedHash(p.id),young=p.a
 function potentialAtRole(p){ensureDevelopment(p);return roleNote({...p,rating:p.dev.potential})}
 // Courbe d'âge (piste D, 22/12/2026) : facteurs en données (native/engine/progression-age.json, marque courbeAge).
 function ageGrowth(p){const t=typeof nativeProgressionAge!=='undefined'&&globalThis.nativeAncienCourbeAge!==true?nativeProgressionAge.croissance:null;if(t){for(const [m,f] of t)if(p.age<=m)return f;return 0}return p.age<=22?1.4:p.age<=26?1:p.age<=29?.5:p.age<=31?.15:0}
+// Pyramide stable (native/engine/pyramide.json, marque pyramideStable) : hors des grands championnats, un joueur déjà
+// au-dessus du niveau d'un titulaire de sa division apprend moins vite. Club retrouvé à coup sûr (cache revérifié).
+const clubsDesJoueurs=new WeakMap();
+function freinPyramide(p){
+ const R=typeof nativePyramide!=='undefined'&&globalThis.nativeAncienPyramideStable!==true?nativePyramide.croissance:null;
+ if(!R||!S?.worldMode?.leagues||typeof CDWorldCareer==='undefined')return 1;
+ let c=clubsDesJoueurs.get(p);
+ if(!c||!S.clubs.includes(c)||!c.players.includes(p)){c=S.clubs.find(x=>x.players.includes(p));if(!c)return 1;clubsDesJoueurs.set(p,c)}
+ const seuil=R.titulaires[CDWorldCareer.leagueId(S,c.id)];
+ return Number.isFinite(seuil)?Math.max(R.plancher,1-Math.max(0,p.rating-seuil)/R.etendue):1;
+}
 function growPlayer(p,xp,allowFocus=true){
  ensureDevelopment(p);
  // V12: activity/training feeds the single annual V11 curve, not legacy rating XP.
@@ -138,6 +149,7 @@ function growPlayer(p,xp,allowFocus=true){
   return 0;
  }
  ensureSkills(p);
+ xp*=freinPyramide(p);
  const s=p.dev.specialization,focused=allowFocus&&focusedGrowthAllowed(p);
  const before=p.rating;
  const planned=allowFocus&&typeof CDYouthDevelopment!=='undefined'&&typeof CDYouthDevelopment.growthShare==='function'?CDYouthDevelopment.growthShare(S,p,allowFocus):null;
@@ -345,6 +357,9 @@ function youthLookId(id,nation){
  return undefined;
 }
 /* Jeune du centre : ses qualités (niveau + profil du poste) donnaient une note au poste ~12 points au-dessus de son niveau (jusqu'à +19, au-delà de son potentiel). Décalage uniforme, comme les pros : note au poste = niveau (docs/jeunes-centre-niveau-20261116.md). */function youthSkillsAtLevel(p){if(typeof roleNote!=='function'||!p?.skills||!Number.isFinite(p.rating))return p;for(let pass=0;pass<3;pass++){const gap=Math.round(p.rating-roleNote(p));if(Math.abs(gap)<=0)break;for(const k of Object.keys(p.skills))p.skills[k]=Math.max(15,Math.min(99,p.skills[k]+gap))}return p}
+// Renfort créé par le jeu (secours, complément d'effectif) : qualités à son niveau, comme les jeunes du centre. Sans cela sa
+// note dépassait son niveau de 8 à 22 points : ces renforts devenaient les vedettes à 96-98 (marque pyramideStable).
+function renfortAuNiveau(p){return typeof nativePyramide!=='undefined'&&globalThis.nativeAncienPyramideStable!==true?youthSkillsAtLevel(p):p}
 function academyPlayer(ci,slot,season,index,emergency=false,formationClub=null){const id=`youth-${ci}-${season}-${index}`,h=seedHash(id),home=formationClub??(Number.isInteger(ci)?S?.clubs?.[ci]:null),anchor=youthPortraitNation(home),look=anchor?youthLookId(id,youthHeritage(id,anchor)):undefined;let p={appearanceBankVersion:2,...(look===undefined?{}:{appearanceId:look}),id,name:youthUniqueName(id,h,home,youthTakenNames(home)),pos:POS[slot],fam:FAMILIES[slot],age:17+h%3,rating:emergency?55+h%8:52+h%15,condition:100,injury:0,salary:2000};ensureSkills(p);youthSkillsAtLevel(p);ensureDevelopment(p);p.dev.potential=emergency?68+h%10:academyPotential(p,formationClub);p.academy=true;return p}
 function intakeYouth(){const d=S.development;if(d.intakeSeason===S.season)return;d.intakeSeason=S.season;for(let i=0;i<15;i++){const slot=(S.season*3+i)%15;d.academy.push(academyPlayer(S.club,slot,S.season,i,false,club()))}/* Jusqu'a cinq promotions coexistent selon les ages et les promotions en pros. */d.academy=d.academy.slice(-75);news(`Quinze nouveaux Espoirs rejoignent le centre de formation, avec une couverture des quinze postes. Évalue leur potentiel et prépare leur promotion.`)}
 function setupDevelopment(backup=false){if(!S)return;const fresh=!S.development;if(fresh&&backup){try{if(!gameStorage.getItem('bdt-backup-development'))gameStorage.setItem('bdt-backup-development',JSON.stringify(S))}catch(e){}}

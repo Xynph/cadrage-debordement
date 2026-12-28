@@ -1,6 +1,6 @@
 'use strict';
 // Du premier avertissement au nouveau poste, dans le vrai jeu (24/12/2026, suite de #2035) : carrière Monde menée par le moteur,
-// six moments exportés (mi-saison, zone de relégation, avertissement, ultimatum, renvoi, lettre d'un club un lundi), puis ouverts dans Godot l'un après
+// sept moments exportés (mi-saison, zone de relégation, avertissement, ultimatum, sursis de remontée, renvoi, lettre d'un club un lundi), puis ouverts dans Godot l'un après
 // l'autre aux trois tailles. Rythme Express : l'avertissement retient « Continuer ».
 // CD_RENVOI_CAPTURES=<dossier> : rendu réel et captures.
 const assert = require('node:assert/strict');
@@ -46,6 +46,9 @@ function moments(dossier) {
     garder('mi-saison');
     assert.equal(reunir(29), 'averti'); garder('avertissement');
     assert.equal(reunir(29), 'ultimatum'); garder('ultimatum');
+    // Sursis de remontée (28/12/2026) : à l'échéance, trois places gagnées et la confiance revenue à 39.
+    vm('Object.assign(S.renvoi.ultimatum,{confiance:29,rang:S.renvoi.ultimatum.rang+3,echeance:S.worldMode.week})');
+    assert.equal(reunir(39), 'ultimatum'); assert.ok(vm("S.clubMail.mails.some(x=>x.type==='renvoi_remontee')"), 'sursis accordé'); garder('sursis');
     reunir(5); assert.ok(vm('S.national.role.club===false'), 'sans club'); garder('renvoi');
     vm('nativeRenvoiReglages.postes.chance=100');
     for (let j = 0; j < 9 && !vm("S.clubMail.mails.some(x=>x.type==='renvoi_poste')"); j++) m = jeu.regler(jeu.call('advance_day', { fromDate: (m = jeu.call('snapshot')).meta.calendarToday }));

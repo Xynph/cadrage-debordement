@@ -37,7 +37,15 @@ function factory(){
  function bilan({joues,gagnes,nuls}){
   if(!actif())return null;
   const o=objectif(S),c=o?classement(S):null;
-  return {resultats:c?note({taux:(gagnes+nuls/2)/joues,joues,cible:o.target,...c}):null,acquis:acquis(S)};
+  return {resultats:c?retrait(note({taux:(gagnes+nuls/2)/joues,joues,cible:o.target,...c}),joues,o.target,c):null,acquis:acquis(S)};
+ }
+ // Points retirés cette saison (quota de formation, marque quotaStaff) : les victoires ne les rachètent pas. La note ne dépasse
+ // pas celle du classement réel, retrait compris, moins `parPoint` par point retiré.
+ function retrait(valeur,joues,cible,{rang,taille}){
+  if(globalThis.nativeAncienQuotaStaff||typeof CDJiff==='undefined'||!CDJiff)return valeur;
+  const points=CDJiff.deduction(S,S.club),r=R().resultats;
+  if(!points||joues<r.journeesClassement)return valeur;
+  return Math.round(borne(Math.min(valeur,r.placeTenue+r.parPlace*(cible-rang))-R().retrait.parPoint*points,0,100));
  }
  function acquis(s){
   const e=s.jaugeConseil;if(!e||e.club!==s.club||e.saison>s.season)return 0;

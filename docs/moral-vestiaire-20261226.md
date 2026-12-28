@@ -49,3 +49,16 @@ Lecture :
 - Victoires du favori, départs, progression et blessures : pas de changement net.
 
 Refaire la mesure : `scripts/sonde-moral-vestiaire.cjs` (mode d'emploi en tête).
+
+## Montée freinée près de 100 (28/12/2026, marque `plafondMoral`)
+
+Au-delà de 80, un gain compte d'autant moins que le moral est haut ; les baisses restent entières (`moral-vestiaire.cjs`,
+`freiner`, sur le gain net de chaque commande, club du manager). Une saison complète, réponses à la presse les plus favorables
+au moral, matchs confiés au staff ; moyennes et parts sur les jours.
+
+| Club (graine) | Moral moyen avant → après | Jours à 100 | Jours à 95 ou plus |
+| --- | --- | --- | --- |
+| Petit club (7) | 88,9 → 85,0 | 6,7 % → 0 % | 16,4 % → 0,8 % |
+| Gros club (4242) | 88,6 → 85,4 | 6,8 % → 0 % | 12,4 % → 1,3 % |
+
+« Avant » : `--sans-plafond` de `scripts/sonde-moral-vestiaire.cjs`. Les deux saisons divergent dès le premier gain freiné.

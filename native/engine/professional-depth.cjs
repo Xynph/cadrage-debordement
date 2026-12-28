@@ -61,6 +61,7 @@ module.exports = function professionalDepth(options = typeof nativeDepthOptions 
       salary: 1400 + 100 * (seedHash(id + ':salary') % 9),
       contractEnd: season + seed % 2
     });
+    if (typeof renfortAuNiveau === 'function') renfortAuNiveau(player);
     while (roleNote(player) > roleCeiling) {
       for (const key of Object.keys(ATTR)) player.skills[key] = Math.max(15, player.skills[key] - 1);
     }

@@ -553,7 +553,7 @@ func _person_link(parent: Control, rectangle: Rect2, kind: String, person: Dicti
 	return Fatigue.entity_profile_link(app,parent,rectangle,target,id,str(person.get("name","")))
 
 func _staff_cards(tile: Panel) -> void:
-	var labels := [["Préparateur", "Charge collective"], ["Adjoint", "Sélection des 23"], ["Cellule médicale", "Disponibilité du groupe"]]
+	var labels := [["Préparateur", "Charge collective"], ["Coordinateur", "Sélection des 23"], ["Cellule médicale", "Disponibilité du groupe"]]
 	var width := tile.size.x / C.density
 	for i in 3:
 		var person: Dictionary = staff[i] if i < staff.size() else {}

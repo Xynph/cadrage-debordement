@@ -16,6 +16,72 @@ func saisir(texte: String) -> void:
 	champ.text_changed.emit(texte)
 	await settle()
 
+## Haut et bas de chaque ligne construite, dans la fenêtre de la liste : aucun trou, jusqu'au pied.
+func liste_pleine(geste: String) -> void:
+	await settle(3)
+	var cadre := node("BaseDefile").get_global_rect()
+	var bords: Array = nodes("BaseRang_*").map(func(c: Control): return c.get_global_rect()).filter(func(r: Rect2): return r.end.y > cadre.position.y and r.position.y < cadre.end.y)
+	bords.sort_custom(func(a: Rect2, b: Rect2): return a.position.y < b.position.y)
+	var y := cadre.position.y
+	for r: Rect2 in bords:
+		if r.position.y > y + 2.0: break
+		y = maxf(y, r.end.y)
+	check(y >= cadre.end.y - 2.0, "Liste pleine · %d×%d · %s : lignes jusqu'à %d sur %d" % [root.size.x, root.size.y, geste, int(y - cadre.position.y), int(cadre.size.y)])
+
+func molette(crans: int) -> void:
+	var centre := node("BaseDefile").get_global_rect().get_center()
+	for cran in crans:
+		for appui: bool in [true, false]:
+			var e := InputEventMouseButton.new()
+			e.button_index = MOUSE_BUTTON_WHEEL_DOWN
+			e.pressed = appui
+			e.position = centre
+			e.global_position = centre
+			Input.parse_input_event(e)
+
+## Aucun grand saut ne laisse un bas de liste vide : barre tirée, piste cliquée (une page), fin, retour en arrière,
+## molette rapide, retour sur l'écran à la même place.
+func grands_sauts() -> void:
+	var taille_avant: Vector2i = root.size
+	for taille: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(2560, 1440)]:
+		root.size = taille
+		await settle()
+		app.management_ui.market.base_scroll = 0
+		app._navigate("Recrutement", false)
+		await wait_engine()
+		await attendre_lecture()
+		var barre := (node("BaseDefile") as ScrollContainer).get_v_scroll_bar()
+		await liste_pleine("ouverture")
+		barre.value = 1500
+		await liste_pleine("saut de 1500")
+		barre.value += barre.page * 3.0
+		await liste_pleine("trois pages d'un coup")
+		barre.value = barre.max_value * 0.5
+		await liste_pleine("barre tirée au milieu")
+		barre.value = barre.max_value
+		await liste_pleine("fin de liste")
+		check(nodes("BaseRang_*").size() < 600, "Un saut à la fin ne construit pas toute la liste (%d lignes)" % nodes("BaseRang_*").size())
+		barre.value = barre.max_value * 0.25
+		await liste_pleine("retour en arrière")
+		molette(60)
+		await liste_pleine("molette rapide")
+		var rangs: Array = nodes("BaseRang_*").map(func(c: Control): return int(str(c.name).trim_prefix("BaseRang_")))
+		var ordonnes := rangs.duplicate()
+		ordonnes.sort()
+		check(rangs == ordonnes, "Clavier : les lignes se suivent dans l'ordre de la liste")
+		var place := int(barre.value)
+		app._navigate("Recrutement", false)
+		await wait_engine()
+		await attendre_lecture()
+		check(absi((node("BaseDefile") as ScrollContainer).scroll_vertical - place) <= 2, "Retour sur l'écran : même place dans la liste")
+		await liste_pleine("retour sur l'écran")
+	app.management_ui.market.base_scroll = 0
+	root.size = taille_avant
+	await settle()
+	app._navigate("Recrutement", false)
+	await wait_engine()
+	await attendre_lecture()
+
 func scenario() -> void:
 	app._navigate("Recrutement", false)
 	await wait_engine()
@@ -71,6 +137,7 @@ func scenario() -> void:
 	check(nodes("BaseRang_*").size() > lignes, "Le paquet suivant arrive en bas de liste")
 	defile.scroll_vertical = 0
 	await settle()
+	await grands_sauts()
 
 	var cible: Dictionary = trouves()[5]
 	var avant := Time.get_ticks_usec()

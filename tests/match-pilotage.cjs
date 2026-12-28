@@ -112,7 +112,7 @@ try {
       ${reglage}
       let k=0;while(!l.finished&&k++<400){l.paused=false;advanceRugby(l)}
       const u=l.userSide,o=1-u;acc.pen+=l.stats[u].penalties;acc.jaunes+=l.stats[u].yellows||0;acc.arraches+=l.tacticalStats?.[o]?.handErrors||0;
-      acc.coups+=l.tacticalStats?.[u]?.kicks||0;acc.touches+=l.stats[u].lineouts;acc.touchesG+=l.stats[u].lineoutsWon;acc.ecart+=l.score[u]-l.score[o];
+      acc.coups+=l.tacticalStats?.[u]?.kicks||0;acc.touches+=l.stats[u].lineouts;acc.touchesG+=l.stats[u].lineoutsWon-(l.stats[u].lineoutsObtenues||0);acc.ecart+=l.score[u]-l.score[o];
       acc.metres+=l.tacticalStats?.[u]?.metres||0;acc.pertes+=l.tacticalStats?.[u]?.handErrors||0;
       l.events.forEach((e,j)=>{const sc=e.scene||{};if(e.type==='try'&&sc.team===u&&sc.origin==='maul')acc.maul++;if(e.type==='penalty'&&sc.cause==='scrum')acc.penMelee++;
         if(e.type==='restart'&&sc.team===u){acc.envois++;const n=l.events[j+1]?.scene;if(n?.kind==='reception'&&n.team===u)acc.repris++}});acc.matchs++}

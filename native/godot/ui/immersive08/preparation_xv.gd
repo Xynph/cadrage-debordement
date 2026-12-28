@@ -418,7 +418,7 @@ func _xv_tableau(section: Control, rectangle: Rect2, adversaire: Dictionary) -> 
 	for colonne: Array in colonnes:
 		var gauche: float = colonne[1] + (colonne[2] if colonne[3] == HORIZONTAL_ALIGNMENT_RIGHT else 0.0)
 		_etiquette(panneau, gauche, 86, str(colonne[0]), colonne[2], colonne[3])
-	_etiquette(panneau, 1480, 86, "Remarque de ton adjoint" if not adjoint.is_empty() else "Remarque du staff", 740)
+	_etiquette(panneau, 1480, 86, "Remarque du staff", 740)
 	for index in 15:
 		var emplacement: Dictionary = {}
 		for candidat: Dictionary in xv.get("slots", []):
@@ -472,7 +472,7 @@ func _xv_tableau(section: Control, rectangle: Rect2, adversaire: Dictionary) -> 
 		places[rangee[0]] = rang + 1
 	# L'auteur des remarques : son nom (fiche), sans phrase.
 	if not adjoint.is_empty():
-		var signature := "%s, %s" % [str(adjoint.get("name", "")), str(adjoint.get("roleLabel", "adjoint")).to_lower()]
+		var signature := "%s, %s" % [str(adjoint.get("name", "")), str(adjoint.get("roleLabel", "coordinateur")).to_lower()]
 		var auteur := Link.name_link(app, panneau, C.reach_rect(Rect2(24, hauteur - 40, 620, 34)), "staff", str(adjoint.get("id", "")), signature, 17, Charte.IVOIRE, "PreparationAdjointLink")
 		auteur.tooltip_text = "Auteur des remarques"
 	return hauteur

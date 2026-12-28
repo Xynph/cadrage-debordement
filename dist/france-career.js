@@ -29,7 +29,7 @@ const CDFranceCareer=(()=>{
     const ids=new Set([...S.clubs.flatMap(x=>x.players),...S.aiRoster.academies.flatMap(a=>a.players),...S.development.academy,...S.market,...S.economy.freeAgents].map(p=>p.id));let serial=500;
     while(ids.has('youth-'+c.id+'-'+S.season+'-'+serial))serial++;
     const p=academyPlayer(c.id,target,S.season,serial,true);
-    p.rating=clamp(c.base-15+seedHash(p.id)%9,54,82);delete p.skills;ensureSkills(p);delete p.dev;ensureDevelopment(p);
+    p.rating=clamp(c.base-15+seedHash(p.id)%9,54,82);delete p.skills;ensureSkills(p);renfortAuNiveau(p);delete p.dev;ensureDevelopment(p);
     p.contractEnd=S.season+2;p.academy=false;c.players.push(p);
     if(!anchor)aiRosterEvent(c.id,'emergency',p);
    }
