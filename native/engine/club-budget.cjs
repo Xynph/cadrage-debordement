@@ -1874,9 +1874,11 @@ const budgetJokerNiveau=c=>Math.max(55,c.base-12);
 function budgetJoker(slot,exclus){
  const c=club(),l=budgetLimites(false).get(c.id),limite=l?l.limite:Infinity,masse=budgetMasse(c)*52,niveau=budgetJokerNiveau(c);
  let meilleur=null,salaire=0;
- for(const p of S.economy?.freeAgents||[]){
-  if(!p||exclus.has(p.id)||vedetteRefus(p)||p.injury>0||!(p.rating>=niveau)||!slotEligible(p,slot)||p.age>=(p.dev?.retireAge??40))continue;
-  if(meilleur&&p.rating<=meilleur.rating)continue;
+ // Une passe de lecture ; le refus des vedettes (le plus coûteux : il range les effectifs) ne vient qu'après les filtres
+ // immédiats. Il a ralenti chaque étape d'une semaine dès qu'une feuille avait des trous, saisons avancées.
+ recrueMemoAvec(()=>{for(const p of S.economy?.freeAgents||[]){
+  if(!p||exclus.has(p.id)||p.injury>0||!(p.rating>=niveau)||!slotEligible(p,slot)||p.age>=(p.dev?.retireAge??40))continue;
+  if(meilleur&&p.rating<=meilleur.rating||vedetteRefus(p))continue;
   // Un très bon libre qui nous refuserait (préférences, ai-roster-cycle.js) ne vient pas en dépannage.
   if(typeof aiRosterLibreRefus==='function'&&aiRosterLibreRefus(p))continue;
   const demande=salaryDemandBreakdown(p,'recruit').asked;
@@ -1884,7 +1886,7 @@ function budgetJoker(slot,exclus){
   const salairePropose=contractRulesVersion()<0?demande:Math.min(demande,CONTRACT_MAX_WEEKLY_WAGE);
   if(masse+salairePropose*52>limite)continue;
   meilleur=p;salaire=salairePropose;
- }
+ }});
  return meilleur?{p:meilleur,salaire}:null;
 }
 const promoteCoverV1=promoteCover;
