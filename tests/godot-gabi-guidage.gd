@@ -164,8 +164,8 @@ func run() -> void:
 	check(g.nom_cible == "Nav_Bureau" and g.spot_visible(), "Depuis le Club, Gabi montre le Bureau (" + str(g.nom_cible) + ")")
 	await mise_en_page(" (Club 1920×1080)")
 	# Flèche courte, collée à la cible : elle ne traverse plus l'écran (audit du 28/12).
-	var trait: PackedVector2Array = g.fleche()
-	check(trait[0].distance_to(trait[1]) <= 90.0 and trait[1].distance_to(g.cible.get_center()) <= g.cible.size.x / 2.0 + 30.0, "Flèche courte près de la cible")
+	var trace: PackedVector2Array = g.fleche()
+	check(trace[0].distance_to(trace[1]) <= 90.0 and trace[1].distance_to(g.cible.get_center()) <= g.cible.size.x / 2.0 + 30.0, "Flèche courte près de la cible")
 	# Pendant un entretien, le pas est suspendu : le menu n'y répond pas.
 	var entretien := Control.new()
 	entretien.name = "ConversationEchange"

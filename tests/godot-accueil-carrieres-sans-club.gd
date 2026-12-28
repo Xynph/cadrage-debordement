@@ -1,4 +1,5 @@
 extends SceneTree
+const ContextualFlow = preload("helpers/contextual_flow.gd")
 ## Accueil sans carrière en cours : « Mes carrières » s'ouvre, la liste est demandée une seule fois et la page n'est
 ## pas reconstruite en boucle (réponse « list » sans modèle quand aucun club n'est en mémoire).
 var app: Control
@@ -32,6 +33,7 @@ func finish() -> void:
 func nouvelle_puis_accueil() -> void:
 	app._command("new_career", {"club": 0, "mode": "world-champ", "start": "premiers-clubs"})
 	await wait_engine()
+	await ContextualFlow.settle_club_meetings(app, self, check)
 	app._navigate("Accueil")
 	await settle()
 	var fermeture := app.find_child("AccueilRetour", true, false) as Button
