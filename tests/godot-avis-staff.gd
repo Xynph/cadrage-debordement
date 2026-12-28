@@ -49,7 +49,35 @@ func executer() -> void:
 	await poser(14)
 	if DisplayServer.get_name() != "headless" and not sortie.is_empty():
 		verifier(root.get_texture().get_image().save_png(sortie.path_join("composition-avis-staff.png")) == OK, "capture")
-	print("AVIS ", JSON.stringify({"controles": controles, "failures": echecs, "lignes": lignes}))
+	var raisons := await raisons_de_la_feuille()
+	print("AVIS ", JSON.stringify({"controles": controles, "failures": echecs, "lignes": lignes, "raisons": raisons}))
 	app.closing = true
 	app.bridge.stop()
 	quit(0 if echecs.is_empty() else 1)
+
+## Feuille : chaque raison écrite est l'une de celles du moteur pour la place, jamais sur la place que le manager a
+## changée contre l'avis du staff. Captures 1920×1080 et 1280×720.
+func raisons_de_la_feuille() -> Dictionary:
+	var vues := {}
+	for taille: Vector2i in [Vector2i(1920, 1080), Vector2i(1280, 720)]:
+		root.size = taille
+		if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(taille)
+		app._render(); await poser(10)
+		var onglet := app.find_child("TacticsVue_feuille", true, false) as Button
+		if onglet != null: onglet.pressed.emit(); await poser(20)
+		var places: Array = app.model.get("selection", {}).get("slots", [])
+		var mots: Array = []
+		for place: Dictionary in places:
+			var n := int(place.slot) + 1
+			var tag := app.find_child("TacticsStaffReason%02d" % n, true, false) as Control
+			if tag == null: continue
+			var mot := (tag.get_child(0) as Label).text
+			mots.append("%d %s" % [n, mot])
+			verifier(mot in (place.get("raisons", {}) as Dictionary).values(), "raison du moteur au n° %d : %s" % [n, mot])
+			verifier(n != poste + 1, "aucune raison sur le choix du manager")
+		verifier(not mots.is_empty(), "au moins une raison écrite à %d de large" % taille.x)
+		vues[str(taille.x)] = mots
+		await poser(14)
+		if DisplayServer.get_name() != "headless" and not sortie.is_empty():
+			verifier(root.get_texture().get_image().save_png(sortie.path_join("composition-raisons-staff-%d.png" % taille.x)) == OK, "capture")
+	return vues

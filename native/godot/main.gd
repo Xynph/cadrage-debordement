@@ -484,7 +484,9 @@ func previous_save_label() -> String:
 	return "%02d/%02d à %d h %02d" % [d.day, d.month, d.hour, d.minute]
 
 func recover_profile() -> void:
-	confirm("Conserver et récupérer le profil", "Une copie du profil endommagé sera conservée avant sa récupération. Tu pourras ensuite créer ou importer une carrière.",func(): _command("recover_profile",{"confirmed":true}))
+	# Fichier disparu : rien d'endommagé à copier, c'est la sauvegarde précédente que le moteur garde.
+	var garde := "La sauvegarde précédente sera conservée." if model.get("meta", {}).get("recoveryCause") == "disparue" else "Une copie du profil endommagé sera conservée avant sa récupération."
+	confirm("Conserver et récupérer le profil", garde + " Tu pourras ensuite créer ou importer une carrière.",func(): _command("recover_profile",{"confirmed":true}))
 
 func reconnect() -> void:
 	MainMoteur.reconnect(self)

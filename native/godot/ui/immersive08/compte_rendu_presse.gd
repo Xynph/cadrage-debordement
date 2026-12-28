@@ -1,7 +1,8 @@
 extends RefCounted
 ## Compte-rendu de la conférence de presse (Léo, 25/11/2026) : même mise en page que l'écran des questions — grand
 ## titre, cartes de couleur, flèches en grand — dans le gabarit 2248 × 1300 posé sur la photo voilée.
-## Haut : cinq grandes cartes (une par domaine) ; gauche : joueurs et journalistes ; droite : les déclarations.
+## Haut : cinq grandes cartes (une par domaine) ; dessous, une bande par question (présentation A, choix de Léo du
+## 27/12/2026) : journaliste, question, réponse et relation, le joueur concerné à droite avec son moral.
 const D = preload("res://ui/immersive08/primitives.gd")
 const Charte = preload("res://ui/charte.gd")
 const Pieces = preload("res://ui/immersive08/petites_pieces.gd")
@@ -52,10 +53,8 @@ static func construire(view: Control, outcome: Dictionary) -> void:
 	var y := 110.0
 	y = _promesses_en_cours(view, page, y)
 	y = _domaines(page, outcome, y)
-	var haut := y + 20.0
-	var bas := _gauche(view, page, outcome, haut)
-	var gauche_vide: bool = is_equal_approx(bas, haut) and not _annonce_presente(view)
-	_droite(view, page, haut, gauche_vide)
+	var annonce := _annonce_presente(view)
+	var bas := _bandes(view, page, outcome, y + 22.0, 1300.0 - (104.0 if annonce else 0.0))
 	_annonce(view, page, bas + 14.0)
 
 ## Rappel des promesses en cours, en pastilles (couleur = bien partie ou non).
@@ -103,47 +102,6 @@ static func _domaines(page: Control, outcome: Dictionary, y: float) -> float:
 		_fleche(carte, Rect2(l - 52.0, 76, 26, 21), v, e[2])
 	return y + 130.0
 
-static func _ligne(parent: Control, y: float, nom: String, qui: String, quoi: String, v: float, id: String, h := 76.0) -> void:
-	var ton := _ton(v, true)
-	var carte := _carte(parent, Rect2(0, y, 1060, h), ton, id)
-	var m := h / 2.0
-	D.rect(carte, Rect2(0, 12, 6, h - 24.0), ton, 3)
-	var t := D.text(carte, 32, m + 10.0, qui, 30, Charte.IVOIRE, 800, 560)
-	t.add_theme_font_override("font", Charte.TITRE_FICHE)
-	D.text(carte, 610, m + 8.0, quoi, 24, Charte.IVOIRE_2, 600, 180)
-	D.text(carte, 800, m + 10.0, "%+d" % roundi(v) if roundi(v) != 0 else "stable", 28, ton, 800, 150, HORIZONTAL_ALIGNMENT_RIGHT)
-	_fleche(carte, Rect2(980, m - 13.0, 32, 26), v, true)
-
-## Joueurs visés (moral) puis journalistes (relation). Rend le bas de la colonne.
-static func _gauche(view: Control, page: Control, outcome: Dictionary, y: float) -> float:
-	var colonne := Control.new()
-	colonne.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	page.add_child(colonne)
-	D.place(colonne, Rect2(0, y, 1060, 1300.0 - y))
-	var cy := 0.0
-	var joueurs: Array = outcome.get("players", [])
-	var echanges: Array = outcome.get("exchanges", [])
-	# Les lignes s'étirent pour remplir la hauteur (place gardée pour l'objectif annoncé), sans dépasser 150.
-	var entetes := (36.0 if not joueurs.is_empty() else 0.0) + (36.0 if not echanges.is_empty() else 0.0)
-	var lignes := joueurs.size() + echanges.size()
-	var h := clampf((1300.0 - y - 120.0 - entetes) / maxf(1.0, lignes) - 10.0, 76.0, 150.0)
-	if not joueurs.is_empty():
-		D.text(colonne, 0, cy + 22, "JOUEURS", 20, Charte.IVOIRE_3, 700, 300)
-		cy += 36.0
-		for p: Dictionary in joueurs:
-			_ligne(colonne, cy, "", str(p.get("name", "")), "Moral", float(p.get("delta", 0)), "PressOutcomePlayer_" + str(p.get("id", "")).validate_node_name(), h)
-			cy += h + 10.0
-	if not echanges.is_empty():
-		D.text(colonne, 0, cy + 22, "JOURNALISTES", 20, Charte.IVOIRE_3, 700, 300)
-		cy += 36.0
-		for ex: Dictionary in echanges:
-			var nom := "Identité indisponible"
-			for personne: Dictionary in view.data.get("people", []):
-				if personne.get("id") == ex.get("journalistId"): nom = str(personne.get("name", "")); break
-			_ligne(colonne, cy, "", nom, "Relation", float(ex.get("delta", 0)), "PressOutcomeRelation_" + str(ex.get("journalistId", "")).validate_node_name(), h)
-			cy += h + 10.0
-	return y + cy
-
 static func _annonce_presente(view: Control) -> bool:
 	for promesse: Dictionary in view._promises().get("active", []):
 		if view._context_key(promesse) == view._context: return true
@@ -161,48 +119,157 @@ static func _hauteur_texte(texte: Label) -> float:
 	texte.size.y = hauteur * C.density
 	return hauteur
 
-## Déclarations ; elles prennent toute la largeur quand la colonne de gauche n'a rien à montrer.
-static func _droite(view: Control, page: Control, y: float, pleine := false) -> void:
-	var colonne := Control.new()
-	colonne.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	page.add_child(colonne)
-	var x0 := 0.0 if pleine else 1100.0
-	var lw := 2248.0 - x0
-	D.place(colonne, Rect2(x0, y, lw, 1300.0 - y))
-	var cy := 0.0
-	var vus := 0
-	for fiche: Dictionary in view.data.get("history", []):
-		if view._context_key(fiche) != view._context or vus >= 4: continue
-		vus += 1
-		var journaliste: Dictionary = fiche.get("journalist", {})
-		var carte := D.rect(colonne, Rect2(0, cy, lw, 204), Charte.PANNEAU, Charte.RAYON_CARTE)
-		var barre := D.rect(carte, Rect2(0, 14, 6, 176), Charte.DORE, 3)
-		D.text(carte, 32, 44, str(journaliste.get("name", "Identité indisponible")) + " · " + str(journaliste.get("outlet", "")), 24, Charte.DORE, 800, lw - 68.0)
+## Joueur visé par chaque déclaration (même ordre), "" si la question n'en montrait aucun. La conférence tout juste
+## tenue le dit (`press_room_view._publish`) ; rouverte plus tard, le bilan ne le dit que si chaque question avait son
+## propre joueur. Tableau vide : on ne sait pas qui va avec quoi, les joueurs sont listés à part sans être rattachés.
+static func _sujets(view: Control, outcome: Dictionary, combien: int) -> Array:
+	var ids: Array = (outcome.get("players", []) as Array).map(func(p: Dictionary): return str(p.get("id", "")))
+	var garde: Variant = view.app.get_meta("press_sujets", {})
+	if garde is Dictionary and garde.get("cle", "") == view._context and garde.get("joueurs", []).size() == combien:
+		var joueurs: Array = garde.joueurs
+		if ids.all(func(id: String): return id in joueurs): return joueurs
+	return ids if ids.size() == combien else []
+
+static func _delta(liste: Array, cle: String, valeur: String) -> Dictionary:
+	for e: Dictionary in liste:
+		if str(e.get(cle, "")) == valeur: return e
+	return {}
+
+## « MORAL +2 ▲ » ou « RELATION +3 ▲ » : libellé, écart, flèche en grand.
+static func _ecart(carte: Control, x: float, y: float, quoi: String, v: float, en_ligne := false) -> void:
+	var ton := _ton(v, true)
+	D.text(carte, x, y + (30.0 if en_ligne else 20.0), quoi.to_upper(), 18, Charte.IVOIRE_3, 700, 130)
+	var vx := x + 120.0 if en_ligne else x
+	var t := D.text(carte, vx, y + (36.0 if en_ligne else 64.0), "%+d" % roundi(v) if roundi(v) != 0 else "stable", 36, ton, 800, 110)
+	t.add_theme_font_override("font", Charte.TITRE_FICHE)
+	_fleche(carte, Rect2(vx + 130.0, y + (8.0 if en_ligne else 36.0), 40, 32), v, true)
+
+## Carte d'un joueur visé : visage, nom, poste, moral (une seule fois par joueur). {} : question sur le groupe.
+static func _carte_joueur(view: Control, parent: Control, r: Rect2, joueur: Dictionary, moral: bool, id_noeud: String) -> void:
+	if joueur.is_empty():
+		var vide := D.rect(parent, r, Charte.PANNEAU, Charte.RAYON_CARTE)
+		Pieces.pastille(vide, 32, r.size.y / 2.0 - 18.0, "Groupe", "people", "", "", Charte.IVOIRE_2)
+		return
+	var v := float(joueur.get("delta", 0))
+	var carte := D.rect(parent, r, Charte.PANNEAU, Charte.RAYON_CARTE)
+	if not id_noeud.is_empty(): carte.name = id_noeud
+	D.rect(carte, Rect2(0, 12, 6, r.size.y - 24.0), _ton(v, true), 3)
+	var p := Fm.joueur(view.app, {"player": {"id": joueur.get("id"), "name": joueur.get("name", "")}})
+	var cote := minf(150.0, r.size.y - 40.0)
+	Fm.Visuel.portrait(carte, Rect2(32, (r.size.y - cote) / 2.0, cote, cote), p, Charte.IVOIRE, true)
+	var x := 32.0 + cote + 30.0
+	var haut := (r.size.y - 150.0) / 2.0
+	var nom := D.text(carte, x, haut + 48.0, str(p.get("name", "")), 34, Charte.IVOIRE, 800, r.size.x - x - 20.0)
+	nom.add_theme_font_override("font", Charte.TITRE_FICHE)
+	D.text(carte, x, haut + 80.0, str(p.get("pos", "")), 19, Charte.IVOIRE_2, 600, r.size.x - x - 20.0)
+	if moral: _ecart(carte, x, haut + 102.0, "Moral", v, true)
+
+## Une bande par question : journaliste, question et réponse, relation ; à droite le joueur concerné. Les bandes se
+## partagent la hauteur et s'agrandissent avec le texte (jamais coupé) ; trop longues, la page des bandes défile.
+static func _bandes(view: Control, page: Control, outcome: Dictionary, y: float, bas: float) -> float:
+	var fiches: Array = view.data.get("history", []).filter(func(f: Dictionary): return view._context_key(f) == view._context).slice(0, 4)
+	if fiches.is_empty(): return y
+	var joueurs: Array = outcome.get("players", [])
+	var sujets := _sujets(view, outcome, fiches.size()) if not joueurs.is_empty() else []
+	var droite := not joueurs.is_empty()
+	var lb := 1581.0 if droite else 2248.0
+	var lt := lb - 330.0 - 331.0
+
+	var zone := Control.new()
+	zone.name = "PressBandes"
+	zone.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var bandes: Array = []
+	var textes: Array = []
+	for fiche: Dictionary in fiches:
+		var carte := D.rect(zone, Rect2(0, 0, lb, 200), Charte.PANNEAU, Charte.RAYON_CARTE)
 		var question: Variant = fiche.get("question", fiche.get("questionText"))
 		var reponse: Variant = fiche.get("answer", fiche.get("answerText"))
-		# La carte s'agrandit avec le texte : la relance (« Il y a 38 semaines, vous m'aviez répondu : « … » ») et la réponse
-		# s'affichent en entier, sur autant de lignes qu'il en faut (jamais coupées par la hauteur de la carte).
-		var bas := 50.0
+		var q: Label = null
+		var r: Label = null
+		var hq := 0.0
+		var hr := 0.0
 		if question is String:
-			var q := Fm._para(carte, Rect2(32, bas, lw - 64.0, 64), question, 21, Charte.IVOIRE_2, 500)
-			bas += _hauteur_texte(q) + 8.0
-		else: bas = 116.0
+			q = Fm._para(carte, Rect2(330, 0, lt, 64), question, 21, Charte.IVOIRE_2, 500)
+			hq = _hauteur_texte(q)
 		if reponse is String:
-			var r := Fm._para(carte, Rect2(32, maxf(bas, 116.0), lw - 64.0, 84), ("Gabi : " if fiche.get("delegated", false) else "") + reponse, 24, Charte.IVOIRE, 700)
-			bas = maxf(bas, 116.0) + _hauteur_texte(r)
-		var haut := maxf(204.0, bas + 14.0)
-		D.place(carte, Rect2(0, cy, lw, haut))
-		D.place(barre, Rect2(0, 14, 6, haut - 28.0))
-		cy += haut + 8.0
+			r = Fm._para(carte, Rect2(330, 0, lt, 84), ("Gabi : " if fiche.get("delegated", false) else "") + reponse, 27, Charte.IVOIRE, 600)
+			hr = _hauteur_texte(r)
+		bandes.append(carte)
+		textes.append([q, r, hq, hr])
+
+	var n := bandes.size()
+	var part := minf(248.0, (bas - y - 14.0 * (n - 1)) / n)
+	var cy := 0.0
+	var journalistes := {}
+	var cites := {}
+	var page_haut := bas - y
+	page.add_child(zone)
+	for k in n:
+		var fiche: Dictionary = fiches[k]
+		var carte: Panel = bandes[k]
+		var t: Array = textes[k]
+		var corps: float = t[2] + t[3] + 18.0
+		var h := maxf(maxf(184.0, part), corps + 32.0)
+		D.place(carte, Rect2(0, cy, lb, h))
+		var haut := (h - corps) / 2.0
+		if t[0] != null: (t[0] as Label).position.y = haut * C.density
+		if t[1] != null: (t[1] as Label).position.y = (haut + t[2] + 18.0) * C.density
+
+		var j: Dictionary = fiche.get("journalist", {})
+		var jid := str(j.get("id", ""))
+		var echange := _delta(outcome.get("exchanges", []), "journalistId", jid)
+		var relation := float(echange.get("delta", 0))
+		D.rect(carte, Rect2(0, 14, 6, h - 28.0), _ton(relation, true) if not echange.is_empty() else Charte.DORE, 3)
+		var top := (h - 170.0) / 2.0
+		var qui := str(j.get("name", "Identité indisponible"))
+		Fm._rond(carte, Rect2(32, top, 90, 90), qui, Charte.DORE)
+		var nom := D.text(carte, 32, top + 136.0, qui, 30, Charte.IVOIRE, 800, 280)
+		nom.add_theme_font_override("font", Charte.TITRE_FICHE)
+		D.text(carte, 32, top + 166.0, str(j.get("outlet", "")), 19, Charte.IVOIRE_2, 600, 280)
+		# La relation d'un journaliste vaut pour toute la conférence : dite une fois, sur sa première question.
+		if not echange.is_empty() and not journalistes.has(jid):
+			journalistes[jid] = true
+			var bloc := D.rect(carte, Rect2(lb - 281.0, h / 2.0 - 40.0, 250, 80), Color.TRANSPARENT)
+			bloc.name = "PressOutcomeRelation_" + jid.validate_node_name()
+			_ecart(bloc, 0, 0, "Relation", relation)
+
+		if droite and not sujets.is_empty():
+			var id := str(sujets[k])
+			var joueur := _delta(joueurs, "id", id) if not id.is_empty() else {}
+			var premier := not joueur.is_empty() and not cites.has(id)
+			cites[id] = true
+			_carte_joueur(view, zone, Rect2(1604, cy, 644, h), joueur, premier, "PressOutcomePlayer_" + id.validate_node_name() if premier else "")
+		cy += h + 14.0
+	if droite and sujets.is_empty():
+		# Qui va avec quelle question n'est pas connu : une liste titrée, sans alignement qui le ferait croire.
+		D.text(zone, 1604, 24, "JOUEURS", 20, Charte.IVOIRE_3, 700, 300)
+		for k in joueurs.size():
+			var id := str(joueurs[k].get("id", ""))
+			_carte_joueur(view, zone, Rect2(1604, 40.0 + k * 164.0, 644, 154), joueurs[k], true, "PressOutcomePlayer_" + id.validate_node_name())
+		cy = maxf(cy, 40.0 + joueurs.size() * 164.0 + 14.0)
+
+	var total := cy - 14.0
+	if total <= page_haut + 1.0:
+		D.place(zone, Rect2(0, y, 2248, total))
+		return y + total
+	var defile := ScrollContainer.new()
+	defile.name = "PressBandesDefile"
+	defile.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	page.add_child(defile)
+	D.place(defile, Rect2(0, y, 2268, page_haut))
+	page.remove_child(zone)
+	zone.custom_minimum_size = Vector2(2248, total) * C.density
+	defile.add_child(zone)
+	return bas
 
 ## Objectif annoncé avec la dernière réponse : réactions des supporters, médias, direction, pression.
 static func _annonce(view: Control, page: Control, y: float) -> void:
 	for promesse: Dictionary in view._promises().get("active", []):
 		if view._context_key(promesse) != view._context: continue
 		var annonce: Dictionary = promesse.get("announce", {})
-		var carte := D.rect(page, Rect2(0, y, 1060, 90), Charte.PANNEAU, Charte.RAYON_CARTE, Color(Charte.DORE, .55))
+		var carte := D.rect(page, Rect2(0, y, 2248, 90), Charte.PANNEAU, Charte.RAYON_CARTE, Color(Charte.DORE, .55))
 		carte.name = "PressPromiseAnnounced"
-		D.text(carte, 24, 40, "« %s »" % str(promesse.get("label", "")), 22, Charte.DORE, 700, 1010)
+		D.text(carte, 24, 40, "« %s »" % str(promesse.get("label", "")), 22, Charte.DORE, 700, 2200)
 		var x := 24.0
 		for cle: Array in [["fanTrust", "Supporters", true], ["mediaTrust", "Médias", true], ["trust", "Direction", true], ["boardPressure", "Pression", false]]:
 			D.text(carte, x, 78, str(cle[1]), 20, Charte.IVOIRE_2, 600, 150)
