@@ -346,7 +346,8 @@ func _cartes() -> void:
 	if Jauges.a_masse(vue):
 		var masse := float(vue.seasons[0].wageBill)
 		var plafond := float(vue.seasons[0].cap)
-		Commun.ligne_carte(budgets, LF.libelle("masse_plafond"), "%s / %s M€" % [("%.1f" % (masse / 1000000.0)).replace(".", ","), ("%.1f" % (plafond / 1000000.0)).replace(".", ",")], Plan.ROUGE_FRANC if masse > plafond else B.ORANGE, "BaseMassePlafond")
+		var ligne := Commun.ligne_carte(budgets, LF.libelle("masse_plafond"), "%s / %s M€" % [("%.1f" % (masse / 1000000.0)).replace(".", ","), ("%.1f" % (plafond / 1000000.0)).replace(".", ",")], Plan.ROUGE_FRANC if masse > plafond else B.ORANGE, "BaseMassePlafond")
+		_sur_deux_lignes_si_serre(ligne)
 
 	var conseils := Commun.carte(colonne, "Le recruteur recommande", "BaseBesoins")
 	(conseils.get_parent() as Control).size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -362,6 +363,27 @@ func _cartes() -> void:
 		Commun.ligne_carte(conseils, poste, "›", B.ORANGE, "BaseBesoin_%d" % (vus.size() - 1), func():
 			_f().postes = [index]
 			_appliquer("BaseFiltres"))
+
+## Le libellé et le montant ne tiennent pas côte à côte (720p) : le montant passe dessous, à droite. Rien ne change s'ils tiennent.
+static func _sur_deux_lignes_si_serre(ligne: Control) -> void:
+	var mot: Label = ligne.get_meta("mot")
+	var valeur: Label = ligne.get_meta("valeur")
+	var tailles: Array = [mot, valeur].map(func(l: Label) -> Vector2: return l.get_theme_font("font").get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")))
+	# Marges de la carte et de la ligne, des deux côtés, puis l'écart entre les deux textes.
+	if tailles[0].x + tailles[1].x + C.px(12) * 5 <= C.px(Commun.COLONNE): return
+	var rang := mot.get_parent()
+	var pile := VBoxContainer.new()
+	pile.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pile.add_theme_constant_override("separation", 0)
+	ligne.add_child(pile)
+	pile.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	pile.offset_left = C.px(12)
+	pile.offset_right = -C.px(12)
+	mot.reparent(pile, false)
+	valeur.reparent(pile, false)
+	rang.queue_free()
+	valeur.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	ligne.custom_minimum_size.y = ceilf(tailles[0].y) + ceilf(tailles[1].y) + C.px(12)
 
 func _vers_releve() -> void:
 	var etat := _etat()

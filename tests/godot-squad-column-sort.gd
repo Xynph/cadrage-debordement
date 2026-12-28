@@ -1,6 +1,7 @@
 extends SceneTree
 const Squad = preload("res://ui/immersive08/squad_canvas.gd")
 const U = preload("res://ui/management_state.gd")
+const Flow = preload("helpers/contextual_flow.gd")
 var app: Control
 var checks := 0
 var failures: Array[String] = []
@@ -86,7 +87,9 @@ func run() -> void:
 	root.size=Vector2i(2560,1440)
 	if DisplayServer.get_name()!="headless":DisplayServer.window_set_size(root.size)
 	app=load("res://main.tscn").instantiate();root.add_child(app);await wait_engine()
-	app._command("new_career",{"mode":"common","club":29});await wait_engine();app.timer.stop()
+	app._command("new_career",{"mode":"world-champ","club":102});await wait_engine();app.timer.stop()
+	await Flow.settle_club_meetings(app,self,check);await wait_engine()
+	if is_instance_valid(app.coach):app.coach.close()
 	var original: Dictionary=app.model.duplicate(true)
 	var file:=str(original.meta.dataDir).path_join("donnees.json")
 	var hash:=FileAccess.get_sha256(file)
