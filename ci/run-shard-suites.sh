@@ -188,6 +188,8 @@ budget() {
     tests/match-realite-championnats.cjs) echo 900s ;;
     # Niveau au poste (K2, PR #1351) : titulaires à -15 au poste sur le club 102, ~200 s en local sous charge, 180 s dépassées en CI (Suites 2/10) ; budget ≈ 3 fois, assertions inchangées.
     tests/match-niveau-poste.cjs) echo 600s ;;
+    # Pilier faible, 2 000 matchs appariés sortis de match-niveau-poste (27/12/2026) ; budget ≈ 2 fois la mesure en ligne.
+    tests/match-niveau-poste-melee.cjs) echo 1200s ;;
     # Outil Monde en fin de saison (#1058) : saison 1 entière validée par le moteur, puis premier match de la saison 2 ;
     # 117 s en local, 180 s dépassées en CI (Suites 6/10). Budget ≈ 3,5 fois.
     # 23/11/2026 : 214 s en local sous charge et 420 s dépassées en CI (PR #1199, Suites 6/10, suite et moteur non touchés) ; budget ≈ 4 fois.
