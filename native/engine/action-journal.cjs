@@ -203,6 +203,8 @@
 // l'indemnité et ne vise plus un joueur en fin de contrat (club-owner.cjs) ; la fin de saison prévue ne compte plus deux fois la réception de
 // la semaine close et suit les dépenses de la semaine (club-budget.cjs), et la direction s'alarme sur ce même montant
 // (club-meetings.cjs, 27/12/2026) ; sans cette marque, calculs d'avant.
+// "groupeComplet":true : quand les prolongations sont confiées au staff, le directeur sportif garde de quoi payer un groupe complet
+// avant de servir les plus chers (prolongations-staff.cjs, 27/12/2026) ; sans cette marque, les mieux notés d'abord.
 // "serieDefaites":true : dès deux défaites de suite, le capitaine écrit sur un ton grave ; dès trois, Gabi ne conseille plus ni
 // gâteau ni sortie (club-mail.cjs, 27/12/2026) ; sans cette marque, comme avant.
 // "vraiesDecisions":true : signature d'un joueur libre annoncée dans la semaine ou pas du tout, avis de Gabi accordé à la vidéo de l'analyste,
