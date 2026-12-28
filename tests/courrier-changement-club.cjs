@@ -160,6 +160,8 @@ test('conseil : protégé les premières semaines, après la dernière journée 
 test('sans club : un club écrit le lundi, sa lettre se décline ou se prend, poste pris le lundi',{timeout:900000},()=>{
  const c=saison();
  c.run("S.careerManagement.sponsor={key:'prudent',season:S.season};S.cashHistory=[{date:'2026-10-01',saison:1,cash:1}]");
+ // Décor : aucune convocation de discipline en attente au départ (son amende, règle voulue, est vérifiée par le premier test).
+ c.run("S.clubMail.mails.filter(m=>m.type==='discipline'&&m.status==='nouveau').forEach(m=>{m.status='classe'})");
  const ancien=c.run('S.club'),caisse=c.run('S.clubs[S.club].cash'),effectif=c.run('S.clubs[S.club].players.length'),semaine=c.run('S.worldMode.week');
  renvoyer(c);
  const attendu=lire(c,D+'.candidats(S)')[0],[premiere,...trop]=lundi(c);

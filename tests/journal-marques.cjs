@@ -100,7 +100,7 @@ const ANCIEN = [
   ["nativeAncienAttribution", "replay.attributionMatch!==true"],
   ["nativeAncienPerteNommee", "replay.perteNommee!==true"],
   ["nativeAncienNiveauClassique", "replay.niveauClassique!==true"],
-  ["nativeAncienPlafondMoral", "replay.plafondMoral!==true&&replay.c!=='set_tactics'"]
+  ["nativeAncienPlafondMoral", "replay.plafondMoral!==true&&replay.c!=='set_tactics'"],
   ["nativeAncienQuotaStaff", "replay.quotaStaff!==true&&replay.c!=='set_tactics'"]
 ];
 assert.strictEqual(MARQUES.length, ANCIEN.length, 'autant de marques que dans le bloc d origine');
