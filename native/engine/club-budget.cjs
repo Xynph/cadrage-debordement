@@ -1607,6 +1607,9 @@ worldNewSeason=function(fundingAlreadyPaid){
  const mouvements=new Map(),E=nativeLeagueEconomy.CHAMPIONNATS;
  if(budgetLisible(S.clubBudget))for(const c of S.clubs){const avant=S.clubBudget.clubs[c.id].division,apres=budgetLigue(c.id);if(avant!==apres&&E[avant]&&E[apres]&&E[avant].reputation!==E[apres].reputation)mouvements.set(c.id,E[apres].reputation>E[avant].reputation?1:-1);}
  budgetPoserAidesRelegation();
+ // Le club relégué perd ses joueurs trop forts pour sa nouvelle division, avant le recalage des salaires.
+ const quittees=new Map([...mouvements.keys()].map(id=>[id,S.clubBudget.clubs[id].division]));
+ if(mouvements.size&&typeof aiRosterRelegues==='function')aiRosterRelegues(mouvements,quittees);
  // Mécènes qui arrivent et qui partent (club-owner.cjs) : avant le recalage, qui suit le nouveau propriétaire.
  if(typeof proprietairesChanger==='function')proprietairesChanger();
  // Les clubs gérés remettent leurs contrats au niveau du marché, dans la limite de ce qu'ils s'autorisent.
@@ -1630,6 +1633,11 @@ worldNewSeason=function(fundingAlreadyPaid){
   }
  }
  budgetOuvrir(true,true);
+ // Puis le promu recrute avec sa trésorerie et la limite de sa nouvelle division, et les objectifs suivent les effectifs.
+ if(mouvements.size&&typeof aiRosterPromus==='function'){
+  aiRosterPromus(mouvements);
+  if(typeof nativeClubDirections!=='undefined')nativeClubDirections.reclasser(mouvements);
+ }
  return actif;
 };
 // Forces des clubs pour les demandes salariales : une projection en interroge des centaines d'affilée (marché, contrats).

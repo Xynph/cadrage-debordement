@@ -28,6 +28,9 @@ func _ready() -> void:
 	S.full(self)
 	_densite = densite_pour(get_viewport_rect().size)
 	_fenetre_compacte = compacte_pour(get_viewport_rect().size)
+	if reglages != null:
+		vue_terrain = str(reglages.data.get("vue_direct", "")) == "terrain"
+		reglages.changed.connect(_suivre_vue)
 	_construire()
 	resized.connect(_a_l_echelle)
 	resized.connect(_largeur_multiplex)
@@ -44,6 +47,14 @@ func _apparaitre() -> void:
 		return
 	modulate.a = 0.0
 	create_tween().tween_property(self, "modulate:a", 1.0, 0.25).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+
+## La vue choisie dans les réglages a changé : l'écran est reconstruit (affichage seulement).
+func _suivre_vue() -> void:
+	var voulue: bool = str(reglages.data.get("vue_direct", "")) == "terrain"
+	if voulue == vue_terrain: return
+	vue_terrain = voulue
+	_construire()
+	if not _brut.is_empty(): update_frame.callv(_brut)
 
 ## Page reconstruite pendant un redimensionnement (2560 → 1280, le bandeau du haut se remet à l'échelle en même temps) :
 ## elle restait à la hauteur de l'ancienne échelle (1216 px dans 616) alors que son minimum tenait (602). Une fois les
@@ -106,6 +117,7 @@ func _construire() -> void:
 	_commandes()
 	_composants()
 	_page()
+	vue_c = preload("res://ui/contextual/match_vue_terrain.gd").poser(self) if vue_terrain else null
 	# Conseils de Gabi en bulles dans sa carte et phrase de jeu en aplat coloré (idée FM27 n° 35).
 	BullesAdjoint.poser(self)
 	_arret_decision()
@@ -1045,6 +1057,7 @@ func repeindre() -> void:
 	_remplir_banc(live) # une 2e fois : le titulaire désigné comme sortant vient d'être recalculé avec Mon XV
 	_remplir_compos_fm(passe.lineup, direct)
 	_remplir_adjoint(conseil, live, direct, appliquer)
+	if vue_c != null: vue_c.gabi()
 	if bulles != null: bulles.apres_adjoint()
 	_appliquer_blocage()
 
@@ -1105,6 +1118,10 @@ func _input(event: InputEvent) -> void:
 			else: MiniFiche.montrer(app_i, str(ligne.get_meta("player_id")), "squad", ancre)
 		KEY_ESCAPE:
 			# Sans panneau ouvert, Échap revient à la vue du match : son menu (pause et réglages, exception de Léo).
+			# Grand terrain : Échap ferme le volet ouvert (pas celui d'un choix du staff à trancher).
+			if vue_c != null and not (_choix_en_attente() and vue_c.ouvert == "evenements") and vue_c.fermer():
+				get_viewport().set_input_as_handled()
+				return
 			if vue_droite == "chiffres": return
 			montrer_droite("chiffres")
 		KEY_ENTER, KEY_KP_ENTER:
