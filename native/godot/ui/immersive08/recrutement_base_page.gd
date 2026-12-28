@@ -324,6 +324,9 @@ func _cartes() -> void:
 	# Le budget de transferts est en haut à droite de la page.
 	var budgets := Commun.carte(colonne, "Budgets", "BaseBudgets")
 	Commun.ligne_carte(budgets, LF.libelle("tresorerie"), G.euros(app.model.get("club", {}).get("cash")), Charte.IVOIRE, "BaseTresorerie", _vers_finances)
+	# Ce que le budget salaires du conseil laisse libre, puis le plafond de la compétition.
+	var salaires := Budget.salaries(app.model)
+	if not salaires.is_empty(): Commun.ligne_carte(budgets, "Salaires libres", G.salary(maxi(0, int(salaires.get("reste", 0)))), Charte.IVOIRE, "BaseSalairesLibres", _vers_finances)
 	var vue := Jauges.donnees(app)
 	if Jauges.a_masse(vue):
 		var masse := float(vue.seasons[0].wageBill)

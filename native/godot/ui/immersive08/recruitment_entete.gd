@@ -57,7 +57,10 @@ func _tuiles() -> void:
 		var total := Budget.season_total(budget)
 		var depense := Budget.engaged(budget)
 		var part := roundi(100.0 * depense / total) if total > 0 else 0
-		var alloue := _tuile(1130, 292, LF.libelle("transferts_alloue"), G.euros(total), "", "RecruitmentBudgetAllocated", false, "")
+		# Sous « Alloué » : ce que le budget des salaires du conseil laisse libre (rien sans la règle).
+		var salaires := Budget.salaries(app.model)
+		var libres := "" if salaires.is_empty() else "salaires libres %s" % G.salary(maxi(0, int(salaires.get("reste", 0))))
+		var alloue := _tuile(1130, 292, LF.libelle("transferts_alloue"), G.euros(total), libres, "RecruitmentBudgetAllocated", false, "")
 		alloue.tooltip_text = Budget.allocated(budget)
 		# Part engagée : une barre sous le montant (le pourcentage est dit au survol).
 		var engage := _tuile(1430, 262, LF.libelle("transferts_engage"), G.euros(depense), "", "RecruitmentBudgetSpent", false, "")
