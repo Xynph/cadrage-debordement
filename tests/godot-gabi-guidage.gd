@@ -202,7 +202,6 @@ func run() -> void:
 	check(g.reaction > 0.0, "Amicaux arrêtés : Gabi réagit (FAIT)")
 	await attendre_reaction()
 	check(cle_courante() == "stage" and g.index == 2, "Le guide avance : pas 3 MAINTENANT, le stage (" + cle_courante() + ")")
-	await preparation_de_l_amical()
 	check(reprise_ouverte(), "Pas 3 : on reste sur « La reprise »")
 	# La reprise tient en onglets (08/12/2026) : Gabi montre l'onglet « Stage », un vrai clic l'ouvre.
 	cible_entiere("RepriseOnglet_stage", " (pas 3)")
@@ -293,6 +292,9 @@ func run() -> void:
 	await cible_reprise("stage")
 	await choisir("stage")
 	await attendre_reaction()
+	await preparation_de_l_amical()
+	await aller("Préparation")
+	app.management_ui.preparation.sub = "reprise"; app._render(); await create_timer(.8).timeout; await settle()
 	g = guide()
 	check(cle_courante() == "composition", "Le guide avance : pas 4, le XV (" + cle_courante() + ")")
 	# Pas 4 : depuis « La reprise », l'entrée Tactique du menu ; sur la Composition, « Proposition du staff ».
