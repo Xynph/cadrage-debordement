@@ -16,6 +16,7 @@ const Etoile = preload("res://ui/immersive08/etoile_suivi.gd")
 const Ferme = preload("res://ui/ferme.gd")
 const Budget = preload("res://ui/transfer_budget.gd")
 const Jauges = preload("res://ui/immersive08/jauges_reglement.gd")
+const Vues = preload("res://ui/squad_views_socle.gd")
 const Onglets = preload("res://ui/immersive08/recrutement_onglets.gd")
 const Plan = preload("res://ui/immersive08/planificateur.gd")
 const PlanPage = preload("res://ui/immersive08/recrutement_plan_page.gd")
@@ -31,6 +32,8 @@ const L_RECHERCHE := 320.0
 ## Colonnes : [clé de tri, titre, x, largeur, alignement].
 const COLONNES := [["nom", "JOUEUR", 112.0, 290.0, 0], ["", "CLUB", 410.0, 280.0, 0], ["", "POSTE", 700.0, 215.0, 0], ["age", "ÂGE", 915.0, 55.0, 2],
 	["niveau", "NIV.", 985.0, 100.0, 1], ["pot", "POT.", 1106.0, 94.0, 1], ["salaire", "SAL. /SEM.", 1216.0, 104.0, 2], ["prix", "INDEMNITÉ", 1340.0, 130.0, 2], ["", "STATUT", 1495.0, 235.0, 0]]
+## Petite fenêtre : le corps, relevé à 12 px, élargit les textes : noms et clubs entiers, poste écrit en court.
+const SERREES := {"JOUEUR": [112.0, 352.0], "CLUB": [472.0, 366.0], "POSTE": [846.0, 150.0], "ÂGE": [974.0, 52.0], "NIV.": [1045.0, 96.0], "POT.": [1167.0, 94.0], "SAL. /SEM.": [1264.0, 106.0], "INDEMNITÉ": [1374.0, 112.0], "STATUT": [1500.0, 230.0]}
 
 var app: Control
 var bas := 1290.0
@@ -184,7 +187,7 @@ func _dessiner_table() -> void:
 	fond.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_liste.add_child(fond)
 	D.place(fond, Rect2(X_TABLE, Commun.Y_ENTETE, L_TABLE, bas - Commun.Y_ENTETE))
-	for colonne: Array in COLONNES:
+	for colonne: Array in colonnes():
 		var cle := str(colonne[0])
 		var libelle := str(colonne[1])
 		var aligne: HorizontalAlignment = [HORIZONTAL_ALIGNMENT_LEFT, HORIZONTAL_ALIGNMENT_CENTER, HORIZONTAL_ALIGNMENT_RIGHT][colonne[4]]
@@ -201,11 +204,11 @@ func _dessiner_table() -> void:
 		B.texte(fond, ancre, 26, titre, Commun.CORPS_ENTETE, Charte.IVOIRE if actif else Charte.IVOIRE_2, 700, colonne[3] + 10.0, aligne).name = "BaseTriTexte_" + (cle if not cle.is_empty() else libelle)
 	_defile = ScrollContainer.new()
 	_defile.name = "BaseDefile"
-	Commun.fond_liste(_defile)
 	_defile.follow_focus = true
 	_defile.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	fond.add_child(_defile)
 	D.place(_defile, Rect2(0, h_entete + 8, L_TABLE, bas - Commun.Y_ENTETE - h_entete - 12))
+	Commun.fond_liste(_defile)
 	_lignes = Control.new()
 	_lignes.name = "BaseLignes"
 	_lignes.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -221,6 +224,13 @@ func _dessiner_table() -> void:
 		if v + barre.page >= C.px(_h_ligne() * _montrees) - C.px(_h_ligne() * 8): _ajouter(_montrees + PAQUET))
 	if garde > 0: _defile.set_deferred("scroll_vertical", garde)
 	if trouves.is_empty(): B.texte(fond, L_TABLE / 2.0, 200, "Aucun joueur", 40, B.ORANGE, 800, L_TABLE, HORIZONTAL_ALIGNMENT_CENTER).name = "BaseVide"
+
+static func _petite() -> bool:
+	return C.density < .7
+
+static func colonnes() -> Array:
+	if not _petite(): return COLONNES
+	return COLONNES.map(func(c: Array): return c if not SERREES.has(c[1]) else [c[0], c[1], SERREES[c[1]][0], SERREES[c[1]][1], c[4]])
 
 static func _h_ligne() -> float:
 	return Commun.ligne() + Commun.ECART_LIGNE
@@ -249,11 +259,12 @@ func _ligne(e: Dictionary, i: int, h: float) -> void:
 	var base := h / 2.0 + 7.0
 	var cote := minf(h - 4.0, 40.0)
 	load("res://ui/immersive08/recruitment_socle.gd")._portrait(l, Rect2(66, (h - 2 - cote) / 2.0, cote, cote), e.p, id)
-	var x: Array = COLONNES.map(func(c: Array): return float(c[2]) + (0.0 if c[4] == 0 else float(c[3]) / 2.0 if c[4] == 1 else float(c[3])))
+	var cols := colonnes()
+	var x: Array = cols.map(func(c: Array): return float(c[2]) + (0.0 if c[4] == 0 else float(c[3]) / 2.0 if c[4] == 1 else float(c[3])))
 	var note := h - 5.0
-	_mot(l, x[0], base, str(e.nom), Commun.CORPS_NOM, Charte.IVOIRE, 290)
-	_mot(l, x[1], base, str(e.club), Commun.CORPS_TEXTE, Charte.IVOIRE_2, 280)
-	_mot(l, x[2], base, str(e.pos), Commun.CORPS_TEXTE, Charte.IVOIRE_2, 215)
+	_mot(l, x[0], base, str(e.nom), Commun.CORPS_NOM, Charte.IVOIRE, cols[0][3])
+	_mot(l, x[1], base, str(e.club), Commun.CORPS_TEXTE, Charte.IVOIRE_2, cols[1][3])
+	_mot(l, x[2], base, Vues.position_label(str(e.pos), true) if _petite() else str(e.pos), Commun.CORPS_TEXTE, Charte.IVOIRE_2, cols[2][3])
 	_mot(l, x[3], base, str(e.age) if e.age > 0 else "—", Commun.CORPS_TEXTE, Charte.IVOIRE_2, 55, HORIZONTAL_ALIGNMENT_RIGHT)
 	# Jamais observé : aucune note, un simple tiret (comme FM).
 	if e.niveau >= 0: Notation.pastille_centree(l, x[4], h / 2.0 - 1, e.niveau_note, note, "BaseNiveau")

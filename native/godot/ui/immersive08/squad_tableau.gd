@@ -262,12 +262,12 @@ func _tableau() -> void:
 		if cle == "Info": tri.tooltip_text = "Trier par gravité"
 	var defile := ScrollContainer.new()
 	defile.name = "SquadScroll"
-	Commun.fond_liste(defile)
 	defile.follow_focus = true
 	defile.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	defile.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 	table.add_child(defile)
 	D.place(defile, Rect2(0, Y_LIGNES - Y_ENTETE + Bandeau.ECART_LIGNES, _lt, y_pied() - Y_LIGNES - 8 - _dy - Bandeau.ECART_LIGNES))
+	Commun.fond_liste(defile)
 	rows = C.v(2)
 	rows.add_theme_constant_override("separation", C.px(2))
 	rows.name = "ImmersiveRosterRows"

@@ -5,7 +5,7 @@ extends "res://ui/contract_review_socle.gd"
 ## Pastilles d'une carte, alignées sur ses lignes.
 func _decalee(pile: Node) -> MarginContainer:
 	var marge := MarginContainer.new()
-	marge.add_theme_constant_override("margin_left", C.px(10))
+	marge.add_theme_constant_override("margin_left", C.px(12))
 	pile.add_child(marge)
 	return marge
 

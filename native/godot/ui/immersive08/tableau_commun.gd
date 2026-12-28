@@ -166,9 +166,14 @@ static func puce(parent: Control, x: float, y: float, texte: String, id: String,
 static func bande(parent: Control, x: float, l: float, en_plus: float = 0.0) -> Panel:
 	return Bandeau.poser(parent, Rect2(x, Y_BANDE, l, Y_ENTETE + HAUT_ENTETE + en_plus - Y_BANDE), HAUT_ENTETE + 4.0)
 
-## Fond sombre commun de la liste, sous les lignes rayées.
+## Fond sombre commun de la liste, sous les lignes rayées : grand panneau, donc avec l'ombre de la charte.
+static func style_liste() -> StyleBoxFlat:
+	return Charte.ombrer_droit(C.box(Charte.PANNEAU, Color.TRANSPARENT, Charte.RAYON_PETIT, 0))
+
+## Pose ce fond sur une liste déjà placée dans sa page ; la liste rogne ce qui défile, l'ombre passe donc derrière elle.
 static func fond_liste(defile: ScrollContainer) -> void:
-	defile.add_theme_stylebox_override("panel", C.box(Charte.PANNEAU, Color.TRANSPARENT, Charte.RAYON_PETIT, 0))
+	defile.add_theme_stylebox_override("panel", style_liste())
+	Charte.ombre_derriere(defile)
 
 ## Carte de la colonne de gauche : titre Anton, contenu empilé dessous. Rend la pile où ajouter les lignes.
 static func carte(parent: Node, texte: String, nom: String) -> VBoxContainer:
@@ -186,7 +191,7 @@ static func carte(parent: Node, texte: String, nom: String) -> VBoxContainer:
 	pile.add_theme_constant_override("separation", 0)
 	fond.add_child(pile)
 	var marge := MarginContainer.new()
-	marge.add_theme_constant_override("margin_left", C.px(10))
+	marge.add_theme_constant_override("margin_left", C.px(12))
 	pile.add_child(marge)
 	var t := Label.new()
 	t.name = nom + "Titre"
@@ -198,34 +203,31 @@ static func carte(parent: Node, texte: String, nom: String) -> VBoxContainer:
 	marge.add_child(t)
 	return pile
 
-## Une ligne de carte : mot, barre facultative (`part` de 0 à 1), valeur. Sans action : simple lecture.
-static func ligne_carte(pile: Node, mot: String, valeur: String, couleur: Color, id: String, action: Callable = Callable(), part: float = -1.0) -> Button:
-	var b := Button.new()
+## Une ligne de carte : mot, barre facultative (`part` de 0 à 1), valeur. Sans action : simple lecture, pas un bouton.
+static func ligne_carte(pile: Node, mot: String, valeur: String, couleur: Color, id: String, action: Callable = Callable(), part: float = -1.0) -> Control:
+	var b: Control = Button.new() if action.is_valid() else Control.new()
 	b.name = id
 	b.custom_minimum_size.y = C.px(C.reach(36.0))
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.accessibility_name = (mot + " " + valeur).strip_edges()
-	b.add_theme_stylebox_override("normal", C.box(Color.TRANSPARENT, Color.TRANSPARENT, Charte.RAYON_PETIT, 0))
-	b.add_theme_stylebox_override("disabled", StyleBoxEmpty.new())
-	for etat: String in ["hover", "pressed"]: b.add_theme_stylebox_override(etat, C.box(Charte.PANNEAU_3, Color.TRANSPARENT, Charte.RAYON_PETIT, 0))
-	var focus := C.box(Color.TRANSPARENT, Charte.IVOIRE, Charte.RAYON_PETIT, 0)
-	focus.set_border_width_all(2)
-	b.add_theme_stylebox_override("focus", focus)
-	if action.is_valid():
+	if b is Button:
+		b.add_theme_stylebox_override("normal", C.box(Color.TRANSPARENT, Color.TRANSPARENT, Charte.RAYON_PETIT, 0))
+		for etat: String in ["hover", "pressed"]: b.add_theme_stylebox_override(etat, C.box(Charte.PANNEAU_3, Color.TRANSPARENT, Charte.RAYON_PETIT, 0))
+		var focus := C.box(Color.TRANSPARENT, Charte.IVOIRE, Charte.RAYON_PETIT, 0)
+		focus.set_border_width_all(2)
+		b.add_theme_stylebox_override("focus", focus)
 		b.focus_mode = Control.FOCUS_ALL
 		b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		b.pressed.connect(action)
-	else:
-		b.focus_mode = Control.FOCUS_NONE
-		b.disabled = true
+		(b as Button).pressed.connect(action)
+	else: b.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	pile.add_child(b)
 	var rang := HBoxContainer.new()
 	rang.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	rang.add_theme_constant_override("separation", C.px(12))
 	b.add_child(rang)
 	rang.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	rang.offset_left = C.px(10)
-	rang.offset_right = -C.px(10)
+	rang.offset_left = C.px(12)
+	rang.offset_right = -C.px(12)
 	var m := Label.new()
 	m.name = id + "Mot"
 	m.text = mot

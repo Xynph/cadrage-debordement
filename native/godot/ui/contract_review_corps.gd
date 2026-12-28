@@ -42,7 +42,7 @@ func _build() -> void:
 	bandeau.add_child(bloc)
 	var marge := MarginContainer.new()
 	for cote: String in ["left", "right"]: marge.add_theme_constant_override("margin_" + cote, C.px(12))
-	for cote: String in ["top", "bottom"]: marge.add_theme_constant_override("margin_" + cote, C.px(10))
+	for cote: String in ["top", "bottom"]: marge.add_theme_constant_override("margin_" + cote, C.px(8))
 	bloc.add_child(marge)
 	# Petite fenêtre : la rangée passe à la ligne au lieu de sortir de l'écran.
 	var filters := HFlowContainer.new()
@@ -140,13 +140,17 @@ func _build() -> void:
 	bande.add_child(header)
 	_scroll = ScrollContainer.new()
 	_scroll.name = "ContractReviewScroll"
-	Commun.fond_liste(_scroll)
 	_scroll.follow_focus = true
 	_scroll.mouse_force_pass_scroll_events = false
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_scroll.custom_minimum_size.y = 300
-	main.add_child(_scroll)
+	# La liste rogne ce qui défile : le fond et son ombre sont sur le panneau qui la porte.
+	var fond := PanelContainer.new()
+	fond.name = "ContractReviewFondListe"
+	fond.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	fond.custom_minimum_size.y = 300
+	fond.add_theme_stylebox_override("panel", Commun.style_liste())
+	main.add_child(fond)
+	fond.add_child(_scroll)
 	_rows = VBoxContainer.new()
 	_rows.name = "ContractReviewRows"
 	_rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
