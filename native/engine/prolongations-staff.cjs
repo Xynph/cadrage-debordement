@@ -53,7 +53,7 @@ const POSTES_MINIMUM = Object.freeze([4, 2, 2, 2, 2, 2, 2, 2, 2]);
 const FORMES_RESERVE = 6;
 
 // Après le plan : reprend les moins chers des joueurs écartés tant qu'un poste ou le quota manque. La limite que le club
-// s'autorise peut être dépassée pour cela ; jamais le plafond de la ligue ni la trésorerie.
+// s'autorise peut être dépassée pour cela ; jamais le budget du conseil (bornes.conseil), le plafond de la ligue ni la trésorerie.
 // x.postes : joueurs sous contrat la saison prochaine par famille ; x.formes : {min, restants} (null hors quota).
 function completer(plan, candidats, x) {
   const par = new Map(candidats.map(c => [c.id, c])), out = new Map(plan.map(d => [d.id, d]));
@@ -66,7 +66,7 @@ function completer(plan, candidats, x) {
     for (const c of moinsChers) {
       if (manque <= 0) return;
       if (!convient(c) || out.get(c.id).decision === 'prolonge') continue;
-      const plafond = x.bornesAvec?.(c, gardes).plafond ?? x.plafond ?? Infinity;
+      const bornes = x.bornesAvec?.(c, gardes) || x, plafond = Math.min(bornes.plafond ?? Infinity, bornes.conseil ?? Infinity);
       if (engage + c.demande > plafond || c.prime > caisse) continue;
       engage += c.demande; caisse -= c.prime; gardes.push(c); manque--;
       out.set(c.id, { id: c.id, decision: 'prolonge', raison });
@@ -444,10 +444,10 @@ function dsContratsTrancher(final){
  if(!juillet){
   const ids=new Set(liste.map(p=>p.id));
   const partants=dsContratsPrets().partants,restants=c.players.filter(p=>!ids.has(p.id)&&!partants.has(p.id)&&dsContratsContinue(p));
-  const engage=dsContratsMasseSuivante(restants),{limite,plafond}=dsContratsLimites();
+  const engage=dsContratsMasseSuivante(restants),{limite,plafond,conseil}=dsContratsLimites();
   const cible=typeof aiRosterTarget==='function'?aiRosterTarget(c):32;
   candidats=liste.map(p=>({id:p.id,fam:p.fam,age:p.age,...dsContratsVue(p,ds.evaluation),demande:dsContratsSalaireDemande(p),prime:contractFee(p,'renew'),profondeur:restants.filter(q=>q.fam===p.fam).length}));
-  plan=nativeProlongations.planifier(candidats,{base:c.base,engage,limite,plafond,tresorerie:c.cash,restants:restants.length,cible,consigne:dsContratsConsigne(),...dsContratsGroupe(c),...dsContratsBesoins(restants,candidats)});
+  plan=nativeProlongations.planifier(candidats,{base:c.base,engage,limite,plafond,conseil,tresorerie:c.cash,restants:restants.length,cible,consigne:dsContratsConsigne(),...dsContratsGroupe(c),...dsContratsBesoins(restants,candidats)});
  }else{
   const restants=dsContratsProjection(mouvements),engage=dsContratsMasseProjetee(restants);
   const cible=typeof aiRosterTarget==='function'?aiRosterTarget(c):32;

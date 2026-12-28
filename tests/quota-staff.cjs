@@ -31,6 +31,7 @@ test('Quota : les formés en France manquants restent ; jamais au-dessus du plaf
   assert.deepEqual(gardes(out), ['a', 'b']);
   assert.ok(out.filter(d => d.decision === 'prolonge').every(d => d.raison === 'quota' && P.RAISONS[d.raison]));
   assert.deepEqual(gardes(plan(liste, { ...x, plafond: 1250 })), ['a'], 'plafond de la ligue respecté');
+  assert.deepEqual(gardes(plan(liste, { ...x, conseil: 1250 })), ['a'], 'budget du conseil respecté');
   assert.deepEqual(gardes(plan(liste.map(c => ({ ...c, prime: 10 })), { ...x, tresorerie: 0 })), [], 'caisse vide');
 });
 

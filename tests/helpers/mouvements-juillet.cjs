@@ -159,6 +159,7 @@ const MARQUES_APRES_BASE = [
   { marque: 'demiEnveloppe', date: '2026-12-25' }, // « Couper en deux » moitié moins cher : ces bases n'ont pas de dilemme
   { marque: 'dilemmeSalaires', date: '2026-12-25' }, // argent des dilemmes : ces bases n'ont pas de dilemme
   { marque: 'perteNommee', date: '2026-12-24' }, // ballon perdu toujours nommé dans le journal du match
+  { marque: 'budgetSalaires', date: '2026-12-28' }, // budget salaires fixé par le conseil : carrières créées avec la règle seulement
 ];
 const registre = require('../../native/engine/journal-marques.cjs').MARQUES;
 const REGLES_APRES_BASE = MARQUES_APRES_BASE.filter(m => m.coupee).map(m => {

@@ -33,8 +33,8 @@ const LARGEUR := 2248.0
 const HAUT := 220.0       ## barre d’onglets (bas à 188) + espacements.gd SECTION
 const BAS := 1236.0
 const PALIERS := [
-	["Saine", "les recettes couvrent les dépenses"],
-	["Sous tension", "perte chaque semaine, trésorerie positive en fin de saison"],
+	["Saine", "la saison finit avec une caisse solide"],
+	["Sous tension", "caisse basse en fin de saison, ou salaires au-dessus du budget"],
 	["En danger", "trésorerie négative en fin de saison"]]
 
 ## Ctrl+Tab : onglet suivant (Maj+Ctrl+Tab : précédent).
@@ -52,8 +52,9 @@ class Clavier extends Control:
 # Verdict
 # ---------------------------------------------------------------------------------------------------------------
 
-## Verdict de la semaine (seuils de design/ux/17-finances.md §13) : palier 0 = saine (marge ≥ 0), 1 = sous tension
-## (marge < 0, trésorerie prévue en fin de saison ≥ 0), 2 = en danger (trésorerie ou prévision < 0) ; -1 = inconnu.
+## Verdict de la saison : 2 = en danger (trésorerie ou fin de saison prévue < 0) ; 1 = sous tension (fin de saison prévue
+## sous le matelas du club, ou salaires engagés au-dessus du budget du conseil) ; 0 = saine ; -1 = inconnu. La marge d'une
+## semaine sans recette n'y entre pas : elle est négative presque toute l'année chez un club riche (audit du 28/12).
 static func verdict(app: Control, accounts: Dictionary, finance: Dictionary) -> Dictionary:
 	# Flux de la semaine affichée (total de la saison ÷ 52) ; l'autonomie se compte en semaines de jeu, avec le flux du moteur.
 	finance = Proj.finance_affichee(app.model, finance)
@@ -63,14 +64,18 @@ static func verdict(app: Control, accounts: Dictionary, finance: Dictionary) -> 
 	var forecast: Variant = saison.fin if saison is Dictionary else finance.get("baseForecast")
 	var margin: Variant = null
 	if finance.has("weeklyIncome") and finance.has("weeklyCosts"): margin = float(finance.weeklyIncome) - float(finance.weeklyCosts)
+	var transfert: Variant = app.model.get("finance", {}).get("transferBudget")
+	var matelas := float(transfert.get("matelas", 0)) if transfert is Dictionary else 0.0
+	var salaires: Variant = app.model.get("finance", {}).get("salaryBudget")
+	var depasse: bool = salaires is Dictionary and float(salaires.get("reste", 0)) < 0.0
+	var fin: Variant = forecast if forecast != null else cash
 	var palier := -1
 	if (cash != null and float(cash) < 0.0) or (forecast != null and float(forecast) < 0.0): palier = 2
-	elif margin != null: palier = 1 if margin < 0.0 else 0
-	elif cash != null: palier = 0
-	var phrase := "Les chiffres de la semaine ne sont pas disponibles."
+	elif fin != null: palier = 1 if depasse or (float(fin) < matelas and (margin == null or margin < 0.0)) else 0
+	var phrase := "Les chiffres de la saison ne sont pas disponibles."
 	match palier:
-		0: phrase = "Les recettes régulières couvrent les charges : %s par semaine en ce moment%s." % [U.amount(margin), ", trésorerie prévue à %s en fin de saison" % U.amount(forecast) if forecast != null else ""]
-		1: phrase = "Tu perds %s par semaine en ce moment, mais la trésorerie reste positive jusqu'en fin de saison%s." % [U.amount(absf(float(margin))), " : %s prévus" % U.amount(forecast) if forecast != null else ""]
+		0: phrase = "Trésorerie prévue à %s en fin de saison." % U.amount(fin)
+		1: phrase = "Les salaires dépassent le budget du conseil." if depasse else "Trésorerie prévue à %s en fin de saison, sous le matelas de %s." % [U.amount(fin), U.amount(matelas)]
 		2: phrase = "La trésorerie est prévue à %s en fin de saison. Ajuste les engagements avant de t'engager sur de nouvelles dépenses." % U.amount(forecast if forecast != null and float(forecast) < 0.0 else cash)
 	# Autonomie : semaines que la trésorerie tient à la marge courante, plafonnées aux semaines restantes de la saison.
 	var detail: Variant = finance.get("projection")
