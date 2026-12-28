@@ -175,7 +175,7 @@
     "tests/moral-vestiaire-resultats.cjs": 110,
     "tests/role-promis.cjs": 173,
     "tests/sauvegarde-secours.cjs": 94,
-    "tests/recuperation-semaine.cjs": 184,
+    "tests/recuperation-semaine.cjs": 62,
     "tests/rendez-vous-joueur-parti.cjs": 454,
     "tests/genes-saison.cjs": 145,
     "tests/vraies-decisions.cjs": 95,
