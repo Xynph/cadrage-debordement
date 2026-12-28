@@ -716,9 +716,7 @@ function aiRosterPromus(mouvements){
  if(!r)return 0;
  const m=r.promu,promus=S.clubs.filter(c=>c.id!==S.club&&mouvements.get(c.id)===1).sort((a,b)=>a.id-b.id);
  if(!promus.length)return 0;
- const owned=new Set();for(const x of S.clubs)for(const y of x.players)owned.add(y.id);
- let vivier=[...new Map([...(S.market||[]),...S.economy.freeAgents].map(p=>[p.id,p])).values()]
-  .filter(p=>p.age>=18&&!owned.has(p.id)&&p.age<p.dev.retireAge-1&&!aiRosterEngage(p));
+ let vivier=aiRosterValeurVivier();
  // Les meilleurs libres que la garde laisse à notre portée le restent.
  const garde=aiRosterLibresGardes(vivier);
  vivier=vivier.filter(p=>!garde.has(p.id)).sort((a,b)=>b.rating-a.rating||(a.id<b.id?-1:1));
