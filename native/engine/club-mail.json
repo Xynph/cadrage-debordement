@@ -422,11 +422,14 @@
       "formulations": [
         { "sujet": "Des nouvelles du vestiaire", "corps": "Coach, petit mot du capitaine : {humeur}. Moral du groupe : {moral}/100.\n\nForme récente {forme}, on est {classement}. Les gars le savent, ils en parlent entre eux à la récup.\n\nSi tu as un geste à faire, c’est le moment. Une causerie remet tout le monde dans le même sens ; une sortie d’équipe coûte un peu au club mais soude le groupe ; sinon, les cadres peuvent gérer." },
         { "sujet": "Le moral des troupes", "corps": "Je te fais remonter ce que je sens : {humeur}. On est à {moral}/100 de moral.\n\nAvant {prochain}, on a besoin d’être alignés. Les jeunes regardent les anciens, et les anciens te regardent toi.\n\nLes gars attendent un signe de ta part. Je peux aussi m’en occuper avec les cadres si tu préfères rester en retrait." },
-        { "sujet": "Le point du capitaine", "corps": "Comme chaque quinzaine, le point du capitaine : {humeur}. Moral : {moral}/100.\n\nSur le terrain, ça donne {forme} sur les derniers matchs. Je ne cherche pas d’excuses, je te dis ce qui se passe dans le vestiaire.\n\nDis-moi comment tu veux le gérer : causerie, sortie d’équipe, ou confiance aux leaders." }
+        { "sujet": "Le point du capitaine", "corps": "Comme chaque quinzaine, le point du capitaine : {humeur}. Moral : {moral}/100.\n\nSur le terrain, ça donne {forme} sur les derniers matchs. Je ne cherche pas d’excuses, je te dis ce qui se passe dans le vestiaire.\n\nDis-moi comment tu veux le gérer : causerie, sortie d’équipe, ou confiance aux leaders." },
+        { "motif": "defaites", "sujet": "Ça ne rigole plus", "corps": "Coach, {defaites} défaites d’affilée, ça ne rigole plus. Le vestiaire se tait après l’entraînement, chacun rumine dans son coin.\n\nLes gars attendent que tu dises les choses. Une causerie franche, ou tu nous laisses régler ça entre nous." },
+        { "motif": "defaites", "sujet": "Le vestiaire est touché", "corps": "Coach, je ne vais pas t’enjoliver ça : {defaites} défaites de suite, les têtes sont basses et la muscu s’est faite en silence.\n\nAvant {prochain}, il faut remettre tout le monde dans le même sens." },
+        { "motif": "defaites", "sujet": "Il faut qu’on parle", "corps": "Coach, {defaites} défaites de suite. On est {classement} et plus personne ne fait le malin.\n\nJe peux réunir les anciens, mais c’est ta voix que les jeunes attendent." }
       ],
       "reponses": [
         { "id": "reunir", "libelle": "Réunir le groupe", "effets": { "moral": 1 }, "resultat": "Une causerie qui remet tout le monde dans le même sens." },
-        { "id": "sortie", "libelle": "Organiser une sortie d’équipe", "effets": { "moral": 2, "caisse": -4000 }, "resultat": "Soirée d’équipe offerte par le club." },
+        { "id": "sortie", "fete": true, "libelle": "Organiser une sortie d’équipe", "effets": { "moral": 2, "caisse": -4000 }, "resultat": "Soirée d’équipe offerte par le club." },
         { "id": "cadres", "libelle": "Laisser faire les cadres", "effets": {}, "resultat": "Tu fais confiance aux leaders du vestiaire." }
       ]
     },
@@ -1315,7 +1318,7 @@
         { "sujet": "Gâteau au vestiaire", "corps": "Les gars ont prévu une surprise pour l’anniversaire de {joueur}. Tu passes ?" }
       ],
       "reponses": [
-        { "id": "feter", "libelle": "Marquer le coup", "effets": { "moral": 1 }, "resultat": "Moment de rires au vestiaire." },
+        { "id": "feter", "fete": true, "libelle": "Marquer le coup", "effets": { "moral": 1 }, "resultat": "Moment de rires au vestiaire." },
         { "id": "rien", "libelle": "Envoyer un mot", "effets": {}, "resultat": "Il apprécie l’attention." }
       ]
     },

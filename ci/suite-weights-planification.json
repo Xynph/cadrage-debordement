@@ -178,6 +178,7 @@
     "tests/rendez-vous-joueur-parti.cjs": 454,
     "tests/genes-saison.cjs": 145,
     "tests/vraies-decisions.cjs": 95,
+    "tests/serie-defaites.cjs": 40,
     "tests/match-gestion-avance.cjs": 80,
     "tests/match-niveau-poste.cjs": 745,
     "tests/feuille-fm-10.cjs": 76,

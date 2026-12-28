@@ -142,6 +142,13 @@ func run() -> void:
 	await settle(8)
 	check(node("PressOutcomeHeadline") != null and _fleches(node("PressOutcomeHeadline")) >= 4, "Bilan en flèches")
 	await capture("presse-apres-bilan")
+	# Présentation A (27/12/2026) : une bande par question, le joueur visé à sa hauteur ; pareil à la réouverture.
+	_bandes_alignees(questions, "à la publication")
+	app.remove_meta("press_sujets")
+	view()._render_ui()
+	await settle(4)
+	_bandes_alignees(questions, "à la réouverture")
+	await _bilan_cas_limites(questions)
 	if await click("PressReturn"): clicks += 1
 	check(clicks == questions.size() + 1, "Parcours complet en %d clics (questions + continuer)" % clicks)
 	print("CD_PRESSE grand moment : ", clicks, " clics pour ", questions.size(), " questions")
@@ -221,6 +228,48 @@ func run() -> void:
 	finish()
 
 ## Flèches de réaction (conference_presse.gd, classe Fleche) sous un nœud.
+func _bandes_alignees(questions: Array, quand: String) -> void:
+	var page := node("PressFmPage")
+	for q: Dictionary in questions:
+		var textes := page.find_children("*", "Label", true, false).filter(func(l: Label): return l.text == str(q.question)) if page != null else []
+		var carte := node("PressOutcomePlayer_" + str(q.player.id).validate_node_name())
+		check(textes.size() == 1 and carte != null and absf((textes[0].get_parent() as Control).global_position.y - carte.global_position.y) < 1.0, "Bilan %s : joueur à la hauteur de sa question (%s)" % [quand, str(q.player.name)])
+
+## Affichage seul (la projection est modifiée puis rendue) : textes très longs tous lisibles ; joueur manquant sans
+## rattachement inventé ; bilan sans joueur sur toute la largeur.
+func _bilan_cas_limites(questions: Array) -> void:
+	var vraie: Dictionary = view().data
+	view().data = vraie.duplicate(true)
+	var longue := "Il y a 38 semaines, vous m’aviez répondu : « Je veux que l’on tienne ensemble, que l’on joue avec le cœur et que l’on reste fidèles à nos valeurs, avec les joueurs, avec le staff et avec les supporters. » Comment voyez-vous la suite, après tout ce que vous venez de nous dire ?"
+	for fiche: Dictionary in view().data.history:
+		fiche["question"] = longue
+		fiche["answer"] = longue
+	view()._render_ui()
+	await settle(4)
+	var lus := 0
+	for l: Label in node("PressFmPage").find_children("*", "Label", true, false):
+		if l.autowrap_mode != TextServer.AUTOWRAP_WORD_SMART: continue
+		lus += 1
+		check(l.get_visible_line_count() == l.get_line_count() and l.get_global_rect().end.y <= (l.get_parent() as Control).get_global_rect().end.y + 1.0, "Bilan : texte long entier dans sa bande")
+	check(lus == questions.size() * 2 and node("PressBandesDefile") != null, "Bilan : textes trop longs, les bandes défilent (%d)" % lus)
+	await capture("presse-bilan-long")
+	view().data = vraie.duplicate(true)
+	(view().data.lastOutcome.players as Array).pop_back()
+	app.remove_meta("press_sujets")
+	view()._render_ui()
+	await settle(4)
+	var listes := node("PressFmPage").find_children("PressOutcomePlayer_*", "", true, false)
+	check(listes.size() == questions.size() - 1 and absf(listes[0].size.y - (node("PressFmPage").find_children("PressOutcomeRelation_*", "", true, false)[0].get_parent() as Control).size.y) > 20.0, "Bilan : joueurs non rattachables listés à part (%d)" % listes.size())
+	view().data = vraie.duplicate(true)
+	view().data.lastOutcome.erase("players")
+	view()._render_ui()
+	await settle(4)
+	var bande := node("PressFmPage").find_children("PressOutcomeRelation_*", "", true, false)[0].get_parent() as Control
+	check(node("PressFmPage").find_children("PressOutcomePlayer_*", "", true, false).is_empty() and bande.size.x > node("PressOutcomeHeadline").size.x - 2.0, "Bilan sans joueur : bandes sur toute la largeur")
+	view().data = vraie
+	view()._render_ui()
+	await settle(4)
+
 func _fleches(n: Node) -> int:
 	if n == null: return 0
 	return n.find_children("*", "Control", true, false).filter(func(c: Node): return "sens" in c and "couleur" in c).size()
