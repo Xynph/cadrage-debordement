@@ -164,7 +164,7 @@ function penaliteConquete(l,side,kind,a,b){
  const beneficiaire=Math.random()<pourLanceur?side:1-side;
  const obtenue=beneficiaire===side&&compterConqueteObtenue(l,side,melee),depuis=l.events.length;
  awardPenalty(l,beneficiaire,{phase:melee?'melee':'touche',incident:melee?'scrum':'maul',lanceur:side});
- if(obtenue){const e=l.events.slice(depuis).find(e=>e.type==='penalty');if(e)e.obtenue=melee?'melees':'touches'}
+ if(obtenue){const e=l.events.slice(depuis).find(e=>e.type==='penalty')||l.events[depuis];if(e)e.obtenue=melee?'melees':'touches'}
  return true;
 }
 const OUVERTURE_CHAMPIONNATS={elite:-.055,accession:-.055,nationale:-.015,urc:-.035,champions:.02,challenge:.03,prem:.02,srp:.025,champ:.125,'jlo-d1':.085,'jlo-d2':.11};
