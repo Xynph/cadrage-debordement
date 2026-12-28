@@ -218,20 +218,12 @@ func _dessiner_table() -> void:
 	var barre := _defile.get_v_scroll_bar()
 	barre.value_changed.connect(func(v: float):
 		_etat().base_scroll = int(v)
-		if v + barre.page >= C.px(_h_ligne() * _montrees) - C.px(_h_ligne() * 8): _paquet())
+		if v + barre.page >= C.px(_h_ligne() * _montrees) - C.px(_h_ligne() * 8): _ajouter(_montrees + PAQUET))
 	if garde > 0: _defile.set_deferred("scroll_vertical", garde)
 	if trouves.is_empty(): B.texte(fond, L_TABLE / 2.0, 200, "Aucun joueur", 40, B.ORANGE, 800, L_TABLE, HORIZONTAL_ALIGNMENT_CENTER).name = "BaseVide"
 
 static func _h_ligne() -> float:
 	return Commun.ligne() + Commun.ECART_LIGNE
-
-## Suite de la liste pendant le défilement : le paquet est construit en deux images, sans à-coup.
-func _paquet() -> void:
-	_ajouter(_montrees + PAQUET / 2)
-	if not get_tree().process_frame.is_connected(_paquet_fin): get_tree().process_frame.connect(_paquet_fin, CONNECT_ONE_SHOT)
-
-func _paquet_fin() -> void:
-	if is_instance_valid(_lignes): _ajouter(_montrees + PAQUET / 2)
 
 ## Construit les lignes jusqu'à `jusqu_a` (paquets : la liste entière compte des milliers de joueurs).
 func _ajouter(jusqu_a: int) -> void:
