@@ -39,15 +39,18 @@ try {
     const avant = S.economy.freeAgents, liste = S.manager.watch;
     const ajouts = Array.from({ length: cible + 50 }, (_, i) => ({ ...modele, id: 'essai-' + i, age: i === 1 ? 37 : 27, rating: i === 0 ? 40 : i === 1 ? 90 : 60 + (i % 20),
       population: { version: 1, origin: 'released', season: S.season, clubId: null, availableSince: S.season } }));
-    S.economy.freeAgents = ajouts; S.manager.watch = ['essai-0'];
+    const jeune = { ...modele, id: 'jeune', age: 19, rating: 30, population: { version: 1, origin: 'academy', season: S.season, clubId: null, availableSince: S.season } };
+    delete jeune.joinedSeason;
+    S.economy.freeAgents = [...ajouts, jeune]; S.manager.watch = ['essai-0'];
     ${ancien ? 'globalThis.nativeAncienLibresCredibles = true;' : ''}
     try {
       aiRosterTrimFreeAgents();
       const reste = S.economy.freeAgents;
-      return { cible, taille: reste.length, ajouts: ajouts.length, suivi: reste.some(p => p.id === 'essai-0'), vieux: reste.some(p => p.id === 'essai-1'), min: Math.min(...reste.filter(p => p.id !== 'essai-0').map(p => p.rating)) };
+      return { cible, taille: reste.length, ajouts: ajouts.length + 1, jeune: reste.some(p => p.id === 'jeune'), suivi: reste.some(p => p.id === 'essai-0'), vieux: reste.some(p => p.id === 'essai-1'), min: Math.min(...reste.filter(p => p.id !== 'essai-0' && p.id !== 'jeune').map(p => p.rating)) };
     } finally { delete globalThis.nativeAncienLibresCredibles; S.economy.freeAgents = avant; S.manager.watch = liste; }`);
   const neuf = marche(false), ancien = marche(true);
-  assert.equal(neuf.taille, neuf.cible, JSON.stringify(neuf));
+  assert.equal(neuf.taille, neuf.cible + 1, JSON.stringify(neuf));
+  assert.equal(neuf.jeune, true, 'un jeune du centre fait sa première saison entière, même le moins bon');
   assert.equal(neuf.suivi, true, 'un joueur suivi reste, même le moins bon');
   assert.ok(neuf.min >= 60, 'les moins bons partent d’abord : ' + JSON.stringify(neuf));
   assert.deepEqual([neuf.vieux, ancien.vieux], [false, true], 'à 37 ans sans club, il raccroche (sans la marque, il reste)');
