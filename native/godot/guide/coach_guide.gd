@@ -635,6 +635,8 @@ func consider_context(route: String, model: Dictionary, command: String, respons
 	if not is_instance_valid(app) or not is_instance_valid(bubble): return
 	if route in ["Accueil", "Création"]: route = _route_aide()
 	_close_stale_context(route)
+	# Le conseil « choisis ton club » attend la page du club : pas sur « Qui es-tu ? » ni sur les options.
+	if route == "Création" and "management_ui" in app and str(app.management_ui.get("creation_step", "club")) != "club": return
 	if not response_ok or app.waiting or app.closing or not profile.data.enabled or expanded or not _deferred_context.is_empty(): return
 	if app.connection_error or not str(app.last_error).is_empty(): return
 	var id: String = Content.for_route(route, model)

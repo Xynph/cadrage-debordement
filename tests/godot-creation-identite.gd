@@ -574,6 +574,25 @@ func quatre_ecrans(contexte: String, captures: bool) -> void:
 		tenue("%s · %s" % [p, contexte])
 		if captures: await shot("v5-ecrans-" + p)
 
+## Le conseil « choisis ton club » de Gabi ne s'affiche pas sur « Qui es-tu ? » : il attend la page du club.
+func conseil_de_gabi() -> void:
+	var guide: Control = load("res://guide/coach_guide.gd").new()
+	app.add_child(guide)
+	guide.setup(app)
+	guide.speech.set_muted(true)
+	guide.profile.data.muted = true
+	guide.consider_context("Création", app.model, "snapshot", true)
+	check(not guide.expanded and "club" not in guide.profile.data.seen, "Conseil du club absent de « Qui es-tu ? »")
+	var avant: Variant = app.management_ui.get("creation_step")
+	app.management_ui["creation_step"] = "club"
+	guide.consider_context("Création", app.model, "snapshot", true)
+	check(guide.expanded and guide.current_id == "club", "Conseil du club délivré à la page du club")
+	guide.close()
+	if avant == null: app.management_ui.erase("creation_step")
+	else: app.management_ui["creation_step"] = avant
+	app.remove_child(guide)
+	guide.queue_free()
+
 func run() -> void:
 	await taille(1920, 1080)
 	app = load("res://main.tscn").instantiate()
@@ -591,6 +610,7 @@ func run() -> void:
 	check(aucune_photo(), "Aucune photo avant le choix : silhouette dans le grand cadre")
 	check(fiche() == ["FRANCE", "45 ANS", "", "", "", "", "", ""], "Fiche de départ : nation et âge seulement (%s)" % [fiche()])
 	check(node("CreationStadium") != null and node("CreationStadium").is_visible_in_tree(), "Stade en fond")
+	conseil_de_gabi()
 	# Naissance : flèches d'un an et liste entière de l'année.
 	var annee_avant := int(etat().annee)
 	await press("CreationBirthYearNext")

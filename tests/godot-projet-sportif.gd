@@ -143,6 +143,17 @@ func executer() -> void:
 	verifier(trouver("PlanObjectif_points") != null, "le jalon rejoint la frise")
 	# Type déjà posé : marqué et cibles grisées (plus de « Objectif invalide »).
 	verifier(trouver("BoardObjectivePose") != null and (trouver("BoardObjectiveTarget_0") as Button).disabled and (trouver("BoardObjectiveTarget_1") as Button).disabled, "jalon « Points » posé : cibles grisées")
+	# Échéances du conseil écrites en date (« 27 juin »), jamais en numéro de semaine (« S46 »).
+	var date := str(preload("res://ui/semaine_date.gd").echeance(app.model, semaine))
+	var posee := _textes(trouver("BoardObjectivePose"))
+	verifier(not date.begins_with("sem.") and posee == "Posé · " + date, "jalon posé daté : « %s » (attendu %s)" % [posee, date])
+	app.management_ui.immersive08_strategy_tab = 0
+	app._navigate("Stratégie")
+	await poser(30)
+	var rang := _textes(trouver("StrategieJalon"))
+	var numero := RegEx.create_from_string("· S\\d")
+	verifier(not rang.is_empty() and numero.search(rang) == null, "Finances, prochain jalon daté : « %s »" % rang)
+	await ouvrir()
 	# Jalon de classement du manager à côté de celui du conseil : les deux restent visibles.
 	await cliquer("BoardObjectiveType_rank")
 	verifier(not (trouver("BoardObjectiveTarget_1") as Button).disabled, "classement encore à poser")
@@ -198,3 +209,9 @@ func executer() -> void:
 	app.closing = true
 	app.bridge.stop()
 	quit(0 if echecs.is_empty() else 1)
+
+func _textes(racine: Node) -> String:
+	var t: PackedStringArray = []
+	if racine != null:
+		for l: Node in racine.find_children("*", "Label", true, false): t.append((l as Label).text)
+	return " ".join(t)

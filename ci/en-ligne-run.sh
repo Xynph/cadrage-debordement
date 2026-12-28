@@ -69,7 +69,7 @@ if [[ "${CD_EL_CAPTURES:-false}" == "true" ]]; then
   # « toutes » = vraiment toutes, sauf match-rendu (57 min sous llvmpipe : à demander à part).
   [[ "$quoi" == *" toutes "* ]] && quoi=" intro finitions fiche-club feuille-espoir reception reception-medicale presse meteo pilotage equipe vestiaire banque-images avis-staff prolongations-staff investissements sante proprietaire regles-financieres dilemmes comparateur creation centre derby audio "
   for q in $quoi; do
-    case "$q" in decor-match|decor-joueurs|intro|finitions|fiche-club|feuille-espoir|match-rendu|comparateur|audio|reception|reception-medicale|creation|derby|avis-staff|meteo|presse|banque-images|prolongations-staff|investissements|sante|proprietaire|regles-financieres|equipe|pilotage|vestiaire|dilemmes|centre|centres|mobilite|retour-club|menu-selection|groupe-selection|direct-seul|direct-fin|renvoi|frise-selections|plancher-pot|strategie-finances|mots-finances|precedemment|filet|coque|sauvegardes|ecrans|finances-recrutement|espacements|genes|presaison|oublies|contacts|contacts-maul|vente) ;;
+    case "$q" in decor-match|decor-joueurs|intro|finitions|fiche-club|feuille-espoir|match-rendu|comparateur|audio|reception|reception-medicale|creation|derby|avis-staff|meteo|presse|banque-images|prolongations-staff|investissements|sante|proprietaire|regles-financieres|equipe|pilotage|vestiaire|dilemmes|centre|centres|mobilite|retour-club|menu-selection|groupe-selection|direct-seul|direct-fin|renvoi|frise-selections|plancher-pot|strategie-finances|mots-finances|precedemment|filet|coque|sauvegardes|ecrans|finances-recrutement|espacements|genes|presaison|oublies|contacts|contacts-maul|vente|banc-contacts) ;;
       *) echo "Capture inconnue : $q" >> "$out/echecs.txt"; echo "- ECHEC : capture inconnue $q" >> "$out/resume.md"; failed=1 ;; esac
   done
   veut() { [[ "$quoi" == *" $1 "* ]]; }
@@ -101,6 +101,10 @@ if [[ "${CD_EL_CAPTURES:-false}" == "true" ]]; then
     # Mêmes films, match entier en 3D (les ballons portés sont rares dans les temps forts) : liaisons seules.
     CD_EL_PHASE_MIN=75 phase "ballons portés et mêlées du match 3D (quatre films entiers)" captures-contacts-maul.log \
       env CD_FILM_NIVEAU=integral CD_FILM_DUREE=3000 CD_CONTACTS_PHASES=maul,melee CD_FILM_GENRES=maul,melee bash scripts/match-filme.sh "$cap/contacts-maul"
+  fi
+  if veut banc-contacts; then
+    # Mêlées et ballons portés posés exprès, sonde des contacts, sans affichage (tools/match-filme/banc_contacts.gd) : une minute.
+    phase "banc des contacts du match 3D" captures-banc-contacts.log bash scripts/banc-contacts.sh "$cap/banc-contacts"
   fi
   if veut feuille-espoir; then
     mkdir -p "$cap/feuille-espoir"
