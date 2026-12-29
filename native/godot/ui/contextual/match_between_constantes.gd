@@ -125,7 +125,7 @@ const STATS_DROITE := ["franchissements", "recuperations", "pieds", "plaquages_m
 ## chaque XV vise, et hauteur d’une de ses six rangées sous laquelle noms et notes se toucheraient.
 const GRIS_XV := Color("3b4245")
 const PART_XV := 0.53
-const RANGEE_XV_MIN := 33.0
+const RANGEE_XV_MIN := 39.0
 ## Encre du bandeau de commentaire (barre blanche sous le terrain).
 const ENCRE_BANDEAU := Charte.ENCRE
 ## Taille (px) sous laquelle un écusson dessiné ne porte plus le sigle du club.

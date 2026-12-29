@@ -398,7 +398,7 @@ class Compo extends Control:
 			var texte := ("%.1f" % note).replace(".", ",")
 			var corps_n := maxi(12, roundi(r * 0.9))
 			var l := CHIFFRES.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, corps_n).x
-			var boite := Rect2(c + Vector2(r * 0.75, -r - corps_n * 0.45), Vector2(l + 8.0, corps_n * 1.1))
+			var boite := Rect2(c + Vector2(maxf(r * 0.75, l_num * 0.5 + 1.0), -r - corps_n * 0.45), Vector2(l + 8.0, corps_n * 1.1))
 			boite.position.y = maxf(boite.position.y, fond.position.y + 1.0)
 			if boite.end.x > fond.end.x - 1.0: boite.position.x = fond.end.x - 1.0 - boite.size.x
 			if petit: boite = Rect2(c + Vector2(-l * 0.5 - 4.0, r + 5.0), Vector2(l + 8.0, corps_n * 1.1))

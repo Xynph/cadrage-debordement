@@ -297,7 +297,8 @@ func _dessiner(bs: Array) -> void:
 		i += 1
 		_boite.add_child(_bulle(b, i))
 	# Avec des bulles, la parole de Gabi tient sur trois lignes : la carte reste basse sans couper ses phrases courantes.
-	var lignes_max := 3
+	# Un seul conseil : sa phrase a la place d’une quatrième ligne.
+	var lignes_max := 4 if _boite.get_child_count() == 1 and not between._compact() else 3
 	for l: Node in (adjoint as Control).find_children("*", "Label", true, false):
 		var e := l as Label
 		if e.max_lines_visible > lignes_max and not _boite.is_ancestor_of(e):
