@@ -942,6 +942,7 @@ func _page_d3(page: Control) -> void:
 func update_frame(model: Dictionary, live: Dictionary, direct: Dictionary, appliquer: Callable) -> void:
 	if not is_node_ready(): return
 	_brut = [model, live, direct, appliquer]
+	_relances_gabi = 6
 	_tenir_gauche.call_deferred()
 	var densite := densite_pour(get_viewport_rect().size)
 	var compacte := compacte_pour(get_viewport_rect().size)

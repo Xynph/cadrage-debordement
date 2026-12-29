@@ -179,10 +179,9 @@ func run() -> void:
 		check(defile_chiffres != null and not defile_chiffres.get_v_scroll_bar().visible, "%s : chiffres clés sans ascenseur" % str(taille))
 		print("PLANCHE_DIRECT_2D %s : classement %d lignes, multiplex %d matchs" % [str(taille), lignes, between.multiplex_cartes.get_child_count()])
 		await capture("direct-2d-%dx%d" % [taille.x, taille.y])
-		# Petits terrains lisibles aux tailles où les noms et les notes se recouvraient.
-		if taille.y <= 900:
-			var compos := Colonne.compos_defauts(between)
-			check(compos.is_empty(), "%s : petits terrains sans recouvrement (%s)" % [str(taille), str(compos.slice(0, 4))])
+		# Les deux XV lisibles à toutes les tailles : ni nom, ni note, ni numéro l'un sur l'autre.
+		var compos := Colonne.compos_defauts(between)
+		check(compos.is_empty(), "%s : petits terrains sans recouvrement (%s)" % [str(taille), str(compos.slice(0, 4))])
 		# Gabi au plus bavard, posé sur l'écran déjà à cette taille : la page tient à chaque image une fois la place rendue.
 		Colonne.conseils_longs(between)
 		await settle(12)
@@ -229,6 +228,8 @@ func run() -> void:
 	await essayer("remplaçant du banc", "MatchFenetreJoueur", "", func(): banc.pressed.emit(), banc != null, view)
 	var ligne: Control = premier.call(between.classement_lignes, "MatchBetweenLiveRow*", "PanelContainer")
 	await essayer("ligne du classement", "MatchFenetreClub", "direct-2d-fenetre-club-2560", func(): ligne.gui_input.emit(clic), ligne != null, view)
+	(between.find_child("MatchBetweenTabDot1", true, false) as Button).pressed.emit()
+	await settle(6)
 	var rencontre: Control = premier.call(between.multiplex_cartes, "MatchBetweenMultiplexMatch*", "PanelContainer")
 	await essayer("carte du multiplex", "MatchFenetreMatch", "direct-2d-fenetre-match-2560", func(): rencontre.gui_input.emit(clic), rencontre != null, view)
 	var stat: Button = premier.call(between, "MatchBetweenMirrorBar_possession", "Button")

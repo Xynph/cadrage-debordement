@@ -166,6 +166,8 @@ func rafraichir(force: bool = false) -> void:
 		niveau = _niveau_de_depart()
 	_cle = cle
 	_dessiner(bs)
+	# Un conseil arrivé (ou écarté) entre deux textes de Gabi : sa carte revient (ou s’efface) aussitôt.
+	if between.has_method("_taire_gabi"): between._taire_gabi()
 
 ## Petite fenêtre : une ligne par conseil d'emblée (deux bulles repliées sur quatre lignes poussaient Mon XV sous l'écran).
 func _niveau_de_depart() -> int: return 1 if between._compact() else 0
@@ -311,6 +313,7 @@ func _ligne_serree(x: Dictionary) -> HBoxContainer:
 	h.add_child(_texte("→", 16, Charte.IVOIRE_2))
 	var puce := _puce(str(x.get("valeurLabel", "")), Charte.GAIN, true, 15)
 	for l: Node in puce.find_children("*", "Label", true, false):
+		if between._compact(): (l as Label).add_theme_font_override("font", between.TITRES)
 		(l as Label).clip_text = true
 		(l as Label).text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		(l as Label).custom_minimum_size.x = minf(px(230), (l as Label).get_theme_font("font").get_string_size((l as Label).text, HORIZONTAL_ALIGNMENT_LEFT, -1, (l as Label).get_theme_font_size("font_size")).x + 1.0)

@@ -228,6 +228,7 @@ func _taire_gabi() -> void:
 	var bulles := find_children("MatchBetweenAdviceBubble_*", "Button", true, false).filter(func(b: Node): return not b.is_queued_for_deletion())
 	_gabi_voulu = not bulles.is_empty()
 	adjoint_cadre.visible = _gabi_voulu and not _gabi_cede
+	_demander_tenue()
 
 ## Nom du remplaçant que le staff conseille pour le joueur `sortant` (vide sans conseil ou s'il n'est plus sur le banc).
 func _entrant_conseille(live: Dictionary, sortant: String) -> String:

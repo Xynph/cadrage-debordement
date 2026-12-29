@@ -146,6 +146,9 @@ var _arret_mesure := ""
 ## Encadré à points (classement, multiplex, domination) et classement sur deux colonnes faute de hauteur.
 var coque_onglets: Control
 var _classement_double := false
+var _classement_image := 0
+## Mesures à refaire après un envoi du moteur quand Gabi a cédé (une carte masquée n’annonce pas sa nouvelle hauteur).
+var _relances_gabi := 0
 var _classement_montre: Array = []
 var _classement_teintes: Dictionary = {}
 ## Récap du match (en haut au centre) ; sans classement ni autres matchs (sélection, amical), l’encadré à points montre à la
@@ -371,7 +374,7 @@ class Compo extends Control:
 			draw_line(Vector2(fond.position.x, fond.position.y + fond.size.y * y), Vector2(fond.end.x, fond.position.y + fond.size.y * y), Color(1, 1, 1, 0.16), 1.0)
 		var petit := est_petit()
 		var rangee := fond.size.y / 6.0
-		var r := clampf(minf((rangee - 18.0) * 0.5, size.x / 22.0), 7.0, 21.0) if not petit else clampf(minf(size.x / 16.0, (rangee - 22.0) * 0.5), 8.0, 16.0)
+		var r := clampf(minf((rangee - 24.0) * 0.5, size.x / 22.0), 7.0, 21.0) if not petit else clampf(minf(size.x / 16.0, (rangee - 22.0) * 0.5), 8.0, 16.0)
 		_rayon = r
 		var nom_corps := clampi(roundi(r * 0.8), 12, 17)
 		for n in mini(15, joueurs.size()):

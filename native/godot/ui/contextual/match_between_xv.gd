@@ -87,6 +87,9 @@ func _partager_colonne(dispo: float, tuile_xv: Control) -> void:
 	_gabi_cede = _gabi_voulu and reste < lisible - 0.5
 	var montrer := _gabi_voulu and not _gabi_cede
 	if adjoint_cadre.visible != montrer: adjoint_cadre.visible = montrer
+	if _gabi_cede and _relances_gabi > 0:
+		_relances_gabi -= 1
+		_demander_tenue()
 
 ## Le banc garde la hauteur de ses 8 lignes, sans défiler ; au-dessus, le second XV a la hauteur du premier.
 func _tenir_banc(dispo: float, h_banc: float, avec_banc: bool) -> void:
@@ -117,17 +120,41 @@ func _tenir_classement(dispo: float) -> void:
 		place -= c.get_combined_minimum_size().y + float(centre.get_theme_constant("separation"))
 	var sep := float(classement_lignes.get_theme_constant("v_separation"))
 	var ligne := (classement_lignes.get_child(0) as Control).get_combined_minimum_size().y
-	var autour := coque_onglets.get_combined_minimum_size().y - classement_lignes.get_combined_minimum_size().y
-	# En colonne étroite la légende des zones prend une ligne de plus qu'en large.
-	if _classement_double: autour += classement_legende.get_child(0).get_combined_minimum_size().y + px(6) if classement_legende.get_child_count() > 0 else 0.0
+	# Mesuré pour UNE colonne quelle que soit la forme montrée (légende comprise) : le choix ne dépend pas de lui-même.
+	var autour := coque_onglets.get_combined_minimum_size().y - classement_lignes.get_combined_minimum_size().y - classement_legende.get_combined_minimum_size().y + _hauteur_legende(px(520 - 40))
 	var n := _classement_montre.size()
 	var double := autour + n * ligne > place + 0.5
 	# Une colonne : les lignes se resserrent avant de passer à deux.
-	var voulu := float(px(2)) if double or autour + n * (ligne + px(2)) <= place else 0.0
+	var voulu := float(px(2)) if double else clampf(floorf((place - autour - n * ligne) / maxf(1.0, n - 1.0)), 0.0, px(2))
 	if not is_equal_approx(sep, voulu): classement_lignes.add_theme_constant_override("v_separation", int(voulu))
 	if double == _classement_double: return
+	if Engine.get_process_frames() < _classement_image + 2:
+		_demander_tenue()
+		return
+	_classement_image = Engine.get_process_frames()
+	# Après la mise en page en cours (cette mesure part aussi d'un changement de taille) : jamais de reconstruction dedans.
+	_refaire_classement.call_deferred(double)
+
+## Hauteur de la légende des zones dans cette largeur (elle passe à la ligne).
+func _hauteur_legende(largeur: float) -> float:
+	var ecart := float(classement_legende.get_theme_constant("h_separation"))
+	var x := 0.0
+	var h := 0.0
+	var rangs := 1
+	for e: Node in classement_legende.get_children():
+		var taille := (e as Control).get_combined_minimum_size()
+		h = maxf(h, taille.y)
+		if x > 0.0 and x + taille.x > largeur:
+			rangs += 1
+			x = 0.0
+		x += taille.x + ecart
+	return rangs * h + (rangs - 1) * float(classement_legende.get_theme_constant("v_separation"))
+
+func _refaire_classement(double: bool) -> void:
+	if double == _classement_double or _classement_montre.is_empty() or not is_instance_valid(classement_lignes): return
 	_regler_colonnes_classement(double)
 	_remplir_classement(_classement_montre, _classement_teintes)
+	_demander_tenue()
 
 ## Panneau d'arrêt ordinaire ou resserré (marges, titre, lignes de choix, phrases d'accompagnement) : la forme resserrée
 ## ne garde que l'événement, les joueurs proposés (puis le seul retenu, le choix fait) et les deux actions, sur une ligne.
@@ -274,6 +301,8 @@ func _remplir_carte_haute(case: Button, poste: int, joueur: Dictionary, info: Di
 	valeur.add_theme_font_override("font", TITRES_EXTRA)
 	valeur.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	valeur.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# Petite fenêtre : « carton jaune » prend toute la ligne, l’énergie reste au survol.
+	valeur.visible = not (_densite < 0.6 and alerte.begins_with("carton"))
 	energie.add_child(valeur)
 	var bas := S.G.h(px(6))
 	bas.mouse_filter = Control.MOUSE_FILTER_IGNORE

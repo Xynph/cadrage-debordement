@@ -45,7 +45,7 @@ func _poser_journee_v2(parent_classement: Control, parent_multiplex: Control, co
 	S.G.fill(cadre_classement, true)
 	classement_legende = HFlowContainer.new()
 	classement_legende.name = "MatchBetweenLiveTableZones"
-	classement_legende.add_theme_constant_override("h_separation", px(8))
+	classement_legende.add_theme_constant_override("h_separation", px(4))
 	classement_legende.add_theme_constant_override("v_separation", px(6))
 	# Petite fenêtre : la légende cède sa place au récap (les symboles restent sur les lignes).
 	classement_legende.visible = not _compact()
@@ -244,8 +244,8 @@ func _poser_legende_zones(classement: Array) -> void:
 		var pastille := PanelContainer.new()
 		pastille.name = "MatchBetweenZone_" + str(z.get("kind", ""))
 		var style := _case(RELIEF, Charte.RAYON_PILULE)
-		style.content_margin_left = px(12)
-		style.content_margin_right = px(12)
+		style.content_margin_left = px(8)
+		style.content_margin_right = px(8)
 		style.content_margin_top = px(2)
 		style.content_margin_bottom = px(2)
 		pastille.add_theme_stylebox_override("panel", style)
@@ -404,7 +404,7 @@ static func lignes_classement(classement: Array, capacite: int = CLASSEMENT_LIGN
 func _regler_colonnes_classement(double: bool) -> void:
 	_classement_double = double
 	(classement_lignes as GridContainer).columns = 2 if double else 1
-	if is_instance_valid(coque_onglets): coque_onglets.custom_minimum_size.x = px(680) if _compact() else (px(640) if double else px(440))
+	if is_instance_valid(coque_onglets): coque_onglets.custom_minimum_size.x = px(680) if _compact() else (px(640) if double else px(520))
 
 func _remplir_classement(classement: Array, teintes: Dictionary) -> void:
 	_classement_montre = classement

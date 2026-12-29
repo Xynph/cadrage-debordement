@@ -585,6 +585,7 @@ func _remplir_compos_fm(lineup: Array, direct: Dictionary) -> void:
 			tete.add_child(nom)
 			var moyenne := PanelContainer.new()
 			moyenne.name = "MatchBetweenLineupAverage%d" % k
+			moyenne.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 			moyenne.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 			moyenne.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			tete.add_child(moyenne)
