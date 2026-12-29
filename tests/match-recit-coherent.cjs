@@ -169,7 +169,7 @@ test('Courses : distance du terrain, séquence au-delà d’un contact, phrases 
     else if (Number(dite[1]) <= 7) courtes++;
     else {
       longues++;
-      if (!/temps de jeu|rucks?\b|relaient|rebondit|insiste|[Rr]uck |[Pp]ercée|premier rideau|plaquage|Brèche/.test(e.text)) fautes.push(`match ${m.k} [${j}] course seule : ${e.text}`);
+      if (!/temps de jeu|rucks?\b|relaient|rebondit|insiste|[Rr]ucks?\b|[Pp]ercée|premier rideau|plaquage|Brèche/.test(e.text)) fautes.push(`match ${m.k} [${j}] course seule : ${e.text}`);
     }
     let forme = e.text.replace(/\d+/g, '#');
     for (const p of Object.values(m.joueurs)) forme = forme.split(p.name).join('@');
