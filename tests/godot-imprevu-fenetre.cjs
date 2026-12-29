@@ -16,7 +16,11 @@ const gardes = process.env.CD_IMPREVU_PROFILS;
 // Une carrière menée jusqu'à l'imprévu, dans son propre processus (--preparer <type> <profil>).
 if (process.argv[2] === '--preparer') {
   process.env.CD_HARNAIS_FEUILLE_HISTORIQUE = '1';
-  require('./helpers/imprevu-en-attente.cjs').preparer(process.argv[3], { dataDir: process.argv[4] }).jeu.fermer();
+  const { jeu, modele } = require('./helpers/imprevu-en-attente.cjs').preparer(process.argv[3], { dataDir: process.argv[4] });
+  // Rendez-vous du club tombés le même jour (presse, point médical, conseil) : ils passent avant l'imprévu dans « Action à
+  // faire » (ui/action_obligatoire.gd). Le manager les tient d'abord ; l'imprévu reste seul en attente.
+  assert.ok(jeu.regler(modele).clubLife.imprevus?.attente, 'imprévu toujours en attente après les rendez-vous du jour');
+  jeu.fermer();
 } else {
   // Trois imprévus indépendants (carrière, profil et jeu à eux), deux à la fois (25/12/2026) ; la polémique, la plus longue, d'abord.
   const { lancer } = require('./helpers/deux-a-la-fois.cjs');

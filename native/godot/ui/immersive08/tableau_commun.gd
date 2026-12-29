@@ -6,6 +6,7 @@ const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const Charte = preload("res://ui/charte.gd")
 const Bandeau = preload("res://ui/bandeau_filtres.gd")
+const SurvolLigne = preload("res://ui/survol_ligne.gd")
 
 const LARGEUR := 2248.0
 ## Titre de page (Anton) et rangée d'onglets juste dessous.
@@ -210,16 +211,14 @@ static func ligne_carte(pile: Node, mot: String, valeur: String, couleur: Color,
 	b.custom_minimum_size.y = C.px(C.reach(36.0))
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.accessibility_name = (mot + " " + valeur).strip_edges()
+	# Une ligne sur deux plus claire et survol communs à toutes les listes (ui/survol_ligne.gd) ; lecture seule : la rayure.
 	if b is Button:
-		b.add_theme_stylebox_override("normal", C.box(Color.TRANSPARENT, Color.TRANSPARENT, Charte.RAYON_PETIT, 0))
-		for etat: String in ["hover", "pressed"]: b.add_theme_stylebox_override(etat, C.box(Charte.PANNEAU_3, Color.TRANSPARENT, Charte.RAYON_PETIT, 0))
-		var focus := C.box(Color.TRANSPARENT, Charte.IVOIRE, Charte.RAYON_PETIT, 0)
-		focus.set_border_width_all(2)
-		b.add_theme_stylebox_override("focus", focus)
+		SurvolLigne.appliquer(b as Button)
 		b.focus_mode = Control.FOCUS_ALL
-		b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		(b as Button).pressed.connect(action)
-	else: b.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	else:
+		SurvolLigne.rayer_ligne(b, -1)
+		b.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	pile.add_child(b)
 	var rang := HBoxContainer.new()
 	rang.mouse_filter = Control.MOUSE_FILTER_IGNORE

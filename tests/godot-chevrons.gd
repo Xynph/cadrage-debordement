@@ -172,6 +172,16 @@ func suivi(tag: String) -> void:
 	var departs := {}
 	for j: Dictionary in jeunes:
 		if j.get("development") is Dictionary: departs[j.id] = j.development.get("seasonStart")
+	# Mise en place : tous les jeunes au milieu de l'échelle des lettres. Un jeune au plancher (E-) ne peut pas avoir gagné
+	# deux lettres ; les plus faibles, visibles seulement à 2560, faussaient le compte.
+	var Notation: Script = load("res://ui/notation_staff.gd")
+	var milieu: float = Notation.reference_effectif(app.model)
+	var niveaux := {}
+	for j: Dictionary in jeunes:
+		niveaux[j.id] = j.get("niveauCalcule")
+		var calcule: Dictionary = (j.niveauCalcule as Dictionary).duplicate() if j.get("niveauCalcule") is Dictionary else {}
+		calcule.niveau = milieu
+		j.niveauCalcule = calcule
 	for cas: Array in [[0.0, 9, 0], [-40.0, -9, 2], [40.0, 9, -2]]:
 		for j: Dictionary in jeunes:
 			if j.get("development") is Dictionary: j.development.seasonStart = float(j.rating) + float(cas[0])
@@ -188,6 +198,8 @@ func suivi(tag: String) -> void:
 		check(moyenne != null and int(moyenne.get_meta("cran")) == int(cas[2]), "%s : Suivi, ligne Progression en pastille d'après les lettres, cran %d (%s)" % [tag, cas[2], str(moyenne.get_meta("cran")) if moyenne != null else "absente"])
 	for j: Dictionary in jeunes:
 		if departs.has(j.id): j.development.seasonStart = departs[j.id]
+		if niveaux[j.id] == null: j.erase("niveauCalcule")
+		else: j.niveauCalcule = niveaux[j.id]
 
 func run() -> void:
 	root.size = Vector2i(1920, 1080)
