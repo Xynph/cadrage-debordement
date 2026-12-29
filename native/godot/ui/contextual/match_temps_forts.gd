@@ -286,7 +286,9 @@ func receive(model: Dictionary, live: Dictionary) -> void:
 	_demande = false
 	if live.get("paused", false): _pause_envoyee = false
 	# Moteur relancé (fenêtre Équipe validée…) avant l'arrivée du terrain au fait : la régie l'arrête de nouveau.
-	else: _pause_arret = ""
+	# Pas tant que sa propre pause est encore en route : le modèle redonné entre-temps (écran resynchronisé, réponse
+	# discrète) date d'avant elle. L'oublier laissait le match arrêté, terrain figé avant le fait, sans panneau.
+	elif not _pause_en_route(): _pause_arret = ""
 	# Reprise demandée par le manager pendant la pause du tiroir : le tiroir ne repause plus.
 	if _pause_tiroir and not live.get("paused", false) and str(app.get("last_command")) == "pause":
 		_pause_tiroir = false

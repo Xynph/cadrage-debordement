@@ -495,6 +495,10 @@ func scoring(view: Control) -> void:
 	var somme := func(a: Array) -> int: return int(a[0]) + int(a[1])
 	# Blocage : plus rien ne change (ni minute, ni plan, ni commande) pendant 75 s réelles. Le test s'arrête là avec l'état
 	# de la régie et ses derniers changements, au lieu d'être coupé sans trace par la limite du lanceur.
+	var pause_tenue := false
+	var pauses_tenues := 0
+	var gel_a_voir := 0
+	var arrets_repris := 0
 	var etat_vu := ""
 	var etat_depuis := Time.get_ticks_msec()
 	var fil_etats: Array[String] = []
@@ -509,10 +513,28 @@ func scoring(view: Control) -> void:
 			etat_depuis = Time.get_ticks_msec()
 			fil_etats.append("%d ms %s" % [etat_depuis, etat_now])
 			if fil_etats.size() > 40: fil_etats.pop_front()
-			if OS.get_environment("CD_SCORE_TRACE") != "0" and int(app.model.live.minute) >= 4 and int(app.model.live.minute) <= 6 and regie.etat != regie.JEU: print("TRACE5 ", sonde, " ", fil_etats.back(), " reprise ", reprise, " tv ", regie.between.terrain.is_visible_in_tree(), " bv ", regie.between.is_visible_in_tree())
 		elif Time.get_ticks_msec() - etat_depuis > 75000:
 			check(false, "Match figé : rien ne change depuis 75 s. " + diagnostic_regie(view) + " limite_montree " + str(regie.between.limite_montree(app.model.live)) + " reprise " + str(reprise) + "\n" + "\n".join(fil_etats))
 			break
+		# Pause posée par la régie pour un arrêt-décision que le terrain 2D n'a pas encore montré (carton de la 5e minute,
+		# graine 3). Tant que sa réponse n'est pas là, le temps du jeu est presque arrêté : la réponse arrive toujours avant
+		# que le terrain n'atteigne le fait. C'est l'ordre qui figeait le match de temps en temps en CI (moteur plus rapide
+		# que le terrain) : match arrêté, terrain figé avant le carton, panneau jamais ouvert.
+		var pause_regie: bool = app.waiting and str(app.last_command) == "pause" and regie.etat == regie.INTER and regie.arret.is_empty() and not regie._arret_attendu.is_empty() and not bool(app.model.live.paused)
+		if pause_regie and not pause_tenue:
+			pause_tenue = true
+			pauses_tenues += 1
+			Engine.time_scale = 0.02
+		elif pause_tenue and not app.waiting:
+			pause_tenue = false
+			Engine.time_scale = vitesse_a_fond
+			gel_a_voir = sonde + 3
+		if gel_a_voir > 0 and sonde >= gel_a_voir:
+			gel_a_voir = 0
+			if regie.arret.is_empty() and not regie._arret_attendu.is_empty() and bool(app.model.live.paused):
+				var joue: bool = not regie.between.terrain.gel
+				check(joue, "Match arrêté par la régie avant un arrêt-décision : le terrain 2D joue jusqu'au fait (sinon le panneau ne s'ouvre jamais). " + diagnostic_regie(view) + " " + etat_now)
+				if not joue: break
 		if sonde % 600 == 0: print("sonde score : minute ", app.model.live.minute, " état ", regie.etat, " phase ", regie.phase, " index ", regie.index, " pause ", app.model.live.paused, " ", avant, "/", apres)
 		if not reprise and not app.waiting and regie.etat != regie.JEU:
 			reprise = true
@@ -527,6 +549,7 @@ func scoring(view: Control) -> void:
 				if Time.get_ticks_msec() > relance_arret:
 					print("Arrêt repris, minute ", app.model.live.minute, " : ", regie.arret)
 					relance_arret = Time.get_ticks_msec() + 2000
+					arrets_repris += 1
 					bouton.pressed.emit()
 			elif Time.get_ticks_msec() - arret_vu > 60000:
 				check(false, "Arrêt de jeu sans « Reprendre le match » utilisable : " + str(regie.arret))
@@ -572,6 +595,11 @@ func scoring(view: Control) -> void:
 			var image := root.get_viewport().get_texture().get_image()
 			if image != null: image.save_png(dossier.path_join("score-essai-" + ("apres" if regie._essai_montre else "avant") + ".png"))
 		if apres > 30 and transfo_apres > 5 and avant > 5 and inter > 30: break
+	Engine.time_scale = vitesse_a_fond
+	# Graine par défaut : le carton de la 5e minute tombe pendant un temps fort, la régie arrête le match pour lui.
+	if OS.get_environment("CD_SCORE_GRAINE").is_empty() and fin >= 6:
+		check(pauses_tenues > 0, "Un arrêt-décision attendu par le terrain 2D est rencontré (carton de la 5e minute)")
+		check(arrets_repris > 0, "Après la pause de la régie, le panneau de l'arrêt s'ouvre et « Reprendre le match » relance le match")
 	check(avant > 0 and apres > 0, "Des essais sont joués en 3D (%d images avant l'aplati, %d après)" % [avant, apres])
 	check(faux.is_empty(), "Bandeau du score : ancien score jusqu'à l'aplati, nouveau score ensuite : " + str(faux))
 	check(inter == 0 or inter_faux.is_empty(), "Bandeau 2D de l'entracte cohérent avec le score montré (%d images) : %s" % [inter, str(inter_faux)])
