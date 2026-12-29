@@ -304,6 +304,8 @@ function factory(){
  // contre le meilleur JIFF valide du même poste jusqu'à atteindre la moyenne exigée.
  function comply(s,c,sheet){
   const q=quota(s,c.id);if(!q)return sheet;
+  // Club du joueur : nombre de qualifiés déjà choisi avec le niveau du XV (position-aptitudes.cjs, jiffFit).
+  if(typeof nativePositionAptitudes!=='undefined'&&objectifStaff(s,c))return sheet;
   const target=q.target,yes=qualifier(s,q),players=new Map(c.players.map(p=>[p.id,p])),used=new Set([...sheet.lineup,...sheet.bench].filter(Boolean));
   // Carrière Monde : un joueur retenu en sélection à la date du match n'est jamais appelé.
   // Le jour d'un amical (reprise.cjs), c'est sa date qui compte : internationaux encore en tournée.
@@ -368,6 +370,46 @@ function factory(){
   const raw=remaining?Math.ceil((q.target*(sheets+remaining)-total)/remaining):remaining===0?null:q.target;
   return {...q,sheets,total,average:sheets?Math.round(total/sheets*100)/100:null,margin:sheets?total-q.target*sheets:0,remaining,nextDate:fixtures?.[0]?.date??null,nextIsLeague:nextIsLeague(s,clubId,q.league),
    need:raw===null?null:Math.max(0,Math.min(SHEET,raw)),outOfReach:raw!==null&&raw>SHEET};
+ }
+ // Feuille du staff pour le club du joueur (marque de journal `quotaFeuille`, 29/12/2026). Avant, le staff visait l'exigé
+ // (16) à chaque match sans regarder la moyenne : un seul match à 15 (blessés, suspendus, relais d'un international) laissait
+ // la saison à 15,9 et coûtait 6 points. Il suit maintenant la moyenne :
+ //   oblige  : qualifiés à aligner pour tenir la moyenne, retard rattrapé sur les journées restantes ; une avance
+ //             acquise peut baisser ce nombre. `reserve` formés d'avance sont pris tôt et gardés de côté : sans eux, une
+ //             saison tenue pile à 16 se perdait sur un seul forfait à la dernière journée ;
+ //   confort : au-delà et jusqu'à l'exigé, seulement les échanges peu coûteux (`echange` points de note
+ //             au poste ; une place de banc compte pour moitié) ;
+ //   niveau  : le XV ne perd jamais plus de `niveau` points de moyenne pour le quota.
+ // Les JIFF retenus en équipe de France ce jour-là comptent déjà. Exigé hors d'atteinte : le palier de retrait juste en dessous.
+ const STAFF=Object.freeze({reserve:3,echange:4,niveau:3});
+ function objectifStaff(s,c){
+  if(globalThis.nativeAncienQuotaFeuille===true||!s||!c||c.id!==s.club||!worldActive(s)||s.phase!=='league')return null;
+  if(typeof CDReprise!=='undefined'&&CDReprise.rencontre(s))return null;
+  const st=standing(s,c.id);if(!st||!st.nextIsLeague||!st.remaining)return null;
+  // `c` peut être une vue du club sans ses absents : l'effectif entier compte.
+  const own=s.clubs[c.id],yes=qualifier(s,quota(s,c.id)),formes=own.players.filter(yes).length,feuilles=st.sheets+st.remaining;
+  const parMatch=(moyenne,reserve=0)=>Math.ceil((moyenne*feuilles+reserve-st.total)/st.remaining-1e-9);
+  const possible=Math.min(SHEET,formes);let vise=st.target;
+  for(let k=0;k<3&&parMatch(vise)>possible;k++)vise=st.target-k-1;
+  const retenus=doublon(s,own,st.nextDate),atteint=parMatch(vise)<=possible;
+  const borne=n=>Math.max(0,Math.min(SHEET,n-retenus));
+  const besoin=parMatch(vise),oblige=borne(Math.max(besoin,Math.min(possible,parMatch(vise,Math.min(STAFF.reserve,st.remaining-1)))));
+  return {oblige:atteint?oblige:0,confort:Math.max(borne(st.target),atteint?oblige:0),
+   vise,retenus,echange:STAFF.echange,niveau:STAFF.niveau};
+ }
+ // Prochaine journée de championnat, feuille du staff : null quand la moyenne exigée reste à portée ainsi ; sinon ce qui
+ // manque, les qualifiés absents et le retrait encouru si toute la fin de saison ressemble à cette feuille.
+ function alerteStaff(s,sheet){
+  const c=s.clubs[s.club];if(!objectifStaff(s,c)||!sheet)return null;
+  const st=standing(s,c.id),yes=qualifier(s,quota(s,c.id)),ids=[...sheet.lineup,...sheet.bench].filter(Boolean);
+  if(st.kind!=='jiff'||ids.length<SHEET-1)return null;
+  const alignes=sheetValue(s,c,st.nextDate,ids);if(alignes>=st.need)return null;
+  const moyenne=Math.round((st.total+alignes*st.remaining)/(st.sheets+st.remaining)*100)/100;
+  const points=lnr(s)?officialDeduction(moyenne,st.target):deductionFor(moyenne);if(!points)return null;
+  const release=p=>typeof CDWorldCareer.clubReleaseOn==='function'&&!!CDWorldCareer.clubReleaseOn(s,p.id,st.nextDate);
+  const formes=c.players.filter(yes),libre=p=>clubMatchEligible(p)&&!release(p),comptes=st.nextDate?franceCalled(s,st.nextDate):new Set();
+  return {alignes,besoin:st.need,moyenne,cible:st.target,points,formes:formes.length,disponibles:formes.filter(libre).length,
+   absents:formes.filter(p=>!libre(p)&&!comptes.has(p.id)).sort((a,b)=>(b.rating||0)-(a.rating||0)||(a.id<b.id?-1:1)).map(p=>p.id)};
  }
  // Avant la première clôture de semaine : mêmes statuts que ceux que l'initialisation donnera, sur une copie de surface
  // (initialize n'écrit que s.jiff). Lecture seule, sans tirage : l'état de la carrière ne bouge pas.
@@ -482,6 +524,6 @@ function factory(){
   }
   return true;
  }
- return {target:TARGET,beforeWeek,project,validate,execute,installHooks,initialize,preview,openSeason,getStatus,setStatus,recordWeek,closeSeason,closingClub,comply,isJiff,isEqp,qualifierFor,deduction,deductionsFor,deductionFor,officialDeduction,bonusFor,fineFor,fineEuros,subjectLeagues,quotaLeagues,quota,qualifies,standing,doublon,advise,pressure,recruitBonus,marketBadge,frenchClubs};
+ return {target:TARGET,beforeWeek,project,validate,execute,installHooks,initialize,preview,openSeason,getStatus,setStatus,recordWeek,closeSeason,closingClub,comply,isJiff,isEqp,qualifierFor,deduction,deductionsFor,deductionFor,officialDeduction,bonusFor,fineFor,fineEuros,subjectLeagues,quotaLeagues,quota,qualifies,standing,objectifStaff,alerteStaff,doublon,advise,pressure,recruitBonus,marketBadge,frenchClubs};
 }
 module.exports={files,commands,factory};
