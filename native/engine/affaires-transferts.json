@@ -76,6 +76,10 @@
     "promu": { "ecart": 2, "max": 10, "part": 0.92 },
     "reserve": 400000
   },
+  "objectifEffectif": {
+    "_doc": "Objectif de saison d'un club resté dans sa division, à partir de la deuxième saison (28/12/2026). part : poids du rang de force de l'effectif (23 meilleures notes) face à la réputation.",
+    "part": 0.6
+  },
   "vedette": { "ecart": 5 },
   "etapes": {
     "achat": { "1": "Offre au club", "2": "Réponse du club", "3": "Contrat du joueur", "4": "Accord de principe" },

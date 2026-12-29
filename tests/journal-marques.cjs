@@ -58,6 +58,7 @@ const ANCIEN = [
   ["nativeAncienPertinenceCourrier", "replay.pertinenceCourrier!==true"],
   ["nativeAncienDivisionChangee", "replay.divisionChangee!==true"],
   ["nativeAncienConqueteObtenue", "replay.conqueteObtenue!==true"],
+  ["nativeAncienObjectifEffectif", "replay.objectifEffectif!==true"],
   ["nativeAncienBudgetSalaires", "replay.budgetSalaires!==true&&replay.c==='new_career'"],
   ["nativeAncienLibresCredibles", "replay.libresCredibles!==true"],
   ["nativeAncienCourbeAge", "replay.courbeAge!==true"],

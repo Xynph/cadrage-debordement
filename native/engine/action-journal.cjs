@@ -263,6 +263,8 @@
 // sans ce champ, la carrière se rejoue sans avertissement ni demande de départ.
 // "prepaDepart":true : ligne new_career seulement : la carrière neuve part avec la préparation collective « défense » au lieu
 // d'aucune (worker.cjs, 28/12/2026) ; sans ce champ, la carrière se rejoue sans préparation choisie.
+// Ligne new_career seulement, `departSerein` : la confiance du conseil part à « Solide » (72, favori 78) au lieu de 60
+// (jauge-conseil.cjs, 28/12/2026), et un poste pris ensuite aussi ; un club dont la saison prévue finirait sous son matelas reçoit la trésorerie qui l'en sort ; sans ce champ, 60 comme avant.
 // "niveauClassique":true : la commande joue au niveau Classique, quel que soit le niveau enregistré (choix de difficulté
 // retiré du jeu, 23/12/2026, worker.cjs) ; sans ce champ, le niveau choisi alors reste en vigueur.
 // "pyramideStable":true : les jeunes des centres arrivent moins forts sous les grands championnats, les potentiels de 90 et plus sont
@@ -270,7 +272,9 @@
 // un joueur déjà au-dessus de sa petite division apprend moins vite et un renfort créé par le jeu est noté à son niveau (pyramide.json, 28/12/2026) ; sans ce champ, règles d'avant.
 // "divisionChangee":true : à l'intersaison, un club géré relégué vend ses joueurs trop forts, un promu recrute des libres avec ses
 // moyens, et leur objectif suit la force de l'effectif (affaires-transferts.json divisionChangee, 28/12/2026) ; sans ce champ, non.
-// Journal léger : `vRegion`, `niveauClassique`, `attributionMatch`, `vedettes`, `berceaux`, `enfantsPays`, `relaisSuspendu`, `doublonPostes`, `dilemmeSalaires`, `demiEnveloppe`, `vedettesEcart`, `resteNote`, `blessuresLongues`, `blessuresReelles`, `nomsBlessures`, `enveloppeBudget`, `plafondRecit`, `plaintesSuivantes`, `prolongeTitulaires`, `primeLibreValeur`, `surcoutTitulaire`, `clubsGeresLibres`, `libresDeValeur`, `libresCredibles`, `divisionChangee`, `pyramideStable`, `conqueteObtenue`, `jaugeConseil`, `renvoiManager`, `avisMiSaison`, `seuilUltimatum`, `courbeAge`, `formulationDepots`, `riviereCentre`, `prodigesSansContrat` et `semaineDoublon` sont absents des lignes set_tactics (aucun effet sur elles).
+// "objectifEffectif":true : à partir de la deuxième saison, l'objectif d'un club resté dans sa division mêle sa réputation et la
+// force de son effectif (affaires-transferts.json objectifEffectif, 28/12/2026) ; sans ce champ, la réputation seule.
+// Journal léger : `vRegion`, `niveauClassique`, `attributionMatch`, `vedettes`, `berceaux`, `enfantsPays`, `relaisSuspendu`, `doublonPostes`, `dilemmeSalaires`, `demiEnveloppe`, `vedettesEcart`, `resteNote`, `blessuresLongues`, `blessuresReelles`, `nomsBlessures`, `enveloppeBudget`, `plafondRecit`, `plaintesSuivantes`, `prolongeTitulaires`, `primeLibreValeur`, `surcoutTitulaire`, `clubsGeresLibres`, `libresDeValeur`, `libresCredibles`, `divisionChangee`, `objectifEffectif`, `pyramideStable`, `conqueteObtenue`, `jaugeConseil`, `renvoiManager`, `avisMiSaison`, `seuilUltimatum`, `courbeAge`, `formulationDepots`, `riviereCentre`, `prodigesSansContrat` et `semaineDoublon` sont absents des lignes set_tactics (aucun effet sur elles).
 // La marque « publication » est écrite avant le renommage du nouveau profil : si l'application s'arrête entre ce
 // renommage et la remise à zéro du journal, les actions qui précèdent la marque sont déjà dans le profil publié.
 // Une dernière ligne incomplète (coupure pendant l'ajout) n'a jamais été confirmée au joueur : elle est ignorée.

@@ -41,6 +41,8 @@ const garderEtat = nom => { if (ETATS) { fs.mkdirSync(ETATS, { recursive: true }
 function releverMemoire(w) { global.gc?.(); const m = process.memoryUsage(); (saison.memoire ||= []).push([w, mo(m.heapUsed), mo(m.rss)]); }
 const creer = () => jeu.regler(jeu.call('new_career', { mode: 'world-champ', club: CLUB, feuille: 'staff', start: 'premiers-clubs', varyCurrent: true, detailedLeagues: LIGUES }));
 let model = creer();
+// --ancien nativeAncienX : rejoue avec une ancienne règle (comparaison avant / après sur le même code).
+if (opt('--ancien', null)) run('globalThis.' + opt('--ancien') + '=true;0');
 
 let clubSuivi = CLUB, postesDepart = null, dernierAchat = -9; // mémoire du manager de test, gardée avec l'état
 if (DEPUIS) { const e = JSON.parse((DEPUIS.endsWith('.gz') ? zlib.gunzipSync : zlib.brotliDecompressSync)(fs.readFileSync(DEPUIS))); jeu.bridge.vm.reprendre(e); postesDepart = e.postesDepart ?? null; dernierAchat = e.dernierAchat ?? -9; model = jeu.regler(jeu.call('snapshot')); }
@@ -152,7 +154,7 @@ for (let n = N1; n < N1 + SAISONS; n++) {
   }
   etat();
   saison.fin = lire(CLUBS); saison.poidsFin = poids(); saison.renvoi = lire('S.renvoi??null'); saison.bilans = lire('(S.careerManagement?.boardHistory||[]).map(b=>[b.season,b.round,b.before??null,b.after??null])');
-  saison.blessuresClubJoue = lire('S.blessuresSaison??null');
+  saison.directions = lire('S.clubDirections?.tally??null'); saison.blessuresClubJoue = lire('S.blessuresSaison??null');
   saison.notes = lire('__notes'); saison.hdm = lire('__hdm'); run('__notes.forEach(t=>t.fill(0));__hdm.fill(0);0');
   const joueursFin = lire(JOUEURS); ecrire();
   if (run('S.phase') !== 'ended') { saison.incomplete = true; ecrire(); break; }

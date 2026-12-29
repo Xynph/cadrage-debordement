@@ -60,6 +60,23 @@ function factory(){
   S.trust=borne((S.trust??50)+points,0,100);
   return true;
  }
+ // Confiance au premier jour (décision de Léo du 28/12/2026) : « Solide » pour tous, plus haute pour un favori. La marque reste
+ // dans la carrière : un poste pris ensuite s'ouvre aussi à ce niveau (dist/manager-mobility.js).
+ function depart(){
+  const d=R().depart,o=objectif(S),taille=CDWorldCareer.rows(S,CDWorldCareer.leagueId(S)).length;
+  S.departSerein={version:VERSION};
+  S.trust=o&&taille>1&&(o.target-1)/(taille-1)<=d.favoriJusqua?d.favori:d.autre;
+ }
+ // Même décision, côté argent : un club dont la saison prévue finirait sous son matelas (« Sous tension » à l'écran Finances)
+ // reçoit à la création la trésorerie qui l'en sort. Compte du budget et prévision suivent : rien ne passe pour une recette.
+ function caisseDepart(){
+  const ctx=typeof budgetTransfertsContexte==='function'?budgetTransfertsContexte():null,b=S.clubBudget,compte=b?.clubs?.[S.club];
+  if(!ctx||!compte||!b.prevision)return;
+  const d=R().depart,f=nativeSystems.domain('clubStrategy').project().finance,fin=f.previsionSaison?f.previsionSaison.fin:f.baseForecast;
+  if(!(fin<ctx.matelas))return;
+  const apport=Math.ceil((ctx.matelas*d.matelasVise-fin)/d.arrondiCaisse)*d.arrondiCaisse;
+  S.clubs[S.club].cash+=apport;compte.depart+=apport;b.prevision.tresorerie+=apport;b.prevision.tresoreriePrevue+=apport;
+ }
  // Objectifs du conseil jugés par CDBoardCalendar.review, avec le rang qui a servi au verdict.
  function jalons(revue,rang){
   if(!actif())return false;
@@ -76,6 +93,6 @@ function factory(){
   if(!e||typeof e!=='object'||Array.isArray(e)||Object.keys(e).length!==4||e.version!==VERSION||!int(e.club,0,s.clubs.length-1)||!int(e.saison,1,s.season)||!int(e.acquis,-100,100))throw Error('Confiance du conseil : acquis invalide.');
   return true;
  }
- return {project(){return null;},validate,execute(){throw Error('Aucune commande de la confiance du conseil.');},installHooks(){return true;},bilan,evenement,jalons,champion,note,acquis:()=>acquis(S)};
+ return {project(){return null;},validate,execute(){throw Error('Aucune commande de la confiance du conseil.');},installHooks(){return true;},bilan,depart,caisseDepart,evenement,jalons,champion,note,acquis:()=>acquis(S)};
 }
 module.exports={files,commands,factory,prelude};

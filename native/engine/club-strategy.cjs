@@ -169,6 +169,17 @@ function factory(){
   }
   return Math.max(1,Math.min(target,Math.min(safe,n-1)));
  }
+ // Attente du conseil avant arrivée en cours de saison. Club resté dans sa division, à partir de la deuxième saison (marque
+ // objectifEffectif) : mélange de la place attendue d'après la réputation (« Top N » de départ, sinon rang de réputation dans
+ // la nouvelle division) et de celle que donne la force de l'effectif. La saison d'une montée ou d'une descente : la force seule.
+ function attenteConseil(s,lid,members,autre){
+  const bouge=s.worldMode.yearbook.at(-1)?.standings[lid]?.includes(s.club)===false;
+  if(!(s.season>1)||bouge||(typeof nativeAncienObjectifEffectif!=='undefined'&&nativeAncienObjectifEffectif===true))return rankTarget(s,lid,members,autre?null:catalogueRank(s));
+  const rep=cid=>worldClub(cid)?.reputation??s.clubs[cid].base,selonForce=rankTarget(s,lid,members,null);
+  const top=(autre?null:catalogueRank(s))??1+members.filter(cid=>rep(cid)>rep(s.club)).length;
+  const part=nativeAffairesReglages.objectifEffectif.part;
+  return rankTarget(s,lid,members,Math.round(part*selonForce+(1-part)*top));
+ }
  // Objectif de classement du président pour le club géré : le « Top N » de départ dans sa division, sinon le rang
  // de son effectif dans son championnat (les mieux dotés visent un cran au-dessus, les autres le maintien : jamais
  // au-delà de la dernière place sûre). Un jalon de
@@ -185,7 +196,7 @@ function factory(){
   const ancien=typeof nativeDirectionRulesVersion!=='undefined'&&nativeDirectionRulesVersion<2;
   // Division notée seulement après un changement : sinon resumePresidentObjective n'a rien à corriger (absence = division de départ).
   const autre=!ancien&&changedDivision(s,lid);
-  const attendue=rankTarget(s,lid,members,autre?null:catalogueRank(s)),target=place>0?Math.min(members.length-1,Math.max(attendue,place)):attendue;
+  const attendue=attenteConseil(s,lid,members,autre),target=place>0?Math.min(members.length-1,Math.max(attendue,place)):attendue;
   s.nativeBoardCalendar=CDBoardCalendar.objective(b,{id:'pres:'+s.season+':'+s.club+':rank',type:'rank',target,deadline:fin,weight:2});
   if(autre)s.nativeBoardCalendar.objectives.at(-1).division=lid;
   return true;
