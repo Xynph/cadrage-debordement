@@ -371,20 +371,45 @@ function jeuAuPiedTire(w){let r=Math.random()*Object.values(w).reduce((a,b)=>a+b
 // du moteur inchangés. `MATCH_COURSES_DECOUPEES=false` (CD_MATCH_COURSES=0 dans le worker)
 // rend l'ancien journal (un seul fait de l'origine à la ligne).
 var MATCH_COURSES_DECOUPEES=true;
+// Récit des temps de jeu (docs/match-courses-20261112.md) : une action du moteur dure une quarantaine de secondes
+// (CHRONO.action), soit plusieurs temps de jeu et rucks, pas la course d'un seul joueur. Les mètres racontés sont ceux du
+// moteur, attribués à la séquence dès qu'ils dépassent un contact ; le joueur nommé porte le ballon. Présentation seule :
+// aucun tirage, la variante se choisit d'après la minute, le terrain et le score (jamais le rang du fait : le journal
+// découpé doit contenir l'ancien journal mot pour mot, tests/match-courses.cjs).
+// Marque de journal `recitMatchs` (rugby.js initializeMatchRules) : un match créé avant garde les phrases d'avant, mot pour mot.
+function recitRules(l){return l?.recitVersion===1}
+function recitGraine(l){return l.minute*7+Math.round(l.territory)*3+l.possession+l.score[0]+l.score[1]*5}
+function recitChoix(l,liste,sel=0){return liste[(recitGraine(l)+sel)%liste.length]}
+function recitMetres(g){return `${g} mètre${g>1?'s':''}`}
+// `z` : précision qui suit les mètres (style au près ou au large, 22 adverses).
+function recitSequence(l,club,joueur,g,z){
+ const c=joueur||club,m=recitMetres(g),n=Math.max(2,Math.min(7,Math.round(g/4)+recitGraine(l)%3-1));
+ if(g<=7)return recitChoix(l,[`${c} avance de ${m}${z}, ruck`,`Ballon porté par ${c} : ${m} au contact${z}`,`${c} gagne ${m} balle en main${z}`,`${c} est repris après ${m}${z}, ballon conservé`,`Petit gain de ${c} : ${m}${z}`]);
+ if(g<22)return recitChoix(l,[`${club} : ${n} temps de jeu, ${m}${z} ; ${c} au bout`,`${c} conclut ${n} temps de jeu : ${m}${z}`,`${n} rucks pour ${club}, ${m}${z}, ${c} au bout`,`${club} grignote ${m} en ${n} temps de jeu${z} (${c})`,`${club} insiste sur ${n} temps de jeu : ${m}${z}, ${c} repris`,`Ruck après ruck, ${m}${z} pour ${club} ; ${c} au bout`]);
+ return recitChoix(l,[`Percée signée ${c}${z} : ${m} gagnés`,`${c} franchit le premier rideau : ${m}${z}`,`${c} casse un plaquage : ${m}${z} pour ${club}`,`Brèche ouverte par ${c} : ${club} remonte ${m}${z}`]);
+}
 function courseDecoupee(l,side,origin,finisseur){
  const dir=side===0?1:-1,club=S.clubs[l.pair[side]].abbr,arrivee=l.territory;
- const plan=effectiveAttack(l,side)==='conquete'?' au près':effectiveAttack(l,side)==='large'?' sur une séquence de jeu au large':'';
+ const plan=effectiveAttack(l,side)==='conquete'?' au près':effectiveAttack(l,side)==='large'?(recitRules(l)?' au large':' sur une séquence de jeu au large'):'';
  const carrier=actionPlayer(l,side),gain=Math.round(Math.abs(arrivee-origin));
+ if(gain>=1&&recitRules(l))addEvent(l,`${recitSequence(l,club,carrier?.name,gain,`${plan} dans les 22 adverses`)}.`,'play',{kind:'carry',team:side,actor:carrier?.id||null,tackler:carrier?carryTackler(l,side,carrier.id,gain):null,from:{x:origin,y:35},to:{x:arrivee,y:35}});
  const phrases=[`${carrier?.name||club} porte le ballon et gagne ${gain} mètres`,`${carrier?.name||club} avance de ${gain} mètres avant le plaquage`,`${club} progresse de ${gain} mètres par ${carrier?.name||'son porteur'}`];
- if(gain>=1)addEvent(l,`${phrases[l.minute%phrases.length]}${plan} dans les 22 adverses.`,'play',{kind:'carry',team:side,actor:carrier?.id||null,tackler:carrier?carryTackler(l,side,carrier.id,gain):null,from:{x:origin,y:35},to:{x:arrivee,y:35}});
+ if(gain>=1&&!recitRules(l))addEvent(l,`${phrases[l.minute%phrases.length]}${plan} dans les 22 adverses.`,'play',{kind:'carry',team:side,actor:carrier?.id||null,tackler:carrier?carryTackler(l,side,carrier.id,gain):null,from:{x:origin,y:35},to:{x:arrivee,y:35}});
  const reste=Math.abs(attackingGoal(side)-arrivee),n=reste>18?2:reste>9?1:0,pas=reste/(n+1);
  const pool=activePlayers(l,side).filter(p=>p.id!==finisseur?.id&&p.id!==carrier?.id);
  let x=arrivee,precedent=carrier;
  for(let k=0;k<n;k++){
   const options=pool.filter(p=>p.id!==precedent?.id),sup=options.length?options[(l.minute+side+2*k+1)%options.length]:null;
   const nx=Math.round(x+dir*pas),m=Math.round(Math.abs(nx-x)),nom=sup?.name||club;
-  const textes=[`Soutien de ${nom}, qui relance et gagne ${m} mètres`,`${nom} prend le relais après le regroupement et gagne ${m} mètres`,`Passe pour ${nom}, qui avance de ${m} mètres`];
-  addEvent(l,`${textes[(l.minute+k)%textes.length]}${Math.abs(attackingGoal(side)-nx)<=10?' : la ligne est tout près':''}.`,'play',{kind:'carry',team:side,actor:sup?.id||null,tackler:sup?carryTackler(l,side,sup.id,m):null,from:{x,y:35},to:{x:nx,y:35}});
+  const avant=()=>{
+   const textes=[`Soutien de ${nom}, qui relance et gagne ${m} mètres`,`${nom} prend le relais après le regroupement et gagne ${m} mètres`,`Passe pour ${nom}, qui avance de ${m} mètres`];
+   return `${textes[(l.minute+k)%textes.length]}${Math.abs(attackingGoal(side)-nx)<=10?' : la ligne est tout près':''}.`};
+  const apres=()=>{
+   const d=recitMetres(m),textes=m<=7?[`Ruck rapide, ${nom} repart au ras : ${d}`,`${nom} prend le relais au temps de jeu suivant : ${d}`,`Nouveau ruck, ${nom} avance de ${d}`,`Le ballon ressort vite, ${nom} grignote ${d}`,`${nom} enfonce le clou après le regroupement : ${d}`]
+   :[`Deux temps de jeu de plus, ${nom} : ${d}`,`Les avants relaient, puis ${nom} : ${d}`,`Rucks rapides, ${nom} conclut : ${d}`,`Le jeu rebondit sur ${nom} : ${d}`,`${club} insiste, ${nom} termine : ${d}`];
+   const pres=Math.abs(attackingGoal(side)-nx)<=10?recitChoix(l,[', la ligne est tout près',', la défense recule',' ; l’essai se rapproche',', à portée de la ligne'],1):'';
+   return `${recitChoix(l,textes,k)}${pres}.`};
+  addEvent(l,recitRules(l)?apres():avant(),'play',{kind:'carry',team:side,actor:sup?.id||null,tackler:sup?carryTackler(l,side,sup.id,m):null,from:{x,y:35},to:{x:nx,y:35}});
   x=nx;precedent=sup;
  }
  return x;
@@ -421,10 +446,10 @@ function advanceCausalPlay(l){
    if(finish<.08)return resolveInGoal(l,side,'held-up');if(finish<.12)return resolveInGoal(l,side,'ingoal-knock-on');
    return scoreTry(l,side,'open',origin);
   }
-  const plan=effectiveAttack(l,side)==='conquete'?' au près':effectiveAttack(l,side)==='large'?' sur une séquence de jeu au large':'';const carrier=actionPlayer(l,side),gain=Math.round(Math.abs(l.territory-origin));const phrases=[`${carrier?.name||S.clubs[l.pair[side]].abbr} porte le ballon et gagne ${gain} mètres`,`${carrier?.name||S.clubs[l.pair[side]].abbr} avance de ${gain} mètres avant le plaquage`,`${S.clubs[l.pair[side]].abbr} progresse de ${gain} mètres par ${carrier?.name||'son porteur'}`];addEvent(l,`${phrases[l.minute%phrases.length]}${plan}${danger?' dans les 22 adverses':''}.`,'play',{kind:'carry',team:side,actor:carrier?.id||null,tackler:carrier?carryTackler(l,side,carrier.id,gain):null,from:{x:origin,y:35},to:{x:l.territory,y:35}});
+  const plan=effectiveAttack(l,side)==='conquete'?' au près':effectiveAttack(l,side)==='large'?(recitRules(l)?' au large':' sur une séquence de jeu au large'):'';const carrier=actionPlayer(l,side),gain=Math.round(Math.abs(l.territory-origin));const phrases=[`${carrier?.name||S.clubs[l.pair[side]].abbr} porte le ballon et gagne ${gain} mètres`,`${carrier?.name||S.clubs[l.pair[side]].abbr} avance de ${gain} mètres avant le plaquage`,`${S.clubs[l.pair[side]].abbr} progresse de ${gain} mètres par ${carrier?.name||'son porteur'}`];addEvent(l,recitRules(l)?`${recitSequence(l,S.clubs[l.pair[side]].abbr,carrier?.name,gain,`${plan}${danger?' dans les 22 adverses':''}`)}.`:`${phrases[l.minute%phrases.length]}${plan}${danger?' dans les 22 adverses':''}.`,'play',{kind:'carry',team:side,actor:carrier?.id||null,tackler:carrier?carryTackler(l,side,carrier.id,gain):null,from:{x:origin,y:35},to:{x:l.territory,y:35}});
  }else if(Math.random()<failedCarryError(l,side))return handFault(l,side,passeEnAvant(l));
  else if(ballonInjouable(l,side))return true;
- else{tacticalCount(l,opp,'recoveries');noterContre(l,side);const stopped=actionName(l,side,'carrier'),arrete=attributionRules(l)?actionPlayer(l,side,'carrier')?.id:null,contre=recupereALinstant(l,side);ballPossession(l,opp);addEvent(l,`${contre?'Ballon aussitôt rendu : ':''}${stopped} (${S.clubs[l.pair[side]].abbr}) ${contre?'relance tout de suite mais ':''}est arrêté net : ${actionName(l,opp,'defender')} récupère le ballon après le plaquage pour ${S.clubs[l.pair[opp]].abbr}.`,'turnover',{kind:'turnover',team:opp,actor:actionPlayer(l,opp,'defender')?.id||null,...(arrete?{offender:arrete}:{})})}
+ else{tacticalCount(l,opp,'recoveries');noterContre(l,side);const stopped=actionName(l,side,'carrier'),arrete=attributionRules(l)?actionPlayer(l,side,'carrier')?.id:null,contre=recupereALinstant(l,side);ballPossession(l,opp);const [arret,vol]=contre||!recitRules(l)?['est arrêté net','récupère le ballon']:recitChoix(l,[['est arrêté net','récupère le ballon'],['est arrêté sur la ligne d’avantage','vole le ballon'],['est arrêté et isolé','gratte le ballon'],['est arrêté au ruck','arrache le ballon']]);addEvent(l,`${contre?'Ballon aussitôt rendu : ':''}${stopped} (${S.clubs[l.pair[side]].abbr}) ${contre?'relance tout de suite mais ':''}${arret} : ${actionName(l,opp,'defender')} ${vol} après le plaquage pour ${S.clubs[l.pair[opp]].abbr}.`,'turnover',{kind:'turnover',team:opp,actor:actionPlayer(l,opp,'defender')?.id||null,...(arrete?{offender:arrete}:{})})}
 }
 // Ballon que `side` vient de récupérer (plaquage, mêlée ou touche adverse, même minute, rien de joué depuis) : la course
 // arrêtée qui le rend aussitôt est racontée comme une relance immédiate, pas comme une seconde récupération sortie de

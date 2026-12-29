@@ -30,8 +30,9 @@ final (essai, ballon tenu, en-avant dans l'en-but), le journal écrit, à la mê
    quand la course n'aboutit pas (omis si le gain est nul, ballon déjà à 1 m).
 2. **0 à 2 temps de jeu de soutien** jusqu'à quelques mètres de la ligne : reste > 18 m → 2,
    > 9 m → 1, longueurs égales ; porteurs choisis sans tirage parmi les joueurs en jeu de l'équipe
-   (ni le premier porteur, ni le marqueur, ni le porteur précédent) ; textes « Soutien de… »,
-   « … prend le relais après le regroupement », « Passe pour… ».
+   (ni le premier porteur, ni le marqueur, ni le porteur précédent) ; phrases de temps de jeu et de rucks.
+   Récit (29/12/2026) : une action dure une quarantaine de secondes, donc au-delà de 7 m les mètres sont ceux d'une
+   séquence (`recitSequence`, `dist/restarts.js`) ; au-delà de 21 m, une percée. Présentation seule.
 3. **Le fait final** part du dernier point : l'essai du marqueur (≤ 9 m pour un essai long), ou le
    ballon tenu / échappé dans l'en-but.
 
