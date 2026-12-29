@@ -172,7 +172,7 @@
     "tests/feuille-exacte.cjs": 102,
     "tests/realisme-matchs.cjs": 60,
     "tests/choix-formation.cjs": 436,
-    "tests/consignes-capitaine.cjs": 406,
+    "tests/consignes-capitaine.cjs": 453,
     "tests/blocages-carriere.cjs": 204,
     "tests/fautes-par-poste.cjs": 173,
     "tests/role-promis-rejeu.cjs": 545,
