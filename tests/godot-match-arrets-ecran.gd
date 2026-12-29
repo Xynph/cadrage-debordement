@@ -374,10 +374,11 @@ func remplacement_force(view: Control) -> void:
 		check(ecran != null and ecran.is_visible_in_tree(), "%d : écran intermédiaire affiché" % taille.x)
 		if ecran == null: return
 		# Gabi a un conseil à donner (sans rien d'utile à dire, sa carte s'efface d'elle-même) : il cède, puis revient.
+		ecran.montrer_arret({})
 		Colonne.conseils_longs(ecran)
 		await settle(12)
 		var avant := ecran.find_child("MatchBetweenAdviceCard", true, false) as Control
-		check(avant != null and avant.visible, "%d : Gabi à l'écran avant l'arrêt" % taille.x)
+		check(avant != null and avant.visible, "%d : Gabi à l'écran avant l'arrêt (%s)" % [taille.x, str([ecran._gabi_voulu, ecran._gabi_cede, Colonne.bulles(ecran), ecran._arret.is_empty()])])
 		var cle := "incident-choix-%d" % taille.x
 		if ecran._dernier.size() > 1: ecran._dernier[1].incidentChoix = {"cle": cle}
 		ecran.montrer_arret({"cle": cle, "raison": "blessure", "horloge": "34′", "texte": "Blessure : Jean MARTIN doit quitter le terrain, %s le remplace." % str(options[0].nom),

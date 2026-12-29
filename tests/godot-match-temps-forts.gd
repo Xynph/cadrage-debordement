@@ -2089,6 +2089,7 @@ func journee_directe(view: Control) -> void:
 			var scores: Array = cartes[n].find_children("Score", "Label", true, false).map(func(l: Label): return l.text)
 			if scores == [str(int(matchs[n].home.score)), str(int(matchs[n].away.score))]: ok_scores += 1
 		check(ok_scores == matchs.size(), "Multiplex réel : scores du moteur (%d/%d)" % [ok_scores, matchs.size()])
+		await onglet(between, 0)
 		var nous: Array = classement.filter(func(r: Dictionary): return bool(r.get("nous", false)))
 		var ligne_nous := _ligne_nous(between)
 		check(nous.size() == 1 and between.classement_tuile.is_visible_in_tree() and ligne_nous != null and int(ligne_nous.get_meta("rang")) == int(nous[0].rang), "Classement réel : notre club (%s) surligné à son rang" % (str(nous[0].get("abbr", "")) if nous.size() == 1 else "absent"))

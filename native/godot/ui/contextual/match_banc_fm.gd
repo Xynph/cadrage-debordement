@@ -527,6 +527,8 @@ func _placer_joueurs() -> void:
 	var x := d.end.x - largeur
 	var colonne := between.find_child("MatchBetweenStandingsColumn", true, false) as Control
 	if colonne != null and colonne.is_visible_in_tree() and colonne.size.x > 0.0:
+		# L'encadré à points change de largeur (classement sur une ou deux colonnes) : la sous-liste le suit.
+		if not colonne.item_rect_changed.is_connected(_suivre_colonne): colonne.item_rect_changed.connect(_suivre_colonne)
 		var rc := colonne.get_global_rect()
 		largeur = rc.size.x
 		x = rc.position.x
@@ -540,6 +542,9 @@ func _placer_joueurs() -> void:
 	_menu.size = _menu.get_combined_minimum_size()
 	var pos := Vector2(clampf(x, px(16), maxf(px(16), ecran.x - _menu.size.x - px(16))), haut)
 	_menu.position = pos - _calque.get_global_rect().position
+
+func _suivre_colonne() -> void:
+	if is_instance_valid(_menu): _placer_joueurs.call_deferred()
 
 ## Nos quinze : numéro, nom, moral en direct, trois cris en ronds, puis la réaction au dernier cri (après coup).
 var _liste: VBoxContainer
