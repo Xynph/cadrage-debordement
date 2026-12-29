@@ -1098,6 +1098,7 @@ func passage(app: FakeApp, director: Node, variante: String) -> void:
 			check(t.count("+2 autres") == 2 and vue.find_child("PassageMouvementsPlus_part", true, false) != null, "%s %s : mouvements au-delà de la carte annoncés" % [variante, res])
 			check("DESCENDU" in t, "%s %s : notre club descendu" % [variante, res])
 		check(("MAINTIEN" if variante == "reussie" else "DESCENDU") in t, "%s %s : statut de notre club" % [variante, res])
+		check(vue.find_child("PassageContratsAucun", true, false) == null, "%s %s : pas de phrase « aucun contrat » quand la carte a des joueurs" % [variante, res])
 		if variante == "reussie": check(t.count("ARRIVÉES") == 1 and t.count("DÉPARTS") == 1, "%s %s : colonnes départs et arrivées" % [variante, res])
 		check(("TOP 8" if variante == "reussie" else "TITRE") in t and ("CONFIANCE %d / 100" % (84 if variante == "reussie" else 39)) in t, "%s %s : objectif et confiance" % [variante, res])
 		check("1ER JUILLET 2027" in t, "%s %s : date du jour" % [variante, res])
