@@ -61,7 +61,7 @@
     "tests/board-planning.cjs": 2,
     "tests/budget-leviers.cjs": 36,
     "tests/budget-realiste-defaut.cjs": 67,
-    "tests/poids-leviers.cjs": 72,
+    "tests/poids-leviers.cjs": 31,
     "tests/budget-salaires.cjs": 54,
     "tests/bulles-phrases-gardees.cjs": 2,
     "tests/calendar-mail.cjs": 2,
