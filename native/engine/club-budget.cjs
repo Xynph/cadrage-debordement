@@ -1636,6 +1636,8 @@ worldNewSeason=function(fundingAlreadyPaid){
   }
  }
  budgetOuvrir(true,true);
+ // Cette fonction remplace worldNewSeason : l'archive des rivalités, accrochée à l'ancienne, se fait donc ici (marque archivesRivalites).
+ if(actif&&typeof CDInterclubWorld!=='undefined'&&globalThis.nativeAncienArchivesRivalites!==true)CDInterclubWorld.season(S,S.season-1);
  // Puis le promu recrute avec sa trésorerie et la limite de sa nouvelle division, et les objectifs suivent les effectifs.
  if(mouvements.size&&typeof aiRosterPromus==='function'){
   aiRosterPromus(mouvements);

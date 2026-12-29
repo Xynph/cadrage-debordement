@@ -81,6 +81,16 @@ static func settle_mandatory_actions(app: Control, tree: SceneTree, check: Calla
 				var retour: bool = arret is Dictionary and str(arret.get("raison", "")) == "retour"
 				var charge := {"staff": true} if retour else {"fixtureId": arret.get("fixtureId") if arret is Dictionary else null}
 				if not await _progression_command(app, tree, check, "doublon_retour" if retour else "doublon_staff", charge): return false
+			# Entretien « À répondre » : l'avance attend la réponse (28/12/2026) ; première réponse, par les commandes de l'écran.
+			"entretien":
+				var scene := str(action.id).trim_prefix("invitation:")
+				if not await _progression_command(app, tree, check, "scene_invitation_open", {"id": scene}): return false
+				var active: Variant = app.model.get("clubLife", {}).get("sceneInvitations", {}).get("active")
+				var offered: Array = active.get("options", []) if active is Dictionary else []
+				check.call(not offered.is_empty(), "Entretien ouvert avec ses réponses")
+				if offered.is_empty(): return false
+				if not await _progression_command(app, tree, check, "scene_invitation_reply", {"id": scene, "choiceId": str(offered[0].id)}): return false
+				if not await _progression_command(app, tree, check, "scene_invitation_close", {"id": scene}): return false
 			_:
 				check.call(false, "Action obligatoire non réglée par le parcours de test : %s (%s)" % [action.type, action.id])
 				return false

@@ -76,6 +76,21 @@ func profile_cases() -> void:
 	check(not oversized.last_error.is_empty(), "Lecture bornée à 64 Kio")
 	var denied = Store.new(); denied.load_profile(path.path_join("guide.json"))
 	check(not denied.save_profile(value) and not denied.last_error.is_empty(), "Écriture impossible rapportée sans repli")
+## Plus longue réplique écrite de Gabi (dialogues.json), accord féminin compris.
+func plus_long_texte() -> String:
+	var long := ""
+	var pile: Array = [JSON.parse_string(FileAccess.get_file_as_string("res://guide/dialogues.json"))]
+	while not pile.is_empty():
+		var valeur: Variant = pile.pop_back()
+		if valeur is Array: pile.append_array(valeur)
+		elif valeur is Dictionary:
+			for cle in valeur:
+				if cle == "text" and valeur[cle] is String:
+					var texte: String = preload("res://guide/guide_content.gd").accorder(app.model, valeur[cle])
+					if texte.length() > long.length(): long = texte
+				else: pile.append(valeur[cle])
+	check(long.length() > 200, "Plus long texte de Gabi trouvé")
+	return long
 func layout_and_capture(id: String) -> void:
 	for i in 5: await process_frame
 	var rect: Rect2 = guide.get_global_rect()
@@ -98,9 +113,15 @@ func layout_and_capture(id: String) -> void:
 	check(guide.mouse_filter == Control.MOUSE_FILTER_IGNORE, "Contour du coach traversable à la souris : " + id)
 	check(rect.size.x <= 500, "Coach discret de largeur bornée : " + id)
 	if guide.expanded and not guide._settings_open:
-		check(rect.size.y <= 220, "Coach et bulle sous 220 pixels : " + id)
-		var balloon: Control = named(guide, "GuideSpeechBalloon")
-		check(balloon.size.x <= 360 and balloon.size.y <= 140, "Petite bulle de lecture : " + id)
+		if id.ends_with("etendu-long"):
+			# Le plus long vrai texte de Gabi : la bulle suit sa hauteur, elle doit tenir en entier à l'écran (29/12).
+			var balloon: Control = named(guide, "GuideSpeechBalloon")
+			var lecture: Control = named(guide, "GuideTextScroll")
+			check(Rect2(Vector2.ZERO, app.size + Vector2.ONE).encloses(balloon.get_global_rect()) and guide.bubble.size.y <= lecture.size.y + 0.5, "Plus long texte lisible en entier à l'écran : " + id)
+		else:
+			check(rect.size.y <= 220, "Coach et bulle sous 220 pixels : " + id)
+			var balloon: Control = named(guide, "GuideSpeechBalloon")
+			check(balloon.size.x <= 360 and balloon.size.y <= 140, "Petite bulle de lecture : " + id)
 	if DisplayServer.get_name() == "headless": return
 	await RenderingServer.frame_post_draw
 	check(root.get_texture().get_image().save_png(OS.get_environment("CD_GUIDE_CAPTURES").path_join(id + ".png")) == OK, "Capture " + id)
@@ -175,7 +196,7 @@ func visible_error(context: String, capture_id: String = "") -> void:
 		await RenderingServer.frame_post_draw
 		check(root.get_texture().get_image().save_png(OS.get_environment("CD_GUIDE_CAPTURES").path_join(capture_id + ".png")) == OK, "Capture erreur " + capture_id)
 func write_error_cases() -> void:
-	await command("new_career", {"club":0,"mode":"common"})
+	await command("new_career", {"club":102,"mode":"world-champ"})
 	await ContextualFlow.settle_club_meetings(app, self, check)
 	root.content_scale_size = Vector2i(1280,800); root.size = Vector2i(1280,800)
 	if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(Vector2i(1280,800))
@@ -223,6 +244,48 @@ func write_error_cases() -> void:
 	app.queue_free(); for i in 6: await process_frame
 	print("COACH WRITE ERROR : ", checks, " contrôles ; ", failures.size(), " échec(s)")
 	quit(0 if failures.is_empty() else 1)
+func fenetre_reelle() -> void:
+	# Fenêtre de jeu réelle : à 64 x 64 (taille par défaut du script) le placement du conseil juge la page trop chargée et referme le guide en pleine recette.
+	root.content_scale_size = Vector2i(1280,800); root.size = Vector2i(1280,800)
+	if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(Vector2i(1280,800))
+## Le jour de match, à part : en Monde, la préparation jusqu'au coup d'envoi prend l'essentiel du temps du cas général.
+func match_cases() -> void:
+	fenetre_reelle()
+	await command("new_career", {"club":102,"mode":"world-champ","start":"veille"})
+	await ContextualFlow.settle_club_meetings(app, self, check)
+	app._navigate("Bureau"); attach(); guide.open_help()
+	# Calendrier quotidien : le coup d'envoi n'est ouvert que le jour du match, après les rendez-vous du club.
+	if not await ContextualFlow.prepare_match_day(app, self, check): quit(1); return
+	var previous_week: int = int(app.model.get("meta", {}).get("week", -1))
+	app._navigate("Match")
+	app.coach = guide
+	await command("begin_match")
+	await process_frame
+	check(app.contextual_director.kind == "locker" and not guide.is_visible_in_tree() and not app.root_content.is_visible_in_tree(), "Avant-match : causerie immersive, guide et gestion masqués")
+	await ContextualFlow.skip_talk(app, self, "pre", check)
+	guide.refresh(); guide.open_help()
+	await process_frame
+	check(not guide.expanded and not guide.is_visible_in_tree(), "Direct : ouverture du guide refusée et guide masqué")
+	await command("pause", {"paused":true})
+	await process_frame
+	check(app.contextual_director.kind == "live" and not guide.is_visible_in_tree() and not app.root_content.is_visible_in_tree(), "Match en pause : immersion conservée sans guide ni menus de gestion")
+	await command("delegate")
+	await process_frame
+	check(app.model.live.finished and not guide.is_visible_in_tree() and not app.root_content.is_visible_in_tree(), "Résultat délégué : immersion conservée jusqu’à validation")
+	await command("finish_round")
+	await ContextualFlow.finish_match_week(app, self, check, previous_week)
+	await ContextualFlow.settle_club_meetings(app, self, check)
+	app.coach = null
+	guide.destroy(); await process_frame
+	await finish("MATCH")
+func finish(titre: String) -> void:
+	print("COACH " + titre + " : ", checks, " contrôles ; ", failures.size(), " échec(s)")
+	app.bridge.stop()
+	var until := Time.get_ticks_msec() + 4000
+	while app.bridge.child_pid > 0 and Time.get_ticks_msec() < until: await process_frame
+	app.queue_free()
+	for i in 6: await process_frame
+	quit(0 if failures.is_empty() else 1)
 func run() -> void:
 	check(ResourceLoader.exists("res://guide/coach_guide.gd"), "Contrôleur de guide disponible")
 	if not failures.is_empty(): print("COACH RED : contrôleur absent"); quit(1); return
@@ -230,9 +293,8 @@ func run() -> void:
 	root.add_child(app)
 	await wait_model(); app.timer.stop()
 	if OS.get_environment("CD_GUIDE_CASE") == "write-error": await write_error_cases(); return
-	# Fenêtre de jeu réelle : à 64 x 64 (taille par défaut du script) le placement du conseil juge la page trop chargée et referme le guide en pleine recette.
-	root.content_scale_size = Vector2i(1280,800); root.size = Vector2i(1280,800)
-	if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(Vector2i(1280,800))
+	if OS.get_environment("CD_GUIDE_CASE") == "match": await match_cases(); return
+	fenetre_reelle()
 	attach()
 	check(not guide.expanded and named(guide, "GuideTour") != null, "Invitation compacte sans ouverture ni parole automatiques")
 	await press("GuideTour")
@@ -241,11 +303,22 @@ func run() -> void:
 	check(app.route == "Accueil" and guide.current_id == "bienvenue" and guide.fragment_index == 1, "Suivant parcourt les petites bulles avant la page")
 	await press("GuidePrevious")
 	check(guide.profile.data.step == "bienvenue", "Précédent revient à l'étape stable")
+	check(guide.fragment_index == 0 and guide.current_id == "bienvenue", "Précédent revient à la bulle d'avant")
+	var lectures := spoken.size()
+	await press("GuideReplay")
+	check(spoken.size() == lectures + 1 and spoken.back() == guide.bubble.text, "Réécouter relit la bulle affichée")
+	check(guide.speech.speaking, "Réécouter : la lecture est en cours")
+	await press("GuideStop")
+	check(not guide.speech.speaking and guide.expanded, "Arrêter coupe la lecture et laisse la visite ouverte")
+	await press("GuideClose")
+	check(not guide.expanded, "Fermer referme la visite")
+	await press("GuideTour")
+	check(guide.expanded and guide.profile.data.step == "bienvenue", "La visite fermée reprend à la même étape")
 	await press("GuideOptions"); await press("GuideSkip"); await press("GuideOptions")
 	check(guide.profile.data.step == "club", "Passer avance seulement le carnet")
 	await press("GuideNavigate")
 	check(app.route == "Création", "Navigation seulement après action explicite")
-	await command("new_career", {"club":0,"mode":"common"})
+	await command("new_career", {"club":102,"mode":"world-champ"})
 	await ContextualFlow.settle_club_meetings(app, self, check)
 	app._navigate("Bureau"); guide.refresh()
 	var before: Dictionary = await state_export()
@@ -253,7 +326,10 @@ func run() -> void:
 	var bytes := FileAccess.get_file_as_bytes(save_path)
 	for route in ["Bureau", "Effectif", "Composition", "Préparation", "Calendrier", "Classements", "Finances", "Recrutement", "Club", "Match", "Packs"]:
 		var previous_requests := spoken.size()
-		app._navigate(route); guide.refresh(); guide.open_help()
+		app._navigate(route)
+		if route == "Club": # En Monde, la page Club interroge le moteur : l'aide est refusée pendant l'attente, comme pour le joueur.
+			while app.waiting: await process_frame
+		guide.refresh(); guide.open_help()
 		for i in 3: await process_frame
 		check(not guide.bubble.text.is_empty(), "Aide de la vraie route : " + route)
 		# Page dense sans place libre : l'aide demandée s'ouvre quand même, en petite fenêtre dans l'écran (Léo, 25/11/2026).
@@ -322,28 +398,6 @@ func run() -> void:
 	check(not guide.expanded and not guide.speech.speaking, "Dialogue : aucune parole ou focus pris par le guide")
 	check(dialog_focus != null and dialog.gui_get_focus_owner() == dialog_focus, "Focus de confirmation conservé")
 	dialog.hide(); dialog.queue_free(); await process_frame
-	# Calendrier quotidien : le coup d'envoi n'est ouvert que le jour du match, après les rendez-vous du club.
-	if not await ContextualFlow.prepare_match_day(app, self, check): quit(1); return
-	var previous_week: int = int(app.model.get("meta", {}).get("week", -1))
-	app._navigate("Match")
-	app.coach = guide
-	await command("begin_match")
-	await process_frame
-	check(app.contextual_director.kind == "locker" and not guide.is_visible_in_tree() and not app.root_content.is_visible_in_tree(), "Avant-match : causerie immersive, guide et gestion masqués")
-	await ContextualFlow.skip_talk(app, self, "pre", check)
-	guide.refresh(); guide.open_help()
-	await process_frame
-	check(not guide.expanded and not guide.is_visible_in_tree(), "Direct : ouverture du guide refusée et guide masqué")
-	await command("pause", {"paused":true})
-	await process_frame
-	check(app.contextual_director.kind == "live" and not guide.is_visible_in_tree() and not app.root_content.is_visible_in_tree(), "Match en pause : immersion conservée sans guide ni menus de gestion")
-	await command("delegate")
-	await process_frame
-	check(app.model.live.finished and not guide.is_visible_in_tree() and not app.root_content.is_visible_in_tree(), "Résultat délégué : immersion conservée jusqu’à validation")
-	await command("finish_round")
-	await ContextualFlow.finish_match_week(app, self, check, previous_week)
-	await ContextualFlow.settle_club_meetings(app, self, check)
-	app.coach = null
 	app._navigate("Bureau"); guide.refresh(); guide.open_help()
 	await local_voice_cases()
 	await tts_real()
@@ -353,7 +407,7 @@ func run() -> void:
 		if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(resolution)
 		guide.open_help()
 		if resolution.x == 1440: await layout_and_capture("coach-1440-texte-normal")
-		guide.bubble.text = guide.bubble.text.repeat(8)
+		guide.bubble.text = plus_long_texte()
 		await layout_and_capture("coach-" + str(resolution.x) + "-etendu-long")
 		if resolution.x == 1280:
 			await press("GuideOptions")
@@ -377,10 +431,4 @@ func run() -> void:
 	guide.toggle(); check(guide.visible and guide.expanded, "Réactivation explicite possible")
 	guide.destroy(); await process_frame
 	check(not DisplayServer.tts_is_speaking(), "Nettoyage : aucune parole orpheline")
-	print("COACH GREEN : ", checks, " contrôles ; ", failures.size(), " échec(s)")
-	app.bridge.stop()
-	var until := Time.get_ticks_msec() + 4000
-	while app.bridge.child_pid > 0 and Time.get_ticks_msec() < until: await process_frame
-	app.queue_free()
-	for i in 6: await process_frame
-	quit(0 if failures.is_empty() else 1)
+	await finish("GREEN")

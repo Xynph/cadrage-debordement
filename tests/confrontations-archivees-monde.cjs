@@ -49,3 +49,22 @@ test('La fiche conserve les dix duels archivés à la rentrée en saison 6', asy
     jeu.fermer();
   }
 });
+
+test('Carrière Monde : le changement de saison archive les rivalités, sauf au rejeu d’un ancien journal', () => {
+  const jeu = ouvrir({ hebdomadaire: true, testVm: true });
+  try {
+    const model = creer(jeu, 0);
+    const rival = model.leagues.find(l => l.id === 'elite').rows.find(r => r.id !== 0).id;
+    // Un premier match joué ouvre le suivi des rivalités, comme en jeu.
+    jeu.bridge.vm.run(`S.round = 1; if (!CDInterclubWorld.accept(S, { pair: [0, ${rival}], score: [26, 13], week: 1, season: S.season,
+      competitionId: 'elite', phase: 'league', fixtureId: 'elite:duel-1' })) throw Error('Duel non enregistré'); S.round = 0;`);
+    const archiver = ancien => jeu.bridge.vm.run(`(() => { const avant = JSON.stringify(S);
+      try { globalThis.nativeAncienArchivesRivalites = ${ancien}; S.season++; worldNewSeason();
+        return S.interclubWorld.lastSeason + '/' + S.interclubWorld.years.length; }
+      finally { delete globalThis.nativeAncienArchivesRivalites; S = JSON.parse(avant); } })()`);
+    assert.equal(archiver(false), '1/1');
+    assert.equal(archiver(true), '0/0');
+  } finally {
+    jeu.fermer();
+  }
+});
