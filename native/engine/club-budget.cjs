@@ -1905,7 +1905,11 @@ const aiRosterTrimFreeAgentsV1=aiRosterTrimFreeAgents;
 aiRosterTrimFreeAgents=function(){
  if(budgetActif()&&S.economy&&Array.isArray(S.economy.freeAgents)){
   const plancher=nativeStartingSalaries.plancherHebdo(S,null);
-  for(const p of S.economy.freeAgents)if(p&&Number.isFinite(p.salary)&&p.salary<plancher){p.salary=plancher;p.price=Math.max(p.price||0,Math.round(p.salary*2/1000)*1000);}
+  // Partie rechargée : la fiche du marché est une copie de celle du vivier. Les deux changent ensemble, sinon la sauvegarde est
+  // refusée (« Identité du marché différente du vivier disponible »).
+  const marche=new Map((S.market||[]).map(p=>[p.id,p]));
+  const poser=(p,salary,price)=>{for(const q of [p,marche.get(p.id)])if(q){q.salary=salary;q.price=price;}};
+  for(const p of S.economy.freeAgents)if(p&&Number.isFinite(p.salary)&&p.salary<plancher)poser(p,plancher,Math.max(p.price||0,Math.round(plancher*2/1000)*1000));
   // Le salaire d'un joueur sans club n'est plus celui de son ancien contrat : au plus sa valeur de marché et ce que touchent ses
   // pairs, moins le temps passé sans club (jamais en hausse : un nouvel appel ne cumule rien).
   const r=libresCredibles();
@@ -1916,7 +1920,7 @@ aiRosterTrimFreeAgents=function(){
   if(r)for(const p of S.economy.freeAgents){
    if(!p||!Number.isFinite(p.salary)||!Number.isFinite(p.rating))continue;
    const cible=Math.max(plancher,Math.round(Math.min(nativeStartingSalaries.marche(p),salaireDesPairs(p.rating,r,lu))*rabaisSansClub(p,r)/10)*10);
-   if(cible<p.salary){if(sousContrat.has(p))pairs.clear();p.salary=cible;p.price=Math.max(0,Math.round(cible*2/1000)*1000);}
+   if(cible<p.salary){if(sousContrat.has(p))pairs.clear();poser(p,cible,Math.max(0,Math.round(cible*2/1000)*1000));}
   }
  }
  return aiRosterTrimFreeAgentsV1();

@@ -25,6 +25,12 @@ function preparer(sortie) {
     // Un courrier « il demande à te voir » encore à recevoir : selon le déroulé tiré, les lettres de temps de jeu des premières
     // semaines ont déjà expiré (statut « classé ») ; on en rouvre une, comme si elle venait d'arriver.
     jeu.bridge.vm.run(`(()=>{const ml=S.clubMail.mails;if(!ml.some(m=>m.status==='nouveau'&&m.type==='temps_de_jeu')){const m=ml.find(m=>m.type==='temps_de_jeu'&&m.status==='classe');if(m)m.status='nouveau';}})()`);
+    // Depuis le 28/12/2026 (marque pertinenceCourrier), un joueur ne réclame du temps de jeu qu'après 5 ou 8 matchs sans jouer :
+    // aucune lettre après deux matchs. On pose alors celle qu'enverrait le jeu à un joueur valide.
+    jeu.bridge.vm.run(`(()=>{const st=S.clubMail;if(st.mails.some(m=>m.status==='nouveau'&&m.type==='temps_de_jeu'))return;
+      const p=S.clubs[S.club].players.filter(p=>!(p.injury>0)&&p.satisfaction&&!S.lineup.includes(p.id)&&!S.reserves.includes(p.id)).sort((a,b)=>a.id<b.id?-1:1)[0];
+      st.mails.push({id:'mail-'+(++st.seq),type:'temps_de_jeu',date:st.last,f:0,vars:{joueur:p.name,poste:p.pos,age:p.age,note:p.rating,minutes:0,minutes_s:'s'},player:p.id,status:'nouveau',choice:null});})()`);
+    assert.ok(jeu.call('snapshot').clubLife.conversations.courriers.length > 0, 'un courrier de joueur en attente dans la carrière préparée');
     fs.writeFileSync(sortie, jeu.call('export').meta.exportText);
   } finally { jeu.fermer(); }
 }

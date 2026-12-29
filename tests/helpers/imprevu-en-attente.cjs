@@ -25,6 +25,9 @@ function preparer(type, options = {}) {
     m = r.model;
     if (!m.clubLife.imprevus?.attente) m = jeu.regler(m);
   }
+  // Rendez-vous du même jour (point médical d'un blessé du match, conférence) : ils passent avant l'imprévu, dont la fenêtre ne
+  // s'ouvre qu'une fois qu'il est la première action à faire.
+  if (m.clubLife.imprevus?.attente) m = jeu.regler(m);
   if (!m.clubLife.imprevus?.attente) throw new Error(`Aucun imprévu « ${type} » après ${matchs} matchs.`);
   return { jeu, modele: m, vm, club };
 }
