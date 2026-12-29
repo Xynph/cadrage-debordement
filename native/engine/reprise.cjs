@@ -747,6 +747,13 @@ function factory(){
   }
   return rows;
  }
+ // Clôture de la préparation (Léo, 29/12/2026 ; marque `moralPreparation`) : le manager garde la moitié du moral gagné ou
+ // perdu depuis le début de saison (75, carrière neuve comme saison suivante) autour du niveau de reprise ; la montée reste
+ // freinée près de 100. Avant la marque : le seul niveau de reprise.
+ function moralGarde(avant,reprise){
+  if(g.nativeAncienMoralPreparation===true||!Number.isFinite(avant))return reprise;
+  return clamp(nativeSystems.domain('moralVestiaire').freine(reprise,Math.round(reprise+(avant-75)/2)),25,98);
+ }
  function startState(s,r){
   const [id,,fmWeek,e10]=r,c=s.clubs[id],st=s.reprise,row=buildFromPlan(s,r);
   const fx=row.fx,m=mods(s,id);
@@ -757,7 +764,7 @@ function factory(){
    if(gap>0)p.condition=Math.min(p.condition,100-gap);
   }
   const morale=clamp(75+fx.morale,40,90);
-  if(id===s.club){s.morale=morale;if(s.v39?.version===1)s.v39.cohesion=clamp(65+Math.round(fx.automatismes/2)+m.cohesion,40,85);}
+  if(id===s.club){s.morale=moralGarde(s.morale,morale);if(s.v39?.version===1)s.v39.cohesion=clamp(65+Math.round(fx.automatismes/2)+m.cohesion,40,85);}
   else c.morale=morale;
   const auto=id!==s.club||st.auto;
   const ids=id===s.club&&st.youth!==null?st.youth:suggestYouth(s,id,tourists(s)).map(p=>p.id);

@@ -168,6 +168,7 @@ const MARQUES_APRES_BASE = [
   { marque: 'perteNommee', date: '2026-12-24' }, // ballon perdu toujours nommé dans le journal du match
   { marque: 'budgetSalaires', date: '2026-12-28' }, // budget salaires fixé par le conseil : carrières créées avec la règle seulement
   { marque: 'plafondMoral', date: '2026-12-28' }, // montée du moral freinée près de 100 : aucun mouvement de juillet
+  { marque: 'moralPreparation', date: '2026-12-29' }, // moral gardé à la clôture de la préparation : rien avant août, aucun mouvement de juillet
 ];
 const registre = require('../../native/engine/journal-marques.cjs').MARQUES;
 const REGLES_APRES_BASE = MARQUES_APRES_BASE.filter(m => m.coupee).map(m => {
