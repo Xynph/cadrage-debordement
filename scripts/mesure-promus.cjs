@@ -4,6 +4,7 @@
 // Usage : node --max-old-space-size=2600 scripts/mesure-promus.cjs --graine 7 --saisons 6 --sortie p-7.json [--etats dossier]
 //         [--mutations]   (carrière avec les mutations des promus, S.mutationsPromus) [--depuis etat.gz]   (reprend un état de fin de
 //         saison gardé par --etats ; avec --saisons 0 : l'intersaison seule)
+//         [--reglages '{"assez":1}']   (essai d'autres réglages divisionChangee.mutations, sans toucher au fichier)
 //         node scripts/mesure-promus.cjs --tableau p-7.json p-99.json …
 const fs = require('node:fs'), path = require('node:path'), zlib = require('node:zlib');
 const args = process.argv.slice(2), opt = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : d; };
@@ -30,6 +31,7 @@ const relever = moment => { const r = JSON.parse(run(CLUBS)); saisons.push({ mom
 if (DEPUIS) jeu.bridge.vm.reprendre(JSON.parse(zlib.gunzipSync(fs.readFileSync(DEPUIS))));
 run('validateCareer=s=>s');
 run(args.includes('--mutations') ? 'S.mutationsPromus=1' : 'delete S.mutationsPromus');
+if (opt('--reglages', null)) { run(`Object.assign(nativeAffairesReglages.divisionChangee.mutations,${JSON.stringify(JSON.parse(opt('--reglages')))})`); console.log('réglages', run('JSON.stringify(nativeAffairesReglages.divisionChangee.mutations)').slice(-260)); }
 run(`globalThis.__achats=[];{const v1=aiRosterArrivee;aiRosterArrivee=function(c,p,fee,verbe){if(verbe.startsWith('achète'))__achats.push([S.season,c.id,Math.round(p.rating),p.age,p.salary,fee,p.formerClub]);return v1.apply(this,arguments);};}`);
 if (DEPUIS) { relever('fin'); run('advanceSeason()'); if (!SAISONS) relever('debut'); if (args.includes('--achats')) console.log(run('__achats.map(x=>JSON.stringify(x)).join(String.fromCharCode(10))')); }
 for (let n = 1; n <= SAISONS; n++) {
@@ -68,5 +70,11 @@ function tableau(fichiers) {
   for (const l of [...new Set(promus.map(p => p.c.l))].sort((a, b) => ORDRE.indexOf(b) - ORDRE.indexOf(a))) {
     const P = promus.filter(p => p.c.l === l && !p.joue), jugés = P.filter(p => p.reste !== null), r = k => P.map(p => p.rangs[k]).filter(x => x && /\d/.test(x)).map(x => +x.split('/')[0]), sur = P[0]?.c.sur, tous = [0, 1, 2].flatMap(r);
     if (P.length) console.log(`| ${l} (${sur}) | ${P.length} | ${jugés.filter(p => !p.reste).length} / ${jugés.length} | ${[0, 1, 2].map(k => f(moy(r(k))) + ' (' + r(k).length + ')').join(' / ')} | ${r(0).filter(x => x === sur).length} / ${r(0).length} | ${tous.filter(x => x <= sur / 2).length} / ${tous.length} | ${f(moy(P.map(p => p.ecart)))} | ${f(moy(P.map(p => p.bas)))} | ${f(moy(P.map(p => p.part)), 2)} |`);
+  }
+  // Comptes de tous les clubs gérés (club du manager exclu) : limite de salaires dépassée, caisse sous zéro, dette, à la rentrée et en fin de saison.
+  console.log('\n| Relevé | Clubs relevés | Au-dessus de leur limite | Caisse sous zéro | Endettés | Dette supérieure à la caisse |\n|' + ' --- |'.repeat(6));
+  for (const moment of ['debut', 'fin']) {
+    const C = fichiers.flatMap(x => JSON.parse(fs.readFileSync(x, 'utf8')).saisons.filter(s => s.moment === moment && s.saison > 1).flatMap(s => s.clubs.filter(c => c.id !== s.joue && c.limite > 0)));
+    if (C.length) console.log(`| ${moment} | ${C.length} | ${C.filter(c => c.masse > c.limite).length} | ${C.filter(c => c.cash < 0).length} | ${C.filter(c => c.dette > 0).length} | ${C.filter(c => c.dette > Math.max(0, c.cash)).length} |`);
   }
 }
