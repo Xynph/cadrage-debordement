@@ -60,6 +60,7 @@ const ANCIEN = [
   ["nativeAncienConqueteObtenue", "replay.conqueteObtenue!==true"],
   ["nativeAncienObjectifEffectif", "replay.objectifEffectif!==true"],
   ["nativeAncienBudgetSalaires", "replay.budgetSalaires!==true&&replay.c==='new_career'"],
+  ["nativeAncienPoidsLeviers", "replay.poidsLeviers!==true&&replay.c==='new_career'"],
   ["nativeAncienLibresCredibles", "replay.libresCredibles!==true"],
   ["nativeAncienCourbeAge", "replay.courbeAge!==true"],
   ["nativeAncienFormulationDepots", "replay.formulationDepots!==true"],
