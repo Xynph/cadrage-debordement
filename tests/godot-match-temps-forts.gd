@@ -213,31 +213,40 @@ func layout(view: Control, size: Vector2i) -> void:
 		var noeud: Control = view.find_child(nom, true, false)
 		check(noeud != null and noeud.is_visible_in_tree() and bande != null and bande.is_ancestor_of(noeud) and inside(screen, noeud.get_global_rect()), label + " : commande " + nom)
 	check(not view.find_children("*", "OptionButton", true, false).any(func(o: OptionButton): return o.is_visible_in_tree()), label + " : pas de sélecteur « Horloge … » dans la bande (vitesse dans Réglages)")
+	# Domination derrière le troisième point de l'encadré, à côté du terrain (disposition F, 29/12).
+	(between.find_child("MatchBetweenTabDot2", true, false) as Button).pressed.emit()
+	await settle(3)
 	check(between.domination.is_visible_in_tree() and between.domination.size.y >= between.px(120), label + " : frise de domination visible (%d px)" % int(between.domination.size.y))
 	check(not between.adjoint_cadre.visible or between.adjoint_cadre.is_visible_in_tree(), label + " : carte de Gabi à l'écran")
 	check(between.find_child("MatchBetweenConsignes", true, false) == null and between.find_children("Consigne_*", "BoxContainer", true, false).is_empty(), label + " : pas de consignes sur l'écran 2D")
 	# « Bord de terrain » (choix de Léo du 21/11/2026) : le terrain au centre entre les chiffres des deux clubs en miroir,
 	# les événements à gauche, Mon XV en barre basse.
 	var colonne_xv: Control = between.tuile_principale
-	var column: Control = between.find_child("MatchBetweenColumn", true, false)
+	var column: Control = between.find_child("MatchBetweenRecap", true, false)
 	var miroir0: Control = between.find_child("MatchBetweenLineup0", true, false)
 	var miroir1: Control = between.find_child("MatchBetweenLineup1", true, false)
-	var bandeau: Control = between.bandeau
+	var bandeau: Control = between.phrase_fm
 	var tuile_terrain: Control = between.find_child("MatchBetweenPitchTile", true, false)
-	check(pitch.size.x >= size.x * 0.2 and pitch.size.y >= size.y * 0.16 and pitch.size.x > column.size.x and pitch.size.x > miroir0.size.x, label + " : terrain 2D en grand au centre (%s)" % str(pitch.size))
-	check(column.get_global_rect().end.x <= miroir0.get_global_rect().position.x + 1.0 and miroir0.get_global_rect().end.x <= pitch.get_global_rect().position.x and miroir1.get_global_rect().position.x >= pitch.get_global_rect().end.x and colonne_xv.get_global_rect().position.y >= pitch.get_global_rect().end.y, label + " : événements à gauche, compositions autour du terrain, Mon XV en bas")
-	check(bandeau.is_visible_in_tree() and tuile_terrain != null and tuile_terrain.is_ancestor_of(bandeau) and not pitch.is_ancestor_of(bandeau)
-		and bandeau.get_global_rect().end.y <= pitch.get_global_rect().position.y + 0.5 and not bandeau.get_global_rect().intersects(pitch.get_global_rect()),
-		label + " : dernier fait au-dessus du terrain, sans chevauchement (%s / %s)" % [str(bandeau.get_global_rect()), str(pitch.get_global_rect())])
+	check(pitch.size.x >= size.x * 0.2 and pitch.size.y >= size.y * 0.16 and pitch.size.x > column.size.x * 0.9 and pitch.size.x > miroir0.size.x, label + " : terrain 2D en grand au centre (%s)" % str(pitch.size))
+	# Un XV de chaque côté du terrain ; récap au-dessus (disposition F, choix de Léo du 29/12).
+	check(miroir0.is_visible_in_tree() and miroir1.is_visible_in_tree() and miroir0.get_global_rect().end.x <= pitch.get_global_rect().position.x and miroir1.get_global_rect().position.x >= pitch.get_global_rect().end.x, label + " : compositions autour du terrain")
+	check(column.is_visible_in_tree() and column.get_global_rect().end.y <= pitch.get_global_rect().position.y and colonne_xv.get_global_rect().position.y >= pitch.get_global_rect().end.y, label + " : récap au-dessus du terrain, Mon XV en bas")
+	check(bandeau.is_visible_in_tree() and tuile_terrain != null and bandeau.is_ancestor_of(between.bandeau) and bandeau.is_ancestor_of(between.etat) and not pitch.is_ancestor_of(bandeau)
+		and bandeau.get_global_rect().position.y >= pitch.get_global_rect().end.y - 0.5 and not bandeau.get_global_rect().intersects(pitch.get_global_rect()),
+		label + " : bandeau de commentaire sous le terrain, sans chevauchement (%s / %s)" % [str(bandeau.get_global_rect()), str(pitch.get_global_rect())])
+	check(int(between.bandeau.is_visible_in_tree()) + int(between.etat.is_visible_in_tree()) == 1, label + " : une seule phrase à la fois dans le bandeau")
 	await _tient(view, between, label, screen)
 	# Chiffres clés : possession et occupation en tête, entrées dans les 22 seulement avec leur donnée.
 	var direct_vu: Dictionary = between._dernier[2] if between._dernier.size() == 4 else {}
 	check(str(between.chiffres.get_child(0).name) == "MatchBetweenFigure_possession", label + " : la possession en tête des chiffres clés")
 	check((between.chiffres.find_child("MatchBetweenFigure_zone22", false, false) != null) == (direct_vu.get("zone22") is Dictionary), label + " : entrées dans les 22 montrées seulement avec leur donnée")
-	# Domination sous le terrain et ses chiffres en miroir ; Gabi en tête de la colonne de gauche.
+	# Domination à côté du terrain, chiffres en miroir au-dessus ; Gabi sous le XV adverse, de son côté.
 	var frise: Control = between.domination
-	check(frise != null and frise.is_visible_in_tree() and tuile_terrain.is_ancestor_of(frise) and frise.get_global_rect().position.y >= pitch.get_global_rect().end.y, label + " : domination sous le terrain")
-	check(not between.adjoint_cadre.visible or (between.adjoint_cadre.get_global_rect().end.x <= pitch.get_global_rect().position.x and between.adjoint_cadre.get_global_rect().end.y <= column.get_global_rect().position.y + 1.0), label + " : carte de Gabi en tête de la colonne de gauche (%s)" % str(between.adjoint_cadre.get_global_rect()))
+	check(frise != null and frise.is_visible_in_tree() and frise.size.y >= 40.0 and frise.get_global_rect().position.x >= pitch.get_global_rect().end.x, label + " : domination à droite du terrain")
+	(between.find_child("MatchBetweenTabDot0", true, false) as Button).pressed.emit()
+	await settle(3)
+	var xv_adverse: Control = miroir1 if int(direct_vu.get("camp", 0)) == 0 else miroir0
+	check(not between.adjoint_cadre.visible or (absf(between.adjoint_cadre.get_global_rect().position.x - xv_adverse.get_global_rect().position.x) <= 1.0 and between.adjoint_cadre.get_global_rect().position.y >= xv_adverse.get_global_rect().end.y - 1.0), label + " : carte de Gabi sous le XV adverse (%s)" % str(between.adjoint_cadre.get_global_rect()))
 	for row: Control in between.chiffres.get_children():
 		for cell: Label in row.find_children("*", "Label", true, false):
 			check(cell.get_minimum_size().x <= cell.size.x + 1.0 or cell.clip_text, label + " : chiffre entier : " + cell.text)
@@ -263,7 +272,7 @@ func _tient(view: Control, between: Control, label: String, screen: Rect2) -> vo
 	var pied: Control = between.find_child("MatchBetweenKeys", true, false)
 	check(page != null and inside(screen, zone) and inside(zone, page.get_global_rect()) and page.get_combined_minimum_size().y <= page.size.y + 1.0, label + " : la page tient dans l'écran intermédiaire (%s dans %s, minimum %d)" % [str(page.get_global_rect()) if page != null else "?", str(zone), int(page.get_combined_minimum_size().y) if page != null else -1])
 	check(pied != null and pied.is_visible_in_tree() and inside(screen, pied.get_global_rect()) and pied.get_global_rect().end.y <= zone.end.y - between.px(8) + 1.0, label + " : marge sous le pied des raccourcis (%s, bas de l'écran intermédiaire %d)" % [str(pied.get_global_rect()) if pied != null else "?", int(zone.end.y)])
-	for nom in ["MatchBetweenAdvice", "MatchBetweenBonus", "MatchBetweenColumn", "MatchBetweenMain", "MatchBetweenPitchTile", "MatchBetweenSquadScroll"]:
+	for nom in ["MatchBetweenAdvice", "MatchBetweenBonus", "MatchBetweenColumn", "MatchBetweenRecap", "MatchBetweenMain", "MatchBetweenPitchTile", "MatchBetweenSquadScroll"]:
 		var noeud: Control = between.find_child(nom, true, false)
 		if noeud != null and noeud.is_visible_in_tree(): check(inside(screen, noeud.get_global_rect()) and inside(zone, noeud.get_global_rect()), label + " : " + nom + " dans l'écran (%s)" % str(noeud.get_global_rect()))
 	# Gabi : hauteur bornée (portrait, phrase sur quatre lignes au plus dans sa colonne, l'action dessous).
@@ -1772,7 +1781,7 @@ func terrain2d(view: Control) -> void:
 	for joueur: Variant in lineup:
 		if joueur is Dictionary: plaquages_visibles += int(feuille.joueurs.get(str(joueur.id), {}).get("plaquages", 0))
 	check(plaquages_visibles >= 5 or int(somme.plaquages) < 10, "Plaquages des quinze titulaires de la feuille : %d" % plaquages_visibles)
-	check(between.xv.is_visible_in_tree() and between.fil.is_visible_in_tree(), "Mon XV et le dernier fait affichés ensemble")
+	check(between.xv.is_visible_in_tree() and phrase_montree(between), "Mon XV et le dernier fait affichés ensemble")
 	# XV adverse (lien de Mon XV) : le même tableau pour le XV adverse du dernier fait montré, puis retour à Mon XV.
 	var adverse: Array = direct.get("adversaire", [])
 	between.find_child("MatchBetweenTabOpponent", true, false).pressed.emit()
@@ -1882,6 +1891,17 @@ func fenetre_apres_equipe(view: Control, id: String) -> void:
 		view.fermer_fenetre()
 		check(await until(func(): return not bool(app.model.live.get("paused", false)), 40000), "Petite fenêtre refermée : le match repart (%d image(s))" % ecart)
 
+## Bandeau de commentaire (disposition F, 29/12) : une phrase et une seule, le dernier fait joué ou l'état du jeu.
+func phrase_montree(between: Control) -> bool:
+	var fait: bool = between.bandeau.is_visible_in_tree() and between.fil.get_child_count() >= 1
+	var etat: bool = between.etat.is_visible_in_tree() and not between.etat.text.strip_edges().is_empty()
+	return between.phrase_fm.is_visible_in_tree() and fait != etat
+
+## Encadré à côté du terrain : 0 classement, 1 multiplex, 2 domination (un point par onglet).
+func onglet(between: Control, k: int) -> void:
+	(between.find_child("MatchBetweenTabDot%d" % k, true, false) as Button).pressed.emit()
+	await settle(4)
+
 ## Journée en direct injectée dans l'entracte (classement et multiplex de dix matchs) : en 1280×720 et
 ## 1920×1080, tout tient dans l'écran avec la marge basse, le multiplex reste sur une rangée et défile.
 func journee_injectee(view: Control, direct: Dictionary) -> void:
@@ -1907,11 +1927,14 @@ func journee_injectee(view: Control, direct: Dictionary) -> void:
 		await settle(3)
 		var label := "Entracte avec la journée %d×%d" % [taille.x, taille.y]
 		var ecran := Rect2(Vector2.ZERO, Vector2(taille))
-		check(between.classement_tuile.is_visible_in_tree() and between.multiplex.is_visible_in_tree() and _cartes_multiplex(between).size() == 10, label + " : classement et multiplex de dix matchs (%d cartes ; classement %s, multiplex %s)" % [_cartes_multiplex(between).size(), between.classement_tuile.is_visible_in_tree(), between.multiplex.is_visible_in_tree()])
+		await onglet(between, 0)
+		var classement_vu: bool = between.classement_tuile.is_visible_in_tree()
+		await onglet(between, 1)
+		check(classement_vu and between.multiplex.is_visible_in_tree() and _cartes_multiplex(between).size() == 10, label + " : classement et multiplex de dix matchs (%d cartes ; classement %s, multiplex %s)" % [_cartes_multiplex(between).size(), classement_vu, between.multiplex.is_visible_in_tree()])
 		_pas_coupe(between, label)
 		await _tient(view, between, label, ecran)
 		between.montrer_droite("journee")
-		await settle(3)
+		await onglet(between, 1)
 		check(between.multiplex_cartes.size.x > between.multiplex_defile.size.x + 1.0, label + " : dix matchs, la rangée dépasse et défile (%d px dans %d)" % [int(between.multiplex_cartes.size.x), int(between.multiplex_defile.size.x)])
 		# La dernière carte visible n'est plus coupée net : fondu et « › » au bord droit, retirés au bout de la rangée.
 		var plus: Label = between.find_child("MatchBetweenMultiplexMore", true, false)
@@ -1922,7 +1945,7 @@ func journee_injectee(view: Control, direct: Dictionary) -> void:
 		between.multiplex_defile.scroll_horizontal = 0
 		await settle(3)
 		check(between.multiplex_fondu.visible, label + " : revenu au début, le fondu revient")
-		check(between.adjoint_cadre.is_visible_in_tree() and inside(ecran, between.adjoint_cadre.get_global_rect()), label + " : Gabi reste entier à l'écran (%s)" % str(between.adjoint_cadre.get_global_rect()))
+		check(not between.adjoint_cadre.visible or (between.adjoint_cadre.is_visible_in_tree() and inside(ecran, between.adjoint_cadre.get_global_rect())), label + " : Gabi reste entier à l'écran (%s)" % str(between.adjoint_cadre.get_global_rect()))
 		if proof != "" and OS.get_environment("CD_MATCH_TEMPS_FORTS_CAPTURES") != "": await _capture(label.replace(" ", "-"), "journee")
 		between.montrer_droite("chiffres")
 	# Deux matchs seulement : la rangée tient, pas de fondu ni de « › ».
@@ -1934,7 +1957,7 @@ func journee_injectee(view: Control, direct: Dictionary) -> void:
 	await settle(6)
 	between.update_frame(app.model, app.model.live, avec_courte, func(_c: Dictionary): pass)
 	between.montrer_droite("journee")
-	await settle(3)
+	await onglet(between, 1)
 	check(_cartes_multiplex(between).size() == 2 and not between.multiplex_deborde() and not between.multiplex_fondu.visible, "Entracte avec deux matchs : la rangée tient, pas de fondu (%d cartes, rangée %d px dans %d)" % [_cartes_multiplex(between).size(), int(between.multiplex_cartes.size.x), int(between.multiplex_defile.size.x)])
 	between.update_frame(app.model, app.model.live, direct, func(_c: Dictionary): pass)
 	root.size = Vector2i(1280, 720)
@@ -1976,7 +1999,7 @@ func consignes_fictives(view: Control, direct: Dictionary) -> void:
 	copie.live["pilotage"] = pilotage_test(lineup)
 	between.update_frame(copie, copie.live, direct, func(_c: Dictionary): pass)
 	await settle(4)
-	check(between.fil.is_visible_in_tree() and between.fil.get_child_count() >= 1, "Pilotage : les faits marquants restent à l'écran")
+	check(phrase_montree(between), "Pilotage : les faits marquants restent à l'écran")
 	check(between.find_child("MatchBetweenConsignes", true, false) == null and between.find_children("Consigne_*", "BoxContainer", true, false).is_empty(), "Pilotage : aucune consigne sur l'écran 2D (elles sont dans la fenêtre Équipe)")
 	# Mon XV : le moral en direct (moteur), mot + couleur + flèche de tendance (revue FM27, 22/11/2026).
 	between.choisir_vue_xv("tableau")
@@ -1994,7 +2017,7 @@ func consignes_fictives(view: Control, direct: Dictionary) -> void:
 	await layout(view, Vector2i(2560, 1440))
 	between.update_frame(app.model, app.model.live, direct, func(_c: Dictionary): pass)
 	await settle(2)
-	check(between.fil.is_visible_in_tree(), "Sans pilotage : le dernier fait reste à l'écran")
+	check(phrase_montree(between), "Sans pilotage : le dernier fait reste à l'écran")
 
 ## Carrière Monde réelle : un clic sur un cran de la fenêtre Équipe (ouvert, le match se met en pause) envoie
 ## la consigne au vrai moteur, qui la projette dans `live.pilotage` ; l'écran 2D n'a pas de consignes et garde ses faits marquants.
@@ -2003,7 +2026,7 @@ func consigne_reelle(regie: Node) -> void:
 	var p: Variant = app.model.live.get("pilotage")
 	check(p is Dictionary, "Carrière Monde : le moteur projette le pilotage du match (live.pilotage)")
 	if not p is Dictionary: return
-	check(between.fil.is_visible_in_tree() and between.fil.get_child_count() >= 1, "Faits marquants à l'écran 2D pendant le match du manager")
+	check(phrase_montree(between), "Faits marquants à l'écran 2D pendant le match du manager")
 	var vue: Control = regie.view
 	vue.ouvrir_equipe("consignes")
 	await settle(4)
@@ -2058,6 +2081,7 @@ func journee_directe(view: Control) -> void:
 		var classement: Array = journee.get("classement", [])
 		between.montrer_droite("journee")
 		await settle(3)
+		await onglet(between, 1)
 		var cartes := _cartes_multiplex(between)
 		check(matchs.size() >= 1 and between.multiplex.is_visible_in_tree() and cartes.size() == matchs.size(), "Multiplex réel : une carte par autre match (%d cartes, %d matchs)" % [cartes.size(), matchs.size()])
 		var ok_scores := 0
@@ -2065,6 +2089,7 @@ func journee_directe(view: Control) -> void:
 			var scores: Array = cartes[n].find_children("Score", "Label", true, false).map(func(l: Label): return l.text)
 			if scores == [str(int(matchs[n].home.score)), str(int(matchs[n].away.score))]: ok_scores += 1
 		check(ok_scores == matchs.size(), "Multiplex réel : scores du moteur (%d/%d)" % [ok_scores, matchs.size()])
+		await onglet(between, 0)
 		var nous: Array = classement.filter(func(r: Dictionary): return bool(r.get("nous", false)))
 		var ligne_nous := _ligne_nous(between)
 		check(nous.size() == 1 and between.classement_tuile.is_visible_in_tree() and ligne_nous != null and int(ligne_nous.get_meta("rang")) == int(nous[0].rang), "Classement réel : notre club (%s) surligné à son rang" % (str(nous[0].get("abbr", "")) if nous.size() == 1 else "absent"))
@@ -2144,11 +2169,12 @@ func journee_fictive(view: Control, direct: Dictionary) -> void:
 	check(leader_ok and badges.call(8) == ["BD"] and badges.call(10) == ["BO", "BD"] and badges.call(5).is_empty(), "Classement fictif : badges BO/BD (%s, %s, %s, %s)" % [badges.call(1), badges.call(8), badges.call(10), badges.call(5)])
 	var nous: Control = _ligne_nous(between)
 	var style: StyleBoxFlat = nous.get_theme_stylebox("panel") if nous != null else null
-	# Notre ligne sur un aplat à la couleur du club, case de 6 px, liseré gauche épais ; le nom du club en entier.
-	check(nous != null and int(nous.get_meta("rang")) == 8 and style != null and style.border_width_left > 0 and style.corner_radius_top_left == preload("res://ui/charte.gd").RAYON_PETIT and texte.call(nous, "Nom") == "Club 8", "Classement fictif : notre club surligné")
+	# Notre ligne sur un aplat à la couleur du club, case de 6 px, liseré gauche épais ; son sigle, le nom entier au survol.
+	check(nous != null and int(nous.get_meta("rang")) == 8 and style != null and style.border_width_left > 0 and style.corner_radius_top_left == preload("res://ui/charte.gd").RAYON_PETIT and texte.call(nous, "Nom") == "NOUS" and nous.tooltip_text.contains("Club 8"), "Classement fictif : notre club surligné")
 	check(nous != null and int(nous.find_child("Evolution", true, false).delta) == 2 and int(par_rang[9].find_child("Evolution", true, false).delta) == -1 and int(par_rang[5].find_child("Evolution", true, false).delta) == 0, "Classement fictif : flèches de l'évolution")
 	check(nous != null and nous.find_child("Ecusson", true, false) != null and par_rang[5].find_child("Ecusson", true, false) != null, "Classement fictif : écusson de chaque club")
 	# Multiplex : six cartes, scores et essais, « Terminé », liseré vert sur le seul score qui a changé.
+	await onglet(between, 1)
 	var cartes := _cartes_multiplex(between)
 	check(cartes.size() == 6 and between.multiplex.is_visible_in_tree(), "Multiplex fictif : six cartes (%d)" % cartes.size())
 	if cartes.size() == 6:
@@ -2159,7 +2185,7 @@ func journee_fictive(view: Control, direct: Dictionary) -> void:
 		check(cartes[0].find_child("Fin", true, false) != null and cartes[1].find_child("Fin", true, false) == null and between.multiplex_precision.text == "53′", "Multiplex fictif : « FIN » sur le match terminé, minute en tête du multiplex")
 		var changes: Array = cartes.map(func(c: Node): return bool(c.get_meta("change", false)))
 		check(changes == [false, false, true, false, false, false] and cartes[2].find_child("Gain", true, false) != null and cartes[1].find_child("Gain", true, false) == null, "Multiplex fictif : ce qu'a rapporté le score qui a changé (« +5 ») " + str(changes))
-	check(between.fil.is_visible_in_tree() and between.fil.get_child_count() >= 1, "Faits marquants visibles avec le classement")
+	check(phrase_montree(between), "Faits marquants visibles avec le classement")
 	await _mise_en_page_journee(view, "fictif")
 	# Hors phase de ligue : classement vide, multiplex seul.
 	var sans_table: Dictionary = direct.duplicate()
@@ -2169,13 +2195,14 @@ func journee_fictive(view: Control, direct: Dictionary) -> void:
 	between.update_frame(app.model, app.model.live, sans_table, func(_c: Dictionary): pass)
 	between.montrer_droite("journee")
 	await settle(2)
+	await settle(4)
 	check(not between.classement_tuile.visible and between.multiplex.is_visible_in_tree(), "Hors phase de ligue : classement masqué, multiplex montré")
 	# Sans journée (match délégué, ancienne carrière) : les deux tuiles masquées, sans message.
 	var sans: Dictionary = direct.duplicate()
 	sans["journee"] = null
 	between.update_frame(app.model, app.model.live, sans, func(_c: Dictionary): pass)
 	await settle(2)
-	check(not between.classement_tuile.visible and not between.multiplex.visible and between.fil.is_visible_in_tree(), "Sans journée : classement et multiplex masqués")
+	check(not between.classement_tuile.visible and not between.multiplex.visible and phrase_montree(between), "Sans journée : classement et multiplex masqués")
 	await _mise_en_page_journee(view, "sans")
 	between.update_frame(app.model, app.model.live, direct, func(_c: Dictionary): pass)
 	await settle(2)
@@ -2199,20 +2226,24 @@ func _mise_en_page_journee(view: Control, variante: String) -> void:
 		between.montrer_droite("journee")
 		await settle(3)
 		for tuile: Control in [between.classement_tuile, between.multiplex]:
+			if tuile.visible: await onglet(between, 0 if tuile == between.classement_tuile else 1)
 			if tuile.visible: check(tuile.is_visible_in_tree() and inside(ecran, tuile.get_global_rect()) and tuile.size.y >= tuile.get_combined_minimum_size().y - 1.0, label + " : " + str(tuile.name) + " entier")
 		if between.classement_tuile.visible:
+			await onglet(between, 0)
 			var lignes := _lignes_classement(between)
 			check(lignes.size() >= mini(5, between.journee_vue.classement.size()) and lignes.all(func(l: Control): return inside(between.classement_tuile.get_global_rect(), l.get_global_rect())), label + " : lignes du classement dans la tuile (%d)" % lignes.size())
 		# Aucun texte tronqué : sigles, rangs, points, scores et minutes entiers.
 		for tuile: Control in [between.classement_tuile, between.multiplex]:
 			if not tuile.visible: continue
+			await onglet(between, 0 if tuile == between.classement_tuile else 1)
 			for etiquette: Label in tuile.find_children("*", "Label", true, false):
 				if not etiquette.is_visible_in_tree() or etiquette.text.is_empty(): continue
 				var police: Font = etiquette.get_theme_font("font")
 				var largeur := police.get_string_size(etiquette.text, HORIZONTAL_ALIGNMENT_LEFT, -1, etiquette.get_theme_font_size("font_size")).x
 				check(largeur <= etiquette.size.x + 1.0, label + " : « %s » entier (%d sur %d px)" % [etiquette.text, int(largeur), int(etiquette.size.x)])
 				check(etiquette.get_theme_font_size("font_size") >= 12, label + " : « %s » lisible" % etiquette.text)
-		if between.classement_tuile.visible: check(between.fil.is_visible_in_tree() and between.fil.get_child_count() >= 1 and inside(ecran, between.fil.get_global_rect()), label + " : dernier fait visible")
+		if between.classement_tuile.visible: await onglet(between, 0)
+		if between.classement_tuile.visible: check(phrase_montree(between) and inside(ecran, between.phrase_fm.get_global_rect()), label + " : dernier fait visible")
 		if DisplayServer.get_name() != "headless" and OS.get_environment("CD_MATCH_TEMPS_FORTS_CAPTURES") != "":
 			await RenderingServer.frame_post_draw
 			var image := root.get_texture().get_image()

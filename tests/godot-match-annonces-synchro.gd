@@ -105,8 +105,22 @@ func verifier(contexte: String) -> void:
 	check(view.score.text == texte_score, "Bandeau %s : %s, attendu %s" % [ou, view.score.text, texte_score])
 	var reperes: Array = live().direct.get("reperes", [])
 	var montres: Array = reperes.filter(func(x: Variant): return int(x.i) < l).map(func(x: Variant): return int(x.i))
-	var liste := indices(ecran.evenements, "MatchBetweenEvent")
-	check(liste == montres.slice(maxi(0, montres.size() - 3)), "Événements %s : %s, attendu %s" % [ou, str(liste), str(montres.slice(maxi(0, montres.size() - 3)))])
+	# Récap : tous les essais et cartons montrés (aucun d'avance), les autres points dans leur ligne, le score montré.
+	var liste: Array = []
+	for ligne_recap: Node in ecran.evenements.find_children("MatchBetweenEventLine*", "PanelContainer", true, false):
+		if not ligne_recap.is_queued_for_deletion(): liste.append_array((ligne_recap.get_meta("faits") as Array).map(func(x: Variant): return int(x)))
+	liste.sort()
+	var attendus: Array = reperes.filter(func(x: Variant): return int(x.i) < l and str(x.kind) in ["try", "card"]).map(func(x: Variant): return int(x.i))
+	attendus.sort()
+	check(liste == attendus, "Récap %s : %s, attendu %s" % [ou, str(liste), str(attendus)])
+	var autres := 0
+	for k in 2:
+		var points := ecran.evenements.find_child("MatchBetweenEventPoints%d" % k, true, false) as Label
+		if points != null and not points.is_queued_for_deletion(): autres += points.text.count("′")
+	var buts: int = reperes.filter(func(x: Variant): return int(x.i) < l and str(x.kind) == "goal").size()
+	check(autres >= buts, "Récap %s : %d buts montrés, %d minutes écrites" % [ou, buts, autres])
+	var score_recap := ecran.evenements.find_child("MatchBetweenEventScore", true, false) as Label
+	check(montres.is_empty() or (score_recap != null and score_recap.text == "%d : %d" % attendu), "Récap %s : score %s, attendu %s" % [ou, "" if score_recap == null else score_recap.text, str(attendu)])
 	var frise := indices(ecran.temps_forts, "MatchBetweenHighlight")
 	check(frise == montres.slice(maxi(0, montres.size() - 4)), "Temps forts %s : %s, attendu %s" % [ou, str(frise), str(montres.slice(maxi(0, montres.size() - 4)))])
 	check(ecran.domination.reperes.all(func(x: Variant): return int(x.i) < l), "Courbe %s : un fait non montré" % ou)
