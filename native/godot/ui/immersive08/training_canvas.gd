@@ -120,6 +120,10 @@ func _build() -> void:
 		tab.add_theme_font_size_override("font_size", C.font_px(27))
 		tab.toggle_mode = true
 		tab.set_pressed_no_signal(active_tab == i + 1)
+	# « Charge de chaque joueur » confiée : le staff réécrit ces réglages avant la séance ; le repère mène à qui commande.
+	var responsabilites: Variant = app.model.get("clubLife", {}).get("responsabilites")
+	if responsabilites is Dictionary and responsabilites.get("valeurs", {}).get("charges", false) == true:
+		_action(self, Rect2(880, 169, 420, 58), "Charges au staff →", func(): load("res://ui/immersive08/staff_responsabilites.gd").ouvrir(app), false, "", "TrainingChargesStaff")
 	D.line(self, Vector2(2, 234), Vector2(1741 + marge, 234))
 	# Été : les réglages de séance sont fermés, le mot dit jusqu'à quand.
 	if not ete.is_empty():
