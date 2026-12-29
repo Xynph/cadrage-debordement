@@ -877,6 +877,7 @@
     "tests/prolongations-staff-engagement-retraite.cjs": 42,
     "tests/prolongations-staff-engagements.cjs": 18,
     "tests/prolongations-staff-groupe-complet.cjs": 16,
+    "tests/quota-feuille.cjs": 60,
     "tests/quota-staff.cjs": 35,
     "tests/prolongations-staff-promesse-reprise.cjs": 54,
     "tests/prolongations-staff-reception.cjs": 45,

@@ -937,6 +937,22 @@ const MAX_CARTES_DEPART = 60;
       return [{ key: F.s.season + ':' + (st.remaining > 8 ? 'alerte' : 'fin'), vars: { moyenne: fr(st.average), objectif: fr(st.target), points, points_s: points > 1 ? 's' : '', feuilles: st.sheets,
         restants: st.remaining, restants_s: st.remaining > 1 ? 's' : '', besoin: st.need, formes, formes_s: formes > 1 ? 's' : '' } }];
     },
+    // Veille d'une journée de championnat, feuille confiée au staff (marque quotaFeuille) : Gabi prévient quand elle ne tiendra pas
+    // la moyenne exigée (jiff.cjs alerteStaff), avec les formés absents et les points en jeu.
+    quota_feuille(F) {
+      if (globalThis.nativeAncienQuotaFeuille || typeof CDJiff === 'undefined' || !CDJiff || F.s.jiff?.version !== 1 || F.s.live) return [];
+      if (!F.next || F.next.date !== shift(F.d, 1) || typeof buildSheet !== 'function') return [];
+      if (!(typeof feuilleMode === 'function' && feuilleMode() === 'staff' || F.s.manager?.delegation?.lineup === true)) return [];
+      if (!CDJiff.objectifStaff(F.s, F.club)) return [];
+      const a = CDJiff.alerteStaff(F.s, buildSheet(F.club)); if (!a) return [];
+      const fr = n => String(n).replace('.', ','), s = n => n > 1 ? 's' : '';
+      const noms = a.absents.slice(0, 3).map(id => F.byId.get(id)?.name).filter(Boolean), autres = a.absents.length - noms.length;
+      const liste = noms.length ? autres ? noms.join(', ') + ' et ' + autres + ' autre' + s(autres) : noms.length > 1 ? noms.slice(0, -1).join(', ') + ' et ' + noms.at(-1) : noms[0] : '';
+      const cause = a.disponibles < a.besoin
+        ? `Seulement ${a.disponibles} JIFF disponible${s(a.disponibles)} sur ${a.formes} dans l’effectif` + (liste ? `, sans ${liste}.` : '.')
+        : 'En mettre davantage affaiblirait nettement le XV, ou laisserait un poste sans solution.';
+      return [{ key: F.next.id, club: F.opponent(F.next), vars: { adversaire: F.name(F.opponent(F.next)), alignes: a.alignes, besoin: a.besoin, cause, moyenne: fr(a.moyenne), objectif: fr(a.cible), points: a.points, points_s: s(a.points) } }];
+    },
     quota_retrait(F) { return quotaLigue(F, r => r.deduction > 0); },
     quota_amende(F) { return quotaLigue(F, r => r.fine > 0); },
     quota_prime(F) { return quotaLigue(F, r => r.bonus > 0 && !(r.deduction > 0)); },
