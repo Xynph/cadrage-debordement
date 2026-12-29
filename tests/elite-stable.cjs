@@ -3,7 +3,7 @@
 // l'entraînement vaut un point de note au poste à tous les étages. Avant, les qualités travaillées d'un joueur à 84 et plus
 // butaient sur leur plafond (97) : le gain était perdu, et la note baissait même à partir de 88 ; plus personne ne remplaçait
 // les joueurs à 90 et plus. Avec cette règle : derniers points plus longs à
-// partir de 88 et générations pauvres complétées à l'intersaison (pyramide.json). Une ligne de journal sans la marque garde l'ancien calcul.
+// partir de 88, générations pauvres complétées à l'intersaison, 17-19 ans du monde de départ mieux armés (pyramide.json). Une ligne de journal sans la marque garde l'ancien calcul.
 const { test, after } = require('node:test');
 const assert = require('node:assert/strict');
 const { ouvrir, creer } = require('./helpers/carriere-monde.cjs');
@@ -11,6 +11,9 @@ const { ouvrir, creer } = require('./helpers/carriere-monde.cjs');
 const jeu = ouvrir({ testVm: true, hebdomadaire: true, rapide: true, projectionMinimale: true, seed: 7 });
 after(() => jeu.fermer());
 creer(jeu, 29);
+// Joueurs du monde de départ, clubs et centres ; relevé avant que les contrôles suivants ne touchent aux potentiels.
+const lire = j => new Map(JSON.parse(j.bridge.vm.run('JSON.stringify([...S.clubs.flatMap(c => c.players), ...S.development.academy, ...S.aiRoster.academies.flatMap(a => a.players)].map(p => [p.id, [p.age, p.rating, p.dev.potential]]))')));
+const departNeuf = lire(jeu);
 
 // Deux points de niveau pour chaque joueur encore loin de son potentiel, versés semaine après semaine ; joueurs remis après.
 const mesurer = ancien => JSON.parse(jeu.bridge.vm.run(`JSON.stringify((() => {
@@ -80,4 +83,42 @@ test('Une génération pauvre en grands potentiels est complétée, une généra
     assert.ok(potentielAvant < r.R.potentiel[0] && potentiel >= r.R.potentiel[0] && potentiel <= r.R.potentiel[1], 'potentiel dans la fourchette');
   }
   for (const age of Object.keys(r.avant)) assert.ok(r.apres[age] <= Math.max(r.avant[age], r.R.parGeneration), 'jamais plus que prévu à ' + age + ' ans');
+});
+
+test('Le monde de départ compte assez de grands espoirs de 17 à 19 ans, sans gonfler le haut du panier', () => {
+  const r = JSON.parse(jeu.bridge.vm.run(`JSON.stringify((() => {
+    const R = nativePyramide.releveDepart, freines = nativePyramide.croissance.titulaires, rangs = [];
+    for (const c of S.clubs) for (const p of c.players) rangs.push([p, c.id]);
+    for (const p of S.development.academy) rangs.push([p, S.club]);
+    for (const a of S.aiRoster.academies) for (const p of a.players) rangs.push([p, a.clubId]);
+    const forts = rangs.filter(([p, club]) => R.ages[p.age] && p.rating >= R.ages[p.age].niveau[0] && p.dev.potential >= R.potentiel[0])
+      .map(([p, club]) => ({ age: p.age, club, niveau: p.rating, note: roleNote(p), potentiel: p.dev.potential, depart: p.dev.seasonStart, freine: Object.hasOwn(freines, CDWorldCareer.leagueId(S, club)) }));
+    const etat = JSON.stringify(rangs.map(([p]) => [p.id, p.rating, p.dev.potential]));
+    const encore = nativePotentialEvolution.releveDepart(S);
+    return { R, forts, encore, pareil: etat === JSON.stringify(rangs.map(([p]) => [p.id, p.rating, p.dev.potential])) };
+  })())`));
+  for (const [age, A] of Object.entries(r.R.ages)) assert.ok(r.forts.filter(p => p.age === Number(age)).length >= A.nombre, 'assez de grands espoirs à ' + age + ' ans');
+  for (const p of r.forts) {
+    assert.ok(p.potentiel >= p.niveau && p.depart === p.niveau, 'fiche cohérente : ' + JSON.stringify(p));
+    assert.ok(p.niveau < 85, 'personne déjà au sommet');
+  }
+  assert.equal(r.encore, 0, 'seconde passe : rien à relever');
+  assert.ok(r.pareil, 'seconde passe : aucun joueur touché');
+});
+
+test('Une création rejouée sans la marque garde le monde de départ d’avant', () => {
+  const avant = ouvrir({ testVm: true, hebdomadaire: true, rapide: true, projectionMinimale: true, seed: 7 });
+  try {
+    avant.bridge.vm.run('globalThis.nativeAncienEliteStable = true;');
+    creer(avant, 29);
+    const vieux = lire(avant), neuf = departNeuf;
+    const changes = [...neuf].filter(([id, v]) => JSON.stringify(v) !== JSON.stringify(vieux.get(id)));
+    const R = JSON.parse(jeu.bridge.vm.run('JSON.stringify(nativePyramide.releveDepart)')), prevus = Object.values(R.ages).reduce((n, a) => n + a.nombre, 0);
+    assert.equal(vieux.size, neuf.size, 'mêmes joueurs');
+    assert.ok(changes.length > 0 && changes.length <= prevus, changes.length + ' jeunes relevés, au plus ' + prevus);
+    for (const [id, [age, niveau, potentiel]] of changes) {
+      assert.ok(R.ages[age], 'seulement les 17-19 ans');
+      assert.ok(niveau >= vieux.get(id)[1] && potentiel >= vieux.get(id)[2], 'jamais une baisse');
+    }
+  } finally { avant.fermer(); }
 });

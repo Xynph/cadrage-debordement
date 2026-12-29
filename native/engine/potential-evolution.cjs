@@ -138,6 +138,29 @@ module.exports=function potentialEvolution(){
   }
   return eclos;
  }
+ // Premier jour d'une nouvelle carrière Monde (pyramide.json « releveDepart », même marque) : les 17-19 ans du monde de départ sont
+ // trop faibles pour remplacer un jour les 26-29 ans, d'où un creux de l'élite vers la saison 11. Les meilleurs de chaque âge, au plus
+ // `parClub` par club et hors des championnats où la progression est freinée, partent mieux armés (niveau et potentiel). Sans tirage.
+ function releveDepart(s){
+  const R=typeof nativePyramide!=='undefined'&&globalThis.nativeAncienEliteStable!==true?nativePyramide.releveDepart:null;
+  if(!R||typeof CDWorldCareer==='undefined'||!CDWorldCareer.active(s))return 0;
+  const ages=new Map(Object.keys(R.ages).map(a=>[Number(a),[]])),freines=nativePyramide.croissance.titulaires;
+  const ajouter=(players,club)=>{if(!Number.isInteger(club)||Object.hasOwn(freines,CDWorldCareer.leagueId(s,club)))return;for(const p of players||[])if(ages.has(p.age)&&eligible(p))ages.get(p.age).push([p,club]);};
+  for(const c of s.clubs)ajouter(c.players,c.id);
+  ajouter(s.development?.academy,s.club);
+  for(const a of s.aiRoster?.academies||[])ajouter(a.players,a.clubId);
+  const entre=(p,canal,[bas,haut])=>bas+hash(p.id+':'+canal)%(haut-bas+1),clubs=new Map(),hausses=new Map();
+  for(const [age,liste] of ages){
+   const A=R.ages[age];let manque=A.nombre-liste.filter(([p])=>p.rating>=A.niveau[0]&&p.dev.potential>=R.potentiel[0]).length;
+   for(const [p,club] of liste.sort(([a],[b])=>b.rating-a.rating||b.dev.potential-a.dev.potential||(a.id<b.id?-1:1))){
+    if(manque<=0)break;const deja=clubs.get(club)||0;
+    if(deja>=R.parClub||p.rating>=A.niveau[0]&&p.dev.potential>=R.potentiel[0])continue;
+    clubs.set(club,deja+1);manque--;
+    hausses.set(p.id,{niveau:Math.max(p.rating,entre(p,'niveau',A.niveau)),potentiel:Math.max(p.dev.potential,entre(p,'depart',R.potentiel))});
+   }
+  }
+  return hausses.size?nativeCareerVariation.relever(s,hausses):0;
+ }
  function project(s,id){
   const r=record(s,{id});if(!r||!r[C.REVIEW])return null;
   return {season:r[C.REVIEW],trend:r[C.DELTA]>0?'up':r[C.DELTA]<0?'down':'stable',label:r[C.DELTA]>0?'Potentiel en hausse':r[C.DELTA]<0?'Potentiel revu à la baisse':'Potentiel stable',notice:'Bilan de saison : travail, performances, progression et personnalité. Ce plafond peut évoluer sans être atteint.'};
@@ -169,5 +192,5 @@ module.exports=function potentialEvolution(){
   const oldBegin=beginDevelopmentSeason;beginDevelopmentSeason=function(){const result=oldBegin.apply(this,arguments);releve(S);return result;};
   const oldAge=ageDevelopmentPlayer;ageDevelopmentPlayer=function(p,season=S.season){const age=p.age,recorded=p.dev?.lastYear===season,result=oldAge.apply(this,arguments);if(!recorded&&p.dev?.lastYear===season){const outcome=review(S,p,season,age);if(outcome.delta&&S.clubs[S.club]?.players.some(q=>q.id===p.id)&&typeof managerMessage==='function')managerMessage('Évolution du potentiel',p.name+' : '+(outcome.delta>0?'le staff relève ses perspectives après cette saison.':'le staff revoit ses perspectives après une stagnation prolongée.'),'staff','team');}return result;};
  }
- return Object.freeze({training,match,academyMatch,action,review,releve,project,traits,validate,installHooks});
+ return Object.freeze({training,match,academyMatch,action,review,releve,releveDepart,project,traits,validate,installHooks});
 };

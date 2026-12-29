@@ -1,5 +1,5 @@
 {
- "note": "Pyramide stable sur la durée (marque pyramideStable, 28/12/2026). Jeunes des centres : sous les grands championnats ils arrivent moins forts (niveau et potentiel baissés selon l’écart de titulaire avec la référence) ; au-dessus du plafond de potentiel, seule une pépite sur quelques-unes le garde (le prodige de 15 ans reste comme avant). Bilan de saison : un joueur créé par le jeu gagne moins de potentiel et ne dépasse pas le plafond par ce seul bilan. Bassin des petits clubs : potentiel borné. Croissance : hors des grands championnats, au-dessus du niveau d'un titulaire de sa division (world-rating-scale.json), l'expérience gagnée diminue jusqu'au plancher. Élite stable (marque eliteStable, 29/12/2026) : à partir du niveau « sommet », l'expérience gagnée est multipliée par son facteur (les derniers points sont les plus longs) ; « releve » : à chaque intersaison, si une classe d'âge compte moins de parGeneration joueurs bien partis pour 90 (potentiel de 90 et plus, niveau au moins au plancher de leur âge), les meilleurs suivants de cette classe d'âge éclosent (potentiel tiré dans la fourchette).",
+ "note": "Pyramide stable sur la durée (marque pyramideStable, 28/12/2026). Jeunes des centres : sous les grands championnats ils arrivent moins forts (niveau et potentiel baissés selon l’écart de titulaire avec la référence) ; au-dessus du plafond de potentiel, seule une pépite sur quelques-unes le garde (le prodige de 15 ans reste comme avant). Bilan de saison : un joueur créé par le jeu gagne moins de potentiel et ne dépasse pas le plafond par ce seul bilan. Bassin des petits clubs : potentiel borné. Croissance : hors des grands championnats, au-dessus du niveau d'un titulaire de sa division (world-rating-scale.json), l'expérience gagnée diminue jusqu'au plancher. Élite stable (marque eliteStable, 29/12/2026) : à partir du niveau « sommet », l'expérience gagnée est multipliée par son facteur (les derniers points sont les plus longs) ; « releve » : à chaque intersaison, si une classe d'âge compte moins de parGeneration joueurs bien partis pour 90 (potentiel de 90 et plus, niveau au moins au plancher de leur âge), les meilleurs suivants de cette classe d'âge éclosent (potentiel tiré dans la fourchette) ; « releveDepart » : à la création d'une carrière seulement, chaque âge de 17 à 19 ans du monde de départ compte au moins « nombre » grands espoirs (niveau et potentiel tirés dans les fourchettes), au plus parClub par club, hors des championnats de « croissance ».",
  "jeunes": {
   "reference": 79,
   "niveauParPoint": 0.5,
@@ -34,5 +34,14 @@
   "parGeneration": 7,
   "plancher": { "20": 72, "21": 76, "22": 80, "23": 82, "24": 84, "25": 85 },
   "potentiel": [90, 93]
+ },
+ "releveDepart": {
+  "ages": {
+   "17": { "nombre": 11, "niveau": [73, 76] },
+   "18": { "nombre": 11, "niveau": [75, 78] },
+   "19": { "nombre": 10, "niveau": [75, 78] }
+  },
+  "potentiel": [91, 94],
+  "parClub": 2
  }
 }

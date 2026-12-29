@@ -2344,6 +2344,8 @@ function createBridge(options={}){
       run('CDNativeAcademyGroups.start(S)');
       ctx.nativeCreationVariation={version:1,seed:priorSeed,varyCurrent:payload.varyCurrent??true};
       run('nativeProfessionalDepth.fill(S);nativeCareerVariation.apply(S,nativeCreationVariation);nativeAttributeStore.complete(S);');
+      // Élite stable (pyramide.json « releveDepart », marque eliteStable) : les 17-19 ans du monde de départ mieux pourvus en grands potentiels.
+      run('nativePotentialEvolution.releveDepart(S)');
       // Visages sans doublon dans un club (visages-clubs.cjs) : carrières créées depuis le 17/12/2026 ; le journal porte la marque `visagesClub`.
       if(replay?replay.visagesClub===true:process.env.CD_VISAGES_CLUB!=='0')run('S.visagesClub=1');
       visagesClubs.assurer(run('S'),portraitLooks);

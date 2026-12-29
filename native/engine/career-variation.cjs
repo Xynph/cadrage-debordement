@@ -89,6 +89,31 @@ module.exports = function careerVariation(dependencies = {}) {
     return dependencies.roleNote ? dependencies.roleNote(player) : roleNote(player);
   }
 
+  // Niveau d'un joueur décalé de `delta` : qualités, compétences, note et base ensemble (modifie `result`).
+  function decaler(result, delta) {
+    const before = note(result);
+    if (result.attributesV2) {
+      check(attributes.every(key => Number.isFinite(result.attributesV2[key])), 'qualités initiales incomplètes.');
+      const project = dependencies.projectSkills ?? lnrProjectV12;
+      const originalProjection = project({ ...result, gameplayPosition:result.gameplayPosition || result.pos });
+      result.attributesV2 = Object.fromEntries(attributes.map(key => [key,round(clamp(result.attributesV2[key]+delta,20,97))]));
+      const variedProjection = project({ ...result, gameplayPosition:result.gameplayPosition || result.pos });
+      // Preserve any existing source calibration offset instead of silently
+      // replacing it. Only the effect of these changed attributes is applied.
+      result.skills = Object.fromEntries(Object.entries(result.skills).map(([key,value]) =>
+        [key,round(clamp(value+variedProjection[key]-originalProjection[key],15,99))]));
+    } else {
+      result.skills = Object.fromEntries(Object.entries(result.skills).map(([key,value]) => [key,round(clamp(value+delta,15,99))]));
+      if (result.nativeAttributesV1 !== undefined) {
+        check(typeof result.nativeAttributesV1 === 'string' && /^\d{72}$/.test(result.nativeAttributesV1), 'qualités compactes invalides.');
+        result.nativeAttributesV1 = attributes.map((_,index) => String(clamp(Number(result.nativeAttributesV1.slice(index*2,index*2+2))+delta,20,97)).padStart(2,'0')).join('');
+      }
+    }
+    const change = clamp(note(result)-before, Math.max(15-result.rating,15-result.skillBase), Math.min(99-result.rating,99-result.skillBase));
+    result.rating += change;
+    result.skillBase += change;
+  }
+
   // `light` (apply) : seuls les champs que la variation modifie sont copiés en profondeur ; les autres restent
   // partagés avec la source, en lecture seule (apply ne reprend que FIELDS).
   function player(source, config, light = false) {
@@ -97,29 +122,7 @@ module.exports = function careerVariation(dependencies = {}) {
     const variation = deltas(config,result.id);
     check(Number.isFinite(result.rating) && Number.isFinite(result.skillBase) && result.skills && result.dev &&
       Number.isFinite(result.dev.potential), 'profil initial incomplet : ' + result.id);
-    if (variation.current) {
-      const before = note(result);
-      if (result.attributesV2) {
-        check(attributes.every(key => Number.isFinite(result.attributesV2[key])), 'qualités initiales incomplètes.');
-        const project = dependencies.projectSkills ?? lnrProjectV12;
-        const originalProjection = project({ ...result, gameplayPosition:result.gameplayPosition || result.pos });
-        result.attributesV2 = Object.fromEntries(attributes.map(key => [key,round(clamp(result.attributesV2[key]+variation.current,20,97))]));
-        const variedProjection = project({ ...result, gameplayPosition:result.gameplayPosition || result.pos });
-        // Preserve any existing source calibration offset instead of silently
-        // replacing it. Only the effect of these changed attributes is applied.
-        result.skills = Object.fromEntries(Object.entries(result.skills).map(([key,value]) =>
-          [key,round(clamp(value+variedProjection[key]-originalProjection[key],15,99))]));
-      } else {
-        result.skills = Object.fromEntries(Object.entries(result.skills).map(([key,value]) => [key,round(clamp(value+variation.current,15,99))]));
-        if (result.nativeAttributesV1 !== undefined) {
-          check(typeof result.nativeAttributesV1 === 'string' && /^\d{72}$/.test(result.nativeAttributesV1), 'qualités compactes invalides.');
-          result.nativeAttributesV1 = attributes.map((_,index) => String(clamp(Number(result.nativeAttributesV1.slice(index*2,index*2+2))+variation.current,20,97)).padStart(2,'0')).join('');
-        }
-      }
-      const change = clamp(note(result)-before, Math.max(15-result.rating,15-result.skillBase), Math.min(99-result.rating,99-result.skillBase));
-      result.rating += change;
-      result.skillBase += change;
-    }
+    if (variation.current) decaler(result, variation.current);
     // Un joueur fait ne gagne pas de marge cachée d'une carrière à l'autre (20/11/2026) : la hausse tirée est
     // réduite à 1 point de 27 à 29 ans et supprimée à 30 ans et plus ; la baisse reste possible.
     const age = Number.isFinite(result.age) ? result.age : 0;
@@ -191,5 +194,30 @@ module.exports = function careerVariation(dependencies = {}) {
     return state;
   }
 
-  return Object.freeze({version,settings,validate,deltas,sourcePotential,player,apply});
+  // Monde de départ, après la variation (potential-evolution.cjs releveDepart) : Map identifiant → {niveau, potentiel}. Chaque
+  // copie du joueur monte pareil, et les repères de départ des suivis du centre avec elle.
+  function relever(state, hausses) {
+    check(state.season === 1 && state.round === 0 && !state.live, 'réservée à la création.');
+    const changes = new Map(), seen = new WeakSet();
+    for (const pool of populations(state)) for (const p of pool) {
+      const h = hausses.get(p.id);
+      if (!h || seen.has(p)) continue;
+      seen.add(p);
+      const avant = p.rating;
+      if (h.niveau > avant) decaler(p, h.niveau - avant);
+      p.dev.seasonStart = p.rating;
+      p.dev.potential = clamp(h.potentiel, p.rating, 99);
+      changes.set(p.id, p.rating - avant);
+    }
+    const offices = [state,...Object.values(state.nativeAcademy?.offices ?? {})];
+    for (const office of offices) {
+      for (const record of office.v90to94?.profiles ?? []) for (const field of ['startRating','baseline'])
+        if (changes.has(record.id) && Number.isFinite(record[field])) record[field] = clamp(record[field]+changes.get(record.id),15,99);
+      for (const record of office.v101to104?.paths ?? [])
+        if (record.createdSeason === 1 && changes.has(record.id)) record.startRating = clamp(record.startRating+changes.get(record.id),15,99);
+    }
+    return changes.size;
+  }
+
+  return Object.freeze({version,settings,validate,deltas,sourcePotential,player,apply,relever});
 };

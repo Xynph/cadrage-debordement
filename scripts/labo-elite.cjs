@@ -13,6 +13,7 @@ for(let s=1;s<=N;s++){const r=rel(),t=Date.now();console.log('S'+s,r.n90+'/'+r.n
  for(let w=1;w<=46;w++){S.trained=false;for(const c of S.clubs)for(const p of c.players){p.condition=88;p.injury=0;if(p.physicalLoad)p.physicalLoad.fatigue=15}trainWeek();
   if(w<=30)for(const c of S.clubs){const vu={};for(const p of c.players.slice().sort((a,b)=>b.rating-a.rating)){const k=vu[p.pos]=(vu[p.pos]||0)+1;const m=k===1?52:k===2?22:0;if(m){p.dev.minutes+=m;p.dev.appearances++;growPlayer(p,m/80*.12*ageGrowth(p)*.88*growthFitnessFactor(p),false)}}}}
  rollDevelopmentYear();S.season++;S.history=[];S.trained=false;beginDevelopmentSeason();S.development.academy=S.development.academy.slice(-60);delete S.academyReport;
+ for(const c of S.clubs)if(c.id!==S.club)aiRosterMeritPromotions(c);
 
  // marché simplifié : chaque libre, du meilleur au moins bon, signe dans le club à court dont le 20e joueur est juste sous son niveau
  {const niv=S.clubs.map(c=>[c,c.players.map(p=>p.rating).sort((a,b)=>b-a)[19]||45]);const libres=S.economy.freeAgents.slice().sort((a,b)=>b.rating-a.rating),pris=new Set();
