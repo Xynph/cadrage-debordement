@@ -76,6 +76,21 @@ func profile_cases() -> void:
 	check(not oversized.last_error.is_empty(), "Lecture bornée à 64 Kio")
 	var denied = Store.new(); denied.load_profile(path.path_join("guide.json"))
 	check(not denied.save_profile(value) and not denied.last_error.is_empty(), "Écriture impossible rapportée sans repli")
+## Plus longue réplique écrite de Gabi (dialogues.json), accord féminin compris.
+func plus_long_texte() -> String:
+	var long := ""
+	var pile: Array = [JSON.parse_string(FileAccess.get_file_as_string("res://guide/dialogues.json"))]
+	while not pile.is_empty():
+		var valeur: Variant = pile.pop_back()
+		if valeur is Array: pile.append_array(valeur)
+		elif valeur is Dictionary:
+			for cle in valeur:
+				if cle == "text" and valeur[cle] is String:
+					var texte: String = preload("res://guide/guide_content.gd").accorder(app.model, valeur[cle])
+					if texte.length() > long.length(): long = texte
+				else: pile.append(valeur[cle])
+	check(long.length() > 200, "Plus long texte de Gabi trouvé")
+	return long
 func layout_and_capture(id: String) -> void:
 	for i in 5: await process_frame
 	var rect: Rect2 = guide.get_global_rect()
@@ -98,9 +113,15 @@ func layout_and_capture(id: String) -> void:
 	check(guide.mouse_filter == Control.MOUSE_FILTER_IGNORE, "Contour du coach traversable à la souris : " + id)
 	check(rect.size.x <= 500, "Coach discret de largeur bornée : " + id)
 	if guide.expanded and not guide._settings_open:
-		check(rect.size.y <= 220, "Coach et bulle sous 220 pixels : " + id)
-		var balloon: Control = named(guide, "GuideSpeechBalloon")
-		check(balloon.size.x <= 360 and balloon.size.y <= 140, "Petite bulle de lecture : " + id)
+		if id.ends_with("etendu-long"):
+			# Le plus long vrai texte de Gabi : la bulle suit sa hauteur, elle doit tenir en entier à l'écran (29/12).
+			var balloon: Control = named(guide, "GuideSpeechBalloon")
+			var lecture: Control = named(guide, "GuideTextScroll")
+			check(Rect2(Vector2.ZERO, app.size + Vector2.ONE).encloses(balloon.get_global_rect()) and guide.bubble.size.y <= lecture.size.y + 0.5, "Plus long texte lisible en entier à l'écran : " + id)
+		else:
+			check(rect.size.y <= 220, "Coach et bulle sous 220 pixels : " + id)
+			var balloon: Control = named(guide, "GuideSpeechBalloon")
+			check(balloon.size.x <= 360 and balloon.size.y <= 140, "Petite bulle de lecture : " + id)
 	if DisplayServer.get_name() == "headless": return
 	await RenderingServer.frame_post_draw
 	check(root.get_texture().get_image().save_png(OS.get_environment("CD_GUIDE_CAPTURES").path_join(id + ".png")) == OK, "Capture " + id)
@@ -386,7 +407,7 @@ func run() -> void:
 		if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(resolution)
 		guide.open_help()
 		if resolution.x == 1440: await layout_and_capture("coach-1440-texte-normal")
-		guide.bubble.text = guide.bubble.text.repeat(8)
+		guide.bubble.text = plus_long_texte()
 		await layout_and_capture("coach-" + str(resolution.x) + "-etendu-long")
 		if resolution.x == 1280:
 			await press("GuideOptions")

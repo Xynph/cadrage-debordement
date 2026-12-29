@@ -1294,6 +1294,7 @@
       "tests/godot-gabi-repli.cjs": 2,
       "tests/godot-gabi-vestiaire.cjs": 55,
       "tests/godot-guide-integration-2.cjs": 117,
+      "tests/godot-guide.cjs": 110,
       "tests/godot-guide-integration.cjs": 118,
       "tests/godot-guide-voice.cjs": 3,
       "tests/godot-historique-redimensionnement.cjs": 39,
