@@ -22,6 +22,28 @@ static func shift_salaries(app: Control, amount: int) -> void:
 	if app.waiting or amount == 0: return
 	app._command("salary_budget_shift", {"amount": amount, "confirmed": true})
 
+## Rallonge salaires demandée au conseil (commande salary_budget_extension), en € par semaine. Un clic envoie.
+const SALARY_EXTENSION_COMMAND := "salary_budget_extension"
+
+static func ask_salaries(app: Control, amount: int) -> void:
+	if app.waiting or amount <= 0: return
+	app._command(SALARY_EXTENSION_COMMAND, {"amount": amount, "confirmed": true})
+
+## Après un refus, pas de bouton : la date de réouverture à sa place ("" quand le conseil écoute).
+static func salary_closed(budget: Dictionary) -> String:
+	var ferme := str(budget.get("fermeJusqu", ""))
+	return "Conseil fermé jusqu’au %s" % ferme if ferme != "" else ""
+
+static func salary_request_button(amount: int) -> String:
+	return "Demander + %s au conseil" % G.salary(amount)
+
+## Réponse du conseil à la dernière demande de rallonge salaires, ou "".
+static func salary_answer(app: Control) -> String:
+	if str(app.get("last_command")) != SALARY_EXTENSION_COMMAND: return ""
+	if not app.bridge.last_response_ok: return str(app.last_error)
+	var answer: Variant = app.model.get("meta", {}).get("salaryBudgetExtension")
+	return str(answer.get("message", "")) if answer is Dictionary else ""
+
 ## Budget actif du club joué, ou {} (carrière sans budget de saison : on garde la trésorerie).
 static func data(model: Dictionary) -> Dictionary:
 	var finance: Variant = model.get("finance")

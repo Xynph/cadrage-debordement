@@ -20,6 +20,7 @@ static func build(owner_app: Control) -> Control:
 	var page: Control = load("res://ui/immersive08/squad_canvas.gd").new()
 	page.app = owner_app
 	page._build()
+	preload("res://ui/immersive08/mouvement_effectif.gd").poser(page, owner_app)
 	return page
 
 func _build() -> void:
