@@ -132,7 +132,7 @@ function aiRosterMasseMax(c){return aiRosterMasseTenue()?Math.min(aiRosterWageLi
 let aiRosterHorsMasse=null;
 // Après ses prolongations, un club au-dessus de sa limite : 1) rabote les hausses, au plus 15 % sous l'ancien salaire ;
 // 2) laisse partir les moins utiles de ses joueurs en fin de contrat, jamais un titulaire ni un poste à découvert ;
-// 3) libère au plus deux remplaçants encore sous contrat. Travaille sur la copie du club ; bas(p) : salaire le plus bas accepté.
+// 3) libère un ou deux remplaçants encore sous contrat (davantage seulement si cela ne suffit pas). Travaille sur la copie du club ; bas(p) : salaire le plus bas accepté.
 function aiRosterTenirMasse(c,actions,contracts,releasedIds,tallies,titulaires,bas){
  const dessus=()=>aiRosterPayroll(c)+(aiRosterHorsMasse?.get(c.id)||0)-aiRosterMasseMax(c);
  let trop=dessus();
@@ -155,10 +155,15 @@ function aiRosterTenirMasse(c,actions,contracts,releasedIds,tallies,titulaires,b
  }
  if(trop<=0)return;
  const garde=new Set([...titulaires,...renouveles().map(a=>a.p.id),...c.players.filter(p=>p.joinedSeason>S.season).map(p=>p.id)]);
- const picks=aiRosterRoomPicks(c,trop,garde,remplacement());
- if(!picks){tallies.push('masse-au-dessus');return;}
- c.players=c.players.filter(q=>!picks.includes(q));
- for(const q of picks){releasedIds.add(q.id);actions.push({kind:'room',p:q});}
+ // Deux départs ne suffisent pas : un de plus à la fois, tant qu'un remplaçant peut partir.
+ for(let n=0;n<8&&trop>0;n++){
+  let picks=aiRosterRoomPicks(c,trop,garde,remplacement());
+  if(!picks)picks=aiRosterRoomPicks(c,1,garde,remplacement());
+  if(!picks?.length){tallies.push('masse-au-dessus');return;}
+  c.players=c.players.filter(q=>!picks.includes(q));
+  for(const q of picks){releasedIds.add(q.id);actions.push({kind:'room',p:q});}
+  trop=dessus();
+ }
 }
 // Renfort signé en pleine saison faute de joueurs pour la feuille de match (france-career.js, ensureAISheet).
 function aiRosterSalaireUrgence(c,p){

@@ -5,7 +5,11 @@ const { ouvrir, creer } = require('./helpers/carriere-monde.cjs');
 const jeu = ouvrir({ seed: 4242, testVm: true, hebdomadaire: true, rapide: true });
 try {
   creer(jeu);
-  const resultat = JSON.parse(jeu.bridge.vm.run(`JSON.stringify((() => {
+  // Deux fois le même décor : sans la marque masseTenue (règle d'avant : jusqu'au plafond de la ligue), puis avec (le club
+  // reste aussi sous sa propre limite, décision de Léo du 29/12/2026).
+  jeu.bridge.vm.run('globalThis.__decor=JSON.stringify(S)');
+  const renouveler = ancien => JSON.parse(jeu.bridge.vm.run(`JSON.stringify((() => {
+    S = JSON.parse(__decor);
     const c = S.clubs[S.worldMode.leagues.elite.members.find(id => id !== S.club)];
     for (const club of S.clubs) for (const p of club.players) p.contractEnd = S.season + 1;
     const pilier = c.players.filter(p => naturalSlot(p, 0)).sort((a, b) => roleNote(b) - roleNote(a))[0];
@@ -19,13 +23,18 @@ try {
     const autres = c.players.filter(p => p !== pilier && p !== partant), reste = plafond - 9000;
     autres.forEach((p, i) => { p.salary = Math.floor(reste / autres.length) + Number(i < reste % autres.length); });
     const ecart = aiRosterPayroll(c) - plafond;
-    aiRosterContracts();
+    ${ancien ? 'globalThis.nativeAncienMasseTenue = true;' : ''}
+    try { aiRosterContracts(); } finally { delete globalThis.nativeAncienMasseTenue; }
     return {
+      sousLimite: aiRosterPayroll(c) <= aiRosterWageLimit(c),
       ecart, prets: S.clubDirections.loans.length, salaire: c.players.find(p => p.id === pilier.id)?.salary ?? null,
       partant: S.economy.freeAgents.some(p => p.id === partant.id),
       masseAuPlafond: aiRosterPayroll(c) === plafond, cout: 3000000 - c.cash
     };
   })())`));
+  const { sousLimite, ...resultat } = renouveler(true), tenu = renouveler(false);
+  assert.deepEqual([tenu.sousLimite, tenu.partant, tenu.salaire >= 8500], [true, true, true], 'masse tenue : le pilier reste, le club passe sous sa limite : ' + JSON.stringify(tenu));
+  jeu.bridge.vm.run('S=JSON.parse(__decor)');
   assert.deepEqual(resultat, { ecart: 11000, prets: 0, salaire: 9000, partant: true, masseAuPlafond: true, cout: 20000 });
   console.log('Renouvellement sans prêt après une libération : OK');
 

@@ -20,7 +20,7 @@ Les descentes et les jeunes du centre promus au mérite ne sont pas en cause.
 ## Ce que fait maintenant un club géré
 
 - Il prolonge au tarif de sa division. S'il dépasse, il réduit les hausses (15 % de baisse au plus), puis laisse partir les moins
-  utiles de ses joueurs en fin de contrat, puis libère au plus deux remplaçants. Jamais un titulaire, jamais un poste à découvert.
+  utiles de ses joueurs en fin de contrat, puis libère un ou deux remplaçants (davantage seulement si cela ne suffit pas). Jamais un titulaire, jamais un poste à découvert.
 - À la fenêtre, une recrue qui ne tient pas sous la limite entre contre un ou deux remplaçants ; sinon elle ne signe pas.
 - Un renfort d'urgence signe à ce qui reste sous la limite, au moins au plancher ; un joueur hors de la feuille lui laisse sa place.
 - Un reste de quelques euros (1 % au plus) se reprend sur les plus gros salaires.
