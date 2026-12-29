@@ -164,14 +164,18 @@ func formation_bas(tag: String) -> void:
 	check(not cartes.is_empty() and hors.is_empty(), "%s : pastilles dans leur carte « À décider » (%d cartes) %s" % [tag, cartes.size(), str(hors.slice(0, 4))])
 	check(sur_pied.is_empty(), "%s : aucune carte sur la bande ni sur le pied de page %s" % [tag, str(sur_pied.slice(0, 6))])
 
+## Lettre du Niveau affichée sur la même ligne que `pastille`.
+func _lettre_ligne(pastille: Node) -> String:
+	var ligne := pastille.get_parent()
+	while ligne != null:
+		var niveau := ligne.find_child("FollowUpNiveau", true, false)
+		if niveau != null: return str(niveau.get_meta("lettre", ""))
+		ligne = ligne.get_parent()
+	return ""
+
 ## Cran attendu sur la ligne de `pastille` : `cran`, dans la limite des lettres sous (ou sur) celle du Niveau de la même ligne.
 func _cran_possible(pastille: Node, cran: int, lettres: Array) -> int:
-	var ligne := pastille.get_parent()
-	var niveau: Node = null
-	while ligne != null and niveau == null:
-		niveau = ligne.find_child("FollowUpNiveau", true, false)
-		ligne = ligne.get_parent()
-	var rang := lettres.find(str(niveau.get_meta("lettre", ""))) if niveau != null else -1
+	var rang := lettres.find(_lettre_ligne(pastille))
 	if rang < 0: return cran
 	return mini(cran, rang) if cran > 0 else maxi(cran, rang - (lettres.size() - 1))
 
@@ -196,8 +200,9 @@ func suivi(tag: String) -> void:
 		var pastilles: Array = visibles(app, "FollowUpSaison*")
 		var crans: Array = pastilles.map(func(n: Node): return int(n.get_meta("cran")))
 		# La lettre de la ligne borne l'écart : un jeune noté E- (la plus basse) ne peut avoir gagné aucune lettre, un E une seule.
+		var ecarts: Array = pastilles.filter(func(n: Node) -> bool: return int(n.get_meta("cran")) != _cran_possible(n, int(cas[2]), Notation.LETTRES)).map(func(n: Node) -> String: return "%d noté %s" % [int(n.get_meta("cran")), _lettre_ligne(n)])
 		var bons: int = pastilles.filter(func(n: Node) -> bool: return int(n.get_meta("cran")) == _cran_possible(n, int(cas[2]), Notation.LETTRES)).size()
-		check(not crans.is_empty() and bons >= ceili(crans.size() * 0.9), "%s : Suivi, colonne Saison d'après les lettres, cran %d (%d / %d)" % [tag, cas[2], bons, crans.size()])
+		check(not crans.is_empty() and bons >= ceili(crans.size() * 0.9), "%s : Suivi, colonne Saison d'après les lettres, cran %d (%d / %d) %s" % [tag, cas[2], bons, crans.size(), str(ecarts)])
 		var moyenne := app.find_child("FollowUpProgressionPastille", true, false)
 		check(moyenne != null and int(moyenne.get_meta("cran")) == int(cas[2]), "%s : Suivi, ligne Progression en pastille d'après les lettres, cran %d (%s)" % [tag, cas[2], str(moyenne.get_meta("cran")) if moyenne != null else "absente"])
 	for j: Dictionary in jeunes:
