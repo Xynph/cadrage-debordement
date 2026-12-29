@@ -833,6 +833,9 @@ function aiRosterMutationsPromus(mouvements){
  // Le moins bon joueur de plus de 22 ans hors du groupe, présent avant la montée, dont le poste reste couvert.
  const partant=c=>c.players.slice().sort((a,b)=>b.rating-a.rating||(a.id<b.id?-1:1)).slice(m.groupeGarde)
   .filter(q=>q.age>22&&q.joinedSeason!==S.season&&!pretes.has(q.id)&&!aiRosterEngage(q)&&aiRosterReleasable(c,q,new Set())).at(-1)??null;
+ // Il s'arrête quand il a de quoi jouer le maintien : plus fort (23 meilleurs) que « assez » clubs déjà en place.
+ const force=c=>{const n=c.players.map(p=>p.rating).sort((a,b)=>b-a).slice(0,23);return n.reduce((t,x)=>t+x,0)/Math.max(1,n.length);};
+ const arme=c=>{const f=force(c);return S.clubs.filter(x=>!mouvements.has(x.id)&&ligue.get(x.id)===ligue.get(c.id)&&force(x)<f).length>=m.assez;};
  // Une vedette ne rejoint pas un promu : pas de note au-dessus du titulaire moyen de la division, à « vedette » points près.
  const niveaux=new Map(),plafond=l=>{if(!niveaux.has(l)){const t=S.clubs.filter(x=>!mouvements.has(x.id)&&ligue.get(x.id)===l).flatMap(x=>aiRosterTitulaires(x).filter(Boolean));niveaux.set(l,t.length?t.reduce((n,p)=>n+p.rating,0)/t.length+m.vedette:0);}return niveaux.get(l);};
  const servis=new Map();let signes=0;
@@ -840,7 +843,7 @@ function aiRosterMutationsPromus(mouvements){
  for(let tour=0;tour<m.signatures[1];tour++){
   let tourSigne=0;
   for(const c of promus){
-   if((servis.get(c.id)||0)>=lot(c))continue;
+   if((servis.get(c.id)||0)>=lot(c)||arme(c))continue;
    const japon=ligue.get(c.id).startsWith('jlo'),xv=aiRosterTitulaires(c),titulaires=new Set(xv.filter(Boolean).map(q=>q.id));
    const limite=Math.min(aiRosterWageLimit(c),aiRosterLeagueCap(c)),masse=aiRosterPayroll(c),flou=(100-oeil(c))*m.erreur/100;
    const cibles=[];

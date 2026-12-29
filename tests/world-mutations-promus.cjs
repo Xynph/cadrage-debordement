@@ -20,7 +20,7 @@ try {
   assert.equal(marque(), 1, 'règle gardée à la reprise');
 
   const { vm } = jeu.bridge, lire = src => JSON.parse(vm.run('JSON.stringify(' + src + ')'));
-  const [dernier, promu] = lire('[S.worldMode.leagues.elite.members.at(-1),S.worldMode.leagues.accession.members.find(id=>id!==S.club)]');
+  const [dernier, promu] = lire('[S.worldMode.leagues.elite.members.at(-1),S.worldMode.leagues.accession.members.filter(id=>id!==S.club).sort((a,b)=>S.clubs[a].base-S.clubs[b].base)[4]]');
   preparerFin(jeu, { dernierClub: dernier, premierClub: promu });
   const fin = vm.etat();
   const bascule = regle => {
@@ -64,7 +64,8 @@ try {
   assert.ok(achats.every(id => m.notes[id] <= niveau), 'aucune vedette');
   const elite = lire('S.worldMode.leagues.elite.members').filter(id => id !== promu), rang = photo => 1 + elite.filter(id => photo[id].force > photo[promu].force).length;
   assert.ok(m.apres[promu].force > m.avant[promu].force, 'le promu se renforce');
-  assert.ok(rang(m.apres) >= 8, 'un promu reste dans la seconde moitié : ' + rang(m.apres));
+  // Il achète tant que deux clubs en place au plus sont plus faibles : jamais au-delà du bas de tableau.
+  assert.ok(rang(m.apres) >= 10, 'un promu reste en bas de tableau : ' + rang(m.apres));
   console.log(`PASS mutations des promus : ${achats.length} achats, niveau des 23 ${m.avant[promu].force.toFixed(1)} → ${m.apres[promu].force.toFixed(1)}, rang de force ${rang(m.avant)} → ${rang(m.apres)}.`);
 } finally {
   jeu.fermer();
