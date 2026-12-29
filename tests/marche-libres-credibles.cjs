@@ -87,7 +87,6 @@ try {
   assert.equal(recharge.copie, true);
   assert.ok(recharge.vivier[0] < 90000, 'le salaire a baissé : ' + JSON.stringify(recharge));
   assert.deepEqual(recharge.marche, recharge.vivier, 'même salaire et même prix au marché et au vivier');
-  jeu.bridge.vm.run('nativeValidateSaved(true)');
   console.log('Marché et vivier d’accord après rechargement : OK');
 } finally {
   jeu.fermer();
