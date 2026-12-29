@@ -172,14 +172,12 @@ func suivi(tag: String) -> void:
 	var departs := {}
 	for j: Dictionary in jeunes:
 		if j.get("development") is Dictionary: departs[j.id] = j.development.get("seasonStart")
-	# Un jeune aux deux lettres les plus basses n'a pas deux lettres sous lui : il ne peut pas en avoir gagné deux. Les jeunes du
-	# centre arrivent moins forts depuis le 28/12/2026 ; ceux-là ne comptent pas pour le cran +2.
 	var Notation = load("res://ui/notation_staff.gd")
-	var hauts := jeunes.filter(func(j: Dictionary) -> bool: return Notation.rang_lettre(Notation.lettre_champ(j, "rating", true, app.model)) >= 2.0).size()
-	check(hauts * 2 >= jeunes.size(), "%s : assez de jeunes pour gagner deux lettres (%d / %d)" % [tag, hauts, jeunes.size()])
 	for cas: Array in [[0.0, 9, 0], [-40.0, -9, 2], [40.0, 9, -2]]:
 		for j: Dictionary in jeunes:
-			if j.get("development") is Dictionary: j.development.seasonStart = float(j.rating) + float(cas[0])
+			# Jamais une note de juillet négative (« inconnue » pour les lettres) : les jeunes du centre arrivent moins forts depuis le
+			# 28/12/2026 et certains sont sous 40.
+			if j.get("development") is Dictionary: j.development.seasonStart = maxf(float(j.rating) + float(cas[0]), 1.0 - Notation.decalage_niveau(j))
 		for l: Dictionary in lignes: l.progression.season = int(cas[1])
 		app.model.clubLife.academyFollowUp.summary.progression = float(cas[1])
 		app._navigate("Suivi des jeunes")
@@ -188,8 +186,7 @@ func suivi(tag: String) -> void:
 		var pastilles: Array = visibles(app, "FollowUpSaison*")
 		var crans: Array = pastilles.map(func(n: Node): return int(n.get_meta("cran")))
 		var bons: int = crans.count(cas[2])
-		var possibles: int = mini(crans.size(), hauts) if cas[2] > 0 else crans.size()
-		check(not crans.is_empty() and bons >= ceili(possibles * 0.9), "%s : Suivi, colonne Saison d'après les lettres, cran %d (%d / %d)" % [tag, cas[2], bons, possibles])
+		check(not crans.is_empty() and bons >= ceili(crans.size() * 0.9), "%s : Suivi, colonne Saison d'après les lettres, cran %d (%d / %d)" % [tag, cas[2], bons, crans.size()])
 		var moyenne := app.find_child("FollowUpProgressionPastille", true, false)
 		check(moyenne != null and int(moyenne.get_meta("cran")) == int(cas[2]), "%s : Suivi, ligne Progression en pastille d'après les lettres, cran %d (%s)" % [tag, cas[2], str(moyenne.get_meta("cran")) if moyenne != null else "absente"])
 	for j: Dictionary in jeunes:

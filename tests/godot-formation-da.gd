@@ -282,7 +282,8 @@ func notation_tailles_et_jauge() -> void:
 	var pastilles: Array = app.root_content.find_children("AcademyLettreNiveau", "Control", true, false)
 	check(not pastilles.is_empty(), "Pastilles de Niveau dans le tableau de la Formation")
 	for rond: Control in pastilles.slice(0, 5):
-		check(absf(rond.get_global_rect().size.y - 32.0 * densite) <= 1.0, "Pastille de la Formation à la taille de l'Effectif (%.1f px, attendu %.1f)" % [rond.get_global_rect().size.y, 32.0 * densite])
+		# Un pixel entier permis (Notation.caler_rond, selon la lettre tirée) ; le centième couvre l'arrondi des nombres flottants.
+		check(absf(rond.get_global_rect().size.y - 32.0 * densite) <= 1.01, "Pastille de la Formation à la taille de l'Effectif (%.1f px, attendu %.1f)" % [rond.get_global_rect().size.y, 32.0 * densite])
 	# « À décider » : niveau et potentiel en pastilles rondes, plus en puce texte « S+ · niv. B ».
 	var textes: Array = []
 	for l: Node in app.root_content.find_children("*", "Label", true, false):
