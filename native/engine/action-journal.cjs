@@ -212,6 +212,8 @@
 // (moral-vestiaire.cjs, freiner, 28/12/2026) ; sans cette marque, tout gain compte en entier.
 // "moralPreparation":true : à la clôture de la préparation, le manager garde la moitié du moral gagné ou perdu (reprise.cjs
 // moralGarde, 29/12/2026) ; sans cette marque, le moral repart du seul niveau de reprise.
+// "gainPlafond":true : le gain de niveau qu'une qualité au plafond ne peut plus recevoir va aux autres qualités, et la note au
+// poste monte autant que le niveau (in-season-development.cjs gainSousPlafond, 29/12/2026) ; sans cette marque, il est perdu.
 // "venteImposeePlafond":true : la vente que le président impose, au club joué comme aux clubs gérés, respecte le plafond de
 // l'indemnité (president-reprise.cjs, 27/12/2026) ; sans cette marque, 80 % de la valeur sans plafond.
 // "avisZoneRelegation":true : le conseil écrit aussi à la mi-saison quand le club est dans la zone de relégation, à une ou

@@ -73,15 +73,34 @@ module.exports=function inSeasonDevelopment(){
  }
  // Part ciblée du gain de niveau projetée sur les compétences (Σ poids × hausse de chaque qualité) ; elle est ramenée
  // d'un facteur f tel que la moyenne pondérée par le poste (ROLE_WEIGHTS) vaille `niveau`, comme un gain réparti
- // également. Renvoie ce qu'il faut retirer à chaque compétence ((1 − f) × part ciblée) ; null si rien à corriger.
- function correctionCible(p,niveau,cible){
+ // également. `hausse` : hausses réelles quand un plafond est touché (gainSousPlafond). Renvoie ce qu'il faut retirer à chaque compétence ((1 − f) × part ciblée) ; null si rien à corriger.
+ function correctionCible(p,niveau,cible,hausse=null){
   const w=lnrProjectionWeightsV12({...p,gameplayPosition:p.gameplayPosition||p.pos});
   const rw=(typeof ROLE_WEIGHTS!=='undefined'&&(ROLE_WEIGHTS[p.fam]||ROLE_WEIGHTS[7]))||null;if(!rw)return null;
-  const part={};for(const [k,poids] of Object.entries(w)){let t=0;for(const [q,x] of Object.entries(poids))t+=x*niveau*36*(cible[q]??1/36);part[k]=t;}
+  const part={};for(const [k,poids] of Object.entries(w)){let t=0;for(const [q,x] of Object.entries(poids))t+=x*(hausse?hausse[q]??niveau:niveau*36*(cible[q]??1/36));part[k]=t;}
   let num=0,den=0;for(const [k,x] of Object.entries(rw)){num+=x*(part[k]||0);den+=x;}
-  if(!den||!num)return null;
-  const f=clamp(niveau/(num/den),.2,5);
-  return Object.fromEntries(Object.entries(part).map(([k,v])=>[k,(1-f)*v]));
+  if(!den||!num&&!hausse)return null;
+  const f=num?clamp(niveau/(num/den),.2,5):1;
+  // Qualités du poste presque toutes au plafond : ce que le facteur ne rattrape pas va également à chaque compétence.
+  const manque=hausse?Math.max(0,niveau-f*num/den):0;
+  return Object.fromEntries(Object.entries(part).map(([k,v])=>[k,(1-f)*v-manque]));
+ }
+ // Gain de niveau quand une qualité travaillée atteint le plafond (audit du 29/12/2026, marque `gainPlafond`) : la part qui
+ // n'y entre plus va aux autres qualités, selon les mêmes poids, au lieu d'être perdue. Avant, un joueur à 88 et plus gagnait
+ // un niveau mais perdait de la note au poste : la relève n'atteignait plus 90. null : aucun plafond touché (cas courant).
+ const PLAFOND=97;
+ function gainSousPlafond(avant,niveau,cible){
+  if(globalThis.nativeAncienGainPlafond===true||niveau<=0)return null;
+  const cles=Object.keys(avant),poids=k=>Object.hasOwn(cible,k)?cible[k]:1/36;
+  if(!cles.some(k=>avant[k]+niveau*36*poids(k)>PLAFOND))return null;
+  const hausse=Object.fromEntries(cles.map(k=>[k,0]));let reste=niveau*36;
+  for(let tour=0;tour<36&&reste>1e-9;tour++){
+   const libres=cles.filter(k=>poids(k)>0&&avant[k]+hausse[k]<PLAFOND-1e-9),somme=libres.reduce((n,k)=>n+poids(k),0);
+   if(!libres.length)break;
+   let verse=0;for(const k of libres){const x=Math.min(PLAFOND-avant[k]-hausse[k],reste*poids(k)/somme);hausse[k]+=x;verse+=x;}
+   reste-=verse;
+  }
+  return hausse;
  }
  function projected(p){return lnrProjectV12({...p,gameplayPosition:p.gameplayPosition||p.pos});}
  // Applique aux 36 qualités un gain de niveau (même valeur partout), des points ciblés (qualités de la compétence
@@ -93,9 +112,9 @@ module.exports=function inSeasonDevelopment(){
   const weights=visees.length?lnrProjectionWeightsV12({...p,gameplayPosition:p.gameplayPosition||p.pos}):null;
   // Entraînement ciblé (24/11/2026) : le gain de niveau va aux qualités travaillées (séances de la semaine, poste,
   // rôle), même total sur les 36 qu'avant.
-  const cible=niveau?poidsCibles(p,contexte):null;
+  const cible=niveau?poidsCibles(p,contexte):null,hausse=cible?gainSousPlafond(before,niveau,cible):null;
   p.attributesV2=Object.fromEntries(Object.entries(before).map(([key,value])=>{
-   let delta=cible&&Object.hasOwn(cible,key)?niveau*36*cible[key]:niveau;
+   let delta=hausse?hausse[key]:cible&&Object.hasOwn(cible,key)?niveau*36*cible[key]:niveau;
    if(weights)for(const [focus,amount] of visees)if(Object.hasOwn(weights[focus]||{},key))delta+=amount;
    if(declin)delta-=declin[key]||0;
    return [key,round(clamp(value+delta,20,97))];
@@ -103,7 +122,7 @@ module.exports=function inSeasonDevelopment(){
   const next=projected(p);let total=0,n=0;
   // Compétences : la part ciblée du gain de niveau suit les qualités travaillées, ramenée pour que la note au poste
   // (compétences pondérées du poste) gagne autant qu'avant : pas d'inflation, seule la répartition change.
-  const correction=cible?correctionCible(p,niveau,cible):null;
+  const correction=cible?correctionCible(p,niveau,cible,hausse):null;
   p.skills=Object.fromEntries(Object.entries(p.skills).map(([key,value])=>{const d=next[key]-old[key]-(correction?correction[key]||0:0);total+=d;n++;return [key,round(clamp(value+d,15,99))];}));
   return n?total/n:0;
  }
