@@ -1878,22 +1878,23 @@ aiRosterMasseTenue=function(){return globalThis.nativeAncienMasseTenue!==true&&g
 function budgetMassesTenues(){
  if(!aiRosterMasseTenue())return 0;
  let n=0;
- for(const c of S.clubs){
-  if(c.id===S.club)continue;
-  const trop=aiRosterPayroll(c)-aiRosterMasseMax(c);if(trop<=0)continue;
-  const plancher=aiRosterFloorWage(c),libre=c.players.reduce((s,p)=>s+Math.max(0,p.salary-plancher),0);
-  if(libre<=0)continue;
-  // Au plus près : le rabais proportionnel, 10 € à la fois, en commençant par les mieux payés.
-  let reste=trop;
-  for(const p of c.players.slice().sort((a,b)=>b.salary-a.salary||(a.id<b.id?-1:1))){
-   if(reste<=0)break;
-   const dessus=p.salary-plancher;if(dessus<=0)break;
-   const baisse=Math.min(dessus,Math.ceil(dessus*Math.min(1,trop/libre)/10)*10);
-   p.salary-=baisse;reste-=baisse;
-  }
-  n++;
- }
+ for(const c of S.clubs)if(c.id!==S.club&&budgetMasseArrondir(c))n++;
  return n;
+}
+// Rabais proportionnel, 10 € à la fois, en commençant par les mieux payés. partMax : en cours de saison, seuls les restes de
+// quelques euros se reprennent ainsi (1 % de la limite au plus) ; un vrai dépassement passe par des départs.
+function budgetMasseArrondir(c,partMax=Infinity){
+ const max=aiRosterMasseMax(c),trop=aiRosterPayroll(c)-max;if(trop<=0||trop>max*partMax)return false;
+ const plancher=aiRosterFloorWage(c),libre=c.players.reduce((s,p)=>s+Math.max(0,p.salary-plancher),0);
+ if(libre<=0)return false;
+ let reste=trop;
+ for(const p of c.players.slice().sort((a,b)=>b.salary-a.salary||(a.id<b.id?-1:1))){
+  if(reste<=0)break;
+  const dessus=p.salary-plancher;if(dessus<=0)break;
+  const baisse=Math.min(dessus,Math.ceil(dessus*Math.min(1,trop/libre)/10)*10);
+  p.salary-=baisse;reste-=baisse;
+ }
+ return true;
 }
 const budgetValeur=p=>{if(budgetActif()&&p&&typeof p.id==='string'&&Number.isFinite(p.rating)){p.salary=nativeStartingSalaries.marche(p);p.price=Math.max(0,Math.round(p.salary*2/1000)*1000);}return p;};
 // Prime de signature d'un joueur libre (piste A, 21/12/2026, marque primeLibreValeur) : au moins une part de sa valeur sous
@@ -2079,6 +2080,7 @@ function budgetProfondeur(){
     }
     if(typeof nativeClubDirections!=='undefined')nativeClubDirections.tally('plafond:complement-remplace',c.id);
    }
+   if(aiRosterMasseTenue())budgetMasseArrondir(c,.01);
   }
  });
  if(budgetConformite())forces=forces||budgetForces();

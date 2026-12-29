@@ -176,7 +176,7 @@ function aiRosterApresUrgence(c,feuille){
   if(!aiRosterReleasable(c,p,new Set()))continue;
   c.players=c.players.filter(q=>q!==p);aiRosterReleaseForRoom(c,p);
  }
- if(trop()>0)aiRosterMakeRoom(c,trop(),garde,c.players.length<=minimum?aiRosterFloorWage(c):0);
+ if(trop()>0&&!aiRosterMakeRoom(c,trop(),garde,c.players.length<=minimum?aiRosterFloorWage(c):0)&&typeof budgetMasseArrondir==='function')budgetMasseArrondir(c,.01);
 }
 // Arrivée d'un joueur chez un club géré : sous sa limite, rien ne change. En urgence (poste non couvert),
 // l'espoir ou le renfort signe au plancher ou à ce qui reste sous la limite ; le club peut frôler sa
