@@ -1675,6 +1675,49 @@
         }
       ]
     },
+    "quota_feuille": {
+      "categorie": "competition",
+      "declencheur": "quota_feuille",
+      "priorite": 24,
+      "intervalle": 28,
+      "nature": "info",
+      "ecran": "Composition",
+      "expediteur": "Gabi, ton adjoint",
+      "formulations": [
+        {
+          "sujet": "Demain, il nous manquera des JIFF",
+          "corps": "Contre {adversaire}, le staff ne peut compter que {alignes} JIFF sur la feuille ; il en faudrait {besoin} pour tenir la moyenne. {cause}\n\nSi ça dure jusqu’à la fin de la saison, on termine à {moyenne} pour {objectif} exigés : {points} point{points_s} de retrait la saison prochaine."
+        },
+        {
+          "sujet": "Quota JIFF : la feuille de demain est trop courte",
+          "corps": "{alignes} JIFF demain contre {adversaire}, {besoin} nécessaires. {cause}\n\nUn match se rattrape. Une fin de saison comme ça nous laisse à {moyenne} de moyenne, sous les {objectif} exigés, et coûte {points} point{points_s}."
+        }
+      ],
+      "reponses": [
+        {
+          "id": "composition",
+          "libelle": "Revoir la composition",
+          "effets": {},
+          "resultat": "La composition s’ouvre.",
+          "ouvrir": true
+        },
+        {
+          "id": "jeunes",
+          "libelle": "Planifier plus de jeunes",
+          "effets": {
+            "consigneDS": "jeunes",
+            "confiance": 1
+          },
+          "resultat": "Consigne passée au directeur sportif : il privilégiera les jeunes du centre et les joueurs formés en France pour les prochains contrats."
+        },
+        {
+          "id": "lu",
+          "libelle": "Pris note",
+          "effets": {},
+          "resultat": "Le staff fera au mieux demain."
+        }
+      ]
+    },
     "quota_retrait": {
       "categorie": "competition",
       "declencheur": "quota_retrait",

@@ -477,8 +477,11 @@ static func _ligne(app: Control, liste: Control, data: Dictionary, p: Dictionary
 				_: ouvrir = func(): recevoir(app, id)
 			_zone(ligne, Rect2(cols.sujet[0], 10, largeur, 42), "LockerSujetOuvrir_" + id.validate_node_name(), str(s[0]), ouvrir)
 	_discuter(app, ligne, data, p, Rect2(cols.discuter[0], 6, cols.discuter[1], 50))
-	var plus := _bouton(ligne, Rect2(cols.plus[0], 6, cols.plus[1], 50), "⋯", func(): menu(app, id), "LockerMenu_" + id.validate_node_name())
+	var plus := _bouton(ligne, Rect2(cols.plus[0], 6, cols.plus[1], 50), "", func(): menu(app, id), "LockerMenu_" + id.validate_node_name())
 	_serrer(plus, 24, 4)
+	# Posé une fois le bouton habillé : « ⋯ » n'est pas dans nos polices, chaque mise en forme va le chercher dans celles du
+	# système (≈ 1,5 ms) et il y en a un par joueur.
+	plus.text = "⋯"
 	plus.tooltip_text = "Actions"
 
 ## « Discuter » (« Reprendre » si l'entretien attend, « Vu cette sem. » une fois fait : le fil reste consultable).
@@ -781,6 +784,7 @@ static func _bouton(parent: Control, zone: Rect2, libelle: String, action: Calla
 
 ## Corps du texte et marges intérieures d'un bouton serré dans une liste.
 static func _serrer(bouton: Button, taille: int, marge: int) -> void:
+	bouton.begin_bulk_theme_override()
 	bouton.add_theme_font_size_override("font_size", C.font_px(taille))
 	for etat in ["normal", "hover", "pressed", "disabled", "focus", "hover_pressed"]:
 		var style := bouton.get_theme_stylebox(etat) as StyleBoxFlat
@@ -791,6 +795,7 @@ static func _serrer(bouton: Button, taille: int, marge: int) -> void:
 		style.content_margin_top = 0
 		style.content_margin_bottom = 0
 		bouton.add_theme_stylebox_override(etat, style)
+	bouton.end_bulk_theme_override()
 
 static func _zone(parent: Control, rectangle: Rect2, id: String, bulle: String, action: Callable) -> Button:
 	return Liens._zone(parent, rectangle, id, bulle, action)

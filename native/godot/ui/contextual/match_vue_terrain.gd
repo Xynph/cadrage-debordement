@@ -150,9 +150,9 @@ func _monter() -> void:
 	centre.add_theme_constant_override("separation", px.call(6))
 	corps.add_child(centre)
 	listes[1] = _liste(corps, 1)
-	_ligne_du_jeu(centre)
 	_deplacer(tuile_terrain, centre)
 	_terrain_seul(tuile_terrain)
+	_ligne_du_jeu(centre)
 
 	var bas := b._boite(true, b.GOUTTIERE) as BoxContainer
 	bas.name = "MatchTerrainBottom"
@@ -222,8 +222,8 @@ func _monter() -> void:
 	_deplacer(b.panneaux_direct[0], contenus.classement)
 	_deplacer(b.panneaux_direct[1], contenus.matchs)
 	_deplacer(b.colonne_droite, contenus.evenements)
+	_deplacer(b.fil_droite_panneau, contenus.evenements)
 	_deplacer(b.bonus_tuile, contenus.bonus)
-	b.colonne_droite.visible = true
 	b.colonne_droite.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	b.panneau_chiffres.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	(b.chiffres.get_parent() as Control).size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -255,27 +255,20 @@ func _monter() -> void:
 	noms.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	tree_exiting.connect(func(): if is_instance_valid(noms): noms.free())
 
-## Au-dessus du terrain, une seule ligne fine : minute du dernier fait, qui a le ballon, le commentaire.
+## Sous le terrain, le bandeau de commentaire (une seule phrase : le dernier fait ou la phrase forte).
 func _ligne_du_jeu(parent: Control) -> void:
 	var ligne := b.S.G.h(b.px(8)) as HBoxContainer
 	ligne.name = "MatchTerrainLine"
 	parent.add_child(ligne)
-	_deplacer(b.fait_tete, ligne)
-	b.fait_tete.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_deplacer(b.phrase_fm, ligne)
 	b.S.G.fill(b.phrase_fm)
 	var style := (b.phrase_fm.get_theme_stylebox("panel") as StyleBoxFlat).duplicate() as StyleBoxFlat
 	style.set_content_margin_all(b.px(4))
 	style.content_margin_left = b.px(12)
 	b.phrase_fm.add_theme_stylebox_override("panel", style)
-	(b.phrase_trait_fm as Control).custom_minimum_size.y = b.px(26)
-	b.etat.add_theme_font_size_override("font_size", b.fpx(22))
-	b.etat.set_meta("taille_base", b.fpx(22))
-	if b.fil is BoxContainer: (b.fil as BoxContainer).alignment = BoxContainer.ALIGNMENT_CENTER
-	_deplacer(b.bandeau, ligne)
-	b.S.G.fill(b.bandeau)
-	b.bandeau.size_flags_stretch_ratio = 1.2
-	b.bandeau.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	b.phrase_fm.custom_minimum_size.y = b.px(56)
+	b.etat.add_theme_font_size_override("font_size", b.fpx(24))
+	b.etat.set_meta("taille_base", b.fpx(24))
 
 ## La tuile ne garde que le terrain : en-tête et momentum (repris dans le volet Domination) s'effacent.
 func _terrain_seul(tuile: Control) -> void:
@@ -447,6 +440,10 @@ func suivre() -> void:
 	elif b.vue_droite != "chiffres" and ouvert != "evenements" and arret.is_empty(): ouvrir("evenements")
 
 func _process(_delta: float) -> void:
+	# Volet Événements : le récap seul ; la place revient au panneau d’arrêt, aux réglages ou à la délégation quand ils s’ouvrent.
+	var autre: bool = b.vue_droite != "chiffres" or not b._arret.is_empty()
+	if b.colonne_droite.visible != autre: b.colonne_droite.visible = autre
+	if b.fil_droite_panneau.visible == autre: b.fil_droite_panneau.visible = not autre
 	var bonus: bool = is_instance_valid(b.bonus_tuile) and b.bonus_tuile.visible
 	if boutons.bonus.visible != bonus:
 		boutons.bonus.visible = bonus

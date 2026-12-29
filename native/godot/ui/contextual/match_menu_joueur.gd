@@ -685,6 +685,13 @@ static func carte_changement(zone: Control, sortant: Dictionary, entrant: Dictio
 	fond.add_theme_stylebox_override("panel", st)
 	calque.add_child(fond)
 	fond.set_anchors_preset(Control.PRESET_FULL_RECT)
+	# Toute la bande, marges comprises : rien de la phrase ne dépasse autour de la carte.
+	if zone is PanelContainer:
+		var bande := (zone as PanelContainer).get_theme_stylebox("panel")
+		fond.offset_left = -bande.get_margin(SIDE_LEFT)
+		fond.offset_top = -bande.get_margin(SIDE_TOP)
+		fond.offset_right = bande.get_margin(SIDE_RIGHT)
+		fond.offset_bottom = bande.get_margin(SIDE_BOTTOM)
 	var rang := HBoxContainer.new()
 	rang.alignment = BoxContainer.ALIGNMENT_CENTER
 	rang.add_theme_constant_override("separation", C.px(16))

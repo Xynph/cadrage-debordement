@@ -52,7 +52,9 @@ func _tuile(x: float, largeur: float, etiquette: String, valeur: String, suite: 
 	D.text(tuile, gauche, 36, etiquette, 16, Charte.IVOIRE_2, 700, largeur - 30)
 	var nombre := D.text(tuile, gauche, 84, valeur, 46, Charte.IVOIRE, 800, largeur - 30)
 	nombre.add_theme_font_override("font", Charte.TITRE_EXTRA_ITALIQUE)
-	D.text(tuile, gauche + Kit.largeur(valeur, 34) + 14, 82, suite, 16, Charte.IVOIRE_2, 600, largeur - gauche - Kit.largeur(valeur, 34) - 22)
+	# La suite commence après le chiffre mesuré dans sa vraie police (grande, italique), sinon elle le touche.
+	var large := nombre.get_theme_font("font").get_string_size(valeur, HORIZONTAL_ALIGNMENT_LEFT, -1, 46).x
+	D.text(tuile, gauche + large + 10, 82, suite, 16, Charte.IVOIRE_2, 600, largeur - gauche - large - 18)
 	for enfant in tuile.get_children():
 		if enfant is Control: (enfant as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
 

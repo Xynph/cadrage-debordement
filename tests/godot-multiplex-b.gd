@@ -142,6 +142,8 @@ func run() -> void:
 	check(int(j.get("numero", 0)) >= 1, "numéro de journée (%s)" % str(j.get("numero")))
 	print("MULTIPLEX_B journee J%d derniere=%s, %d matchs, %d faits, classement %d" % [int(j.get("numero", 0)), str(j.get("derniere")), (j.get("matchs", []) as Array).size(), (j.get("faits", []) as Array).size(), (j.get("classement", []) as Array).size()])
 	# 1. Vrai clic sur le titre « Multiplex » de l'écran 2D.
+	# Le multiplex est derrière le deuxième point, à côté du terrain (disposition F, 29/12).
+	await cliquer(between.find_child("MatchBetweenTabDot1", true, false) as Control)
 	var titre := between.find_child("MatchBetweenMultiplexTitle", true, false) as Control
 	check(titre != null and titre.is_visible_in_tree(), "titre « Multiplex » cliquable à l'écran")
 	if titre != null and titre.is_visible_in_tree(): await cliquer(titre)

@@ -484,29 +484,46 @@ module.exports=function positionAptitudes(){
   // remplace un non-JIFF par un JIFF disponible en minimisant la perte de note au poste (banc
   // pondéré à moitié, donc sacrifié en premier), jamais en dessous de 40 au poste tant qu'une
   // autre option existe. Cas limite : sans JIFF jouable au poste, le quota prime (meilleure option).
+  // Club du joueur : nombre à aligner et coût accepté viennent de CDJiff.objectifStaff (marque `quotaFeuille`).
   function jiffFit(team,sheet){
    const quota=quotaOf(team);if(!quota)return sheet;
    const pool=availablePool(team),byId=new Map(team.players.map(p=>[p.id,p]));
-   const slots=sheet.lineup.concat(sheet.bench),used=new Set(slots.filter(Boolean));
-   let count=slots.filter(id=>id&&quota.yes(byId.get(id))).length;
+   const depart=sheet.lineup.concat(sheet.bench);
    const value=(p,k)=>rating(p,k)*(.5+p.condition*.005);
-   const jiffs=pool.filter(p=>quota.yes(p)).sort(compareId);let filled=0;
-   while(count<quota.target){
-    let best=null;
-    for(let k=0;k<slots.length;k++){
-     const cur=byId.get(slots[k]);if(!cur||quota.yes(cur))continue;
-     for(const p of jiffs){
-      if(used.has(p.id)||!eligible(p,k))continue;
-      const loss=(value(cur,k)-value(p,k))*(k>=15?.5:1)+(rating(p,k)<40?1000:0);
-      if(!best||loss<best.loss-1e-9)best={k,p,loss};
+   const jiffs=pool.filter(p=>quota.yes(p)).sort(compareId);
+   // `cible` qualifiés au moins ; `limite` : coût maximal d'un échange au-delà de `oblige` (feuille du staff, jiff.cjs).
+   const remplir=(cible,oblige=cible,limite=Infinity)=>{
+    const slots=depart.slice(),used=new Set(slots.filter(Boolean));
+    let count=slots.filter(id=>id&&quota.yes(byId.get(id))).length,filled=0;
+    while(count<cible){
+     let best=null;
+     for(let k=0;k<slots.length;k++){
+      const cur=byId.get(slots[k]);if(!cur||quota.yes(cur))continue;
+      for(const p of jiffs){
+       if(used.has(p.id)||!eligible(p,k))continue;
+       const loss=(value(cur,k)-value(p,k))*(k>=15?.5:1)+(rating(p,k)<40?1000:0);
+       if(!best||loss<best.loss-1e-9)best={k,p,loss};
+      }
      }
+     if(!best||count>=oblige&&best.loss>limite)break;
+     used.delete(slots[best.k]);used.add(best.p.id);slots[best.k]=best.p.id;count++;filled++;
     }
-    if(!best)break;
-    used.delete(slots[best.k]);used.add(best.p.id);slots[best.k]=best.p.id;count++;filled++;
+    // Retouche seulement quand le remplissage glouton a remplacé quelqu'un : sinon la feuille sort déjà de l'attribution optimale.
+    if(filled)quotaPolish(slots,pool,byId,Number.isFinite(limite)?{...quota,target:count}:quota,used);
+    return {slots,count};
+   };
+   const rendre=slots=>({...sheet,lineup:slots.slice(0,15),bench:slots.slice(15)});
+   // Club du joueur : le staff suit la moyenne de la saison, sans affaiblir nettement le XV. Sinon, l'exigé à chaque match.
+   const but=CDJiff.objectifStaff?.(S,team);
+   if(!but)return rendre(remplir(quota.target).slots);
+   const niveau=slots=>{let n=0;for(let k=0;k<15;k++){const p=byId.get(slots[k]);if(p)n+=value(p,k);}return n/15;};
+   const libre=niveau(depart);let essai=remplir(but.confort,but.oblige,but.echange);
+   while(essai.count>0&&libre-niveau(essai.slots)>but.niveau){
+    const moins=remplir(essai.count-1,essai.count-1,but.echange);
+    if(moins.count>=essai.count)break;
+    essai=moins;
    }
-   // Retouche seulement quand le remplissage glouton a remplacé quelqu'un : sinon la feuille sort déjà de l'attribution optimale.
-   if(filled)quotaPolish(slots,pool,byId,quota,used);
-   return {...sheet,lineup:slots.slice(0,15),bench:slots.slice(15)};
+   return rendre(essai.slots);
   }
   // Après le remplissage glouton du quota, la feuille peut garder un mauvais échange : un qualifié faible au XV
   // et un qualifié fort au banc, ou un non-qualifié de 80 hors du groupe alors qu'un autre non-qualifié pouvait

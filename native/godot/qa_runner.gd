@@ -764,7 +764,8 @@ func _summer_training_reception() -> void:
 ## choisie sur sa tuile, puis « Effectuer la séance ». Ouvrir l'écran ou choisir la charge n'effectue rien.
 func _training_reception() -> void:
 	if not _press_named("ContextualObserveTraining"): return
-	await _settle()
+	# La Préparation lit la fiche de l'adversaire (amical compris) : les commandes sont grisées le temps de la réponse.
+	await _settle_idle()
 	var director: Node = app.contextual_director
 	var opened: bool = director.active() and director.view != null and director.view.name == "ContextualTraining"
 	_check(opened, "Weekly training screen opens from the calendar")
