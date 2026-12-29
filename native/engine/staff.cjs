@@ -210,7 +210,18 @@ function project(model){
 // Deux membres du staff d'un même club ne portent jamais le même visage : la banque d'origine n'a que quatre visages par
 // tranche d'âge, donc les doublons étaient fréquents. Le premier garde son visage ; le suivant passe à la grande banque,
 // puis, au besoin, change d'identifiant d'apparence (affichage seulement : l'identité et les sauvegardes ne bougent pas).
-function cleVisage(p){const d=portraits.describe(p);return d.bankVersion===2?(d.origin==='staff'&&d.cell%10>=4?'B':'A')+d.assetCell:d.origin==='staff'?'A'+d.cell:'P'+d.cell;}
+function cleVisageLue(p){const d=portraits.describe(p);return d.bankVersion===2?(d.origin==='staff'&&d.cell%10>=4?'B':'A')+d.assetCell:d.origin==='staff'?'A'+d.cell:'P'+d.cell;}
+// Un visage ne dépend que des champs ci-dessous (portraits.cjs, describe) : gardé d'une réponse du moteur à l'autre, le staff
+// du monde entier étant relu à chaque projection.
+const VISAGES=new Map(),VISAGES_MAX=60000,texteVisage=x=>typeof x==='string'?'s'+x.length+':'+x:'-';
+function cleVisage(p){
+ if(!p||typeof p!=='object'||Array.isArray(p))return cleVisageLue(p);
+ const staff=p.portraitRole==='staff'||p.appearanceRole==='staff'||typeof p.role==='string'&&!p.pos;
+ const cle=texteVisage(p.sourcePlayerId)+texteVisage(p.appearanceId)+texteVisage(p.id)+(staff?'S':'J')+(p.appearanceBankVersion===2?2:1)+(Number.isInteger(p.appearanceAge)?p.appearanceAge:'-');
+ let r=VISAGES.get(cle);
+ if(r===undefined){r=cleVisageLue(p);if(VISAGES.size>=VISAGES_MAX)VISAGES.clear();VISAGES.set(cle,r);}
+ return r;
+}
 function dedoublerVisages(members){
  const vus=new Set();
  for(const p of members||[]){
