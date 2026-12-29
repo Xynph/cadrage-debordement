@@ -122,6 +122,44 @@ function aiRosterMakeRoom(c,needed,keep=new Set(),replaceCost=0){
  for(const p of picks)aiRosterReleaseForRoom(c,p);
  return true;
 }
+// Masse tenue (décision de Léo du 29/12/2026, marque masseTenue) : un club géré ne dépasse jamais ce qu'il s'autorise en
+// salaires (sa limite, au plus le plafond de sa ligue). Budget de saison Monde seulement (club-budget.cjs remplace ces deux
+// fonctions). Avant : dans les championnats sans plafond de ligue, une prolongation coûtait au moins 1 000 € par semaine
+// (salaire moyen en deuxième division anglaise : 460 €) et n'était jamais ramenée sous la limite.
+function aiRosterMasseTenue(){return false}
+function aiRosterMasseMax(c){return aiRosterMasseTenue()?Math.min(aiRosterWageLimit(c),aiRosterLeagueCap(c)):aiRosterLeagueCap(c)}
+// Salaires des joueurs mis de côté pendant les prolongations du 1er juillet (calendrier-mutations.cjs) : le club les paie encore.
+let aiRosterHorsMasse=null;
+// Après ses prolongations, un club au-dessus de sa limite : 1) rabote les hausses, au plus 15 % sous l'ancien salaire ;
+// 2) laisse partir les moins utiles de ses joueurs en fin de contrat, jamais un titulaire ni un poste à découvert ;
+// 3) libère au plus deux remplaçants encore sous contrat. Travaille sur la copie du club ; bas(p) : salaire le plus bas accepté.
+function aiRosterTenirMasse(c,actions,contracts,releasedIds,tallies,titulaires,bas){
+ const dessus=()=>aiRosterPayroll(c)+(aiRosterHorsMasse?.get(c.id)||0)-aiRosterMasseMax(c);
+ let trop=dessus();
+ if(trop<=0)return;
+ const renouveles=()=>actions.filter(a=>a.kind==='renew'),fiche=id=>c.players.find(q=>q.id===id);
+ const marges=renouveles().map(a=>({a,marge:Math.max(0,a.salary-bas(a.p))})),total=marges.reduce((n,x)=>n+x.marge,0),part=total>0?Math.min(1,trop/total):0;
+ for(const {a,marge} of marges)if(marge>0){a.salary=Math.max(bas(a.p),Math.floor((a.salary-part*marge)/10)*10);fiche(a.p.id).salary=a.salary;}
+ if(part>0)tallies.push('renouvellement-baisse');
+ trop=dessus();
+ const minimum=typeof nativeProfessionalDepth!=='undefined'?nativeProfessionalDepth.minimum:0;
+ // Sous l'effectif minimal, un partant est remplacé par un complément au plancher : seule la différence compte.
+ const remplacement=()=>c.players.length<=minimum?aiRosterFloorWage(c):0;
+ for(const a of renouveles().sort((x,y)=>aiRosterPriority(c,x.p)-aiRosterPriority(c,y.p)||x.p.id.localeCompare(y.p.id))){
+  if(trop<=0)break;
+  const p=fiche(a.p.id);
+  if(titulaires.has(p.id)||p.salary<=remplacement()*1.5||!aiRosterReleasable(c,p,new Set()))continue;
+  trop-=p.salary-remplacement();
+  c.players=c.players.filter(q=>q!==p);c.cash+=a.fee;releasedIds.add(p.id);
+  actions.splice(actions.indexOf(a),1,{kind:'release',p:contracts.get(p.id),fee:a.fee});
+ }
+ if(trop<=0)return;
+ const garde=new Set([...titulaires,...renouveles().map(a=>a.p.id),...c.players.filter(p=>p.joinedSeason>S.season).map(p=>p.id)]);
+ const picks=aiRosterRoomPicks(c,trop,garde,remplacement());
+ if(!picks){tallies.push('masse-au-dessus');return;}
+ c.players=c.players.filter(q=>!picks.includes(q));
+ for(const q of picks){releasedIds.add(q.id);actions.push({kind:'room',p:q});}
+}
 // Arrivée d'un joueur chez un club géré : sous sa limite, rien ne change. En urgence (poste non couvert),
 // l'espoir ou le renfort signe au plancher ou à ce qui reste sous la limite ; le club peut frôler sa
 // propre limite (compté), libère un joueur moins utile s'il le faut, et ne franchit jamais le plafond.
@@ -219,7 +257,8 @@ function aiRosterContractsMarche(e){
   });
   const expiry=c.players.filter(p=>contracts.has(p.id)).sort((a,b)=>
    aiRosterPriority(c,b)-aiRosterPriority(c,a)||a.id.localeCompare(b.id));
-  if(!expiry.length)continue;
+  const tenue=aiRosterMasseTenue(),plancher=tenue?aiRosterFloorWage(c):1000,pas=tenue?10:100;
+  if(!expiry.length&&!tenue)continue;
   // Titulaires (les 15 meilleurs au poste, marque prolongeTitulaires) : prolongés en priorité, comme un joueur indispensable ;
   // le club peut frôler sa limite de salaires, jamais le plafond de la ligue. Avant : un titulaire partait libre faute de place
   // sous la limite (dépassement médian de 414 €/semaine) ou au mérite (âge), et signait presque gratuitement ailleurs.
@@ -227,7 +266,7 @@ function aiRosterContractsMarche(e){
   const maxRelease=Math.min(5,Math.max(1,Math.floor(expiry.length*.45)));
   const releasedIds=new Set(),actions=[],tallies=[];
   for(const p of expiry){
-   let salary=clamp(Math.round(p.salary*(p.age>=32?.97:p.age<=27?1.04:1.01)/100)*100,1000,100000);
+   let salary=clamp(Math.round(p.salary*(p.age>=32?.97:p.age<=27?1.04:1.01)/pas)*pas,plancher,100000);
    const fee=Math.round(p.salary*2/1000)*1000;
    const essential=titulaires.has(p.id)||c.players.length<=aiRosterTarget(c)-9||
     [0,1,2].some(slot=>naturalSlot(p,slot)&&
@@ -236,9 +275,10 @@ function aiRosterContractsMarche(e){
    const funded=c.cash>=fee+350000;
    // Un joueur accepte au plus 15 % de baisse pour rester ; jamais sous le plancher.
    const others=payroll-p.salary,lowest=Math.min(salary,Math.max(aiRosterFloorWage(c),Math.round(p.salary*.85/100)*100));
-   const own=Math.min(aiRosterWageLimit(c),aiRosterLeagueCap(c));
-   const capped=Number.isFinite(aiRosterLeagueCap(c));
-   const maintain=essential||released>=maxRelease||(merit&&others+(capped?lowest:salary)<=(capped?own:aiRosterWageLimit(c)));
+   // Masse tenue : le club choisit d'abord qui il veut garder ; la masse se règle ensuite d'un bloc (aiRosterTenirMasse).
+   const own=tenue?Infinity:Math.min(aiRosterWageLimit(c),aiRosterLeagueCap(c));
+   const capped=!tenue&&Number.isFinite(aiRosterLeagueCap(c));
+   const maintain=essential||released>=maxRelease||(merit&&(tenue||others+(capped?lowest:salary)<=(capped?own:aiRosterWageLimit(c))));
    let keepIt=maintain&&funded&&p.age+1<p.dev.retireAge;
    // Ligue plafonnée (budget de saison) seulement : la politique historique reste à l'identique.
    if(capped&&keepIt&&others+salary>own){
@@ -274,6 +314,7 @@ function aiRosterContractsMarche(e){
     actions.push({kind:'release',p:contracts.get(p.id),fee});
    }
   }
+  if(tenue)aiRosterTenirMasse(c,actions,contracts,releasedIds,tallies,titulaires,p=>Math.max(plancher,Math.ceil(p.salary*.85/10)*10));
   decisions.push({club,cash:c.cash,releasedIds,actions,tallies});
  }
  // Les mouvements et primes ne sont publiés qu'une fois toutes les décisions prises.
@@ -467,7 +508,8 @@ function aiRosterValeurOffres(p,clubs,xv,r){
   if(!CDReputation.recruitmentReach({clubReputation:info.reputation,playerReputation:clamp(Math.round(note),0,100),tolerance:15}).reachable)continue;
   const finance=recruitmentFinance(c,p);
   if(c.cash-finance.fee<400000)continue;
-  const depasse=aiRosterPayroll(c)+p.salary-aiRosterWageLimitFenetre(c);
+  // Masse tenue : la marge de la fenêtre se gagne en libérant un remplaçant, jamais en dépassant la limite.
+  const depasse=aiRosterPayroll(c)+p.salary-(aiRosterMasseTenue()?aiRosterMasseMax(c):aiRosterWageLimitFenetre(c));
   // Jamais un titulaire, ni un joueur déjà promis ailleurs (accord ou pré-contrat, le nôtre compris).
   const gardes=new Set(titulaires.filter(Boolean).map(q=>q.id));
   if(depasse>0)for(const q of c.players)if(aiRosterEngage(q))gardes.add(q.id);
@@ -614,6 +656,12 @@ function aiRosterLibresDebut(){
  if(st.passage>dernier)delete S.libresDebut;
  return count;
 }
+// Remplaçants à libérer (au plus deux) pour qu'une recrue entre sous la limite ; [] si elle passe, null si c'est impossible.
+function aiRosterPlacePour(c,salaire){
+ const trop=aiRosterPayroll(c)+salaire-aiRosterMasseMax(c);
+ if(trop<=0)return [];
+ return aiRosterRoomPicks(c,trop,new Set([...aiRosterTitulaires(c).filter(Boolean),...c.players.filter(q=>aiRosterEngage(q)||q.joinedSeason===S.season)].map(q=>q.id)));
+}
 function aiRosterMarketProposals(clubs,pool){
  const proposals=[];
  for(const {c,urgent} of clubs){
@@ -622,7 +670,7 @@ function aiRosterMarketProposals(clubs,pool){
   const candidates=aiRosterPopulationActive()?aiRosterPopulationTargets(c,pool):recruitmentTargets(c,pool,false);
   // Limite et masse du club : les mêmes pour tous ses candidats, lues une fois (la limite relit tous les effectifs).
   let limite=null,masse=null;
-  const passe=salaire=>{if(limite===null){masse=aiRosterPayroll(c);limite=aiRosterWageLimitFenetre(c)}return masse+salaire<=limite};
+  const passe=salaire=>{if(limite===null){masse=aiRosterPayroll(c);limite=aiRosterWageLimitFenetre(c)}return masse+salaire<=limite&&(!aiRosterMasseTenue()||!!aiRosterPlacePour(c,salaire))};
   const eligible=candidates
    .filter(t=>t.within&&!aiRosterOccasion(t.p)&&(aiRosterPopulationActive()?t.need.score>=20:t.need.score>=45)&&t.p.salary<=Math.max(1000,c.base*250)&&
     passe(t.p.salary)&&c.cash-t.finance.fee>=400000);
@@ -685,6 +733,10 @@ function aiRosterRecruitmentWeek(){
     !pooled.has(p.id)||owned.has(p.id)||
     c.cash-best.finance.fee<400000||
     aiRosterPayroll(c)+p.salary>aiRosterWageLimitFenetre(c))continue;
+   if(aiRosterMasseTenue()){
+    const partants=aiRosterPlacePour(c,p.salary);if(!partants)continue;
+    if(partants.length){c.players=c.players.filter(q=>!partants.includes(q));for(const q of partants)aiRosterReleaseForRoom(c,q);}
+   }
    c.cash-=best.finance.fee;
    p.contractEnd=S.season+Math.min(2,Math.max(1,p.dev.retireAge-p.age-1));
    p.joinedSeason=S.season;p.joinedRound=S.round;c.players.push(p);owned.add(p.id);
