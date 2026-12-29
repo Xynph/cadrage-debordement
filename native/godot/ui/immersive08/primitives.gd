@@ -217,6 +217,8 @@ static func derby_chip(parent: Node, rectangle: Rect2) -> Panel:
 static func tab_state(control: Button, dimensions: Vector2, selected: bool, icon: String) -> void:
 	var states := {"normal": C.IVORY if selected else Color.TRANSPARENT, "hover": C.IVORY if selected else C.RAISED,
 		"pressed": C.IVORY if selected else C.SELECTED, "hover_pressed": C.IVORY if selected else C.SELECTED}
+	# Un seul recalcul du thème (mise en forme du texte) pour tous les réglages, au lieu d'un par réglage.
+	control.begin_bulk_theme_override()
 	for state_name: String in states:
 		var style := C.box(states[state_name], Color.TRANSPARENT, C.Charte.RAYON_PILULE, 18)
 		style.content_margin_top = C.px(6)
@@ -224,9 +226,12 @@ static func tab_state(control: Button, dimensions: Vector2, selected: bool, icon
 		control.add_theme_stylebox_override(state_name, style)
 	for key in ["font_color", "font_focus_color"]: control.add_theme_color_override(key, C.Charte.PANNEAU if selected else C.MUTED)
 	for key in ["font_hover_color", "font_pressed_color", "font_hover_pressed_color"]: control.add_theme_color_override(key, C.Charte.PANNEAU if selected else C.IVORY)
+	control.end_bulk_theme_override()
 	control.icon = C.icon_texture(icon, C.Charte.PANNEAU if selected else C.MUTED)
+	# Sans anneau propre, c'est celui du thème commun à tout le jeu : le retoucher refait la mise en forme de tous les textes
+	# affichés (≈ 40 ms par onglet). Une fois à la bonne marge, on n'y touche plus.
 	var focus := control.get_theme_stylebox("focus") as StyleBoxFlat
-	if focus != null: focus.set_expand_margin_all(2)
+	if focus != null and [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM].any(func(cote: Side) -> bool: return focus.get_expand_margin(cote) != 2.0): focus.set_expand_margin_all(2)
 
 static func bar(parent: Node, rectangle: Rect2, value: float, color: Color = C.MINT) -> void:
 	# Jauge de la charte : rail et remplissage en pilule.

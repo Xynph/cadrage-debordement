@@ -75,11 +75,17 @@ static func plier(texte: String) -> String:
 	_plies[texte] = t
 	return t
 
-## Toutes les entrées, mémorisées pour le modèle et la lecture courants.
+## Ce que `_entree` lit du modèle (l'estimation du staff comprise : notation_staff.gd). Une réponse du moteur garde les
+## sections qu'elle ne change pas (engine_bridge.gd) : la liste de plusieurs milliers de joueurs ne se refait que si l'une d'elles change.
+static func _lues(app: Control, lu: Dictionary) -> Array:
+	return [app.model.get("squad"), app.model.get("market"), app.model.get("clubLife", {}).get("interclubMarket"), Notation.jugement(app.model), app.model.get("club"), app.model.get("meta", {}).get("niveauDivision"), lu]
+
+## Toutes les entrées, mémorisées pour les sections du modèle et la lecture courantes.
 static func entrees(app: Control) -> Array:
 	var lu := feuille(app)
 	var garde: Dictionary = app.get_meta("base_entrees", {})
-	if garde.has("modele") and is_same(garde.modele, app.model) and is_same(garde.feuille, lu): return garde.liste
+	var lues := _lues(app, lu)
+	if garde.has("lues") and range(lues.size()).all(func(i: int) -> bool: return is_same(garde.lues[i], lues[i])): return garde.liste
 	var infos := {}
 	var colonnes: Array = lu.get("colonnes", [])
 	for ligne: Variant in lu.get("lignes", []):
@@ -99,7 +105,7 @@ static func entrees(app: Control) -> Array:
 			if id.is_empty() or vus.has(id): continue
 			vus[id] = true
 			liste.append(_entree(app, p, id, bool(source[1]), bool(source[2]), infos.get(id, {}), clubs))
-	app.set_meta("base_entrees", {"modele": app.model, "feuille": lu, "liste": liste})
+	app.set_meta("base_entrees", {"lues": lues, "liste": liste})
 	return liste
 
 static func _entree(app: Control, p: Dictionary, id: String, notre: bool, libre: bool, info: Dictionary, clubs: Dictionary) -> Dictionary:
