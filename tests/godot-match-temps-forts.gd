@@ -484,9 +484,25 @@ func scoring(view: Control) -> void:
 	var inter_faux: Array = []
 	var captures := {}
 	var somme := func(a: Array) -> int: return int(a[0]) + int(a[1])
+	# Blocage : plus rien ne change (ni minute, ni plan, ni commande) pendant 75 s réelles. Le test s'arrête là avec l'état
+	# de la régie et ses derniers changements, au lieu d'être coupé sans trace par la limite du lanceur.
+	var etat_vu := ""
+	var etat_depuis := Time.get_ticks_msec()
+	var fil_etats: Array[String] = []
 	while app.model.get("live") is Dictionary and int(app.model.live.minute) < fin and Time.get_ticks_msec() < deadline:
 		await process_frame
 		sonde += 1
+		var etat_now := "min %s etat %d phase %s index %d attente %s cmd %s file %s pause %s arret %s attendu %s pause_arret %s envoyee %s gel2d %s retard %s" % [str(app.model.live.minute), regie.etat, regie.phase, regie.index,
+			str(app.waiting), str(app.last_command), str(app.queued_action.get("command", "")), str(app.model.live.get("paused")), str(regie.arret.get("cle", "")), str(regie._arret_attendu.get("cle", "")),
+			str(regie._pause_arret), str(regie._pause_envoyee), str(regie.between.terrain.gel), str(regie._image_en_retard())]
+		if etat_now != etat_vu:
+			etat_vu = etat_now
+			etat_depuis = Time.get_ticks_msec()
+			fil_etats.append("%d ms %s" % [etat_depuis, etat_now])
+			if fil_etats.size() > 40: fil_etats.pop_front()
+		elif Time.get_ticks_msec() - etat_depuis > 75000:
+			check(false, "Match figé : rien ne change depuis 75 s. " + diagnostic_regie(view) + " limite_montree " + str(regie.between.limite_montree(app.model.live)) + " reprise " + str(reprise) + "\n" + "\n".join(fil_etats))
+			break
 		if sonde % 600 == 0: print("sonde score : minute ", app.model.live.minute, " état ", regie.etat, " phase ", regie.phase, " index ", regie.index, " pause ", app.model.live.paused, " ", avant, "/", apres)
 		if not reprise and not app.waiting and regie.etat != regie.JEU:
 			reprise = true
