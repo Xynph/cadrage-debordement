@@ -384,7 +384,7 @@ function recitSequence(l,club,joueur,g,z){
  const c=joueur||club,m=recitMetres(g),n=Math.max(2,Math.min(7,Math.round(g/4)+recitGraine(l)%3-1));
  if(g<=7)return recitChoix(l,[`${c} avance de ${m}${z}, ruck`,`Ballon porté par ${c} : ${m} au contact${z}`,`${c} gagne ${m} balle en main${z}`,`${c} est repris après ${m}${z}, ballon conservé`,`Petit gain de ${c} : ${m}${z}`]);
  if(g<22)return recitChoix(l,[`${club} : ${n} temps de jeu, ${m}${z} ; ${c} au bout`,`${c} conclut ${n} temps de jeu : ${m}${z}`,`${n} rucks pour ${club}, ${m}${z}, ${c} au bout`,`${club} grignote ${m} en ${n} temps de jeu${z} (${c})`,`${club} insiste sur ${n} temps de jeu : ${m}${z}, ${c} repris`,`Ruck après ruck, ${m}${z} pour ${club} ; ${c} au bout`]);
- return recitChoix(l,[`Percée de ${c}${z} : ${m} gagnés`,`${c} franchit le premier rideau : ${m}${z}`,`${c} casse un plaquage : ${m}${z} pour ${club}`,`Brèche de ${c}, ${club} remonte ${m}${z}`]);
+ return recitChoix(l,[`Percée signée ${c}${z} : ${m} gagnés`,`${c} franchit le premier rideau : ${m}${z}`,`${c} casse un plaquage : ${m}${z} pour ${club}`,`Brèche ouverte par ${c} : ${club} remonte ${m}${z}`]);
 }
 function courseDecoupee(l,side,origin,finisseur){
  const dir=side===0?1:-1,club=S.clubs[l.pair[side]].abbr,arrivee=l.territory;
