@@ -160,6 +160,24 @@ function aiRosterTenirMasse(c,actions,contracts,releasedIds,tallies,titulaires,b
  c.players=c.players.filter(q=>!picks.includes(q));
  for(const q of picks){releasedIds.add(q.id);actions.push({kind:'room',p:q});}
 }
+// Renfort signé en pleine saison faute de joueurs pour la feuille de match (france-career.js, ensureAISheet).
+function aiRosterSalaireUrgence(c,p){
+ return Math.min(p.salary,Math.max(aiRosterFloorWage(c),Math.floor((aiRosterMasseMax(c)-aiRosterPayroll(c))/10)*10));
+}
+// Feuille complétée : si les renforts, même au plancher, font dépasser la limite, le club se sépare des moins utiles des joueurs
+// hors de la feuille, sans découvrir de poste ni passer sous son effectif minimal ; sinon d'un remplaçant bien payé.
+function aiRosterApresUrgence(c,feuille){
+ const trop=()=>aiRosterPayroll(c)-aiRosterMasseMax(c);
+ if(trop()<=0)return;
+ const minimum=typeof nativeProfessionalDepth!=='undefined'?nativeProfessionalDepth.minimum:0,pretes=aiRosterPretes();
+ const garde=new Set([...feuille,...aiRosterTitulaires(c).filter(Boolean).map(p=>p.id),...c.players.filter(p=>pretes.has(p.id)||aiRosterEngage(p)).map(p=>p.id)]);
+ for(const p of c.players.filter(p=>!garde.has(p.id)).sort((a,b)=>aiRosterPriority(c,a)-aiRosterPriority(c,b)||(a.id<b.id?-1:1))){
+  if(trop()<=0||c.players.length<=minimum)break;
+  if(!aiRosterReleasable(c,p,new Set()))continue;
+  c.players=c.players.filter(q=>q!==p);aiRosterReleaseForRoom(c,p);
+ }
+ if(trop()>0)aiRosterMakeRoom(c,trop(),garde,c.players.length<=minimum?aiRosterFloorWage(c):0);
+}
 // Arrivée d'un joueur chez un club géré : sous sa limite, rien ne change. En urgence (poste non couvert),
 // l'espoir ou le renfort signe au plancher ou à ce qui reste sous la limite ; le club peut frôler sa
 // propre limite (compté), libère un joueur moins utile s'il le faut, et ne franchit jamais le plafond.

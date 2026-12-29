@@ -39,5 +39,19 @@ try {
   const signatures = lire('S.aiRoster.reports.filter(r=>r.season===S.season).reduce((n,r)=>n+r.recruited,0)');
   assert.ok(signatures > 0, 'Les clubs gérés recrutent encore à la fenêtre');
   assert.deepEqual(dessus(lire(CLUBS)), [], 'Fenêtre de recrutement : aucun club géré au-dessus de sa limite');
+
+  // En pleine saison, blessures en cascade : les renforts d'urgence complètent la feuille sans dépasser la limite.
+  const urgence = ancien => {
+    run(`S=JSON.parse(__depart);globalThis.nativeAncienMasseTenue=${ancien};
+      for(const c of S.clubs)if(['nationale','champ'].includes(budgetLigue(c.id))&&c.id!==S.club){
+        c.players.filter(p=>naturalSlot(p,2)||naturalSlot(p,0)).forEach(p=>{p.injury=8;});S.aiRoster.academies.find(a=>a.clubId===c.id).players=[];CDFranceCareer.ensureAISheet(c);}`);
+    const r = lire(CLUBS).filter(c => ['nationale', 'champ'].includes(c.ligue)), feuilles = lire(`S.clubs.filter(c=>c.id!==S.club&&['nationale','champ'].includes(budgetLigue(c.id))).every(c=>{const s=buildSheet(c);return [...s.lineup,...s.bench].filter(Boolean).length===23})`);
+    run('delete globalThis.nativeAncienMasseTenue');
+    return { clubs: r, feuilles };
+  };
+  const urgenceAvant = urgence(true), urgenceApres = urgence(false);
+  assert.ok(dessus(urgenceAvant.clubs).length > 0, 'Règle d’avant : un renfort d’urgence à 2 000 € par semaine fait dépasser la limite');
+  assert.equal(urgenceApres.feuilles, true, 'Feuilles de match complètes');
+  assert.deepEqual(dessus(urgenceApres.clubs), [], 'Renforts d’urgence : aucun club géré au-dessus de sa limite');
   console.log(`masse des clubs gérés : OK (${dessus(avant.clubs).length} dépassements avant la règle, 0 après, ${signatures} recrues d’hiver)`);
 } finally { jeu.fermer(); }

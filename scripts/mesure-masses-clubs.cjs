@@ -22,8 +22,12 @@ const ETAPES = `(()=>{globalThis.__etapes=[];if(globalThis.__posees)return;globa
   let f;try{f=eval(nom)}catch(e){continue}if(typeof f!=='function')continue;
   const w=function(){const r=f.apply(this,arguments);try{releve(nom)}catch(e){}return r;};try{eval(nom+'=w')}catch(e){}}
 })()`;
+// Relevé hebdomadaire (fin de semaine de championnat) : [journée, clubs au-dessus de leur limite, pire écart en %, identifiants].
+const SEMAINES = `(()=>{globalThis.__semaines=[];const f=refreshMarket;refreshMarket=function(){const r=f.apply(this,arguments);
+ try{let n=0,m=0;const ids=[];for(const c of S.clubs)if(c.id!==S.club){const e=aiRosterPayroll(c)/aiRosterWageLimit(c)-1;if(e>1e-9){n++;m=Math.max(m,e);ids.push(c.id);}}__semaines.push([S.season,S.round,n,Math.round(m*1000)/10,ids]);}catch(e){}return r;};})()`;
 const lire = () => JSON.parse(run(CLUBS));
 const rapport = { graine: GRAINE, saisons: [] };
+run(SEMAINES);
 let model = depart;
 const ligne = (nom, L) => {
   const par = {};
@@ -35,7 +39,9 @@ for (let saison = 1; saison <= SAISONS; saison++) {
   const debut = lire(); ligne(`S${saison} rentrée`, debut);
   model = jouerSaison(jeu, model);
   const fin = lire(); ligne(`S${saison} fin`, fin);
-  const x = { saison, debut, fin };
+  const x = { saison, debut, fin, semaines: JSON.parse(run('JSON.stringify(__semaines)')) };
+  run('__semaines=[]');
+  console.log('  semaines avec un club au-dessus : ' + x.semaines.filter(s => s[2]).length + '/' + x.semaines.length + ', au pire ' + Math.max(0, ...x.semaines.map(s => s[2])) + ' clubs, ' + Math.max(0, ...x.semaines.map(s => s[3])) + ' %');
   if (saison < SAISONS) { run(ETAPES); model = saisonSuivante(jeu); run('__releve("ouverture")'); x.etapes = JSON.parse(run('JSON.stringify(__etapes)')); garder(saison + 1); }
   rapport.saisons.push(x);
   if (SORTIE) fs.writeFileSync(SORTIE, JSON.stringify(rapport));
