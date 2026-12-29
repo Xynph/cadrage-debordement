@@ -85,12 +85,12 @@ module.exports=function inSeasonDevelopment(){
   const manque=hausse?Math.max(0,niveau-f*num/den):0;
   return Object.fromEntries(Object.entries(part).map(([k,v])=>[k,(1-f)*v-manque]));
  }
- // Gain de niveau quand une qualité travaillée atteint le plafond (audit du 29/12/2026, marque `gainPlafond`) : la part qui
+ // Gain de niveau quand une qualité travaillée atteint le plafond (audit du 29/12/2026, marque `eliteStable`) : la part qui
  // n'y entre plus va aux autres qualités, selon les mêmes poids, au lieu d'être perdue. Avant, un joueur à 88 et plus gagnait
  // un niveau mais perdait de la note au poste : la relève n'atteignait plus 90. null : aucun plafond touché (cas courant).
  const PLAFOND=97;
  function gainSousPlafond(avant,niveau,cible){
-  if(globalThis.nativeAncienGainPlafond===true||niveau<=0)return null;
+  if(globalThis.nativeAncienEliteStable===true||niveau<=0)return null;
   const cles=Object.keys(avant),poids=k=>Object.hasOwn(cible,k)?cible[k]:1/36;
   if(!cles.some(k=>avant[k]+niveau*36*poids(k)>PLAFOND))return null;
   const hausse=Object.fromEntries(cles.map(k=>[k,0]));let reste=niveau*36;
@@ -257,11 +257,13 @@ module.exports=function inSeasonDevelopment(){
  let installed=false;
  function installHooks(){
   if(installed)return;installed=true;
+  // Élite stable (pyramide.json « sommet », marque eliteStable) : les derniers points sont les plus longs à gagner.
+  const freinSommet=p=>typeof nativePyramide!=='undefined'&&globalThis.nativeAncienEliteStable!==true&&typeof CDWorldCareer!=='undefined'&&CDWorldCareer.active(S)&&p.rating>=nativePyramide.sommet.niveau?nativePyramide.sommet.facteur:1;
   const legacyGrow=growPlayer;
   growPlayer=function(p,xp,allowFocus=true){
    if(!Number.isFinite(xp)||xp<=0)return legacyGrow.apply(this,arguments);
    const professionalism=typeof nativePotentialEvolution!=='undefined'?nativePotentialEvolution.traits(p).professionalism:p.hiddenTraitsV2?.professionalism??50;
-   const learningXP=xp*(.85+clamp(professionalism,0,100)*.003);
+   const learningXP=xp*(.85+clamp(professionalism,0,100)*.003)*freinSommet(p);
    if(!detailed(p)){
     if(!jeune(p))return legacyGrow.call(this,p,learningXP,allowFocus);
     // Jeune du centre : niveau tout de suite, compétences et qualités semaine après semaine.

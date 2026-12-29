@@ -1,11 +1,12 @@
 {
- "note": "Pyramide stable sur la durée (marque pyramideStable, 28/12/2026). Jeunes des centres : sous les grands championnats ils arrivent moins forts (niveau et potentiel baissés selon l’écart de titulaire avec la référence) ; au-dessus du plafond de potentiel, seule une pépite sur quelques-unes le garde (le prodige de 15 ans reste comme avant). Bilan de saison : un joueur créé par le jeu gagne moins de potentiel et ne dépasse pas le plafond par ce seul bilan. Bassin des petits clubs : potentiel borné. Croissance : hors des grands championnats, au-dessus du niveau d'un titulaire de sa division (world-rating-scale.json), l'expérience gagnée diminue jusqu'au plancher.",
+ "note": "Pyramide stable sur la durée (marque pyramideStable, 28/12/2026). Jeunes des centres : sous les grands championnats ils arrivent moins forts (niveau et potentiel baissés selon l’écart de titulaire avec la référence) ; au-dessus du plafond de potentiel, seule une pépite sur quelques-unes le garde (le prodige de 15 ans reste comme avant). Bilan de saison : un joueur créé par le jeu gagne moins de potentiel et ne dépasse pas le plafond par ce seul bilan. Bassin des petits clubs : potentiel borné. Croissance : hors des grands championnats, au-dessus du niveau d'un titulaire de sa division (world-rating-scale.json), l'expérience gagnée diminue jusqu'au plancher. Élite stable (marque eliteStable, 29/12/2026) : une pépite sur 2 garde son potentiel (pepiteSurAvant : 1 sur 8 sans la marque) et, à partir du niveau « sommet », l'expérience gagnée est multipliée par son facteur (les derniers points sont les plus longs).",
  "jeunes": {
   "reference": 79,
   "niveauParPoint": 0.5,
   "potentielParPoint": 0.25,
   "plafondPotentiel": 89,
-  "pepiteSur": 8
+  "pepiteSur": 2,
+  "pepiteSurAvant": 8
  },
  "bilan": {
   "gainMax": 4,
@@ -25,5 +26,9 @@
   },
   "etendue": 8,
   "plancher": 0.2
+ },
+ "sommet": {
+  "niveau": 88,
+  "facteur": 0.4
  }
 }
