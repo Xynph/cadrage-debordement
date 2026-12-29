@@ -115,7 +115,9 @@ function run({seed = 4242, weeks = 3, club = 102, interseason = false, counterfa
       .map(f => [f, sha(fs.readFileSync(path.join(__dirname, '..', f)))])),
     policy: 'Public worker commands (weekly cadence); delegated matches; mandatory meetings settled by the test helper; engine observed during finish_round and next_season only.',
     weeks: []};
-  const jeu = ouvrir({testVm: true, hebdomadaire: true, simulation: true, mutationsPromus: true, seed});
+  // Saison entière : mode rapide des simulations (modèle réduit, même carrière au bit près) ; l'audit lit l'état du moteur, pas l'interface.
+  const vitesse = interseason ? {rapide: true, projectionMinimale: true} : {simulation: true};
+  const jeu = ouvrir({testVm: true, hebdomadaire: true, ...vitesse, mutationsPromus: true, seed});
   const vm = jeu.bridge.vm;
   try {
     let model = creer(jeu, club);
