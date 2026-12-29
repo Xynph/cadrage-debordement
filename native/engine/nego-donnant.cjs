@@ -628,7 +628,8 @@ function factory() {
   // Budget des salaires du conseil (budget-salaires.cjs) : l'accord actuel passe-t-il ? (clé absente quand il passe).
   const horsSalaires = d.statut !== 'ouvert' || typeof budgetSalairesRefus !== 'function' ? ''
    : d.kind === 'renew' ? budgetSalairesRefusProlongation(c?.p, d.accord.salaire) : budgetSalairesRefus(d.accord.salaire);
-  return { ...(horsSalaires ? { horsSalaires } : {}), cle: d.cle, playerId: d.playerId, kind: d.kind, libre: !!d.libre, ...(d.affaireId ? { affaireId: d.affaireId, vendeur: d.vendeur } : {}),
+  const manqueSalaires = horsSalaires && typeof budgetSalairesManque === 'function' ? budgetSalairesManque(c?.p, d.accord.salaire, d.kind === 'renew') : 0;
+  return { ...(horsSalaires ? { horsSalaires } : {}), ...(manqueSalaires ? { manqueSalaires: nativeBudgetSalaires.demandeRallonge(0, manqueSalaires) } : {}), cle: d.cle, playerId: d.playerId, kind: d.kind, libre: !!d.libre, ...(d.affaireId ? { affaireId: d.affaireId, vendeur: d.vendeur } : {}),
    statut: d.statut, tour: d.tour, toursMax: R().toursMax, humeur: humeur(d), questions: R().questionsMax - d.questions,
    joueur: c ? { nom: c.p.name, poste: c.p.pos, age: c.p.age, actuel: d.kind === 'renew' ? c.p.salary : null, fin: d.kind === 'renew' ? c.p.contractEnd : null } : null,
    agent: ag ? { id: ag.id, nom: ag.a?.nom || '', agence: ag.a?.agence || '', caractere: typeof tonAgentCaractereMot === 'function' ? tonAgentCaractereMot(ag.id) : '' } : null,

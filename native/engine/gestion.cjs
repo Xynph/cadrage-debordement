@@ -166,6 +166,7 @@ module.exports=function nativeGestion(command,p){
  // Rallonge demandée au conseil (budget-transferts.cjs, R3 bis) : {amount, confirmed:true} ; réponse dans meta.transferBudgetExtension.
  if(command==='transfer_budget_extension'){requireThat(typeof budgetTransfertsRallonge==='function','Budget de transferts indisponible.');return {transferBudgetExtension:budgetTransfertsRallonge(p)};}
  if(command==='salary_budget_shift'){requireThat(typeof budgetSalairesVirer==='function','Budget salaires indisponible.');return {salaryBudgetShift:budgetSalairesVirer(p)};}
+ if(command==='salary_budget_extension'){requireThat(typeof budgetSalairesRallonge==='function','Budget salaires indisponible.');return {salaryBudgetExtension:budgetSalairesRallonge(p)};}
  // Vente de joueurs (vente-joueurs.cjs) : proposer / retirer un joueur ; répondre à une offre reçue.
  if(command==='sale_list'){requireThat(typeof venteListe==='function'&&S.phase!=='ended','Vente de joueurs indisponible.');return venteListe(p);}
  if(command==='sale_answer'){requireThat(typeof venteRepondre==='function'&&S.phase!=='ended','Vente de joueurs indisponible.');return typeof affairesVenteReponse==='function'?affairesVenteReponse(p,()=>venteRepondre(p)):venteRepondre(p);}

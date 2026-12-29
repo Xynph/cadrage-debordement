@@ -9,5 +9,7 @@
   "recul": 0.92,
   "arrondi": 100,
   "pasVirement": 500,
-  "semainesParVirement": 52
+  "semainesParVirement": 52,
+  "depart": { "reserve": 0.08, "partDemande": 0.2 },
+  "rallonge": { "confianceMin": 55, "partBudget": 0.05, "margeLimite": 1.1, "maxParSaison": 2, "coutAccordee": 3, "coutRefusee": 1, "moisSilence": 3 }
 }

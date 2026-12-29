@@ -17,6 +17,7 @@ const T = preload("res://ui/immersive08/transfert_kit.gd")
 const Pieces = preload("res://ui/immersive08/petites_pieces.gd")
 const Agent = preload("res://ui/agent_joueur.gd")
 const Salary = preload("res://ui/salary_display.gd")
+const Budget = preload("res://ui/transfer_budget.gd")
 const G = preload("res://ui/game_skin.gd")
 const Ferme = preload("res://ui/ferme.gd")
 
@@ -453,9 +454,22 @@ static func _echanges(app: Control, page: Control, d: Dictionary, b: Dictionary)
 		if d.has("horsSalaires"):
 			Ferme.si(signer, true, "budget", "", Ferme.ECRAN)
 			Pieces.pastille(carte_a, 16, 260, "Hors budget salaires", "lock", "NegoDonnantHorsSalaires", "", Pieces.ROUGE)
+			if d.has("manqueSalaires"):
+				var salaires := Budget.salaries(app.model)
+				var voulu := int(d.manqueSalaires)
+				var ferme := Budget.salary_closed(salaires)
+				if ferme != "":
+					var mot := D.text(carte_a, w - 48, 36, ferme, 17, Pieces.ORANGE, 700, 340, HORIZONTAL_ALIGNMENT_RIGHT)
+					mot.name = "NegoDonnantConseilFerme"
+				else:
+					Kit.bouton_ivoire(carte_a, Rect2(w - 32 - 336, 252, 320, 40), Budget.salary_request_button(voulu), func(): Budget.ask_salaries(app, voulu), "NegoDonnantRallonge")
 		var rompre := Kit.bouton_ivoire(p, Rect2(28 + (w - 44) * .62, by + 68, (w - 44) * .38, 52), "Rompre", func(): _envoyer(app, "nego_rompre", {"cle": str(d.cle)}), "NegoDonnantRompre")
 		rompre.add_theme_color_override("font_color", Pieces.ROUGE)
-	else:
+	var reponse := Budget.salary_answer(app)
+	if reponse != "":
+		var conseil := D.text(carte_a, 16, 234 if d.has("horsSalaires") else 270, reponse, 18, Charte.IVOIRE, 700, w - 64)
+		conseil.name = "NegoDonnantConseil"
+	if statut != "ouvert":
 		var mot := "✓ Contrat signé" if statut == "signe" else "✕ Discussions rompues"
 		Pieces.pastille(p, 24, by + 10, mot.to_upper(), "", "NegoDonnantFin", "", Pieces.VERT if statut == "signe" else Pieces.ROUGE)
 		var fin := Kit.bouton_ivoire(p, Rect2(16, by + 68, w - 32, 52), "← Retour", func(): fermer(app), "NegoDonnantFermer")

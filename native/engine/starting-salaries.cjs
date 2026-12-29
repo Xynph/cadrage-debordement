@@ -78,6 +78,9 @@ function politiques(forces, bareme2 = false) {
 const HISTOIRE = 0.27, HISTOIRE_SERREE = 0.14;
 const PLANCHER_PART = 0.4, PLANCHER_HAUT = 18000;
 const serre = state => state?.salairesCredibles === 1;
+const MARGE = require('./budget-salaires.json').depart;
+// Part du tarif normal que demande, à la prolongation, un joueur du club joué (1 sans rabais de départ).
+const echelleProlongation = (state, clubId) => { const m = state.startingSalaries?.manager; return m && m.club === clubId && Number.isFinite(m.echelle) && m.echelle > 0 && m.echelle < 1 ? m.echelle + (1 - m.echelle) * MARGE.partDemande : 1; };
 
 // Renvoie le salaire annuel et ses facteurs, pour pouvoir l'expliquer et le tester.
 function detail(joueur, politique, credible = false) {
@@ -149,6 +152,8 @@ function borne(salaires, limite) {
   return Number.isFinite(limite) && limite > 0 && masse > limite ? limite / masse : 1;
 }
 
+// Marge de départ (state.margeSalaires, audit du 29/12/2026) : le club joué reste à `reserve` sous sa limite ; le rabais appliqué
+// (echelle) est gardé pour que ses joueurs prolongent au tarif du club et non au tarif non raboté.
 function apply(state, forces, economie = null, limites = null) {
   if (!state || state.startingSalaries !== undefined) return state;
   if (!(state.season === 1 && state.round === 0 && !state.live)) throw Error('Salaires de départ : réservé à la création.');
@@ -168,15 +173,18 @@ function apply(state, forces, economie = null, limites = null) {
     const montants = [...parClub].filter(([id]) => division.get(id) === nom).flatMap(([, salaires]) => [...salaires.values()].map(x => x.annuel * (calage[nom] ?? 1)));
     if (montants.length) plancher[nom] = Math.round(Math.max(PLANCHER_MONDE, Math.min(PLANCHER_HAUT, moyenne(montants) * PLANCHER_PART)));
   }
+  let echelle = null;
   for (const equipe of state.clubs) {
     const salaires = parClub.get(equipe.id);
     if (!salaires) continue;
     const bas = plancher[division.get(equipe.id)] ?? 0;
-    const facteur = calage[division.get(equipe.id)] ?? 1, retenue = borne(salaires, limites?.get(equipe.id)?.limite / facteur);
+    const facteur = calage[division.get(equipe.id)] ?? 1, gere = state.margeSalaires === 1 && equipe.id === state.club;
+    const retenue = borne(salaires, limites?.get(equipe.id)?.limite / facteur * (gere ? 1 - MARGE.reserve : 1));
+    if (gere && retenue < 1) echelle = { club: equipe.id, echelle: Math.round(retenue * 1000) / 1000 };
     // Le moteur compte les salaires à la semaine : l'année est répartie sur 52 semaines.
     for (const joueur of equipe.players ?? []) joueur.salary = retenue === 1 ? hebdo(salaires.get(joueur.id).annuel, facteur, bas) : Math.max(10, Math.round(Math.max(bas, salaires.get(joueur.id).annuel * facteur * retenue) / 52 / 10) * 10);
   }
-  state.startingSalaries = { version: VERSION, semaines: 52, ...(Object.keys(calage).length ? { calage } : {}), ...(Object.keys(plancher).length ? { plancher } : {}) };
+  state.startingSalaries = { version: VERSION, semaines: 52, ...(Object.keys(calage).length ? { calage } : {}), ...(Object.keys(plancher).length ? { plancher } : {}), ...(echelle ? { manager: echelle } : {}) };
   return state;
 }
 
@@ -329,4 +337,4 @@ function jeunesSousLesPros(centres, ajuster = () => {}) {
 // Valeur de marché hebdomadaire d'un joueur sans club, pour un club moyen de la référence.
 const marche = joueur => hebdo(detail(joueur, 1).annuel, 1);
 
-module.exports = Object.freeze({ VERSION, REFERENCE, POSTE, NOYAU, AGE_ESPOIR, PLANCHER_ANNUEL, reference, facteurAge, politiques, detail, espoir, club, clause, apply, recaler, clauses, demande, demandeur, marche, plancherHebdo, jeune, jeunesSousLesPros });
+module.exports = Object.freeze({ VERSION, REFERENCE, POSTE, NOYAU, AGE_ESPOIR, PLANCHER_ANNUEL, reference, facteurAge, politiques, detail, espoir, club, clause, apply, recaler, clauses, demande, demandeur, marche, plancherHebdo, jeune, jeunesSousLesPros, echelleProlongation });
