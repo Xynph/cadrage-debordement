@@ -408,11 +408,10 @@ func _remplir_bonus(model: Dictionary, live: Dictionary, direct: Dictionary) -> 
 
 ## Composition d'un club, côté `k` (0 nous, 1 eux), à la place d'une colonne de chiffres miroir.
 func _poser_compo_fm(parent: Control, k: int) -> void:
-	var cadre := _panneau(parent, px(14))
+	var cadre := _panneau(parent, px(8 if _compact() else 14))
 	var panneau: Control = cadre.get_parent().get_parent()
 	panneau.name = "MatchBetweenLineup%d" % k
-	panneau.custom_minimum_size.x = px(320)
-	S.G.fill(panneau, true, 0.75 if _compact() else 0.5)
+	S.G.fill(panneau, true)
 	S.G.fill(cadre, true)
 	var tete := S.G.h(px(10))
 	tete.name = "MatchBetweenLineupHead%d" % k
@@ -551,14 +550,12 @@ func _remplir_compos_fm(lineup: Array, direct: Dictionary) -> void:
 	if vue_c != null: vue_c.remplir(donnees[0], donnees[1], nous)
 	# `donnees` : nous puis eux ; les deux petits terrains suivent le bandeau (k = camp : 0 à gauche).
 	if nous == 1: donnees.reverse()
+	_placer_cotes(nous)
 	for k in 2:
 		var cote_club := k
 		var club: Dictionary = _equipes[cote_club] if cote_club < _equipes.size() and _equipes[cote_club] is Dictionary else {}
 		var tete := find_child("MatchBetweenLineupHead%d" % k, true, false) as HBoxContainer
 		var trait_club := find_child("MatchBetweenLineupStripe%d" % k, true, false) as ColorRect
-		# Le XV adverse reste toujours à l'écran (Léo, 29/12) ; le nôtre est dans la bande « Mon XV ».
-		var tuile := find_child("MatchBetweenLineup%d" % k, true, false) as Control
-		if tuile != null: tuile.visible = k != nous
 		if trait_club != null: trait_club.color = terrain.trait_maillot(k)
 		if tete == null: continue
 		if tete.get_child_count() == 0 and not club.is_empty():
@@ -618,28 +615,73 @@ func _remplir_cumul_fm(direct: Dictionary) -> void:
 
 ## Le récap du match au-dessus du terrain (hauteur de son contenu, jamais de défilement) et, à droite, sans classement
 ## ni autres matchs, les chiffres que le tableau du bas ne montre pas (_montrer_journee_direct, match_between_journee.gd).
-func _poser_fil_droite(haut: Control, droite: Control) -> void:
+func _poser_fil_droite(haut: Control) -> void:
 	_chiffres_droite_cle = ""
 	var cadre_recap := _panneau(haut, px(8 if _compact() else 16))
 	fil_droite_panneau = cadre_recap.get_parent().get_parent()
 	fil_droite_panneau.name = "MatchBetweenRecap"
 	haut.move_child(fil_droite_panneau, 0)
 	fil_droite_panneau.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	# Hauteur de son contenu : le reste de la colonne va aux chiffres (ou au classement).
 	fil_droite_panneau.size_flags_vertical = Control.SIZE_FILL
 	evenements = S.G.v(px(4))
 	evenements.name = "MatchBetweenEvents"
 	cadre_recap.add_child(evenements)
-	var cadre_chiffres := _panneau(droite, px(16))
-	chiffres_droite_panneau = cadre_chiffres.get_parent().get_parent()
-	chiffres_droite_panneau.name = "MatchBetweenSideFigures"
-	S.G.fill(chiffres_droite_panneau, true, 1.0)
-	S.G.fill(cadre_chiffres, true)
-	cadre_chiffres.add_child(_titre("Dans le jeu"))
-	chiffres_droite = S.G.v(px(8))
-	chiffres_droite.name = "MatchBetweenSideFiguresRows"
-	cadre_chiffres.add_child(chiffres_droite)
-	chiffres_droite_panneau.visible = false
+
+## Classement, multiplex et domination dans un seul encadré, à côté du terrain : un point par onglet, à cliquer.
+func _poser_onglets(parent: Control) -> void:
+	var cadre := _panneau(parent, px(8 if _compact() else 12))
+	var coque: Control = cadre.get_parent().get_parent()
+	coque.name = "MatchBetweenStandingsColumn"
+	coque.custom_minimum_size.x = px(680) if _compact() else px(520)
+	S.G.fill(coque, true, 0.6)
+	S.G.fill(cadre, true)
+	_onglets_pages.clear()
+	_onglets_points.clear()
+	for k in 3:
+		var page_onglet := _boite(false, 0)
+		page_onglet.name = "MatchBetweenTabPage%d" % k
+		S.G.fill(page_onglet, true)
+		cadre.add_child(page_onglet)
+		_onglets_pages.append(page_onglet)
+	_poser_journee_v2(_onglets_pages[0], _onglets_pages[1], 2)
+	var tuile_dom := _panneau(_onglets_pages[2], 0)
+	var dom: Control = tuile_dom.get_parent().get_parent()
+	dom.name = "MatchBetweenDominationTile"
+	S.G.fill(dom, true)
+	S.G.fill(tuile_dom, true)
+	for noeud: Control in [titre_domination, domination]:
+		noeud.get_parent().remove_child(noeud)
+		tuile_dom.add_child(noeud)
+	S.G.fill(domination, true, 1.0)
+	for panneau: Control in [panneaux_direct[0], panneaux_direct[1], dom]:
+		panneau.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+		S.G.fill(panneau, true)
+	var points := S.G.h(px(8))
+	points.name = "MatchBetweenTabDots"
+	points.alignment = BoxContainer.ALIGNMENT_CENTER
+	cadre.add_child(points)
+	for k in 3:
+		var point := _lien("●", choisir_onglet.bind(k), "MatchBetweenTabDot%d" % k)
+		point.custom_minimum_size = Vector2(maxi(28, px(44)), maxi(18, px(28)))
+		point.set_meta("contextual_enabled", true)
+		points.add_child(point)
+		_onglets_points.append(point)
+	_tenir_onglets()
+
+## Les colonnes suivent le bandeau de score : notre XV (et notre banc) du côté où nous y sommes, l'adversaire et Gabi en face.
+func _placer_cotes(nous: int) -> void:
+	if not is_instance_valid(_colonne_gauche) or not is_instance_valid(_colonne_banc): return
+	var grille := _colonne_gauche.get_parent()
+	var colonnes: Array = [_colonne_gauche, _colonne_banc] if nous == 1 else [_colonne_banc, _colonne_gauche]
+	if grille.get_child(0) != colonnes[0]:
+		grille.move_child(colonnes[0], 0)
+		grille.move_child(colonnes[1], grille.get_child_count() - 1)
+	for k in 2:
+		var tuile := find_child("MatchBetweenLineup%d" % k, true, false) as Control
+		if tuile == null or tuile.get_parent() == colonnes[k]: continue
+		tuile.get_parent().remove_child(tuile)
+		colonnes[k].add_child(tuile)
+		colonnes[k].move_child(tuile, 0)
 
 func _remplir_chiffres_droite(par_cle: Dictionary, nous: int) -> void:
 	if not is_instance_valid(chiffres_droite): return

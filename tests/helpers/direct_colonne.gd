@@ -77,8 +77,8 @@ static func bulles(between: Control) -> int:
 static func compos_defauts(between: Control) -> Array[String]:
 	var trouves: Array[String] = []
 	var montres: Array = between.compos_fm.filter(func(c: Control): return c.is_visible_in_tree())
-	# Le XV adverse reste toujours à l'écran (Léo, 29/12) ; le nôtre est dans « Mon XV ».
-	if montres.size() != 1: trouves.append("%d petits terrains montrés (le XV adverse seul attendu)" % montres.size())
+	# Les deux XV restent toujours à l'écran (Léo, 29/12).
+	if montres.size() != 2: trouves.append("%d petits terrains montrés (les deux XV attendus)" % montres.size())
 	for terrain: Control in montres:
 		var zones: Array = terrain.zones
 		if zones.size() < 15: trouves.append("%s : %d repères" % [terrain.name, zones.size()])

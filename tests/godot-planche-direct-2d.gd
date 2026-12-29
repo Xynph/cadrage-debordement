@@ -152,7 +152,18 @@ func run() -> void:
 		var bas_panneau: float = between.panneaux_direct[0].get_global_rect().end.y
 		check(bas_tableau <= bas_panneau + 1.0, "%s : classement entier dans son panneau" % str(taille))
 		check(not between.defile_xv.get_v_scroll_bar().visible, "%s : Mon XV sans ascenseur" % str(taille))
-		check(not between.multiplex_deborde(), "%s : multiplex entier" % str(taille))
+		# Multiplex et domination : chacun derrière son point, entier une fois montré ; puis retour au classement.
+		for onglet: Array in [[1, between.panneaux_direct[1]], [2, between.domination]]:
+			(between.find_child("MatchBetweenTabDot%d" % onglet[0], true, false) as Button).pressed.emit()
+			await settle(6)
+			var panneau := onglet[1] as Control
+			check(panneau.is_visible_in_tree() and root.get_visible_rect().grow(1.0).encloses(panneau.get_global_rect()) and not between.panneaux_direct[0].is_visible_in_tree(), "%s : onglet %d montré seul, dans l'écran" % [str(taille), onglet[0]])
+			if onglet[0] == 1: check(not between.multiplex_deborde(), "%s : multiplex entier" % str(taille))
+			else: check(panneau.size.y >= 40.0, "%s : courbe de domination lisible (%.0f px)" % [str(taille), panneau.size.y])
+			await capture("onglet-%d-%dx%d" % [onglet[0], taille.x, taille.y])
+		(between.find_child("MatchBetweenTabDot0", true, false) as Button).pressed.emit()
+		await settle(6)
+		check(between.panneaux_direct[0].is_visible_in_tree(), "%s : retour au classement" % str(taille))
 		# Commandes du haut (« Reprendre ») : la place gardée à la puce de touche suit sa largeur, le libellé reste entier.
 		for bouton: Button in [view.play, view.indice_menu]:
 			if not bouton.is_visible_in_tree(): continue

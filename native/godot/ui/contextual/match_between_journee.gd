@@ -5,12 +5,29 @@ extends "res://ui/contextual/match_between_multiplex.gd"
 func _montrer_journee_direct() -> void:
 	if panneaux_direct.is_empty(): return
 	panneaux_direct[0].visible = classement_tuile.visible
+	_tenir_onglets.call_deferred()
 	panneaux_direct[1].visible = multiplex.visible
 	if panneaux_direct.size() > 2: panneaux_direct[2].visible = classement_tuile.visible
 	if multiplex.visible: _largeur_multiplex.call_deferred()
 	# Ni classement ni autres matchs (une fois la journée connue) : la colonne montre le match lui-même.
 	var seul := not _journee_cle.is_empty() and not classement_tuile.visible and not multiplex.visible
 	if is_instance_valid(chiffres_droite_panneau): chiffres_droite_panneau.visible = seul
+
+func choisir_onglet(k: int) -> void:
+	_onglet_voulu = k
+	_tenir_onglets()
+
+## Un onglet sans rien à montrer (match sans classement, ou sans autres matchs) disparaît avec son point.
+func _tenir_onglets() -> void:
+	if _onglets_pages.size() != 3 or not is_instance_valid(_onglets_pages[0]): return
+	var offerts := [is_instance_valid(classement_tuile) and classement_tuile.visible, is_instance_valid(multiplex) and multiplex.visible, true]
+	var montre := _onglet_voulu if offerts[_onglet_voulu] else offerts.find(true)
+	for k in 3:
+		_onglets_pages[k].visible = k == montre
+		var point := _onglets_points[k] if k < _onglets_points.size() else null
+		if point == null: continue
+		point.visible = offerts[k]
+		point.text = "●" if k == montre else "○"
 
 ## Panneaux de la journée en direct : le classement complet dans `parent_classement` (en D1 avec l'enjeu dans son
 ## en-tête), le multiplex (`colonnes` bandeaux par rangée) dans `parent_multiplex`.

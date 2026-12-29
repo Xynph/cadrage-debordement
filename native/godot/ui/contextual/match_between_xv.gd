@@ -21,6 +21,8 @@ func _reprendre_page(h_page: float) -> void:
 func _tenir_gauche() -> void:
 	if not is_instance_valid(_colonne_gauche) or not is_instance_valid(_page_fm) or not is_instance_valid(_defile_ev): return
 	var avec_banc := is_instance_valid(_defile_banc) and is_instance_valid(zone_banc)
+	# Le banc a sa colonne (disposition F) : il ne pèse plus sur la place de Gabi.
+	var banc_ici := avec_banc and _colonne_gauche.is_ancestor_of(_defile_banc)
 	var h_banc := ceilf(zone_banc.get_combined_minimum_size().y) if avec_banc else 0.0
 	# Hauteur offerte par le cadre, pas celle de la page : une page trop pleine grandit au-delà de son cadre, et sa
 	# propre taille ne disait plus qu'il fallait céder.
@@ -39,6 +41,9 @@ func _tenir_gauche() -> void:
 		rangs += 1
 		if c != grille: autres += c.get_combined_minimum_size().y
 	var dispo_grille := h_page - autres - ecart * maxf(0.0, rangs - 1)
+	# Décision sur incident (bloquante) : le panneau prend la colonne de l'adversaire, sa composition revient après.
+	var tuile_xv := _colonne_gauche.get_child(0) as Control
+	if tuile_xv != null and str(tuile_xv.name).begins_with("MatchBetweenLineup"): tuile_xv.visible = not (is_instance_valid(arret) and not _arret.is_empty() and arret.visible)
 	if is_instance_valid(arret) and not _arret.is_empty() and arret.visible:
 		if avec_banc:
 			_defile_banc.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
@@ -53,12 +58,16 @@ func _tenir_gauche() -> void:
 	var avec_cadre := is_instance_valid(colonne_droite) and colonne_droite.get_parent() == _colonne_gauche and is_instance_valid(panneau_chiffres) and panneau_chiffres.visible
 	if avec_cadre: colonne_droite.visible = false
 	var ecart_g := float(_colonne_gauche.get_theme_constant("separation"))
-	var fixe := _colonne_gauche.get_combined_minimum_size().y - (_defile_banc.custom_minimum_size.y if avec_banc and _defile_banc.is_visible_in_tree() else 0.0)
+	var fixe := _colonne_gauche.get_combined_minimum_size().y - (_defile_banc.custom_minimum_size.y if banc_ici and _defile_banc.is_visible_in_tree() else 0.0)
 	var place := dispo_grille - fixe
-	place -= _tenir_bonus(place, h_banc)
+	if banc_ici: place -= _tenir_bonus(place, h_banc)
+	# Petite fenêtre : la règle du bonus passe en infobulle, sa hauteur va à la composition au-dessus de Gabi.
+	elif _compact() and is_instance_valid(bonus_regle) and is_instance_valid(bonus_tuile) and bonus_regle.visible:
+		bonus_regle.visible = false
+		bonus_tuile.tooltip_text = bonus_regle.tooltip_text
 	# Événements et règle du bonus ont déjà cédé : les bulles de Gabi cèdent à leur tour, sinon la page grandit et Mon XV sort
 	# de l'écran. Deux images de suite : une bulle tout juste posée annonce d'abord une hauteur trop grande.
-	if place < h_banc - 0.5:
+	if place < (h_banc if banc_ici else 0.0) - 0.5:
 		_manque_place += 1
 		if _manque_place < 3: _demander_tenue()
 		else:
@@ -148,6 +157,8 @@ func _hauteur_gauche() -> float:
 func _tenir_arret(dispo_grille: float, largeur_cadre: float) -> void:
 	if not is_instance_valid(adjoint_cadre): return
 	colonne_droite.visible = true
+	# Déjà réglé pour cette place et ce contenu : ne pas déplacer les boutons à chaque image.
+	if _arret_mesure == _cle_arret(dispo_grille, largeur_cadre): return
 	_resserrer_arret(false)
 	# Mesuré avec lui, puis masqué s'il le faut : le résultat ne dépend pas de l'état d'avant.
 	adjoint_cadre.visible = _gabi_voulu
@@ -155,9 +166,14 @@ func _tenir_arret(dispo_grille: float, largeur_cadre: float) -> void:
 	adjoint_cadre.visible = _gabi_voulu and not _gabi_cede
 	if _hauteur_gauche() > dispo_grille + 0.5: _resserrer_arret(true)
 	_tenir_bonus(dispo_grille - _hauteur_gauche(), 0.0)
+	_arret_mesure = _cle_arret(dispo_grille, largeur_cadre)
+
+func _cle_arret(dispo_grille: float, largeur_cadre: float) -> String:
+	return str([roundi(dispo_grille), roundi(largeur_cadre), _colonne_gauche.get_instance_id(), roundi(_colonne_gauche.size.x), roundi(_colonne_gauche.get_combined_minimum_size().y), str(_arret), _choix_en_attente(), _gabi_voulu, adjoint_cadre.visible])
 
 ## L'arrêt refermé : Gabi reprend sa place et le panneau sa forme ordinaire.
 func _rendre_gabi() -> void:
+	_arret_mesure = ""
 	if _arret_resserre: _resserrer_arret(false)
 	if not _gabi_cede: return
 	_gabi_cede = false

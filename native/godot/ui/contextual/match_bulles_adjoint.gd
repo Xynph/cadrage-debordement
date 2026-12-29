@@ -295,7 +295,7 @@ func _dessiner(bs: Array) -> void:
 		i += 1
 		_boite.add_child(_bulle(b, i))
 	# Avec des bulles, la parole de Gabi tient sur deux lignes en petite fenêtre, trois au-delà : la carte reste basse.
-	var lignes_max := 2 if between._compact() else 3
+	var lignes_max := 3
 	for l: Node in (adjoint as Control).find_children("*", "Label", true, false):
 		var e := l as Label
 		if e.max_lines_visible > lignes_max and not _boite.is_ancestor_of(e):

@@ -138,6 +138,12 @@ var panneau_chiffres: Control
 var panneau_journee: Control
 ## Panneaux de la journée en direct (classement complet, multiplex), toujours à l'écran.
 var panneaux_direct: Array[Control] = []
+var _colonne_banc: Control
+var _onglets_pages: Array[Control] = []
+var _onglets_points: Array[Button] = []
+## Onglet choisi à côté du terrain : 0 classement, 1 multiplex, 2 domination.
+var _onglet_voulu := 0
+var _arret_mesure := ""
 ## Colonne de droite sans classement ni autres matchs (match de sélection, amical) : le fil du match et les chiffres
 ## que le tableau du bas ne montre pas.
 var fil_droite_panneau: Control
@@ -295,9 +301,6 @@ class Compo extends Control:
 	const Charte = preload("res://ui/charte.gd")
 	const POLICE = preload("res://fonts/tabulaire/BarlowCondensed-Bold.tres")
 	const CHIFFRES = preload("res://fonts/tabulaire/BarlowCondensed-ExtraBold.tres")
-	const PLACES := [Vector2(0.24, 0.06), Vector2(0.5, 0.06), Vector2(0.76, 0.06), Vector2(0.36, 0.2), Vector2(0.64, 0.2),
-		Vector2(0.12, 0.34), Vector2(0.88, 0.34), Vector2(0.5, 0.36), Vector2(0.3, 0.5), Vector2(0.7, 0.56),
-		Vector2(0.1, 0.8), Vector2(0.36, 0.68), Vector2(0.64, 0.74), Vector2(0.9, 0.8), Vector2(0.5, 0.92)]
 	## Petit terrain (fenêtre de 1280 à 1440 de large) : six rangées régulières, [rangée, place dans la rangée, joueurs de la rangée].
 	const RANGEES := [[0, 0, 3], [0, 1, 3], [0, 2, 3], [1, 0, 2], [1, 1, 2], [2, 0, 3], [2, 2, 3], [2, 1, 3], [3, 0, 2], [3, 1, 2],
 		[4, 0, 4], [4, 1, 4], [4, 2, 4], [4, 3, 4], [5, 0, 1]]
@@ -308,7 +311,7 @@ class Compo extends Control:
 	var joueurs: Array = []
 	var cote := 0
 	var plein := true
-	## XV adverse du direct : les noms restent écrits même sur un petit terrain (Léo, 29/12).
+	## XV du direct : les noms restent écrits même sur un petit terrain (Léo, 29/12).
 	var noms_toujours := false
 	var teinte := Charte.V
 	var densite := 0.5
@@ -359,26 +362,20 @@ class Compo extends Control:
 		ecussons.clear()
 		var brassards: Array = []
 		if size.x < 40.0 or size.y < 60.0: return
-		# Pelouse du direct, lignes des 22 m, 10 m, médiane et en-but.
+		# Terrain gris discret (les compositions) : le vert reste au terrain de jeu.
 		var fond := Rect2(Vector2(2, 2), size - Vector2(4, 4))
-		draw_style_box(_rect(Color("2f6b3a"), 10), fond)
-		for y in [0.03, 0.27, 0.5, 0.97]:
-			draw_line(Vector2(fond.position.x, fond.position.y + fond.size.y * y), Vector2(fond.end.x, fond.position.y + fond.size.y * y), Color(1, 1, 1, 0.3), 1.0)
+		draw_style_box(_rect(Color("3b4245"), 10), fond)
+		for y in [0.02, 0.3, 0.72, 0.98]:
+			draw_line(Vector2(fond.position.x + 6, fond.position.y + fond.size.y * y), Vector2(fond.end.x - 6, fond.position.y + fond.size.y * y), Color(1, 1, 1, 0.16), 1.0)
 		var petit := est_petit()
-		# Petit terrain avec noms : les six rangées du petit, note à côté du rond et nom dessous.
-		var serre := noms_toujours and (size.x < PETIT.x or size.y < PETIT.y)
 		var rangee := fond.size.y / 6.0
-		var r := clampf(minf(size.x / 16.0, size.y / 31.0), 9.0, 22.0) if not petit else clampf(minf(size.x / 16.0, (rangee - 22.0) * 0.5), 8.0, 16.0)
-		if serre: r = clampf(minf(size.x / 26.0, (rangee - 17.0) * 0.5), 6.0, 12.0)
+		var r := clampf(minf((rangee - 28.0) * 0.5, size.x / 22.0), 7.0, 21.0) if not petit else clampf(minf(size.x / 16.0, (rangee - 22.0) * 0.5), 8.0, 16.0)
 		_rayon = r
-		var nom_corps := maxi(12, roundi(r * 0.8))
+		var nom_corps := clampi(roundi(r * 0.8), 12, 17)
 		for n in mini(15, joueurs.size()):
-			var place: Vector2 = PLACES[n]
-			var c := Vector2(fond.position.x + fond.size.x * (0.1 + 0.8 * place.x), fond.position.y + fond.size.y * (0.04 + 0.84 * place.y) + r)
-			if petit or serre:
-				var rg: Array = RANGEES[n]
-				c = Vector2(fond.position.x + fond.size.x * (float(rg[1]) + 0.5) / float(rg[2]), fond.position.y + rangee * (float(rg[0]) + 0.5) - 7.0)
-				if int(rg[2]) == 2: c.x = fond.position.x + fond.size.x * (0.33 if int(rg[1]) == 0 else 0.67)
+			var rg: Array = RANGEES[n]
+			var c := Vector2(fond.position.x + fond.size.x * (float(rg[1]) + 0.5) / float(rg[2]), fond.position.y + rangee * (float(rg[0]) + 0.5) - 6.0)
+			if int(rg[2]) == 2: c.x = fond.position.x + fond.size.x * (0.3 if int(rg[1]) == 0 else 0.7)
 			_centres.append(c)
 			var d: Dictionary = joueurs[n]
 			draw_circle(c, r + 2.0, Color(0.04, 0.07, 0.06, 0.8))
@@ -404,28 +401,26 @@ class Compo extends Control:
 			var texte := ("%.1f" % note).replace(".", ",")
 			var corps_n := maxi(12, roundi(r * 0.9))
 			var l := CHIFFRES.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, corps_n).x
-			var boite := Rect2(c + Vector2(r + 5.0, -corps_n * 0.55), Vector2(l + 10.0, corps_n * 1.1))
-			if boite.end.x > fond.end.x - 2.0: boite.position.x = c.x - r - 5.0 - boite.size.x
+			var boite := Rect2(c + Vector2(r * 0.75, -r - corps_n * 0.45), Vector2(l + 8.0, corps_n * 1.1))
+			if boite.end.x > fond.end.x - 1.0: boite.position.x = fond.end.x - 1.0 - boite.size.x
 			if petit: boite = Rect2(c + Vector2(-l * 0.5 - 4.0, r + 5.0), Vector2(l + 8.0, corps_n * 1.1))
 			draw_style_box(_rect(Charte.couleur_note(note), 4), boite)
-			draw_string(CHIFFRES, Vector2(boite.position.x + (4.0 if petit else 5.0), boite.position.y + corps_n * 0.9), texte, HORIZONTAL_ALIGNMENT_LEFT, -1, corps_n, Charte.encre_note(note))
+			draw_string(CHIFFRES, Vector2(boite.position.x + 4.0, boite.position.y + corps_n * 0.9), texte, HORIZONTAL_ALIGNMENT_LEFT, -1, corps_n, Charte.encre_note(note))
 			zones.append(boite)
 			var lettre := str(d.get("brassard", ""))
 			if not lettre.is_empty(): brassards.append({"lettre": lettre, "n": _centres.size() - 1, "cote": -1.0 if boite.position.x > c.x else 1.0, "note": boite})
 			if petit: continue
 			var nom := _court(str(d.get("nom", "")))
 			var taille := nom_corps
-			# Largeur permise : écart entre deux joueurs d'une même rangée (première ligne : 0,26 × 0,8 de la largeur).
-			var permis := fond.size.x * 0.2
-			if serre: permis = fond.size.x / float(RANGEES[n][2]) - 4.0
-			while taille > 11 and POLICE.get_string_size(nom, HORIZONTAL_ALIGNMENT_LEFT, -1, taille).x > permis: taille -= 1
+			var permis := fond.size.x / float(RANGEES[n][2]) - 4.0
+			while taille > 12 and POLICE.get_string_size(nom, HORIZONTAL_ALIGNMENT_LEFT, -1, taille).x > permis: taille -= 1
 			var coupe := nom
 			while coupe.length() > 3 and POLICE.get_string_size(nom, HORIZONTAL_ALIGNMENT_LEFT, -1, taille).x > permis:
 				coupe = coupe.substr(0, coupe.length() - 1)
 				nom = coupe + "…"
 			var ln := POLICE.get_string_size(nom, HORIZONTAL_ALIGNMENT_LEFT, -1, taille).x
 			var x := clampf(c.x - ln * 0.5, fond.position.x + 3.0, fond.end.x - ln - 3.0)
-			var y := c.y + r + (1.0 if serre else 4.0) + taille * 0.95
+			var y := c.y + r + 3.0 + taille * 0.9
 			draw_string(POLICE, Vector2(x + 1, y + 1), nom, HORIZONTAL_ALIGNMENT_LEFT, -1, taille, Color(0, 0, 0, 0.7))
 			draw_string(POLICE, Vector2(x, y), nom, HORIZONTAL_ALIGNMENT_LEFT, -1, taille, Charte.IVOIRE)
 			zones.append(Rect2(x, y - taille * 0.78, ln + 1.0, taille * 0.82))
@@ -509,7 +504,7 @@ class BarreMiroir extends Control:
 			var x := (valeur_l - 8.0 - l) if k == 0 else (size.x - valeur_l + 8.0)
 			draw_string(CHIFFRES, Vector2(x, y + corps * 0.36), texte, HORIZONTAL_ALIGNMENT_LEFT, -1, corps, Charte.IVOIRE if mene == k else Charte.IVOIRE_2)
 		var taille := petit
-		while taille > 11 and POLICE.get_string_size(libelle, HORIZONTAL_ALIGNMENT_LEFT, -1, taille).x > milieu_l - 8.0: taille -= 1
+		while taille > 12 and POLICE.get_string_size(libelle, HORIZONTAL_ALIGNMENT_LEFT, -1, taille).x > milieu_l - 8.0: taille -= 1
 		var lm := POLICE.get_string_size(libelle, HORIZONTAL_ALIGNMENT_LEFT, -1, taille).x
 		draw_string(POLICE, Vector2(valeur_l + barre_l + (milieu_l - lm) * 0.5, y + taille * 0.36), libelle, HORIZONTAL_ALIGNMENT_LEFT, -1, taille, Charte.IVOIRE_2)
 

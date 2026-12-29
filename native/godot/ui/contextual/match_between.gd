@@ -787,7 +787,10 @@ func _page_d3(page: Control) -> void:
 	page.add_child(grille)
 	var gauche := _boite(false, GOUTTIERE)
 	gauche.name = "MatchBetweenEventsColumn"
-	gauche.custom_minimum_size.x = px(540)
+	# Disposition F (choix de Léo du 29/12) : un XV sur terrain gris de chaque côté, sous lui Gabi (côté adverse) ou
+	# notre banc ; au centre le récap et les chiffres, le grand terrain, les onglets et le bandeau.
+	var largeur_cote := px(500) if _compact() else px(520)
+	gauche.custom_minimum_size.x = largeur_cote
 	grille.add_child(gauche)
 	_carte_gabi(gauche)
 	_colonne_droite(gauche)
@@ -836,7 +839,6 @@ func _page_d3(page: Control) -> void:
 	centre.name = "MatchBetweenCentre"
 	S.G.fill(centre, true, 1.0)
 	grille.add_child(centre)
-	# Disposition « façon FM » (choix de Léo du 29/12) : récap et chiffres au-dessus, grand terrain, bandeau blanc.
 	var haut := _boite(true, GOUTTIERE)
 	haut.name = "MatchBetweenTopRow"
 	centre.add_child(haut)
@@ -844,9 +846,15 @@ func _page_d3(page: Control) -> void:
 	rangee.name = "MatchBetweenPitchRow"
 	S.G.fill(rangee, true, 1.0)
 	centre.add_child(rangee)
-	for cote in 2:
-		if cote == 1: _colonne_centre(rangee)
-		_poser_compo_fm(rangee, cote)
+	_colonne_centre(rangee)
+	var colonne_banc := _boite(false, GOUTTIERE)
+	colonne_banc.name = "MatchBetweenBenchColumn"
+	colonne_banc.custom_minimum_size.x = largeur_cote
+	grille.add_child(colonne_banc)
+	_colonne_banc = colonne_banc
+	_poser_compo_fm(gauche, 0)
+	gauche.move_child(gauche.get_child(-1), 0)
+	_poser_compo_fm(colonne_banc, 1)
 	_poser_phrase_fm(centre)
 	# Les temps forts en pastilles sont déjà dans les événements et la phrase de jeu : la ligne laisse la place.
 	temps_forts.visible = false
@@ -871,25 +879,8 @@ func _page_d3(page: Control) -> void:
 	domination.custom_minimum_size.y = px(90) if _compact() else px(120)
 	cadre_t.add_child(domination)
 	S.G.fill(domination, true, 0.45)
-	var droite := _boite(false, GOUTTIERE)
-	droite.name = "MatchBetweenStandingsColumn"
-	# Petite fenêtre : colonne plus large, multiplex sur trois colonnes (deux rangées au lieu de trois) et légende des
-	# zones sur une ligne, pour que le classement complet et le multiplex tiennent en hauteur.
-	droite.custom_minimum_size.x = px(680) if _compact() else px(560)
-	grille.add_child(droite)
-	_poser_journee_v2(droite, droite, 3)
-	panneaux_direct[1].size_flags_vertical = Control.SIZE_FILL
-	_poser_fil_droite(haut, droite)
-	# La domination et ses repères sous le multiplex, à la place de la jauge du momentum.
-	var cadre_dom := _panneau(droite, px(14))
-	var tuile_dom: Control = cadre_dom.get_parent().get_parent()
-	tuile_dom.name = "MatchBetweenDominationTile"
-	S.G.fill(tuile_dom, true, 1.0)
-	S.G.fill(cadre_dom, true)
-	for noeud: Control in [titre_domination, domination]:
-		noeud.get_parent().remove_child(noeud)
-		cadre_dom.add_child(noeud)
-	S.G.fill(domination, true, 1.0)
+	_poser_onglets(rangee)
+	_poser_fil_droite(haut)
 	# Barre basse : Mon XV, une carte par joueur ; le tri, le total de l'équipe et le XV adverse dans son en-tête.
 	var barre_xv := _boite(true, GOUTTIERE)
 	barre_xv.name = "MatchBetweenSquadBar"
@@ -913,10 +904,10 @@ func _page_d3(page: Control) -> void:
 	tete.move_child(pied_xv, 3)
 	pied_xv.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	# Le banc quitte Mon XV pour son cadre, sous les événements.
-	var cadre_banc := _panneau(gauche, px(16))
+	var cadre_banc := _panneau(colonne_banc, px(8 if _compact() else 16))
 	banc_cadre = cadre_banc.get_parent().get_parent()
 	banc_cadre.name = "MatchBetweenBenchTile"
-	S.G.fill(banc_cadre, true)
+	banc_cadre.size_flags_vertical = Control.SIZE_FILL
 	S.G.fill(cadre_banc, true)
 	S.G.fill(zone_banc, true)
 	S.G.fill(banc, true)
