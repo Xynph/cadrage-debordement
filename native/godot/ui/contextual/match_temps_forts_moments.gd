@@ -243,6 +243,10 @@ func _vers_inter() -> void:
 func _relacher_cadrage() -> void:
 	if cadrage != null and etat == INTER: cadrage.regler(false)
 
+## Vrai tant qu'une pause envoyée au moteur attend encore sa réponse.
+func _pause_en_route() -> bool:
+	return bool(app.waiting) and str(app.get("last_command")) == "pause"
+
 func _apres_lecture() -> void:
 	# Arrêt-décision : jamais au milieu d'un temps fort, toujours après.
 	if _arret_attendu.is_empty(): return
@@ -261,7 +265,9 @@ func _apres_lecture() -> void:
 	between.montrer_arret(arret)
 	suivi.append({"evenement": "arret", "cle": str(arret.get("cle", "")), "horloge": str(arret.get("horloge", "")), "debut_ms": Time.get_ticks_msec()})
 	if not _live.get("paused", false) and not _live.get("finished", false):
-		_pause_envoyee = app._command("pause", {"paused": true})
+		# Terrain arrivé au fait avant la réponse à la pause déjà demandée pour lui : c'est elle qui arrête le match
+		# (une seconde demande serait refusée par le jeu, avec son message d'erreur).
+		_pause_envoyee = _pause_en_route() or app._command("pause", {"paused": true})
 
 ## Vrai quand le terrain 2D, à l'écran, rejoue encore des faits en retard sur le moteur.
 func _image_en_retard() -> bool:
