@@ -97,7 +97,7 @@ const lettres = (h, formes, marge, { mode = 'staff', ancien = false } = {}) => j
 test('Veille du match : Gabi prévient quand l’effectif ne suffit pas, et seulement alors', () => {
   const [v] = lettres(world(), 12, 0);
   assert.ok(v, 'lettre attendue');
-  assert.ok(v.alignes < v.besoin && v.points > 0 && /12 dans l’effectif/u.test(v.cause), JSON.stringify(v));
+  assert.ok(v.alignes < v.besoin && v.points > 0 && /L’effectif n’en compte que 12/u.test(v.cause), JSON.stringify(v));
   assert.equal(lettres(world(), 34, 0).length, 0, 'assez de formés : rien');
   assert.equal(lettres(world(), 12, 0, { mode: 'manuel' }).length, 0, 'le manager compose : l’alerte de Composition suffit');
   assert.equal(lettres(world(), 12, 0, { ancien: true }).length, 0, 'ligne sans la marque : aucune lettre');

@@ -949,7 +949,7 @@ const MAX_CARTES_DEPART = 60;
       const noms = a.absents.slice(0, 3).map(id => F.byId.get(id)?.name).filter(Boolean), autres = a.absents.length - noms.length;
       const liste = noms.length ? autres ? noms.join(', ') + ' et ' + autres + ' autre' + s(autres) : noms.length > 1 ? noms.slice(0, -1).join(', ') + ' et ' + noms.at(-1) : noms[0] : '';
       const cause = a.disponibles < a.besoin
-        ? `Seulement ${a.disponibles} JIFF disponible${s(a.disponibles)} sur ${a.formes} dans l’effectif` + (liste ? `, sans ${liste}.` : '.')
+        ? `L’effectif n’en compte que ${a.formes}` + (liste ? `, et ${liste} ${a.absents.length > 1 ? 'manqueront' : 'manquera'} demain.` : '.')
         : 'En mettre davantage affaiblirait nettement le XV, ou laisserait un poste sans solution.';
       return [{ key: F.next.id, club: F.opponent(F.next), vars: { adversaire: F.name(F.opponent(F.next)), alignes: a.alignes, besoin: a.besoin, cause, moyenne: fr(a.moyenne), objectif: fr(a.cible), points: a.points, points_s: s(a.points) } }];
     },
