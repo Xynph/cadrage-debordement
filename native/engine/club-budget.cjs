@@ -1813,7 +1813,7 @@ function salaryDemandBreakdownRecrue(p,kind,s){
  const plancher=recruePlancherActif&&kind==='recruit'&&s===S&&!recrueRegleMain()&&recrueSousContrat(p)?p.salary*recruePlancher():0;
  if(s!==S||!budgetActif()||!p||typeof p.id!=='string')return plancher?{...r,asked:Math.max(r.asked,Math.round(plancher/10)*10)}:r;
  const juste=recrueMemo?recrueJuste(p):nativeStartingSalaries.demande(S,budgetForcesDemande(),S.club,p,nativeLeagueEconomy);
- if(kind==='renew'){const base=Math.max(p.salary,juste);return {...r,base,asked:Math.max(p.salary,Math.round(base*(1+(r.modifier||0))/10)*10)};}
+ if(kind==='renew'){const base=Math.max(p.salary,juste*nativeStartingSalaries.echelleProlongation(s,S.club));return {...r,base,asked:Math.max(p.salary,Math.round(base*(1+(r.modifier||0))/10)*10)};}
  const attrait=()=>{
   const clubNomme=nom=>typeof nativeClubCree!=='undefined'?nativeClubCree.designe(S,nom):S.clubs.find(x=>x.name===nom);
   const parNom=nom=>{const c=clubNomme(nom);return c?budgetLigue(c.id):null;},passe=nativeLeagueEconomy.dernierClub(p);
