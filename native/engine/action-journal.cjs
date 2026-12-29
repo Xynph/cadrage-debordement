@@ -188,6 +188,8 @@
 // l'objectif du président, défis et objectif appliqués à S.trust et gardés d'un bilan à l'autre, champion = objectif tenu ; sans ce champ, règle d'avant.
 // "budgetSalaires":true (seulement sur la ligne new_career) : le conseil fixe un budget des salaires et refuse au-delà
 // (S.budgetSalaires, budget-salaires.cjs, 28/12/2026) ; sans ce champ, aucune limite, comme avant.
+// "poidsLeviers":true (seulement sur la ligne new_career) : prix du billet, partenaire à la performance et projets pèsent
+// jusqu'à 10 % des recettes chacun (S.poidsLeviers, poids-leviers.cjs, 29/12/2026) ; sans ce champ, comme avant.
 // "renvoiManager":true : le conseil avertit, pose un ultimatum puis renvoie le manager (renvoi-manager.cjs, 22/12/2026) ; sur la ligne
 // new_career, la carrière reçoit S.renvoi ; sans ce champ, rien n'est décidé, et une carrière créée sans lui n'est jamais renvoyée.
 // Renvoyé, le manager reste sans club comme dans FM (23/12/2026) : le temps avance, candidatures ouvertes toute la saison, lettres des
