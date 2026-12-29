@@ -1,5 +1,6 @@
 extends RefCounted
 const Knowledge = preload("res://ui/player_knowledge_text.gd")
+const Recherche = preload("res://ui/recherche_noeuds.gd")
 
 const WATCH_FILTER := "Sous surveillance"
 const SEUILS_FORME := {"Sous 65": 65.0, "Sous 85": 85.0}
@@ -167,7 +168,7 @@ static func reading_snapshot(app: Control) -> Dictionary:
 static func reading_controls(app: Control) -> Dictionary:
 	var result := {"scrolls": [], "focus": {}}
 	if not is_instance_valid(app.root_content): return result
-	_capture_reading_controls(app.root_content, app.root_content, app.get_viewport().gui_get_focus_owner(), result)
+	_capture_reading_controls(app.root_content, app.get_viewport().gui_get_focus_owner(), result)
 	return result
 
 static func _control_address(root: Node, node: Node) -> Array[int]:
@@ -178,19 +179,17 @@ static func _control_address(root: Node, node: Node) -> Array[int]:
 		current = current.get_parent()
 	return path
 
-static func _capture_reading_controls(root: Control, node: Node, focus: Control, result: Dictionary) -> void:
-	if node is ScrollContainer:
-		result.scrolls.append({"path":_control_address(root, node), "name":str(node.name), "x":node.scroll_horizontal, "y":node.scroll_vertical})
-	if node == focus:
-		result.focus = {"path":_control_address(root, node), "name":str(node.name)}
-		if node is LineEdit:
-			result.focus.caret = node.caret_column
-			result.focus.selection_from = node.get_selection_from_column() if node.has_selection() else -1
-			result.focus.selection_to = node.get_selection_to_column() if node.has_selection() else -1
-	for child in node.get_children():
-		# Popups are independent transactions; history never recreates them or
-		# replays their signals, commands, previews or unsaved field callbacks.
-		if not child is Window: _capture_reading_controls(root, child, focus, result)
+## Popups are independent transactions; history never recreates them or
+## replays their signals, commands, previews or unsaved field callbacks.
+static func _capture_reading_controls(root: Control, focus: Control, result: Dictionary) -> void:
+	for defile: Node in Recherche.defilements(root):
+		result.scrolls.append({"path":_control_address(root, defile), "name":str(defile.name), "x":defile.scroll_horizontal, "y":defile.scroll_vertical})
+	if focus == null or not Recherche.hors_fenetre(root, focus): return
+	result.focus = {"path":_control_address(root, focus), "name":str(focus.name)}
+	if focus is LineEdit:
+		result.focus.caret = focus.caret_column
+		result.focus.selection_from = focus.get_selection_from_column() if focus.has_selection() else -1
+		result.focus.selection_to = focus.get_selection_to_column() if focus.has_selection() else -1
 
 static func apply_reading(app: Control, reading: Dictionary) -> void:
 	if not reading.get("ui") is Dictionary: return

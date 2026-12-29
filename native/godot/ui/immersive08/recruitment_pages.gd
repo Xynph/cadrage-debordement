@@ -282,18 +282,26 @@ static func _teindre(noeud: Node) -> void:
 	if not is_instance_valid(noeud) or not noeud is Control: return
 	if noeud.get_meta("style_charte", false): return
 	var controle := noeud as Control
+	# Un seul recalcul du thème par élément, tous réglages compris.
+	controle.begin_bulk_theme_override()
 	for cle_couleur in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_disabled_color", "font_placeholder_color"]:
 		if controle.has_theme_color_override(cle_couleur): controle.add_theme_color_override(cle_couleur, _teinte(controle.get_theme_color(cle_couleur)))
 	for etat_style in ["panel", "normal", "hover", "pressed", "focus", "disabled", "read_only", "fill", "background"]:
 		if not controle.has_theme_stylebox_override(etat_style): continue
 		var style := controle.get_theme_stylebox(etat_style) as StyleBoxFlat
 		if style == null: continue
-		style.bg_color = _teinte(style.bg_color, true)
-		style.border_color = _teinte(style.border_color, true)
-		style.set_corner_radius_all(_rayon_charte(etat_style, controle))
+		# Un même style peut servir à beaucoup d'éléments : y écrire, même la valeur qu'il a déjà, les refait tous.
+		var fond := _teinte(style.bg_color, true)
+		if style.bg_color != fond: style.bg_color = fond
+		var trait_ := _teinte(style.border_color, true)
+		if style.border_color != trait_: style.border_color = trait_
+		var rayon := _rayon_charte(etat_style, controle)
+		for coin: Corner in [CORNER_TOP_LEFT, CORNER_TOP_RIGHT, CORNER_BOTTOM_RIGHT, CORNER_BOTTOM_LEFT]:
+			if style.get_corner_radius(coin) != rayon: style.set_corner_radius(coin, rayon)
 	# Boutons d'action d'une ancienne fenêtre : style « lien » de la charte (un seul ivoire plein par écran, celui de la page).
 	if noeud is Button and not (noeud is CheckBox or noeud is OptionButton or noeud is MenuButton or noeud is CheckButton):
-		C.style_bouton_lien(noeud as Button, 19)
+		C.style_bouton_lien(noeud as Button, 19, false, false)
+	controle.end_bulk_theme_override()
 
 ## Rayon de la charte finale selon le rôle du style : panneau 12 (dans la page), jauge pilule, champ de texte multiligne 6, champs et boutons pilule.
 static func _rayon_charte(etat_style: String, controle: Control) -> int:

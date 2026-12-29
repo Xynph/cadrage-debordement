@@ -10,6 +10,7 @@ const Moments = preload("res://guide/gabi_moments.gd")
 const Palette = preload("res://ui/charte.gd")
 const Echelle = preload("res://ui/echelle_ecran.gd")
 const Ferme = preload("res://ui/ferme.gd")
+const Recherche = preload("res://ui/recherche_noeuds.gd")
 const AccueilPages = preload("res://ui/immersive08/accueil_pages.gd")
 const INK := Palette.CREME
 const GOLD := Palette.GRIS_VERT
@@ -320,12 +321,13 @@ static func intro_on_screen(application: Node) -> bool:
 	return false
 
 func _has_dialog(node: Node) -> bool:
-	for child in node.get_children():
-		if child == self: continue # Our voice/speed menus belong to the guide itself.
+	# Relu à chaque image : la recherche des fenêtres est laissée au moteur (parcourir la page nœud par nœud d'ici prenait
+	# jusqu'à plusieurs dizaines de millisecondes à l'ouverture d'un écran chargé).
+	for child: Node in Recherche.fenetres_visibles(node):
+		if is_ancestor_of(child): continue # Our voice/speed menus belong to the guide itself.
 		# Infobulle native (PopupPanel « TooltipPanel » posée sous le contrôle survolé) : ce n'est pas une fenêtre ouverte.
 		# Sans cela, l'infobulle de Gabi lui-même bloquait le clic sur Gabi quand la souris s'y était posée (02/12/2026).
-		if child is Window and child.visible and not (child is PopupPanel and (child as PopupPanel).theme_type_variation == &"TooltipPanel"): return true
-		if _has_dialog(child): return true
+		if not (child is PopupPanel and (child as PopupPanel).theme_type_variation == &"TooltipPanel"): return true
 	return false
 
 func _process(delta: float) -> void:

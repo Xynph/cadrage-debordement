@@ -172,6 +172,13 @@ function factory(){
   return {...sheet,lineup,bench};
  }
 
+ // Effectif du club du joueur sans les repos du jour, ou null (personne à reposer, quota sans objet, ancienne ligne).
+ function sansRepos(s,c){
+  if(!active(s)||c.id!==s.club||!Array.isArray(c.players)||typeof CDJiff==='undefined'||!CDJiff?.objectifStaff?.(s,c))return null;
+  const fixture=fixtureOf(s,c.id),rest=fixture?staffRest(s,c,fixture):null;
+  return rest?.size?{...c,players:c.players.filter(p=>!rest.has(p.id))}:null;
+ }
+
  // ------------------------------------------------------------------ club du joueur : alerte de feuille
  // Meilleur remplaçant (hors feuille, apte, disponible) à la place d'un joueur qui doit souffler.
  function advice(s,club,fixture){
@@ -407,9 +414,13 @@ function factory(){
  function installHooks(){
   if(typeof buildSheet==='function'&&!buildSheet.__doublons){
    const original=buildSheet,wrapped=function(c,preferred=[],preferredBench=[]){
-    const sheet=original.apply(this,arguments),s=state();
+    const s=state(),auto=s&&c&&!preferred.length&&!preferredBench.length;
+    // Club du joueur (marque quotaFeuille) : le staff compose d'emblée sans les joueurs à faire souffler. Le relais posé après
+    // coup prenait souvent un non-JIFF à la place d'un JIFF : 15 au lieu de 16, et 6 points perdus en fin de saison.
+    if(auto){const sans=sansRepos(s,c);if(sans){const feuille=original.call(this,sans,preferred,preferredBench);if([...feuille.lineup,...feuille.bench].filter(Boolean).length===23)return feuille;}}
+    const sheet=original.apply(this,arguments);
     // Une feuille choisie à la main n'est jamais modifiée.
-    if(!s||!c||preferred.length||preferredBench.length)return sheet;
+    if(!auto)return sheet;
     return comply(s,c,sheet);
    };
    Object.assign(wrapped,original);wrapped.__doublons=true;buildSheet=wrapped;

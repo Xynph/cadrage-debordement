@@ -183,7 +183,11 @@ static func _vestiaire(panneau: Panel, app: Control) -> void:
 		var texte := str(action.texte)
 		var large := minf(Kit.largeur(texte, 18) + 4.0, largeur - 62 - 190)
 		Kit.texte(panneau, 62, haut + 33, texte, Charte.IVOIRE, large, 18)
-		if action.has("pastille"): Pastilles.poser(panneau, Pastilles.pastille(str(action.pastille), action.teinte, "", "", 16), 70 + large, haut + 12)
+		if action.has("pastille"):
+			var etiquette := Pastilles.pastille(str(action.pastille), action.teinte, "", "", 16)
+			# Trop longue pour tenir avant le bouton, elle est laissée de côté : le libellé du bouton dit déjà l'état.
+			if 70 + large + etiquette.get_combined_minimum_size().x <= largeur - 196: Pastilles.poser(panneau, etiquette, 70 + large, haut + 12)
+			else: etiquette.free()
 		var bouton := Kit.bouton_ivoire(panneau, Rect2(largeur - 188, haut + 6, 170, 40), str(action.libelle), action.ouvrir, str(action.id))
 		bouton.accessibility_name = "%s · %s" % [action.libelle, texte]
 		haut += RANG_VESTIAIRE

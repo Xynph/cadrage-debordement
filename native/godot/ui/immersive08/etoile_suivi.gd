@@ -65,7 +65,6 @@ static func poser(app, parent: Control, id: String, nom: String, categorie: Stri
 	var etoile := Button.new()
 	etoile.name = "Suivi_" + id.replace(":", "_")
 	etoile.flat = true
-	etoile.text = "★" if oui else "☆"
 	etoile.add_theme_font_override("font", Charte.TITRE_GRAS)
 	etoile.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(20)))
 	for etat in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_disabled_color"]:
@@ -84,6 +83,9 @@ static func poser(app, parent: Control, id: String, nom: String, categorie: Stri
 	etoile.set_meta("suivi", oui)
 	etoile.pressed.connect(func(): basculer(app, id, categorie))
 	parent.add_child(etoile)
+	# Posée en dernier : l'étoile n'est pas dans nos polices, chaque mise en forme du texte va la chercher dans celles du
+	# système (≈ 1,5 ms), et une liste en montre une par ligne.
+	etoile.text = "★" if oui else "☆"
 	D.place(etoile, rect)
 	return etoile
 

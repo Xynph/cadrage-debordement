@@ -435,6 +435,8 @@ function staffSheetReasons(proposee=null){
  const doublons=typeof nativeSystems!=='undefined'?nativeSystems.domain('doublons'):null;
  const bleus=new Set((doublons?.project().players||[]).filter(p=>p.mustRest).map(p=>p.id));
  const quota=typeof CDJiff!=='undefined'&&CDJiff.qualifierFor&&S.jiff?.version===1?CDJiff.qualifierFor(S,own.id):null;
+ // Qualifiés visés par le staff ce jour-là (retard rattrapé, jiff.cjs), sinon l'exigé.
+ const but=quota&&CDJiff.objectifStaff?CDJiff.objectifStaff(S,own):null,vises=quota?Math.max(quota.target,but?.confort??0,but?.oblige??0):0;
  const byId=new Map(own.players.map(p=>[p.id,p])),qualified=quota?theirs.filter(id=>byId.has(id)&&quota.yes(byId.get(id))).length:0;
  const xv=new Set(S.lineup),sheet=new Set(mine),used=new Set(theirs),E=1e-9;
  return mine.map((id,i)=>{
@@ -454,7 +456,7 @@ function staffSheetReasons(proposee=null){
     // Le staff noterait l'autre aussi haut : seul un repos ou le quota explique qu'il reste hors de sa feuille.
     if(used.has(x.id)||b.v<=a.v+E)continue;
     if(bleus.has(x.id))out[x.id]='Concurrent au repos';
-    else if(quota&&quota.yes(y)&&!quota.yes(x)&&qualified<=quota.target)out[x.id]='Quota '+quota.label;
+    else if(quota&&quota.yes(y)&&!quota.yes(x)&&qualified<=vises)out[x.id]='Quota '+quota.label;
     continue;
    }
    const base=b.v/b.w,parts=[
