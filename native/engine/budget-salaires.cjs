@@ -34,6 +34,25 @@ function refus(budget, masse, ajout) {
   return reste > 0 ? `Hors budget salaires : il reste ${euros(reste)} par semaine.` : 'Hors budget salaires : le budget du conseil est déjà engagé.';
 }
 
+// Demande proposée au conseil, en € par semaine : ce qui manque (ou, sans manque précis, une part du budget), arrondi au pas
+// supérieur.
+function demandeRallonge(budget, manque = 0, R = REGLAGES) {
+  const voulu = fini(manque) && manque > 0 ? manque : (fini(budget) ? budget : 0) * R.rallonge.partBudget * .5;
+  return Math.max(1, Math.ceil(voulu / R.pasVirement)) * R.pasVirement;
+}
+
+// Réponse du conseil à une demande de rallonge : null = accordée, sinon la raison COURTE du refus (aucun chiffre, comme pour
+// les transferts). Déterministe. plafond : plafond de la ligue par semaine (null sans plafond) ; limite : ce que les recettes
+// portent par semaine (0 : inconnu) ; finances : false quand la caisse est sous son matelas.
+function decision({ accordees = 0, confiance, budget, montant, plafond = null, limite = 0, finances = true }, R = REGLAGES) {
+  const Q = R.rallonge;
+  if (accordees >= Q.maxParSaison) return 'Assez de rallonges cette saison';
+  if ((fini(confiance) ? Math.round(confiance) : R.confiance.neutre) < Q.confianceMin) return 'Résultats d’abord';
+  if (fini(plafond) && plafond > 0 && budget + montant > plafond) return 'Plafond de la ligue';
+  if (!finances || montant > Math.max(R.pasVirement, budget * Q.partBudget) || fini(limite) && limite > 0 && budget + montant > limite * Q.margeLimite) return 'Finances serrées';
+  return null;
+}
+
 // Code exécuté dans le moteur (après budget-transferts.cjs, calendrier-mutations.cjs et prolongations-staff.cjs).
 const BRANCHEMENT = `
 const budgetSalairesActif=()=>!!S&&!!S.budgetSalaires&&budgetActif()&&budgetMonde();
@@ -76,10 +95,39 @@ function budgetSalairesRefus(salaire){
  return nativeBudgetSalaires.refus(e.budget,budgetSalairesMasseRecrue(),salaire);
 }
 // Prolongation : seule l'augmentation peut être refusée.
+const budgetSalairesAutres=p=>Math.max(S.phase==='ended'?0:masseEngagee(club())-p.salary,budgetSalairesSuivants(p.id));
 function budgetSalairesRefusProlongation(p,salaire){
  const e=budgetSalairesEtat();if(!e||!p||!(salaire>p.salary))return '';
- const autres=Math.max(S.phase==='ended'?0:masseEngagee(club())-p.salary,budgetSalairesSuivants(p.id));
- return nativeBudgetSalaires.refus(e.budget,autres,salaire);
+ return nativeBudgetSalaires.refus(e.budget,budgetSalairesAutres(p),salaire);
+}
+// Ce qui manque par semaine pour ce salaire (prolongation d'un joueur du club, sinon recrue) ; 0 quand il passe.
+function budgetSalairesManque(p,salaire,prolongation){
+ const e=budgetSalairesEtat();if(!e||!(salaire>0)||prolongation&&!(p&&salaire>p.salary))return 0;
+ return Math.max(0,Math.ceil((prolongation?budgetSalairesAutres(p):budgetSalairesEngage())+salaire-e.budget));
+}
+// Plafond de la ligue du club joué, par semaine (null sans plafond).
+const budgetSalairesPlafond=()=>{const a=budgetPlafondAnnuel(club());return a?Math.floor(a/52):null;};
+// Commande salary_budget_extension {amount, confirmed:true} : le manager demande au conseil amount € par semaine de plus.
+// Réponse immédiate et déterministe ; après un refus, le conseil ne veut plus en entendre parler quelques mois.
+function budgetSalairesRallonge(q){
+ const R=nativeBudgetSalaires.REGLAGES,Q=R.rallonge,T=nativeBudgetTransferts,non=m=>{throw Error(m);};
+ if(!budgetSalairesActif())non('Budget salaires indisponible dans cette carrière.');
+ if(q?.confirmed!==true)non('Confirme la demande de rallonge au conseil.');
+ if(!Number.isInteger(q.amount)||q.amount<=0||q.amount%R.pasVirement!==0||q.amount>1e6)non('Montant de rallonge invalide.');
+ if(S.live)non('Le conseil ne se réunit pas pendant un match.');
+ const jour=budgetTransfertsJour();
+ if(T.rallongeFermee(budgetSalairesEtat(),jour))non('Le conseil ne veut plus en entendre parler pour le moment.');
+ const e=budgetSalairesEtat(true),ctx=budgetTransfertsContexte();
+ const raison=nativeBudgetSalaires.decision({accordees:e.accordees||0,confiance:S.trust,budget:e.budget,montant:q.amount,plafond:budgetSalairesPlafond(),limite:budgetSalairesLimite(),finances:!ctx||ctx.cash>ctx.matelas});
+ const accordee=!raison,jusqu=!accordee&&jour?T.plusMois(jour,Q.moisSilence):null;
+ if(jusqu)e.bloqueJusqu=jusqu;
+ if(accordee){e.budget+=q.amount;e.rallonge=(e.rallonge||0)+q.amount;e.accordees=(e.accordees||0)+1;}
+ S.trust=Math.max(0,Math.min(100,(Number.isFinite(S.trust)?S.trust:50)-(accordee?Q.coutAccordee:Q.coutRefusee)));
+ const quand=jusqu?(typeof calJourMois==='function'?calJourMois(jusqu):nativeVenteJoueurs.dateFr(jusqu)):null;
+ const montant=nativeBudgetSalaires.euros(q.amount)+' par semaine';
+ const message=accordee?'Le conseil accorde '+montant+' de plus au budget salaires.':'Refusé : '+raison.toLowerCase()+(quand?' · plus de demande avant le '+quand:'');
+ if(typeof news==='function')news('Budget salaires : '+(accordee?'le conseil accorde '+montant+' de plus.':'demande de '+montant+' de plus refusée : '+raison.toLowerCase()+'.'));
+ return {accordee,montant:q.amount,message,raison:accordee?null:raison,bloqueJusqu:jusqu,bloqueLabel:quand};
 }
 // Toute recrue passe par le contrôle de gestion (a2r.cjs) : le budget du conseil s'y ajoute. Le joker médical garde l'ancien.
 const a2rRefusSansBudget=a2rRefusRecrue;
@@ -123,10 +171,12 @@ function budgetSalairesVirer(q){
 function budgetSalairesVue(){
  const e=budgetSalairesEtat();if(!e)return null;
  const R=nativeBudgetSalaires.REGLAGES,engage=budgetSalairesEngage(),limite=budgetSalairesLimite(),somme=R.pasVirement*R.semainesParVirement,ctx=budgetTransfertsContexte();
- return {budget:e.budget,engage,reste:e.budget-engage,vire:e.vire,pas:R.pasVirement,coutPas:somme,
+ const ferme=nativeBudgetTransferts.rallongeFermee(e,budgetTransfertsJour());
+ return {budget:e.budget,engage,reste:e.budget-engage,vire:e.vire,pas:R.pasVirement,coutPas:somme,demande:nativeBudgetSalaires.demandeRallonge(e.budget),
+  ...(ferme?{fermeJusqu:typeof calJourMois==='function'?calJourMois(e.bloqueJusqu):nativeVenteJoueurs.dateFr(e.bloqueJusqu)}:{}),
   peutMonter:!!ctx&&!S.live&&somme<=nativeBudgetTransferts.disponible(ctx.e,ctx.cash,ctx.matelas)&&!(limite>0&&e.budget+R.pasVirement>Math.max(limite,engage+R.margeMinimale)),
   peutBaisser:!!ctx&&!S.live&&e.budget-R.pasVirement>=engage};
 }
 `;
 
-module.exports = Object.freeze({ REGLAGES, euros, valide, fixer, refus, BRANCHEMENT });
+module.exports = Object.freeze({ REGLAGES, euros, valide, fixer, refus, demandeRallonge, decision, BRANCHEMENT });

@@ -267,7 +267,7 @@ static func _prolongation(app: Control, lignes: Control, zone: Rect2, joueur: Di
 
 static func _colonne(app: Control, canvas: Control, zone: Rect2, finance: Dictionary) -> void:
 	var y := zone.position.y
-	y = _budget_conseil(app, canvas, Rect2(zone.position.x, y, zone.size.x, 150))
+	y = _budget_conseil(app, canvas, Rect2(zone.position.x, y, zone.size.x, 196))
 	y = _plafond(app, canvas, Rect2(zone.position.x, y, zone.size.x, 104), finance)
 	y = _quota(app, canvas, Rect2(zone.position.x, y, zone.size.x, 104))
 	y = _liberee(app, canvas, Vector2(zone.position.x, y), zone.size.x)
@@ -295,6 +295,13 @@ static func _budget_conseil(app: Control, canvas: Control, zone: Rect2) -> float
 	Ferme.si(plus, not bool(budget.get("peutMonter", false)), "match" if Ferme.periode(app) == "match" else "budget")
 	var moins := Brique._bouton(panneau, Rect2(32 + demi, 102, demi, 38), "Transferts + %s" % cout, Budget.shift_salaries.bind(app, -pas), "ivoire", "", "FinanceWagesBudgetDown")
 	Ferme.si(moins, not bool(budget.get("peutBaisser", false)), "match" if Ferme.periode(app) == "match" else "engage")
+	var voulu := int(budget.get("demande", 0))
+	var rallonge := Brique._bouton(panneau, Rect2(24, 148, largeur - 48, 38), Budget.salary_request_button(budget, voulu), Budget.ask_salaries.bind(app, voulu), "ivoire", "", "FinanceWagesBudgetAsk")
+	Ferme.si(rallonge, budget.has("fermeJusqu") or Ferme.periode(app) == "match", "match" if Ferme.periode(app) == "match" else "budget")
+	var reponse := Budget.salary_answer(app)
+	if reponse != "":
+		legende.text = reponse
+		legende.tooltip_text = reponse
 	return zone.end.y + ECART
 
 ## Jauge d'un repère du championnat. Renvoie l'ordonnée libre sous elle.
