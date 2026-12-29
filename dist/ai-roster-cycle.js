@@ -620,9 +620,12 @@ function aiRosterMarketProposals(clubs,pool){
   if(aiRosterReport(c.id).recruited>=aiRosterSeasonRecruitLimit(c)||c.cash<450000||
    worldActive()&&worldClub(c.id).debt>=2000000)continue;
   const candidates=aiRosterPopulationActive()?aiRosterPopulationTargets(c,pool):recruitmentTargets(c,pool,false);
+  // Limite et masse du club : les mêmes pour tous ses candidats, lues une fois (la limite relit tous les effectifs).
+  let limite=null,masse=null;
+  const passe=salaire=>{if(limite===null){masse=aiRosterPayroll(c);limite=aiRosterWageLimitFenetre(c)}return masse+salaire<=limite};
   const eligible=candidates
    .filter(t=>t.within&&!aiRosterOccasion(t.p)&&(aiRosterPopulationActive()?t.need.score>=20:t.need.score>=45)&&t.p.salary<=Math.max(1000,c.base*250)&&
-    aiRosterPayroll(c)+t.p.salary<=aiRosterWageLimitFenetre(c)&&c.cash-t.finance.fee>=400000);
+    passe(t.p.salary)&&c.cash-t.finance.fee>=400000);
   const best=aiRosterRecruitmentChoice(c,eligible);
   if(!best)continue;
   proposals.push({c,clubId:c.id,best,playerId:best.p.id,

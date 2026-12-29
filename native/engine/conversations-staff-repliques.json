@@ -7,7 +7,7 @@
    "role": "adjoint",
    "ouverture": "grp.debut",
    "conseil": [
-    {"t":"Mon choix : {conseil}. Point.","car":"Franc"},
+    {"t":"Mon choix : {conseil}. Je ne tourne pas autour.","car":"Franc"},
     {"t":"Je pencherais pour {conseil}, sans forcer.","car":"Prudent"},
     {"t":"À mon sens, {conseil} : c’est le bon choix cette semaine.","car":"Pedagogue"},
     {"t":"Si on m’écoute pour une fois : {conseil}.","car":"Raleur"},
@@ -51,7 +51,7 @@
    "role": "medical",
    "ouverture": "med.debut",
    "conseil": [
-    {"t":"Mon choix : {conseil}. Point.","car":"Franc"},
+    {"t":"Mon choix : {conseil}. Je ne tourne pas autour.","car":"Franc"},
     {"t":"Je pencherais pour {conseil}, sans forcer.","car":"Prudent"},
     {"t":"À mon sens, {conseil} : c’est le bon choix cette semaine.","car":"Pedagogue"},
     {"t":"Si on m’écoute pour une fois : {conseil}.","car":"Raleur"},
@@ -127,7 +127,7 @@
    "role": "preparateur",
    "ouverture": "frm.debut",
    "conseil": [
-    {"t":"Mon choix : {conseil}. Point.","car":"Franc"},
+    {"t":"Mon choix : {conseil}. Je ne tourne pas autour.","car":"Franc"},
     {"t":"Je pencherais pour {conseil}, sans forcer.","car":"Prudent"},
     {"t":"À mon sens, {conseil} : c’est le bon choix cette semaine.","car":"Pedagogue"},
     {"t":"Si on m’écoute pour une fois : {conseil}.","car":"Raleur"},

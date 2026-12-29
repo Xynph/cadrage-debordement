@@ -935,7 +935,8 @@ const chiffresContrats=()=>{
 // Effectif du centre d'un club : celui du club joué, sinon celui que l'ordinateur gère pour lui.
 const budgetCentre=c=>{const jeunes=c.id===S.club?S.development?.academy:S.aiRoster?.academies?.find(a=>a.clubId===c.id)?.players;
  if(!Array.isArray(jeunes))return null;let juniors=0,espoirs=0;for(const p of jeunes)if(p.age<=17)juniors++;else espoirs++;return {juniors,espoirs};};
-const budgetCredits=clubProjete=>{const credits={};for(const c of S.clubs){const joueurs=c.id===clubProjete?.id?clubProjete.players:c.players,v=nativeClubBudget.creditAcademie(budgetLigue(c.id),joueurs,c.id);if(v)credits[c.id]=v;}return credits;};
+// Une passe de lecture : l'édition de la carrière et la division de chaque club ne sont relues qu'une fois par appel.
+const budgetCredits=clubProjete=>recrueMemoAvec(()=>{const credits={};for(const c of S.clubs){const joueurs=c.id===clubProjete?.id?clubProjete.players:c.players,v=nativeClubBudget.creditAcademie(budgetLigue(c.id),joueurs,c.id);if(v)credits[c.id]=v;}return credits;});
 const budgetTypes=()=>budgetLisible(S.clubBudget)?S.clubBudget.clubs.map(c=>c.type):null;
 const budgetRemboursements=()=>{const r={};if(typeof nativeClubOwner!=='undefined')for(const [id,p] of Object.entries(S.pretsActionnaires||{}))r[id]=nativeClubOwner.remboursementSaison(p,S.season)||Math.min(p.restant||0,p.annuite||0);return r;};
 // Demandées à chaque joueur étudié par un club géré : gardées tant que la carrière, la saison et la force des clubs ne changent pas.
@@ -972,7 +973,7 @@ const budgetLimites=(creation,clubProjete)=>{
   const b=S.clubBudget,ligues=S.worldMode.leagues;
   brute=S.season+'|'+(creation===true)+'|'+S.club+'|'+(S.worldMode.fixtures?.length||0)+'|'+JSON.stringify(types)+'|'+JSON.stringify(credits)+'|'+JSON.stringify(remboursements);
   for(const k of Object.keys(ligues))brute+='|'+k+':'+ligues[k].members.join(',');
-  if(budgetLisible(b)){brute+='|vote'+b.saison;for(const k of b.clubs)brute+='|v'+k.division+':'+k.base;}else brute+='|sans vote';
+  if(types){/* budget lisible : déjà contrôlé par budgetTypes */brute+='|vote'+b.saison;for(const k of b.clubs)brute+='|v'+k.division+':'+k.base;}else brute+='|sans vote';
   brute+='|statuts'+JSON.stringify(S.clubStatuts??null);
   for(const c of S.clubs)brute+='|'+c.id+':'+c.base+':'+budgetCapacite(c)+':'+budgetReceptions(c.id)+':'+String(c.abbr??c.name??c.id);
   if(m&&m.etat===S&&m.brute===brute)return budgetMemoRetrouve('limites',m.valeur,()=>calcul());
@@ -1759,10 +1760,10 @@ function libresCredibles(){
  const r=typeof nativeAffairesReglages!=='undefined'?nativeAffairesReglages?.libre?.credible:null;
  return r&&globalThis.nativeAncienLibresCredibles!==true?r:null;
 }
-function salaireDesPairs(note,r){
- const tous=recrueMemoValeur('libres:pairs',()=>{const t=[];for(const c of S.clubs)for(const q of c.players)if(q.salary>0&&Number.isFinite(q.rating))t.push([q.rating,q.salary]);return t;});
+function salaireDesPairs(note,r,lu=recrueMemoValeur){
+ const tous=lu('libres:pairs',()=>{const t=[];for(const c of S.clubs)for(const q of c.players)if(q.salary>0&&Number.isFinite(q.rating))t.push([q.rating,q.salary]);return t;});
  const n=Math.round(note);
- return recrueMemoValeur('libres:pairs:'+n,()=>{
+ return lu('libres:pairs:'+n,()=>{
   let ecart=r.ecartNote,v=[];
   for(;ecart<100;ecart++){v=tous.filter(x=>Math.abs(x[0]-n)<=ecart);if(v.length>=r.pairsMin)break;}
   if(!v.length)return Infinity;
@@ -1910,10 +1911,14 @@ aiRosterTrimFreeAgents=function(){
   // Le salaire d'un joueur sans club n'est plus celui de son ancien contrat : au plus sa valeur de marché et ce que touchent ses
   // pairs, moins le temps passé sans club (jamais en hausse : un nouvel appel ne cumule rien).
   const r=libresCredibles();
+  // Les pairs sont les joueurs sous contrat : lus une fois pour tout le tri, et relus si le joueur corrigé est encore dans un
+  // effectif (son salaire compte alors parmi eux).
+  const pairs=new Map(),lu=(cle,fn)=>{if(!pairs.has(cle))pairs.set(cle,fn());return pairs.get(cle);};
+  const sousContrat=r?new Set(S.clubs.flatMap(c=>c.players)):null;
   if(r)for(const p of S.economy.freeAgents){
    if(!p||!Number.isFinite(p.salary)||!Number.isFinite(p.rating))continue;
-   const cible=Math.max(plancher,Math.round(Math.min(nativeStartingSalaries.marche(p),salaireDesPairs(p.rating,r))*rabaisSansClub(p,r)/10)*10);
-   if(cible<p.salary){p.salary=cible;p.price=Math.max(0,Math.round(cible*2/1000)*1000);}
+   const cible=Math.max(plancher,Math.round(Math.min(nativeStartingSalaries.marche(p),salaireDesPairs(p.rating,r,lu))*rabaisSansClub(p,r)/10)*10);
+   if(cible<p.salary){if(sousContrat.has(p))pairs.clear();p.salary=cible;p.price=Math.max(0,Math.round(cible*2/1000)*1000);}
   }
   // Après une relecture de la carrière, la liste du marché porte ses propres copies des mêmes joueurs : elles suivent la fiche
   // du joueur libre, sinon les deux divergent et la carrière est refusée à l'enregistrement.

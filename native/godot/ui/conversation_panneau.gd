@@ -562,7 +562,7 @@ static func rendre(app: Control, ecran) -> void:
 	var pied := _bilan(app, c) if fini else _pilules(app, c, envoi)
 	colonne.add_child(_marge(pied, 20, 16))
 	# Raccourcis du pied de page, comme sur la maquette (aucune phrase d'aide).
-	var touches := C.label("Échap Fermer      1 à 4 Réponses" if fini else "1 à 4 Réponses", 20, Charte.IVOIRE_3, false, 500)
+	var touches := C.label(_rappel_touches(c, envoi, fini), 20, Charte.IVOIRE_3, false, 500)
 	touches.name = "ConversationTouches"
 	page.add_child(touches)
 	_focaliser.call_deferred(ecran, fini)
@@ -780,6 +780,15 @@ static func _bulle_toi(m: Dictionary, rang: int, max_px: float) -> Control:
 	bulle.add_child(dedans)
 	ligne.add_child(bulle)
 	return ligne
+
+## Rappel des touches : autant de réponses qu'il y a de pilules ; entretien fini, seulement Échap.
+static func _rappel_touches(c: Dictionary, envoi: Dictionary, fini: bool) -> String:
+	if fini: return "Échap Fermer"
+	var phrases: Array = c.get("phrases", []) if c.get("phrases") is Array else []
+	var n := phrases.filter(func(x): return x is Dictionary).size()
+	if n == 0 and not envoi.is_empty(): n = 1
+	if n > 1: return "1 à %d Réponses" % n
+	return "1 Réponse" if n == 1 else ""
 
 # ---- Pied : pilules ou bilan --------------------------------------------------------------------------------------
 
