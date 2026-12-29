@@ -973,7 +973,7 @@ const budgetLimites=(creation,clubProjete)=>{
   const b=S.clubBudget,ligues=S.worldMode.leagues;
   brute=S.season+'|'+(creation===true)+'|'+S.club+'|'+(S.worldMode.fixtures?.length||0)+'|'+JSON.stringify(types)+'|'+JSON.stringify(credits)+'|'+JSON.stringify(remboursements);
   for(const k of Object.keys(ligues))brute+='|'+k+':'+ligues[k].members.join(',');
-  if(budgetLisible(b)){brute+='|vote'+b.saison;for(const k of b.clubs)brute+='|v'+k.division+':'+k.base;}else brute+='|sans vote';
+  if(types){/* budget lisible : déjà contrôlé par budgetTypes */brute+='|vote'+b.saison;for(const k of b.clubs)brute+='|v'+k.division+':'+k.base;}else brute+='|sans vote';
   brute+='|statuts'+JSON.stringify(S.clubStatuts??null);
   for(const c of S.clubs)brute+='|'+c.id+':'+c.base+':'+budgetCapacite(c)+':'+budgetReceptions(c.id)+':'+String(c.abbr??c.name??c.id);
   if(m&&m.etat===S&&m.brute===brute)return budgetMemoRetrouve('limites',m.valeur,()=>calcul());
