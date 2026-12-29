@@ -29,9 +29,12 @@ static func ask_salaries(app: Control, amount: int) -> void:
 	if app.waiting or amount <= 0: return
 	app._command(SALARY_EXTENSION_COMMAND, {"amount": amount, "confirmed": true})
 
-static func salary_request_button(budget: Dictionary, amount: int) -> String:
+## Après un refus, pas de bouton : la date de réouverture à sa place ("" quand le conseil écoute).
+static func salary_closed(budget: Dictionary) -> String:
 	var ferme := str(budget.get("fermeJusqu", ""))
-	if ferme != "": return "Conseil fermé jusqu’au %s" % ferme
+	return "Conseil fermé jusqu’au %s" % ferme if ferme != "" else ""
+
+static func salary_request_button(amount: int) -> String:
 	return "Demander + %s au conseil" % G.salary(amount)
 
 ## Réponse du conseil à la dernière demande de rallonge salaires, ou "".

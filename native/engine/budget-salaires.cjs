@@ -125,7 +125,8 @@ function budgetSalairesRallonge(q){
  S.trust=Math.max(0,Math.min(100,(Number.isFinite(S.trust)?S.trust:50)-(accordee?Q.coutAccordee:Q.coutRefusee)));
  const quand=jusqu?(typeof calJourMois==='function'?calJourMois(jusqu):nativeVenteJoueurs.dateFr(jusqu)):null;
  const montant=nativeBudgetSalaires.euros(q.amount)+' par semaine';
- const message=accordee?'Le conseil accorde '+montant+' de plus au budget salaires.':'Refusé : '+raison.toLowerCase()+(quand?' · plus de demande avant le '+quand:'');
+ // Message de l'écran : court (la date de réouverture est sur le bouton).
+ const message=accordee?'Accordé : + '+montant:'Refusé : '+raison.toLowerCase();
  if(typeof news==='function')news('Budget salaires : '+(accordee?'le conseil accorde '+montant+' de plus.':'demande de '+montant+' de plus refusée : '+raison.toLowerCase()+'.'));
  return {accordee,montant:q.amount,message,raison:accordee?null:raison,bloqueJusqu:jusqu,bloqueLabel:quand};
 }

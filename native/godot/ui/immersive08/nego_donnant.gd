@@ -457,13 +457,17 @@ static func _echanges(app: Control, page: Control, d: Dictionary, b: Dictionary)
 			if d.has("manqueSalaires"):
 				var salaires := Budget.salaries(app.model)
 				var voulu := int(d.manqueSalaires)
-				var rallonge := Kit.bouton_ivoire(carte_a, Rect2(w - 32 - 376, 252, 360, 40), Budget.salary_request_button(salaires, voulu), func(): Budget.ask_salaries(app, voulu), "NegoDonnantRallonge")
-				Ferme.si(rallonge, salaires.has("fermeJusqu"), "budget", "", Ferme.ECRAN)
+				var ferme := Budget.salary_closed(salaires)
+				if ferme != "":
+					var mot := D.text(carte_a, w - 48, 36, ferme, 17, Pieces.ORANGE, 700, 340, HORIZONTAL_ALIGNMENT_RIGHT)
+					mot.name = "NegoDonnantConseilFerme"
+				else:
+					Kit.bouton_ivoire(carte_a, Rect2(w - 32 - 336, 252, 320, 40), Budget.salary_request_button(voulu), func(): Budget.ask_salaries(app, voulu), "NegoDonnantRallonge")
 		var rompre := Kit.bouton_ivoire(p, Rect2(28 + (w - 44) * .62, by + 68, (w - 44) * .38, 52), "Rompre", func(): _envoyer(app, "nego_rompre", {"cle": str(d.cle)}), "NegoDonnantRompre")
 		rompre.add_theme_color_override("font_color", Pieces.ROUGE)
 	var reponse := Budget.salary_answer(app)
 	if reponse != "":
-		var conseil := D.text(carte_a, 16, 322, reponse, 18, Charte.IVOIRE, 700, w - 64)
+		var conseil := D.text(carte_a, 16, 234 if d.has("horsSalaires") else 270, reponse, 18, Charte.IVOIRE, 700, w - 64)
 		conseil.name = "NegoDonnantConseil"
 	if statut != "ouvert":
 		var mot := "✓ Contrat signé" if statut == "signe" else "✕ Discussions rompues"
