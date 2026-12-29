@@ -1,6 +1,7 @@
 'use strict';
 // Banc rapide de la tenue de l'élite (≈ 2 min la saison) : semaines d'entraînement, vieillissement, retraites et centres réels ; ni match ni
-// marché réels (temps de jeu et signatures forfaitaires). Recoupe scripts/mesure-elite.cjs sur les six premières saisons, puis l'approche.
+// marché réels (temps de jeu et signatures forfaitaires). Recoupe scripts/mesure-elite.cjs sur les six premières saisons. Ensuite, seuls les 90 et plus se lisent :
+// les joueurs moyens se vident (petits clubs et marché non simulés).
 // Usage : node --max-old-space-size=3000 scripts/labo-elite.cjs . <graine> <saisons> [ancien]
 const {ouvrirSaison}=require(require('node:path').resolve(process.argv[2])+'/tests/helpers/carriere-reprise.cjs');const N=+process.argv[4]||19,ancien=process.argv[5]==='ancien';
 const {jeu}=ouvrirSaison({graine:+process.argv[3],carriere:{club:29,detailedLeagues:[]},options:{projectionMinimale:true}});const run=s=>jeu.bridge.vm.run(s);

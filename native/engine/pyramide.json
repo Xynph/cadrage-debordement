@@ -31,7 +31,7 @@
   "facteur": 0.4
  },
  "releve": {
-  "parGeneration": 9,
+  "parGeneration": 7,
   "plancher": { "20": 72, "21": 76, "22": 80, "23": 82, "24": 84, "25": 85 },
   "potentiel": [90, 93]
  }
