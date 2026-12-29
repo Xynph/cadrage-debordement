@@ -116,7 +116,7 @@ func run() -> void:
 		await finir()
 		return
 	# Au moins un fait de match affiché avant de figer (en ligne, rendu lent, la 12e minute peut n'en avoir aucun encore).
-	if jeu.is_empty(): await until_en_jouant(func(): return view.regie.between.find_children("MatchBetweenEvent*", "PanelContainer", true, false).any(func(n: Node): return (n as Control).is_visible_in_tree() and str(n.name).substr(17).is_valid_int()) or view.regie.between.find_children("MatchBetweenHighlight*", "PanelContainer", true, false).any(func(n: Node): return (n as Control).is_visible_in_tree()), 400000)
+	if jeu.is_empty(): await until_en_jouant(func(): return view.regie.between.find_children("MatchBetweenEventLine*", "PanelContainer", true, false).any(func(n: Node): return (n as Control).is_visible_in_tree()) or view.regie.between.find_children("MatchBetweenHighlight*", "PanelContainer", true, false).any(func(n: Node): return (n as Control).is_visible_in_tree()), 400000)
 	if view == null or view.regie == null:
 		check(false, "Le direct est encore ouvert (%s, minute %s)" % [str(app.contextual_director.get("kind")), str(app.model.live.get("minute")) if app.model.get("live") is Dictionary else "match clos"])
 		await finir()
@@ -152,7 +152,18 @@ func run() -> void:
 		var bas_panneau: float = between.panneaux_direct[0].get_global_rect().end.y
 		check(bas_tableau <= bas_panneau + 1.0, "%s : classement entier dans son panneau" % str(taille))
 		check(not between.defile_xv.get_v_scroll_bar().visible, "%s : Mon XV sans ascenseur" % str(taille))
-		check(not between.multiplex_deborde(), "%s : multiplex entier" % str(taille))
+		# Multiplex et domination : chacun derrière son point, entier une fois montré ; puis retour au classement.
+		for onglet: Array in [[1, between.panneaux_direct[1]], [2, between.domination]]:
+			(between.find_child("MatchBetweenTabDot%d" % onglet[0], true, false) as Button).pressed.emit()
+			await settle(6)
+			var panneau := onglet[1] as Control
+			check(panneau.is_visible_in_tree() and root.get_visible_rect().grow(1.0).encloses(panneau.get_global_rect()) and not between.panneaux_direct[0].is_visible_in_tree(), "%s : onglet %d montré seul, dans l'écran" % [str(taille), onglet[0]])
+			if onglet[0] == 1: check(not between.multiplex_deborde(), "%s : multiplex entier" % str(taille))
+			else: check(panneau.size.y >= 40.0, "%s : courbe de domination lisible (%.0f px)" % [str(taille), panneau.size.y])
+			await capture("onglet-%d-%dx%d" % [onglet[0], taille.x, taille.y])
+		(between.find_child("MatchBetweenTabDot0", true, false) as Button).pressed.emit()
+		await settle(6)
+		check(between.panneaux_direct[0].is_visible_in_tree(), "%s : retour au classement" % str(taille))
 		# Commandes du haut (« Reprendre ») : la place gardée à la puce de touche suit sa largeur, le libellé reste entier.
 		for bouton: Button in [view.play, view.indice_menu]:
 			if not bouton.is_visible_in_tree(): continue
@@ -168,10 +179,9 @@ func run() -> void:
 		check(defile_chiffres != null and not defile_chiffres.get_v_scroll_bar().visible, "%s : chiffres clés sans ascenseur" % str(taille))
 		print("PLANCHE_DIRECT_2D %s : classement %d lignes, multiplex %d matchs" % [str(taille), lignes, between.multiplex_cartes.get_child_count()])
 		await capture("direct-2d-%dx%d" % [taille.x, taille.y])
-		# Petits terrains lisibles aux tailles où les noms et les notes se recouvraient.
-		if taille.y <= 900:
-			var compos := Colonne.compos_defauts(between)
-			check(compos.is_empty(), "%s : petits terrains sans recouvrement (%s)" % [str(taille), str(compos.slice(0, 4))])
+		# Les deux XV lisibles à toutes les tailles : ni nom, ni note, ni numéro l'un sur l'autre.
+		var compos := Colonne.compos_defauts(between)
+		check(compos.is_empty(), "%s : petits terrains sans recouvrement (%s)" % [str(taille), str(compos.slice(0, 4))])
 		# Gabi au plus bavard, posé sur l'écran déjà à cette taille : la page tient à chaque image une fois la place rendue.
 		Colonne.conseils_longs(between)
 		await settle(12)
@@ -218,6 +228,8 @@ func run() -> void:
 	await essayer("remplaçant du banc", "MatchFenetreJoueur", "", func(): banc.pressed.emit(), banc != null, view)
 	var ligne: Control = premier.call(between.classement_lignes, "MatchBetweenLiveRow*", "PanelContainer")
 	await essayer("ligne du classement", "MatchFenetreClub", "direct-2d-fenetre-club-2560", func(): ligne.gui_input.emit(clic), ligne != null, view)
+	(between.find_child("MatchBetweenTabDot1", true, false) as Button).pressed.emit()
+	await settle(6)
 	var rencontre: Control = premier.call(between.multiplex_cartes, "MatchBetweenMultiplexMatch*", "PanelContainer")
 	await essayer("carte du multiplex", "MatchFenetreMatch", "direct-2d-fenetre-match-2560", func(): rencontre.gui_input.emit(clic), rencontre != null, view)
 	var stat: Button = premier.call(between, "MatchBetweenMirrorBar_possession", "Button")

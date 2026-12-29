@@ -105,7 +105,9 @@ func run() -> void:
 		for i in 3: await process_frame
 		check(ecran.arret_titre.text.begins_with("CARTON ROUGE"), cadre + " : carton rouge (" + ecran.arret_titre.text + ")")
 		check(options(ecran).is_empty() and not ecran.arret_options.visible, cadre + " : pas d'option sur un carton")
-		check(ecran.arret_texte.text.contains("Le match est en pause"), cadre + " : phrase d'arrêt habituelle")
+		# Récap (29/12) : le bandeau sous le terrain dit le carton ; l'encadré ne garde que l'action, sans phrase répétée.
+		check(not ecran.arret_texte.visible and not (ecran.arret_titre.get_parent() as Control).visible and not ecran.arret_texte.text.contains("réorganise"), cadre + " : carton dit une seule fois (%s)" % ecran.arret_texte.text)
+		check(ecran.arret_reprendre.visible and not ecran.arret_reprendre.disabled and ecran.arret_reprendre.text == "REPRENDRE LE MATCH" and (ecran.find_child("MatchBetweenStopTeam", true, false) as Button).visible, cadre + " : reprendre et ouvrir l'équipe restent")
 		# Choc à la tête sans alternative : titre propre, pas de choix.
 		ecran.montrer_arret({"cle": "incident-m42-140", "raison": "hia", "texte": "VOT · HIA.", "horloge": "60′"})
 		check(ecran.arret_titre.text.begins_with("CHOC À LA TÊTE"), cadre + " : HIA (" + ecran.arret_titre.text + ")")
