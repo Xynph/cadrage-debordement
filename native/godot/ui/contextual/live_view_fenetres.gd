@@ -14,9 +14,18 @@ func oublier_demandes_panneaux() -> void:
 	if is_instance_valid(equipe): equipe.oublier_demandes_pause()
 	if is_instance_valid(regie): regie.oublier_demandes_panneaux()
 
+## Reprise envoyée par la fenêtre Équipe à sa fermeture : une petite fenêtre ouverte avant la réponse redemande la pause.
+func noter_reprise() -> void:
+	_reprise_en_route = true
+
 func _suspendre() -> void:
 	var live := _live()
 	if live.is_empty() or live.get("finished", false): return
+	# Fenêtre Équipe tout juste fermée, reprise pas encore envoyée : le match reste en pause et repartira avec cette fenêtre.
+	if is_instance_valid(equipe) and equipe.reprise_attendue() and bool(live.get("paused", false)) and not bool(live.get("atBreak", false)):
+		equipe.oublier_demandes_pause()
+		_reprendre_apres = true
+		return
 	var etat := _etat_bandeau()
 	# Une petite fenêtre rouverte juste après en avoir fermé une : la reprise demandée à la fermeture n'a pas encore de
 	# réponse (envoyée, ou en file derrière une minute en route, bandeau toujours sur « Reprendre ») ; la pause est

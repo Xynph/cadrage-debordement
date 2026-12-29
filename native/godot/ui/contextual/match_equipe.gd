@@ -59,7 +59,11 @@ func _process(_delta: float) -> void:
 	if _veut_reprise:
 		var causerie: bool = view != null and view.get("director") != null and not view.director._talk().is_empty()
 		if fige or causerie: _veut_reprise = false
-		elif moteur_disponible and (not bool(live.get("paused", false)) or app._command("pause", {"paused": false})): _veut_reprise = false
+		elif moteur_disponible:
+			if not bool(live.get("paused", false)): _veut_reprise = false
+			elif app._command("pause", {"paused": false}):
+				_veut_reprise = false
+				if view != null and view.has_method("noter_reprise"): view.noter_reprise()
 	if not _attente.is_empty() and not bool(app.waiting):
 		var erreur := str(app.get("last_error"))
 		_message = erreur if not erreur.is_empty() else _succes
@@ -72,6 +76,9 @@ func _process(_delta: float) -> void:
 		_attente = ""
 		_cle = ""
 		if visible: _rafraichir()
+
+## Reprise voulue à la fermeture, pas encore envoyée au moteur.
+func reprise_attendue() -> bool: return _veut_reprise
 
 func oublier_demandes_pause() -> void:
 	_veut_pause = false

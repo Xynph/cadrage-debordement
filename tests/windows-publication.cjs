@@ -216,6 +216,8 @@ class Publication(unittest.TestCase):
   package=self.put('official-build/RugbyLegacy27-PrototypeGodot-Windows-x64.zip','unit game ZIP')
   report.update({'sourceTree':'b'*40,'package':{'path':str(package)}})
   captures=[];originals={}
+  # Windows ignore la casse : sans ce retrait, « 01-Reception.png » garderait le nom « 01-reception.png » du fichier déjà posé.
+  (self.root/'evidence/resume/01-reception.png').unlink()
   for index,name in enumerate(('01 Reception.png','01-Reception.png')):
    capture=self.put('evidence/resume/'+name,'unit PNG bytes '+str(index))
    captures.append({'path':str(capture),'sha256':module.digest(capture)})

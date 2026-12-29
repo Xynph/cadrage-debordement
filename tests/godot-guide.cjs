@@ -1,9 +1,8 @@
 'use strict';
-process.env.CD_MODES_HERITES='1'; // Anciens modes de carrière (non-Monde) : test à migrer vers le mode Monde.
 const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
 const {spawnSync}=require('node:child_process'),{test}=require('node:test');
 const assert=require('node:assert/strict');
-for(const mode of process.env.CD_GUIDE_CASE?[process.env.CD_GUIDE_CASE]:['general','write-error'])test('Coach natif : '+mode+' (profil, interactions et invariance)', {skip:!process.env.CD_GODOT_EXECUTABLE&&'SDK Godot requis'},()=>{
+for(const mode of process.env.CD_GUIDE_CASE?[process.env.CD_GUIDE_CASE]:['general','match','write-error'])test('Coach natif : '+mode+' (profil, interactions et invariance)', {skip:!process.env.CD_GODOT_EXECUTABLE&&'SDK Godot requis'},()=>{
  const root=fs.mkdtempSync(path.join(process.env.CD_GUIDE_TEST_ROOT||os.tmpdir(),'cd-guide-'));
  const project=path.resolve(__dirname,'../native/godot');
  assert.ok(fs.existsSync(path.join(project,'assets/clubs.json')),'Exécuter le staging natif avant la recette coach.');

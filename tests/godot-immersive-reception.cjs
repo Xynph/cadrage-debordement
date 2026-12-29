@@ -12,6 +12,9 @@ test('Réception immersive : accès réels au staff, jeunes, atelier et analyses
   else if(['ui','guide','audio'].includes(entry.name))fs.cpSync(from,to,{recursive:true});
   else if(entry.name!=='.godot')fs.symlinkSync(from,to,'junction');
  }
+ // Import déjà fait du projet préparé (CI et local) : repris tel quel, Godot ne réimporte que ce qui a changé. Sans lui, chaque
+ // passage réimportait toutes les images et dépassait les 90 s sur les machines de GitHub (29/12, avant tout contrôle).
+ if(fs.existsSync(path.join(base,'.godot')))fs.cpSync(path.join(base,'.godot'),path.join(project,'.godot'),{recursive:true});
  fs.cpSync(path.resolve(source,'../engine'),engine,{recursive:true});
  fs.symlinkSync(path.resolve(source,'../../dist'),path.join(dir,'dist'),'junction');
  fs.copyFileSync(path.join(__dirname,'godot-immersive-reception.gd'),path.join(project,'reception-test.gd'));

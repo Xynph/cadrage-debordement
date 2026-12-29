@@ -142,6 +142,7 @@ const MARQUES_APRES_BASE = [
   { marque: 'groupeComplet', date: '2026-12-27', coupee: true }, // le directeur sportif garde un groupe complet : autres départs en juillet
   { marque: 'avisZoneRelegation', date: '2026-12-27' }, // lettre du conseil en zone de relégation : aucun effet sur ces bases (pas de conseil exigeant)
   { marque: 'sursisRemontee', date: '2026-12-28' }, // sursis du conseil à l'échéance d'un ultimatum : aucun effet sur ces bases (pas de conseil exigeant)
+  { marque: 'archivesRivalites', date: '2026-12-29' }, // archive des rivalités au changement de saison : aucun mouvement de juillet
   { marque: 'vraiesDecisions', date: '2026-12-27' }, // courriers et fin d'entretien : aucun mouvement de juillet
   { marque: 'serieDefaites', date: '2026-12-27' }, // mot du capitaine et conseil de Gabi : aucun mouvement de juillet
   { marque: 'repriseArrivee', date: '2026-12-27' }, // choix de pré-saison le jour de l'arrivée : première saison seulement
@@ -170,6 +171,7 @@ const MARQUES_APRES_BASE = [
   { marque: 'budgetSalaires', date: '2026-12-28' }, // budget salaires fixé par le conseil : carrières créées avec la règle seulement
   { marque: 'poidsLeviers', date: '2026-12-29' }, // poids des leviers d'argent : carrières créées avec la règle seulement
   { marque: 'plafondMoral', date: '2026-12-28' }, // montée du moral freinée près de 100 : aucun mouvement de juillet
+  { marque: 'moralPreparation', date: '2026-12-29' }, // moral gardé à la clôture de la préparation : rien avant août, aucun mouvement de juillet
 ];
 const registre = require('../../native/engine/journal-marques.cjs').MARQUES;
 const REGLES_APRES_BASE = MARQUES_APRES_BASE.filter(m => m.coupee).map(m => {
