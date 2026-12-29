@@ -404,7 +404,7 @@ static func _infirmerie(app: Control, p: Panel, data: Dictionary, qui: Dictionar
 static func _ligne_joueur(app: Control, p: Panel, y: float, id: Variant, prefixe: String) -> void:
 	var j := _joueur(app, id)
 	_visage(p, Rect2(X, y + 9, 48, 48), j)
-	var nom := Kit.nom(app, p, Rect2(X + 60, y + 1, 300, 30), str(j.get("name", id)), str(id), "Semaine%sNom_%s" % [prefixe, str(id).replace(":", "_")], Charte.IVOIRE, 21)
+	var nom := Kit.nom(app, p, Rect2(X + 60, y + 1, 270, 30), str(j.get("name", id)), str(id), "Semaine%sNom_%s" % [prefixe, str(id).replace(":", "_")], Charte.IVOIRE, 21)
 	nom.clip_text = true
 	_texte(p, X + 60, y + 50, 300, str(j.get("pos", "")), 18, Charte.IVOIRE_2)
 
