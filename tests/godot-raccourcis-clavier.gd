@@ -65,6 +65,22 @@ func espace_sur_continuer(inactif: bool) -> int:
 		if compte[0] > 0 or inactif: return compte[0]
 	return -2
 
+## Ce qui peut retenir Espace, relevé à l'instant d'un échec.
+func diagnostic_espace() -> String:
+	var gestionnaire := app.get_node_or_null("RaccourcisClavier")
+	var cible := app.find_child("ImmersiveContinue", true, false) as Button
+	var focus := root.gui_get_focus_owner()
+	var calques: Array[String] = []
+	for groupe: StringName in [&"petite_fenetre", &"raccourcis_muets"]:
+		for noeud: Node in get_nodes_in_group(groupe):
+			if noeud is CanvasItem and (noeud as CanvasItem).is_visible_in_tree(): calques.append(str(noeud.get_path()))
+	var fenetres: Array = root.find_children("*", "Window", true, false).filter(func(w: Window): return w.visible).map(func(w: Window): return str(w.get_path()))
+	return JSON.stringify({"actif": gestionnaire.actif(), "route": app.route, "waiting": app.waiting, "last": app.last_command,
+		"continuer_en_cours": app.continue_progress.running, "attente": app.command_wait_overlay.blocks_input(),
+		"bouton_dore": is_instance_valid(app.primary_button) and app.primary_button == cible, "dore": str(app.primary_button.name) if is_instance_valid(app.primary_button) else "",
+		"inactif": cible.disabled if cible != null else null, "visible": cible.is_visible_in_tree() if cible != null else null,
+		"focus": str(focus.get_path()) if focus != null else "", "calques": calques, "fenetres": fenetres, "clavier": gestionnaire._focus_clavier, "apres_clic": gestionnaire._apres_clic})
+
 ## Pose une petite fenêtre native sous un bouton de la coque, sans prise de focus (comme l'infobulle du moteur) ;
 ## avec la variation « TooltipPanel » c'est une infobulle, sans elle un vrai panneau ouvert.
 func panneau(infobulle: bool) -> PopupPanel:
@@ -375,7 +391,7 @@ func run() -> void:
 	var inactif_2 := await espace_sur_continuer(true)
 	check(inactif_2 == 0, "Continuer inactif : Espace ne fait rien")
 	var actif := await espace_sur_continuer(false)
-	check(actif == 1, "Zéro non lu : Espace = Continuer (" + str(actif) + ")")
+	check(actif == 1, "Zéro non lu : Espace = Continuer (" + str(actif) + ")" + ("" if actif == 1 else " · " + diagnostic_espace()))
 	# Entrée ne déclenche plus Continuer.
 	var compteur := [0]
 	var courant := app.find_child("ImmersiveContinue", true, false) as Button

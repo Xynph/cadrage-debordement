@@ -1835,6 +1835,7 @@ func terrain2d(view: Control) -> void:
 		await settle(6)
 		check(Carte.actuelle(app) != null and Carte.actuelle(app).get_meta("player_id", "") == str(lineup[2].id), "Nom du 3 : le clic ouvre sa carte joueur")
 		Carte.cacher(app)
+		var a_l_ouverture := diagnostic_pause(view)
 		between.ouvrir_fiche(str(lien_clic.get_meta("player_id")))
 		await settle(6)
 		# Plein écran obligatoire : sa petite fenêtre par-dessus le match, jamais une sous-page qui remplace la vue.
@@ -1845,7 +1846,7 @@ func terrain2d(view: Control) -> void:
 		# La pause part derrière la minute en route (file du jeu) : sur un exécuteur lent, cette minute peut durer plus de 10 s ;
 		# l'exigence reste la même (fenêtre ouverte = match en pause), seule l'attente de la réponse du moteur est élargie.
 		var en_pause := await until(func(): return bool(app.model.live.get("paused", false)), 40000)
-		check(en_pause, "Fenêtre ouverte : le match est en pause" + ("" if en_pause else " · " + diagnostic_pause(view)))
+		check(en_pause, "Fenêtre ouverte : le match est en pause" + ("" if en_pause else " · " + diagnostic_pause(view) + " · avant l'ouverture : " + a_l_ouverture))
 		var echap := InputEventKey.new()
 		echap.keycode = KEY_ESCAPE
 		echap.pressed = true
