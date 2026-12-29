@@ -378,7 +378,7 @@ static func _jour(iso: String) -> String:
 	var semaine := int(Time.get_datetime_dict_from_unix_time(int(Time.get_unix_time_from_datetime_string(jour + "T12:00:00"))).get("weekday", 0))
 	return "%s %d %s" % [JOURS[semaine], int(parties[2]), MOIS[mois - 1]]
 
-## « Monde · N clubs jouables » et « N joueurs au départ » (première fois) : chiffres lus du pack chargé.
+## « Monde · N clubs jouables » et « N joueurs en club au départ » (première fois) : chiffres lus du pack chargé.
 static func _ligne_monde(app: Control) -> Control:
 	var ligne := C.v(2)
 	if not app.pack_manager.creation_catalogue().is_empty():
@@ -388,7 +388,7 @@ static func _ligne_monde(app: Control) -> Control:
 	var base: Dictionary = app.pack_manager.database("creation")
 	var joueurs := int(base.get("startingPlayerCount", base.get("playerCount", 0)))
 	if joueurs > 0:
-		var depart := C.label("%s joueurs au départ" % G.euros(joueurs).trim_suffix(" €"), 19, Charte.IVOIRE_2, false, 500)
+		var depart := C.label("%s joueurs en club au départ" % G.euros(joueurs).trim_suffix(" €"), 19, Charte.IVOIRE_2, false, 500)
 		depart.name = "EntryStartingPlayers"
 		ligne.add_child(depart)
 	return ligne if ligne.get_child_count() > 0 else null

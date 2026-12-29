@@ -852,6 +852,9 @@ static func _subject(message: String) -> String:
 	if colon >= 8 and colon <= 63: return message.left(colon).strip_edges()
 	var period := message.find(". ")
 	if period > 0 and period <= 72: return message.left(period).strip_edges()
+	# Une longue première phrase s'arrête à sa virgule plutôt qu'au milieu d'une tournure (« avec une… »).
+	var comma := message.rfind(", ", 72)
+	if comma >= 30: return message.left(comma).strip_edges()
 	var words := D.words(message,70,1)
 	return words[0]+("…" if words[0]!=message else "") if not words.is_empty() else "Message du club"
 

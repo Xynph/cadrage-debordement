@@ -151,7 +151,9 @@ func run() -> void:
  page = await open_tab(0)
  check(page.find_child("SupportMeeting_cohesion",true,false).disabled,"Réunion verrouillée")
  check(page.find_child("SemaineEtape1",true,false).get_meta("fait") == true, "Étape réunion faite")
- page.find_child("SupportTraining_proteger",true,false).pressed.emit(); await wait_command()
+ page.find_child("SemaineChargesCarte",true,false).pressed.emit(); await settle()
+ check(app.route == "Préparation" and int(app.management_ui.immersive_training.get("tab", 0)) == 1, "Carte des charges : ouvre les trois listes")
+ app.find_child("SupportTraining_proteger",true,false).pressed.emit(); await wait_command()
  page = await open_tab(0)
  check(page.find_child("SemaineEtape2",true,false).get_meta("fait") == true and app.model.clubLife.clubSupport.training.plans[0].inPlace, "Charges en place après un clic")
  # « Confié au staff » : les quatre bascules agissent d'un clic.

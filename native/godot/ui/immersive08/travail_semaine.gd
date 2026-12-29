@@ -16,6 +16,7 @@ const Etat = preload("res://ui/management_state.gd")
 const StaffServices = preload("res://ui/immersive08/staff_services.gd")
 const FeuilleMatch = preload("res://ui/feuille_match.gd")
 const Ferme = preload("res://ui/ferme.gd")
+const IntensiteAuto = preload("res://ui/immersive08/intensite_auto.gd")
 
 const W := 2248.0
 const H := 1136.0
@@ -297,49 +298,47 @@ static func _reunion(app: Control, p: Panel, data: Dictionary, qui: Dictionary, 
 		i += 1
 	return [tenue, 52.0 + H_CARTE + 8.0]
 
+## Les charges se commandent dans Entraînement (audit du 28/12) : ici, l'état en place et une carte qui y mène.
 static func _charges(app: Control, p: Panel, data: Dictionary, qui: Dictionary, y: float, liens: Dictionary) -> Array:
 	var seance: Dictionary = data.training.get("session", {})
 	var faite: bool = seance.get("status", "pending") == "applied"
 	var confiee: bool = data.get("delegation", {}).get("training", false)
-	var en_place := ""
+	var responsabilites: Variant = app.model.get("clubLife", {}).get("responsabilites")
+	var au_kine: bool = responsabilites is Dictionary and responsabilites.get("valeurs", {}).get("charges", false) == true
+	var en_place: Dictionary = {}
+	var conseil := str(data.get("advice", {}).get("training", ""))
+	var conseille: Dictionary = {}
 	for plan: Dictionary in data.training.plans:
-		if en_place.is_empty() and plan.get("inPlace", false): en_place = str(plan.key)
+		if en_place.is_empty() and plan.get("inPlace", false): en_place = plan
+		if conseil == str(plan.key): conseille = plan
 	var x := _titre(p, y, "Répartir les charges")
-	var etat := "Séance faite" if faite else "En place" if not en_place.is_empty() else "Au préparateur" if confiee else "Par joueur"
-	var fait := faite or confiee or not en_place.is_empty()
+	var etat := "Séance faite" if faite else "Au staff" if au_kine else "En place" if not en_place.is_empty() else "Au préparateur" if confiee else "Par joueur"
+	var fait := faite or au_kine or confiee or not en_place.is_empty()
 	var l_etat := _pastille(p, x, y + 24, etat, Charte.CONDITION if fait else Charte.INTENSIF, "SemaineChargesEtat")
 	x += l_etat + 24.0
 	for repere: Array in [["repos", Charte.REPOS], ["normal", Charte.NORMAL], ["intensif", Charte.INTENSIF]]:
 		D.rect(p, Rect2(x, y + 18, 12, 12), repere[1], 6)
 		_texte(p, x + 18, y + 24, _large(str(repere[0]), 18) + 8.0, str(repere[0]), 18, Charte.IVOIRE_2)
 		x += _large(str(repere[0]), 18) + 44.0
-	_lien(p, GAUCHE - MARGE, y + 24, "Réglage par joueur →", "SemaineGroupes", liens.groupes)
+	_lien(p, GAUCHE - MARGE, y + 24, "Entraînement →", "SemaineGroupes", liens.groupes)
 	if not faite and not data.training.available and not data.training.plans.is_empty(): Ferme.etiquette(p, Rect2(x, y + 4, 200, 40), _cle_verrou(app), "SemaineChargesFerme")
-	if data.training.plans.is_empty():
-		_texte(p, X, y + 52 + H_CARTE * .5, L, "Séance effectuée", 24, Charte.IVOIRE_2, true)
-		return [fait, 52.0 + H_CARTE + 8.0]
-	var largeur := (L - 24.0) / 3.0
-	var i := 0
-	var prep: Dictionary = qui.preparateur
-	var conseil := str(data.get("advice", {}).get("training", ""))
-	for plan: Dictionary in data.training.plans:
-		var cle := str(plan.key)
-		var icone: String = {"proteger": "shield", "relever": "school", "equilibrer": "train"}.get(cle, "train")
-		var teinte: Color = {"proteger": Charte.REPOS, "relever": Charte.INTENSIF, "equilibrer": Charte.NORMAL}.get(cle, Charte.GRIS_VERT)
-		var carte := _carte(p, Rect2(X + i * (largeur + 12.0), y + 52, largeur, H_CARTE), "SupportTraining_" + cle, str(plan.label), icone, teinte, cle == en_place, data.training.available,
-			func(): app._command("training_plan", {"context": data.context, "plan": cle}))
-		var modes: Dictionary = plan.get("effectiveCounts", plan.counts)
-		var parts := [int(modes.repos), int(modes.normal) + int(modes.get("collective", 0)), int(modes.intense)]
-		var total := maxi(1, parts[0] + parts[1] + parts[2])
-		var xb := 68.0
-		var couleurs := [Charte.REPOS, Charte.NORMAL, Charte.INTENSIF]
-		for k in 3:
-			var l_part: float = (largeur - 88.0) * float(parts[k]) / float(total)
-			if l_part > 0: D.rect(carte, Rect2(xb, 52, maxf(0.0, l_part - 2.0), 10), couleurs[k], 3)
-			xb += l_part
-		carte.tooltip_text = "%s\n%d repos · %d normal · %d intensif" % [str(plan.detail), parts[0], parts[1], parts[2]]
-		if conseil == cle: _avis(carte, 68, 82, _nom_court(prep) if not prep.is_empty() else "", largeur - 76, "SemaineAvisCharges")
-		i += 1
+	# Ce que chaque joueur fera à la prochaine séance, comme dans les trois listes.
+	var parts := [0, 0, 0]
+	for joueur: Dictionary in app.model.get("squad", []):
+		parts[maxi(0, IntensiteAuto.MODES.find(IntensiteAuto.intensite(app, joueur)))] += 1
+	var titre := str(en_place.get("label", "Joueur par joueur"))
+	var carte := _carte(p, Rect2(X, y + 52, L, H_CARTE), "SemaineChargesCarte", titre, "train", Charte.NORMAL, false, true, liens.groupes)
+	carte.accessibility_name = "Charges : %s · %d repos, %d normal, %d intensif · ouvrir l'Entraînement" % [titre, parts[0], parts[1], parts[2]]
+	var total := maxi(1, parts[0] + parts[1] + parts[2])
+	var xb := 68.0
+	var couleurs := [Charte.REPOS, Charte.NORMAL, Charte.INTENSIF]
+	for k in 3:
+		var l_part: float = (L - 88.0) * float(parts[k]) / float(total)
+		if l_part > 0: D.rect(carte, Rect2(xb, 52, maxf(0.0, l_part - 2.0), 10), couleurs[k], 3)
+		xb += l_part
+	_texte(carte, 68, 82, 440, "%d repos · %d normal · %d intensif" % parts, 19, Charte.IVOIRE_2)
+	if not conseille.is_empty() and not bool(conseille.get("inPlace", false)):
+		_avis(carte, 540, 82, str(conseille.label), L - 560, "SemaineAvisCharges")
 	return [fait, 52.0 + H_CARTE + 8.0]
 
 static func _infirmerie(app: Control, p: Panel, data: Dictionary, qui: Dictionary, y: float, liens: Dictionary) -> Array:
