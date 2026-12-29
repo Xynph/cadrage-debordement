@@ -4,6 +4,6 @@
   "billets": { "_doc": "effet : part des recettes annuelles gagnée au prix juste de la saison, perdue loin de lui ; decalage : écart (logarithme) entre ce prix et le prix d'usage du club, tiré chaque saison ; perte : distance (logarithme) en plus du prix d'usage qui coûte tout l'effet.", "effet": 0.1, "decalage": [0.15, 0.28], "perte": 0.3 },
   "partenaire": { "_doc": "Contrat à la performance : prime ou malus à chaque match selon le taux de victoires face à celui qu'attend le président ; ecart : écart de taux qui donne tout l'effet.", "effet": 0.1, "ecart": 0.2 },
   "projets": { "_doc": "Chaque projet, la saison où il est lancé : économies ou surcoût selon le besoin réel de l'effectif ; milieu : valeur sans effet, ecart : distance qui donne tout l'effet (video : âge moyen, medical : part de blessés, logistique : nombre de joueurs) ; plafond : total des projets.", "effet": 0.05, "plafond": 0.1,
-    "video": { "milieu": 26.5, "ecart": -1.5 }, "medical": { "milieu": 0.1, "ecart": 0.08 }, "logistique": { "milieu": 40, "ecart": 5 } },
+    "video": { "milieu": 25.8, "ecart": -1.5 }, "medical": { "milieu": 0.1, "ecart": 0.08 }, "logistique": { "milieu": 50, "ecart": 8 } },
   "arrondi": 100
 }
