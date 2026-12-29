@@ -74,6 +74,7 @@ const ANCIEN = [
   ["nativeAncienSeuilUltimatum", "replay.seuilUltimatum!==true&&replay.c!=='set_tactics'"],
   ["nativeAncienAvisZoneRelegation", "replay.avisZoneRelegation!==true&&replay.c!=='set_tactics'"],
   ["nativeAncienSursisRemontee", "replay.sursisRemontee!==true&&replay.c!=='set_tactics'"],
+  ["nativeAncienArchivesRivalites", "replay.archivesRivalites!==true"],
   ["nativeAncienPreContratQuitte", "replay.preContratQuitte!==true"],
   ["nativeAncienRealisme", "replay.realismeMatchs!==true"],
   ["nativeAncienneAvance", "replay.gestionAvance!==true"],

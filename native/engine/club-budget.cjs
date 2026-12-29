@@ -1635,6 +1635,8 @@ worldNewSeason=function(fundingAlreadyPaid){
   }
  }
  budgetOuvrir(true,true);
+ // Cette fonction remplace worldNewSeason : l'archive des rivalités, accrochée à l'ancienne, se fait donc ici (marque archivesRivalites).
+ if(actif&&typeof CDInterclubWorld!=='undefined'&&globalThis.nativeAncienArchivesRivalites!==true)CDInterclubWorld.season(S,S.season-1);
  // Puis le promu recrute avec sa trésorerie et la limite de sa nouvelle division, et les objectifs suivent les effectifs.
  if(mouvements.size&&typeof aiRosterPromus==='function'){
   aiRosterPromus(mouvements);
@@ -1912,6 +1914,12 @@ aiRosterTrimFreeAgents=function(){
    if(!p||!Number.isFinite(p.salary)||!Number.isFinite(p.rating))continue;
    const cible=Math.max(plancher,Math.round(Math.min(nativeStartingSalaries.marche(p),salaireDesPairs(p.rating,r))*rabaisSansClub(p,r)/10)*10);
    if(cible<p.salary){p.salary=cible;p.price=Math.max(0,Math.round(cible*2/1000)*1000);}
+  }
+  // Après une relecture de la carrière, la liste du marché porte ses propres copies des mêmes joueurs : elles suivent la fiche
+  // du joueur libre, sinon les deux divergent et la carrière est refusée à l'enregistrement.
+  if(Array.isArray(S.market)&&S.market.length){
+   const libres=new Map(S.economy.freeAgents.filter(Boolean).map(p=>[p.id,p]));
+   for(const q of S.market){const p=q&&libres.get(q.id);if(p&&p!==q&&(q.salary!==p.salary||q.price!==p.price)){q.salary=p.salary;q.price=p.price;}}
   }
  }
  return aiRosterTrimFreeAgentsV1();
