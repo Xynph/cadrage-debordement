@@ -111,6 +111,7 @@ const MARQUES = Object.freeze([
   {ancien:"nativeAncienSursisRemontee",marque:"sursisRemontee",sauf:"set_tactics",doc:"Avant sursisRemontee : un ultimatum manqué menait au renvoi à l’échéance, même avec confiance et classement en nette hausse (renvoi-manager.cjs, 28/12/2026)."},
   {ancien:"nativeAncienMoralPreparation",marque:"moralPreparation",sauf:"set_tactics",doc:"Avant moralPreparation : à la clôture de la préparation, le moral gagné ou perdu était effacé, remplacé par le niveau de reprise (reprise.cjs startState, 29/12/2026)."},
   {ancien:"nativeAncienArchivesRivalites",marque:"archivesRivalites",doc:"Avant archivesRivalites : en carrière Monde, la saison n'était jamais archivée dans les rivalités et la pression des bancs ne retombait pas à l'intersaison (club-budget.cjs worldNewSeason, 29/12/2026)."},
+  {ancien:"nativeAncienRecit",marque:"recitMatchs",doc:"Avant recitMatchs : le commentaire prêtait chaque course à un seul joueur, 20 m et plus compris (dist/restarts.js recitRules, 29/12/2026)."},
 ].map(Object.freeze));
 
 // Au rejeu d'une ligne : pose chaque drapeau « ancien » selon les marques de la ligne.
