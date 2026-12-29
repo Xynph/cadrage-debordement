@@ -1,4 +1,5 @@
 extends SceneTree
+const FlowTrace = preload("helpers/contextual_flow.gd")
 ## Match en temps forts dans la vraie interface, avec le vrai moteur.
 ## Mode « defaut » (aucune variable) : le parcours du joueur — causerie, coup d'envoi,
 ## pause pendant un temps fort, remplacement et consigne sur l'écran intermédiaire,
@@ -393,6 +394,13 @@ func run() -> void:
 		var limite_l := Time.get_ticks_msec() + 120000
 		if mode == "actif": process_frame.connect(relever_plans)
 		while Time.get_ticks_msec() < limite_l:
+			# Point médical du jour de match encore dû : tenu d'abord, puis le coup d'envoi.
+			if not app.waiting and app.contextual_director.kind == "medical":
+				await FlowTrace.settle_club_meetings(app, self, check)
+				await command("auto_lineup")
+				await command("begin_match")
+				await settle()
+				continue
 			var scene_l: Variant = app.model.get("clubLife", {}).get("matchTalks", {}).get("scene")
 			if scene_l is Dictionary:
 				if not app.waiting: await command("match_talk_continue", {"key": scene_l.key, "phase": scene_l.phase, "skip": true})
@@ -1851,9 +1859,28 @@ func terrain2d(view: Control) -> void:
 	await journee_injectee(view, direct)
 	await consignes_fictives(view, direct)
 	if relancer: await command("pause", {"paused": false})
+	await fenetre_apres_equipe(view, str(lineup[2].id))
 	root.size = Vector2i(1280, 720)
 	root.content_scale_size = root.size
 	print("TERRAIN2D ", JSON.stringify({"faits": ecarts.faits, "deplacement": deplacement, "ballons": ballons.size(), "minutes": minutes.size()}))
+
+## Fenêtre Équipe fermée (le match va reprendre), puis aussitôt la petite fenêtre d'un joueur : la reprise encore en route ne
+## fait pas jouer le match derrière elle. Reprise pas encore envoyée (0 image d'écart), puis envoyée sans réponse (2 images).
+func fenetre_apres_equipe(view: Control, id: String) -> void:
+	for ecart: int in [0, 2]:
+		await until(func(): return not app.waiting, 30000)
+		view.ouvrir_equipe("composition", -1)
+		await until(func(): return bool(app.model.live.get("paused", false)) and not app.waiting, 40000)
+		await settle(2)
+		view.equipe.fermer()
+		await settle(ecart)
+		view.ouvrir_joueur(id)
+		await until(func(): return not app.waiting, 40000)
+		await settle(4)
+		# En pause et à relancer à la fermeture : une pause d'un instant avant la reprise en route ne compte pas.
+		check(await until(func(): return bool(app.model.live.get("paused", false)) and view._reprendre_apres and not app.waiting, 40000), "Petite fenêtre ouverte %d image(s) après la fenêtre Équipe : le match est en pause · %s" % [ecart, diagnostic_pause(view)])
+		view.fermer_fenetre()
+		check(await until(func(): return not bool(app.model.live.get("paused", false)), 40000), "Petite fenêtre refermée : le match repart (%d image(s))" % ecart)
 
 ## Journée en direct injectée dans l'entracte (classement et multiplex de dix matchs) : en 1280×720 et
 ## 1920×1080, tout tient dans l'écran avec la marge basse, le multiplex reste sur une rangée et défile.
