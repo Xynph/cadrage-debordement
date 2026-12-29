@@ -55,6 +55,8 @@
         "tests/courrier-changement-club.cjs",
         "tests/finitions-renvoi.cjs",
         "tests/conseil-mi-saison.cjs",
+        "tests/jugement-saison.cjs",
+        "tests/jugement-saison-suite.cjs",
         "tests/traitement-courriers.cjs",
         "tests/courriers-dettes-monde.cjs",
         "tests/courrier-mise-au-plancher.cjs",

@@ -1,6 +1,6 @@
 'use strict';
 // Du premier avertissement au nouveau poste, dans le vrai jeu (24/12/2026, suite de #2035) : carrière Monde menée par le moteur,
-// sept moments exportés (mi-saison, zone de relégation, avertissement, ultimatum, sursis de remontée, renvoi, lettre d'un club un lundi), puis ouverts dans Godot l'un après
+// neuf moments exportés (renvoi après la dernière journée et poste trouvé l'été, 29/12/2026 ; mi-saison, zone de relégation, avertissement, ultimatum, sursis de remontée, renvoi, lettre d'un club un lundi), puis ouverts dans Godot l'un après
 // l'autre aux trois tailles. Rythme Express : l'avertissement retient « Continuer ».
 // CD_RENVOI_CAPTURES=<dossier> : rendu réel et captures.
 const assert = require('node:assert/strict');
@@ -8,6 +8,7 @@ const fs = require('node:fs'), os = require('node:os'), path = require('node:pat
 const { spawnSync } = require('node:child_process');
 const { test } = require('node:test');
 const M = require('./helpers/carriere-monde.cjs');
+const { preparerFin } = require('./helpers/fin-de-saison-monde.cjs');
 const godot = process.env.CD_GODOT_EXECUTABLE || process.env.CD_GODOT_EXE;
 const captures = process.env.CD_RENVOI_CAPTURES || '';
 
@@ -57,12 +58,35 @@ function moments(dossier) {
   } finally { jeu.fermer(); }
 }
 
+// Jugement de fin de saison (29/12/2026) : dernière journée jouée par la vraie commande, objectif très loin, puis un poste trouvé l'été.
+function momentsFinSaison(dossier) {
+  const jeu = M.ouvrir({ testVm: true, mandatoryPress: false, renvoiManager: true, jugementSaison: true });
+  try {
+    const vm = code => jeu.bridge.vm.run(code), exporter = () => jeu.call('export').meta.exportText;
+    jeu.regler(jeu.call('new_career', { mode: 'world-champ', club: 18, start: 'veille', detailedLeagues: [] }));
+    preparerFin(jeu, { derniereSemaine: true, dernierClub: 18 });
+    vm('delete S.national'); // les semaines posées n'avancent pas les sélections : le chargement les remet à la date du jour
+    jeu.regler(jeu.call('import', { text: exporter() }));
+    vm('S.trust=50;0');
+    let m;
+    for (let j = 0; j < 9 && vm('S.phase') !== 'ended'; j++) m = jeu.regler(jeu.call('advance_day', { fromDate: vm('CDWorldCareer.calendarToday(S)') }));
+    assert.equal(vm('S.national.role.club'), false, 'renvoyé après la dernière journée');
+    fs.writeFileSync(path.join(dossier, 'fin-saison.json'), exporter());
+    const cible = m.clubLife.managerCareer.opportunities.find(o => o.accepted);
+    assert.ok(cible, 'un club accepte');
+    m = jeu.call('manager_career_apply', { context: m.clubLife.managerCareer.context, clubId: cible.clubId });
+    jeu.call('manager_career_accept', { context: m.clubLife.managerCareer.context, offerId: 'job-1-' + cible.clubId, confirmed: true });
+    fs.writeFileSync(path.join(dossier, 'poste-ete.json'), exporter());
+  } finally { jeu.fermer(); }
+}
+
 test('Manager renvoyé : avertissement, ultimatum, renvoi, vie sans club, nouveau poste (vrai jeu, trois tailles)', { skip: !godot && 'SDK Godot requis', timeout: 1500000 }, () => {
   const profil = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-renvoi-parcours-')), dossier = path.join(profil, 'moments');
   try {
     fs.mkdirSync(dossier); fs.mkdirSync(path.join(profil, 'jeu'));
     moments(dossier);
     momentZone(dossier);
+    momentsFinSaison(dossier);
     if (captures) fs.mkdirSync(captures, { recursive: true });
     const affichage = captures ? ['--display-driver', process.platform === 'win32' ? 'windows' : 'x11', '--rendering-method', 'gl_compatibility', '--windowed', '--resolution', '1920x1080'] : ['--headless'];
     const r = spawnSync(godot, [...affichage, '--max-fps', '120', '--audio-driver', 'Dummy', '--path', path.resolve(__dirname, '../native/godot'), '--script', path.join(__dirname, 'godot-renvoi-parcours.gd')], {

@@ -1016,6 +1016,26 @@
       ],
       "reponses": []
     },
+    "renvoi_saison": {
+      "_doc": "Renvoi décidé après la dernière journée (renvoi-manager.cjs, jugement, 29/12/2026) : la place, l’objectif, la confiance, puis ce que le manager peut faire.",
+      "categorie": "direction", "declencheur": "suite", "priorite": 1, "nature": "info", "ecran": "Carrière",
+      "expediteur": "Le président",
+      "formulations": [
+        {
+          "sujet": "Le conseil met fin à ton contrat",
+          "corps": "Coach, la saison est finie et le conseil a rendu son verdict : ton contrat s’arrête aujourd’hui.\n\nOn termine {classement}. L’objectif, c’était {objectif} : il manque {retard}. Et la confiance du conseil est tombée à {confiance} sur 100.\n\nMerci pour {duree} de travail. Tu es libre de postuler ailleurs dès maintenant, et des clubs t’écriront à la reprise."
+        },
+        {
+          "sujet": "On ne repart pas ensemble",
+          "corps": "Coach, je sors du conseil et je te l’annonce moi-même : tu ne seras pas sur le banc la saison prochaine.\n\nOn attendait {objectif}, on finit {classement}, à {retard} de l’objectif. Avec une confiance à {confiance} sur 100, je n’avais plus d’argument.\n\nMerci pour {duree} au club. Des postes s’ouvrent cet été : regarde-les sans attendre."
+        },
+        {
+          "sujet": "Fin de saison, fin de contrat",
+          "corps": "Coach, le conseil a jugé la saison ce matin. {classement} à l’arrivée, pour un objectif fixé à {objectif} : {retard} de retard, c’est trop, et la confiance n’est plus là ({confiance} sur 100).\n\nTon contrat s’arrête ici. Merci pour {duree} de travail. Rien ne t’empêche de postuler dès cet été, et des clubs t’écriront à la reprise."
+        }
+      ],
+      "reponses": []
+    },
     "renvoi_poste": {
       "categorie": "direction", "declencheur": "suite", "priorite": 2, "nature": "action", "ecran": "Réception", "sansDelegation": true,
       "expediteur": "{president}",
