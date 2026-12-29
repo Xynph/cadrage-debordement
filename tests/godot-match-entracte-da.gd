@@ -84,7 +84,7 @@ func dans(r: Rect2, ecran: Vector2) -> bool:
 
 func etat(ecran: Control, app: Node) -> String:
 	var fiche: Variant = ecran.get("fiche_match")
-	return JSON.stringify([signaux.size(), ecran.vue_droite, ecran.vue_xv, fiche != null and is_instance_valid(fiche), (app.get("envois") as Array).size(), ecran.horloge, ecran.niveau_libelle(), ecran.tri_xv, ecran.tri_inverse, bool(ecran.get_meta("fm_menu", false))])
+	return JSON.stringify([signaux.size(), ecran.vue_droite, ecran.vue_xv, fiche != null and is_instance_valid(fiche), (app.get("envois") as Array).size(), ecran.horloge, ecran.niveau_libelle(), ecran.tri_xv, ecran.tri_inverse, bool(ecran.get_meta("fm_menu", false)), ecran._onglets_pages.map(func(p: Control): return p.visible)])
 
 ## Couleurs posées sur un contrôle (polices et styles) : aucune ne doit être l'or de Continuer.
 ## Aplat doré = fond (opaque) d'un bouton ou d'un panneau, dans l'un de ses états ; texte, contour et anneau permis.
@@ -134,15 +134,26 @@ func run() -> void:
 		for i in 6: await process_frame
 		var ecran_rect := Vector2(taille)
 		# Blocs de la maquette, visibles et entiers dans l'écran.
-		for nom in ["MatchBetweenMain", "MatchBetweenPitchTile", "MatchBetweenDuel", "MatchBetweenMomentumTile", "MatchBetweenAdviceCard", "MatchBetweenKeys"]:
+		for nom in ["MatchBetweenMain", "MatchBetweenPitchTile", "MatchBetweenRecap", "MatchBetweenStandingsColumn", "MatchBetweenBenchTile", "MatchBetweenAdviceCard", "MatchBetweenKeys"]:
 			var bloc := ecran.find_child(nom, true, false) as Control
 			check(bloc != null and bloc.is_visible_in_tree() and dans(bloc.get_global_rect(), ecran_rect), cadre + " : bloc %s visible dans l'écran (%s)" % [nom, str(bloc.get_global_rect()) if bloc != null else "absent"])
 		var bas := (ecran.find_child("MatchBetweenMain", true, false) as Control).get_global_rect()
 		var centre := (ecran.find_child("MatchBetweenPitchTile", true, false) as Control).get_global_rect()
-		var gauche := (ecran.find_child("MatchBetweenDuel", true, false) as Control).get_global_rect()
+		var recap := (ecran.find_child("MatchBetweenRecap", true, false) as Control).get_global_rect()
 		var miroirs: Array = [ecran.find_child("MatchBetweenLineup0", true, false), ecran.find_child("MatchBetweenLineup1", true, false)]
-		check(gauche.end.x <= centre.position.x and bas.position.y >= centre.end.y and miroirs.all(func(m: Variant): return m is Control and (m as Control).is_visible_in_tree()) and (miroirs[0] as Control).get_global_rect().end.x <= centre.position.x + 1.0 and (miroirs[1] as Control).get_global_rect().position.x >= centre.end.x - 1.0, cadre + " : événements à gauche, terrain au centre entre les deux compositions, Mon XV en barre basse")
-		check(centre.get_area() > gauche.get_area() and centre.size.x > (miroirs[0] as Control).size.x, cadre + " : le terrain est le plus grand bloc")
+		# Disposition F (Léo, 29/12) : un XV de chaque côté, comme sur le bandeau du score ; notre banc sous le nôtre, Gabi en face.
+		check(miroirs.all(func(m: Variant): return m is Control and (m as Control).is_visible_in_tree()) and (miroirs[0] as Control).get_global_rect().end.x <= centre.position.x + 1.0 and (miroirs[1] as Control).get_global_rect().position.x >= centre.end.x - 1.0, cadre + " : terrain au centre entre les deux compositions")
+		var sous := func(nom: String, xv: Control) -> bool:
+			var r := (ecran.find_child(nom, true, false) as Control).get_global_rect()
+			return r.position.y >= xv.get_global_rect().end.y - 1.0 and absf(r.position.x - xv.get_global_rect().position.x) <= 1.0
+		check(sous.call("MatchBetweenBenchTile", miroirs[0]) and sous.call("MatchBetweenAdviceCard", miroirs[1]), cadre + " : notre banc sous notre XV, Gabi sous l'autre")
+		check(recap.end.y <= centre.position.y + 1.0 and bas.position.y >= centre.end.y, cadre + " : récap au-dessus du terrain, Mon XV en barre basse")
+		check(centre.get_area() > recap.get_area() and centre.size.x > (miroirs[0] as Control).size.x, cadre + " : le terrain est le plus grand bloc")
+		# Domination : derrière le troisième point, à côté du terrain.
+		(ecran.find_child("MatchBetweenTabDot2", true, false) as Button).pressed.emit()
+		for i in 3: await process_frame
+		var titre_dom := ecran.find_child("MatchBetweenMomentumTile", true, false) as Control
+		check(titre_dom != null and titre_dom.is_visible_in_tree() and dans(titre_dom.get_global_rect(), ecran_rect) and ecran.domination.is_visible_in_tree() and ecran.domination.get_global_rect().position.x >= centre.end.x - 1.0, cadre + " : domination visible dans l'écran, à côté du terrain")
 		var lignes: Array = ecran.xv.get_children().filter(func(n: Node): return n is Button and str(n.name).begins_with("MatchBetweenPlayer"))
 		check(lignes.size() == 15, cadre + " : quinze lignes dans Mon XV (%d)" % lignes.size())
 		var entete := ecran.find_child("MatchBetweenSquadHeader", true, false)
@@ -325,7 +336,13 @@ func run() -> void:
 		check(ecran.vue_droite == "chiffres", cadre + " : Échap ramène aux chiffres clés")
 		ecran.montrer_droite("journee")
 		await process_frame
-		check(ecran.classement_tuile.is_visible_in_tree() and ecran.multiplex.is_visible_in_tree(), cadre + " : autres matchs et classement en direct dans la colonne de droite")
+		# Chacun derrière son point, seul montré (disposition F).
+		(ecran.find_child("MatchBetweenTabDot1", true, false) as Button).pressed.emit()
+		await process_frame
+		check(ecran.multiplex.is_visible_in_tree() and not ecran.classement_tuile.is_visible_in_tree(), cadre + " : autres matchs derrière le deuxième point")
+		(ecran.find_child("MatchBetweenTabDot0", true, false) as Button).pressed.emit()
+		await process_frame
+		check(ecran.classement_tuile.is_visible_in_tree() and not ecran.multiplex.is_visible_in_tree(), cadre + " : classement en direct derrière le premier point")
 		# Classement et multiplex : chaque club mène à sa fiche (clic), jamais une zone muette.
 		signaux.clear()
 		var clic_club := InputEventMouseButton.new()
@@ -355,7 +372,7 @@ func run() -> void:
 			"choix": {"type": "entrant", "options": [{"id": "r23", "nom": "Lucas Fetuao", "poste": "centre", "energie": 100, "actuel": true}, {"id": "r22", "nom": "Declan Moss", "poste": "ouverture", "energie": 100}]}})
 		for i in 3: await process_frame
 		var arret := ecran.find_child("MatchBetweenStop", true, false) as Control
-		check(arret.is_visible_in_tree() and not (ecran.find_child("MatchBetweenDuel", true, false) as Control).is_visible_in_tree() and dans(arret.get_global_rect(), ecran_rect) and arret.get_global_rect().end.x <= centre.position.x + 1.0, cadre + " : panneau d'arrêt à la place des événements, à gauche")
+		check(arret.is_visible_in_tree() and not (ecran.find_child("MatchBetweenDuel", true, false) as Control).is_visible_in_tree() and dans(arret.get_global_rect(), ecran_rect) and arret.get_global_rect().position.x >= centre.end.x - 1.0 and miroirs.all(func(m: Control): return m.is_visible_in_tree()) and arret.get_global_rect().position.y >= (miroirs[1] as Control).get_global_rect().end.y - 1.0 and Colonne.compos_defauts(ecran).is_empty(), cadre + " : panneau d'arrêt sous le XV adverse, les deux XV restent lisibles")
 		check(ecran.equipe.disabled and ecran.parametres.disabled and ecran.arret_reprendre.text == "VALIDER LE CHOIX", cadre + " : Équipe et Réglages attendent le choix, « Valider le choix »")
 		var ligne_bloquee := ecran.xv.find_child("MatchBetweenPlayer1", false, false) as Button
 		check(ligne_bloquee != null and ligne_bloquee.disabled and ligne_bloquee.modulate.a < 0.9 and ecran.arret_aide.visible and ecran.arret_aide.text.contains("Mon XV"), cadre + " : lignes de Mon XV bloquées et atténuées, raison écrite")
@@ -404,7 +421,7 @@ func run() -> void:
 		check(not ecran.equipe.disabled and ecran.arret_reprendre.text == "REPRENDRE LE MATCH", cadre + " : après le choix, Équipe revient et le bouton reprend le match")
 		ecran.montrer_arret({})
 		await process_frame
-		check((ecran.find_child("MatchBetweenDuel", true, false) as Control).is_visible_in_tree(), cadre + " : arrêt fini, les chiffres clés reviennent")
+		check((ecran.find_child("MatchBetweenRecap", true, false) as Control).is_visible_in_tree() and ecran.panneau_chiffres.visible, cadre + " : arrêt fini, le récap est là")
 		# Temps fort 3D (entracte caché, la barre reste dans la bande du direct) : Réglages devient un menu déroulant
 		# (vitesse, temps forts), « Confier la fin » passe par le menu du match, « Autres matchs » est grisé et dit pourquoi.
 		ecran.visible = false
@@ -439,8 +456,7 @@ func run() -> void:
 	quit(0 if failures.is_empty() else 1)
 
 ## Fin de match chargée (option B choisie par Léo le 02/12/2026) : joueur épuisé, deux bulles de Gabi et dilemme du
-## bonus. Le banc garde ses 8 lignes entières sans défiler, le cadre des événements (sans la place d'une ligne) est masqué
-## et Mon XV reste à l'écran ; le cadre revient quand la place revient.
+## bonus. Le banc garde ses 8 lignes entières sans défiler, le récap et les deux XV restent, Mon XV reste à l'écran.
 func cas_charge(taille: Vector2i, cadre: String) -> void:
 	var app := fausse_app()
 	app.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -472,10 +488,13 @@ func cas_charge(taille: Vector2i, cadre: String) -> void:
 	for i in 30: await process_frame
 	var bulles: int = ecran.find_children("MatchBetweenAdviceBubble_*", "Button", true, false).size()
 	var tuile := ecran.find_child("MatchBetweenBonus", true, false) as Control
-	check(bulles == 2 and ecran.find_child("MatchBetweenReplace", true, false) != null and tuile != null and tuile.is_visible_in_tree(), cadre + " : cas chargé en place (bulles %d, joueur à remplacer, bonus)" % bulles)
+	# Disposition F : les deux XV restent à l'écran et lisibles ; c'est le second conseil de Gabi qui cède (un reste toujours).
+	check(Colonne.compos_defauts(ecran).is_empty(), cadre + " : cas chargé, les deux XV lisibles (%s)" % str(Colonne.compos_defauts(ecran)))
+	check(bulles in [1, 2] and ecran.find_child("MatchBetweenReplace", true, false) != null and tuile != null and tuile.is_visible_in_tree(), cadre + " : cas chargé en place (bulles %d, joueur à remplacer, bonus)" % bulles)
 	check_banc_entier(ecran, taille, cadre + ", cas chargé")
-	var evenements := ecran.find_child("MatchBetweenDuel", true, false) as Control
-	check(not evenements.is_visible_in_tree(), cadre + " : cas chargé, cadre des événements masqué")
+	# Le récap est en haut de la colonne de droite (29/12) : même chargée, la colonne de gauche ne le fait plus disparaître.
+	var evenements := ecran.find_child("MatchBetweenRecap", true, false) as Control
+	check(evenements.is_visible_in_tree() and dans(evenements.get_global_rect(), Vector2(taille)), cadre + " : cas chargé, le récap reste à l'écran")
 	# La place revient (bulles, alerte et dilemme partis) : le cadre revient avec les faits, le banc reste entier.
 	var calme: Dictionary = live.duplicate(true)
 	calme.lineup[6].condition = 76
@@ -485,19 +504,19 @@ func cas_charge(taille: Vector2i, cadre: String) -> void:
 	ecran.update_frame({}, calme, apres, func(_c): pass)
 	for i in 30: await process_frame
 	var faits := ecran.find_children("MatchBetweenEvent*", "PanelContainer", true, false).filter(func(n: Node): return (n as Control).is_visible_in_tree())
-	check(evenements.is_visible_in_tree() and not faits.is_empty(), cadre + " : la place revient, le cadre des événements aussi (%d faits)" % faits.size())
+	check(evenements.is_visible_in_tree() and not faits.is_empty(), cadre + " : la place revenue, le récap garde ses faits (%d faits)" % faits.size())
 	check_banc_entier(ecran, taille, cadre + ", place revenue")
-	# Le dilemme revient seul : la règle du championnat se relit dès qu'il y a la place.
+	# Le dilemme revient seul ; la règle du championnat se lit au survol, sans phrase à l'écran (Léo, 29/12).
 	ecran.update_frame({}, calme, direct, func(_c): pass)
 	for i in 30: await process_frame
 	var regle := ecran.find_child("MatchBetweenBonusRule", true, false) as Control
-	check(regle != null and regle.is_visible_in_tree(), cadre + " : la règle du bonus se relit quand la place est là")
+	check(tuile.is_visible_in_tree() and tuile.tooltip_text.contains(str(direct.bonus.regle)) and not regle.is_visible_in_tree(), cadre + " : la règle du bonus au survol de sa tuile")
 	check_banc_entier(ecran, taille, cadre + ", dilemme sans bulles")
 	vue.queue_free()
 	app.queue_free()
 	for i in 2: await process_frame
 
-## Phrase de Gabi : sur deux lignes tant que des bulles s'affichent, rendue entière (4 lignes pour une phrase seule)
+## Phrase de Gabi : sur trois lignes tant que des bulles s'affichent, rendue entière (4 lignes pour une phrase seule)
 ## dès que chaque bulle est fermée par sa croix, match en pause (la carte n'est pas reconstruite).
 func cas_phrase(taille: Vector2i, cadre: String) -> void:
 	var app := fausse_app()
@@ -524,7 +543,7 @@ func cas_phrase(taille: Vector2i, cadre: String) -> void:
 	check(phrases.size() == 1 and ecran.find_children("MatchBetweenAdviceBubble_*", "Button", true, false).size() == 2, cadre + " : une phrase de Gabi et deux bulles (%d phrase)" % phrases.size())
 	if phrases.size() == 1:
 		var phrase: Label = phrases[0]
-		check(phrase.max_lines_visible == 2 and phrase.get_line_count() > 2, cadre + " : avec des bulles, la phrase tient sur deux lignes (%d visibles sur %d)" % [phrase.max_lines_visible, phrase.get_line_count()])
+		check(phrase.max_lines_visible == 3 and phrase.get_line_count() > 3, cadre + " : avec des bulles, la phrase tient sur trois lignes (%d visibles sur %d)" % [phrase.max_lines_visible, phrase.get_line_count()])
 		for i in 2:
 			var croix := ecran.find_child("MatchBetweenAdviceBubbleClose_1", true, false) as Button
 			check(croix != null, cadre + " : croix de la bulle présente")
@@ -577,7 +596,7 @@ func cas_dernier_fait(taille: Vector2i) -> void:
 		direct.deroule.append({"i": i, "minute": 38 + i, "horloge": "%d′" % (38 + i), "kind": kind, "equipe": 0, "texte": textes[i], "scene": {"kind": kind, "possession": 0, "ballon": [50.0, 35.0], "origine": [45.0, 35.0], "joueurs": []}})
 	ecran.update_frame({}, live, direct, func(_c): pass)
 	for i in 6: await process_frame
-	var ecrits := func() -> String: return " | ".join((ecran.find_child("MatchBetweenPitchTile", true, false) as Node).find_children("*", "Label", true, false).filter(func(l: Label): return l.is_visible_in_tree()).map(func(l: Label): return l.text))
+	var ecrits := func() -> String: return " | ".join([ecran.find_child("MatchBetweenPitchTile", true, false), ecran.phrase_fm].map(func(n: Node): return " | ".join(n.find_children("*", "Label", true, false).filter(func(l: Label): return l.is_visible_in_tree()).map(func(l: Label): return l.text))))
 	check(not textes.any(func(t: String): return ecrits.call().contains(t)), cadre + " : rien d'écrit avant que le terrain ait joué un fait (%s)" % ecrits.call())
 	var scene := ecran.find_child("MatchBetweenScene", true, false) as Control
 	var hauteurs: Array = []
@@ -594,15 +613,30 @@ func cas_dernier_fait(taille: Vector2i) -> void:
 		var l: Label = lignes[0]
 		var tuile := (ecran.find_child("MatchBetweenPitchTile", true, false) as Control).get_global_rect()
 		check(l.get_visible_line_count() == l.get_line_count() and l.size.y + 1.0 >= ecran.hauteur_lignes(l, l.get_line_count()), cadre + " : fait %d lisible en entier (%d lignes sur %d, %s)" % [i, l.get_visible_line_count(), l.get_line_count(), str(l.size)])
-		check(l.get_theme_font_size("font_size") >= 12 and tuile.encloses(l.get_global_rect()) and l.get_global_rect().end.y <= scene.get_global_rect().position.y + 1.0, cadre + " : fait %d dans sa tuile, au-dessus du terrain (%s)" % [i, str(l.get_global_rect())])
-		check(ecrits.call().contains("%d′" % (38 + i)), cadre + " : minute du fait %d à côté du titre" % i)
+		var barre: Rect2 = (ecran.phrase_fm as Control).get_global_rect()
+		check(l.is_visible_in_tree() and l.get_theme_font_size("font_size") >= 12 and barre.grow(1.0).encloses(l.get_global_rect()) and barre.position.y >= scene.get_global_rect().end.y - 1.0, cadre + " : fait %d dans le bandeau, sous le terrain (%s)" % [i, str(l.get_global_rect())])
+		check(ecrits.call().contains("%d′" % (38 + i)), cadre + " : minute du fait %d dans le bandeau" % i)
+		check(not (ecran.etat as Control).is_visible_in_tree(), cadre + " : fait %d, une seule phrase dans le bandeau" % i)
 		check(dans(tuile, Vector2(taille)) and tuile.encloses(scene.get_global_rect()), cadre + " : fait %d, le terrain tient dans sa tuile" % i)
 		check((ecran.get_node("MatchBetweenPage") as Control).get_global_rect().end.y <= taille.y + 1.0, cadre + " : fait %d, la page tient dans l'écran" % i)
-		hauteurs.append(scene.get_global_rect().position)
+		hauteurs.append(scene.get_global_rect())
 		print("DERNIER_FAIT ", cadre, " ", i, " texte ", l.size, " ", l.get_line_count(), " lignes, police ", l.get_theme_font_size("font_size"), ", terrain ", scene.get_global_rect())
-	check(hauteurs.size() == 3 and hauteurs[0] == hauteurs[2], cadre + " : le terrain ne bouge pas entre deux faits courts")
+	check(hauteurs.size() == 3 and hauteurs[0] == hauteurs[1] and hauteurs[0] == hauteurs[2], cadre + " : le terrain ne bouge pas d'un fait à l'autre (%s)" % str(hauteurs))
+	# Récap : essais et cartons de leur côté, le reste des points en une ligne, transformation lue au score.
+	var reperes_recap := [{"i": 1, "kind": "try", "equipe": 0, "nom": "Garnier", "horloge": "12′", "score": [7, 0]},
+		{"i": 2, "kind": "goal", "equipe": 1, "nom": "Lee", "horloge": "20′", "score": [7, 3]},
+		{"i": 3, "kind": "try", "loi": "essai-penalite", "equipe": 1, "nom": "", "horloge": "31′", "score": [7, 10]},
+		{"i": 4, "kind": "goal", "loi": "drop-reussi", "equipe": 0, "nom": "Morel", "horloge": "38′", "score": [10, 10]},
+		{"i": 5, "kind": "try", "equipe": 0, "nom": "Garnier", "horloge": "45′", "score": [15, 10]},
+		{"i": 6, "kind": "card", "rouge": true, "equipe": 1, "nom": "Lee", "horloge": "50′", "score": [15, 10]}]
+	var nous_r: Dictionary = ecran.recap_cote(reperes_recap, {}, 0)
+	var eux_r: Dictionary = ecran.recap_cote(reperes_recap, {}, 1)
+	check(ecran.ligne_points(nous_r) == "Drop 38′ · Transformation 12′", cadre + " : autres points de l'équipe qui reçoit (%s)" % ecran.ligne_points(nous_r))
+	check(ecran.ligne_points(eux_r) == "Pénalité 20′", cadre + " : autres points du visiteur, essai de pénalité non transformé (%s)" % ecran.ligne_points(eux_r))
+	check(ecran.lignes_cote(nous_r).map(func(x: Dictionary): return [x.qui, x.minutes]) == [["Garnier", ["12′", "45′"]]], cadre + " : essais d'un joueur sur une ligne (%s)" % str(ecran.lignes_cote(nous_r)))
+	check(ecran.lignes_cote(eux_r).map(func(x: Dictionary): return [x.kind, x.qui, x.rouge]) == [["try", "Essai de pénalité", false], ["card", "Lee", true]], cadre + " : essai de pénalité et carton rouge (%s)" % str(ecran.lignes_cote(eux_r)))
 	var droite := Colonne.defauts(ecran, taille)
-	check(Colonne.panneaux(ecran).size() == 2 and droite.is_empty(), cadre + " : colonne de droite, faits et chiffres entiers (%s)" % str(droite))
+	check(Colonne.panneaux(ecran).size() == 2 and droite.is_empty(), cadre + " : récap et domination, faits et chiffres entiers (%s)" % str(droite))
 	# Journée de championnat : classement et autres matchs, écussons compris.
 	var championnat: Dictionary = direct.duplicate(true)
 	championnat.journee = {"minute": 40, "classement": [{"rang": 1, "abbr": "TWA", "points": 9, "clubId": 7}, {"rang": 2, "abbr": "AFN", "points": 8, "clubId": 102, "nous": true}],
@@ -610,8 +644,13 @@ func cas_dernier_fait(taille: Vector2i) -> void:
 	ecran.update_frame({}, live, championnat, func(_c): pass)
 	for i in 12: await process_frame
 	droite = Colonne.defauts(ecran, taille)
+	var vus: Array = [Colonne.panneaux(ecran).size()]
+	(ecran.find_child("MatchBetweenTabDot1", true, false) as Button).pressed.emit()
+	for i in 6: await process_frame
+	droite.append_array(Colonne.defauts(ecran, taille))
+	vus.append(Colonne.panneaux(ecran).size())
 	var ecussons := (ecran.find_child("MatchBetweenStandingsColumn", true, false) as Node).find_children("ClubCrestRecolored*", "", true, false).size()
-	check(Colonne.panneaux(ecran).size() == 2 and ecussons >= 2 and droite.is_empty(), cadre + " : colonne de droite, classement et autres matchs entiers (%d écussons, %s)" % [ecussons, str(droite)])
+	check(vus == [2, 2] and ecussons >= 2 and droite.is_empty(), cadre + " : colonne de droite, classement et autres matchs entiers (%d écussons, %s)" % [ecussons, str(droite)])
 	vue.queue_free()
 	app.queue_free()
 	for i in 2: await process_frame

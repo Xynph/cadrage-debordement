@@ -221,7 +221,9 @@ static func fill(control: Control, vertical: bool = false, ratio: float = 1.0) -
 ## action secondaire (Favori, Archiver, « Ouvrir … → », Annuler, pièces liées). L'action principale de l'écran, elle,
 ## prend `style_bouton_ivoire_plein` (un seul par écran). Avec `souligne_au_repos`, le lien actif se reconnaît d'emblée
 ## (nom de joueur, de club) ; un nom sans destination reste du texte gris non souligné (jamais de faux lien).
-static func style_bouton_lien(bouton: BaseButton, taille: int = 19, souligne_au_repos: bool = false) -> void:
+## `groupe` : un seul recalcul du thème pour tous les réglages ; faux quand l'appelant regroupe déjà les siens.
+static func style_bouton_lien(bouton: BaseButton, taille: int = 19, souligne_au_repos: bool = false, groupe: bool = true) -> void:
+	if groupe: bouton.begin_bulk_theme_override()
 	for look in ["normal", "hover", "pressed", "focus", "disabled"]:
 		var style := StyleBoxFlat.new()
 		style.bg_color = Color(0, 0, 0, 0)
@@ -239,6 +241,7 @@ static func style_bouton_lien(bouton: BaseButton, taille: int = 19, souligne_au_
 	bouton.add_theme_color_override("font_disabled_color", Charte.IVOIRE_3)
 	bouton.add_theme_font_override("font", BOLD)
 	bouton.add_theme_font_size_override("font_size", maxi(plancher, px(taille)))
+	if groupe: bouton.end_bulk_theme_override()
 	bouton.custom_minimum_size.y = 0
 	if bouton is Button:
 		(bouton as Button).alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -248,6 +251,7 @@ static func style_bouton_lien(bouton: BaseButton, taille: int = 19, souligne_au_
 ## Bouton d'action PRINCIPALE de l'écran : pilule dorée, texte sombre (charte finale). Un seul aplat doré par écran :
 ## sur une page où Continuer est visible, préférer un bouton secondaire (contour) pour ne pas lui voler la vedette.
 static func style_bouton_ivoire_plein(bouton: BaseButton, taille: int = 21) -> void:
+	bouton.begin_bulk_theme_override()
 	for look in ["normal", "hover", "pressed", "focus"]:
 		var style := StyleBoxFlat.new()
 		style.bg_color = Charte.OR if look != "hover" else Charte.OR_VIF
@@ -271,12 +275,14 @@ static func style_bouton_ivoire_plein(bouton: BaseButton, taille: int = 21) -> v
 	bouton.add_theme_color_override("font_disabled_color", Charte.IVOIRE_3)
 	bouton.add_theme_font_override("font", BOLD)
 	bouton.add_theme_font_size_override("font_size", maxi(plancher, px(taille)))
+	bouton.end_bulk_theme_override()
 	if bouton is Button:
 		(bouton as Button).icon = null
 
 ## Action d'une page qui garde Continuer visible (coque) : pilule à contour `FILET`, texte crème, sans aplat doré
 ## (Continuer porte l'unique aplat doré de l'écran). Même geste que `style_bouton_ivoire_plein`, autre rendu.
 static func style_bouton_contour(bouton: BaseButton, taille: int = 21) -> void:
+	bouton.begin_bulk_theme_override()
 	var looks := {"normal": [Color.TRANSPARENT, LINE], "hover": [RAISED, FAINT], "pressed": [Charte.SELECTION, IVORY], "disabled": [Color.TRANSPARENT, LINE]}
 	for look: String in looks:
 		var style := box(looks[look][0], looks[look][1], Charte.RAYON_PILULE, 18)
@@ -292,6 +298,7 @@ static func style_bouton_contour(bouton: BaseButton, taille: int = 21) -> void:
 	bouton.add_theme_color_override("font_disabled_color", Charte.IVOIRE_3)
 	bouton.add_theme_font_override("font", BOLD)
 	bouton.add_theme_font_size_override("font_size", maxi(plancher, px(taille)))
+	bouton.end_bulk_theme_override()
 	if bouton is Button:
 		(bouton as Button).icon = null
 

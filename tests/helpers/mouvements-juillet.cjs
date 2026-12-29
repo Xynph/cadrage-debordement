@@ -129,6 +129,7 @@ const MARQUES_APRES_BASE = [
   { marque: 'libresCredibles', date: '2026-12-28', coupee: true }, // joueurs sans club : demande bornée et marché libre par club
   { marque: 'conqueteObtenue', date: '2026-12-28' }, // conquête finie par une pénalité pour soi comptée gagnée (statistiques seules)
   { marque: 'recitMatchs', date: '2026-12-29' }, // phrases du commentaire : aucun match pendant la bascule
+  { marque: 'quotaFeuille', date: '2026-12-29', coupee: true }, // le staff compose selon la moyenne de formés de la saison
   { marque: 'quotaStaff', date: '2026-12-28', coupee: true }, // le directeur sportif garde chaque poste servi et le quota de formation
   { marque: 'objectifEffectif', date: '2026-12-28', coupee: true }, // à partir de la 2e saison, objectif selon la réputation et la force
   { marque: 'groupeSelection', date: '2026-12-22' }, // groupe de sélection retouché par le manager

@@ -42,28 +42,46 @@ func key(code: int, ctrl := false, shift := false, alt := false) -> void:
 		await process_frame
 	await settle()
 
-# Appuie sur Espace avec le bouton Continuer actif ou rendu inactif, et rend le nombre d'activations. Le bureau peut se
-# redessiner pendant la touche (réponse tardive du worker sur un poste lent) : le bouton tenu en main est alors libéré,
-# donc on le retrouve à chaque essai au lieu d'écrire sur un nœud libéré, et on recommence sur le nouveau bouton.
+# Le bureau au repos : moteur libre, rien en file, aucune avance, et le même bouton Continuer depuis dix images. Le
+# Bureau se redessine encore à la réponse d'une lecture de fond (league_benchmark) : une touche envoyée juste avant
+# arrivait sur le bouton neuf (Continuer partait bien), pendant que le test écoutait l'ancien, puis recommençait à
+# appuyer sur une avance déjà lancée (« Zéro non lu : Espace = Continuer (0) » ou « (-2) »).
+func bureau_au_repos(limit_ms := 240000) -> Button:
+	var until := Time.get_ticks_msec() + limit_ms
+	var vu: Button = null
+	var stable := 0
+	while stable < 10 and Time.get_ticks_msec() < until:
+		await process_frame
+		var bouton := app.find_child("ImmersiveContinue", true, false) as Button
+		if app.waiting or not app.queued_action.is_empty() or app.continue_progress.running or bouton == null or bouton != vu:
+			vu = bouton
+			stable = 0
+		else:
+			stable += 1
+	app.timer.stop()
+	return vu if stable >= 10 else null
+
+# Appuie une fois sur Espace avec le bouton Continuer actif ou rendu inactif, et rend le nombre d'activations
+# (-1 : bureau jamais au repos).
 func espace_sur_continuer(inactif: bool) -> int:
-	for _essai in 4:
-		var cible := app.find_child("ImmersiveContinue", true, false) as Button
-		if cible == null: return -1
-		var compte := [0]
-		cible.pressed.connect(func(): compte[0] += 1)
-		cible.disabled = inactif
-		await key(KEY_SPACE)
-		if is_instance_valid(cible) and cible.is_inside_tree():
-			cible.disabled = false
-			# Bouton actif et aucune activation : le bureau se redessinait encore (poste lent), on laisse le temps et on recommence.
-			if not inactif and compte[0] == 0 and _essai < 3:
-				await settle(30)
-				continue
-			return compte[0]
-		# Bouton libéré pendant la touche : l'activation a déjà redessiné le bureau (on garde son compte) ; Continuer
-		# inactif ne compte rien ; sinon la touche est arrivée avant le redessin, on recommence sur le nouveau bouton.
-		if compte[0] > 0 or inactif: return compte[0]
-	return -2
+	var cible := await bureau_au_repos()
+	if cible == null: return -1
+	var compte := [0]
+	cible.pressed.connect(func(): compte[0] += 1)
+	cible.disabled = inactif
+	await key(KEY_SPACE)
+	if is_instance_valid(cible): cible.disabled = false
+	return compte[0]
+
+## Ce qui peut retenir Espace, relevé à l'instant d'un échec.
+func diagnostic_espace() -> String:
+	var gestionnaire := app.get_node_or_null("RaccourcisClavier")
+	var calques: Array[String] = []
+	for groupe: StringName in [&"petite_fenetre", &"raccourcis_muets"]:
+		for noeud: Node in get_nodes_in_group(groupe):
+			if noeud is CanvasItem and (noeud as CanvasItem).is_visible_in_tree(): calques.append(str(noeud.name))
+	return JSON.stringify({"actif": gestionnaire.actif(), "route": app.route, "waiting": app.waiting, "last": app.last_command,
+		"avance": app.continue_progress.running, "calques": calques})
 
 ## Pose une petite fenêtre native sous un bouton de la coque, sans prise de focus (comme l'infobulle du moteur) ;
 ## avec la variation « TooltipPanel » c'est une infobulle, sans elle un vrai panneau ouvert.
@@ -375,7 +393,9 @@ func run() -> void:
 	var inactif_2 := await espace_sur_continuer(true)
 	check(inactif_2 == 0, "Continuer inactif : Espace ne fait rien")
 	var actif := await espace_sur_continuer(false)
-	check(actif == 1, "Zéro non lu : Espace = Continuer (" + str(actif) + ")")
+	check(actif == 1, "Zéro non lu : Espace = Continuer (" + str(actif) + ")" + ("" if actif == 1 else " · " + diagnostic_espace()))
+	# Ce vrai Continuer lance une avance : la suite attend qu'elle soit finie, sinon les raccourcis sont muets.
+	check(await bureau_au_repos() != null, "Après Continuer : le bureau revient au repos")
 	# Entrée ne déclenche plus Continuer.
 	var compteur := [0]
 	var courant := app.find_child("ImmersiveContinue", true, false) as Button

@@ -256,6 +256,9 @@
 // "quotaStaff":true : une lettre prévient quand la moyenne du quota de formation passe sous l'exigé, le conseil juge un club
 // sanctionné sur son classement réel, et le directeur sportif garde de quoi tenir chaque poste et le quota (club-mail.cjs,
 // jauge-conseil.cjs, prolongations-staff.cjs, 28/12/2026) ; sans ce champ, comme avant.
+// "quotaFeuille":true : le staff compose selon la moyenne de formés de la saison (retard rattrapé, avance utilisable, XV jamais
+// nettement affaibli) et Gabi prévient la veille quand l'effectif ne suffit pas (jiff.cjs, 29/12/2026) ; sans cette marque,
+// l'exigé à chaque match, sans lettre.
 // "relaisSuspendu":true : la feuille du staff ne remplace plus un international au repos par un joueur suspendu
 // (doublons.cjs, 25/12/2026) ; sans ce champ, le suspendu peut y entrer comme avant.
 // "doublonPostes":true : le XV type de la semaine de doublon met chacun à son poste (semaine-doublon.cjs, 25/12/2026) ; sans ce

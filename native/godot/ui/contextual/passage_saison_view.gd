@@ -253,6 +253,7 @@ func _carte_contrats(x: float, y: float, w: float, h: float) -> void:
 	var c := _cadre(x, y, w, h, "PassageContrats", "contrat", "DÉPARTS" if que_departs and not liste.is_empty() else "CONTRATS ET RETRAITES" if avec_retraite else "FINS DE CONTRAT", teinte)
 	var n := str(liste.size())
 	o.texte(c, n, Outils.ANTON, 50, teinte, w - 40 - o.largeur(n, Outils.ANTON, 50), 24).name = "PassageContratsNombre"
+	if liste.is_empty(): o.texte(c, "Aucun contrat n’arrive à échéance", Outils.DM, 28, Charte.GRIS_VERT, 34, 112, w - 68).name = "PassageContratsAucun"
 	var col_w := (w - 68 - 24) * 0.5
 	var ligne_h := 84.0
 	# Plus de 8 : 7 joueurs et « +N autres », qui montre la suite (et revient au début).
