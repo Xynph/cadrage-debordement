@@ -50,6 +50,35 @@ test('Consignes gardées d’un match à l’autre, réglables avant et pendant,
   } finally { jeu.fermer(); }
 });
 
+test('Sur pénalité : choisi avant le match, appliqué au coup d’envoi (dirigé ou confié), le changement en match vaut pour ce match', { timeout: 900000 }, () => {
+  let { jeu, model } = carriere();
+  try {
+    const enMatch = () => vm(jeu, 'S.live.penaltyPolicies[S.live.userSide]');
+    // Ce que fait vraiment le capitaine sur une pénalité à 30 m : les poteaux, oui ou non.
+    const poteaux = () => vm(jeu, 'wantsPosts(S.live,S.live.userSide,30)');
+    assert.equal(vue(jeu).surPenalite.valeur, 'auto');
+    assert.equal(jeu.brut('consignes_match', { axe: 'penalites', valeur: 'inconnu' }).ok, false);
+    jeu.call('consignes_match', { axe: 'penalites', valeur: 'touch' });
+    assert.deepEqual([vue(jeu).surPenalite.valeur, vue(jeu).neutre], ['touch', false]);
+    model = M.jouerLeMatch(jeu, M.jusquAuMatch(jeu, model), { delegue: false });
+    assert.deepEqual([enMatch(), poteaux()], ['touch', false], 'coup d’envoi : pénaltouche, pas les poteaux');
+    assert.deepEqual(json(jeu, 'S.live.pilotage.consignes'), neutres(jeu), 'les autres consignes restent au neutre');
+    if (!vm(jeu, 'S.live.paused')) jeu.call('pause');
+    jeu.call('set_penalty_policy', { policy: 'points' });
+    assert.deepEqual([enMatch(), poteaux()], ['points', true]);
+    model = jeu.regler(finir(jeu));
+    vm(jeu, 'validateCareer(S)');
+    const { skipMatchTalk } = require('./helpers/scene-match-talks.cjs');
+    model = jourDeMatchPret(jeu, M.jusquAuMatch(jeu, model));
+    skipMatchTalk(jeu.call('begin_match', { delegated: true, composition: false }), jeu.call);
+    assert.deepEqual([enMatch(), poteaux()], ['touch', false], 'match confié : le choix d’avant-match');
+    model = jeu.regler(finir(jeu));
+    jeu.call('consignes_match', { axe: 'penalites', valeur: 'auto' });
+    assert.deepEqual([vue(jeu).surPenalite.valeur, vue(jeu).neutre], ['auto', true]);
+    assert.equal(vm(jeu, 'S.consignesCapitaine.clubs[S.club]'), undefined);
+  } finally { jeu.fermer(); }
+});
+
 function finir(jeu) {
   const { skipMatchTalk } = require('./helpers/scene-match-talks.cjs');
   skipMatchTalk(jeu.call('delegate'), jeu.call);

@@ -17,10 +17,10 @@ const setup = () => shared.restore(base);
 // mènent ou courent après le score avec la consigne « prendre les points », qui tire de plus loin en fin de match (réussite
 // 73,5 % au lieu de 74,7 % après la 70e). Ce choix de distance n'est pas de la fatigue et faussait la comparaison.
 const SIMULER = `var simuler=(n,regles)=>{const fx=CDWorldCareer.fixtures(S).filter(f=>f.homeId!==S.club&&f.awayId!==S.club),rng=Math.random,avant=SET_PIECE_FATIGUE_RULES,gc=goalChance;
- const b=Array.from({length:9},()=>({n:0,p:0,ref:0,frais:0,ok:0,cond:0,but:0})),acc={b,touches:0,touchesGagnees:0,points:0,matchs:0,signature:[]};let cur=null;
+ const b=Array.from({length:9},()=>({n:0,p:0,ref:0,frais:0,ok:0,cond:0,but:0,butFrais:0})),acc={b,touches:0,touchesGagnees:0,points:0,matchs:0,signature:[]};let cur=null;
  goalChance=function(l,side){const p=gc.apply(this,arguments);if((l.penaltyPolicies?.[side]||'auto')!=='auto')return p;const k=chooseScorer(S.clubs[l.pair[side]],activePlayers(l,side).map(x=>x.id),l),i=Math.min(8,Math.floor(l.minute/10)),c=b[i];cur={i,p};c.n++;c.p+=p;c.ref+=goalChanceEstimate(l,side,35,35);
   const gk=goalKicker(l,side),c0=gk.condition;gk.condition=100;c.frais+=goalChanceEstimate(l,side,35,35);gk.condition=c0;
-  c.cond+=k.condition;c.but+=skill(k,'goal',fitArrete(l));return p};
+  c.cond+=k.condition;c.but+=skill(k,'goal',fitArrete(l));const ck=k.condition;k.condition=100;c.butFrais+=skill(k,'goal',fitArrete(l));k.condition=ck;return p};
  SET_PIECE_FATIGUE_RULES=regles;
  try{for(let k=0;k<n;k++){const f=fx[k%fx.length];let x=(k*2654435761+1)>>>0;
   Math.random=()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;const r=x/4294967296;if(cur){if(r<cur.p)b[cur.i].ok++;cur=null}return r};
@@ -80,11 +80,14 @@ test('Réussite au but par tranche de 10 minutes sur 300 matchs IA contre IA : p
   // seule (même buteur) depuis le jeu au pied réaliste : ≈ 1,2 point avant comme après ce chantier.
   assert.ok(baisseApres > -1 && baisseApres < 2, `légère baisse de la probabilité de réussite en fin de match (fatigue) : ${baisseApres.toFixed(2)} point(s)`);
   assert.ok(baisseApres < baisseAvant / 2, `baisse divisée par plus de deux (avant ${baisseAvant.toFixed(2)}, après ${baisseApres.toFixed(2)})`);
-  // La compétence au but moyenne du buteur en fin de match reste à moins de 2 points du début.
-  // Moyennes regroupées comme pour la probabilité ci-dessus (0-19 contre 60-79) : la tranche 70-79 seule (≈ 150 tirs)
-  // bouge de plus de 2 points selon le buteur présent sur le terrain, sans rapport avec la fatigue (relevé du 20/11/2026).
-  const but = ids => ids.reduce((s, i) => s + apres.b[i].but, 0) / ids.reduce((s, i) => s + apres.b[i].n, 0);
-  assert.ok(but([0, 1]) - but([6, 7]) < 2, `compétence au but stable (${but([0, 1]).toFixed(1)} puis ${but([6, 7]).toFixed(1)})`);
+  // Compétence au but perdue par fatigue (le même buteur, frais puis à sa condition du moment) : au plus 2 points de plus en
+  // fin de match (60-79) qu'au début (0-19). La compétence brute ne se compare pas : elle dépend du buteur présent. Mesure du
+  // 29/12/2026, quatre tirages de 300 matchs : écart brut de 0,8 à 2,3 points (0,1 à 1,3 avant #2126, autres effectifs), mais
+  // hausse de la perte par fatigue de 1,1 à 1,3 point avant comme après.
+  const perte = (a, ids) => ids.reduce((s, i) => s + a.b[i].butFrais - a.b[i].but, 0) / ids.reduce((s, i) => s + a.b[i].n, 0);
+  const hausse = a => perte(a, [6, 7]) - perte(a, [0, 1]);
+  assert.ok(hausse(apres) < 2, `compétence au but stable (${hausse(apres).toFixed(2)} point(s) perdus par fatigue)`);
+  assert.ok(hausse(apres) < hausse(avant) / 2, `perte divisée par plus de deux (avant ${hausse(avant).toFixed(2)}, après ${hausse(apres).toFixed(2)})`);
   // Réussite globale dans l'ordre de grandeur de l'élite (environ 70 à 80 %), touche gagnée sur lancer : inchangée à 2 points près.
   assert.ok(reussite(apres) > 68 && reussite(apres) < 80, 'réussite au but ' + reussite(apres).toFixed(1));
   assert.ok(Math.abs(100 * apres.touchesGagnees / apres.touches - 100 * avant.touchesGagnees / avant.touches) < 2, 'touche');

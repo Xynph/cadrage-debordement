@@ -52,7 +52,8 @@ try{
   same('Mêmes vraies réponses de presse et décisions des rendez-vous initiaux');
   assert.ok(afterMeetings.clubLife.clubMeetings.receipts.length>=1,'Les décisions initiales sont réellement enregistrées');
   both(x=>toMatch(x));same('Semaines de préparation identiques');
-  both(x=>good(x,'train',{mode:'normal'}));assert.equal(good(b,'train').meta.trained,true);good(twin,'train');
+  // Un blessé à l'entraînement ouvre un point médical obligatoire : il est réglé avant de continuer.
+  both(x=>settle(x,good(x,'train',{mode:'normal'})));assert.equal(good(b,'train').meta.trained,true);good(twin,'train');
   both(x=>good(x,'auto_lineup'));same('Entraînement et composition identiques');
   const live=both(x=>good(x,'begin_match')).live;assert.equal(live.scene.players.length,30);assert.equal(live.teams.length,2);assert.equal(typeof live.teams[0].presentation.stadium,'string');assert.equal(live.statsRows[0].label,'Possession');
   both(x=>talk(x,good(x,'snapshot')));same('Coup d’envoi identique');
