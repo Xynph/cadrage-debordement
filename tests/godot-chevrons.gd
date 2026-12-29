@@ -164,6 +164,17 @@ func formation_bas(tag: String) -> void:
 	check(not cartes.is_empty() and hors.is_empty(), "%s : pastilles dans leur carte « À décider » (%d cartes) %s" % [tag, cartes.size(), str(hors.slice(0, 4))])
 	check(sur_pied.is_empty(), "%s : aucune carte sur la bande ni sur le pied de page %s" % [tag, str(sur_pied.slice(0, 6))])
 
+## Cran attendu sur la ligne de `pastille` : `cran`, dans la limite des lettres sous (ou sur) celle du Niveau de la même ligne.
+func _cran_possible(pastille: Node, cran: int, lettres: Array) -> int:
+	var ligne := pastille.get_parent()
+	var niveau: Node = null
+	while ligne != null and niveau == null:
+		niveau = ligne.find_child("FollowUpNiveau", true, false)
+		ligne = ligne.get_parent()
+	var rang := lettres.find(str(niveau.get_meta("lettre", ""))) if niveau != null else -1
+	if rang < 0: return cran
+	return mini(cran, rang) if cran > 0 else maxi(cran, rang - (lettres.size() - 1))
+
 ## Suivi des jeunes : la saison se lit sur la LETTRE du staff (juillet puis aujourd'hui), jamais sur l'écart caché de
 ## la note (progression.season, volontairement à l'opposé ici).
 func suivi(tag: String) -> void:
@@ -175,8 +186,7 @@ func suivi(tag: String) -> void:
 	var Notation = load("res://ui/notation_staff.gd")
 	for cas: Array in [[0.0, 9, 0], [-40.0, -9, 2], [40.0, 9, -2]]:
 		for j: Dictionary in jeunes:
-			# Jamais une note de juillet négative (« inconnue » pour les lettres) : les jeunes du centre arrivent moins forts depuis le
-			# 28/12/2026 et certains sont sous 40.
+			# Jamais une note de juillet négative (« inconnue » pour les lettres) : les jeunes arrivent moins forts depuis le 28/12/2026.
 			if j.get("development") is Dictionary: j.development.seasonStart = maxf(float(j.rating) + float(cas[0]), 1.0 - Notation.decalage_niveau(j))
 		for l: Dictionary in lignes: l.progression.season = int(cas[1])
 		app.model.clubLife.academyFollowUp.summary.progression = float(cas[1])
@@ -185,7 +195,8 @@ func suivi(tag: String) -> void:
 		await settle(12)
 		var pastilles: Array = visibles(app, "FollowUpSaison*")
 		var crans: Array = pastilles.map(func(n: Node): return int(n.get_meta("cran")))
-		var bons: int = crans.count(cas[2])
+		# La lettre de la ligne borne l'écart : un jeune noté E- (la plus basse) ne peut avoir gagné aucune lettre, un E une seule.
+		var bons: int = pastilles.filter(func(n: Node) -> bool: return int(n.get_meta("cran")) == _cran_possible(n, int(cas[2]), Notation.LETTRES)).size()
 		check(not crans.is_empty() and bons >= ceili(crans.size() * 0.9), "%s : Suivi, colonne Saison d'après les lettres, cran %d (%d / %d)" % [tag, cas[2], bons, crans.size()])
 		var moyenne := app.find_child("FollowUpProgressionPastille", true, false)
 		check(moyenne != null and int(moyenne.get_meta("cran")) == int(cas[2]), "%s : Suivi, ligne Progression en pastille d'après les lettres, cran %d (%s)" % [tag, cas[2], str(moyenne.get_meta("cran")) if moyenne != null else "absente"])
