@@ -2,14 +2,14 @@
 // Masse salariale des clubs gérés sur plusieurs saisons Monde : par club, masse, limite du club (aiRosterWageLimit), plafond de
 // la ligue, caisse, dette, effectif, niveau moyen des 23 meilleurs, à la rentrée et en fin de saison ; et, à chaque intersaison,
 // la même mesure après chaque étape (qui fait passer un club au-dessus de sa limite).
-// Usage : node scripts/mesure-masses-clubs.cjs --graine 7 --saisons 5 [--club 29] --sortie m.json
+// Usage : node scripts/mesure-masses-clubs.cjs --graine 7 --saisons 5 [--club 29] [--depuis 2] --sortie m.json
 const vm = require('node:vm'), runInContext = vm.runInContext;
 vm.runInContext = (code, ctx, options) => runInContext(code, ctx, { ...options, timeout: Math.max(options?.timeout ?? 0, 600000) });
 const fs = require('node:fs');
 const { ouvrirSaison, jouerSaison, saisonSuivante } = require('../tests/helpers/carriere-reprise.cjs');
 const args = process.argv.slice(2), opt = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : d; };
-const GRAINE = Number(opt('--graine', 7)), SAISONS = Number(opt('--saisons', 5)), CLUB = Number(opt('--club', 29)), SORTIE = opt('--sortie', null);
-const { jeu, model: depart, garder } = ouvrirSaison({ graine: GRAINE, saison: 1, carriere: { club: CLUB } });
+const GRAINE = Number(opt('--graine', 7)), SAISONS = Number(opt('--saisons', 5)), CLUB = Number(opt('--club', 29)), SORTIE = opt('--sortie', null), DEPUIS = Number(opt('--depuis', 1));
+const { jeu, model: depart, garder } = ouvrirSaison({ graine: GRAINE, saison: DEPUIS, carriere: { club: CLUB } });
 const run = src => jeu.bridge.vm.run(src);
 const CLUBS = `JSON.stringify(S.clubs.filter(c=>c.id!==S.club&&nativeClubBudget.DIVISIONS[budgetLigue(c.id)]).map(c=>{
  const n=c.players.map(p=>p.rating).sort((a,b)=>b-a).slice(0,23),w=worldClub(c.id),cap=aiRosterLeagueCap(c);
@@ -35,7 +35,7 @@ const ligne = (nom, L) => {
   console.log(nom);
   for (const [d, x] of Object.entries(par)) console.log('  ' + d.padEnd(10), `clubs ${x.clubs} >limite ${x.au} >3% ${x.au3} max ${(x.max * 100).toFixed(1)}% >plafond ${x.plaf} caisse<0 ${x.rouge} dette ${x.dette} effectif ${(x.n / x.clubs).toFixed(1)} niveau ${(x.niv / x.clubs).toFixed(2)}`);
 };
-for (let saison = 1; saison <= SAISONS; saison++) {
+for (let saison = DEPUIS; saison <= SAISONS; saison++) {
   const debut = lire(); ligne(`S${saison} rentrée`, debut);
   model = jouerSaison(jeu, model);
   const fin = lire(); ligne(`S${saison} fin`, fin);
