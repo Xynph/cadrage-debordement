@@ -159,7 +159,10 @@ func _filtres() -> void:
 	D.place(filtres, C.reach_rect(Rect2(LARGEUR - Bandeau.MARGE - largeur_filtres, y, largeur_filtres, 42)))
 	var menu := filtres.get_popup()
 	menu.name = "RosterFiltersMenu"
-	menu.about_to_popup.connect(_remplir_menu.bind(menu))
+	menu.about_to_popup.connect(func():
+		_remplir_menu(menu)
+		preload("res://ui/immersive08/mouvement_effectif.gd").menu(app, menu))
+	menu.popup_hide.connect(func(): preload("res://ui/fenetre_douce.gd").couper(menu))
 	menu.id_pressed.connect(_choix_menu)
 	if l_colonnes > 0.0: ColonnesVue.bouton(self, C.reach_rect(Rect2(LARGEUR - Bandeau.MARGE - largeur_filtres - l_colonnes, y, l_colonnes - 12.0, 42)), "RosterColumnsOpen", Callable(self, "_fenetre_colonnes"))
 	var poste := OptionButton.new()
