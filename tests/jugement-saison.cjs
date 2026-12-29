@@ -55,6 +55,16 @@ test('club monté la saison d’avant : même règle, sans indulgence ni sévér
  finir('elite',4,28,{avant:montee});assert.equal(renvoye(),true);
 });
 test('carrière créée sans la règle : rien après la dernière journée, même très loin',()=>{finir('elite',9,0,{avant:'delete S.renvoi.finSaison;'});reste();});
+// Places de retard et confiance finales du club joué, saison par saison (docs/bilan-trois-saisons-20261227.md ; la dix-huitième
+// saison, déjà close par un renvoi en cours de saison, n'est pas jugée ici).
+test('dix-sept saisons du bilan du 27/12 : 3 ratées sur 4 renvoyées, aucune moyenne, aucune réussie',()=>{
+ const saisons=[[1,58],[2,56],[1,79],[5,21],[0,86],[5,44],[4,38],[-1,71],[-7,100],[-8,100],[2,28],[-3,76],[4,31],[-1,64],[-3,81],[1,45],[-3,76]],bilan={ratees:[0,0],moyennes:[0,0],reussies:[0,0]};
+ for(const [retard,trust] of saisons){
+  finir('accession',retard,trust);
+  const b=bilan[retard>=3?'ratees':retard>=1?'moyennes':'reussies'];b[1]++;if(renvoye())b[0]++;
+ }
+ assert.deepEqual(bilan,{ratees:[3,4],moyennes:[0,5],reussies:[0,8]});
+});
 test('la lettre dit la place, l’objectif, le retard, la confiance et la suite, dans les trois formulations ; elle arrête « Continuer »',()=>{
  finir('elite',4,31);
  const id=lire("S.clubMail.mails.findLast(m=>m.type==='renvoi_saison').id");

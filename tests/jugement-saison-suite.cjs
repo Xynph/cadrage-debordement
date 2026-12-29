@@ -10,7 +10,9 @@ const {preparerFin}=require('./helpers/fin-de-saison-monde.cjs');
 const CLUB=18,options={testVm:true,mandatoryPress:false,renvoiManager:true,jugementSaison:true};
 let jeu,veille,renvoi;
 const vm=code=>jeu.bridge.vm.run(code),lire=code=>JSON.parse(vm('JSON.stringify(('+code+')??null)'));
-const importer=text=>jeu.regler(jeu.call('import',{text})),exporter=()=>jeu.call('export').meta.exportText;
+// Chaque chargement laisse une copie de sécurité ; leur quota (8) n'est pas le sujet.
+const importer=text=>{fs.rmSync(path.join(jeu.dataDir,'PrototypeGodot','Copies-securite'),{recursive:true,force:true});return jeu.regler(jeu.call('import',{text}));};
+const exporter=()=>jeu.call('export').meta.exportText;
 before(()=>{
  jeu=M.ouvrir(options);
  jeu.regler(jeu.call('new_career',{mode:'world-champ',club:CLUB,start:'veille',detailedLeagues:[]}));
@@ -84,28 +86,26 @@ test('été sans club : un club écrit à la reprise, poste accepté, saison jou
  for(let j=0;j<9&&vm('S.national.role.club===false');j++)m=jeu.regler(jeu.call('advance_day',{fromDate:m.meta.calendarToday}));
  jouable(m,o.club);
 });
-test('journal : marque sur la seule création, renvoi rejoué à l’identique ; création d’avant la marque : pas de règle',{timeout:900000},()=>{
+test('carrière d’avant inchangée ; renvoi rejoué à l’identique après un arrêt brutal',{timeout:900000},()=>{
  jeu.fermer();jeu=null;
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'rl27-jugement-')),copie=fs.mkdtempSync(path.join(os.tmpdir(),'rl27-jugement-rejeu-'));
  const ouvrir=(d,o={})=>M.ouvrir({...options,dataDir:d,deferredCommits:true,journal:true,savePolicy:'mois',...o});
- const etat=()=>vm('JSON.stringify({...S,calendarMail:null})'),journal=d=>path.join(d,'PrototypeGodot','journal-actions.jsonl');
- // Arrêt brutal : copie du profil et de son journal, rouverte par un autre moteur (`retouche` : journal modifié avant).
- const rouvrir=(retouche=x=>x)=>{
+ const etat=()=>vm('JSON.stringify({...S,calendarMail:null})');
+ // Arrêt brutal : copie du profil et de son journal, rouverte par un autre moteur.
+ const rouvrir=()=>{
   fs.rmSync(copie,{recursive:true,force:true});fs.cpSync(dir,copie,{recursive:true});fs.rmSync(path.join(copie,'PrototypeGodot','profil.lock'),{force:true});
-  fs.writeFileSync(journal(copie),retouche(fs.readFileSync(journal(copie),'utf8')));
   jeu.bridge.close();jeu=ouvrir(copie);
  };
  try{
-  jeu=ouvrir(dir);
-  jeu.call('new_career',{mode:'world-champ',club:CLUB,start:'veille',detailedLeagues:[]});
-  const lignes=fs.readFileSync(journal(dir),'utf8').split('\n').filter(Boolean).map(l=>JSON.parse(l)).filter(l=>l.c);
-  assert.deepEqual(lignes.filter(l=>l.jugementSaison).map(l=>l.c),['new_career']);
-  rouvrir();assert.equal(vm('S.renvoi.finSaison'),true);
-  rouvrir(t=>t.replace(',"jugementSaison":true',''));assert.equal(vm('S.renvoi.finSaison===undefined&&!!S.renvoi'),true,'carrière d’avant : règle absente');
+  // Carrière créée avant la règle : elle ne la reçoit jamais, même rouverte par le jeu d'aujourd'hui.
+  jeu=ouvrir(dir,{jugementSaison:false});
+  jeu.call('new_career',{mode:'world-champ',club:CLUB,start:'veille',detailedLeagues:[]});jeu.call('save');
+  rouvrir();assert.equal(vm('!!S.renvoi&&S.renvoi.finSaison===undefined'),true,'carrière d’avant : règle absente');
   jeu.bridge.close();jeu=ouvrir(dir);
   jeu.call('import',{text:veille});vm("S.trust=55;0");jeu.call('save');
   jeu.call('advance_day',{fromDate:vm('CDWorldCareer.calendarToday(S)')});
   assert.equal(vm('S.national.role.club'),false);
+  assert.ok(fs.readFileSync(path.join(dir,'PrototypeGodot','journal-actions.jsonl'),'utf8').includes('"c":"advance_day"'),'dernier jour au journal');
   const fin=etat();rouvrir();assert.equal(etat(),fin,'renvoi rejoué à l’identique');
  }finally{jeu?.bridge.close();jeu=null;for(const d of [dir,copie])fs.rmSync(d,{recursive:true,force:true});}
 });

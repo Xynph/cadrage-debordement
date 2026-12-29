@@ -1027,7 +1027,7 @@
         },
         {
           "sujet": "On ne repart pas ensemble",
-          "corps": "Coach, je sors du conseil et je te l’annonce moi-même : tu ne seras pas sur le banc la saison prochaine.\n\nOn attendait {objectif}, on finit {classement}, à {retard} de l’objectif. Avec une confiance à {confiance} sur 100, je n’avais plus d’argument.\n\nMerci pour {duree} au club. Des postes s’ouvrent cet été : regarde-les sans attendre."
+          "corps": "Coach, je sors du conseil et je te l’annonce moi-même : ton contrat s’arrête, tu ne seras pas sur le banc la saison prochaine.\n\nOn attendait {objectif}, on finit {classement}, à {retard} de l’objectif. Avec une confiance à {confiance} sur 100, je n’avais plus d’argument.\n\nMerci pour {duree} au club. Des postes s’ouvrent cet été : regarde-les sans attendre."
         },
         {
           "sujet": "Fin de saison, fin de contrat",

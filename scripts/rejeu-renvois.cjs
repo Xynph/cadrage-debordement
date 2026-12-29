@@ -1,6 +1,8 @@
 'use strict';
 // Étude seule (29/12/2026, docs/renvois-manager-severite-20261229.md) : rejoue les réunions du conseil sur les lundis relevés par
 // scripts/mesure-equilibre-saisons.cjs (`saisons[].lundis`), avec les réglages du jeu puis des sévérités hypothétiques.
+// « actuel » : règles en cours de saison seules ; « equilibree » : avec le jugement de fin de saison, dans le jeu depuis le 29/12/2026.
+// `renvoiJeu` : le renvoi vraiment décidé par le jeu pendant la mesure (motif, ou null).
 // Aucune règle du jeu n'est lue ni changée à l'exécution de la partie. La logique copie reunion() de renvoi-manager.cjs ; le rejeu
 // « actuel » est comparé à l'étape réellement relevée chaque lundi (colonne « écarts »).
 // Après un premier renvoi, la carrière rejouée s'arrête (la suite n'aurait pas été la même).
@@ -13,7 +15,8 @@ const ACTUEL = { avert: 40, ultimatum: 35, retour: 40, renvoi: 15, delai: 6, pro
 const SEVERITES = {
   actuel: ACTUEL,
   clemente: { ...ACTUEL, fin: { places: 6, sous: 40 } },
-  equilibree: { ...ACTUEL, fin: { places: 4, sous: 40 } },
+  // Retenue par Léo le 29/12/2026 : règle du jeu (renvoi-manager.json, finSaison ; jugement() de renvoi-manager.cjs).
+  equilibree: { ...ACTUEL, fin: { places: REGLES.finSaison.placesRetard, sous: REGLES.finSaison.confiance } },
   dure: { ...ACTUEL, avert: 50, ultimatum: 42, retour: 50, renvoi: 20, fin: { places: 2, sous: 50 } },
   // Témoin : seuls les seuils en cours de saison durcis, sans jugement de fin de saison.
   seuilsSeuls: { ...ACTUEL, avert: 50, ultimatum: 42, retour: 50, renvoi: 20 }
@@ -29,7 +32,7 @@ function rejouer(rapport, R) {
     const L = s.lundis.filter(l => l.phase === 'league' && l.club === rapport.club);
     if (!L.length) break;
     st = { etape: 'serein', lettre: null, ultimatum: null, ultimatumSaison: false };
-    const ligne = { saison: s.saison, avertissements: 0, ultimatums: 0, renvoi: null, ecarts: 0 };
+    const ligne = { saison: s.saison, avertissements: 0, ultimatums: 0, renvoi: null, renvoiJeu: s.renvoi?.renvois?.find(r => r.saison === s.saison)?.motif ?? null, ecarts: 0 };
     for (const l of L) {
       const restants = w => l.matchs.filter(x => x >= w).length;
       const calmer = (etape = 'serein') => { st.etape = etape; st.ultimatum = null; };
