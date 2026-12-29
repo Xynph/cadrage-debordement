@@ -1,10 +1,11 @@
 extends RefCounted
-## Colonne de droite de l'écran 2D du direct (classement et autres matchs, ou fil du match et chiffres) : défauts vus par le
+## Récap et encadré à points de l'écran 2D du direct (classement, autres matchs, chiffres ou domination) : défauts vus par le
 ## joueur. Un panneau sorti de l'écran, vide sous son titre, un texte coupé ou hors de son panneau, une liste presque vide de place.
 
 static func panneaux(between: Control) -> Array:
-	var colonne := between.find_child("MatchBetweenStandingsColumn", true, false) as Control
-	return colonne.get_children().filter(func(n: Node): return n is Control and (n as Control).is_visible_in_tree()) if colonne != null else []
+	# Récap en haut, puis l'onglet ouvert de l'encadré à points (disposition F, 29/12).
+	var liste: Array = [between.fil_droite_panneau] + between.panneaux_direct + [between.chiffres_droite_panneau, between.find_child("MatchBetweenDominationTile", true, false)]
+	return liste.filter(func(n: Variant): return is_instance_valid(n) and (n as Control).is_visible_in_tree())
 
 static func textes(sous: Node) -> Array:
 	return sous.find_children("*", "Label", true, false).filter(func(l: Label): return l.is_visible_in_tree() and not l.text.strip_edges().is_empty() and _alpha(l, sous) > 0.05)
@@ -25,7 +26,11 @@ static func defauts(between: Control, taille: Vector2i) -> Array[String]:
 		var cadre := panneau.get_global_rect().grow(1.0)
 		if not ecran.encloses(cadre.grow(-1.0)): trouves.append("%s hors de l'écran %s" % [panneau.name, str(cadre)])
 		var mots := textes(panneau)
-		if mots.size() < 3: trouves.append("%s vide sous son titre" % panneau.name)
+		# La domination dessine sa courbe elle-même : son panneau est plein quand la courbe a sa place sous le titre.
+		if panneau.name == "MatchBetweenDominationTile":
+			var courbe := between.get("domination") as Control
+			if courbe == null or not courbe.is_visible_in_tree() or courbe.size.y < 40.0 or not cadre.encloses(courbe.get_global_rect()): trouves.append("%s vide sous son titre" % panneau.name)
+		elif mots.size() < 3: trouves.append("%s vide sous son titre" % panneau.name)
 		for l: Label in mots:
 			if not cadre.encloses(l.get_global_rect()) and l.find_parent("MatchBetweenMultiplexScroll") == null: trouves.append("%s : « %s » sort du cadre" % [panneau.name, l.text])
 			if l.autowrap_mode != TextServer.AUTOWRAP_OFF:
@@ -72,7 +77,10 @@ static func bulles(between: Control) -> int:
 ## Petits terrains des deux XV : ni note, ni nom, ni numéro d'un joueur sur ceux d'un autre.
 static func compos_defauts(between: Control) -> Array[String]:
 	var trouves: Array[String] = []
-	for terrain: Control in between.compos_fm:
+	var montres: Array = between.compos_fm.filter(func(c: Control): return c.is_visible_in_tree())
+	# Les deux XV restent toujours à l'écran (Léo, 29/12).
+	if montres.size() != 2: trouves.append("%d petits terrains montrés (les deux XV attendus)" % montres.size())
+	for terrain: Control in montres:
 		var zones: Array = terrain.zones
 		if zones.size() < 15: trouves.append("%s : %d repères" % [terrain.name, zones.size()])
 		var cadre := Rect2(Vector2.ZERO, terrain.size)
