@@ -186,6 +186,8 @@
 // (club-mail.cjs formulationSuivante, 22/12/2026) ; sans ce champ, formulation tirée sans regarder la précédente.
 // "jaugeConseil":true : une seule confiance du conseil (jauge-conseil.json, jauge-conseil.cjs, 22/12/2026) : bilan jugé au regard de
 // l'objectif du président, défis et objectif appliqués à S.trust et gardés d'un bilan à l'autre, champion = objectif tenu ; sans ce champ, règle d'avant.
+// "mutationsPromus":true (seulement sur la ligne new_career) : un club géré qui monte achète aussi à d'autres clubs une fois la
+// montée acquise (S.mutationsPromus, ai-roster-cycle.js, 29/12/2026) ; sans ce champ, il ne signe que des libres.
 // "margeSalaires":true (seulement sur la ligne new_career) : au départ, le club joué reste sous sa limite de salaires avec de
 // la marge, et ses joueurs prolongent à l'échelle du club (S.margeSalaires, starting-salaries.cjs, 29/12/2026).
 // "budgetSalaires":true (seulement sur la ligne new_career) : le conseil fixe un budget des salaires et refuse au-delà

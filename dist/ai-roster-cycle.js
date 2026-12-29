@@ -800,6 +800,86 @@ function aiRosterPromus(mouvements){
  }
  return signes;
 }
+// Mutations des promus (carrières S.mutationsPromus ; réglages affaires-transferts.json divisionChangee.mutations) : les accords
+// entre clubs se concluent avant la fin du championnat, quand un futur promu n'a encore que le budget de sa petite division.
+// La montée acquise, il a donc une semaine de plus pour acheter : des joueurs de sa nouvelle division hors du groupe de match
+// de leur club, ou les bons joueurs des divisions du dessous. Indemnité versée au vendeur, salaire dans sa limite, sans aide.
+// Combien et avec quel œil : la compétence de son directeur sportif, donc un club bien dirigé se renforce mieux.
+function aiRosterMutationsPromus(mouvements){
+ const r=S?.mutationsPromus===1?aiRosterDivisionReglages():null,m=r?.mutations;
+ if(!m||typeof CDWorldCareer==='undefined'||!budgetActif())return 0;
+ const ligue=new Map(S.clubs.map(c=>[c.id,CDWorldCareer.leagueId(S,c.id)])),E=nativeLeagueEconomy.CHAMPIONNATS,rang=id=>E[ligue.get(id)]?.reputation??0;
+ const promus=S.clubs.filter(c=>c.id!==S.club&&mouvements.get(c.id)===1).sort((a,b)=>a.id-b.id);
+ if(!promus.length)return 0;
+ const pretes=aiRosterPretes(),forces=budgetForces(),vendus=new Map();
+ const oeil=c=>S.clubDirections?.clubs?.[c.id]?.director?.traits?.evaluation??50;
+ const lot=c=>Math.round(m.signatures[0]+(m.signatures[1]-m.signatures[0])*oeil(c)/100);
+ // Offres de chaque vendeur : relues après une vente, pour qu'il ne descende jamais sous un groupe complet.
+ const offres=v=>{
+  if(v.players.length<=m.effectifVendeur||(vendus.get(v.id)||0)>=m.parVendeur)return [];
+  const groupe=new Set(v.players.slice().sort((a,b)=>b.rating-a.rating||(a.id<b.id?-1:1)).slice(0,m.groupe).map(p=>p.id)),cadres=new Set([...groupe].slice(0,m.cadres)),aucun=new Set();
+  return v.players.filter(p=>!cadres.has(p.id)&&p.age<=m.ageMax&&p.age<p.dev.retireAge-1&&p.joinedSeason!==S.season&&!pretes.has(p.id)&&!aiRosterEngage(p)&&aiRosterReleasable(v,p,aucun))
+   .map(p=>({p,v,remplacant:!groupe.has(p.id)}));
+ };
+ const parClub=new Map(S.clubs.filter(v=>v.id!==S.club&&!mouvements.has(v.id)).map(v=>[v.id,offres(v)]));
+ // Championnat à quota de joueurs formés : une recrue qui ne compte pas ne doit pas le faire manquer aux 23 meilleurs.
+ const J=typeof CDJiff!=='undefined'&&CDJiff&&typeof CDJiff.qualifies==='function'?CDJiff:null;
+ const quotaTenu=(c,p)=>{
+  const q=J?.quota(S,c.id);if(!q||J.qualifies(S,c.id,p))return true;
+  // Règlement officiel : exigence allégée la saison de la montée et la suivante (jiff.cjs), pas encore inscrite ici.
+  const cible=q.kind==='jiff'&&S.reglesOfficielles?.version===1?Math.min(q.target,m.formes):q.target;
+  return c.players.concat(p).sort((a,b)=>b.rating-a.rating||(a.id<b.id?-1:1)).slice(0,23).filter(x=>J.qualifies(S,c.id,x)).length>=cible;
+ };
+ // Le moins bon joueur de plus de 22 ans hors du groupe, présent avant la montée, dont le poste reste couvert.
+ const partant=c=>c.players.slice().sort((a,b)=>b.rating-a.rating||(a.id<b.id?-1:1)).slice(m.groupeGarde)
+  .filter(q=>q.age>22&&q.joinedSeason!==S.season&&!pretes.has(q.id)&&!aiRosterEngage(q)&&aiRosterReleasable(c,q,new Set())).at(-1)??null;
+ // Une vedette ne rejoint pas un promu : pas de note au-dessus du titulaire moyen de la division, à « vedette » points près.
+ const niveaux=new Map(),plafond=l=>{if(!niveaux.has(l)){const t=S.clubs.filter(x=>!mouvements.has(x.id)&&ligue.get(x.id)===l).flatMap(x=>aiRosterTitulaires(x).filter(Boolean));niveaux.set(l,t.length?t.reduce((n,p)=>n+p.rating,0)/t.length+m.vedette:0);}return niveaux.get(l);};
+ const servis=new Map();let signes=0;
+ // Un joueur par club et par tour, comme pour les libres.
+ for(let tour=0;tour<m.signatures[1];tour++){
+  let tourSigne=0;
+  for(const c of promus){
+   if((servis.get(c.id)||0)>=lot(c))continue;
+   const japon=ligue.get(c.id).startsWith('jlo'),xv=aiRosterTitulaires(c),titulaires=new Set(xv.filter(Boolean).map(q=>q.id));
+   const limite=Math.min(aiRosterWageLimit(c),aiRosterLeagueCap(c)),masse=aiRosterPayroll(c),flou=(100-oeil(c))*m.erreur/100;
+   const cibles=[];
+   for(const [id,liste] of parClub){
+    // Un remplaçant de sa division ou d'une division au plus un peu mieux cotée ; un joueur du groupe seulement s'il monte d'un étage.
+    if(ligue.get(id).startsWith('jlo')!==japon||rang(id)>rang(c.id)+m.chute)continue;
+    for(const o of liste){
+     if(!o.remplacant&&rang(id)>=rang(c.id)||o.p.rating>plafond(ligue.get(c.id)))continue;
+     const vue=o.p.rating+(seedHash(o.p.id+':promu:'+c.id+':'+S.season)%2001/1000-1)*flou;
+     let ecart=-Infinity;for(let slot=0;slot<15;slot++)if(naturalSlot(o.p,slot))ecart=Math.max(ecart,vue-(xv[slot]?.rating??0));
+     if(ecart>=m.ecart&&aiRosterAccessible(c,o.p))cibles.push({...o,ecart});
+    }
+   }
+   cibles.sort((a,b)=>b.ecart-a.ecart||(a.p.id<b.p.id?-1:1));
+   for(const {p,v} of cibles){
+    if(!quotaTenu(c,p))continue;
+    const attrait=nativeLeagueEconomy.attrait({origine:ligue.get(v.id),destination:ligue.get(c.id),joueurId:p.id,age:p.age,situation:nativeLeagueEconomy.situation(p,S.season,c.id,c.name)}).multiplicateur;
+    const salaire=Math.min(CONTRACT_MAX_WEEKLY_WAGE,Math.round(Math.max(p.salary,nativeStartingSalaries.demande(S,forces,c.id,p,nativeLeagueEconomy))*attrait/10)*10);
+    // Même barème que les ventes d'un relégué, par saison de contrat restante (deux au plus, celle qui s'ouvre comprise).
+    const fee=Math.round(p.salary*r.depart.semaines*clamp((p.contractEnd??S.season)-S.season+1,1,2)/1000)*1000;
+    if(c.cash-fee<r.reserve)continue;
+    // Pas la place sous sa limite : il libère d'abord un ou deux remplaçants.
+    const libres=aiRosterRoomPicks(c,masse+salaire-limite,new Set([...titulaires,...c.players.filter(aiRosterEngage).map(q=>q.id)]));
+    if(!libres)continue;
+    // Effectif complet : le joueur le moins utile de l'ancienne division s'en va.
+    if(!libres.length&&professionalPlaces(c)<=0){const q=partant(c);if(!q)break;libres.push(q);}
+    if(libres.length){c.players=c.players.filter(q=>!libres.includes(q));for(const q of libres)aiRosterReleaseForRoom(c,q);}
+    v.players=v.players.filter(q=>q!==p);p.formerClub=v.name;p.salary=salaire;
+    v.cash+=fee;c.cash-=fee;
+    aiRosterArrivee(c,p,fee,'achète à '+v.name);
+    vendus.set(v.id,(vendus.get(v.id)||0)+1);parClub.set(v.id,offres(v));
+    servis.set(c.id,(servis.get(c.id)||0)+1);tourSigne++;signes++;
+    break;
+   }
+  }
+  if(!tourSigne)break;
+ }
+ return signes;
+}
 function aiRosterPanel(){
  if(!aiRosterActive())return '<section class="card"><h2>Évolution des effectifs IA</h2>'+
  '<p class="help">Cette ancienne carrière conserve la gestion historique. Activation volontaire de contrats, formations et décisions financières plus sélectifs pour les clubs adverses.</p>'+

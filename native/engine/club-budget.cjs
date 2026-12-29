@@ -1641,6 +1641,8 @@ worldNewSeason=function(fundingAlreadyPaid){
  // Puis le promu recrute avec sa trésorerie et la limite de sa nouvelle division, et les objectifs suivent les effectifs.
  if(mouvements.size&&typeof aiRosterPromus==='function'){
   aiRosterPromus(mouvements);
+  // Carrières S.mutationsPromus : il achète aussi à d'autres clubs, une fois la montée acquise.
+  if(typeof aiRosterMutationsPromus==='function')aiRosterMutationsPromus(mouvements);
   if(typeof nativeClubDirections!=='undefined')nativeClubDirections.reclasser(mouvements);
  }
  return actif;
