@@ -78,22 +78,23 @@ test('Carrière : règle posée à la création, écritures de la semaine, neutr
   } finally { jeu.fermer(); sans.fermer(); }
 });
 
-// Copie du dossier pendant la partie = coupure : la carrière se rejoue depuis son journal.
-test('Journal : création rejouée avec la règle après une coupure', () => {
+// Copie du dossier pendant la partie = coupure : le prix fixé après la création se rejoue depuis le journal.
+test('Coupure : la carrière garde la règle et rejoue le prix fixé, à l’identique', () => {
   const dossier = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-leviers-')), dataDir = path.join(dossier, 'a'), copie = path.join(dossier, 'b');
   fs.mkdirSync(dataDir);
   const options = { journal: true, deferredCommits: true, savePolicy: 'mois', testVm: true };
   let jeu = ouvrir({ ...options, dataDir, poidsLeviers: true });
   try {
     creer(jeu, 29);
-    const lire = () => jeu.bridge.vm.run('JSON.stringify(S.poidsLeviers)'), avant = lire();
-    assert.equal(JSON.parse(avant).version, 1);
-    fs.cpSync(dataDir, copie, { recursive: true });
-    const lignes = fs.readdirSync(copie, { recursive: true }).map(n => path.join(copie, String(n))).filter(n => fs.statSync(n).isFile() && fs.statSync(n).size < 5e6).map(n => fs.readFileSync(n, 'utf8'));
-    console.log('fichiers', fs.readdirSync(copie, { recursive: true }).join(' '), lignes.some(t => t.includes('"poidsLeviers":true')));
+    const lire = s => jeu.bridge.vm.run('JSON.stringify(' + s + ')'), etat = () => [lire('S.poidsLeviers'), lire('S.billetterie'), lire('budgetConseils(club())')];
+    jeu.call('club_ticket_price', { context: JSON.parse(lire("nativeSystems.domain('clubStrategy').project().context")), kind: 'base', prix: 11 });
+    const avant = etat();
+    assert.equal(JSON.parse(avant[0]).version, 1);
+    assert.equal(JSON.parse(avant[1]).base, 11);
+    fs.cpSync(dataDir, copie, { recursive: true, filter: f => !f.endsWith('profil.lock') });
     jeu.fermer();
     jeu = ouvrir({ ...options, dataDir: copie });
     jeu.call('snapshot');
-    assert.equal(lire(), avant);
+    assert.deepEqual(etat(), avant);
   } finally { jeu.fermer(); fs.rmSync(dossier, { recursive: true, force: true }); }
 });
