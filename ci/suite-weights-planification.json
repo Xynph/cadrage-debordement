@@ -1250,7 +1250,7 @@
       "tests/godot-effectif-retour-fiche.cjs": 37,
       "tests/godot-effectif-tri-niveau.cjs": 138,
       "tests/godot-effectif-tri-regles.cjs": 6,
-      "tests/godot-transitions-effectif.cjs": 92,
+      "tests/godot-transitions-effectif.cjs": 188,
       "tests/godot-engine.cjs": 529,
       "tests/godot-enjeu-match.cjs": 47,
       "tests/godot-entity-navigation.cjs": 36,
