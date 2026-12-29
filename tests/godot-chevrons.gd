@@ -164,6 +164,21 @@ func formation_bas(tag: String) -> void:
 	check(not cartes.is_empty() and hors.is_empty(), "%s : pastilles dans leur carte « À décider » (%d cartes) %s" % [tag, cartes.size(), str(hors.slice(0, 4))])
 	check(sur_pied.is_empty(), "%s : aucune carte sur la bande ni sur le pied de page %s" % [tag, str(sur_pied.slice(0, 6))])
 
+## Lettre du Niveau affichée sur la même ligne que `pastille`.
+func _lettre_ligne(pastille: Node) -> String:
+	var ligne := pastille.get_parent()
+	while ligne != null:
+		var niveau := ligne.find_child("FollowUpNiveau", true, false)
+		if niveau != null: return str(niveau.get_meta("lettre", ""))
+		ligne = ligne.get_parent()
+	return ""
+
+## Cran attendu sur la ligne de `pastille` : `cran`, dans la limite des lettres sous (ou sur) celle du Niveau de la même ligne.
+func _cran_possible(pastille: Node, cran: int, lettres: Array) -> int:
+	var rang := lettres.find(_lettre_ligne(pastille))
+	if rang < 0: return cran
+	return mini(cran, rang) if cran > 0 else maxi(cran, rang - (lettres.size() - 1))
+
 ## Suivi des jeunes : la saison se lit sur la LETTRE du staff (juillet puis aujourd'hui), jamais sur l'écart caché de
 ## la note (progression.season, volontairement à l'opposé ici).
 func suivi(tag: String) -> void:
@@ -172,19 +187,11 @@ func suivi(tag: String) -> void:
 	var departs := {}
 	for j: Dictionary in jeunes:
 		if j.get("development") is Dictionary: departs[j.id] = j.development.get("seasonStart")
-	# Mise en place : tous les jeunes au milieu de l'échelle des lettres. Un jeune au plancher (E-) ne peut pas avoir gagné
-	# deux lettres ; les plus faibles, visibles seulement à 2560, faussaient le compte.
-	var Notation: Script = load("res://ui/notation_staff.gd")
-	var milieu: float = Notation.reference_effectif(app.model)
-	var niveaux := {}
-	for j: Dictionary in jeunes:
-		niveaux[j.id] = j.get("niveauCalcule")
-		var calcule: Dictionary = (j.niveauCalcule as Dictionary).duplicate() if j.get("niveauCalcule") is Dictionary else {}
-		calcule.niveau = milieu
-		j.niveauCalcule = calcule
+	var Notation = load("res://ui/notation_staff.gd")
 	for cas: Array in [[0.0, 9, 0], [-40.0, -9, 2], [40.0, 9, -2]]:
 		for j: Dictionary in jeunes:
-			if j.get("development") is Dictionary: j.development.seasonStart = float(j.rating) + float(cas[0])
+			# Jamais une note de juillet négative (« inconnue » pour les lettres) : les jeunes arrivent moins forts depuis le 28/12/2026.
+			if j.get("development") is Dictionary: j.development.seasonStart = maxf(float(j.rating) + float(cas[0]), 1.0 - Notation.decalage_niveau(j))
 		for l: Dictionary in lignes: l.progression.season = int(cas[1])
 		app.model.clubLife.academyFollowUp.summary.progression = float(cas[1])
 		app._navigate("Suivi des jeunes")
@@ -192,14 +199,14 @@ func suivi(tag: String) -> void:
 		await settle(12)
 		var pastilles: Array = visibles(app, "FollowUpSaison*")
 		var crans: Array = pastilles.map(func(n: Node): return int(n.get_meta("cran")))
-		var bons: int = crans.count(cas[2])
-		check(not crans.is_empty() and bons >= ceili(crans.size() * 0.9), "%s : Suivi, colonne Saison d'après les lettres, cran %d (%d / %d)" % [tag, cas[2], bons, crans.size()])
+		# La lettre de la ligne borne l'écart : un jeune noté E- (la plus basse) ne peut avoir gagné aucune lettre, un E une seule.
+		var ecarts: Array = pastilles.filter(func(n: Node) -> bool: return int(n.get_meta("cran")) != _cran_possible(n, int(cas[2]), Notation.LETTRES)).map(func(n: Node) -> String: return "%d noté %s" % [int(n.get_meta("cran")), _lettre_ligne(n)])
+		var bons: int = pastilles.filter(func(n: Node) -> bool: return int(n.get_meta("cran")) == _cran_possible(n, int(cas[2]), Notation.LETTRES)).size()
+		check(not crans.is_empty() and bons >= ceili(crans.size() * 0.9), "%s : Suivi, colonne Saison d'après les lettres, cran %d (%d / %d) %s" % [tag, cas[2], bons, crans.size(), str(ecarts)])
 		var moyenne := app.find_child("FollowUpProgressionPastille", true, false)
 		check(moyenne != null and int(moyenne.get_meta("cran")) == int(cas[2]), "%s : Suivi, ligne Progression en pastille d'après les lettres, cran %d (%s)" % [tag, cas[2], str(moyenne.get_meta("cran")) if moyenne != null else "absente"])
 	for j: Dictionary in jeunes:
 		if departs.has(j.id): j.development.seasonStart = departs[j.id]
-		if niveaux[j.id] == null: j.erase("niveauCalcule")
-		else: j.niveauCalcule = niveaux[j.id]
 
 func run() -> void:
 	root.size = Vector2i(1920, 1080)

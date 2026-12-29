@@ -163,10 +163,10 @@ test('Sous quota : l’alerte ne contredit ni le conseil de fatigue ni le staff,
       for (let tirage = 0; tirage < 8; tirage++) {
         o.remettre(depart);
         o.formes(tirage);
-        // Retard calé sur la feuille du jour : il manque 3 qualifiés au prochain match. Au moins 8 feuilles déjà comptées ;
-        // davantage quand la feuille du jour dépasse l'objectif : 8 feuilles ne suffiraient pas à créer ce retard (total négatif, carrière invalide).
+        // Retard calé sur la feuille du jour : il manque 3 qualifiés au prochain match. Au moins 8 feuilles déjà jouées, davantage
+        // si la feuille du jour a tant de qualifiés que 8 feuilles vides ne suffiraient pas à créer ce retard.
         o.vm(`(()=>{S.jiff.counts[S.club]=[8,8*16];const p=CDJiff.project(),besoin=(p.effective+3)*p.remaining;
-          const n=Math.max(8,Math.ceil(besoin/p.target)-p.remaining);
+          const n=Math.max(8,Math.ceil((besoin-p.target*p.remaining)/p.target));
           S.jiff.counts[S.club]=[n,p.target*(n+p.remaining)-besoin]})()`);
         const ou = `club ${club} tirage ${tirage}`, alerte = o.alerteQuota(), f = o.fatigue();
         assert.ok(alerte && f, ou + ' : alertes de quota et de fatigue attendues');

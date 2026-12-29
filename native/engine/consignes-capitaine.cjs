@@ -5,6 +5,8 @@
 //    au prochain arrêt de jeu) ou avant le match, sont celles du coup d'envoi suivant. Une consigne posée par le staff
 //    (match confié) n'est jamais retenue. « Revenir au neutre » vide la mémoire ; en match, les crans repartent aussi au
 //    neutre au prochain arrêt.
+//  - « Sur pénalité » (29/12, clé `penalites`, neutre `auto`) : choisi avant le match par `consignes_match`, il est posé à chaque
+//    coup d'envoi ; un changement en match vaut pour ce match seulement (les journaux d'avant se rejouent à l'identique).
 //  - Brassard, comme FM : capitaine, vice-capitaine et suppléants ordonnés, désignés pour la saison (Effectif › Capitaines),
 //    modifiables hors match. Porteur : le premier présent sur le terrain dans l'ordre capitaine, vice, suppléants ; si aucun
 //    n'y est, le joueur qui a le plus de matchs en carrière (puis le plus âgé). Le porteur sort : le brassard passe au suivant.
@@ -15,12 +17,12 @@
 // Actif seulement si S.consignesCapitaine existe : posé à la création d'une carrière (marque `consignesCapitaine` du journal,
 // worker.cjs) ; les carrières d'avant n'ont ni mémoire, ni brassard, ni effet. Aucun tirage, aucune horloge.
 //
-// Sauvegarde : S.consignesCapitaine = {version:1, clubs:{[club]:{consignes:{[axe]:valeur}, capitaine:id|null, vice:id|null,
+// Sauvegarde : S.consignesCapitaine = {version:1, clubs:{[club]:{consignes:{[axe ou penalites]:valeur}, capitaine:id|null, vice:id|null,
 // suppleants:[id…]}}} (consignes : seulement les crans hors du neutre ; suppléants : 8 au plus, sans doublon, ni le capitaine ni
 // le vice) ; match : live.pilotage.brassard = {capitaine, vice, suppleants}.
 // Aucune réaction du joueur destitué ni du vestiaire : le moteur n'a pas de règle pour cela (rien d'inventé ici). Le capitaine
 // désigné reste le « relais » du groupe (CDRelationsV70.leader), comme avant.
-// Projection : clubLife.consignesCapitaine (null sans la marque) ; en direct, live.pilotage.brassard = {porteur, vice}. Fonctions de la VM : CDBrassard.{designe, capitaine, porteur, facteur}.
+// Projection : clubLife.consignesCapitaine (null sans la marque ; « Sur pénalité » à part, `surPenalite`) ; en direct, live.pilotage.brassard = {porteur, vice}. Fonctions de la VM : CDBrassard.{designe, capitaine, porteur, facteur}.
 const files=Object.freeze([]),commands=Object.freeze(['brassard','consignes_match']);
 function factory(){
  // Points de Leadership d'écart avec la moyenne de l'équipe → pénalités ×(1 − parPoint × écart), borné.
@@ -37,10 +39,12 @@ function factory(){
   const st=etat(s),l={...ligne(s),...change};
   if(!Object.keys(l.consignes).length&&!l.capitaine&&!l.vice&&!l.suppleants.length)delete st.clubs[s.club];else st.clubs[s.club]=l;
  }
- const valide=(axe,valeur)=>typeof CONSIGNES!=='undefined'&&Object.hasOwn(CONSIGNES,axe)&&CONSIGNES[axe].valeurs.some(v=>v[0]===valeur);
+ const neutreDe=axe=>axe==='penalites'?'auto':CONSIGNES_NEUTRES[axe];
+ const valide=(axe,valeur)=>axe==='penalites'?typeof PENALTY_POLICIES!=='undefined'&&Object.hasOwn(PENALTY_POLICIES,valeur)
+  :typeof CONSIGNES!=='undefined'&&Object.hasOwn(CONSIGNES,axe)&&CONSIGNES[axe].valeurs.some(v=>v[0]===valeur);
  function retenir(s,axe,valeur){
   const consignes={...ligne(s).consignes};
-  if(valeur===CONSIGNES_NEUTRES[axe])delete consignes[axe];else consignes[axe]=valeur;
+  if(valeur===neutreDe(axe))delete consignes[axe];else consignes[axe]=valeur;
   ecrire(s,{consignes});
  }
  const effectif=s=>s?.clubs?.[s.club]?.players||[];
@@ -99,7 +103,11 @@ function factory(){
   if(typeof S==='undefined'||!etat(S)||!l||l.pilotageVersion!==1||!l.pilotage||l.pilotage.cotes||l.pair?.[l.userSide]!==S.club)return;
   const m=ligne(S);
   l.pilotage.brassard={capitaine:joueur(S,m.capitaine)?.id??null,vice:joueur(S,m.vice)?.id??null,suppleants:m.suppleants.filter(id=>joueur(S,id))};
-  for(const [axe,valeur] of Object.entries(m.consignes))if(valide(axe,valeur))setConsigne(l,axe,valeur);
+  for(const [axe,valeur] of Object.entries(m.consignes)){
+   if(!valide(axe,valeur))continue;
+   if(axe!=='penalites')setConsigne(l,axe,valeur);
+   else{l.penaltyPolicies=l.penaltyPolicies||['auto','auto'];l.penaltyPolicies[l.userSide]=valeur;}
+  }
  }
  let installe=false;
  function installHooks(){
@@ -153,7 +161,9 @@ function factory(){
    neutre:!Object.keys(m.consignes).length,
    consignes:{...CONSIGNES_NEUTRES,...m.consignes},
    groupes:CONSIGNES_GROUPES.map(([id,label])=>({id,label})),
-   axes:Object.entries(CONSIGNES).map(([id,c])=>({id,groupe:c.groupe,label:c.label,neutre:CONSIGNES_NEUTRES[id],options:c.valeurs.map(([v,t])=>({id:v,label:t}))}))
+   axes:Object.entries(CONSIGNES).map(([id,c])=>({id,groupe:c.groupe,label:c.label,neutre:CONSIGNES_NEUTRES[id],options:c.valeurs.map(([v,t])=>({id:v,label:t}))})),
+   // Réglage du plan de jeu (pas une consigne collective) : quatre crans, mêmes libellés qu'en match.
+   surPenalite:{id:'penalites',groupe:'conquete',label:'Pénalités',neutre:'auto',valeur:m.consignes.penalites||'auto',options:Object.entries(PENALTY_POLICIES).map(([v,t])=>({id:v,label:t}))}
   };
  }
  function execute(command,payload){
@@ -198,7 +208,7 @@ function factory(){
   if(st===undefined)return true;
   check(obj(st)&&st.version===1&&Object.keys(st).length===2&&obj(st.clubs),'Consignes gardées invalides.');
   for(const [club,l] of Object.entries(st.clubs))check(/^\d{1,6}$/.test(club)&&obj(l)&&Object.keys(l).length===4&&idValide(l.capitaine)&&idValide(l.vice)
-   &&(l.capitaine===null||l.capitaine!==l.vice)&&listeValide(l.suppleants)&&!l.suppleants.includes(l.capitaine)&&!l.suppleants.includes(l.vice)&&obj(l.consignes)&&Object.entries(l.consignes).every(([a,v])=>valide(a,v)&&v!==CONSIGNES_NEUTRES[a]),'Consignes gardées invalides.');
+   &&(l.capitaine===null||l.capitaine!==l.vice)&&listeValide(l.suppleants)&&!l.suppleants.includes(l.capitaine)&&!l.suppleants.includes(l.vice)&&obj(l.consignes)&&Object.entries(l.consignes).every(([a,v])=>valide(a,v)&&v!==neutreDe(a)),'Consignes gardées invalides.');
   return true;
  }
  const api=Object.freeze({designe,capitaine:s=>joueur(s,ligne(s).capitaine),porteur,facteur,leadership,EFFET});

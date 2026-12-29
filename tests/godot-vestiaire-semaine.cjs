@@ -22,12 +22,15 @@ function preparer(sortie) {
     jeu.bridge.vm.run(`(()=>{const ps=S.clubs[S.club].players.filter(p=>p.satisfaction);
       const scores=[86,72,41,67,83,70,58,38,74,81,63,69,66,60,49,79,68,57,52,90,77,64];
       ps.forEach((p,i)=>{p.satisfaction.score=scores[i%scores.length];});})()`);
-    // Un courrier « il demande à te voir » encore à recevoir : depuis le 28/12/2026 (#2108, plaintes plus justes) un joueur
-    // n'écrit qu'après cinq matchs manqués, jamais après deux ; la lettre est posée dans la boîte comme le moteur l'écrit
-    // (même forme que tests/conversations.cjs).
+    // Un courrier « il demande à te voir » encore à recevoir : selon le déroulé tiré, les lettres de temps de jeu des premières
+    // semaines ont déjà expiré (statut « classé ») ; on en rouvre une, comme si elle venait d'arriver.
+    jeu.bridge.vm.run(`(()=>{const ml=S.clubMail.mails;if(!ml.some(m=>m.status==='nouveau'&&m.type==='temps_de_jeu')){const m=ml.find(m=>m.type==='temps_de_jeu'&&m.status==='classe');if(m)m.status='nouveau';}})()`);
+    // Depuis le 28/12/2026 (marque pertinenceCourrier), un joueur ne réclame du temps de jeu qu'après 5 ou 8 matchs sans jouer :
+    // aucune lettre après deux matchs. On pose alors celle qu'enverrait le jeu à un joueur valide.
     jeu.bridge.vm.run(`(()=>{const st=S.clubMail;if(st.mails.some(m=>m.status==='nouveau'&&m.type==='temps_de_jeu'))return;
-      const p=S.clubs[S.club].players.find(p=>!(p.injury>0)&&p.satisfaction&&p.age>=20&&!(p.dev?.appearances>0))||S.clubs[S.club].players.find(p=>!(p.injury>0)&&p.satisfaction);
+      const p=S.clubs[S.club].players.filter(p=>!(p.injury>0)&&p.satisfaction&&!S.lineup.includes(p.id)&&!S.reserves.includes(p.id)).sort((a,b)=>a.id<b.id?-1:1)[0];
       st.mails.push({id:'mail-'+(++st.seq),type:'temps_de_jeu',date:st.last,f:0,vars:{joueur:p.name,poste:p.pos,age:p.age,note:p.rating,minutes:0,minutes_s:'s'},player:p.id,status:'nouveau',choice:null});})()`);
+    assert.ok(jeu.call('snapshot').clubLife.conversations.courriers.length > 0, 'un courrier de joueur en attente dans la carrière préparée');
     fs.writeFileSync(sortie, jeu.call('export').meta.exportText);
   } finally { jeu.fermer(); }
 }

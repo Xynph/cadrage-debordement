@@ -140,6 +140,18 @@ test('A free agent signed in the season recruitment window reconciles against it
   f = semaine13(); f.trace.events = [];                              // prime non déclarée
   assert.equal(reconcile(f.a, f.b, f.trace).rows[1].status, 'unknown');
 });
+test('A valued free agent signed by a managed club reconciles as the recruitment window does', () => {
+  const signature = fee => {
+    const f = fixture();
+    f.b.clubs[1].cash -= 6000;
+    f.trace.writes.push({clubId: 1, delta: -6000, fn: 'aiRosterValeurSigner'});
+    f.trace.events = [{clubId: 1, kind: 'recruit', fee, fn: 'aiRosterValeurSigner'}];
+    return reconcile(f.a, f.b, f.trace);
+  };
+  const r = signature(6000);
+  assert.equal(r.ai.reconciled, 2); assert.equal(r.ai.recruits, -6000); assert.equal(r.ai.residual, 0);
+  assert.equal(signature(5000).rows[1].status, 'unknown');           // prime déclarée différente de la somme payée
+});
 test('Unexplained cash, unknown engine flows or a forged billing stay unknown, never attributed to a made-up flow', () => {
   let f = fixture(); f.b.clubs[1].cash += 999;                       // écriture non tracée
   assert.equal(reconcile(f.a, f.b, f.trace).rows[1].status, 'unknown');
@@ -205,6 +217,19 @@ test('A constructed interseason reconciles closing, owner loan, facilities, divi
   assert.equal(r.rows.find(x => x.clubId === 12).loan.lender, true);
   assert.equal(r.rows.find(x => x.clubId === 1).status, 'reconciled-ledger');
 });
+test('Players sold by a relegated club and free agents signed by a promoted one reconcile, only against their own record', () => {
+  const mouvements = mutate => {
+    const f = interseasonFixture(), write = (id, delta, fn) => { f.b.clubs.find(c => c.id === id).cash += delta; f.trace.writes.push({clubId: id, delta, fn}); };
+    write(12, 200000, 'aiRosterRelegues'); write(0, -200000, 'aiRosterRelegues'); write(0, -7000, 'aiRosterPromus');
+    f.trace.events.push({clubId: 0, kind: 'recruit', fee: 200000, fn: 'aiRosterRelegues', vendeur: 12}, {clubId: 0, kind: 'recruit', fee: 7000, fn: 'aiRosterPromus'});
+    mutate?.(f.trace.events);
+    return reconcileInterseason(f.a, f.b, f.trace);
+  };
+  const r = mouvements();
+  assert.equal(r.ai.reconciled, 2); assert.equal(r.ai.flows.aiRosterRelegues, 0, 'the fee moves between clubs'); assert.equal(r.ai.flows.aiRosterPromus, -7000);
+  assert.equal(mouvements(e => { e.at(-2).vendeur = null; }).rows.find(x => x.clubId === 12).status, 'unknown', 'sale without its seller');
+  assert.equal(mouvements(e => { e.pop(); }).rows.find(x => x.clubId === 0).status, 'unknown', 'signing bonus not declared');
+});
 test('Interseason flows without their own record, or a loan the owner did not grant, stay unknown', () => {
   const cases = {
     'dividend not voted': f => { f.b.dividends[0] = 0; },
@@ -224,22 +249,6 @@ test('Interseason flows without their own record, or a loan the owner did not gr
   }
   const f = interseasonFixture(); f.b.season = 3;
   assert.throws(() => reconcileInterseason(f.a, f.b, f.trace), /exactly one/);
-});
-test('After promotion and relegation, a sale by a relegated club and a promoted club signing reconcile only as declared', () => {
-  const mouvements = () => {
-    const f = interseasonFixture();
-    const write = (clubId, delta, fn) => { f.b.clubs.find(c => c.id === clubId).cash += delta; f.trace.writes.push({clubId, delta, fn}); };
-    write(12, 70000, 'aiRosterRelegues'); write(0, -70000, 'aiRosterRelegues');
-    f.trace.events.push({clubId: 0, kind: 'recruit', fee: 70000, fn: 'aiRosterRelegues', from: 12});
-    write(0, -5000, 'aiRosterPromus'); f.trace.events.push({clubId: 0, kind: 'recruit', fee: 5000, fn: 'aiRosterPromus'});
-    return f;
-  };
-  let f = mouvements(), r = reconcileInterseason(f.a, f.b, f.trace);
-  assert.equal(r.ai.reconciled, 2); assert.equal(r.ai.flows.aiRosterRelegues, 0); assert.equal(r.ai.flows.aiRosterPromus, -5000);
-  for (const mutate of [t => { t.events.find(e => e.from === 12).from = null; }, t => { t.events.find(e => e.from === 12).fee--; }, t => { t.events.pop(); }]) {
-    f = mouvements(); mutate(f.trace);
-    assert.ok(reconcileInterseason(f.a, f.b, f.trace).ai.unknown > 0);
-  }
 });
 test('Reinvested surpluses are replayed as one line per project, same total, only when the club invests this season', () => {
   const args = {forces: [0, 1].map(id => ({id, division: 'champ', base: 60 + id})), clubId: 1, masseHebdo: 40000, semaines: 40, receptions: 12, domicile: false,

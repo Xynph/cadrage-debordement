@@ -2,7 +2,8 @@ extends RefCounted
 ## Consignes de match réglées avant le match et brassard (22/12/2026). Projection `clubLife.consignesCapitaine`
 ## (native/engine/consignes-capitaine.cjs), absente des carrières d'avant : rien n'est alors dessiné.
 ##  - `consignes(page, section, hauteur)` : Préparation › Consignes › « Consignes de match », les 11 consignes collectives en
-##    quatre familles, trois crans par ligne (même pièce que pendant le match) ; elles valent pour tous les matchs.
+##    quatre familles, trois crans par ligne (même pièce que pendant le match), et « Pénalités » (quatre crans, avec la
+##    conquête comme en match) ; elles valent pour tous les matchs.
 ##    Commande `consignes_match {axe, valeur}` ou `{neutre: true}`.
 ##  - `marque(app, id)` : « C » (celui qui porte le brassard ce jour-là), « V » (vice) ou "" sur le maillot de la Composition :
 ##    simple rappel, le brassard se décide pour la saison dans Effectif › Capitaines (capitaines_page.gd).
@@ -12,6 +13,7 @@ const Charte = preload("res://ui/charte.gd")
 const Ferme = preload("res://ui/ferme.gd")
 const Pilotage = preload("res://ui/contextual/match_consignes.gd")
 const Fenetre = preload("res://ui/contextual/match_consignes_fenetre.gd")
+const Socle = preload("res://ui/contextual/match_equipe_socle.gd")
 
 ## Familles : [identifiant, icône, colonne, hauteur en lignes au-dessus].
 const FAMILLES := [["attaque", "ball", 0], ["defense", "shield", 0], ["conquete", "people", 1], ["adversaire", "target", 1]]
@@ -43,8 +45,15 @@ static func consignes(page, section: Control, hauteur: float) -> void:
 	var titre_h := 54.0
 	var ligne_h := (total - 14.0 - 2.0 * (titre_h + 10.0)) / 6.0
 	var y := [haut, haut]
+	var reglages := Pilotage.axes(v).duplicate()
+	var penalites: Variant = v.get("surPenalite")
+	if penalites is Dictionary:
+		var court: Dictionary = (penalites as Dictionary).duplicate(true)
+		for option: Dictionary in court.get("options", []):
+			option.label = Socle.LIBELLES_COURTS.get(str(option.label), str(option.label))
+		reglages.append(court)
 	for famille: Array in FAMILLES:
-		var axes := Pilotage.axes(v).filter(func(a: Variant) -> bool: return a is Dictionary and str(a.get("groupe", "")) == famille[0])
+		var axes := reglages.filter(func(a: Variant) -> bool: return a is Dictionary and str(a.get("groupe", "")) == famille[0])
 		if axes.is_empty(): continue
 		var couleur: Color = Fenetre.FAMILLES.get(famille[0], Charte.IVOIRE)
 		var col := int(famille[2])

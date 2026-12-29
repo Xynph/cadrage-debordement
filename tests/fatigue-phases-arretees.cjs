@@ -17,10 +17,10 @@ const setup = () => shared.restore(base);
 // mènent ou courent après le score avec la consigne « prendre les points », qui tire de plus loin en fin de match (réussite
 // 73,5 % au lieu de 74,7 % après la 70e). Ce choix de distance n'est pas de la fatigue et faussait la comparaison.
 const SIMULER = `var simuler=(n,regles)=>{const fx=CDWorldCareer.fixtures(S).filter(f=>f.homeId!==S.club&&f.awayId!==S.club),rng=Math.random,avant=SET_PIECE_FATIGUE_RULES,gc=goalChance;
- const b=Array.from({length:9},()=>({n:0,p:0,ref:0,frais:0,ok:0,cond:0,perteBut:0,but:0})),acc={b,touches:0,touchesGagnees:0,points:0,matchs:0,signature:[]};let cur=null;
+ const b=Array.from({length:9},()=>({n:0,p:0,ref:0,frais:0,ok:0,cond:0,but:0,butFrais:0})),acc={b,touches:0,touchesGagnees:0,points:0,matchs:0,signature:[]};let cur=null;
  goalChance=function(l,side){const p=gc.apply(this,arguments);if((l.penaltyPolicies?.[side]||'auto')!=='auto')return p;const k=chooseScorer(S.clubs[l.pair[side]],activePlayers(l,side).map(x=>x.id),l),i=Math.min(8,Math.floor(l.minute/10)),c=b[i];cur={i,p};c.n++;c.p+=p;c.ref+=goalChanceEstimate(l,side,35,35);
   const gk=goalKicker(l,side),c0=gk.condition;gk.condition=100;c.frais+=goalChanceEstimate(l,side,35,35);gk.condition=c0;
-  c.cond+=k.condition;const but=skill(k,'goal',fitArrete(l)),k0=k.condition;k.condition=100;c.perteBut+=skill(k,'goal',fitArrete(l))-but;k.condition=k0;c.but+=but;return p};
+  c.cond+=k.condition;c.but+=skill(k,'goal',fitArrete(l));const ck=k.condition;k.condition=100;c.butFrais+=skill(k,'goal',fitArrete(l));k.condition=ck;return p};
  SET_PIECE_FATIGUE_RULES=regles;
  try{for(let k=0;k<n;k++){const f=fx[k%fx.length];let x=(k*2654435761+1)>>>0;
   Math.random=()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;const r=x/4294967296;if(cur){if(r<cur.p)b[cur.i].ok++;cur=null}return r};
@@ -33,7 +33,7 @@ const SIMULER = `var simuler=(n,regles)=>{const fx=CDWorldCareer.fixtures(S).fil
  finally{Math.random=rng;goalChance=gc;SET_PIECE_FATIGUE_RULES=avant}
  return acc};`;
 const simuler = (h, n, regles) => JSON.parse(h.run(SIMULER + `JSON.stringify(simuler(${n},${regles}))`));
-const tranches = a => a.b.map((c, i) => ({tranche: `${i * 10}-${i * 10 + 9}`, tentatives: c.n, reussite: +(100 * c.ok / c.n).toFixed(1), probabilite: +(100 * c.p / c.n).toFixed(1), reference: +(100 * c.ref / c.n).toFixed(1), perteFatigue: +(100 * (c.frais - c.ref) / c.n).toFixed(2), condition: +(c.cond / c.n).toFixed(1), but: +(c.but / c.n).toFixed(1), perteBut: +(c.perteBut / c.n).toFixed(2)}));
+const tranches = a => a.b.map((c, i) => ({tranche: `${i * 10}-${i * 10 + 9}`, tentatives: c.n, reussite: +(100 * c.ok / c.n).toFixed(1), probabilite: +(100 * c.p / c.n).toFixed(1), reference: +(100 * c.ref / c.n).toFixed(1), perteFatigue: +(100 * (c.frais - c.ref) / c.n).toFixed(2), condition: +(c.cond / c.n).toFixed(1), but: +(c.but / c.n).toFixed(1)}));
 // Probabilité moyenne de réussite du buteur en jeu sur un tir de référence (pénalité face aux poteaux à 35 m : fatigue,
 // mental et météo, sans le mélange des tirs) sur un groupe de tranches. Depuis la réussite au but recalée
 // (docs/penalites-au-but-20261123.md), distance et angle pèsent nettement : la probabilité des tirs réels baisse de ~3 points
@@ -80,11 +80,14 @@ test('Réussite au but par tranche de 10 minutes sur 300 matchs IA contre IA : p
   // seule (même buteur) depuis le jeu au pied réaliste : ≈ 1,2 point avant comme après ce chantier.
   assert.ok(baisseApres > -1 && baisseApres < 2, `légère baisse de la probabilité de réussite en fin de match (fatigue) : ${baisseApres.toFixed(2)} point(s)`);
   assert.ok(baisseApres < baisseAvant / 2, `baisse divisée par plus de deux (avant ${baisseAvant.toFixed(2)}, après ${baisseApres.toFixed(2)})`);
-  // La fatigue ôte au buteur moins de 2 points de compétence au but de plus en fin de match qu’au début. Pour chaque tir,
-  // le même buteur est comparé frais (condition 100) et tel qu’il est : la compétence moyenne des buteurs présents
-  // (70,1 puis 67,9 le 29/12) dépendait de qui tapait, sans rapport avec la fatigue. Mêmes tranches que ci-dessus.
-  const perteBut = ids => ids.reduce((s, i) => s + apres.b[i].perteBut, 0) / ids.reduce((s, i) => s + apres.b[i].n, 0);
-  assert.ok(perteBut([6, 7]) - perteBut([0, 1]) < 2, `compétence au but stable (la fatigue ôte ${perteBut([0, 1]).toFixed(2)} point au début, ${perteBut([6, 7]).toFixed(2)} en fin de match)`);
+  // Compétence au but perdue par fatigue (le même buteur, frais puis à sa condition du moment) : au plus 2 points de plus en
+  // fin de match (60-79) qu'au début (0-19). La compétence brute ne se compare pas : elle dépend du buteur présent. Mesure du
+  // 29/12/2026, quatre tirages de 300 matchs : écart brut de 0,8 à 2,3 points (0,1 à 1,3 avant #2126, autres effectifs), mais
+  // hausse de la perte par fatigue de 1,1 à 1,3 point avant comme après.
+  const perte = (a, ids) => ids.reduce((s, i) => s + a.b[i].butFrais - a.b[i].but, 0) / ids.reduce((s, i) => s + a.b[i].n, 0);
+  const hausse = a => perte(a, [6, 7]) - perte(a, [0, 1]);
+  assert.ok(hausse(apres) < 2, `compétence au but stable (${hausse(apres).toFixed(2)} point(s) perdus par fatigue)`);
+  assert.ok(hausse(apres) < hausse(avant) / 2, `perte divisée par plus de deux (avant ${hausse(avant).toFixed(2)}, après ${hausse(apres).toFixed(2)})`);
   // Réussite globale dans l'ordre de grandeur de l'élite (environ 70 à 80 %), touche gagnée sur lancer : inchangée à 2 points près.
   assert.ok(reussite(apres) > 68 && reussite(apres) < 80, 'réussite au but ' + reussite(apres).toFixed(1));
   assert.ok(Math.abs(100 * apres.touchesGagnees / apres.touches - 100 * avant.touchesGagnees / avant.touches) < 2, 'touche');
