@@ -65,12 +65,15 @@ budgetOuvrir=function(annoncer){const r=budgetOuvrirSalairesV1.apply(this,argume
 // Salaires hebdomadaires de la saison suivante : contrats qui continuent et arrivées conclues (hors joueur \`sauf\`).
 const budgetSalairesSuivants=sauf=>dsContratsMasseSuivante(club().players.filter(p=>p.id!==sauf&&dsContratsContinue(p)));
 const budgetSalairesEngage=()=>Math.round(Math.max(S.phase==='ended'?0:masseEngagee(club()),budgetSalairesSuivants(null)));
+// Masse du club jugée pour une recrue : la même pour tous les joueurs d'une liste, lue une fois par passe de lecture
+// (club-budget.cjs, recrueMemoAvec : rien ne change dans la carrière pendant la passe).
+const budgetSalairesMasseRecrue=()=>budgetSalairesJuillet?recrueMemoValeur('salaires:juillet',()=>budgetSalairesSuivants(null)):recrueMemoValeur('salaires:engage',budgetSalairesEngage);
 // Pré-contrat (arrivée au 1er juillet) : jugé sur les salaires de la saison suivante.
 let budgetSalairesJuillet=false;
 function budgetSalairesRefus(salaire){
  const e=budgetSalairesEtat();if(!e)return '';
  // Recrue libre, joker ou transfert : jugé sur la masse engagée (la plus forte des deux saisons).
- return nativeBudgetSalaires.refus(e.budget,budgetSalairesJuillet?budgetSalairesSuivants(null):budgetSalairesEngage(),salaire);
+ return nativeBudgetSalaires.refus(e.budget,budgetSalairesMasseRecrue(),salaire);
 }
 // Prolongation : seule l'augmentation peut être refusée.
 function budgetSalairesRefusProlongation(p,salaire){
