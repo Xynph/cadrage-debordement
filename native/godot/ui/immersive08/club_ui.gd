@@ -15,6 +15,7 @@ static func tab(parent: Node, rectangle: Rect2, caption: String, selected: bool,
 	# Charte §7.1 : onglet en pilule ; actif = aplat crème, texte PANNEAU ; les autres = contour FILET, texte gris-vert.
 	var control := D.button(parent, rectangle, caption, callback, false, "", false, GREEN, id)
 	control.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	control.begin_bulk_theme_override()
 	control.add_theme_font_size_override("font_size", maxi(14, C.px(27)))
 	var looks := {"normal": [C.IVORY, Color.TRANSPARENT], "hover": [C.IVORY, Color.TRANSPARENT], "pressed": [C.IVORY, Color.TRANSPARENT]} if selected \
 		else {"normal": [Color.TRANSPARENT, C.LINE], "hover": [C.RAISED, C.FAINT], "pressed": [C.SELECTED, C.IVORY]}
@@ -25,6 +26,7 @@ static func tab(parent: Node, rectangle: Rect2, caption: String, selected: bool,
 		control.add_theme_stylebox_override(state, style)
 	for key in ["font_color", "font_focus_color", "font_hover_color", "font_pressed_color"]:
 		control.add_theme_color_override(key, C.Charte.PANNEAU if selected else (C.IVORY if key in ["font_hover_color", "font_pressed_color"] else C.MUTED))
+	control.end_bulk_theme_override()
 	control.set_meta("tab_selected", selected)
 	return control
 

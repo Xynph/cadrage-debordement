@@ -5,6 +5,7 @@ const G = preload("res://ui/carnet_skin.gd")
 const C = preload("res://ui/immersive08/components.gd")
 const FicheCommune = preload("res://ui/immersive08/fiche_commune.gd")
 const PetiteFenetre = preload("res://ui/petite_fenetre.gd")
+const Recherche = preload("res://ui/recherche_noeuds.gd")
 const HISTORY_LIMIT := 60
 const RESULT_LIMIT := 12
 var app: Control
@@ -734,10 +735,11 @@ static func ecran_fenetre(node: Node) -> bool:
 	return node is CanvasItem and node.is_in_group(&"ecran_fenetre") and (node as CanvasItem).is_visible_in_tree() and not node.is_queued_for_deletion()
 
 func _has_popup(node: Node, ignore: Window) -> bool:
-	for child in node.get_children():
-		if child is Window and child != ignore and child.visible and not child.is_queued_for_deletion() and not est_infobulle(child): return true
-		if ecran_fenetre(child): return true
-		if _has_popup(child, ignore): return true
+	for child: Node in Recherche.fenetres_visibles(node):
+		if child != ignore and not child.is_queued_for_deletion() and not est_infobulle(child): return true
+	if not node.is_inside_tree(): return false
+	for ecran: Node in node.get_tree().get_nodes_in_group(&"ecran_fenetre"):
+		if node.is_ancestor_of(ecran) and ecran_fenetre(ecran): return true
 	return false
 
 func _refresh_controls() -> void:
