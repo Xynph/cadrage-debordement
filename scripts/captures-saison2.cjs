@@ -1,7 +1,7 @@
 'use strict';
 // Écrans d'une deuxième saison dans le vrai jeu : joue une carrière Monde neuve jusqu'à la saison 2
 // (scripts/carriere-saison2.cjs), la reprend dans Godot à trois moments et photographie les écrans.
-//   bash ci/en-ligne.sh --captures saison2
+//   bash ci/en-ligne.sh --captures saison-deux
 // CD_S2_OUTPUT=<dossier>, CD_S2_GRAINE (7), CD_S2_CLUB (102), CD_S2_CARRIERE=<dossier déjà joué>.
 const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
 const { spawnSync } = require('node:child_process');
