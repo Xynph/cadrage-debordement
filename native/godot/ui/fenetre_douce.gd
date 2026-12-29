@@ -59,13 +59,13 @@ static func etat(cible: Node) -> StringName:
 	return StringName(cible.get_meta(ETAT, &"")) if is_instance_valid(cible) else &""
 
 ## Fondu d'entrée de `cible` (la fenêtre qui vient de s'ouvrir). Sans effet si `actif` est faux.
-static func entrer(cible: Node, applicateur: Callable = Callable()) -> void:
+static func entrer(cible: Node, applicateur: Callable = Callable(), duree := ENTREE) -> void:
 	if applicateur.is_valid(): cible.set_meta(APPLICATEUR, applicateur)
 	if not actif(cible): return
 	couper(cible)
 	appliquer(cible, 0.0)
 	var tween := cible.create_tween()
-	tween.tween_method(func(t: float): if is_instance_valid(cible): appliquer(cible, t), 0.0, 1.0, ENTREE)
+	tween.tween_method(func(t: float): if is_instance_valid(cible): appliquer(cible, t), 0.0, 1.0, duree)
 	tween.finished.connect(func():
 		if is_instance_valid(cible):
 			cible.set_meta(ETAT, &"")

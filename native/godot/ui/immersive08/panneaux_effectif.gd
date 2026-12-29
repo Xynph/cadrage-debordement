@@ -294,7 +294,7 @@ static func _groupe(parent: Control, page: Control, app: Control, zone: Rect2) -
 		var rail := Rect2(ligne.position.x + debut_rail, y + 20, zone.size.x - debut_rail - 62, 10)
 		D.rect(parent, rail, Charte.PANNEAU_3, 5)
 		if v != null:
-			D.rect(parent, Rect2(rail.position, Vector2(maxf(10.0, rail.size.x * clampf(float(v) / 100.0, 0, 1)), rail.size.y)), m[2], 5)
+			D.rect(parent, Rect2(rail.position, Vector2(maxf(10.0, rail.size.x * clampf(float(v) / 100.0, 0, 1)), rail.size.y)), m[2], 5).name = "PanneauJaugeRemplie_" + str(m[0])
 		var chiffre := D.text(parent, ligne.end.x, y + 36, _n(v), 28, m[2], 800, 60, HORIZONTAL_ALIGNMENT_RIGHT)
 		chiffre.add_theme_font_override("font", Charte.TITRE_EXTRA_ITALIQUE)
 		var jauge := _bouton(parent, ligne, func(): _ecran(app, "groupe"), "PanneauJauge_" + str(m[0]), "%s %s" % [m[1], _n(v)])
