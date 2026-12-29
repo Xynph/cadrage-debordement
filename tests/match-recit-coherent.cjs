@@ -6,6 +6,7 @@
 //  3. le buteur est un joueur d'arrière (jamais un pilier ni un talonneur ; le demi de mêlée seulement à défaut) ;
 //  4. une course arrêtée qui rend le ballon raconte qui est arrêté ;
 //  5. un renvoi repris par l'équipe qui l'a botté est dit « renvoi court », pas une réception ordinaire.
+//  6. les mètres d’une course sont ceux du terrain, racontés comme une séquence au-delà d’un contact, avec variété.
 // Les matchs sont joués par le vrai moteur (carrière Monde, comme scripts/stats-match-validation.cjs).
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
@@ -155,4 +156,27 @@ test('Renvoi repris par l’équipe qui l’a botté : « renvoi court », pas u
   });
   assert.ok(repris >= 5 && normaux >= 50, `assez de renvois observés (${repris} repris, ${normaux} normaux)`);
   assert.deepEqual(fautes.slice(0, 5), [], `${fautes.length} renvois mal racontés`);
+});
+
+// Une action du moteur dure une quarantaine de secondes : au-delà d'un contact, les mètres racontés sont ceux d'une
+// séquence (temps de jeu, rucks, percée), jamais la course d'un seul joueur ; la distance dite est celle du terrain.
+test('Courses : distance du terrain, séquence au-delà d’un contact, phrases variées', { timeout: 1800000 }, () => {
+  let courtes = 0, longues = 0; const fautes = [], formes = new Set();
+  for (const m of jouer()) m.events.forEach((e, j) => {
+    if (e.type !== 'play' || e.scene.kind !== 'carry' || / relance et remonte | prend la défense de vitesse /.test(e.text)) return;
+    const dite = /(\d+) mètres?/.exec(e.text), jouee = Math.round(Math.abs(e.scene.to.x - e.scene.from.x));
+    if (!dite || Math.abs(Number(dite[1]) - jouee) > 1) fautes.push(`match ${m.k} [${j}] ${jouee} m joués : ${e.text}`);
+    else if (Number(dite[1]) <= 7) courtes++;
+    else {
+      longues++;
+      if (!/temps de jeu|rucks?\b|relaient|rebondit|insiste|[Rr]uck |[Pp]ercée|premier rideau|plaquage|Brèche/.test(e.text)) fautes.push(`match ${m.k} [${j}] course seule : ${e.text}`);
+    }
+    let forme = e.text.replace(/\d+/g, '#');
+    for (const p of Object.values(m.joueurs)) forme = forme.split(p.name).join('@');
+    for (const a of m.abbr) forme = forme.split(a).join('§');
+    formes.add(forme.replace(/ (au près|au large|dans les 22 adverses)/g, '').replace(/(, la ligne est tout près|, la défense recule| ; l’essai se rapproche|, à portée de la ligne)/g, ''));
+  });
+  assert.ok(courtes >= 100 && longues >= 100, `assez de courses observées (${courtes} courtes, ${longues} longues)`);
+  assert.deepEqual(fautes.slice(0, 5), [], `${fautes.length} courses mal racontées`);
+  assert.ok(formes.size >= 18, `au moins 18 tournures de course (${formes.size})`);
 });
