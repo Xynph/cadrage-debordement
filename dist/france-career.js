@@ -11,6 +11,7 @@ const CDFranceCareer=(()=>{
  function ensureAISheet(c,{allowAnchor=false}={}){
   const anchor=c.id===S.club;
   if(anchor&&!allowAnchor)return;
+  const tenue=!anchor&&typeof aiRosterMasseTenue==='function'&&aiRosterMasseTenue();let renforts=0;
   let sh=buildSheet(c);
   while(true){
    // Une recrue peut entrer dans le XV et déplacer un autre joueur sur le banc.
@@ -30,13 +31,17 @@ const CDFranceCareer=(()=>{
     while(ids.has('youth-'+c.id+'-'+S.season+'-'+serial))serial++;
     const p=academyPlayer(c.id,target,S.season,serial,true);
     p.rating=clamp(c.base-15+seedHash(p.id)%9,54,82);delete p.skills;ensureSkills(p);renfortAuNiveau(p);delete p.dev;ensureDevelopment(p);
+    // Masse tenue : le renfort signe à ce qui reste sous la limite du club, au moins au plancher (avant : 2 000 € par semaine).
+    if(tenue)p.salary=aiRosterSalaireUrgence(c,p);
     p.contractEnd=S.season+2;p.academy=false;c.players.push(p);
     if(!anchor)aiRosterEvent(c.id,'emergency',p);
    }
+   renforts++;
    if(!c.players.some(p=>!before.has(p.id)))throw Error('Effectif IA '+c.abbr+' : aucun renfort qualifié disponible pour compléter les 23.');
    sh=buildSheet(c);
   }
   if([...sh.lineup,...sh.bench].filter(Boolean).length!==23)throw Error('Effectif IA '+c.abbr+' : aucun renfort qualifié disponible pour compléter les 23.');
+  if(tenue&&renforts)aiRosterApresUrgence(c,new Set([...sh.lineup,...sh.bench]));
  }
  function result(l){return {pair:l.pair.slice(),score:l.score.slice(),tries:l.tries.slice(),stats:JSON.parse(JSON.stringify(l.stats)),weather:l.weather,duration:l.minute,...(l.franceContext.phase!=='league'?{winner:l.winner,decision:JSON.parse(JSON.stringify(l.decision))}:{})};}
  function simulate(f){const l=createRugbyMatch(f.pair,null,true);for(let n=0;!l.finished;n++){if(n>500)throw Error('Limite de simulation France atteinte.');l.paused=false;advanceRugby(l);}applyMatchInjuries(l);return result(l);}

@@ -530,8 +530,11 @@ function calContratsIAJuillet(){
  const cloture=globalThis.nativeAncienneDotationJuillet!==true&&typeof budgetActif==='function'&&budgetActif();
  const dotations=new Map(autres.map(c=>[c,cloture?budgetApportCloture(c):CAL_DOTATION_INTERSAISON]));
  for(const c of autres)c.cash+=dotations.get(c);
+ // Le club paie encore ces joueurs mis de côté : ils comptent dans sa masse (marque masseTenue).
+ aiRosterHorsMasse=new Map([...hors].map(([id,h])=>[id,h.reduce((n,p)=>n+p.salary,0)]));
  try{aiRosterContracts();}
  finally{
+  aiRosterHorsMasse=null;
   for(const c of autres)c.cash-=dotations.get(c);
   for(const [id,h] of hors)S.clubs[id].players.push(...h);
  }

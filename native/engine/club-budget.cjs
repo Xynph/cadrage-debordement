@@ -1636,6 +1636,7 @@ worldNewSeason=function(fundingAlreadyPaid){
   }
  }
  budgetOuvrir(true,true);
+ budgetMassesTenues();
  // Cette fonction remplace worldNewSeason : l'archive des rivalités, accrochée à l'ancienne, se fait donc ici (marque archivesRivalites).
  if(actif&&typeof CDInterclubWorld!=='undefined'&&globalThis.nativeAncienArchivesRivalites!==true)CDInterclubWorld.season(S,S.season-1);
  // Puis le promu recrute avec sa trésorerie et la limite de sa nouvelle division, et les objectifs suivent les effectifs.
@@ -1866,8 +1867,35 @@ aiRosterFitWage=function(c,p,urgent=false){
  if(!urgent)return false;
  const wage=Math.max(plancher,Math.floor(reste/10)*10);
  if(wage<p.salary){p.salary=wage;aiRosterCapTally('urgence-sous-limite',c);}
+ // Même au plancher, il ferait franchir la limite : un remplaçant bien payé lui laisse la place.
+ if(aiRosterMasseTenue()){const trop=payroll+p.salary-aiRosterMasseMax(c);if(trop>0)aiRosterMakeRoom(c,trop,new Set([p.id]));}
  return ok;
 };
+// Masse tenue (décision de Léo du 29/12/2026, marque masseTenue ; dist/ai-roster-cycle.js) : Monde, budget de saison.
+aiRosterMasseTenue=function(){return globalThis.nativeAncienMasseTenue!==true&&globalThis.nativeReglesMarcheJournal!==0&&budgetMonde()&&budgetActif();};
+// Une fois les contrats remis à niveau (création, intersaison), les arrondis et les salaires au plancher laissaient un club
+// jusqu'à 3 % au-dessus de sa limite : l'écart se reprend sur la part des salaires au-dessus du plancher.
+function budgetMassesTenues(){
+ if(!aiRosterMasseTenue())return 0;
+ let n=0;
+ for(const c of S.clubs)if(c.id!==S.club&&budgetMasseArrondir(c))n++;
+ return n;
+}
+// Rabais proportionnel, 10 € à la fois, en commençant par les mieux payés. partMax : en cours de saison, seuls les restes de
+// quelques euros se reprennent ainsi (1 % de la limite au plus) ; un vrai dépassement passe par des départs.
+function budgetMasseArrondir(c,partMax=Infinity){
+ const max=aiRosterMasseMax(c),trop=aiRosterPayroll(c)-max;if(trop<=0||trop>max*partMax)return false;
+ const plancher=aiRosterFloorWage(c),libre=c.players.reduce((s,p)=>s+Math.max(0,p.salary-plancher),0);
+ if(libre<=0)return false;
+ let reste=trop;
+ for(const p of c.players.slice().sort((a,b)=>b.salary-a.salary||(a.id<b.id?-1:1))){
+  if(reste<=0)break;
+  const dessus=p.salary-plancher;if(dessus<=0)break;
+  const baisse=Math.min(dessus,Math.ceil(dessus*Math.min(1,trop/libre)/10)*10);
+  p.salary-=baisse;reste-=baisse;
+ }
+ return true;
+}
 const budgetValeur=p=>{if(budgetActif()&&p&&typeof p.id==='string'&&Number.isFinite(p.rating)){p.salary=nativeStartingSalaries.marche(p);p.price=Math.max(0,Math.round(p.salary*2/1000)*1000);}return p;};
 // Prime de signature d'un joueur libre (piste A, 21/12/2026, marque primeLibreValeur) : au moins une part de sa valeur sous
 // contrat (affaires-transferts.json, libre : 15 % dès la note 75, progressive depuis 65), au lieu de deux semaines de salaire
@@ -2042,7 +2070,7 @@ function budgetProfondeur(){
    }
    // Même au plancher, le complément ferait franchir le plafond : le club libère un joueur cher et non
    // indispensable, remplacé par un complément au plancher (au plus trois fois).
-   const plafond=aiRosterLeagueCap(c),plancher=aiRosterFloorWage(c);
+   const plafond=aiRosterMasseMax(c),plancher=aiRosterFloorWage(c);
    for(let n=0;n<3&&budgetMasse(c)>plafond&&typeof nativeProfessionalDepth!=='undefined';n++){
     if(!aiRosterMakeRoom(c,budgetMasse(c)-plafond,new Set(nouveaux.map(p=>p.id)),plancher))break;
     const occupes=new Set([...S.clubs.flatMap(x=>x.players),...S.market,...S.economy.freeAgents,...(S.development?.academy??[]),...(S.development?.retired??[]),...(S.aiRoster?.academies??[]).flatMap(a=>a.players)].map(p=>p.id));
@@ -2052,6 +2080,7 @@ function budgetProfondeur(){
     }
     if(typeof nativeClubDirections!=='undefined')nativeClubDirections.tally('plafond:complement-remplace',c.id);
    }
+   if(aiRosterMasseTenue())budgetMasseArrondir(c,.01);
   }
  });
  if(budgetConformite())forces=forces||budgetForces();
