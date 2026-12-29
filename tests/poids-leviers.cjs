@@ -36,13 +36,15 @@ test('Projets : utiles si l’effectif en a besoin, surcoût sinon', () => {
   assert.ok(P.noteProjet('logistique', logistique.milieu + 3) > 0 && P.noteProjet('logistique', logistique.milieu - 3) < 0);
 });
 
-test('Carrière : règle posée à la création, écritures de la semaine, neutre sans choix ; sans la règle, rien', () => {
-  const jeu = ouvrir({ testVm: true, hebdomadaire: true, poidsLeviers: true }), sans = ouvrir({ testVm: true, hebdomadaire: true });
+// Une seule carrière, puis sa copie prise pendant la partie (= coupure) : le prix fixé se rejoue depuis le journal.
+test('Carrière : règle posée à la création, écritures de la semaine, neutre sans choix, coupure ; sans la règle, rien', () => {
+  const dossier = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-leviers-')), dataDir = path.join(dossier, 'a'), copie = path.join(dossier, 'b');
+  fs.mkdirSync(dataDir);
+  const options = { journal: true, deferredCommits: true, savePolicy: 'mois', testVm: true };
+  let jeu = ouvrir({ ...options, dataDir, poidsLeviers: true });
   try {
     const run = s => jeu.bridge.vm.run(s), lire = s => JSON.parse(run('JSON.stringify(' + s + ')'));
     creer(jeu, 29);
-    creer(sans, 29);
-    assert.equal(sans.bridge.vm.run('S.poidsLeviers===undefined'), true);
     // La semaine d'argent, sur une copie de la caisse et du journal de compte.
     const semaine = (vm, prepare = '') => JSON.parse(vm.run(`(()=>{const g=JSON.stringify(S),avant=S.ledger.length?S.ledger[0]:null;${prepare};const n=club().cash;careerSponsorWeek(false);
       const lignes=S.ledger.slice(0,S.ledger.indexOf(avant)<0?undefined:S.ledger.indexOf(avant)),d=club().cash-n;const s=JSON.parse(g);for(const k of Object.keys(S))delete S[k];Object.assign(S,s);
@@ -55,7 +57,7 @@ test('Carrière : règle posée à la création, écritures de la semaine, neutr
     assert.ok(bon.d > pas * 0.5 && bon.d <= pas + 100, 'bon prix : ' + bon.d);
     assert.ok(Math.abs(cher.d + pas) <= 100, 'prix trop cher : ' + cher.d);
     assert.match(cher.lignes[0].title, /Loges et hospitalités$/);
-    assert.equal(semaine(sans.bridge.vm, prix(ref * 3)).d, 0, 'carrière sans la règle : aucun effet');
+    assert.equal(semaine(jeu.bridge.vm, prix(ref * 3) + ';delete S.poidsLeviers').d, 0, 'carrière sans la règle : aucun effet');
     // Projet lancé cette saison : écriture à son nom, rien la saison suivante.
     const projet = s => `S.v105to110={version:1,season:S.season,confidence:55,priority:'stabilite',missions:[],projects:[{kind:'logistique',started:${s},complete:false}],risks:[],history:[],spent:0};club().players.length=Math.min(club().players.length,30)`;
     const surcout = semaine(jeu.bridge.vm, projet('S.season'));
@@ -75,26 +77,19 @@ test('Carrière : règle posée à la création, écritures de la semaine, neutr
     assert.ok(Math.abs(gagne[0].amount - 0.1 * annuel) <= 100);
     assert.match(perd[0].title, /Malus/);
     assert.ok(Math.abs(perd[0].amount + 0.1 * annuel) <= 100);
-  } finally { jeu.fermer(); sans.fermer(); }
-});
-
-// Copie du dossier pendant la partie = coupure : le prix fixé après la création se rejoue depuis le journal.
-test('Coupure : la carrière garde la règle et rejoue le prix fixé, à l’identique', () => {
-  const dossier = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-leviers-')), dataDir = path.join(dossier, 'a'), copie = path.join(dossier, 'b');
-  fs.mkdirSync(dataDir);
-  const options = { journal: true, deferredCommits: true, savePolicy: 'mois', testVm: true };
-  let jeu = ouvrir({ ...options, dataDir, poidsLeviers: true });
-  try {
-    creer(jeu, 29);
-    const lire = s => jeu.bridge.vm.run('JSON.stringify(' + s + ')'), etat = () => [lire('S.poidsLeviers'), lire('S.billetterie'), lire('budgetConseils(club())')];
-    jeu.call('club_ticket_price', { context: JSON.parse(lire("nativeSystems.domain('clubStrategy').project().context")), kind: 'base', prix: 11 });
+    // Coupure.
+    const etat = () => ['S.poidsLeviers', 'S.billetterie', 'budgetConseils(club())'].map(lire);
+    jeu.call('club_ticket_price', { context: lire("nativeSystems.domain('clubStrategy').project().context"), kind: 'base', prix: 11 });
     const avant = etat();
-    assert.equal(JSON.parse(avant[0]).version, 1);
-    assert.equal(JSON.parse(avant[1]).base, 11);
+    assert.equal(avant[0].version, 1);
+    assert.equal(avant[1].base, 11);
     fs.cpSync(dataDir, copie, { recursive: true, filter: f => !f.endsWith('profil.lock') });
     jeu.fermer();
     jeu = ouvrir({ ...options, dataDir: copie });
     jeu.call('snapshot');
     assert.deepEqual(etat(), avant);
+    // Carrière créée sans la règle.
+    creer(jeu, 29);
+    assert.equal(run('S.poidsLeviers===undefined'), true);
   } finally { jeu.fermer(); fs.rmSync(dossier, { recursive: true, force: true }); }
 });
