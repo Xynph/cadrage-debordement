@@ -500,6 +500,7 @@ func scoring(view: Control) -> void:
 			etat_depuis = Time.get_ticks_msec()
 			fil_etats.append("%d ms %s" % [etat_depuis, etat_now])
 			if fil_etats.size() > 40: fil_etats.pop_front()
+			if OS.get_environment("CD_SCORE_TRACE") != "0" and int(app.model.live.minute) >= 4 and int(app.model.live.minute) <= 6 and regie.etat != regie.JEU: print("TRACE5 ", sonde, " ", fil_etats.back(), " reprise ", reprise, " tv ", regie.between.terrain.is_visible_in_tree(), " bv ", regie.between.is_visible_in_tree())
 		elif Time.get_ticks_msec() - etat_depuis > 75000:
 			check(false, "Match figé : rien ne change depuis 75 s. " + diagnostic_regie(view) + " limite_montree " + str(regie.between.limite_montree(app.model.live)) + " reprise " + str(reprise) + "\n" + "\n".join(fil_etats))
 			break
