@@ -68,7 +68,7 @@ test('Listes de joueurs : la masse du club est lue une fois par passe, mêmes re
         const un=salaires.map(x=>[budgetSalairesRefus(x),juillet(x)]),seuls=n;n=0;
         const passe=recrueMemoAvec(()=>salaires.map(x=>[budgetSalairesRefus(x),juillet(x)])),lus=n;
         // Après la passe, une masse qui change est relue.
-        const p=club().players.find(x=>dsContratsContinue(x)),avant=budgetSalairesRefus(0);p.salary+=1e6;const apres=budgetSalairesRefus(0);p.salary-=1e6;
+        const p=club().players.find(x=>dsContratsContinue(x)),avant=budgetSalairesRefus(100);p.salary+=1e6;const apres=budgetSalairesRefus(100);p.salary-=1e6;
         return JSON.stringify({un,passe,seuls,lus,avant,apres});
       }finally{dsContratsMasseSuivante=v1;}
     })()`));
