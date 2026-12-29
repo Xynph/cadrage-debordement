@@ -86,7 +86,7 @@ func ordre_du_bandeau(view: Control, between: Control) -> void:
 	var marque_frise: String = between.domination.texte_repere({"kind": "try", "equipe": 1, "nom": "Essai Test", "horloge": "2′", "score": [0, 7]})
 	check(marque_frise.ends_with("0-7"), "score des repères écrit comme au bandeau (%s)" % marque_frise)
 	check(between.compos_fm.size() == 2 and between.compos_fm[1].teinte.is_equal_approx(terrain.couleurs[1]) and between.compos_fm[0].teinte.is_equal_approx(terrain.trait_maillot(0)), "chaque XV aux couleurs de ses pions, le nôtre à droite")
-	check(between.compos_fm[0].is_visible_in_tree() and between.compos_fm[1].is_visible_in_tree() and between.compos_fm[0].get_global_rect().end.x < terrain.get_global_rect().position.x and between.compos_fm[1].get_global_rect().position.x > terrain.get_global_rect().end.x, "un XV de chaque côté du terrain, comme au bandeau")
+	check(between.compos_fm[0].is_visible_in_tree() and between.compos_fm[1].is_visible_in_tree() and between.compos_fm[0].get_global_rect().end.x < terrain.get_global_rect().position.x and between.compos_fm[1].get_global_rect().position.x > terrain.get_global_rect().end.x, "un XV de chaque côté du terrain, comme au bandeau (%s)" % str([between.compos_fm[0].is_visible_in_tree(), between.compos_fm[0].get_global_rect(), terrain.get_global_rect(), between.compos_fm[1].is_visible_in_tree(), between.compos_fm[1].get_global_rect()]))
 	check(between.banc_cadre.get_global_rect().position.x > terrain.get_global_rect().end.x and between.banc_cadre.get_global_rect().position.y >= between.compos_fm[1].get_global_rect().end.y, "notre banc sous notre XV")
 	for cote in 2:
 		var repere := view.find_child("MatchClubJersey%d" % cote, true, false) as ColorRect

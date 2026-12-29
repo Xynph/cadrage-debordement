@@ -38,15 +38,18 @@ func _tenir_gauche() -> void:
 		rangs += 1
 		if c != grille: autres += c.get_combined_minimum_size().y
 	var dispo_grille := h_page - autres - ecart * maxf(0.0, rangs - 1)
-	# Décision sur incident (bloquante) : le panneau prend la colonne de l'adversaire, sa composition revient après.
-	var tuile_xv := _colonne_gauche.get_child(0) as Control
-	if tuile_xv != null and str(tuile_xv.name).begins_with("MatchBetweenLineup"): tuile_xv.visible = not (is_instance_valid(arret) and not _arret.is_empty() and arret.visible)
+	var tuile_xv := _xv_de_gauche()
 	if is_instance_valid(arret) and not _arret.is_empty() and arret.visible:
 		if avec_banc:
 			_defile_banc.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
 			if not is_equal_approx(_defile_banc.custom_minimum_size.y, h_banc): _defile_banc.custom_minimum_size.y = h_banc
 		_tenir_arret(dispo_grille, cadre.size.x if cadre != null else _page_fm.size.x)
+		# Le XV reste au-dessus de l'arrêt tant qu'il se lit ; sinon (petite fenêtre) il revient après la décision.
+		if tuile_xv != null:
+			var tient := dispo_grille - _hauteur_gauche() - float(_colonne_gauche.get_theme_constant("separation")) >= _xv_lisible(tuile_xv) - 0.5
+			if tuile_xv.visible != tient: tuile_xv.visible = tient
 		return
+	if tuile_xv != null and not tuile_xv.visible: tuile_xv.visible = true
 	_reprendre_page(h_page)
 	_arret_mesure = ""
 	if _arret_resserre: _resserrer_arret(false)
@@ -56,11 +59,19 @@ func _tenir_gauche() -> void:
 	_tenir_banc(dispo_grille, h_banc, avec_banc)
 	_tenir_classement(dispo_grille)
 
+## Le XV de la colonne de Gabi (l'adversaire).
+func _xv_de_gauche() -> Control:
+	var tuile := _colonne_gauche.get_child(0) as Control
+	return tuile if tuile != null and str(tuile.name).begins_with("MatchBetweenLineup") else null
+
+## Hauteur sous laquelle les noms et les notes d'un XV se toucheraient.
+func _xv_lisible(tuile_xv: Control) -> float: return 6.0 * RANGEE_XV_MIN + 2.0 + tuile_xv.get_combined_minimum_size().y
+
 ## Un XV sur terrain gris, Gabi et le bonus dans la même colonne : quand la place manque, les bulles de Gabi cèdent (une ligne
 ## par conseil, puis un seul conseil), puis sa carte ; le XV reste lisible, noms et notes séparés. Calculé sur la carte de
 ## Gabi telle qu'elle serait montrée : aucune oscillation.
 func _partager_colonne(dispo: float, tuile_xv: Control) -> void:
-	if tuile_xv == null or not str(tuile_xv.name).begins_with("MatchBetweenLineup"): return
+	if tuile_xv == null: return
 	var ecart := float(_colonne_gauche.get_theme_constant("separation"))
 	var sous := 0.0
 	for e: Node in _colonne_gauche.get_children():
@@ -69,8 +80,7 @@ func _partager_colonne(dispo: float, tuile_xv: Control) -> void:
 		sous += c.get_combined_minimum_size().y + ecart
 	var gabi := adjoint_cadre.get_combined_minimum_size().y + ecart if _gabi_voulu else 0.0
 	var reste := dispo - sous - gabi
-	var hors_terrain := tuile_xv.get_combined_minimum_size().y
-	var lisible := minf(dispo * PART_XV, 6.0 * RANGEE_XV_MIN + 2.0 + hors_terrain)
+	var lisible := minf(dispo * PART_XV, _xv_lisible(tuile_xv))
 	var bulles := get_node_or_null(BullesAdjoint.NOM)
 	# Deux images de suite : une bulle tout juste posée annonce d'abord une hauteur trop grande.
 	# D'abord une ligne par conseil dès que le XV perd sa hauteur visée ; un seul conseil quand il ne se lirait plus.
@@ -213,6 +223,9 @@ func _hauteur_phrase(etiquette: Label, largeur: float) -> float:
 ## démesurée (le panneau se resserrait alors même avec de la place) : l'excédent est retiré, sans toucher à la mise en page.
 func _hauteur_gauche() -> float:
 	var hauteur := _colonne_gauche.get_combined_minimum_size().y
+	# Le XV au-dessus se compte à part : il ne reste que si la décision lui laisse la place.
+	var tuile_xv := _xv_de_gauche()
+	if tuile_xv != null and tuile_xv.visible: hauteur -= tuile_xv.get_combined_minimum_size().y + float(_colonne_gauche.get_theme_constant("separation"))
 	var largeur := _largeur_arret()
 	if largeur < 1.0: return hauteur
 	hauteur -= maxf(0.0, arret_texte.get_combined_minimum_size().y - _hauteur_phrase(arret_texte, largeur))
@@ -237,13 +250,15 @@ func _tenir_arret(dispo_grille: float, largeur_cadre: float) -> void:
 	_resserrer_arret(false)
 	# Mesuré avec lui, puis masqué s'il le faut : le résultat ne dépend pas de l'état d'avant.
 	adjoint_cadre.visible = _gabi_voulu
-	_gabi_cede = _gabi_voulu and (_hauteur_gauche() > dispo_grille + 0.5 or _page_fm.get_combined_minimum_size().x > largeur_cadre + 0.5)
+	var tuile_xv := _xv_de_gauche()
+	var h_xv := _xv_lisible(tuile_xv) + float(_colonne_gauche.get_theme_constant("separation")) if tuile_xv != null else 0.0
+	_gabi_cede = _gabi_voulu and (_hauteur_gauche() + h_xv > dispo_grille + 0.5 or _page_fm.get_combined_minimum_size().x > largeur_cadre + 0.5)
 	adjoint_cadre.visible = _gabi_voulu and not _gabi_cede
 	if _hauteur_gauche() > dispo_grille + 0.5: _resserrer_arret(true)
 	_arret_mesure = _cle_arret(dispo_grille, largeur_cadre)
 
 func _cle_arret(dispo_grille: float, largeur_cadre: float) -> String:
-	return str([roundi(dispo_grille), roundi(largeur_cadre), _colonne_gauche.get_instance_id(), roundi(_colonne_gauche.size.x), roundi(_colonne_gauche.get_combined_minimum_size().y), str(_arret), _choix_en_attente(), _gabi_voulu, adjoint_cadre.visible])
+	return str([roundi(dispo_grille), roundi(largeur_cadre), _colonne_gauche.get_instance_id(), roundi(_colonne_gauche.size.x), roundi(_hauteur_gauche()), str(_arret), _choix_en_attente(), _gabi_voulu, adjoint_cadre.visible])
 
 ## Mise en page tardive : la tenue de la colonne se refait à l'image suivante, au plus une fois par image.
 func _demander_tenue() -> void:
