@@ -124,7 +124,8 @@ static func build(app:Control,player:Dictionary,source:String="squad") -> Contro
 	if not onglets.any(func(o:Array): return int(o[0])==active): active=0
 	for k in onglets.size():
 		var index:int=onglets[k][0]
-		_onglet(page,app,Rect2(k*236,276,224,44),str(onglets[k][1]),index,active==index)
+		# Petite fenêtre : « Vue d’ensemble » dépasse sa pilule (marge en unités fixes), le pas s’élargit pour ne pas toucher le voisin.
+		_onglet(page,app,Rect2(k*(264 if C.dense() else 236),276,224,44),str(onglets[k][1]),index,active==index)
 	var top := HAUT
 	# Traits singuliers (carnet du joueur) : Vue d'ensemble d'un joueur de l'effectif seulement ; la page s'allonge de ce que le bloc prend.
 	var traits: Dictionary = FicheTraits.donnees(app,str(player.get("id",""))) if source=="squad" and active==0 else {}
@@ -557,10 +558,8 @@ static func onglet(page: Control, zone: Rect2, texte: String, choisi: bool, id: 
 	for etat in ["font_color","font_hover_color","font_pressed_color","font_focus_color","font_hover_pressed_color"]:
 		tab.add_theme_color_override(etat,Charte.PANNEAU if choisi else Charte.IVOIRE_2)
 	# Charte finale : onglet en pilule, actif = aplat crème (texte panneau).
-	# Petite fenêtre : avec la marge ordinaire, « Vue d’ensemble » dépasse sa pilule et touche l’onglet voisin.
-	var marge := 0 if C.dense() else 12
-	var fond := C.box(Charte.IVOIRE if choisi else Color.TRANSPARENT,Color.TRANSPARENT,Charte.RAYON_PILULE,marge)
-	var survol := C.box(Charte.PANNEAU_2,Color.TRANSPARENT,Charte.RAYON_PILULE,marge)
+	var fond := C.box(Charte.IVOIRE if choisi else Color.TRANSPARENT,Color.TRANSPARENT,Charte.RAYON_PILULE,12)
+	var survol := C.box(Charte.PANNEAU_2,Color.TRANSPARENT,Charte.RAYON_PILULE,12)
 	for etat in ["normal","pressed","hover_pressed"]: tab.add_theme_stylebox_override(etat,fond)
 	tab.add_theme_stylebox_override("hover",survol if not choisi else fond)
 	var focus := C.box(Color.TRANSPARENT,Charte.OR,Charte.RAYON_PILULE,0)
