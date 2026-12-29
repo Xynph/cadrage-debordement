@@ -1248,6 +1248,7 @@
       "tests/godot-effectif-juillet.cjs": 29,
       "tests/godot-effectif-retour-fiche.cjs": 37,
       "tests/godot-effectif-tri-niveau.cjs": 138,
+      "tests/godot-effectif-tri-regles.cjs": 6,
       "tests/godot-engine.cjs": 529,
       "tests/godot-enjeu-match.cjs": 47,
       "tests/godot-entity-navigation.cjs": 36,
