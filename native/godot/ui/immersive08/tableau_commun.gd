@@ -6,6 +6,7 @@ const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const Charte = preload("res://ui/charte.gd")
 const Bandeau = preload("res://ui/bandeau_filtres.gd")
+const SurvolLigne = preload("res://ui/survol_ligne.gd")
 
 const LARGEUR := 2248.0
 ## Titre de page (Anton) et rangée d'onglets juste dessous.
@@ -220,6 +221,8 @@ static func ligne_carte(pile: Node, mot: String, valeur: String, couleur: Color,
 		b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		(b as Button).pressed.connect(action)
 	else: b.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# Une ligne sur deux légèrement plus claire, comme dans toutes les listes du jeu.
+	SurvolLigne.rayer_ligne(b, pile.get_children().filter(func(n: Node) -> bool: return n.has_meta("mot")).size())
 	pile.add_child(b)
 	var rang := HBoxContainer.new()
 	rang.mouse_filter = Control.MOUSE_FILTER_IGNORE
