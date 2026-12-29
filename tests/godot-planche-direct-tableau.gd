@@ -1,4 +1,5 @@
 extends SceneTree
+const Colonne = preload("helpers/direct_colonne.gd")
 ## Direct en tableau de bord (revue FM27, option A choisie par Léo le 22/11/2026) capturé en jeu, en 2e mi-temps, entre
 ## deux temps forts, aux tailles de CD_PLANCHE_TAILLES (2560 × 1440, référence de Léo, puis 1920 × 1080) : les deux
 ## compositions notées, les barres miroir, la domination, le moral en direct sur Mon XV ; rien ne déborde, ni à la
@@ -152,15 +153,20 @@ func run() -> void:
 		var bas_panneau: float = between.panneaux_direct[0].get_global_rect().end.y
 		check(bas_tableau <= bas_panneau + 1.0, "%s : classement entier dans son panneau" % str(taille))
 		check(not between.defile_xv.get_v_scroll_bar().visible, "%s : Mon XV sans ascenseur" % str(taille))
-		check(not between.multiplex_deborde(), "%s : multiplex entier" % str(taille))
+		(between.find_child("MatchBetweenTabDot1", true, false) as Button).pressed.emit()
+		await settle(6)
+		check(between.multiplex.is_visible_in_tree() and not between.multiplex_deborde(), "%s : multiplex entier" % str(taille))
 		var defile_chiffres := between.find_child("MatchBetweenFiguresScroll", true, false) as ScrollContainer
 		check(defile_chiffres != null and not defile_chiffres.get_v_scroll_bar().visible, "%s : chiffres clés sans ascenseur" % str(taille))
 		print("PLANCHE_DIRECT_TABLEAU %s : classement %d lignes, multiplex %d matchs" % [str(taille), lignes, between.multiplex_cartes.get_child_count()])
-		# Le XV adverse reste à l'écran (noms compris), le nôtre est dans « Mon XV » ; la courbe des points quitte le tableau (C, 29/12).
-		var montres: Array = between.compos_fm.filter(func(c: Control): return c.is_visible_in_tree())
-		check(between.compos_fm.size() == 2 and montres.size() == 1 and (montres[0].get("joueurs") as Array).size() == 15 and not montres[0].est_petit(), "%s : la composition adverse notée et nommée" % str(taille))
+		# Les deux XV à l'écran, notes et noms compris ; la courbe des points quitte la page (disposition F, 29/12).
+		check(between.compos_fm.size() == 2 and between.compos_fm.all(func(c: Control): return c.is_visible_in_tree() and (c.get("joueurs") as Array).size() == 15 and not c.est_petit()) and Colonne.compos_defauts(between).is_empty(), "%s : les deux compositions notées et nommées (%s)" % [str(taille), str(Colonne.compos_defauts(between).slice(0, 4))])
 		check(between.find_children("MatchBetweenMirrorBar_*", "Button", true, false).size() >= 7, "%s : chiffres en barres miroir" % str(taille))
+		(between.find_child("MatchBetweenTabDot2", true, false) as Button).pressed.emit()
+		await settle(6)
 		check(between.domination.is_visible_in_tree() and between.domination.size.y >= 40.0, "%s : courbe de domination à l'écran" % str(taille))
+		(between.find_child("MatchBetweenTabDot0", true, false) as Button).pressed.emit()
+		await settle(6)
 		check(between.fil_droite_panneau != null and between.fil_droite_panneau.is_visible_in_tree() and between.find_child("MatchBetweenEventScore", true, false) != null, "%s : récap du match" % str(taille))
 		check(not between.enjeu_pastille.visible and not between.temps_forts.visible, "%s : « si ça finit ainsi » et temps forts retirés" % str(taille))
 		var morals: Array = between.find_children("MatchBetweenPlayerMoraleWord", "Label", true, false).filter(func(n: Node): return (n as Control).is_visible_in_tree())

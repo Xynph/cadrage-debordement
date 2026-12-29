@@ -9,7 +9,7 @@ func _montrer_journee_direct() -> void:
 	panneaux_direct[1].visible = multiplex.visible
 	if panneaux_direct.size() > 2: panneaux_direct[2].visible = classement_tuile.visible
 	if multiplex.visible: _largeur_multiplex.call_deferred()
-	# Ni classement ni autres matchs (une fois la journée connue) : la colonne montre le match lui-même.
+	# Ni classement ni autres matchs (une fois la journée connue) : l’encadré montre d’autres chiffres du match.
 	var seul := not _journee_cle.is_empty() and not classement_tuile.visible and not multiplex.visible
 	if is_instance_valid(chiffres_droite_panneau): chiffres_droite_panneau.visible = seul
 
@@ -20,7 +20,7 @@ func choisir_onglet(k: int) -> void:
 ## Un onglet sans rien à montrer (match sans classement, ou sans autres matchs) disparaît avec son point.
 func _tenir_onglets() -> void:
 	if _onglets_pages.size() != 3 or not is_instance_valid(_onglets_pages[0]): return
-	var offerts := [is_instance_valid(classement_tuile) and classement_tuile.visible, is_instance_valid(multiplex) and multiplex.visible, true]
+	var offerts := [(is_instance_valid(classement_tuile) and classement_tuile.visible) or (is_instance_valid(chiffres_droite_panneau) and chiffres_droite_panneau.visible), is_instance_valid(multiplex) and multiplex.visible, true]
 	var montre := _onglet_voulu if offerts[_onglet_voulu] else offerts.find(true)
 	for k in 3:
 		_onglets_pages[k].visible = k == montre
@@ -34,7 +34,7 @@ func _tenir_onglets() -> void:
 func _poser_journee_v2(parent_classement: Control, parent_multiplex: Control, colonnes: int) -> void:
 	panneaux_direct.clear()
 	_colonnes_multiplex = colonnes
-	var cadre_c := _panneau(parent_classement, px(8 if _compact() else 16))
+	var cadre_c := _panneau(parent_classement, px(8 if _compact() else 4))
 	var panneau_c: Control = cadre_c.get_parent().get_parent()
 	panneau_c.name = "MatchBetweenLiveDay0"
 	panneaux_direct.append(panneau_c)
@@ -51,7 +51,7 @@ func _poser_journee_v2(parent_classement: Control, parent_multiplex: Control, co
 	classement_legende.visible = not _compact()
 	if _compact(): classement_lignes.add_theme_constant_override("v_separation", 0)
 	cadre_classement.add_child(classement_legende)
-	var cadre_m := _panneau(parent_multiplex, px(8 if _compact() else 16))
+	var cadre_m := _panneau(parent_multiplex, px(8 if _compact() else 4))
 	var panneau_m: Control = cadre_m.get_parent().get_parent()
 	panneau_m.name = "MatchBetweenLiveDay1"
 	panneaux_direct.append(panneau_m)
@@ -194,7 +194,7 @@ func _ligne_classement_v2(r: Dictionary, teintes: Dictionary) -> Control:
 	var ecusson := _ecusson(club, px(26))
 	ecusson.name = "Ecusson"
 	rangee.add_child(ecusson)
-	# Deux colonnes sous le récap : le sigle (le nom entier reste dans la bulle et la fenêtre du club).
+	# Encadré étroit : le sigle (le nom entier reste dans la bulle et la fenêtre du club).
 	var sigle := str(r.get("abbr", ""))
 	var nom_court := _cellule(sigle if not sigle.is_empty() else nom, 0, encre, 21)
 	nom_court.name = "Nom"
@@ -399,13 +399,27 @@ static func lignes_classement(classement: Array, capacite: int = CLASSEMENT_LIGN
 	lignes.append_array(range(debut, fin))
 	return lignes
 
+## Classement sur une colonne (disposition F) ; sur deux quand la hauteur manque : petite fenêtre, récap très rempli,
+## grande poule. L'encadré s'élargit alors, le terrain garde le reste.
+func _regler_colonnes_classement(double: bool) -> void:
+	_classement_double = double
+	(classement_lignes as GridContainer).columns = 2 if double else 1
+	if is_instance_valid(coque_onglets): coque_onglets.custom_minimum_size.x = px(680) if _compact() else (px(640) if double else px(440))
+
 func _remplir_classement(classement: Array, teintes: Dictionary) -> void:
+	_classement_montre = classement
+	_classement_teintes = teintes
 	S.clear(classement_lignes)
 	classement_tuile.visible = not classement.is_empty()
 	if classement.is_empty(): return
 	if true:
 		# Le classement complet de la poule, sans défilement.
-		# La première moitié à gauche, la suite à droite : la grille se remplit ligne par ligne.
+		if not _classement_double:
+			for r: Variant in classement:
+				if r is Dictionary: classement_lignes.add_child(_ligne_classement_v2(r, teintes))
+			_poser_legende_zones(classement)
+			return
+		# Deux colonnes : la première moitié à gauche, la suite à droite (la grille se remplit ligne par ligne).
 		var moitie := ceili(classement.size() / 2.0)
 		for k in moitie:
 			for r: Variant in [classement[k], classement[k + moitie] if k + moitie < classement.size() else null]:

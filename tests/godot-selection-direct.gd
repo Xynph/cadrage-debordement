@@ -594,10 +594,7 @@ func colonne_de_droite(taille: String) -> void:
 
 ## En-têtes des deux mini-terrains du direct (drapeau, nom de la nation) : le drapeau ne mord jamais la première lettre.
 func entetes_mini_terrains(taille: String) -> void:
-	# Seul le XV adverse a son petit terrain à l'écran (Léo, 29/12).
-	var montres := [0, 1].filter(func(i: int): return noeud("MatchBetweenLineupHead%d" % i) != null and noeud("MatchBetweenLineupHead%d" % i).is_visible_in_tree())
-	check(montres.size() == 1, "Direct %s : un petit terrain, celui de l'adversaire (%d)" % [taille, montres.size()])
-	for k: int in montres:
+	for k in 2:
 		var tete := noeud("MatchBetweenLineupHead%d" % k)
 		check(tete != null and tete.get_child_count() >= 2, "Direct %s : en-tête du mini-terrain %d" % [taille, k])
 		if tete == null or tete.get_child_count() < 2 or tete.get_child(0).get_child_count() == 0: continue

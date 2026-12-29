@@ -119,15 +119,16 @@ const LEVIER_TEINTES := {"composition": Charte.IVOIRE, "condition": Charte.V, "t
 const SEUIL_LECTURE := 62
 
 const STATS_FM := ["possession", "occupation", "metres", "zone22", "plaquages_reussis", "melees", "touches", "penalites"]
-## Chiffres absents du tableau du bas (STATS_FM), montrés à droite quand il n'y a ni classement ni autres matchs.
+## Chiffres absents de « Chiffres du match » (STATS_FM), montrés à la place du classement quand il n'y a ni classement ni autres matchs.
 const STATS_DROITE := ["franchissements", "recuperations", "pieds", "plaquages_manques", "en_avant"]
-const FIL_DROITE_LIGNES := 14
+## Terrain gris des deux XV (disposition F) : le vert reste au terrain de jeu. Part de la hauteur offerte aux colonnes que
+## chaque XV vise, et hauteur d’une de ses six rangées sous laquelle noms et notes se toucheraient.
+const GRIS_XV := Color("3b4245")
+const PART_XV := 0.53
+const RANGEE_XV_MIN := 33.0
 ## Encre du bandeau de commentaire (barre blanche sous le terrain).
 const ENCRE_BANDEAU := Charte.ENCRE
 ## Taille (px) sous laquelle un écusson dessiné ne porte plus le sigle du club.
 const ECUSSON_SIGLE_MIN := 36
-## Lignes gardées au texte du dernier fait, sous « Terrain » (3 en petite fenêtre) : le terrain ne bouge pas d'un fait à l'autre.
-const FAIT_LIGNES := 2
-const FAIT_LIGNES_COMPACT := 3
 const LIBELLES_FM := {"possession": "Possession", "occupation": "Occupation", "metres": "Mètres", "zone22": "Entrées 22 m",
 	"plaquages_reussis": "Plaquages réussis", "melees": "Mêlées gagnées", "touches": "Touches gagnées", "penalites": "Pénalités"}

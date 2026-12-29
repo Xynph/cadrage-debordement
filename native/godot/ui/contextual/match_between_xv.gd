@@ -3,9 +3,8 @@ const Pastilles = preload("res://ui/contextual/match_banc_pastilles.gd")
 ## Mon XV, banc et changements de l'écran intermédiaire du match.
 
 ## Colonne de gauche (Gabi, événements, enjeu, bonus, banc), option B choisie par Léo le 02/12/2026 : le banc garde
-## TOUJOURS la hauteur de ses 8 lignes, sans défiler. Quand la colonne manque de place (bulles de Gabi, bonus de fin de
-## match), le cadre des événements cède (faits les plus récents d'abord) puis disparaît ; la règle du bonus passe ensuite
-## en infobulle. Mesuré sur le cadre de la page : la barre de Mon XV reste dans l'écran (relevés du 26/11 et du 02/12).
+## TOUJOURS la hauteur de ses 8 lignes, sans défiler. Disposition F (Léo, 29/12/2026) : un XV sur terrain gris de chaque côté,
+## sous l'un Gabi et le bonus, sous l'autre le banc ; Gabi cède d'abord quand la place manque. Mesuré sur le cadre de la page : la barre de Mon XV reste dans l'écran (relevés du 26/11 et du 02/12).
 var _manque_place := 0
 var _recalages := 0
 ## Page restée à une ancienne hauteur alors que son contenu tient de nouveau (fenêtre réduite pendant que Gabi parlait) : elle est
@@ -21,8 +20,6 @@ func _reprendre_page(h_page: float) -> void:
 func _tenir_gauche() -> void:
 	if not is_instance_valid(_colonne_gauche) or not is_instance_valid(_page_fm) or not is_instance_valid(_defile_ev): return
 	var avec_banc := is_instance_valid(_defile_banc) and is_instance_valid(zone_banc)
-	# Le banc a sa colonne (disposition F) : il ne pèse plus sur la place de Gabi.
-	var banc_ici := avec_banc and _colonne_gauche.is_ancestor_of(_defile_banc)
 	var h_banc := ceilf(zone_banc.get_combined_minimum_size().y) if avec_banc else 0.0
 	# Hauteur offerte par le cadre, pas celle de la page : une page trop pleine grandit au-delà de son cadre, et sa
 	# propre taille ne disait plus qu'il fallait céder.
@@ -51,34 +48,86 @@ func _tenir_gauche() -> void:
 		_tenir_arret(dispo_grille, cadre.size.x if cadre != null else _page_fm.size.x)
 		return
 	_reprendre_page(h_page)
-	_rendre_gabi()
-	# Le cadre des événements disparaît quand il n'a rien à montrer (aucun fait, ou pas la place d'une ligne). Les calculs
-	# ne dépendent pas de l'état masqué ou non : aucune oscillation.
-	# La colonne de gauche n'a plus de panneau de chiffres à montrer (le récap est ailleurs).
-	var avec_cadre := is_instance_valid(colonne_droite) and colonne_droite.get_parent() == _colonne_gauche and is_instance_valid(panneau_chiffres) and panneau_chiffres.visible
-	if avec_cadre: colonne_droite.visible = false
-	var ecart_g := float(_colonne_gauche.get_theme_constant("separation"))
-	var fixe := _colonne_gauche.get_combined_minimum_size().y - (_defile_banc.custom_minimum_size.y if banc_ici and _defile_banc.is_visible_in_tree() else 0.0)
-	var place := dispo_grille - fixe
-	if banc_ici: place -= _tenir_bonus(place, h_banc)
-	# Petite fenêtre : la règle du bonus passe en infobulle, sa hauteur va à la composition au-dessus de Gabi.
-	elif _compact() and is_instance_valid(bonus_regle) and is_instance_valid(bonus_tuile) and bonus_regle.visible:
-		bonus_regle.visible = false
-		bonus_tuile.tooltip_text = bonus_regle.tooltip_text
-	# Événements et règle du bonus ont déjà cédé : les bulles de Gabi cèdent à leur tour, sinon la page grandit et Mon XV sort
-	# de l'écran. Deux images de suite : une bulle tout juste posée annonce d'abord une hauteur trop grande.
-	if place < (h_banc if banc_ici else 0.0) - 0.5:
+	_arret_mesure = ""
+	if _arret_resserre: _resserrer_arret(false)
+	# Hors arrêt, la colonne n'a plus de panneau de chiffres (le récap est au centre) ; réglages et délégation y reviennent.
+	if is_instance_valid(colonne_droite) and colonne_droite.get_parent() == _colonne_gauche: colonne_droite.visible = not (is_instance_valid(panneau_chiffres) and panneau_chiffres.visible)
+	_partager_colonne(dispo_grille, tuile_xv)
+	_tenir_banc(dispo_grille, h_banc, avec_banc)
+	_tenir_classement(dispo_grille)
+
+## Un XV sur terrain gris, Gabi et le bonus dans la même colonne : quand la place manque, les bulles de Gabi cèdent (une ligne
+## par conseil, puis un seul conseil), puis sa carte ; le XV reste lisible, noms et notes séparés. Calculé sur la carte de
+## Gabi telle qu'elle serait montrée : aucune oscillation.
+func _partager_colonne(dispo: float, tuile_xv: Control) -> void:
+	if tuile_xv == null or not str(tuile_xv.name).begins_with("MatchBetweenLineup"): return
+	var ecart := float(_colonne_gauche.get_theme_constant("separation"))
+	var sous := 0.0
+	for e: Node in _colonne_gauche.get_children():
+		var c := e as Control
+		if c == null or c == tuile_xv or c == adjoint_cadre or not c.visible: continue
+		sous += c.get_combined_minimum_size().y + ecart
+	var gabi := adjoint_cadre.get_combined_minimum_size().y + ecart if _gabi_voulu else 0.0
+	var reste := dispo - sous - gabi
+	var hors_terrain := tuile_xv.get_combined_minimum_size().y
+	var lisible := minf(dispo * PART_XV, 6.0 * RANGEE_XV_MIN + 2.0 + hors_terrain)
+	var bulles := get_node_or_null(BullesAdjoint.NOM)
+	# Deux images de suite : une bulle tout juste posée annonce d'abord une hauteur trop grande.
+	# D'abord une ligne par conseil dès que le XV perd sa hauteur visée ; un seul conseil quand il ne se lirait plus.
+	if _gabi_voulu and reste < (dispo * PART_XV if bulles != null and bulles.niveau < 1 else lisible) - 0.5:
 		_manque_place += 1
-		if _manque_place < 3: _demander_tenue()
-		else:
-			_manque_place = 0
-			var bulles := get_node_or_null(BullesAdjoint.NOM)
-			if bulles != null and bulles.serrer(): _demander_tenue()
+		if _manque_place < 3:
+			_demander_tenue()
+			return
+		_manque_place = 0
+		if bulles != null and bulles.serrer():
+			_demander_tenue()
+			return
 	else: _manque_place = 0
-	if not avec_cadre and is_instance_valid(colonne_droite): colonne_droite.visible = true
+	_gabi_cede = _gabi_voulu and reste < lisible - 0.5
+	var montrer := _gabi_voulu and not _gabi_cede
+	if adjoint_cadre.visible != montrer: adjoint_cadre.visible = montrer
+
+## Le banc garde la hauteur de ses 8 lignes, sans défiler ; au-dessus, le second XV a la hauteur du premier.
+func _tenir_banc(dispo: float, h_banc: float, avec_banc: bool) -> void:
 	if not avec_banc: return
 	_defile_banc.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
 	if not is_equal_approx(_defile_banc.custom_minimum_size.y, h_banc): _defile_banc.custom_minimum_size.y = h_banc
+	if not is_instance_valid(_colonne_banc) or not _colonne_banc.is_ancestor_of(_defile_banc): return
+	var tuile := _colonne_banc.get_child(0) as Control
+	if tuile == null or not str(tuile.name).begins_with("MatchBetweenLineup"): return
+	var h := 0.0
+	var ecart := float(_colonne_gauche.get_theme_constant("separation"))
+	h = dispo
+	for e: Node in _colonne_gauche.get_children():
+		var c := e as Control
+		if c != null and c.visible and not str(c.name).begins_with("MatchBetweenLineup"): h -= c.get_combined_minimum_size().y + ecart
+	h = floorf(minf(h, dispo - float(_colonne_banc.get_theme_constant("separation")) - banc_cadre.get_combined_minimum_size().y))
+	tuile.size_flags_vertical = Control.SIZE_FILL
+	if h > 0.0 and not is_equal_approx(tuile.custom_minimum_size.y, h): tuile.custom_minimum_size.y = h
+
+## Le classement passe sur deux colonnes quand une seule ne tient plus sous le récap (jamais de défilement).
+func _tenir_classement(dispo: float) -> void:
+	if _compact() or not is_instance_valid(coque_onglets) or vue_c != null or not classement_lignes.is_visible_in_tree() or classement_lignes.get_child_count() == 0: return
+	var centre := find_child("MatchBetweenCentre", true, false) as Control
+	var place := dispo
+	for e: Node in centre.get_children():
+		var c := e as Control
+		if c == null or not c.visible or c.is_ancestor_of(coque_onglets): continue
+		place -= c.get_combined_minimum_size().y + float(centre.get_theme_constant("separation"))
+	var sep := float(classement_lignes.get_theme_constant("v_separation"))
+	var ligne := (classement_lignes.get_child(0) as Control).get_combined_minimum_size().y
+	var autour := coque_onglets.get_combined_minimum_size().y - classement_lignes.get_combined_minimum_size().y
+	# En colonne étroite la légende des zones prend une ligne de plus qu'en large.
+	if _classement_double: autour += classement_legende.get_child(0).get_combined_minimum_size().y + px(6) if classement_legende.get_child_count() > 0 else 0.0
+	var n := _classement_montre.size()
+	var double := autour + n * ligne > place + 0.5
+	# Une colonne : les lignes se resserrent avant de passer à deux.
+	var voulu := float(px(2)) if double or autour + n * (ligne + px(2)) <= place else 0.0
+	if not is_equal_approx(sep, voulu): classement_lignes.add_theme_constant_override("v_separation", int(voulu))
+	if double == _classement_double: return
+	_regler_colonnes_classement(double)
+	_remplir_classement(_classement_montre, _classement_teintes)
 
 ## Panneau d'arrêt ordinaire ou resserré (marges, titre, lignes de choix, phrases d'accompagnement) : la forme resserrée
 ## ne garde que l'événement, les joueurs proposés (puis le seul retenu, le choix fait) et les deux actions, sur une ligne.
@@ -152,8 +201,7 @@ func _hauteur_gauche() -> float:
 
 ## Arrêt sur incident (blessure, carton ; Léo, 10/12/2026) : la décision, le bonus et le banc passent avant Gabi. Sa
 ## carte cède dès que la colonne manque de hauteur ou la page de largeur ; le banc et la tuile du bonus restent entiers.
-## Si la place manque encore (petite fenêtre), le panneau de l'arrêt se resserre et la règle du bonus se replie comme sur
-## l'écran ordinaire. Aucune oscillation.
+## Si la place manque encore (petite fenêtre), le panneau de l'arrêt se resserre. Aucune oscillation.
 func _tenir_arret(dispo_grille: float, largeur_cadre: float) -> void:
 	if not is_instance_valid(adjoint_cadre): return
 	colonne_droite.visible = true
@@ -165,46 +213,14 @@ func _tenir_arret(dispo_grille: float, largeur_cadre: float) -> void:
 	_gabi_cede = _gabi_voulu and (_hauteur_gauche() > dispo_grille + 0.5 or _page_fm.get_combined_minimum_size().x > largeur_cadre + 0.5)
 	adjoint_cadre.visible = _gabi_voulu and not _gabi_cede
 	if _hauteur_gauche() > dispo_grille + 0.5: _resserrer_arret(true)
-	_tenir_bonus(dispo_grille - _hauteur_gauche(), 0.0)
 	_arret_mesure = _cle_arret(dispo_grille, largeur_cadre)
 
 func _cle_arret(dispo_grille: float, largeur_cadre: float) -> String:
 	return str([roundi(dispo_grille), roundi(largeur_cadre), _colonne_gauche.get_instance_id(), roundi(_colonne_gauche.size.x), roundi(_colonne_gauche.get_combined_minimum_size().y), str(_arret), _choix_en_attente(), _gabi_voulu, adjoint_cadre.visible])
 
-## L'arrêt refermé : Gabi reprend sa place et le panneau sa forme ordinaire.
-func _rendre_gabi() -> void:
-	_arret_mesure = ""
-	if _arret_resserre: _resserrer_arret(false)
-	if not _gabi_cede: return
-	_gabi_cede = false
-	if is_instance_valid(adjoint_cadre): adjoint_cadre.visible = _gabi_voulu
-
 ## Mise en page tardive : la tenue de la colonne se refait à l'image suivante, au plus une fois par image.
 func _demander_tenue() -> void:
 	if is_inside_tree() and not get_tree().process_frame.is_connected(_tenir_gauche): get_tree().process_frame.connect(_tenir_gauche, CONNECT_ONE_SHOT)
-
-## Tuile Bonus resserrée quand la colonne de gauche manque de place : la règle du championnat passe en infobulle et les
-## marges se réduisent. `place` : hauteur restant au banc avec la tuile telle qu'elle est ; rend la hauteur que la tuile
-## demande en plus après ce passage (négative : elle en libère), calculée d'après sa taille pleine (aucune oscillation).
-func _tenir_bonus(place: float, h_banc: float) -> float:
-	if not is_instance_valid(bonus_tuile) or not is_instance_valid(bonus_regle) or not bonus_tuile.is_visible_in_tree(): return 0.0
-	var style := bonus_tuile.get_theme_stylebox("panel") as StyleBoxFlat
-	if style == null: return 0.0
-	# La hauteur de la règle se calcule d'après son texte et la largeur de la tuile : une étiquette masquée garde une taille
-	# périmée (taille minimale démesurée), la règle ne revenait alors plus jamais.
-	var largeur := bonus_tuile.size.x - style.get_margin(SIDE_LEFT) - style.get_margin(SIDE_RIGHT)
-	if largeur < 1.0: return 0.0
-	var h_regle := bonus_regle.get_theme_font("font").get_multiline_string_size(bonus_regle.text, HORIZONTAL_ALIGNMENT_LEFT, largeur, bonus_regle.get_theme_font_size("font_size")).y
-	# Plus un interligne de marge : jamais sous-estimée, sinon la règle clignoterait à la limite de la place.
-	var gain := ceilf(h_regle) + float(bonus_regle.get_theme_constant("line_spacing") + (bonus_regle.get_parent() as Control).get_theme_constant("separation")) + 2.0 * (px(16) - px(10))
-	var resserree := not bonus_regle.visible
-	var resserrer := place - (gain if resserree else 0.0) < h_banc
-	if resserrer == resserree: return 0.0
-	bonus_regle.visible = not resserrer
-	bonus_tuile.tooltip_text = bonus_regle.tooltip_text if resserrer else ""
-	style.content_margin_top = px(8 if resserrer else 16)
-	style.content_margin_bottom = style.content_margin_top
-	return -gain if resserrer else gain
 
 ## D3 : carte haute d'un joueur (barre basse de Mon XV) : visage et numéro, nom, énergie (jauge et valeur ou alerte),
 ## note du match en pastille et plaquages.
@@ -432,6 +448,8 @@ func _montrer_vue_xv() -> void:
 	if not is_instance_valid(titre_xv): return
 	titre_xv.text = ("XV adverse" if vue_xv == "adverse" else "Mon XV").to_upper()
 	lien_adverse.text = "← Mon XV" if vue_xv == "adverse" else "XV adverse →"
+	# Le XV adverse est toujours à l’écran (Léo, 29/12) : le lien ne sert plus qu’à revenir à Mon XV.
+	lien_adverse.visible = vue_xv == "adverse"
 	# Le tri ne range que Mon XV : grisé (et dit) sur le XV adverse.
 	for bouton: Button in entetes_tri:
 		bouton.disabled = vue_xv == "adverse"

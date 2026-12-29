@@ -1,10 +1,11 @@
 extends RefCounted
-## Colonne de droite de l'écran 2D du direct (classement et autres matchs, ou fil du match et chiffres) : défauts vus par le
+## Récap et encadré à points de l'écran 2D du direct (classement, autres matchs, chiffres ou domination) : défauts vus par le
 ## joueur. Un panneau sorti de l'écran, vide sous son titre, un texte coupé ou hors de son panneau, une liste presque vide de place.
 
 static func panneaux(between: Control) -> Array:
-	var colonne := between.find_child("MatchBetweenStandingsColumn", true, false) as Control
-	return colonne.get_children().filter(func(n: Node): return n is Control and (n as Control).is_visible_in_tree()) if colonne != null else []
+	# Récap en haut, puis l'onglet ouvert de l'encadré à points (disposition F, 29/12).
+	var liste: Array = [between.fil_droite_panneau] + between.panneaux_direct + [between.chiffres_droite_panneau, between.find_child("MatchBetweenDominationTile", true, false)]
+	return liste.filter(func(n: Variant): return is_instance_valid(n) and (n as Control).is_visible_in_tree())
 
 static func textes(sous: Node) -> Array:
 	return sous.find_children("*", "Label", true, false).filter(func(l: Label): return l.is_visible_in_tree() and not l.text.strip_edges().is_empty() and _alpha(l, sous) > 0.05)

@@ -224,7 +224,6 @@ func _monter() -> void:
 	_deplacer(b.colonne_droite, contenus.evenements)
 	_deplacer(b.fil_droite_panneau, contenus.evenements)
 	_deplacer(b.bonus_tuile, contenus.bonus)
-	b.colonne_droite.visible = true
 	b.colonne_droite.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	b.panneau_chiffres.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	(b.chiffres.get_parent() as Control).size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -441,6 +440,10 @@ func suivre() -> void:
 	elif b.vue_droite != "chiffres" and ouvert != "evenements" and arret.is_empty(): ouvrir("evenements")
 
 func _process(_delta: float) -> void:
+	# Volet Événements : le récap seul ; la place revient au panneau d’arrêt, aux réglages ou à la délégation quand ils s’ouvrent.
+	var autre: bool = b.vue_droite != "chiffres" or not b._arret.is_empty()
+	if b.colonne_droite.visible != autre: b.colonne_droite.visible = autre
+	if b.fil_droite_panneau.visible == autre: b.fil_droite_panneau.visible = not autre
 	var bonus: bool = is_instance_valid(b.bonus_tuile) and b.bonus_tuile.visible
 	if boutons.bonus.visible != bonus:
 		boutons.bonus.visible = bonus

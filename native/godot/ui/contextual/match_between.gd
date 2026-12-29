@@ -679,11 +679,10 @@ func _colonne_droite(grille: Control) -> void:
 	var cadre_classement := S.G.v(px(4))
 	classement_tuile.add_child(cadre_classement)
 	cadre_classement.add_child(_titre("Classement en direct", "si ça finit ainsi"))
-	# Deux colonnes : tous les clubs restent visibles sous le récap du match.
+	# Une ou deux colonnes selon la hauteur (_regler_colonnes_classement) : tous les clubs restent visibles.
 	classement_lignes = GridContainer.new()
-	(classement_lignes as GridContainer).columns = 2
 	classement_lignes.add_theme_constant_override("h_separation", px(8))
-	classement_lignes.add_theme_constant_override("v_separation", px(3))
+	classement_lignes.add_theme_constant_override("v_separation", px(2))
 	classement_lignes.name = "MatchBetweenLiveTableRows"
 	cadre_classement.add_child(classement_lignes)
 	classement_tuile.visible = false
@@ -818,6 +817,12 @@ func _page_d3(page: Control) -> void:
 	style_bonus_tuile.set_content_margin_all(px(16))
 	bonus_tuile.add_theme_stylebox_override("panel", style_bonus_tuile)
 	gauche.add_child(bonus_tuile)
+	# Pas de phrase explicative (Léo, 29/12) : la règle du championnat se lit au survol de la tuile.
+	bonus_regle.visible = false
+	if _compact():
+		style_bonus_tuile.content_margin_top = px(8)
+		style_bonus_tuile.content_margin_bottom = px(8)
+		(bonus_regle.get_parent().get_child(0) as Control).visible = false
 	# Le contenu du panneau ne s'étire plus (sinon le vide revient sous le bonus).
 	(chiffres.get_parent() as Control).size_flags_vertical = Control.SIZE_FILL
 	panneau_chiffres.size_flags_vertical = Control.SIZE_FILL
@@ -841,6 +846,8 @@ func _page_d3(page: Control) -> void:
 	grille.add_child(centre)
 	var haut := _boite(true, GOUTTIERE)
 	haut.name = "MatchBetweenTopRow"
+	# Place gardée dès le coup d’envoi (six lignes de récap) : le terrain ne bouge pas d’un essai à l’autre.
+	haut.custom_minimum_size.y = px(272)
 	centre.add_child(haut)
 	var rangee := _boite(true, GOUTTIERE)
 	rangee.name = "MatchBetweenPitchRow"
@@ -866,7 +873,7 @@ func _page_d3(page: Control) -> void:
 	rang_bas.remove_child(miroir)
 	haut.add_child(miroir)
 	miroir.size_flags_vertical = Control.SIZE_FILL
-	# La courbe des points ne tient plus dans le tableau : elle reste dans le volet « Domination » du grand terrain.
+	# La courbe des points ne tient plus dans la page : elle reste dans le volet « Domination » du grand terrain.
 	rang_bas.visible = false
 	# La domination prend la place du momentum, sous le terrain (sigles en légende, frise basse).
 	var barre_m := find_child("MatchBetweenMomentumBar", true, false) as Control
@@ -904,10 +911,10 @@ func _page_d3(page: Control) -> void:
 	tete.move_child(pied_xv, 3)
 	pied_xv.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	# Le banc quitte Mon XV pour son cadre, sous les événements.
-	var cadre_banc := _panneau(colonne_banc, px(8 if _compact() else 16))
+	var cadre_banc := _panneau(colonne_banc, px(8))
 	banc_cadre = cadre_banc.get_parent().get_parent()
 	banc_cadre.name = "MatchBetweenBenchTile"
-	banc_cadre.size_flags_vertical = Control.SIZE_FILL
+	S.G.fill(banc_cadre, true)
 	S.G.fill(cadre_banc, true)
 	S.G.fill(zone_banc, true)
 	S.G.fill(banc, true)

@@ -147,6 +147,9 @@ func _remplir_fil() -> void:
 	if not visibles.is_empty():
 		var ligne := _ligne_fil(visibles[-1], true, true, true)
 		fil.add_child(ligne)
+		var texte := ligne.get_child(0).get_child(-1) as Label
+		texte.set_meta("taille_base", texte.get_theme_font_size("font_size"))
+		texte.resized.connect(_serrer_fait.bind(texte))
 		var i := int(visibles[-1].get("i", -1))
 		if i != _dernier_fait and not _animations_reduites() and is_inside_tree():
 			ligne.modulate.a = 0.0
@@ -158,6 +161,14 @@ func _remplir_fil() -> void:
 		attente.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		fil.add_child(attente)
 	choisir_phrase()
+
+## Commentaire trop long pour une ligne : sa taille baisse (jamais sous 12 px), puis il prend une seconde ligne.
+func _serrer_fait(texte: Label) -> void:
+	if texte.size.x <= 1.0: return
+	var police := texte.get_theme_font("font")
+	var taille := int(texte.get_meta("taille_base"))
+	while taille > maxi(12, fpx(18)) and police.get_string_size(texte.text, HORIZONTAL_ALIGNMENT_LEFT, -1, taille).x > texte.size.x: taille -= 1
+	if texte.get_theme_font_size("font_size") != taille: texte.add_theme_font_size_override("font_size", taille)
 
 ## Une seule phrase dans le bandeau : la phrase forte ou l'état du match (mi-temps, fin, texte imposé), sinon le commentaire.
 func choisir_phrase() -> void:
@@ -353,7 +364,7 @@ func _remplir_chiffres(direct: Dictionary, _live: Dictionary) -> void:
 	_remplir_chiffres_droite(par_cle, nous)
 	_remplir_barres_fm(par_cle, nous)
 
-## Tuile Bonus : la règle du championnat, l'état vu de notre camp et, en fin de match, le dilemme et ses deux
+## Tuile Bonus : la règle du championnat (au survol), l'état vu de notre camp et, en fin de match, le dilemme et ses deux
 ## consignes (la consigne en place est en or). Rien n'est calculé ici : tout vient de `direct.bonus`.
 func _remplir_bonus(model: Dictionary, live: Dictionary, direct: Dictionary) -> void:
 	if not is_instance_valid(bonus_tuile): return
@@ -366,7 +377,7 @@ func _remplir_bonus(model: Dictionary, live: Dictionary, direct: Dictionary) -> 
 	_largeur_multiplex.call_deferred()
 	if not bonus is Dictionary: return
 	bonus_regle.text = str(bonus.get("regle", ""))
-	bonus_regle.tooltip_text = "Règle du championnat : " + str(bonus.get("regle", ""))
+	bonus_tuile.tooltip_text = "Règle du championnat : " + str(bonus.get("regle", ""))
 	S.clear(bonus_etat)
 	for cote: String in ["offensif", "defensif"]:
 		var item: Variant = bonus.get(cote)
@@ -408,20 +419,17 @@ func _remplir_bonus(model: Dictionary, live: Dictionary, direct: Dictionary) -> 
 
 ## Composition d'un club, côté `k` (0 nous, 1 eux), à la place d'une colonne de chiffres miroir.
 func _poser_compo_fm(parent: Control, k: int) -> void:
-	var cadre := _panneau(parent, px(8 if _compact() else 14))
+	var cadre := _panneau(parent, px(8 if _compact() else 10))
 	var panneau: Control = cadre.get_parent().get_parent()
 	panneau.name = "MatchBetweenLineup%d" % k
+	(panneau.get_theme_stylebox("panel") as StyleBoxFlat).bg_color = GRIS_XV
 	S.G.fill(panneau, true)
 	S.G.fill(cadre, true)
+	cadre.add_theme_constant_override("separation", px(4))
 	var tete := S.G.h(px(10))
 	tete.name = "MatchBetweenLineupHead%d" % k
-	tete.custom_minimum_size.y = px(40)
+	tete.custom_minimum_size.y = px(34)
 	cadre.add_child(tete)
-	var trait_club := ColorRect.new()
-	trait_club.name = "MatchBetweenLineupStripe%d" % k
-	trait_club.custom_minimum_size.y = maxi(2, px(4))
-	trait_club.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	cadre.add_child(trait_club)
 	var terrain_compo := Compo.new()
 	terrain_compo.noms_toujours = true
 	terrain_compo.name = "MatchBetweenLineupPitch%d" % k
@@ -441,8 +449,8 @@ func _poser_phrase_fm(parent: Control) -> void:
 	style.content_margin_bottom = px(8)
 	style.bg_color = IVOIRE
 	phrase_fm.add_theme_stylebox_override("panel", style)
-	# Deux lignes de commentaire sans que le terrain bouge d'un fait à l'autre.
-	phrase_fm.custom_minimum_size.y = px(64)
+	# Hauteur fixe : une ligne, ou deux plus petites (_serrer_fait), sans que le terrain bouge d'un fait à l'autre.
+	phrase_fm.custom_minimum_size.y = px(90 if _compact() else 72)
 	parent.add_child(phrase_fm)
 	var ligne := S.G.h(px(16))
 	ligne.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -555,11 +563,17 @@ func _remplir_compos_fm(lineup: Array, direct: Dictionary) -> void:
 		var cote_club := k
 		var club: Dictionary = _equipes[cote_club] if cote_club < _equipes.size() and _equipes[cote_club] is Dictionary else {}
 		var tete := find_child("MatchBetweenLineupHead%d" % k, true, false) as HBoxContainer
-		var trait_club := find_child("MatchBetweenLineupStripe%d" % k, true, false) as ColorRect
-		if trait_club != null: trait_club.color = terrain.trait_maillot(k)
 		if tete == null: continue
 		if tete.get_child_count() == 0 and not club.is_empty():
-			tete.add_child(_ecusson(club, px(34)))
+			# Nation : son drapeau ; club : un trait à sa couleur (l'écusson est déjà sur le bandeau du score).
+			if not str(S.G.identity(club).get("flagCode", "")).is_empty(): tete.add_child(_ecusson(club, px(34)))
+			else:
+				var trait_club := Panel.new()
+				trait_club.name = "MatchBetweenLineupMark%d" % k
+				trait_club.custom_minimum_size = Vector2(maxi(4, px(8)), px(22))
+				trait_club.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+				trait_club.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				tete.add_child(trait_club)
 			var nom := _texte(S.G.club_name(club).to_upper(), 22, IVOIRE, false, true)
 			nom.add_theme_font_override("font", Charte.TITRE_FICHE)
 			nom.clip_text = true
@@ -574,6 +588,8 @@ func _remplir_compos_fm(lineup: Array, direct: Dictionary) -> void:
 			moyenne.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 			moyenne.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			tete.add_child(moyenne)
+		var marque := tete.find_child("MatchBetweenLineupMark%d" % k, false, false) as Panel
+		if marque != null: marque.add_theme_stylebox_override("panel", _case(terrain.couleurs[k] if k == nous else terrain.trait_maillot(k), Charte.RAYON_PILULE))
 		var somme := 0.0
 		var n := 0
 		for d: Dictionary in donnees[k]:
@@ -594,8 +610,7 @@ func _remplir_compos_fm(lineup: Array, direct: Dictionary) -> void:
 		var c: Compo = compos_fm[k]
 		c.joueurs = donnees[k]
 		c.cote = cote
-		c.plein = k == nous
-		# Pastilles aux couleurs des pions du terrain (pleines : la couleur du maillot ; anneau : son trait).
+		# Pastilles aux couleurs des pions du terrain (nous : le maillot ; eux : son trait).
 		c.teinte = terrain.couleurs[k] if k == nous else terrain.trait_maillot(k)
 		c.densite = _densite
 		c.queue_redraw()
@@ -613,10 +628,9 @@ func _remplir_cumul_fm(direct: Dictionary) -> void:
 	cumul_fm.tranches = (periodes.get("tranches", []) as Array) if periodes is Dictionary and periodes.get("tranches") is Array else []
 	cumul_fm.queue_redraw()
 
-## Le récap du match au-dessus du terrain (hauteur de son contenu, jamais de défilement) et, à droite, sans classement
-## ni autres matchs, les chiffres que le tableau du bas ne montre pas (_montrer_journee_direct, match_between_journee.gd).
+## Le récap du match au-dessus du terrain (hauteur de son contenu, jamais de défilement) ; dans l’encadré, sans classement
+## ni autres matchs, les chiffres absents de « Chiffres du match » (_montrer_journee_direct, match_between_journee.gd).
 func _poser_fil_droite(haut: Control) -> void:
-	_chiffres_droite_cle = ""
 	var cadre_recap := _panneau(haut, px(8 if _compact() else 16))
 	fil_droite_panneau = cadre_recap.get_parent().get_parent()
 	fil_droite_panneau.name = "MatchBetweenRecap"
@@ -632,8 +646,10 @@ func _poser_onglets(parent: Control) -> void:
 	var cadre := _panneau(parent, px(8 if _compact() else 12))
 	var coque: Control = cadre.get_parent().get_parent()
 	coque.name = "MatchBetweenStandingsColumn"
-	coque.custom_minimum_size.x = px(680) if _compact() else px(520)
-	S.G.fill(coque, true, 0.6)
+	coque.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	coque.size_flags_horizontal = Control.SIZE_FILL
+	coque_onglets = coque
+	_regler_colonnes_classement(true if _compact() else _classement_double)
 	S.G.fill(cadre, true)
 	_onglets_pages.clear()
 	_onglets_points.clear()
@@ -644,6 +660,15 @@ func _poser_onglets(parent: Control) -> void:
 		cadre.add_child(page_onglet)
 		_onglets_pages.append(page_onglet)
 	_poser_journee_v2(_onglets_pages[0], _onglets_pages[1], 2)
+	_chiffres_droite_cle = ""
+	var cadre_chiffres := _panneau(_onglets_pages[0], px(8 if _compact() else 4))
+	chiffres_droite_panneau = cadre_chiffres.get_parent().get_parent()
+	chiffres_droite_panneau.name = "MatchBetweenSideFigures"
+	chiffres_droite_panneau.visible = false
+	cadre_chiffres.add_child(_titre("Dans le jeu"))
+	chiffres_droite = S.G.v(px(8))
+	chiffres_droite.name = "MatchBetweenSideFiguresRows"
+	cadre_chiffres.add_child(chiffres_droite)
 	var tuile_dom := _panneau(_onglets_pages[2], 0)
 	var dom: Control = tuile_dom.get_parent().get_parent()
 	dom.name = "MatchBetweenDominationTile"
@@ -653,7 +678,7 @@ func _poser_onglets(parent: Control) -> void:
 		noeud.get_parent().remove_child(noeud)
 		tuile_dom.add_child(noeud)
 	S.G.fill(domination, true, 1.0)
-	for panneau: Control in [panneaux_direct[0], panneaux_direct[1], dom]:
+	for panneau: Control in [panneaux_direct[0], panneaux_direct[1], chiffres_droite_panneau, dom]:
 		panneau.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 		S.G.fill(panneau, true)
 	var points := S.G.h(px(8))
@@ -662,7 +687,7 @@ func _poser_onglets(parent: Control) -> void:
 	cadre.add_child(points)
 	for k in 3:
 		var point := _lien("●", choisir_onglet.bind(k), "MatchBetweenTabDot%d" % k)
-		point.custom_minimum_size = Vector2(maxi(28, px(44)), maxi(18, px(28)))
+		point.custom_minimum_size = Vector2(maxi(28, px(44)), maxi(18, px(24)))
 		point.set_meta("contextual_enabled", true)
 		points.add_child(point)
 		_onglets_points.append(point)
@@ -682,6 +707,9 @@ func _placer_cotes(nous: int) -> void:
 		tuile.get_parent().remove_child(tuile)
 		colonnes[k].add_child(tuile)
 		colonnes[k].move_child(tuile, 0)
+		# La hauteur calée sur l’autre XV (_tenir_banc) ne suit pas la tuile quand elle change de côté.
+		tuile.custom_minimum_size.y = 0
+		tuile.size_flags_vertical = Control.SIZE_EXPAND_FILL
 
 func _remplir_chiffres_droite(par_cle: Dictionary, nous: int) -> void:
 	if not is_instance_valid(chiffres_droite): return

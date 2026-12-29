@@ -75,7 +75,6 @@ var grille_niveaux: GridContainer
 var bandeau: PanelContainer
 var fil: VBoxContainer
 ## Minute et pictogramme du dernier fait, à droite du titre « Terrain » : son texte a toute la largeur dessous.
-var fait_tete: HBoxContainer
 var chiffres: Container
 var xv: GridContainer
 ## Pied fixe de Mon XV (ligne « Équipe »), hors de la zone de défilement : toujours entier sous la dernière ligne.
@@ -144,12 +143,16 @@ var _onglets_points: Array[Button] = []
 ## Onglet choisi à côté du terrain : 0 classement, 1 multiplex, 2 domination.
 var _onglet_voulu := 0
 var _arret_mesure := ""
-## Colonne de droite sans classement ni autres matchs (match de sélection, amical) : le fil du match et les chiffres
-## que le tableau du bas ne montre pas.
+## Encadré à points (classement, multiplex, domination) et classement sur deux colonnes faute de hauteur.
+var coque_onglets: Control
+var _classement_double := false
+var _classement_montre: Array = []
+var _classement_teintes: Dictionary = {}
+## Récap du match (en haut au centre) ; sans classement ni autres matchs (sélection, amical), l’encadré à points montre à la
+## place du classement les chiffres absents de « Chiffres du match ».
 var fil_droite_panneau: Control
 var chiffres_droite_panneau: Control
 var chiffres_droite: VBoxContainer
-var _fil_droite_cle := ""
 var _chiffres_droite_cle := ""
 ## D1 : l'enjeu « si ça finit ainsi » (rang officiel → rang en direct) dans l'en-tête du classement.
 var enjeu_pastille: PanelContainer
@@ -310,7 +313,6 @@ class Compo extends Control:
 	signal choisi(cle: String)
 	var joueurs: Array = []
 	var cote := 0
-	var plein := true
 	## XV du direct : les noms restent écrits même sur un petit terrain (Léo, 29/12).
 	var noms_toujours := false
 	var teinte := Charte.V
@@ -362,14 +364,14 @@ class Compo extends Control:
 		ecussons.clear()
 		var brassards: Array = []
 		if size.x < 40.0 or size.y < 60.0: return
-		# Terrain gris discret (les compositions) : le vert reste au terrain de jeu.
-		var fond := Rect2(Vector2(2, 2), size - Vector2(4, 4))
-		draw_style_box(_rect(Color("3b4245"), 10), fond)
-		for y in [0.02, 0.3, 0.72, 0.98]:
-			draw_line(Vector2(fond.position.x + 6, fond.position.y + fond.size.y * y), Vector2(fond.end.x - 6, fond.position.y + fond.size.y * y), Color(1, 1, 1, 0.16), 1.0)
+		# Lignes du terrain sur le gris de la tuile (les compositions) : le vert reste au terrain de jeu.
+		var fond := Rect2(Vector2(1, 1), size - Vector2(2, 2))
+		draw_rect(fond, Color(1, 1, 1, 0.3), false, 1.0)
+		for y in [0.3, 0.72]:
+			draw_line(Vector2(fond.position.x, fond.position.y + fond.size.y * y), Vector2(fond.end.x, fond.position.y + fond.size.y * y), Color(1, 1, 1, 0.16), 1.0)
 		var petit := est_petit()
 		var rangee := fond.size.y / 6.0
-		var r := clampf(minf((rangee - 28.0) * 0.5, size.x / 22.0), 7.0, 21.0) if not petit else clampf(minf(size.x / 16.0, (rangee - 22.0) * 0.5), 8.0, 16.0)
+		var r := clampf(minf((rangee - 18.0) * 0.5, size.x / 22.0), 7.0, 21.0) if not petit else clampf(minf(size.x / 16.0, (rangee - 22.0) * 0.5), 8.0, 16.0)
 		_rayon = r
 		var nom_corps := clampi(roundi(r * 0.8), 12, 17)
 		for n in mini(15, joueurs.size()):
@@ -379,19 +381,11 @@ class Compo extends Control:
 			_centres.append(c)
 			var d: Dictionary = joueurs[n]
 			draw_circle(c, r + 2.0, Color(0.04, 0.07, 0.06, 0.8))
-			if plein:
-				draw_circle(c, r, teinte)
-			else:
-				draw_circle(c, r, Charte.FOND)
-				draw_arc(c, r - 1.5, 0.0, TAU, 28, teinte, maxf(2.0, r * 0.2), true)
-			var energie := float(d.get("energie", -1.0)) if not d.is_empty() else -1.0
-			if energie >= 0.0:
-				var t: Color = Charte.CONDITION if energie >= 75.0 else (Charte.INTENSIF if energie >= 55.0 else Charte.PERTE)
-				draw_arc(c, r + 4.0, -PI / 2.0, -PI / 2.0 + TAU * clampf(energie / 100.0, 0.0, 1.0), 32, t, maxf(2.0, r * 0.18), true)
+			draw_circle(c, r, teinte)
 			# Vrai numéro de feuille (un remplaçant entré garde le sien), sinon celui du poste.
 			var num := str(int(d.get("num", n + 1))) if not d.is_empty() else str(n + 1)
-			var corps := roundi(r * 1.1)
-			var encre: Color = (Charte.ENCRE if teinte.get_luminance() > 0.55 else Charte.IVOIRE) if plein else Charte.IVOIRE
+			var corps := maxi(12, roundi(r * 1.1))
+			var encre: Color = Charte.ENCRE if teinte.get_luminance() > 0.55 else Charte.IVOIRE
 			var l_num := CHIFFRES.get_string_size(num, HORIZONTAL_ALIGNMENT_LEFT, -1, corps).x
 			draw_string(CHIFFRES, c + Vector2(-l_num * 0.5, corps * 0.36), num, HORIZONTAL_ALIGNMENT_LEFT, -1, corps, encre)
 			zones.append(Rect2(c - Vector2(l_num, corps * 0.7) * 0.5, Vector2(l_num, corps * 0.7)))
@@ -402,6 +396,7 @@ class Compo extends Control:
 			var corps_n := maxi(12, roundi(r * 0.9))
 			var l := CHIFFRES.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, corps_n).x
 			var boite := Rect2(c + Vector2(r * 0.75, -r - corps_n * 0.45), Vector2(l + 8.0, corps_n * 1.1))
+			boite.position.y = maxf(boite.position.y, fond.position.y + 1.0)
 			if boite.end.x > fond.end.x - 1.0: boite.position.x = fond.end.x - 1.0 - boite.size.x
 			if petit: boite = Rect2(c + Vector2(-l * 0.5 - 4.0, r + 5.0), Vector2(l + 8.0, corps_n * 1.1))
 			draw_style_box(_rect(Charte.couleur_note(note), 4), boite)

@@ -294,7 +294,7 @@ func _dessiner(bs: Array) -> void:
 	for b: Dictionary in bs if niveau < 2 else bs.slice(0, 1):
 		i += 1
 		_boite.add_child(_bulle(b, i))
-	# Avec des bulles, la parole de Gabi tient sur deux lignes en petite fenêtre, trois au-delà : la carte reste basse.
+	# Avec des bulles, la parole de Gabi tient sur trois lignes : la carte reste basse sans couper ses phrases courantes.
 	var lignes_max := 3
 	for l: Node in (adjoint as Control).find_children("*", "Label", true, false):
 		var e := l as Label

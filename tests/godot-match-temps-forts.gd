@@ -213,6 +213,9 @@ func layout(view: Control, size: Vector2i) -> void:
 		var noeud: Control = view.find_child(nom, true, false)
 		check(noeud != null and noeud.is_visible_in_tree() and bande != null and bande.is_ancestor_of(noeud) and inside(screen, noeud.get_global_rect()), label + " : commande " + nom)
 	check(not view.find_children("*", "OptionButton", true, false).any(func(o: OptionButton): return o.is_visible_in_tree()), label + " : pas de sélecteur « Horloge … » dans la bande (vitesse dans Réglages)")
+	# Domination derrière le troisième point de l'encadré, à côté du terrain (disposition F, 29/12).
+	(between.find_child("MatchBetweenTabDot2", true, false) as Button).pressed.emit()
+	await settle(3)
 	check(between.domination.is_visible_in_tree() and between.domination.size.y >= between.px(120), label + " : frise de domination visible (%d px)" % int(between.domination.size.y))
 	check(not between.adjoint_cadre.visible or between.adjoint_cadre.is_visible_in_tree(), label + " : carte de Gabi à l'écran")
 	check(between.find_child("MatchBetweenConsignes", true, false) == null and between.find_children("Consigne_*", "BoxContainer", true, false).is_empty(), label + " : pas de consignes sur l'écran 2D")
@@ -225,9 +228,8 @@ func layout(view: Control, size: Vector2i) -> void:
 	var bandeau: Control = between.phrase_fm
 	var tuile_terrain: Control = between.find_child("MatchBetweenPitchTile", true, false)
 	check(pitch.size.x >= size.x * 0.2 and pitch.size.y >= size.y * 0.16 and pitch.size.x > column.size.x * 0.9 and pitch.size.x > miroir0.size.x, label + " : terrain 2D en grand au centre (%s)" % str(pitch.size))
-	# XV adverse seul, de son côté du terrain ; récap au-dessus (disposition C, choix de Léo du 29/12).
-	var montres: Array = [miroir0, miroir1].filter(func(m: Control): return m.is_visible_in_tree())
-	check(montres.size() == 1 and (montres[0].get_global_rect().end.x <= pitch.get_global_rect().position.x if montres[0] == miroir0 else montres[0].get_global_rect().position.x >= pitch.get_global_rect().end.x), label + " : XV adverse à côté du terrain (%d)" % montres.size())
+	# Un XV de chaque côté du terrain ; récap au-dessus (disposition F, choix de Léo du 29/12).
+	check(miroir0.is_visible_in_tree() and miroir1.is_visible_in_tree() and miroir0.get_global_rect().end.x <= pitch.get_global_rect().position.x and miroir1.get_global_rect().position.x >= pitch.get_global_rect().end.x, label + " : compositions autour du terrain")
 	check(column.is_visible_in_tree() and column.get_global_rect().end.y <= pitch.get_global_rect().position.y and colonne_xv.get_global_rect().position.y >= pitch.get_global_rect().end.y, label + " : récap au-dessus du terrain, Mon XV en bas")
 	check(bandeau.is_visible_in_tree() and tuile_terrain != null and bandeau.is_ancestor_of(between.bandeau) and bandeau.is_ancestor_of(between.etat) and not pitch.is_ancestor_of(bandeau)
 		and bandeau.get_global_rect().position.y >= pitch.get_global_rect().end.y - 0.5 and not bandeau.get_global_rect().intersects(pitch.get_global_rect()),
@@ -238,10 +240,13 @@ func layout(view: Control, size: Vector2i) -> void:
 	var direct_vu: Dictionary = between._dernier[2] if between._dernier.size() == 4 else {}
 	check(str(between.chiffres.get_child(0).name) == "MatchBetweenFigure_possession", label + " : la possession en tête des chiffres clés")
 	check((between.chiffres.find_child("MatchBetweenFigure_zone22", false, false) != null) == (direct_vu.get("zone22") is Dictionary), label + " : entrées dans les 22 montrées seulement avec leur donnée")
-	# Domination dans la colonne de droite, chiffres en miroir au-dessus du terrain ; Gabi en tête de la colonne de gauche.
+	# Domination à côté du terrain, chiffres en miroir au-dessus ; Gabi sous le XV adverse, de son côté.
 	var frise: Control = between.domination
 	check(frise != null and frise.is_visible_in_tree() and frise.size.y >= 40.0 and frise.get_global_rect().position.x >= pitch.get_global_rect().end.x, label + " : domination à droite du terrain")
-	check(not between.adjoint_cadre.visible or (between.adjoint_cadre.get_global_rect().end.x <= pitch.get_global_rect().position.x and between.adjoint_cadre.get_global_rect().position.y <= pitch.get_global_rect().position.y), label + " : carte de Gabi en tête de la colonne de gauche (%s)" % str(between.adjoint_cadre.get_global_rect()))
+	(between.find_child("MatchBetweenTabDot0", true, false) as Button).pressed.emit()
+	await settle(3)
+	var xv_adverse: Control = miroir1 if int(direct_vu.get("camp", 0)) == 0 else miroir0
+	check(not between.adjoint_cadre.visible or (absf(between.adjoint_cadre.get_global_rect().position.x - xv_adverse.get_global_rect().position.x) <= 1.0 and between.adjoint_cadre.get_global_rect().position.y >= xv_adverse.get_global_rect().end.y - 1.0), label + " : carte de Gabi sous le XV adverse (%s)" % str(between.adjoint_cadre.get_global_rect()))
 	for row: Control in between.chiffres.get_children():
 		for cell: Label in row.find_children("*", "Label", true, false):
 			check(cell.get_minimum_size().x <= cell.size.x + 1.0 or cell.clip_text, label + " : chiffre entier : " + cell.text)

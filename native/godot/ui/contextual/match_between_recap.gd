@@ -111,7 +111,9 @@ func _poser_recap(boite: VBoxContainer, reperes: Array, equipes: Array, score: A
 		for n in lignes.size():
 			colonne.add_child(_ligne_recap(lignes[n], k, teintes[0 if k == haut else 1], prefixe + "Line%d_%d" % [k, n], equipes))
 		# Les autres points, une sorte par ligne, en retrait.
-		var points := _texte(ligne_points(donnees).replace(" · ", "\n"), 16, FAIBLE, true)
+		var autres := ligne_points(donnees).replace(" · ", "\n")
+		if serre: autres = autres.replace("Transformation", "Transf.").replace("Transf.s", "Transf.")
+		var points := _texte(autres, 16, FAIBLE, true)
 		points.name = prefixe + "Points%d" % k
 		points.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if k == 0 else HORIZONTAL_ALIGNMENT_RIGHT
 		S.G.fill(points)
