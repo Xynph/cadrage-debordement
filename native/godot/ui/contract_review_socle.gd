@@ -137,6 +137,8 @@ static func position_text(player: Dictionary) -> String:
 	match caption:
 		"Troisième ligne aile": return "3E L"
 		"Troisième ligne centre": return "8"
+		# Plus large que la colonne en 1280 × 720 ; le nom entier reste dans l'infobulle.
+		"Demi d’ouverture": return "Ouvreur"
 		_: return caption
 
 static func horizon(player: Dictionary) -> int:

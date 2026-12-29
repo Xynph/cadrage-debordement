@@ -44,14 +44,31 @@ static func build(app: Control) -> Control:
 	G.chapter(body, "", title, "", app.accent)
 	var groupes := {"juniors": 0, "espoirs": 0}
 	var people: Array = []
+	var niveaux := _niveaux(app)
 	for person: Dictionary in data.get("players", []):
 		var g := str(person.get("group", ""))
 		if groupes.has(g): groupes[g] = int(groupes[g]) + 1
-		if g == mode: people.append(person)
+		if g == mode: people.append(_avec_niveau(person, niveaux))
 	var list := G.scroll(body)
 	list.get_parent().name = "FollowUpList"
 	_liste(ctx, list, people, data, mode, groupes)
 	return page
+
+## Niveau calculé de chaque jeune, tel que la Formation le lit : la liste du suivi ne le porte pas, et sa lettre partait alors
+## d'une autre note (deux lettres pour le même jeune).
+static func _niveaux(app: Control) -> Dictionary:
+	var sortie := {}
+	var developpement: Dictionary = app.model.get("decisions", {}).get("development", {})
+	for jeune: Dictionary in developpement.get("academy", []) + developpement.get("professionals", []):
+		if jeune.get("niveauCalcule") is Dictionary: sortie[str(jeune.get("id", ""))] = jeune.niveauCalcule
+	return sortie
+
+static func _avec_niveau(person: Dictionary, niveaux: Dictionary) -> Dictionary:
+	var id := str(person.get("id", ""))
+	if person.has("niveauCalcule") or not niveaux.has(id): return person
+	var copie := person.duplicate()
+	copie["niveauCalcule"] = niveaux[id]
+	return copie
 
 ## Tendance de saison de chaque jeune, en crans de lettre (comme la Formation) : jamais progression.season, qui est un
 ## écart de la note cachée.

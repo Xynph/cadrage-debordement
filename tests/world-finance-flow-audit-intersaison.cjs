@@ -45,6 +45,9 @@ test('The season change reconciles every managed club: closing, loans, facilitie
   // Les prolongations ont été réglées au 1er juillet (test ci-dessus) : la bascule ne les recommence pas.
   assert.equal(f.aiRosterContracts, 0, 'renewals are not paid twice at the season change');
   assert.ok(f.aiRosterRecruitmentWeek < 0, 'recruitment fees');
+  // Ventes des clubs relégués (28/12/2026) : l'argent passe d'un club géré à l'autre, rien n'est créé.
+  assert.ok(s.rows.some(x => x.kind === 'ai' && x.flows.aiRosterRelegues.observed > 0), 'relegated clubs sell players');
+  assert.equal(f.aiRosterRelegues, 0, 'relegation sales move cash between clubs, never create it');
   // Entre clubs, au même euro : ce que les clubs gérés versent au club joué (ou en reçoivent) est son solde d'indemnités.
   assert.ok(s.formationFees > 0 && f.settle + s.humanFormationFees === 0, 'formation fees move cash between clubs');
   assert.ok(s.jiff > 0 && f.closeSeason !== 0, 'JIFF fund and EQP fines');

@@ -33,7 +33,10 @@ globalThis.__auditFinance={on(snapshot){
   cloture(args){const r=cb.cloture(args),id=S.clubBudget.clubs.indexOf(args.compte);
    if(id>=0)a.closing[id]={args:JSON.parse(JSON.stringify(args)),result:JSON.parse(JSON.stringify(r))};return r;}};
  // Événements d'effectif des clubs gérés (renouvellement, recrutement…) avec la fonction qui les déclare.
- aiRosterEvent=function(clubId,kind,p,fee=0){a.events.push({clubId,kind,fee,fn:nom(['aiRosterEvent'])});return ev.apply(this,arguments);};
+ // aiRosterArrivee ne fait que poser le joueur : la fonction qui paie est au-dessus. Vente d'un club relégué : le vendeur est
+ // celui que le moteur vient d'inscrire comme ancien club.
+ aiRosterEvent=function(clubId,kind,p,fee=0){const fn=nom(['aiRosterEvent','aiRosterArrivee']),e={clubId,kind,fee,fn};
+  if(fn==='aiRosterRelegues')e.vendeur=S.clubs.find(c=>c.name===p.formerClub)?.id??null;a.events.push(e);return ev.apply(this,arguments);};
  a.restore.push(()=>{aiRosterEvent=ev;});
  budgetSemaine=function(forces,repere,c,rencontre,libelle){
   const compte=S.clubBudget?.clubs?.[c.id],cap={args:null,compte:{imprevu:compte?.imprevu,fraisMatch:compte?.fraisMatch},invest:null};
