@@ -347,7 +347,7 @@ static func _balance(app: Control, page: Control, d: Dictionary, b: Dictionary) 
 		sx += lw4 + 8
 	D.line(boite, Vector2(24, 250), Vector2(bw - 24, 250), Charte.FILET)
 	var connus: Dictionary = d.get("connus", {})
-	Kit.etiquette(boite, 24, 292, "Tes jetons", 400)
+	Kit.etiquette(boite, 24, 292, "À mettre dans la balance", 400)
 	var jx := 24.0
 	var jy := 306.0
 	for j: Variant in d.get("jetons", []):
@@ -422,7 +422,7 @@ static func _echanges(app: Control, page: Control, d: Dictionary, b: Dictionary)
 	# Accord actuel.
 	var a: Dictionary = d.get("accord", {})
 	var hy := 548.0
-	var carte_a := D.rect(p, Rect2(16, hy, w - 32, 300), Charte.PANNEAU_3, Charte.RAYON_CARTE)
+	var carte_a := D.rect(p, Rect2(16, hy, w - 32, 290), Charte.PANNEAU_3, Charte.RAYON_CARTE)
 	carte_a.name = "NegoDonnantAccord"
 	Kit.titre(carte_a, 16, 38, "Accord actuel", 20, 400)
 	var lignes: Array = [["Salaire", Salary.exact(int(a.get("salaire", 0)))], ["Durée", valeur("saisons", a.get("saisons", 1))], ["Rôle", valeur("role", a.get("role", ""))]]

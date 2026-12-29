@@ -154,6 +154,15 @@ func run() -> void:
 		await layout(size.x,size.y)
 		await menus(size.x)
 
+	# Charge de chaque joueur confiée au staff : l'onglet le dit et mène à qui commande.
+	check(found("TrainingChargesStaff")==null,"Charges à la main : aucun repère staff")
+	await command("responsabilite",{"key":"charges","value":true})
+	await click("TrainingChargesStaff")
+	check(app.route=="Staff","Repère des charges : ouvre les responsabilités du staff")
+	await command("responsabilite",{"key":"charges","value":false})
+	app.Immersive.open_training(app); await settle()
+	app.find_child("ImmersiveTraining",true,false)._open_tab(1); await settle()
+
 	# Plan du staff : un clic l'applique.
 	await click("SupportTraining_proteger")
 	var plan: Dictionary={}

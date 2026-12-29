@@ -149,6 +149,9 @@ static func news(source: String) -> String:
 		var text := _agree_count(source, academy)
 		if not academy.get_string(3).is_empty():
 			text = text.replace("nouveau(x)", "nouveaux" if academy.get_string(2).to_int() > 1 else "nouveau")
+		# Après l'annonce des nouveaux Espoirs, « accueille 45 jeunes » ne se lit plus comme un second total.
+		if text.begins_with("Le centre accueille ") and text.contains(". Le centre compte désormais "):
+			text = text.replace(". Le centre compte désormais ", " de plus. Il compte désormais ")
 		return text
 	var injury := _legacy_injury.search(source)
 	if injury != null:
