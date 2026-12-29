@@ -13,6 +13,7 @@ const Regie = preload("res://ui/contextual/match_temps_forts.gd")
 const Between = preload("res://ui/contextual/match_between.gd")
 const Liaison = preload("res://match_liaison.gd")
 const Bulles = preload("res://ui/contextual/match_bulles_adjoint.gd")
+const Colonne = preload("helpers/direct_colonne.gd")
 var app: Control
 var checks := 0
 var failures: Array[String] = []
@@ -372,6 +373,12 @@ func remplacement_force(view: Control) -> void:
 		var ecran: Control = view.regie.between if view != null else null
 		check(ecran != null and ecran.is_visible_in_tree(), "%d : écran intermédiaire affiché" % taille.x)
 		if ecran == null: return
+		# Gabi a un conseil à donner (sans rien d'utile à dire, sa carte s'efface d'elle-même) : il cède, puis revient.
+		ecran.montrer_arret({})
+		Colonne.conseils_longs(ecran)
+		await settle(12)
+		var avant := ecran.find_child("MatchBetweenAdviceCard", true, false) as Control
+		check(avant != null and avant.visible, "%d : Gabi à l'écran avant l'arrêt (%s)" % [taille.x, str([ecran._gabi_voulu, ecran._gabi_cede, Colonne.bulles(ecran), ecran._arret.is_empty()])])
 		var cle := "incident-choix-%d" % taille.x
 		if ecran._dernier.size() > 1: ecran._dernier[1].incidentChoix = {"cle": cle}
 		ecran.montrer_arret({"cle": cle, "raison": "blessure", "horloge": "34′", "texte": "Blessure : Jean MARTIN doit quitter le terrain, %s le remplace." % str(options[0].nom),
@@ -383,8 +390,8 @@ func remplacement_force(view: Control) -> void:
 		var banc_noms: Array = ecran.find_child("MatchBetweenBenchTile", true, false).find_children("MatchBetweenPlayerName_*", "Button", true, false)
 		var coupes: Array = banc_noms.map(func(b: Button): return b.text).filter(func(nom: String): return nom.ends_with("…"))
 		check(banc_noms.size() == 8 and coupes.is_empty(), "%d, arrêt sur blessure : noms du banc entiers (%d noms, coupés : %s)" % [taille.x, banc_noms.size(), coupes])
-		# La place ne manque qu'à 1280 : à 1920, le panneau garde ses phrases.
-		check(ecran.arret_aide.visible == (taille.x >= 1920), "%d : panneau resserré seulement quand la place manque" % taille.x)
+		# Le banc a sa propre colonne (disposition F, 29/12) : le panneau n'a plus à se resserrer, même à 1280.
+		check(ecran.arret_aide.visible, "%d : la place ne manque plus, le panneau garde ses phrases" % taille.x)
 		await capture("choix-%d" % taille.x)
 		ecran._choix_fait = {"cle": cle, "id": options[1].id, "nom": options[1].nom}
 		ecran.montrer_arret(ecran._arret)

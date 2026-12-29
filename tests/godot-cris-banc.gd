@@ -317,8 +317,9 @@ func capture_tailles(between: Control) -> void:
 			check(not pr.intersects(mr) and pr.position.y >= mr.end.y and pr.position.y - mr.end.y < 24.0, "%s : sous-liste juste sous le menu (%d px)" % [str(t), int(pr.position.y - mr.end.y)])
 			var terrain_2d: Control = surface().regie.between.get("terrain")
 			check(terrain_2d != null and terrain_2d.is_visible_in_tree() and not pr.intersects(terrain_2d.get_global_rect()), "%s : sous-liste sans intersection avec le rectangle du terrain" % str(t))
-			var centre := surface().regie.between.find_child("MatchBetweenCentre", true, false) as Control
-			check(centre != null and not pr.intersects(centre.get_global_rect()), "%s : sous-liste hors de la colonne du terrain" % str(t))
+			# Le récap et les chiffres sont maintenant au-dessus du terrain (disposition F, 29/12) : c'est sa tuile qui reste dégagée.
+			var tuile_terrain := surface().regie.between.find_child("MatchBetweenPitchTile", true, false) as Control
+			check(tuile_terrain != null and not pr.intersects(tuile_terrain.get_global_rect()), "%s : sous-liste hors de la tuile du terrain" % str(t))
 			for etiquette: Node in panneau.find_children("FmCriNom", "Label", true, false):
 				var l := etiquette as Label
 				var large := l.get_theme_font("font").get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x
@@ -452,7 +453,9 @@ func fenetres(view: Control, between: Control) -> void:
 		["joueur", "MatchFenetreJoueur", func(): between.ouvrir_fiche(str((premier.call(between, "MatchBetweenPlayerName_*", "Button") as Button).get_meta("player_id")))],
 		["joueur-carte", "MatchMenuJoueur", func(): (premier.call(between, "MatchBetweenPlayer1", "Button") as Button).pressed.emit()],
 		["club", "MatchFenetreClub", func(): (premier.call(between.classement_lignes, "MatchBetweenLiveRow*", "PanelContainer") as Control).gui_input.emit(clic)],
-		["match", "MatchFenetreMatch", func(): (premier.call(between.multiplex_cartes, "MatchBetweenMultiplexMatch*", "PanelContainer") as Control).gui_input.emit(clic)],
+		["match", "MatchFenetreMatch", func():
+			(between.find_child("MatchBetweenTabDot1", true, false) as Button).pressed.emit()
+			(premier.call(between.multiplex_cartes, "MatchBetweenMultiplexMatch*", "PanelContainer") as Control).gui_input.emit(clic)],
 		["stat", "MatchFenetreStat", func(): (premier.call(between, "MatchBetweenMirrorBar_possession", "Button") as Button).pressed.emit()],
 		["fait", "MatchFenetreFait", func():
 			var f: Control = premier.call(between, "MatchBetweenEvent*", "PanelContainer")
