@@ -74,6 +74,21 @@ try {
   assert.ok(sobre.ajoutes <= sobre.parPoste, 'seulement de quoi couvrir chaque poste : ' + JSON.stringify(sobre));
   assert.ok(large.ajoutes > sobre.ajoutes, 'sans la marque, le complément d’avant : ' + JSON.stringify(large));
   console.log('Pas de remplaçants tirés au sort pour les départs : OK');
+
+  // Partie rechargée : la fiche du marché est une copie de celle du vivier. Le salaire baisse des deux côtés, sinon la
+  // sauvegarde était refusée à la bascule de saison (« Identité du marché différente du vivier disponible », 29/12/2026).
+  const recharge = lire(`
+    const p = S.economy.freeAgents.find(x => S.market.some(m => m.id === x.id));
+    p.salary = 90000; S.market = JSON.parse(JSON.stringify(S.market));
+    const fiche = S.market.find(m => m.id === p.id);
+    fiche.salary = 90000;
+    aiRosterTrimFreeAgents();
+    return { copie: fiche !== p, vivier: [p.salary, p.price], marche: [fiche.salary, fiche.price] };`);
+  assert.equal(recharge.copie, true);
+  assert.ok(recharge.vivier[0] < 90000, 'le salaire a baissé : ' + JSON.stringify(recharge));
+  assert.deepEqual(recharge.marche, recharge.vivier, 'même salaire et même prix au marché et au vivier');
+  jeu.bridge.vm.run('nativeValidateSaved(true)');
+  console.log('Marché et vivier d’accord après rechargement : OK');
 } finally {
   jeu.fermer();
 }

@@ -62,7 +62,9 @@ function humanRow(clubId, before, after, delta, traced, conserved) {
 }
 // Les prolongations des clubs IA passent par aiRosterContracts, qui délègue aux règles du marché de main ou aux
 // règles courantes (aiRosterContractsMain, aiRosterContractsMarche) : écritures et indemnités restent un seul flux.
-const FLOW_ALIASES = {aiRosterContractsMain:'aiRosterContracts', aiRosterContractsMarche:'aiRosterContracts'};
+// Les libres de valeur sont signés par aiRosterValeurSigner, appelée par la fenêtre de recrutement et par les premiers jours
+// de la saison 1 (28/12/2026) : même prime déclarée, même flux que aiRosterRecruitmentWeek.
+const FLOW_ALIASES = {aiRosterContractsMain:'aiRosterContracts', aiRosterContractsMarche:'aiRosterContracts', aiRosterValeurSigner:'aiRosterRecruitmentWeek'};
 const flowName = x => FLOW_ALIASES[x.fn] ? {...x, fn:FLOW_ALIASES[x.fn]} : x;
 // 1er juillet (calendrier-mutations.cjs, calContratsIAJuillet) : les prolongations des clubs gérés tombent dans une
 // semaine ordinaire. Indemnités : celles déclarées par les événements d'effectif, comme à la bascule. La dotation
@@ -72,7 +74,7 @@ function weeklyFlow(fn) {
   if (fn === 'calContratsIAJuillet') return 'july-provision';
   // Fenêtre de recrutement en saison (semaine 13) : les signatures de libres par les clubs gérés (piste C2, 21/12/2026)
   // paient leur prime, déclarée par les événements d'effectif de la même fonction, comme à la bascule.
-  if (fn === 'aiRosterRecruitmentWeek') return 'recruit-week';
+  if (flowName({fn}).fn === 'aiRosterRecruitmentWeek') return 'recruit-week';
   return flowName({fn}).fn === 'aiRosterContracts' ? 'july-contracts' : null;
 }
 function reconcile(before, after, trace) {
@@ -113,7 +115,7 @@ function reconcile(before, after, trace) {
     const fees = sum((trace.events || []).map(flowName)
       .filter(e => e.clubId === c.id && e.fn === 'aiRosterContracts' && ['renew', 'recruit'].includes(e.kind)).map(e => e.fee));
     const contracts = {expected:0 - fees, observed:byFlow['july-contracts'] || 0, provision:byFlow['july-provision'] || 0};
-    const recruitFees = sum((trace.events || []).filter(e => e.clubId === c.id && e.fn === 'aiRosterRecruitmentWeek' && e.kind === 'recruit').map(e => e.fee));
+    const recruitFees = sum((trace.events || []).map(flowName).filter(e => e.clubId === c.id && e.fn === 'aiRosterRecruitmentWeek' && e.kind === 'recruit').map(e => e.fee));
     const recruits = {expected:0 - recruitFees, observed:byFlow['recruit-week'] || 0};
     recruits.matched = recruits.expected === recruits.observed;
     contracts.matched = contracts.expected === contracts.observed && contracts.provision === 0;
@@ -159,6 +161,8 @@ function reconcile(before, after, trace) {
 //   budgetOuvrir               dividende versé au groupe actionnaire (budget de la nouvelle saison) ;
 //   aiRosterContracts, aiRosterRecruitmentWeek     indemnités des renouvellements et recrutements déclarés par la
 //                              même fonction (événements d'effectif) ;
+//   aiRosterRelegues           joueurs vendus par un club relégué : payés par l'acheteur, reçus par le vendeur (`vendeur` de
+//                              l'événement d'arrivée) ; aiRosterPromus : primes des libres signés par un club promu ;
 //   calIANouvelAccord          accords conclus (accordsIA) ; settle : indemnités de formation (formationFees) ;
 //   closeSeason                fonds JIFF et amendes EQP de la saison close (jiff.results) ;
 //   a2rEcheances               apport de l'actionnaire exigé par l'A2R, versé au verdict de la bascule (décision
@@ -176,6 +180,7 @@ function reconcileInterseason(before, after, trace) {
   const accords = added(before, after, 'accordsIA'), fees = added(before, after, 'formationFees');
   const jiff = added(before, after, 'jiff').filter(x => x.season === before.season);
   const upgrades = added(before, after, 'upgrades').filter(u => u.season === after.season);
+  const sales = (fn, id) => sum(trace.events.filter(e => e.fn === fn && e.kind === 'recruit' && e.vendeur === id).map(e => e.fee));
   const rows = before.clubs.map(c => {
     const next = after.clubs.find(n => n.id === c.id), delta = next.cash - c.cash;
     const writes = trace.writes.filter(w => w.clubId === c.id), debts = trace.debts.filter(w => w.clubId === c.id);
@@ -202,6 +207,8 @@ function reconcileInterseason(before, after, trace) {
       budgetOuvrir:{expected:-(after.dividends[c.id] || 0), observed:cashBy('budgetOuvrir')},
       aiRosterContracts:{expected:-fee('aiRosterContracts'), observed:cashBy('aiRosterContracts')},
       aiRosterRecruitmentWeek:{expected:-fee('aiRosterRecruitmentWeek'), observed:cashBy('aiRosterRecruitmentWeek')},
+      aiRosterRelegues:{expected:sales('aiRosterRelegues', c.id) - fee('aiRosterRelegues'), observed:cashBy('aiRosterRelegues')},
+      aiRosterPromus:{expected:-fee('aiRosterPromus'), observed:cashBy('aiRosterPromus')},
       calIANouvelAccord:{expected:sum(accords.map(a => (a.vendeurId === c.id ? a.montant : 0) - (a.acheteurId === c.id ? a.montant : 0))), observed:cashBy('calIANouvelAccord')},
       settle:{expected:sum(fees.map(f => (f.to === c.id ? f.amount : 0) - (f.from === c.id ? f.amount : 0))), observed:cashBy('settle')},
       closeSeason:{expected:sum(jiff.filter(x => x.clubId === c.id).map(x => (x.bonus || 0) - (x.fine || 0))), observed:cashBy('closeSeason')},

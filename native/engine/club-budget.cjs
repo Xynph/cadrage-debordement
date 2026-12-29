@@ -1757,10 +1757,12 @@ function libresCredibles(){
  const r=typeof nativeAffairesReglages!=='undefined'?nativeAffairesReglages?.libre?.credible:null;
  return r&&globalThis.nativeAncienLibresCredibles!==true?r:null;
 }
-function salaireDesPairs(note,r){
- const tous=recrueMemoValeur('libres:pairs',()=>{const t=[];for(const c of S.clubs)for(const q of c.players)if(q.salary>0&&Number.isFinite(q.rating))t.push([q.rating,q.salary]);return t;});
+// memo (Map) : pour une boucle qui ne touche pas aux joueurs sous contrat, leurs salaires ne sont lus qu'une fois.
+function salaireDesPairs(note,r,memo=null){
+ const lire=(cle,fn)=>memo?(memo.has(cle)||memo.set(cle,fn()),memo.get(cle)):recrueMemoValeur(cle,fn);
+ const tous=lire('libres:pairs',()=>{const t=[];for(const c of S.clubs)for(const q of c.players)if(q.salary>0&&Number.isFinite(q.rating))t.push([q.rating,q.salary]);return t;});
  const n=Math.round(note);
- return recrueMemoValeur('libres:pairs:'+n,()=>{
+ return lire('libres:pairs:'+n,()=>{
   let ecart=r.ecartNote,v=[];
   for(;ecart<100;ecart++){v=tous.filter(x=>Math.abs(x[0]-n)<=ecart);if(v.length>=r.pairsMin)break;}
   if(!v.length)return Infinity;
@@ -1904,14 +1906,18 @@ const aiRosterTrimFreeAgentsV1=aiRosterTrimFreeAgents;
 aiRosterTrimFreeAgents=function(){
  if(budgetActif()&&S.economy&&Array.isArray(S.economy.freeAgents)){
   const plancher=nativeStartingSalaries.plancherHebdo(S,null);
-  for(const p of S.economy.freeAgents)if(p&&Number.isFinite(p.salary)&&p.salary<plancher){p.salary=plancher;p.price=Math.max(p.price||0,Math.round(p.salary*2/1000)*1000);}
+  // Partie rechargée : la fiche du marché est une copie de celle du vivier. Les deux changent ensemble, sinon la sauvegarde est
+  // refusée (« Identité du marché différente du vivier disponible »).
+  const marche=new Map((S.market||[]).map(p=>[p.id,p]));
+  const poser=(p,salary,price)=>{for(const q of [p,marche.get(p.id)])if(q){q.salary=salary;q.price=price;}};
+  for(const p of S.economy.freeAgents)if(p&&Number.isFinite(p.salary)&&p.salary<plancher)poser(p,plancher,Math.max(p.price||0,Math.round(plancher*2/1000)*1000));
   // Le salaire d'un joueur sans club n'est plus celui de son ancien contrat : au plus sa valeur de marché et ce que touchent ses
   // pairs, moins le temps passé sans club (jamais en hausse : un nouvel appel ne cumule rien).
-  const r=libresCredibles();
+  const r=libresCredibles(),pairs=new Map();
   if(r)for(const p of S.economy.freeAgents){
    if(!p||!Number.isFinite(p.salary)||!Number.isFinite(p.rating))continue;
-   const cible=Math.max(plancher,Math.round(Math.min(nativeStartingSalaries.marche(p),salaireDesPairs(p.rating,r))*rabaisSansClub(p,r)/10)*10);
-   if(cible<p.salary){p.salary=cible;p.price=Math.max(0,Math.round(cible*2/1000)*1000);}
+   const cible=Math.max(plancher,Math.round(Math.min(nativeStartingSalaries.marche(p),salaireDesPairs(p.rating,r,pairs))*rabaisSansClub(p,r)/10)*10);
+   if(cible<p.salary)poser(p,cible,Math.max(0,Math.round(cible*2/1000)*1000));
   }
  }
  return aiRosterTrimFreeAgentsV1();

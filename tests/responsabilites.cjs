@@ -87,9 +87,10 @@ try {
   r = choisir('feuille', dernier('feuille'));
   assert.equal(r.qui.feuille, dernier('feuille'));
   assert.equal(lire('staffSheetJudges(S.clubs[S.club]).avants.id'), dernier('feuille'));
-  // Préparateur : le même XV, à 78 de forme, mis au repos ou non selon son niveau.
+  // Préparateur : le même XV, à 78 de forme, mis au repos ou non selon son niveau. Il lit la condition d'après-match, pas celle
+  // remontée dans la semaine (recuperation-semaine.cjs, 28/12/2026) : ce relevé est écarté le temps de la lecture.
   jeu.call('set_delegation', { key: 'training', enabled: true });
-  const decision = () => lire('staffTrainingDecision({...S,clubs:S.clubs.map((c,i)=>i!==S.club?c:{...c,players:c.players.map(p=>({...p,condition:78}))})},"normal")').mode;
+  const decision = () => lire('(()=>{const releve=S.recupSemaine;delete S.recupSemaine;try{return staffTrainingDecision({...S,clubs:S.clubs.map((c,i)=>i!==S.club?c:{...c,players:c.players.map(p=>({...p,condition:78}))})},"normal")}finally{if(releve)S.recupSemaine=releve}})()').mode;
   assert.equal(decision(), 'normal', 'sans choix : seuil habituel');
   const preparateurs = r.candidats.training.map(membre);
   r = choisir('training', preparateurs[0].id);
