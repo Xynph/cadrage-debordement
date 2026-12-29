@@ -308,7 +308,7 @@ func _dessiner(bs: Array) -> void:
 func _ligne_serree(x: Dictionary) -> HBoxContainer:
 	var h := HBoxContainer.new()
 	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	h.add_theme_constant_override("separation", px(8))
+	h.add_theme_constant_override("separation", px(4 if between._compact() else 8))
 	h.add_child(_texte(str(x.get("label", "")), 18, Charte.IVOIRE, true))
 	h.add_child(_texte("→", 16, Charte.IVOIRE_2))
 	var puce := _puce(str(x.get("valeurLabel", "")), Charte.GAIN, true, 15)
@@ -342,9 +342,9 @@ func _bulle(b: Dictionary, i: int) -> Button:
 	# Une seule rangée : l'icône de la sorte (couleur du liseré), le conseil, ✕ (la sorte et la raison en infobulle).
 	var rangee := HBoxContainer.new()
 	rangee.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	rangee.add_theme_constant_override("separation", px(8))
+	rangee.add_theme_constant_override("separation", px(4 if between._compact() else 8))
 	marge.add_child(rangee)
-	var icone := _icone(SORTES[sorte][1], couleur, 26)
+	var icone := _icone(SORTES[sorte][1], couleur, 20 if between._compact() else 26)
 	icone.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	rangee.add_child(icone)
 	var col := VBoxContainer.new()
