@@ -57,6 +57,12 @@ crochets();
 const JOUEURS = `(()=>{const o={};for(const c of S.clubs)for(const p of c.players)o[p.id]=[c.id,Math.round(roleNote(p)*100)/100,p.rating,p.age,Math.max(0,Math.ceil(p.injury||0)),p.dev?.potential??null];for(const p of S.economy.freeAgents)o[p.id]=[-1,Math.round(roleNote(p)*100)/100,p.rating,p.age,Math.max(0,Math.ceil(p.injury||0)),p.dev?.potential??null];return o;})()`;
 const SEMAINE = `(()=>{const f=[];for(const c of S.clubs)if(c.cash<0||c.id===S.club)f.push([c.id,Math.round(c.cash)]);const l=CDWorldCareer.leagueId(S,S.club),t=l==='guest'?[]:CDWorldCareer.rows(S,l);
  return {semaine:S.worldMode.week,date:CDWorldCareer.calendarToday(S),trust:S.trust,etape:S.national?.role?.club===false?'sans_club':S.renvoi?.etape??null,club:S.club,rang:t.findIndex(r=>r.clubId===S.club)+1,joues:t.find(r=>r.clubId===S.club)?.played??0,caisse:f};})()`;
+const CONSEIL = `(()=>{const w=S.worldMode.week,l=CDWorldCareer.leagueId(S,S.club),t=l==='guest'?[]:CDWorldCareer.rows(S,l),i=t.findIndex(r=>r.clubId===S.club),
+ o=(S.nativeBoardCalendar?.season===S.season?S.nativeBoardCalendar.objectives:[]).find(x=>x.type==='rank'&&/^(pres|defi):/.test(String(x.id??'')));
+ return {w,club:S.club,phase:S.phase,trust:S.trust,rang:i+1,sur:t.length,joues:i<0?0:t[i].played,cible:o?.target??null,
+  bilans:(S.careerManagement?.boardHistory||[]).filter(b=>b.season===S.season).map(b=>[b.round,b.after,b.results,b.finances,b.youth,b.supporters??null,b.jeu??null,b.acquis??0]),
+  matchs:(S.worldMode.fixtures||[]).filter(f=>f.phase==='league'&&(f.homeId===S.club||f.awayId===S.club)).map(f=>f.week),
+  max:CDWorldCareer.sizing(S).maxRound,etape:S.national?.role?.club===false?'sans_club':S.renvoi?.etape??null,renvois:S.renvoi?.renvois.length??0};})()`;
 const CLUBS = `(()=>{const F=budgetForces(),R=nativeClubBudget.recettes(F),L=budgetLimites(false),out=[];for(const c of S.clubs){const d=budgetLigue(c.id),lid=CDWorldCareer.leagueId(S,c.id);if(!nativeClubBudget.DIVISIONS[d])continue;
  const t=lid==='guest'?[]:CDWorldCareer.rows(S,lid),n=c.players.map(p=>roleNote(p)).sort((a,b)=>b-a),pl=budgetPlafondLigue(d),cr=nativeClubBudget.creditAcademie(d,c.players,c.id);
  out.push({id:c.id,nom:c.name,ligue:lid,cash:Math.round(c.cash),dette:Math.round(worldClub(c.id).debt||0),recettes:Math.round(R.get(c.id)||0),masse:Math.round(budgetMasse(c)*52),limite:L.get(c.id)?.limite??null,plafond:pl===null?null:pl+(cr||0),effectif:c.players.length,
@@ -128,6 +134,8 @@ const etat = () => {
   for (const h of lire(`S.history.slice(${matchsLus}).map(h=>[h.competitionId??null,h.phase??null,h.pair,h.score,h.neutral?1:0,h.winner??null])`)) { matchsLus++; saison.matchs.push([...h, niveaux[h[2][0]], niveaux[h[2][1]]]); }
   niveaux = lire(NIVEAUX);
   for (const m of lire('(S.clubMail?.mails||[]).map(m=>[m.id,m.type])')) if (!courriersVus.has(m[0])) { courriersVus.add(m[0]); saison.courriers[m[1]] = (saison.courriers[m[1]] || 0) + 1; }
+  // Ce que le conseil voit à l'ouverture de la semaine (premier relevé seulement), pour scripts/rejeu-renvois.cjs.
+  if (saison.semaines.at(-1)?.semaine !== s.semaine) (saison.lundis ||= []).push(lire(CONSEIL));
   if (saison.semaines.at(-1)?.semaine !== s.semaine) saison.semaines.push(s); else saison.semaines[saison.semaines.length - 1] = s;
   if (!saison.libres.some(l => l.date.slice(0, 7) === s.date.slice(0, 7))) saison.libres.push(lire(LIBRES)); // une fois par mois
 };
