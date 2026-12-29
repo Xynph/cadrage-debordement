@@ -121,6 +121,7 @@ COMMANDS.add('observe_player');
 // Rallonge demandée au conseil (budget-transferts.cjs) : contrôleur dans gestion.cjs.
 COMMANDS.add('transfer_budget_extension');
 COMMANDS.add('salary_budget_shift');
+COMMANDS.add('salary_budget_extension');
 COMMANDS.add('league_benchmark');
 COMMANDS.add('club_preview');
 COMMANDS.add('competition_stats');
@@ -1529,6 +1530,7 @@ function createBridge(options={}){
     if(command==='new_career'&&!peek('!!S?.renvoi'))delete action.renvoiManager;
     if(command==='new_career'&&peek('!!S?.budgetSalaires'))action.budgetSalaires=true;
     if(command==='new_career'&&peek('!!S?.poidsLeviers'))action.poidsLeviers=true;
+    if(command==='new_career'&&peek('!!S?.margeSalaires'))action.margeSalaires=true;
     if(command==='reprise_choose')Object.assign(action,peek('CDReprise.journalChoice(S)'));
     if(REPRISE_DEFAUT.has(command))action.reprise=1;
     if(command.startsWith('pret_pro_')&&ctx.nativeReglesPretsJournal===REGLES_PRETS_JOURNAL)action.vPrets=REGLES_PRETS_JOURNAL;
@@ -2333,7 +2335,7 @@ function createBridge(options={}){
       // Charges de la semaine en cours ; la semaine elle-même est posée à la projection du calendrier (refus : annulé).
       ctx.nativePayload=payload;run('nativeSystems.domain("weekProgram").chargesAdjoint(nativePayload.weekStart)');
      }else if(SYSTEM_COMMANDS.has(command)){ctx.nativeCommand=command;extra=run('nativeSystems.execute(nativeCommand,nativePayload)');}
-     else if(['set_collective_focus','set_opponent_level','set_delegation','set_development_focus','promote_academy','scout_mission','set_lineup','set_tactics','set_penalty_policy','set_consignes','appliquer_staff','set_role_direct','cri','set_player_load','set_intensite_auto','appliquer_avis_kine','recruit','extend_contract','transfer_budget_extension','salary_budget_shift','next_season','substitute','promote_cover','sale_list','sale_answer','precontract_offer','recap_contract'].includes(command)){ctx.nativeCommand=command;extra=run('nativeGestion(nativeCommand,nativePayload)');}
+     else if(['set_collective_focus','set_opponent_level','set_delegation','set_development_focus','promote_academy','scout_mission','set_lineup','set_tactics','set_penalty_policy','set_consignes','appliquer_staff','set_role_direct','cri','set_player_load','set_intensite_auto','appliquer_avis_kine','recruit','extend_contract','transfer_budget_extension','salary_budget_shift','salary_budget_extension','next_season','substitute','promote_cover','sale_list','sale_answer','precontract_offer','recap_contract'].includes(command)){ctx.nativeCommand=command;extra=run('nativeGestion(nativeCommand,nativePayload)');}
      }finally{if(selectionDirect)run('CDSelectionDirect.sortir()');}
      // Un ancien journal Monde pouvait avoir déjà validé le résultat en quittant le vestiaire.
      // Reconstituer la confirmation avant que la presse et les autres observateurs lisent la carrière.
@@ -2398,6 +2400,9 @@ function createBridge(options={}){
       // Salaires crédibles et jeunes du centre sous les pros (starting-salaries.cjs, 28/12/2026) : carrières créées depuis dans la
       // partie du joueur ; marque `salairesCredibles`. Posée avant les salaires de départ, qui la lisent. Tests : `salairesCredibles: true`.
       if(replay?replay.salairesCredibles===true:(options.salairesCredibles??options.partieJoueur===true)&&process.env.CD_SALAIRES_PAR_NIVEAU!=='0')run('if(CDWorldCareer.active(S)){S.salairesCredibles=1;nativeStartingSalaries.jeunesSousLesPros([{pros:S.clubs[S.club].players,jeunes:S.development.academy},...S.aiRoster.academies.map(a=>({pros:S.clubs[a.clubId].players,jeunes:a.players}))],youthSkillsAtLevel);}');
+      // Marge de salaires au départ (starting-salaries.cjs, 29/12/2026) : le club joué garde de la place sous sa limite et
+      // ses joueurs prolongent à l'échelle du club. Carrières créées dans la partie du joueur ; tests : `margeSalaires: true`.
+      if(replay?replay.margeSalaires===true:(options.margeSalaires??options.partieJoueur===true)&&process.env.CD_SALAIRES_PAR_NIVEAU!=='0')run('if(CDWorldCareer.active(S))S.margeSalaires=1;');
       if(process.env.CD_SALAIRES_PAR_NIVEAU!=='0')run("if(budgetFrance()||budgetMonde()){nativeStartingSalaries.apply(S,budgetForces(),nativeLeagueEconomy,budgetLimites(true));[...S.economy.freeAgents,...S.market].forEach(budgetValeur);budgetOuvrir(true);}");
       // Budget des salaires du conseil (budget-salaires.cjs, 28/12/2026) : carrières créées dans la partie du joueur ; tests : `budgetSalaires: true`.
       if(replay?replay.budgetSalaires===true:options.budgetSalaires??options.partieJoueur===true)run('budgetSalairesCreer()');
