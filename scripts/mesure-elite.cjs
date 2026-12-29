@@ -12,10 +12,11 @@ let { jeu, model } = ouvrirSaison({ graine: GRAINE, carriere: { club: CLUB, ...(
 const run = src => jeu.bridge.vm.run(src);
 const RELEVE = `JSON.stringify((()=>{const o=[];const v=(p,l)=>o.push([p.id,p.age,Math.round(roleNote(p)*100)/100,p.rating,p.dev?.potential??null,p.attributesV2?1:0,l,p.gameplayPosition||p.pos]);
  for(const c of S.clubs)for(const p of c.players)v(p,CDWorldCareer.leagueId(S,c.id));for(const p of S.economy.freeAgents)v(p,'libre');return o;})())`;
-// --vite : semaines closes directement dans le moteur (matchs du club compris), sans commande ni modèle d'interface.
+// --vite : semaines closes directement dans le moteur (matchs du club compris), sans commande ni modèle d'interface (rapport du centre
+// retiré : sans manager, le centre du club peut dépasser les 75 noms que sa validation accepte).
 const VITE = args.includes('--vite');
 function jouerVite() {
-  for (let g = 0; g < 60 && run('S.phase') !== 'ended'; g++) run('S.live=null;finishRound();save=()=>{};');
+  for (let g = 0; g < 60 && run('S.phase') !== 'ended'; g++) run('S.live=null;finishRound();delete S.academyReport;save=()=>{};');
   return null;
 }
 const depart = new Set();

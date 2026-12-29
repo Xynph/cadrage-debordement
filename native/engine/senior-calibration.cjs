@@ -437,8 +437,7 @@ module.exports = function createSeniorCalibration(projectSkills, roleNote, roleW
     const potential = Math.min(99, player.rating + Math.max(4, target - roleNote(player)));
     if (!R || potential <= R.plafondPotentiel) return potential;
     const rare = hashText(player.id + ':pepite');
-    // Élite stable (29/12/2026) : assez de pépites pour remplacer les joueurs à 90 et plus qui vieillissent.
-    return rare % (globalThis.nativeAncienEliteStable === true ? R.pepiteSurAvant : R.pepiteSur) === 0 ? potential : Math.max(player.rating + 4, R.plafondPotentiel - (rare >>> 8) % 5);
+    return rare % R.pepiteSur === 0 ? potential : Math.max(player.rating + 4, R.plafondPotentiel - (rare >>> 8) % 5);
   }
 
   // Écart de chaque joueur à son effectif, par famille de poste (notes de départ, avant barème).

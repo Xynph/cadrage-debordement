@@ -2,7 +2,8 @@
 // Tenue de l'élite mondiale (29/12/2026, marque de journal `eliteStable`), carrière Monde : un point de niveau gagné à
 // l'entraînement vaut un point de note au poste à tous les étages. Avant, les qualités travaillées d'un joueur à 84 et plus
 // butaient sur leur plafond (97) : le gain était perdu, et la note baissait même à partir de 88 ; plus personne ne remplaçait
-// les joueurs à 90 et plus. Avec cette règle : derniers points plus longs à partir de 88 et davantage de pépites (pyramide.json). Une ligne de journal sans la marque garde l'ancien calcul.
+// les joueurs à 90 et plus. Avec cette règle : derniers points plus longs à
+// partir de 88 et générations pauvres complétées à l'intersaison (pyramide.json). Une ligne de journal sans la marque garde l'ancien calcul.
 const { test, after } = require('node:test');
 const assert = require('node:assert/strict');
 const { ouvrir, creer } = require('./helpers/carriere-monde.cjs');
@@ -59,22 +60,24 @@ test('Les derniers points sont plus longs à partir de 88, pas en dessous', () =
   assert.ok(Math.abs(r.haut[1] / r.haut[0] - r.facteur) < 1e-9, 'à 88 et plus : progression freinée');
 });
 
-test('Plus de pépites dans les centres des grands championnats, aucune de plus ailleurs', () => {
+test('Une génération pauvre en grands potentiels est complétée, une génération fournie ne bouge pas', () => {
   const r = JSON.parse(jeu.bridge.vm.run(`JSON.stringify((() => {
-    const tirer = ancien => {
-      globalThis.nativeAncienEliteStable = ancien;
-      try {
-        return S.clubs.flatMap(c => { const ligue = CDWorldCareer.leagueId(S, c.id); return Array.from({ length: 90 }, (_, i) => {
-          const j = academyPlayer(c.id, i % 15, 2 + Math.floor(i / 30), 70000 + i, false, c);
-          return [ligue, CDWorldSeniorCalibration.youthPotential(S, c, j, academyRecruitmentWeight(c)), j.rating];
-        }); });
-      } finally { delete globalThis.nativeAncienEliteStable; }
-    };
-    return { avant: tirer(true), apres: tirer(false) };
+    const R = nativePyramide.releve, tous = () => S.clubs.flatMap(c => c.players);
+    const depart = new Map(tous().map(p => [p.id, p.dev.potential]));
+    const compter = () => Object.fromEntries(Object.entries(R.plancher).map(([age, plancher]) => [age, tous().filter(p => p.age === Number(age) && p.rating >= plancher && p.dev.potential >= R.potentiel[0]).length]));
+    const avant = compter();
+    globalThis.nativeAncienEliteStable = true;
+    let ancien; try { ancien = nativePotentialEvolution.releve(S); } finally { delete globalThis.nativeAncienEliteStable; }
+    const eclos = nativePotentialEvolution.releve(S), encore = nativePotentialEvolution.releve(S);
+    const montes = tous().filter(p => p.dev.potential !== depart.get(p.id)).map(p => [p.age, p.rating, depart.get(p.id), p.dev.potential]);
+    return { R, avant, ancien, eclos, encore, apres: compter(), montes };
   })())`));
-  const forts = l => l.filter(([, potentiel]) => potentiel >= 90).length;
-  assert.ok(forts(r.apres) >= 2 * forts(r.avant), 'au moins deux fois plus de potentiels de 90 : ' + forts(r.avant) + ' → ' + forts(r.apres));
-  assert.ok(r.apres.every(([, , note], i) => note === r.avant[i][2]), 'niveaux d’arrivée inchangés');
-  const petites = new Set(['accession', 'nationale', 'champ', 'jlo-d2', 'guest']);
-  assert.deepEqual(r.apres.filter(([l]) => petites.has(l)), r.avant.filter(([l]) => petites.has(l)), 'petites divisions inchangées');
+  assert.equal(r.ancien, 0, 'ancienne ligne de journal : rien');
+  assert.ok(r.eclos > 0 && r.montes.length > 0, 'des joueurs éclosent');
+  assert.equal(r.encore, 0, 'seconde passe : plus personne à compléter');
+  for (const [age, note, potentielAvant, potentiel] of r.montes) {
+    assert.ok(note >= r.R.plancher[age], 'joueur déjà au niveau de son âge');
+    assert.ok(potentielAvant < r.R.potentiel[0] && potentiel >= r.R.potentiel[0] && potentiel <= r.R.potentiel[1], 'potentiel dans la fourchette');
+  }
+  for (const age of Object.keys(r.avant)) assert.ok(r.apres[age] <= Math.max(r.avant[age], r.R.parGeneration), 'jamais plus que prévu à ' + age + ' ans');
 });
