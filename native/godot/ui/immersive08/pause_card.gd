@@ -269,7 +269,9 @@ func _actions(resume: Button) -> void:
 	var careers := _action("PauseCareers", "Mes carrières", "folder", "career_slots", Rect2(x, 153, width, 50))
 	var slots: Dictionary = _app.bridge.career_slots
 	if not slots.is_empty():
-		var count: int = (1 if slots.get("active") is Dictionary else 0) + (slots.get("saved", []) as Array).size()
+		# La liste reçue peut dater d'avant le premier enregistrement : la carrière ouverte compte quand même.
+		var ouverte: bool = slots.get("active") is Dictionary or str(_app.route) != "Accueil"
+		var count: int = (1 if ouverte else 0) + (slots.get("saved", []) as Array).size()
 		_badge(careers, str(count), Charte.REPOS)
 	var copies := _action("ProfileSafetyOpen", "Copies de sécurité", "shield", "profile_safety", Rect2(x, 209, width, 50))
 	var safety: Variant = _app.model.get("meta", {}).get("profileSafety")

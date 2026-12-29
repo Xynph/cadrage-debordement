@@ -133,6 +133,11 @@ func _filtres() -> void:
 		var compte := D.text(bouton, _retrait_puce + l_texte + ecart_nombre, 29, str(nombre), Commun.CORPS_ONGLET, C.MUTED, 700, l_nombre + 4)
 		compte.add_theme_font_override("font", Charte.TITRE_GRAS)
 		compte.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		# Le bouton peut être plus haut que prévu (cible minimale) : le compteur reste à la hauteur du mot.
+		compte.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		var centrer := func(): compte.position.y = 0.0; compte.size.y = bouton.size.y
+		bouton.resized.connect(centrer)
+		centrer.call()
 		var marque := _marqueur(bouton, Rect2(0, 0, 5, 42))
 		_puces[id] = {"bouton": bouton, "marque": marque, "compte": compte, "texte": texte, "nombre": nombre}
 		x += largeur + ecart_puces

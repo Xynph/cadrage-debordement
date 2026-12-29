@@ -312,6 +312,8 @@ static func _bande_image(parent: Node, app: Control, profile: RefCounted, majs: 
 	var parts := _bande(parent, "Image", SVG_CAMERA if en_3d else SVG_ECRAN, "IMAGE", VIOLET)
 	C.fill(parts[0], true, 1.14 if en_3d else 0.55)
 	var zone: HBoxContainer = parts[2]
+	# Six colonnes : en 1280 × 720, l’écart ordinaire pousse « Mouvement réduit » et « Réinitialiser » hors de l’écran.
+	if C.dense() and not en_3d: zone.add_theme_constant_override("separation", C.px(16))
 	if en_3d: _images_3d(zone, profile, majs, regler)
 	var droite: VBoxContainer = null
 	if en_3d:

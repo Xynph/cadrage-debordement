@@ -124,7 +124,8 @@ static func build(app:Control,player:Dictionary,source:String="squad") -> Contro
 	if not onglets.any(func(o:Array): return int(o[0])==active): active=0
 	for k in onglets.size():
 		var index:int=onglets[k][0]
-		_onglet(page,app,Rect2(k*236,276,224,44),str(onglets[k][1]),index,active==index)
+		# Petite fenêtre : « Vue d’ensemble » dépasse sa pilule (marge en unités fixes), le pas s’élargit pour ne pas toucher le voisin.
+		_onglet(page,app,Rect2(k*(264 if C.dense() else 236),276,224,44),str(onglets[k][1]),index,active==index)
 	var top := HAUT
 	# Traits singuliers (carnet du joueur) : Vue d'ensemble d'un joueur de l'effectif seulement ; la page s'allonge de ce que le bloc prend.
 	var traits: Dictionary = FicheTraits.donnees(app,str(player.get("id",""))) if source=="squad" and active==0 else {}
