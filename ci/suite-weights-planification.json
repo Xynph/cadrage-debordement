@@ -181,6 +181,7 @@
     "tests/enfants-pays.cjs": 120,
     "tests/moral-vestiaire-resultats.cjs": 110,
     "tests/moral-plafond.cjs": 40,
+    "tests/moral-preparation.cjs": 110,
     "tests/role-promis.cjs": 173,
     "tests/sauvegarde-secours.cjs": 94,
     "tests/recuperation-semaine.cjs": 62,
