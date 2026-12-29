@@ -557,8 +557,10 @@ static func onglet(page: Control, zone: Rect2, texte: String, choisi: bool, id: 
 	for etat in ["font_color","font_hover_color","font_pressed_color","font_focus_color","font_hover_pressed_color"]:
 		tab.add_theme_color_override(etat,Charte.PANNEAU if choisi else Charte.IVOIRE_2)
 	# Charte finale : onglet en pilule, actif = aplat crème (texte panneau).
-	var fond := C.box(Charte.IVOIRE if choisi else Color.TRANSPARENT,Color.TRANSPARENT,Charte.RAYON_PILULE,12)
-	var survol := C.box(Charte.PANNEAU_2,Color.TRANSPARENT,Charte.RAYON_PILULE,12)
+	# Petite fenêtre : avec la marge ordinaire, « Vue d’ensemble » dépasse sa pilule et touche l’onglet voisin.
+	var marge := 0 if C.dense() else 12
+	var fond := C.box(Charte.IVOIRE if choisi else Color.TRANSPARENT,Color.TRANSPARENT,Charte.RAYON_PILULE,marge)
+	var survol := C.box(Charte.PANNEAU_2,Color.TRANSPARENT,Charte.RAYON_PILULE,marge)
 	for etat in ["normal","pressed","hover_pressed"]: tab.add_theme_stylebox_override(etat,fond)
 	tab.add_theme_stylebox_override("hover",survol if not choisi else fond)
 	var focus := C.box(Color.TRANSPARENT,Charte.OR,Charte.RAYON_PILULE,0)
