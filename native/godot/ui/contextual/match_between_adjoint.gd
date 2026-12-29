@@ -127,7 +127,7 @@ func _remplir_adjoint(conseil: Variant, live: Dictionary, direct: Dictionary, ap
 	var signature := _texte("GABI, TON ADJOINT", 16, DOUX, false, true)
 	signature.name = "MatchBetweenAdviceName"
 	colonne.add_child(signature)
-	var graves := alertes_xv.filter(func(a: Dictionary): return a.alerte != "fatigué")
+	var graves := alertes_xv.filter(func(a: Dictionary): return a.alerte != "fatigué" and not str(a.alerte).begins_with("carton"))
 	var fatigues := alertes_xv.filter(func(a: Dictionary): return a.alerte == "fatigué")
 	var phrases: Array = []
 	var remplacer := -1
@@ -158,6 +158,8 @@ func _remplir_adjoint(conseil: Variant, live: Dictionary, direct: Dictionary, ap
 	raisons = _sans_redites(raisons)
 	var parlantes := raisons.filter(func(r: String): return not muette(r))
 	# Lecture générale sans alerte : ton posé et en retrait (ivoire atténué), l'alerte garde la couleur.
+	# Sans alerte ni raison : Gabi n'a rien d'utile à dire, sa carte s'efface (les bulles la ramènent).
+	_gabi_sans_conseil = not fini and phrases.is_empty() and parlantes.is_empty()
 	if phrases.is_empty() and parlantes.is_empty(): phrases.append([_lecture_generale(direct, conseil), DOUX])
 	if phrases.is_empty() and not raisons.is_empty(): phrases.append([_phrase_forte(raisons), IVOIRE])
 	for phrase: Array in phrases:
@@ -218,6 +220,14 @@ func _remplir_adjoint(conseil: Variant, live: Dictionary, direct: Dictionary, ap
 			raison.tooltip_text = "Pause (Espace) pour changer de consignes."
 			raison.mouse_filter = Control.MOUSE_FILTER_PASS
 			actions.add_child(raison)
+
+## La carte de Gabi ne reste que s'il a un conseil utile : une phrase qui le porte, ou une bulle d'action.
+func _taire_gabi() -> void:
+	# Vue « grand terrain » : la carte de Gabi reste (sa place est en bas, rien ne s'y répète).
+	if not _gabi_sans_conseil or vue_c != null: return
+	var bulles := find_children("MatchBetweenAdviceBubble_*", "Button", true, false).filter(func(b: Node): return not b.is_queued_for_deletion())
+	_gabi_voulu = not bulles.is_empty()
+	adjoint_cadre.visible = _gabi_voulu and not _gabi_cede
 
 ## Nom du remplaçant que le staff conseille pour le joueur `sortant` (vide sans conseil ou s'il n'est plus sur le banc).
 func _entrant_conseille(live: Dictionary, sortant: String) -> String:
@@ -352,6 +362,10 @@ func montrer_arret(valeur: Dictionary) -> void:
 	var cle := str(valeur.get("cle", ""))
 	if str(_choix_fait.get("cle", "")) != cle: _choix_fait = {}
 	arret_titre.text = "%s · %s" % [titre_arret(valeur), str(valeur.get("horloge", ""))]
+	# Carton sans choix : le bandeau sous le terrain le dit déjà ; l'encadré ne garde que les actions.
+	var dit_ailleurs := str(valeur.get("raison", "")) == "carton"
+	(arret_titre.get_parent() as Control).visible = not dit_ailleurs
+	arret_texte.visible = not dit_ailleurs
 	var choix: Variant = valeur.get("choix")
 	var options: Array = choix.get("options", []) if choix is Dictionary and choix.get("options") is Array else []
 	for enfant in arret_options.get_children():
@@ -360,7 +374,7 @@ func montrer_arret(valeur: Dictionary) -> void:
 	arret_options.visible = options.size() > 1
 	arret_sous_titre.visible = options.size() > 1
 	if options.size() <= 1:
-		arret_texte.text = str(valeur.get("texte", "")) + "\nLe match est en pause : réorganise ton équipe si besoin, puis reprends."
+		arret_texte.text = str(valeur.get("texte", ""))
 		_poser_arret_bouton()
 		montrer_droite(vue_droite)
 		return

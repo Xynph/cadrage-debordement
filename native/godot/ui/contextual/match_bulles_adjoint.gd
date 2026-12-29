@@ -294,12 +294,13 @@ func _dessiner(bs: Array) -> void:
 	for b: Dictionary in bs if niveau < 2 else bs.slice(0, 1):
 		i += 1
 		_boite.add_child(_bulle(b, i))
-	# Avec des bulles, la parole de Gabi tient sur deux lignes (le reste en infobulle) : la carte reste basse.
+	# Avec des bulles, la parole de Gabi tient sur deux lignes en petite fenêtre, trois au-delà : la carte reste basse.
+	var lignes_max := 2 if between._compact() else 3
 	for l: Node in (adjoint as Control).find_children("*", "Label", true, false):
 		var e := l as Label
-		if e.max_lines_visible > 2 and not _boite.is_ancestor_of(e):
-			e.max_lines_visible = 2
-			e.custom_minimum_size.y = between.hauteur_lignes(e, 2)
+		if e.max_lines_visible > lignes_max and not _boite.is_ancestor_of(e):
+			e.max_lines_visible = lignes_max
+			e.custom_minimum_size.y = between.hauteur_lignes(e, lignes_max)
 
 ## Un conseil sur une seule ligne, de hauteur connue d'avance (jamais de retour à la ligne) : l'axe, puis la valeur conseillée.
 func _ligne_serree(x: Dictionary) -> HBoxContainer:
@@ -441,7 +442,9 @@ func appliquer_phrase() -> void:
 	# Le liseré suit la possession, réécrite à chaque passe : sur un essai ou un carton il resterait à la couleur de l'autre équipe.
 	if not sorte.is_empty() and trait_v is ColorRect: (trait_v as ColorRect).color = Color(Charte.ENCRE, 0.6)
 	var cle := JSON.stringify([sorte, (etat as Label).text])
-	if cle == _cle_phrase: return
+	if cle == _cle_phrase:
+		if between.has_method("choisir_phrase"): between.choisir_phrase()
+		return
 	_cle_phrase = cle
 	var panneau := cadre as PanelContainer
 	if not panneau.has_meta("style_origine"): panneau.set_meta("style_origine", panneau.get_theme_stylebox("panel"))
@@ -454,6 +457,7 @@ func appliquer_phrase() -> void:
 		ancienne.queue_free()
 	if sorte.is_empty():
 		panneau.add_theme_stylebox_override("panel", st)
+		if between.has_method("choisir_phrase"): between.choisir_phrase()
 		return
 	var couleur: Color = {"essai": Charte.GAIN, "but": Charte.MORAL, "jaune": JAUNE_CARTON, "rouge": Charte.PERTE}[sorte]
 	st.bg_color = couleur
@@ -481,3 +485,4 @@ func appliquer_phrase() -> void:
 	h.add_child(_texte(mot + (" · " + str(fait[3]) if not str(fait[3]).is_empty() else ""), 18, couleur, true))
 	ligne.add_child(pastille)
 	ligne.move_child(pastille, (etat as Label).get_index())
+	if between.has_method("choisir_phrase"): between.choisir_phrase()

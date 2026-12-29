@@ -1,95 +1,17 @@
-extends "res://ui/contextual/match_between_xv.gd"
+extends "res://ui/contextual/match_between_recap.gd"
 ## Fil des faits, chiffres clés, bonus et tableau de bord FM de l'écran intermédiaire du match.
 
 ## Définis par match_between.gd.
 func repeindre() -> void: pass
 func limite_montree(_live: Dictionary) -> int: return 0
 
+## Récap (essais, cartons, autres points), en haut de la colonne de droite.
 func _remplir_evenements(reperes: Array, equipes: Array) -> void:
-	if not is_instance_valid(evenements): return
-	var cle := JSON.stringify([reperes, terrain.couleurs])
+	var score: Array = _dernier[1].get("score", []) if _dernier.size() > 1 and _dernier[1] is Dictionary and _dernier[1].get("score") is Array else []
+	var cle := JSON.stringify([reperes, score, terrain.couleurs, _densite, domination.scores.size()])
 	if cle == _evenements_cle: return
 	_evenements_cle = cle
-	S.clear(evenements)
-	var haut := domination._haut()
-	var teintes := _teintes_duel()
-	var tete := S.G.h(px(8))
-	evenements.add_child(tete)
-	for k in 2:
-		var club: Dictionary = equipes[k] if k < equipes.size() and equipes[k] is Dictionary else {}
-		var sigle := _texte(S.G.club_abbr(club) if not club.is_empty() else "", 24, IVOIRE, false, true)
-		sigle.add_theme_font_override("font", Charte.TITRE_FICHE)
-		sigle.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT if k == 0 else HORIZONTAL_ALIGNMENT_LEFT
-		S.G.fill(sigle)
-		if k == 1:
-			var milieu := _texte("", 20, DOUX)
-			milieu.custom_minimum_size.x = px(70)
-			tete.add_child(milieu)
-		tete.add_child(sigle)
-	var trait_ligne := ColorRect.new()
-	trait_ligne.color = TRAIT
-	trait_ligne.custom_minimum_size.y = 1
-	evenements.add_child(trait_ligne)
-	if reperes.is_empty():
-		var vide := _texte("—", 24, FAIBLE, false, true)
-		vide.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		evenements.add_child(vide)
-		return
-	for repere: Variant in reperes.slice(maxi(0, reperes.size() - 3)):
-		if not repere is Dictionary: continue
-		var cote := clampi(int(repere.get("equipe", 0)), 0, 1)
-		var a_gauche := cote == 0
-		var ligne := PanelContainer.new()
-		ligne.name = "MatchBetweenEvent%d" % int(repere.get("i", -1))
-		ligne.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
-		ligne.custom_minimum_size.y = px(38)
-		var rangee := S.G.h(px(8))
-		rangee.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		ligne.add_child(rangee)
-		var kind := str(repere.get("kind", ""))
-		var mot := "Essai" if kind == "try" else ("Carton" if kind == "card" else "Pénalité")
-		var qui := str(repere.get("nom", "")).strip_edges()
-		var marque: Variant = repere.get("score") if repere.get("score") is Array else domination.scores.get(int(repere.get("i", -1)))
-		var score := ("%d-%d" % [int(marque[0]), int(marque[1])]) if kind != "card" and marque is Array and (marque as Array).size() == 2 else ""
-		var cote_bloc := S.G.h(px(8))
-		cote_bloc.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		cote_bloc.alignment = BoxContainer.ALIGNMENT_END if a_gauche else BoxContainer.ALIGNMENT_BEGIN
-		S.G.fill(cote_bloc)
-		var icone := Icone.new()
-		icone.kind = "try" if kind == "try" else ("card" if kind == "card" else "goal")
-		icone.rouge = bool(repere.get("rouge", false))
-		icone.teinte = teintes[0 if cote == haut else 1]
-		icone.custom_minimum_size = Vector2(px(30), px(30))
-		icone.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		icone.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var nom := _texte(qui if not qui.is_empty() else mot, 21, IVOIRE, false, true)
-		nom.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		nom.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var points := _texte(score, 19, DOUX, false, true)
-		points.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		points.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		for piece: Control in ([points, nom, icone] if a_gauche else [icone, nom, points]): cote_bloc.add_child(piece)
-		var minute := _texte(str(repere.get("horloge", "")), 21, IVOIRE, false, true)
-		minute.add_theme_font_override("font", TITRES_EXTRA)
-		minute.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		minute.custom_minimum_size.x = px(70)
-		minute.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		minute.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var autre := Control.new()
-		autre.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		S.G.fill(autre)
-		for piece: Control in ([cote_bloc, minute, autre] if a_gauche else [autre, minute, cote_bloc]): rangee.add_child(piece)
-		ligne.tooltip_text = "%s · %s · %s" % [mot, str(repere.get("horloge", "")), _nom_club(equipes, cote)] + ("\n" + qui if not qui.is_empty() else "")
-		var i := int(repere.get("i", -1))
-		if i >= 0:
-			ligne.mouse_filter = Control.MOUSE_FILTER_STOP
-			ligne.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-			ligne.gui_input.connect(func(e: InputEvent):
-				var clic := e as InputEventMouseButton
-				if clic != null and clic.pressed and clic.button_index == MOUSE_BUTTON_LEFT:
-					ligne.accept_event()
-					journal_demande.emit(i))
-		evenements.add_child(ligne)
+	if is_instance_valid(evenements): _poser_recap(evenements, reperes, equipes, score, "MatchBetweenEvent")
 
 ## Momentum sous le terrain : titre, barre animée, durée lue (5′).
 func _bande_momentum() -> Control:
@@ -209,53 +131,45 @@ func score_differe() -> Array:
 	var marque: Variant = terrain.joue.get("score")
 	return marque if marque is Array and (marque as Array).size() == 2 else []
 
-## Fil : une ligne n'y entre qu'une fois son fait joué sur le terrain ; le dernier, sous l'en-tête du terrain
-## (le journal complet est dans le menu Plus).
+## Bandeau de commentaire sous le terrain (barre blanche, choix de Léo du 29/12) : le dernier fait joué sur le terrain,
+## une seule phrase (le journal complet est dans le menu Plus). Un essai, un carton ou un but forts prennent sa place
+## (phrase en couleur, match_bulles_adjoint.gd) : jamais les deux à la fois.
 func _remplir_fil() -> void:
 	if not is_instance_valid(fil): return
 	S.clear(fil)
-	if is_instance_valid(fait_tete): S.clear(fait_tete)
 	var visibles: Array = []
 	var prochain := terrain.prochain_i()
 	for entree: Dictionary in _lignes:
 		var i := int(entree.get("i", -1))
 		if prochain >= 0 and i >= prochain: continue
 		visibles.append(entree)
-	_remplir_fil_droite(visibles)
-	# Le dernier fait joué ; il apparaît en fondu (sauf animations réduites).
+	# Il apparaît en fondu (sauf animations réduites).
 	if not visibles.is_empty():
 		var ligne := _ligne_fil(visibles[-1], true, true, true)
 		fil.add_child(ligne)
-		_poser_dernier_fait(ligne)
 		var i := int(visibles[-1].get("i", -1))
 		if i != _dernier_fait and not _animations_reduites() and is_inside_tree():
-			for bloc: Control in [ligne, fait_tete]:
-				bloc.modulate.a = 0.0
-				create_tween().tween_property(bloc, "modulate:a", 1.0, 0.3).set_trans(Tween.TRANS_SINE)
+			ligne.modulate.a = 0.0
+			create_tween().tween_property(ligne, "modulate:a", 1.0, 0.3).set_trans(Tween.TRANS_SINE)
 		_dernier_fait = i
 	# Seulement avant le coup d'envoi : en cours de match (terrain en retard sur le moteur), pas de phrase d'avant-match.
-	elif _brut.size() < 2 or float(_brut[1].get("minute", 0.0)) < 1.0: fil.add_child(_texte("Le coup d’envoi approche.", 19, DOUX))
+	elif _brut.size() < 2 or float(_brut[1].get("minute", 0.0)) < 1.0:
+		var attente := _texte("Le coup d’envoi approche.", 24, ENCRE_BANDEAU, false, true)
+		attente.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		fil.add_child(attente)
+	choisir_phrase()
 
-## Dernier fait sous « Terrain » : minute et pictogramme à côté du titre, texte entier dessous, sur toute la largeur. Sa place
-## est gardée (FAIT_LIGNES) ; un texte plus long baisse de taille, jamais sous 12 px, puis prend une ligne de plus.
-func _poser_dernier_fait(ligne: Control) -> void:
-	var rang := ligne.get_child(0)
-	S.clear(fait_tete)
-	for morceau: Node in rang.get_children().slice(0, 2):
-		rang.remove_child(morceau)
-		fait_tete.add_child(morceau)
-	var texte := rang.get_child(0) as Label
-	texte.set_meta("taille_base", texte.get_theme_font_size("font_size"))
-	var lignes := FAIT_LIGNES_COMPACT if _compact() else FAIT_LIGNES
-	bandeau.custom_minimum_size.y = hauteur_lignes(texte, lignes)
-	texte.resized.connect(_ajuster_dernier_fait.bind(texte, lignes))
-
-func _ajuster_dernier_fait(texte: Label, lignes: int) -> void:
-	if texte.size.x <= 1.0: return
-	var police := texte.get_theme_font("font")
-	var taille := int(texte.get_meta("taille_base"))
-	while taille > 12 and police.get_multiline_string_size(texte.text, HORIZONTAL_ALIGNMENT_LEFT, texte.size.x, taille).y > police.get_height(taille) * (lignes + 0.5): taille -= 1
-	if texte.get_theme_font_size("font_size") != taille: texte.add_theme_font_size_override("font_size", taille)
+## Une seule phrase dans le bandeau : la phrase forte ou l'état du match (mi-temps, fin, texte imposé), sinon le commentaire.
+func choisir_phrase() -> void:
+	if not is_instance_valid(bandeau) or not is_instance_valid(etat) or not is_instance_valid(phrase_fm): return
+	var ligne := etat.get_parent()
+	var tag := ligne.get_node_or_null("MatchBetweenPlayLineTag")
+	var live: Dictionary = _brut[1] if _brut.size() > 1 and _brut[1] is Dictionary else {}
+	var fort: bool = (tag != null and not tag.is_queued_for_deletion()) or not etat_force.is_empty() or live.get("finished", false) or live.get("atBreak", false)
+	var commentaire: bool = not fort and fil.get_child_count() > 0
+	bandeau.visible = commentaire
+	etat.visible = not commentaire
+	if tag == null or tag.is_queued_for_deletion(): etat.add_theme_color_override("font_color", ENCRE_BANDEAU)
 
 ## Occasion de la photo de fin de match : finale, victoire bonifiée selon la règle du championnat (`fin.bonus`,
 ## calculé par le moteur : 3 essais d'écart en élite française, 4 essais marqués en élite anglaise et en ligue intercontinentale…), sinon championnat.
@@ -305,18 +219,22 @@ func _ligne_fil(entree: Dictionary, dernier: bool, en_bandeau: bool, libre: bool
 		if clic != null and clic.pressed and clic.button_index == MOUSE_BUTTON_LEFT and i_fait >= 0: journal_demande.emit(i_fait))
 	var rang := S.G.h(px(10))
 	ligne.add_child(rang)
-	var heure := _texte(str(entree.get("horloge", "")), 19, IVOIRE if dernier or points else DOUX, false, true)
-	heure.custom_minimum_size.x = px(44)
+	var heure := _texte(str(entree.get("horloge", "")), 26, ENCRE_BANDEAU, false, true)
+	heure.add_theme_font_override("font", TITRES_EXTRA)
+	heure.custom_minimum_size.x = px(56)
+	heure.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	rang.add_child(heure)
 	var icone := Icone.new()
 	icone.kind = kind
-	icone.teinte = teinte
+	icone.teinte = ENCRE_BANDEAU
 	icone.rouge = str(entree.get("texte", "")).to_lower().contains("rouge")
 	icone.custom_minimum_size = Vector2(px(26), px(26))
 	icone.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	icone.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	rang.add_child(icone)
-	var texte := _texte(str(entree.get("texte", "")), 19, IVOIRE if points else DOUX, true)
+	var texte := _texte(str(entree.get("texte", "")), 25, ENCRE_BANDEAU, true)
+	texte.add_theme_font_override("font", Charte.texte_moyen())
+	texte.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	texte.max_lines_visible = -1 if libre else (2 if en_bandeau else 1)
 	texte.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING if libre else TextServer.OVERRUN_TRIM_ELLIPSIS
 	texte.clip_text = not libre
@@ -494,7 +412,7 @@ func _poser_compo_fm(parent: Control, k: int) -> void:
 	var panneau: Control = cadre.get_parent().get_parent()
 	panneau.name = "MatchBetweenLineup%d" % k
 	panneau.custom_minimum_size.x = px(320)
-	S.G.fill(panneau, true, 0.62)
+	S.G.fill(panneau, true, 0.75 if _compact() else 0.5)
 	S.G.fill(cadre, true)
 	var tete := S.G.h(px(10))
 	tete.name = "MatchBetweenLineupHead%d" % k
@@ -506,6 +424,7 @@ func _poser_compo_fm(parent: Control, k: int) -> void:
 	trait_club.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	cadre.add_child(trait_club)
 	var terrain_compo := Compo.new()
+	terrain_compo.noms_toujours = true
 	terrain_compo.name = "MatchBetweenLineupPitch%d" % k
 	S.G.fill(terrain_compo, true)
 	terrain_compo.choisi.connect(_choix_pastille)
@@ -521,7 +440,10 @@ func _poser_phrase_fm(parent: Control) -> void:
 	style.content_margin_right = px(16)
 	style.content_margin_top = px(8)
 	style.content_margin_bottom = px(8)
+	style.bg_color = IVOIRE
 	phrase_fm.add_theme_stylebox_override("panel", style)
+	# Deux lignes de commentaire sans que le terrain bouge d'un fait à l'autre.
+	phrase_fm.custom_minimum_size.y = px(64)
 	parent.add_child(phrase_fm)
 	var ligne := S.G.h(px(16))
 	ligne.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -529,6 +451,7 @@ func _poser_phrase_fm(parent: Control) -> void:
 	phrase_trait_fm = ColorRect.new()
 	phrase_trait_fm.custom_minimum_size = Vector2(px(8), px(44))
 	phrase_trait_fm.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	phrase_trait_fm.visible = false
 	ligne.add_child(phrase_trait_fm)
 	etat.get_parent().remove_child(etat)
 	ligne.add_child(etat)
@@ -536,6 +459,9 @@ func _poser_phrase_fm(parent: Control) -> void:
 	etat.add_theme_font_override("font", Charte.TITRE_FICHE)
 	etat.add_theme_font_size_override("font_size", fpx(36))
 	etat.set_meta("taille_base", fpx(36))
+	etat.add_theme_color_override("font_color", ENCRE_BANDEAU)
+	bandeau.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	ligne.add_child(bandeau)
 	var droite := Control.new()
 	droite.custom_minimum_size.x = px(8)
 	droite.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -630,6 +556,9 @@ func _remplir_compos_fm(lineup: Array, direct: Dictionary) -> void:
 		var club: Dictionary = _equipes[cote_club] if cote_club < _equipes.size() and _equipes[cote_club] is Dictionary else {}
 		var tete := find_child("MatchBetweenLineupHead%d" % k, true, false) as HBoxContainer
 		var trait_club := find_child("MatchBetweenLineupStripe%d" % k, true, false) as ColorRect
+		# Le XV adverse reste toujours à l'écran (Léo, 29/12) ; le nôtre est dans la bande « Mon XV ».
+		var tuile := find_child("MatchBetweenLineup%d" % k, true, false) as Control
+		if tuile != null: tuile.visible = k != nous
 		if trait_club != null: trait_club.color = terrain.trait_maillot(k)
 		if tete == null: continue
 		if tete.get_child_count() == 0 and not club.is_empty():
@@ -687,64 +616,30 @@ func _remplir_cumul_fm(direct: Dictionary) -> void:
 	cumul_fm.tranches = (periodes.get("tranches", []) as Array) if periodes is Dictionary and periodes.get("tranches") is Array else []
 	cumul_fm.queue_redraw()
 
-## Colonne de droite sans classement ni autres matchs : le fil du match (le plus récent en haut) et, dessous, les chiffres
-## que le tableau du bas ne montre pas. Affichés par _montrer_journee_direct (match_between_journee.gd).
-func _poser_fil_droite(droite: Control) -> void:
-	_fil_droite_cle = ""
+## Le récap du match au-dessus du terrain (hauteur de son contenu, jamais de défilement) et, à droite, sans classement
+## ni autres matchs, les chiffres que le tableau du bas ne montre pas (_montrer_journee_direct, match_between_journee.gd).
+func _poser_fil_droite(haut: Control, droite: Control) -> void:
 	_chiffres_droite_cle = ""
-	var cadre_fil := _panneau(droite, px(16))
-	fil_droite_panneau = cadre_fil.get_parent().get_parent()
-	fil_droite_panneau.name = "MatchBetweenSideFeed"
-	S.G.fill(fil_droite_panneau, true, 1.0)
-	S.G.fill(cadre_fil, true)
-	cadre_fil.add_child(_titre("Fil du match"))
-	# Hauteur libre : la liste prend la place qui reste et ne pousse jamais la page.
-	var zone := Control.new()
-	zone.name = "MatchBetweenSideFeedZone"
-	zone.clip_contents = true
-	zone.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	S.G.fill(zone, true)
-	cadre_fil.add_child(zone)
-	fil_droite = S.G.v(px(10))
-	fil_droite.name = "MatchBetweenSideFeedRows"
-	zone.add_child(fil_droite)
-	fil_droite.set_anchors_preset(Control.PRESET_TOP_WIDE)
-	zone.resized.connect(_couper_fil_droite)
-	fil_droite.sort_children.connect(_couper_fil_droite, CONNECT_DEFERRED)
+	var cadre_recap := _panneau(haut, px(8 if _compact() else 16))
+	fil_droite_panneau = cadre_recap.get_parent().get_parent()
+	fil_droite_panneau.name = "MatchBetweenRecap"
+	haut.move_child(fil_droite_panneau, 0)
+	fil_droite_panneau.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	# Hauteur de son contenu : le reste de la colonne va aux chiffres (ou au classement).
+	fil_droite_panneau.size_flags_vertical = Control.SIZE_FILL
+	evenements = S.G.v(px(4))
+	evenements.name = "MatchBetweenEvents"
+	cadre_recap.add_child(evenements)
 	var cadre_chiffres := _panneau(droite, px(16))
 	chiffres_droite_panneau = cadre_chiffres.get_parent().get_parent()
 	chiffres_droite_panneau.name = "MatchBetweenSideFigures"
+	S.G.fill(chiffres_droite_panneau, true, 1.0)
+	S.G.fill(cadre_chiffres, true)
 	cadre_chiffres.add_child(_titre("Dans le jeu"))
 	chiffres_droite = S.G.v(px(8))
 	chiffres_droite.name = "MatchBetweenSideFiguresRows"
 	cadre_chiffres.add_child(chiffres_droite)
-	for panneau: Control in [fil_droite_panneau, chiffres_droite_panneau]: panneau.visible = false
-
-func _remplir_fil_droite(visibles: Array) -> void:
-	if not is_instance_valid(fil_droite): return
-	var montres := visibles.slice(maxi(0, visibles.size() - FIL_DROITE_LIGNES))
-	var cle := JSON.stringify([montres, _acteurs.keys()])
-	if cle == _fil_droite_cle: return
-	_fil_droite_cle = cle
-	S.clear(fil_droite)
-	if montres.is_empty():
-		fil_droite.add_child(_texte("Le coup d’envoi approche.", 19, DOUX))
-		return
-	montres.reverse()
-	for k in montres.size():
-		var ligne := _ligne_fil(montres[k], k == 0, true, true)
-		ligne.name = "MatchBetweenSideFeedLine%d" % k
-		fil_droite.add_child(ligne)
-
-## Une ligne qui ne tient pas en entier n'est pas montrée (jamais de texte coupé en bas du cadre).
-func _couper_fil_droite() -> void:
-	if not is_instance_valid(fil_droite): return
-	var hauteur := (fil_droite.get_parent() as Control).size.y
-	for ligne: Node in fil_droite.get_children():
-		var c := ligne as Control
-		var tient := c.position.y + c.size.y <= hauteur + 0.5
-		c.modulate.a = 1.0 if tient else 0.0
-		if c is PanelContainer: c.mouse_filter = Control.MOUSE_FILTER_STOP if tient else Control.MOUSE_FILTER_IGNORE
+	chiffres_droite_panneau.visible = false
 
 func _remplir_chiffres_droite(par_cle: Dictionary, nous: int) -> void:
 	if not is_instance_valid(chiffres_droite): return

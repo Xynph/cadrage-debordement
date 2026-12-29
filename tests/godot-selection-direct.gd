@@ -554,26 +554,37 @@ func direct_et_apres() -> void:
 	check(not courrier.is_empty() and str(courrier[0].get("body", "")).contains("Homme du match"), "Compte rendu au courrier (%s)" % fixture)
 	check(bool(app.model.meta.calendarCadence.get("canAdvance", false)), "Jour suivant permis après la sélection")
 
-## Colonne de droite du direct sans classement ni autres matchs : fil du match et chiffres, jamais vide, dans l'écran.
+## Colonne de droite du direct sans classement ni autres matchs : récap du match et chiffres, jamais vide, dans l'écran.
 func colonne_de_droite(taille: String) -> void:
 	var limite := Time.get_ticks_msec() + 60000
-	while noeud("MatchBetweenSideFeedLine3") == null and Time.get_ticks_msec() < limite: await settle(10)
+	while noeud("MatchBetweenFeedLine") == null and Time.get_ticks_msec() < limite: await settle(10)
 	await settle(6)
-	var fil := noeud("MatchBetweenSideFeed")
+	var recap := noeud("MatchBetweenRecap")
 	var jeu := noeud("MatchBetweenSideFigures")
-	check(fil != null and jeu != null, "Direct %s : fil et chiffres à droite sans classement ni autres matchs" % taille)
-	if fil == null or jeu == null: return
+	check(recap != null and jeu != null, "Direct %s : récap et chiffres à droite sans classement ni autres matchs" % taille)
+	if recap == null or jeu == null: return
 	check(noeud("MatchBetweenLiveDay0") == null and noeud("MatchBetweenLiveDay1") == null, "Direct %s : ni classement ni autres matchs" % taille)
-	var zone := rect(noeud("MatchBetweenSideFeedZone"))
-	var lignes := 0
-	for k in 14:
-		var ligne := noeud("MatchBetweenSideFeedLine%d" % k)
-		if ligne == null or ligne.modulate.a < 0.5: continue
-		lignes += 1
-		var texte: Array = ligne.find_children("*", "Label", true, false).filter(func(l: Label): return l.autowrap_mode != TextServer.AUTOWRAP_OFF)
-		check(texte.size() == 1 and not (texte[0] as Label).text.is_empty() and (texte[0] as Label).get_visible_line_count() >= 1, "Direct %s : le texte du fait %d est écrit" % [taille, k])
-		check(rect(ligne).end.y <= zone.end.y + 1.0, "Direct %s : ligne %d du fil entière" % [taille, k])
-	check(lignes >= 3, "Direct %s : au moins trois faits montrés (%d)" % [taille, lignes])
+	var between: Control = app.contextual_director.view.regie.between
+	var zone := rect(recap)
+	# Tête : les deux sigles et le score montré ; chaque essai ou carton montré est écrit, en entier.
+	var score := noeud("MatchBetweenEventScore") as Label
+	check(score != null and not score.text.is_empty() and zone.encloses(rect(score)), "Direct %s : score en tête du récap" % taille)
+	var ecrits: Array = []
+	for ligne: Node in recap.find_children("MatchBetweenEventLine*", "PanelContainer", true, false):
+		if ligne.is_queued_for_deletion(): continue
+		ecrits.append_array((ligne.get_meta("faits") as Array).map(func(x: Variant): return int(x)))
+		for l: Label in ligne.find_children("*", "Label", true, false):
+			check(not l.text.is_empty() and l.get_visible_line_count() == l.get_line_count() and zone.grow(1.0).encloses(rect(l)), "Direct %s : « %s » entier dans le récap" % [taille, l.text])
+	ecrits.sort()
+	var attendus: Array = between.domination.reperes.filter(func(x: Dictionary): return str(x.kind) in ["try", "card"]).map(func(x: Dictionary): return int(x.i))
+	attendus.sort()
+	check(ecrits == attendus, "Direct %s : essais et cartons du récap %s, attendu %s" % [taille, str(ecrits), str(attendus)])
+	# Le dernier fait joué, écrit en entier dans le bandeau sous le terrain (ou la phrase forte à sa place).
+	var fait := noeud("MatchBetweenFeedLine")
+	check(fait != null or (between.etat as Label).is_visible_in_tree(), "Direct %s : une phrase sous le terrain" % taille)
+	if fait != null:
+		var texte: Array = fait.find_children("*", "Label", true, false).filter(func(l: Label): return l.autowrap_mode != TextServer.AUTOWRAP_OFF)
+		check(texte.size() == 1 and not (texte[0] as Label).text.is_empty() and (texte[0] as Label).get_visible_line_count() == (texte[0] as Label).get_line_count() and rect(between.phrase_fm).grow(1.0).encloses(rect(texte[0])), "Direct %s : le fait du bandeau est écrit en entier" % taille)
 	for cle: String in ["franchissements", "recuperations", "pieds", "plaquages_manques", "en_avant"]:
 		var chiffre := noeud("MatchBetweenSideFigure_" + cle)
 		check(chiffre != null and rect(jeu).grow(1.0).encloses(rect(chiffre)), "Direct %s : chiffre %s entier" % [taille, cle])
@@ -583,7 +594,10 @@ func colonne_de_droite(taille: String) -> void:
 
 ## En-têtes des deux mini-terrains du direct (drapeau, nom de la nation) : le drapeau ne mord jamais la première lettre.
 func entetes_mini_terrains(taille: String) -> void:
-	for k in 2:
+	# Seul le XV adverse a son petit terrain à l'écran (Léo, 29/12).
+	var montres := [0, 1].filter(func(i: int): return noeud("MatchBetweenLineupHead%d" % i) != null and noeud("MatchBetweenLineupHead%d" % i).is_visible_in_tree())
+	check(montres.size() == 1, "Direct %s : un petit terrain, celui de l'adversaire (%d)" % [taille, montres.size()])
+	for k: int in montres:
 		var tete := noeud("MatchBetweenLineupHead%d" % k)
 		check(tete != null and tete.get_child_count() >= 2, "Direct %s : en-tête du mini-terrain %d" % [taille, k])
 		if tete == null or tete.get_child_count() < 2 or tete.get_child(0).get_child_count() == 0: continue

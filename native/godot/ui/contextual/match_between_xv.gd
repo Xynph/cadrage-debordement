@@ -49,10 +49,11 @@ func _tenir_gauche() -> void:
 	_rendre_gabi()
 	# Le cadre des événements disparaît quand il n'a rien à montrer (aucun fait, ou pas la place d'une ligne). Les calculs
 	# ne dépendent pas de l'état masqué ou non : aucune oscillation.
+	# La colonne de gauche n'a plus de panneau de chiffres à montrer (le récap est ailleurs).
 	var avec_cadre := is_instance_valid(colonne_droite) and colonne_droite.get_parent() == _colonne_gauche and is_instance_valid(panneau_chiffres) and panneau_chiffres.visible
+	if avec_cadre: colonne_droite.visible = false
 	var ecart_g := float(_colonne_gauche.get_theme_constant("separation"))
 	var fixe := _colonne_gauche.get_combined_minimum_size().y - (_defile_banc.custom_minimum_size.y if avec_banc and _defile_banc.is_visible_in_tree() else 0.0)
-	if avec_cadre and colonne_droite.visible: fixe -= colonne_droite.get_combined_minimum_size().y + ecart_g
 	var place := dispo_grille - fixe
 	place -= _tenir_bonus(place, h_banc)
 	# Événements et règle du bonus ont déjà cédé : les bulles de Gabi cèdent à leur tour, sinon la page grandit et Mon XV sort
@@ -65,8 +66,7 @@ func _tenir_gauche() -> void:
 			var bulles := get_node_or_null(BullesAdjoint.NOM)
 			if bulles != null and bulles.serrer(): _demander_tenue()
 	else: _manque_place = 0
-	if avec_cadre: _tenir_evenements(place - h_banc - ecart_g)
-	elif is_instance_valid(colonne_droite): colonne_droite.visible = true
+	if not avec_cadre and is_instance_valid(colonne_droite): colonne_droite.visible = true
 	if not avec_banc: return
 	_defile_banc.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
 	if not is_equal_approx(_defile_banc.custom_minimum_size.y, h_banc): _defile_banc.custom_minimum_size.y = h_banc
@@ -166,29 +166,6 @@ func _rendre_gabi() -> void:
 ## Mise en page tardive : la tenue de la colonne se refait à l'image suivante, au plus une fois par image.
 func _demander_tenue() -> void:
 	if is_inside_tree() and not get_tree().process_frame.is_connected(_tenir_gauche): get_tree().process_frame.connect(_tenir_gauche, CONNECT_ONE_SHOT)
-
-## `libre` = hauteur laissée au cadre des événements. Le cadre montre les faits les plus récents qui
-## tiennent (les plus anciens se retirent) ; sans aucun fait, ou sans la place d'une ligne, il est masqué en entier.
-func _tenir_evenements(libre: float) -> void:
-	if not is_instance_valid(evenements) or _defile_ev.get_child_count() == 0: return
-	var lignes := evenements.get_children().filter(func(n: Node): return str(n.name).begins_with("MatchBetweenEvent") and not n.is_queued_for_deletion())
-	var contenu := _defile_ev.get_child(0) as Control
-	var sep := float(evenements.get_theme_constant("separation"))
-	var pas: float = (lignes[0] as Control).get_combined_minimum_size().y + sep if not lignes.is_empty() else 0.0
-	var masquees := lignes.filter(func(n: Node): return not (n as Control).visible).size()
-	var h_plein := contenu.get_combined_minimum_size().y + masquees * pas
-	var chrome := colonne_droite.get_combined_minimum_size().y - _defile_ev.get_combined_minimum_size().y
-	var dispo := libre - chrome
-	var montrees := 0
-	for k in range(lignes.size(), 0, -1):
-		if h_plein - (lignes.size() - k) * pas <= dispo:
-			montrees = k
-			break
-	colonne_droite.visible = montrees > 0
-	if montrees == 0: return
-	for i in lignes.size(): (lignes[i] as Control).visible = i >= lignes.size() - montrees
-	var hauteur := floorf(h_plein - (lignes.size() - montrees) * pas)
-	if not is_equal_approx(_defile_ev.custom_minimum_size.y, hauteur): _defile_ev.custom_minimum_size.y = hauteur
 
 ## Tuile Bonus resserrée quand la colonne de gauche manque de place : la règle du championnat passe en infobulle et les
 ## marges se réduisent. `place` : hauteur restant au banc avec la tuile telle qu'elle est ; rend la hauteur que la tuile

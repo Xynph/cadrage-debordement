@@ -10,31 +10,31 @@ func _montrer_journee_direct() -> void:
 	if multiplex.visible: _largeur_multiplex.call_deferred()
 	# Ni classement ni autres matchs (une fois la journée connue) : la colonne montre le match lui-même.
 	var seul := not _journee_cle.is_empty() and not classement_tuile.visible and not multiplex.visible
-	for panneau: Control in [fil_droite_panneau, chiffres_droite_panneau]:
-		if is_instance_valid(panneau): panneau.visible = seul
+	if is_instance_valid(chiffres_droite_panneau): chiffres_droite_panneau.visible = seul
 
 ## Panneaux de la journée en direct : le classement complet dans `parent_classement` (en D1 avec l'enjeu dans son
 ## en-tête), le multiplex (`colonnes` bandeaux par rangée) dans `parent_multiplex`.
 func _poser_journee_v2(parent_classement: Control, parent_multiplex: Control, colonnes: int) -> void:
 	panneaux_direct.clear()
 	_colonnes_multiplex = colonnes
-	var cadre_c := _panneau(parent_classement, px(16))
+	var cadre_c := _panneau(parent_classement, px(8 if _compact() else 16))
 	var panneau_c: Control = cadre_c.get_parent().get_parent()
 	panneau_c.name = "MatchBetweenLiveDay0"
-	S.G.fill(panneau_c, true, 1.0)
 	panneaux_direct.append(panneau_c)
 	classement_tuile.get_parent().remove_child(classement_tuile)
 	cadre_c.add_child(classement_tuile)
 	S.G.fill(classement_tuile, true)
 	var cadre_classement := classement_tuile.get_child(0) as Control
 	S.G.fill(cadre_classement, true)
-	S.G.fill(classement_lignes, true)
 	classement_legende = HFlowContainer.new()
 	classement_legende.name = "MatchBetweenLiveTableZones"
 	classement_legende.add_theme_constant_override("h_separation", px(8))
 	classement_legende.add_theme_constant_override("v_separation", px(6))
+	# Petite fenêtre : la légende cède sa place au récap (les symboles restent sur les lignes).
+	classement_legende.visible = not _compact()
+	if _compact(): classement_lignes.add_theme_constant_override("v_separation", 0)
 	cadre_classement.add_child(classement_legende)
-	var cadre_m := _panneau(parent_multiplex, px(16))
+	var cadre_m := _panneau(parent_multiplex, px(8 if _compact() else 16))
 	var panneau_m: Control = cadre_m.get_parent().get_parent()
 	panneau_m.name = "MatchBetweenLiveDay1"
 	panneaux_direct.append(panneau_m)
@@ -120,8 +120,8 @@ func _ligne_classement_v2(r: Dictionary, teintes: Dictionary) -> Control:
 	var fond := StyleBoxFlat.new()
 	fond.anti_aliasing = true
 	fond.set_corner_radius_all(Charte.RAYON_PETIT)
-	fond.content_margin_left = px(8)
-	fond.content_margin_right = px(12)
+	fond.content_margin_left = px(6)
+	fond.content_margin_right = px(6)
 	if nous:
 		fond.bg_color = teinte.lerp(PANNEAU, 0.35)
 		fond.border_width_left = maxi(3, px(8))
@@ -133,7 +133,7 @@ func _ligne_classement_v2(r: Dictionary, teintes: Dictionary) -> Control:
 			fond.border_color = _teinte_zone(kind)
 	ligne.add_theme_stylebox_override("panel", fond)
 	ligne.custom_minimum_size.y = px(26)
-	ligne.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	ligne.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ligne.mouse_filter = Control.MOUSE_FILTER_PASS
 	var encre := encre_sur(fond.bg_color) if nous else IVOIRE
 	var delta := int(r.get("delta", 0))
@@ -141,7 +141,7 @@ func _ligne_classement_v2(r: Dictionary, teintes: Dictionary) -> Control:
 	ligne.tooltip_text = "%d. %s · %d pts · %d joués · %d-%d-%d · différence %+d%s%s" % [rang_n, nom if not nom.is_empty() else str(r.get("abbr", "")), int(r.get("points", 0)), int(r.get("joues", 0)), int(r.get("gagnes", 0)), int(r.get("nuls", 0)), int(r.get("perdus", 0)), int(r.get("diff", 0)),
 		("" if r.get("rangOfficiel") == null else " · %s au classement officiel" % _rang_texte(int(r.rangOfficiel))), ("\n" + str(zone.get("label", ""))) if not zone.is_empty() else ""]
 	var rangee := S.G.h(px(8))
-	rangee.add_theme_constant_override("separation", px(8))
+	rangee.add_theme_constant_override("separation", px(4))
 	rangee.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ligne.add_child(rangee)
 	var marque := MarqueZone.new()
@@ -151,14 +151,14 @@ func _ligne_classement_v2(r: Dictionary, teintes: Dictionary) -> Control:
 	marque.custom_minimum_size = Vector2(px(16), px(16))
 	marque.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	rangee.add_child(marque)
-	var numero := _cellule(str(rang_n), 34, encre, 23, true)
+	var numero := _cellule(str(rang_n), 26, encre, 23, true)
 	numero.name = "Rang"
 	numero.add_theme_font_override("font", TITRES_EXTRA)
 	rangee.add_child(numero)
 	# Mouvement en direct : flèche (forme) et nombre de places, vert si on monte, rouge si on descend.
 	var mouvement := S.G.h(px(2))
 	mouvement.name = "Mouvement"
-	mouvement.custom_minimum_size.x = px(48)
+	mouvement.custom_minimum_size.x = px(36)
 	mouvement.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var fleche := Fleche.new()
 	fleche.name = "Evolution"
@@ -177,18 +177,15 @@ func _ligne_classement_v2(r: Dictionary, teintes: Dictionary) -> Control:
 	var ecusson := _ecusson(club, px(26))
 	ecusson.name = "Ecusson"
 	rangee.add_child(ecusson)
-	# Le nom du club en entier (jamais « … ») : l'écusson porte l'identité, le nom prend la place du sigle et sa taille
-	# baisse s'il le faut (au-delà : deux lignes).
-	var nom_long := _cellule(nom if not nom.is_empty() else str(r.get("abbr", "")), 0, encre, 21)
-	nom_long.name = "Nom"
-	nom_long.add_theme_font_override("font", TITRES)
-	nom_long.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
-	nom_long.set_meta("taille_base", nom_long.get_theme_font_size("font_size"))
-	nom_long.set_meta("sigle", str(r.get("abbr", "")))
-	nom_long.resized.connect(_ajuster_taille.bind(nom_long))
-	rangee.add_child(nom_long)
+	# Deux colonnes sous le récap : le sigle (le nom entier reste dans la bulle et la fenêtre du club).
+	var sigle := str(r.get("abbr", ""))
+	var nom_court := _cellule(sigle if not sigle.is_empty() else nom, 0, encre, 21)
+	nom_court.name = "Nom"
+	nom_court.custom_minimum_size.x = px(58)
+	nom_court.add_theme_font_override("font", TITRES)
+	rangee.add_child(nom_court)
 	var diff := int(r.get("diff", 0))
-	var ecart := _cellule("%+d" % diff, 52, encre if nous else (Charte.GAIN if diff > 0 else (Charte.PERTE if diff < 0 else DOUX)), 19, true)
+	var ecart := _cellule("%+d" % diff, 40, encre if nous else (Charte.GAIN if diff > 0 else (Charte.PERTE if diff < 0 else DOUX)), 19, true)
 	ecart.name = "Diff"
 	rangee.add_child(ecart)
 	for badge: Array in [["bonusOff", "BO", "bonus offensif"], ["bonusDef", "BD", "bonus défensif"]]:
@@ -209,7 +206,7 @@ func _ligne_classement_v2(r: Dictionary, teintes: Dictionary) -> Control:
 		texte_b.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		pastille_bonus.add_child(texte_b)
 		rangee.add_child(pastille_bonus)
-	var points := _cellule(str(int(r.get("points", 0))), 46, encre, 24, true)
+	var points := _cellule(str(int(r.get("points", 0))), 28, encre, 24, true)
 	points.name = "Points"
 	points.add_theme_font_override("font", TITRES_EXTRA)
 	rangee.add_child(points)
@@ -391,8 +388,11 @@ func _remplir_classement(classement: Array, teintes: Dictionary) -> void:
 	if classement.is_empty(): return
 	if true:
 		# Le classement complet de la poule, sans défilement.
-		for r: Variant in classement:
-			if r is Dictionary: classement_lignes.add_child(_ligne_classement_v2(r, teintes))
+		# La première moitié à gauche, la suite à droite : la grille se remplit ligne par ligne.
+		var moitie := ceili(classement.size() / 2.0)
+		for k in moitie:
+			for r: Variant in [classement[k], classement[k + moitie] if k + moitie < classement.size() else null]:
+				if r is Dictionary: classement_lignes.add_child(_ligne_classement_v2(r, teintes))
 		_poser_legende_zones(classement)
 		return
 	# Notre voisinage (± 3 places) ; en 1280×720, ± 2 places : la colonne de droite tient dans l'écran.

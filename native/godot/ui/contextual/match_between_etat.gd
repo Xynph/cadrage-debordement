@@ -16,6 +16,8 @@ signal joueur_choisi(poste: int)
 var reglages: Variant = null
 var vue_terrain := false
 var vue_c: Node = null
+## Gabi n'a rien d'utile à dire (la carte s'efface).
+var _gabi_sans_conseil := false
 ## « Pourquoi » d'après-match : l'action d'une raison ouvre l'écran de son levier (route du jeu).
 signal levier_choisi(route: String)
 ## Score du dernier fait joué sur le terrain (le moteur a parfois une minute d'avance).
@@ -140,7 +142,6 @@ var panneaux_direct: Array[Control] = []
 ## que le tableau du bas ne montre pas.
 var fil_droite_panneau: Control
 var chiffres_droite_panneau: Control
-var fil_droite: VBoxContainer
 var chiffres_droite: VBoxContainer
 var _fil_droite_cle := ""
 var _chiffres_droite_cle := ""
@@ -179,7 +180,7 @@ var echantillon_court := false
 ## Journée en direct (`direct.journee`, moteur match-multiplex.cjs) : classement « si ça finit ainsi » et
 ## multiplex des autres matchs, dans le panneau « Autres matchs » (menu Plus). Masqués sans la donnée.
 var classement_tuile: PanelContainer
-var classement_lignes: VBoxContainer
+var classement_lignes: Container
 var multiplex: PanelContainer
 ## Tuile Bonus (`direct.bonus`, moteur match-bonus.cjs) : règle du championnat, état du bonus offensif et défensif,
 ## et à partir de la 65e minute le dilemme de fin de match avec ses deux consignes. Masquée sans bonus en jeu.
@@ -307,6 +308,8 @@ class Compo extends Control:
 	var joueurs: Array = []
 	var cote := 0
 	var plein := true
+	## XV adverse du direct : les noms restent écrits même sur un petit terrain (Léo, 29/12).
+	var noms_toujours := false
 	var teinte := Charte.V
 	var densite := 0.5
 	var _centres: Array = []
@@ -338,7 +341,7 @@ class Compo extends Control:
 				choisi.emit("%d:%d" % [cote, n])
 				accept_event()
 
-	func est_petit() -> bool: return size.x < PETIT.x or size.y < PETIT.y
+	func est_petit() -> bool: return not noms_toujours and (size.x < PETIT.x or size.y < PETIT.y)
 
 	static func _rect(couleur: Color, rayon: int = 10) -> StyleBoxFlat:
 		var s := StyleBoxFlat.new()
@@ -362,14 +365,17 @@ class Compo extends Control:
 		for y in [0.03, 0.27, 0.5, 0.97]:
 			draw_line(Vector2(fond.position.x, fond.position.y + fond.size.y * y), Vector2(fond.end.x, fond.position.y + fond.size.y * y), Color(1, 1, 1, 0.3), 1.0)
 		var petit := est_petit()
+		# Petit terrain avec noms : les six rangées du petit, note à côté du rond et nom dessous.
+		var serre := noms_toujours and (size.x < PETIT.x or size.y < PETIT.y)
 		var rangee := fond.size.y / 6.0
 		var r := clampf(minf(size.x / 16.0, size.y / 31.0), 9.0, 22.0) if not petit else clampf(minf(size.x / 16.0, (rangee - 22.0) * 0.5), 8.0, 16.0)
+		if serre: r = clampf(minf(size.x / 26.0, (rangee - 17.0) * 0.5), 6.0, 12.0)
 		_rayon = r
 		var nom_corps := maxi(12, roundi(r * 0.8))
 		for n in mini(15, joueurs.size()):
 			var place: Vector2 = PLACES[n]
 			var c := Vector2(fond.position.x + fond.size.x * (0.1 + 0.8 * place.x), fond.position.y + fond.size.y * (0.04 + 0.84 * place.y) + r)
-			if petit:
+			if petit or serre:
 				var rg: Array = RANGEES[n]
 				c = Vector2(fond.position.x + fond.size.x * (float(rg[1]) + 0.5) / float(rg[2]), fond.position.y + rangee * (float(rg[0]) + 0.5) - 7.0)
 				if int(rg[2]) == 2: c.x = fond.position.x + fond.size.x * (0.33 if int(rg[1]) == 0 else 0.67)
@@ -411,6 +417,7 @@ class Compo extends Control:
 			var taille := nom_corps
 			# Largeur permise : écart entre deux joueurs d'une même rangée (première ligne : 0,26 × 0,8 de la largeur).
 			var permis := fond.size.x * 0.2
+			if serre: permis = fond.size.x / float(RANGEES[n][2]) - 4.0
 			while taille > 11 and POLICE.get_string_size(nom, HORIZONTAL_ALIGNMENT_LEFT, -1, taille).x > permis: taille -= 1
 			var coupe := nom
 			while coupe.length() > 3 and POLICE.get_string_size(nom, HORIZONTAL_ALIGNMENT_LEFT, -1, taille).x > permis:
@@ -418,7 +425,7 @@ class Compo extends Control:
 				nom = coupe + "…"
 			var ln := POLICE.get_string_size(nom, HORIZONTAL_ALIGNMENT_LEFT, -1, taille).x
 			var x := clampf(c.x - ln * 0.5, fond.position.x + 3.0, fond.end.x - ln - 3.0)
-			var y := c.y + r + 4.0 + taille * 0.95
+			var y := c.y + r + (1.0 if serre else 4.0) + taille * 0.95
 			draw_string(POLICE, Vector2(x + 1, y + 1), nom, HORIZONTAL_ALIGNMENT_LEFT, -1, taille, Color(0, 0, 0, 0.7))
 			draw_string(POLICE, Vector2(x, y), nom, HORIZONTAL_ALIGNMENT_LEFT, -1, taille, Charte.IVOIRE)
 			zones.append(Rect2(x, y - taille * 0.78, ln + 1.0, taille * 0.82))

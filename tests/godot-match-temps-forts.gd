@@ -218,25 +218,29 @@ func layout(view: Control, size: Vector2i) -> void:
 	# « Bord de terrain » (choix de Léo du 21/11/2026) : le terrain au centre entre les chiffres des deux clubs en miroir,
 	# les événements à gauche, Mon XV en barre basse.
 	var colonne_xv: Control = between.tuile_principale
-	var column: Control = between.find_child("MatchBetweenColumn", true, false)
+	var column: Control = between.find_child("MatchBetweenRecap", true, false)
 	var miroir0: Control = between.find_child("MatchBetweenLineup0", true, false)
 	var miroir1: Control = between.find_child("MatchBetweenLineup1", true, false)
-	var bandeau: Control = between.bandeau
+	var bandeau: Control = between.phrase_fm
 	var tuile_terrain: Control = between.find_child("MatchBetweenPitchTile", true, false)
-	check(pitch.size.x >= size.x * 0.2 and pitch.size.y >= size.y * 0.16 and pitch.size.x > column.size.x and pitch.size.x > miroir0.size.x, label + " : terrain 2D en grand au centre (%s)" % str(pitch.size))
-	check(column.get_global_rect().end.x <= miroir0.get_global_rect().position.x + 1.0 and miroir0.get_global_rect().end.x <= pitch.get_global_rect().position.x and miroir1.get_global_rect().position.x >= pitch.get_global_rect().end.x and colonne_xv.get_global_rect().position.y >= pitch.get_global_rect().end.y, label + " : événements à gauche, compositions autour du terrain, Mon XV en bas")
-	check(bandeau.is_visible_in_tree() and tuile_terrain != null and tuile_terrain.is_ancestor_of(bandeau) and not pitch.is_ancestor_of(bandeau)
-		and bandeau.get_global_rect().end.y <= pitch.get_global_rect().position.y + 0.5 and not bandeau.get_global_rect().intersects(pitch.get_global_rect()),
-		label + " : dernier fait au-dessus du terrain, sans chevauchement (%s / %s)" % [str(bandeau.get_global_rect()), str(pitch.get_global_rect())])
+	check(pitch.size.x >= size.x * 0.2 and pitch.size.y >= size.y * 0.16 and pitch.size.x > column.size.x * 0.9 and pitch.size.x > miroir0.size.x, label + " : terrain 2D en grand au centre (%s)" % str(pitch.size))
+	# XV adverse seul, de son côté du terrain ; récap au-dessus (disposition C, choix de Léo du 29/12).
+	var montres: Array = [miroir0, miroir1].filter(func(m: Control): return m.is_visible_in_tree())
+	check(montres.size() == 1 and (montres[0].get_global_rect().end.x <= pitch.get_global_rect().position.x if montres[0] == miroir0 else montres[0].get_global_rect().position.x >= pitch.get_global_rect().end.x), label + " : XV adverse à côté du terrain (%d)" % montres.size())
+	check(column.is_visible_in_tree() and column.get_global_rect().end.y <= pitch.get_global_rect().position.y and colonne_xv.get_global_rect().position.y >= pitch.get_global_rect().end.y, label + " : récap au-dessus du terrain, Mon XV en bas")
+	check(bandeau.is_visible_in_tree() and tuile_terrain != null and bandeau.is_ancestor_of(between.bandeau) and bandeau.is_ancestor_of(between.etat) and not pitch.is_ancestor_of(bandeau)
+		and bandeau.get_global_rect().position.y >= pitch.get_global_rect().end.y - 0.5 and not bandeau.get_global_rect().intersects(pitch.get_global_rect()),
+		label + " : bandeau de commentaire sous le terrain, sans chevauchement (%s / %s)" % [str(bandeau.get_global_rect()), str(pitch.get_global_rect())])
+	check(int(between.bandeau.is_visible_in_tree()) + int(between.etat.is_visible_in_tree()) == 1, label + " : une seule phrase à la fois dans le bandeau")
 	await _tient(view, between, label, screen)
 	# Chiffres clés : possession et occupation en tête, entrées dans les 22 seulement avec leur donnée.
 	var direct_vu: Dictionary = between._dernier[2] if between._dernier.size() == 4 else {}
 	check(str(between.chiffres.get_child(0).name) == "MatchBetweenFigure_possession", label + " : la possession en tête des chiffres clés")
 	check((between.chiffres.find_child("MatchBetweenFigure_zone22", false, false) != null) == (direct_vu.get("zone22") is Dictionary), label + " : entrées dans les 22 montrées seulement avec leur donnée")
-	# Domination sous le terrain et ses chiffres en miroir ; Gabi en tête de la colonne de gauche.
+	# Domination dans la colonne de droite, chiffres en miroir au-dessus du terrain ; Gabi en tête de la colonne de gauche.
 	var frise: Control = between.domination
-	check(frise != null and frise.is_visible_in_tree() and tuile_terrain.is_ancestor_of(frise) and frise.get_global_rect().position.y >= pitch.get_global_rect().end.y, label + " : domination sous le terrain")
-	check(not between.adjoint_cadre.visible or (between.adjoint_cadre.get_global_rect().end.x <= pitch.get_global_rect().position.x and between.adjoint_cadre.get_global_rect().end.y <= column.get_global_rect().position.y + 1.0), label + " : carte de Gabi en tête de la colonne de gauche (%s)" % str(between.adjoint_cadre.get_global_rect()))
+	check(frise != null and frise.is_visible_in_tree() and frise.size.y >= 40.0 and frise.get_global_rect().position.x >= pitch.get_global_rect().end.x, label + " : domination à droite du terrain")
+	check(not between.adjoint_cadre.visible or (between.adjoint_cadre.get_global_rect().end.x <= pitch.get_global_rect().position.x and between.adjoint_cadre.get_global_rect().position.y <= pitch.get_global_rect().position.y), label + " : carte de Gabi en tête de la colonne de gauche (%s)" % str(between.adjoint_cadre.get_global_rect()))
 	for row: Control in between.chiffres.get_children():
 		for cell: Label in row.find_children("*", "Label", true, false):
 			check(cell.get_minimum_size().x <= cell.size.x + 1.0 or cell.clip_text, label + " : chiffre entier : " + cell.text)
@@ -262,7 +266,7 @@ func _tient(view: Control, between: Control, label: String, screen: Rect2) -> vo
 	var pied: Control = between.find_child("MatchBetweenKeys", true, false)
 	check(page != null and inside(screen, zone) and inside(zone, page.get_global_rect()) and page.get_combined_minimum_size().y <= page.size.y + 1.0, label + " : la page tient dans l'écran intermédiaire (%s dans %s, minimum %d)" % [str(page.get_global_rect()) if page != null else "?", str(zone), int(page.get_combined_minimum_size().y) if page != null else -1])
 	check(pied != null and pied.is_visible_in_tree() and inside(screen, pied.get_global_rect()) and pied.get_global_rect().end.y <= zone.end.y - between.px(8) + 1.0, label + " : marge sous le pied des raccourcis (%s, bas de l'écran intermédiaire %d)" % [str(pied.get_global_rect()) if pied != null else "?", int(zone.end.y)])
-	for nom in ["MatchBetweenAdvice", "MatchBetweenBonus", "MatchBetweenColumn", "MatchBetweenMain", "MatchBetweenPitchTile", "MatchBetweenSquadScroll"]:
+	for nom in ["MatchBetweenAdvice", "MatchBetweenBonus", "MatchBetweenColumn", "MatchBetweenRecap", "MatchBetweenMain", "MatchBetweenPitchTile", "MatchBetweenSquadScroll"]:
 		var noeud: Control = between.find_child(nom, true, false)
 		if noeud != null and noeud.is_visible_in_tree(): check(inside(screen, noeud.get_global_rect()) and inside(zone, noeud.get_global_rect()), label + " : " + nom + " dans l'écran (%s)" % str(noeud.get_global_rect()))
 	# Gabi : hauteur bornée (portrait, phrase sur quatre lignes au plus dans sa colonne, l'action dessous).

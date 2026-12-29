@@ -25,7 +25,11 @@ static func defauts(between: Control, taille: Vector2i) -> Array[String]:
 		var cadre := panneau.get_global_rect().grow(1.0)
 		if not ecran.encloses(cadre.grow(-1.0)): trouves.append("%s hors de l'écran %s" % [panneau.name, str(cadre)])
 		var mots := textes(panneau)
-		if mots.size() < 3: trouves.append("%s vide sous son titre" % panneau.name)
+		# La domination dessine sa courbe elle-même : son panneau est plein quand la courbe a sa place sous le titre.
+		if panneau.name == "MatchBetweenDominationTile":
+			var courbe := between.get("domination") as Control
+			if courbe == null or not courbe.is_visible_in_tree() or courbe.size.y < 40.0 or not cadre.encloses(courbe.get_global_rect()): trouves.append("%s vide sous son titre" % panneau.name)
+		elif mots.size() < 3: trouves.append("%s vide sous son titre" % panneau.name)
 		for l: Label in mots:
 			if not cadre.encloses(l.get_global_rect()) and l.find_parent("MatchBetweenMultiplexScroll") == null: trouves.append("%s : « %s » sort du cadre" % [panneau.name, l.text])
 			if l.autowrap_mode != TextServer.AUTOWRAP_OFF:
@@ -72,7 +76,10 @@ static func bulles(between: Control) -> int:
 ## Petits terrains des deux XV : ni note, ni nom, ni numéro d'un joueur sur ceux d'un autre.
 static func compos_defauts(between: Control) -> Array[String]:
 	var trouves: Array[String] = []
-	for terrain: Control in between.compos_fm:
+	var montres: Array = between.compos_fm.filter(func(c: Control): return c.is_visible_in_tree())
+	# Le XV adverse reste toujours à l'écran (Léo, 29/12) ; le nôtre est dans « Mon XV ».
+	if montres.size() != 1: trouves.append("%d petits terrains montrés (le XV adverse seul attendu)" % montres.size())
+	for terrain: Control in montres:
 		var zones: Array = terrain.zones
 		if zones.size() < 15: trouves.append("%s : %d repères" % [terrain.name, zones.size()])
 		var cadre := Rect2(Vector2.ZERO, terrain.size)

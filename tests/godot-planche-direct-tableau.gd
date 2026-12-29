@@ -1,7 +1,7 @@
 extends SceneTree
 ## Direct en tableau de bord (revue FM27, option A choisie par Léo le 22/11/2026) capturé en jeu, en 2e mi-temps, entre
 ## deux temps forts, aux tailles de CD_PLANCHE_TAILLES (2560 × 1440, référence de Léo, puis 1920 × 1080) : les deux
-## compositions notées, les barres miroir, la courbe cumulée, le moral en direct sur Mon XV ; rien ne déborde, ni à la
+## compositions notées, les barres miroir, la domination, le moral en direct sur Mon XV ; rien ne déborde, ni à la
 ## 52e ni en fin de match (la colonne de gauche ne pousse plus Mon XV hors de l'écran) ; un joueur de la composition et
 ## une barre ouvrent leur petite fenêtre. godot-planche-direct-tableau.cjs prépare la carrière Monde.
 var app: Control
@@ -156,9 +156,12 @@ func run() -> void:
 		var defile_chiffres := between.find_child("MatchBetweenFiguresScroll", true, false) as ScrollContainer
 		check(defile_chiffres != null and not defile_chiffres.get_v_scroll_bar().visible, "%s : chiffres clés sans ascenseur" % str(taille))
 		print("PLANCHE_DIRECT_TABLEAU %s : classement %d lignes, multiplex %d matchs" % [str(taille), lignes, between.multiplex_cartes.get_child_count()])
-		check(between.compos_fm.size() == 2 and between.compos_fm.all(func(c: Control): return c.is_visible_in_tree() and (c.get("joueurs") as Array).size() == 15), "%s : les deux compositions notées" % str(taille))
+		# Le XV adverse reste à l'écran (noms compris), le nôtre est dans « Mon XV » ; la courbe des points quitte le tableau (C, 29/12).
+		var montres: Array = between.compos_fm.filter(func(c: Control): return c.is_visible_in_tree())
+		check(between.compos_fm.size() == 2 and montres.size() == 1 and (montres[0].get("joueurs") as Array).size() == 15 and not montres[0].est_petit(), "%s : la composition adverse notée et nommée" % str(taille))
 		check(between.find_children("MatchBetweenMirrorBar_*", "Button", true, false).size() >= 7, "%s : chiffres en barres miroir" % str(taille))
-		check(between.cumul_fm != null and between.cumul_fm.is_visible_in_tree(), "%s : courbe cumulée" % str(taille))
+		check(between.domination.is_visible_in_tree() and between.domination.size.y >= 40.0, "%s : courbe de domination à l'écran" % str(taille))
+		check(between.fil_droite_panneau != null and between.fil_droite_panneau.is_visible_in_tree() and between.find_child("MatchBetweenEventScore", true, false) != null, "%s : récap du match" % str(taille))
 		check(not between.enjeu_pastille.visible and not between.temps_forts.visible, "%s : « si ça finit ainsi » et temps forts retirés" % str(taille))
 		var morals: Array = between.find_children("MatchBetweenPlayerMoraleWord", "Label", true, false).filter(func(n: Node): return (n as Control).is_visible_in_tree())
 		check(morals.size() == 15, "%s : moral en direct sur les 15 cartes (%d)" % [str(taille), morals.size()])
