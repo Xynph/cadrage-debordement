@@ -368,8 +368,9 @@ static func _infirmerie(app: Control, p: Panel, data: Dictionary, qui: Dictionar
 		var id: Variant = j.id
 		_ligne_joueur(app, p, yr, id, "Soin")
 		var blesse := int(j.injury) > 0
-		_pastille(p, X + 420, yr + H_RANG * .5, "%d sem." % int(j.injury) if blesse else "Reprise", Charte.PERTE if blesse else Charte.INTENSIF)
-		_texte(p, X + 540, yr + H_RANG * .5, 200, "cond. %d · ch. %d" % [roundi(float(j.condition)), roundi(float(j.fatigue))], 18, Charte.IVOIRE_2)
+		# Pastille et forme serrées contre le nom : les trois choix de soin gardent leur libellé entier à 1280 × 720.
+		_pastille(p, X + 375, yr + H_RANG * .5, "%d sem." % int(j.injury) if blesse else "Reprise", Charte.PERTE if blesse else Charte.INTENSIF)
+		_texte(p, X + 475, yr + H_RANG * .5, 160, "cond. %d · ch. %d" % [roundi(float(j.condition)), roundi(float(j.fatigue))], 18, Charte.IVOIRE_2)
 		var choix: Array = []
 		if blesse:
 			for protocole: Dictionary in medical.protocols:
@@ -383,7 +384,7 @@ static func _infirmerie(app: Control, p: Panel, data: Dictionary, qui: Dictionar
 				choix.append({"id": "SemaineRetour_%s_%s" % [id, cle], "texte": str(retour[1]), "actif": false,
 					"conseil": cle == str(data.get("advice", {}).get("medicalReturn", "")), "bulle": "", "couleur": retour[2],
 					"action": func(): app._command("medical_return", {"context": data.context, "id": id, "choice": cle})})
-		var l_choix := 228.0
+		var l_choix := 242.0
 		var xc := GAUCHE - MARGE - choix.size() * (l_choix + 8.0) + 8.0
 		for c: Dictionary in choix:
 			var marque := "✓ " if c.actif else "★ " if c.conseil else ""
@@ -403,7 +404,7 @@ static func _infirmerie(app: Control, p: Panel, data: Dictionary, qui: Dictionar
 static func _ligne_joueur(app: Control, p: Panel, y: float, id: Variant, prefixe: String) -> void:
 	var j := _joueur(app, id)
 	_visage(p, Rect2(X, y + 9, 48, 48), j)
-	var nom := Kit.nom(app, p, Rect2(X + 60, y + 1, 300, 30), str(j.get("name", id)), str(id), "Semaine%sNom_%s" % [prefixe, str(id).replace(":", "_")], Charte.IVOIRE, 21)
+	var nom := Kit.nom(app, p, Rect2(X + 60, y + 1, 270, 30), str(j.get("name", id)), str(id), "Semaine%sNom_%s" % [prefixe, str(id).replace(":", "_")], Charte.IVOIRE, 21)
 	nom.clip_text = true
 	_texte(p, X + 60, y + 50, 300, str(j.get("pos", "")), 18, Charte.IVOIRE_2)
 
