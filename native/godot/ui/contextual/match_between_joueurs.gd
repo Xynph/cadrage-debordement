@@ -184,7 +184,8 @@ func _ajuster_nom(lien: Button, nom: String, cadre: Control, rangee: HBoxContain
 	var autres := 0.0
 	for enfant: Node in rangee.get_children():
 		if enfant != lien and enfant != alerte and enfant is Control and (enfant as Control).visible: autres += (enfant as Control).get_combined_minimum_size().x + separation
-	var police: Font = lien.get_theme_font("font")
+	if not lien.has_meta("police_base"): lien.set_meta("police_base", lien.get_theme_font("font") if not _compact() else TITRES)
+	var police: Font = lien.get_meta("police_base")
 	if not lien.has_meta("taille_base"): lien.set_meta("taille_base", lien.get_theme_font_size("font_size"))
 	var taille := int(lien.get_meta("taille_base"))
 	if lien.get_theme_font_size("font_size") != taille: lien.add_theme_font_size_override("font_size", taille)
@@ -197,6 +198,8 @@ func _ajuster_nom(lien: Button, nom: String, cadre: Control, rangee: HBoxContain
 	var dispo := cadre.size.x - autres - largeur_alerte - marges - 1.0
 	var texte := nom
 	var place_alerte := -1.0
+	# Petite fenêtre : lettres serrées, pour que le nom tienne sans être coupé.
+	if lien.get_theme_font("font") != police: lien.add_theme_font_override("font", police)
 	if police.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, taille).x > dispo:
 		if alerte != null:
 			# Alerte à côté : le prénom passe en initiale (« D. DOWNES », décision de Léo du 20/11). Le nom de famille n'est

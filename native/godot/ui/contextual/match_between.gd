@@ -519,6 +519,7 @@ func _colonne_centre(grille: Control) -> void:
 	cadre_terrain.add_theme_constant_override("separation", px(6))
 	var tete := S.G.h(px(14))
 	tete.name = "MatchBetweenPitchHeader"
+	tete.visible = false
 	cadre_terrain.add_child(tete)
 	var titre_terrain := _titre_bloc("Terrain", 24)
 	titre_terrain.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -536,16 +537,11 @@ func _colonne_centre(grille: Control) -> void:
 	sens_jeu.name = "MatchBetweenAttack"
 	sens_jeu.visible = false
 	tete.add_child(sens_jeu)
-	fait_tete = S.G.h(px(10))
-	fait_tete.name = "MatchBetweenLastFactHead"
-	tete.add_child(fait_tete)
-	# Le dernier fait joué, sous l'en-tête : texte entier (le journal complet est dans Plus).
 	bandeau = PanelContainer.new()
 	bandeau.name = "MatchBetweenBanner"
 	bandeau.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	bandeau.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	S.G.fill(bandeau)
-	cadre_terrain.add_child(bandeau)
 	bandeau.add_child(fil)
 	S.G.fill(fil)
 	var scene := Control.new()
@@ -683,7 +679,10 @@ func _colonne_droite(grille: Control) -> void:
 	var cadre_classement := S.G.v(px(4))
 	classement_tuile.add_child(cadre_classement)
 	cadre_classement.add_child(_titre("Classement en direct", "si ça finit ainsi"))
-	classement_lignes = S.G.v(px(3))
+	# Une ou deux colonnes selon la hauteur (_regler_colonnes_classement) : tous les clubs restent visibles.
+	classement_lignes = GridContainer.new()
+	classement_lignes.add_theme_constant_override("h_separation", px(8))
+	classement_lignes.add_theme_constant_override("v_separation", px(2))
 	classement_lignes.name = "MatchBetweenLiveTableRows"
 	cadre_classement.add_child(classement_lignes)
 	classement_tuile.visible = false
@@ -787,25 +786,22 @@ func _page_d3(page: Control) -> void:
 	page.add_child(grille)
 	var gauche := _boite(false, GOUTTIERE)
 	gauche.name = "MatchBetweenEventsColumn"
-	gauche.custom_minimum_size.x = px(540)
+	# Disposition F (choix de Léo du 29/12) : un XV sur terrain gris de chaque côté, sous lui Gabi (côté adverse) ou
+	# notre banc ; au centre le récap et les chiffres, le grand terrain, les onglets et le bandeau.
+	var largeur_cote := px(500) if _compact() else px(520)
+	gauche.custom_minimum_size.x = largeur_cote
 	grille.add_child(gauche)
 	_carte_gabi(gauche)
 	_colonne_droite(gauche)
 	# Le panneau des événements se réduit à son contenu (rien de vide en début de match) : le banc prend la place.
 	colonne_droite.size_flags_vertical = Control.SIZE_FILL
 	colonne_droite.custom_minimum_size.x = 0
-	# Le panneau des chiffres clés devient celui des événements (les chiffres passent en miroir autour du terrain).
-	for etiquette: Node in panneau_chiffres.find_children("*", "Label", true, false):
-		if (etiquette as Label).text == "CHIFFRES CLÉS":
-			(etiquette as Label).text = "ÉVÉNEMENTS DU MATCH"
-			break
+	# Les chiffres passent en miroir autour du terrain : ce panneau ne montre plus rien de lui-même (le récap est sous
+	# le bandeau de commentaire, ou à droite sans classement).
+	for noeud: Node in panneau_chiffres.find_children("*", "Label", true, false):
+		if (noeud as Label).text == "CHIFFRES CLÉS": (noeud.get_parent() as Control).visible = false
 	legende_chiffres.visible = false
 	chiffres.visible = false
-	evenements = S.G.v(px(6))
-	evenements.name = "MatchBetweenEvents"
-	S.G.fill(evenements)
-	chiffres.get_parent().add_child(evenements)
-	chiffres.get_parent().move_child(evenements, chiffres.get_index() + 1)
 	# L'enjeu au classement, en carte, sous les événements (rempli par le classement en direct).
 	# L'enjeu et le bonus : chacun sa tuile (panneau de la charte) sous celle des événements.
 	enjeu_pastille = PanelContainer.new()
@@ -821,6 +817,12 @@ func _page_d3(page: Control) -> void:
 	style_bonus_tuile.set_content_margin_all(px(16))
 	bonus_tuile.add_theme_stylebox_override("panel", style_bonus_tuile)
 	gauche.add_child(bonus_tuile)
+	# Pas de phrase explicative (Léo, 29/12) : la règle du championnat se lit au survol de la tuile.
+	bonus_regle.visible = false
+	if _compact():
+		style_bonus_tuile.content_margin_top = px(8)
+		style_bonus_tuile.content_margin_bottom = px(8)
+		(bonus_regle.get_parent().get_child(0) as Control).visible = false
 	# Le contenu du panneau ne s'étire plus (sinon le vide revient sous le bonus).
 	(chiffres.get_parent() as Control).size_flags_vertical = Control.SIZE_FILL
 	panneau_chiffres.size_flags_vertical = Control.SIZE_FILL
@@ -842,27 +844,41 @@ func _page_d3(page: Control) -> void:
 	centre.name = "MatchBetweenCentre"
 	S.G.fill(centre, true, 1.0)
 	grille.add_child(centre)
+	var haut := _boite(true, GOUTTIERE)
+	haut.name = "MatchBetweenTopRow"
+	# Place gardée dès le coup d’envoi (six lignes de récap) : le terrain ne bouge pas d’un essai à l’autre.
+	haut.custom_minimum_size.y = px(272)
+	centre.add_child(haut)
 	var rangee := _boite(true, GOUTTIERE)
 	rangee.name = "MatchBetweenPitchRow"
 	S.G.fill(rangee, true, 1.0)
 	centre.add_child(rangee)
-	for cote in 2:
-		if cote == 1: _colonne_centre(rangee)
-		_poser_compo_fm(rangee, cote)
+	_colonne_centre(rangee)
+	var colonne_banc := _boite(false, GOUTTIERE)
+	colonne_banc.name = "MatchBetweenBenchColumn"
+	colonne_banc.custom_minimum_size.x = largeur_cote
+	grille.add_child(colonne_banc)
+	_colonne_banc = colonne_banc
+	_poser_compo_fm(gauche, 0)
+	gauche.move_child(gauche.get_child(-1), 0)
+	_poser_compo_fm(colonne_banc, 1)
 	_poser_phrase_fm(centre)
 	# Les temps forts en pastilles sont déjà dans les événements et la phrase de jeu : la ligne laisse la place.
 	temps_forts.visible = false
 	var rang_bas := _boite(true, GOUTTIERE)
 	rang_bas.name = "MatchBetweenDashboardRow"
-	# Le terrain d'abord (vérificateur du 24/11) : la rangée du bas garde sa hauteur utile, le reste va au terrain.
-	S.G.fill(rang_bas, true, 0.3)
 	centre.add_child(rang_bas)
 	_poser_bas_fm(rang_bas)
+	var miroir := find_child("MatchBetweenMirrorBars", true, false) as Control
+	rang_bas.remove_child(miroir)
+	haut.add_child(miroir)
+	miroir.size_flags_vertical = Control.SIZE_FILL
+	# La courbe des points ne tient plus dans la page : elle reste dans le volet « Domination » du grand terrain.
+	rang_bas.visible = false
 	# La domination prend la place du momentum, sous le terrain (sigles en légende, frise basse).
 	var barre_m := find_child("MatchBetweenMomentumBar", true, false) as Control
 	var cadre_t: Control = barre_m.get_parent()
-	# Petite fenêtre : la courbe n'a pas la hauteur de se dessiner (cadre vide sous son titre) ; la jauge du momentum la remplace.
-	barre_m.visible = _compact()
+	barre_m.visible = false
 	titre_domination = _titre("Domination", "1re mi-temps")
 	titre_domination.name = "MatchBetweenMomentumTile"
 	cadre_t.add_child(titre_domination)
@@ -870,17 +886,8 @@ func _page_d3(page: Control) -> void:
 	domination.custom_minimum_size.y = px(90) if _compact() else px(120)
 	cadre_t.add_child(domination)
 	S.G.fill(domination, true, 0.45)
-	titre_domination.visible = not _compact()
-	domination.visible = not _compact()
-	var droite := _boite(false, GOUTTIERE)
-	droite.name = "MatchBetweenStandingsColumn"
-	# Petite fenêtre : colonne plus large, multiplex sur trois colonnes (deux rangées au lieu de trois) et légende des
-	# zones sur une ligne, pour que le classement complet et le multiplex tiennent en hauteur.
-	droite.custom_minimum_size.x = px(680) if _compact() else px(560)
-	grille.add_child(droite)
-	_poser_journee_v2(droite, droite, 3 if _compact() else 2)
-	panneaux_direct[1].size_flags_vertical = Control.SIZE_FILL
-	_poser_fil_droite(droite)
+	_poser_onglets(rangee)
+	_poser_fil_droite(haut)
 	# Barre basse : Mon XV, une carte par joueur ; le tri, le total de l'équipe et le XV adverse dans son en-tête.
 	var barre_xv := _boite(true, GOUTTIERE)
 	barre_xv.name = "MatchBetweenSquadBar"
@@ -904,7 +911,7 @@ func _page_d3(page: Control) -> void:
 	tete.move_child(pied_xv, 3)
 	pied_xv.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	# Le banc quitte Mon XV pour son cadre, sous les événements.
-	var cadre_banc := _panneau(gauche, px(16))
+	var cadre_banc := _panneau(colonne_banc, px(8))
 	banc_cadre = cadre_banc.get_parent().get_parent()
 	banc_cadre.name = "MatchBetweenBenchTile"
 	S.G.fill(banc_cadre, true)
@@ -935,6 +942,7 @@ func _page_d3(page: Control) -> void:
 func update_frame(model: Dictionary, live: Dictionary, direct: Dictionary, appliquer: Callable) -> void:
 	if not is_node_ready(): return
 	_brut = [model, live, direct, appliquer]
+	_relances_gabi = 6
 	_tenir_gauche.call_deferred()
 	var densite := densite_pour(get_viewport_rect().size)
 	var compacte := compacte_pour(get_viewport_rect().size)
@@ -1059,6 +1067,7 @@ func repeindre() -> void:
 	_remplir_adjoint(conseil, live, direct, appliquer)
 	if vue_c != null: vue_c.gabi()
 	if bulles != null: bulles.apres_adjoint()
+	_taire_gabi()
 	_appliquer_blocage()
 
 # --- Clavier de l'entracte -------------------------------------------------------
