@@ -1,5 +1,5 @@
 extends SceneTree
-## Fil de « Continuer » (profil préparé par tests/godot-bilan-seance.cjs) : chaque séance faite porte son nom et le bilan du
+## Fil de « Continuer » (profil préparé par tests/godot-traitement-fil-vide.cjs) : chaque séance faite porte son nom et le bilan du
 ## moteur, jamais « Séance terminée » ; rien de coupé en 1920×1080, 2560×1440 et 1280×720.
 var app: Control
 var controles := 0
@@ -23,6 +23,8 @@ func executer() -> void:
 	var limite := Time.get_ticks_msec() + 120000
 	while (app.waiting or app.model.is_empty()) and Time.get_ticks_msec() < limite: await process_frame
 	if app.timer: app.timer.stop()
+	app._navigate("Bureau")
+	await poser(20)
 	var jour := str(app.model.get("meta", {}).get("calendarToday", ""))
 	var depart := Time.get_date_string_from_unix_time(Time.get_unix_time_from_datetime_string(jour + "T12:00:00") - 6 * 86400)
 	var attendus := {}
@@ -37,8 +39,7 @@ func executer() -> void:
 		fenetre.begin({"date": depart, "model": app.model}, false)
 		fenetre.finish({"to": jour, "stop": {"kind": "match", "label": "Jour de match", "detail": ""}}, app.model)
 		await poser(20)
-		var lignes: Array = fenetre.find_children("ContinueProgressSessionEvent*", "", true, false)
-		if lignes.is_empty(): lignes = fenetre.find_children("*", "PanelContainer", true, false).filter(func(l: Node): return l.has_meta("seance"))
+		var lignes: Array = fenetre.find_children("*", "Control", true, false).filter(func(l: Node): return l.has_meta("seance"))
 		verifier(lignes.size() >= attendus.size(), "séances dans le fil : %d" % lignes.size())
 		var dits: Array = []
 		for l: Node in lignes:

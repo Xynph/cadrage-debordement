@@ -486,11 +486,13 @@ const STAFF_REASON_WORDS={
   ['Mieux remis {que}','Mieux remis'],['La fraîcheur, devant {x}','La fraîcheur d’abord'],['Plus de gaz {que}','Plus de gaz'],['Jambes plus fraîches {que}','Jambes plus fraîches']],
  retour:[['{x} revient de blessure','Rival tout juste remis'],['{x} sort de l’infirmerie','Rival sorti de blessure'],['{x} tout juste remis','Rival encore court'],['{x} reprend à peine','Rival en reprise']],
  experience:[['Plus expérimenté {que}','Plus expérimenté'],['{ay} ans, {x} {ax}','{ay} ans contre {ax}'],['Plus de métier {que}','Plus de métier'],['L’expérience, devant {x}','L’expérience d’abord'],
-  ['Plus de bouteille {que}','Plus de bouteille'],['L’aîné passe devant {x}','L’aîné passe devant'],['Plus rodé {que}','Plus rodé'],['Le vécu, devant {x}','Le vécu a compté']],
+  ['Plus de bouteille {que}','Plus de bouteille'],['L’aîné passe devant {x}','L’aîné passe devant'],['Plus rodé {que}','Plus rodé'],['Le vécu, devant {x}','Le vécu a compté'],
+  ['Connaît mieux la musique {que}','Connaît la musique'],['{x} plus tendre','Rival plus tendre'],['Plus aguerri {que}','Plus aguerri'],['Place au métier, {x} attendra','Place au métier']],
  forme:[['Meilleure forme {que}','Meilleure forme'],['Sort de meilleurs matchs {que}','Sort de meilleurs matchs'],['Forme : {fy}, {x} {fx}','Forme : {fy} contre {fx}'],['En ce moment, devant {x}','Devant en ce moment'],
   ['Mieux noté {que} dernièrement','Mieux noté dernièrement'],['Derniers matchs meilleurs {que}','Derniers matchs meilleurs'],['{x} moins bien ces temps-ci','Rival moins en forme'],['Meilleure série {que}','Meilleure série']],
  avis:[['Jugé meilleur {que}','Jugé meilleur'],['Le staff le voit devant {x}','Le staff le voit devant'],['Le staff le sent mieux {que}','Le staff le sent mieux'],['Préféré à {x} par le staff','Préféré par le staff'],
-  ['Convainc plus {que}','Convainc davantage'],['À l’œil du staff, devant {x}','L’œil du staff'],['{x} convainc moins le staff','Le staff a tranché'],['Impression du staff : pas {x}','Impression du staff']],
+  ['Convainc plus {que}','Convainc davantage'],['À l’œil du staff, devant {x}','L’œil du staff'],['{x} convainc moins le staff','Le staff a tranché'],['Impression du staff : pas {x}','Impression du staff'],
+  ['Le staff penche pour lui','Le staff penche pour lui'],['Au feeling, devant {x}','Au feeling du staff'],['Inspire plus confiance {que}','Inspire plus confiance'],['Le staff mise sur lui, pas {x}','Le staff mise sur lui']],
  poste:[['Mieux à ce poste {que}','Mieux à ce poste'],['Plus fort ici {que}','Plus fort ici'],['À ce maillot, devant {x}','Devant à ce maillot'],['{x} moins bon à ce poste','Meilleur à ce maillot'],
   ['Plus complet ici {que}','Plus complet ici'],['Ce poste lui va mieux qu’à {x}','Ce poste lui va mieux'],['Tient mieux la place {que}','Tient mieux la place'],['Pour ce poste, avant {x}','Le meilleur choix ici']],
  qualite:[['{adj} {que}','{adj}'],['Préféré à {x} pour {n}','Préféré : {s}'],['La différence : {n}','La différence : {s}'],['Devant {x} pour {n}','Devant en {s}'],
@@ -537,7 +539,7 @@ function staffReasonWords(raisons){
    const dire=t=>t.replace('{que}',(/^[aeiouyàâäéèêëîïôöùûü]/i.test(nom)?'qu’':'que ')+nom).replace('{x}',nom).replace('{adj}',label).replace('{n}',n).replace('{N}',n.charAt(0).toUpperCase()+n.slice(1)).replace('{s}',sans).replace('{S}',sans.charAt(0).toUpperCase()+sans.slice(1))
     .replace('{q}',q||'').replace('{cy}',pc(y)).replace('{cx}',pc(x)).replace('{ay}',y.age).replace('{ax}',x.age).replace('{fy}',fr(fy)).replace('{fx}',fr(fx));
    // Chiffres égaux une fois arrondis : la première tournure, qui n'en cite pas.
-   let mots=liste[(semaine*3+occ)%liste.length];if(memes&&/\{[cf][xy]\}/.test(mots.join()))mots=liste[0];
+   let mots=liste[(semaine*(liste.length>8?5:3)+occ)%liste.length];if(memes&&/\{[cf][xy]\}/.test(mots.join()))mots=liste[0];
    const faits={fraicheur:`Condition : ${lui} ${pc(y)} %, ${nom} ${pc(x)} %`,retour:`${nom} revient de blessure : condition ${pc(x)} %, ${lui} ${pc(y)} %`,experience:`${lui} a ${y.age} ans, ${nom} ${x.age} ans`,
     forme:`Forme récente : ${lui} ${fr(fy)}, ${nom} ${fr(fx)}`,avis:`Le staff voit ${lui} devant ${nom}`,poste:`À ce poste, ${lui} passe devant ${nom}`,qualite:`${lui} devant ${nom} pour ${n}`,quota:`${lui} compte pour le quota ${q}, pas ${nom}`,repos:`${nom} doit souffler`};
    out[id]=[dire(mots[0]),dire(mots[1]),faits[cause]+'.'];

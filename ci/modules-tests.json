@@ -12,8 +12,7 @@
         "native/engine/continuer.cjs"
       ],
       "suites": [
-        "tests/alerte-postes.cjs",
-        "tests/bilan-seance.cjs",
+        "tests/raisons-staff.cjs",
         "tests/continuer-rythmes.cjs"
       ]
     },

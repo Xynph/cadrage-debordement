@@ -11,7 +11,7 @@
 // Ligne de journal sans la marque `alertePostes` : rien n'est écrit, la carrière reste celle d'avant.
 const files=Object.freeze([]),commands=Object.freeze([]);
 function factory(){
- const JOURS_AVANT=7; // comme continuer-arrets.json, effectif_court.joursAvant (tests/alerte-postes.cjs)
+ const JOURS_AVANT=7; // comme continuer-arrets.json, effectif_court.joursAvant (tests/raisons-staff.cjs)
  const obj=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
  const rang=n=>Number.isSafeInteger(n)&&n>=0;
  function jour(s){

@@ -478,7 +478,9 @@ static func _bandeau(page: Control, app: Control, player: Dictionary, source: St
 	if source != "selection":
 		var prise: bool = deux_lignes or bool(facts.get("listeElite", false))
 		var phrases := Notation.explication(app.model)
-		var compare := D.text(hero,1966 if prise else 1640,160 if prise else 182,phrases[1 if prise else 0],17,Charte.IVOIRE_2,500,270 if prise else 590,HORIZONTAL_ALIGNMENT_LEFT,true)
+		var large := 272.0 if prise else 590.0
+		var tient := (C.BODY as Font).get_string_size(phrases[0],HORIZONTAL_ALIGNMENT_LEFT,-1,maxi(C.plancher,C.px(17))).x / C.density <= large
+		var compare := D.text(hero,1966 if prise else 1640,160 if prise else 182,phrases[0 if tient else 1],17,Charte.IVOIRE_2,500,large,HORIZONTAL_ALIGNMENT_LEFT,true)
 		compare.name = "NiveauExplication"
 
 ## Panneau du bandeau d'identité (joueur ou staff), portrait à gauche.
