@@ -92,9 +92,9 @@ const IGNORES := ["Creation", "ImmersiveNextDay", "Coach", "NavMenu", "SidebarTo
 ## Ordre d'un novice : l'étape dite, puis la réponse attendue, puis le grand bouton.
 const MOTIFS := [
 	"^NOUVELLE CARRIÈRE", "^CreationIdentityNext\\|", "^CreationGabiDepart", "^CreationNext\\|", "^CreationStart\\|",
-	"^GabiVestiaire_", "^PressAnswerCard", "^PressPromise.*", "^Press.*(Next|Continue|Suite|Valid|Close|Leave|Send|Publish)", "\\|(QUESTION SUIVANTE|PUBLIER|SORTIR|QUITTER LA SALLE)",
+	"^GabiVestiaire_", "^PressAnswer_", "^PressAnswerCard", "^Press.*(Next|Continue|Suite|Valid|Close|Leave|Send|Publish)", "\\|(QUESTION SUIVANTE|PUBLIER|SORTIR|QUITTER LA SALLE)",
 	"^Dilemme.*(Choix|Option|Carte)", "^Imprevu.*(Choix|Option)", "^RepriseOption_", "^RepriseDecisionStaff",
-	"^ClubMeeting", "^Meeting", "^InboxReply", "^InboxMailReply", "^ClubMailReply", "^InboxAnswer", "^InboxOpenSceneInvitation", "^SceneChoice", "^Conversation.*(Choix|Reponse|Option)",
+	"^ClubMeeting", "^Meeting", "^InboxReply", "^InboxMailReply", "^ClubMailReply", "^InboxAnswer", "^InboxOpenSceneInvitation", "^SceneChoice", "^ConversationPhrase", "^Conversation(?!Phrase).*(Suite|Fin|Fermer|Quitter|Retour|Continuer)", "\\|OK$", "^Conversation.*(Choix|Reponse|Option)",
 	"^TalkChoice_", "^TalkContinue", "^Talk(?!Skip|Player)", "^LineupAutomatic", "^TacticsValidate", "^MatchKickoff", "^MatchFinishButton",
 	"^ImmersiveContinue",
 	"\\|.*(CONTINUER|SUIVANT|VALIDER|TERMINER|COMMENCER|REPRENDRE|COUP D.ENVOI|C.EST PARTI|FERMER|D.ACCORD|OUI|Continuer|Suivant|Valider|Terminer|Fermer|Oui|Compris|→)",
@@ -125,6 +125,10 @@ func releve(bs: Array) -> Dictionary:
 
 func choisir(bs: Array, sig: String) -> Dictionary:
 	var deja: Array = essais.get(sig, [])
+	# Dilemme tranché : on ferme, on ne revient pas sur son choix.
+	if textes().any(func(t: String): return t.begins_with("MARGE JUSQU")):
+		for c: Dictionary in bs:
+			if c.t.to_lower() == "fermer": return c
 	for motif: String in MOTIFS:
 		var re := RegEx.create_from_string(motif)
 		for c: Dictionary in bs:
@@ -143,6 +147,14 @@ func prendre_club() -> void:
 	if cote == "petit":
 		for c: Dictionary in boutons():
 			if c.nom == "CreationDefi_promu":
+				await clic(c)
+				n += 1
+				noter({"n": n, "route": "Création", "nom": c.nom, "bouton": c.t, "effet": "choix du club"})
+				await attendre()
+				break
+	if cote == "grand":
+		for c: Dictionary in boutons():
+			if c.nom == "CreationClub0":
 				await clic(c)
 				n += 1
 				noter({"n": n, "route": "Création", "nom": c.nom, "bouton": c.t, "effet": "choix du club"})
