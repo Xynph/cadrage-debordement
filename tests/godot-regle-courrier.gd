@@ -265,6 +265,10 @@ func matin() -> void:
 	check(pages == 1 and ouvertures.size() == 4, "Une page et trois lettres seules : " + str(ouvertures))
 	for seule: String in ["mail-990302", "mail-990304", "mail-990306"]: check(seule in ouvertures, "Arrêt propre : " + seule)
 	check(today() == date, "Lire n'avance pas le temps")
+	# Actualités : l'homme du match et le XV de la journée sont de la routine ; un résultat, une blessure, le conseil jamais.
+	for cas: Array in [["Homme du match : Jean Martin (9,3), Alder Fen XV.", true], ["XV de la 2e journée · Accession : aucun joueur de ton club.", true], ["Défaite : AFN 22 – 42 TWA.", false],
+			["Jean Martin est blessé après la rencontre : 13 semaines d’indisponibilité.", false], ["Bilan de direction : -15 confiance.", false], ["Le conseil fixe le budget salaires à 18 700 € par semaine.", false]]:
+		check(Matin.nouvelle({"id": "x", "text": cas[0]}) == cas[1] and not Matin.installation({"id": "x", "text": cas[0]}), "Routine ou non : " + str(cas[0]))
 	# Accroche : la même au même jour, jamais deux fois tant que les autres n'ont pas servi, et une seule lettre s'ouvre sans page.
 	var Memoire = load("res://ui/immersive08/reception_memoire.gd")
 	var servies: Array = []

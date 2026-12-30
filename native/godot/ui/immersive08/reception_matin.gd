@@ -15,6 +15,8 @@ const ClubMail = preload("res://ui/club_mail.gd")
 const Memoire = preload("res://ui/immersive08/reception_memoire.gd")
 const Haut = preload("res://ui/immersive08/reception_lettre_haut.gd")
 const ROUTINE := ["meteo", "pelouse", "affluence", "rivaux", "echos_mercato", "rapport_centre"]
+## Nouvelles sans suite du lundi, une phrase chacune, écrite en entier sur sa ligne : homme du match, XV de la journée.
+const NOUVELLES := "^(homme du match : |xv de la [0-9]+(re|e) journee )"
 ## Messages d'installation du premier jour (dist/development.js, world-career.cjs) : débuts de phrase, sans accents. Le budget
 ## des salaires et la lettre du président n'y sont pas : ils viennent du conseil.
 const INSTALLATION := ["le centre accueille ", "quinze nouveaux espoirs ", "le vestiaire t’attend", "le vestiaire t'attend"]
@@ -23,10 +25,10 @@ const INSTALLATION_CONTIENT := ["contrats expirent a la fin de cette saison", "c
 const ACCROCHES := {
 	"veille": ["Veille de match : voilà ce qui peut changer tes plans.", "Avant de faire ta feuille, jette un œil là-dessus.", "J’ai trié. Le reste attendra que le match soit passé.",
 		"Deux minutes de lecture, et on parle de demain.", "Rien d’urgent, mais ça compte pour demain.", "Le match approche, le courrier aussi.", "À savoir avant de poser le pied sur le terrain.",
-		"Les dernières nouvelles avant le coup d’envoi.", "Demain, pas de surprise : tout est là."],
+		"Les dernières nouvelles avant le coup d’envoi.", "Demain on joue. Voilà le décor."],
 	"lendemain": ["Le match est passé, les chiffres arrivent.", "On souffle, et on lit.", "Ce qui reste d’hier, en quelques lignes.", "Hier, vu des bureaux.", "Le club a fait ses comptes.",
-		"Les gars récupèrent, le courrier non.", "Café, courrier, et on refait le match après.", "Rien qui t’oblige à trancher ce matin."],
-	"ordinaire": ["Rien qui brûle ce matin.", "J’ai mis le petit courrier ensemble.", "Tu peux lire ça d’un trait.", "Les nouvelles du jour, sans urgence.", "De quoi accompagner ton café.",
+		"Les gars récupèrent, le courrier non.", "Café, courrier, et on refait le match après.", "Rien là-dedans qui t’oblige à trancher."],
+	"ordinaire": ["Rien qui brûle là-dedans.", "J’ai mis le petit courrier ensemble.", "Tu peux lire ça d’un trait.", "Des nouvelles sans urgence.", "De quoi accompagner ton café.",
 		"Le tour des popotes, coach.", "Ce qui se dit autour du club.", "Personne n’attend ta réponse là-dessus.", "Un coup d’œil, et on attaque la journée."],
 	"arrivee": ["Bienvenue, coach. L’essentiel pour commencer.", "J’ai fait le tour de la maison avant toi.", "Pose ton sac : voilà où on en est.", "Premier jour : juste ce qu’il faut savoir."]
 }
@@ -34,15 +36,22 @@ const ACCROCHES := {
 static func _type(message: Dictionary) -> String:
 	return str(message.club_mail.get("type", "")) if message.get("club_mail") is Dictionary else ""
 
+## Actualité simple : ni courrier du club, ni invitation, ni avis, ni sélection.
+static func _actualite(message: Dictionary) -> bool:
+	return not ["club_mail", "press_invitation", "scene_invitation", "calendar_notice", "international_event"].any(func(cle: String): return message.has(cle))
+
+static func nouvelle(message: Dictionary) -> bool:
+	return _actualite(message) and RegEx.create_from_string(NOUVELLES).search(U.fold(str(message.get("text", "")))) != null
+
 static func installation(message: Dictionary) -> bool:
-	for cle: String in ["club_mail", "press_invitation", "scene_invitation", "calendar_notice", "international_event"]:
-		if message.has(cle): return false
+	if not _actualite(message): return false
 	var texte := U.fold(str(message.get("text", "")))
 	return INSTALLATION.any(func(d: String): return texte.begins_with(d)) or INSTALLATION_CONTIENT.any(func(d: String): return texte.contains(d))
 
 ## « routine », « arrivee » (note d'arrivée, premier jour de la carrière seulement) ou "" : la lettre garde son arrêt.
 static func famille(app: Control, message: Dictionary) -> String:
 	if _type(message) in ROUTINE: return "" if bool(message.club_mail.get("arret", false)) else "routine"
+	if nouvelle(message): return "routine"
 	return "arrivee" if installation(message) and Canvas._day(message) == Memoire.debut_regle(app) else ""
 
 ## Lettres non lues de la même page que `message`, la plus ancienne d'abord ; [] quand il n'y a pas de page à faire (une seule
