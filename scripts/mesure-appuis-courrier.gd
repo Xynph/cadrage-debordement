@@ -75,7 +75,7 @@ func run() -> void:
 	debut = today()
 	var limite := int(OS.get_environment("CD_APPUIS_SEMAINES")) * 7
 	var bloque := 0
-	while bloque < 6 and ecart() < limite and Time.get_ticks_msec() - t0 < int(OS.get_environment("CD_APPUIS_DUREE")) * 1000:
+	while bloque < 25 and ecart() < limite and Time.get_ticks_msec() - t0 < int(OS.get_environment("CD_APPUIS_DUREE")) * 1000:
 		# Lire, par le bouton doré : ce que chaque appui a fait passer de non lu à lu.
 		var garde := 0
 		while Regle.compte(app) > 0 and garde < 80:
@@ -110,7 +110,7 @@ func run() -> void:
 		else:
 			bloque += 1
 			noter("autres")
-			print("APPUI ", date, " sur place, ", app.route, " ", app.primary_text())
+			print("APPUI ", date, " sur place, ", app.route, " ", app.primary_text(), " | ", app.model.meta.get("advanceUntilEvent", {}), " | ", app.actions_obligatoires().map(func(x: Dictionary): return str(x.type) + ":" + str(x.id)), " | ", app._daily_progression(), " | ", Regle.compte(app), " ", Regle.decisions(app.model))
 	print("APPUIS ", JSON.stringify({"rythme": OS.get_environment("CD_APPUIS_RYTHME"), "du": debut, "au": today(), "jour1": jour1, "semaines": semaines, "types": types, "echecs": echecs, "secondes": (Time.get_ticks_msec() - t0) / 1000}))
 	app.closing = true
 	app.bridge.stop()

@@ -10,7 +10,7 @@ test('mesure', async () => {
   const avant = path.join(os.tmpdir(), 'avant');
   if (quoi.some(q => q.startsWith('avant'))) {
     const sh = c => execSync(c, { cwd: racine, stdio: 'inherit', shell: '/bin/bash' });
-    sh('git fetch -q --depth 1 origin 2a75b6bbf49234a09906e8f2bbca027e893296fe 2>/dev/null || git fetch -q --depth 1 origin main; mkdir -p ' + avant + '; cp -r . ' + avant + '/');
+    sh('git fetch -q --depth 1 origin 955ad4fbb67d6eb2b0ff940b0b8e5cbc84d4664f 2>/dev/null || git fetch -q --depth 1 origin main; mkdir -p ' + avant + '; cp -r . ' + avant + '/');
     sh('cd ' + avant + ' && rm -f native/godot/ui/immersive08/reception_matin.gd && git checkout -q FETCH_HEAD -- native dist && git log -1 --format=%h FETCH_HEAD && git diff --stat FETCH_HEAD -- native dist | tail -1');
   }
   const file = [...quoi];
