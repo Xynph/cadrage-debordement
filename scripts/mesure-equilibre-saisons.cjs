@@ -66,7 +66,7 @@ const CONSEIL = `(()=>{const w=S.worldMode.week,l=CDWorldCareer.leagueId(S,S.clu
 const CLUBS = `(()=>{const F=budgetForces(),R=nativeClubBudget.recettes(F),L=budgetLimites(false),out=[];for(const c of S.clubs){const d=budgetLigue(c.id),lid=CDWorldCareer.leagueId(S,c.id);if(!nativeClubBudget.DIVISIONS[d])continue;
  const t=lid==='guest'?[]:CDWorldCareer.rows(S,lid),n=c.players.map(p=>roleNote(p)).sort((a,b)=>b-a),pl=budgetPlafondLigue(d),cr=nativeClubBudget.creditAcademie(d,c.players,c.id);
  out.push({id:c.id,nom:c.name,ligue:lid,cash:Math.round(c.cash),dette:Math.round(worldClub(c.id).debt||0),recettes:Math.round(R.get(c.id)||0),masse:Math.round(budgetMasse(c)*52),limite:L.get(c.id)?.limite??null,plafond:pl===null?null:pl+(cr||0),effectif:c.players.length,
-  niveau:Math.round(n.reduce((a,b)=>a+b,0)/n.length*100)/100,niveau23:Math.round(n.slice(0,23).reduce((a,b)=>a+b,0)/Math.min(23,n.length)*100)/100,rang:t.findIndex(r=>r.clubId===c.id)+1,sur:t.length,objectif:S.clubDirections?.clubs?.[c.id]?.objective??null});}return out;})()`;
+  niveau:Math.round(n.reduce((a,b)=>a+b,0)/n.length*100)/100,niveau23:Math.round(n.slice(0,23).reduce((a,b)=>a+b,0)/Math.min(23,n.length)*100)/100,rang:t.findIndex(r=>r.clubId===c.id)+1,sur:t.length,points:t.find(r=>r.clubId===c.id)?.points??t.find(r=>r.clubId===c.id)?.pts??null,joues:t.find(r=>r.clubId===c.id)?.played??null,objectif:S.clubDirections?.clubs?.[c.id]?.objective??null});}return out;})()`;
 const LIBRES = `(()=>{const L=S.economy.freeAgents.map(p=>[Math.round(roleNote(p)*10)/10,p.age]);return {date:CDWorldCareer.calendarToday(S),n:L.length,n70:L.filter(x=>x[0]>=70).length,n75:L.filter(x=>x[0]>=75).length,n75jeunes:L.filter(x=>x[0]>=75&&x[1]<30).length};})()`;
 
 // Matchs officiels, avec la force des deux clubs relevée au lundi d'avant (vingt meilleurs joueurs valides, comme moral-vestiaire).
@@ -117,6 +117,26 @@ function recruter(semaine) {
   }
 }
 
+// Répétition des textes (30/12/2026) : lettres telles que le jeu les affiche, noms et chiffres neutralisés ; fil d'actualité
+// (vingt dernières lignes gardées par le jeu : échantillon hebdomadaire) ; questions de conférence archivées.
+const CLUBS_NOMS = lire('S.clubs.map(c=>c.name)').sort((a, b) => b.length - a.length);
+const neutre = t => { let x = String(t || ''); for (const n of CLUBS_NOMS) if (x.includes(n)) x = x.split(n).join('[club]');
+  return x.replace(/(?:\p{Lu}[\p{Ll}’'-]+ )+(?:(?:de|du|le|la|van|der) )?[\p{Lu}’'-]{2,}(?![\p{Ll}])/gu, '[nom]').replace(/(?<![\p{L}])(?!XV\b)[\p{Lu}’'-]{3,}(?![\p{L}])/gu, '[nom]').replace(/\d+(?:[.,   ]\d+)*/g, 'N').replace(/\s+/g, ' ').trim(); };
+const LETTRES = `nativeSystems.domain('clubMail').project().mails.map(m=>[m.id+'|'+m.date,m.type,m.sujet,m.corps,m.expediteur])`;
+const QUESTIONS = `(S.pressConference?.history||[]).map(h=>[h.season+'|'+h.week+'|'+h.id,h.id,h.questionText])`;
+const textesVus = new Set();
+function releverTextes(compter = true) {
+  const T = saison && (saison.textes ||= { lettres: 0, types: {}, corps: {}, sujets: {}, phrases: {}, questions: {}, fil: {}, erreur: null });
+  const plus = (o, k) => { if (k) o[k] = (o[k] || 0) + 1; };
+  const neuf = k => { if (textesVus.has(k)) return false; textesVus.add(k); return compter; };
+  try {
+    for (const [k, type, sujet, corps] of lire(LETTRES)) if (neuf('m' + k)) { T.lettres++; plus(T.types, type); plus(T.sujets, type + ' · ' + neutre(sujet)); plus(T.corps, type + ' · ' + neutre(corps));
+      for (const ph of String(corps).split(/\n+|(?<=[.!?»])\s+(?=[\p{Lu}«])/u)) { const n = neutre(ph); if (n.split(' ').length >= 4) plus(T.phrases, n); } }
+    for (const [k, id, texte] of lire(QUESTIONS)) if (neuf('q' + k)) plus(T.questions, neutre(texte || id));
+    for (const l of lire('(S.news||[]).map(String)')) if (neuf('n' + l)) plus(T.fil, neutre(l).slice(0, 220));
+  } catch (e) { if (T) T.erreur ||= String(e.message).slice(0, 300); }
+}
+
 const rapport = { graine: GRAINE, club: CLUB, regles: lire('{renvoi:!!S.renvoi,officielles:!!S.reglesOfficielles,joker:!!S.jokerMedical,feuille:S.manager.delegation.feuille,contrats:S.manager.delegation.contracts??null,difficulte:S.difficulty}'), saisons: [] };
 const t0 = Date.now();
 let avant = lire(JOUEURS), saison, niveaux, matchsLus = 0, tSemaine = Date.now();
@@ -130,6 +150,7 @@ const etat = () => {
     if (a && a[0] !== x[0]) saison.mouvements[a[0] < 0 ? 'libreVersClub' : x[0] < 0 ? 'clubVersLibre' : 'clubVersClub']++;
   }
   avant = j;
+  releverTextes();
   s.blesses = blesses; Object.assign(s, lire(VIE)); s.ms = Date.now() - tSemaine; tSemaine = Date.now();
   for (const h of lire(`S.history.slice(${matchsLus}).map(h=>[h.competitionId??null,h.phase??null,h.pair,h.score,h.neutral?1:0,h.winner??null])`)) { matchsLus++; saison.matchs.push([...h, niveaux[h[2][0]], niveaux[h[2][1]]]); }
   niveaux = lire(NIVEAUX);
@@ -141,6 +162,7 @@ const etat = () => {
 };
 const ecrire = () => { if (SORTIE) fs.writeFileSync(SORTIE, JSON.stringify(rapport)); };
 const courriersVus = new Set();
+releverTextes(false); // reprise : ce qui est déjà là a été compté
 process.on('uncaughtException', e => { rapport.erreur = { saison: saison?.saison, semaine: run('S.worldMode.week'), date: run('CDWorldCareer.calendarToday(S)'), message: String(e.stack || e).slice(0, 1500) }; ecrire(); console.error(e); process.exit(1); });
 for (let n = N1; n < N1 + SAISONS; n++) {
   saison = { saison: n, blessures: {}, matchs: [], courriers: {}, recrues: [], refus: {}, poidsDebut: poids(), mouvements: { libreVersClub: 0, clubVersLibre: 0, clubVersClub: 0 }, semaines: [], libres: [lire(LIBRES)], debut: lire(CLUBS), objectifs: lire('S.nativeBoardCalendar?.objectives??[]') };
@@ -168,7 +190,8 @@ for (let n = N1; n < N1 + SAISONS; n++) {
   if (run('S.phase') !== 'ended') { saison.incomplete = true; ecrire(); break; }
   model = jeu.regler(jeu.call('snapshot')); // conférence ou rendez-vous né avec la fin de saison
   // Intersaison jour par jour, jusqu'au jour où « Nouvelle saison » s'ouvre (le modèle réduit ne porte pas ce bouton).
-  for (let j = 0; j < 120 && run('S.national.career.date<(CDReprise.jourOuverture(S)??CDWorldCareer.nextOpening(S))'); j++) { model = jeu.regler(jeu.call('advance_day', { fromDate: run('S.national.career.date') })); if (CONTROLE) controler(); }
+  for (let j = 0; j < 120 && run('S.national.career.date<(CDReprise.jourOuverture(S)??CDWorldCareer.nextOpening(S))'); j++) { model = jeu.regler(jeu.call('advance_day', { fromDate: run('S.national.career.date') })); if (CONTROLE) controler(); if (j % 7 === 6) releverTextes(); }
+  releverTextes();
   // État juste avant « Nouvelle saison » : --depuis le reprend pour rejouer la même bascule avec d'autres règles.
   if (ETATS) { fs.mkdirSync(ETATS, { recursive: true }); fs.writeFileSync(path.join(ETATS, `g${GRAINE}-c${CLUB}-s${n}-avant.br`), zlib.brotliCompressSync(JSON.stringify({ ...jeu.bridge.vm.etat(), postesDepart, dernierAchat }), { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 5, [zlib.constants.BROTLI_PARAM_LGWIN]: 24 } })); }
   model = jeu.regler(jeu.call('next_season', { confirmed: true }));
@@ -180,6 +203,9 @@ for (let n = N1; n < N1 + SAISONS; n++) {
   // Progression : joueurs présents au début de la saison et après la bascule ; âge au début de la saison.
   saison.ages = {}; // âge → [joueurs, note avant, note en fin de saison, note après la bascule] (sommes)
   for (const [id, x] of Object.entries(joueursDebut)) if (apres[id] && joueursFin[id] && x[0] >= 0) { const a = saison.ages[x[3]] ||= [0, 0, 0, 0]; a[0]++; a[1] += x[1]; a[2] += joueursFin[id][1]; a[3] += apres[id][1]; }
+  // Répartition des notes au poste, joueurs en club : [90 et plus, 85-89, 80-84, 75-79].
+  const bandes = v => [[90, 999], [85, 90], [80, 85], [75, 80]].map(([a, b]) => v.filter(x => x[1] >= a && x[1] < b).length);
+  saison.repartition = { avant: bandes(Object.values(joueursDebut).filter(x => x[0] >= 0)), apres: bandes(Object.values(apres).filter(x => x[0] >= 0)) };
   const debut = Object.values(joueursDebut).filter(x => x[0] >= 0), fin = Object.values(apres).filter(x => x[0] >= 0), moyenne = v => v.reduce((a, b) => a + b, 0) / v.length;
   saison.monde = { avant: { n: debut.length, note: moyenne(debut.map(x => x[1])), age: moyenne(debut.map(x => x[3])), n80: debut.filter(x => x[1] >= 80).length, n85: debut.filter(x => x[1] >= 85).length }, apres: { n: fin.length, note: moyenne(fin.map(x => x[1])), age: moyenne(fin.map(x => x[3])), n80: fin.filter(x => x[1] >= 80).length, n85: fin.filter(x => x[1] >= 85).length } };
   saison.palmares = lire('(y=>({champions:y.champions,standings:y.standings,movement:y.movement,nationale:y.nationale?.movement??null,japan:y.japan?.movement??null}))(S.worldMode.yearbook.at(-1))');
