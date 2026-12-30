@@ -78,7 +78,11 @@ func modele(issue: String, raisons: bool, nb_marques: int = 2) -> Dictionary:
 		marques.append({"horloge": "%d′" % (20 + k * 3), "minute": 20 + k * 3, "kind": "try", "nature": "essai-transforme", "equipe": 0 if notre else 1, "joueur": "p9" if notre else "x4",
 			"nom": "Thomas Harlow-Bellamy" if notre else "Jonathan Pell-Whitcombe", "buteur": {"joueur": "p10" if notre else "x10", "nom": "Benjamin Amos" if notre else "Raymond Howell"},
 			"score": [3 + 7 * k, 7 + 3 * k], "texte": "Essai."})
-	var direct := {"camp": 0, "score": score, "pourquoi": pourquoi,
+	# Récit du moteur (match-recit.cjs) : phrase-titre, et souvenir du match pour la victoire seulement. Match chargé : la plus
+	# longue tournure du bandeau.
+	var recit := {"titre": {"cle": "court", "issue": issue, "texte": "Menés à la pause, devant à la fin" if nb_marques < 10 else "Les pronostics étaient pour eux, la victoire est pour nous"},
+		"souvenir": {"cle": "premierEssai", "joueur": "p4", "nom": "Leo SUTTON", "texte": "Il a marqué pour la première fois, et on a gagné"} if issue == "victoire" or nb_marques >= 10 else null}
+	var direct := {"camp": 0, "score": score, "pourquoi": pourquoi, "recit": recit,
 		"hommeDuMatch": {"joueur": "p9", "camp": 0, "nom": "T. Harlow", "note": 8.1, "essais": 1, "plaquages": 9, "metres": 64},
 		"marques": marques,
 		"adversaire": [{"joueur": "x4", "nom": "J. Pell", "poste": "Ailier", "note": 7.0, "essais": 1, "plaquages": 4, "metres": 58}],
@@ -252,6 +256,12 @@ func run() -> void:
 	check(ecran.find_child("ApresMatchPastilleV", true, false) != null, "Pastille V")
 	var score := ecran.find_child("ApresMatchScoreChiffres", true, false) as Label
 	check(score != null and score.text == "24 – 21" and score.get_theme_font_size("font_size") >= 80, "Score géant au centre du bandeau : " + (score.text if score != null else "absent"))
+	# Récit : phrase-titre sous le score, souvenir du match dans le titre du fil avec le lien vers la fiche du joueur.
+	var titre_recit := ecran.find_child("ApresMatchTitre", true, false) as Label
+	check(titre_recit != null and titre_recit.text == "Menés à la pause, devant à la fin" and titre_recit.get_index() == score.get_parent().get_index() + 1, "Phrase-titre du moteur juste sous le score : " + (titre_recit.text if titre_recit != null else "absente"))
+	var souvenir := ecran.find_child("ApresMatchSouvenir", true, false)
+	check(souvenir != null and (souvenir.find_child("ApresMatchSouvenirTexte", true, false) as Label).text.begins_with("Il a marqué"), "Souvenir du match affiché")
+	check(souvenir != null and souvenir.find_child("ApresMatchJoueur_p4", true, false) is Button and (souvenir.find_child("ApresMatchJoueur_p4", true, false) as Button).get_meta("cible", {}) == {"kind": "player", "id": "p4"}, "Souvenir : le joueur mène à sa fiche")
 	var contexte := ecran.find_child("ApresMatchContexte", true, false) as Label
 	check(contexte != null and contexte.text.begins_with("Division test · J9"), "Compétition et journée lues dans les données : " + (contexte.text if contexte != null else ""))
 	check(ecran.find_child("ApresMatchRang", true, false) != null, "Classement avant → après dans le bandeau")
@@ -457,6 +467,7 @@ func run() -> void:
 	for i in 4: await process_frame
 	verdict = ecran.find_child("ApresMatchVerdict", true, false) as Label
 	check(verdict != null and verdict.text == "DÉFAITE", "Défaite en mots")
+	check(ecran.find_child("ApresMatchSouvenir", true, false) == null, "Pas de souvenir : aucun panneau vide")
 	check(ecran.find_child("ApresMatchPastilleD", true, false) != null, "Pastille D")
 	gabi = ecran.find_child("ApresMatchGabiPhrase", true, false) as Label
 	check(gabi != null and gabi.text == "Rien d’alarmant", "Aucune raison : puce de Gabi sans chantier : " + (gabi.text if gabi != null else ""))
@@ -465,6 +476,7 @@ func run() -> void:
 	var amical := modele("nul", true)
 	amical.live.direct.journee = {}
 	amical.live.score = [17, 17]
+	amical.live.direct.recit = null
 	amical.live.direct.score = [17, 17]
 	ecran.update_frame(amical)
 	for i in 6: await process_frame
@@ -472,6 +484,7 @@ func run() -> void:
 	verdict = ecran.find_child("ApresMatchVerdict", true, false) as Label
 	check(verdict != null and verdict.text == "MATCH NUL" and ecran.find_child("ApresMatchPastilleN", true, false) != null, "Match nul : mot et pastille N")
 	check(ecran.find_child("ApresMatchValider", true, false) != null, "Sans classement : Valider le résultat reste")
+	check(ecran.find_child("ApresMatchTitre", true, false) == null and ecran.find_child("ApresMatchSouvenir", true, false) == null, "Sans récit du moteur : ni phrase ni souvenir inventés")
 	# Prolongation et tirs au but : mot du départage, fil jusqu'à la 100e.
 	var tab := modele("victoire", true)
 	tab.next.phase = "quarter"
@@ -498,6 +511,14 @@ func run() -> void:
 			check(defauts.is_empty(), "%s : page sans défilement, rien hors de l'écran : %s" % [etiquette, str(defauts)])
 			var petits := ecran.find_children("*", "Label", true, false).filter(func(l: Label): return l.is_visible_in_tree() and l.get_theme_font_size("font_size") < 12)
 			check(petits.is_empty(), "%s : aucun texte sous 12 px (%d)" % [etiquette, petits.size()])
+			var phrase := ecran.find_child("ApresMatchTitre", true, false) as Label
+			check(phrase != null and phrase.get_minimum_size().x <= phrase.size.x + 0.5 and phrase.get_global_rect().end.y <= (ecran.find_child("ApresMatchBandeau", true, false) as Control).get_global_rect().end.y, "%s : phrase-titre entière dans le bandeau" % etiquette)
+			var memoire := ecran.find_child("ApresMatchSouvenir", true, false) as Control
+			var lien_journal := ecran.find_child("ApresMatchJournalLien", true, false) as Control
+			check(memoire != null and memoire.get_global_rect().end.x <= lien_journal.get_global_rect().position.x and lien_journal.get_global_rect().end.x <= (ecran.find_child("ApresMatchFil", true, false) as Control).get_global_rect().end.x, "%s : souvenir entier entre le titre et le journal" % etiquette)
+			if not capture.is_empty() and DisplayServer.get_name() != "headless":
+				await RenderingServer.frame_post_draw
+				check(root.get_texture().get_image().save_png("%s-%d-%d.png" % [capture.get_basename(), taille.y, marques_n]) == OK, "Capture " + etiquette)
 			var levier := bouton(ecran, "ApresMatchStatLevier_territoire")
 			var en_puce := levier != null and levier.get_parent() is VBoxContainer
 			check(levier != null and levier.is_visible_in_tree() and en_puce == (taille.x < 1500), "%s : levier Consignes %s" % [etiquette, "en puce sous son libellé" if taille.x < 1500 else "dans la colonne des boutons"])
