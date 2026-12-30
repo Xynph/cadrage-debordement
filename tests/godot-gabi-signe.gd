@@ -219,7 +219,10 @@ func jour_de_match() -> void:
 	if not await ContextualFlow.command_wait(app, self, check, "new_career", {"mode": "world-champ", "club": 102, "start": "premiers-clubs"}): return
 	if app.coach.expanded: app.coach.close()
 	load("res://guide/gabi_premiers_pas.gd").masquer(app.coach.profile)
-	if not await ContextualFlow.prepare_match_day(app, self, check): return
+	await settle(20); await wait_model()
+	if not await ContextualFlow.prepare_match_day(app, self, check):
+		print("GABI_SIGNE_BLOCAGE attente=", app.waiting, " derniere=", app.last_command, " erreur=", app.last_error, " connexion=", app.connection_error, " route=", app.route, " actions=", load("res://ui/action_obligatoire.gd").en_attente(app.model))
+		return
 	for taille: Vector2i in TAILLES:
 		root.size = taille
 		if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(taille)
