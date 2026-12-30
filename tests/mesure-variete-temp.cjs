@@ -2,7 +2,14 @@
 // MESURE TEMPORAIRE (retirée avant relecture) : textes vus par le joueur sur une demi-saison Monde jouée jour par jour.
 const zlib = require('node:zlib');
 const { ouvrir, creer } = require('./helpers/carriere-monde.cjs');
-const debut = Date.now(), LIMITE = Number(process.env.CD_VARIETE_MIN || 12) * 60000;
+if (!process.env.CD_VARIETE_CLUB) {
+  const { spawn } = require('node:child_process'); let reste = 3, code = 0;
+  for (const c of [29, 102, 60]) { const e = spawn(process.execPath, [__filename], { env: { ...process.env, CD_VARIETE_CLUB: String(c) }, stdio: 'inherit' });
+    e.on('exit', k => { code = code || k; if (!--reste) process.exit(code); }); }
+  return;
+}
+const CLUB = Number(process.env.CD_VARIETE_CLUB);
+const debut = Date.now(), LIMITE = Number(process.env.CD_VARIETE_MIN || 27) * 60000;
 const out = { jours: [], presse: [], causeries: [], matchs: [], conversations: [] };
 const copie = x => JSON.parse(JSON.stringify(x ?? null));
 const petit = m => { // ce que lisent Gabi et « Ce soir »
@@ -19,14 +26,15 @@ const petit = m => { // ce que lisent Gabi et « Ce soir »
     clubLife: { clubMail: { pointCrise: m.clubLife?.clubMail?.pointCrise }, doublons: { applies: false }, matchNotes: { joueurs: Object.fromEntries(Object.entries(m.clubLife?.matchNotes?.joueurs || {}).map(([k, v]) => [k, { forme: v.forme }])) },
       clubStrategy: { board: { risks: cs.board?.risks }, finance: { facility: cs.finance?.facility, weeklyIncome: cs.finance?.weeklyIncome, weeklyCosts: cs.finance?.weeklyCosts, weeklyWages: cs.finance?.weeklyWages } } } });
 };
-const jeu = ouvrir({ testVm: true, simulation: true });
+const jeu = ouvrir({ testVm: true, simulation: true, seed: 4242 + CLUB });
 const vrai = jeu.call;
 let dernier = null, fin = '';
 const presse = m => { const p = m?.clubLife?.press, c = p?.conference; if (!c?.available || !c.questions?.length) return;
   const cle = JSON.stringify([m.meta.calendarToday, p.context?.slot, c.invitationId]); if (out.presse.some(x => x.cle === cle)) return;
   out.presse.push({ cle, date: m.meta.calendarToday, contexte: p.context, questions: c.questions.map(q => ({ id: q.id, theme: q.theme, question: q.question, joueur: q.player, relance: !!q.followUp, answers: q.answers.map(a => a.text) })) }); };
 try {
-  let m = creer(jeu, 29), matchs = 0, jour = '';
+  const poignee = jeu.bridge.handle.bind(jeu.bridge); jeu.bridge.handle = x => { const r = poignee(x); if (r.ok && r.model) presse(r.model); return r; };
+  let m = creer(jeu, CLUB), matchs = 0, jour = '';
   const voir = x => { m = x; dernier = m; presse(m); };
   voir(m);
   const parler = () => {
@@ -58,19 +66,19 @@ try {
     for (let t = 0; t < 600 && m.live && !m.live.finished; t++) {
       if (m.clubLife?.matchTalks?.scene) { parler(); continue; }
       if (m.live.paused) voir(vrai('pause', { paused: false }));
-      const r = jeu.brut('tick', { steps: 6 }); if (!r.ok) { voir(vrai('delegate')); break; }
+      const r = jeu.brut('tick', { steps: 8 }); if (!r.ok) { voir(vrai('delegate')); break; }
       voir(r.model); lire();
     }
     lire(); parler(); lire();
     if (m.live) { voir(vrai('finish_round')); parler(); }
     rec.cesoir = petit(m); out.matchs.push(rec); matchs++;
-    console.log('match ' + matchs + ' ' + jour + ' ' + Math.round((Date.now() - debut) / 1000) + ' s, ticks ok, fil ' + rec.fil.length);
+    console.log(CLUB + ' match ' + matchs + ' ' + jour + ' ' + Math.round((Date.now() - debut) / 1000) + ' s, ticks ok, fil ' + rec.fil.length);
   }
 } catch (e) { fin = String(e && e.stack || e).slice(0, 1500); }
-console.log('FIN ' + (fin || 'ok') + ' jours ' + out.jours.length + ' matchs ' + out.matchs.length + ' presse ' + out.presse.length);
+console.log(CLUB + ' FIN ' + (fin || 'ok') + ' jours ' + out.jours.length + ' matchs ' + out.matchs.length + ' presse ' + out.presse.length);
 const b = zlib.brotliCompressSync(Buffer.from(JSON.stringify(out)), { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 9, [zlib.constants.BROTLI_PARAM_LGWIN]: 24 } });
 const dossier = process.env.CD_VARIETE_SORTIE || process.env.RUNNER_TEMP + '/resultats';
 require('node:fs').mkdirSync(dossier, { recursive: true });
-for (let i = 0; i * 900000 < b.length; i++) require('node:fs').writeFileSync(dossier + '/variete-' + i + '.br', b.subarray(i * 900000, (i + 1) * 900000));
+for (let i = 0; i * 900000 < b.length; i++) require('node:fs').writeFileSync(dossier + '/variete-' + CLUB + '-' + i + '.br', b.subarray(i * 900000, (i + 1) * 900000));
 console.log('octets ' + b.length);
 jeu.fermer();
