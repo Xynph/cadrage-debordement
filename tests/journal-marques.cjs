@@ -56,6 +56,7 @@ const ANCIEN = [
   ["nativeAncienLibresDeValeur", "replay.libresDeValeur!==true"],
   ["nativeAncienPyramideStable", "replay.pyramideStable!==true"],
   ["nativeAncienPertinenceCourrier", "replay.pertinenceCourrier!==true"],
+  ["nativeAncienVarieteRoutine", "replay.varieteRoutine!==true"],
   ["nativeAncienDivisionChangee", "replay.divisionChangee!==true"],
   ["nativeAncienConqueteObtenue", "replay.conqueteObtenue!==true"],
   ["nativeAncienObjectifEffectif", "replay.objectifEffectif!==true"],

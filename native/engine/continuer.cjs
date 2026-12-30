@@ -183,7 +183,7 @@ const SIGNAL_SOURCE = `(function(){
 
 function options(payload = {}) {
   const stops = payload.stops ?? {};
-  if (typeof stops !== 'object' || stops === null || Array.isArray(stops) || Object.keys(stops).some(k => !['messages', 'blessures', 'ignorer', 'flux', 'courrier', 'rythme', 'alerteVue'].includes(k)) || (stops.courrier !== undefined && typeof stops.courrier !== 'boolean'))
+  if (typeof stops !== 'object' || stops === null || Array.isArray(stops) || Object.keys(stops).some(k => !['messages', 'blessures', 'ignorer', 'flux', 'courrier', 'rythme', 'alerteVue', 'dejaLu'].includes(k)) || ['courrier', 'dejaLu'].some(k => stops[k] !== undefined && typeof stops[k] !== 'boolean'))
     throw Error('Réglages d’arrêt invalides.');
   // Alerte « Effectif au 1er juillet » réellement montrée au joueur (l'interface le confirme à l'appui suivant sur Continuer) : palier vu.
   if (stops.alerteVue !== undefined && !EJ.REGLES.paliers.includes(stops.alerteVue)) throw Error('Réglages d’arrêt invalides.');
@@ -194,7 +194,7 @@ function options(payload = {}) {
   // Arrêts facultatifs ignorés (outils, essais, réglage avancé) : jamais un arrêt obligatoire.
   const ignorer = stops.ignorer ?? [];
   if (!Array.isArray(ignorer) || ignorer.length > 20 || ignorer.some(k => !STOPS[k] || STOPS[k].mandatory)) throw Error('Arrêt obligatoire ou inconnu : il ne peut pas être ignoré.');
-  return reglagesRythme({ messages, blessures, ignorer: [...new Set(ignorer)], ...(stops.courrier === true ? { courrier: true } : {}), ...(stops.alerteVue !== undefined ? { alerteVue: stops.alerteVue } : {}) }, rythme);
+  return reglagesRythme({ messages, blessures, ignorer: [...new Set(ignorer)], ...(stops.courrier === true ? { courrier: true } : {}), ...(stops.alerteVue !== undefined ? { alerteVue: stops.alerteVue } : {}), ...(stops.dejaLu === true ? { dejaLu: true } : {}) }, rythme);
 }
 // Rythme d'avancée appliqué aux réglages d'arrêt. Équilibré : tels quels (aucune clé en plus : même résultat qu'avant
 // le réglage). Express : tous les arrêts facultatifs ignorés (le courrier à réponse reste, voir informatifs) et plus
@@ -529,6 +529,11 @@ function arrets(before, after, settings, repriseDate = null) {
   return { stop: all[0] || null, queue: all.slice(1) };
 }
 
+// File des arrêts du jour à l'appui suivant. Rythme Complet : la règle du courrier fait lire chaque message avant de repartir ; quand
+// l'interface confirme que tout est lu (`dejaLu`), ces messages ont eu leur arrêt et ne reviennent pas sur place (30/12/2026). Le
+// reste (veille, rapport médical, courrier à réponse…) garde le sien.
+const fileRestante = (stops, settings) => settings.dejaLu === true ? stops.filter(s => s.kind !== 'message') : stops;
+
 // Prochain arrêt PRÉVISIBLE depuis l'état du jour (pour le panneau « Continuer ») : le premier de la rencontre du
 // club (jour de match), de la reprise de l'entraînement et d'un rendez-vous déjà en file (le jour suivant).
 // Les arrêts imprévisibles (blessure, courrier, message) ne comptent pas : ils interrompent sans prévenir.
@@ -559,4 +564,4 @@ function plan(after, repriseDate = null, ignorer = []) {
   return candidates[0] || null;
 }
 
-module.exports = { RYTHMES, RYTHME_DEFAUT, arrivee, plan, pourLeManager, arretInfo, STOPS, MAX_DAYS, MESSAGE_MODES, INJURY_MODES, ARRETS, SIGNAL_SOURCE, validate, detect, informatifs, arrets, routine, decisionText };
+module.exports = { fileRestante, RYTHMES, RYTHME_DEFAUT, arrivee, plan, pourLeManager, arretInfo, STOPS, MAX_DAYS, MESSAGE_MODES, INJURY_MODES, ARRETS, SIGNAL_SOURCE, validate, detect, informatifs, arrets, routine, decisionText };

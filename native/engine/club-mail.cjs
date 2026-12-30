@@ -17,7 +17,8 @@
 //    chaque type a une nature (18/11/2026) : « action » (réponse attendue) arrête « Continuer » à lui seul ;
 //    « info » est rangé dans l'arrêt d'info du jour (un seul par jour) ; « routine » n'arrête jamais à lui seul
 //    (continuer.cjs). Rien ne disparaît : tout reste en Réception.
-const DATA = require('./club-mail.json');
+// Tournures du courrier de routine (météo, pelouse, affluence, rivaux, échos du mercato) : fichier à part.
+const DATA = { ...require('./club-mail.json'), routine: require('./club-mail-routine.json') };
 const { classeClub } = require('./courrier-classe.cjs');
 // Point de crise et moments de joueurs : fonctions injectées dans la VM par le prelude, sous le même nom ici (factory() marche aussi sans VM).
 const { crise: nativeClubMailCrise } = require('./courrier-crise.cjs');
@@ -803,7 +804,8 @@ const MAX_CARTES_DEPART = 60;
       let band;
       if (Number.isFinite(vu) && cap > 0) band = vu / cap >= 0.85 ? 'plein' : vu / cap >= 0.6 ? 'moyen' : 'faible';
       else { let h = null; try { h = nativeSystems.domain('clubStrategy').humeur(); } catch (e) { h = null; } const fans = Number.isFinite(h) ? h : 50; band = fans >= 60 ? 'plein' : fans >= 40 ? 'moyen' : 'faible'; }
-      return [{ key: g.fixture.id, club: g.result.opp, vars: { adversaire: F.name(g.result.opp), capacite: euros(Number(F.club.stadiumCapacity) || 0), ambiance: pick(t.variantes?.[band], g.fixture.id) } }];
+      return [{ key: g.fixture.id, club: g.result.opp, vars: { adversaire: F.name(g.result.opp), capacite: euros(Number(F.club.stadiumCapacity) || 0), ambiance: pick(t.variantes?.[band], g.fixture.id) },
+        routine: { cas: band, public: Number.isFinite(vu) && cap > 0, vars: Number.isFinite(vu) && cap > 0 ? { public: euros(vu), taux: Math.round(vu / cap * 100) } : {} } }];
     },
     sponsor(F) {
       if (F.dow !== 4 || F.season.length < 3) return [];
@@ -1137,7 +1139,8 @@ const MAX_CARTES_DEPART = 60;
       const nous = F.next.homeId === F.s.club ? 0 : 1, pair = [F.next.homeId, F.next.awayId];
       const ciel = String(m.libelle || '').trim();
       const vent = m.ventDos ? ' Le vent soufflera dans le dos de ' + camp(pair[m.ventDos[0]]) + ' en première période' + (m.ventDos[0] === nous ? ' : à nous d’en profiter avant la pause.' : ', puis dans le nôtre après la pause.') : '';
-      return [{ key: F.next.id, club: F.opponent(F.next), vars: { adversaire: F.name(F.opponent(F.next)), quand: F.next.date === F.d ? 'aujourd’hui' : 'demain', ciel: ciel.charAt(0).toUpperCase() + ciel.slice(1), ciel_bas: ciel, vent, conseil: m.conseil || '' } }];
+      return [{ key: F.next.id, club: F.opponent(F.next), vars: { adversaire: F.name(F.opponent(F.next)), quand: F.next.date === F.d ? 'aujourd’hui' : 'demain', ciel: ciel.charAt(0).toUpperCase() + ciel.slice(1), ciel_bas: ciel, vent, conseil: m.conseil || '' },
+        routine: { cas: { 'forte pluie, terrain lourd': 'deluge', 'pluie, terrain glissant': 'pluie', 'grand vent': 'grandvent', vent: 'vent', 'forte chaleur': 'chaleur', sec: 'sec' }[ciel], vent: m.ventDos ? (m.ventDos[0] === nous ? 'nous' : 'eux') : null, camp: m.ventDos ? camp(pair[m.ventDos[0]]) : '' } }];
     },
     // Doublon (doublons.cjs) : le prochain match de championnat du club tombe dans une fenêtre internationale. Un seul
     // courrier par rencontre, une semaine avant au plus (dès que les convocations sont connues), jamais le jour même.
@@ -1174,7 +1177,7 @@ const MAX_CARTES_DEPART = 60;
       // Pelouse cohérente avec la météo annoncée : pluie (glissante), forte pluie (lourde), sinon la saison.
       const mt = annonceMeteo(F), month = Number(F.d.slice(5, 7)), season = month >= 6 && month <= 8 ? 'ete' : month >= 9 && month <= 11 ? 'automne' : month === 12 || month <= 2 ? 'hiver' : 'printemps';
       const band = mt && mt.pluie === 2 ? 'deluge' : mt && mt.pluie ? 'pluie' : mt && mt.chaleur ? 'ete' : season;
-      return [{ key: F.next.id, club: F.opponent(F.next), vars: { adversaire: F.name(F.opponent(F.next)), pelouse: pick(D.pelouses?.[band], F.next.id) } }];
+      return [{ key: F.next.id, club: F.opponent(F.next), vars: { adversaire: F.name(F.opponent(F.next)), pelouse: pick(D.pelouses?.[band], F.next.id) }, routine: { pelouse: band } }];
     },
   };
   function promiseOutcome(F, status) {
@@ -1388,7 +1391,8 @@ const MAX_CARTES_DEPART = 60;
       if (c.player) players.add(c.player);
       received++;
       const versionCourrier = t.declencheur === 'ds_contrats' && contractRulesVersion() > 0 ? { contrats: 1 } : {};
-      st.mails.push({ id: 'mail-' + (++st.seq), type: c.type, date: d, f, ...versionCourrier, vars: sanitize(c.vars || {}), player: c.player ? String(c.player) : null, ...(c.club != null && c.club !== '' ? { club: c.club } : {}), ...(typeof c.affaire === 'string' && c.affaire ? { affaire: c.affaire } : {}), status: (t.reponses || []).length ? 'nouveau' : 'info', choice: null });
+      const routine = tournureRoutine(st, c, s.club + '|' + key);
+      st.mails.push({ id: 'mail-' + (++st.seq), type: c.type, date: d, f, ...(routine ? { t: routine.t } : {}), ...versionCourrier, vars: sanitize({ ...(c.vars || {}), ...(routine?.vars || {}) }), player: c.player ? String(c.player) : null, ...(c.club != null && c.club !== '' ? { club: c.club } : {}), ...(typeof c.affaire === 'string' && c.affaire ? { affaire: c.affaire } : {}), status: (t.reponses || []).length ? 'nouveau' : 'info', choice: null });
       if (c.suite?.type === 'verdict_appel') st.suites.splice(st.suites.indexOf(c.suite), 1);
       // Mercato : faits annoncés dans ce courrier, ni répétés au suivant ni redonnés seuls.
       if (Array.isArray(c.vus) && c.vus.length) voir(st, s, c.vus);
@@ -1410,6 +1414,36 @@ const MAX_CARTES_DEPART = 60;
     for (const [k, v] of Object.entries(vars)) if (/^[a-zé_]{1,24}$/i.test(k)) out[k] = typeof v === 'number' && Number.isFinite(v) ? v : String(v ?? '').slice(0, 400);
     return out;
   }
+
+  // Courrier de routine (club-mail-routine.json, marque varieteRoutine, 30/12/2026) : la tournure la moins récemment servie, donc
+  // jamais deux fois la même tant que les autres n'ont pas servi ; premier tour dans un ordre propre à la carrière. Rend l'index,
+  // gardé dans la lettre (`t`), et les mots choisis avec lui ; null : lettre à l'ancienne (club-mail.json).
+  function servir(st, nom, permis, graine) {
+    const tours = st.memo.tours ??= {}, servis = tours[nom] || [], neufs = permis.filter(i => !servis.includes(i));
+    const choix = neufs.length ? neufs[hash(graine + '|' + nom) % neufs.length] : servis.find(i => permis.includes(i));
+    tours[nom] = [...servis.filter(i => i !== choix), choix];
+    return choix;
+  }
+  function tournureRoutine(st, c, graine) {
+    const R = D.routine || {}, x = c.routine || {}, pool = Array.isArray(R[c.type]) ? R[c.type] : R[c.type]?.[x.cas];
+    if (globalThis.nativeAncienVarieteRoutine === true || !Array.isArray(pool) || !pool.length) return null;
+    const cas = Array.isArray(R[c.type]) ? '' : x.cas, rangs = L => L.map((_, i) => i);
+    const t = servir(st, c.type + (cas ? ':' + cas : ''), rangs(pool).filter(i => !pool[i].public || x.public), graine);
+    const vars = { ...(x.vars || {}), ...(cas ? { cas } : {}) };
+    if (c.type === 'meteo') {
+      const L = R.vent?.[x.vent];
+      vars.vent = L && pool[t].corps.includes('{vent}') ? ' ' + L[servir(st, 'vent:' + x.vent, rangs(L), graine)].replace('{camp}', x.camp) : '';
+    }
+    const P = c.type === 'pelouse' ? R.pelouses?.[x.pelouse] : null;
+    if (P) vars.pelouse = P[servir(st, 'pelouses:' + x.pelouse, rangs(P), graine)];
+    return { t, vars };
+  }
+  const formeRoutine = m => {
+    if (!Number.isInteger(m.t)) return null;
+    const R = D.routine?.[m.type], f = (Array.isArray(R) ? R : R?.[m.vars?.cas])?.[m.t];
+    // Liste (échos) : la phrase d'ouverture et celle de la fin varient, les lignes sont les faits de la semaine.
+    return f && f.avant ? { sujet: f.sujet, corps: f.avant + '\n\n' + ['a', 'b', 'c', 'd', 'e', 'f'].map(k => '• {echo_' + k + '}').join('\n') + '\n{echo_plus}\n\n' + f.apres } : f || null;
+  };
 
   // ------------------------------------------------------------------ affichage
   // {poste_bas} se déduit du poste au rendu : vaut aussi pour les courriers déjà enregistrés.
@@ -1452,6 +1486,7 @@ const MAX_CARTES_DEPART = 60;
     // Courrier d'une recherche « comme FM » (vars.fm) : ses propres textes, sans note (décision de Léo, 17/12/2026).
     const t = TYPES[m.type] || {}, recherche = m.vars?.fm === true && t.formulationsRecherche?.length ? t.formulationsRecherche : null;
     let form = recherche ? recherche[m.f % recherche.length] : (t.formulations || [])[m.f] || (t.formulations || [])[0] || {};
+    form = formeRoutine(m) || form;
     if (m.type === 'souvenir') { const L = (t.formulations || []).filter(x => x.genre === m.vars?.genre); if (L.length) form = L[m.f % L.length]; }
     // Les courriers enregistrent les faits bruts. Accorder au rendu vaut aussi pour les sauvegardes existantes.
     let vars = m.vars, ligueId;
@@ -2042,6 +2077,7 @@ const MAX_CARTES_DEPART = 60;
       check(m.status === 'repondu' ? (TYPES[m.type].reponses || []).some(x => x.id === m.choice) : m.choice === null, 'réponse enregistrée invalide');
       check(m.verdict === undefined || text(m.verdict, 200), 'verdict invalide');
       check(m.contrats === undefined || (m.contrats === 1 && TYPES[m.type].declencheur === 'ds_contrats'), 'version du courrier invalide');
+      check(m.t === undefined || (int(m.t, 0, 40) && D.routine?.[m.type] !== undefined), 'tournure du courrier invalide');
       check(m.delegue === undefined || (m.delegue === true && m.status === 'repondu'), 'délégation invalide');
       check(m.club === undefined || int(m.club, 0, 1e9) || text(m.club, 40), 'club du mail invalide');
       check(m.affaire === undefined || text(m.affaire, 80), 'affaire du mail invalide');
@@ -2066,6 +2102,8 @@ const MAX_CARTES_DEPART = 60;
     for (const su of st.suites) check(obj(su) && TYPES[su.type] !== undefined && date(su.date) && text(su.key, 200) && (su.player === null || su.player === undefined || text(su.player, 180)) && obj(su.vars), 'suite invalide');
     check(st.suites.filter(su => su.type !== 'verdict_appel').length <= MAX_SUITES_ORDINAIRES, 'boîte invalide');
     for (const [k, v] of Object.entries(st.sent)) check(text(k, 300) && date(v), 'mémoire invalide');
+    const tours = st.memo.tours;
+    check(tours === undefined || (obj(tours) && Object.entries(tours).every(([k, v]) => text(k, 60) && Array.isArray(v) && v.length <= 40 && v.every(i => int(i, 0, 40)))), 'mémoire des tournures invalide');
     const signatures = st.memo.signatures;
     check(signatures === undefined || Array.isArray(signatures) && signatures.every(k => text(k, 300) && /^affaire_signature(?:_libre)?:sig:/.test(k)), 'mémoire des signatures invalide');
     return true;
