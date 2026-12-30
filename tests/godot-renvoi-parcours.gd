@@ -75,7 +75,16 @@ func courrier(type: String) -> Dictionary:
 		if str(mail.get("type", "")) == type: return mail
 	return {}
 
+## Chaque chargement laisse une copie de sécurité dans le profil d'essai ; leur quota (8) n'est pas le sujet.
+func vider_copies() -> void:
+	var copies := OS.get_environment("CD_GODOT_DATA_DIR").path_join("PrototypeGodot/Copies-securite")
+	for copie: String in DirAccess.get_directories_at(copies):
+		var dossier := copies.path_join(copie)
+		for nom: String in DirAccess.get_files_at(dossier): DirAccess.remove_absolute(dossier.path_join(nom))
+		DirAccess.remove_absolute(dossier)
+
 func charger(moment: String) -> void:
+	vider_copies()
 	await commande("import", {"text": FileAccess.get_file_as_string(OS.get_environment("CD_RENVOI_MOMENTS").path_join(moment + ".json"))})
 	await degager()
 
@@ -137,6 +146,11 @@ func run() -> void:
 	await aller("Bureau")
 	check(Regle.non_lus(app).any(func(m: Dictionary): return str(m.get("club_mail", {}).get("type", "")) == "renvoi_zone"), "Express : la lettre de la zone de relégation retient « Continuer »")
 	await lettre("renvoi_zone", "zone-relegation", [])
+	# Cinq journées avant la fin : le président dit ce que le conseil fera, et la lettre retient « Continuer ».
+	await charger("annonce")
+	await aller("Bureau")
+	check(Regle.non_lus(app).any(func(m: Dictionary): return str(m.get("club_mail", {}).get("type", "")) == "renvoi_fin_saison"), "Express : la lettre d'avant la fin retient « Continuer »")
+	await lettre("renvoi_fin_saison", "avant-la-fin", [])
 	# Sursis de remontée à l'échéance de l'ultimatum : sa lettre retient aussi « Continuer ».
 	await charger("sursis")
 	await aller("Bureau")

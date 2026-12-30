@@ -199,15 +199,19 @@ static func _objectifs(panneau: Panel, app: Control, finance: Dictionary, board:
 		var haut := 184.0 + i * 64.0
 		D.line(panneau, Vector2(24, haut - 2), Vector2(largeur - 24, haut - 2), Charte.FILET)
 		var rangee := _rangee(panneau, Rect2(16, haut, largeur - 32, 60), "ClubObjectiveRow%d" % (i + 1), str(ligne.texte), suivi, lignes.size() >= 4)
-		var texte := Kit.texte(rangee, 6, 29, str(ligne.texte), Charte.IVOIRE, 410, 19)
+		# La jauge recule quand l'intitulé est long (le plancher de 12 px l'agrandit en 1280 × 720 : titre du défi coupé).
+		var voulu := Kit.texte_gras().get_string_size(str(ligne.texte), HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(19))).x / C.density
+		var jauge := clampf(voulu + 30.0, 440.0, 600.0)
+		var texte := Kit.texte(rangee, 6, 29, str(ligne.texte), Charte.IVOIRE, jauge - 30.0, 19)
 		texte.add_theme_font_override("font", Kit.texte_gras())
 		if ligne.has("promesse"):
 			texte.name = "ClubPromise%d" % int(ligne.promesse)
 			texte.tooltip_text = str(ligne.get("bulle", ""))
-		Kit.texte(rangee, 6, 53, str(ligne.detail), Charte.IVOIRE_2, 410, 17)
+		# Sous la jauge et le statut : le détail prend leur largeur aussi.
+		Kit.texte(rangee, 6, 53, str(ligne.detail), Charte.IVOIRE_2, 724, 17)
 		if float(ligne.part) >= 0.0:
-			D.rect(rangee, Rect2(440, 26, 290, 10), Charte.PANNEAU_3, Charte.RAYON_PILULE)
-			if float(ligne.part) > 0.0: D.rect(rangee, Rect2(440, 26, 290 * float(ligne.part), 10), Pastilles.BLEU if ligne.couleur == Charte.IVOIRE_2 else ligne.couleur, Charte.RAYON_PILULE)
+			D.rect(rangee, Rect2(jauge, 26, 730.0 - jauge, 10), Charte.PANNEAU_3, Charte.RAYON_PILULE)
+			if float(ligne.part) > 0.0: D.rect(rangee, Rect2(jauge, 26, (730.0 - jauge) * float(ligne.part), 10), Pastilles.BLEU if ligne.couleur == Charte.IVOIRE_2 else ligne.couleur, Charte.RAYON_PILULE)
 		var statut_texte := Kit.texte(rangee, largeur - 42, 37, str(ligne.statut), ligne.couleur, 160, 18, HORIZONTAL_ALIGNMENT_RIGHT)
 		statut_texte.add_theme_font_override("font", Kit.texte_gras())
 	Kit.bouton_ivoire(panneau, Rect2(24, 444, 320, 44), "Suivre les objectifs", suivi, "ClubBoardGoals")
