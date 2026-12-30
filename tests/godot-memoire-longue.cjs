@@ -49,7 +49,8 @@ test('Mémoire longue : lettres, page Souvenirs et bande Reprise, à 1280, 1920 
       ...(graphique ? ['--rendering-method', 'gl_compatibility', '--windowed', '--resolution', '1920x1080'] : ['--headless']),
       '--audio-driver', 'Dummy', '--max-fps', '120', '--path', 'native/godot', '--script', path.resolve(__dirname, 'godot-memoire-longue.gd'),
     ], { env: { ...process.env, CD_NODE_EXECUTABLE: process.execPath, CD_GODOT_SELF_TEST: '0', CD_GODOT_DATA_DIR: profile }, encoding: 'utf8', windowsHide: true, timeout: 600000 });
-    const output = (result.stdout || '') + (result.stderr || '');
+    // Machine sans synthèse vocale (captures en ligne) : ligne du moteur Godot, sans rapport avec l'écran.
+    const output = ((result.stdout || '') + (result.stderr || '')).replace(/^ERROR: Parameter "synth" is null\.$/gm, '');
     console.log(output.trim());
     if (result.error) throw result.error;
     assert.equal(result.status, 0, output);

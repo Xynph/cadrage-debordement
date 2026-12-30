@@ -13,7 +13,7 @@ const LARGEUR := 2248.0
 const HAUTEUR := 1112.0
 const TUILE_H := 124.0
 const LIGNE_H := 104.0
-const LIGNES_MAX := 10
+const LIGNES_MAX := 8
 const ORDRE := ["rival", "suspense", "lourde", "blessure", "serie"]
 const MOIS := ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"]
 

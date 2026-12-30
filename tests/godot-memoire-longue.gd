@@ -65,6 +65,7 @@ func run() -> void:
 			if bloc == null: continue
 			var textes := textes_de(bloc)
 			check(textes.has(str(m.souvenir.temps).to_lower()), sorte + " : le bon délai")
+			check(found("SouvenirSujet") != null and found("SouvenirMot0") != null, sorte + " : le mot de l'expéditeur")
 			for cle: String in ["competition", "joueur", "nation", "valeur"]:
 				if not str(m.souvenir.get(cle, "")).is_empty(): check(textes.has(str(m.souvenir[cle]).to_lower()), "%s : %s affiché" % [sorte, cle])
 			check(tronques(bloc).is_empty(), sorte + " : aucun texte coupé %s" % [tronques(bloc)])
@@ -78,7 +79,8 @@ func run() -> void:
 		if page == null: continue
 		var vus := textes_de(page)
 		check(vus.has("beaux moments") and vus.has("8") and vus.has("9"), "%d : huit beaux moments, neuf souvenirs" % t.x)
-		check(found("SouvenirLigne8") != null and vus.has("lourde"), "%d : la défaite garde sa ligne" % t.x)
+		check(found("SouvenirLigne7") != null and vus.has("lourde"), "%d : la défaite garde sa ligne" % t.x)
+		check(found("SouvenirsPanneau").get_global_rect().grow(1).encloses(found("SouvenirLigne7").get_global_rect()), "%d : la dernière ligne est entière" % t.x)
 		check(tronques(page).is_empty(), "%d : aucun texte coupé %s" % [t.x, tronques(page)])
 		await capture("page-souvenirs-%d" % t.x)
 	finish()

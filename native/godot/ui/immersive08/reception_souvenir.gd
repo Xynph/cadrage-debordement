@@ -12,11 +12,28 @@ static var Mail: Script:
 	get: return load("res://ui/club_mail.gd")
 static var Commune: Script:
 	get: return load("res://ui/immersive08/fiche_commune.gd")
+static var Recit: Script:
+	get: return load("res://ui/immersive08/recit_defaite.gd")
 static var TK: Script:
 	get: return load("res://ui/immersive08/transfert_kit.gd")
 
 const TYPE := "souvenir"
 const HAUTEUR := 650.0
+const PAS_MOT := 38.0
+
+## Texte coupé aux mots pour tenir dans la largeur ; les retours à la ligne de la lettre sont gardés.
+static func _lignes(texte: String, largeur: float) -> PackedStringArray:
+	var out := PackedStringArray()
+	for bloc: String in texte.split("\n", false):
+		var ligne := ""
+		for mot: String in bloc.split(" ", false):
+			var essai := mot if ligne.is_empty() else ligne + " " + mot
+			if not ligne.is_empty() and R.largeur(essai, 26, 600) > largeur:
+				out.append(ligne)
+				essai = mot
+			ligne = essai
+		if not ligne.is_empty(): out.append(ligne)
+	return out
 
 static func bloc_mail(app: Control, mail: Variant, largeur: float, sujet: String) -> Control:
 	if not mail is Dictionary or str(mail.get("type", "")) != TYPE or not mail.get("souvenir") is Dictionary: return null
@@ -24,10 +41,16 @@ static func bloc_mail(app: Control, mail: Variant, largeur: float, sujet: String
 	s["joueur_id"] = str(mail.get("joueur", "")) if mail.get("joueur") is String else ""
 	var bloc := Control.new()
 	bloc.name = "InboxSouvenir"
-	bloc.custom_minimum_size = Vector2(C.px(largeur), C.px(HAUTEUR))
-	bloc.set_meta("hauteur_px", float(C.px(HAUTEUR)))
+	# Mémoire longue (30/12/2026) : le mot de l'expéditeur sous la photo, différent d'une lettre à l'autre.
+	var mot := _lignes(str(mail.get("corps", "")), largeur - 24.0) if s.has("tour") else PackedStringArray()
+	var haut := 0.0 if mot.is_empty() else 66.0 + mot.size() * PAS_MOT
+	bloc.custom_minimum_size = Vector2(C.px(largeur), C.px(HAUTEUR + haut))
+	bloc.set_meta("hauteur_px", float(C.px(HAUTEUR + haut)))
 	bloc.mouse_filter = Control.MOUSE_FILTER_PASS
-	_carte(app, bloc, s, largeur)
+	_carte(app, bloc, s, largeur, haut)
+	if not mot.is_empty():
+		D.text(bloc, 12, 524, sujet, 34, Charte.IVOIRE, 800, largeur - 24.0).name = "SouvenirSujet"
+		for i in mot.size(): D.text(bloc, 12, 524 + (i + 1) * PAS_MOT + 4.0, mot[i], 26, Charte.IVOIRE_2, 600, largeur - 24.0).name = "SouvenirMot%d" % i
 	return bloc
 
 static func _saison(s: Dictionary) -> String:
@@ -44,7 +67,7 @@ static func _lien(app: Control, cible: Control, s: Dictionary, nom: String) -> v
 	R.cliquable(cible, func(): Mail.open_screen(app, "histoire", ""), nom, "").tooltip_text = ""
 
 ## A : carte-photo, le stade du club voilé, les deux écussons et le score.
-static func _carte(app: Control, bloc: Control, s: Dictionary, largeur: float) -> void:
+static func _carte(app: Control, bloc: Control, s: Dictionary, largeur: float, haut: float = 0.0) -> void:
 	var club: Dictionary = app.model.get("club", {})
 	var cadre := D.rect(bloc, Rect2(0, 0, largeur, 470), Charte.PANNEAU_2, 16)
 	cadre.clip_contents = true
@@ -81,7 +104,7 @@ static func _carte(app: Control, bloc: Control, s: Dictionary, largeur: float) -
 		_nom_ajuste(cadre, milieu, 340, str(s.get("joueur", "")).to_upper(), 84, largeur - 80.0, Charte.IVOIRE)
 		var motif := str(s.get("motif", ""))
 		if genre == "depart" and not motif.is_empty(): _nom_ajuste(cadre, milieu, 430, motif, 32, largeur - 80.0, Charte.IVOIRE_2)
-	_comparatif(app, bloc, s, 490.0, largeur)
+	_comparatif(app, bloc, s, 490.0 + haut, largeur)
 	_lien(app, cadre, s, "SouvenirOuvrir")
 
 ## « IL Y A DEUX ANS » : le délai du fait (absent des lettres d'avant : un an).
@@ -90,7 +113,12 @@ static func _temps(s: Dictionary) -> String:
 
 ## Titre, montée, sélection, record d'un joueur : l'écusson du club, le nom en grand, puis la finale, le pays ou le chiffre.
 static func _moment(app: Control, cadre: Control, club: Dictionary, s: Dictionary, genre: String, nom: String, milieu: float, largeur: float) -> void:
-	TK.ecusson(app, cadre, Rect2(milieu - 75, 100, 150, 150), club.get("id", 0), str(club.get("name", "")))
+	var joueur := str(s.get("joueur_id", ""))
+	# Le visage du joueur tant que le jeu le connaît, sinon l'écusson du club.
+	if not joueur.is_empty() and not (Commune.trouver(app, joueur).get("joueur", {}) as Dictionary).is_empty():
+		Recit.visage(app, cadre, Rect2(milieu - 80, 90, 160, 160), joueur, "SouvenirVisage")
+	else:
+		TK.ecusson(app, cadre, Rect2(milieu - 75, 100, 150, 150), club.get("id", 0), str(club.get("name", "")))
 	_nom_ajuste(cadre, milieu, 338, nom.to_upper(), 76, largeur - 80.0, Charte.IVOIRE)
 	var ligne := ""
 	if genre == "selection": ligne = str(s.get("nation", ""))
