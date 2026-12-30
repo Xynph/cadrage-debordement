@@ -390,6 +390,9 @@ static func _journal(page: Control, ctx: Dictionary) -> float:
 		var hh_club := _club_lien(feuille, ctx, une.clubs[kc], cx_club, y + hc + 2, 360.0)
 		hcl = maxf(hcl, hh_club)
 		cx_club += 380.0
+	for j: Dictionary in _joueurs_lies(ctx, une).slice(0, 2):
+		hcl = maxf(hcl, _joueur_lien(feuille, ctx, j, cx_club, y + hc + 2, 420.0))
+		cx_club += 430.0
 	_filet_v(feuille, W - MARGE - 440, y, maxf(hc + hcl, hs))
 	var h_une := maxf(hc + hcl, hs)
 	_zone(feuille, Rect2(MARGE, y - ht - 4, 1640, ht + 4 + hc), func(): _ouvrir(ctx, une), "RevueUne", "Ouvrir l'article : " + str(une.titre))
@@ -526,6 +529,28 @@ static func _club_lien(feuille: Control, ctx: Dictionary, id: Variant, x: float,
 	var bouton := _zone(feuille, Rect2(x, y, w, h), func(): page.open_target(page.app, "club", cle), "RevueClub_" + ("fen_" if sombre else "") + cle.validate_node_name(), "Fiche du club : " + nom, sombre)
 	bouton.set_meta("entity_kind", "club")
 	return h
+
+## Joueurs nommés dans l'article dont la fiche s'ouvre encore (un joueur parti n'a plus de lien).
+static func _joueurs_lies(ctx: Dictionary, a: Dictionary) -> Array:
+	var nav: Variant = ctx.app.navigation_controller
+	if not is_instance_valid(nav): return []
+	return (a.get("joueurs", []) as Array).filter(func(j): return nav.entity_available({"kind": "player", "id": str(j.id)}))
+
+## Portrait et nom d'un joueur de l'article : clic = sa fiche (même navigation que les fiches des autres écrans).
+static func _joueur_lien(feuille: Control, ctx: Dictionary, j: Dictionary, x: float, y: float, w: float, sombre: bool = false) -> float:
+	var fiche := {}
+	for p: Variant in ctx.app.model.get("squad", []):
+		if p is Dictionary and str(p.get("id")) == str(j.id): fiche = p
+	var portrait := G.portrait_lazy(int(fiche.get("portraitIndex", 0)), C.px(36), fiche)
+	portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	portrait.custom_minimum_size = Vector2.ZERO
+	feuille.add_child(portrait)
+	D.place(portrait, Rect2(x + 4, y + 8, 36, 36))
+	_t(feuille, x + 50, y + 13, w - 56, str(j.nom), C.BOLD, 19, Charte.IVOIRE if sombre else ENCRE, HORIZONTAL_ALIGNMENT_LEFT, 1, 1.15, "JoueurNom")
+	var cible := {"kind": "player", "id": str(j.id)}
+	var bouton := _zone(feuille, Rect2(x, y, w, 52), func(): ctx.app.navigation_controller.open_entity(cible), "RevueJoueur_" + ("fen_" if sombre else "") + str(j.id).validate_node_name(), "Fiche du joueur : " + str(j.nom), sombre)
+	bouton.set_meta("entity_kind", "player")
+	return 52.0
 
 static func _legende(a: Dictionary) -> String:
 	var noms: Array = a.get("noms", [])
@@ -1184,6 +1209,11 @@ static func _composer_article(fond: Control, ctx: Dictionary, a: Dictionary, lec
 	var h_club := 0.0
 	for kc in mini(2, a.clubs.size()):
 		h_club = maxf(h_club, _club_lien(fond, ctx, a.clubs[kc], marge + kc * 400.0, yc, 380.0, true))
+	# Joueurs nommés par l'article : clic = leur fiche.
+	var lies := _joueurs_lies(ctx, a)
+	for kj in mini(3, lies.size()):
+		_joueur_lien(fond, ctx, lies[kj], marge + kj * 400.0, yc + h_club, 380.0, true)
+	if not lies.is_empty(): h_club += 52.0
 	var bas := yc + h_club
 	if not avec_nav: return bas
 	# Navigation : précédent, suivant, rang ; à lire aussi
