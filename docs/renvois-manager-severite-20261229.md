@@ -1,6 +1,7 @@
 # Renvois du manager : pourquoi si peu, et trois sévérités (29 décembre 2026)
 
-Étude seule : aucune règle changée. Léo tranche la sévérité.
+**Décision de Léo, 29/12/2026 : équilibrée.** Écrite dans le jeu (`jugement()` de `native/engine/renvoi-manager.cjs`, seuils `finSaison` de
+`renvoi-manager.json`, marque de création `jugementSaison`) ; voir « La règle écrite » en fin de document. Le reste est l'étude d'origine.
 
 ## Recommandation
 
@@ -60,3 +61,23 @@ pour ne pas toucher les carrières en cours. Protection des dix premières semai
   finales, donc seul le jugement de fin de saison y est appliqué. Elles sont antérieures au sursis du 28/12.
 - Le manager de test ne répond à rien et ne demande aucun sursis : un joueur attentif sera moins souvent renvoyé.
 - La seconde saison (confiance héritée) n'est pas mesurée ce jour ; elle l'est pour les 18 saisons reprises.
+
+## La règle écrite (30 décembre 2026)
+
+- Quand la saison se ferme, objectif du président déjà compté dans la confiance, le conseil se réunit une fois. 4 places ou plus sous
+  l'objectif et confiance sous 40 : renvoyé, avec une lettre qui donne la place, l'objectif, le retard et la confiance.
+- Objectif tenu (champion compris), arrivée depuis moins de dix semaines ou conseil en « Détente » : jamais.
+- Le verdict tombe avec le dernier résultat : une réponse à la presse donnée ensuite peut bouger la confiance, pas le verdict.
+- Club promu : même règle. Un promu à qui on demande la 12e place sur 14 ne peut pas finir 4 places plus bas : il ne risque rien ici.
+- Seules les carrières créées avec la règle la suivent (`S.renvoi.finSaison`) ; elle suit le manager dans son club suivant.
+- Le manager renvoyé ne voit pas le récap de fin de saison (déjà le cas de tout manager sans club).
+
+### Le joueur est-il prévenu ? Pas assez (proposé, pas ajouté)
+
+- Aucune lettre ne dit que la place finale peut coûter le poste. Celle de la mi-saison dit même « Tu gardes notre confiance ».
+- L'objectif raté retire 16 points d'un coup, après le dernier match : à 55 de confiance affichée la veille, le manager peut être renvoyé.
+- Dans le bilan du 27/12, Toulouse (graine 4242, saison 1) finit 6e pour la 1re place à 21 de confiance sans étape d'avertissement.
+- Proposition : une lettre du président cinq journées avant la fin quand le club est à 4 places ou plus de l'objectif et que la confiance est
+  sous 56 (40 + 16) : « Si on finit là, le conseil changera d'entraîneur », avec la place à atteindre.
+
+SUITE
