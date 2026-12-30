@@ -127,6 +127,8 @@ function rejouer(sansRepere, visages = true) {
     producteur.bridge.vm.run('globalThis.nativeAncienEnveloppe=true');
     // Même règle pour la pyramide des championnats (28/12/2026) : les renforts créés par le jeu gardent leurs notes d'avant.
     producteur.bridge.vm.run('globalThis.nativeAncienPyramideStable=true');
+    // Même règle pour les 17-19 ans du monde de départ (30/12/2026, marque eliteStable) : potentiels d'avant à la création.
+    producteur.bridge.vm.run('globalThis.nativeAncienEliteStable=true');
     // Même règle pour la masse tenue (29/12/2026) : à la création, les clubs gérés gardent leurs salaires d'avant.
     producteur.bridge.vm.run('globalThis.nativeAncienMasseTenue=true');
     try { preparer(producteur); } finally { producteur.fermer(); }
