@@ -25,7 +25,7 @@ const SALAIRE_MAX := 20000
 const PRIX_MAX := 2000000
 
 static func filtres_vides() -> Dictionary:
-	return {"q": "", "postes": [], "age_min": AGE_MIN, "age_max": AGE_MAX, "niveau": -1, "pot": -1, "salaire": SALAIRE_MAX,
+	return {"q": "", "postes": [], "cote": "", "age_min": AGE_MIN, "age_max": AGE_MAX, "niveau": -1, "pot": -1, "salaire": SALAIRE_MAX,
 		"prix": PRIX_MAX, "fin": "", "championnat": "", "nation": "", "suivis": false, "observes": false, "apte": false, "jiff": false}
 
 static func filtres(app: Control) -> Dictionary:
@@ -153,6 +153,8 @@ static func passe(app: Control, e: Dictionary, f: Dictionary, suivis: Dictionary
 		for i: int in f.postes:
 			if e.pos in POSTES[i][1]: trouve = true
 		if not trouve: return false
+		# Conseil du recruteur : « Pilier droit » ne liste pas les gauchers.
+		if not str(f.get("cote", "")).is_empty() and e.pos != str(f.cote): return false
 	if (int(f.age_min) > AGE_MIN and int(e.age) < int(f.age_min)) or (int(f.age_max) < AGE_MAX and int(e.age) > int(f.age_max)): return false
 	if int(f.niveau) >= 0 and int(e.niveau) < int(f.niveau): return false
 	if int(f.pot) >= 0 and int(e.pot) < int(f.pot): return false
@@ -198,7 +200,7 @@ static func _triees(app: Control, tri: String, croissant: bool) -> Array:
 static func puces(f: Dictionary, lu: Dictionary) -> Array:
 	var out: Array = []
 	var vide := filtres_vides()
-	for i: int in f.postes: out.append([str(POSTES[i][0]), "postes", i])
+	for i: int in f.postes: out.append([str(f.cote) if not str(f.get("cote", "")).is_empty() else str(POSTES[i][0]), "postes", i])
 	if f.age_min > AGE_MIN and f.age_max < AGE_MAX: out.append(["%d à %d ans" % [f.age_min, f.age_max], "age", null])
 	elif f.age_max < AGE_MAX: out.append(["%d ans et moins" % f.age_max, "age", null])
 	elif f.age_min > AGE_MIN: out.append(["%d ans et plus" % f.age_min, "age", null])
@@ -215,7 +217,9 @@ static func puces(f: Dictionary, lu: Dictionary) -> Array:
 
 static func retirer(f: Dictionary, cle: String, valeur: Variant) -> void:
 	var vide := filtres_vides()
-	if cle == "postes": (f.postes as Array).erase(valeur)
+	if cle == "postes":
+		(f.postes as Array).erase(valeur)
+		f.cote = ""
 	elif cle == "age":
 		f.age_min = vide.age_min
 		f.age_max = vide.age_max

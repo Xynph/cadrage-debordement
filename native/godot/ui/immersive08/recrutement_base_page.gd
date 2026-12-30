@@ -362,6 +362,7 @@ func _cartes() -> void:
 		vus.append(poste)
 		Commun.ligne_carte(conseils, poste, "›", B.ORANGE, "BaseBesoin_%d" % (vus.size() - 1), func():
 			_f().postes = [index]
+			_f().cote = poste if (Donnees.POSTES[index][1] as Array).size() > 1 else ""
 			_appliquer("BaseFiltres"))
 
 ## Le libellé et le montant ne tiennent pas côte à côte (720p) : le montant passe dessous, à droite. Rien ne change s'ils tiennent.
@@ -451,6 +452,7 @@ func _dessiner_volet() -> void:
 	for i in Donnees.POSTES.size():
 		var actif: bool = i in f.postes
 		choix.append([Donnees.POSTES[i][0], "BaseFiltrePoste_%d" % i, actif, func():
+			_f().cote = ""
 			if i in _f().postes: _f().postes.erase(i)
 			else: _f().postes.append(i)
 			_appliquer("BaseFiltrePoste_%d" % i)])

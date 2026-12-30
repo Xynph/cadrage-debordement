@@ -546,6 +546,8 @@ function dsContratsConseils(){
  const accord=id=>{try{return typeof venteAccord==='function'&&!!venteAccord(id);}catch(err){return false;}};
  const out=new Map();
  for(const p of sous){
+  // Joueur prêté au club : son contrat reste chez lui, rien à conseiller.
+  if(typeof pretEntrantEst==='function'&&pretEntrantEst(p.id))continue;
   const vue=dsContratsVue(p,ds.evaluation);
   const vente=!!e.listings?.[p.id]||(e.offers||[]).some(o=>o.playerId===p.id&&o.expires>=e.week)||accord(p.id);
   out.set(p.id,nativeProlongations.conseiller({...vue,age:p.age,reste:p.contractEnd-S.season,possibles:dsContratsDuree(p),
