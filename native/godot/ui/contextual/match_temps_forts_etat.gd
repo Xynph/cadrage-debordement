@@ -28,6 +28,10 @@ enum { INTER, JEU, ATTENTE, SORTIE }
 const NIVEAUX := ["aucun", "resume", "cles", "etendus", "dynamique", "integral"]
 ## Secondes réelles par minute de match sur l'écran intermédiaire.
 const HORLOGES := {"lente": 3.0, "normale": 1.5, "rapide": 0.6, "eclair": 0.25}
+## Fin de match serrée (dix dernières minutes, 7 points ou moins, au score montré) : l'horloge descend d'un cran.
+## Jamais plus rapide que le réglage du manager ; une vitesse choisie pendant cette fin de match est tenue telle quelle.
+const HORLOGE_SERREE := {"lente": "lente", "normale": "lente", "rapide": "normale", "eclair": "rapide"}
+var _vitesse_reprise := false
 ## Pose « prêt » après une coupe : tireur face aux poteaux, équipes en place au renvoi.
 const PRET := {"goal": 1.2, "miss": 1.2, "transformation": 1.2, "kickoff": 0.8, "drop22": 0.8, "goalLine": 0.8}
 const DEPART_BALLON := ["goal", "miss", "transformation", "kickoff", "drop22", "goalLine"]

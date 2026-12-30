@@ -452,6 +452,7 @@ func run() -> void:
 		await cas_phrase(taille, cadre)
 	# Le dernier fait joué se lit aussi en petite fenêtre.
 	for taille: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(2560, 1440)]: await cas_dernier_fait(taille)
+	for taille: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(2560, 1440)]: await cas_fin_serree(taille)
 	print("MATCH_ENTRACTE_DA_CHECKS %d failures=%d" % [checks, failures.size()])
 	quit(0 if failures.is_empty() else 1)
 
@@ -664,3 +665,68 @@ func check_banc_entier(ecran: Control, taille: Vector2i, cadre: String) -> void:
 	check(not defile.get_v_scroll_bar().visible and defile.size.y + 1.0 >= (defile.get_child(0) as Control).get_combined_minimum_size().y, cadre + " : le banc ne défile pas")
 	var barre := ecran.find_child("MatchBetweenSquadBar", true, false) as Control
 	check(barre != null and dans(barre.get_global_rect(), Vector2(taille)), cadre + " : Mon XV dans l'écran (%s)" % str(barre.get_global_rect()))
+
+## Fin de match serrée (30/12/2026) : l'enjeu prend la place des faits de routine, jamais d'un fait marquant ; il se lit en
+## entier ; rien d'un fait que le terrain n'a pas joué ; l'horloge descend d'un cran, sauf vitesse choisie à ce moment-là.
+func cas_fin_serree(taille: Vector2i) -> void:
+	var cadre := "Fin serrée %dx%d" % [taille.x, taille.y]
+	root.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
+	root.size = taille
+	var app := fausse_app()
+	app.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.add_child(app)
+	var vue := fausse_vue(app)
+	root.add_child(vue)
+	var ecran: Control = Between.new()
+	ecran.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	vue.add_child(ecran)
+	for i in 4: await process_frame
+	ecran.terrain.gel = true
+	var d := donnees()
+	var live: Dictionary = (d[1] as Dictionary).duplicate(true)
+	var direct: Dictionary = (d[2] as Dictionary).duplicate(true)
+	live.atBreak = false
+	live.minute = 74
+	live.score = [15, 17]
+	direct.score = [15, 17]
+	direct.borne = 4
+	direct.fil = []
+	direct.deroule = []
+	direct.reperes = [{"i": 3, "kind": "try", "equipe": 0, "horloge": "74′", "minute": 74, "x": 95, "nom": "Jean-Baptiste DE LA ROCHEFOUCAULD", "phrase": "Il restait si peu de temps : Jean-Baptiste DE LA ROCHEFOUCAULD marque, AFN mène", "score": [20, 17]}]
+	var enjeu := "Une pénalité pour égaliser, un essai transformé pour passer devant"
+	var faits := [["carry", [15, 17], true, enjeu], ["penalty", [15, 17], true, ""], ["carry", [15, 17], true, enjeu], ["try", [20, 17], true, ""]]
+	for i in 4:
+		var f: Array = faits[i]
+		live.events.append({"min": 71 + i, "text": "Fait %d." % i, "type": "try" if i == 3 else "play", "scene": {"kind": f[0], "score": f[1]}})
+		direct.fil.append({"i": i, "horloge": "%d′" % (71 + i), "kind": f[0], "equipe": 0, "texte": "Fait %d." % i, "phrase": "Tournure %d" % i})
+		direct.deroule.append({"i": i, "minute": 71 + i, "horloge": "%d′" % (71 + i), "kind": f[0], "equipe": 0, "score": f[1], "serre": f[2], "enjeu": f[3], "texte": "Fait %d." % i,
+			"scene": {"kind": f[0], "possession": 0, "ballon": [50.0, 35.0], "origine": [45.0, 35.0], "joueurs": []}})
+	ecran.update_frame({}, live, direct, func(_c): pass)
+	for i in 4: await process_frame
+	var regie := preload("res://ui/contextual/match_temps_forts.gd").new()
+	regie.between = ecran
+	check(not ecran.fin_serree() and is_equal_approx(regie.duree_minute(), 1.5), cadre + " : rien ne ralentit avant que le terrain ait joué le fait")
+	var lu := func() -> Array: return ecran.phrase_fm.find_children("*", "Label", true, false).filter(func(l: Label): return l.is_visible_in_tree() and not l.is_queued_for_deletion() and not l.text.is_empty()).map(func(l: Label): return l.text)
+	for i in 4:
+		ecran.terrain._poser(direct.deroule[i])
+		ecran.terrain._file = direct.deroule.slice(i + 1)
+		ecran.terrain.dernier_i = 3
+		ecran.terrain.fait_joue.emit(direct.deroule[i])
+		for j in 6: await process_frame
+		var textes: Array = lu.call()
+		if i in [0, 2]:
+			var pose := ecran.fil.find_child("MatchBetweenStake", true, false) as Label
+			check(textes == [enjeu], cadre + " : l'enjeu seul au bandeau (%s)" % str(textes))
+			check(pose != null and pose.get_theme_font_size("font_size") >= 12 and pose.get_visible_line_count() == pose.get_line_count() and ecran.phrase_fm.get_global_rect().grow(1.0).encloses(pose.get_global_rect()), cadre + " : enjeu lu en entier dans le bandeau")
+		elif i == 1: check(textes.has("Tournure 1") and not textes.has(enjeu), cadre + " : une pénalité garde le bandeau (%s)" % str(textes))
+		else: check(textes.has(str(direct.reperes[0].phrase)) and not textes.has(enjeu) and ecran.phrase_fm.get_global_rect().grow(1.0).encloses(ecran.etat.get_global_rect()) and ecran.etat.get_visible_line_count() == ecran.etat.get_line_count(), cadre + " : l'essai se dit une fois, avec sa tournure entière (%s)" % str(textes))
+	for cas: Array in [["lente", 3.0], ["normale", 3.0], ["rapide", 1.5], ["eclair", 0.6]]:
+		regie.horloge = cas[0]
+		check(ecran.fin_serree() and is_equal_approx(regie.duree_minute(), cas[1]) and regie.duree_minute() >= float(regie.HORLOGES[cas[0]]), cadre + " : horloge « %s » un cran plus lente (%.2f s)" % [cas[0], regie.duree_minute()])
+	regie.app = app
+	regie._vitesse_reprise = true
+	check(is_equal_approx(regie.duree_minute(), 0.25), cadre + " : vitesse choisie par le manager tenue")
+	regie.free()
+	vue.queue_free()
+	app.queue_free()
+	for i in 2: await process_frame

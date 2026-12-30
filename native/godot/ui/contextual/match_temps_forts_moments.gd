@@ -146,9 +146,14 @@ static func nouvelle_periode(avant: String, apres: String) -> bool:
 static func _minute_lisible(texte: String) -> bool:
 	return not texte.is_empty() and texte.replace("+", "").is_valid_int()
 
+## Secondes réelles d'une minute de match : l'horloge choisie, un cran plus lente dans une fin de match serrée.
+func duree_minute() -> float:
+	var tenue: bool = not _vitesse_reprise and between != null and between.fin_serree()
+	return float(HORLOGES[HORLOGE_SERREE[horloge] if tenue else horloge])
+
 ## Part écoulée de la minute affichée (0 à 1), d'après l'horloge choisie.
 func _part_minute() -> float:
-	return clampf(_roule / maxf(0.05, float(HORLOGES[horloge])), 0.0, 0.999)
+	return clampf(_roule / maxf(0.05, duree_minute()), 0.0, 0.999)
 
 ## Horloge de l'écran intermédiaire : minute du moteur et secondes qui roulent (« 23:41 »,
 ## « 40+2:15 ») ; pendant un temps fort retenu, les secondes finissent la minute au rythme
