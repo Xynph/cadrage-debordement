@@ -126,6 +126,10 @@ test('Rareté et variété sur sept saisons : quatre par saison, sortes et tourn
   }
   assert.ok(r.ecart > 4, 'jamais deux fois la même tournure dans une saison');
   assert.equal(run("S.season=9;nativeSystems.domain('clubMail').validate(S)"), true);
+  // Repères gardés par le courrier pour ne jamais redire un fait ni une tournure : poids dans la sauvegarde après huit saisons.
+  const reperes = json("JSON.stringify([S.clubMail.memo.souvenirs,S.clubMail.memo.souvenirsSaison,S.clubMail.memo.souvenirsTextes]).length");
+  console.log(`huit saisons : ${reperes} octets de repères`);
+  assert.ok(reperes < 4000);
 });
 
 test('Partie rechargée au milieu : mêmes lettres, même mémoire, même hasard', { timeout: 900000 }, () => {

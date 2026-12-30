@@ -13,7 +13,8 @@ const LARGEUR := 2248.0
 const HAUTEUR := 1112.0
 const TUILE_H := 124.0
 const LIGNE_H := 104.0
-const LIGNES_MAX := 8
+## Tout ce que la mémoire du club garde : 40 défaites et 60 beaux moments ; huit lignes visibles, le reste défile.
+const LIGNES_MAX := 100
 const ORDRE := ["rival", "suspense", "lourde", "blessure", "serie"]
 const MOIS := ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"]
 
@@ -47,11 +48,10 @@ static func construire(app: Control, canvas: Control) -> void:
 	for g: String in ORDRE: compte[g] = 0
 	for s: Variant in liste:
 		if s is Dictionary: compte[str(s.get("genre", ""))] = int(compte.get(str(s.get("genre", "")), 0)) + 1
-	# Beaux moments mêlés aux défaites, du plus récent au plus ancien ; ils gardent au moins la moitié des lignes.
+	# Beaux moments mêlés aux défaites, du plus récent au plus ancien.
 	var beaux := Recit.moments(app.model)
 	if not beaux.is_empty():
-		var defaites := liste.slice(0, LIGNES_MAX - mini(beaux.size(), LIGNES_MAX / 2))
-		liste = defaites + beaux.slice(0, LIGNES_MAX - defaites.size())
+		liste = liste + beaux
 		liste.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return str(a.get("date", "")) > str(b.get("date", "")))
 	var total := Recit.souvenirs(app.model).size() + beaux.size()
 	var dernier: Dictionary = liste[0] if not liste.is_empty() and liste[0] is Dictionary else {}
@@ -71,14 +71,20 @@ static func construire(app: Control, canvas: Control) -> void:
 	# En-têtes de colonnes.
 	for e: Array in [["FIL", 28.0], ["ADVERSAIRE", 232.0], ["SCORE", 1280.0], ["AVEC", 1560.0], ["DATE", 2000.0]]:
 		D.text(panneau, e[1], 50, e[0], 20, Charte.IVOIRE_3, 700, 190)
-	var y := 72.0
 	if liste.is_empty():
-		_ligne_vide(panneau, y, ORDRE[0])
-		y += LIGNE_H
+		_ligne_vide(panneau, 72.0, ORDRE[0])
 	else:
+		var defile := ScrollContainer.new()
+		defile.name = "SouvenirsDefile"
+		defile.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		panneau.add_child(defile)
+		D.place(defile, Rect2(0, 72.0, LARGEUR, LIGNE_H * 8.0))
+		var contenu := Control.new()
+		contenu.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		contenu.custom_minimum_size.y = C.px(LIGNE_H * mini(liste.size(), LIGNES_MAX))
+		defile.add_child(contenu)
 		for i in mini(liste.size(), LIGNES_MAX):
-			if liste[i] is Dictionary: _ligne(app, panneau, y, liste[i], i)
-			y += LIGNE_H
+			if liste[i] is Dictionary: _ligne(app, contenu, i * LIGNE_H, liste[i], i)
 	Recit.sans_infobulle(page)
 
 static func _tuile(page: Control, zone: Rect2, libelle: String, valeur: String, couleur: Color, k: int) -> void:

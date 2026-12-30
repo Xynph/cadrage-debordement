@@ -82,6 +82,16 @@ func run() -> void:
 		check(found("SouvenirLigne7") != null and vus.has("lourde"), "%d : la défaite garde sa ligne" % t.x)
 		check(found("SouvenirsPanneau").get_global_rect().grow(1).encloses(found("SouvenirLigne7").get_global_rect()), "%d : la dernière ligne est entière" % t.x)
 		check(tronques(page).is_empty(), "%d : aucun texte coupé %s" % [t.x, tronques(page)])
+		# Le neuvième souvenir (le titre, le plus ancien) s'atteint en faisant défiler.
+		var defile := found("SouvenirsDefile") as ScrollContainer
+		check(defile != null and found("SouvenirLigne8") != null, "%d : tous les souvenirs sont dans la liste" % t.x)
+		if defile != null and found("SouvenirLigne8") != null:
+			defile.scroll_vertical = 100000
+			await settle(4)
+			check(defile.get_global_rect().grow(1).encloses(found("SouvenirLigne8").get_global_rect()), "%d : le plus ancien s'atteint en défilant" % t.x)
+			await capture("page-souvenirs-bas-%d" % t.x)
+			defile.scroll_vertical = 0
+			await settle(4)
 		await capture("page-souvenirs-%d" % t.x)
 	finish()
 
