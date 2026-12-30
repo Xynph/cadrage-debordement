@@ -1032,7 +1032,7 @@
    },
    {
     "sujet": "Comment {adversaire} va nous jouer",
-    "corps": "J’ai posé la question, {lecteur_fin} m’a répondu : {titre_bas}. Le point de départ : {raison}. {confiance} Une piste : {conseil}."
+    "corps": "J’ai posé la question, {lecteur} m’a répondu : {titre_bas}. Le point de départ : {raison}. {confiance} Une piste : {conseil}."
    }
   ],
   "moral_groupe": {
@@ -1155,7 +1155,7 @@
     },
     {
      "sujet": "Un favori à terre",
-     "corps": "{surprise}. Le reste de la semaine est plus sage : {leader} en tête, {serie}, et un score large, {carton}."
+     "corps": "{surprise}. Le reste de la semaine est plus sage : {leader} en tête, {serie}, et le plus gros écart, {carton}."
     },
     {
      "sujet": "Ça a bougé ailleurs",
@@ -1193,7 +1193,7 @@
     },
     {
      "sujet": "Rien de renversant ailleurs",
-     "corps": "Les mieux classés ont fait le travail. Plus gros écart de la semaine : {carton}. {leader} mène ; {serie}."
+     "corps": "Aucun favori n’a vraiment trébuché. Plus gros écart de la semaine : {carton}. {leader} mène ; {serie}."
     },
     {
      "sujet": "Les autres terrains",
@@ -1205,7 +1205,7 @@
     },
     {
      "sujet": "Semaine sans coup de tonnerre",
-     "corps": "Si tu cherches une surprise, il n’y en a pas. Si tu cherches un large score : {carton}. Le sommet : {leader}. Et {serie}."
+     "corps": "Si tu cherches une surprise, il n’y en a pas. Si tu cherches le plus gros écart : {carton}. Le sommet : {leader}. Et {serie}."
     },
     {
      "sujet": "Vite lu, vite su",

@@ -106,6 +106,8 @@ static func contenu(message: Dictionary) -> Array:
 	if not puces.is_empty():
 		corps = " · ".join(PackedStringArray(puces.slice(0, 2)))
 		if puces.size() > 2: corps += " · la suite dans la lettre"
+	# Arbitre : le résumé et le conseil suffisent sur la page, les notes par domaine restent dans la lettre.
+	if _type(message) == "arbitre": corps = RegEx.create_from_string(" ?[^.]*\\([1-5]/5\\)\\.").sub(corps, "", true).strip_edges()
 	return [str(message.get("subject", "")), corps.replace("\n\n", " ").replace("\n", " ")]
 
 static func detail(card: Panel, app: Control, state: Dictionary, messages: Array, height: float) -> void:
@@ -133,10 +135,10 @@ static func detail(card: Panel, app: Control, state: Dictionary, messages: Array
 	var lignes := C.v(0)
 	lignes.name = "InboxMatinLignes"
 	scroll.add_child(lignes)
-	for m: Dictionary in page: _ligne(lignes, app, state, m, largeur - 14.0)
+	for m: Dictionary in page: _ligne(lignes, app, state, m, largeur - 14.0, page.size() >= 5)
 	load("res://ui/immersive08/reception_lettre.gd")._pied(card, app, page[-1], height)
 
-static func _ligne(lignes: Control, app: Control, state: Dictionary, message: Dictionary, largeur: float) -> void:
+static func _ligne(lignes: Control, app: Control, state: Dictionary, message: Dictionary, largeur: float, serre := false) -> void:
 	var dit := contenu(message)
 	var gauche := 78.0
 	var place := largeur - gauche - 20.0
@@ -149,7 +151,10 @@ static func _ligne(lignes: Control, app: Control, state: Dictionary, message: Di
 		return 0.0 if texte.is_empty() else maxf((C.font(graisse).get_multiline_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, float(C.px(place)) - 4.0, corps, -1, drapeaux).y + 2.0), 24.0) / C.density
 	var h_objet: float = mesure.call(str(dit[0]), corps_objet, 700)
 	var h_texte: float = mesure.call(str(dit[1]), corps_texte, 500)
-	var hauteur := 16.0 + h_exp + 4.0 + h_objet + (4.0 + h_texte if h_texte > 0.0 else 0.0) + 18.0
+	# Cinq lignes et plus : resserrées, pour tenir sans défiler même en petite fenêtre.
+	var haut := 8.0 if serre else 16.0
+	var entre := 0.0 if serre else 4.0
+	var hauteur := haut + h_exp + entre + h_objet + (entre + h_texte if h_texte > 0.0 else 0.0) + (9.0 if serre else 18.0)
 	var id := str(message.id)
 	var row := C.button("", func():
 		fermer(state)
@@ -164,13 +169,13 @@ static func _ligne(lignes: Control, app: Control, state: Dictionary, message: Di
 	var fond = load("res://ui/survol_ligne.gd").appliquer(row, false, Color(C.PANEL, 0), app.accent, 0.0)
 	fond.sans_rayure = true
 	D.rect(row, Rect2(0, hauteur - 1, largeur, 1), C.Charte.FILET)
-	Haut.visage_expediteur(row, app, message, Rect2(10, 18, 50, 50))
+	Haut.visage_expediteur(row, app, message, Rect2(10, haut + 2.0, 50, 50))
 	var facultatif: bool = message.has("club_mail") and ClubMail.awaiting(app.model, message.club_mail) and _type(message) != "meteo"
-	var y := 16.0
+	var y := haut
 	_texte(row, Rect2(gauche, y, place, h_exp), Canvas._sender(app, message) + ("  ·  réponse possible" if facultatif else ""), C.font_px(18), C.GOLD if facultatif else C.MUTED, 500, "InboxMatinExpediteur")
-	y += h_exp + 4.0
+	y += h_exp + entre
 	_texte(row, Rect2(gauche, y, place, h_objet), str(dit[0]), corps_objet, C.IVORY, 700, "InboxMatinObjet")
-	y += h_objet + 4.0
+	y += h_objet + entre
 	if h_texte > 0.0: _texte(row, Rect2(gauche, y, place, h_texte), str(dit[1]), corps_texte, C.Charte.IVOIRE_2, 500, "InboxMatinTexte")
 	for noeud: Node in row.find_children("*", "Control", true, false): (noeud as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
 
