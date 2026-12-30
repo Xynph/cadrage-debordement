@@ -112,6 +112,7 @@ func run() -> void:
 	await taille(TAILLES["1080p"])
 	check(app._command("new_career", {"mode": "world-champ", "club": 102, "start": "premiers-clubs"}), "Carrière neuve")
 	await attendre()
+	await Flow.settle_club_meetings(app, self, check)
 	app._navigate("Bureau")
 	await settle()
 	var avant := Regle.compte(app)

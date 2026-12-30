@@ -211,7 +211,7 @@ if [[ "${CD_EL_CAPTURES:-false}" == "true" ]]; then
   if veut reception; then
     mkdir -p "$cap/reception"
     phase "captures Réception (1920x1080, 1280x720)" captures-reception.log \
-      env CD_COURRIER_CAPTURES="$cap/reception" node tests/godot-courrier-club.cjs
+      env CD_HARNAIS_COURRIER_LU=1 CD_COURRIER_CAPTURES="$cap/reception" node tests/godot-courrier-club.cjs
     phase "captures courrier du matin et note d’arrivée (3 tailles)" captures-courrier-matin.log \
       env CD_MATIN_CAPTURES="$cap/reception" node --test tests/godot-courrier-matin.cjs
   fi

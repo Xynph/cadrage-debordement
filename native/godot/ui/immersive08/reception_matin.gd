@@ -120,7 +120,7 @@ static func detail(card: Panel, app: Control, state: Dictionary, messages: Array
 	var jour := Canvas._day(page[0])
 	var phrases: Array = ACCROCHES[occasion]
 	D.text(card, hx, 102, phrases[Memoire.accroche(app, jour, occasion, phrases.size())], 24, C.MUTED, 600, largeur - 104.0 - 180.0).name = "InboxMatinAccroche"
-	D.text(card, Canvas.PAD + largeur - 170.0, 66, Canvas._short_date(jour, Canvas._today(app)), 20, C.MUTED, 600, 170, HORIZONTAL_ALIGNMENT_RIGHT)
+	D.text(card, Canvas.PAD + largeur, 66, Canvas._short_date(jour, Canvas._today(app)), 20, C.MUTED, 600, 170, HORIZONTAL_ALIGNMENT_RIGHT)
 	var haut := 134.0
 	var pied := 86.0
 	var scroll := ScrollContainer.new()
@@ -140,10 +140,11 @@ static func _ligne(lignes: Control, app: Control, state: Dictionary, message: Di
 	var place := largeur - gauche - 20.0
 	var corps_objet := C.font_px(27)
 	var corps_texte := C.font_px(22)
-	var h_exp := C.font(500).get_height(C.font_px(18)) / C.density
+	# Un libellé ne descend jamais sous 23 px de haut (thème du jeu) : compté dans la hauteur de la ligne.
+	var h_exp := maxf(24.0, C.font(500).get_height(C.font_px(18)) + 1.0) / C.density
 	var drapeaux := TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE | TextServer.BREAK_MANDATORY
 	var mesure := func(texte: String, corps: int, graisse: int) -> float:
-		return 0.0 if texte.is_empty() else (C.font(graisse).get_multiline_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, float(C.px(place)) - 4.0, corps, -1, drapeaux).y + 2.0) / C.density
+		return 0.0 if texte.is_empty() else maxf((C.font(graisse).get_multiline_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, float(C.px(place)) - 4.0, corps, -1, drapeaux).y + 2.0), 24.0) / C.density
 	var h_objet: float = mesure.call(str(dit[0]), corps_objet, 700)
 	var h_texte: float = mesure.call(str(dit[1]), corps_texte, 500)
 	var hauteur := 16.0 + h_exp + 4.0 + h_objet + (4.0 + h_texte if h_texte > 0.0 else 0.0) + 18.0
