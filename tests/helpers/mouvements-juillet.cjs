@@ -136,6 +136,7 @@ const MARQUES_APRES_BASE = [
   { marque: 'quotaFeuille', date: '2026-12-29', coupee: true }, // le staff compose selon la moyenne de formés de la saison
   { marque: 'petitesGenes', date: '2026-12-30' }, // courriers de saison finie et double bulletin de commotion : aucun match pendant la bascule
   { marque: 'primePesee', date: '2026-12-30' }, // prime de match contre salaire : négociation du manager seule, aucun mouvement de juillet
+  { marque: 'alertePostes', date: '2026-12-30' }, // mémoire de l'avertissement « personne de disponible » : aucun match pendant la bascule
   { marque: 'quotaStaff', date: '2026-12-28', coupee: true }, // le directeur sportif garde chaque poste servi et le quota de formation
   { marque: 'objectifEffectif', date: '2026-12-28', coupee: true }, // à partir de la 2e saison, objectif selon la réputation et la force
   { marque: 'groupeSelection', date: '2026-12-22' }, // groupe de sélection retouché par le manager

@@ -52,6 +52,7 @@ func _build() -> void:
 		prets.construire(self, app, haut_page - 4)
 		return
 	if int(state.get("immersive_tab", 0)) == 2:
+		_explication_niveau(float(get_meta("plan_liens_x", LARGEUR)))
 		var review := preload("res://ui/contract_review.gd").build(app)
 		add_child(review)
 		review.set_meta("place", Vector2(LARGEUR, haut_page - Commun.Y_BANDE - 4) * C.density)
@@ -129,6 +130,7 @@ func _rangees_listes() -> void:
 		state.focus = "SavedSearch_%d" % (Gardees.liste(app, Gardees.EFFECTIF).size() - 1)
 		app._render(false), false, false, true)
 	_garder.accessibility_name = "Garder cette recherche"
+	_explication_niveau(fin - PastilleAction.largeur_compacte(mot, true))
 	# Poste choisi sur le terrain XV : titre, nombre de Naturels et de Confirmés, ✕, sur leur rangée.
 	Etoiles.titre_poste(self, _x0 + _lt - Bandeau.MARGE, Y_ENTETE + _dy - H_POSTE_CHOISI, app.model.get("squad", []), _poste, choisir_etoiles)
 	_bandeau_totaux = Control.new()

@@ -121,7 +121,8 @@ const ANCIEN = [
   ["nativeAncienRecit", "replay.recitMatchs!==true"],
   ["nativeAncienQuotaFeuille", "replay.quotaFeuille!==true&&replay.c!=='set_tactics'"],
   ["nativeAncienPetitesGenes", "replay.petitesGenes!==true&&replay.c!=='set_tactics'"],
-  ["nativeAncienPrimePesee", "replay.primePesee!==true&&replay.c!=='set_tactics'"]
+  ["nativeAncienPrimePesee", "replay.primePesee!==true&&replay.c!=='set_tactics'"],
+  ["nativeAncienAlertePostes", "replay.alertePostes!==true&&replay.c!=='set_tactics'"]
 ];
 assert.strictEqual(MARQUES.length, ANCIEN.length, 'autant de marques que dans le bloc d origine');
 assert.strictEqual(new Set(MARQUES.map(m => m.ancien)).size, MARQUES.length, 'drapeau en double');

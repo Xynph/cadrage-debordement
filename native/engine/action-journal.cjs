@@ -314,6 +314,8 @@
 // champ, les courriers d'avant.
 // "primePesee":true : une prime de match échangée contre du salaire est pesée selon les matchs attendus, l'âge, la santé et
 // l'agent, et ses répliques tournent (nego-donnant.cjs, 30/12/2026) ; sans ce champ, échange presque toujours accepté.
+// "alertePostes":true : les postes sans personne sont retenus chaque matin, pour n'avertir que quand leur liste change puis la
+// veille du match (alerte-postes.cjs, 30/12/2026) ; sans ce champ, rien n'est retenu.
 // "salairesSaison":true : un achat ou pré-contrat qui prend effet au 1er juillet est jugé sur la masse salariale prévue de la
 // saison suivante, et une prolongation sur ce qui y reste (budget-salaires.cjs, 30/12/2026) ; sans ce champ, sur les salaires du moment.
 // "recitMatchs":true : un match créé raconte ses courses comme des séquences de temps de jeu (dist/restarts.js recitSequence,
