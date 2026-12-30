@@ -18,6 +18,8 @@ function preparer(dossier) {
     jeu.regler(jeu.call('new_career', { mode: 'world-champ', club: 32, start: 'veille' }));
     const run = src => jeu.bridge.vm.run(src, 600000);
     const json = src => JSON.parse(run(`JSON.stringify(${src})`));
+    // Lettres écrites avant la mémoire longue (30/12/2026) : elles restent dans les boîtes et doivent s'afficher.
+    run("globalThis.nativeAncienMemoireLongue=true;''");
     const semaine0 = json('S.worldMode.week');
     run("S.season=2;S.clubMail=null;nativeSystems.domain('clubMail').observe();''");
     const jour = json('S.clubMail.last');

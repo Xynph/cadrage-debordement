@@ -256,7 +256,7 @@ function crise(outils) {
     const m = st.mails.findLast(x => x.type === 'point_crise' && x.crise?.cle === cle);
     return m ? { mail: m.id, defaites: n, gabi: m.crise.gabi } : null;
   }
-  return { criseAncienne, defaiteAncienne, plafondAncien, plafondJour, pointCrise, recitDefaite, actionsCrise, criseEnCours, annoncerRecit, LABELS_CRISE };
+  return { criseAncienne, defaiteAncienne, plafondAncien, plafondJour, pointCrise, recitDefaite, actionsCrise, criseEnCours, annoncerRecit, lignesDuMatch, LABELS_CRISE };
 }
 
 module.exports = { crise };

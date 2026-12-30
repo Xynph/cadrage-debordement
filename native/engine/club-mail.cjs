@@ -23,6 +23,7 @@ const { classeClub } = require('./courrier-classe.cjs');
 // Point de crise et moments de joueurs : fonctions injectées dans la VM par le prelude, sous le même nom ici (factory() marche aussi sans VM).
 const { crise: nativeClubMailCrise } = require('./courrier-crise.cjs');
 const { moments: nativeClubMailMoments } = require('./courrier-moments.cjs');
+const { souvenirs: nativeClubMailSouvenirs } = require('./courrier-souvenirs.cjs');
 const { baseName, deChampionnat, nameOf } = require('./competition-identities.cjs');
 const { cadresPartants, CADRE } = require('./legendes-club.cjs');
 // Matchs d'avant carrière des légendes qui ont un joueur du jeu, par club : le courrier d'adieux compte les mêmes cadres que
@@ -30,6 +31,17 @@ const { cadresPartants, CADRE } = require('./legendes-club.cjs');
 const AVANT_CARRIERE = {};
 for (const [club, entree] of Object.entries(require('./records-historiques.json').clubs || {}))
   for (const l of entree?.legendes || []) if (l?.id && l.nom) (AVANT_CARRIERE[club] ??= {})[l.id] = Number.isSafeInteger(l.matchs) ? l.matchs : null;
+// Records vérifiés d'avant la carrière, par club : écart de la plus large victoire, et par chiffre de joueur le tenant, la valeur
+// et les totaux d'avant connus (mêmes règles que Club › Histoire › Records, records-club.cjs).
+const RECORDS = {};
+for (const [club, entree] of Object.entries(require('./records-historiques.json').clubs || {})) {
+  const r = entree?.records || {}, joueurs = {}, v = r.victoire;
+  for (const k of ['matchs', 'essais', 'points']) if (Number.isSafeInteger(r[k]?.valeur)) joueurs[k] = { id: r[k].id ?? null, valeur: r[k].valeur,
+    avant: Object.fromEntries((entree.legendes || []).filter(l => l?.id && Number.isSafeInteger(l[k])).map(l => [l.id, l[k]])) };
+  const victoire = Number.isSafeInteger(v?.pour) && Number.isSafeInteger(v?.contre) ? v.pour - v.contre : null;
+  if (victoire !== null || Object.keys(joueurs).length) RECORDS[club] = { ...(victoire !== null ? { victoire } : {}), ...(Object.keys(joueurs).length ? { joueurs } : {}) };
+}
+const COMPETITIONS = Object.fromEntries(['elite', 'accession', 'nationale', 'prem', 'champ', 'urc', 'srp', 'jlo-d1', 'jlo-d2', 'champions', 'challenge'].map(id => [id, nameOf(id)]).filter(([, nom]) => nom));
 // Noms lus à la source unique (competition-identities.cjs), précédés de l'article (« de l’Élite… » → « l’Élite… »).
 const LIGUES_QUOTA = Object.fromEntries(['elite', 'accession', 'prem'].map(id => [id, deChampionnat(baseName(id)).replace(/^de /, '')]));
 const COUPES = { champions: nameOf('champions'), challenge: nameOf('challenge') };
@@ -55,11 +67,14 @@ const prelude = 'const nativeClubMailData=JSON.parse(' + JSON.stringify(JSON.str
   + 'const nativeClubMailCoupes=' + JSON.stringify(COUPES) + ';'
   + 'const nativeClubMailAnciens=' + JSON.stringify(ANCIENS) + ';'
   + 'const nativeClubMailAvantCarriere=' + JSON.stringify(AVANT_CARRIERE) + ';'
+  + 'const nativeClubMailRecords=' + JSON.stringify(RECORDS) + ';'
+  + 'const nativeClubMailCompetitions=' + JSON.stringify(COMPETITIONS) + ';'
   + 'const nativeClubMailCadre=' + JSON.stringify(CADRE) + ';'
   + 'const nativeClubMailCadresPartants=(' + cadresPartants.toString() + ');'
   + 'const nativeClubMailClasse=(' + classeClub.toString() + ');'
   + 'const nativeClubMailCrise=(' + nativeClubMailCrise.toString() + ');'
-  + 'const nativeClubMailMoments=(' + nativeClubMailMoments.toString() + ');';
+  + 'const nativeClubMailMoments=(' + nativeClubMailMoments.toString() + ');'
+  + 'const nativeClubMailSouvenirs=(' + nativeClubMailSouvenirs.toString() + ');';
 
 function factory() {
   const D = typeof nativeClubMailData !== 'undefined' ? nativeClubMailData : { types: {}, cadence: {}, categories: {} };
@@ -1075,6 +1090,8 @@ const MAX_CARTES_DEPART = 60;
     // en mémoire, aucun courrier. Journal d'avant la marque souvenirAnnee : rien.
     souvenir(F, t, st) {
       if (globalThis.nativeAncienSouvenir === true) return [];
+      // Mémoire longue (courrier-souvenirs.cjs) : 1, 2, 3 et 5 ans, quatre lettres par saison au plus. La suite : règle d'avant sa marque.
+      if (!longueAncienne()) return souvenirLong(F, t, st);
       const s = F.s, an = s.season - 1, w = semaineMonde(s), fenetre = t.fenetre ?? 2, vus = new Set(st.memo.souvenirs || []);
       if (!(an >= 1)) return [];
       const proche = semaine => Number.isSafeInteger(semaine) && Math.abs(semaine - w) <= fenetre;
@@ -1385,6 +1402,7 @@ const MAX_CARTES_DEPART = 60;
       st.memo.lastF[c.type] = f; if (c.memoVeille) st.memo.veilleDerby = c.memoVeille;
       st.memo.lastType[c.type] = d;
       if (c.type === 'souvenir') st.memo.souvenirs = [...(st.memo.souvenirs || []), c.key].slice(-200);
+      if (c.place) retenirSouvenir(s, t, st, c);
       st.sent[key] = d;
       if (signatures.has(key)) annoncees.add(key);
       counts[cat] = (counts[cat] || 0) + 1;
@@ -1487,7 +1505,7 @@ const MAX_CARTES_DEPART = 60;
     const t = TYPES[m.type] || {}, recherche = m.vars?.fm === true && t.formulationsRecherche?.length ? t.formulationsRecherche : null;
     let form = recherche ? recherche[m.f % recherche.length] : (t.formulations || [])[m.f] || (t.formulations || [])[0] || {};
     form = formeRoutine(m) || form;
-    if (m.type === 'souvenir') { const L = (t.formulations || []).filter(x => x.genre === m.vars?.genre); if (L.length) form = L[m.f % L.length]; }
+    if (m.type === 'souvenir') { const L = (t.formulations || []).filter(x => x.genre === m.vars?.genre); if (L.length) form = L[m.f % L.length]; form = t.longues?.[m.vars?.sorte]?.[m.vars.tour] || form; }
     // Les courriers enregistrent les faits bruts. Accorder au rendu vaut aussi pour les sauvegardes existantes.
     let vars = m.vars, ligueId;
     if (['quota_retrait', 'quota_amende', 'quota_prime'].includes(m.type)) {
@@ -1569,6 +1587,8 @@ const MAX_CARTES_DEPART = 60;
     // Stade plein : on ne propose pas de brader les places pour le remplir.
     if (m.type === 'affluence' && (t.variantes?.plein || []).includes(vars.ambiance)) modele = String(modele).replace('On peut relancer avec une opération places à petit prix.', 'Pour remercier ce public, je peux monter une opération places à petit prix.').replace('Je propose une opération tarifaire', 'Pour remercier ce public, je propose une opération tarifaire');
     let corps = fill(typeof accordCourrier === 'function' ? accordCourrier(modele) : modele, vars);
+    // Souvenir : une précision absente (finale, devenir du joueur) ne laisse ni ligne vide ni espace de trop.
+    if (m.type === 'souvenir' && m.vars?.tour !== undefined) corps = corps.split('\n').map(l => l.replace(/ {2,}/g, ' ').trim()).filter(Boolean).join('\n');
     // Courrier en liste (mercato) : puces et titres vides retirés.
     // « 1er juillet » ne se coupe pas en fin de ligne (espace insécable).
     if (t.liste) corps = corps.split('\n').filter(l => l.trim() !== '•').join('\n').replace(/\n{3,}/g, '\n\n').trim().replace(/\b1er (?=\p{L})/gu, '1er ');
@@ -2040,18 +2060,20 @@ const MAX_CARTES_DEPART = 60;
       nous, meilleurs, marqueur, xv };
   }
 
-  const { criseAncienne, defaiteAncienne, plafondAncien, plafondJour, pointCrise, recitDefaite, actionsCrise, criseEnCours, annoncerRecit, LABELS_CRISE } = nativeClubMailCrise({ C, D, TYPES, captain, clampN, conditionOf, date, facts, hash, obj, pick, sanitize, shift, todayOf });
+  const { criseAncienne, defaiteAncienne, plafondAncien, plafondJour, pointCrise, recitDefaite, actionsCrise, criseEnCours, annoncerRecit, lignesDuMatch, LABELS_CRISE } = nativeClubMailCrise({ C, D, TYPES, captain, clampN, conditionOf, date, facts, hash, obj, pick, sanitize, shift, todayOf });
 
   const { annoncerAdieux, annoncerDebuts, annoncerCaps, sansAdieuxAnnules } = nativeClubMailMoments({ C, TYPES, date, hash, obj, sanitize, todayOf });
+
+  const { longueAncienne, noterMoments, souvenirLong, retenirSouvenir } = nativeClubMailSouvenirs({ TYPES, date, facts, hash, obj, semaineMonde, shift, todayOf, lignesDuMatch, MOMENTS_SOUVENIR, MOTIFS_DEPART });
 
   function observe(commande) {
     if (typeof S === 'undefined' || !S || !world(S) || pending(S)) return false;
     // Avant le garde « saison terminée » : la finale est souvent le dernier match de la saison.
-    const bilan = bilanChampionnat(S), adieux = annoncerAdieux(S, commande), debuts = annoncerDebuts(S, commande), caps = annoncerCaps(S, commande), recit = annoncerRecit(S, commande);
-    if (S.phase === 'ended') return bilan || adieux || debuts || caps || recit;
+    const bilan = bilanChampionnat(S), adieux = annoncerAdieux(S, commande), debuts = annoncerDebuts(S, commande), caps = annoncerCaps(S, commande), recit = annoncerRecit(S, commande), moments = noterMoments(S, commande);
+    if (S.phase === 'ended') return bilan || adieux || debuts || caps || recit || moments;
     const d = todayOf(S);
     typeInjuries(S, d);
-    if (!date(d) || S.clubMail?.last === d) return recit;
+    if (!date(d) || S.clubMail?.last === d) return recit || moments;
     // Nouveau jour : le médecin recale d'abord les disponibilités des joueurs en protocole commotion (tous les clubs),
     // puis le courrier du jour est reçu (la réception elle-même n'écrit que la boîte).
     if (!(S.live && !S.live.finished)) commotionApi()?.syncAt(S, d);
