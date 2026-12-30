@@ -214,6 +214,8 @@ if [[ "${CD_EL_CAPTURES:-false}" == "true" ]]; then
       env CD_COURRIER_CAPTURES="$cap/reception" node tests/godot-courrier-club.cjs
     phase "captures lettres souvenir et Club › Histoire › Souvenirs (720p, 1080p, 1440p)" captures-souvenirs.log \
       env CD_HARNAIS_COURRIER_LU=1 CD_HARNAIS_PRESSE_ARRIVEE=0 CD_SOUVENIR_CAPTURES="$cap/reception" node tests/godot-memoire-longue.cjs
+    CD_EL_PHASE_MIN=70 phase "provisoire : saisons simulées" captures-saisons.log node scripts/mesure-souvenirs-provisoire.cjs
+    grep -h "AVANT\|APRÈS\|genre\|saison\|Error" "$out/captures-saisons.log" >> "$out/echecs.txt"
   fi
   if veut reception-medicale; then
     mkdir -p "$cap/reception-medicale"
