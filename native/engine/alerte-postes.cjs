@@ -75,10 +75,13 @@ const SANS=[
  'Les espoirs du centre ne suffiront pas : il nous faut un renfort.'
 ];
 const tour=(liste,n)=>liste[((n%liste.length)+liste.length)%liste.length];
-function texte({match,liste,places,jeunes,veille,rang=0}){
+function texte({match,liste,places,postes=places,jeunes,veille,rang=0}){
  const phrase=tour(veille?VEILLE:CHANGE,rang).replace('{match}',match).replace('{liste}',liste);
  // Décalage à chaque tour complet : une phrase ne retrouve pas toujours la même suite.
  const suite=rang+Math.floor(rang/8);
- return phrase+' '+(jeunes>=places?tour(JEUNES,suite)[places>1?1:0]:tour(SANS,suite));
+ if(jeunes<places)return phrase+' '+tour(SANS,suite);
+ const fin=tour(JEUNES,suite)[places>1?1:0];
+ // Deux places du même poste : « à ce poste ».
+ return phrase+' '+(postes>1?fin:fin.replace('à ces postes','à ce poste'));
 }
 module.exports={files,commands,factory,texte,CHANGE,VEILLE,JEUNES,SANS};

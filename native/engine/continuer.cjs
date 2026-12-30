@@ -435,7 +435,7 @@ function courtText(sig) {
   const match = (sig.next && sig.next.date === c.date ? 'le match contre ' + sig.next.opponent : 'le prochain match') + ' du ' + shortDate(c.date);
   // Le titre de l'arrêt dit déjà « Effectif trop juste » : le détail commence par le match.
   const veille = courtDays(sig) === 1, avis = c.avis;
-  return ALERTE_POSTES.texte({ match, liste, places: n, jeunes: c.youth, veille, rang: avis ? (veille ? avis.v : avis.c) - 1 : 0 });
+  return ALERTE_POSTES.texte({ match, liste, places: n, postes: groupes.length, jeunes: c.youth, veille, rang: avis ? (veille ? avis.v : avis.c) - 1 : 0 });
 }
 const NATURES = ['action', 'info', 'routine'];
 // Ordre dans la journée : courriers à réponse, puis informations (moments de la saison et courriers d'info, par
