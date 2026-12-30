@@ -292,6 +292,14 @@ if [[ "${CD_EL_CAPTURES:-false}" == "true" ]]; then
     mkdir -p "$cap/avis-staff"
     phase "captures avis du staff (Composition, 1080p)" captures-avis-staff.log \
       env CD_AVIS_GRAPHICS=1 CD_AVIS_OUTPUT="$cap/avis-staff" node tests/godot-avis-staff.cjs
+    # TEMPORAIRE choix-genes
+    mkdir -p "$cap/choix"
+    phase "bilan seance" tmp-bilan.log env CD_BILAN_CAPTURES="$cap/choix" node tests/godot-bilan-seance.cjs
+    for t in 1080 1440 720; do
+      phase "niveau $t" "tmp-niveau-$t.log" env CD_ECRANS_TAILLE="$t" CD_ECRANS_VUES=effectif-ensemble,effectif-contrats,recrutement-base,fiche-joueur-0,compo-vue-feuille CD_ECRANS_OUTPUT="$cap/choix" node scripts/captures-ecrans.cjs
+    done
+    phase "identite" tmp-identite.log env CD_HARNAIS_FEUILLE_HISTORIQUE=0 node scripts/tmp-mesure-choix.cjs identite
+    phase "saisons" tmp-saisons.log bash -c 'for x in "102 7" "26 11" "29 5"; do set -- $x; CD_HARNAIS_FEUILLE_HISTORIQUE=0 NODE_OPTIONS=--max-old-space-size=3500 node scripts/tmp-mesure-choix.cjs saison $1 $2 33 & done; wait'
   fi
   if veut prolongations-staff; then
     mkdir -p "$cap/prolongations-staff"
