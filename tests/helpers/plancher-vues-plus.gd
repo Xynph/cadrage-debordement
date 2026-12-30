@@ -203,6 +203,18 @@ static func _ouvrir(app: Control, nom: String, argument: String) -> bool:
 		"prolongation":
 			if effectif.is_empty(): return false
 			app.SquadViews.contract(app, effectif[0], false)
+		# Deuxième saison (tests/d29-saison2.gd) : premier contrat qui finit, premier blessé.
+		"fincontrat":
+			var fin: int = 2026 + int(app.model.get("meta", {}).get("season", 1))
+			for j: Dictionary in effectif:
+				if int(str(j.get("contractEnd", "0")).left(4)) <= fin:
+					app.SquadViews.contract(app, j, false)
+					return true
+			return false
+		"blesse":
+			for j: Dictionary in effectif:
+				if float(j.get("injury", 0)) > 0: return bool(app.navigation_controller.open_entity({"kind": "player", "id": str(j.id)}))
+			return false
 		"discussion":
 			var suivis: Array = app.model.get("clubLife", {}).get("relationships", {}).get("players", [])
 			if suivis.is_empty(): return false

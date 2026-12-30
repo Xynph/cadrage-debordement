@@ -197,7 +197,7 @@ static func _pilule(parent: Node, zone: Rect2, texte: String, couleur: Color, ta
 static func _forme(parent: Node, valeurs: Variant, x: float, y: float) -> void:
 	var suite: Array = valeurs.slice(-5) if valeurs is Array and valeurs.size() > 5 else valeurs if valeurs is Array else []
 	for i in suite.size():
-		var point := D.rect(parent, Rect2(x + i * 19, y, 14, 14), Socle.RESULT_TINTS.get(str(suite[i]), Charte.IVOIRE_3), 7)
+		var point := D.rect(parent, Rect2(x + i * 19, y + 1, 12, 12), Socle.RESULT_TINTS.get(str(suite[i]), Charte.IVOIRE_3), 6)
 		point.name = "CalendarForm"
 		point.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
