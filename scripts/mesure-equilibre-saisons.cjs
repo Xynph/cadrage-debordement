@@ -49,7 +49,7 @@ if (DEPUIS) { const e = JSON.parse((DEPUIS.endsWith('.gz') ? zlib.gunzipSync : z
 const N1 = run('S.season'), CIBLE = Number(opt('--cible', 0));
 
 // Notes de match : lues au moment où le moteur les pose (même crochet que tests/homme-du-match-postes.cjs).
-const crochets = () => run(`globalThis.__notes=Array.from({length:15},()=>[0,0,0,0]);globalThis.__hdm=new Array(15).fill(0);(()=>{const o=CDMatchNotesMoteur.noter;CDMatchNotesMoteur.noter=function(j,c){const r=o.apply(this,arguments);
+const crochets = () => run(`globalThis.saveCheck=(ok,m)=>{if(!ok)throw new Error((m||'INCOHERENT')+' @@ '+String(new Error().stack).split('\\n').slice(2,5).join(' | '))};globalThis.__notes=Array.from({length:15},()=>[0,0,0,0]);globalThis.__hdm=new Array(15).fill(0);(()=>{const o=CDMatchNotesMoteur.noter;CDMatchNotesMoteur.noter=function(j,c){const r=o.apply(this,arguments);
  if(c&&c.fini&&!c.journalReduit&&c.postes)for(const [id,n] of Object.entries(r.joueurs)){const k=c.postes[id]??-1;if(k<0||k>14)continue;if(r.hommeDuMatch===id)__hdm[k]++;if(n.minutes>=40){const t=__notes[k];t[0]++;t[1]+=n.note;t[2]+=n.note*n.note;if(n.note<5.5)t[3]++;}}
  return r;};})();0`);
 crochets();
