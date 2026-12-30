@@ -239,10 +239,11 @@ function a2rSemaine(){
   if(d.niveau===2&&a2rRetablis(c)){d.niveau=1;a2rTally('a2r:retabli',c.id);if(c.id===S.club)news('L’A2R homologue de nouveau les contrats du club : les comptes sont rétablis. La masse salariale reste encadrée jusqu’à la fin du mercato d’été.');}
  }
 }
-// Recrue du club joué : '' si l'A2R l'homologue, sinon la raison (commande recruit, marché entre clubs).
-function a2rRefusRecrue(salaire){
+// Recrue du club joué : '' si l'A2R l'homologue, sinon la raison (commande recruit, marché entre clubs). suivante : elle arrive au
+// 1er juillet, la masse encadrée est celle prévue pour sa saison (budget-salaires.cjs).
+function a2rRefusRecrue(salaire,suivante=false){
  const d=a2rDecision(S.club);
- return d?nativeA2R.refusRecrue(d,{masseHebdo:budgetMasse(club()),salaire:Number.isFinite(salaire)?salaire:0}):'';
+ return d?nativeA2R.refusRecrue(d,{masseHebdo:suivante?budgetSalairesProjetee():budgetMasse(club()),salaire:Number.isFinite(salaire)?salaire:0}):'';
 }
 // Clubs gérés : même règle, en coulisses, par leur masse autorisée.
 const aiRosterWageLimitA2RV1=aiRosterWageLimit;
