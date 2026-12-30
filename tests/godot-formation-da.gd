@@ -227,6 +227,16 @@ func tabs() -> void:
 	check(await press("AcademyImmersiveTab3"), "Onglet Encadrement")
 	for id in ["AcademyTileCoaches", "AcademyTileFacilities", "AcademyTileCohesion", "AcademyManageCentre", "AcademyFollowUp", "AcademyOpenStaff"]:
 		check(node(id) != null, "Encadrement : lien · " + id)
+	# Parcours pas encore activés : les trois cases le disent et mènent au Centre, au lieu d'un tiret.
+	var parcours: Dictionary = app.model.get("clubLife", {}).get("academyPathways", {})
+	check(parcours.get("available", false) and not parcours.get("active", false), "Carrière de la suite : parcours à activer")
+	for id in ["AcademyTileCoaches", "AcademyTileFacilities", "AcademyTileCohesion"]:
+		var textes: Array = node(id).find_children("*", "Label", true, false).map(func(l: Label): return l.text) if node(id) != null else []
+		check("Parcours à activer" in textes and not "—" in textes, "Encadrement : case sans tiret · " + id)
+	check(await press("AcademyActivatePathway"), "Encadrement : bouton d'activation")
+	check(app.route == "Centre", "Le bouton mène au Centre (%s)" % app.route)
+	app._navigate("Formation")
+	await settle(8)
 	check(windows().is_empty(), "Aucune fenêtre dans les onglets")
 	check(await press("AcademyImmersiveTab0"), "Retour à l'onglet Effectif")
 
