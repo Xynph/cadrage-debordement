@@ -105,3 +105,23 @@ un promu dans l'élite. La troisième carrière s'arrête à l'ouverture de la s
 - Non vérifié : effet sur le club du manager (exclu des essais A et B), écrans, `main` d'aujourd'hui (les règles de dettes et de progression n'y
   ont pas bougé, sauf retouches du recrutement et du centre).
 - Toute correction change le déroulé : marque de journal, et suites de rejeu.
+
+## Suite : éclosions d'été, dose mesurée (marque `eclosionsJeunes`)
+
+Décision de Léo du 30/12 : un peu plus de jeunes de 20 à 24 ans éclosent chaque été, à petite dose. Réglages : `pyramide.json`
+« eclosion ». Chaque été, un âge qui compte moins de 95 joueurs de club au potentiel de 80 et plus en voit éclore au plus `parAn`, les mieux
+notés (potentiel de 81 à 87, niveau du jour inchangé). Carrières créées après seulement.
+
+Mesure : trois carrières (graine 4242 club 29, graine 7 clubs 0 et 29), reprises au début de la saison 5, quatre saisons chacune
+(runs 52823050619, 52828344592 et 52833483955). Moyennes ; la première éclosion a lieu à l'été qui ouvre la saison 6.
+
+| Joueurs en club | Début S5 | S9 sans | S9, 8 par âge (retenue) | S9, 15 par âge |
+| --- | --- | --- | --- | --- |
+| 90 et plus | 56 | 52 | **52** | 55 |
+| 85-89 | 346 | 319 | **366** | 375 |
+| 80-84 | 534 | 519 | **522** | 545 |
+| 75-79 | 692 | 988 | **926** | 887 |
+| Note moyenne du monde | 68,1 | 69,62 | **69,67** | 69,58 |
+
+85-89 saison par saison (S6 à S9) : 349, 341, 334, 319 sans ; 349, 352, 358, 366 avec la dose de 8. Ils ne baissent plus, mais montent encore
+un peu : l'effet au-delà de la saison 9 n'est pas mesuré.
