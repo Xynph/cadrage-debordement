@@ -144,6 +144,11 @@ function promuObserver(){
 }
 const promuCourrier=f=>{const c=typeof budgetTransfertsContexte==='function'?budgetTransfertsContexte():null,libre=c?Math.max(0,nativeBudgetTransferts.disponible(c.e,c.cash,c.matelas)):null,b=typeof budgetSalairesVue==='function'?budgetSalairesVue():null;
  return {cle:String(f.saison),vars:{fin:calDateFr(f.fin),jours:nativeFenetrePromu.jours(f.ouverture,f.fin)+1,budget:libre===null?'':'Budget de transferts : '+nativeVenteJoueurs.euros(libre)+'.',salaires:b&&Number.isFinite(b.reste)?'Salaires encore libres : '+nativeVenteJoueurs.euros(Math.max(0,b.reste))+' par semaine.':''}};};
+// Budget des salaires : un achat de la fenêtre pèse tout de suite, il est jugé sur la masse de cette saison, jamais sur celle de la
+// suivante (règle \`salairesSaison\` des achats du 1er juillet, budget-salaires.cjs, #2159).
+const a2rRefusRecruePromuV1=a2rRefusRecrue;
+a2rRefusRecrue=function(salaire,achat){return a2rRefusRecruePromuV1(salaire,!!achat&&!promuFenetre());};
+if(typeof budgetSalairesPoids==='function'){const poidsPromuV1=budgetSalairesPoids;budgetSalairesPoids=q=>poidsPromuV1(q?.achat&&!q.prolongation&&promuFenetre()?{...q,achat:false}:q);}
 // Écran Recrutement : la fenêtre et sa date de fin.
 function promuVue(){
  const f=promuFenetre();if(!f)return null;
