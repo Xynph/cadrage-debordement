@@ -129,7 +129,7 @@
     "tests/courrier-classe.cjs": 288,
     "tests/courrier-depart-suivi.cjs": 182,
     "tests/courrier-repos-varie.cjs": 417,
-    "tests/courrier-routine-variete.cjs": 75,
+    "tests/courrier-routine-variete.cjs": 48,
     "tests/courrier-sans-limite-decisions.cjs": 430,
     "tests/courrier-sans-limite.cjs": 190,
     "tests/courriers-reponses-apres-match.cjs": 302,
