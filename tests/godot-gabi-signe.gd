@@ -232,11 +232,7 @@ func jour_de_match() -> void:
 		check(allume(), nom + " : signe visible quand un mot attend")
 		place(nom)
 		await capture(nom)
-		# Écran tout juste ouvert : Gabi ne répond qu'une fois le moteur et la page prêts.
-		var debut := Time.get_ticks_msec()
-		while app.coach._blocked_adjoint() and Time.get_ticks_msec() - debut < 10000: await process_frame
-		print("GABI_SIGNE_PRET ", nom, " ", Time.get_ticks_msec() - debut, " ms attente=", app.waiting)
-		check(not app.coach._blocked_adjoint(), nom + " : Gabi répond")
+		check(await sous_la_souris(nom), nom + " : la souris atteint le signe")
 		if allume():
 			await click_at(signe().get_global_rect().get_center())
 			await lu(nom + ", clic sur le signe")
@@ -250,3 +246,24 @@ func jour_de_match() -> void:
 	await mot()
 	check(not allume(), "Vrai match : aucun signe, même avec un mot en attente")
 	await capture("en-match")
+
+## Page tout juste ouverte (fondu, carte reconstruite) : attend que la souris touche vraiment le signe ; note ce qui la retenait.
+func sous_la_souris(nom: String) -> bool:
+	var debut := Time.get_ticks_msec()
+	var retenue := {}
+	while Time.get_ticks_msec() - debut < 10000:
+		if allume():
+			var motion := InputEventMouseMotion.new()
+			motion.position = signe().get_global_rect().get_center(); motion.global_position = motion.position
+			root.push_input(motion, true)
+			await process_frame
+			var vu := root.gui_get_hovered_control()
+			if vu != null and vu == signe() and not app.coach._blocked_adjoint():
+				print("GABI_SIGNE_PRET ", nom, " ", Time.get_ticks_msec() - debut, " ms, retenue=", retenue.keys())
+				return true
+			retenue["%s bloque=%s attente=%s" % [vu.name if vu != null else "rien", app.coach._blocked_adjoint(), app.waiting]] = true
+		else:
+			retenue["signe eteint : mot=%s route=%s direct=%s" % [app.coach._attente.get("genre", ""), app.route, not app._live().is_empty()]] = true
+			await process_frame
+	print("GABI_SIGNE_PRET ", nom, " jamais, retenue=", retenue.keys())
+	return false
