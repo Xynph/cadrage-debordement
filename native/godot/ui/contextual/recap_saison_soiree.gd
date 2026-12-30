@@ -415,7 +415,11 @@ func _objectifs() -> Control:
 	c.size_flags_vertical = Control.SIZE_EXPAND_FILL if not (_d("players").get("seasonPlayer") is Dictionary and _d("soiree").get("revelation") is Dictionary) else Control.SIZE_SHRINK_BEGIN
 	var p := _pile("RecapSoireeObjectifsCorps", 2)
 	c.add_child(p)
-	p.add_child(_etiquette("Objectifs du conseil"))
+	var haut := HBoxContainer.new()
+	haut.add_child(_etiquette("Objectifs du conseil"))
+	haut.add_child(_vide())
+	if not cap.is_empty(): haut.add_child(_cap(cap))
+	p.add_child(haut)
 	for o_v: Variant in liste:
 		var o: Dictionary = o_v
 		var statut := str(o.get("status", ""))
@@ -432,26 +436,17 @@ func _objectifs() -> Control:
 		h.add_child(nom)
 		h.add_child(_lbl(_objectif_valeur(o), 15, Charte.IVOIRE_2, Charte.TEXTE, HORIZONTAL_ALIGNMENT_RIGHT))
 		p.add_child(h)
-	if not cap.is_empty(): p.add_child(_cap(cap))
 	return c
 
-## Cap du président sur trois saisons (cap-president.cjs) : année et place visées, où l'on en est.
-func _cap(cap: Dictionary) -> Control:
-	var tenu: bool = cap.get("tenu") == true
-	var h := HBoxContainer.new()
-	h.name = "RecapSoireeCap"
-	h.add_theme_constant_override("separation", 8)
-	h.custom_minimum_size = Vector2(0, 26)
-	var m := _lbl("✓" if tenu else "•", 16, Charte.V if tenu else Charte.OR, Charte.TEXTE, HORIZONTAL_ALIGNMENT_CENTER)
-	m.custom_minimum_size = Vector2(18, 0)
-	h.add_child(m)
-	h.add_child(_lbl("Cap %d" % int(cap.get("annee", 0)), 16, Charte.OR, Charte.texte_moyen()))
-	var nom := _lbl(str(cap.get("court", "")), 16, Charte.IVOIRE, Charte.texte_moyen())
-	nom.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	h.add_child(nom)
-	var reste := int(cap.get("restantes", 1)) - 1
-	h.add_child(_lbl("Tenu" if tenu else ("Manqué" if reste <= 0 else "Encore " + Outils.accord(reste, "saison")), 15, Charte.IVOIRE_2, Charte.TEXTE, HORIZONTAL_ALIGNMENT_RIGHT))
-	return h
+## Cap du président sur trois saisons (cap-president.cjs), à droite du titre des objectifs.
+func _cap(cap: Dictionary) -> Label:
+	var l := _lbl("Cap %d · %s" % [int(cap.get("annee", 0)), str(cap.get("court", ""))], 15, Charte.IVOIRE, Charte.texte_moyen(), HORIZONTAL_ALIGNMENT_RIGHT)
+	l.name = "RecapSoireeCap"
+	if cap.get("tenu") == true:
+		l.text += " ✓"
+		l.add_theme_color_override("font_color", Charte.V)
+	elif int(cap.get("restantes", 2)) <= 1: l.text += " ✕"
+	return l
 
 func _objectif_nom(o: Dictionary) -> String:
 	var cible := int(o.get("target", 0)) if Outils.est_nombre(o.get("target")) else 0
@@ -570,8 +565,14 @@ func _layout() -> void:
 	if not is_node_ready() or size.x < 10.0: return
 	var s := maxf(minf(size.x / 1920.0, size.y / 1080.0), 12.0 / PLUS_PETIT + 0.002)
 	var base := Vector2(minf(GRANDE.x, size.x * PART_LARGE / s), minf(GRANDE.y, size.y * PART_HAUTE / s))
+	# Petite fenêtre et saison chargée : les textes gardent leur taille, « Ce qui t'attend » laisse la place.
+	var attend := card.find_child("RecapSoireeAttend", true, false) as Control
+	if attend != null: attend.visible = true
 	card.size = Vector2.ZERO
 	var besoin := card.get_combined_minimum_size()
+	if attend != null and besoin.y * s > size.y * 0.95:
+		attend.visible = false
+		besoin = card.get_combined_minimum_size()
 	var dims := Vector2(maxf(base.x, besoin.x), maxf(base.y, besoin.y))
 	s = minf(s, minf(size.x * 0.97 / dims.x, size.y * 0.95 / dims.y))
 	card.scale = Vector2(s, s)

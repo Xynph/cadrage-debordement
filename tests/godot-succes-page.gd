@@ -1,7 +1,7 @@
 extends SceneTree
 ## Club › Histoire › Succès (variante C, choix de Léo du 19/12/2026) : Godot réel + worker réel, carrière Monde neuve.
-## 1. Ouverture de l'onglet : la page demande `succes_carriere` au moteur et affiche l'état vide réel (0 / 41, cinq groupes).
-## 2. Exemples normal (18 / 41) et plein (35 / 41) fabriqués par le vrai module (tests/godot-succes-page/donnees.cjs).
+## 1. Ouverture de l'onglet : la page demande `succes_carriere` au moteur et affiche l'état vide réel (0 / 44, cinq groupes).
+## 2. Exemples normal et plein fabriqués par le vrai module (tests/godot-succes-page/donnees.cjs).
 ## 3. Sous-onglets Tous / Débloqués / À venir, tri par en-tête, clic d'un succès vers l'écran de son groupe, échec de lecture (Réessayer).
 ## À 1280×720, 1920×1080 et 2560×1440 : rien de coupé, texte ≥ 11 px, aucun aplat doré dans la page, tout dans la fenêtre.
 ## CD_SUCCES_CAPTURES=<dossier> (hors --headless) : captures du vrai jeu.
@@ -224,7 +224,7 @@ func run() -> void:
 	until = Time.get_ticks_msec() + 30000
 	while page() != null and page().find_child("SuccesTuileObtenus", true, false) == null and Time.get_ticks_msec() < until: await settle(5)
 	check(app.last_command == "succes_carriere" or app.model.get("succes") is Dictionary, "Ouverture : commande succes_carriere envoyée")
-	check(app.model.get("succes") is Dictionary and int(app.model.succes.total) == 41, "Ouverture : model.succes reçu (41 succès)")
+	check(app.model.get("succes") is Dictionary and int(app.model.succes.total) == 44, "Ouverture : model.succes reçu (44 succès)")
 	if app.model.get("succes") is Dictionary:
 		var reel: Dictionary = app.model.succes
 		check(int(reel.obtenus) == 0 and reel.groupes.size() == 5, "Carrière neuve : 0 obtenu, cinq groupes")

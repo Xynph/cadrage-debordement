@@ -654,7 +654,9 @@ func soiree_controles(vue: Control, soiree: Control, ou: String) -> void:
 		if not l.is_visible_in_tree() or l.text.is_empty(): continue
 		var f: Font = l.get_theme_font("font")
 		var t := l.get_theme_font_size("font_size")
-		if f.get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, t).x > l.size.x + 1.5: coupes.append(l.text)
+		if l.autowrap_mode != TextServer.AUTOWRAP_OFF:
+			if l.get_line_count() > l.get_visible_line_count() or l.get_line_count() > 3: coupes.append(l.text)
+		elif f.get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, t).x > l.size.x + 1.5: coupes.append(l.text)
 		# Initiales de repli d'un portrait sans photo (G.portrait, 12 px fixes, commun à tout le récap) : exemptées.
 		if float(t) * echelle < 10.95 and not (l.text.length() <= 2 and not l.get_parent() is Container): petits.append("%s (%.1f px)" % [l.text, float(t) * echelle])
 	for n: Node in soiree.find_children("*", "Control", true, false):
