@@ -49,7 +49,6 @@ declare -A suite_limits=(
   [tests/selection-direct-seul-ete.cjs]=2100
   [tests/reprise-selectionneur-seul.cjs]=2100
   # Manager renvoyé : quatre carrières ouvertes l'une après l'autre dans le jeu, chacune aux trois tailles.
-  [tests/godot-mesure-courrier-temp.cjs]=2200
   [tests/godot-renvoi-parcours.cjs]=1500
   # Semaine de doublon : la carrière de test avance jusqu’au retour des internationaux (≈ 6 min sur PC) avant Godot.
   [tests/godot-doublon-ecran.cjs]=1200
