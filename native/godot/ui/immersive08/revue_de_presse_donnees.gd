@@ -468,6 +468,12 @@ static func _selection(c: Dictionary, pool: Array) -> Array:
 		if _concerne(tous[k], c.nous) and int(tous[k].prio) >= 5:
 			une = k
 			break
+	# Le dernier match du club fait la une, coupe et match nul compris (sinon la une de la semaine passée revenait).
+	var recente := ""
+	for k in tous.size():
+		if not str(tous[k].theme) in THEMES_RESULTAT or not _concerne(tous[k], c.nous) or _date_article(tous[k]) <= recente: continue
+		recente = _date_article(tous[k])
+		une = k
 	if une < 0 and not tous.is_empty(): une = 0
 	var ordre: Array = []
 	if une >= 0: ordre.append(tous.pop_at(une))
