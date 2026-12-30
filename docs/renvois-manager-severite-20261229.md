@@ -80,4 +80,12 @@ pour ne pas toucher les carrières en cours. Protection des dix premières semai
 - Proposition : une lettre du président cinq journées avant la fin quand le club est à 4 places ou plus de l'objectif et que la confiance est
   sous 56 (40 + 16) : « Si on finit là, le conseil changera d'entraîneur », avec la place à atteindre.
 
-SUITE
+### Contrôle
+
+- Les 17 saisons du bilan du 27/12 jugées par la vraie règle (`tests/jugement-saison.cjs`) : 3 ratées renvoyées sur 4 (la dernière finit à
+  44 de confiance), 0 moyenne sur 5, 0 réussie sur 8. Avec la saison déjà close par un renvoi en cours et les 12 de l'étude : 6 sur 7, 0 sur 8, 0 sur 15.
+- 5 saisons entières rejouées avec la règle active (clubs 0, 0, 6, 14, 16 ; graines 4242, 99, 99, 7, 7) : le jeu et `scripts/rejeu-renvois.cjs`
+  donnent le même verdict 5 fois sur 5. Trois réussies, personne renvoyé. Deux ratées : Clermont, renvoyé semaine 24 par l'ultimatum
+  existant ; Béziers, 9e pour 6e à 43 de confiance, reste. Aucune de ces cinq saisons n'a donc fini par le nouveau verdict : il est
+  prouvé sur des fins de saison préparées, pas encore sur une saison jouée de bout en bout.
+- Relevés des 12 saisons de l'étude non gardés : son total n'a pas été refait en entier.
