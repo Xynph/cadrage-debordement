@@ -10,7 +10,7 @@ const V = require('../tests/helpers/recit-verite.cjs');
 const opt = (nom, d) => { const i = process.argv.indexOf('--' + nom); return i < 0 ? d : process.argv[i + 1]; };
 
 function jouer({ club, graine, matchs, sortie }) {
-  const jeu = H.ouvrir({ testVm: true, hebdomadaire: true, simulation: true, seed: graine }), lignes = [], fautes = [];
+  const jeu = H.ouvrir({ testVm: true, hebdomadaire: true, rapide: true, seed: graine }), lignes = [], fautes = [];
   const lire = code => JSON.parse(jeu.bridge.vm.run('JSON.stringify((' + code + ')??null)'));
   try {
     let model = H.creer(jeu, club), courant = null;

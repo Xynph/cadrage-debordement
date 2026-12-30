@@ -7,6 +7,8 @@ const { test } = require('node:test');
 const R = require('../native/engine/match-recit.cjs');
 const { variete } = require('./helpers/recit-verite.cjs');
 
+// Cas qui reviennent plusieurs fois par saison (relevé sur de vraies saisons).
+const FREQUENTS = ['victoire/retournement', 'victoire/exploit', 'victoire/large', 'victoire/bout', 'defaite/retournement', 'defaite/large', 'defaite/bonusArrache', 'defaite/bonusPerdu', 'defaite/favori'];
 // Fil : [minute, nous, eux, essais nous, essais eux] ; camp 0 par défaut.
 const fil = (pas, camp = 0) => pas.map(([minute, n, e, tn = 0, te = 0]) => ({ minute, periode: minute > 40 ? 2 : 1, score: camp ? [e, n] : [n, e], essais: camp ? [te, tn] : [tn, te] }));
 // Barème du Top français : trois essais d'écart ; défaite de 5 points ou moins.
@@ -77,7 +79,7 @@ test('Priorités, départage, prolongation, aller-retour et fil incomplet', () =
 test('Tournures : dites seulement si leur fait est vrai, aucun gabarit visible', () => {
   const x = { m: 5, score: [20, 15], essais: [2, 2], pause: 1, h60: [10, 10], bascules: 0, lieu: null };
   for (const [issue, cases] of Object.entries(R.TEXTES)) for (const [cle, liste] of Object.entries(cases)) {
-    assert.ok(liste.length >= (['court', 'net'].includes(cle) ? 12 : 4), issue + '/' + cle + ' : ' + liste.length + ' tournures');
+    assert.ok(liste.length >= (['court', 'net'].includes(cle) ? 12 : FREQUENTS.includes(issue + '/' + cle) ? 9 : 4), issue + '/' + cle + ' : ' + liste.length + ' tournures');
     const vues = new Set();
     for (const place of liste) for (const y of typeof place === 'string' ? [place] : place) {
       const t = typeof y === 'string' ? y : y[1];
