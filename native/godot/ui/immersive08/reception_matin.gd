@@ -5,8 +5,10 @@ extends RefCounted
 ## Le premier jour, les messages d'installation du club deviennent la note d'arrivée de Gabi.
 ##
 ## Seuls les types de ROUTINE y entrent : liste fermée, un type inconnu ou nouveau garde donc son arrêt à lui. Jamais une lettre
-## du conseil, un souvenir, une affaire de joueur, une décision ou un rendez-vous. L'affluence propose une opération facultative :
-## elle reste dans « À traiter », et sa ligne le dit.
+## du conseil, un souvenir, une affaire de joueur, une décision ou un rendez-vous. Tour des championnats, article, arbitre et
+## anniversaires : décision de Léo du 30/12/2026 ; séance, kiné, analyse vidéo, plan adverse et entraîneurs restent à part.
+## Réponse facultative (affluence, article, arbitre, anniversaire, tour) : la lettre reste dans « À traiter », et sa ligne le dit ;
+## réponse attendue (`arret`) : elle garde son arrêt.
 const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const U = preload("res://ui/management_state.gd")
@@ -14,7 +16,7 @@ const Canvas = preload("res://ui/immersive08/reception_canvas.gd")
 const ClubMail = preload("res://ui/club_mail.gd")
 const Memoire = preload("res://ui/immersive08/reception_memoire.gd")
 const Haut = preload("res://ui/immersive08/reception_lettre_haut.gd")
-const ROUTINE := ["meteo", "pelouse", "affluence", "rivaux", "echos_mercato", "rapport_centre"]
+const ROUTINE := ["meteo", "pelouse", "affluence", "rivaux", "echos_mercato", "rapport_centre", "tour_championnats", "article", "arbitre", "anniversaire"]
 ## Nouvelles sans suite du lundi, une phrase chacune, écrite en entier sur sa ligne : homme du match, XV de la journée.
 const NOUVELLES := "^(homme du match : |xv de la [0-9]+(re|e) journee )"
 ## Messages d'installation du premier jour (dist/development.js, world-career.cjs) : débuts de phrase, sans accents. Le budget
@@ -29,7 +31,7 @@ const ACCROCHES := {
 	"lendemain": ["Le match est passé, les chiffres arrivent.", "On souffle, et on lit.", "Ce qui reste d’hier, en quelques lignes.", "Hier, vu des bureaux.", "Le club a fait ses comptes.",
 		"Les gars récupèrent, le courrier non.", "Café, courrier, et on refait le match après.", "Rien là-dedans qui t’oblige à trancher."],
 	"ordinaire": ["Rien qui brûle là-dedans.", "J’ai mis le petit courrier ensemble.", "Tu peux lire ça d’un trait.", "Des nouvelles sans urgence.", "De quoi accompagner ton café.",
-		"Le tour des popotes, coach.", "Ce qui se dit autour du club.", "Personne n’attend ta réponse là-dessus.", "Un coup d’œil, et on attaque la journée."],
+		"Le tour des popotes, coach.", "Ce qui se dit autour du club.", "Tout ça tient en une page.", "Un coup d’œil, et on attaque la journée."],
 	"arrivee": ["Bienvenue, coach. L’essentiel pour commencer.", "J’ai fait le tour de la maison avant toi.", "Pose ton sac : voilà où on en est.", "Premier jour : juste ce qu’il faut savoir."]
 }
 
@@ -88,9 +90,9 @@ static func revenir(app: Control) -> void:
 static func _occasion(app: Control, page: Array) -> String:
 	if famille(app, page[0]) == "arrivee": return "arrivee"
 	var types: Array = page.map(func(m: Dictionary): return _type(m))
-	if "affluence" in types: return "lendemain"
+	if "affluence" in types or "article" in types: return "lendemain"
 	var next: Variant = app.model.get("next")
-	if ("meteo" in types or "pelouse" in types) and next is Dictionary and str(next.get("date", "")).left(10) == Canvas._shift(Canvas._day(page[0]), 1): return "veille"
+	if types.any(func(t: String): return t in ["meteo", "pelouse", "arbitre"]) and next is Dictionary and str(next.get("date", "")).left(10) == Canvas._shift(Canvas._day(page[0]), 1): return "veille"
 	return "ordinaire"
 
 ## Ce que dit la ligne : l'objet, puis le message. Une liste (échos du mercato) garde ses deux premières lignes et le compte du reste.
