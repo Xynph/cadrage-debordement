@@ -477,12 +477,18 @@ function factory() {
   else delete pl.avantagesContrat;
   return true;
  }
+ // Budget des salaires du conseil : un achat entre clubs et une prolongation comptent aussi la hausse et le logement promis.
+ const achatJuillet = d => !!d.affaireId && d.vendeur !== -1;
+ const avantagesSalaires = d => d.kind === 'renew' || achatJuillet(d) ? { hausse: d.accord.hausse || 0, logement: d.accord.logement || 0 } : null;
+ const refusSalaires = (d, pl) => d.kind === 'renew' ? budgetSalairesRefusProlongation(pl, d.accord.salaire, avantagesSalaires(d)) : budgetSalairesRefus(d.accord.salaire, achatJuillet(d), avantagesSalaires(d));
  function signer(p) {
   if (Object.keys(p).some(k => k !== 'cle')) fail('Négociation invalide.');
   const { s, d, c } = dossier(p);
   const a = d.accord, pl = c.p;
   const tropHaut = !d.affaireId && typeof salaireMaxRefus === 'function' ? salaireMaxRefus(pl, d.kind === 'renew' ? 'renew' : 'recruit', a.salaire) : '';
   if (tropHaut) fail(tropHaut);
+  const horsSalaires = typeof budgetSalairesNeufs === 'function' && budgetSalairesNeufs() ? refusSalaires(d, pl) : '';
+  if (horsSalaires) fail(horsSalaires);
   const avantages = termes(d);
   let res;
   if (d.kind === 'renew') {
@@ -627,9 +633,11 @@ function factory() {
   const sansPossibles = [...new Set(EXIGENCES.concat(AVANTAGES))].filter(k => d.accord[k]);
   // Budget des salaires du conseil (budget-salaires.cjs) : l'accord actuel passe-t-il ? (clé absente quand il passe).
   const horsSalaires = d.statut !== 'ouvert' || typeof budgetSalairesRefus !== 'function' ? ''
-   : d.kind === 'renew' ? budgetSalairesRefusProlongation(c?.p, d.accord.salaire) : budgetSalairesRefus(d.accord.salaire);
-  const manqueSalaires = horsSalaires && typeof budgetSalairesManque === 'function' ? budgetSalairesManque(c?.p, d.accord.salaire, d.kind === 'renew') : 0;
-  return { ...(horsSalaires ? { horsSalaires } : {}), ...(manqueSalaires ? { manqueSalaires: nativeBudgetSalaires.demandeRallonge(0, manqueSalaires) } : {}), cle: d.cle, playerId: d.playerId, kind: d.kind, libre: !!d.libre, ...(d.affaireId ? { affaireId: d.affaireId, vendeur: d.vendeur } : {}),
+   : refusSalaires(d, c?.p);
+  const manqueSalaires = horsSalaires && typeof budgetSalairesManque === 'function' ? budgetSalairesManque(c?.p, d.accord.salaire, d.kind === 'renew', achatJuillet(d), avantagesSalaires(d)) : 0;
+  // Ce qui restera du budget après cet accord, et la saison où il pèse (clé absente sans budget du conseil).
+  const salaires = d.statut === 'ouvert' && typeof budgetSalairesApres === 'function' ? budgetSalairesApres({ p: c?.p, salaire: d.accord.salaire, av: avantagesSalaires(d), prolongation: d.kind === 'renew', achat: achatJuillet(d) }) : null;
+  return { ...(salaires ? { salaires } : {}), ...(horsSalaires ? { horsSalaires } : {}), ...(manqueSalaires ? { manqueSalaires: nativeBudgetSalaires.demandeRallonge(0, manqueSalaires) } : {}), cle: d.cle, playerId: d.playerId, kind: d.kind, libre: !!d.libre, ...(d.affaireId ? { affaireId: d.affaireId, vendeur: d.vendeur } : {}),
    statut: d.statut, tour: d.tour, toursMax: R().toursMax, humeur: humeur(d), questions: R().questionsMax - d.questions,
    joueur: c ? { nom: c.p.name, poste: c.p.pos, age: c.p.age, actuel: d.kind === 'renew' ? c.p.salary : null, fin: d.kind === 'renew' ? c.p.contractEnd : null } : null,
    agent: ag ? { id: ag.id, nom: ag.a?.nom || '', agence: ag.a?.agence || '', caractere: typeof tonAgentCaractereMot === 'function' ? tonAgentCaractereMot(ag.id) : '' } : null,
