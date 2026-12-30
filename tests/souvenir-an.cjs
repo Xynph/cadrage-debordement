@@ -15,6 +15,8 @@ const DAY = 86400000, plus = (iso, n) => new Date(Date.parse(iso + 'T00:00:00Z')
 function ouvrirCarriere() {
   const jeu = M.ouvrir({ testVm: true, seed: 12345 });
   const run = src => jeu.bridge.vm.run(src, 600000);
+  // Lettre d'avant la mémoire longue (30/12/2026, tests/memoire-longue.cjs) : règle des journaux sans sa marque.
+  run("globalThis.nativeAncienMemoireLongue=true;''");
   const json = src => JSON.parse(run(`JSON.stringify(${src})`));
   jeu.regler(jeu.call('new_career', { mode: 'world-champ', club: 32, start: 'veille' }));
   // Une saison de plus au compteur : la saison « précédente » existe. Première réception : mémoire seule, aucun courrier.
