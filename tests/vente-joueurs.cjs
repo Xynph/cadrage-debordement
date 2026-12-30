@@ -82,6 +82,15 @@ test('Moteur Monde : liste, blocages, offres, spontanées, réponses, garde, pé
     // Joueur en fin de contrat : plus aucune vente (il partirait libre à son arrivée).
     const finContrat = m.squad.find(p => p.contractEnd === lire('S.season'));
     if (finContrat) assert.equal(finContrat.sale.blocked, 'Son contrat s’achève cette saison : aucun club ne l’achètera, il partira libre s’il n’est pas prolongé.');
+    // Prix de vente réaliste de la fiche : le plafond que la vente applique, un euro de plus est refusé ; absent sans vrai écart.
+    if (finContrat) assert.equal(finContrat.prixVente?.prix, 0, 'fin de contrat : invendable');
+    const plafonnes = m.squad.filter(p => p.prixVente?.prix > 0);
+    assert.ok(plafonnes.length > 0, 'des joueurs à la vente plafonnée');
+    for (const p of plafonnes) {
+      assert.ok(p.prixVente.prix < p.sale.value * 0.85 && p.prixVente.raison.length > 5, p.name);
+      assert.deepEqual(lire(`(()=>{const p=player(${JSON.stringify(p.id)});return [venteRaisonPlafond(p,${p.prixVente.prix}),!!venteRaisonPlafond(p,${p.prixVente.prix + 1})];})()`), ['', true], p.name);
+    }
+    for (const p of m.squad.filter(x => !x.prixVente && !x.sale.blocked)) assert.ok(lire(`calIndemnite(player(${JSON.stringify(p.id)}),${p.sale.value})`) >= p.sale.value * 0.85, 'écart non signalé : ' + p.name);
 
     // 1. Paramètres invalides et blocages écrits.
     for (const payload of [{ playerId: libres[0].id }, { playerId: libres[0].id, listed: 'oui' }, { playerId: libres[0].id, listed: true, x: 1 }]) {
