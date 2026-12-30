@@ -1,0 +1,506 @@
+{
+ "_doc": "Courrier de routine du matin (demande de Léo du 30/12/2026 : de la variété, jamais toujours les mêmes messages). Tournures tirées par club-mail.cjs `tournureRoutine` : une tournure ne revient qu'une fois toutes les autres servies (mémoire `memo.tours`), choix stable au rechargement et sans le hasard de la carrière. Chaque texte tient en une ou deux phrases : il se lit en entier sur la page « courrier du matin » de la Réception. `public` : tournure réservée aux matchs dont l'affluence est connue. Lettres d'avant (sans `t`) : club-mail.json.",
+ "meteo": {
+  "sec": [
+   {
+    "sujet": "Temps sec {quand} contre {adversaire}",
+    "corps": "Pas une goutte annoncée {quand} contre {adversaire}. Terrain sec : les bons manieurs de ballon vont pouvoir s’exprimer."
+   },
+   {
+    "sujet": "Ciel dégagé pour {adversaire}",
+    "corps": "On jouera au sec {quand}. Si tu veux du jeu à la main, c’est le bon jour."
+   },
+   {
+    "sujet": "Rien à craindre du ciel",
+    "corps": "Contre {adversaire}, {quand}, ni pluie ni vent. Le ballon ne sera pas une excuse."
+   },
+   {
+    "sujet": "Un temps pour jouer",
+    "corps": "Ballon sec, appuis francs {quand} face à {adversaire} : la technique fera la différence."
+   },
+   {
+    "sujet": "{adversaire} : pas de pluie prévue",
+    "corps": "Les parapluies restent au vestiaire {quand}. Le terrain sera sec, les passes longues redeviennent possibles."
+   },
+   {
+    "sujet": "Prévisions : du sec",
+    "corps": "Le ciel nous laisse tranquilles {quand}. Rien à changer pour la météo contre {adversaire}."
+   },
+   {
+    "sujet": "Bonnes conditions contre {adversaire}",
+    "corps": "Le bulletin tient en un mot pour {quand} : sec. De quoi tenir le ballon plusieurs temps de jeu."
+   },
+   {
+    "sujet": "Terrain sec, ballon vif",
+    "corps": "Attends-toi à du rythme {quand} contre {adversaire} : au sec, ça va vite dans les deux sens."
+   },
+   {
+    "sujet": "Le ciel est avec le jeu",
+    "corps": "Aucune averse en vue {quand}. Face à {adversaire}, les mains auront leur mot à dire."
+   }
+  ],
+  "pluie": [
+   {
+    "sujet": "De la pluie {quand} contre {adversaire}",
+    "corps": "Ballon glissant {quand}. On limiterait bien les passes à risque, et on occuperait au pied.{vent}"
+   },
+   {
+    "sujet": "Sortez les crampons longs",
+    "corps": "Il va pleuvoir {quand} face à {adversaire}, le terrain sera glissant. Le jeu au pied d’occupation nous éviterait des ennuis.{vent}"
+   },
+   {
+    "sujet": "Averses annoncées",
+    "corps": "Contre {adversaire}, {quand}, chaque passe sautée sera un pari : pluie et terrain glissant au programme.{vent}"
+   },
+   {
+    "sujet": "{adversaire} sous la pluie",
+    "corps": "Mains sûres demandées {quand}. Avec ce ballon mouillé, mieux vaut jouer chez eux que relancer de chez nous.{vent}"
+   },
+   {
+    "sujet": "Un ballon savonnette",
+    "corps": "La pluie sera là {quand}. Moins de passes, plus de pied : c’est notre conseil contre {adversaire}.{vent}"
+   },
+   {
+    "sujet": "Temps humide pour {adversaire}",
+    "corps": "Les appuis seront fuyants {quand}. Celui qui tapera juste derrière la défense prendra l’avantage.{vent}"
+   },
+   {
+    "sujet": "Il faudra se mouiller",
+    "corps": "Pluie prévue {quand} contre {adversaire}. Gare aux en-avant : simplifions nos sorties de camp.{vent}"
+   },
+   {
+    "sujet": "Le bulletin vire au gris",
+    "corps": "Terrain glissant {quand}. Face à {adversaire}, on garderait les longues passes pour un autre jour.{vent}"
+   },
+   {
+    "sujet": "Pluie : le pied avant la main",
+    "corps": "Contre {adversaire}, {quand}, l’occupation comptera double. Le ballon va glisser.{vent}"
+   }
+  ],
+  "deluge": [
+   {
+    "sujet": "Forte pluie {quand} contre {adversaire}",
+    "corps": "Terrain lourd et ballon glissant. Jeu au pied, ballons portés, conquête : le large attendra.{vent}"
+   },
+   {
+    "sujet": "Ça va être un match d’avants",
+    "corps": "Des trombes d’eau sont prévues {quand}. Contre {adversaire}, tout passera par la mêlée, la touche et les ballons portés.{vent}"
+   },
+   {
+    "sujet": "Alerte grosse pluie",
+    "corps": "Le terrain sera lourd {quand}. Oublions le large face à {adversaire} et gardons le ballon devant.{vent}"
+   },
+   {
+    "sujet": "{adversaire} dans la boue",
+    "corps": "Avec ce qui va tomber {quand}, chaque mètre se gagnera au près ou au pied.{vent}"
+   },
+   {
+    "sujet": "Bottes conseillées",
+    "corps": "Déluge annoncé {quand}. Contre {adversaire}, une bonne conquête vaudra mieux que dix passes.{vent}"
+   },
+   {
+    "sujet": "Le ciel va se vider",
+    "corps": "Ballon lourd, terrain lourd {quand}. Notre avis face à {adversaire} : porter, taper, recommencer.{vent}"
+   }
+  ],
+  "vent": [
+   {
+    "sujet": "Du vent {quand} contre {adversaire}",
+    "corps": "Les tirs au but seront un peu moins sûrs et le jeu au pied plus court.{vent}"
+   },
+   {
+    "sujet": "Ça va souffler un peu",
+    "corps": "Rien de méchant {quand}, mais assez pour raccourcir nos coups de pied face à {adversaire}.{vent}"
+   },
+   {
+    "sujet": "Les buteurs sont prévenus",
+    "corps": "Du vent contre {adversaire} {quand} : une pénalité lointaine ne sera plus un cadeau.{vent}"
+   },
+   {
+    "sujet": "{adversaire} : attention au vent",
+    "corps": "Le jeu au pied perdra quelques mètres {quand}. À prévoir dans nos sorties de camp.{vent}"
+   },
+   {
+    "sujet": "Un peu d’air au stade",
+    "corps": "Le vent se lève pour {quand}. Contre {adversaire}, vise plus court et plus bas.{vent}"
+   },
+   {
+    "sujet": "Drapeaux tendus",
+    "corps": "On annonce du vent {quand}. Face à {adversaire}, le choix entre touche et poteaux se discutera.{vent}"
+   },
+   {
+    "sujet": "Le vent s’invite",
+    "corps": "Tirs au but un peu moins sûrs {quand} contre {adversaire}. Le reste du jeu ne devrait pas trop souffrir.{vent}"
+   },
+   {
+    "sujet": "Bulletin venté",
+    "corps": "Contre {adversaire}, {quand}, nos longs coups de pied iront moins loin que d’habitude.{vent}"
+   }
+  ],
+  "grandvent": [
+   {
+    "sujet": "Grand vent {quand} contre {adversaire}",
+    "corps": "Tirs au but et longs coups de pied deviennent une loterie. Prenons les points faciles, jouons la touche.{vent}"
+   },
+   {
+    "sujet": "Les poteaux vont bouger",
+    "corps": "Le vent sera fort {quand}. Contre {adversaire}, une pénalité de loin ne vaut pas une bonne touche.{vent}"
+   },
+   {
+    "sujet": "Accrochez les casquettes",
+    "corps": "Ça va souffler fort {quand}. Face à {adversaire}, garde le ballon au sol et les tirs pour les positions faciles.{vent}"
+   },
+   {
+    "sujet": "{adversaire} en plein vent",
+    "corps": "Personne ne maîtrisera les longs ballons {quand}. La touche sera une valeur sûre, si on lance court.{vent}"
+   },
+   {
+    "sujet": "Le vent jouera aussi",
+    "corps": "Rafales prévues {quand} contre {adversaire}. Le pied long devient un pari.{vent}"
+   },
+   {
+    "sujet": "Gros coup de vent annoncé",
+    "corps": "Contre {adversaire}, {quand}, les buteurs vont souffrir. Prends ce qui est devant les poteaux.{vent}"
+   }
+  ],
+  "chaleur": [
+   {
+    "sujet": "Forte chaleur {quand} contre {adversaire}",
+    "corps": "Les organismes vont souffrir. Prévois tes remplacements plus tôt que d’habitude."
+   },
+   {
+    "sujet": "Il va faire très chaud",
+    "corps": "Contre {adversaire}, {quand}, le banc comptera autant que le XV de départ."
+   },
+   {
+    "sujet": "De l’eau, et vite",
+    "corps": "Grosse chaleur {quand}. Face à {adversaire}, les jambes lourdes arriveront avant l’heure : anticipe les changements."
+   },
+   {
+    "sujet": "{adversaire} sous le cagnard",
+    "corps": "La fin de match sera longue {quand}. Garde du monde frais pour la dernière demi-heure."
+   },
+   {
+    "sujet": "Un match à l’usure",
+    "corps": "Avec cette chaleur {quand}, personne ne tiendra le même rythme jusqu’au bout contre {adversaire}. Pense au banc."
+   },
+   {
+    "sujet": "Le thermomètre grimpe",
+    "corps": "Chaud, très chaud {quand}. On ferait entrer les remplaçants plus tôt face à {adversaire}."
+   }
+  ]
+ },
+ "vent": {
+  "nous": [
+   "Vent dans notre dos en première période : à nous d’en profiter avant la pause.",
+   "Le vent sera pour nous avant la pause, contre nous après.",
+   "Le vent nous poussera d’abord : autant prendre de l’avance avant la mi-temps.",
+   "Première période vent dans le dos, seconde vent de face."
+  ],
+  "eux": [
+   "Le vent sera dans le dos de {camp} en première période, puis dans le nôtre.",
+   "On aura le vent de face avant la pause, dans le dos après.",
+   "Le vent servira d’abord {camp} ; à nous de tenir jusqu’à la pause.",
+   "Vent de face d’abord ; il sera pour nous après la mi-temps."
+  ]
+ },
+ "pelouse": [
+  {
+   "sujet": "La pelouse pour {adversaire}",
+   "corps": "Tour du terrain fait ce matin : elle est {pelouse}."
+  },
+  {
+   "sujet": "État du terrain, veille de match",
+   "corps": "Pour demain, coach, compte sur une pelouse {pelouse}."
+  },
+  {
+   "sujet": "Mes nouvelles du gazon",
+   "corps": "Elle est {pelouse}. {adversaire} jouera sur la même, c’est déjà ça."
+  },
+  {
+   "sujet": "Le terrain est prêt",
+   "corps": "Lignes tracées, poteaux vérifiés. La pelouse est {pelouse}."
+  },
+  {
+   "sujet": "Avant {adversaire}, un mot du terrain",
+   "corps": "J’y ai passé la journée. Résultat : {pelouse}."
+  },
+  {
+   "sujet": "Ce que tes joueurs auront sous les pieds",
+   "corps": "Une pelouse {pelouse}. Choisis les crampons en conséquence."
+  },
+  {
+   "sujet": "Rapport de tondeuse",
+   "corps": "Rien de cassé, rien d’inondé dans les vestiaires. Côté herbe : {pelouse}."
+  },
+  {
+   "sujet": "Terrain : dernier coup d’œil",
+   "corps": "Je viens d’en faire le tour. Pelouse {pelouse}."
+  },
+  {
+   "sujet": "{adversaire} arrive, le terrain aussi",
+   "corps": "Voilà où on en est la veille du match : {pelouse}."
+  }
+ ],
+ "pelouses": {
+  "ete": [
+   "sèche et rapide, on a arrosé ce matin",
+   "dure et un peu jaunie par la chaleur",
+   "rase et rapide, idéale pour jouer large",
+   "ferme sous le pied, le ballon va rebondir haut",
+   "courte et sèche, gare aux brûlures sur les plaquages",
+   "en forme malgré l’été, un peu dure devant les poteaux"
+  ],
+  "automne": [
+   "grasse par endroits, les mêlées vont glisser",
+   "souple, elle a bien bu la pluie de la semaine",
+   "correcte, un peu lourde côté tribune",
+   "encore verte, avec deux zones tendres dans les vingt-deux",
+   "meuble au centre, solide sur les ailes",
+   "bien tenue, un peu humide le matin",
+   "souple sous le pied, les appuis marqueront",
+   "propre, les feuilles sont ramassées"
+  ],
+  "hiver": [
+   "lourde, les crampons vont s’enfoncer",
+   "gelée tôt le matin, on a bâché les en-buts",
+   "boueuse devant les poteaux, ça va être un combat d’avants",
+   "fatiguée au milieu, meilleure sur les ailes",
+   "froide et collante, elle va peser dans les jambes",
+   "tendre, chaque mêlée va laisser sa trace",
+   "rebouchée ce matin, encore fragile dans l’axe",
+   "maigre par endroits, l’herbe ne pousse plus"
+  ],
+  "printemps": [
+   "belle et régulière, elle a repoussé",
+   "rapide, on a tondu court",
+   "en bon état malgré les dernières averses",
+   "dense et bien verte, un vrai tapis",
+   "souple juste ce qu’il faut, on a passé le rouleau",
+   "remise à neuf dans les zones usées de l’hiver",
+   "régulière d’un en-but à l’autre",
+   "vive, le ballon va filer au pied"
+  ],
+  "pluie": [
+   "glissante, la pluie est annoncée, les appuis vont fuir",
+   "humide et grasse, on a laissé l’herbe un peu plus haute",
+   "souple mais glissante, gare aux ballons qui fusent",
+   "déjà humide, et ce n’est pas fini avec la pluie qui arrive",
+   "tendre, les mêlées auront besoin de bons appuis",
+   "grasse en surface, les longs crampons ne seront pas de trop"
+  ],
+  "deluge": [
+   "gorgée d’eau, ça va être lourd devant",
+   "lourde et boueuse, les mêlées vont s’enfoncer",
+   "détrempée, on a passé la herse mais elle va souffrir",
+   "molle partout, avec ce qui tombe je ne promets rien",
+   "noyée dans les coins, on pompe encore",
+   "collante, chaque course va coûter"
+  ]
+ },
+ "affluence": {
+  "plein": [
+   {
+    "sujet": "{public} spectateurs contre {adversaire}",
+    "corps": "Presque plus un siège libre. Pour remercier ce public, je peux monter une opération places à petit prix.",
+    "public": true
+   },
+   {
+    "sujet": "Le stade a fait le plein",
+    "corps": "Contre {adversaire}, les tribunes étaient pleines et bruyantes. Un geste sur le prix des places leur ferait plaisir."
+   },
+   {
+    "sujet": "Billetterie : une belle affiche",
+    "corps": "{public} entrées pour {capacite} places face à {adversaire}. On peut leur dire merci avec des places à petit prix.",
+    "public": true
+   },
+   {
+    "sujet": "Ils sont venus en nombre",
+    "corps": "Ambiance des grands jours contre {adversaire}. Si tu veux remercier les fidèles, j’ai une opération prête."
+   },
+   {
+    "sujet": "Les guichets ont bien travaillé",
+    "corps": "{taux} % de remplissage contre {adversaire}. Un tarif doux au prochain match récompenserait les habitués.",
+    "public": true
+   },
+   {
+    "sujet": "Tribunes pleines contre {adversaire}",
+    "corps": "Le stade poussait. Des places moins chères, une fois, entretiendraient cet élan."
+   },
+   {
+    "sujet": "Affluence : très bon chiffre",
+    "corps": "{taux} % des places occupées face à {adversaire}. Rien à corriger ; un geste pour les supporters reste possible.",
+    "public": true
+   },
+   {
+    "sujet": "Un stade comme on les aime",
+    "corps": "Peu de sièges vides contre {adversaire}. À toi de voir si on les remercie au guichet."
+   },
+   {
+    "sujet": "Contre {adversaire}, à guichets presque fermés",
+    "corps": "Le public répond présent. Je garde une offre à petit prix sous le coude pour le prochain match."
+   }
+  ],
+  "moyen": [
+   {
+    "sujet": "{public} spectateurs contre {adversaire}",
+    "corps": "Il restait de la place. Une opération à petit prix remplirait les coins vides.",
+    "public": true
+   },
+   {
+    "sujet": "Une affluence honnête",
+    "corps": "Contre {adversaire}, le stade était bien garni, sans déborder. Des places moins chères aideraient au prochain match."
+   },
+   {
+    "sujet": "Billetterie : on peut mieux faire",
+    "corps": "{taux} % de remplissage face à {adversaire}. Un tarif réduit ferait venir les hésitants.",
+    "public": true
+   },
+   {
+    "sujet": "Les tribunes contre {adversaire}",
+    "corps": "Un public présent, sans plus. Je propose une offre pour attirer les curieux."
+   },
+   {
+    "sujet": "Le compte des guichets",
+    "corps": "{public} entrées pour {capacite} places. Correct contre {adversaire}, avec de la marge.",
+    "public": true
+   },
+   {
+    "sujet": "Du monde, mais pas partout",
+    "corps": "On voyait encore des sièges libres contre {adversaire}. On tente une opération à petit prix ?"
+   },
+   {
+    "sujet": "Affluence : dans la moyenne",
+    "corps": "Ni foule ni désert face à {adversaire}. Un coup de pouce sur les prix peut faire basculer le prochain."
+   },
+   {
+    "sujet": "{adversaire} n’a pas rempli le stade",
+    "corps": "{taux} % des sièges occupés. Une semaine de places à petit prix, et on gagne du bruit.",
+    "public": true
+   }
+  ],
+  "faible": [
+   {
+    "sujet": "Seulement {public} spectateurs",
+    "corps": "Contre {adversaire}, les tribunes sonnaient creux. Des places à petit prix ramèneraient du monde.",
+    "public": true
+   },
+   {
+    "sujet": "Beaucoup de sièges vides",
+    "corps": "Le public a boudé {adversaire}. Je propose une opération tarifaire au prochain match."
+   },
+   {
+    "sujet": "Billetterie : petite recette",
+    "corps": "{taux} % de remplissage contre {adversaire}. Il faut donner une raison de revenir, et le prix en est une.",
+    "public": true
+   },
+   {
+    "sujet": "On s’entendait parler",
+    "corps": "Trop de silence dans les tribunes contre {adversaire}. Un tarif réduit peut réveiller le stade."
+   },
+   {
+    "sujet": "Les guichets ont tourné au ralenti",
+    "corps": "{public} entrées pour {capacite} places face à {adversaire}. On tente les petits prix ?",
+    "public": true
+   },
+   {
+    "sujet": "Le stade était clairsemé",
+    "corps": "Trop peu de monde contre {adversaire}. Une offre en ferait revenir une partie."
+   },
+   {
+    "sujet": "Tribunes : il manque du monde",
+    "corps": "Moins de six places sur dix occupées contre {adversaire}. Je peux lancer une opération à petit prix.",
+    "public": true
+   },
+   {
+    "sujet": "{adversaire} n’a pas attiré la foule",
+    "corps": "Les gradins étaient trop vides pour nous pousser. Une baisse de prix, une fois, vaut l’essai."
+   }
+  ]
+ },
+ "rivaux": [
+  {
+   "sujet": "Les résultats de nos rivaux",
+   "corps": "{liste}. Nous sommes {rang}."
+  },
+  {
+   "sujet": "{rang}, et autour de nous ?",
+   "corps": "Les clubs proches au classement ont fait ça : {liste}."
+  },
+  {
+   "sujet": "Ce qu’ont fait nos voisins",
+   "corps": "On est {rang}. Chez les clubs qui nous entourent : {liste}."
+  },
+  {
+   "sujet": "La journée des concurrents",
+   "corps": "À surveiller au classement : {liste}. Notre place : {rang}."
+  },
+  {
+   "sujet": "Un œil sur les autres terrains",
+   "corps": "{liste}. Voilà pour ceux qui jouent la même chose que nous, {rang}."
+  },
+  {
+   "sujet": "Nos voisins de classement",
+   "corps": "Notre rang après la journée : {rang}. Leurs scores : {liste}."
+  },
+  {
+   "sujet": "Pendant ce temps, chez les autres",
+   "corps": "{liste}. On les retrouvera ; pour l’instant, on est {rang}."
+  },
+  {
+   "sujet": "Les scores qui nous concernent",
+   "corps": "Ils sont juste au-dessus ou juste en dessous : {liste}. Nous : {rang}."
+  },
+  {
+   "sujet": "Du côté de nos concurrents directs",
+   "corps": "{liste}. Avec ça, nous voilà {rang}."
+  }
+ ],
+ "echos_mercato": [
+  {
+   "sujet": "Échos du mercato",
+   "avant": "Ce qui s’est signé et ce qui se murmure cette semaine.",
+   "apres": "Les accords signés prendront effet le {arrivee}."
+  },
+  {
+   "sujet": "Le marché cette semaine",
+   "avant": "La revue de presse côté transferts.",
+   "apres": "Personne ne change de club avant le {arrivee}."
+  },
+  {
+   "sujet": "Ça discute chez les autres",
+   "avant": "Relevé dans les journaux.",
+   "apres": "Ce qui est signé s’appliquera le {arrivee}."
+  },
+  {
+   "sujet": "Transferts : le carnet de la semaine",
+   "avant": "J’ai gardé ce qui compte.",
+   "apres": "Rendez-vous le {arrivee} pour voir les recrues sous leur nouveau maillot."
+  },
+  {
+   "sujet": "Qui part, qui signe",
+   "avant": "Les noms qui circulent.",
+   "apres": "Les maillots changeront le {arrivee}, pas avant."
+  },
+  {
+   "sujet": "Bruits de couloir et signatures",
+   "avant": "Du sûr et du moins sûr, dans l’ordre des journaux.",
+   "apres": "Aucun effectif ne bouge avant le {arrivee}."
+  },
+  {
+   "sujet": "La semaine des agents",
+   "avant": "Leur téléphone a chauffé.",
+   "apres": "Pour les accords signés, date d’effet : {arrivee}."
+  },
+  {
+   "sujet": "Le mercato des autres",
+   "avant": "Rien ici ne te demande de réponse.",
+   "apres": "Les accords signés comptent à partir du {arrivee}."
+  },
+  {
+   "sujet": "Dans la presse : les transferts",
+   "avant": "Voici les affaires de la semaine.",
+   "apres": "À retenir : une signature n’a d’effet que le {arrivee}."
+  }
+ ]
+}
