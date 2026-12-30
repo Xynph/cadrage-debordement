@@ -328,6 +328,7 @@ func _process(delta: float) -> void:
 		if en_match != _bulle_suivre.has_meta("ferme_mot"): Ferme.si(_bulle_suivre, en_match, "match")
 		elif not en_match: _bulle_suivre.disabled = false
 		Ferme.occupe(_bulle_suivre, app.waiting)
+	_maj_signe()
 	if _adjoint_actif():
 		_maj_remarque()
 		if not _bandeau_masque and not _bandeau_compact: _defiler(delta)

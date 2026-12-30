@@ -1,6 +1,6 @@
 'use strict';
 // Du premier avertissement au nouveau poste, dans le vrai jeu (24/12/2026, suite de #2035) : carrière Monde menée par le moteur,
-// neuf moments exportés (renvoi après la dernière journée et poste trouvé l'été, 29/12/2026 ; mi-saison, zone de relégation, avertissement, ultimatum, sursis de remontée, renvoi, lettre d'un club un lundi), puis ouverts dans Godot l'un après
+// dix moments exportés (renvoi après la dernière journée et poste trouvé l'été, 29/12/2026 ; mi-saison, zone de relégation, annonce à cinq journées de la fin (30/12/2026), avertissement, ultimatum, sursis de remontée, renvoi, lettre d'un club un lundi), puis ouverts dans Godot l'un après
 // l'autre aux trois tailles. Rythme Express : l'avertissement retient « Continuer ».
 // CD_RENVOI_CAPTURES=<dossier> : rendu réel et captures.
 const assert = require('node:assert/strict');
@@ -58,6 +58,23 @@ function moments(dossier) {
   } finally { jeu.fermer(); }
 }
 
+// Annonce du jugement (30/12/2026) : quatre places de retard et 45 de confiance, à cinq journées de la fin.
+function momentAnnonce(dossier) {
+  const jeu = M.ouvrir({ testVm: true, mandatoryPress: false, renvoiManager: true, jugementSaison: true });
+  try {
+    const vm = code => jeu.bridge.vm.run(code);
+    const creer = club => jeu.regler(jeu.call('new_career', { mode: 'world-champ', club, start: 'veille', detailedLeagues: [] }));
+    creer(29);
+    creer(vm("CDWorldCareer.rows(S,'elite')[12].clubId"));
+    assert.equal(vm(`(()=>{const w0=S.worldMode.week,j=S.worldMode.day,r=JSON.stringify(S.renvoi);
+      S.nativeBoardCalendar.objectives.find(x=>x.type==='rank'&&String(x.id).startsWith('pres:')).target=9;
+      S.careerManagement.boardHistory=[];S.trust=45;S.worldMode.day=0;
+      const lettre=()=>S.clubMail.mails.find(x=>x.type==='renvoi_fin_saison');for(let w=1;w<46&&!lettre();w++){S.worldMode.week=w;nativeSystems.domain('renvoiManager').observe();}
+      S.worldMode.week=w0;S.worldMode.day=j;S.renvoi=JSON.parse(r);if(lettre())lettre().date=CDWorldCareer.calendarToday(S);return !!lettre();})()`), true, 'lettre avant la fin');
+    fs.writeFileSync(path.join(dossier, 'annonce.json'), jeu.call('export').meta.exportText);
+  } finally { jeu.fermer(); }
+}
+
 // Jugement de fin de saison (29/12/2026) : dernière journée jouée par la vraie commande, objectif très loin, puis un poste trouvé l'été.
 function momentsFinSaison(dossier) {
   const jeu = M.ouvrir({ testVm: true, mandatoryPress: false, renvoiManager: true, jugementSaison: true });
@@ -86,6 +103,7 @@ test('Manager renvoyé : avertissement, ultimatum, renvoi, vie sans club, nouvea
     fs.mkdirSync(dossier); fs.mkdirSync(path.join(profil, 'jeu'));
     moments(dossier);
     momentZone(dossier);
+    momentAnnonce(dossier);
     momentsFinSaison(dossier);
     if (captures) fs.mkdirSync(captures, { recursive: true });
     const affichage = captures ? ['--display-driver', process.platform === 'win32' ? 'windows' : 'x11', '--rendering-method', 'gl_compatibility', '--windowed', '--resolution', '1920x1080'] : ['--headless'];
