@@ -395,11 +395,13 @@ static func _palmares(app: Control, canvas: Control, data: Dictionary, zone: Rec
 	if parcours is Dictionary and not (parcours.get("faits", []) as Array).is_empty():
 		var faits: Array[String] = []
 		for f: Dictionary in (parcours.faits as Array).slice(0, 3): faits.append("%s %d %s" % [f.texte, int(f.annee), ("+%d" % int(f.points)) if int(f.points) > 0 else "−%d" % absi(int(f.points))])
-		var ligne := "Réputation : " + " · ".join(faits)
-		while faits.size() > 1 and R.largeur(ligne, 20, 700) > zone.size.x - 380.0:
+		var large := zone.size.x - 380.0
+		var l := _texte(p, zone.size.x - 150 - large, 42, "", 20, Charte.IVOIRE_2, large, 700)
+		# Largeur réelle (la petite fenêtre garde une taille plancher) : un fait de moins plutôt qu'un texte coupé.
+		while true:
+			l.text = "Réputation : " + " · ".join(faits)
+			if faits.size() == 1 or l.get_theme_font("font").get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x <= C.px(large): break
 			faits.pop_back()
-			ligne = "Réputation : " + " · ".join(faits)
-		var l := _texte(p, zone.size.x - 150 - (zone.size.x - 380), 42, ligne, 20, Charte.IVOIRE_2, zone.size.x - 380, 700)
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		l.name = "CareerReputationParcours"
 	var cases := [["TITRE", bilan.titres], ["MONTÉE", bilan.montees], ["COUPE", bilan.coupes], ["FINALE", bilan.finales]]

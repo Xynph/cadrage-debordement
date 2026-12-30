@@ -6,7 +6,7 @@
   "bornes": [-12, 20],
   "ecarts": {"depasse": 3},
   "libelles": {"titre": "Champion", "titre_d2": "Champion", "europe": "Sacre européen", "challenge": "Challenge gagné", "finale": "Finale", "montee": "Montée", "maintien": "Maintien", "depasse": "Objectif dépassé", "relegation": "Descente", "renvoi": "Renvoi"},
-  "echelle": [[94, "Au sommet", "Au sommet"], [84, "Renommé", "Renommée"], [72, "Réputé", "Réputée"], [58, "Reconnu", "Reconnue"], [42, "Apprécié", "Appréciée"], [0, "Méconnu", "Méconnue"]],
+  "echelle": [[94, "Élite", "Élite"], [84, "Renommé", "Renommée"], [72, "Réputé", "Réputée"], [58, "Reconnu", "Reconnue"], [42, "Apprécié", "Appréciée"], [0, "Méconnu", "Méconnue"]],
   "lettre": {
     "chance": 60,
     "ecart": 3,

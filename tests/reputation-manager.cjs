@@ -76,6 +76,6 @@ test('carrière créée sans la règle : rien n’est noté, aucune lettre, rép
  assert.equal(c.run('S.parcoursManager===undefined'),true);assert.deepEqual(lettres(),[]);assert.equal(lire(D+'.project()').parcours,null);
 });
 test('mots de l’échelle : du plus bas au plus haut, accordés',()=>{
- assert.deepEqual([0,42,58,72,84,94].map(v=>c.run(`${D}.mot(${v},{})`)),['Méconnu','Apprécié','Reconnu','Réputé','Renommé','Au sommet']);
+ assert.deepEqual([0,42,58,72,84,94].map(v=>c.run(`${D}.mot(${v},{})`)),['Méconnu','Apprécié','Reconnu','Réputé','Renommé','Élite']);
  assert.equal(c.run(`${D}.mot(75,{identiteManager:{genre:'f'}})`),'Réputée');
 });
