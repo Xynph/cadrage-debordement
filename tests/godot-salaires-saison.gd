@@ -93,6 +93,16 @@ func executer() -> void:
 	verifier(texte("NegoDonnantSalaires").contains("il manque"), "ce qui manque : " + texte("NegoDonnantSalaires"))
 	signer = trouver("NegoDonnantSigner") as Button
 	verifier(signer != null and signer.disabled, "signature fermée")
+	for taille: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080)]:
+		root.size = taille
+		app._render(false)
+		await poser(30)
+		var pastille := trouver("NegoDonnantHorsSalaires")
+		var demande := trouver("NegoDonnantRallonge") as Button
+		verifier(pastille != null and demande != null, "pastille et demande au conseil à %d" % taille.x)
+		if pastille == null or demande == null: continue
+		verifier(not pastille.get_global_rect().intersects(demande.get_global_rect()), "pastille et demande séparées à %d : %s / %s" % [taille.x, pastille.get_global_rect(), demande.get_global_rect()])
+		textes.append("Demande à %d : %s" % [taille.x, demande.text])
 	# Signature du premier : l'accord conclu dit la masse de la saison d'arrivée.
 	NegoB.ouvrir(app, str(choix.premier.id), "recruit", str(choix.premier.affaire))
 	await attendre_moteur()

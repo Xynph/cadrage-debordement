@@ -293,8 +293,8 @@ static func _budget_conseil(app: Control, canvas: Control, zone: Rect2) -> float
 	var suivante := Budget.next_season(budget)
 	if not suivante.is_empty():
 		var a_venir := int(suivante[1])
-		legende.text = "Engagé %s sur %s · %s : %s %s" % [G.salary_amount(int(engage)), G.salary_amount(int(total)), suivante[0], "reste" if a_venir >= 0 else "dépassé de", G.salary(absi(a_venir))]
-		legende.tooltip_text = "Saison %s : contrats, arrivées et prolongations signés ; fins de contrat et départs conclus déduits." % suivante[0]
+		legende.text = "Conseil %s · %s : %s %s" % [G.salary_amount(int(total)), suivante[0], "reste" if a_venir >= 0 else "dépassé de", G.salary(absi(a_venir))]
+		legende.tooltip_text = "Engagé cette saison : %s. Saison %s : contrats, arrivées et prolongations signés ; fins de contrat et départs conclus déduits." % [G.salary(int(engage)), suivante[0]]
 	var demi := (largeur - 56.0) * .5
 	var plus := Brique._bouton(panneau, Rect2(24, 102, demi, 38), "Salaires + %s" % G.salary(pas), Budget.shift_salaries.bind(app, pas), "ivoire", "", "FinanceWagesBudgetUp")
 	Ferme.si(plus, not bool(budget.get("peutMonter", false)), "match" if Ferme.periode(app) == "match" else "budget")
