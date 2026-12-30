@@ -294,7 +294,8 @@ static func _periode(app: Control, bandeau: Control) -> void:
 	var periode: Dictionary = donnees(app).get("window", {}) if donnees(app).get("window") is Dictionary else {}
 	if bandeau == null or periode.is_empty(): return
 	var ouverte := bool(periode.get("open", false))
-	var mot := "Transferts ouverts" if ouverte else "Transferts fermés"
+	var promu: Dictionary = periode.get("promoted", {}) if periode.get("promoted") is Dictionary else {}
+	var mot := "Achats ouverts jusqu’au " + str(promu.get("shortLabel", "")) if not promu.is_empty() else "Transferts ouverts" if ouverte else "Transferts fermés"
 	var forme := "calendar" if ouverte else "lock"
 	# Jamais contre la pastille de la rallonge (à droite) : la période recule, et la barre du budget avec elle au besoin.
 	var x := 1530.0

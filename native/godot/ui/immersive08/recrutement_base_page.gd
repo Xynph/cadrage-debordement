@@ -330,7 +330,9 @@ func _cartes() -> void:
 		var court: String = load("res://ui/immersive08/recruitment_entete.gd").fenetre_courte(str(calendrier.get("summary", "")))
 		Commun.ligne_carte(marche, "Libres", court, B.VERT if libres.get("open", true) else Plan.ROUGE_FRANC, "BaseLibres")
 	var clubs: Dictionary = app.model.get("clubLife", {}).get("interclubMarket", {}).get("window", {})
-	var ouverture := "›" if clubs.is_empty() else "Ouvert" if clubs.get("open", false) else "%s" % clubs.get("reopensLabel", "—")
+	# L'été d'une montée (fenetre-promu.cjs) : achats immédiats jusqu'à une date, écrite ici.
+	var promu: Dictionary = clubs.get("promoted", {}) if clubs.get("promoted") is Dictionary else {}
+	var ouverture := "›" if clubs.is_empty() else "Jusqu’au " + str(promu.get("shortLabel", "")) if not promu.is_empty() else "Ouvert" if clubs.get("open", false) else "%s" % clubs.get("reopensLabel", "—")
 	Commun.ligne_carte(marche, "Marché entre clubs", ouverture, B.VERT if clubs.get("open", false) else Charte.IVOIRE, "BaseMarcheClubs", func(): load("res://ui/immersive08/recruitment_pages.gd").ouvrir(app, "interclub"))
 	Commun.ligne_carte(marche, "Offres reçues", str(offres), B.ORANGE if offres > 0 else Charte.IVOIRE, "BaseOffres", func(): load("res://ui/immersive08/transfert_kit.gd").ouvrir_liste(app, "vente"))
 	if fins > 0: Commun.ligne_carte(marche, "Fins de contrat", str(fins), B.ORANGE, "BaseFins", _vers_fins)

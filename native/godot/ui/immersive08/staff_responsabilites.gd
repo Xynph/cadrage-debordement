@@ -166,6 +166,12 @@ static func taches(app: Control) -> Array:
 	if disponibles.get("prets", false) == true:
 		liste.append(nouvelle.call("prets", "recrutement", "Prêts des jeunes", recruteur, {"note": "Titulaires ailleurs · tu paies 20 %"}))
 
+	# L'été d'une montée : achats à d'autres clubs, avec les budgets du club (fenetre-promu.cjs).
+	if disponibles.get("achats", false) == true:
+		var acheteur: Dictionary = (r.contrats as Dictionary).get("directeur", {}) if r.get("contrats") is Dictionary else {}
+		liste.append(nouvelle.call("achats", "recrutement", "Achats après la montée", {"id": "ds-" + str(model.club.name), "name": str(acheteur.get("name", "")) if not str(acheteur.get("name", "")).is_empty() else "Directeur sportif",
+			"level": acheteur.get("level"), "age": 52, "roleLabel": "Directeur sportif"}, {"note": "Avec tes budgets, jusqu’à la date limite", "niveau": true}))
+
 	# Le club.
 	if r.get("contrats") is Dictionary:
 		var contrats: Dictionary = r.contrats
