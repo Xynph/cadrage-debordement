@@ -37,15 +37,15 @@ test('arrivé depuis moins de dix semaines : la saison n’est ni sa gloire ni s
 test('le titre compte tout de suite, puis s’efface un peu chaque saison ; bornes tenues',()=>{
  c.restore(depart);finir('elite',6,1,"S.worldMode.leagues.elite.champion=id;");
  const suite=[0,1,2,5,10].map(n=>{c.run('S.season='+(1+n));return lire(D+'.parcours(S)');});
- assert.deepEqual(suite,[8,7,6,4,2]);
- c.run("S.season=12;S.parcoursManager.saisons=Array.from({length:12},(_,i)=>({saison:i+1,club:0,faits:['titre','europe'],points:[8,8]}))");assert.equal(lire(D+'.parcours(S)'),20);
+ assert.deepEqual(suite,[5,4,4,2,1]);
+ c.run("S.season=12;S.parcoursManager.saisons=Array.from({length:12},(_,i)=>({saison:i+1,club:0,faits:['titre','europe'],points:[5,5]}))");assert.equal(lire(D+'.parcours(S)'),12);
  c.run("S.parcoursManager.saisons=[];S.renvoi.renvois=[1,2,3,4,5,6,6,6,6].map(n=>({saison:6+n,semaine:20,club:0,motif:'confiance'}))");assert.equal(lire(D+'.parcours(S)'),-12);
 });
 test('renvoi : la réputation gardée sans club baisse, une seule fois ; le palmarès reste',()=>{
- c.restore(depart);c.run("S.season=2;S.renvoi.saison=2;S.parcoursManager.saisons=[{saison:1,club:S.club,faits:['titre'],points:[8]}]");
+ c.restore(depart);c.run("S.season=2;S.renvoi.saison=2;S.parcoursManager.saisons=[{saison:1,club:S.club,faits:['titre'],points:[5]}]");
  const avant=lire('managerMobilityProfile()');c.run("nativeSystems.domain('renvoiManager').renvoyer('confiance')");
  assert.equal(lire('managerMobilityProfile()'),avant-3);assert.equal(lire('S.national.reputationGardee'),avant-3);
- assert.equal(lire(D+'.parcours(S)'),4,'6,8 pour le titre, 3 pour le renvoi');
+ assert.equal(lire(D+'.parcours(S)'),1,'4,25 pour le titre, 3 pour le renvoi');
 });
 test('belle saison : une lettre au plus, d’un club plus coté qui accepte vraiment ; candidature ouverte',()=>{
  let ecrites=0;

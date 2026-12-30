@@ -100,7 +100,7 @@ func noms_longs() -> void:
 	app.model.meta.identiteManager.clubCoeur = long_club.id
 	# Réputation au plus haut et trois faits du parcours (reputation-manager.cjs) : mot et bandeau du Palmarès entiers.
 	var reputation: Variant = app.model.clubLife.get("reputationManager")
-	app.model.clubLife.reputationManager = {"valeur": 100, "mot": "Élite", "parcours": {"points": 20, "faits": [{"texte": "Objectif dépassé", "annee": 2029, "points": 8}, {"texte": "Challenge gagné", "annee": 2028, "points": 5}, {"texte": "Renvoi", "annee": 2030, "points": -3}]}}
+	app.model.clubLife.reputationManager = {"valeur": 100, "mot": "Élite", "parcours": {"points": 12, "faits": [{"texte": "Objectif dépassé", "annee": 2029, "points": 8}, {"texte": "Challenge gagné", "annee": 2028, "points": 5}, {"texte": "Renvoi", "annee": 2030, "points": -3}]}}
 	app.model.clubLife.managerCareer.outlook.reputation = 100
 	for dimensions: Vector2i in [Vector2i(1280, 720), Vector2i(2560, 1440), Vector2i(1920, 1080)]:
 		await taille(dimensions)
