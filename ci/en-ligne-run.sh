@@ -229,6 +229,8 @@ if [[ "${CD_EL_CAPTURES:-false}" == "true" ]]; then
       env CD_HARNAIS_COURRIER_LU=1 CD_HARNAIS_FEUILLE_HISTORIQUE=1 CD_HARNAIS_PRESSE_ARRIVEE=0 CD_HARNAIS_ACCUEIL_GABI=0 CD_COURRIER_CAPTURES="$cap/reception" node tests/godot-courrier-club.cjs
     phase "captures courrier du matin et note d’arrivée (3 tailles)" captures-courrier-matin.log \
       env CD_MATIN_CAPTURES="$cap/reception" node --test tests/godot-courrier-matin.cjs
+    phase "captures lettres souvenir et Club › Histoire › Souvenirs (720p, 1080p, 1440p)" captures-souvenirs.log \
+      env CD_HARNAIS_COURRIER_LU=1 CD_HARNAIS_PRESSE_ARRIVEE=0 CD_SOUVENIR_CAPTURES="$cap/reception" node tests/godot-memoire-longue.cjs
   fi
   if veut reception-medicale; then
     mkdir -p "$cap/reception-medicale"
