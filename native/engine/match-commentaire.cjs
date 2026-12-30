@@ -29,7 +29,7 @@ const ESSAIS={
  double:{pas:1,mots:['Doublé {dn}','{n} remet ça : deuxième essai','Encore {n} ! Deux essais pour lui','Et de deux pour {n}','{n} récidive pour {c}','{n} marque son deuxième essai du match']},
  triple:{pas:1,mots:['Triplé {dn} !','{n} marque pour la troisième fois','Et de trois pour {n}','Trois essais à lui seul : {n}']},
  course:{pas:1,mots:['{n} s’échappe sur {d} mètres et marque','Parti de loin, {n} va au bout','{d} mètres de course et l’essai pour {n}','Personne ne rattrape {n}',['{n} traverse le terrain et aplatit',f=>f.d>=60],'{n} prend tout le monde de vitesse','{n} file à l’essai, {a} est pris de court','Une percée de {d} mètres, conclue par {n}','{n} voit l’espace et ne s’arrête qu’à la ligne']},
- maul:{pas:1,mots:['{c} avance groupé, {n} aplatit','{c} fait parler son ballon porté, essai {dn}','Essai du paquet : {n} à la conclusion','{n} marque derrière un ballon porté','Les avants poussent, {n} marque pour {c}','{a} recule sur le ballon porté, essai {dn}','Tout le pack pousse et {n} conclut','Porté par son pack, {n} aplatit']},
+ maul:{pas:1,mots:['{c} avance groupé, {n} aplatit','{c} fait parler son ballon porté, essai {dn}','Essai du paquet : {n} à la conclusion','{n} marque derrière un ballon porté','Les avants poussent, {n} marque pour {c}','{a} recule sur le ballon porté, essai {dn}','Personne n’arrête le ballon porté, {n} conclut','Porté par ses avants, {n} aplatit']},
  melee:{pas:1,mots:['La mêlée avance, {n} marque','{n} marque au sortir de la mêlée','{c} transforme sa mêlée en essai avec {n}','Mêlée, départ, essai : {n} a marqué']}
 };
 const penal=f=>!f.drop;
