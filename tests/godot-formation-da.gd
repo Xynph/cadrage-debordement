@@ -222,6 +222,13 @@ func tabs() -> void:
 	check(node("AcademyPathwayPane") != null, "Passerelles : panneau")
 	for id in ["AcademyStage0", "AcademyStage1", "AcademyStage2", "AcademyOpenCentre", "AcademyFollowUp", "AcademyJuniorCompetition"]:
 		check(node(id) != null, "Passerelles : lien · " + id)
+	# Le (i) d'un nom ne recouvre jamais la colonne du poste.
+	var chevauche := 0
+	for info: Control in node("AcademyPathwayPane").find_children("CarteJoueurInfo_*", "Control", true, false):
+		var ligne: Control = info.get_parent().get_parent()
+		for texte: Node in ligne.find_children("*", "Label", true, false):
+			if texte.get_parent() == ligne and (texte as Label).text.contains(" ans") and (texte as Control).get_global_rect().intersects(info.get_global_rect()): chevauche += 1
+	check(chevauche == 0, "Passerelles : aucun (i) sur le poste (%d)" % chevauche)
 	check(await press("AcademyStage0"), "Passerelles : Académie ramène à l'effectif")
 	check(int(state().get("tab", 0)) == 0, "L'étape Académie ouvre l'onglet Effectif")
 	check(await press("AcademyImmersiveTab3"), "Onglet Encadrement")

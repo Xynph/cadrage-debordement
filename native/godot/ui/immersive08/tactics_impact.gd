@@ -197,6 +197,7 @@ static func _gabi(app: Control, bloc: Control, zone: Rect2, choisir: Callable) -
 		# Plus de mode d'emploi (règle du 21/11/2026) : seulement la raison du moteur quand la feuille est incomplète.
 		var erreurs: Array = app.model.get("selection", {}).get("errors", [])
 		if not erreurs.is_empty(): Kit.flux(app, bulle, 22, 58, texte_l, [{"texte":"! " + str(erreurs[0]), "couleur":Charte.D}], 17, 22, 6, "TacticsStaffAdviceText")
+		else: Kit.texte(bulle, 24, 58, "Pas d’avis du staff pour cette feuille.", Charte.IVOIRE_2, texte_l).name = "TacticsStaffAdviceVide"
 	var interligne := maxf(22.0, Kit.hauteur_ligne(17) + 2)
 	var pas := 2 * interligne + 8
 	for i in mini(conseils.size(), 2 if C.dense() else 3):

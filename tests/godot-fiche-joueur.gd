@@ -459,4 +459,13 @@ func run() -> void:
 		check(pagea.find_child("PlayerObserveAttributes", true, false) == null, "Autre club : pas de « Fais-le observer »")
 		check(not Notation.texte_champ(autre, "rating", false, app.model).is_valid_int() and not Notation.texte_champ(autre, "potential", false, app.model).is_valid_int(), "Autre club : Niveau et Potentiel en lettre, pas en chiffre")
 		pagea.queue_free()
+	# Repères (31/12/2026) : « Niveau joueur / moyenne » se lit en lettres des deux côtés, jamais « C+ / 57,7 ».
+	app.management_ui.immersive_player_tab = 5
+	var reperes: Control = load("res://ui/immersive08/player_canvas.gd").build(app, target, "squad")
+	app.add_child(reperes)
+	await settle(4)
+	var moyenne_niveau := reperes.find_child("ProfileMean_rating", true, false)
+	var chiffree := RegEx.create_from_string("\\d,\\d")
+	check(moyenne_niveau != null and moyenne_niveau.find_children("*", "Label", true, false).all(func(l: Label): return chiffree.search(l.text) == null), "Repères : niveau moyen en lettre")
+	reperes.queue_free()
 	finish()

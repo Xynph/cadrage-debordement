@@ -3,13 +3,18 @@ extends "res://ui/immersive08/academy_passerelles.gd"
 
 # --- Encadrement -------------------------------------------------------------------------------------------------------
 
+## Tant que les parcours ne sont pas activés, le moteur n'a pas ces valeurs : dire « À activer » plutôt qu'un tiret seul.
+func _valeur_centre(cle: String, avant: String = "", apres: String = "") -> String:
+	if not pathway.has(cle) and pathway.get("available", false) and not pathway.get("active", false): return "À activer"
+	return avant + G.n(pathway.get(cle, "—")) + apres
+
 func _staff_page() -> void:
 	var panel := D.rect(self, Rect2(0, 216, WIDTH, 980), Charte.PANNEAU, Charte.RAYON_PANNEAU)
 	panel.name = "AcademyStaffPane"
 	panel.mouse_filter = Control.MOUSE_FILTER_PASS
 	Kit.titre(panel, 24, 52, "Le centre de formation", 30, 1200)
 	Kit.texte(panel, 24, 86, Copy.notice("academy", pathway.get("description", "Aucune donnée d’encadrement disponible.")), Charte.IVOIRE_2, 1700, 18)
-	var labels := [["Éducateurs", G.n(pathway.get("coaches", "—")), "Staff", "AcademyTileCoaches"], ["Installations", G.n(pathway.get("facilities", "—")), "Club", "AcademyTileFacilities"], ["Cohésion", G.n(pathway.get("cohesion", "—")), "Centre", "AcademyTileCohesion"]]
+	var labels := [["Éducateurs", _valeur_centre("coaches"), "Staff", "AcademyTileCoaches"], ["Installations", _valeur_centre("facilities"), "Club", "AcademyTileFacilities"], ["Cohésion", _valeur_centre("cohesion"), "Centre", "AcademyTileCohesion"]]
 	var largeur := (WIDTH - 48.0 - 2 * 24.0) / 3.0
 	for i in labels.size():
 		var item: Array = labels[i]
@@ -37,7 +42,7 @@ func _staff_page() -> void:
 	Kit.etiquette(panel, 24, 318, "Encadrement de l’académie", 600)
 	for i in 3:
 		var p: Dictionary = staff[i] if i < staff.size() else {}
-		var etiquette: Array = [["Éducateurs", "Niveau " + G.n(pathway.get("coaches", "—"))], ["Installations", "Niveau " + G.n(pathway.get("facilities", "—"))], ["Cohésion du centre", G.n(pathway.get("cohesion", "—")) + " / 100"]][i]
+		var etiquette: Array = [["Éducateurs", _valeur_centre("coaches", "Niveau ")], ["Installations", _valeur_centre("facilities", "Niveau ")], ["Cohésion du centre", _valeur_centre("cohesion", "", " / 100")]][i]
 		var ligne := Button.new()
 		ligne.name = "AcademyStaffRow" + str(i)
 		ligne.flat = true
