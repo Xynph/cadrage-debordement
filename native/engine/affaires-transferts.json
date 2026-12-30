@@ -76,7 +76,7 @@
     "promu": { "ecart": 2, "max": 10, "part": 0.92 },
     "mutations": {
       "_doc": "Achats d'un promu une fois la montée acquise (29/12/2026, carrières S.mutationsPromus). signatures : nombre au plus, du moins bon au meilleur directeur sportif. assez : il s'arrête dès que ses 23 meilleurs dépassent ceux de ce nombre de clubs déjà en place dans la division. ecart : points au-dessus de son titulaire au poste, tels qu'il les voit ; erreur : points d'erreur au plus du moins bon directeur. vedette : écart au plus d'une recrue avec le titulaire moyen de la division. groupe : meilleurs joueurs du vendeur qu'il garde pour ses matchs (les suivants peuvent partir dans la même division) ; cadres : les tout meilleurs, jamais cédés, même à un club de la division du dessus. groupeGarde : meilleurs joueurs du promu qu'il ne libère jamais pour faire une place. effectifVendeur, parVendeur : groupe minimal et ventes au plus d'un vendeur. formes : joueurs formés au pays gardés parmi ses 23 meilleurs en France (règlement : 13 la saison de la montée, 14,5 ensuite). chute : baisse de réputation de championnat qu'un joueur accepte.",
-      "signatures": [2, 8], "assez": 2, "ecart": 1.5, "erreur": 5, "vedette": 1, "groupe": 20, "cadres": 3, "groupeGarde": 30, "effectifVendeur": 38, "parVendeur": 1, "ageMax": 33, "formes": 14, "chute": 10
+      "signatures": [2, 8], "assez": 1, "ecart": 1.5, "erreur": 5, "vedette": 1, "groupe": 20, "cadres": 3, "groupeGarde": 30, "effectifVendeur": 38, "parVendeur": 1, "ageMax": 33, "formes": 14, "chute": 10
     },
     "reserve": 400000
   },
