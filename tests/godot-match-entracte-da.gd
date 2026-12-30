@@ -687,8 +687,8 @@ func cas_fin_serree(taille: Vector2i) -> void:
 	var direct: Dictionary = (d[2] as Dictionary).duplicate(true)
 	live.atBreak = false
 	live.minute = 74
-	live.score = [15, 17]
-	direct.score = [15, 17]
+	live.score = [20, 17]
+	direct.score = [20, 17]
 	direct.borne = 4
 	direct.fil = []
 	direct.deroule = []
