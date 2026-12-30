@@ -80,7 +80,6 @@ func _reconstruire() -> void:
 			vide.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			gauche.add_child(vide)
 	_notes(_droite)
-	_souvenir(_droite)
 	_gabi(_droite)
 	_colonne_classement(_droite)
 	_finir_construction()

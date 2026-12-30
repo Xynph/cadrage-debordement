@@ -94,9 +94,19 @@ func _centre_score() -> VBoxContainer:
 	var chiffres := _texte("%d – %d" % [int(score[0]) if score.size() > 0 else 0, int(score[1]) if score.size() > 1 else 0], 88, Charte.IVOIRE, Charte.TITRE_EXTRA)
 	chiffres.name = "ApresMatchScoreChiffres"
 	chiffres.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	centre.add_child(chiffres)
 	var phrase := phrase_titre()
-	if not phrase.is_empty():
+	if phrase.is_empty(): centre.add_child(chiffres)
+	else:
+		# La phrase prend la place du blanc de la police au-dessus et au-dessous des chiffres : le bandeau garde sa hauteur.
+		var cadre := Control.new()
+		cadre.name = "ApresMatchScoreCadre"
+		cadre.custom_minimum_size = Vector2(chiffres.get_minimum_size().x, _d(72))
+		cadre.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		cadre.add_child(chiffres)
+		chiffres.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+		chiffres.grow_horizontal = Control.GROW_DIRECTION_BOTH
+		chiffres.grow_vertical = Control.GROW_DIRECTION_BOTH
+		centre.add_child(cadre)
 		var recit := _texte(phrase, 24, Charte.IVOIRE, Charte.TITRE_GRAS)
 		recit.name = "ApresMatchTitre"
 		recit.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

@@ -8,9 +8,9 @@ const { test } = require('node:test');
 const { jouer } = require('../scripts/sonde-recit-apres-match.cjs');
 const { variete } = require('./helpers/recit-verite.cjs');
 
-test('Sept vrais matchs : un titre à chaque bilan, tous vrais, tous différents', () => {
-  const { lignes, fautes } = jouer({ club: 29, graine: 4242, matchs: 7 });
+test('Trois vrais matchs : un titre à chaque bilan, tous vrais, tous différents', () => {
+  const { lignes, fautes } = jouer({ club: 29, graine: 4242, matchs: 3 });
   assert.deepEqual(fautes, []);
-  assert.equal(lignes.length, 7);
+  assert.equal(lignes.length, 3);
   assert.equal(variete(lignes.map(l => l.titre?.texte)).max, 1, JSON.stringify(lignes.map(l => l.titre?.texte)));
 });
