@@ -59,6 +59,9 @@ function controler(c, a, club) {
   if (/Pas un essai(, et| pour nous)/.test(x)) ok(es[0] === 0, 'essais ' + es);
   if (/chez eux, de|déplacement|chez plus fort|coup chez eux/.test(x)) ok(u === 1, 'lieu : ' + x);
   if (/maison|Bien reçus|chez nous, de|notre public/.test(x)) ok(u === 0, 'lieu : ' + x);
+  if (/déroulé|vu le jour|sens unique|Sans partage|Match maîtrisé/.test(x)) ok(fil.every(m => m.e >= 0), 'menés dans le match : ' + x);
+  if (/Menés un moment/.test(x)) ok(fil.some(m => m.e < 0), 'jamais menés : ' + x);
+  if (/Rien n’a marché/.test(x)) ok(nous <= 10, 'marqué ' + nous + ' : ' + x);
   const ecartDit = x.match(/(\d+) points? (?:d’écart|d’avance|de moins|dans la vue)|(?:Battus|Gagné|succès|perdu)[^.]* de (\d+) point|[+−](\d+)/);
   if (ecartDit && t.cle !== 'remontee') ok(Number(ecartDit[1] || ecartDit[2] || ecartDit[3]) === Math.abs(e), 'écart dit ' + ecartDit[0] + ' pour ' + e);
   if (s) {

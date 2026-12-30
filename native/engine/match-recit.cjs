@@ -23,7 +23,7 @@ const CAPS = Object.freeze([50, 100, 150, 200, 250, 300, 350, 400]);
 const AGE_JEUNE = 22, ECART_RECORD = 20, MATCHS_RECORD = 10;
 
 // Conditions des tournures. f : {m : notre écart, score:[nous, eux], essais:[nous, eux], pause : écart à la pause,
-// h60 : [nous, eux] à la 60e, bascules : changements de meneur, lieu : 'domicile'|'exterieur'|null} (souvenirs : faits du joueur).
+// h60 : [nous, eux] à la 60e, bascules : changements de meneur, jamaisMenes : jamais derrière au score, lieu : 'domicile'|'exterieur'|null} (souvenirs : faits du joueur).
 const CONDITIONS = Object.freeze({
   domicile: f => f.lieu === 'domicile', exterieur: f => f.lieu === 'exterieur',
   aucunEssaiContre: f => f.essais[1] === 0, aucunEssaiPour: f => f.essais[0] === 0, cinqEssais: f => f.essais[0] >= 5,
@@ -34,6 +34,7 @@ const CONDITIONS = Object.freeze({
   finMuette: f => f.score[1] === f.h60[1], finMuettePour: f => f.score[0] === f.h60[0],
   finForte: f => f.score[0] - f.h60[0] > f.score[1] - f.h60[1], finDecisive: f => f.h60[0] - f.h60[1] <= 3,
   doublePour: f => f.score[1] > 0 && f.score[0] > 2 * f.score[1], doubleContre: f => f.score[0] > 0 && f.score[1] > 2 * f.score[0],
+  jamaisMenes: f => f.jamaisMenes === true, peuMarque: f => f.score[0] <= 10,
   debuts: f => f.debuts === true, entre: f => f.titulaire === false, victoire: f => f.victoire === true,
 });
 
@@ -76,7 +77,7 @@ function faitsDuFil(pas, u, lieu) {
   const nous = x => [x[u], x[1 - u]], fin = pas[pas.length - 1], a = c => pas.filter(c).at(-1);
   let bascules = 0, meneur = 0;
   for (const p of pas) if (p.m !== 0 && Math.sign(p.m) !== meneur) { if (meneur) bascules++; meneur = Math.sign(p.m); }
-  return { m: fin.m, score: nous(fin.score), essais: nous(fin.essais), pause: a(p => p.periode === 1).m, h60: nous(a(p => p.minute <= 60).score), bascules, lieu };
+  return { m: fin.m, score: nous(fin.score), essais: nous(fin.essais), pause: a(p => p.periode === 1).m, h60: nous(a(p => p.minute <= 60).score), bascules, jamaisMenes: pas.every(p => p.m >= 0), lieu };
 }
 
 /**
