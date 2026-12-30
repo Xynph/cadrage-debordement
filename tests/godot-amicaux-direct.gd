@@ -382,6 +382,11 @@ func direct_entier() -> void:
 			elif noeud("MatchBetweenStandingsColumn") != null and bool(live.get("paused", false)) and not bool(live.get("finished", false)): await basculer_pause(false)
 			await settle(4)
 		if noeud("MatchBetweenStandingsColumn") == null: return check(false, "moi : écran 2D du direct à la %de minute" % minute)
+		# Fin de match serrée : l'image attend l'enjeu au bandeau (un fait marquant peut le tenir quelques instants).
+		if minute == 78:
+			var attente := Time.get_ticks_msec() + 25000
+			while Time.get_ticks_msec() < attente and enjeu_au_bandeau() == null and app.model.get("live") is Dictionary and not bool(app.model.live.get("finished", false)): await process_frame
+		if not app.model.get("live") is Dictionary: return
 		var fini := bool(app.model.live.get("finished", false))
 		if not fini and not bool(app.model.live.get("paused", false)): await basculer_pause(true)
 		for taille: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(2560, 1440)]:
@@ -390,9 +395,21 @@ func direct_entier() -> void:
 			await settle(40)
 			if noeud("MatchBetweenStandingsColumn") == null: break
 			colonne_entiere("fin du match" if fini else "%de minute" % minute, taille)
+			var enjeu := enjeu_au_bandeau()
+			if enjeu != null:
+				print("ENJEU_AU_BANDEAU %s %s « %s »" % [str(taille), str(app.model.live.get("minute")), enjeu.text])
+				check(enjeu.get_theme_font_size("font_size") >= 12 and enjeu.get_visible_line_count() == enjeu.get_line_count() and rect(app.contextual_director.view.regie.between.phrase_fm).grow(1.0).encloses(rect(enjeu)), "moi : enjeu entier au bandeau, %s" % str(taille))
 			await capture("amical-direct-%s-%d" % ["fin" if fini else str(minute), taille.y])
 		root.size = Vector2i(1280, 720)
 		if fini: return
+
+## L'enjeu d'une fin de match serrée, tel qu'il est écrit au bandeau (null : un fait ou l'état du match le tient).
+func enjeu_au_bandeau() -> Label:
+	var view: Variant = app.contextual_director.view
+	if view == null or not is_instance_valid(view) or view.get("regie") == null: return null
+	for l: Node in view.regie.between.fil.get_children():
+		if str(l.name).begins_with("MatchBetweenStake") and not l.is_queued_for_deletion() and (l as Label).is_visible_in_tree(): return l
+	return null
 
 ## Pause ou reprise ; un arrêt de jeu ou la sirène peut l'avoir devancée dans la même image : la boucle relit alors l'état.
 func basculer_pause(arret: bool) -> void:
