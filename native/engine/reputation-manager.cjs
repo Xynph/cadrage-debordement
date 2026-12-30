@@ -7,7 +7,7 @@
 //    arrivé depuis moins de temps que la protection du conseil (renvoi-manager.json), il n'en porte ni la gloire ni la faute.
 //  - Une saison pèse un peu moins chaque année (`garde`) ; le parcours reste entre ses bornes. Les renvois se lisent dans
 //    S.renvoi.renvois ; sans club, la réputation gardée baisse aussitôt (apresRenvoi).
-//  - Après une belle saison, un club plus coté peut écrire, une lettre par été au plus ; elle ne demande aucune réponse : le
+//  - Après une belle saison, un club plus coté (jamais un champion en titre) peut écrire, une lettre par été au plus ; elle ne demande aucune réponse : le
 //    manager postule s'il le veut (Carrière), le club accepte sa candidature le jour où il écrit.
 // Aucun tirage dans le flux de hasard de la carrière (empreintes seulement).
 //
@@ -88,7 +88,7 @@ function factory(){
   const beau=Object.keys(L.exploits).filter(k=>x.faits.includes(k)).sort((a,b)=>R().points[b]-R().points[a])[0],h=k=>hash([s.season,s.club,k].join(':'));
   if(!beau||s.managerMobility?.pending||h('lettre')%100>=L.chance||!worldActive()||!careerIntegrated()||!aiRosterActive())return 1;
   const reg=new Map(CDWorldCareer.edition(s).registry.clubs.map(c=>[c.id,c.country??null])),ici=worldClub(s.club).reputation,moi=managerMobilityProfile(),deja=new Set(p.lettres.slice(-4).map(l=>l.club));
-  const rangs=s.clubs.map(c=>({id:c.id,rep:worldClub(c.id).reputation})).filter(c=>c.id!==s.club&&!deja.has(c.id)&&c.rep>=ici+L.ecart&&c.rep<=moi+L.marge&&CDWorldCareer.leagueId(s,c.id)!=='guest')
+  const rangs=s.clubs.map(c=>({id:c.id,rep:worldClub(c.id).reputation})).filter(c=>c.id!==s.club&&!deja.has(c.id)&&c.rep>=ici+L.ecart&&c.rep<=moi+L.marge&&CDWorldCareer.leagueId(s,c.id)!=='guest'&&s.worldMode.leagues[CDWorldCareer.leagueId(s,c.id)]?.champion!==c.id)
    .map(c=>({...c,note:c.rep+(reg.get(c.id)===reg.get(s.club)?L.pays:0)+h(c.id)%12})).sort((a,b)=>b.note-a.note||a.id-b.id);
   const cible=rangs.find(c=>managerMobilityOutlook(c.id)?.accepted);if(!cible)return 1;
   const id=cible.id,nom=String(s.clubs[id].name),lid=CDWorldCareer.leagueId(s,id),table=CDWorldCareer.rows(s,lid),mots=L.exploits[beau],n=p.lettres.length;

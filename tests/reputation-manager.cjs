@@ -54,6 +54,7 @@ test('belle saison : une lettre au plus, d’un club plus coté qui accepte vrai
   ecrites++;assert.equal(l[0].status,'info');assert.deepEqual(x.p.lettres,[{saison,club:l[0].club}]);
   assert.ok(lire(`worldClub(${l[0].club}).reputation-worldClub(S.club).reputation`)>=3);
   assert.equal(lire(`managerMobilityDecision(${l[0].club}).accepted`),true);
+  assert.notEqual(lire(`S.worldMode.leagues[CDWorldCareer.leagueId(S,${l[0].club})].champion`),l[0].club,'un champion ne cherche pas de manager');
   assert.equal(c.run(`managerMobilityApply(${l[0].club})`),true);
   const vue=lire("nativeSystems.domain('clubMail').project().mails").find(m=>m.type==='banc_ete');
   assert.doesNotMatch(vue.sujet+vue.corps,/[{}]|undefined|null/);
@@ -67,6 +68,7 @@ test('lettres : tournures à la suite, aucune reprise avant les cinq autres, jam
  const l=lettres(),f=l.map(m=>m.f),clubs=l.map(m=>m.club);c.run('nativeReputationReglages.lettre.chance=60');
  const ecart=v=>v.reduce((m,x,i)=>{const j=i?v.lastIndexOf(x,i-1):-1;return j<0?m:Math.min(m,i-j);},99);
  const textes=new Set(lire("nativeSystems.domain('clubMail').project().mails").filter(m=>m.type==='banc_ete').map(m=>m.sujet+m.corps));
+ if(process.env.CD_VOIR_LETTRES)console.log([...textes].join('\n----\n'));
  console.log('LETTRES_VARIETE',JSON.stringify({total:l.length,tournures:new Set(f).size,textes:textes.size,ecartTournure:ecart(f),ecartClub:ecart(clubs)}));
  assert.ok(l.length>=8);assert.equal(ecart(f),6);assert.ok(ecart(clubs)>=5);assert.equal(textes.size,l.length);
 });
