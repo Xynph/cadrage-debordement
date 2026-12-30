@@ -78,6 +78,19 @@ func _ovale(row: Control, zone: Rect2, plein: bool) -> void:
 	row.add_child(forme)
 	D.place(forme, zone)
 
+## Bord droit (unités) du texte le plus avancé déjà posé sur la ligne : la pilule de cap ne s'écarte de la lettre
+## que si la colonne précédente lui laisse la place.
+func _fin_des_textes(row: Control) -> float:
+	var fin := 0.0
+	for n: Node in row.get_children():
+		var t := n as Label
+		if t == null or t.text.is_empty() or not t.visible: continue
+		var large := t.get_theme_font("font").get_string_size(t.text, HORIZONTAL_ALIGNMENT_LEFT, -1, t.get_theme_font_size("font_size")).x
+		var droite := t.position.x + minf(large, t.size.x)
+		if t.horizontal_alignment == HORIZONTAL_ALIGNMENT_RIGHT: droite = t.position.x + t.size.x
+		fin = maxf(fin, droite)
+	return fin / maxf(C.density, 0.01)
+
 func _row(player:Dictionary,index:int) -> void:
 	var id := str(player.id)
 	var h := float(C.reach(_rang()))
@@ -180,7 +193,9 @@ func _row(player:Dictionary,index:int) -> void:
 				Notation.pastille_note(row,milieu-w_n/2.0-14,h/2.0,note_n.niveau_note,32,"RosterLevel")
 				# Cap récent (choix de Léo 19/12/2026) : pilule pleine « ▲ B+ » / « ▼ B+ » accolée à gauche de la lettre.
 				var w_cap := PastilleCap.largeur(player)
-				if w_cap > 0.0: PastilleCap.poser(row, player, milieu - w_n / 2.0 - 14.0 - w_cap - 10.0, h / 2.0, "RosterCap")
+				if w_cap > 0.0:
+					var lettre_x: float = milieu - w_n / 2.0 - 14.0
+					PastilleCap.poser(row, player, lettre_x - w_cap - clampf(lettre_x - w_cap - _fin_des_textes(row) - 1.0, 6.0, 10.0), h / 2.0, "RosterCap")
 				var fl_niveau: Dictionary = Fleches.donnees(app, player).get("niveau", {})
 				if not fl_niveau.is_empty(): Fleches.poser(app, row, Rect2(milieu+w_n/2.0-12-serre, h/2.0-14, 36-(_niveau_rogne-serre), 28), int(fl_niveau.cran), fl_niveau.serie, "Niveau", "Niveau_" + str(player.id).replace(":", "_"))
 			"evolution":
