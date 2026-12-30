@@ -74,7 +74,6 @@ if [[ "${CD_EL_CAPTURES:-false}" == "true" ]]; then
   done
   veut() { [[ "$quoi" == *" $1 "* ]]; }
   cap="$out/captures"; mkdir -p "$cap"
-  if veut presse; then mkdir -p "$cap/debut"; phase "captures début (temporaire)" captures-debut.log bash scripts/tmp-cap-debut.sh "$cap/debut"; quoi="${quoi/ presse / }"; fi
   if veut intro; then
     mkdir -p "$cap/intro"
     if [[ -f tests/godot-intro.cjs ]]; then
