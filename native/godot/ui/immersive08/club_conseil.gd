@@ -164,7 +164,7 @@ static func _objectifs(panneau: Panel, app: Control, finance: Dictionary, board:
 	Kit.texte(etat, 20 + apres, 27, classement, Charte.IVOIRE, largeur - 80 - apres, 19)
 	# Cap du président sur trois saisons (cap-president.cjs), à droite de la place du jour.
 	var cap: Dictionary = app.model.get("clubLife", {}).get("capPresident") if app.model.get("clubLife", {}).get("capPresident") is Dictionary else {}
-	if not cap.is_empty(): Kit.texte(etat, largeur - 42, 27, "Cap %d · %s" % [int(cap.get("annee", 0)), str(cap.get("court", ""))], Charte.OR, 520, 19, HORIZONTAL_ALIGNMENT_RIGHT).name = "ClubCap"
+	if not cap.is_empty(): Kit.texte(etat, largeur - 42, 27, "Cap %d · %s" % [int(cap.get("annee", 0)), str(cap.get("court", ""))], Pastilles.TURQUOISE, 520, 19, HORIZONTAL_ALIGNMENT_RIGHT).name = "ClubCap"
 	var lignes: Array = []
 	# Défi du conseil (détail, toutes variantes) : première ligne, avant promesses et jalons.
 	var defi: Dictionary = Defi.defi(app.model)
@@ -217,8 +217,9 @@ static func _objectifs(panneau: Panel, app: Control, finance: Dictionary, board:
 	if not cap.is_empty() and lignes.size() <= 2:
 		var y_mot := 184.0 + lignes.size() * 64.0 + 14.0
 		var qui: Variant = cap.get("auteur")
-		_texte_lignes(panneau, 24, y_mot, largeur - 48, "« %s »" % str(cap.get("phrase", "")), 21, Charte.TITRE_GRAS_ITALIQUE, Charte.IVOIRE_2, 2).name = "ClubCapPhrase"
-		Kit.texte(panneau, 24, y_mot + 84, "%s, président" % qui if qui is String else "Le président", Charte.IVOIRE_3, largeur - 48, 17)
+		var mot := "« %s »" % str(cap.get("phrase", ""))
+		_texte_lignes(panneau, 24, y_mot, largeur - 48, mot, 21, Charte.TITRE_GRAS_ITALIQUE, Charte.IVOIRE_2, 2).name = "ClubCapPhrase"
+		Kit.texte(panneau, 24, y_mot + (84.0 if mot.length() > 80 else 56.0), "%s, président" % qui if qui is String else "Le président", Charte.IVOIRE_3, largeur - 48, 17)
 	Kit.bouton_ivoire(panneau, Rect2(24, 444, 320, 44), "Suivre les objectifs", suivi, "ClubBoardGoals")
 	var historique: Array = finance.get("boardHistory", [])
 	if not historique.is_empty():

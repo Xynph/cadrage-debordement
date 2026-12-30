@@ -240,16 +240,16 @@ func _cap() -> void:
 	var cap: Variant = model.get("clubLife", {}).get("capPresident") if model.get("clubLife") is Dictionary else null
 	if not cap is Dictionary: return
 	var texte := "« %s »" % str(cap.get("phrase", ""))
-	var taille := 40.0
-	while taille > 28.0 and o.largeur(texte, Outils.BARLOW, taille) > 2100.0: taille -= 2.0
-	o.ombre_texte(o.texte(toile, texte, Outils.BARLOW, taille, Charte.CREME, 326, 682)).name = "PassageCap"
+	var taille := 34.0
+	while taille > 26.0 and o.largeur(texte, Outils.BARLOW, taille) > 2100.0: taille -= 2.0
+	o.ombre_texte(o.texte(toile, texte, Outils.BARLOW, taille, Charte.CREME, 326, 700)).name = "PassageCap"
 	var suite: Array = []
 	if cap.get("auteur") is String: suite.append(str(cap.auteur))
 	suite.append("Le président" if suite.is_empty() else "président")
 	var qui := ", ".join(suite)
 	var reste := int(Outils.nb(cap.get("restantes"), 0))
 	if reste > 0: qui += " · " + ("dernière saison du plan" if reste == 1 else "%d saisons pour y arriver" % reste)
-	o.ombre_texte(o.texte(toile, qui, Outils.BARLOW, 26, Charte.DORE, 326, 734)).name = "PassageCapAuteur"
+	o.ombre_texte(o.texte(toile, qui, Outils.BARLOW, 24, Charte.DORE, 326, 744)).name = "PassageCapAuteur"
 
 func _cadre(x: float, y: float, w: float, h: float, nom: String, icone: String, titre: String, couleur: Color) -> Control:
 	var c := o.aplat(toile, x, y, w, h, CARTE, 18, true, Color(1, 1, 1, 0.08), 1.5)
