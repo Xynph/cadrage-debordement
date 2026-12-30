@@ -77,8 +77,9 @@ func _strip() -> void:
 	CarteSurvol.lier_info(app, nom, str(p.id), "squad" if pro else "academy", Callable(), false)
 	# Niveau, tendance du Niveau, potentiel, à droite du nom (bloc « Décision » de la maquette).
 	var tendance: Dictionary = Fleches.donnees(app, p).get("niveau", {})
-	var x_duo := 22.0 + largeur_nom + 36.0
-	if not tendance.is_empty() and x_duo + 140.0 <= 528.0:
+	# 50 après le nom : à 36, la première pastille touchait le « i » en 1280 × 720.
+	var x_duo := 22.0 + largeur_nom + 50.0
+	if not tendance.is_empty() and x_duo + 126.0 <= 528.0:
 		var note := Notation.resume(app.model, p, true)
 		var w_n := Notation.largeur_note(note.niveau_note, 36)
 		Notation.pastille_note(strip, x_duo, 52, note.niveau_note, 36, "AcademyDecisionNiveau")

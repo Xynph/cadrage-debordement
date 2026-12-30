@@ -470,7 +470,8 @@ static func _recent_form(parent: Node, values: Variant, x: float, y: float) -> v
 	D.place(group, Rect2(x, y, 180, 26))
 	var sequence: Array = values.slice(-6) if values is Array and values.size() > 6 else values if values is Array else []
 	if sequence.is_empty(): sequence = ["—"]
-	for i in sequence.size(): _result_badge(group, Rect2(i * 30, 0, 26, 26), str(sequence[i]))
+	# 6 entre deux pastilles : à 4, elles se touchaient en 1280 × 720.
+	for i in sequence.size(): _result_badge(group, Rect2(i * 30, 0, 24, 26), str(sequence[i]))
 
 func _pager(parent: Node, id: String, key: String, total: int, capacity: int, y: float, x: float) -> Vector2i:
 	var paging := _page_state(key)

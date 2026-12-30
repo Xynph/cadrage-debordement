@@ -251,7 +251,7 @@ static func _ligne(canvas: Control, p: Dictionary, indice: int, w: float, h: flo
 	var fixe: bool = blesse(p) or canvas.locked or canvas.trained
 	ligne.mouse_default_cursor_shape = Control.CURSOR_ARROW if fixe else Control.CURSOR_DRAG
 	var fleche := C.reach(34)
-	var x_fleches := w - 2.0 * fleche - 10.0
+	var x_fleches := w - 2.0 * fleche - 14.0
 	var x_barre := x_fleches - 62.0
 	var x_forme := x_barre - (86.0 if C.dense() else 76.0)
 	var l_nom := x_forme - 98.0
@@ -304,7 +304,7 @@ static func _ligne(canvas: Control, p: Dictionary, indice: int, w: float, h: flo
 		if not canvas.ete.is_empty(): bouton.modulate.a = 0.4
 		bouton.pressed.connect(func(): deplacer(canvas, p, vers))
 		ligne.add_child(bouton)
-		D.place(bouton, C.reach_rect(Rect2(x_fleches + (0.0 if sens < 0 else fleche + 4.0), h / 2.0 - 17, fleche, 34)))
+		D.place(bouton, C.reach_rect(Rect2(x_fleches + (0.0 if sens < 0 else fleche + 8.0), h / 2.0 - 17, fleche, 34)))
 	return ligne
 
 static func _pied(canvas: Control, colonne: Control, indice: int, w: float, h: float) -> void:
