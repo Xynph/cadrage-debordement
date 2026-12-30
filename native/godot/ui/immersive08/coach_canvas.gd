@@ -144,7 +144,7 @@ func _replique_utile(ambiance: Dictionary, texte_ambiance: String) -> Dictionary
 		return ambiance if complement and utile.is_empty() else {}
 	var message: Dictionary = ambiance.duplicate(true)
 	message.texte = str(utile.texte) + ("\n" + texte_ambiance if complement else "")
-	message.titre = "GABI · " + {"courrier": "COURRIER", "feuille": "LA FEUILLE", "blesses": "INFIRMERIE", "condition": "CONDITION", "contrat": "CONTRATS", "match": "PROCHAIN MATCH"}.get(str(utile.get("genre", "")), "UN MOT")
+	message.titre = "GABI · " + {"courrier": "COURRIER", "feuille": "LA FEUILLE", "blesses": "INFIRMERIE", "condition": "CONDITION", "contrat": "CONTRATS", "match": "PROCHAIN MATCH", "serie": "LA SÉRIE", "classement": "CLASSEMENT", "forme": "EN FORME", "retour": "INFIRMERIE"}.get(str(utile.get("genre", "")), "UN MOT")
 	message.categorie = "mise_en_garde" if str(utile.get("genre", "")) in ["feuille", "blesses", "condition", "contrat"] else "consigne"
 	message.ton = Avis.NEUTRE
 	if utile.get("action") is Dictionary: message.action = (utile.action as Dictionary).duplicate(true)
@@ -220,13 +220,9 @@ func _humeur(model: Dictionary) -> void:
 	_moment_portraits({"id": humeur.cle, "categorie": humeur.categorie if not first else "consigne", "ton": humeur.ton})
 	if first: return  # Résultat déjà connu à l'ouverture de la partie : simple ton, sans réaction.
 	var dernier := Avis.dernier_resultat(model)
-	var texte: String = {
-		"victoire": "On a gagné %d-%d contre %s. Savoure ce soir ; demain, on regarde ce qui a coincé, il y a toujours quelque chose.",
-		"defaite": "On a perdu %d-%d contre %s. Pas de coupable ce soir : on en reparle demain, à froid, le carnet ouvert.",
-		"nul": "Match nul, %d-%d contre %s. Ni fête ni drame : un point, ça se garde au chaud.",
-	}.get(str(dernier.get("issue", "")), "")
+	var texte := Avis.mot_apres_match(model, dernier)
 	if texte.is_empty(): return
-	_attente = {"genre": "humeur", "titre": "GABI · APRÈS LE MATCH", "texte": texte % [dernier.pour, dernier.contre, dernier.adversaire], "categorie": humeur.categorie, "ton": humeur.ton, "route": str(app.route), "partout": true}
+	_attente = {"genre": "humeur", "titre": "GABI · APRÈS LE MATCH", "texte": texte, "categorie": humeur.categorie, "ton": humeur.ton, "route": str(app.route), "partout": true}
 
 func refresh() -> void:
 	var moment := _moment_courant if expanded and mode == "context" else ""

@@ -55,14 +55,14 @@ try {
     if (!(m.meta.calendarCadence?.matchReady && m.next)) { voir(vrai('advance_day', { fromDate: jour })); continue; }
     if (!m.selection.valid) voir(vrai('auto_lineup'));
     if (!m.selection.valid) voir(vrai('promote_cover', { confirmed: true }));
-    const d = jeu.brut('begin_match'); if (!d.ok) { fin = 'begin ' + d.error; if (!jeu.bridge.vm.run('S.trained')) voir(vrai('train')); voir(jeu.regler(vrai('snapshot'))); voir(vrai('auto_lineup')); voir(vrai('begin_match')); } else voir(d.model);
-    const rec = { date: jour, fixture: copie(m.next)?.id, pair: null, fil: [], avis: [], pourquoi: null, recit: null, journal: null };
+    const avantCoup = m; const d = jeu.brut('begin_match'); if (!d.ok) { fin = 'begin ' + d.error; if (!jeu.bridge.vm.run('S.trained')) voir(vrai('train')); voir(jeu.regler(vrai('snapshot'))); voir(vrai('auto_lineup')); voir(vrai('begin_match')); } else voir(d.model);
+    const m0 = avantCoup; const rec = { date: jour, fixture: copie(m.next)?.id, pair: null, fil: [], avis: [], pourquoi: null, recit: null, journal: null };
     const vus = new Set(), avis = new Set();
     const lire = () => { const D = m.live?.direct || {}; rec.camp = D.camp;
       for (const x of [...(D.fil || []), ...(D.reperes || [])]) { const k = x.i + '|' + (x.phrase || x.texte || ''); if (!vus.has(k)) { vus.add(k); rec.fil.push([x.i, x.kind, x.minute ?? x.horloge, x.texte || '', x.phrase || '']); } }
       for (const p of m.live?.pilotage?.staff?.propositions || []) { const k = p.axe + p.valeurLabel + p.raison; if (!avis.has(k)) { avis.add(k); rec.avis.push([m.live.minute, p.axe, p.valeurLabel, p.raison]); } }
       if (D.pourquoi) rec.pourquoi = copie(D.pourquoi); if (D.recit) rec.recit = copie(D.recit); };
-    rec.cles = [Object.keys(m.live || {}), Object.keys(m.live?.direct || {}), Object.keys(m.live?.pilotage || {})];
+    rec.motGabi = copie(m0.clubLife?.avantMatch?.gabi); rec.cles = [Object.keys(m.live || {}), Object.keys(m.live?.direct || {}), Object.keys(m.live?.pilotage || {})];
     for (let t = 0; t < 600 && m.live && !m.live.finished; t++) {
       if (m.clubLife?.matchTalks?.scene) { parler(); continue; }
       if (m.live.paused) voir(vrai('pause', { paused: false }));

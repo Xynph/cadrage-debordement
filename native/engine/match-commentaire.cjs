@@ -8,7 +8,7 @@
 // Une phrase ne dépend que des faits qui la précèdent : même partie rechargée, même texte ; elle ne change plus ensuite.
 //
 // Une tournure est un texte, ou [texte, condition] quand elle n'est vraie que dans certains cas. Repères : {n} auteur,
-// {dn} « de » + auteur, {c} son équipe, {a} l'autre, {e} écart, {s} points de chacun à égalité, {quand} moment de la fin.
+// {dn} « de » + auteur, {c} son équipe, {dc} « de » + équipe, {a} l'autre ({da}), {p} l'autre joueur, {g} distance, {e} écart, {s} points de chacun à égalité, {quand} moment de la fin.
 const MINUTE_FIN=70,ECART_SERRE=7,SIRENE=80;
 
 const ESSAIS={
@@ -59,7 +59,26 @@ const ROUTINES={
  enAvant:{pas:9,lu:/ commet un en-avant\.$/u,mots:['{c} commet un en-avant','Le ballon échappe à {c}','Faute de main côté {c}','{c} laisse tomber le ballon vers l’avant','Mauvaise prise, {c} commet l’en-avant','{c} perd le ballon en avant','Maladresse côté {c}, en-avant','Le ballon glisse des mains, en-avant côté {c}','{c} gâche ce ballon d’un en-avant','En-avant : {c} n’a pas tenu le ballon']},
  enAvantMelee:{pas:5,lu:/ commet un en-avant : introduction adverse\.$/u,mots:['{c} commet un en-avant : introduction pour {a}','En-avant côté {c}, mêlée pour {a}','Le ballon échappe à {c}, {a} aura l’introduction','Faute de main : {a} récupère une mêlée','{a} hérite d’une mêlée sur un en-avant','{c} lâche le ballon, mêlée {a}','Mêlée pour {a} après un en-avant','Ballon mal maîtrisé par {c}, introduction {a}']},
  penaltouche:{pas:9,lu:/ trouve la pénaltouche et conserve le lancer\.$/u,mots:['{c} trouve la pénaltouche et conserve le lancer','Pénaltouche trouvée, lancer pour {c}','{c} préfère la touche et garde le lancer','Le ballon file en touche, {c} lancera','{c} gagne du terrain en pénaltouche','Pénaltouche réussie pour {c}','{c} joue la pénalité en touche','{c} va chercher la touche sur pénalité','Bon coup de pied en touche, {c} au lancer','{a} recule : pénaltouche pour {c}']},
- renvoi:{pas:7,lu:/ effectue le renvoi au centre après les points encaissés\.$/u,mots:['{n} effectue le renvoi au centre','{n} remet le ballon en jeu','Renvoi {dn}, le jeu repart','{c} relance la partie par {n}','{n} botte le renvoi','Ça repart avec {n} au renvoi','Renvoi pour {c}, {n} à la botte','{n} renvoie après les points encaissés','Le match reprend, renvoi {dn}','{c} renvoie, {n} au pied']}
+ renvoi:{pas:7,lu:/ effectue le renvoi au centre après les points encaissés\.$/u,mots:['{n} effectue le renvoi au centre','{n} remet le ballon en jeu','Renvoi {dn}, le jeu repart','{c} relance la partie par {n}','{n} botte le renvoi','Ça repart avec {n} au renvoi','Renvoi pour {c}, {n} à la botte','{n} renvoie après les points encaissés','Le match reprend, renvoi {dn}','{c} renvoie, {n} au pied']},
+ // Faits de jeu jusque-là toujours dits de la même façon (31/12/2026). Groupes nommés du texte : `p` l'autre joueur, `g` la distance.
+ // Ballon volé : {c} et {n} le volent, {p} de {a} le perd.
+ vol:{pas:12,lu:/^(?<p>.+?) \([^)]+\) est arrêté (?<geste>.+?) : .+ le ballon après le plaquage pour \S+\.$/u,mots:['{n} vole le ballon à {p}','{p} est arrêté, {n} récupère pour {c}','Ballon volé par {n} après le plaquage sur {p}','{n} arrache le ballon à {p}',
+  'Plaquage sur {p}, et {n} prend le ballon','{c} récupère : {n} a gratté au sol','Le ballon change de camp, {n} est passé par là','{p} tombe, {n} ne laisse pas passer l’occasion','{a} perd le ballon au contact, {n} en profite','Beau travail au sol {dn}, ballon pour {c}',
+  '{n} surgit et prend le ballon à {p}','Ballon perdu par {p}, récupéré par {n}','{c} vole le ballon grâce à {n}',['{p} est isolé, {n} gratte',f=>/isolé/.test(f.geste)],['Personne avec {p}, {n} se sert',f=>/isolé/.test(f.geste)],['{p} est stoppé net, ballon pour {n}',f=>f.geste==='net'],['Au ruck, {n} passe avant tout le monde',f=>/ruck/.test(f.geste)]]},
+ toucheCourte:{pas:4,lu:/ trouve une touche courte, (?<g>\d+ mètres?) gagnés?\.$/u,mots:['{n} trouve une touche courte, {g} de mieux','Touche courte {dn} : {g}','{n} tape court, {g} seulement','Petit coup de pied {dn}, {g} et la touche','{c} ne gagne que {g} au pied','Le pied {dn} ne rapporte que {g}','Peu de terrain au pied pour {n} : {g}','{n} sort le ballon, {g} plus loin']},
+ toucheLigne:{pas:3,lu:/ trouve la touche à (?<g>\d+ mètres) de la ligne adverse\.$/u,mots:['{n} trouve la touche à {g} de la ligne adverse','Touche trouvée par {n}, à {g} de la ligne','Bien tapé : {n} met le ballon dehors à {g} de la ligne','Le ballon sort à {g} de la ligne {da}','{n} vise la touche et la trouve, à {g} de la ligne','{n} botte en touche, à {g} de la ligne {da}']},
+ toucheLongue:{pas:4,lu:/ (?:dégage en touche|trouve la touche(?: après rebond)?), (?<g>\d+ mètres) gagnés\.$/u,mots:['{n} trouve la touche, {g} gagnés','{g} au pied pour {n}, le ballon sort','{c} se donne de l’air : {g} au pied avec {n}','Coup de pied {dn} en touche, {g} de mieux','{n} soulage {c} de {g}','Le ballon file en touche, {g} gagnés par {n}','{n} allonge : {g} et la touche','{c} gagne {g} grâce au pied {dn}']},
+ pousse:{pas:5,lu:/ est poussé en touche\.$/u,mots:['{c} est poussé en touche','Le porteur {dc} est poussé dehors','{a} pousse {c} en touche','Plus de place pour {c}, le ballon sort','{c} finit en touche sous la pression','{a} défend bien son couloir, {c} sort','Trop près de la ligne : {c} est en touche','{a} ferme le couloir et sort {c}']},
+ maulBloque:{pas:3,lu:/^(?<p>.+?) \([^)]+\) est pris dans un maul arrêté, ballon injouable : mêlée pour \S+\.$/u,mots:['{p} est pris dans un maul arrêté : mêlée pour {c}','{p} reste enfermé debout, mêlée pour {c}','Le maul n’avance plus, {c} aura l’introduction','{c} tient {p} debout et obtient la mêlée','Ballon bloqué dans le maul, introduction pour {c}','{p} ne peut plus sortir le ballon, mêlée pour {c}','{a} s’enferme dans le maul, mêlée pour {c}']},
+ volTouche:{pas:3,lu:/ récupère le lancer adverse en touche !$/u,mots:['{c} vole la touche !','Le lancer {da} finit chez {c}','{a} perd sa touche, ballon pour {c}','Touche volée par {c}','{c} monte plus haut et prend le lancer {da}','{c} a lu l’alignement et vole le ballon','{c} chipe le ballon sur le lancer {da}']},
+ volMelee:{pas:2,lu:/ récupère le ballon en mêlée !$/u,mots:['{c} vole la mêlée !','{a} perd sa mêlée, ballon pour {c}','{c} récupère sur introduction adverse','La mêlée tourne à l’avantage {dc}','{c} arrache le ballon en mêlée']},
+ passeAvant:{pas:3,lu:/ commet une passe en avant\.$/u,mots:['{c} commet une passe en avant','Passe en avant côté {c}','La passe {dc} part vers l’avant','L’arbitre a vu la passe en avant {dc}','Ballon gâché par {c}, passe en avant','{c} se précipite : passe en avant']},
+ passeAvantMelee:{pas:2,lu:/ commet une passe en avant : introduction adverse\.$/u,mots:['{c} commet une passe en avant : introduction pour {a}','Passe en avant {dc}, mêlée pour {a}','La passe {dc} part vers l’avant, mêlée pour {a}','{a} aura l’introduction après la passe en avant {dc}']},
+ renvoi22:{pas:3,lu:/ effectue le renvoi aux 22 mètres\.$/u,mots:['{n} effectue le renvoi aux 22 mètres','{c} repart de ses 22 mètres avec {n}','Renvoi aux 22 mètres, {n} au pied','{n} remet le ballon en jeu depuis ses 22 mètres','{n} tape le renvoi des 22 mètres','Le jeu repart des 22 mètres, par {n}','{c} relance depuis ses 22 mètres : {n} s’en charge']},
+ renvoiLigne:{pas:2,lu:/ effectue le drop de renvoi sur la ligne d’essai\.$/u,mots:['{n} effectue le drop de renvoi sur sa ligne d’essai','{c} repart de sa ligne d’essai, {n} au pied','Renvoi depuis la ligne d’essai pour {n}','{n} dégage depuis sa ligne par un drop de renvoi','Drop de renvoi {dn}, {c} sort de son en-but']},
+ tropLong:{pas:2,lu:/ botte le ballon au-delà de l’en-but adverse\.$/u,mots:['{c} botte le ballon au-delà de l’en-but adverse','Trop long : le ballon {dc} traverse l’en-but','{c} dose mal son coup de pied, ballon mort','Ballon mort derrière l’en-but, {c} a tapé trop fort','Le coup de pied {dc} dépasse l’en-but {da}']},
+ aplati:{pas:2,lu:/^Le coup de pied de l’attaque de .+ est aplati par la défense dans son en-but\.$/u,mots:['{a} aplatit dans son en-but le coup de pied {dc}','Le coup de pied {dc} va trop loin, {a} aplatit chez lui','Bien couvert : {a} aplatit derrière sa ligne','{a} éteint le danger dans son en-but','{c} cherche l’en-but au pied, {a} y est le premier']},
+ rasant:{pas:2,lu:/ glisse un rasant, trop long ; (?<p>.+) récupère pour \S+\.$/u,mots:['{n} glisse un rasant trop long, {p} récupère','Le rasant {dn} file jusqu’à {p}','{p} ramasse le rasant {dn}','Trop appuyé, le rasant {dn} revient à {p}','{n} tente le ballon au ras du sol, {p} veille']}
 };
 // Enjeu vu de notre banc : ce que le prochain score changerait. Toujours vrai au score montré.
 const ENJEUX={
@@ -88,7 +107,7 @@ const points=n=>n+(n>1?' points':' point');
 // Moment d'une fin de match (75e et après).
 const quand=m=>m>SIRENE?'après la sirène':m===SIRENE?'sur la sirène':'à la '+m+'e minute';
 function remplir(mot,f){
- const v={n:f.n,dn:de(f.n||''),c:f.c,a:f.a,e:points(Math.abs(f.apres)),s:f.s,d:f.d,age:f.age,quand:quand(f.m)};
+ const v={n:f.n,dn:de(f.n||''),c:f.c,a:f.a,dc:de(f.c||''),da:de(f.a||''),p:f.p,g:f.g,e:points(Math.abs(f.apres)),s:f.s,d:f.d,age:f.age,quand:quand(f.m)};
  return mot.replace(/\{(\w+)\}/g,(_,k)=>String(v[k])).replace(/ ([:!?;])/g,' $1');
 }
 // Ordre d'essai des tournures pour ce match. Elles sont réparties en groupes d'environ `pas` (emplois courants par match),
@@ -171,10 +190,11 @@ function commenter(lignes,events,{numero=0,sigles=['',''],camp=-1,bonus=null,jeu
   else if(u!==null&&sigles[u]&&sigles[1-u]&&!l.bandeau){
    const f={n:id?nom(id):'',c:sigles[u],a:sigles[1-u],apres:0,m:l.minute},texte=String(events[l.i]?.text||'');
    for(const [sit,{lu,mots}] of Object.entries(ROUTINES)){
-    const m=lu.exec(texte);if(!m||!f.n&&mots[0].includes('{n}'))continue;
+    const m=lu.exec(texte);if(!m||!f.n&&mots.some(x=>/\{d?n\}/.test(String(x))))continue;
+    if(m.groups)Object.assign(f,m.groups);
     // Une combinaison choisie reste dite ; « équilibré » est le cas courant.
     const dit=t.dire('routines',sit,f);
-    phrases.set(l.i,m[1]&&!/équilibrée?$/u.test(m[1])?{...dit,texte:dit.texte+' · '+m[1]}:dit);
+    phrases.set(l.i,!m.groups&&m[1]&&!/équilibrée?$/u.test(m[1])?{...dit,texte:dit.texte+' · '+m[1]}:dit);
     break;
    }
   }

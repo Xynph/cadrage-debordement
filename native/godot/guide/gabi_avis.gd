@@ -64,8 +64,14 @@ static func _nombre(value: Variant, defaut: float = 0.0) -> float:
 static func _semaine(model: Dictionary) -> int:
 	return int(_nombre(model.get("meta", {}).get("week", 0)))
 
+## Rang du jour : avance chaque jour du calendrier et d'un cran de plus chaque semaine. Même jour rechargé, même phrase.
+static func _rang(model: Dictionary) -> int:
+	var meta: Dictionary = model.get("meta", {}) if model.get("meta") is Dictionary else {}
+	var jour := str(meta.get("calendarToday", "")).left(10)
+	return _semaine(model) + (int(Time.get_unix_time_from_datetime_string(jour + "T00:00:00") / 86400.0) if jour.length() == 10 else 0)
+
 static func _variante(model: Dictionary, choix: Array) -> String:
-	return str(choix[posmod(_semaine(model), choix.size())])
+	return str(choix[posmod(_rang(model), choix.size())])
 
 static func _variante_rang(semaine: int, choix: Array) -> String:
 	return str(choix[posmod(semaine / 5, choix.size())])
@@ -188,12 +194,28 @@ static func _resultat(texte: String, categorie: String, ton: String, action: Dic
 static func _reception(model: Dictionary) -> Dictionary:
 	var dernier := dernier_resultat(model)
 	if not dernier.is_empty() and dernier.issue == "defaite":
-		return _resultat("Le courrier ne rattrape pas un %d-%d. Lis ce qui concerne le groupe d'abord, la presse attendra : elle sait déjà ce qu'elle va écrire." % [dernier.pour, dernier.contre], "mauvaise_nouvelle", NEGATIF)
+		return _resultat(_variante(model, [
+			"Le courrier ne rattrape pas un %d-%d. Lis ce qui concerne le groupe d'abord, la presse attendra : elle sait déjà ce qu'elle va écrire.",
+			"Après un %d-%d, les lettres ont toutes le même ton. Garde celles du staff, le reste peut dormir un peu.",
+			"%d-%d, ça se lit dans l'épaisseur du courrier. Réponds aux joueurs avant tout le monde.",
+			"Je sais, tu repenses au %d-%d. Ouvre le courrier du staff, ça occupe la tête utilement.",
+			"Un %d-%d, tout le monde a un avis dessus. Dans la pile, cherche ceux qui étaient au bord du terrain.",
+		]) % [dernier.pour, dernier.contre], "mauvaise_nouvelle", NEGATIF)
 	if not dernier.is_empty() and dernier.issue == "victoire":
-		return _resultat("Une victoire, ça remplit la boîte aux lettres. Profites-en, mais garde un œil sur les messages du staff : c'est là que se cachent les vrais soucis.", "bonne_nouvelle", POSITIF)
+		return _resultat(_variante(model, [
+			"Une victoire, ça remplit la boîte aux lettres. Profites-en, mais garde un œil sur les messages du staff : c'est là que se cachent les vrais soucis.",
+			"Après une victoire, tout le monde t'écrit. Les plus utiles sont rarement les plus aimables.",
+			"On a gagné, les compliments arrivent. Lis-les en dernier, ils tiennent bien au frais.",
+			"Bonne semaine pour ouvrir le courrier : on a gagné. Commence quand même par le médecin.",
+			"Les gars ont fait le travail sur le terrain. À toi le bureau : le staff d'abord, le reste ensuite.",
+		]), "bonne_nouvelle", POSITIF)
 	return _resultat(_variante(model, [
 		"Trie comme à l'atelier : ce qui touche les joueurs avant ce qui touche les papiers.",
 		"Commence par les messages du staff : une décision sur le groupe mérite ton attention avant le courrier des partenaires.",
+		"Une lettre sans réponse, ça devient une rumeur. Vide la pile, même en deux mots.",
+		"Le courrier, c'est comme les rucks : plus on arrive tard, plus c'est compliqué.",
+		"Si un joueur t'écrit, réponds-lui le jour même. Il ne l'a pas fait pour passer le temps.",
+		"Ouvre d'abord ce qui attend une décision. Ce qui se lit peut se lire ce soir.",
 	]), "consigne", NEUTRE)
 
 static func _bureau(model: Dictionary) -> Dictionary:
@@ -209,9 +231,21 @@ static func _bureau(model: Dictionary) -> Dictionary:
 	if not crise_.is_empty():
 		return _resultat("%s C'est dans le courrier." % str(crise_.get("gabi", "")), "mauvaise_nouvelle", NEGATIF)
 	if trust >= 0 and trust < 45:
-		return _resultat("La confiance des dirigeants est à %d sur 100. Ne promets rien cette semaine : montre-leur un groupe qui se bat." % int(trust), "mise_en_garde", NEGATIF)
+		return _resultat(_variante(model, [
+			"La confiance des dirigeants est à %d sur 100. Ne promets rien cette semaine : montre-leur un groupe qui se bat.",
+			"%d sur 100 de confiance là-haut. Un résultat vaudra mieux qu'un discours.",
+			"Les dirigeants doutent : confiance à %d sur 100. Occupe-toi du terrain, c'est là qu'on les rassure.",
+			"Confiance du conseil : %d sur 100. Pas de coup d'éclat, du solide.",
+		]) % int(trust), "mise_en_garde", NEGATIF)
 	if not opponent.is_empty() and _jour_de_match(model):
-		return _resultat("C'est jour de match contre %s. Vérifie la feuille, la fraîcheur des avants, et laisse les gars respirer." % opponent, "consigne", NEUTRE)
+		return _resultat(_variante(model, [
+			"C'est jour de match contre %s. Vérifie la feuille, la fraîcheur des avants, et laisse les gars respirer.",
+			"On y est : %s aujourd'hui. Un dernier regard sur le banc, c'est lui qui finit les matchs.",
+			"Aujourd'hui, %s. Trouve la phrase juste pour la causerie, le reste est fait.",
+			"Jour de match, et %s en face. Les gars ont mangé, dormi, révisé. À toi de jouer.",
+			"%s, c'est aujourd'hui. Regarde qui a la tête au match, ça se voit dès le matin.",
+			"Match contre %s. Ne change plus rien sans une bonne raison.",
+		]) % opponent, "consigne", NEUTRE)
 	if not opponent.is_empty():
 		var texte := "Prochain rendez-vous : %s. " % opponent
 		if morale >= 75:
@@ -219,20 +253,34 @@ static func _bureau(model: Dictionary) -> Dictionary:
 				"Le moral est haut (%d), ne le gaspille pas en séances de trop." % int(morale),
 				"Les gars ont le sourire (%d de moral) : c'est le moment de leur demander un peu plus." % int(morale),
 				"Moral à %d. Ne t'endors pas dessus, c'est là qu'on se fait surprendre." % int(morale),
+				"Ça rigole aux vestiaires (moral à %d). C'est là qu'on peut travailler ce qui les ennuie." % int(morale),
+				"Avec un moral à %d, ils croient à ce que tu leur dis. Choisis bien tes mots." % int(morale),
+				"Moral à %d. Donne leur chance à ceux qui attendent, le groupe est prêt à les aider." % int(morale),
 			])
 		elif morale >= 0 and morale < 50:
 			texte += _variante(model, [
 				"Le moral est bas (%d) : une séance légère et un mot à chacun, ça vaut mieux qu'un discours." % int(morale),
 				"Moral à %d. Fais-les jouer à l'entraînement, des petits matchs : on se parle mieux après." % int(morale),
+				"Ça parle peu au petit déjeuner (moral à %d). Va voir les anciens, ils savent pourquoi." % int(morale),
+				"Moral à %d. Un repas ensemble fera plus qu'une séance vidéo." % int(morale),
 			])
 		else:
 			texte += _variante(model, [
 				"Procède dans l'ordre : l'effectif, la composition, puis le plan de jeu.",
 				"Regarde d'abord leur dernier match, on choisira les hommes ensuite.",
 				"La semaine est ouverte : un point fort à travailler, pas trois.",
+				"Demande-toi qui les gênerait le plus, et mets-le sur la feuille.",
+				"Commence par le banc : c'est là qu'on se trompe le plus souvent.",
+				"Fais parler ceux qui les ont déjà joués, ils voient des choses que la vidéo ne montre pas.",
+				"Garde une idée pour la fin de match. Tout le monde prépare le début.",
 			])
 		return _resultat(texte, "consigne", POSITIF if morale >= 75 else NEUTRE)
-	return _resultat("Pas de match à l'horizon immédiat. C'est le moment de régler les dossiers qui traînent : contrats, staff, jeunes.", "consigne", NEUTRE)
+	return _resultat(_variante(model, [
+			"Pas de match à l'horizon immédiat. C'est le moment de régler les dossiers qui traînent : contrats, staff, jeunes.",
+			"Rien au calendrier pour l'instant. Passe au centre, les gamins ne te voient jamais.",
+			"Pas de match en vue. Les bons effectifs se construisent dans ces semaines-là.",
+			"Le calendrier souffle, profites-en : un contrat, un café avec le staff, une vraie nuit.",
+		]), "consigne", NEUTRE)
 
 static func _effectif(model: Dictionary) -> Dictionary:
 	var injured: Array = []
@@ -252,7 +300,10 @@ static func _effectif(model: Dictionary) -> Dictionary:
 		return _resultat("%d blessés dans le groupe. %s" % [injured.size(), _variante(model, [
 			"Ne tire pas sur ceux qui restent : à force d'user les mêmes, on finit en demi-finale avec des fantômes.",
 			"Va voir qui pousse au centre : il faudra peut-être lancer un gamin plus tôt que prévu.",
-			"Fais tourner à l'entraînement, et garde tes forces pour le samedi.",
+			"Fais tourner à l'entraînement, et garde tes forces pour le match.",
+			"Regarde les postes un par un : c'est toujours le même qui manque au pire moment.",
+			"Parle au médecin avant de faire ta feuille, pas après.",
+			"C'est le moment de savoir qui peut jouer à deux postes.",
 		])], "mauvaise_nouvelle", NEGATIF)
 	if not tired.is_empty():
 		var tired_player: Dictionary = tired[0]
@@ -288,10 +339,26 @@ static func _effectif(model: Dictionary) -> Dictionary:
 			].slice(0, 4 if condition(tired_player) >= 65 else 3))
 		return _resultat(texte, "mise_en_garde", NEUTRE)
 	if expiring.size() >= 5:
-		return _resultat("%d contrats s'arrêtent à la fin de la saison. Prolonge ceux qui portent le maillot, pas ceux qui portent les beaux discours." % expiring.size(), "mise_en_garde", NEUTRE)
+		return _resultat(_variante(model, [
+			"%d contrats s'arrêtent à la fin de la saison. Prolonge ceux qui portent le maillot, pas ceux qui portent les beaux discours.",
+			"%d joueurs en fin de contrat. Fais deux piles : ceux que tu veux, ceux que tu peux payer.",
+			"%d contrats finissent avec la saison. Commence par le poste où on n'a personne derrière.",
+			"%d fins de contrat, autant de conversations. La première est la plus facile, lance-toi.",
+		]) % expiring.size(), "mise_en_garde", NEUTRE)
 	if not best.is_empty() and best_form >= 7.5:
-		return _resultat("%s tourne à %s de moyenne sur ses derniers matchs. Dis-le-lui : un compliment au bon moment, ça vaut une semaine d'entraînement." % [_nom(best), _virgule(best_form)], "bonne_nouvelle", POSITIF)
-	return _resultat("Le groupe est sain, personne ne tire la langue. Profite du calme pour regarder qui pousse derrière les titulaires.", "approbation", POSITIF)
+		return _resultat(_variante(model, [
+			"%s tourne à %s de moyenne sur ses derniers matchs. Dis-le-lui : un compliment au bon moment, ça vaut une semaine d'entraînement.",
+			"%s, %s de moyenne ces derniers matchs. Les autres le regardent, sers-t'en.",
+			"En ce moment, %s joue juste : %s de moyenne. Ne lui demande rien de plus, laisse-le faire.",
+			"%s est sur un nuage (%s de moyenne). Pense à le ménager avant qu'il n'en descende.",
+		]) % [_nom(best), _virgule(best_form)], "bonne_nouvelle", POSITIF)
+	return _resultat(_variante(model, [
+			"Le groupe est sain, personne ne tire la langue. Profite du calme pour regarder qui pousse derrière les titulaires.",
+			"Tout le monde est debout. C'est rare, alors donne du temps de jeu à ceux qui n'en ont pas.",
+			"Rien à signaler dans le groupe. Demande-toi quand même qui remplace qui, poste par poste.",
+			"Effectif en bonne santé. C'est dans ces moments-là qu'on voit qui a vraiment envie.",
+			"Le groupe va bien. Un mot à ceux qui ne jouent pas : ils tiennent l'entraînement à bout de bras.",
+		]), "approbation", POSITIF)
 
 static func _entrainement(model: Dictionary) -> Dictionary:
 	var heavy := 0
@@ -301,22 +368,35 @@ static func _entrainement(model: Dictionary) -> Dictionary:
 		if _nombre(person.get("physicalLoad")) >= 70: heavy += 1
 		if condition(person) < 80: low += 1
 	if heavy >= 3:
-		return _resultat("%d joueurs sont dans le rouge côté charge. Une séance de conquête courte, sans plaquages, et tout le monde au bain froid." % heavy, "mise_en_garde", NEUTRE)
+		return _resultat(_variante(model, [
+			"%d joueurs sont dans le rouge côté charge. Une séance de conquête courte, sans plaquages, et tout le monde au bain froid.",
+			"%d joueurs trop chargés. Coupe les courses longues, garde le ballon.",
+			"Charge trop haute pour %d gars. Une journée à la piscine n'a jamais fait perdre un match.",
+			"%d joueurs tirent trop sur la machine. Travaille avec les autres et laisse-les au vélo.",
+		]) % heavy, "mise_en_garde", NEUTRE)
 	if _jour_de_match(model):
 		return _resultat(_variante(model, [
 			"Veille ou jour de match : pas de charge. On répète les lancements de touche à vide, on rentre tôt.",
 			"Plus rien à gagner à l'entraînement aujourd'hui. Des passes, deux lancements, et au calme.",
 			"Laisse-les tranquilles : ce qui n'est pas appris ne le sera pas ce soir.",
+			"Du ballon, des rires, vingt minutes. Un jour comme ça, on range les plots.",
+			"Les annonces de touche une dernière fois, sans sauter. Et on rentre.",
 		]), "consigne", NEUTRE)
 	if low >= 4:
 		return _resultat("%d joueurs sous 80 %% de condition. %s" % [low, _variante(model, [
 			"Tu peux travailler, mais la conquête d'abord et le physique léger : un pilier cuit ne pousse plus.",
 			"Vidéo et lancements cette semaine, les contacts attendront.",
 			"Je couperais les séances en deux : les frais chargent, les autres récupèrent.",
+			"Des séances courtes et nettes : quarante minutes bien faites valent deux heures en traînant.",
+			"Garde l'intensité, enlève du volume. Ils ont besoin de jambes, pas de kilomètres.",
 		])], "mise_en_garde", NEUTRE)
 	return _resultat(_variante(model, [
 		"Les organismes vont bien. Mets de la mêlée cette semaine : on n'a jamais perdu un match pour avoir trop poussé à l'entraînement.",
 		"Le groupe est frais. Une bonne séance de touche, les sauteurs et les lanceurs ensemble : c'est là qu'on gagne les ballons qui comptent.",
+		"Les gars sont en forme. Travaille la défense près de la ligne, personne n'aime ça et tout le monde en a besoin.",
+		"De l'énergie plein les jambes : une opposition à quinze, et regarde qui parle.",
+		"Bonne fraîcheur. Profites-en pour les sorties de camp, on n'y pense qu'après s'être fait punir.",
+		"Tout le monde suit. Mets les jeunes avec les anciens sur les ateliers, ils apprennent plus vite.",
 	]), "consigne", POSITIF)
 
 static func _besoins(model: Dictionary) -> Dictionary:
@@ -325,14 +405,29 @@ static func _besoins(model: Dictionary) -> Dictionary:
 	var needs: Array = data.get("needs", []) if data.get("needs") is Array else []
 	var urgent: Array = needs.filter(func(need: Variant) -> bool: return need is Dictionary and need.get("need", false))
 	if places <= 0:
-		return _resultat("L'effectif est plein. Avant d'acheter, il faut libérer une place : on ne rentre pas une armoire dans une pièce déjà meublée.", "mise_en_garde", NEUTRE)
+		return _resultat(_variante(model, [
+			"L'effectif est plein. Avant d'acheter, il faut libérer une place : on ne rentre pas une armoire dans une pièce déjà meublée.",
+			"Plus une place dans l'effectif. Regarde d'abord qui peut partir, ensuite qui peut venir.",
+			"On est au complet. Fais ta liste quand même : quand une place se libère, il faut être prêt.",
+			"Effectif plein. Un prêt pour un jeune, et tu retrouves de l'air.",
+		]), "mise_en_garde", NEUTRE)
 	if not urgent.is_empty():
 		var need: Dictionary = urgent[0]
-		return _resultat("Le vrai trou, c'est au poste de %s. Ouvre un dossier et dis-moi qui tu regardes : j'ai mon avis." % str(need.get("pos", "?")).to_lower(), "mise_en_garde", NEUTRE)
+		return _resultat(_variante(model, [
+			"Le vrai trou, c'est au poste de %s. Ouvre un dossier et dis-moi qui tu regardes : j'ai mon avis.",
+			"Au poste de %s, on est courts. Une blessure et on bricole : cherche là en premier.",
+			"S'il ne fallait signer qu'un joueur, je le prendrais au poste de %s.",
+			"Poste de %s : c'est notre priorité. Mieux vaut un gars solide maintenant qu'une vedette trop tard.",
+		]) % str(need.get("pos", "?")).to_lower(), "mise_en_garde", NEUTRE)
 	if not needs.is_empty():
 		var first: Dictionary = needs[0]
 		return _resultat("Rien d'urgent, %d place%s libre%s. Si tu dois renforcer, regarde au poste de %s : %s." % [places, "s" if places > 1 else "", "s" if places > 1 else "", str(first.get("pos", "?")).to_lower(), str((first.get("reasons", ["la relève"]) as Array)[0]) if first.get("reasons") is Array and not (first.reasons as Array).is_empty() else "la relève"], "consigne", NEUTRE)
-	return _resultat("Choisis un dossier dans la liste et demande-moi. Je ne juge pas un joueur sur sa photo.", "question", NEUTRE)
+	return _resultat(_variante(model, [
+			"Choisis un dossier dans la liste et demande-moi. Je ne juge pas un joueur sur sa photo.",
+			"Rien ne nous manque vraiment. Regarde les jeunes : ce sont eux qu'on signe quand rien ne presse.",
+			"Personne à remplacer d'urgence. Ouvre une fiche, je te dirai si je le vois chez nous.",
+			"Le marché est plein de bons joueurs qui ne nous servent pas. Montre-moi à qui tu penses.",
+		]), "question", NEUTRE)
 
 static func _club(model: Dictionary) -> Dictionary:
 	var strategy: Dictionary = model.get("clubLife", {}).get("clubStrategy", {}) if model.get("clubLife", {}).get("clubStrategy") is Dictionary else {}
@@ -340,21 +435,58 @@ static func _club(model: Dictionary) -> Dictionary:
 	var facility: Dictionary = strategy.get("finance", {}).get("facility", {}) if strategy.get("finance") is Dictionary else {}
 	var risks: Array = board.get("risks", []) if board.get("risks") is Array else []
 	if not risks.is_empty():
-		return _resultat("Le conseil s'inquiète. Va les voir avant qu'ils viennent te chercher : un président rassuré, c'est une semaine de gagnée.", "mise_en_garde", NEGATIF)
+		return _resultat(_variante(model, [
+			"Le conseil s'inquiète. Va les voir avant qu'ils viennent te chercher : un président rassuré, c'est une semaine de gagnée.",
+			"Là-haut, on fronce les sourcils. Regarde ce qui les gêne, et prends les devants.",
+			"Le conseil a des doutes. Ne les laisse pas en parler entre eux, viens avec des réponses.",
+			"Les dirigeants sont inquiets. Un point clair sur nos objectifs, et ils dormiront mieux.",
+		]), "mise_en_garde", NEGATIF)
 	if facility.get("affordable", false) and not facility.get("atMaximum", true) and not facility.get("used", false):
-		return _resultat("Les installations peuvent passer au niveau %d, et on en a les moyens. Un vestiaire où l'eau chaude tient, ça se voit sur le terrain en février." % int(_nombre(facility.get("nextLevel"), 0)), "consigne", POSITIF)
-	return _resultat("La maison tient debout. Pense aux bénévoles : ceux qui posent les protections des poteaux ne sont jamais sur la photo.", "souvenir", NEUTRE)
+		return _resultat(_variante(model, [
+			"Les installations peuvent passer au niveau %d, et on en a les moyens. Un vestiaire où l'eau chaude tient, ça se voit sur le terrain en février.",
+			"On peut payer le niveau %d des installations. Les joueurs passent, les murs restent.",
+			"Niveau %d possible pour les installations. Les recrues regardent la salle avant de regarder le salaire.",
+			"On a de quoi monter les installations au niveau %d. C'est moins glorieux qu'un transfert, et ça dure plus longtemps.",
+		]) % int(_nombre(facility.get("nextLevel"), 0)), "consigne", POSITIF)
+	return _resultat(_variante(model, [
+			"La maison tient debout. Pense aux bénévoles : ceux qui posent les protections des poteaux ne sont jamais sur la photo.",
+			"Le club tourne. Passe dire bonjour à l'intendance, c'est elle qui sait tout.",
+			"Rien d'urgent au club. Regarde les objectifs du conseil tant que l'ambiance est bonne.",
+			"Tout est en ordre. Un club calme, ça se cultive : garde le contact avec les dirigeants.",
+			"Le club va son chemin. C'est le bon moment pour penser à la saison prochaine.",
+		]), "souvenir", NEUTRE)
 
 static func _finances(model: Dictionary) -> Dictionary:
 	var cash := _nombre(model.get("finance", {}).get("cash"), _nombre(model.get("club", {}).get("cash")))
 	var marge := _marge(model)
 	if cash < 0:
-		return _resultat("On est dans le rouge. Plus un euro sur un joueur tant que les comptes ne sont pas remis d'aplomb : redresse avant de repeindre.", "mauvaise_nouvelle", NEGATIF)
+		return _resultat(_variante(model, [
+			"On est dans le rouge. Plus un euro sur un joueur tant que les comptes ne sont pas remis d'aplomb : redresse avant de repeindre.",
+			"La caisse est vide, et même un peu plus. Regarde ce qu'on peut alléger dans les salaires.",
+			"Compte négatif. Une vente bien choisie vaut mieux que dix économies de bouts de chandelle.",
+			"On doit de l'argent. Tant que c'est comme ça, chaque signature est un pari.",
+		]), "mauvaise_nouvelle", NEGATIF)
 	if marge < 0:
-		return _resultat("Chaque semaine coûte %s de plus qu'elle ne rapporte. Ça tient tant qu'il y a de la trésorerie, mais une saison, c'est long." % G.euros(-marge), "mise_en_garde", NEUTRE)
+		return _resultat(_variante(model, [
+			"Chaque semaine coûte %s de plus qu'elle ne rapporte. Ça tient tant qu'il y a de la trésorerie, mais une saison, c'est long.",
+			"On perd %s par semaine. Ce n'est pas dramatique aujourd'hui, ça le devient si on n'y touche pas.",
+			"%s de moins chaque semaine dans la caisse. Regarde la masse salariale avant le reste.",
+			"Il sort %s de plus qu'il n'en rentre chaque semaine. Garde ça en tête à la prochaine prolongation.",
+		]) % G.euros(-marge), "mise_en_garde", NEUTRE)
 	if marge > 0 and marge < 20000:
-		return _resultat("La marge est mince : %s par semaine. Un gros salaire de plus et on passe dans le rouge, fais attention." % G.euros(marge), "mise_en_garde", NEUTRE)
-	return _resultat("Les comptes sont sains : %s de trésorerie. Garde une poire pour la soif, les blessures arrivent toujours en hiver." % G.euros(cash), "approbation", POSITIF)
+		return _resultat(_variante(model, [
+			"La marge est mince : %s par semaine. Un gros salaire de plus et on passe dans le rouge, fais attention.",
+			"Il nous reste %s par semaine une fois tout payé. De quoi vivre, pas de quoi rêver.",
+			"%s de marge par semaine. Une prolongation, oui ; une vedette, non.",
+			"On gagne %s par semaine. C'est peu : si quelqu'un arrive, quelqu'un part.",
+		]) % G.euros(marge), "mise_en_garde", NEUTRE)
+	return _resultat(_variante(model, [
+			"Les comptes sont sains : %s de trésorerie. Garde une poire pour la soif, les blessures arrivent toujours en hiver.",
+			"%s en caisse. C'est le moment de penser aux installations ou aux jeunes.",
+			"On a %s de côté. L'argent qui dort ne plaque personne, mais il rassure le conseil.",
+			"Trésorerie : %s. Rien ne presse, choisis bien où tu le mets.",
+			"%s à la banque. Je préfère cette conversation-là à celle d'un club qui compte ses ballons.",
+		]) % G.euros(cash), "approbation", POSITIF)
 
 static func _competitions(model: Dictionary) -> Dictionary:
 	var club: Dictionary = model.club
@@ -364,10 +496,31 @@ static func _competitions(model: Dictionary) -> Dictionary:
 	var teams: int = (model.get("league", []) as Array).size() if model.get("league") is Array else 0
 	if rank <= 0 or teams <= 0: return _resultat("Regarde l'écart avec les quatre premiers plutôt que ta place : en début de saison, la place ment.", "consigne", NEUTRE)
 	if rank <= 2:
-		return _resultat("%de sur %d. C'est bien, mais ne lis pas le classement tous les matins : ça rend sourd aux vrais problèmes." % [rank, teams] if rank > 1 else "Premiers. Savoure ce soir, et demain on regarde ce qui n'a pas marché : il y a toujours quelque chose.", "bonne_nouvelle", POSITIF)
+		return _resultat(_variante(model, [
+			"%de sur %d. C'est bien, mais ne lis pas le classement tous les matins : ça rend sourd aux vrais problèmes.",
+			"%de sur %d. Il n'y a plus qu'une équipe devant : tu sais ce qu'il te reste à faire.",
+			"%de sur %d. On nous regarde autrement, et on nous prépare mieux aussi.",
+			"%de sur %d, on tient le bon wagon. Reste à ne pas descendre en marche.",
+		]) % [rank, teams] if rank > 1 else _variante(model, [
+			"Premiers. Savoure ce soir, et demain on regarde ce qui n'a pas marché : il y a toujours quelque chose.",
+			"Premiers. Chaque adversaire joue son match de l'année contre nous, prépare les gars à ça.",
+			"Tout en haut. La vue est belle, mais il y a du vent.",
+			"Premiers. On ne regarde personne de haut : ils arrivent tous par derrière.",
+		]), "bonne_nouvelle", POSITIF)
 	if rank > teams - 2:
-		return _resultat("%de sur %d, on est dans la zone dangereuse. Les matchs à domicile, il faut les prendre tous, même moches." % [rank, teams], "mise_en_garde", NEGATIF)
-	return _resultat("%de sur %d. Le peloton est serré : deux victoires et on change de monde, deux défaites aussi." % [rank, teams], "consigne", NEUTRE)
+		return _resultat(_variante(model, [
+			"%de sur %d, on est dans la zone dangereuse. Les matchs à domicile, il faut les prendre tous, même moches.",
+			"%de sur %d. Chaque bonus compte maintenant, même dans une défaite.",
+			"%de sur %d, ça brûle. Regarde le calendrier de ceux qui sont juste devant.",
+			"%de sur %d. On ne se sauve pas en un match, on se sauve en ne lâchant rien.",
+		]) % [rank, teams], "mise_en_garde", NEGATIF)
+	return _resultat(_variante(model, [
+			"%de sur %d. Deux victoires et on change de monde, deux défaites aussi.",
+			"%de sur %d. Regarde les points, pas la place : c'est là qu'on voit qui est à portée.",
+			"%de sur %d. Les bonus feront la différence à la fin, va les chercher.",
+			"%de sur %d, au milieu du paquet. Les matchs contre nos voisins valent double.",
+			"%de sur %d. Une saison se joue souvent sur deux ou trois soirs. Reste à savoir lesquels.",
+		]) % [rank, teams], "consigne", NEUTRE)
 
 static func _formation(model: Dictionary) -> Dictionary:
 	var follow: Dictionary = model.get("clubLife", {}).get("academyFollowUp", {}) if model.get("clubLife", {}).get("academyFollowUp") is Dictionary else {}
@@ -382,7 +535,13 @@ static func _formation(model: Dictionary) -> Dictionary:
 		return _resultat("%d jeune%s arrive%s en fin de parcours. Décide pour chacun, et dis-le-leur en face : ils s'en souviendront toute leur vie." % [ending, "s" if ending > 1 else "", "nt" if ending > 1 else ""], "mise_en_garde", NEUTRE)
 	if injured > 0:
 		return _resultat("%d blessé%s chez les jeunes. À cet âge, on ne revient jamais trop tard." % [injured, "s" if injured > 1 else ""], "mise_en_garde", NEUTRE)
-	return _resultat("Le centre tourne. Les gamins progressent en jouant, pas en regardant : laisse-les à leur niveau, ils viendront.", "consigne", NEUTRE)
+	return _resultat(_variante(model, [
+			"Le centre tourne. Les gamins progressent en jouant, pas en regardant : laisse-les à leur niveau, ils viendront.",
+			"Rien à signaler au centre. Va les voir un soir de semaine, ils s'en souviendront longtemps.",
+			"Les jeunes font leur chemin. Ne compare pas : à cet âge, chacun a son horloge.",
+			"Le centre va bien. Demande au formateur qui l'a surpris ce mois-ci, pas qui est le meilleur.",
+			"Tout suit son cours chez les jeunes. Un bon espoir, c'est d'abord un gars qui aime s'entraîner.",
+		]), "consigne", NEUTRE)
 
 # --- Composition ---------------------------------------------------------------------------------------
 
@@ -545,7 +704,12 @@ static func composition_courte(model: Dictionary, action: Dictionary) -> String:
 		if not poste.is_empty(): morceau += " (" + poste + ")"
 		parts.append(morceau)
 	if parts.is_empty(): return "Je changerais la feuille avant le match."
-	return "Pour le match, je changerais %s : %s." % ["une chose" if parts.size() == 1 else "deux choses", " ; ".join(parts)]
+	return _variante(model, [
+		"Pour le match, je changerais %s : %s.",
+		"Si c'était ma feuille, je bougerais %s : %s.",
+		"J'ai relu ta feuille et je toucherais %s : %s.",
+		"Avant de valider, regarde %s : %s.",
+	]) % ["une chose" if parts.size() == 1 else "deux choses", " ; ".join(parts)]
 
 ## « de Smart », « d'Amos » (élision devant une voyelle).
 static func _de(nom: String) -> String:
@@ -787,6 +951,10 @@ static func _composition_validee(model: Dictionary, vacant: int) -> Dictionary:
 	return _resultat(_variante(model, [
 		"C'est le XV que j'aurais aligné. Devant, ça pousse ; derrière, ça court. Valide et va dormir.",
 		"Rien à redire, coach. Les gars sont frais et chacun est à sa place : on n'ajoute pas un clou à une charpente qui tient.",
+		"Cette feuille me va. Il ne manque que la causerie.",
+		"J'ai cherché la petite bête, je ne l'ai pas trouvée. Valide.",
+		"Bonne équipe. Garde ton idée, ne la retouche pas trois fois.",
+		"Je signe la même. Le banc aussi a de l'allure.",
 	]), "approbation", POSITIF)
 
 # --- Recrutement ------------------------------------------------------------------------------------
@@ -884,6 +1052,42 @@ static func humeur(model: Dictionary) -> Dictionary:
 		"victoire": return {"cle": cle, "ton": POSITIF, "categorie": "bonne_nouvelle"}
 		"defaite": return {"cle": cle, "ton": NEGATIF, "categorie": "mauvaise_nouvelle"}
 	return {"cle": cle, "ton": NEUTRE, "categorie": "souvenir"}
+
+## Le mot de Gabi après un match : huit phrases par issue, à tour de rôle au fil des matchs de la saison.
+const APRES_MATCH := {
+	"victoire": [
+		"On a gagné %d-%d contre %s. Savoure ce soir ; demain, on regarde ce qui a coincé, il y a toujours quelque chose.",
+		"%d-%d contre %s. J'ai rangé le carnet, ce soir il n'y a rien à noter.",
+		"Victoire %d-%d contre %s. Va serrer les mains une par une, ils l'ont méritée.",
+		"%d-%d ! %s s'en souviendra. Nous, on s'y remet demain.",
+		"Gagné, %d-%d, contre %s. Tu as vu le banc se lever ? Ça, c'est un groupe.",
+		"Voilà, %d-%d contre %s. Je dormirai bien, et toi aussi j'espère.",
+		"%d-%d, et c'est pour nous. Contre %s, ça n'a rien d'anodin.",
+		"%d-%d contre %s, c'est dans la poche. Regarde quand même qui a fini sur une jambe.",
+	],
+	"defaite": [
+		"On a perdu %d-%d contre %s. Pas de coupable ce soir : on en reparle demain, à froid, le carnet ouvert.",
+		"%d-%d contre %s. Ça fait mal, je ne vais pas te raconter le contraire.",
+		"Battus %d-%d par %s. J'ai trois pages de notes, mais ça attendra que tu aies dormi.",
+		"%d-%d. %s a pris le match, à nous de prendre la leçon.",
+		"Perdu, %d-%d, contre %s. Passe au vestiaire avant de partir, ils n'oseront pas venir à toi.",
+		"%d-%d contre %s : on range ça, et on ressort les bases dès la reprise.",
+		"Défaite %d-%d contre %s. Ne refais pas la feuille ce soir, tu te tromperais de colère.",
+		"%d-%d contre %s. J'en ai connu d'autres, on s'en remet en travaillant.",
+	],
+	"nul": [
+		"Match nul, %d-%d contre %s. Ni fête ni drame : ça se garde au chaud.",
+		"%d-%d contre %s. Je ne sais pas si je dois sourire ou râler, alors je fais les deux.",
+		"Un partage, %d-%d, contre %s. Demande aux gars ce qu'ils en pensent : leur réponse m'intéresse.",
+		"%d-%d avec %s. On n'a pas perdu. On n'a pas gagné. On a du travail.",
+	],
+}
+
+static func mot_apres_match(model: Dictionary, dernier: Dictionary) -> String:
+	var phrases: Array = APRES_MATCH.get(str(dernier.get("issue", "")), [])
+	if phrases.is_empty(): return ""
+	var joues := (model.get("history", []) as Array).size() if model.get("history") is Array else 0
+	return str(phrases[posmod(joues, phrases.size())]) % [dernier.pour, dernier.contre, dernier.adversaire]
 
 ## Point de crise de la série en cours (model.clubLife.clubMail.pointCrise : {mail, defaites, gabi}), {} sinon.
 static func point_crise(model: Dictionary) -> Dictionary:
