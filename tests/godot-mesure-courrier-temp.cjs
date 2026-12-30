@@ -9,9 +9,9 @@ test('mesure', async () => {
   const quoi = fs.readFileSync(path.join(__dirname, 'mesure-courrier-temp.txt'), 'utf8').trim().split('\n');
   const avant = path.join(os.tmpdir(), 'avant');
   if (quoi.some(q => q.startsWith('avant'))) {
-    execSync('git fetch -q --depth 1 origin 2a75b6bbf6 || git fetch -q origin main; git worktree add -q --detach ' + avant + ' ' + 'FETCH_HEAD', { cwd: racine, stdio: 'inherit', shell: '/bin/bash' });
-    for (const f of ['scripts/mesure-appuis-courrier.gd', 'scripts/mesure-appuis-courrier.cjs']) fs.copyFileSync(path.join(racine, f), path.join(avant, f));
-    if (fs.existsSync(path.join(racine, 'native/godot/.godot'))) fs.cpSync(path.join(racine, 'native/godot/.godot'), path.join(avant, 'native/godot/.godot'), { recursive: true });
+    const sh = c => execSync(c, { cwd: racine, stdio: 'inherit', shell: '/bin/bash' });
+    sh('git fetch -q --depth 1 origin 2a75b6bbf49234a09906e8f2bbca027e893296fe 2>/dev/null || git fetch -q --depth 1 origin main; mkdir -p ' + avant + '; cp -r . ' + avant + '/');
+    sh('cd ' + avant + ' && rm -f native/godot/ui/immersive08/reception_matin.gd && git checkout -q FETCH_HEAD -- native dist && git log -1 --format=%h FETCH_HEAD && git diff --stat FETCH_HEAD -- native dist | tail -1');
   }
   await Promise.all(quoi.map(async q => {
     const [ou, script, ...args] = q.split(' '), base = ou === 'avant' ? avant : racine;

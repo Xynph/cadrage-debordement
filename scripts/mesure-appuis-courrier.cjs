@@ -18,6 +18,6 @@ for (const rythme of opt('rythme', 'express,equilibre,complet').split(',')) {
   });
   const journal = (r.stdout || '') + (r.stderr || '');
   if (process.argv.includes('--detail')) console.log(journal.split('\n').filter(l => /^APPUI |SCRIPT ERROR|Parse Error/.test(l)).join('\n'));
-  console.log(journal.split('\n').find(l => l.startsWith('APPUIS ')) || 'ÉCHEC ' + rythme + '\n' + journal.slice(-3000));
+  console.log(journal.split('\n').find(l => l.startsWith('APPUIS ')) || 'ÉCHEC ' + rythme + '\n' + journal.slice(-1500));
   fs.rmSync(profil, { recursive: true, force: true });
 }
