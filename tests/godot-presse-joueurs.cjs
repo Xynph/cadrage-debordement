@@ -11,6 +11,7 @@ const { test } = require('node:test');
 
 const lire = nom => JSON.parse(zlib.brotliDecompressSync(fs.readFileSync(path.join(__dirname, 'fixtures', nom))));
 
+if (process.env.RUNNER_TEMP) process.env.CD_PRESSE_CAPTURES = process.env.CD_PRESSE_TEXTES = path.join(process.env.RUNNER_TEMP, 'resultats'); // temporaire
 const moteur = process.env.CD_GODOT_EXECUTABLE, sauter = { skip: !moteur && 'SDK Godot requis : CD_GODOT_EXECUTABLE absent' };
 const SAISONS = ['a', 'b', 'c'];   // trois clubs, trois saisons entières : 85 matchs
 const captures = process.env.CD_PRESSE_CAPTURES;
