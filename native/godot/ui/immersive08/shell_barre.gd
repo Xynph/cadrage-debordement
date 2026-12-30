@@ -168,6 +168,8 @@ static func _topbar(parent: Node, app: Control, layout: Control) -> void:
 	gabi.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	gabi.set_meta("masque", gabi_en_pied)
 	gabi.set_meta("compact", true)
+	# Place libre entre la date et le médaillon pour la petite bulle « Gabi a un conseil » (gabi_signe.gd).
+	gabi.set_meta("signe_deborde", 18.0 * C.density)
 	panel.add_child(gabi)
 	D.place(gabi, Rect2(right - medallion_width, (Shell.TOPBAR_HEIGHT - medallion_height) / 2.0, medallion_width, medallion_height))
 	right -= medallion_width + 27.0

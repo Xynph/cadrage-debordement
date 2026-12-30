@@ -1,6 +1,8 @@
 extends "res://ui/immersive08/coach_bulle.gd"
 ## Gabi adjoint, le bandeau du haut : pose du visage et de la remarque (appelée par shell.gd), clic, et règles de parole
 ## (bulle ou indice, une bulle spontanée par jour). Hérite de la bulle (coach_bulle.gd) ; l'écran se lit par coach_canvas.gd.
+const Signe = preload("res://ui/immersive08/gabi_signe.gd")
+
 ## Informations déjà dites pendant cette session (clé moteur) : Gabi ne se répète pas d'un écran à l'autre.
 var _infos_dites: Dictionary = {}
 
@@ -13,6 +15,7 @@ func installer_bandeau(zone: Control) -> void:
 	_bandeau_masque = bool(zone.get_meta("masque", false))
 	_bandeau_compact = bool(zone.get_meta("compact", false))
 	_visage = null
+	_signe = null
 	if not is_instance_valid(app) or not profile.data.enabled or not app._has_career():
 		zone.hide()
 		return
@@ -72,6 +75,9 @@ func installer_bandeau(zone: Control) -> void:
 	_fil_fondu_gauche.stretch_mode = TextureRect.STRETCH_SCALE
 	_fil_fondu_gauche.hide()
 	_fil.add_child(_fil_fondu_gauche)
+	if _bandeau_compact and not _bandeau_masque:
+		_signe = Signe.new()
+		zone.add_child(_signe)
 	zone.gui_input.connect(_entree_bandeau)
 	zone.mouse_entered.connect(func(): _survol = true; _style_pastille())
 	zone.mouse_exited.connect(func(): _survol = false; _style_pastille())
@@ -101,6 +107,7 @@ func _disposer_bandeau() -> void:
 		_visage.position = Vector2.ZERO
 		_visage.size = s
 		_visage.ajuster()
+		_disposer_signe()
 		_style_pastille()
 		return
 	var d := roundf(h * 0.97)
@@ -130,6 +137,14 @@ func _disposer_bandeau() -> void:
 	_fil_fondu_gauche.size = Vector2(h * 0.4, line_h)
 	if _bandeau_masque: return
 	_fil_regle(true)
+
+## Le signe se pose en haut à gauche du médaillon, dans le coin que l'ovale laisse vide : il déborde à gauche de ce que la
+## page lui laisse (« signe_deborde », sans texte ni bouton) et s'arrête aux cheveux de Gabi.
+func _disposer_signe() -> void:
+	if not is_instance_valid(_signe): return
+	var h := _bandeau.size.y
+	_signe.position = Vector2(-minf(float(_bandeau.get_meta("signe_deborde", 0.0)), h * 0.32), 0.0)
+	_signe.size = Vector2(h * 0.62, h * 0.52)
 
 func _entree_bandeau(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
