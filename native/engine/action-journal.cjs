@@ -297,6 +297,8 @@
 // (club-world.cjs, 29/12/2026) ; sans ce champ, non.
 // "masseTenue":true : un club géré reste sous sa limite de salaires (prolongations rabotées, départs des moins utiles, recrue
 // contre un remplaçant ; dist/ai-roster-cycle.js, 29/12/2026) ; sans ce champ, il peut la dépasser.
+// "salairesSaison":true : un achat ou pré-contrat qui prend effet au 1er juillet est jugé sur la masse salariale prévue de la
+// saison suivante, et une prolongation sur ce qui y reste (budget-salaires.cjs, 30/12/2026) ; sans ce champ, sur les salaires du moment.
 // "recitMatchs":true : un match créé raconte ses courses comme des séquences de temps de jeu (dist/restarts.js recitSequence,
 // 29/12/2026, texte seul) ; sans ce champ, les phrases d'avant.
 // Journal léger : `vRegion`, `niveauClassique`, `attributionMatch`, `vedettes`, `berceaux`, `enfantsPays`, `relaisSuspendu`, `doublonPostes`, `dilemmeSalaires`, `demiEnveloppe`, `vedettesEcart`, `resteNote`, `blessuresLongues`, `blessuresReelles`, `nomsBlessures`, `enveloppeBudget`, `plafondRecit`, `plaintesSuivantes`, `prolongeTitulaires`, `primeLibreValeur`, `surcoutTitulaire`, `clubsGeresLibres`, `libresDeValeur`, `libresCredibles`, `divisionChangee`, `objectifEffectif`, `pyramideStable`, `conqueteObtenue`, `jaugeConseil`, `renvoiManager`, `avisMiSaison`, `seuilUltimatum`, `courbeAge`, `formulationDepots`, `riviereCentre`, `prodigesSansContrat` et `semaineDoublon` sont absents des lignes set_tactics (aucun effet sur elles).
