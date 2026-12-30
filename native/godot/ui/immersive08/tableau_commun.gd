@@ -50,6 +50,20 @@ static func largeur_titre(texte: String) -> float:
 static func largeur(texte: String, taille: int = CORPS_ONGLET) -> float:
 	return (Charte.TITRE_GRAS as Font).get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(taille))).x / C.density
 
+## À quoi se compare la lettre du Niveau, toujours visible dans la rangée d'onglets, juste au-dessus du tableau : calée à
+## droite sur `droite`, sans passer avant `gauche` (phrase courte si la place manque, rien si elle ne tient pas non plus).
+static func explication_niveau(parent: Control, model: Dictionary, gauche: float, droite: float, y: float = Y_ONGLETS + HAUT_ONGLET / 2.0) -> Label:
+	var phrases: Array[String] = load("res://ui/notation_staff.gd").explication(model)
+	var police := C.BODY as Font
+	var corps := maxi(C.plancher, C.px(17))
+	var mesure := func(t: String) -> float: return police.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, corps).x / C.density + 6.0
+	var texte := phrases[0] if float(mesure.call(phrases[0])) <= droite - gauche else phrases[1]
+	if float(mesure.call(texte)) > droite - gauche: return null
+	var l := D.text(parent, droite, y + 6.0, texte, 17, Charte.IVOIRE_2, 500, mesure.call(texte), HORIZONTAL_ALIGNMENT_RIGHT, true)
+	l.name = "NiveauExplication"
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return l
+
 static func anneau() -> StyleBoxFlat:
 	var focus := C.box(Color.TRANSPARENT, Charte.IVOIRE, Charte.RAYON_PILULE, 0)
 	focus.set_border_width_all(2)

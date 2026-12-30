@@ -594,7 +594,11 @@ static func _remplir(app: Control, liste: Control, ctx: Dictionary) -> void:
 	var hg := _hauteur_groupe()
 	var largeur := LARGEUR - 22
 
-	_groupe(liste, Rect2(0, y, largeur, hg), "Titulaires", "%d/15" % comptes[0], Charte.CONDITION if comptes[0] == 15 else Charte.PERTE, "TacticsStartersHeader")
+	var tete_xv := _groupe(liste, Rect2(0, y, largeur, hg), "Titulaires", "%d/15" % comptes[0], Charte.CONDITION if comptes[0] == 15 else Charte.PERTE, "TacticsStartersHeader")
+	# À quoi se compare la lettre, juste sous l'en-tête de sa colonne (en sélection : les convoqués, rien à dire du club).
+	if not Selection.nation(app):
+		var explication: String = Notation.explication(app.model)[0]
+		D.text(tete_xv, largeur - 12, hg / 2.0 + 6, explication, 16, Charte.IVOIRE_2, 500, Kit.largeur(explication, 16) + 10, HORIZONTAL_ALIGNMENT_RIGHT, true).name = "NiveauExplication"
 	y += hg
 	for entree: Dictionary in titulaires:
 		_ligne(app, liste, Rect2(0, y, largeur, h), entree, ctx, y)

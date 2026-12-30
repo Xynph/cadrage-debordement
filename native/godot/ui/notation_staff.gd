@@ -117,6 +117,13 @@ static func reference_effectif(model: Dictionary) -> float:
 	_cache_reference = r
 	return r
 
+## À quoi la lettre se compare, en quelques mots (décision de Léo, 30/12/2026) : recruter relève nos quinze meilleurs, donc
+## fait baisser les autres lettres. [phrase entière, phrase courte si la place manque].
+static func explication(model: Dictionary) -> Array[String]:
+	var court := "Niveau : comparé à nos 15 meilleurs"
+	var division: Variant = model.get("meta", {}).get("niveauDivision") if model.get("meta") is Dictionary else null
+	return [court + " et à la division" if K.number(division) else court, court]
+
 static func indice(valeur: Variant, ref: float) -> int:
 	if valeur == null: return -1
 	return clampi(REFERENCE + roundi((float(valeur) - ref) / PAS), 0, LETTRES.size() - 1)
