@@ -1545,6 +1545,7 @@ function createBridge(options={}){
     if(command==='new_career'&&peek('!!S?.margeSalaires'))action.margeSalaires=true;
     if(command==='new_career'&&peek('!!S?.mutationsPromus'))action.mutationsPromus=true;
     if(command==='new_career'&&peek('!!S?.achatsPromu'))action.achatsPromu=true;
+    if(command==='new_career'&&peek('!!S?.dettesEquilibre'))action.dettesEquilibre=true;
     if(command==='reprise_choose')Object.assign(action,peek('CDReprise.journalChoice(S)'));
     if(REPRISE_DEFAUT.has(command))action.reprise=1;
     if(command.startsWith('pret_pro_')&&ctx.nativeReglesPretsJournal===REGLES_PRETS_JOURNAL)action.vPrets=REGLES_PRETS_JOURNAL;
@@ -2433,6 +2434,9 @@ function createBridge(options={}){
       if(replay?replay.mutationsPromus===true:options.mutationsPromus??options.partieJoueur===true)run('if(CDWorldCareer.active(S))S.mutationsPromus=1;');
       // Fenêtre d'achat du club du manager promu (fenetre-promu.cjs, 30/12/2026) ; marque `achatsPromu`. Tests : `achatsPromu: true`.
       if(replay?replay.achatsPromu===true:options.achatsPromu??options.partieJoueur===true)run('if(CDWorldCareer.active(S))S.achatsPromu={version:1};');
+      // Clubs gérés endettés : ils visent l'équilibre jusqu'à avoir remboursé (club-budget.cjs, 30/12/2026) ; marque `dettesEquilibre`.
+      // Tests : `dettesEquilibre: true`.
+      if(replay?replay.dettesEquilibre===true:options.dettesEquilibre??options.partieJoueur===true)run('if(CDWorldCareer.active(S))S.dettesEquilibre=1;');
       if(process.env.CD_SALAIRES_PAR_NIVEAU!=='0')run("if(budgetFrance()||budgetMonde()){nativeStartingSalaries.apply(S,budgetForces(),nativeLeagueEconomy,budgetLimites(true));budgetMassesTenues();[...S.economy.freeAgents,...S.market].forEach(budgetValeur);budgetOuvrir(true);}");
       // Budget des salaires du conseil (budget-salaires.cjs, 28/12/2026) : carrières créées dans la partie du joueur ; tests : `budgetSalaires: true`.
       if(replay?replay.budgetSalaires===true:options.budgetSalaires??options.partieJoueur===true)run('budgetSalairesCreer()');
