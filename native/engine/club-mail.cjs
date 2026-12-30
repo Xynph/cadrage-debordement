@@ -224,6 +224,10 @@ const MAX_CARTES_DEPART = 60;
 
   // ------------------------------------------------------------------ faits du jour (lecture seule)
   const genesAvant = () => globalThis.nativeAnciennesGenes === true;
+  // Ligne de journal sans « petitesGenes » (30/12/2026) : courriers de saison finie d'avant.
+  const petitesAvant = () => globalThis.nativeAncienPetitesGenes === true;
+  // Saison finie pour notre club (plus aucune rencontre à jouer), même si la compétition des autres continue.
+  const saisonFinie = F => !petitesAvant() && !F.next;
   function facts(s, d) {
     const club = s.clubs[s.club], players = club?.players || [], byId = new Map(players.map(p => [p.id, p]));
     const name = id => s.clubs?.[id]?.name || '';
@@ -542,7 +546,7 @@ const MAX_CARTES_DEPART = 60;
       return [{ key: F.d, player: cap.id, vars: { capitaine: cap.name, moral: m, humeur: pick(D.humeurs?.[band], F.d + band), ...(n >= SERIE.capitaine ? { defaites: n } : {}) }, ...(n >= SERIE.capitaine ? { motif: 'defaites' } : {}) }];
     },
     temps_de_jeu(F, t, st) {
-      if (!(F.s.round >= 3) || F.dow === 5) return [];
+      if (!(F.s.round >= 3) || F.dow === 5 || saisonFinie(F)) return [];
       const ratings = F.players.map(p => p.rating).sort((a, b) => a - b), median = ratings[Math.floor(ratings.length / 2)] || 0;
       const played = F.season.length;
       // Matchs manqués en protocole commotion ou en sélection (marque genesSaison) : une absence n'est pas un manque de temps de jeu.
@@ -924,6 +928,7 @@ const MAX_CARTES_DEPART = 60;
     // saison finie a coûté des points (JIFF), une amende (EQP) ou rapporté la prime du fonds JIFF. Rien si le quota est tenu.
     // Droit au joker médical ouvert (joker-medical.cjs) : une lettre par absence.
     joker_medical(F) {
+      if (saisonFinie(F)) return [];
       const d = typeof nativeSystems !== 'undefined' ? nativeSystems.domain('jokerMedical') : null;
       return (d?.ouvertures(F.s) || []).map(o => ({ key: o.playerId + ':' + F.s.season + ':' + o.debut, player: o.playerId,
         vars: { joueur: o.name, poste: o.pos, retour: shortDate(o.retour), limite: shortDate(o.limite) } }));
@@ -1317,6 +1322,7 @@ const MAX_CARTES_DEPART = 60;
     if (!first) {
       const context = clubVars(F);
       for (const su of st.suites) {
+        if (su.type === 'relance_temps_de_jeu' && saisonFinie(F)) continue;
         if (su.date <= d && (su.type !== 'verdict_appel' || su.vars.verdict)) candidates.push({ type: su.type, key: su.key, vars: { ...su.vars, ...context }, player: su.player, suite: su });
       }
       st.suites = st.suites.filter(su => su.date > d || su.type === 'verdict_appel');

@@ -145,9 +145,10 @@ static func valeur(sujet: String, v: Variant, d: Dictionary = {}) -> String:
 
 static func jeton(sujet: String, v: Variant) -> String:
 	match sujet:
-		"role": return str(ROLES.get(str(v), str(v)))
-		"saisons": return "%de saison" % int(v)
-		"prime": return LF.libelle("prime_signature")
+		"role": return str(ROLES.get(str(v), str(v))) if str(v) != "" else "Rôle promis"
+		"saisons": return "%de saison" % int(v) if (v is int or v is float) and int(v) > 0 else "Durée"
+		# La prime dit son montant avant qu'on la mette dans la balance.
+		"prime": return LF.libelle("prime_signature") + (" " + G.euros(int(v)) if (v is int or v is float) and int(v) > 0 else "")
 		"clause": return "Clause de départ"
 		"logement": return "Logement"
 		"primeMatch": return "Prime de match"
@@ -210,7 +211,7 @@ static func _bandeau(app: Control, page: Control, d: Dictionary) -> void:
 	nom.name = "NegoDonnantJoueur"
 	if str(d.get("kind", "")) == "renew" and j.get("actuel") != null:
 		var reste := int(j.get("fin", 0)) - int(vue(app).get("context", {}).get("season", 0)) + 1
-		T.legende(p, 166, 138, "Actuel %s · encore %d saison%s" % [Salary.format(int(j.actuel)), maxi(reste, 1), "s" if reste > 1 else ""], 900)
+		T.legende(p, 166, 138, "Actuel %s · encore %d saison%s" % [Salary.format(int(j.actuel)), maxi(reste, 1), "s, celle-ci comprise" if reste > 1 else ""], 900)
 	var ag: Dictionary = d.get("agent", {}) if d.get("agent") is Dictionary else {}
 	if not ag.is_empty():
 		var fiche := Agent.de_joueur(app, pid)
