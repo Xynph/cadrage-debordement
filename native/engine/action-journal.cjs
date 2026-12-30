@@ -259,6 +259,8 @@
 // des joueurs payables au prix de leur fiche, défi de classement borné par l'objectif (club-mail.cjs, defis-conseil.cjs, 28/12/2026) ; sans ce champ, règles d'avant.
 // "varieteRoutine":true : lettres de routine (météo, pelouse, affluence, rivaux, échos du mercato) écrites avec la tournure la moins récemment
 // servie (club-mail.cjs tournureRoutine, 30/12/2026) ; sans ce champ, les deux ou trois tournures d'avant.
+// "varieteCourrier":true : même tirage pour les lettres qui reviennent le plus (blessure, kiné, séance, vidéo, arbitre, article, anniversaire, tour
+// des championnats…, club-mail-routine.json `courrier` et `mots`, 30/12/2026) ; sans ce champ, les formulations de club-mail.json.
 // "libresCredibles":true : un joueur sans club ne demande pas plus que ses pairs sous contrat et baisse ses exigences avec le temps ; le
 // marché libre est borné par club (club-budget.cjs, ai-roster-cycle.js, affaires-transferts.json libre.credible, 28/12/2026) ; sans ce champ, non.
 // "conqueteObtenue":true : un match créé compte « gagnée » la mêlée ou la touche finie par une pénalité ou un coup franc pour l'équipe qui introduit

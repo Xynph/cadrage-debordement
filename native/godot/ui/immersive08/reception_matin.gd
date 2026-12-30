@@ -5,8 +5,10 @@ extends RefCounted
 ## Le premier jour, les messages d'installation du club deviennent la note d'arrivée de Gabi.
 ##
 ## Seuls les types de ROUTINE y entrent : liste fermée, un type inconnu ou nouveau garde donc son arrêt à lui. Jamais une lettre
-## du conseil, un souvenir, une affaire de joueur, une décision ou un rendez-vous. L'affluence propose une opération facultative :
-## elle reste dans « À traiter », et sa ligne le dit.
+## du conseil, un souvenir, une affaire de joueur, une décision ou un rendez-vous. Tour des championnats, article, arbitre et
+## anniversaires : décision de Léo du 30/12/2026 ; séance, kiné, analyse vidéo, plan adverse et entraîneurs restent à part.
+## Réponse facultative (affluence, article, arbitre, anniversaire, tour) : la lettre reste dans « À traiter », et sa ligne le dit ;
+## réponse attendue (`arret`) : elle garde son arrêt.
 const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const U = preload("res://ui/management_state.gd")
@@ -14,7 +16,7 @@ const Canvas = preload("res://ui/immersive08/reception_canvas.gd")
 const ClubMail = preload("res://ui/club_mail.gd")
 const Memoire = preload("res://ui/immersive08/reception_memoire.gd")
 const Haut = preload("res://ui/immersive08/reception_lettre_haut.gd")
-const ROUTINE := ["meteo", "pelouse", "affluence", "rivaux", "echos_mercato", "rapport_centre"]
+const ROUTINE := ["meteo", "pelouse", "affluence", "rivaux", "echos_mercato", "rapport_centre", "tour_championnats", "article", "arbitre", "anniversaire"]
 ## Nouvelles sans suite du lundi, une phrase chacune, écrite en entier sur sa ligne : homme du match, XV de la journée.
 const NOUVELLES := "^(homme du match : |xv de la [0-9]+(re|e) journee )"
 ## Messages d'installation du premier jour (dist/development.js, world-career.cjs) : débuts de phrase, sans accents. Le budget
@@ -29,7 +31,7 @@ const ACCROCHES := {
 	"lendemain": ["Le match est passé, les chiffres arrivent.", "On souffle, et on lit.", "Ce qui reste d’hier, en quelques lignes.", "Hier, vu des bureaux.", "Le club a fait ses comptes.",
 		"Les gars récupèrent, le courrier non.", "Café, courrier, et on refait le match après.", "Rien là-dedans qui t’oblige à trancher."],
 	"ordinaire": ["Rien qui brûle là-dedans.", "J’ai mis le petit courrier ensemble.", "Tu peux lire ça d’un trait.", "Des nouvelles sans urgence.", "De quoi accompagner ton café.",
-		"Le tour des popotes, coach.", "Ce qui se dit autour du club.", "Personne n’attend ta réponse là-dessus.", "Un coup d’œil, et on attaque la journée."],
+		"Le tour des popotes, coach.", "Ce qui se dit autour du club.", "Tout ça tient en une page.", "Un coup d’œil, et on attaque la journée."],
 	"arrivee": ["Bienvenue, coach. L’essentiel pour commencer.", "J’ai fait le tour de la maison avant toi.", "Pose ton sac : voilà où on en est.", "Premier jour : juste ce qu’il faut savoir."]
 }
 
@@ -88,9 +90,9 @@ static func revenir(app: Control) -> void:
 static func _occasion(app: Control, page: Array) -> String:
 	if famille(app, page[0]) == "arrivee": return "arrivee"
 	var types: Array = page.map(func(m: Dictionary): return _type(m))
-	if "affluence" in types: return "lendemain"
+	if "affluence" in types or "article" in types: return "lendemain"
 	var next: Variant = app.model.get("next")
-	if ("meteo" in types or "pelouse" in types) and next is Dictionary and str(next.get("date", "")).left(10) == Canvas._shift(Canvas._day(page[0]), 1): return "veille"
+	if types.any(func(t: String): return t in ["meteo", "pelouse", "arbitre"]) and next is Dictionary and str(next.get("date", "")).left(10) == Canvas._shift(Canvas._day(page[0]), 1): return "veille"
 	return "ordinaire"
 
 ## Ce que dit la ligne : l'objet, puis le message. Une liste (échos du mercato) garde ses deux premières lignes et le compte du reste.
@@ -104,6 +106,8 @@ static func contenu(message: Dictionary) -> Array:
 	if not puces.is_empty():
 		corps = " · ".join(PackedStringArray(puces.slice(0, 2)))
 		if puces.size() > 2: corps += " · la suite dans la lettre"
+	# Arbitre : le résumé et le conseil suffisent sur la page, les notes par domaine restent dans la lettre.
+	if _type(message) == "arbitre": corps = RegEx.create_from_string(" ?[^.]*\\([1-5]/5\\)\\.").sub(corps, "", true).strip_edges()
 	return [str(message.get("subject", "")), corps.replace("\n\n", " ").replace("\n", " ")]
 
 static func detail(card: Panel, app: Control, state: Dictionary, messages: Array, height: float) -> void:
@@ -131,10 +135,17 @@ static func detail(card: Panel, app: Control, state: Dictionary, messages: Array
 	var lignes := C.v(0)
 	lignes.name = "InboxMatinLignes"
 	scroll.add_child(lignes)
-	for m: Dictionary in page: _ligne(lignes, app, state, m, largeur - 14.0)
+	# Page qui déborderait (petite fenêtre) : lignes resserrées, pour tout lire sans défiler.
+	var total := 0.0
+	for m: Dictionary in page: total += _ligne(lignes, app, state, m, largeur - 14.0)
+	if total > height - haut - pied:
+		for ligne: Node in lignes.get_children():
+			lignes.remove_child(ligne)
+			ligne.queue_free()
+		for m: Dictionary in page: _ligne(lignes, app, state, m, largeur - 14.0, true)
 	load("res://ui/immersive08/reception_lettre.gd")._pied(card, app, page[-1], height)
 
-static func _ligne(lignes: Control, app: Control, state: Dictionary, message: Dictionary, largeur: float) -> void:
+static func _ligne(lignes: Control, app: Control, state: Dictionary, message: Dictionary, largeur: float, serre := false) -> float:
 	var dit := contenu(message)
 	var gauche := 78.0
 	var place := largeur - gauche - 20.0
@@ -147,7 +158,9 @@ static func _ligne(lignes: Control, app: Control, state: Dictionary, message: Di
 		return 0.0 if texte.is_empty() else maxf((C.font(graisse).get_multiline_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, float(C.px(place)) - 4.0, corps, -1, drapeaux).y + 2.0), 24.0) / C.density
 	var h_objet: float = mesure.call(str(dit[0]), corps_objet, 700)
 	var h_texte: float = mesure.call(str(dit[1]), corps_texte, 500)
-	var hauteur := 16.0 + h_exp + 4.0 + h_objet + (4.0 + h_texte if h_texte > 0.0 else 0.0) + 18.0
+	var haut := 8.0 if serre else 16.0
+	var entre := 0.0 if serre else 4.0
+	var hauteur := haut + h_exp + entre + h_objet + (entre + h_texte if h_texte > 0.0 else 0.0) + (9.0 if serre else 18.0)
 	var id := str(message.id)
 	var row := C.button("", func():
 		fermer(state)
@@ -162,15 +175,16 @@ static func _ligne(lignes: Control, app: Control, state: Dictionary, message: Di
 	var fond = load("res://ui/survol_ligne.gd").appliquer(row, false, Color(C.PANEL, 0), app.accent, 0.0)
 	fond.sans_rayure = true
 	D.rect(row, Rect2(0, hauteur - 1, largeur, 1), C.Charte.FILET)
-	Haut.visage_expediteur(row, app, message, Rect2(10, 18, 50, 50))
+	Haut.visage_expediteur(row, app, message, Rect2(10, haut + 2.0, 50, 50))
 	var facultatif: bool = message.has("club_mail") and ClubMail.awaiting(app.model, message.club_mail) and _type(message) != "meteo"
-	var y := 16.0
+	var y := haut
 	_texte(row, Rect2(gauche, y, place, h_exp), Canvas._sender(app, message) + ("  ·  réponse possible" if facultatif else ""), C.font_px(18), C.GOLD if facultatif else C.MUTED, 500, "InboxMatinExpediteur")
-	y += h_exp + 4.0
+	y += h_exp + entre
 	_texte(row, Rect2(gauche, y, place, h_objet), str(dit[0]), corps_objet, C.IVORY, 700, "InboxMatinObjet")
-	y += h_objet + 4.0
+	y += h_objet + entre
 	if h_texte > 0.0: _texte(row, Rect2(gauche, y, place, h_texte), str(dit[1]), corps_texte, C.Charte.IVOIRE_2, 500, "InboxMatinTexte")
 	for noeud: Node in row.find_children("*", "Control", true, false): (noeud as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return hauteur
 
 static func _texte(parent: Control, zone: Rect2, valeur: String, corps: int, couleur: Color, graisse: int, nom: String) -> void:
 	var label := Label.new()
