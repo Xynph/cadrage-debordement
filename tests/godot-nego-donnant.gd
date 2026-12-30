@@ -249,7 +249,7 @@ func toutes_les_repliques(largeur: int) -> void:
 	var toutes: Dictionary = regles.primePesee.repliques.merged(regles.contrepartie.repliques)
 	for genre: String in toutes:
 		for modele: String in toutes[genre]:
-			var t := "« " + modele.format({"role": "une place dans la rotation", "montant": "12 500 €", "matchs": "21", "age": "36", "hebdo": "1 250 €", "baisse": "12 500 €"}) + " »"
+			var t := "« " + modele.format({"role": "une place de titulaire", "montant": "12 500 €", "matchs": "21", "age": "36", "hebdo": "1 250 €", "baisse": "12 500 €"}) + " »"
 			var voulu := ligne.get_theme_font("font").get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, ligne.get_theme_font_size("font_size")).x
 			verifier(voulu <= ligne.size.x + 1.0 and not t.contains("{"), "réplique entière à %d : %s (%d / %d)" % [largeur, t, int(voulu), int(ligne.size.x)])
 

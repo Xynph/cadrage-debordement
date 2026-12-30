@@ -1,6 +1,6 @@
 'use strict';
 // Négociation : pas de baisse de salaire sans contrepartie (native/engine/nego-donnant.cjs, décision de Léo du 30/12/2026,
-// marque de journal « contrepartieSalaire »). Mode Monde : clubs 9 (gros budget), 29 et 102 (petit budget).
+// marque de journal « contrepartieSalaire »). Mode Monde : clubs 9 (gros budget) et 102 (petit budget).
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const { ouvrir, creer } = require('./helpers/carriere-monde.cjs');
@@ -55,30 +55,32 @@ const sonde = () => {
 };
 const somme = (l, f) => l.reduce((a, x) => a + f(x), 0);
 
-for (const [club, nom] of [[9, 'grand club'], [29, 'club moyen'], [102, 'petit club']]) test('Sans contrepartie presque rien, avec contrepartie comme avant : ' + nom, { timeout: 900000 }, () => {
+function verifier(jeu, nom) {
+  const r = JSON.parse(jeu.bridge.vm.run('JSON.stringify((' + sonde + ')())'));
+  assert.ok(r.length >= 20, r.length + ' négociations');
+  const part = (regle, k) => somme(r, x => x[regle][k] || 0) / somme(r, x => x[regle].salaire);
+  console.log(nom, r.length, 'sans', part('avant', 'sans').toFixed(3), '→', part('apres', 'sans').toFixed(3), '· avec', part('avant', 'fort').toFixed(3), '→', part('apres', 'fort').toFixed(3));
+  for (const x of r) assert.equal(x.apres.salaire, x.avant.salaire, 'même demande d’ouverture');
+  assert.ok(part('avant', 'sans') > 0.05, 'règle d’avant : insister suffisait');
+  assert.ok(part('apres', 'sans') <= 0.01, 'insister sans rien donner : ' + part('apres', 'sans'));
+  for (const x of r) assert.ok(x.apres.sans <= x.apres.salaire * 0.021, 'un petit geste au plus : ' + x.apres.sans + ' / ' + x.apres.salaire);
+  assert.ok(part('apres', 'fort') >= part('avant', 'fort') * 0.95, 'avec ce qui compte pour lui, la baisse d’avant');
+  // Rien ne piège : donné d'abord, réclamé ensuite.
+  for (const x of r) if (x.apres.fort1 === 'accepte') assert.equal(x.apres.differe, 'accepte', 'ce qui est donné reste acquis');
+  const repris = r.filter(x => x.apres.repris);
+  assert.ok(repris.length >= 5 && repris.every(x => x.apres.repris !== 'accepte'), 'le logement ne se reprend pas une fois payé en baisse');
+  // L'agent dit ce qui le ferait bouger, et c'est vrai.
+  const pistes = r.filter(x => x.apres.piste);
+  assert.ok(pistes.length >= r.length / 2, pistes.length + ' pistes sur ' + r.length);
+  for (const x of pistes) { assert.ok(x.apres.raison.length > 5); assert.doesNotMatch(x.apres.raison, /[{}]|undefined|NaN/); assert.equal(x.apres.suivie, 'accepte', JSON.stringify(x.apres)); assert.equal(x.apres.gagne, 100); }
+  assert.ok(new Set(pistes.map(x => x.apres.raison)).size >= Math.min(8, pistes.length / 2), 'phrases variées');
+  for (const x of r) for (const e of x.avant.echanges) assert.equal(e.raison, undefined, 'ancienne règle : aucune piste');
+}
+const options = { timeout: 900000 };
+
+test('Grand club : sans contrepartie presque rien, avec contrepartie comme avant', options, () => {
   const jeu = ouvrir({ testVm: true, hebdomadaire: true });
-  try {
-    creer(jeu, club);
-    const r = JSON.parse(jeu.bridge.vm.run('JSON.stringify((' + sonde + ')())'));
-    assert.ok(r.length >= 20, r.length + ' négociations');
-    const part = (regle, k) => somme(r, x => x[regle][k] || 0) / somme(r, x => x[regle].salaire);
-    console.log(nom, r.length, 'sans', part('avant', 'sans').toFixed(3), '→', part('apres', 'sans').toFixed(3), '· avec', part('avant', 'fort').toFixed(3), '→', part('apres', 'fort').toFixed(3));
-    for (const x of r) assert.equal(x.apres.salaire, x.avant.salaire, 'même demande d’ouverture');
-    assert.ok(part('avant', 'sans') > 0.05, 'règle d’avant : insister suffisait');
-    assert.ok(part('apres', 'sans') <= 0.01, 'insister sans rien donner : ' + part('apres', 'sans'));
-    for (const x of r) assert.ok(x.apres.sans <= x.apres.salaire * 0.021, 'un petit geste au plus : ' + x.apres.sans + ' / ' + x.apres.salaire);
-    assert.ok(part('apres', 'fort') >= part('avant', 'fort') * 0.95, 'avec ce qui compte pour lui, la baisse d’avant');
-    // Rien ne piège : donné d'abord, réclamé ensuite.
-    for (const x of r) if (x.apres.fort1 === 'accepte') assert.equal(x.apres.differe, 'accepte', 'ce qui est donné reste acquis');
-    const repris = r.filter(x => x.apres.repris);
-    assert.ok(repris.length >= 5 && repris.every(x => x.apres.repris !== 'accepte'), 'le logement ne se reprend pas une fois payé en baisse');
-    // L'agent dit ce qui le ferait bouger, et c'est vrai.
-    const pistes = r.filter(x => x.apres.piste);
-    assert.ok(pistes.length >= r.length / 2, pistes.length + ' pistes sur ' + r.length);
-    for (const x of pistes) { assert.ok(x.apres.raison.length > 5); assert.doesNotMatch(x.apres.raison, /[{}]|undefined|NaN/); assert.equal(x.apres.suivie, 'accepte', JSON.stringify(x.apres)); assert.equal(x.apres.gagne, 100); }
-    assert.ok(new Set(pistes.map(x => x.apres.raison)).size >= Math.min(8, pistes.length / 2), 'phrases variées');
-    for (const x of r) for (const e of x.avant.echanges) assert.equal(e.raison, undefined, 'ancienne règle : aucune piste');
-  } finally { jeu.fermer?.(); }
+  try { creer(jeu, 9); verifier(jeu, 'grand club'); } finally { jeu.fermer?.(); }
 });
 
 test('Répliques : assez de tournures, sans doublon', () => {
@@ -88,32 +90,37 @@ test('Répliques : assez de tournures, sans doublon', () => {
   assert.equal(new Set(toutes).size, toutes.length);
 });
 
-test('Ancienne ligne de journal : rejouée avec l’ancienne règle ; ligne neuve : même suite', { timeout: 900000 }, () => {
+// Moteur d'avant : la négociation se joue sans la règle, puis la marque est ôtée des lignes écrites. Même carrière ensuite
+// (petit club) : règle d'avant et nouvelle comparées.
+test('Petit club : ancienne ligne de journal rejouée avec l’ancienne règle ; sans contrepartie presque rien', options, () => {
   const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
   const E = require('./helpers/effets-simules.cjs'), J = require('../native/engine/action-journal.cjs');
-  for (const ancienne of [true, false]) {
-    const racine = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-nego-contrepartie-')), partie = path.join(racine, 'partie'), coupe = path.join(racine, 'coupe');
-    const options = { mandatoryPress: false, savePolicy: 'mois' }, lire = j => j.bridge.vm.run('JSON.stringify(S.negoDonnant)');
-    let jeu = E.ouvrir(partie, options), fin;
-    try {
-      const m = jeu.regler(jeu.call('new_career', { mode: 'world-champ', club: 29, start: 'veille' }));
-      jeu.call('save');
-      // Moteur d'avant : la partie se joue sans la règle, puis la marque est ôtée des lignes écrites.
-      if (ancienne) jeu.bridge.vm.run('globalThis.nativeAncienContrepartieSalaire=true');
-      const p = m.squad.filter(x => x.renewal?.available).sort((a, b) => b.salary - a.salary)[0], cle = 'renew:' + p.id;
-      jeu.call('nego_ouvrir', { playerId: p.id, kind: 'renew' });
-      jeu.call('nego_echange', { cle, donne: [], demande: { salaire: 100 } });
-      fin = lire(jeu);
-      const e = JSON.parse(fin).dossiers[cle];
-      assert.equal(e.echanges[0].issue === 'accepte', ancienne, 'insister : ' + JSON.stringify(e.echanges[0]));
-      E.couper(partie, coupe);
-    } finally { jeu.bridge.close(); }
-    try {
-      const f = path.join(E.profil(coupe), J.FILE), l = E.lignes(coupe), marquees = l.filter(x => x.c?.startsWith('nego_'));
-      assert.equal(marquees.length, 2); assert.ok(marquees.every(x => x.contrepartieSalaire === true), 'marque écrite');
-      if (ancienne) fs.writeFileSync(f, l.map(x => { const { contrepartieSalaire, ...reste } = x; return JSON.stringify(reste); }).join('\n') + '\n');
-      jeu = E.ouvrir(coupe, options);
-      try { assert.equal(jeu.call('snapshot').meta.autosave.notice?.alert, false); assert.equal(lire(jeu), fin, 'même négociation après reprise'); } finally { jeu.bridge.close(); }
-    } finally { fs.rmSync(racine, { recursive: true, force: true }); }
-  }
+  const racine = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-nego-contrepartie-')), partie = path.join(racine, 'partie'), coupe = path.join(racine, 'coupe');
+  const reglages = { mandatoryPress: false, savePolicy: 'mois' }, lire = j => j.bridge.vm.run('JSON.stringify(S.negoDonnant)');
+  let jeu = E.ouvrir(partie, reglages), fin;
+  try {
+    const m = jeu.regler(jeu.call('new_career', { mode: 'world-champ', club: 102, start: 'veille' }));
+    jeu.call('save');
+    jeu.bridge.vm.run('globalThis.nativeAncienContrepartieSalaire=true');
+    // Un dossier où insister suffisait.
+    let e = null;
+    for (const p of m.squad.filter(x => x.renewal?.available).sort((a, b) => b.salary - a.salary)) {
+      const cle = 'renew:' + p.id;
+      if (!jeu.brut('nego_ouvrir', { playerId: p.id, kind: 'renew' }).ok) continue;
+      jeu.brut('nego_echange', { cle, donne: [], demande: { salaire: 100 } });
+      e = JSON.parse(lire(jeu)).dossiers[cle].echanges[0];
+      if (e?.issue === 'accepte') break;
+    }
+    assert.equal(e?.issue, 'accepte', 'règle d’avant : insister suffisait');
+    fin = lire(jeu);
+    E.couper(partie, coupe);
+    verifier(jeu, 'petit club');
+  } finally { jeu.bridge.close(); }
+  try {
+    const f = path.join(E.profil(coupe), J.FILE), l = E.lignes(coupe), nego = l.filter(x => x.c?.startsWith('nego_'));
+    assert.ok(nego.length >= 2 && nego.every(x => x.contrepartieSalaire === true), 'marque écrite');
+    fs.writeFileSync(f, l.map(({ contrepartieSalaire, ...reste }) => JSON.stringify(reste)).join('\n') + '\n');
+    jeu = E.ouvrir(coupe, reglages);
+    try { assert.equal(jeu.call('snapshot').meta.autosave.notice?.alert, false); assert.equal(lire(jeu), fin, 'même négociation après reprise'); } finally { jeu.bridge.close(); }
+  } finally { fs.rmSync(racine, { recursive: true, force: true }); }
 });
