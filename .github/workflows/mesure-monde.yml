@@ -1,5 +1,5 @@
 name: Mesure Monde (10 graines)
-run-name: "Dettes à l'équilibre et éclosions ${{ github.ref_name }}"
+run-name: "Éclosions, doses 5 et 8 jusqu'à la saison 11 (${{ github.ref_name }})"
 on:
   push:
     branches: ['mesure-monde/**']
@@ -7,14 +7,13 @@ permissions:
   contents: read
   actions: read
 jobs:
-  sonde:
+  cinq:
     runs-on: ubuntu-24.04
     timeout-minutes: 340
     strategy:
       fail-fast: false
       matrix:
-        depart: [ { g: 7, c: 0 } ]
-        essai: [ temoin, dettes, eclos8, eclos15 ]
+        depart: [ { g: 4242, c: 29 }, { g: 7, c: 0 }, { g: 7, c: 29 } ]
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
@@ -28,18 +27,51 @@ jobs:
           path: ${{ runner.temp }}/etats
           run-id: 52714538934
           github-token: ${{ github.token }}
-      - name: Quatre saisons
+      - name: Dose 5, six saisons (S5 à S11)
+        shell: bash
+        run: |
+          set -euo pipefail
+          O="$RUNNER_TEMP/out"; mkdir -p "$O"; N="eclos5-g${{ matrix.depart.g }}-c${{ matrix.depart.c }}"
+          sed -i 's/"parAn": [0-9]*/"parAn": 5/' native/engine/pyramide.json; grep '"parAn"' native/engine/pyramide.json
+          node --max-old-space-size=4500 scripts/mesure-equilibre-saisons.cjs --graine ${{ matrix.depart.g }} --club ${{ matrix.depart.c }} --saisons 6 --recrute --minutes 320 --etats "$RUNNER_TEMP/e" --sortie "$O/$N.json" --depuis "$RUNNER_TEMP/etats/g${{ matrix.depart.g }}-c${{ matrix.depart.c }}-s5.br" --poser 'S.eclosions=1' 2>&1 | tail -n 60 > "$O/$N.txt" || true
+          tail -n 8 "$O/$N.txt"; gzip -9 "$O/$N.json"; cp "$RUNNER_TEMP"/e/*-s9.br "$O/" || true
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: ${{ !cancelled() }}
+        with:
+          name: sonde-eclos5-g${{ matrix.depart.g }}-c${{ matrix.depart.c }}
+          path: ${{ runner.temp }}/out/
+          retention-days: 7
+  prolonge:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        depart: [ { g: 4242, c: 29, run: 52828344592 }, { g: 7, c: 0, run: 52833483955 }, { g: 7, c: 29, run: 52828344592 } ]
+        essai: [ temoin, eclos8 ]
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: sonde-${{ matrix.essai }}-g${{ matrix.depart.g }}-c${{ matrix.depart.c }}
+          path: ${{ runner.temp }}/etats
+          run-id: ${{ matrix.depart.run }}
+          github-token: ${{ github.token }}
+      - name: Deux saisons de plus (S9 à S11)
         shell: bash
         run: |
           set -euo pipefail
           O="$RUNNER_TEMP/out"; mkdir -p "$O"; N="${{ matrix.essai }}-g${{ matrix.depart.g }}-c${{ matrix.depart.c }}"
-          case "${{ matrix.essai }}" in
-            temoin) P=0 ;;
-            dettes) P='S.dettesEquilibre=1' ;;
-            eclos*) P='S.eclosions=1'; D="${{ matrix.essai }}"; sed -i "s/\"parAn\": 15/\"parAn\": ${D#eclos}/" native/engine/pyramide.json; grep '"parAn"' native/engine/pyramide.json ;;
-          esac
-          node --max-old-space-size=4500 scripts/mesure-equilibre-saisons.cjs --graine ${{ matrix.depart.g }} --club ${{ matrix.depart.c }} --saisons 4 --recrute --minutes 320 --etats "$RUNNER_TEMP/e" --sortie "$O/$N.json" --depuis "$RUNNER_TEMP/etats/g${{ matrix.depart.g }}-c${{ matrix.depart.c }}-s5.br" --poser "$P" 2>&1 | tail -n 60 > "$O/$N.txt" || true
-          tail -n 8 "$O/$N.txt"; gzip -9 "$O/$N.json"; cp "$RUNNER_TEMP"/e/*-s9.br "$O/" || true
+          P=0
+          if [ "${{ matrix.essai }}" = eclos8 ]; then P='S.eclosions=1'; sed -i 's/"parAn": [0-9]*/"parAn": 8/' native/engine/pyramide.json; fi
+          grep '"parAn"' native/engine/pyramide.json
+          node --max-old-space-size=4500 scripts/mesure-equilibre-saisons.cjs --graine ${{ matrix.depart.g }} --club ${{ matrix.depart.c }} --saisons 2 --recrute --minutes 320 --sortie "$O/$N.json" --depuis "$RUNNER_TEMP/etats/g${{ matrix.depart.g }}-c${{ matrix.depart.c }}-s9.br" --poser "$P" 2>&1 | tail -n 60 > "$O/$N.txt" || true
+          tail -n 8 "$O/$N.txt"; gzip -9 "$O/$N.json"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: ${{ !cancelled() }}
         with:
