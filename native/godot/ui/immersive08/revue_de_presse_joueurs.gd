@@ -11,7 +11,7 @@ const A = preload("res://ui/immersive08/dans_le_monde_actus.gd")
 
 ## Poids d'un sujet : le rare passe devant l'ordinaire. « simple » (le résultat seul) reste possible : on ne force pas un héros.
 const POIDS := {"adieux": 14.0, "premier_essai": 12.0, "debut": 10.0, "titulaire": 8.0, "derby": 9.0, "triple": 9.0, "fin_serie_noire": 8.5, "premiere_victoire": 8.5,
-	"serie_marqueur": 7.0, "jalon_essais": 6.5, "recrue": 6.0, "retour": 6.0, "revanche": 6.0, "etanche": 6.0, "record_points": 6.0, "serie_d": 6.0,
+	"serie_marqueur": 6.0, "jalon_essais": 6.5, "recrue": 6.0, "retour": 6.0, "revanche": 6.0, "etanche": 6.0, "record_points": 6.0, "serie_d": 6.0,
 	"tribune": 5.5, "serie_v": 5.5, "double": 5.5, "homme": 5.0, "invaincu": 5.0, "buteur": 5.0, "plaqueur": 4.5, "percees": 4.5, "simple": 4.0}
 
 static func _n(v: Variant) -> int:
@@ -235,6 +235,7 @@ static func sujets(c: Dictionary, lisible: Callable) -> Array:
 	var out: Array = []
 	var dernier := {}      # sujet → rang du dernier match où il a fait le titre
 	var dernier_second := {}
+	var emplois := {}
 	var vedettes := {}     # joueur → rang du dernier match où il a fait le titre
 	for i in matchs.size():
 		var r: Dictionary = matchs[i]
@@ -254,11 +255,14 @@ static func sujets(c: Dictionary, lisible: Callable) -> Array:
 			if f.has("joueur"):
 				var ecart_j: int = i - int(vedettes.get(str(f.joueur.id), -99))
 				if ecart_j <= 3: note -= 5.0 - ecart_j
+			# Un sujet déjà beaucoup servi cette saison laisse sa chance aux autres.
+			note -= 0.7 * int(emplois.get(s, 0))
 			note += float(A.graine("sujet:" + fid + ":" + s) % 100) / 100.0
 			if note > meilleur:
 				meilleur = note
 				choix = f
 		dernier[choix.sujet] = i
+		emplois[choix.sujet] = int(emplois.get(choix.sujet, 0)) + 1
 		if choix.has("joueur"): vedettes[str(choix.joueur.id)] = i
 		# Un second fait dans le corps, d'un autre sujet et d'un autre joueur, qui tourne lui aussi.
 		var second := {}
@@ -300,10 +304,10 @@ static func enumerer(noms: Array) -> String:
 	if noms.size() <= 1: return str(noms[0]) if noms.size() == 1 else ""
 	return ", ".join(noms.slice(0, noms.size() - 1)) + " et " + str(noms[-1])
 
-## Ce qu'un joueur a fait d'autre : « 12 plaquages, 84 mètres ballon en main et un franchissement », sans le chiffre déjà cité ; vide si rien de notable.
+## Ce qu'un joueur a fait d'autre que marquer (les marqueurs ont déjà leur phrase) : « 12 plaquages et 84 mètres ballon en main », sans le
+## chiffre déjà cité ; vide si rien de notable.
 static func prestation(p: Dictionary, sauf: String = "") -> String:
 	var morceaux: Array[String] = []
-	if sauf != "essais" and int(p.get("essais", 0)) > 0: morceaux.append("un essai" if int(p.essais) == 1 else "%d essais" % int(p.essais))
 	if sauf != "pied" and int(p.get("pied", 0)) >= 5: morceaux.append("%d points au pied" % int(p.pied))
 	if sauf != "plaquages" and int(p.get("plaquages", 0)) >= 8: morceaux.append("%d plaquages" % int(p.plaquages))
 	if sauf != "metres" and int(p.get("metres", 0)) >= 40: morceaux.append("%d mètres ballon en main" % int(p.metres))

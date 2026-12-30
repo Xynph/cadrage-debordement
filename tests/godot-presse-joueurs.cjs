@@ -54,7 +54,7 @@ function controler(lu, modele, verite) {
     const k = r.pair[0] === nous ? 0 : 1, out = new Map();
     for (const [id, lignes] of Object.entries(verite.notes)) for (const l of lignes)
       if (l[1] === r.pair[1 - k] && String(l[2]) === String(r.competitionId) && l.at(-2) === r.score[k] && l.at(-1) === r.score[1 - k] && Math.abs(l[0] - r.week) <= 1)
-        out.set(id, { essais: l[5], plaquages: l[6], metres: l[7], homme: l[8] === 1 });
+        out.set(id, { essais: l[5], plaquages: l[6], metres: l[7], homme: l[8] === 1, pied: l[17] - 5 * l[5] });
     return out;
   };
   const texte = a => [a.titre, a.chapo, ...a.corps, a.citation].join(' ').replace(/\u00a0/gu, ' ');
@@ -73,8 +73,13 @@ function controler(lu, modele, verite) {
     if (a.sujet === 'plaqueur') dit(vedette.plaquages);
     if (a.sujet === 'percees') dit(vedette.metres);
     // Tout « N plaquages » ou « N mètres » du texte est celui d'un joueur cité.
-    for (const [mot, cle] of [['plaquages', 'plaquages'], ['mètres', 'metres']]) for (const m of t.matchAll(new RegExp(`(\\d+) ${mot}`, 'gu')))
+    for (const [mot, cle] of [['plaquages', 'plaquages'], ['mètres', 'metres'], ['points au pied', 'pied']]) for (const m of t.matchAll(new RegExp(`(\\d+) ${mot}`, 'gu')))
       assert.ok(a.joueurs.some(j => f.get(j.id)?.[cle] === Number(m[1])), `« ${m[0]} » lu sur la feuille d'un joueur cité : ${t}`);
+    if (a.sujet === 'serie_marqueur' || a.sujet === 'jalon_essais') {
+      const lignes = verite.notes[a.joueurs[0].id].filter(l => l[3] > 0), ici = lignes.findIndex(l => l[1] === r.pair[1 - k] && l.at(-2) === r.score[k] && l.at(-1) === r.score[1 - k]);
+      let marque = 0; while (ici - marque >= 0 && lignes[ici - marque][5] > 0) marque++;
+      if (a.sujet === 'serie_marqueur') { assert.ok(marque >= 3, t); dit(marque); } else dit(lignes.slice(0, ici + 1).reduce((s, l) => s + l[5], 0));
+    }
     // Séries, première victoire, score.
     const issue = x => { const q = x.pair[0] === nous ? 0 : 1; return Math.sign(x.score[q] - x.score[1 - q]); };
     let suite = 0; while (suite <= i && issue(matchs[i - suite]) === issue(r)) suite++;

@@ -1147,9 +1147,13 @@ static func _article(ctx: Dictionary, a: Dictionary, lecture: Array) -> void:
 	var page: Control = ctx.page
 	var lw := 1340.0
 	# Première passe hors de l'arbre pour mesurer le texte : la fenêtre prend la hauteur de son contenu.
-	var essai := Control.new()
-	var bas := _composer_article(essai, ctx, a, lecture, lw, 0.0, false)
-	essai.free()
+	var bas := _mesurer_article(ctx, a, lecture, lw)
+	# Petite fenêtre : un article trop long perd ses derniers chiffres (jamais sa fin), plutôt que de passer sous la navigation.
+	while bas > 950.0 and (a.corps as Array).size() > 3:
+		a = a.duplicate()
+		a.corps = (a.corps as Array).duplicate()
+		a.corps.remove_at(a.corps.size() - 2)
+		bas = _mesurer_article(ctx, a, lecture, lw)
 	var lh := clampf(bas + 150.0, 620.0, 1060.0)
 	var jn: Dictionary = a.get("journaliste", {})
 	var fond := Fenetre.ouvrir(page, "RevueArticle", str(a.rubrique).to_upper(), "globe", lw, lh)
@@ -1166,6 +1170,12 @@ static func _article(ctx: Dictionary, a: Dictionary, lecture: Array) -> void:
 	_t(fond, mx, 28, wm + 10, nom_media, f_media, tm, Charte.IVOIRE, HORIZONTAL_ALIGNMENT_LEFT, 1, 1.2, "ArticleMedia")
 	var eligibles: Array = ctx.numero.eligibles
 	if Donnees.cle_lecture(a) in eligibles: ContinuerArrivee.marquer_journal(ctx.app, [a], eligibles)
+
+static func _mesurer_article(ctx: Dictionary, a: Dictionary, lecture: Array, lw: float) -> float:
+	var essai := Control.new()
+	var bas := _composer_article(essai, ctx, a, lecture, lw, 0.0, false)
+	essai.free()
+	return bas
 
 ## Pose le titre, la signature, le chapeau, la photo et le texte de l'article dans `fond` ; rend le bas du contenu.
 ## `avec_nav` : ajoute aussi la navigation (précédent, suivant, à lire aussi) au pied de la fenêtre de hauteur `lh`.
@@ -1205,16 +1215,11 @@ static func _composer_article(fond: Control, ctx: Dictionary, a: Dictionary, lec
 	if corps.size() > 0: cy += _lettrine_sombre(fond, cx, cy, cw, str(corps[0]), 22.0)
 	for k in range(1, corps.size()):
 		cy += _t(fond, cx, cy, cw, str(corps[k]), _police_texte(400), 22, Color("ebe6d6"), HORIZONTAL_ALIGNMENT_LEFT, 0, 1.4) + 10
-	var yc := maxf(cy, y + h_image + 6.0 + h_leg) + 6.0
-	var h_club := 0.0
-	for kc in mini(2, a.clubs.size()):
-		h_club = maxf(h_club, _club_lien(fond, ctx, a.clubs[kc], marge + kc * 400.0, yc, 380.0, true))
-	# Joueurs nommés par l'article : clic = leur fiche.
-	var lies := _joueurs_lies(ctx, a)
-	for kj in mini(3, lies.size()):
-		_joueur_lien(fond, ctx, lies[kj], marge + kj * 400.0, yc + h_club, 380.0, true)
-	if not lies.is_empty(): h_club += 52.0
-	var bas := yc + h_club
+	# Sous la photo : les clubs, puis les joueurs nommés par l'article ; clic = leur fiche.
+	var yc := y + h_image + 6.0 + h_leg + 6.0
+	for kc in mini(2, a.clubs.size()): yc += _club_lien(fond, ctx, a.clubs[kc], marge, yc, iw, true)
+	for j: Dictionary in _joueurs_lies(ctx, a).slice(0, 2): yc += _joueur_lien(fond, ctx, j, marge, yc, iw, true)
+	var bas := maxf(cy, yc)
 	if not avec_nav: return bas
 	# Navigation : précédent, suivant, rang ; à lire aussi
 	var idx := -1

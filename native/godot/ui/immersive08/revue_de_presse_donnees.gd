@@ -944,11 +944,11 @@ static func _contexte_resultat(c: Dictionary, r: Dictionary, id: Variant) -> Dic
 
 const TITRES_SIT := {
 	"large_v": ["{A} déroule face à {B}", "{A} écrase {B} ({sf}-{sa})", "Démonstration de {A} contre {B}", "{B} sans réponse face à {A}", "{A} règle son compte à {B} ({sf}-{sa})", "{A} ne fait pas de détail face à {B}", "{A} s'offre {B} ({sf}-{sa})", "Il n'y a pas eu match entre {A} et {B}"],
-	"net_v": ["{A} s'impose face à {B} ({sf}-{sa})", "{A} prend le meilleur sur {B}", "{A} bat {B} {sf}-{sa}", "Victoire de {A} contre {B}", "{A} fait le métier face à {B}", "{A} garde la main sur {B} ({sf}-{sa})", "{B} cède devant {A}", "Mission accomplie pour {A} ({sf}-{sa})", "{A} prend les points et s'en va"],
-	"serre_v": ["{A} s'impose d'un souffle face à {B} ({sf}-{sa})", "{A} arrache la victoire face à {B}", "{A} gagne de peu contre {B} ({sf}-{sa})", "{A} l'emporte de justesse face à {B}", "{B} frôle l'exploit face à {A} ({sa}-{sf})", "{A} passe {B} d'un cheveu ({sf}-{sa})", "Victoire serrée de {A} contre {B}", "{A} serre les dents et gagne ({sf}-{sa})", "Ouf de soulagement pour {A}"],
-	"large_d": ["{A} sombre face à {B} ({sf}-{sa})", "{A} balayé par {B}", "Jour noir pour {A} ({sf}-{sa})", "{B} écrase {A} ({sa}-{sf})", "{A} sans solution face à {B}", "Lourde défaite de {A} contre {B}", "{A} subit la loi de {B} ({sf}-{sa})", "Une claque pour {A}"],
-	"net_d": ["{A} s'incline face à {B} ({sf}-{sa})", "{A} battu par {B}", "{A} cède devant {B} ({sf}-{sa})", "Défaite de {A} contre {B}", "{B} prend le meilleur sur {A}", "{A} n'a pas la clé face à {B} ({sf}-{sa})", "{B} trop fort pour {A}", "{A} tombe sur plus fort que lui", "Pas de miracle pour {A} face à {B}"],
-	"serre_d": ["{A} échoue d'un rien face à {B} ({sf}-{sa})", "{A} passe à côté de l'exploit contre {B}", "{A} s'incline de peu face à {B}", "Dur pour {A} : battu par {B} ({sf}-{sa})", "{B} s'en sort face à {A} ({sa}-{sf})", "Pour presque rien, {A} cède face à {B}", "{A} s'incline d'un cheveu devant {B}", "Si près, si loin : {A} battu {sf}-{sa}"],
+	"net_v": ["{A} s'impose face à {B} ({sf}-{sa})", "{A} prend le meilleur sur {B}", "{A} bat {B} {sf}-{sa}", "Victoire de {A} contre {B}", "{A} fait le métier face à {B}", "{A} garde la main sur {B} ({sf}-{sa})", "{B} cède devant {A}", "Mission accomplie pour {A} contre {B}", "{A} fait plier {B} ({sf}-{sa})"],
+	"serre_v": ["{A} s'impose d'un souffle face à {B} ({sf}-{sa})", "{A} arrache la victoire face à {B}", "{A} gagne de peu contre {B} ({sf}-{sa})", "{A} l'emporte de justesse face à {B}", "{B} frôle l'exploit face à {A} ({sa}-{sf})", "{A} passe {B} d'un cheveu ({sf}-{sa})", "Victoire serrée de {A} contre {B}", "{A} serre les dents et bat {B}", "Ouf de soulagement pour {A} face à {B}"],
+	"large_d": ["{A} sombre face à {B} ({sf}-{sa})", "{A} balayé par {B}", "Jour noir pour {A} face à {B}", "{B} écrase {A} ({sa}-{sf})", "{A} sans solution face à {B}", "Lourde défaite de {A} contre {B}", "{A} subit la loi de {B} ({sf}-{sa})", "Une claque pour {A} contre {B}"],
+	"net_d": ["{A} s'incline face à {B} ({sf}-{sa})", "{A} battu par {B}", "{A} cède devant {B} ({sf}-{sa})", "Défaite de {A} contre {B}", "{B} prend le meilleur sur {A}", "{A} n'a pas la clé face à {B} ({sf}-{sa})", "{B} trop fort pour {A}", "{A} tombe sur plus fort que lui : {B}", "Pas de miracle pour {A} face à {B}"],
+	"serre_d": ["{A} échoue d'un rien face à {B} ({sf}-{sa})", "{A} passe à côté de l'exploit contre {B}", "{A} s'incline de peu face à {B}", "Dur pour {A} : battu par {B} ({sf}-{sa})", "{B} s'en sort face à {A} ({sa}-{sf})", "Pour presque rien, {A} cède face à {B}", "{A} s'incline d'un cheveu devant {B}", "Si près, si loin : {A} battu par {B}"],
 	"nul": ["{A} et {B} dos à dos ({sf}-{sa})", "Match nul entre {A} et {B} ({sf}-{sa})", "{A} et {B} se quittent sur un nul", "Rien ne sépare {A} et {B}", "{A} accroche {B} ({sf}-{sa})", "{A} et {B} se neutralisent", "Un nul et des questions entre {A} et {B}", "{A} – {B} : match nul, balle au centre"],
 }
 
@@ -976,7 +976,7 @@ const CHAPO_SUITE := ["Au classement, {A} est à {place} avec {pts}.", "Cela pla
 ## Place connue, points inconnus (barème de bonus pas encore tranché par le classement) : la place seulement.
 const CHAPO_SUITE_RANG := ["Au classement, {A} est à {place}.", "{A} pointe à {place} du championnat.", "{A} occupe {place}."]
 ## Sans rang net (égalité parfaite avec un autre club) : les points seulement.
-const CHAPO_SUITE_SANS_RANG := ["{A} compte {pts} en {joues}.", "{A} totalise {pts} après {joues}.", "Total au championnat : {pts} en {joues}.", "Cela fait {pts} en {joues} pour {A}.", "{joues}, {pts} : {A} fait ses comptes.", "Au compteur de {A} : {pts} après {joues}."]
+const CHAPO_SUITE_SANS_RANG := ["{A} compte {pts} en {joues}.", "{A} totalise {pts} en {joues}.", "Total au championnat : {pts} en {joues}.", "Cela fait {pts} en {joues} pour {A}.", "{A} refait ses comptes : {pts} en {joues}.", "Au compteur {deA} : {pts} en {joues}."]
 
 ## Citations : des réflexions de journaliste, jamais un fait du match.
 const CITATIONS := {
@@ -1091,7 +1091,7 @@ static func rediger(a: Dictionary, c: Dictionary) -> Array:
 				chiffres.append(_remplir(texte_poss, v))
 			var conq_f := "%s et %s" % [_part(_entier(stat_f.get("scrumsWon")), _entier(stat_f.get("scrums")), "mêlée"), _part(_entier(stat_f.get("lineoutsWon")), _entier(stat_f.get("lineouts")), "touche")]
 			var conq_a := "%s et %s" % [_part(_entier(stat_a.get("scrumsWon")), _entier(stat_a.get("scrums")), "mêlée"), _part(_entier(stat_a.get("lineoutsWon")), _entier(stat_a.get("lineouts")), "touche")]
-			chiffres.append(_remplir(_suivant(c, "p-conq", ["En conquête, {A} a gagné %s ; {B}, %s.", "Devant, {A} a conservé %s, contre %s pour {B}.", "Mêlées et touches : {A} en est à %s, {B} à %s.", "Le bilan de la conquête : %s pour {A}, %s pour {B}.", "Sur les phases statiques, {A} a pris %s, et {B} %s."]) % [conq_f, conq_a], v))
+			chiffres.append(_remplir(_suivant(c, "p-conq", ["En conquête, {A} a gagné %s ; {B}, %s.", "Devant, {A} a conservé %s, contre %s pour {B}.", "Mêlées et touches gagnées : %s pour {A} ; %s pour {B}.", "Le bilan de la conquête : %s pour {A}, %s pour {B}.", "Sur les phases statiques, {A} a pris %s, et {B} %s."]) % [conq_f, conq_a], v))
 			var pf := _entier(stat_f.get("penalties"))
 			var pa := _entier(stat_a.get("penalties"))
 			var jf := _entier(stat_f.get("yellows"))
@@ -1108,7 +1108,7 @@ static func rediger(a: Dictionary, c: Dictionary) -> Array:
 		corps.append_array(chiffres)
 		var fin := ""
 		var forme_a: String = contexte.forme
-		if not forme_a.is_empty(): fin = _suivant(c, "p-forme", ["Après ce match, {A} compte %s sur ses derniers matchs.", "Sur ses derniers matchs, {A} totalise %s.", "La forme récente {deA} : %s.", "Les derniers résultats {deA} donnent %s.", "Sur la période récente, le bilan affiche %s.", "{A} reste sur %s."]) % forme_a
+		if not forme_a.is_empty(): fin = _suivant(c, "p-forme", ["Après ce match, {A} compte %s sur ses derniers matchs.", "Sur ses derniers matchs, {A} totalise %s.", "La forme récente {deA} : %s.", "Les derniers résultats {deA} donnent %s.", "Ces derniers temps, {A} tourne à %s.", "{A} reste sur %s."]) % forme_a
 		# Un « prochain rendez-vous » n'est écrit que si ce match est la dernière rencontre du club ET que la rencontre suivante du calendrier
 		# (la première après la date de l'article) n'est pas encore jouée ; en cas de doute, rien.
 		var suite := _suite(c, id_a, str(r.get("date", ""))) if contexte.courant else {}
@@ -1239,7 +1239,7 @@ static func _paragraphes_joueurs(a: Dictionary, c: Dictionary, notre: Dictionary
 		else: out.append(_remplir(_suivant(c, "p-marqueurs", T.MARQUEURS_TOUS), base))
 		if a_marquer < essais and int(m[1]) == a_marquer: out[-1] += " S'y ajoute un essai de pénalité." if essais - a_marquer == 1 else " S'y ajoutent %d essais de pénalité." % (essais - a_marquer)
 	var phrases: Array[String] = []
-	var deja: String = {"buteur": "pied", "plaqueur": "plaquages", "percees": "metres", "double": "essais", "triple": "essais"}.get(str(fait.sujet), "")
+	var deja: String = {"buteur": "pied", "plaqueur": "plaquages", "percees": "metres"}.get(str(fait.sujet), "")
 	var reste := J.prestation(vedette, deja) if not vedette.is_empty() else ""
 	if not reste.is_empty(): phrases.append(_cap(_remplir(_suivant(c, "p-detail", T.DETAILS), {"J": vedette.nom, "j": vedette.court, "P": reste})))
 	if not second.is_empty():
@@ -1251,7 +1251,8 @@ static func _paragraphes_joueurs(a: Dictionary, c: Dictionary, notre: Dictionary
 		var chef := J.capitaine(c, notre.liste)
 		var fait_chef := J.prestation(chef) if not chef.is_empty() else ""
 		if not fait_chef.is_empty() and not (a.cites as Array).any(func(x): return x.id == chef.id):
-			phrases.append(_remplir(_suivant(c, "p-capitaine", T.SECONDS.capitaine.x), {"J": chef.nom, "N": v.A, "P": fait_chef}))
+			c.compteurs["p-capitaine"] = int(notre.rang) / 3
+			phrases.append(_cap(_remplir(_suivant(c, "p-capitaine", T.SECONDS.capitaine.x), {"J": chef.nom, "N": v.A, "P": fait_chef})))
 			_citer(a, chef)
 	for p: Dictionary in notre.liste:
 		if int(p.essais) > 0: _citer(a, p)

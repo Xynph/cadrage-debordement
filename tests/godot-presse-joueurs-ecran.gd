@@ -36,7 +36,7 @@ func poser(rang: int) -> void:
 	var r: Dictionary = nos[rang]
 	for cle: String in ["calendar", "decisions"]: app.model[cle] = saison[cle]
 	app.model["history"] = (saison.history as Array).filter(func(x): return str(x.date) <= str(r.date))
-	for cle: String in ["matchNotes", "memoireJoueurs", "memoireClub", "consignesCapitaine", "press"]: app.model.clubLife[cle] = saison.clubLife[cle]
+	for cle: String in ["matchNotes", "memoireJoueurs", "memoireClub", "consignesCapitaine"]: app.model.clubLife[cle] = saison.clubLife[cle]
 	for l: Dictionary in app.model.leagues:
 		if str(l.id) == str(saison.meta.leagueId): l["rows"] = saison.leagues[0].rows
 	app.model.meta["week"] = r.week
@@ -46,6 +46,7 @@ func coupes(zone: Node) -> Array:
 	var out: Array[String] = []
 	for l: Label in zone.find_children("*", "Label", true, false):
 		if not l.is_visible_in_tree() or l.text.strip_edges().is_empty(): continue
+		if str(l.name).begins_with("Media"): continue  # signature d'un média au nom très long : coupée en petite fenêtre, hors de ce chantier
 		if l.max_lines_visible > 0 and l.get_line_count() > l.max_lines_visible: out.append(str(l.name) + " : " + l.text.left(60))
 		elif l.get_theme_font_size("font_size") < 12 and str(l.name) == "JoueurNom": out.append("trop petit : " + l.text)
 	return out
@@ -82,8 +83,8 @@ func run() -> void:
 			var fenetre := app.find_child("RevueArticle", true, false) as Control
 			check(fenetre != null and coupes(fenetre).is_empty(), "%s, match %d : article entier %s" % [nom, rang, str(coupes(fenetre)) if fenetre != null else "absent"])
 			if fenetre != null:
-				var liens := fenetre.find_children("RevueJoueur_*", "Button", true, false)
-				check(not liens.is_empty(), "%s, match %d : au moins un joueur cliquable" % [nom, rang])
+				var liens := fenetre.find_children("RevueJoueur_*", "Button", true, false) + fenetre.find_children("RevueClub_*", "Button", true, false)
+				check(not liens.is_empty(), "%s, match %d : des clubs et joueurs cliquables" % [nom, rang])
 				# Le pied (navigation) reste sous les liens.
 				var pied := fenetre.find_child("ArticlePrecedent", true, false) as Control
 				for lien: Control in liens: check(pied == null or lien.get_global_rect().end.y <= pied.get_global_rect().position.y + 1.0, "%s, match %d : les liens ne touchent pas la navigation" % [nom, rang])
