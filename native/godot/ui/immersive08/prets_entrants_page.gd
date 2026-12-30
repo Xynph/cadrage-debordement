@@ -311,7 +311,7 @@ static func _compteurs(page: Control, f: Dictionary) -> void:
 				var masse := Pieces._millions(f.get("masse"))
 				var plein: bool = f.get("plafond") != null and float(f.masse) > float(f.plafond)
 				_texte(c, 24, 85, masse, 36, Pieces.ROUGE if plein else Charte.IVOIRE, 800, 130, HORIZONTAL_ALIGNMENT_LEFT, "PretsEntrantsMasseValeur")
-				if f.get("plafond") != null: _texte(c, 30 + Kit.largeur(masse, 36), 85, "/ %s M€" % Pieces._millions(f.plafond), 22, Charte.IVOIRE_2, 700, 170)
+				if f.get("masse") != null: _texte(c, 30 + Kit.largeur(masse, 36), 85, "M€" if f.get("plafond") == null else "/ %s M€" % Pieces._millions(f.plafond), 22, Charte.IVOIRE_2, 700, 170)
 			2:
 				var limite := str(f.get("limite", ""))
 				var reste := Pieces._jours(str(f.get("jour", "")), limite)

@@ -306,6 +306,8 @@ func _fil_du_score(parent: VBoxContainer) -> void:
 	col.add_child(titre)
 	titre.add_child(_texte("FIL DU SCORE", 22, Charte.IVOIRE, Charte.TITRE_EXTRA))
 	titre.add_child(C.fill(Control.new()))
+	_souvenir(titre)
+	titre.add_child(C.fill(Control.new()))
 	var journal := _lien("Journal du match →", {"kind": "detail", "ouvert": true}, 14)
 	journal.name = "ApresMatchJournalLien"
 	titre.add_child(journal)
@@ -326,7 +328,8 @@ func _fil_du_score(parent: VBoxContainer) -> void:
 	for s: Variant in score: plafond = maxi(plafond, int(s))
 	var decision: Variant = _live().get("decision")
 	var prolongation := decision is Dictionary and bool(decision.get("extraTime", false))
-	fil.fin = maxf(100.0, ceilf(derniere / 10.0) * 10.0) if prolongation or derniere > 80.0 else 80.0
+	# La courbe s'arrête au coup de sifflet (arrêts de jeu compris) ; 100 minutes seulement après prolongation.
+	fil.fin = maxf(100.0, ceilf(derniere / 10.0) * 10.0) if prolongation else maxf(80.0, ceilf(derniere))
 	fil.haut = maxf(10.0, ceilf(plafond / 10.0) * 10.0)
 	var courant := [0, 0]
 	var series: Array = [[Vector2.ZERO], [Vector2.ZERO]]

@@ -91,7 +91,7 @@ func setup(owner_view: Control, container: Control, target: SubViewport, space: 
 	# « Pourquoi » d'après-match : l'action d'une raison ouvre l'écran de son levier.
 	between.levier_choisi.connect(func(route: String): app._navigate(route))
 	# Terrain 2D : il suit l'horloge de l'entracte et repart de la dernière image connue.
-	between.terrain.cadence = float(HORLOGES[horloge]) / maxf(vitesse, 0.01)
+	between.terrain.cadence = duree_minute() / maxf(vitesse, 0.01)
 	if preferences != null: between.terrain.calme = bool(preferences.data.get("reduced_motion", false))
 	between.terrain.recaler(-1)
 
@@ -162,7 +162,9 @@ func choisir_horloge(valeur: String) -> void:
 	if not HORLOGES.has(valeur): return
 	horloge = valeur
 	app.management_ui["match_temps_forts_horloge"] = valeur
-	if between != null: between.terrain.cadence = float(HORLOGES[horloge]) / maxf(vitesse, 0.01)
+	if between != null:
+		if between.fin_serree(): _vitesse_reprise = true
+		between.terrain.cadence = duree_minute() / maxf(vitesse, 0.01)
 
 func choisir_niveau(id: String) -> void:
 	if not Match3D.actif() or id not in NIVEAUX or id == niveau: return
@@ -303,7 +305,9 @@ func receive(model: Dictionary, live: Dictionary) -> void:
 	# Match repris en cours de route (sauvegarde) ou fin confiée à l'adjoint : ce que le
 	# moteur a déjà joué n'est pas rejoué, l'écran intermédiaire montre où en est le match.
 	var premiere: bool = str(app.management_ui.get("match_temps_forts_rencontre", "")) != rencontre
-	if premiere: _horloge_vue = []
+	if premiere:
+		_horloge_vue = []
+		_vitesse_reprise = false
 	app.management_ui["match_temps_forts_rencontre"] = rencontre
 	var delegue: bool = live.get("finished", false) and str(app.get("last_command")) == "delegate"
 	if (premiere and int(live.get("minute", 0)) > 0) or delegue:
@@ -405,6 +409,7 @@ func _process(delta: float) -> void:
 	_animer_bandeau(delta)
 	if is_instance_valid(mention) and mention.visible: _placer_mention()
 	_suivre_consigne_bonus()
+	between.terrain.cadence = duree_minute() / maxf(vitesse, 0.01)
 	if etat == SORTIE:
 		_lire_sortie(delta * vitesse)
 		return
@@ -432,7 +437,7 @@ func _process(delta: float) -> void:
 	_apres_erreur = 0.0
 	if _live.get("paused", false) or _live.get("finished", false) or not arret.is_empty() or (etat == INTER and not _arret_attendu.is_empty()): return
 	attente += delta
-	if etat == ATTENTE or _passer or attente >= float(HORLOGES[horloge]):
+	if etat == ATTENTE or _passer or attente >= duree_minute():
 		attente = 0.0
 		_demande = app._command("tick", {"minute": true, "temps_forts": niveau})
 

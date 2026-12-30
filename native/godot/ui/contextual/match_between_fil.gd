@@ -144,7 +144,20 @@ func _remplir_fil() -> void:
 		if prochain >= 0 and i >= prochain: continue
 		visibles.append(entree)
 	# Il apparaît en fondu (sauf animations réduites).
-	if not visibles.is_empty():
+	var enjeu := enjeu_montre(visibles)
+	if not enjeu.is_empty():
+		var phrase := _texte(enjeu, 27, ENCRE_BANDEAU, true, true)
+		phrase.name = "MatchBetweenStake"
+		phrase.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		phrase.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		S.G.fill(phrase)
+		fil.add_child(phrase)
+		phrase.set_meta("taille_base", phrase.get_theme_font_size("font_size"))
+		phrase.resized.connect(_serrer_fait.bind(phrase))
+		if enjeu != _dernier_enjeu and not _animations_reduites() and is_inside_tree():
+			phrase.modulate.a = 0.0
+			create_tween().tween_property(phrase, "modulate:a", 1.0, 0.3).set_trans(Tween.TRANS_SINE)
+	elif not visibles.is_empty():
 		var ligne := _ligne_fil(visibles[-1], true, true, true)
 		fil.add_child(ligne)
 		var texte := ligne.get_child(0).get_child(-1) as Label
@@ -160,7 +173,25 @@ func _remplir_fil() -> void:
 		var attente := _texte("Le coup d’envoi approche.", 24, ENCRE_BANDEAU, false, true)
 		attente.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		fil.add_child(attente)
+	_dernier_enjeu = enjeu
 	choisir_phrase()
+
+var _dernier_enjeu := ""
+
+## Le fait que le terrain montre appartient à une fin de match serrée (match-commentaire.cjs), au score montré :
+## rien ne ralentit, et aucun enjeu ne se dit, d'après un fait que le joueur n'a pas encore vu.
+func fin_serree() -> bool:
+	if terrain == null or not terrain.joue is Dictionary or not bool(terrain.joue.get("serre", false)) or _dernier.size() < 2: return false
+	var live: Dictionary = _dernier[1]
+	if live.get("finished", false) or live.get("atBreak", false): return false
+	var marque: Variant = terrain.joue.get("score")
+	var score: Variant = live.get("score")
+	return marque is Array and score is Array and (marque as Array).size() == 2 and (score as Array).size() == 2 and int(marque[0]) == int(score[0]) and int(marque[1]) == int(score[1])
+
+## Enjeu à dire à la place d'un fait de routine ("" : le commentaire garde le bandeau).
+func enjeu_montre(visibles: Array) -> String:
+	if not fin_serree() or (not visibles.is_empty() and int(visibles[-1].get("i", -1)) > int(terrain.joue.get("i", -1))): return ""
+	return str(terrain.joue.get("enjeu", ""))
 
 ## Commentaire trop long pour une ligne : sa taille baisse (jamais sous 12 px), puis il prend une seconde ligne.
 func _serrer_fait(texte: Label) -> void:
@@ -243,7 +274,7 @@ func _ligne_fil(entree: Dictionary, dernier: bool, en_bandeau: bool, libre: bool
 	icone.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	icone.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	rang.add_child(icone)
-	var texte := _texte(str(entree.get("texte", "")), 25, ENCRE_BANDEAU, true)
+	var texte := _texte(str(entree.get("phrase", entree.get("texte", ""))), 25, ENCRE_BANDEAU, true)
 	texte.add_theme_font_override("font", Charte.texte_moyen())
 	texte.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	texte.max_lines_visible = -1 if libre else (2 if en_bandeau else 1)

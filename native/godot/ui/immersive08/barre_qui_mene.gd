@@ -57,6 +57,8 @@ static func creer(app: Control, next: Dictionary, apres: Callable = Callable(), 
 		(paire[0] as Button).pressed.connect(func():
 			Choix.choisir(app, str(paire[1]))
 			peindre.call()
+			# Le bouton principal (« SIMULER » si le staff mène) suit le choix aussitôt.
+			if app.has_method("_update_live_bar"): app._update_live_bar()
 			if apres.is_valid(): apres.call(str(paire[1])))
 	return barre
 

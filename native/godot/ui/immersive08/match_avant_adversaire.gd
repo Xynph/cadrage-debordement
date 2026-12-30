@@ -259,7 +259,7 @@ func _gabi(data: Dictionary) -> Control:
 	liens.add_theme_constant_override("separation", M(2))
 	bas.add_child(liens)
 	var plan := _bouton_lien("Ouvrir le plan de jeu →", func(): _aller("Plan de jeu"), "MatchOpenPlaybook", 14)
-	var causerie := _bouton_lien("Préparer la causerie →", func(): _aller("Vestiaire"), "MatchOpenTalk", 14)
+	var causerie := _bouton_lien("Voir le vestiaire →", func(): _aller("Vestiaire"), "MatchOpenTalk", 14)
 	# Sélection : ni plan de jeu ni causerie du club.
 	plan.visible = not selection
 	causerie.visible = not selection

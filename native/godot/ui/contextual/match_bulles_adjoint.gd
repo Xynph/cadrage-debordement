@@ -423,6 +423,11 @@ func _dernier_fait() -> Array:
 	var kind := str(r.get("kind", r.get("type", "")))
 	var nom := str(r.get("nom", ""))
 	var minute := int(r.get("minute", 0))
+	# Tournure du moment (match-commentaire.cjs), sinon la phrase de base.
+	var phrase := str(r.get("phrase", ""))
+	if not phrase.is_empty() and not nom.is_empty():
+		var sorte := ("rouge" if bool(r.get("rouge", false)) else "jaune") if kind == "card" else ("essai" if kind == "try" else "but")
+		return [sorte, phrase, minute, _sigle(r)]
 	if kind == "card":
 		var rouge := bool(r.get("rouge", false))
 		return ["rouge" if rouge else "jaune", ("Carton %s pour %s" % ["rouge" if rouge else "jaune", nom]) if not nom.is_empty() else "", minute, _sigle(r)]
@@ -435,7 +440,9 @@ func appliquer_phrase() -> void:
 	if not cadre is PanelContainer or not is_instance_valid(cadre) or not etat is Label: return
 	var fait := _dernier_fait()
 	# Le fait marquant des 3 dernières minutes prend la phrase de jeu ; plus ancien, la phrase reste celle du jeu.
-	var recent := not fait.is_empty() and _minute() - int(fait[2]) <= 3 and not str(fait[1]).is_empty()
+	# Fin de match serrée : une minute seulement (l'horloge y est plus lente), puis l'enjeu ou le jeu.
+	var tenue := 1 if between.has_method("fin_serree") and between.fin_serree() else 3
+	var recent := not fait.is_empty() and _minute() - int(fait[2]) <= tenue and not str(fait[1]).is_empty()
 	# Texte imposé par la régie (plan 3D, liaison) : il reste tel quel.
 	if not str(between.get("etat_force")).is_empty(): recent = false
 	# Carton : seulement tant qu'il est l'arrêt en cours (jusqu'à la reprise du jeu, jamais pendant un autre arrêt).
