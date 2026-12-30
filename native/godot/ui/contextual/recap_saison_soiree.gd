@@ -543,7 +543,7 @@ func _attend() -> Control:
 	if lignes.is_empty(): return null
 	var c := _carte("RecapSoireeAttend")
 	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 20)
+	h.add_theme_constant_override("separation", 16)
 	c.add_child(h)
 	var titre := _etiquette("Ce qui t’attend")
 	titre.size_flags_vertical = Control.SIZE_SHRINK_CENTER
