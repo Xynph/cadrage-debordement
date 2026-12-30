@@ -306,6 +306,8 @@ func _fil_du_score(parent: VBoxContainer) -> void:
 	col.add_child(titre)
 	titre.add_child(_texte("FIL DU SCORE", 22, Charte.IVOIRE, Charte.TITRE_EXTRA))
 	titre.add_child(C.fill(Control.new()))
+	_souvenir(titre)
+	titre.add_child(C.fill(Control.new()))
 	var journal := _lien("Journal du match →", {"kind": "detail", "ouvert": true}, 14)
 	journal.name = "ApresMatchJournalLien"
 	titre.add_child(journal)
