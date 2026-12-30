@@ -127,6 +127,8 @@ function rejouer(sansRepere, visages = true) {
     producteur.bridge.vm.run('globalThis.nativeAncienEnveloppe=true');
     // Même règle pour la pyramide des championnats (28/12/2026) : les renforts créés par le jeu gardent leurs notes d'avant.
     producteur.bridge.vm.run('globalThis.nativeAncienPyramideStable=true');
+    // Même règle pour la masse tenue (29/12/2026) : à la création, les clubs gérés gardent leurs salaires d'avant.
+    producteur.bridge.vm.run('globalThis.nativeAncienMasseTenue=true');
     try { preparer(producteur); } finally { producteur.fermer(); }
 
     const base = fs.readFileSync(fichier);
