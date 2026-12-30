@@ -122,7 +122,7 @@
     "tests/consignes-individuelles.cjs": 62,
     "tests/continuer-budget.cjs": 33,
     "tests/continuer-courrier.cjs": 2,
-    "tests/continuer-rythmes.cjs": 125,
+    "tests/continuer-rythmes.cjs": 2,
     "tests/contrats-role-conseil.cjs": 26,
     "tests/coupures-courrier-mars-monde.cjs": 24,
     "tests/courrier-bilan-staff-sauts-de-ligne.cjs": 45,

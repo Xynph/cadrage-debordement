@@ -9,15 +9,33 @@ const { test } = require('node:test');
 const M = require('./helpers/carriere-monde.cjs');
 const godot = process.env.CD_GODOT_EXECUTABLE || process.env.CD_GODOT_EXE;
 
+// « Continuer » en rythme Complet ; `dejaLu` : l'interface confirme que tout le courrier est lu (main_moteur.gd).
+const continuer = (jeu, m, dejaLu) => jeu.call('advance_until_event', { fromDate: m.meta.calendarToday, stops: { rythme: 'complet', courrier: true, ...(dejaLu ? { dejaLu: true } : {}) } });
+// Lendemain de match, tout est lu : aucun message du jour ne redemande un appui sur place, et le temps repart.
+function dejaLus(jeu, m, prevus) {
+  const jour = m.meta.calendarToday, surPlace = [];
+  for (let i = 0; i < 25 && m.meta.calendarToday === jour; i++) {
+    m = continuer(jeu, jeu.regler(m), true);
+    if (m.meta.calendarToday === jour) surPlace.push(m.meta.advanceUntilEvent.stop.kind);
+  }
+  assert.ok(m.meta.calendarToday > jour && !surPlace.includes('message') && surPlace.length < prevus, JSON.stringify({ prevus, surPlace }));
+  console.log('MATIN Complet, arrêts sur place le ' + jour + ' : ' + prevus + ' prévus, ' + surPlace.length + ' montrés');
+  return m;
+}
+
 function preparer(profil) {
   const jeu = M.ouvrir({ dataDir: profil, mandatoryPress: false, testVm: true, partieJoueur: true });
   try {
     let m = jeu.regler(jeu.call('new_career', { mode: 'world-champ', club: 102, start: 'veille' }));
     const pret = () => jeu.bridge.vm.run(`(()=>{const d=CDWorldCareer.calendarToday(S),t=(S.clubMail?.mails||[]).filter(x=>x.date===d).map(x=>x.type);return t.includes('pelouse')&&t.includes('meteo')})()`);
+    let joue = false, prevus = 0;
     for (let i = 0; i < 40 && !pret(); i++) {
-      m = m.meta.calendarCadence?.matchReady ? M.jouerLeMatch(jeu, m) : jeu.call('advance_day', { fromDate: m.meta.calendarToday });
+      if (m.meta.calendarCadence?.matchReady) { m = M.jouerLeMatch(jeu, m); joue = true; }
+      else if (joue && prevus < 6) { m = continuer(jeu, m, false); prevus = m.meta.advanceUntilEvent.queued; if (prevus >= 6) m = dejaLus(jeu, m, prevus); }
+      else m = jeu.call('advance_day', { fromDate: m.meta.calendarToday });
       m = jeu.regler(m);
     }
+    assert.ok(prevus >= 6, 'lendemain de match chargé en rythme Complet : ' + prevus);
     assert.ok(pret(), 'veille d’un match à domicile atteinte');
     jeu.call('save');
   } finally { jeu.fermer(); }

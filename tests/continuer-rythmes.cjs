@@ -231,24 +231,3 @@ test('Complet, tout est lu : les messages déjà lus ne reviennent pas sur place
   assert.equal('dejaLu' in reglages('complet', { dejaLu: false }), false);
   assert.throws(() => reglages('complet', { dejaLu: 'oui' }), /Réglages d’arrêt invalides/);
 });
-
-test('Vrai moteur, lendemain de match en Complet : aucun message sur place une fois tout lu', { timeout: 280000 }, () => {
-  const M = require('./helpers/carriere-monde.cjs'), jeu = M.ouvrir({ testVm: true, partieJoueur: true, mandatoryPress: false });
-  try {
-    let m = jeu.regler(jeu.call('new_career', { mode: 'world-champ', club: 102, start: 'veille' })), joue = false;
-    const avancer = lu => jeu.call('advance_until_event', { fromDate: m.meta.calendarToday, stops: { rythme: 'complet', courrier: true, ...(lu ? { dejaLu: true } : {}) } });
-    for (let i = 0; i < 30; i++) {
-      if (m.meta.calendarCadence?.matchReady) { m = jeu.regler(M.jouerLeMatch(jeu, m)); joue = true; continue; }
-      const avant = m.meta.calendarToday;
-      m = avancer(false);
-      if (joue && m.meta.calendarToday !== avant && m.meta.advanceUntilEvent.queued >= 6) break;
-      m = jeu.regler(m);
-    }
-    const jour = m.meta.calendarToday, prevus = m.meta.advanceUntilEvent.queued, surPlace = [];
-    assert.ok(prevus >= 6, 'lendemain de match chargé : ' + prevus);
-    for (let i = 0; i < 25 && m.meta.calendarToday === jour; i++) { m = jeu.regler(m); m = avancer(true); if (m.meta.calendarToday === jour) surPlace.push(m.meta.advanceUntilEvent.stop.kind); }
-    assert.ok(m.meta.calendarToday > jour, 'le temps repart');
-    assert.ok(!surPlace.includes('message') && surPlace.length < prevus, JSON.stringify({ prevus, surPlace }));
-    console.log('Arrêts sur place : ' + prevus + ' prévus, ' + surPlace.length + ' montrés');
-  } finally { jeu.fermer(); }
-});
