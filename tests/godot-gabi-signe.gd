@@ -34,9 +34,16 @@ func capture(nom: String) -> void:
 	var dossier := OS.get_environment("CD_SIGNE_CAPTURES")
 	if dossier.is_empty() or DisplayServer.get_name() == "headless": return
 	await RenderingServer.frame_post_draw
-	root.get_texture().get_image().save_png(dossier.path_join(nom + ".png"))
+	var image := root.get_texture().get_image()
+	print("GABI_SIGNE_CAPTURE ", nom, " ", image.get_size())
+	# La publication en ligne réduit à 1280 px : deux moitiés gardent les pixels réels.
+	var moities := 2 if image.get_width() > 1280 else 1
+	var large := image.get_width() / moities
+	for i in moities:
+		image.get_region(Rect2i(i * large, 0, large, image.get_height())).save_png(dossier.path_join(nom + (["-gauche", "-droite"][i] if moities > 1 else "") + ".png"))
 
-func bandeau() -> Control: return app.root_content.find_child("GabiBandeau", true, false)
+## Zone de Gabi en service : la barre du haut, ou la carte de l'avant-match.
+func bandeau() -> Control: return app.coach._bandeau if is_instance_valid(app.coach._bandeau) else null
 
 func signe() -> Control:
 	var zone := bandeau()
@@ -46,8 +53,9 @@ func allume() -> bool:
 	var s := signe()
 	return s != null and s.is_visible_in_tree()
 
+## Mot daté, comme « après le match » : il ne cède pas la place à la réplique de première visite d'un écran.
 func mot(partout: bool = true) -> void:
-	app.coach._attente = {"genre": "contexte", "titre": "GABI", "texte": MOT, "route": str(app.route), "partout": partout, "categorie": "consigne", "ton": "neutre"}
+	app.coach._attente = {"genre": "humeur", "titre": "GABI", "texte": MOT, "route": str(app.route), "partout": partout, "categorie": "consigne", "ton": "neutre"}
 	app.coach._maj_indice()
 	await settle()
 
@@ -94,7 +102,7 @@ func place(nom: String) -> void:
 	if s == null: return
 	var cadre := s.get_global_rect()
 	var barre := (app.root_content.find_child("ImmersiveTopbar", true, false) as Control).get_global_rect()
-	check(barre.encloses(cadre), "%s : signe dans la barre (%s / %s)" % [nom, cadre, barre])
+	check(barre.encloses(cadre) or str(app.route) == "Match", "%s : signe dans la barre (%s / %s)" % [nom, cadre, barre])
 	check(cadre.size.x >= 16.0 and cadre.size.x <= 48.0, "%s : signe petit mais lisible (%s)" % [nom, cadre.size])
 	check(cadre.intersects(bandeau().get_global_rect()), "%s : signe contre la tête de Gabi" % nom)
 	for n: Node in app.root_content.find_children("*", "Control", true, false):
@@ -140,7 +148,16 @@ func run() -> void:
 				await capture(nom + "-ouvert")
 				await lu(nom + ", clic sur le signe")
 				await capture(nom + "-lu")
+		# Avant-match : Gabi est dans une carte, à côté de liens ; le signe n'y touche rien non plus.
+		await aller("Match")
+		await settle(60)
+		await rien(); await mot()
+		print("GABI_SIGNE_AVANT_MATCH ", taille, " zone=", bandeau().get_path() if bandeau() != null else "aucune", " signe=", allume())
+		if allume(): place("avant-match-%d" % taille.x)
+		await capture("avant-match-%d" % taille.x)
+		await rien()
 	root.size = TAILLES[1]
+	if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(TAILLES[1])
 	await settle(20)
 	await aller("Effectif")
 	# Clic sur Gabi lui-même, puis clavier.
