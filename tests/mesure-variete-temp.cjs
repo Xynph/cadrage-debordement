@@ -19,7 +19,7 @@ const petit = m => { // ce que lisent Gabi et « Ce soir »
     clubLife: { clubMail: { pointCrise: m.clubLife?.clubMail?.pointCrise }, doublons: { applies: false }, matchNotes: { joueurs: Object.fromEntries(Object.entries(m.clubLife?.matchNotes?.joueurs || {}).map(([k, v]) => [k, { forme: v.forme }])) },
       clubStrategy: { board: { risks: cs.board?.risks }, finance: { facility: cs.finance?.facility, weeklyIncome: cs.finance?.weeklyIncome, weeklyCosts: cs.finance?.weeklyCosts, weeklyWages: cs.finance?.weeklyWages } } } });
 };
-const jeu = ouvrir({ simulation: true });
+const jeu = ouvrir({ testVm: true, simulation: true });
 const vrai = jeu.call;
 let dernier = null, fin = '';
 const presse = m => { const p = m?.clubLife?.press, c = p?.conference; if (!c?.available || !c.questions?.length) return;
