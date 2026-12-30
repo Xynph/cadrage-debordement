@@ -293,6 +293,8 @@
 // force de son effectif (affaires-transferts.json objectifEffectif, 28/12/2026) ; sans ce champ, la réputation seule.
 // "archivesRivalites":true : en carrière Monde, la saison finie est archivée dans les rivalités et la pression des bancs retombe
 // (club-world.cjs, 29/12/2026) ; sans ce champ, non.
+// "memoireLongue":true : beaux moments gardés dans la mémoire du club et lettres souvenir à 1, 2, 3 et 5 ans, quatre par saison au
+// plus (courrier-souvenirs.cjs, 30/12/2026) ; sans ce champ, la lettre « Il y a un an » d'avant et aucun moment gardé.
 // "masseTenue":true : un club géré reste sous sa limite de salaires (prolongations rabotées, départs des moins utiles, recrue
 // contre un remplaçant ; dist/ai-roster-cycle.js, 29/12/2026) ; sans ce champ, il peut la dépasser.
 // "recitMatchs":true : un match créé raconte ses courses comme des séquences de temps de jeu (dist/restarts.js recitSequence,

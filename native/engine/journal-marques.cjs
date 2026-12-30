@@ -117,6 +117,7 @@ const MARQUES = Object.freeze([
   {ancien:"nativeAncienMasseTenue",marque:"masseTenue",sauf:"set_tactics",doc:"Avant masseTenue : dans les championnats sans plafond de ligue, un club géré prolongeait à 1 000 € par semaine au moins et dépassait sa limite de salaires jusqu'à 87 % ; la marge de la fenêtre de recrutement le laissait 3 % au-dessus (dist/ai-roster-cycle.js aiRosterTenirMasse, 29/12/2026)."},
   {ancien:"nativeAncienRecit",marque:"recitMatchs",doc:"Avant recitMatchs : le commentaire prêtait chaque course à un seul joueur, 20 m et plus compris (dist/restarts.js recitRules, 29/12/2026)."},
   {ancien:"nativeAncienQuotaFeuille",marque:"quotaFeuille",sauf:"set_tactics",doc:"Avant quotaFeuille : le staff visait le même nombre de formés à chaque match, sans rattraper une feuille courte ni user d'une avance, et ne prévenait pas la veille (jiff.cjs objectifStaff et alerteStaff, position-aptitudes.cjs, club-mail.cjs, 29/12/2026)."},
+  {ancien:"nativeAncienMemoireLongue",marque:"memoireLongue",sauf:"set_tactics",doc:"Avant memoireLongue : la lettre « Il y a un an » s'arrêtait à la saison passée, une par mois au plus, et le club ne gardait de ses matchs que les défaites (courrier-souvenirs.cjs, memoire-club.cjs moments, 30/12/2026)."},
 ].map(Object.freeze));
 
 // Au rejeu d'une ligne : pose chaque drapeau « ancien » selon les marques de la ligne.

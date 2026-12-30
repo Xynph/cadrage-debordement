@@ -110,6 +110,7 @@ const ANCIEN = [
   ["nativeAncienQuotaStaff", "replay.quotaStaff!==true&&replay.c!=='set_tactics'"],
   ["nativeAncienMoralPreparation", "replay.moralPreparation!==true&&replay.c!=='set_tactics'"],
   ["nativeAncienEliteStable", "replay.eliteStable!==true&&replay.c!=='set_tactics'"],
+  ["nativeAncienMemoireLongue", "replay.memoireLongue!==true&&replay.c!=='set_tactics'"],
   ["nativeAncienMasseTenue", "replay.masseTenue!==true&&replay.c!=='set_tactics'"],
   ["nativeAncienRecit", "replay.recitMatchs!==true"],
   ["nativeAncienQuotaFeuille", "replay.quotaFeuille!==true&&replay.c!=='set_tactics'"]

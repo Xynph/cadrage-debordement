@@ -52,13 +52,17 @@ static func _carte(app: Control, bloc: Control, s: Dictionary, largeur: float) -
 	cadre.add_child(photo)
 	D.place(photo, Rect2(0, 0, largeur, 470))
 	D.rect(cadre, Rect2(0, 0, largeur, 470), Color(Charte.ARDOISE, .66))
-	_pilule(cadre, 28, 24, "IL Y A UN AN", Charte.IVOIRE_2)
-	_pilule(cadre, 28 + 200, 24, "S%d" % (int(s.get("semaine", 0)) + 1), Charte.IVOIRE_2)
+	var fin := 28.0 + _pilule(cadre, 28, 24, _temps(s), Charte.IVOIRE_2)
+	_pilule(cadre, maxf(228.0, fin + 16.0), 24, "S%d" % (int(s.get("semaine", 0)) + 1), Charte.IVOIRE_2)
 	var genre := str(s.get("genre", ""))
-	var etiquette: Variant = {"victoire": "PLUS LARGE VICTOIRE", "debut": str(s.get("moment", "")).to_upper(), "arrivee": "SIGNATURE", "depart": "DÉPART"}.get(genre, "")
+	var etiquette: Variant = {"victoire": "PLUS LARGE VICTOIRE", "debut": str(s.get("moment", "")).to_upper(), "arrivee": "SIGNATURE", "depart": "DÉPART",
+		"titre": "CHAMPIONS", "montee": "MONTÉE", "record": "RECORD", "selection": "PREMIÈRE SÉLECTION", "marquante": str({"derby": "DERBY GAGNÉ", "large": "LARGE VICTOIRE", "arrachee": "GAGNÉ D’UN RIEN"}.get(str(s.get("sorte", "")), ""))}.get(genre, "")
 	D.text(cadre, largeur - 24, 52, etiquette, 22, Charte.VERT_CLAIR, 800, 560, HORIZONTAL_ALIGNMENT_RIGHT)
 	var milieu := largeur / 2.0
-	if genre == "victoire":
+	var faits_marquants := {"titre": "competition", "montee": "competition", "selection": "joueur", "record": "joueur"}
+	if faits_marquants.has(genre) and not str(s.get(faits_marquants[genre], "")).is_empty():
+		_moment(app, cadre, club, s, genre, str(s.get(faits_marquants[genre], "")), milieu, largeur)
+	elif genre in ["victoire", "marquante", "record"]:
 		TK.ecusson(app, cadre, Rect2(milieu - 600, 160, 150, 150), club.get("id", 0), str(club.get("name", "")))
 		TK.ecusson(app, cadre, Rect2(milieu + 360, 160, 150, 150), int(s.get("adv", 0)), str(s.get("adversaire", "")))
 		_score(cadre, milieu, s)
@@ -77,8 +81,22 @@ static func _carte(app: Control, bloc: Control, s: Dictionary, largeur: float) -
 		_nom_ajuste(cadre, milieu, 340, str(s.get("joueur", "")).to_upper(), 84, largeur - 80.0, Charte.IVOIRE)
 		var motif := str(s.get("motif", ""))
 		if genre == "depart" and not motif.is_empty(): _nom_ajuste(cadre, milieu, 430, motif, 32, largeur - 80.0, Charte.IVOIRE_2)
-	_comparatif(app, bloc, 490.0, largeur)
+	_comparatif(app, bloc, s, 490.0, largeur)
 	_lien(app, cadre, s, "SouvenirOuvrir")
+
+## « IL Y A DEUX ANS » : le délai du fait (absent des lettres d'avant : un an).
+static func _temps(s: Dictionary) -> String:
+	return str(s.get("temps", "Il y a un an")).to_upper()
+
+## Titre, montée, sélection, record d'un joueur : l'écusson du club, le nom en grand, puis la finale, le pays ou le chiffre.
+static func _moment(app: Control, cadre: Control, club: Dictionary, s: Dictionary, genre: String, nom: String, milieu: float, largeur: float) -> void:
+	TK.ecusson(app, cadre, Rect2(milieu - 75, 100, 150, 150), club.get("id", 0), str(club.get("name", "")))
+	_nom_ajuste(cadre, milieu, 338, nom.to_upper(), 76, largeur - 80.0, Charte.IVOIRE)
+	var ligne := ""
+	if genre == "selection": ligne = str(s.get("nation", ""))
+	elif genre == "record": ligne = str(s.get("valeur", ""))
+	elif int(s.get("adv", -1)) >= 0 and int(s.get("contre", -1)) >= 0: ligne = "FINALE  ·  %d – %d  ·  %s" % [int(s.get("pour", 0)), int(s.get("contre", 0)), str(s.get("adversaire", ""))]
+	if not ligne.is_empty(): _nom_ajuste(cadre, milieu, 428, ligne.to_upper(), 36, largeur - 80.0, Charte.VERT_CLAIR)
 
 static func _score(cadre: Control, milieu: float, s: Dictionary) -> void:
 	D.text(cadre, milieu - 170, 320, "%d" % int(s.get("pour", 0)), 180, Charte.IVOIRE, 800, 300, HORIZONTAL_ALIGNMENT_RIGHT)
@@ -100,12 +118,12 @@ static func _nom_ajuste(parent: Control, x: float, y: float, texte: String, tail
 	D.text(parent, x, y + t * 0.55, bas, t, couleur, 800, largeur, HORIZONTAL_ALIGNMENT_CENTER)
 
 ## « Il y a un an → aujourd'hui » : bilan de la saison passée et de la saison en cours (mémoire du club), ▲▼ avec le chiffre.
-static func _comparatif(app: Control, bloc: Control, y: float, largeur: float) -> void:
+static func _comparatif(app: Control, bloc: Control, s: Dictionary, y: float, largeur: float) -> void:
 	var m: Variant = app.model.get("clubLife", {}).get("memoireClub")
 	if not m is Dictionary or not (m.get("saisons") is Array) or (m.saisons as Array).is_empty() or not m.get("courant") is Dictionary: return
 	var avant: Dictionary = {}
 	for l: Variant in m.saisons:
-		if l is Dictionary and int(l.get("saison", -1)) == int(m.get("saison", 0)) - 1: avant = l.get("bilan", {})
+		if l is Dictionary and int(l.get("saison", -1)) == int(s.get("saison", int(m.get("saison", 0)) - 1)): avant = l.get("bilan", {})
 	if avant.is_empty(): return
 	var apres: Dictionary = m.courant.get("bilan", {})
 	var cases := [["VICTOIRES", "v", 1], ["NULS", "n", 0], ["DÉFAITES", "d", -1]]
@@ -114,7 +132,7 @@ static func _comparatif(app: Control, bloc: Control, y: float, largeur: float) -
 		var k := str(cases[i][1])
 		var t := D.rect(bloc, Rect2(i * (l + 14.0), y, l, 150), Charte.PANNEAU_2, 12)
 		t.name = "SouvenirComparatif%d" % i
-		D.text(t, l / 2.0, 36, "IL Y A UN AN  →  AUJOURD’HUI", 15, Charte.IVOIRE_3, 700, l - 12.0, HORIZONTAL_ALIGNMENT_CENTER)
+		D.text(t, l / 2.0, 36, _temps(s) + "  →  AUJOURD’HUI", 15, Charte.IVOIRE_3, 700, l - 12.0, HORIZONTAL_ALIGNMENT_CENTER)
 		D.text(t, l / 2.0 - 60, 100, "%d" % int(avant.get(k, 0)), 60, Charte.IVOIRE_2, 800, 120, HORIZONTAL_ALIGNMENT_CENTER)
 		D.text(t, l / 2.0, 98, "→", 40, Charte.IVOIRE_3, 600, 60, HORIZONTAL_ALIGNMENT_CENTER)
 		D.text(t, l / 2.0 + 60, 100, "%d" % int(apres.get(k, 0)), 60, _couleur(int(avant.get(k, 0)), int(apres.get(k, 0)), int(cases[i][2])), 800, 120, HORIZONTAL_ALIGNMENT_CENTER)

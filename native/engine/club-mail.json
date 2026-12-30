@@ -1473,6 +1473,84 @@
     },
     "souvenir": {
       "categorie": "moments", "declencheur": "souvenir", "priorite": 21, "nature": "info", "intervalle": 28, "fenetre": 2, "minutesCadre": 600, "ecran": "histoire",
+      "_doc": "Mémoire longue (marque memoireLongue, 30/12/2026) : faits d’il y a 1, 2, 3 et 5 ans (courrier-souvenirs.cjs). rarete : lettres par saison au plus, dont sur la saison passée (unAn), sur une arrivée, un départ ou une première convocation (ordinaires) et sur un match (match) ; ecart : semaines entre deux lettres. seuils : écart de points d’une victoire marquante. longues : tournures par sorte de fait ; ajouter à la fin d’une liste, ne jamais réordonner (une lettre garde son numéro). formulations : lettres écrites avant la marque.",
+      "rarete": { "saison": 4, "unAn": 2, "ordinaires": 1, "match": 2, "ecart": 6 },
+      "seuils": { "large": 20, "arrachee": 3 },
+      "longues": {
+        "titre": [
+          {"expediteur": "Gabi, ton adjoint", "sujet": "{temps}, champions", "corps": "Champions, {competition}. {detail}\nJe voulais juste te le rappeler."},
+          {"expediteur": "Le président", "sujet": "Le trophée est toujours en vitrine", "corps": "Je suis passé devant ce matin.\n{competition}, {temps_bas}. {detail}"},
+          {"expediteur": "Les supporters", "sujet": "On n’a rien oublié", "corps": "Coach, {temps_bas} on fêtait un titre.\n{detail}\nMerci pour ça."},
+          {"expediteur": "Le service communication", "sujet": "Ce jour-là, le titre", "corps": "{competition} : à cette époque, {temps_bas}, le club était sacré.\n{detail}"},
+          {"expediteur": "Gabi, ton adjoint", "sujet": "Tu te souviens de ce titre ?", "corps": "Moi oui. {competition}, premiers, et personne au-dessus.\n{detail}"}
+        ],
+        "montee": [
+          {"expediteur": "Gabi, ton adjoint", "sujet": "{temps}, on montait", "corps": "Direction {competition}. {detail}\nOn a fait du chemin."},
+          {"expediteur": "Le président", "sujet": "La saison qui a tout changé", "corps": "{temps}, le club gagnait sa place à l’étage au-dessus : {competition}.\n{detail}"},
+          {"expediteur": "Les supporters", "sujet": "Merci pour la montée", "corps": "Coach, {temps_bas}, on changeait de division.\n{detail}"},
+          {"expediteur": "Le service communication", "sujet": "{competition} : c’était gagné", "corps": "La montée date de cette époque, {temps_bas}.\n{detail}"}
+        ],
+        "record_equipe": [
+          {"expediteur": "Gabi, ton adjoint", "sujet": "{score}, ça te parle ?", "corps": "{temps}, contre {adversaire}.\n{detail}"},
+          {"expediteur": "Le service communication", "sujet": "Un score à encadrer", "corps": "{pour} points pour nous, {contre} pour {adversaire}.\n{detail}\nC’était {temps_bas}."},
+          {"expediteur": "Les supporters", "sujet": "On en a encore des frissons", "corps": "{score} face à {adversaire}, {temps_bas}.\n{detail}"},
+          {"expediteur": "Le président", "sujet": "Une page de nos records", "corps": "{detail}\n{score} contre {adversaire}, {temps_bas}."}
+        ],
+        "record_joueur": [
+          {"expediteur": "Le service communication", "sujet": "{temps}, {joueur} battait un record", "corps": "{valeur} pour le club : personne n’avait fait mieux.\n{detail}"},
+          {"expediteur": "Gabi, ton adjoint", "sujet": "Le jour où {joueur} est passé devant tout le monde", "corps": "{valeur} sous notre maillot, {temps_bas}.\n{detail}"},
+          {"expediteur": "Le président", "sujet": "{joueur}, dans les livres du club", "corps": "Record du club, {temps_bas} : {valeur}.\n{detail}"},
+          {"expediteur": "Les supporters", "sujet": "{valeur} !", "corps": "{temps}, {joueur} dépassait tous les anciens du club.\n{detail}"}
+        ],
+        "selection": [
+          {"expediteur": "Le service communication", "sujet": "{temps}, {joueur} en sélection", "corps": "Premier match avec son pays : {nation}.\n{detail}"},
+          {"expediteur": "Gabi, ton adjoint", "sujet": "La première de {joueur}", "corps": "Il quittait le vestiaire pour rejoindre sa sélection, et il a joué.\n{nation}, {temps_bas}.\n{detail}"},
+          {"expediteur": "Le directeur sportif", "sujet": "Un international chez nous", "corps": "{joueur} a connu sa première sélection en jouant ici. {temps}.\n{nation}. {detail}"},
+          {"expediteur": "Le président", "sujet": "Une fierté du club", "corps": "{nation} appelait {joueur} et le lançait, {temps_bas}.\n{detail}"}
+        ],
+        "derby": [
+          {"expediteur": "Les supporters", "sujet": "Ce derby-là", "corps": "{score} contre {adversaire}.\n{temps}, et on en parle encore."},
+          {"expediteur": "Gabi, ton adjoint", "sujet": "{adversaire}, {temps_bas}", "corps": "Le derby était pour nous, {score}.\nÇa fait toujours du bien d’y repenser."},
+          {"expediteur": "Le service communication", "sujet": "Un derby dans la boîte à souvenirs", "corps": "{temps} : {score}. {adversaire} sortait battu."},
+          {"expediteur": "Le président", "sujet": "Un derby, ça reste", "corps": "{score} contre {adversaire}, {temps_bas}. J’aimerais bien en revoir un comme ça."}
+        ],
+        "large": [
+          {"expediteur": "Gabi, ton adjoint", "sujet": "Tu te souviens de {adversaire} ?", "corps": "{temps}, tout nous réussissait : {score}."},
+          {"expediteur": "Le service communication", "sujet": "{score}, sans trembler", "corps": "{adversaire} n’avait pas vu le jour.\nC’était à cette époque, {temps_bas}."},
+          {"expediteur": "Les supporters", "sujet": "Un match sans stress", "corps": "On s’était régalés : {score} contre {adversaire}, {temps_bas}."},
+          {"expediteur": "Le président", "sujet": "J’ai retrouvé une feuille de match", "corps": "{pour} pour nous, {contre} pour {adversaire}.\nElle date d’{temps_bas}."}
+        ],
+        "arrachee": [
+          {"expediteur": "Les supporters", "sujet": "On a failli y laisser la voix", "corps": "{score} contre {adversaire}. {temps}, et pas un point de trop."},
+          {"expediteur": "Gabi, ton adjoint", "sujet": "Celui-là, on l’a gagné au bout", "corps": "{adversaire}, {score}.\n{temps}. Je n’ai toujours pas tout digéré."},
+          {"expediteur": "Le service communication", "sujet": "{temps}, à un souffle près", "corps": "{score} face à {adversaire} : une victoire qui tenait à presque rien."},
+          {"expediteur": "Le président", "sujet": "Mes nerfs s’en souviennent", "corps": "{score}. {adversaire} y a cru, {temps_bas}, et c’est nous qui avons gagné."}
+        ],
+        "victoire": [
+          {"expediteur": "Gabi, ton adjoint", "sujet": "{temps}, {score}", "corps": "{adversaire} en face.\nOn n’a pas gagné plus largement cette saison-là."},
+          {"expediteur": "Le service communication", "sujet": "Notre plus beau score de l’époque", "corps": "{pour} à {contre} contre {adversaire}, {temps_bas}."},
+          {"expediteur": "Les supporters", "sujet": "{adversaire} avait pris l’eau", "corps": "{score}, la plus large victoire de cette saison-là. {temps} déjà."},
+          {"expediteur": "Le président", "sujet": "Un bon jour contre {adversaire}", "corps": "{score}, {temps_bas}. Le plus gros écart de la saison."}
+        ],
+        "debut": [
+          {"expediteur": "Le centre de formation", "sujet": "{joueur}, ce jour-là", "corps": "{temps} : {moment_bas}.\n{detail}\n{devenir}"},
+          {"expediteur": "Gabi, ton adjoint", "sujet": "Tu avais fait confiance à {joueur}", "corps": "{moment}, {temps_bas}.\n{detail}\n{devenir}"},
+          {"expediteur": "Le centre de formation", "sujet": "Un gamin du centre", "corps": "C’était {joueur}. {moment}, {temps_bas}.\n{detail}\n{devenir}"},
+          {"expediteur": "Le service communication", "sujet": "L’album de {joueur}", "corps": "Une photo à garder : {moment_bas}.\n{detail}\n{temps}. {devenir}"}
+        ],
+        "depart": [
+          {"expediteur": "Le service communication", "sujet": "Les au revoir de {joueur}", "corps": "Il quittait le club {temps_bas}.\n{motif}"},
+          {"expediteur": "Gabi, ton adjoint", "sujet": "Le casier de {joueur}", "corps": "{temps}, il le vidait. {motif}"},
+          {"expediteur": "Les supporters", "sujet": "{joueur}, on pense à lui", "corps": "Déjà parti depuis un moment : {temps_bas}.\n{motif}"},
+          {"expediteur": "Le directeur sportif", "sujet": "Une page tournée", "corps": "{joueur} nous quittait à cette époque, {temps_bas}.\n{motif}"}
+        ],
+        "arrivee": [
+          {"expediteur": "Le directeur sportif", "sujet": "{joueur}, toujours là", "corps": "Il signait chez nous {temps_bas}."},
+          {"expediteur": "Gabi, ton adjoint", "sujet": "Le premier jour de {joueur}", "corps": "{temps}, il découvrait le vestiaire.\nIl a gardé son casier."},
+          {"expediteur": "Le service communication", "sujet": "La signature de {joueur}", "corps": "{temps}, il posait avec le maillot. Il le porte encore."},
+          {"expediteur": "Les supporters", "sujet": "{joueur} est des nôtres", "corps": "Et ça dure : il est arrivé {temps_bas}."}
+        ]
+      },
       "expediteur": "Gabi, ton adjoint",
       "formulations": [
         {"genre":"victoire","sujet":"Il y a un an, {score}","corps":"{score} face à {adversaire}, à cette époque l’an dernier.\nNotre plus large victoire de la saison."},
