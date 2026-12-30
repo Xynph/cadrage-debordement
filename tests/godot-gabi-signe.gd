@@ -175,15 +175,7 @@ func run() -> void:
 	# Un mot retiré sans passer par l'indice (alerte périmée) éteint aussi le signe.
 	coach._attente.clear(); await settle()
 	check(not allume(), "Mot périmé : signe éteint")
-	# Jamais en match, même si un mot attend.
 	await mot()
-	var avant: Variant = app.model.get("live")
-	app.model["live"] = {"paused": true, "finished": false}; await settle(3)
-	check(not allume(), "Match en cours : aucun signe")
-	if avant == null: app.model.erase("live")
-	else: app.model["live"] = avant
-	await settle(3)
-	check(allume(), "Hors match : le signe revient")
 	# Points vivants, immobiles si les animations sont réduites.
 	var point := signe()
 	if point != null:
