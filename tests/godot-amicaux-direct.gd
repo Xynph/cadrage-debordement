@@ -374,7 +374,7 @@ func direct_entier() -> void:
 		while Time.get_ticks_msec() < limite:
 			var live: Variant = app.model.get("live")
 			if not live is Dictionary: return
-			if noeud("MatchBetweenStandingsColumn") != null and (int(live.get("minute", 0)) >= minute or bool(live.get("finished", false))): break
+			if noeud("MatchBetweenStandingsColumn") != null and (releve_du(minute, live) or bool(live.get("finished", false))): break
 			var reprendre := noeud("MatchBetweenStopResume") as Button
 			if app.waiting: pass
 			elif causerie() is Dictionary: await passer_causerie()
@@ -382,10 +382,6 @@ func direct_entier() -> void:
 			elif noeud("MatchBetweenStandingsColumn") != null and bool(live.get("paused", false)) and not bool(live.get("finished", false)): await basculer_pause(false)
 			await settle(4)
 		if noeud("MatchBetweenStandingsColumn") == null: return check(false, "moi : écran 2D du direct à la %de minute" % minute)
-		# Fin de match serrée : l'image attend l'enjeu au bandeau (un fait marquant peut le tenir quelques instants).
-		if minute == 78:
-			var attente := Time.get_ticks_msec() + 25000
-			while Time.get_ticks_msec() < attente and enjeu_au_bandeau() == null and app.model.get("live") is Dictionary and not bool(app.model.live.get("finished", false)): await process_frame
 		if not app.model.get("live") is Dictionary: return
 		var fini := bool(app.model.live.get("finished", false))
 		if not fini and not bool(app.model.live.get("paused", false)): await basculer_pause(true)
@@ -402,6 +398,12 @@ func direct_entier() -> void:
 			await capture("amical-direct-%s-%d" % ["fin" if fini else str(minute), taille.y])
 		root.size = Vector2i(1280, 720)
 		if fini: return
+
+## Minute du relevé atteinte ; en fin de match serrée (7 points ou moins), le relevé attend l'enjeu au bandeau.
+func releve_du(minute: int, live: Dictionary) -> bool:
+	if minute != 78: return int(live.get("minute", 0)) >= minute
+	var score: Array = live.get("score", [0, 0])
+	return enjeu_au_bandeau() != null or (int(live.get("minute", 0)) >= minute and absi(int(score[0]) - int(score[1])) > 7)
 
 ## L'enjeu d'une fin de match serrée, tel qu'il est écrit au bandeau (null : un fait ou l'état du match le tient).
 func enjeu_au_bandeau() -> Label:
