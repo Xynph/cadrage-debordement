@@ -65,9 +65,9 @@ const SALUTS := ["Ah, te voilà ! Moi c’est Gabi, ton adjoint.", "Salut ! Gabi
 const ENTREES := ["Pose ton sac. ", "Prends un banc. ", "Assieds-toi deux minutes. ", "Je te fais le point. ",
 	"Droit au but. ", "Le café attendra. "]
 const GABI := {
-	"passe": ["%u ancien%e %p dans mon vestiaire, ça me plaît.", "Alors comme ça, tu as été %p ? Les gars vont vouloir des histoires.",
-		"J’ai lu ta fiche : ancien%e %p. Ça me va très bien.", "Tu as été %p : on va pouvoir parler métier.",
-		"Ancien%e %p, hein ? On a des choses à se dire.", "Il paraît que j’ai pour patron%n un%e ancien%e %p. Parfait."],
+	"passe": ["%u ancien%n %p dans mon vestiaire, ça me plaît.", "Alors comme ça, tu as été %p ? Les gars vont vouloir des histoires.",
+		"J’ai lu ta fiche : ancien%n %p. Ça me va très bien.", "Tu as été %p : on va pouvoir parler métier.",
+		"Ancien%e %p, hein ? On a des choses à se dire.", "Il paraît que j’ai pour patron%n un%e ancien%n %p. Parfait."],
 	"ici": ["Et te voilà dans ton club de cœur.", "Ton club de cœur, rien que ça. Profite, puis au travail.",
 		"Je sais ce que ce maillot représente pour toi.", "Diriger le club qu’on aime, ça n’arrive pas à tout le monde.",
 		"Ici, c’est ton club de cœur. Moi aussi, ça me fait plaisir."],
@@ -79,7 +79,7 @@ const GABI := {
 		"Alors tu es %t ? Je note."],
 }
 const PRESSE := {
-	"passe": ["Vous avez été %p.", "Ancien%e %p, vous voici sur le banc.", "Votre fiche le dit : ancien%e %p.",
+	"passe": ["Vous avez été %p.", "Ancien%e %p, vous voici sur le banc.", "Votre fiche le dit : ancien%n %p.",
 		"Vous avez d’abord été %p, vous voilà à la tête d’un groupe.", "Avant ce banc, vous avez été %p.",
 		"%P hier, aux commandes aujourd’hui."],
 	"ici": ["C’est votre club de cœur.", "Vous prenez en main le club que vous aimez.", "Voici donc votre club de cœur.",
