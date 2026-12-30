@@ -399,6 +399,10 @@
     "corps": "{adversaire} n’a pas suffi à remplir le stade. Un petit prix au prochain match pourrait aider."
    },
    {
+    "sujet": "Un public poli",
+    "corps": "Contre {adversaire}, les tribunes ont encouragé sans déborder. Baisser les prix une fois amènerait du sang neuf."
+   },
+   {
     "sujet": "Il reste des fauteuils à vendre",
     "corps": "Bilan correct contre {adversaire}. Une offre ciblée, et on remplit mieux la prochaine fois."
    }
@@ -450,7 +454,7 @@
    },
    {
     "sujet": "Recette décevante",
-    "corps": "La réception de {adversaire} n’a pas rempli les caisses. Mieux vaut un stade plein à petit prix qu’un stade vide."
+    "corps": "Le match contre {adversaire} n’a pas rempli les caisses. Mieux vaut un stade plein à petit prix qu’un stade vide."
    },
    {
     "sujet": "Il faut ramener du monde",
