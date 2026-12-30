@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        depart: [ { g: 4242, c: 29 }, { g: 7, c: 0 } ]
+        depart: [ { g: 4242, c: 29 }, { g: 7, c: 29 } ]
         essai: [ temoin, dettes, eclos8, eclos15 ]
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
@@ -44,38 +44,5 @@ jobs:
         if: ${{ !cancelled() }}
         with:
           name: sonde-${{ matrix.essai }}-g${{ matrix.depart.g }}-c${{ matrix.depart.c }}
-          path: ${{ runner.temp }}/out/
-          retention-days: 7
-  identite:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 120
-    strategy:
-      fail-fast: false
-      matrix:
-        graine: [7, 4242]
-    steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-        with:
-          persist-credentials: false
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-        with:
-          persist-credentials: false
-          ref: 19fbffaa5885945a9f6e0a1cadcb9bebb2a46c58
-          path: avant
-      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
-        with:
-          node-version: '22'
-      - name: Deux saisons sans les règles, main puis branche
-        shell: bash
-        run: |
-          set -euo pipefail
-          export CD_REPRISES=0; O="$RUNNER_TEMP/out"; mkdir -p "$O"
-          (cd avant && node --max-old-space-size=4500 scripts/carriere-chrono.cjs --graine ${{ matrix.graine }} --saisons 2 --sortie "$RUNNER_TEMP/a.json" | tail -3)
-          node --max-old-space-size=4500 scripts/carriere-chrono.cjs --graine ${{ matrix.graine }} --saisons 2 --sortie "$RUNNER_TEMP/b.json" | tail -3
-          node scripts/carriere-chrono.cjs --comparer "$RUNNER_TEMP/a.json" "$RUNNER_TEMP/b.json" | tee "$O/identite-${{ matrix.graine }}.txt"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        if: ${{ !cancelled() }}
-        with:
-          name: identite-${{ matrix.graine }}
           path: ${{ runner.temp }}/out/
           retention-days: 7

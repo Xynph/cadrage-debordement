@@ -40,7 +40,9 @@ function ouvrir(options = {}) {
   const call = (command, payload = {}) => { const r = brut(command, payload); assert.equal(r.ok, true, command + ' : ' + r.error); return r.model; };
   // Rendez-vous du jour réglés, puis décisions de la préparation dues ce jour (reprise.cjs) confiées à Gabi
   // (choix prudent, sans effet) : « Continuer » refuse de repartir tant qu'elles attendent.
-  const confier = model => { for (const decision of model?.clubLife?.reprise?.due || []) model = call('reprise_decide', { decision, option: 'staff' }); return model; };
+  // Mesure : manager arrivé dans un club dont le jour dû est déjà passé ; le jeu retiendrait le choix prudent (reprise.cjs settle).
+  const passee = (model, k) => Object.values(model.clubLife.reprise).some(v => Array.isArray(v) && v.some(r => r?.key === k && r.editable === false));
+  const confier = model => { for (const decision of model?.clubLife?.reprise?.due || []) if (passee(model, decision)) { bridge.vm.run(`S.reprise.${decision === 'stage' ? 'camp' : 'program'}??={id:'equilibre',staff:true};0`); console.error('décision passée : ' + decision); model = call('snapshot'); } else model = call('reprise_decide', { decision, option: 'staff' }); return model; };
   // Conférence d'après-match (créneau 'apres', 18/11/2026) : réponse la plus neutre, comme les rendez-vous de presse.
   const apresMatch = model => {
     const press = model?.clubLife?.press, c = press?.conference;
