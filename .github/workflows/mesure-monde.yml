@@ -1,4 +1,5 @@
 name: Mesure Monde (10 graines)
+<<<<<<< Updated upstream
 # Mesure d'une saison complète de carrière Monde (scripts/mesure-essais-monde.cjs, club 102) sur 10 graines en
 # parallèle, pour comparer un réglage du moteur avant/après sans occuper la machine de Claude ni le PC de Léo.
 # Déclencheur : push d'une branche `mesure-monde/<nom>` (le code mesuré est celui de la branche poussée, qui doit
@@ -6,6 +7,9 @@ name: Mesure Monde (10 graines)
 # Résultats : partie « analyse » de chaque graine (g<graine>.json) et tableau de fin (g<graine>.txt), publiés par git
 # dans la branche `resultats-en-ligne` sous runs/<run_id>/ (même publication que « Tests en ligne à la demande »).
 run-name: "Mesure Monde ${{ github.ref_name }}"
+=======
+run-name: "Diagnostic blocage ${{ github.ref_name }}"
+>>>>>>> Stashed changes
 on:
   push:
     branches: ['mesure-monde/**']
@@ -16,6 +20,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+<<<<<<< Updated upstream
   graine:
     runs-on: ${{ fromJSON(vars.CI_RUNNER_LINUX || '"ubuntu-24.04"') }}
     timeout-minutes: 40
@@ -23,6 +28,11 @@ jobs:
       fail-fast: false
       matrix:
         graine: [1, 2, 3, 4242, 7, 11, 12, 13, 14, 15]
+=======
+  diag:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+>>>>>>> Stashed changes
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
@@ -30,6 +40,7 @@ jobs:
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: '22'
+<<<<<<< Updated upstream
       - name: Saison Monde, graine ${{ matrix.graine }}
         shell: bash
         run: |
@@ -37,9 +48,25 @@ jobs:
           mkdir -p "$RUNNER_TEMP/out"
           node --max-old-space-size=1400 scripts/mesure-essais-monde.cjs ${{ matrix.graine }} 102 --json "$RUNNER_TEMP/brut.json" > "$RUNNER_TEMP/out/g${{ matrix.graine }}.txt"
           node -e 'const fs=require("fs");fs.writeFileSync(process.argv[2],JSON.stringify(JSON.parse(fs.readFileSync(process.argv[1])).analyse))' "$RUNNER_TEMP/brut.json" "$RUNNER_TEMP/out/g${{ matrix.graine }}.json"
+=======
+      - uses: actions/download-artifact@v4
+        with:
+          name: diag
+          path: ${{ runner.temp }}/diag
+          run-id: 52735082537
+          github-token: ${{ github.token }}
+      - name: Vraie partie, sans mode rapide
+        run: |
+          mkdir -p "$RUNNER_TEMP/out"
+          node --max-old-space-size=4000 scripts/bloc-temp.cjs "$RUNNER_TEMP/diag/g4242-c0-s4.br" 2>&1 | grep -E 'ESSAI|EXPORT|PLACES|Error' | cut -c1-600 | tee "$RUNNER_TEMP/out/bloc.txt"
+>>>>>>> Stashed changes
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
+<<<<<<< Updated upstream
           name: mesure-g${{ matrix.graine }}
+=======
+          name: bloc
+>>>>>>> Stashed changes
           path: ${{ runner.temp }}/out/
 
   # Publication par git (seul job à écrire) : aucun code de la branche mesurée n'y est exécuté, le script vient de main.
