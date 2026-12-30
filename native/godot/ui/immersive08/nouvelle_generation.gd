@@ -10,6 +10,7 @@ const Kit = preload("res://ui/immersive08/tactics_kit.gd")
 const EnPlace = preload("res://ui/confirmation_en_place.gd")
 const SurvolLigne = preload("res://ui/survol_ligne.gd")
 const Notation = preload("res://ui/notation_staff.gd")
+const Ferme = preload("res://ui/ferme.gd")
 
 const PAS := 66.0
 
@@ -65,7 +66,9 @@ static func build(app: Control, cadre: Control) -> void:
 		_remplir(centre, tous, capacite)
 		_remplir(recrues, garder.size(), candidats.size())
 		info_blocage.text = "Fais de la place avant de valider." if plein else ""
-		valider.disabled = plein or app.waiting
+		# Pourquoi c'est fermé : écrit à côté (info_blocage). L'attente du moteur grise sans raison.
+		Ferme.si(valider, plein, "complet", info_blocage.text, Ferme.ECRAN)
+		Ferme.occupe(valider, app.waiting)
 
 	# Candidats : les plus prometteurs d'abord.
 	var notes := {}

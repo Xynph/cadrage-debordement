@@ -11,6 +11,7 @@ const Charte = preload("res://ui/charte.gd")
 const Kit = preload("res://ui/immersive08/tactics_kit.gd")
 const IntensiteAuto = preload("res://ui/immersive08/intensite_auto.gd")
 const Commune = preload("res://ui/immersive08/fiche_commune.gd")
+const Ferme = preload("res://ui/ferme.gd")
 ## [mode du moteur, libellé, accroche, pictogramme].
 const MODES := [["collective", "Auto", "Selon sa forme", "renew"],
 	["repos", "Récupération", "Il souffle", "heart"],
@@ -151,8 +152,8 @@ static func _choix(app: Control, page: Control, player: Dictionary) -> void:
 		var pied := "✓ ACTUEL" if choisi else ("POUR SON RETOUR →" if blesse else "CHOISIR →")
 		D.rect(carte, Rect2(24, hauteur - 84, 347, 60), teinte if choisi else Charte.PANNEAU_3, Charte.RAYON_PILULE).mouse_filter = Control.MOUSE_FILTER_IGNORE
 		D.text(carte, 197, hauteur - 45, pied, 22, Charte.ENCRE if choisi else Charte.IVOIRE, 800, 335, HORIZONTAL_ALIGNMENT_CENTER)
-		carte.disabled = not raison.is_empty()
-		if carte.disabled:
+		# La raison est écrite au-dessus des cartes : elles sont seulement grisées.
+		if Ferme.si(carte, not raison.is_empty(), Ferme.apres_seance(app), raison, Ferme.ECRAN):
 			carte.focus_mode = Control.FOCUS_NONE
 			carte.modulate.a = 1.0 if choisi else 0.6
 		carte.accessibility_name = "%s · %s%s" % [mode[1], accroche, " · actuel" if choisi else ""]
