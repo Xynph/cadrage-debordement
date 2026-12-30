@@ -47,7 +47,7 @@ static func build(app: Control, page: Control, player: Dictionary) -> void:
 
 ## Colonne de gauche : qui est-il et dans quel état.
 static func _joueur(app: Control, page: Control, player: Dictionary) -> void:
-	var carte := D.rect(page, Rect2(0, 146, 600, 880), Charte.PANNEAU, Charte.RAYON_PANNEAU)
+	var carte := D.rect(page, Rect2(0, 146, 600, 1040), Charte.PANNEAU, Charte.RAYON_PANNEAU)
 	carte.name = "FicheChargeJoueur"
 	var blesse := float(player.get("injury", 0)) > 0
 	D.rect(carte, Rect2(24, 24, 176, 200), Charte.PANNEAU_2, Charte.RAYON_CARTE)
@@ -65,21 +65,21 @@ static func _joueur(app: Control, page: Control, player: Dictionary) -> void:
 	var charge := float(player.get("physicalLoad", 0))
 	var condition := float(player.get("condition", 0))
 	_mesure(carte, 290, "CONDITION", "%s %%" % G.n(condition), condition, Charte.couleur_attribut(condition))
-	_mesure(carte, 400, "CHARGE ACCUMULÉE", "%s / 100" % G.n(charge), charge, Charte.INTENSIF if charge >= 55.0 else Charte.NORMAL)
+	_mesure(carte, 410, "CHARGE ACCUMULÉE", "%s / 100" % G.n(charge), charge, Charte.INTENSIF if charge >= 55.0 else Charte.NORMAL)
 	var fragilite := float(player.get("fragilite", 50))
-	_mesure(carte, 510, "FRAGILITÉ", G.n(fragilite), fragilite, Charte.couleur_attribut(100.0 - fragilite))
+	_mesure(carte, 530, "FRAGILITÉ", G.n(fragilite), fragilite, Charte.couleur_attribut(100.0 - fragilite))
 	if blesse: return
 	var risque := IntensiteAuto.niveau_risque(app, player)
-	D.text(carte, 24, 650, "RISQUE DE BLESSURE", 20, Charte.IVOIRE_3, 700, 300)
-	D.text(carte, 576, 652, str(IntensiteAuto.RISQUES[risque]).to_upper(), 26, IntensiteAuto.couleur_risque(risque), 800, 240, HORIZONTAL_ALIGNMENT_RIGHT)
+	D.text(carte, 24, 660, "RISQUE DE BLESSURE", 20, Charte.IVOIRE_3, 700, 300)
+	D.text(carte, 576, 662, str(IntensiteAuto.RISQUES[risque]).to_upper(), 26, IntensiteAuto.couleur_risque(risque), 800, 240, HORIZONTAL_ALIGNMENT_RIGHT)
 	var avis := IntensiteAuto.kine(player)
-	D.rect(carte, Rect2(24, 710, 552, 146), Charte.PANNEAU_2, Charte.RAYON_CARTE)
-	D.text(carte, 48, 754, "AVIS DU KINÉ", 20, Charte.IVOIRE_3, 700, 300)
-	D.text(carte, 552, 756, str(IntensiteAuto.NOMS_MODE[avis]).to_upper(), 28, IntensiteAuto.couleur_mode(avis), 800, 220, HORIZONTAL_ALIGNMENT_RIGHT)
+	D.rect(carte, Rect2(24, 860, 552, 156), Charte.PANNEAU_2, Charte.RAYON_CARTE)
+	D.text(carte, 48, 908, "AVIS DU KINÉ", 20, Charte.IVOIRE_3, 700, 300)
+	D.text(carte, 552, 910, str(IntensiteAuto.NOMS_MODE[avis]).to_upper(), 28, IntensiteAuto.couleur_mode(avis), 800, 220, HORIZONTAL_ALIGNMENT_RIGHT)
 	if IntensiteAuto.intensite(app, player) == avis:
-		D.text(carte, 48, 820, "✓ C’est déjà son programme.", 20, Charte.IVOIRE_2, 600, 500)
+		D.text(carte, 48, 980, "✓ C’est déjà son programme.", 20, Charte.IVOIRE_2, 600, 500)
 	elif app.SquadViews.player_load_unavailable_reason(app).is_empty():
-		Kit.bouton_ivoire(carte, Rect2(48, 784, 504, 52), "Suivre le kiné", func(): IntensiteAuto._suivre_kine(app, player), "IndividualLoadKine")
+		Kit.bouton_ivoire(carte, Rect2(48, 942, 504, 52), "Suivre le kiné", func(): IntensiteAuto._suivre_kine(app, player), "IndividualLoadKine")
 
 static func _mesure(carte: Control, y: float, libelle: String, valeur: String, niveau: float, couleur: Color) -> void:
 	D.text(carte, 24, y, libelle, 20, Charte.IVOIRE_3, 700, 320)
@@ -92,7 +92,7 @@ static func _choix(app: Control, page: Control, player: Dictionary) -> void:
 	var bloc := Control.new()
 	bloc.name = "FicheChargePage"
 	page.add_child(bloc)
-	D.place(bloc, Rect2(620, 146, 1628, 880))
+	D.place(bloc, Rect2(620, 146, 1628, 1040))
 	var blesse := float(player.get("injury", 0)) > 0
 	var raison: String = app.SquadViews.player_load_unavailable_reason(app)
 	var y := 0.0
@@ -106,6 +106,9 @@ static func _choix(app: Control, page: Control, player: Dictionary) -> void:
 		Kit.texte(bloc, 8, y + 30, raison, Charte.D, 1600, 20).name = "PlayerLoadUnavailableReason"
 		y += 48.0
 	var actuel := str(player.get("loadPlan", "collective"))
+	# Les cartes descendent jusqu'au bas de la colonne du joueur ; leur contenu se répartit sur la hauteur.
+	var hauteur := 1040.0 - y
+	var dy := (hauteur - 640.0) / 5.0
 	for i in MODES.size():
 		var mode: Array = MODES[i]
 		var cle := str(mode[0])
@@ -129,25 +132,25 @@ static func _choix(app: Control, page: Control, player: Dictionary) -> void:
 		for nom in ["hover", "pressed", "hover_pressed"]: carte.add_theme_stylebox_override(nom, survol)
 		carte.add_theme_stylebox_override("focus", focus)
 		bloc.add_child(carte)
-		D.place(carte, Rect2(i * 411.0, y, 395, 640))
-		D.rect(carte, Rect2(147, 32, 100, 100), Color(teinte, .2), 999).mouse_filter = Control.MOUSE_FILTER_IGNORE
+		D.place(carte, Rect2(i * 411.0, y, 395, hauteur))
+		D.rect(carte, Rect2(147, 32 + dy, 100, 100), Color(teinte, .2), 999).mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var picto := C.icon(str(mode[3]), C.px(56), teinte)
 		picto.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		carte.add_child(picto)
-		D.place(picto, Rect2(169, 54, 56, 56))
-		D.text(carte, 197, 190, str(mode[1]).to_upper(), 30, Charte.IVOIRE, 800, 375, HORIZONTAL_ALIGNMENT_CENTER)
+		D.place(picto, Rect2(169, 54 + dy, 56, 56))
+		D.text(carte, 197, 190 + dy * 1.4, str(mode[1]).to_upper(), 30, Charte.IVOIRE, 800, 375, HORIZONTAL_ALIGNMENT_CENTER)
 		var accroche := str(mode[2])
 		if cle == "collective": accroche = "Auto  →  " + str(IntensiteAuto.NOMS_MODE.get(effet, ""))
-		D.text(carte, 197, 234, accroche, 22, teinte, 700, 375, HORIZONTAL_ALIGNMENT_CENTER)
-		D.line(carte, Vector2(32, 264), Vector2(363, 264), Charte.FILET)
+		D.text(carte, 197, 234 + dy * 1.4, accroche, 22, teinte, 700, 375, HORIZONTAL_ALIGNMENT_CENTER)
+		D.line(carte, Vector2(32, 264 + dy * 2), Vector2(363, 264 + dy * 2), Charte.FILET)
 		var effets: Array = EFFETS.get(effet, EFFETS.normal)
-		_crans(carte, 312, "Récupération", int(effets[0]), Charte.REPOS)
-		_crans(carte, 408, "Progression", 0 if blesse and choisi and cle == "collective" else int(effets[1]), Charte.NORMAL)
-		D.text(carte, 32, 504, "Charge", 22, Charte.IVOIRE_2, 600, 200)
-		D.text(carte, 363, 506, str(effets[2]), 30, Charte.INTENSIF if effet == "intense" else Charte.REPOS, 800, 100, HORIZONTAL_ALIGNMENT_RIGHT)
+		_crans(carte, 312 + dy * 2.5, "Récupération", int(effets[0]), Charte.REPOS)
+		_crans(carte, 408 + dy * 3.3, "Progression", 0 if blesse and choisi and cle == "collective" else int(effets[1]), Charte.NORMAL)
+		D.text(carte, 32, 504 + dy * 4.1, "Charge", 22, Charte.IVOIRE_2, 600, 200)
+		D.text(carte, 363, 506 + dy * 4.1, str(effets[2]), 30, Charte.INTENSIF if effet == "intense" else Charte.REPOS, 800, 100, HORIZONTAL_ALIGNMENT_RIGHT)
 		var pied := "✓ ACTUEL" if choisi else ("POUR SON RETOUR →" if blesse else "CHOISIR →")
-		D.rect(carte, Rect2(24, 556, 347, 60), teinte if choisi else Charte.PANNEAU_3, Charte.RAYON_PILULE).mouse_filter = Control.MOUSE_FILTER_IGNORE
-		D.text(carte, 197, 595, pied, 22, Charte.ENCRE if choisi else Charte.IVOIRE, 800, 335, HORIZONTAL_ALIGNMENT_CENTER)
+		D.rect(carte, Rect2(24, hauteur - 84, 347, 60), teinte if choisi else Charte.PANNEAU_3, Charte.RAYON_PILULE).mouse_filter = Control.MOUSE_FILTER_IGNORE
+		D.text(carte, 197, hauteur - 45, pied, 22, Charte.ENCRE if choisi else Charte.IVOIRE, 800, 335, HORIZONTAL_ALIGNMENT_CENTER)
 		carte.disabled = not raison.is_empty()
 		if carte.disabled:
 			carte.focus_mode = Control.FOCUS_NONE

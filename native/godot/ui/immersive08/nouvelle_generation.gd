@@ -8,7 +8,6 @@ const G = preload("res://ui/game_skin.gd")
 const Charte = preload("res://ui/charte.gd")
 const Kit = preload("res://ui/immersive08/tactics_kit.gd")
 const EnPlace = preload("res://ui/confirmation_en_place.gd")
-const CarteSurvol = preload("res://ui/carte_joueur_survol.gd")
 const SurvolLigne = preload("res://ui/survol_ligne.gd")
 const Notation = preload("res://ui/notation_staff.gd")
 
@@ -84,7 +83,7 @@ static func build(app: Control, cadre: Control) -> void:
 	for colonne: Array in [[150, "JOUEUR"], [610, "POSTE"], [880, "ÂGE"], [990, "NIV."], [1100, "POT."]]:
 		D.text(gauche, colonne[0], 88, colonne[1], 16, Charte.IVOIRE_3, 700)
 	D.line(gauche, Vector2(16, 102), Vector2(1384, 102), Charte.FILET)
-	var liste := _defilement(gauche, "AcademyIntakeScroll", Rect2(16, 108, 1368, 780))
+	var liste := _defilement(gauche, "AcademyIntakeScroll", Rect2(16, 108, 1368, PAS * 12))
 	for k in tries.size():
 		var joueur: Dictionary = tries[k]
 		var id := str(joueur.id)
@@ -121,7 +120,7 @@ static func build(app: Control, cadre: Control) -> void:
 	D.text(droite, 808, 44, "Départ définitif", 17, Charte.D, 700, 260, HORIZONTAL_ALIGNMENT_RIGHT)
 	D.text(droite, 24, 88, "Coche un jeune pour le libérer.", 17, Charte.IVOIRE_3, 600, 500)
 	D.line(droite, Vector2(16, 102), Vector2(816, 102), Charte.FILET)
-	var sortants := _defilement(droite, "AcademyReleaseScroll", Rect2(16, 108, 800, 780))
+	var sortants := _defilement(droite, "AcademyReleaseScroll", Rect2(16, 108, 800, PAS * 12))
 	for k in academie.size():
 		var joueur: Dictionary = academie[k]
 		var id := str(joueur.id)
@@ -148,8 +147,7 @@ static func build(app: Control, cadre: Control) -> void:
 		var cible := {"kind":"academy", "id":id}
 		fiche.pressed.connect(func(): app.navigation_controller.open_entity(cible))
 		rang.add_child(fiche)
-		D.place(fiche, Rect2(660, 10, 108, 46))
-		CarteSurvol.lier_info(app, fiche, id, "academy", Callable(), false)
+		D.place(fiche, Rect2(650, 10, 112, 46))
 		SurvolLigne.rayer_ligne(rang, k)
 		case_.set_pressed_no_signal(liberer.has(id))
 		case_.toggled.connect(func(actif: bool):
