@@ -23,6 +23,9 @@ const jouer = (ancien, n) => {
     const e = JSON.parse(run('JSON.stringify(Object.fromEntries(Object.keys(S).map(k=>[k,JSON.stringify(S[k])])))')); delete e.clubMail; delete e.memoireClub;
     out.push([...Object.entries(e).map(([k, v]) => k + ':' + h(v)), 'graine:' + jeu.bridge.vm.seed()]);
     console.log(ancien ? 'AVANT' : 'APRÈS', 'fin saison', a, 'courriers', run('S.clubMail.seq'));
+    console.log(ancien ? 'AVANT' : 'APRÈS', 'moments', run('JSON.stringify((S.memoireClub||{}).moments||[])').replace(/\},/g, '},\n'));
+    if (a === n) break;
+    for (let j = 0; j < 120 && !model.meta.canAdvanceSeason; j++) { model = jeu.regler(model); if (!model.meta.canAdvanceSeason) model = jeu.call('advance_day', { fromDate: model.meta.calendarToday }); }
     model = saisonSuivante(jeu); relever();
     if (!ancien) console.log(run('JSON.stringify(S.memoireClub.moments||[])').replace(/\},/g, '},\n'), 'valide', run('validateCareer(S)!==false'));
   }
