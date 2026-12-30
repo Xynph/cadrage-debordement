@@ -182,7 +182,7 @@ static func _amorce(view: Control, index: int) -> String:
 	var modele: Dictionary = view.app.model
 	var conference: Dictionary = view.data.get("conference", {})
 	var moment: Variant = conference.get("moment")
-	if index != 0 or int(modele.get("season", 0)) != 1 or not moment is Dictionary or str(moment.get("kind", "")) != "arrivee": return ""
+	if index != 0 or int(modele.get("meta", {}).get("season", 0)) != 1 or not moment is Dictionary or str(moment.get("kind", "")) != "arrivee": return ""
 	return Mots.presse(modele, str(view.app.call("_profile_path")) if view.app.has_method("_profile_path") else "")
 
 ## Journaliste (rond, nom, média, style, attitude ; clic = sa petite fenêtre) et sa question en bulle.

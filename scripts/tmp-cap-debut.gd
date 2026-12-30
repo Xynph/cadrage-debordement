@@ -62,12 +62,13 @@ func run() -> void:
 	for c: Dictionary in app.pack_manager.creation_catalogue():
 		if int(c.id) == 0: club = c
 	Entry._create(app, club, "world-champ")
-	await process_frame
+	await create_timer(2.5).timeout
 	await shot("attente")
 	var v := root.size
 	for t: Vector2i in [Vector2i(1280, 720), Vector2i(2560, 1440)]:
 		if app.waiting:
 			await taille(t)
+			app._render(false)
 			await shot("attente")
 	await wait_engine()
 	await taille(Vector2i(1920, 1080))
