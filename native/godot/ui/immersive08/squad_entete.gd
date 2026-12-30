@@ -194,7 +194,10 @@ func _onglets() -> void:
 	if preload("res://ui/immersive08/prets_page.gd").ouverts(app):
 		_onglet_prets(x, y, courant)
 		x += _largeur_onglet("Prêts") + (36.0 if preload("res://ui/immersive08/prets_page.gd").en_cours(app.model) > 0 else 0.0) + 8.0
-	if preload("res://ui/immersive08/capitaines_page.gd").ouverts(app): _onglet_capitaines(x, y, courant)
+	if preload("res://ui/immersive08/capitaines_page.gd").ouverts(app):
+		_onglet_capitaines(x, y, courant)
+		x += _largeur_onglet("Capitaines") + 8.0
+	set_meta("onglets_fin", x)
 	# Prêts : la droite de la rangée porte les repères de la règle.
 	if courant == ONGLET_PRETS: return
 	# À droite : changer d'onglet, comparer, Vestiaire.
@@ -216,6 +219,14 @@ func _onglets() -> void:
 		europe.tooltip_text = "Préparer la campagne européenne"
 		droite -= largeur_europe + 4.0
 	set_meta("plan_liens_x", droite - 4.0)
+
+## À quoi se compare la lettre du Niveau : entre les onglets et `droite`, sinon à côté du titre (club européen : rangée pleine).
+func _explication_niveau(droite: float) -> void:
+	if Commun.explication_niveau(self, app.model, float(get_meta("onglets_fin", 0.0)) + 12.0, droite - 16.0) != null: return
+	var saison := get_node_or_null("RosterSaison") as Control
+	if saison == null: return
+	var x := (saison.position.x + saison.size.x) / C.density + 20.0
+	Commun.explication_niveau(self, app.model, x, x + 420.0, 66.0)
 
 ## Onglet « Prêts » et le nombre de joueurs partis.
 func _onglet_prets(x: float, y: float, courant: int) -> void:

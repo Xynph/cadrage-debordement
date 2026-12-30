@@ -1686,9 +1686,10 @@ func _ligne(e: Dictionary) -> Control:
 	rangee.add_child(v)
 	var sujet_texte := str(c.get("sujet", ""))
 	if seance:
-		sujet_texte = str(s.get("label", ""))
-		if not str(s.get("forwards", "")).is_empty(): sujet_texte += " · %s / %s" % [s.forwards, s.get("backs", "")]
-	for texte: Array in [["ContinueProgressMessageSender", "Séance terminée" if seance else str(c.get("expediteur", "")), 19, Charte.IVOIRE, Charte.TITRE_GRAS],
+		# Le nom de la séance, puis ce qu'elle a donné (bilan-seance.cjs) ; rien n'a bougé : ce qui a été travaillé, ou rien.
+		sujet_texte = str(s.get("bilan", ""))
+		if sujet_texte.is_empty() and not str(s.get("forwards", "")).is_empty(): sujet_texte = "%s / %s" % [s.forwards, s.get("backs", "")]
+	for texte: Array in [["ContinueProgressMessageSender", str(s.get("label", "Séance")) if seance else str(c.get("expediteur", "")), 19, Charte.IVOIRE, Charte.TITRE_GRAS],
 		["ContinueProgressMessageTitle", sujet_texte, 14, Charte.IVOIRE_2, Charte.TEXTE]]:
 		var l := Label.new()
 		_style_label(l, texte[1], texte[2], texte[3], texte[4])
@@ -1696,6 +1697,7 @@ func _ligne(e: Dictionary) -> Control:
 		l.uppercase = texte[0] == "ContinueProgressMessageSender"
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		l.custom_minimum_size = Vector2(60, 0)
+		l.visible = not (seance and str(texte[1]).is_empty())
 		v.add_child(l)
 	var fleche := _picto("arrow", Charte.IVOIRE_3, 20)
 	fleche.name = "ContinueProgressMessageArrow"
@@ -1705,7 +1707,7 @@ func _ligne(e: Dictionary) -> Control:
 	ouvrir.focus_mode = Control.FOCUS_ALL
 	ouvrir.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	ouvrir.mouse_filter = Control.MOUSE_FILTER_PASS
-	ouvrir.accessibility_name = sujet_texte
+	ouvrir.accessibility_name = ("%s · %s" % [s.get("label", "Séance"), sujet_texte] if seance and not sujet_texte.is_empty() else str(s.get("label", "Séance"))) if seance else sujet_texte
 	for etat: Array in [["normal", RIEN], ["hover", Color(Charte.IVOIRE, 0.06)], ["pressed", Color(Charte.IVOIRE, 0.10)], ["focus", Color(Charte.IVOIRE, 0.06)]]:
 		var voile := StyleBoxFlat.new()
 		voile.bg_color = etat[1]

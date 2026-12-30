@@ -63,6 +63,7 @@ const MAX_DAYS = 120;
 const ARRETS = require('./continuer-arrets.json');
 // Alerte « Effectif au 1er juillet » (effectif-juillet.cjs) : lecture dans la VM, projection et paliers.
 const EJ = require('./effectif-juillet.cjs');
+const ALERTE_POSTES = require('./alerte-postes.cjs');
 // Règle d'attente de la réouverture de la sélection : seule source, reprise telle quelle dans SIGNAL_SOURCE.
 const { regleAttenteReouverture } = require('./international-native.cjs');
 const MESSAGE_MODES = ['importants', 'tous', 'aucun'];
@@ -136,8 +137,9 @@ const SIGNAL_SOURCE = `(function(){
   // Tout ce qui arrive en Réception ce jour (réglage d'arrêt \`courrier\`) : courrier du club et actualités. Un courrier « sansArret » (club-mail.json : lettre de départ d'un joueur suivi) y arrive sans retenir « Continuer ».
   boite:(()=>{try{return today?nativeSystems.domain('clubMail').recus(s,new Date(Date.parse(today)-86400000).toISOString().slice(0,10),60).filter(m=>!m.sansArret).map(m=>({id:m.id,sujet:m.sujet,type:m.type,expediteur:m.expediteur})):[];}catch(e){return [];}})(),
   actualites:(s.news||[]).slice(0,40).map(String),
-  // Feuille de 23 impossible avec les seuls pros disponibles au prochain match (espoirs-match.cjs shortage).
-  court:world&&today?(()=>{try{return nativeSystems.domain('espoirsMatch').shortage(s);}catch(e){return null;}})():null,
+  // Feuille de 23 impossible avec les seuls pros disponibles au prochain match (espoirs-match.cjs shortage), et dernier
+  // avertissement donné (alerte-postes.cjs).
+  court:world&&today?(()=>{try{const c=nativeSystems.domain('espoirsMatch').shortage(s),avis=c&&nativeSystems.domain('alertePostes').lire(s);return avis?{...c,avis}:c;}catch(e){return null;}})():null,
   // Effectif au 1er juillet (effectif-juillet.cjs, lecture seule) : nul hors des 6 semaines qui précèdent la bascule.
   juillet:world&&today?(()=>{try{return ${EJ.appelVM('s','today')};}catch(e){return null;}})():null,
   ...(world&&today?saison(s,today,fixtures,next,name,byId,players):{})};
@@ -359,11 +361,12 @@ function informatifs(before, after, settings = {}) {
     const rapport = [v.rank ? v.opponent + ' ' + ordinal(v.rank) + (v.ownRank ? ', nous ' + ordinal(v.ownRank) : '') : null, v.form ? 'forme ' + v.form.split('').join('-') : null].filter(Boolean).join(', ');
     push('veille', v.id, 'Demain, ' + where + ' : ' + sheet + hurt + '.' + (rapport ? ' Adversaire : ' + rapport + '.' : ''));
   }
-  // Effectif trop juste (décision de Léo du 19/11/2026 : plus de plancher de 40 pour le club joué) : alerte une fois
-  // par match et par manque, dès qu'il apparaît dans les jours qui précèdent la rencontre (au plus tard la veille,
-  // ou le jour même si le manque naît à l'entraînement).
+  // Effectif trop juste (décision de Léo du 19/11/2026 : plus de plancher de 40 pour le club joué) : alerte dans les jours qui
+  // précèdent la rencontre quand la liste des postes sans personne change, puis la veille (décision de Léo du 30/12/2026 ; ce
+  // qui a déjà été dit est retenu par la carrière, alerte-postes.cjs). Sans cette mémoire : une fois par match et par manque.
   const ck = courtKey(after);
-  if (ck && (ck !== courtKey(before) || courtDays(after) === 1)) push('effectif_court', ck, courtText(after));
+  const avis = after.court?.avis;
+  if (ck && ((avis ? avis.date === after.today : ck !== courtKey(before)) || courtDays(after) === 1)) push('effectif_court', ck, courtText(after));
   // Effectif au 1er juillet : due tant qu'un palier échu (6 puis 2 semaines avant) n'a pas été vu (marque écrite par le worker
   // quand l'arrêt est montré), seulement s'il y a un trou à un poste. Un autre arrêt le même jour, une partie rouverte ou un
   // « +1 j » ne la font pas perdre ; une fois montrée elle ne revient pas.
@@ -430,11 +433,9 @@ function courtText(sig) {
   const postes = groupes.map(g => g.n > 1 ? g.n + ' places de ' + g.label : 'la place de ' + g.label + ' (n°' + g.number + ')');
   const liste = postes.length > 1 ? postes.slice(0, -1).join(', ') + ' et ' + postes[postes.length - 1] : postes[0];
   const match = (sig.next && sig.next.date === c.date ? 'le match contre ' + sig.next.opponent : 'le prochain match') + ' du ' + shortDate(c.date);
-  const suite = c.youth >= n
-    ? (n > 1 ? 'Les meilleurs espoirs' : 'Le meilleur espoir') + ' du centre de formation à ce poste ' + (n > 1 ? 'monteront' : 'montera') + ' pour ce match seulement, sauf si tu complètes l’effectif d’ici là.'
-    : 'Le centre de formation ne peut pas tout couvrir : recrute ou la feuille restera incomplète.';
   // Le titre de l'arrêt dit déjà « Effectif trop juste » : le détail commence par le match.
-  return 'Pour ' + match + ', personne de disponible pour ' + liste + '. ' + suite;
+  const veille = courtDays(sig) === 1, avis = c.avis;
+  return ALERTE_POSTES.texte({ match, liste, places: n, postes: groupes.length, jeunes: c.youth, veille, rang: avis ? (veille ? avis.v : avis.c) - 1 : 0 });
 }
 const NATURES = ['action', 'info', 'routine'];
 // Ordre dans la journée : courriers à réponse, puis informations (moments de la saison et courriers d'info, par

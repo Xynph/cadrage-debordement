@@ -381,6 +381,10 @@ static func _journal(app: Control, carte: Panel, ledger: Array, largeur: float) 
 		if parties.size() >= 3 and parties[1].begins_with("Journée"):
 			journee = "J" + parties[1].trim_prefix("Journée").strip_edges()
 			libelle = " · ".join(parties.slice(2))
+		elif parties.size() >= 3 and parties[0].begins_with("Semaine "):
+			# Hors journée : « S46 » tient dans la même colonne et le libellé n'est plus coupé (d30).
+			journee = "S" + parties[0].trim_prefix("Semaine ").strip_edges()
+			libelle = " · ".join(parties.slice(2))
 		Brique._texte(carte, 24, m + 7, journee, 18, Charte.IVOIRE_2, 56).mouse_filter = Control.MOUSE_FILTER_IGNORE
 		U.icon(carte, f[2], Vector2(88, m - 11), f[1], 21)
 		# La ligne visée par un lien garde son libellé complet.

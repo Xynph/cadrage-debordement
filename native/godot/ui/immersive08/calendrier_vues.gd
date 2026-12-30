@@ -573,7 +573,7 @@ static func _frise(page: Control, data: Dictionary, rencontres: Array, premier: 
 	if not data.today.is_empty():
 		var t: float = abscisse.call(data.today)
 		D.line(carte, Vector2(t, 62), Vector2(t, 166), Charte.IVOIRE, 3)
-		D.text(carte, minf(t + 8, Socle.WIDTH - 190.0), 76, "AUJOURD’HUI", 14, C.IVORY, 800, 170)
+		D.text(carte, minf(t + 12, Socle.WIDTH - 190.0), 76, "AUJOURD’HUI", 14, C.IVORY, 800, 170)
 	for f: Dictionary in rencontres:
 		var date := str(f.get("date", ""))
 		if not Agenda.valid_date(date): continue
