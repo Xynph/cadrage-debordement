@@ -299,4 +299,6 @@ domains.enfantsPays=require('./enfants-pays.cjs');
 domains.preSaison=require('./programme-presaison.cjs');
 // Condition du club du manager qui remonte un peu chaque jour jusqu'à la séance de la semaine (native/engine/recuperation-semaine.cjs).
 domains.recuperation=require('./recuperation-semaine.cjs');
+// Postes sans personne : avertissement quand la liste change, puis la veille du match (native/engine/alerte-postes.cjs).
+domains.alertePostes=require('./alerte-postes.cjs');
 module.exports={files:allFiles,commands:Object.freeze([...commandesPrets,...domains.listeEurope.commands,...domains.negoDonnant.commands,...domains.renvoiManager.commands,...domains.memeSemaine.commands,...domains.listeSuivi.commands,...domains.rechercheCiblee.commands,...domains.consignesCapitaine.commands,...domains.enfantsPays.commands]),bootstrap};

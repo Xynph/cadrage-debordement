@@ -189,6 +189,7 @@
     "tests/role-promis.cjs": 173,
     "tests/sauvegarde-secours.cjs": 94,
     "tests/recuperation-semaine.cjs": 62,
+    "tests/alerte-postes.cjs": 25,
     "tests/rendez-vous-joueur-parti.cjs": 454,
     "tests/genes-saison.cjs": 145,
     "tests/selections-reputation-reprise.cjs": 9,

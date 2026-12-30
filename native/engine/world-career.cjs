@@ -147,6 +147,8 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
  }
  // Les autres matins : la condition montrée avance vers celle du jour du match (recuperation-semaine.cjs).
  const conditionDuJour=s=>{if(typeof nativeSystems!=='undefined')nativeSystems.domain('recuperation')?.jour(s);};
+ // Postes que les pros ne couvrent pas au prochain match : ce qui reste à annoncer (alerte-postes.cjs).
+ const postesDuJour=s=>{if(typeof nativeSystems!=='undefined')nativeSystems.domain('alertePostes')?.jour(s);};
  function matchRoster(s,team){
   const sel=selectionDirecte(s);if(sel&&(sel.homeId===team.id||sel.awayId===team.id))return team;
   const friendly=amical(s);
@@ -211,6 +213,7 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
    fixerMeteo(s);
    conditionDuJour(s);
    prepareDailySheet(s);
+   postesDuJour(s);
    return true;
   }
   s.worldMode.day++;
@@ -218,6 +221,7 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
   seanceDuMatin(s);
   conditionDuJour(s);
   prepareDailySheet(s);
+  postesDuJour(s);
   return false;
  }
  const previousRanksFor=(standings,partition)=>Object.fromEntries(IDS.flatMap(id=>standings[id].map((cid,i)=>[cid,i+1]).filter(([cid])=>partition[id].includes(cid))));
