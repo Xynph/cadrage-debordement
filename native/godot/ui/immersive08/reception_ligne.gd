@@ -92,7 +92,8 @@ static func ligne(rows: Control, app: Control, state: Dictionary, message: Dicti
 	# Chargée à l'appel : la liste précharge ce fichier (pas de précharge circulaire).
 	var Liste: GDScript = load("res://ui/immersive08/reception_liste.gd")
 	var id := Canvas._row_id(message)
-	var selected: bool = message.id == state.selected
+	# Page « courrier du matin » ouverte : toutes ses lettres sont marquées dans la liste.
+	var selected: bool = Canvas.Matin.contient(state, str(message.id)) if Canvas.Matin.ouverte(state) else message.id == state.selected
 	var mark: Dictionary = state.marks.get(message.id, {})
 	var non_lu: bool = Canvas._any_unread(state.marks, message)
 	var count := Canvas.members(message).size()
@@ -115,6 +116,7 @@ static func ligne(rows: Control, app: Control, state: Dictionary, message: Dicti
 	var deux := police.get_string_size(sujet, HORIZONTAL_ALIGNMENT_LEFT, -1, corps).x > C.px(place_objet) - 2
 	var hauteur := MARGE_Y * 2.0 + haut1 + 4.0 + haut2 * (2.0 if deux else 1.0)
 	var row := C.button("", func():
+		Canvas.Matin.fermer(state)
 		state.selected = message.id
 		state.press_opened = message.id if message.has("press_invitation") else ""
 		# Ouvrir = lu, dans tous les filtres. Sous « Non lus », la ligne reste à sa place jusqu'au prochain changement de filtre.
