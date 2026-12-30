@@ -42,7 +42,22 @@ static func resume(app: Control) -> Dictionary:
 	if offres > 0: out.attente.append({"cle": "offre", "n": offres, "un": "offre", "plusieurs": "offres"})
 	var blesses := _blesses(model)
 	if blesses > 0: out.attente.append({"cle": "blessure", "n": blesses, "un": "blessé", "plusieurs": "blessés"})
+	out["souvenir"] = _souvenir(model)
 	return out
+
+## Lettre souvenir reçue dans les sept derniers jours : le même fait, en quelques mots (jamais un second souvenir).
+const FAITS_SOUVENIR := {"titre": "champions", "montee": "la montée", "record_equipe": "un record", "record_joueur": "un record", "selection": "une première sélection", "derby": "un derby gagné", "large": "une large victoire", "arrachee": "gagné d’un rien", "victoire": "une large victoire"}
+static func _souvenir(model: Dictionary) -> String:
+	var boite: Variant = model.get("clubLife", {}).get("clubMail") if model.get("clubLife") is Dictionary else null
+	var jour_j := str(model.get("meta", {}).get("calendarToday", "")) if model.get("meta") is Dictionary else ""
+	if not boite is Dictionary or not boite.get("mails") is Array or jour_j.length() < 10: return ""
+	var ici := Time.get_unix_time_from_datetime_string(jour_j.substr(0, 10) + "T12:00:00")
+	for m: Variant in boite.mails:
+		if not m is Dictionary or str(m.get("type", "")) != "souvenir" or not m.get("souvenir") is Dictionary: continue
+		var fait := str(FAITS_SOUVENIR.get(str(m.souvenir.get("sorte", "")), ""))
+		if fait.is_empty() or ici - Time.get_unix_time_from_datetime_string(str(m.get("date", "")).substr(0, 10) + "T12:00:00") > 7 * 86400: continue
+		return str(m.souvenir.get("temps", "")) + ", " + fait
+	return ""
 
 ## Les cinq derniers matchs du club, du plus ancien au plus récent : « victoire » | « nul » | « defaite ».
 static func _forme(model: Dictionary, club: Dictionary) -> Array:

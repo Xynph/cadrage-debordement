@@ -57,6 +57,7 @@ static func _lignes(r: Dictionary) -> Array:
 		if cle == "courrier": l.append([cle, "COURRIER", Charte.DORE, texte, "Réception", {}, []])
 		elif cle == "offre": l.append([cle, "OFFRE", Charte.DORE, texte, "Transferts", {}, []])
 		else: l.append([cle, "INFIRMERIE", Charte.PERTE, texte, "Effectif", {}, r.get("blesses", [])])
+	if not str(r.get("souvenir", "")).is_empty(): l.append(["souvenir", "SOUVENIR", Charte.DORE, str(r.souvenir), "Réception", {}, []])
 	return l
 
 static func bande(page: Control, app: Control, rect: Rect2, r: Dictionary) -> void:
