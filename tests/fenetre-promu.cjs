@@ -155,6 +155,22 @@ test('achats confiés au directeur sportif : il achète dans les budgets, et s�
   console.log('directeur sportif : ' + n + ' achats');
 });
 
+test('jeu coupé pendant la fenêtre : le journal rejoue les mêmes achats', { timeout: 900000 }, () => {
+  const dataDir = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'rl27-fenetre-promu-')), garde = jeu;
+  const etat = () => lire('[S.achatsPromu,S.preseason,S.clubs.map(c=>[c.cash,c.players.map(p=>[p.id,p.salary,p.contractEnd])]),S.economy.freeAgents.map(p=>p.id),S.budgetTransferts,S.clubMail.mails.map(m=>[m.type,m.date])]');
+  try {
+    jeu = ouvrir({ ...options, dataDir, savePolicy: 'mois' });
+    assert.equal(lire('S?.achatsPromu??null'), null);
+    let m = importer(ete); m = jeu.regler(jeu.call('save'));
+    m = jeu.regler(jeu.call('responsabilite', { key: 'achats', value: true }));
+    for (let i = 0; i < 5; i++) m = avancer(m);
+    assert.ok(fenetre().staff > 0, 'au moins un achat confié');
+    const avant = etat(); jeu.fermer();
+    jeu = ouvrir({ ...options, dataDir, savePolicy: 'mois' }); jeu.call('snapshot');
+    assert.deepEqual(etat(), avant);
+  } finally { jeu.fermer(); jeu = garde; fs.rmSync(dataDir, { recursive: true, force: true }); }
+});
+
 test('club qui ne monte pas, et montée sans la règle : même été qu’avant, au bit près', { timeout: 900000 }, () => {
   importer(fin);
   const montee = jeu.bridge.vm.etat();

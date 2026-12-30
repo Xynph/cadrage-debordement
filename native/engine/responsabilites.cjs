@@ -306,11 +306,12 @@ function factory(){
   const dir=contrats()?dsContratsDirecteur():null;
   const marche=!!s.worldMode&&typeof venteListe==='function';
   return {available:true,
-   valeurs:Object.fromEntries(INTERRUPTEURS.map(key=>[key,d[key]===true])),
+   // Achats de la montée : seulement dans une carrière qui a la règle.
+   valeurs:Object.fromEntries(INTERRUPTEURS.filter(key=>key!=='achats'||!!s.achatsPromu).map(key=>[key,d[key]===true])),
    disponibles:{doublon:!!s.worldMode&&typeof nativeSemaineDoublon!=='undefined'&&nativeSemaineDoublon===true&&s.national?.role?.club!==false,
     ete:!!s.reprise,jeunes:s.academyGroupPolicy===3,
     offres:marche,ventes:marche,prets:marche&&nativeSystems.domain('pretsPros').ouvert(s),
-    achats:marche&&typeof promuFenetre==='function'&&!!s.achatsPromu&&(d.achats===true||!!promuFenetre())},
+    ...(s.achatsPromu&&typeof promuFenetre==='function'?{achats:marche&&(d.achats===true||!!promuFenetre())}:{})},
    consigneOffres:CONSIGNES_OFFRES.includes(d.offresConsigne)?d.offresConsigne:'valeur',
    contrats:dir?{joueurs:d.contracts!==false,staff:contratsStaff(d),consigne:CONSIGNES.includes(d.contractsPolicy)?d.contractsPolicy:'equilibre',directeur:{name:dir.nom,level:dir.evaluation}}:null,
    qui:Object.fromEntries(TACHES.map(t=>[t,choisi(s,t)?.id??null])),
