@@ -42,6 +42,7 @@ function bootstrap(){
  ${domains.moralVestiaire.prelude}
  ${domains.renvoiManager.prelude}
  ${domains.capPresident.prelude}
+ ${domains.reputationManager.prelude}
  ${domains.negoDonnant.prelude}
  ${domains.conversations.prelude}
  ${domains.conversationsStaff.prelude}
@@ -295,6 +296,9 @@ domains.moralVestiaire=require('./moral-vestiaire.cjs');
 domains.renvoiManager=require('./renvoi-manager.cjs');
 // Cap du président sur trois saisons, lecture seule (native/engine/cap-president.cjs).
 domains.capPresident=require('./cap-president.cjs');
+// Réputation nourrie par le parcours et lettre d'un club après une belle saison ; inactif sans S.parcoursManager, posé à la création
+// (native/engine/reputation-manager.cjs).
+domains.reputationManager=require('./reputation-manager.cjs');
 // Enfants du pays (lot 2 des origines) : moral au derby, bassin visé par les recruteurs, noms et portraits des territoires ;
 // inactif sans S.enfantsPays, posé à la création (native/engine/enfants-pays.cjs).
 domains.enfantsPays=require('./enfants-pays.cjs');

@@ -1036,6 +1036,19 @@
       ],
       "reponses": []
     },
+    "banc_ete": {
+      "_doc": "Un club plus coté écrit l’été d’une belle saison (reputation-manager.cjs, 30/12/2026), une lettre par été au plus ; aucune réponse attendue, le manager postule s’il veut (Carrière).",
+      "categorie": "direction", "declencheur": "suite", "priorite": 3, "nature": "info", "ecran": "Carrière", "expediteur": "{president}",
+      "formulations": [
+        {"sujet":"{club} a suivi ta saison","corps":"Coach, je préside {club} ({championnat}). J’ai suivi {exploit}, et je ne suis pas le seul ici.\n\nOn finit {classement} et je cherche quelqu’un pour la suite. Si l’idée te plaît, dépose ta candidature cet été."},
+        {"sujet":"Un mot de {club}","corps":"Je ne vais pas te faire perdre ton temps. {exploit_maj}, ça ne passe pas inaperçu.\n\n{club}, {championnat}, {classement} cette saison : voilà d’où je t’écris. Postule, et on se parle sérieusement."},
+        {"sujet":"Tu as pensé à la suite ?","corps":"Bravo pour {exploit}. Je sais ce que ça demande.\n\nChez nous, à {club}, on sort d’une saison terminée {classement}. Il nous faut un manager qui sait où il va. Ma porte est ouverte jusqu’à la reprise."},
+        {"sujet":"{championnat} : une place à prendre","corps":"Coach, au conseil de {club}, ton nom est revenu plusieurs fois cette semaine. La raison : {exploit}.\n\nRien ne presse, tu as gagné le droit de souffler. Mais si tu veux changer d’air, envoie-nous ta candidature avant la nouvelle saison."},
+        {"sujet":"De président à manager","corps":"On ne se connaît pas encore. Je dirige {club} et j’ai fini l’année {classement}, avec un goût d’inachevé.\n\n{exploit_maj} m’a donné une idée simple : te proposer notre banc. À toi de voir."},
+        {"sujet":"{club} cherche son manager","corps":"Coach, tu es sans doute bien où tu es, et je le comprends. Je tente quand même.\n\nAprès {exploit}, tu as ta place à {club}. {championnat}, {classement} cette saison, et l’envie de faire mieux. Ta candidature serait lue la première."}
+      ],
+      "reponses": []
+    },
     "renvoi_poste": {
       "categorie": "direction", "declencheur": "suite", "priorite": 2, "nature": "action", "ecran": "Réception", "sansDelegation": true,
       "expediteur": "{president}",

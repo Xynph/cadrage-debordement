@@ -163,7 +163,7 @@ static func _fiche(app: Control, canvas: Control, data: Dictionary, zone: Rect2)
 	var reputation: Variant = vue.get("reputation") if vue is Dictionary else null
 	if reputation == null:
 		for offre: Dictionary in data.get("opportunities", []): reputation = offre.get("reputation")
-	_jauge(app, p, Rect2(24, 608, 228, 124), "RÉPUTATION", reputation, Charte.INTENSIF, _vers(app, "details", "CareerTab_details"), "CareerReputation")
+	_jauge(app, p, Rect2(24, 608, 228, 124), "RÉPUTATION", reputation, Charte.INTENSIF, _vers(app, "details", "CareerTab_details"), "CareerReputation", str(_reputation(app).get("mot", "")))
 	_jauge(app, p, Rect2(268, 608, 228, 124), "CONSEIL", app.model.get("meta", {}).get("trust"), Charte.CONFIANCE, func(): app._navigate("Club"), "CareerConfiance")
 	_filet(p, 746, zone.size.x)
 	if identite.is_empty():
@@ -193,14 +193,23 @@ static func _fiche(app: Control, canvas: Control, data: Dictionary, zone: Rect2)
 	depuis.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	depuis.name = "CareerMandatDepuis"
 
-static func _jauge(app: Control, parent: Control, zone: Rect2, legende: String, valeur: Variant, couleur: Color, action: Callable, id: String) -> void:
+## Réputation et parcours du manager (reputation-manager.cjs) ; vide sans moteur.
+static func _reputation(app: Control) -> Dictionary:
+	var vie: Variant = app.model.get("clubLife")
+	var r: Variant = vie.get("reputationManager") if vie is Dictionary else null
+	return r if r is Dictionary else {}
+
+static func _jauge(app: Control, parent: Control, zone: Rect2, legende: String, valeur: Variant, couleur: Color, action: Callable, id: String, mot: String = "") -> void:
 	var connue := valeur is int or valeur is float
 	var texte := G.n(roundi(float(valeur))) if connue else "—"
 	var b := _ligne(app, parent, zone, 0, action, id, "%s %s / 100" % [legende.capitalize(), texte])
 	_texte(b, 16, 28, legende, 19, Charte.IVOIRE_3, zone.size.x - 24, 700, false)
 	_chiffre(b, 16, 86, texte, 52, couleur, 110)
 	if connue:
-		_texte(b, 22 + R.largeur(texte, 52, 800), 82, "/ 100", 22, Charte.IVOIRE_3, 90, 500)
+		var apres := 22.0 + R.largeur(texte, 52, 800)
+		# Réputation : son mot (« Reconnu ») tient la place du « / 100 », la barre dit l'échelle.
+		if mot.is_empty(): _texte(b, apres, 82, "/ 100", 22, Charte.IVOIRE_3, 90, 500)
+		else: _texte(b, apres + 4, 82, mot, 22, Charte.IVOIRE, zone.size.x - apres - 10, 700).name = id + "Mot"
 		_barre(b, Rect2(16, 102, zone.size.x - 32, 10), clampf(float(valeur) / 100.0, 0.0, 1.0), couleur)
 
 ## Saison d'arrivée au club actuel : dernier changement de club, sinon le début de la carrière.
@@ -381,6 +390,18 @@ static func _palmares(app: Control, canvas: Control, data: Dictionary, zone: Rec
 	tete.size.x = C.px(100)
 	tete.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	tete.name = "CareerPalmaresTotal"
+	# Ce que le parcours ajoute à la réputation : les trois faits qui pèsent le plus.
+	var parcours: Variant = _reputation(app).get("parcours")
+	if parcours is Dictionary and not (parcours.get("faits", []) as Array).is_empty():
+		var faits: Array[String] = []
+		for f: Dictionary in (parcours.faits as Array).slice(0, 3): faits.append("%s %d %s" % [f.texte, int(f.annee), ("+%d" % int(f.points)) if int(f.points) > 0 else "−%d" % absi(int(f.points))])
+		var ligne := "Réputation : " + " · ".join(faits)
+		while faits.size() > 1 and R.largeur(ligne, 20, 700) > zone.size.x - 380.0:
+			faits.pop_back()
+			ligne = "Réputation : " + " · ".join(faits)
+		var l := _texte(p, zone.size.x - 150 - (zone.size.x - 380), 42, ligne, 20, Charte.IVOIRE_2, zone.size.x - 380, 700)
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		l.name = "CareerReputationParcours"
 	var cases := [["TITRE", bilan.titres], ["MONTÉE", bilan.montees], ["COUPE", bilan.coupes], ["FINALE", bilan.finales]]
 	for i in cases.size():
 		var mentions: Array = cases[i][1]

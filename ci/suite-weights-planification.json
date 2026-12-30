@@ -953,6 +953,7 @@
     "tests/steam-preparation.cjs": 2,
     "tests/succes-carriere-monde.cjs": 90,
     "tests/cap-president.cjs": 2,
+    "tests/reputation-manager.cjs": 60,
     "tests/succes-carriere.cjs": 2,
     "tests/suivi-touche.cjs": 2,
     "tests/super-rugby-saison-complete.cjs": 2,

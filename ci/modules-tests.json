@@ -46,7 +46,9 @@
         "native/engine/club-mail.json",
         "native/engine/courrier-classe.cjs",
         "native/engine/courrier-crise.cjs",
-        "native/engine/courrier-moments.cjs"
+        "native/engine/courrier-moments.cjs",
+        "native/engine/reputation-manager.cjs",
+        "native/engine/reputation-manager.json"
       ],
       "suites": [
         "tests/club-mail-tour-lundi-plein.cjs",
@@ -56,6 +58,7 @@
         "tests/finitions-renvoi.cjs",
         "tests/conseil-mi-saison.cjs",
         "tests/jugement-saison.cjs",
+        "tests/reputation-manager.cjs",
         "tests/jugement-saison-suite.cjs",
         "tests/traitement-courriers.cjs",
         "tests/courriers-dettes-monde.cjs",
