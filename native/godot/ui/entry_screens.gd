@@ -605,8 +605,39 @@ static func _show_creation_waiting(app: Control, workspace: Control) -> void:
 	var restore := func(_message: String):
 		if app.route == "Création" and not app.waiting: app._render(false)
 	app.bridge.command_failed.connect(restore)
+	var attente := _attente_frise(app)
 	start.tree_exiting.connect(func():
+		if is_instance_valid(attente): attente.queue_free()
 		if is_instance_valid(app.bridge): app.bridge.command_failed.disconnect(restore), CONNECT_ONE_SHOT)
+
+## Pendant que la carrière se construit (14 à 22 s) : la frise « Ta première saison » du départ choisi, en grand sur
+## l'écran voilé. Rien à montrer sans club (sélectionneur seul) ou hors carrière Monde : null.
+static func _attente_frise(app: Control) -> Control:
+	var mode: String = app.pack_manager.mode("creation")
+	if mode != "world-champ" or str(app.management_ui.get("creation_role", "club")) == "nation": return null
+	var id := int(app.management_ui.get(CREATION_SELECTION, -1))
+	var Kit: GDScript = load("res://ui/creation_options/kit.gd")
+	var club: Dictionary = Kit.club_by_id(app, id)
+	if club.is_empty(): return null
+	var voile := ColorRect.new()
+	voile.name = "CreationAttente"
+	voile.color = Color(load("res://ui/charte.gd").NOIR_PANNEAU, .94)
+	voile.mouse_filter = Control.MOUSE_FILTER_STOP
+	voile.z_index = 100
+	app.add_child(voile)
+	voile.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var centre := CenterContainer.new()
+	voile.add_child(centre)
+	centre.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var col := C.v(16)
+	col.custom_minimum_size.x = C.px(940)
+	centre.add_child(col)
+	var titre := C.label("Création en cours…", 44, C.IVORY, true, 700)
+	titre.name = "CreationAttenteTitre"
+	titre.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	col.add_child(titre)
+	load("res://ui/creation_lignes.gd")._bloc_saison(app, col, club, str(app.management_ui.get("creation_start", "premiers-clubs")), Kit.preview(app, id), Kit.preview_state(app, id), false)
+	return voile
 
 static func _create(app: Control, selected: Dictionary, mode: String) -> void:
 	var role: String = app.management_ui.get("creation_role", "club") if mode == "world-champ" else "club"

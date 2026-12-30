@@ -17,6 +17,7 @@ extends "res://ui/immersive08/coach_bureau.gd"
 ## attend le clic sur Gabi (indice). Voir coach_bandeau.gd, `_ouverture_auto_permise`.
 ## Fichier public de l'écran (contexte : moments clés, première visite, humeur, alertes ; rafraîchissement, ouverture, fermeture) ; le reste vit dans la chaîne
 ## coach_guide.gd ← coach_socle.gd ← coach_bulle.gd ← coach_bandeau.gd ← coach_bureau.gd ← coach_canvas.gd.
+const Mots = preload("res://guide/identite_mots.gd")
 
 func consider_context(route: String, model: Dictionary, command: String, response_ok: bool) -> void:
 	# Nouvelle carrière : les deux semaines de Gabi repartent du jour de la création (« je connais déjà » les coupe).
@@ -89,6 +90,8 @@ func _moment_cle(model: Dictionary) -> bool:
 	elif Avis.crise(model) and Avis.point_crise(model).is_empty() and keys.crise not in profile.data.events: due = "crise"
 	if due.is_empty(): return false
 	var moment: Array = MOMENTS_CLES[due]
+	# L'arrivée au club change d'une carrière à l'autre et reprend un choix de la création.
+	if due == "debut": moment = [moment[0], Mots.arrivee(model, str(app.call("_profile_path")) if app.has_method("_profile_path") else "")]
 	# Le voile assombri est réservé aux vrais moments clés (arrivée au club) et jamais posé sur un écran ou une
 	# fenêtre de décision (composition, match, préparation) : ailleurs, Gabi le dit dans le bandeau (indice ou bulle).
 	if due == "debut" and _grand_permis():

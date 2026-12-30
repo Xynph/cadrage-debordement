@@ -1142,7 +1142,9 @@ static func _lettre(parent: HBoxContainer, valeur: Variant, legende: String, ref
 ## dans l'en-tête du bloc (coché : pas d'explications d'écran les deux premières semaines).
 static func _bloc_gabi(app: Control, parent: Node, start: String) -> void:
 	var col := _bloc(parent, "CreationGabiNote", "Ton adjoint")
-	var connu := _bascule("Je connais le jeu", "Je connais le jeu", bool(app.management_ui.get("creation_connu", false)), Charte.IVOIRE_2, "CreationGabiConnu", func(v: bool) -> void: app.management_ui["creation_connu"] = v)
+	var connu := _bascule("Je connais le jeu", "Je connais le jeu", bool(app.management_ui.get("creation_connu", false)), Charte.IVOIRE_2, "CreationGabiConnu", func(v: bool) -> void:
+		app.management_ui["creation_connu"] = v
+		app._render.call_deferred(false))
 	_tete(col).add_child(_centrer(connu))
 	var r := _rangee(col, "CreationGabiLigne", 76, 1)
 	# Nom à gauche, médaillon contre la bulle : la pointe vise le visage de Gabi.
@@ -1162,6 +1164,23 @@ static func _bloc_gabi(app: Control, parent: Node, start: String) -> void:
 	r.add_theme_constant_override("separation", C.px(8))
 	# Contre le médaillon : la séparation de la rangée est reprise sur la marge de la bulle.
 	bulle_gabi.add_theme_constant_override("margin_left", maxi(0, bulle_gabi.get_theme_constant("margin_left") - C.px(10)))
+	if not start.is_empty(): _conseil_depart(app, col, start)
+
+## Départ que Gabi conseille : court à qui découvre, tout l'été à qui connaît.
+static func conseil_depart(connu: bool) -> String:
+	return "premiers-clubs" if connu else "veille"
+
+## Le conseil en un clic. Il ne change rien tant qu'on ne le prend pas : le départ d'office reste la reprise des
+## premiers clubs, et les trois départs restent au choix dans la frise.
+static func _conseil_depart(app: Control, col: VBoxContainer, start: String) -> void:
+	var connu := bool(app.management_ui.get("creation_connu", false))
+	var cle := conseil_depart(connu)
+	var texte := "Tu connais ? Tout l’été, dès le 13 juillet" if connu else "Tu découvres ? Pars la veille du match"
+	var b := _choix(texte, cle == start, Charte.MORAL, func():
+		app.management_ui.creation_start = cle
+		app._render(false), "CreationGabiConseil", "calendar", 17)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	col.add_child(b)
 
 ## Mot de Gabi selon le départ choisi (une phrase courte, au masculin).
 static func mot_gabi(start: String) -> String:
