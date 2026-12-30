@@ -110,7 +110,7 @@ test('Variété : aucune tournure deux fois dans un match tant que d’autres co
     for (const [cle, l] of vues) {
       const [f, s] = cle.split('.'), mots = C.TOURNURES[f][s].mots, libres = mots.filter(x => !Array.isArray(x)).length;
       if (l.length <= libres && new Set(l).size !== l.length) fautes.push(`match ${k} ${cle} ${l}`);
-      if (avant?.has(cle)) { communes++; if (avant.get(cle).at(-1) === l[0]) reprises++; }
+      if (f !== 'routines' && avant?.has(cle)) { communes++; if (avant.get(cle).at(-1) === l[0]) reprises++; }
     }
     avant = vues;
   });

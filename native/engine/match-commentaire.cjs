@@ -15,14 +15,14 @@ const ESSAIS={
  ouvre:{pas:1,mots:['Essai {dn} : {c} ouvre le score','{n} marque les premiers points du match','Premier essai de la rencontre, signé {n}','{n} débloque le tableau d’affichage',
   '{n} va marquer et lance {c}','Les premiers points sont pour {c}, essai {dn}',['{c} frappe d’entrée avec {n}',f=>f.m<=10],['Enfin des points ! {n} aplatit',f=>f.m>=18],'0 à 0 jusque-là : {n} trouve la ligne']},
  devant:{pas:2,mots:['Essai {dn} : {c} passe devant','{c} prend les commandes grâce à {n}',['{n} renverse le score',f=>f.avant<0],['L’avantage change de camp avec {n}',f=>f.avant<0],'{n} marque, {a} est mené',
-  ['{c} repasse devant avec {n}',f=>f.dejaMene],'Cette fois {c} mène : essai {dn}','{n} donne l’avantage aux siens',['{a} menait, {n} a tout changé',f=>f.avant<0],'{e} d’avance pour {c} après l’essai {dn}','{n} aplatit et {c} vire en tête']},
+  ['{c} repasse devant avec {n}',f=>f.dejaMene],'Cette fois {c} mène : essai {dn}','{n} donne l’avantage aux siens',['{a} menait, {n} a tout changé',f=>f.avant<0],'{e} d’avance pour {c} après l’essai {dn}','{n} aplatit et {c} vire en tête','Essai {dn}, et c’est {c} qui mène','{a} passe derrière sur un essai {dn}','{c} est devant, {n} a marqué']},
  devantFin:{pas:1,mots:['{n} fait passer {c} devant {quand} !','Quel moment ! {n} marque et {c} mène','{c} arrache l’avantage {quand}, essai {dn}','{n} marque {quand} : {c} est devant','Il restait si peu de temps : {n} marque, {c} mène']},
  egal:{pas:1,mots:['Essai {dn} : les deux équipes à égalité','{n} remet {c} à hauteur','{c} revient à {s} partout avec {n}','Tout est à refaire : {n} égalise','{n} marque, plus rien ne sépare les deux équipes','Égalité ! {n} a trouvé la ligne']},
  egalFin:{pas:1,mots:['{n} égalise {quand} !','{c} s’accroche jusqu’au bout : essai {dn}, égalité','Égalité {quand} : {n} a marqué','{s} partout {quand}, essai {dn}']},
  creuse:{pas:3,mots:[['Essai {dn} : {c} prend le large',f=>f.apres>=15],'{c} mène maintenant de {e}, essai {dn}',['{n} enfonce le clou',f=>f.apres>=13],['{n} donne de l’air à {c}',f=>f.avant<=7],['Nouvel essai pour {c}, signé {n}',f=>f.essais>=1],
-  '{n} marque, l’écart passe à {e}',['{c} ne s’arrête plus : {n} marque à son tour',f=>f.essais>=3],['{a} cède encore, {n} aplatit',f=>f.essais>=1],'{n} creuse l’écart',['Encore {c} ! {n} va au bout',f=>f.suite],'{e} d’avance : {n} a marqué pour {c}']},
+  '{n} marque, l’écart passe à {e}',['{c} ne s’arrête plus : {n} marque à son tour',f=>f.essais>=3],['{a} cède encore, {n} aplatit',f=>f.essais>=1],'{n} creuse l’écart',['Encore {c} ! {n} va au bout',f=>f.suite],'{e} d’avance : {n} a marqué pour {c}','{n} alourdit la marque','Essai {dn}, {a} est à {e}',['{c} se met à l’abri d’un essai transformé grâce à {n}',f=>f.avant<=7&&f.apres>7],'Au tour {dn} d’aplatir pour {c}','{n} perce la défense, {c} s’envole un peu plus']},
  reduit:{pas:3,mots:['Essai {dn} : {c} revient à {e}',['{n} relance {c}',f=>f.avant>=-21],['{c} n’a pas dit son dernier mot, essai {dn}',f=>f.m>=25],'{n} réduit l’écart','{c} se rapproche grâce à {n}','{n} marque, {c} garde {e} de retard',['{c} réagit : {n} aplatit',f=>f.reponse],
-  ['{n} sauve l’honneur',f=>f.essais===0&&f.apres<=-20&&f.m>=60],['{c} tient enfin son essai avec {n}',f=>f.essais===0&&f.m>=30],['{a} voit revenir {c} : essai {dn}',f=>f.apres>=-10],['{n} redonne espoir à {c}',f=>f.apres>=-14&&f.m>=50]]},
+  ['{n} sauve l’honneur',f=>f.essais===0&&f.apres<=-20&&f.m>=60],['{c} tient enfin son essai avec {n}',f=>f.essais===0&&f.m>=30],['{a} voit revenir {c} : essai {dn}',f=>f.apres>=-10],['{n} redonne espoir à {c}',f=>f.apres>=-14&&f.m>=50],'{n} trouve la ligne, {c} à {e}','Essai pour {c} : {n} raccourcit la distance','{a} encaisse un essai {dn}','{n} fait remonter {c} à {e}']},
  // Faits propres à l'essai : pour varier aussi ce que l'on raconte.
  jeune:{pas:1,mots:['Premier essai officiel {dn} avec nous !','{n} n’oubliera pas cette minute : premier essai officiel','Formé chez nous, {n} marque son premier essai officiel','{age} ans, formé au club : premier essai officiel {dn}']},
  bonus:{pas:1,mots:['L’essai du bonus pour {c}, signé {n}','{n} apporte le bonus offensif à {c}','{c} tient le bonus offensif grâce à {n}','Essai {dn} : {c} entre dans le bonus offensif','Avec {n}, {c} a le bonus offensif en main','{n} marque : bonus offensif, si {c} tient']},
@@ -40,59 +40,81 @@ const BUTS={
  egal:{pas:1,mots:['{n} égalise au pied','{s} partout après le tir {dn}','Égalité : {n} a visé juste','{n} ramène {c} à hauteur','Trois points {dn}, les deux équipes à {s}']},
  egalFin:{pas:1,mots:['{n} égalise {quand} !','{s} partout {quand} : {n} n’a pas tremblé','Au pied, {n} arrache l’égalité {quand}','Égalité {quand}, et c’est {n} qui l’offre à {c}']},
  creuse:{pas:3,mots:['{n} ajoute trois points',['{c} prend ses distances : {n} réussit son tir',f=>f.apres>=8],'Trois points de plus pour {c}, par {n}','{n} porte l’avance à {e}',['{n} punit la faute, {c} mène de {e}',penal],'{c} engrange, {n} fait le travail au pied',['{c} prend les points avec {n}',penal],
-  ['{n} met {c} à plus d’un essai transformé',f=>f.avant<=7&&f.apres>7],'Tir réussi {dn}, {e} d’écart','{n} trouve la cible','Le pied {dn} fait avancer {c}']},
+  ['{n} met {c} à plus d’un essai transformé',f=>f.avant<=7&&f.apres>7],'Tir réussi {dn}, {e} d’écart','{n} trouve la cible','Le pied {dn} fait avancer {c}','{c} compte {e} d’avance après le tir {dn}','Tir réussi, {n} ne laisse rien passer','{n} fait monter l’addition pour {c}']},
  reduit:{pas:3,mots:['{n} ramène {c} à {e}','Trois points de repris par {n}','{c} grignote son retard : tir réussi {dn}',['{n} garde {c} dans le match',f=>f.apres>=-10],'{n} réduit l’écart au pied',['{c} reste en embuscade avec {n}',f=>f.apres>=-7],'Au pied, {n} rapproche {c}','{n} fait mouche, {c} à {e}','Encore {e} à refaire après le tir {dn}',
-  ['{n} remet {c} à portée d’un essai transformé',f=>f.avant<-7&&f.apres>=-7]]},
+  ['{n} remet {c} à portée d’un essai transformé',f=>f.avant<-7&&f.apres>=-7],'{n} vise juste, {a} garde {e} d’avance','Tir réussi {dn}, {c} recolle un peu','{c} prend ce qui vient : trois points {dn}']},
  drop:{pas:1,mots:['Drop {dn} !','{n} tente le drop et le réussit','Un drop {dn}, trois points pour {c}','{n} claque un drop','En plein jeu, {n} passe un drop']}
 };
 const AUTRES={
- jaune:{pas:2,mots:['Carton jaune pour {n}',['{n} sort pour dix minutes',f=>f.m<=69],'{n} voit jaune','L’arbitre sort le jaune : {n} est puni',['Dix minutes sans {n} pour {c}',f=>f.m<=69],'{c} devra tenir sans {n}','{n} prend le chemin du banc','{n} laisse ses partenaires, carton jaune','{c} perd {n} sur carton jaune']},
+ jaune:{pas:2,mots:['Carton jaune pour {n}',['{n} sort pour dix minutes',f=>f.m<=69],'{n} voit jaune','L’arbitre sort le jaune : {n} est puni',['Dix minutes sans {n} pour {c}',f=>f.m<=69],'{c} devra tenir sans {n}','{n} prend le chemin du banc','{n} laisse ses partenaires, carton jaune','{c} perd {n} sur carton jaune','{n} doit sortir, carton jaune','Le jaune pour {n}, {c} doit se réorganiser','{n} paie sa faute d’un carton jaune']},
  rouge:{pas:1,mots:['Carton rouge pour {n}','{n} est exclu','C’est fini pour {n}, carton rouge','{c} perd {n} sur carton rouge','Rouge ! {n} rentre au vestiaire']},
- manque:{pas:1,mots:['{n} manque la cible','Le tir {dn} ne passe pas','{c} laisse filer trois points, {n} a manqué','Pas de points pour {c} : {n} échoue','{n} ne trouve pas les poteaux','{a} respire, {n} a manqué son tir','Occasion gâchée au pied par {n}','Trois points envolés pour {n}']},
- penalite:{pas:7,mots:['{Faute}, pénalité pour {c}','{c} obtient une pénalité : {faute}','L’arbitre siffle contre {a} : {faute}','{a} se met à la faute : {faute}','Coup de sifflet, {faute} : ballon pour {c}','{Faute} côté {a}, {c} récupère la pénalité','Pénalité pour {c}, {a} puni pour {faute}','{a} fautif ({faute}), {c} a la main',
-  'Pénalité {c}. Motif : {faute}','{c} profite d’une faute : {faute}','Encore à jouer pour {c} après la faute : {faute}']},
+ manque:{pas:1,mots:['{n} manque la cible','Le tir {dn} ne passe pas','{c} laisse filer trois points, {n} a manqué','Pas de points pour {c} : {n} échoue','{n} ne trouve pas les poteaux','{a} respire, {n} a manqué son tir','Occasion gâchée au pied par {n}','Trois points envolés pour {n}','{n} avait trois points au bout du pied','Raté pour {n}, le score ne bouge pas','La tentative {dn} est manquée','{n} échoue face aux poteaux']},
  essaiPenalite:{pas:1,mots:['Essai de pénalité accordé à {c}, 7 points','{a} a fauté devant sa ligne : essai de pénalité pour {c}','L’arbitre va sous les poteaux : essai de pénalité pour {c}','7 points d’un coup pour {c}, essai de pénalité']}
+};
+// Faits qui reviennent dix fois par match : [fin du texte du journal, tournures]. Un autre texte reste tel quel.
+const ROUTINES={
+ touche:{pas:9,lu:/ conserve sa touche(?: · (.+))?\.$/u,mots:['{c} conserve sa touche','Touche gagnée par {c}','{c} capte son lancer','{c} s’impose dans l’alignement','Ballon bien capté en touche par {c}','{c} garde la main sur sa touche','L’alignement fonctionne pour {c}','{c} assure son lancer','{a} ne peut rien sur ce lancer','Le lancer est bon, ballon pour {c}','Le sauteur est au rendez-vous, {c} joue']},
+ melee:{pas:9,lu:/ conserve sa mêlée et avance(?: · (.+))?\.$/u,mots:['{c} conserve sa mêlée et avance','La mêlée pousse dans le bon sens pour {c}','{c} avance et sort sa mêlée','Mêlée solide, {c} repart','{c} prend le dessus en mêlée','Bonne poussée, {c} garde le ballon','{a} recule en mêlée','{c} s’appuie sur sa mêlée','Ballon sorti de mêlée pour {c}','Les piliers tiennent, {c} avance']},
+ reception:{pas:9,lu:/ récupère le ballon à la réception\.$/u,mots:['{n} récupère le ballon à la réception','{n} est bien placé et capte','Ballon pour {n}, {c} repart','{n} est dessous et réceptionne','{n} récupère pour {c}','{n} sécurise la réception','Réception assurée par {n}','C’est {n} qui capte pour {c}','{n} couvre bien et récupère','{n} attendait ce ballon','Dans les bras {dn}']},
+ enAvant:{pas:9,lu:/ commet un en-avant\.$/u,mots:['{c} commet un en-avant','Le ballon échappe à {c}','Faute de main côté {c}','{c} laisse tomber le ballon vers l’avant','Mauvaise prise, {c} commet l’en-avant','{c} perd le ballon en avant','Maladresse côté {c}, en-avant','Le ballon glisse des mains, en-avant côté {c}','{c} gâche ce ballon d’un en-avant','En-avant : {c} n’a pas tenu le ballon']},
+ enAvantMelee:{pas:5,lu:/ commet un en-avant : introduction adverse\.$/u,mots:['{c} commet un en-avant : introduction pour {a}','En-avant côté {c}, mêlée pour {a}','Le ballon échappe à {c}, {a} aura l’introduction','Faute de main : {a} récupère une mêlée','{a} hérite d’une mêlée sur un en-avant','{c} lâche le ballon, mêlée {a}','Mêlée pour {a} après un en-avant','Ballon mal maîtrisé par {c}, introduction {a}']},
+ penaltouche:{pas:9,lu:/ trouve la pénaltouche et conserve le lancer\.$/u,mots:['{c} trouve la pénaltouche et conserve le lancer','Pénaltouche trouvée, lancer pour {c}','{c} préfère la touche et garde le lancer','Le ballon file en touche, {c} lancera','{c} gagne du terrain en pénaltouche','Pénaltouche réussie pour {c}','{c} joue la pénalité en touche','{c} va chercher la touche sur pénalité','Bon coup de pied en touche, {c} au lancer','{a} recule : pénaltouche pour {c}']},
+ renvoi:{pas:7,lu:/ effectue le renvoi au centre après les points encaissés\.$/u,mots:['{n} effectue le renvoi au centre','{n} remet le ballon en jeu','Renvoi {dn}, le jeu repart','{c} relance la partie par {n}','{n} botte le renvoi','Ça repart avec {n} au renvoi','Renvoi pour {c}, {n} à la botte','{n} renvoie après les points encaissés','Le match reprend, renvoi {dn}','{c} renvoie, {n} au pied']}
 };
 // Enjeu vu de notre banc : ce que le prochain score changerait. Toujours vrai au score montré.
 const ENJEUX={
- egal:{pas:2,mots:['Égalité : le prochain score peut tout décider','{s} partout, le match est à prendre','Une pénalité suffirait à faire la différence','Plus rien ne sépare les deux équipes','Un drop, une pénalité : tout peut se jouer au pied','À égalité, la moindre faute peut coûter le match']},
- m1:{pas:2,mots:['Une pénalité nous ferait passer devant','Menés de {e} : trois points au pied suffisent','{e} de retard, un coup de pied peut tout renverser','Il nous manque {e} : un tir réussi et nous menons','{a} ne tient qu’à {e}','Une faute à portée de tir, voilà ce qu’il nous faut']},
- m3:{pas:2,mots:['Une pénalité pour égaliser, un essai pour passer devant','Menés de 3 points : un tir réussi et c’est l’égalité','Un essai, et nous sommes devant','3 points à refaire : au pied pour égaliser, à la main pour mener','{a} n’a que 3 points d’avance, un essai renverse tout']},
- m4:{pas:2,mots:['Il nous faut un essai pour passer devant','4 points de retard : une pénalité ne suffira pas','Un essai, même sans la transformation, nous met devant','{a} mène de 4 points, un essai renverse tout','Trois points ne suffisent plus, il faut viser la ligne']},
- m5:{pas:2,mots:['Un essai égalise, la transformation nous met devant','5 points de retard : un essai transformé et nous menons','{a} mène de 5 points, un essai transformé renverse tout','Marquer un essai, puis le transformer : le compte y est','L’essai pour revenir, la transformation pour mener']},
- m6:{pas:2,mots:['Un essai transformé nous met devant d’un point','Deux pénalités pour égaliser, un essai transformé pour mener','{a} mène de 6 points : l’essai seul ne suffira pas','6 points de retard, un essai transformé et nous menons','Il faudra l’essai et la transformation pour passer devant']},
- m7:{pas:2,mots:['Un essai transformé pour égaliser','7 points de retard : l’essai et la transformation, pas moins','{a} a tout juste un essai transformé d’avance','Un essai et sa transformation : le prix de l’égalité','Menés de 7 points, l’égalité est à une action']},
- p1:{pas:2,mots:['Pas de faute : un tir réussi et {a} passe devant','Notre avance tient à {e}','{e} d’avance, {a} peut nous dépasser au pied','{a} n’est qu’à {e}','Une pénalité nous ferait passer derrière','Devant de {e} : la discipline avant tout']},
- p3:{pas:2,mots:['Une pénalité ramènerait {a} à égalité','3 points d’avance : un essai nous ferait passer derrière','{a} peut égaliser au pied','Nous menons de 3 points, rien n’est fait','Tenir 3 points, sans faute devant nos poteaux']},
- p4:{pas:2,mots:['Si {a} marque un essai, nous passons derrière','4 points d’avance : une pénalité ne suffirait pas à {a}','{a} va chercher l’essai : à nous de défendre notre ligne','Nous menons de 4 points, un essai renverserait tout']},
- p5:{pas:2,mots:['Si {a} marque et transforme, nous passons derrière','5 points d’avance, moins qu’un essai transformé','Un essai et {a} égalise : notre ligne à défendre','Devant de 5 points, un seul essai peut nous rattraper']},
- p6:{pas:2,mots:['{a} doit marquer et transformer pour passer devant','6 points d’avance : l’essai seul ne suffirait pas à {a}','Une pénalité de plus, et {a} devrait marquer deux fois','Devant de 6 points, à un essai transformé d’être dépassés']},
- p7:{pas:2,mots:['{a} est à un essai transformé de l’égalité','7 points d’avance : une pénalité nous mettrait à plus d’un essai transformé','Un essai transformé, et tout serait à refaire','Nous tenons 7 points, {a} peut encore égaliser']},
+ egal:{pas:1,mots:['Égalité : le prochain score peut tout décider','{s} partout, le match est à prendre','Une pénalité suffirait à faire la différence','Plus rien ne sépare les deux équipes','Un drop, une pénalité : tout peut se jouer au pied','À égalité, la moindre faute peut coûter le match']},
+ m1:{pas:1,mots:['Une pénalité nous ferait passer devant','Menés de {e} : trois points au pied suffisent','{e} de retard, un coup de pied peut tout renverser','Il nous manque {e} : un tir réussi et nous menons','{a} ne tient qu’à {e}','Une faute à portée de tir, voilà ce qu’il nous faut']},
+ m3:{pas:1,mots:['Une pénalité pour égaliser, un essai pour passer devant','Menés de 3 points : un tir réussi et c’est l’égalité','Un essai, et nous sommes devant','3 points à refaire : au pied pour égaliser, à la main pour mener','{a} n’a que 3 points d’avance, un essai renverse tout']},
+ m4:{pas:1,mots:['Il nous faut un essai pour passer devant','4 points de retard : une pénalité ne suffira pas','Un essai, même sans la transformation, nous met devant','{a} mène de 4 points, un essai renverse tout','Trois points ne suffisent plus, il faut viser la ligne']},
+ m5:{pas:1,mots:['Un essai égalise, la transformation nous met devant','5 points de retard : un essai transformé et nous menons','{a} mène de 5 points, un essai transformé renverse tout','Marquer un essai, puis le transformer : le compte y est','L’essai pour revenir, la transformation pour mener']},
+ m6:{pas:1,mots:['Un essai transformé nous met devant d’un point','Deux pénalités pour égaliser, un essai transformé pour mener','{a} mène de 6 points : l’essai seul ne suffira pas','6 points de retard, un essai transformé et nous menons','Il faudra l’essai et la transformation pour passer devant']},
+ m7:{pas:1,mots:['Un essai transformé pour égaliser','7 points de retard : l’essai et la transformation, pas moins','{a} a tout juste un essai transformé d’avance','Un essai et sa transformation : le prix de l’égalité','Menés de 7 points, l’égalité est à une action']},
+ p1:{pas:1,mots:['Pas de faute : un tir réussi et {a} passe devant','Notre avance tient à {e}','{e} d’avance, {a} peut nous dépasser au pied','{a} n’est qu’à {e}','Une pénalité nous ferait passer derrière','Devant de {e} : la discipline avant tout']},
+ p3:{pas:1,mots:['Une pénalité ramènerait {a} à égalité','3 points d’avance : un essai nous ferait passer derrière','{a} peut égaliser au pied','Nous menons de 3 points, rien n’est fait','Tenir 3 points, sans faute devant nos poteaux']},
+ p4:{pas:1,mots:['Si {a} marque un essai, nous passons derrière','4 points d’avance : une pénalité ne suffirait pas à {a}','{a} va chercher l’essai : à nous de défendre notre ligne','Nous menons de 4 points, un essai renverserait tout']},
+ p5:{pas:1,mots:['Si {a} marque et transforme, nous passons derrière','5 points d’avance, moins qu’un essai transformé','Un essai et {a} égalise : notre ligne à défendre','Devant de 5 points, un seul essai peut nous rattraper']},
+ p6:{pas:1,mots:['{a} doit marquer et transformer pour passer devant','6 points d’avance : l’essai seul ne suffirait pas à {a}','Une pénalité de plus, et {a} devrait marquer deux fois','Devant de 6 points, à un essai transformé d’être dépassés']},
+ p7:{pas:1,mots:['{a} est à un essai transformé de l’égalité','7 points d’avance : une pénalité nous mettrait à plus d’un essai transformé','Un essai transformé, et tout serait à refaire','Nous tenons 7 points, {a} peut encore égaliser']},
  bonus:{pas:1,mots:['Encore un essai et le bonus offensif est pour nous','Devant de {e}, bonus offensif à un essai','Un essai de plus vaudrait le bonus offensif','Le bonus offensif se joue sur un essai']},
  menesSirene:{pas:1,mots:['La sirène a sonné : garder le ballon, coûte que coûte','Temps écoulé, {e} de retard : dernière chance','Plus de chrono : il faut marquer maintenant','La sirène est passée, {e} à refaire sans perdre le ballon']},
  devantSirene:{pas:1,mots:['La sirène a sonné : un ballon mort et nous gagnons','Temps écoulé, {e} d’avance : encore une action à tenir','Plus de chrono, il reste à finir proprement','Sortir le ballon, et la victoire est à nous']},
  egalSirene:{pas:1,mots:['La sirène a sonné, {s} partout : tout sur cette action','Temps écoulé, toujours à égalité','Dernier ballon, et personne devant','À égalité après la sirène : un score, et c’est gagné']}
 };
-const TOURNURES=Object.freeze({essais:ESSAIS,buts:BUTS,autres:AUTRES,enjeux:ENJEUX});
+const TOURNURES=Object.freeze({essais:ESSAIS,buts:BUTS,autres:AUTRES,routines:ROUTINES,enjeux:ENJEUX});
 
-const maj=t=>t?t[0].toUpperCase()+t.slice(1):t;
 const de=nom=>(/^[aeiouyàâäéèêëîïôöùûüœæ]/i.test(nom)?'d’':'de ')+nom;
 const points=n=>n+(n>1?' points':' point');
 // Moment d'une fin de match (75e et après).
 const quand=m=>m>SIRENE?'après la sirène':m===SIRENE?'sur la sirène':'à la '+m+'e minute';
 function remplir(mot,f){
- const v={n:f.n,dn:de(f.n||''),c:f.c,a:f.a,e:points(Math.abs(f.apres)),s:f.s,d:f.d,age:f.age,quand:quand(f.m),faute:f.faute,Faute:maj(f.faute||'')};
+ const v={n:f.n,dn:de(f.n||''),c:f.c,a:f.a,e:points(Math.abs(f.apres)),s:f.s,d:f.d,age:f.age,quand:quand(f.m)};
  return mot.replace(/\{(\w+)\}/g,(_,k)=>String(v[k])).replace(/ ([:!?;])/g,' $1');
+}
+// Ordre d'essai des tournures pour ce match. Elles sont réparties en groupes d'environ `pas` (emplois courants par match),
+// un groupe par match à tour de rôle ; s'il ne suffit pas, les groupes les plus éloignés des matchs voisins d'abord.
+const ORDRES=new Map();
+function ordre(n,pas,numero){
+ const cle=n+'|'+pas+'|'+numero;if(ORDRES.has(cle))return ORDRES.get(cle);
+ const g=Math.max(1,Math.floor(n/pas)),mien=((numero%g)+g)%g,tour=Math.floor(numero/g);
+ const loin=x=>Math.min(Math.abs(x-mien),g-Math.abs(x-mien)),liste=[];
+ for(const x of [mien,...Array.from({length:g},(_,k)=>k).filter(k=>k!==mien).sort((a,b)=>loin(b)-loin(a)||a-b)]){
+  const groupe=[];for(let i=x;i<n;i+=g)groupe.push(i);
+  const d=((tour%groupe.length)+groupe.length)%groupe.length;
+  liste.push(...(x===mien?[...groupe.slice(d),...groupe.slice(0,d)]:groupe.reverse()));
+ }
+ ORDRES.set(cle,liste);if(ORDRES.size>400)ORDRES.delete(ORDRES.keys().next().value);
+ return liste;
 }
 // Tournure d'une situation : la suivante de sa liste qui soit vraie ici et n'ait pas encore servi dans ce match.
 function tourneur(numero){
  const emplois=new Map();
  const dire=(famille,situation,f)=>{
   const {mots,pas}=TOURNURES[famille][situation],n=mots.length,cle=famille+'.'+situation;
-  const vus=emplois.get(cle)||mots.map(()=>0),depart=((numero*pas)%n+n)%n;
+  const vus=emplois.get(cle)||mots.map(()=>0);
   let choix=-1;
-  for(let k=0;k<n;k++){
-   const i=(depart+k)%n;if(Array.isArray(mots[i])&&!mots[i][1](f))continue;
+  for(const i of ordre(n,pas,numero)){
+   if(Array.isArray(mots[i])&&!mots[i][1](f))continue;
    if(choix<0||vus[i]<vus[choix])choix=i;
   }
   vus[choix]++;emplois.set(cle,vus);
@@ -118,7 +140,7 @@ function commenter(lignes,events,{numero=0,sigles=['',''],camp=-1,bonus=null,jeu
  for(const l of lignes){
   const scene=events[l.i]?.scene,loi=l.loi||(l.kind==='message'?scene?.loi:null),u=l.equipe,id=scene?.actor==null?null:String(scene.actor);
   const marque=l.kind==='try'||l.kind==='goal'||loi==='essai-penalite'||loi==='drop-reussi';
-  if(u!==null&&(marque||l.kind==='card'&&l.incident||l.kind==='penalty'||l.kind==='miss'&&l.type==='miss')){
+  if(u!==null&&(marque||l.kind==='card'&&l.incident||l.kind==='miss'&&l.type==='miss')){
    const v=1-u,f={m:l.minute,n:id?nom(id):'',c:sigles[u],a:sigles[v],avant:l.scoreAvant[u]-l.scoreAvant[v],apres:l.scoreApres[u]-l.scoreApres[v],s:l.scoreApres[u],
     essais:l.essaisAvant[u],dejaMene:mene[u],suite:dernier===u,reponse:dernier===v,drop:loi==='drop-reussi'};
    const issue=f.avant===0&&l.scoreAvant[u]===0?'ouvre':f.apres===0?'egal':f.apres<0?'reduit':f.avant<=0?'devant':'creuse';
@@ -143,12 +165,18 @@ function commenter(lignes,events,{numero=0,sigles=['',''],camp=-1,bonus=null,jeu
    else if(marque&&f.n)dit=t.dire('buts',f.drop&&fin===issue?'drop':fin,f);
    else if(l.kind==='card'&&f.n)dit=t.dire('autres',l.cause==='red'?'rouge':'jaune',f);
    else if(l.kind==='miss'&&f.n)dit=t.dire('autres','manque',f);
-   else if(l.kind==='penalty'){
-    const motif=/ sanctionné pour (.+?)\. Pénalité pour [^.]+\.$/u.exec(String(events[l.i].text||''));
-    if(motif){f.faute=motif[1];dit=t.dire('autres','penalite',f);}
-   }
    if(dit)phrases.set(l.i,dit);
    if(marque)dernier=u;
+  }
+  else if(u!==null&&sigles[u]&&sigles[1-u]&&!l.bandeau){
+   const f={n:id?nom(id):'',c:sigles[u],a:sigles[1-u],apres:0,m:l.minute},texte=String(events[l.i]?.text||'');
+   for(const [sit,{lu,mots}] of Object.entries(ROUTINES)){
+    const m=lu.exec(texte);if(!m||!f.n&&mots[0].includes('{n}'))continue;
+    // Une combinaison choisie reste dite ; « équilibré » est le cas courant.
+    const dit=t.dire('routines',sit,f);
+    phrases.set(l.i,m[1]&&!/équilibrée?$/u.test(m[1])?{...dit,texte:dit.texte+' · '+m[1]}:dit);
+    break;
+   }
   }
   for(const k of [0,1])if(l.scoreApres[k]>l.scoreApres[1-k])mene[k]=true;
   // Prolongation d'un match couperet : après la 80e, l'horloge ne dit plus une fin de match.
