@@ -199,10 +199,6 @@ Contexte commun : mesures de `tools/match-filme/sonde_contacts.gd` (testée par 
 - Les chiffres de calage sont à rejouer après la fusion de #1350 (non confirmée) ; la baisse des cartons jaunes (~15 %) vient d'une consigne orale, non remesurée.
 - L'état de `main` et des PR (#1350, #1362, #1365) est à recontrôler : ce document date du 27/11 en milieu de journée.
 
-### P3. Gabi : signe discret « Gabi a un conseil » (choix de Léo du 30/12/2026 : bulle à trois points)
-- Fait sur `claude/d30-gabi-signe` : petite bulle crème à trois points près de la tête du médaillon, au Bureau et sur les autres écrans, seulement quand un mot attend.
-- Reste : Léo regarde l'image, puis fusion. Le Bureau n'a plus de Gabi en pied depuis le 08/12 (sauf pendant les premiers pas, où il parle déjà) : le signe y est donc sur le médaillon.
-
 ### P3. Gabi : détails relevés au contrôle de #1454 (02/12/2026, non bloquants)
 - « 0 sur 3 » : carte et guidage comptent la même liste ; 3 pas seulement quand la carrière n'a pas de préparation (créée sans départ choisi : tests, sondes), amicaux et stage n'existant pas. L'écran de création envoie toujours un départ (5 pas). Départ « Veille de la 1re journée » : amicaux et stage, menés par le staff et non modifiables, comptent FAIT (« 2 sur 5 » d'emblée ; décision du directeur, 02/12, réversible ; `gabi_premiers_pas._regle`, `godot-gabi-guidage`).
 - À 2560×1440, le bas de la bulle ouverte dépasse de quelques pixels sous le bloc Saison (rien de couvert).
