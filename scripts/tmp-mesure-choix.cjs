@@ -2,10 +2,12 @@
 const R=require('node:path').resolve(__dirname,'..'),M=require(R+'/tests/helpers/carriere-monde.cjs'),P=require(R+'/native/engine/calendar-planning.cjs'),A=require(R+'/native/engine/alerte-postes.cjs');
 const crypto=require('node:crypto');
 const stats=l=>{const n=new Map();let gap=Infinity,suite=0;l.forEach((t,i)=>{const p=n.get(t);if(p){gap=Math.min(gap,i-p.at(-1));if(p.at(-1)===i-1)suite++;p.push(i);}else n.set(t,[i]);});return {affiches:l.length,differents:n.size,max:Math.max(0,...[...n.values()].map(x=>x.length)),ecartMin:gap===Infinity?null:gap,deSuite:suite};};
-const gab=t=>t;
+const esc=t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const gabarits=l=>{const R=l.map(t=>[t,new RegExp('^'+esc(t).replace(/\\\{\w+\\\}/g,'.+?')+'$','u'),t.replace(/\{\w+\}/g,'').length]).sort((a,b)=>b[2]-a[2]);return x=>(R.find(r=>r[1].test(x))||['?? '+x])[0];};
+const B=require(R+'/native/engine/bilan-seance.cjs').factory().MOTS,gabB=gabarits(Object.values(B).flat());
 function saison(club,graine,minutes){
  const t0=Date.now(),jeu=M.ouvrir({testVm:true,rapide:true,seed:graine,mandatoryPress:false,internationalCareer:true}),vm=s=>jeu.bridge.vm.run(s),J=s=>JSON.parse(vm('JSON.stringify('+s+')')??'null');
- let m=M.creer(jeu,club);vm("reglerFeuille('staff')");
+ let m=M.creer(jeu,club);const gabR=gabarits(J('Object.values(STAFF_REASON_WORDS).flat().map(x=>x[0])'));let blesse=!!process.env.BLESSE;vm("reglerFeuille('staff')");
  const rA=[],rB=[],causes={},aAv=[],aAp=[],jours=[],seances=new Map(),bil=[];let vuCk=null,matchs=0,sansMot=0,ex=[];
  while((Date.now()-t0)/6e4<minutes){
   m=jeu.regler(m);if(m.meta.phase==='ended')break;const d=m.meta.calendarToday;
@@ -23,7 +25,7 @@ function saison(club,graine,minutes){
    vuCk=ck;jours.push(d);
   }
   if(m.meta.calendarCadence?.matchReady&&m.next){
-   matchs++;const Q=new Map(m.squad.map(p=>[p.id,p])),sheet=[...m.lineup,...(m.reserves||[])];
+   matchs++;if(blesse&&matchs===3){blesse=false;vm("S.clubs[S.club].players.filter(p=>p.pos==='Pilier droit').forEach(p=>{p.injury=11;p.injuryWeeks=11})");vm('autoLineup()');m=jeu.regler(jeu.call('snapshot'));}const Q=new Map(m.squad.map(p=>[p.id,p])),sheet=[...m.lineup,...(m.reserves||[])];
    for(const s of m.selection.slots){const y=Q.get(s.playerId);if(!y)continue;const n=p=>p.positionRatings?.[p.primaryPosition]??p.rating,ny=s.slot<15?(y.positionRatings?.[s.positionNumber]??y.rating):n(y);let best=null;
     for(const id in s.raisons||{}){const x=Q.get(id);if(x&&s.eligibleIds.includes(id)&&Math.round((n(x)-ny)/2)>=1&&(!best||n(x)>n(best)))best=x;}
     if(best){const w=s.raisonsMots?.[best.id];causes[s.raisons[best.id]]=(causes[s.raisons[best.id]]||0)+1;rA.push(s.raisons[best.id]);if(w){rB.push(w[0]);if(ex.length<12)ex.push(d+' n°'+(s.slot+1)+' '+w.join(' | '));}else sansMot++;}}
@@ -31,7 +33,7 @@ function saison(club,graine,minutes){
   if(!m.meta.calendarCadence?.canAdvance)break;m=jeu.call('advance_day',{fromDate:d});
  }
  const formes=l=>l.map(t=>t.replace(/\d+/g,'0'));
- console.log('MESURE '+JSON.stringify({club,graine,fin:m.meta.calendarToday,phase:m.meta.phase,minutes:Math.round((Date.now()-t0)/6e3)/10,matchs,raisons:{avant:stats(rA),apres:stats(rB),causes,sansMot,ex},seances:{total:seances.size,avecBilan:bil.length,avant:stats([...seances.keys()].map(()=>'Séance terminée')),apres:stats(bil),ex:bil.slice(0,25)},alertes:{avant:aAv.length,apres:aAp.length,liste:aAv.slice(0,60),textes:stats(formes(aAp.map(x=>x[1]))),phrases:stats(aAp.map(x=>x[1].split(/[.]/)[0].replace(/le match du [\d-]+/,'M'))),ex:aAp.slice(0,14)}}));
+ console.log('MESURE '+JSON.stringify({club,graine,fin:m.meta.calendarToday,phase:m.meta.phase,minutes:Math.round((Date.now()-t0)/6e3)/10,matchs,raisons:{avant:stats(rA),apres:stats(rB),tournures:stats(rB.map(gabR)),causes,sansMot,ex},seances:{total:seances.size,avecBilan:bil.length,avant:stats([...seances.keys()].map(()=>'Séance terminée')),apres:stats(bil),tournures:stats(bil.map(gabB)),ex:bil.slice(0,25)},alertes:{avant:aAv.length,apres:aAp.length,liste:aAv.slice(0,60),textes:stats(formes(aAp.map(x=>x[1]))),phrases:stats(aAp.map(x=>x[1].split(/[.]/)[0].replace(/le match du [\d-]+/,'M'))),ex:aAp.slice(0,14)}}));
  jeu.fermer();
 }
 function identite(){
