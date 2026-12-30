@@ -1339,7 +1339,7 @@ static func _ouvrir_journaliste(ctx: Dictionary, jn: Dictionary) -> void:
 		var ry := ay + k * 74.0
 		var carte := D.rect(fond, Rect2(36, ry, lw - 72, 64), Charte.PANNEAU_3, Charte.RAYON_CARTE)
 		carte.name = "JournalisteArticle%d" % k
-		_t(carte, 24, 8, 700, str(a.titre), _police_titre(700), 22, Charte.IVOIRE, HORIZONTAL_ALIGNMENT_LEFT, 1, 1.15)
+		_t(carte, 24, 8, lw - 72 - 48, str(a.titre), _police_titre(700), 22, Charte.IVOIRE, HORIZONTAL_ALIGNMENT_LEFT, 1, 1.15)
 		_t(carte, 24, 36, 700, ("%s · %s" % [str(a.rubrique), str(a.date_courte)]).to_upper(), C.BOLD, 15, Charte.IVOIRE_2, HORIZONTAL_ALIGNMENT_LEFT, 1, 1.2)
 		var cible := a
 		var lecture := siens

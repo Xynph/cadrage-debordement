@@ -192,6 +192,22 @@ func executer() -> void:
 	await attendre_moteur()
 	verifier(trouver("NegoDonnant") != null, "joueur libre : négociation B")
 	await trois_tailles("libre-ouverture")
+	# Prime de match contre une grosse baisse : refus ou contre-proposition, avec la raison sur une seconde ligne.
+	for n in 2:
+		if trouver("NegoDonnantDonne_primeMatch") == null: await pastille("NegoDonnantJeton_primeMatch")
+		if trouver("NegoDonnantClubBaisse") == null: await pastille("NegoDonnantPlus500")
+		await cliquer("NegoDonnantProposer")
+		await attendre_moteur()
+	var libres: Array = dossier("recruit:" + libre).get("echanges", [])
+	verifier(libres.size() == 2 and libres.all(func(e: Dictionary): return str(e.get("raison", "")) != ""), "refus expliqués : " + str(libres))
+	verifier(texte("NegoDonnantRaison_1").contains(str(libres[-1].get("raison", "?"))), "raison à l’écran : " + texte("NegoDonnantRaison_1"))
+	await trois_tailles("libre-raisons")
+	for taille: Vector2i in [Vector2i(1280, 720), Vector2i(2560, 1440), Vector2i(1920, 1080)]:
+		root.size = taille
+		await poser(6)
+		app._render(false)
+		await poser(20)
+		toutes_les_repliques(taille.x)
 	await cliquer("NegoDonnantRompre")
 	await attendre_moteur()
 	verifier(str(dossier("recruit:" + libre).get("statut", "")) == "rompu", "rupture en un clic")
@@ -202,7 +218,48 @@ func executer() -> void:
 	root.push_input(echap, true)
 	await poser(20)
 	verifier(trouver("NegoDonnant") == null, "Échap referme la négociation")
+
+	# Fiche, onglet Contrat : prix de vente réaliste à côté de la valeur affichée.
+	for cas: Array in [[OS.get_environment("CD_NEGO_DONNANT_VENTE"), "Vente : "], [OS.get_environment("CD_NEGO_DONNANT_FINI"), "Invendable · contrat fini en juin "]]:
+		app.selected_player = str(cas[0])
+		app.management_ui["immersive_player_tab"] = 3
+		app._navigate("Effectif")
+		await poser(10)
+		app.set_meta("immersive08_full_player", true)
+		app._render()
+		await poser(20)
+		for taille: Vector2i in [Vector2i(1280, 720), Vector2i(2560, 1440), Vector2i(1920, 1080)]: await fiche_vente(taille, str(cas[1]))
 	finir()
+
+## Chaque tournure de l'agent tient sur sa ligne, montants longs compris.
+func toutes_les_repliques(largeur: int) -> void:
+	var ligne := trouver("NegoDonnantRaison_1") as Label
+	verifier(ligne != null, "ligne de la raison à %d" % largeur)
+	if ligne == null: return
+	var regles: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(ProjectSettings.globalize_path("res://").path_join("../engine/nego-donnant.json")))
+	for genre: String in regles.primePesee.repliques:
+		for modele: String in regles.primePesee.repliques[genre]:
+			var t := "« " + modele.format({"montant": "12 500 €", "matchs": "21", "age": "36", "hebdo": "1 250 €", "baisse": "12 500 €"}) + " »"
+			var voulu := ligne.get_theme_font("font").get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, ligne.get_theme_font_size("font_size")).x
+			verifier(voulu <= ligne.size.x + 1.0 and not t.contains("{"), "réplique entière à %d : %s (%d / %d)" % [largeur, t, int(voulu), int(ligne.size.x)])
+
+func fiche_vente(taille: Vector2i, debut: String) -> void:
+	root.size = taille
+	if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(taille)
+	await poser(6)
+	app._render(false)
+	await poser(30)
+	var l := trouver("PlayerSaleRealPrice") as Label
+	verifier(l != null and l.text.begins_with(debut), "prix de vente sur la fiche à %d : %s" % [taille.x, texte("PlayerSaleRealPrice")])
+	if l == null: return
+	var voulu := l.get_theme_font("font").get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x
+	verifier(voulu <= l.size.x + 1.0 and l.get_theme_font_size("font_size") >= 12, "prix de vente entier à %d : %d / %d" % [taille.x, int(voulu), int(l.size.x)])
+	for nom in ["PlayerSaleStatus", "PlayerSaleToggle", "PlayerSaleOffers"]:
+		var autre := trouver(nom)
+		verifier(autre != null and not autre.get_global_rect().grow(-2.0).intersects(l.get_global_rect().grow(-2.0)), "%s et prix de vente sans chevauchement à %d" % [nom, taille.x])
+	if DisplayServer.get_name() != "headless" and not sortie.is_empty():
+		await poser(40)
+		verifier(root.get_texture().get_image().save_png(sortie.path_join("fiche-%s-%d.png" % ["vente" if debut.begins_with("Vente") else "fini", taille.x])) == OK, "capture de la fiche")
 
 func finir() -> void:
 	print("NEGO_DONNANT " + JSON.stringify({"controls": controles, "failures": echecs}))
