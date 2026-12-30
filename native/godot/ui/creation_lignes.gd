@@ -1187,7 +1187,7 @@ static func mot_gabi(start: String) -> String:
 	match start:
 		"premiers-clubs": return "Dès le 13 juillet, amicaux et stage : à toi de décider."
 		"club": return "Tu arrives le jour de la reprise, le groupe t’attend."
-		"veille": return "Tu arrives la veille du match : j’aurai tout préparé."
+		"veille": return "Tu arrives la veille du match : l’été est fait, reste ton XV à composer."
 	return "Je suis là dès ton arrivée."
 
 ## Bulle de BD (fond crème, texte encre) avec une pointe vers la gauche, vers le médaillon de Gabi.

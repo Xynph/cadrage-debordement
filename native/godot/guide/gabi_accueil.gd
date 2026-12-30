@@ -20,7 +20,7 @@ const COMMANDES_NOUVELLE_CARRIERE := ["new_career"]
 const ECRANS := {
 	"Réception": {
 		"titre": "LE COURRIER",
-		"texte": "Tout arrive ici : staff, joueurs, président. Lis, réponds si on te le demande, puis Continuer fait avancer les jours.",
+		"texte": "Tout arrive ici : staff, joueurs, président. Le bouton en haut à droite ouvre tes messages un à un ; quand tout est lu et répondu, il fait passer les jours.",
 		"actions": [{"libelle": "Ouvrir le mail suivant", "type": "courrier"}],
 	},
 	"Effectif": {

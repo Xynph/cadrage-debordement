@@ -350,6 +350,8 @@ static func _rafraichir(app: Control, cle: String) -> void:
 			_pilules_appel(app, appels, e)
 	var go := app.find_child("CreationIdentityNext", true, false) as Button
 	if go != null: go.disabled = not I.page_ok(e, "personnage")
+	var mot := app.find_child("CreationIdentityMissing", true, false) as Label
+	if mot != null: mot.text = I.manque(e, "personnage")
 	var club := app.find_child("CreationStepClub", true, false) as Button
 	if club != null: club.disabled = not I.pret(e)
 

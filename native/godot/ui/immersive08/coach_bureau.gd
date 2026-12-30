@@ -230,10 +230,17 @@ func rencontre_au_vestiaire() -> void:
 			app.notice("Réglage non enregistré", preferences.last_error)
 		_sortir_du_vestiaire(reponse))
 
+## Scène du vestiaire à l'écran, ou sur le point de s'ouvrir : une bulle posée maintenant serait dessous, donc perdue.
+func vestiaire_a_l_ecran() -> bool:
+	var scene := app.get_node_or_null("GabiVestiaire")
+	return bool(app.get_meta("gabi_vestiaire", false)) or (scene != null and not scene.is_queued_for_deletion())
+
 ## Puis le Bureau, où Gabi montre le premier pas ; « Je connais la maison » lui épargne la visite (Réglages la remet).
 func _sortir_du_vestiaire(reponse: String) -> void:
 	if reponse == "connais": PremiersPas.masquer(profile)
 	_bureau_attendu = true
+	# Le guide s'est tu pendant la scène : il reprend l'écran où elle laisse le joueur.
+	_contexte_examine = ""
 	if str(app.route) == "Bureau": app.call_deferred("_render")
 
 ## Le vestiaire vaut accueil : l'ancienne bulle « Te voilà dans la maison » ne se redit pas.

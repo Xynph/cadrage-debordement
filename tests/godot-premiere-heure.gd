@@ -132,6 +132,12 @@ func run() -> void:
 	# --- Après le 1er match officiel + 14 jours (modèle simulé : un Continuer peut sauter des semaines) ---
 	print("PHASE apres-14-jours")
 	check(Accueil.actif(app.model, coach.profile.data), "Toujours actif en préparation")
+	# Matin du premier match : la carte des premiers pas est rangée, la feuille s'explique encore ; plus après un match joué.
+	var Pas = load("res://guide/gabi_premiers_pas.gd")
+	var jour_j: Dictionary = app.model.duplicate(true)
+	jour_j.meta.calendarToday = str(jour_j.next.date).left(10)
+	check(not Pas.visible(jour_j, {}) and Pas.jour_du_premier_match(jour_j, {}), "Premier match : la feuille s'explique")
+	check(not Pas.jour_du_premier_match(app.model, {}) and not Pas.jour_du_premier_match(jour_j, {"premiers_pas": {"fin": "masque", "vus": [], "club": ""}}), "Ni avant ce jour, ni premiers pas masqués")
 	var simule: Dictionary = app.model.duplicate(true)
 	var propre := str(simule.club.id)
 	var premier := ""
