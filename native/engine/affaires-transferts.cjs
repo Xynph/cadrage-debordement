@@ -376,11 +376,13 @@ function factory() {
  // Une seule masse : celle de Finances (club-budget.cjs : salaires + avantages). « Engagée » : plus les accords déjà signés pour le 1er juillet.
  function masse() { return Math.round(typeof budgetMasse === 'function' ? budgetMasse(vm().clubs[vm().club]) : vm().clubs[vm().club].players.reduce((n, p) => n + p.salary, 0)); }
  // Hors budget des salaires du conseil (budget-salaires.cjs) : clé présente seulement quand c'est le cas.
- function horsSalaires(w, achat = false) { return typeof budgetSalairesRefus === 'function' && budgetSalairesRefus(w, achat) ? { horsSalaires: true, ...(achat && regleSaison() ? { salairesSaison: budgetSalairesLibelle() } : {}) } : {}; }
+ function horsSalaires(w, achat = false) { return typeof budgetSalairesRefus === 'function' && budgetSalairesRefus(w, achat) ? { horsSalaires: true, ...(achat && achatSuivante() ? { salairesSaison: budgetSalairesLibelle() } : {}) } : {}; }
  // Achat entre clubs : le joueur arrive au 1er juillet, c'est la masse de la saison suivante qui compte (marque salairesSaison).
  const regleSaison = () => typeof budgetSalairesNeufs === 'function' && budgetSalairesNeufs();
  const apresSaison = w => Math.round(budgetSalairesProjetee()) + w;
- const apresAchat = w => regleSaison() ? apresSaison(w) : engagee() + w;
+ // Été de la montée (fenetre-promu.cjs) : l'achat arrive tout de suite, ce sont les salaires de cette saison qui comptent.
+ const achatSuivante = () => regleSaison() && !(typeof promuFenetre === 'function' && promuFenetre());
+ const apresAchat = w => achatSuivante() ? apresSaison(w) : engagee() + w;
  function engagee() { return Math.round(typeof masseEngagee === 'function' ? masseEngagee(vm().clubs[vm().club]) : masse()); }
  // ------------------------------------------------------------------ achat : devis (indemnité)
  function palierIndemnite(s, dv, fee) {
@@ -411,7 +413,7 @@ function factory() {
   return { devis: { playerId: dv.player.id, sellerId: dv.seller.id, joueur: { nom: dv.player.name, poste: dv.player.pos, age: dv.player.age, contratFin: dv.contractEnd },
    club: { id: dv.seller.id, nom: dv.seller.name, classement: classement(s, dv.seller) },
    valeur: { estimee: Math.max(E.valeur.arrondi, arrondi(valeur, E.valeur.arrondi)), pastille: rapport < E.valeur.bonneAffaire ? 'bonne_affaire' : rapport > E.valeur.chere ? 'chere' : 'prix_juste' },
-   paliers, rivaux, embuscade: rivaux.length > 0, periode: { immediate: per.immediate, arrivee: arrivee(per), date: per.date, ouverte: per.ouverte, rouvre: per.reopens },
+   paliers, rivaux, embuscade: rivaux.length > 0, periode: { immediate: per.immediate, arrivee: arrivee(per), date: per.date, ouverte: per.ouverte, rouvre: per.reopens, ...(per.jusqu ? { ouverte: true, rouvre: null, jusqu: per.jusqu } : {}) },
    budget: { ...budgetVue(), caisse: Math.round(s.clubs[s.club].cash) }, propositions: { n: ouverte ? ouverte.propositions.n : 0, max: R().propositionsMax }, affaireId: ouverte ? ouverte.id : null } };
  }
  // ------------------------------------------------------------------ achat : offre au club

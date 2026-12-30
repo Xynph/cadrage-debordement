@@ -880,6 +880,8 @@ const MAX_CARTES_DEPART = 60;
       return [{ key: P.fin.slice(0, 4), vars, vus: [...offres, ...accords, ...monde].map(x => x.id) }];
     },
     // Dernier jour des transferts (dernier-jour-mutations.cjs, carrières créées avec son marqueur) : le jour même, une fois.
+    // Fenêtre d'achat d'un promu : lettre déposée à l'ouverture (deposerFenetrePromu), jamais par la tournée du jour.
+    fenetre_promu() { return []; },
     transferts_dernier_jour(F) { return typeof djCourriers === 'function' ? djCourriers(F.s, F.d) : []; },
     // Affaires de transfert (affaires-transferts.cjs) : « [joueur] a signé » ; ouvre l'écran de l'affaire (affaireId).
     affaire_signature(F) { return typeof affairesTransfertsCourriers === 'function' ? affairesTransfertsCourriers(F.s) : []; },
@@ -2095,6 +2097,17 @@ const MAX_CARTES_DEPART = 60;
     return true;
   }
 
+  // Lettre du directeur sportif à l'ouverture de la fenêtre d'achat d'un club promu (fenetre-promu.cjs) : l'été se vit avant
+  // l'ouverture du courrier du jour, elle est donc déposée comme les deux autres lettres de l'été.
+  function deposerFenetrePromu(s, d, { cle, vars }) {
+    if (!TYPES.fenetre_promu || !world(s) || !date(d)) return false;
+    const st = ensure(s), key = 'fenetre_promu:' + cle;
+    if (st.sent[key]) return false;
+    st.sent[key] = d;
+    st.mails.push({ id: 'mail-' + (++st.seq), type: 'fenetre_promu', date: d, f: hash(key) % TYPES.fenetre_promu.formulations.length, vars: sanitize(vars), player: null, status: 'info', choice: null });
+    while (st.mails.length > (C.boite ?? 160)) { const i = st.mails.findIndex(m => m.status !== 'nouveau'); st.mails.splice(i < 0 ? 0 : i, 1); }
+    return true;
+  }
   // Lettre du responsable du recrutement quand des joueurs suivis quittent le circuit (liste-suivi.cjs) : une seule lettre,
   // une carte par joueur (portrait, poste, âge, Niveau du staff relevés avant leur départ). Vrai si la lettre est écrite
   // ou déjà écrite ; faux sans date de courrier (les joueurs restent suivis jusqu'au relevé suivant) ; null quand cette
@@ -2163,7 +2176,7 @@ const MAX_CARTES_DEPART = 60;
     }
     return true;
   }
-  return { project, validate, execute, observe, deposer, quitter: s => quitterClub(s, s.club, true), conviteAnnonce, deposerJeuneParti, deposerDeparts, plafondJour, stops, recus, installHooks, migrerSignaturesLibres, recevoir: (s, d) => receive(s, d), bilan: s => bilanChampionnat(s), adjoint: (s, id, refus) => { const m = s?.clubMail?.mails?.find(x => x.id === id); return adjoint(s, m, r => !unavailable(s, m, r) && !refus?.(r))?.id ?? null; }, genre, blessures: { typer: typeInjuries, type: injuryKind, risque: relapseRisk, rechute: relapseChance, effets: effectText, cause: causeText } };
+  return { project, validate, execute, observe, deposer, quitter: s => quitterClub(s, s.club, true), conviteAnnonce, deposerJeuneParti, deposerDeparts, deposerFenetrePromu, plafondJour, stops, recus, installHooks, migrerSignaturesLibres, recevoir: (s, d) => receive(s, d), bilan: s => bilanChampionnat(s), adjoint: (s, id, refus) => { const m = s?.clubMail?.mails?.find(x => x.id === id); return adjoint(s, m, r => !unavailable(s, m, r) && !refus?.(r))?.id ?? null; }, genre, blessures: { typer: typeInjuries, type: injuryKind, risque: relapseRisk, rechute: relapseChance, effets: effectText, cause: causeText } };
 }
 
 module.exports = { files, commands, factory, prelude, DATA };

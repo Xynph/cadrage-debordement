@@ -875,28 +875,12 @@ function aiRosterPromus(mouvements){
  }
  return signes;
 }
-// Mutations des promus (carrières S.mutationsPromus ; réglages affaires-transferts.json divisionChangee.mutations) : les accords
-// entre clubs se concluent avant la fin du championnat, quand un futur promu n'a encore que le budget de sa petite division.
-// La montée acquise, il a donc une semaine de plus pour acheter : des joueurs de sa nouvelle division hors du groupe de match
-// de leur club, ou les bons joueurs des divisions du dessous. Indemnité versée au vendeur, salaire dans sa limite, sans aide.
-// Combien et avec quel œil : la compétence de son directeur sportif, donc un club bien dirigé se renforce mieux.
-function aiRosterMutationsPromus(mouvements){
- const r=S?.mutationsPromus===1?aiRosterDivisionReglages():null,m=r?.mutations;
- if(!m||typeof CDWorldCareer==='undefined'||!budgetActif())return 0;
+// Ce qu'un promu regarde avant d'acheter : le même jugement pour un promu géré et pour le directeur sportif du manager
+// (fenetre-promu.cjs). m : réglages divisionChangee.mutations.
+function aiRosterPromusOutils(mouvements,m){
  const ligue=new Map(S.clubs.map(c=>[c.id,CDWorldCareer.leagueId(S,c.id)])),E=nativeLeagueEconomy.CHAMPIONNATS,rang=id=>E[ligue.get(id)]?.reputation??0;
- const promus=S.clubs.filter(c=>c.id!==S.club&&mouvements.get(c.id)===1).sort((a,b)=>a.id-b.id);
- if(!promus.length)return 0;
- const pretes=aiRosterPretes(),forces=budgetForces(),vendus=new Map();
  const oeil=c=>S.clubDirections?.clubs?.[c.id]?.director?.traits?.evaluation??50;
  const lot=c=>Math.round(m.signatures[0]+(m.signatures[1]-m.signatures[0])*oeil(c)/100);
- // Offres de chaque vendeur : relues après une vente, pour qu'il ne descende jamais sous un groupe complet.
- const offres=v=>{
-  if(v.players.length<=m.effectifVendeur||(vendus.get(v.id)||0)>=m.parVendeur)return [];
-  const groupe=new Set(v.players.slice().sort((a,b)=>b.rating-a.rating||(a.id<b.id?-1:1)).slice(0,m.groupe).map(p=>p.id)),cadres=new Set([...groupe].slice(0,m.cadres)),aucun=new Set();
-  return v.players.filter(p=>!cadres.has(p.id)&&p.age<=m.ageMax&&p.age<p.dev.retireAge-1&&p.joinedSeason!==S.season&&!pretes.has(p.id)&&!aiRosterEngage(p)&&aiRosterReleasable(v,p,aucun))
-   .map(p=>({p,v,remplacant:!groupe.has(p.id)}));
- };
- const parClub=new Map(S.clubs.filter(v=>v.id!==S.club&&!mouvements.has(v.id)).map(v=>[v.id,offres(v)]));
  // Championnat à quota de joueurs formés : une recrue qui ne compte pas ne doit pas le faire manquer aux 23 meilleurs.
  const J=typeof CDJiff!=='undefined'&&CDJiff&&typeof CDJiff.qualifies==='function'?CDJiff:null;
  const quotaTenu=(c,p)=>{
@@ -905,17 +889,42 @@ function aiRosterMutationsPromus(mouvements){
   const cible=q.kind==='jiff'&&S.reglesOfficielles?.version===1?Math.min(q.target,m.formes):q.target;
   return c.players.concat(p).sort((a,b)=>b.rating-a.rating||(a.id<b.id?-1:1)).slice(0,23).filter(x=>J.qualifies(S,c.id,x)).length>=cible;
  };
- // Le moins bon joueur de plus de 22 ans hors du groupe, présent avant la montée, dont le poste reste couvert.
- const partant=c=>c.players.slice().sort((a,b)=>b.rating-a.rating||(a.id<b.id?-1:1)).slice(m.groupeGarde)
-  .filter(q=>q.age>22&&q.joinedSeason!==S.season&&!pretes.has(q.id)&&!aiRosterEngage(q)&&aiRosterReleasable(c,q,new Set())).at(-1)??null;
  // Il s'arrête quand il a de quoi jouer le maintien : plus fort (23 meilleurs) que « assez » clubs déjà en place.
  const force=c=>{const n=c.players.map(p=>p.rating).sort((a,b)=>b-a).slice(0,23);return n.reduce((t,x)=>t+x,0)/Math.max(1,n.length);};
  const arme=c=>{const f=force(c);return S.clubs.filter(x=>!mouvements.has(x.id)&&ligue.get(x.id)===ligue.get(c.id)&&force(x)<f).length>=m.assez;};
  // Une vedette ne rejoint pas un promu : pas de note au-dessus du titulaire moyen de la division, à « vedette » points près.
  const niveaux=new Map(),plafond=l=>{if(!niveaux.has(l)){const t=S.clubs.filter(x=>!mouvements.has(x.id)&&ligue.get(x.id)===l).flatMap(x=>aiRosterTitulaires(x).filter(Boolean));niveaux.set(l,t.length?t.reduce((n,p)=>n+p.rating,0)/t.length+m.vedette:0);}return niveaux.get(l);};
- const servis=new Map();let signes=0;
+ return {ligue,rang,oeil,lot,quotaTenu,arme,plafond};
+}
+// Mutations des promus (carrières S.mutationsPromus ; réglages affaires-transferts.json divisionChangee.mutations) : les accords
+// entre clubs se concluent avant la fin du championnat, quand un futur promu n'a encore que le budget de sa petite division.
+// La montée acquise, il a donc une semaine de plus pour acheter : des joueurs de sa nouvelle division hors du groupe de match
+// de leur club, ou les bons joueurs des divisions du dessous. Indemnité versée au vendeur, salaire dans sa limite, sans aide.
+// Combien et avec quel œil : la compétence de son directeur sportif, donc un club bien dirigé se renforce mieux.
+// suite (facultatif, fenetre-promu.cjs) : le club du manager monte aussi, les promus gérés achètent alors tour par tour pendant
+// sa fenêtre au lieu de se servir avant lui : {tours, servis, vendus (Map club → nombre, repris et complétés), reserves (joueurs
+// avec qui le manager a déjà un accord du vendeur)}. Sans elle : tous les tours d'un coup, comme avant.
+function aiRosterMutationsPromus(mouvements,suite=null){
+ const r=S?.mutationsPromus===1?aiRosterDivisionReglages():null,m=r?.mutations;
+ if(!m||typeof CDWorldCareer==='undefined'||!budgetActif())return 0;
+ const promus=S.clubs.filter(c=>c.id!==S.club&&mouvements.get(c.id)===1).sort((a,b)=>a.id-b.id);
+ if(!promus.length)return 0;
+ const {ligue,rang,oeil,lot,quotaTenu,arme,plafond}=aiRosterPromusOutils(mouvements,m);
+ const pretes=aiRosterPretes(),forces=budgetForces(),vendus=suite?suite.vendus:new Map();
+ // Offres de chaque vendeur : relues après une vente, pour qu'il ne descende jamais sous un groupe complet.
+ const offres=v=>{
+  if(v.players.length<=m.effectifVendeur||(vendus.get(v.id)||0)>=m.parVendeur)return [];
+  const groupe=new Set(v.players.slice().sort((a,b)=>b.rating-a.rating||(a.id<b.id?-1:1)).slice(0,m.groupe).map(p=>p.id)),cadres=new Set([...groupe].slice(0,m.cadres)),aucun=new Set();
+  return v.players.filter(p=>!cadres.has(p.id)&&!suite?.reserves.has(p.id)&&p.age<=m.ageMax&&p.age<p.dev.retireAge-1&&p.joinedSeason!==S.season&&!pretes.has(p.id)&&!aiRosterEngage(p)&&aiRosterReleasable(v,p,aucun))
+   .map(p=>({p,v,remplacant:!groupe.has(p.id)}));
+ };
+ const parClub=new Map(S.clubs.filter(v=>v.id!==S.club&&!mouvements.has(v.id)).map(v=>[v.id,offres(v)]));
+ // Le moins bon joueur de plus de 22 ans hors du groupe, présent avant la montée, dont le poste reste couvert.
+ const partant=c=>c.players.slice().sort((a,b)=>b.rating-a.rating||(a.id<b.id?-1:1)).slice(m.groupeGarde)
+  .filter(q=>q.age>22&&q.joinedSeason!==S.season&&!pretes.has(q.id)&&!aiRosterEngage(q)&&aiRosterReleasable(c,q,new Set())).at(-1)??null;
+ const servis=suite?suite.servis:new Map();let signes=0;
  // Un joueur par club et par tour, comme pour les libres.
- for(let tour=0;tour<m.signatures[1];tour++){
+ for(let tour=0;tour<(suite?suite.tours:m.signatures[1]);tour++){
   let tourSigne=0;
   for(const c of promus){
    if((servis.get(c.id)||0)>=lot(c)||arme(c))continue;
