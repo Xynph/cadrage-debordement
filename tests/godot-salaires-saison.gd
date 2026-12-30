@@ -102,6 +102,8 @@ func executer() -> void:
 	app._render(false)
 	await poser(10)
 	await ecran("recrutement", ["BaseSalairesLibres", "BaseSalairesSuivants"])
+	app._navigate("Finances")
+	await poser(20)
 	load("res://ui/immersive08/finance_canvas.gd")._open_wages(app, false)
 	await poser(20)
 	await ecran("finances-salaires", ["FinanceWagesBudgetDetail", "FinanceWagesBudgetValue"])
