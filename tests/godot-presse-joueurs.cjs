@@ -11,7 +11,6 @@ const { test } = require('node:test');
 
 const lire = nom => JSON.parse(zlib.brotliDecompressSync(fs.readFileSync(path.join(__dirname, 'fixtures', nom))));
 
-const RT = process.env.RUNNER_TEMP && path.join(process.env.RUNNER_TEMP, 'resultats'); if (RT) { process.env.CD_PRESSE_TEXTES = RT; process.env.CD_PRESSE_CAPTURES = RT; }
 const moteur = process.env.CD_GODOT_EXECUTABLE, sauter = { skip: !moteur && 'SDK Godot requis : CD_GODOT_EXECUTABLE absent' };
 const SAISONS = ['a', 'b', 'c'];   // trois clubs, trois saisons entières : 85 matchs
 const captures = process.env.CD_PRESSE_CAPTURES;
@@ -36,7 +35,6 @@ for (const nom of SAISONS) test('Revue de presse : nos joueurs, faits exacts et 
     const { modele, verite } = lire('presse-saison-' + nom + '.json.br'), sortie = path.join(profil, 'articles.json');
     lancer('godot-presse-joueurs.gd', profil, modele, { CD_PRESSE_SORTIE: sortie });
     if (process.env.CD_PRESSE_TEXTES) fs.copyFileSync(sortie, path.join(process.env.CD_PRESSE_TEXTES, 'presse-textes-' + nom + '.json'));
-    if (RT) lancer('tmp-avant.gd', profil, modele, { CD_PRESSE_SORTIE: path.join(RT, 'presse-avant-' + nom + '.json') });
     controler(JSON.parse(fs.readFileSync(sortie, 'utf8')), modele, verite);
   } finally { fs.rmSync(profil, { recursive: true, force: true }); }
 });

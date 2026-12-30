@@ -30,6 +30,10 @@ func au_soir(m: Dictionary, r: Dictionary) -> Dictionary:
 	out["meta"] = (m.meta as Dictionary).duplicate()
 	out.meta["week"] = r.week
 	out.meta["calendarToday"] = r.date
+	# Le tableau relevé est celui de fin de saison : sa forme récente ne vaut pas pour les soirs d'avant.
+	out["leagues"] = (m.leagues as Array).duplicate(true)
+	for l: Dictionary in out.leagues:
+		for ligne: Dictionary in l.rows: ligne["form"] = []
 	return out
 
 func article(a: Dictionary) -> Dictionary:

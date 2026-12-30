@@ -1150,10 +1150,13 @@ static func _article(ctx: Dictionary, a: Dictionary, lecture: Array) -> void:
 	var bas := _mesurer_article(ctx, a, lecture, lw)
 	# Petite fenêtre : un article trop long perd ses derniers chiffres (jamais sa fin), plutôt que de passer sous la navigation.
 	while bas > 950.0 and (a.corps as Array).size() > 3:
-		a = a.duplicate()
-		a.corps = (a.corps as Array).duplicate()
-		a.corps.remove_at(a.corps.size() - 2)
-		bas = _mesurer_article(ctx, a, lecture, lw)
+		var court := a.duplicate()
+		court.corps = (a.corps as Array).duplicate()
+		court.corps.remove_at(court.corps.size() - 2)
+		var bas_court := _mesurer_article(ctx, court, lecture, lw)
+		if bas_court >= bas: break  # c'est la colonne de gauche qui fait la hauteur
+		a = court
+		bas = bas_court
 	var lh := clampf(bas + 150.0, 620.0, 1060.0)
 	var jn: Dictionary = a.get("journaliste", {})
 	var fond := Fenetre.ouvrir(page, "RevueArticle", str(a.rubrique).to_upper(), "globe", lw, lh)
@@ -1218,7 +1221,9 @@ static func _composer_article(fond: Control, ctx: Dictionary, a: Dictionary, lec
 	# Sous la photo : les clubs, puis les joueurs nommés par l'article ; clic = leur fiche.
 	var yc := y + h_image + 6.0 + h_leg + 6.0
 	for kc in mini(2, a.clubs.size()): yc += _club_lien(fond, ctx, a.clubs[kc], marge, yc, iw, true)
-	for j: Dictionary in _joueurs_lies(ctx, a).slice(0, 2): yc += _joueur_lien(fond, ctx, j, marge, yc, iw, true)
+	for j: Dictionary in _joueurs_lies(ctx, a).slice(0, 2):
+		if yc + 52.0 > 950.0: break
+		yc += _joueur_lien(fond, ctx, j, marge, yc, iw, true)
 	var bas := maxf(cy, yc)
 	if not avec_nav: return bas
 	# Navigation : précédent, suivant, rang ; à lire aussi

@@ -669,7 +669,7 @@ static var _re_unite: RegEx = null
 static func _typo(texte: String) -> String:
 	if _re_elision == null:
 		_re_elision = RegEx.new()
-		_re_elision.compile("(^|[^A-Za-zÀ-ÿ])([Dd])e (?=[AEIOUYÀÂÉÈÊÎÔÛaeiouyàâéèêîôû])")
+		_re_elision.compile("(^|[^A-Za-zÀ-ÿ])([Dd])e (?=[AEIOUÀÂÉÈÊÎÔÛaeiouàâéèêîôû]|[Yy][^aeiouAEIOU]|H(ippolyte|enri|ugo|ubert|ervé|onoré|adrien|ector|élie)( |$))")
 		_re_milliers = RegEx.new()
 		_re_milliers.compile("([0-9]) (?=[0-9][0-9][0-9]([^0-9]|$))")
 		_re_unite = RegEx.new()
@@ -1089,15 +1089,15 @@ static func rediger(a: Dictionary, c: Dictionary) -> Array:
 				# Écart net (au moins 4 points de part) : « avantage » ; en deçà (et à 50-50) : possession équilibrée.
 				var texte_poss := ""
 				if absi(2 * poss - 100) < POSSESSION_ECART_NET:
-					texte_poss = _suivant(c, "p-poss-eq", ["La possession a été équilibrée : {A} %d %%, {B} %d %%.", "Possession partagée entre {A} (%d %%) et {B} (%d %%).", "Personne n'a confisqué le ballon : %d %% de possession pour {A}, %d %% pour {B}.", "Le ballon a changé de mains sans choisir : possession de %d %% pour {A} et de %d %% pour {B}."]) % [poss, 100 - poss]
+					texte_poss = _suivant(c, "p-poss-eq", ["La possession a été équilibrée : {A} %d %%, {B} %d %%.", "Possession partagée entre {A} (%d %%) et {B} (%d %%).", "Personne n'a confisqué le ballon : %d %% de possession pour {A}, %d %% pour {B}.", "Le ballon a changé de mains sans choisir : possession de %d %% pour {A} et de %d %% pour {B}.", "Aucun des deux n'a monopolisé le ballon : {A} %d %% de possession, {B} %d %%."]) % [poss, 100 - poss]
 				else:
 					var maitre: String = "{A}" if poss > 50 else "{B}"
 					var haut := maxi(poss, 100 - poss)
-					texte_poss = _suivant(c, "p-poss", ["La possession a penché du côté de %s : %d %% contre %d %%.", "%s a gardé le ballon plus longtemps : %d %% de possession contre %d %%.", "Au rayon de la possession, %s a eu l'avantage (%d %% - %d %%).", "Le ballon a surtout été dans les mains de %s : possession de %d %% contre %d %%.", "Question possession, c'est %s qui a tenu le ballon : %d %% à %d %%."]) % [maitre, haut, 100 - haut]
+					texte_poss = _suivant(c, "p-poss", ["La possession a penché du côté de %s : %d %% contre %d %%.", "%s a gardé le ballon plus longtemps : %d %% de possession contre %d %%.", "Au rayon de la possession, %s a eu l'avantage (%d %% - %d %%).", "Le ballon a surtout été dans les mains de %s : possession de %d %% contre %d %%.", "Question possession, c'est %s qui a tenu le ballon : %d %% à %d %%.", "%s a eu la possession pour lui : %d %% à %d %%.", "Le chronomètre du ballon donne raison à %s : %d %% de possession contre %d %%.", "Avec le ballon, on a surtout vu %s : %d %% de possession, contre %d %%."]) % [maitre, haut, 100 - haut]
 				chiffres.append(_remplir(texte_poss, v))
 			var conq_f := "%s et %s" % [_part(_entier(stat_f.get("scrumsWon")), _entier(stat_f.get("scrums")), "mêlée"), _part(_entier(stat_f.get("lineoutsWon")), _entier(stat_f.get("lineouts")), "touche")]
 			var conq_a := "%s et %s" % [_part(_entier(stat_a.get("scrumsWon")), _entier(stat_a.get("scrums")), "mêlée"), _part(_entier(stat_a.get("lineoutsWon")), _entier(stat_a.get("lineouts")), "touche")]
-			chiffres.append(_remplir(_suivant(c, "p-conq", ["En conquête, {A} a gagné %s ; {B}, %s.", "Devant, {A} a conservé %s, contre %s pour {B}.", "Mêlées et touches gagnées : %s pour {A} ; %s pour {B}.", "Le bilan de la conquête : %s pour {A}, %s pour {B}.", "Sur les phases statiques, {A} a pris %s, et {B} %s."]) % [conq_f, conq_a], v))
+			chiffres.append(_remplir(_suivant(c, "p-conq", ["En conquête, {A} a gagné %s ; {B}, %s.", "Devant, {A} a conservé %s, contre %s pour {B}.", "Mêlées et touches gagnées : %s pour {A} ; %s pour {B}.", "Le bilan de la conquête : %s pour {A}, %s pour {B}.", "Sur les phases statiques, {A} a pris %s, et {B} %s.", "Chez les avants, on retiendra %s pour {A} et %s pour {B}.", "La bataille des gros donne ceci : %s côté {A}, %s côté {B}.", "{A} a assuré %s ; en face, {B} compte %s."]) % [conq_f, conq_a], v))
 			var pf := _entier(stat_f.get("penalties"))
 			var pa := _entier(stat_a.get("penalties"))
 			var jf := _entier(stat_f.get("yellows"))
@@ -1106,7 +1106,7 @@ static func rediger(a: Dictionary, c: Dictionary) -> Array:
 			if jf > 0 and ja > 0: cart = " {A} a reçu %s, {B} %s." % [_cartons(jf), _cartons(ja)]
 			elif jf > 0: cart = " {A} a reçu %s." % _cartons(jf)
 			elif ja > 0: cart = " {B} a reçu %s." % _cartons(ja)
-			chiffres.append(_remplir(_suivant(c, "p-disc", ["L'arbitre a sifflé %s contre {A} et %s contre {B}.%s", "Côté discipline, l'arbitre a sifflé %s contre {A} et %s contre {B}.%s", "Au sifflet : %s contre {A}, %s contre {B}.%s", "Les fautes : %s contre {A}, %s contre {B}.%s", "{A} a été sanctionné de %s, {B} de %s.%s"]) % [_penalites(pf), _penalites(pa), cart], v))
+			chiffres.append(_remplir(_suivant(c, "p-disc", ["L'arbitre a sifflé %s contre {A} et %s contre {B}.%s", "Côté discipline, l'arbitre a sifflé %s contre {A} et %s contre {B}.%s", "Au sifflet : %s contre {A}, %s contre {B}.%s", "Les fautes : %s contre {A}, %s contre {B}.%s", "{A} a été sanctionné de %s, {B} de %s.%s", "Le carnet de l'arbitre : %s contre {A}, %s contre {B}.%s", "{A} a concédé %s, {B} %s.%s", "Question sagesse, on a compté %s contre {A} et %s contre {B}.%s"]) % [_penalites(pf), _penalites(pa), cart], v))
 		# Quand l'article parle déjà de nos joueurs, deux paragraphes de chiffres suffisent, et ce ne sont pas toujours les mêmes.
 		if nos_joueurs and chiffres.size() > 2:
 			var saute: int = int(notre.rang) % chiffres.size()
@@ -1114,7 +1114,7 @@ static func rediger(a: Dictionary, c: Dictionary) -> Array:
 		corps.append_array(chiffres)
 		var fin := ""
 		var forme_a: String = contexte.forme
-		if not forme_a.is_empty(): fin = _suivant(c, "p-forme", ["Après ce match, {A} compte %s sur ses derniers matchs.", "Sur ses derniers matchs, {A} totalise %s.", "La forme récente {deA} : %s.", "Les derniers résultats {deA} donnent %s.", "Ces derniers temps, {A} tourne à %s.", "{A} reste sur %s."]) % forme_a
+		if not forme_a.is_empty(): fin = _suivant(c, "p-forme", ["Après ce match, {A} compte %s sur ses derniers matchs.", "Sur ses derniers matchs, {A} totalise %s.", "La forme récente {deA} : %s.", "Les derniers résultats {deA} donnent %s.", "Ces derniers temps, {A} tourne à %s.", "{A} reste sur %s.", "Le bilan récent {deA} se lit ainsi : %s.", "{A} affiche %s sur ses dernières sorties."]) % forme_a
 		# Un « prochain rendez-vous » n'est écrit que si ce match est la dernière rencontre du club ET que la rencontre suivante du calendrier
 		# (la première après la date de l'article) n'est pas encore jouée ; en cas de doute, rien.
 		var suite := _suite(c, id_a, str(r.get("date", ""))) if contexte.courant else {}
