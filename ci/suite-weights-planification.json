@@ -68,6 +68,7 @@
     "tests/bulles-phrases-gardees.cjs": 2,
     "tests/calendar-mail.cjs": 2,
     "tests/club-preview-pack.cjs": 25,
+    "tests/pack-partout.cjs": 200,
     "tests/centre-retour-appele.cjs": 56,
     "tests/calendar-planning.cjs": 2,
     "tests/calendrier-mutations.cjs": 953,
