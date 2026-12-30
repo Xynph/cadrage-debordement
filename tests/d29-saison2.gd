@@ -10,6 +10,15 @@ const VUES_S2 := [
 	"finances-wages", "finances-transfers", "finances-budget", "finances-clubs", "calendrier-liste", "calendrier-mois",
 	"classements", "carriere-summary", "negociation",
 ]
+## Fenêtres jamais ouvertes en deuxième saison (d30) : photographiées puis refermées, rien n'est confirmé.
+const VUES_FENETRES := [
+	"plus-s2-prolongation|r:Effectif;o:fincontrat",
+	"plus-s2-partenaire-page|r:Stratégie;b:StrategyTab_1",
+	"plus-s2-partenaire|r:Stratégie;b:StrategyTab_1;p:club_sponsor_sign_",
+	"plus-s2-jeunes|o:formation,revue",
+	"plus-s2-blesses-groupes|o:entrainement;b:TrainingOpenGroups",
+	"plus-s2-blesse-charge|o:blesse;b:FullPlayerTab0;b:PlayerLoad",
+]
 
 func run() -> void:
 	root.size = Vector2i(1920, 1080)
@@ -60,9 +69,11 @@ func run() -> void:
 		await settle(8)
 		print("S2 après passage : ", app.model.meta.get("calendarToday"), " saison ", app.model.meta.get("season"))
 	var seules := OS.get_environment("CD_S2_VUES")
-	for ligne: String in VUES + Plus.VUES_PLUS:
+	for ligne: String in VUES + Plus.VUES_PLUS + VUES_FENETRES:
 		var morceaux: PackedStringArray = ligne.split("|")
-		if not morceaux[0] in (seules.split(",") if not seules.is_empty() else PackedStringArray(VUES_S2)): continue
+		if not seules.is_empty():
+			if not morceaux[0] in seules.split(","): continue
+		elif not (morceaux[0] in VUES_S2 or ligne in VUES_FENETRES): continue
 		await vue(morceaux[0], morceaux[1].split(";"))
 	# Défauts listés pour relecture : ce n'est pas une suite, seul un parcours inachevé est un échec.
 	print("S2 : parcours terminé ; ", controles, " contrôles ; ", echecs.size(), " signalement(s)")
