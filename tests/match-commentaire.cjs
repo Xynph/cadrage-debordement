@@ -30,7 +30,7 @@ test('Chaque phrase dit vrai : score avant et après, moment, doublé, triplé, 
       vues++; const [famille, sit] = p.cle.split('.'), u = l.equipe, v = 1 - u, a = avant[u] - avant[v], b = score[u] - score[v], t = p.texte;
       situations[famille + '.' + sit] = (situations[famille + '.' + sit] || 0) + 1;
       const faux = raison => fautes.push(`${m.abbr.join('-')} ${l.minute}′ ${avant}→${score} « ${t} » : ${raison}`);
-      if (/undefined|\bnull\b|NaN|\{|\}|\bde [aeiouéè]/.test(t.replace(/Joueur \S+/g, 'X'))) faux('texte mal rempli');
+      if (/undefined|\bnull\b|NaN|\{|\}|(?<!\p{L})de [aeiouéè]/u.test(t.replace(/Joueur \S+/g, 'X'))) faux('texte mal rempli');
       if (!(famille === 'essais' || famille === 'buts')) continue;
       const base = sit.replace('Fin', '');
       const vrai = { ouvre: avant[0] + avant[1] === 0, devant: a <= 0 && b > 0, egal: a < 0 && b === 0, creuse: a > 0 && b > a, reduit: a < 0 && b < 0 && b > a }[base];
