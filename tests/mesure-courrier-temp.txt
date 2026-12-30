@@ -1,4 +1,0 @@
-avant scripts/mesure-appuis-courrier.cjs --rythme complet --depart veille --semaines 10 --duree 1500 --detail
-apres scripts/mesure-appuis-courrier.cjs --rythme complet --depart veille --semaines 10 --duree 1500 --detail
-avant scripts/mesure-appuis-courrier.cjs --rythme equilibre --depart veille --semaines 10 --duree 1500 --detail
-apres scripts/mesure-appuis-courrier.cjs --rythme equilibre --depart veille --semaines 10 --duree 1500 --detail
