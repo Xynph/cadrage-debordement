@@ -12,8 +12,6 @@ const D = preload("res://ui/immersive08/primitives.gd")
 const Charte = preload("res://ui/charte.gd")
 const Kit = preload("res://ui/immersive08/tactics_kit.gd")
 const EnPlace = preload("res://ui/confirmation_en_place.gd")
-const G = preload("res://ui/game_skin.gd")
-const CarteSurvol = preload("res://ui/carte_joueur_survol.gd")
 const HOTE := "FormationHote"
 const PAGES := ["suivi", "revue", "pret"]
 const TITRES := {"suivi":"Suivi des jeunes", "revue":"Nouvelle génération du centre", "pret":"Prêt d’un jeune professionnel"}
@@ -85,12 +83,13 @@ static func build(app: Control, page: Control, kind: String) -> void:
 	var titre := Kit.titre_page(page, 0, 98, str(TITRES.get(kind, "")).to_upper(), 38, 1400)
 	titre.name = "FormationSubpageTitle"
 	D.line(page, Vector2(0, 122), Vector2(2248, 122), Charte.FILET)
-	var cadre := D.rect(page, Rect2(0, 146, LARGEUR, 1000), Charte.PANNEAU, Charte.RAYON_PANNEAU)
+	# La nouvelle génération pose ses propres panneaux sur toute la largeur (nouvelle_generation.gd).
+	var cadre := D.rect(page, Rect2(0, 146, 2248 if kind == "revue" else LARGEUR, 1044 if kind == "revue" else 1000), Color.TRANSPARENT if kind == "revue" else Charte.PANNEAU, Charte.RAYON_PANNEAU)
 	cadre.name = "FormationSubpage_" + kind
 	cadre.mouse_filter = Control.MOUSE_FILTER_PASS
 	cadre.clip_contents = true
 	if kind == "revue":
-		_revue(app, cadre)
+		load("res://ui/immersive08/nouvelle_generation.gd").build(app, cadre)
 		return
 	var hote := _hote(app, kind)
 	if hote == null:
@@ -161,127 +160,3 @@ static func apres_pret(app: Control) -> bool:
 	if app.route != "Formation" or actuelle(app) != "pret": return false
 	_vider_hote(app)
 	return true
-
-# --- Revue d'effectif : nouvelle génération (garder / libérer) ---------------------------------------------------------
-
-static func _revue(app: Control, cadre: Control) -> void:
-	var donnees: Dictionary = app.model.get("clubLife", {}).get("academyIntake", {})
-	var academie: Array = app.model.get("decisions", {}).get("development", {}).get("academy", [])
-	if not donnees.get("available", false):
-		app.management_ui.erase("academy_intake_draft")
-		D.text(cadre, 24, 60, "Aucune nouvelle génération à examiner pour le moment.", 22, Charte.IVOIRE_2, 600, 1400)
-		return
-	var candidats: Array = donnees.get("players", [])
-	var generation := [donnees.get("season"), donnees.get("context", {}).get("club")]
-	var brouillon: Dictionary = app.management_ui.get("academy_intake_draft", {})
-	if brouillon.get("generation") != generation:
-		brouillon = {"generation":generation, "garder":{}, "liberer":{}}
-		app.management_ui.academy_intake_draft = brouillon
-	var garder: Dictionary = brouillon.garder
-	var liberer: Dictionary = brouillon.liberer
-	var ids_candidats := candidats.map(func(p: Dictionary): return str(p.id))
-	var ids_centre := academie.map(func(p: Dictionary): return str(p.id))
-	for id: String in garder.keys():
-		if id not in ids_candidats: garder.erase(id)
-	for id: String in liberer.keys():
-		if id not in ids_centre: liberer.erase(id)
-	var crabos_maintenant := int(donnees.get("juniors", 0))
-	var plafond := int(donnees.get("juniorsCap", 35))
-	var capacite := int(donnees.get("capacity", 75))
-	var texte_effectif := D.text(cadre, 24, 52, "", 20, Charte.IVOIRE, 700, 1500)
-	texte_effectif.name = "AcademyIntakeCounter"
-	D.text(cadre, 24, 84, "Garde ceux que tu veux former. Les autres quittent le centre. Sans décision avant la première journée, le responsable de la formation choisira pour toi.", 17, Charte.IVOIRE_2, 500, 1500)
-	var envoi: Array = [Callable()]
-	var valider: Button = Kit.bouton_ivoire(cadre, Rect2(24, 112, 428, 46), "Valider le choix", func(): envoi[0].call(), "AcademyIntakeValider")
-	var info_blocage := D.text(cadre, 470, 142, "", 17, Charte.D, 600, 1000)
-	var defilement := ScrollContainer.new()
-	defilement.name = "AcademyIntakeScroll"
-	defilement.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	defilement.follow_focus = true
-	cadre.add_child(defilement)
-	D.place(defilement, Rect2(24, 176, LARGEUR - 48, 790))
-	var liste := C.v(4)
-	liste.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	defilement.add_child(liste)
-	var rafraichir := func():
-		var crabos_liberes := 0
-		for joueur: Dictionary in academie:
-			if liberer.has(str(joueur.id)) and int(joueur.age) <= 17: crabos_liberes += 1
-		var total_crabos := crabos_maintenant - crabos_liberes + garder.size()
-		var tous := int(donnees.get("academy", 0)) - liberer.size() + garder.size()
-		var plein := total_crabos > plafond or tous > capacite
-		texte_effectif.text = "Juniors après ton choix : %d / %d · centre : %d / %d" % [total_crabos, plafond, tous, capacite]
-		info_blocage.text = "Fais de la place avant de valider." if plein else ""
-		valider.disabled = plein or app.waiting
-	var annuler_confirmation := func():
-		var bloc := cadre.get_node_or_null("AcademyIntakeConfirm")
-		if bloc != null:
-			cadre.remove_child(bloc)
-			bloc.queue_free()
-	var ligne_titre := func(texte: String, aide: String):
-		var titre := C.label(texte.to_upper(), 24, Charte.IVOIRE, true, 700)
-		titre.add_theme_font_override("font", Charte.TITRE_GRAS_ITALIQUE)
-		liste.add_child(titre)
-		var note := C.wrap(aide, 17, Charte.IVOIRE_2)
-		liste.add_child(note)
-	ligne_titre.call("Les candidats", "Garde ceux que tu veux former.")
-	for joueur: Dictionary in candidats:
-		var case_ := CheckBox.new()
-		case_.name = "Keep_" + str(joueur.id).replace("-", "_")
-		case_.text = _ligne(joueur)
-		case_.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		Kit.styler_case(case_)
-		case_.set_pressed_no_signal(garder.has(str(joueur.id)))
-		case_.toggled.connect(func(actif: bool):
-			if actif: garder[str(joueur.id)] = true
-			else: garder.erase(str(joueur.id))
-			annuler_confirmation.call()
-			rafraichir.call())
-		liste.add_child(case_)
-	ligne_titre.call("Faire de la place", "Les jeunes libérés quittent définitivement le centre. Un nom ouvre sa fiche.")
-	for joueur: Dictionary in academie:
-		var rang := C.h(10)
-		liste.add_child(rang)
-		var case_ := CheckBox.new()
-		case_.name = "Release_" + str(joueur.id).replace("-", "_")
-		case_.text = ("Juniors · " if int(joueur.age) <= 17 else "Espoirs · ") + _ligne(joueur)
-		case_.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		case_.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		Kit.styler_case(case_)
-		case_.set_pressed_no_signal(liberer.has(str(joueur.id)))
-		case_.toggled.connect(func(actif: bool):
-			if actif: liberer[str(joueur.id)] = true
-			else: liberer.erase(str(joueur.id))
-			annuler_confirmation.call()
-			rafraichir.call())
-		rang.add_child(case_)
-		var fiche := Button.new()
-		fiche.name = "IntakeSheet_" + str(joueur.id).validate_node_name()
-		fiche.text = "Fiche →"
-		fiche.focus_mode = Control.FOCUS_ALL
-		fiche.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		C.style_bouton_lien(fiche, 18)
-		var cible := {"kind":"academy", "id":str(joueur.id)}
-		fiche.pressed.connect(func(): app.navigation_controller.open_entity(cible))
-		rang.add_child(fiche)
-		CarteSurvol.lier_info(app, fiche, str(joueur.id), "academy", Callable(), false)
-	rafraichir.call()
-	envoi[0] = (func():
-		if valider.disabled: return
-		var lignes: Array = [{"id":"AcademyIntakeResume", "text":"Tu gardes %d jeune(s) et tu en libères %d." % [garder.size(), liberer.size()]}]
-		if not liberer.is_empty(): lignes.append({"id":"AcademyIntakeIrreversible", "text":"Les jeunes libérés quittent définitivement le centre : ce n’est pas réversible."})
-		var garder_confirmes := garder.keys()
-		var liberer_confirmes := liberer.keys()
-		var envoyer := func():
-			if garder_confirmes == garder.keys() and liberer_confirmes == liberer.keys():
-				app._command("academy_intake_confirm", {"context": donnees.get("context"), "confirmed": true, "keep": garder_confirmes, "release": liberer_confirmes})
-		var bloc := EnPlace.ouvrir(app, cadre, "AcademyIntakeConfirm", "Libérer et valider" if not liberer.is_empty() else "Valider le choix", lignes, "Libérer et valider" if not liberer.is_empty() else "Confirmer", envoyer)
-		D.place(bloc, Rect2(470, 112, 900, 10)))
-
-static func _ligne(p: Dictionary) -> String:
-	# Notation façon FM : lettres du staff, jamais les chiffres du moteur.
-	var niveau := "niveau %s" % G.rating_text(p, true)
-	var plafond_potentiel := " · potentiel %s" % G.potential_text(p)
-	var prodige := " · prodige" if p.get("prodigy", false) else ""
-	return "%s · %s · %d ans · %s%s%s" % [p.name, p.pos, int(p.age), niveau, plafond_potentiel, prodige]
-

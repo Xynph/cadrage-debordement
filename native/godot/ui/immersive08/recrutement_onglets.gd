@@ -71,6 +71,7 @@ static func construire(page: Control, app: Control, actif: int, y: float = Commu
 			app._render(false)])
 	for entree: Array in entrees:
 		x = _onglet(page, x, y, str(entree[0]), str(entree[1]), int(entree[2]) == actif, entree[3]) + 8.0
+	if actif == BASE: Commun.explication_niveau(page, app.model, x + 12.0, Commun.LARGEUR - 12.0)
 
 static func _onglet(page: Control, x: float, y: float, id: String, libelle: String, choisi: bool, action: Callable, taille: int = TAILLE, marge: float = 36.0) -> float:
 	var largeur := Commun.largeur(libelle, taille) + marge

@@ -126,6 +126,7 @@ const MARQUES = Object.freeze([
   {ancien:"nativeAncienMemoireLongue",marque:"memoireLongue",sauf:"set_tactics",doc:"Avant memoireLongue : la lettre « Il y a un an » s'arrêtait à la saison passée, une par mois au plus, et le club ne gardait de ses matchs que les défaites (courrier-souvenirs.cjs, memoire-club.cjs moments, 30/12/2026)."},
   {ancien:"nativeAncienPetitesGenes",marque:"petitesGenes",sauf:"set_tactics",doc:"Avant petitesGenes : saison finie, des joueurs réclamaient encore du temps de jeu et le médecin proposait un joker (club-mail.cjs, 30/12/2026)."},
   {ancien:"nativeAncienPrimePesee",marque:"primePesee",sauf:"set_tactics",doc:"Avant primePesee : un agent acceptait presque toujours une prime de match contre une baisse de salaire, et ses répliques étaient tirées sans mémoire (nego-donnant.cjs, 30/12/2026)."},
+  {ancien:"nativeAncienAlertePostes",marque:"alertePostes",sauf:"set_tactics",doc:"Avant alertePostes : aucune mémoire des postes sans personne, l'arrêt revenait à chaque match même quand rien n'avait changé (alerte-postes.cjs, 30/12/2026)."},
   {ancien:"nativeAncienContrepartieSalaire",marque:"contrepartieSalaire",sauf:"set_tactics",doc:"Avant contrepartieSalaire : un agent rendait toute sa marge de départ à qui insistait, sans rien recevoir (nego-donnant.cjs, 30/12/2026)."},
 ].map(Object.freeze));
 

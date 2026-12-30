@@ -788,4 +788,4 @@ function vueCamps(model,state,date,{anchors = [],trained = false} = {}) {
 }
 
 module.exports = {project,joursPreSaison,applyTemplate,swapSession,reschedule,keepSchedule,validateState,weekEffects,EFFETS,REPETITION,CATALOGUE,partsSeances,comptesSeances,
- addSession,removeSession,moveSession,followAssistant,copyWeek,chooseAssistant,vueCamps,CAMPS_SEANCES,NOUVELLES,weekStart};
+ addSession,removeSession,moveSession,followAssistant,copyWeek,chooseAssistant,vueCamps,qualitesCamp,CAMPS_SEANCES,NOUVELLES,weekStart};
