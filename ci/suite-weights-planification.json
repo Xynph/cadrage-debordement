@@ -1555,7 +1555,7 @@
       "tests/godot-tirage-ceremonie.cjs": 1048,
       "tests/godot-training-room-clicks.cjs": 26,
       "tests/godot-traitement-fenetre.cjs": 157,
-      "tests/godot-traitement-fil-vide.cjs": 260,
+      "tests/godot-traitement-fil-vide.cjs": 482,
       "tests/godot-traitement-selection.cjs": 8,
       "tests/godot-transfert-bilan.cjs": 147,
       "tests/godot-transfert-vente-plafond.cjs": 20,
