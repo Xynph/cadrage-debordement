@@ -425,7 +425,7 @@ function createStore(dataDir,database,worldDatabase=null,pacificDatabase=null,ja
   // Pack v5 : les histoires de clubs du catalogue citent aussi le trophée ; elles suivent les noms de compétitions.
   // Les histoires citent aussi des stades et des clubs par leur nom : celui du pack de ce catalogue.
   const projectCatalogue=(clubs,pack)=>{const out=walk(clubs,pack,false)||[],rename=pack&&leagues.renamer(databaseFor(pack.meta.databaseId),pack);
-   if(pack){const histoire=histoiresDe(pack,databaseFor(pack.meta.databaseId));if(histoire)for(const c of out)if(c?.history)c.history=histoire(c.history);}
+   if(pack){const histoire=histoiresDe(pack,databaseFor(pack.meta.databaseId));if(histoire&&Array.isArray(out))for(const c of out)if(c?.history)c.history=histoire(c.history);}
    return rename?rename(out):out;};
   model.meta.catalogue=projectCatalogue(catalogue,creationPack);
   // Club gardant un ancien nom (carrière d'avant un renommage) : le pack de la carrière le présente aussi au catalogue.
