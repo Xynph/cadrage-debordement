@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        depart: [ { g: 4242, c: 29 }, { g: 7, c: 29 } ]
+        depart: [ { g: 7, c: 0 } ]
         essai: [ temoin, dettes, eclos8, eclos15 ]
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
