@@ -75,7 +75,16 @@ func courrier(type: String) -> Dictionary:
 		if str(mail.get("type", "")) == type: return mail
 	return {}
 
+## Chaque chargement laisse une copie de sécurité dans le profil d'essai ; leur quota (8) n'est pas le sujet.
+func vider_copies() -> void:
+	var copies := OS.get_environment("CD_GODOT_DATA_DIR").path_join("PrototypeGodot/Copies-securite")
+	for copie: String in DirAccess.get_directories_at(copies):
+		var dossier := copies.path_join(copie)
+		for nom: String in DirAccess.get_files_at(dossier): DirAccess.remove_absolute(dossier.path_join(nom))
+		DirAccess.remove_absolute(dossier)
+
 func charger(moment: String) -> void:
+	vider_copies()
 	await commande("import", {"text": FileAccess.get_file_as_string(OS.get_environment("CD_RENVOI_MOMENTS").path_join(moment + ".json"))})
 	await degager()
 
