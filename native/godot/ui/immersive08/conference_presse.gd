@@ -14,6 +14,7 @@ const Pieces = preload("res://ui/immersive08/petites_pieces.gd")
 const Notes = preload("res://ui/notes_match.gd")
 const Visuel = preload("res://ui/immersive08/centre_visuel.gd")
 const Fenetre = preload("res://ui/immersive08/fenetre_visuelle.gd")
+const Mots = preload("res://guide/identite_mots.gd")
 
 ## Ton du moteur → [mot, couleur, icône].
 const TONS := {
@@ -97,7 +98,7 @@ static func construire(view: Control) -> void:
 	var x := _progression(view, page, questions, view.choices, index, Vector2(1090, 26))
 	_moment(view, page, x + 14.0)
 	var app: Control = view.app
-	_journaliste(view, page, q)
+	_journaliste(view, page, q, _amorce(view, index))
 	_sujet(page, q)
 	_carte_joueur(app, page, Rect2(0, 598, 1060, 196), q)
 	_reaction(page, Rect2(0, 806, 1060, 108), questions, view.choices, index)
@@ -175,8 +176,17 @@ static func _attitude(parent: Control, x: float, y: float, relation: Dictionary,
 
 # --- Gauche ----------------------------------------------------------------------------------------------------------
 
+## Première question de la toute première conférence d'arrivée : le journaliste part d'un choix de la création
+## (affichage seul : la question du moteur, ses réponses et son archive ne changent pas).
+static func _amorce(view: Control, index: int) -> String:
+	var modele: Dictionary = view.app.model
+	var conference: Dictionary = view.data.get("conference", {})
+	var moment: Variant = conference.get("moment")
+	if index != 0 or int(modele.get("meta", {}).get("season", 0)) != 1 or not moment is Dictionary or str(moment.get("kind", "")) != "arrivee": return ""
+	return Mots.presse(modele, str(view.app.call("_profile_path")) if view.app.has_method("_profile_path") else "")
+
 ## Journaliste (rond, nom, média, style, attitude ; clic = sa petite fenêtre) et sa question en bulle.
-static func _journaliste(view: Control, page: Control, q: Dictionary) -> void:
+static func _journaliste(view: Control, page: Control, q: Dictionary, amorce: String = "") -> void:
 	var j: Dictionary = q.get("journalist", {})
 	var cadre := D.rect(page, Rect2(0, 110, 1060, 380), Charte.PANNEAU, Charte.RAYON_PANNEAU)
 	cadre.name = "PressJournalistCard"
@@ -193,7 +203,7 @@ static func _journaliste(view: Control, page: Control, q: Dictionary) -> void:
 	var bulle := D.rect(cadre, Rect2(24, 186, 1012, 166), Charte.PANNEAU_3, Charte.RAYON_CARTE, Color(Charte.DORE, .55))
 	bulle.name = "PressQuestionBubble"
 	bulle.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var question := _para(bulle, Rect2(24, 18, 956, 136), str(q.get("question", "")), 27, Charte.IVOIRE, 700)
+	var question := _para(bulle, Rect2(24, 18, 956, 136), (amorce + " " if not amorce.is_empty() else "") + str(q.get("question", "")), 27, Charte.IVOIRE, 700)
 	question.name = "PressQuestion"
 
 ## Sujet de la question (thème + sujet du moteur), relance d'une déclaration archivée.

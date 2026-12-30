@@ -14,6 +14,7 @@ signal termine(reponse: String)
 
 const Portrait = preload("res://guide/coach_portrait.gd")
 const Charte = preload("res://ui/charte.gd")
+const Mots = preload("res://guide/identite_mots.gd")
 const FOND = preload("res://art/immersive08/lockerroom.png")
 const CORPS = preload("res://fonts/DMSans.ttf")
 const TITRE = preload("res://fonts/tabulaire/BarlowCondensed-SemiBold.tres")
@@ -87,12 +88,14 @@ static func objectif(donnees: Dictionary) -> Dictionary:
 	if but.begins_with(PREFIXE_EFFECTIF): return {"nom": "un effectif compétitif", "chute": "Faut bâtir.", "libelle": but}
 	return {"nom": "", "chute": "", "libelle": but}
 
-static func accueil(donnees: Dictionary) -> String:
+static func accueil(donnees: Dictionary, dossier: String = "") -> String:
 	var but := objectif(donnees)
 	var suite := "Ici, il y a du travail."
 	if not str(but.nom).is_empty(): suite = "Ici, on te demande %s. %s" % [but.nom, but.chute]
 	elif not str(but.libelle).is_empty(): suite = "Le conseil attend ceci : %s." % str(but.libelle).trim_suffix(".")
-	return "Ah, te voilà ! Moi c’est Gabi, ton adjoint.\nPose ton sac. " + suite
+	# Salut, choix de la création et entrée en matière changent d'une carrière à l'autre (identite_mots.gd).
+	var toi := Mots.gabi(donnees, dossier)
+	return Mots.salut(donnees, dossier) + "\n" + (toi + "\n" if not toi.is_empty() else "") + Mots.entree(donnees, dossier) + suite
 
 ## [id, libellé] des trois réponses, dans l'ordre de la maquette.
 static func reponses(donnees: Dictionary) -> Array:
@@ -123,7 +126,7 @@ func _ready() -> void:
 		add_child(noeud)
 	_ecrit(_nom, "GABI", TITRE, Charte.IVOIRE)
 	_ecrit(_role, "ADJOINT", TITRE, Color(Charte.IVOIRE, 0.66))
-	_ecrit(_texte, accueil(modele), CORPS, Charte.IVOIRE)
+	_ecrit(_texte, accueil(modele, _dossier()), CORPS, Charte.IVOIRE)
 	_texte.name = "GabiVestiaireTexte"
 	_texte.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	for index in PAS:
@@ -137,6 +140,11 @@ func _ready() -> void:
 	resized.connect(_poser)
 	_poser()
 	_boutons[0].grab_focus.call_deferred()
+
+## Dossier du profil (mémoire des tournures) ; "" hors de l'application.
+func _dossier() -> String:
+	var app := get_parent()
+	return str(app.call("_profile_path")) if app != null and app.has_method("_profile_path") else ""
 
 func _image(noeud: TextureRect, texture: Texture2D, etirement: TextureRect.StretchMode) -> void:
 	noeud.texture = texture
@@ -184,20 +192,25 @@ func _poser() -> void:
 	_ombre.position = Vector2(0, size.y * 0.55)
 	_ombre.size = Vector2(size.x, size.y * 0.45)
 	pose.call(_portrait, 63, 62, 1200, 720)
-	pose.call(_panneau, 150, 760, 1620, 262)
+	# Accueil de plus de deux lignes (un choix de la création redit) : le panneau monte d'autant.
+	_texte.add_theme_font_size_override("font_size", roundi(42 * k))
+	_texte.add_theme_constant_override("line_spacing", roundi(4 * k))
+	_texte.size.x = 1500 * k
+	var plus := maxf(0.0, _texte.get_line_count() - 2) * 56.0
+	pose.call(_panneau, 150, 760 - plus, 1620, 262 + plus)
 	var fond := _boite(PANNEAU, 18 * k)
 	fond.border_color = DORE
 	fond.border_width_top = ceili(4 * k)
 	_panneau.add_theme_stylebox_override("panel", fond)
-	pose.call(_cartouche, 200, 724, 233, 68)
+	pose.call(_cartouche, 200, 724 - plus, 233, 68)
 	_cartouche.add_theme_stylebox_override("panel", _boite(BORDEAUX, 8 * k))
 	_nom.add_theme_font_size_override("font_size", roundi(40 * k))
 	_role.add_theme_font_size_override("font_size", roundi(24 * k))
-	pose.call(_nom, 233, 734, 80, 50)
-	pose.call(_role, 324, 750, 100, 32)
+	pose.call(_nom, 233, 734 - plus, 80, 50)
+	pose.call(_role, 324, 750 - plus, 100, 32)
 	_texte.add_theme_font_size_override("font_size", roundi(42 * k))
 	_texte.add_theme_constant_override("line_spacing", roundi(4 * k))
-	pose.call(_texte, 214, 800, 1500, 124)
+	pose.call(_texte, 214, 800 - plus, 1500, 124 + plus)
 	var x := 215.0
 	for index in _boutons.size():
 		var bouton := _boutons[index]
