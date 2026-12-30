@@ -330,7 +330,9 @@ func _cartes() -> void:
 		var court: String = load("res://ui/immersive08/recruitment_entete.gd").fenetre_courte(str(calendrier.get("summary", "")))
 		Commun.ligne_carte(marche, "Libres", court, B.VERT if libres.get("open", true) else Plan.ROUGE_FRANC, "BaseLibres")
 	var clubs: Dictionary = app.model.get("clubLife", {}).get("interclubMarket", {}).get("window", {})
-	var ouverture := "›" if clubs.is_empty() else "Ouvert" if clubs.get("open", false) else "%s" % clubs.get("reopensLabel", "—")
+	# L'été d'une montée (fenetre-promu.cjs) : achats immédiats jusqu'à une date, écrite ici.
+	var promu: Dictionary = clubs.get("promoted", {}) if clubs.get("promoted") is Dictionary else {}
+	var ouverture := "›" if clubs.is_empty() else "Jusqu’au " + str(promu.get("shortLabel", "")) if not promu.is_empty() else "Ouvert" if clubs.get("open", false) else "%s" % clubs.get("reopensLabel", "—")
 	Commun.ligne_carte(marche, "Marché entre clubs", ouverture, B.VERT if clubs.get("open", false) else Charte.IVOIRE, "BaseMarcheClubs", func(): load("res://ui/immersive08/recruitment_pages.gd").ouvrir(app, "interclub"))
 	Commun.ligne_carte(marche, "Offres reçues", str(offres), B.ORANGE if offres > 0 else Charte.IVOIRE, "BaseOffres", func(): load("res://ui/immersive08/transfert_kit.gd").ouvrir_liste(app, "vente"))
 	if fins > 0: Commun.ligne_carte(marche, "Fins de contrat", str(fins), B.ORANGE, "BaseFins", _vers_fins)
@@ -342,6 +344,9 @@ func _cartes() -> void:
 	# Ce que le budget salaires du conseil laisse libre, puis le plafond de la compétition.
 	var salaires := Budget.salaries(app.model)
 	if not salaires.is_empty(): Commun.ligne_carte(budgets, "Salaires libres", G.salary(maxi(0, int(salaires.get("reste", 0)))), Charte.IVOIRE, "BaseSalairesLibres", _vers_finances)
+	# Achats et pré-contrats arrivent au 1er juillet : ce que les contrats signés laissent libre la saison suivante.
+	var suivante := Budget.next_season(salaires)
+	if not suivante.is_empty(): Commun.ligne_carte(budgets, "Libres " + str(suivante[0]), G.salary(maxi(0, int(suivante[1]))), Charte.IVOIRE, "BaseSalairesSuivants", _vers_finances)
 	var vue := Jauges.donnees(app)
 	if Jauges.a_masse(vue):
 		var masse := float(vue.seasons[0].wageBill)

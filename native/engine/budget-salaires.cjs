@@ -4,6 +4,10 @@
 // peut virer du budget de transferts vers les salaires, et l'inverse (commande salary_budget_shift).
 // Carrières créées avec la règle seulement (S.budgetSalaires posé à la création, marque de journal `budgetSalaires`) : les
 // autres ne sont jamais touchées. Le joker médical remplace un blessé : il n'entre pas dans ce contrôle.
+// Saison jugée (décision de Léo du 30/12/2026, marque de journal `salairesSaison`) : une recrue qui arrive au 1er juillet est jugée
+// sur la masse prévue de la saison suivante (budgetSalairesProjetee), une recrue immédiate sur les salaires payés cette saison. Seul
+// ce qui est signé compte : une fin de contrat libère son salaire tant que la prolongation n'est pas signée, et la prolongation
+// est jugée sur ce qui reste, même sans augmentation.
 // État : S.budgetSalaires = {version:1, saison, clubId, budget (€ par semaine, virements compris), vire (net viré des
 // transferts, peut être négatif)}. Réglages : budget-salaires.json.
 const REGLAGES = require('./budget-salaires.json');
@@ -27,10 +31,12 @@ function fixer({ masse, type, confiance, limite, precedent = null }, R = REGLAGE
   return Math.max(Math.ceil(m), Math.floor(budget / R.arrondi) * R.arrondi);
 }
 
-// Raison du refus, ou '' : masse (salaires engagés avant l'ajout), ajout (salaire en plus par semaine).
-function refus(budget, masse, ajout) {
+// Raison du refus, ou '' : masse (salaires engagés avant l'ajout), ajout (salaire en plus par semaine), saison (libellé de la
+// saison jugée quand ce n'est pas celle en cours).
+function refus(budget, masse, ajout, saison = '') {
   if (!(ajout > 0) || masse + ajout <= budget) return '';
   const reste = Math.floor(budget - masse);
+  if (saison) return `Hors budget salaires ${saison} : ` + (reste > 0 ? `il reste ${euros(reste)} par semaine.` : 'tout est déjà engagé.');
   return reste > 0 ? `Hors budget salaires : il reste ${euros(reste)} par semaine.` : 'Hors budget salaires : le budget du conseil est déjà engagé.';
 }
 
@@ -83,25 +89,70 @@ const budgetOuvrirSalairesV1=budgetOuvrir;
 budgetOuvrir=function(annoncer){const r=budgetOuvrirSalairesV1.apply(this,arguments);if(annoncer===true&&S.budgetSalaires&&S.budgetSalaires.saison>0&&S.budgetSalaires.saison!==S.season)budgetSalairesFixer();return r;};
 // Salaires hebdomadaires de la saison suivante : contrats qui continuent et arrivées conclues (hors joueur \`sauf\`).
 const budgetSalairesSuivants=sauf=>dsContratsMasseSuivante(club().players.filter(p=>p.id!==sauf&&dsContratsContinue(p)));
-const budgetSalairesEngage=()=>Math.round(Math.max(S.phase==='ended'?0:masseEngagee(club()),budgetSalairesSuivants(null)));
+// Nouvelle règle (marque salairesSaison) : seulement quand un transfert conclu maintenant prend effet au 1er juillet.
+const budgetSalairesNeufs=()=>globalThis.nativeAncienSalairesSaison!==true&&typeof calBascule==='function'&&calBascule();
+const budgetSalairesLibelle=()=>typeof libelleSaison==='function'?libelleSaison(S.season+1):String(S.season+1);
+// Coût hebdomadaire d'un contrat la saison prochaine : hausse annuelle promise et logement compris (nego-donnant.cjs).
+const budgetSalairesCout=(salaire,av)=>(av?.hausse>0?Math.ceil(salaire*(100+av.hausse)/1000)*10:salaire)+(av?.logement||0);
+const budgetSalairesAvantages=p=>typeof negoAvantagesJoueur==='function'?negoAvantagesJoueur(p):null;
+// Masse hebdomadaire prévue de la saison suivante (hors joueur \`sauf\`) : contrats qui continuent au salaire promis, prêtés qui
+// rentrent, arrivées signées ; sans les fins de contrat, les ventes et pré-contrats de départ conclus, ni les joueurs empruntés.
+function budgetSalairesProjetee(sauf=null){
+ const prets=dsContratsPrets(),joue=calJoueMouvements();
+ // Accords que calJoueMouvements ne porte pas : signés par le club avant l'arrivée du manager, ou par l'ancien club du manager.
+ const autres=calHerites().map(({x})=>({playerId:x.playerId,salaire:x.salaire,de:x.vendeurId,vers:x.acheteurId}));
+ for(const a of venteEtat().accords)if(a.bascule&&a.clubId!==S.club)autres.push(a.sens==='achat'?{playerId:a.playerId,salaire:a.salary,de:a.seller,vers:a.clubId}
+  :{playerId:a.playerId,salaire:S.clubs[a.clubId]?.players.find(q=>q.id===a.playerId)?.salary||0,de:a.clubId,vers:a.buyer});
+ const sortis=new Set(joue.concat(autres).filter(m=>m.de===S.club).map(m=>m.playerId));
+ const restent=club().players.concat(prets.revenants).filter(p=>p.id!==sauf&&!sortis.has(p.id)&&!prets.partants.has(p.id)&&!p.espoirLoan&&dsContratsContinue(p));
+ let masse=dsContratsMasseSuivante(restent);
+ for(const p of restent){const av=budgetSalairesAvantages(p),w=dsContratsSalaireSuivant(p);if(av?.hausse>0)masse+=budgetSalairesCout(w,{hausse:av.hausse})-w;}
+ for(const m of joue)if(m.vers===S.club)masse+=budgetSalairesCout(m.salaire,S.negoDonnant?.attente?.[m.playerId]?.avantages)-m.salaire;
+ for(const m of autres)if(m.vers===S.club)masse+=m.salaire||0;
+ return masse;
+}
+const budgetSalairesActuels=()=>S.phase==='ended'?0:budgetMasse(club());
+const budgetSalairesEngage=()=>Math.round(budgetSalairesNeufs()?Math.max(budgetSalairesActuels(),budgetSalairesProjetee()):Math.max(S.phase==='ended'?0:masseEngagee(club()),budgetSalairesSuivants(null)));
 // Masse du club jugée pour une recrue : la même pour tous les joueurs d'une liste, lue une fois par passe de lecture
 // (club-budget.cjs, recrueMemoAvec : rien ne change dans la carrière pendant la passe).
-const budgetSalairesMasseRecrue=()=>budgetSalairesJuillet?recrueMemoValeur('salaires:juillet',()=>budgetSalairesSuivants(null)):recrueMemoValeur('salaires:engage',budgetSalairesEngage);
+const budgetSalairesMasseRecrue=(juillet=budgetSalairesJuillet)=>juillet?recrueMemoValeur('salaires:juillet',()=>budgetSalairesNeufs()?budgetSalairesProjetee():budgetSalairesSuivants(null)):recrueMemoValeur('salaires:engage',budgetSalairesEngage);
 // Pré-contrat (arrivée au 1er juillet) : jugé sur les salaires de la saison suivante.
 let budgetSalairesJuillet=false;
-function budgetSalairesRefus(salaire){
+// Saisons où ce contrat pèse, avec la masse sans lui et son coût. achat : arrivée au 1er juillet. av : avantages de l'accord.
+// Prolongation : cette saison si elle augmente le joueur (sauf \`differe\` : payée au 1er juillet), la suivante si elle coûte plus que
+// ce qui y est déjà compté (rien pour un contrat qui s'achève).
+function budgetSalairesPoids({p=null,salaire,av=null,prolongation=false,achat=false,differe=false}){
+ const cout=budgetSalairesCout(salaire,av),immediat=salaire+(av?.logement||0);
+ if(!prolongation)return achat?[{suivante:true,masse:budgetSalairesMasseRecrue(true),cout}]:[{suivante:false,masse:budgetSalairesMasseRecrue(false),cout:immediat}];
+ const r=[],a0=budgetSalairesAvantages(p),paye=p.salary+(a0?.logement||0),compte=dsContratsContinue(p)?budgetSalairesCout(dsContratsSalaireSuivant(p),a0):0;
+ if(!differe&&S.phase!=='ended'&&immediat>paye)r.push({suivante:false,masse:budgetSalairesActuels()-paye,cout:immediat});
+ if(cout>compte)r.push({suivante:true,masse:budgetSalairesProjetee(p.id),cout});
+ return r;
+}
+// La saison la plus serrée de ce contrat : {suivante, masse, cout, reste} (reste après signature), ou null sans la règle.
+function budgetSalairesSerre(q){
+ const e=budgetSalairesEtat();if(!e||!budgetSalairesNeufs()||!Number.isFinite(q.salaire)||q.prolongation&&!q.p)return null;
+ return budgetSalairesPoids(q).map(x=>({...x,reste:Math.floor(e.budget-x.masse-x.cout)})).sort((a,b)=>a.reste-b.reste)[0]||null;
+}
+const budgetSalairesRaison=x=>x?nativeBudgetSalaires.refus(budgetSalairesEtat().budget,x.masse,x.cout,x.suivante?budgetSalairesLibelle():''):'';
+// Écran de négociation : ce qui restera par semaine une fois l'accord signé, et la saison quand ce n'est pas celle en cours.
+function budgetSalairesApres(q){const x=budgetSalairesSerre(q);return x?{reste:x.reste,...(x.suivante?{saison:budgetSalairesLibelle()}:{})}:null;}
+function budgetSalairesRefus(salaire,achat=false,av=null){
  const e=budgetSalairesEtat();if(!e)return '';
+ if(budgetSalairesNeufs())return budgetSalairesRaison(budgetSalairesSerre({salaire,av,achat:achat||budgetSalairesJuillet}));
  // Recrue libre, joker ou transfert : jugé sur la masse engagée (la plus forte des deux saisons).
  return nativeBudgetSalaires.refus(e.budget,budgetSalairesMasseRecrue(),salaire);
 }
 // Prolongation : seule l'augmentation peut être refusée.
 const budgetSalairesAutres=p=>Math.max(S.phase==='ended'?0:masseEngagee(club())-p.salary,budgetSalairesSuivants(p.id));
-function budgetSalairesRefusProlongation(p,salaire){
+function budgetSalairesRefusProlongation(p,salaire,av=null,differe=false){
+ if(budgetSalairesNeufs())return p?budgetSalairesRaison(budgetSalairesSerre({p,salaire,av,prolongation:true,differe})):'';
  const e=budgetSalairesEtat();if(!e||!p||!(salaire>p.salary))return '';
  return nativeBudgetSalaires.refus(e.budget,budgetSalairesAutres(p),salaire);
 }
 // Ce qui manque par semaine pour ce salaire (prolongation d'un joueur du club, sinon recrue) ; 0 quand il passe.
-function budgetSalairesManque(p,salaire,prolongation){
+function budgetSalairesManque(p,salaire,prolongation,achat=false,av=null){
+ if(budgetSalairesNeufs())return Math.max(0,-(budgetSalairesSerre({p,salaire,av,prolongation,achat})?.reste??0));
  const e=budgetSalairesEtat();if(!e||!(salaire>0)||prolongation&&!(p&&salaire>p.salary))return 0;
  return Math.max(0,Math.ceil((prolongation?budgetSalairesAutres(p):budgetSalairesEngage())+salaire-e.budget));
 }
@@ -132,7 +183,8 @@ function budgetSalairesRallonge(q){
 }
 // Toute recrue passe par le contrôle de gestion (a2r.cjs) : le budget du conseil s'y ajoute. Le joker médical garde l'ancien.
 const a2rRefusSansBudget=a2rRefusRecrue;
-a2rRefusRecrue=function(salaire){return a2rRefusSansBudget(salaire)||budgetSalairesRefus(salaire);};
+// achat : joueur d'un autre club, qui arrive au 1er juillet ; l'encadrement de l'A2R lit alors lui aussi la masse de sa saison.
+a2rRefusRecrue=function(salaire,achat=false){return a2rRefusSansBudget(salaire,(achat||budgetSalairesJuillet)&&budgetSalairesNeufs())||budgetSalairesRefus(salaire,achat);};
 const budgetSalairesEnJuillet=fn=>function(){const avant=budgetSalairesJuillet;budgetSalairesJuillet=true;try{return fn.apply(this,arguments);}finally{budgetSalairesJuillet=avant;}};
 if(typeof calPreContratDevis==='function')calPreContratDevis=budgetSalairesEnJuillet(calPreContratDevis);
 if(typeof preContratProposer==='function')preContratProposer=budgetSalairesEnJuillet(preContratProposer);
@@ -142,7 +194,7 @@ dsContratsLimites=function(){const r=dsContratsLimitesSalairesV1.apply(this,argu
 const dsContratsRefusSalairesV1=dsContratsRefus;
 dsContratsRefus=function(kind,id){
  const r=dsContratsRefusSalairesV1.apply(this,arguments);if(r||kind!=='forcer')return r;
- const p=club().players.find(x=>x.id===id);return p?budgetSalairesRefusProlongation(p,dsContratsSalaireDemande(p)):r;
+ const p=club().players.find(x=>x.id===id);return p?budgetSalairesRefusProlongation(p,dsContratsSalaireDemande(p),null,true):r;
 };
 // Commande salary_budget_shift {amount, confirmed:true} : amount en € par semaine, positif = des transferts vers les
 // salaires. Une semaine virée vaut une saison de salaire (52 semaines) dans le budget de transferts.
@@ -174,6 +226,7 @@ function budgetSalairesVue(){
  const R=nativeBudgetSalaires.REGLAGES,engage=budgetSalairesEngage(),limite=budgetSalairesLimite(),somme=R.pasVirement*R.semainesParVirement,ctx=budgetTransfertsContexte();
  const ferme=nativeBudgetTransferts.rallongeFermee(e,budgetTransfertsJour());
  return {budget:e.budget,engage,reste:e.budget-engage,vire:e.vire,pas:R.pasVirement,coutPas:somme,demande:nativeBudgetSalaires.demandeRallonge(e.budget),
+  ...(budgetSalairesNeufs()?{suivante:{saison:budgetSalairesLibelle(),reste:Math.floor(e.budget-budgetSalairesProjetee())}}:{}),
   ...(ferme?{fermeJusqu:typeof calJourMois==='function'?calJourMois(e.bloqueJusqu):nativeVenteJoueurs.dateFr(e.bloqueJusqu)}:{}),
   peutMonter:!!ctx&&!S.live&&somme<=nativeBudgetTransferts.disponible(ctx.e,ctx.cash,ctx.matelas)&&!(limite>0&&e.budget+R.pasVirement>Math.max(limite,engage+R.margeMinimale)),
   peutBaisser:!!ctx&&!S.live&&e.budget-R.pasVirement>=engage};

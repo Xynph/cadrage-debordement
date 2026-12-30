@@ -91,6 +91,8 @@
 // "defisConseil":true (seulement sur la ligne new_career) : la carrière reçoit les défis de période du conseil (S.defisConseil,
 // defis-conseil.cjs, 19/12/2026 : défi de 4 à 6 semaines coché seul, courrier du président, ±2 de confiance du conseil) ;
 // sans ce champ, rien n'est écrit, comme avant (même règle que "visagesClub").
+// "centreActif":true (lignes new_career et import) : le centre de formation est activé d'office (30/12/2026) ; sans ce champ, à la
+// demande comme avant.
 // "choixFormation":true (seulement sur la ligne new_career) : entraînement et centre de formation à vrais choix (S.choixFormation,
 // choix-formation.cjs, 22/12/2026) ; sans ce champ, règles d'avant.
 // "preSaison":true (seulement sur les lignes new_career et next_season) : programme de pré-saison dès la reprise du club, pour tous
@@ -188,6 +190,8 @@
 // l'objectif du président, défis et objectif appliqués à S.trust et gardés d'un bilan à l'autre, champion = objectif tenu ; sans ce champ, règle d'avant.
 // "mutationsPromus":true (seulement sur la ligne new_career) : un club géré qui monte achète aussi à d'autres clubs une fois la
 // montée acquise (S.mutationsPromus, ai-roster-cycle.js, 29/12/2026) ; sans ce champ, il ne signe que des libres.
+// "achatsPromu":true (seulement sur la ligne new_career) : l'été de sa montée, le club du manager achète à d'autres clubs pendant
+// deux semaines, arrivée immédiate, et les autres promus passent tour par tour (S.achatsPromu, fenetre-promu.cjs, 30/12/2026).
 // "margeSalaires":true (seulement sur la ligne new_career) : au départ, le club joué reste sous sa limite de salaires avec de
 // la marge, et ses joueurs prolongent à l'échelle du club (S.margeSalaires, starting-salaries.cjs, 29/12/2026).
 // "budgetSalaires":true (seulement sur la ligne new_career) : le conseil fixe un budget des salaires et refuse au-delà
@@ -299,6 +303,8 @@
 // contre un remplaçant ; dist/ai-roster-cycle.js, 29/12/2026) ; sans ce champ, il peut la dépasser.
 // "petitesGenes":true : saison finie, plus de courrier de temps de jeu ni de proposition de joker ; une commotion ne donne
 // qu'un courrier (celui du protocole, 30/12/2026) ; sans ce champ, les courriers d'avant.
+// "salairesSaison":true : un achat ou pré-contrat qui prend effet au 1er juillet est jugé sur la masse salariale prévue de la
+// saison suivante, et une prolongation sur ce qui y reste (budget-salaires.cjs, 30/12/2026) ; sans ce champ, sur les salaires du moment.
 // "recitMatchs":true : un match créé raconte ses courses comme des séquences de temps de jeu (dist/restarts.js recitSequence,
 // 29/12/2026, texte seul) ; sans ce champ, les phrases d'avant.
 // Journal léger : `vRegion`, `niveauClassique`, `attributionMatch`, `vedettes`, `berceaux`, `enfantsPays`, `relaisSuspendu`, `doublonPostes`, `dilemmeSalaires`, `demiEnveloppe`, `vedettesEcart`, `resteNote`, `blessuresLongues`, `blessuresReelles`, `nomsBlessures`, `enveloppeBudget`, `plafondRecit`, `plaintesSuivantes`, `prolongeTitulaires`, `primeLibreValeur`, `surcoutTitulaire`, `clubsGeresLibres`, `libresDeValeur`, `libresCredibles`, `divisionChangee`, `objectifEffectif`, `pyramideStable`, `conqueteObtenue`, `jaugeConseil`, `renvoiManager`, `avisMiSaison`, `seuilUltimatum`, `courbeAge`, `formulationDepots`, `riviereCentre`, `prodigesSansContrat` et `semaineDoublon` sont absents des lignes set_tactics (aucun effet sur elles).
