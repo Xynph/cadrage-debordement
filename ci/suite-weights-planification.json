@@ -1080,6 +1080,8 @@
     "tests/world-composition-staff.cjs": 88,
     "tests/world-direction-jalon-ecrans.cjs": 2,
     "tests/world-division-changee.cjs": 46,
+    "tests/renfort-premiere-ligne-japon.cjs": 30,
+    "tests/world-mutations-promus.cjs": 45,
     "tests/world-objectif-effectif.cjs": 40,
     "tests/world-domestic-venues.cjs": 56,
     "tests/world-edition-dispatch.cjs": 2,

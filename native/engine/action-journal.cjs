@@ -186,6 +186,8 @@
 // (club-mail.cjs formulationSuivante, 22/12/2026) ; sans ce champ, formulation tirée sans regarder la précédente.
 // "jaugeConseil":true : une seule confiance du conseil (jauge-conseil.json, jauge-conseil.cjs, 22/12/2026) : bilan jugé au regard de
 // l'objectif du président, défis et objectif appliqués à S.trust et gardés d'un bilan à l'autre, champion = objectif tenu ; sans ce champ, règle d'avant.
+// "mutationsPromus":true (seulement sur la ligne new_career) : un club géré qui monte achète aussi à d'autres clubs une fois la
+// montée acquise (S.mutationsPromus, ai-roster-cycle.js, 29/12/2026) ; sans ce champ, il ne signe que des libres.
 // "margeSalaires":true (seulement sur la ligne new_career) : au départ, le club joué reste sous sa limite de salaires avec de
 // la marge, et ses joueurs prolongent à l'échelle du club (S.margeSalaires, starting-salaries.cjs, 29/12/2026).
 // "budgetSalaires":true (seulement sur la ligne new_career) : le conseil fixe un budget des salaires et refuse au-delà
@@ -196,6 +198,8 @@
 // new_career, la carrière reçoit S.renvoi ; sans ce champ, rien n'est décidé, et une carrière créée sans lui n'est jamais renvoyée.
 // Renvoyé, le manager reste sans club comme dans FM (23/12/2026) : le temps avance, candidatures ouvertes toute la saison, lettres des
 // clubs, poste pris le lundi ; sans ce champ, candidatures à l'intersaison seulement (dist/manager-mobility.js).
+// "jugementSaison":true (seulement sur la ligne new_career) : le conseil juge aussi la saison après la dernière journée et peut
+// renvoyer le manager (S.renvoi.finSaison, renvoi-manager.cjs, 29/12/2026) ; sans ce champ, rien après la dernière journée, comme avant.
 // "avisMiSaison":true : le conseil écrit à la mi-saison quand le club a trois places de retard ou plus sur l'objectif
 // (renvoi-manager.cjs, 25/12/2026) ; sans ce champ, aucune lettre tant que la confiance tient.
 // "seuilUltimatum":true : le conseil pose son ultimatum sous 35 de confiance (renvoi-manager.cjs, 27/12/2026) ; sans ce champ, sous 30.

@@ -26,6 +26,11 @@
     "_doc": "Avertissement de la mi-saison (décision de Léo, 25/12/2026) : places de retard sur l'objectif à partir desquelles le conseil écrit, même si la confiance tient. Dans la zone de relégation, tout retard suffit (27/12/2026).",
     "placesRetard": 3
   },
+  "finSaison": {
+    "_doc": "Jugement après la dernière journée (décision de Léo, 29/12/2026, sévérité « équilibrée », marque de journal jugementSaison) : renvoyé à partir de ce nombre de places sous l'objectif ET sous cette confiance. Objectif tenu : jamais.",
+    "placesRetard": 4,
+    "confiance": 40
+  },
   "matchsRestantsMin": 3,
   "constats": {
     "_doc": "Phrase {constat} des lettres : retard, le club est derrière la place demandée ; tenu, il est à sa place ou mieux et la confiance baisse pour une autre raison.",
