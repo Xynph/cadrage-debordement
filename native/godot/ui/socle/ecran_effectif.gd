@@ -112,7 +112,7 @@ static func _marge(joueur: Dictionary) -> Variant:
 	return maxi(0, int(resume.potentiel) - int(resume.niveau))
 
 func _fin_cette_saison(joueur: Dictionary) -> bool:
-	return _nombre(joueur.get("contractEnd")) and int(joueur.contractEnd) <= saison
+	return _nombre(joueur.get("contractEnd")) and int(joueur.contractEnd) <= saison and not joueur.get("pretEntrant") is Dictionary
 
 func _texte_contrat(joueur: Dictionary) -> String:
 	return "Cette saison" if _fin_cette_saison(joueur) else G.contract_year(joueur.get("contractEnd"))

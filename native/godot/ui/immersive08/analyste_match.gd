@@ -169,7 +169,7 @@ static func _verdicts(ctx: Dictionary) -> Array:
 	out.append(["discipline", "Discipline", "warning", signi(pen[eux] - pen[nous]) if absi(pen[eux] - pen[nous]) >= 2 else 0, "%d – %d" % [pen[nous], pen[eux]], "conquete"])
 	var pl := 0
 	for j: Dictionary in _nos_joueurs(ctx): pl += int(j.plaquages)
-	out.append(["defense", "Défense", "people", 1 if e[eux] <= 1 else -1 if e[eux] >= 3 else 0, "%d plaq." % pl, "joueurs"])
+	out.append(["defense", "Défense", "people", 1 if e[eux] <= 1 else -1 if e[eux] >= 3 else 0, "%d plaq." % pl if pl > 0 else "—", "joueurs"])
 	return out
 
 static func _sens(v: int) -> Array:

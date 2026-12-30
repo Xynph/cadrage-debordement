@@ -58,6 +58,21 @@ try {
   }
   etape('candidats');
 
+  // Candidat retenu en sélection : la liste le dit avant de signer.
+  const retenu = libres[0].playerId;
+  const national = run('JSON.stringify(S.national??null)');
+  run(`(()=>{const n=S.national??={},k=n.career??={};(k.appearances??=[]);(k.callups??=[]);const d=CDWorldCareer.calendarToday(S);k.callups.push({nation:'ita',competitionId:'essai',from:d,through:d,playerIds:[${JSON.stringify(retenu)}]});})()`);
+  const liste = JSON.parse(run(`JSON.stringify(nativeSystems.domain('jokerMedical').project().absents.find(x=>x.playerId===${JSON.stringify(a.id)}).candidats.map(x=>[x.playerId,x.enSelection||null]))`));
+  assert.match(liste.find(x => x[0] === retenu)[1], /^\d{4}-\d{2}-\d{2}$/);
+  assert.ok(liste.filter(x => x[0] !== retenu).every(x => x[1] === null));
+  run(national === 'null' ? 'delete S.national' : `S.national=JSON.parse(${JSON.stringify(national)})`);
+
+  // Saison finie pour le club : plus de proposition de joker (les lignes de journal d'avant la marque la gardent).
+  const boite = run('JSON.stringify(S.clubMail||null)');
+  const proposes = ancien => run(`(()=>{globalThis.nativeAncienPetitesGenes=${ancien};S.clubMail=JSON.parse(${JSON.stringify(boite)})??undefined;for(const d of ['2027-07-05','2027-07-06','2027-07-07','2027-07-08','2027-07-09'])nativeSystems.domain('clubMail').recevoir(S,d);delete globalThis.nativeAncienPetitesGenes;return (S.clubMail?.mails||[]).filter(m=>m.type==='joker_medical'&&m.date>='2027-07-01').length;})()`);
+  assert.ok(proposes(true) > 0, 'ligne d’avant la marque : comme avant');
+  run(boite === 'null' ? 'delete S.clubMail' : `S.clubMail=JSON.parse(${JSON.stringify(boite)})`);
+
   // Courrier du médecin, qui mène à l'onglet Joker (boîte relevée comme un jour de calendrier).
   run("(()=>{const m=nativeSystems.domain('clubMail');for(const d of ['2026-08-14','2026-08-15','2026-08-16','2026-08-17'])m.recevoir(S,d);})()");
   commande();

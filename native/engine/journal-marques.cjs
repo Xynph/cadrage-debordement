@@ -120,6 +120,7 @@ const MARQUES = Object.freeze([
   {ancien:"nativeAncienSalairesSaison",marque:"salairesSaison",sauf:"set_tactics",doc:"Avant salairesSaison : un achat conclu pour le 1er juillet était jugé sur les salaires du moment, départs non déduits, et une prolongation sans augmentation n'était jamais comparée au budget des salaires (budget-salaires.cjs, 30/12/2026)."},
   {ancien:"nativeAncienRecit",marque:"recitMatchs",doc:"Avant recitMatchs : le commentaire prêtait chaque course à un seul joueur, 20 m et plus compris (dist/restarts.js recitRules, 29/12/2026)."},
   {ancien:"nativeAncienQuotaFeuille",marque:"quotaFeuille",sauf:"set_tactics",doc:"Avant quotaFeuille : le staff visait le même nombre de formés à chaque match, sans rattraper une feuille courte ni user d'une avance, et ne prévenait pas la veille (jiff.cjs objectifStaff et alerteStaff, position-aptitudes.cjs, club-mail.cjs, 29/12/2026)."},
+  {ancien:"nativeAncienPetitesGenes",marque:"petitesGenes",sauf:"set_tactics",doc:"Avant petitesGenes : saison finie, des joueurs réclamaient encore du temps de jeu et le médecin proposait un joker (club-mail.cjs, 30/12/2026)."},
 ].map(Object.freeze));
 
 // Au rejeu d'une ligne : pose chaque drapeau « ancien » selon les marques de la ligne.

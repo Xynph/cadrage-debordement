@@ -272,7 +272,7 @@ func _forme(section: Control, rectangle: Rect2) -> void:
 		var lien := Link.name_link(app, panneau, C.reach_rect(Rect2(large - 20 - l, 68, l, 32)), "club", str(int(autre.get("id", -1))) if autre.get("id") != null else "", libelle, 18, Charte.IVOIRE_2, "PreparationFormOpponent0")
 		if lien is Button: (lien as Button).alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		else: (lien as Label).horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	elif recent.is_empty(): _pill(panneau, 124, 57, "Aucun match joué", R.BLEU, "", "PreparationFormEmpty", 18)
+	elif recent.is_empty(): _pill(panneau, 124, 57, "Aucun match officiel joué", R.BLEU, "", "PreparationFormEmpty", 18)
 	D.line(panneau, Vector2(24, 114), Vector2(large - 24, 114), Color(Charte.FILET, .9))
 	_face_a_face(panneau, 154.0, large)
 

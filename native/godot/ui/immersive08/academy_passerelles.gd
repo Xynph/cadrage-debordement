@@ -46,7 +46,7 @@ func _pathways() -> void:
 		Kit.etiquette(panel, x, 270, str(entry[2]), largeur)
 		var people: Array = entry[3]
 		if people.is_empty():
-			var legende := "Aucun dossier"
+			var legende := str(["Aucun espoir au centre", "Aucun prêt en cours", "Aucune promotion pour l’instant"][i])
 			if not active and i > 0: legende = "Disponible dans le centre" if pathway.get("available", false) else "—"
 			Kit.texte(panel, x, 312, legende, Charte.IVOIRE_3, largeur, 18)
 		for j in mini(8, people.size()):

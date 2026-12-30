@@ -237,7 +237,7 @@ static func _carte_joueur(app: Control, page: Control, r: Rect2, q: Dictionary) 
 	if p.is_empty():
 		Pieces.pastille(carte, 24, 24, "Groupe", "people", "PressPlayerNone", "", Charte.IVOIRE_2)
 		return
-	D.text(carte, 24, 34, "JOUEUR CONCERNÉ", 18, Charte.IVOIRE_3, 700, 300)
+	D.text(carte, 24, 34, "TOUCHÉ PAR LA RÉPONSE", 18, Charte.IVOIRE_3, 700, 300)
 	Visuel.portrait(carte, Rect2(24, 50, 96, 96), p, Charte.IVOIRE, true)
 	var nom := D.text(carte, 140, 88, str(p.get("name", "")), 30, Charte.IVOIRE, 800, 560)
 	nom.add_theme_font_override("font", Charte.TITRE_FICHE)
