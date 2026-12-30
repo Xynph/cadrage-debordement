@@ -249,7 +249,7 @@
    "rase et rapide, idéale pour jouer large",
    "ferme sous le pied, le ballon va rebondir haut",
    "courte et sèche, gare aux brûlures sur les plaquages",
-   "en forme malgré l’été, un peu dure devant les poteaux"
+   "en bon état, un peu dure devant les poteaux"
   ],
   "automne": [
    "grasse par endroits, les mêlées vont glisser",
@@ -339,6 +339,18 @@
    {
     "sujet": "Contre {adversaire}, à guichets presque fermés",
     "corps": "Le public répond présent. Je garde une offre à petit prix sous le coude pour le prochain match."
+   },
+   {
+    "sujet": "Billetterie : rien à redire",
+    "corps": "Très bonne chambrée face à {adversaire}. Si tu veux marquer le coup, je baisse les prix au prochain match à domicile."
+   },
+   {
+    "sujet": "Il fallait réserver tôt",
+    "corps": "Les places sont parties vite contre {adversaire}. On peut en offrir moins cher la prochaine fois, pour les familles."
+   },
+   {
+    "sujet": "Quelle ambiance",
+    "corps": "{adversaire} s’en souviendra, nos supporters aussi. Une offre au guichet serait une façon de leur dire merci."
    }
   ],
   "moyen": [
@@ -377,6 +389,18 @@
     "sujet": "{adversaire} n’a pas rempli le stade",
     "corps": "{taux} % des sièges occupés. Une semaine de places à petit prix, et on gagne du bruit.",
     "public": true
+   },
+   {
+    "sujet": "Public : ni bien ni mal",
+    "corps": "Assez de monde pour faire du bruit contre {adversaire}, pas assez pour refuser quelqu’un. Je peux baisser les prix une fois."
+   },
+   {
+    "sujet": "On attendait un peu plus de monde",
+    "corps": "{adversaire} n’a pas suffi à remplir le stade. Un petit prix au prochain match pourrait aider."
+   },
+   {
+    "sujet": "Il reste des fauteuils à vendre",
+    "corps": "Bilan correct contre {adversaire}. Une offre ciblée, et on remplit mieux la prochaine fois."
    }
   ],
   "faible": [
@@ -415,6 +439,22 @@
    {
     "sujet": "{adversaire} n’a pas attiré la foule",
     "corps": "Les gradins étaient trop vides pour nous pousser. Une baisse de prix, une fois, vaut l’essai."
+   },
+   {
+    "sujet": "Un stade trop grand pour si peu",
+    "corps": "Peu de billets vendus contre {adversaire}. Je propose de casser les prix au prochain match à domicile."
+   },
+   {
+    "sujet": "Où sont passés les supporters ?",
+    "corps": "Maigre public face à {adversaire}. Un billet moins cher leur ferait reprendre le chemin du stade."
+   },
+   {
+    "sujet": "Recette décevante",
+    "corps": "La réception de {adversaire} n’a pas rempli les caisses. Mieux vaut un stade plein à petit prix qu’un stade vide."
+   },
+   {
+    "sujet": "Il faut ramener du monde",
+    "corps": "Contre {adversaire}, on a joué devant des travées dégarnies. J’ai une opération prête, dis-moi."
    }
   ]
  },
@@ -456,6 +496,32 @@
    "corps": "{liste}. Avec ça, nous voilà {rang}."
   }
  ],
+ "rapport_centre": [
+  {
+   "sujet": "Rapport du centre",
+   "corps": "{n} jeune{n_s} entre Juniors et Espoirs. Ceux que les éducateurs suivent de près : {liste}."
+  },
+  {
+   "sujet": "Les nouvelles du centre",
+   "corps": "À regarder si tu passes : {liste}. En tout, {n} jeune{n_s} au travail."
+  },
+  {
+   "sujet": "Chez les jeunes ce mois-ci",
+   "corps": "Des noms reviennent dans les réunions : {liste}. Rien à décider, je te tiens au courant."
+  },
+  {
+   "sujet": "Le centre de formation, en bref",
+   "corps": "{liste}. Voilà nos plus belles promesses du moment, sur {n} jeune{n_s}."
+  },
+  {
+   "sujet": "Un tour au centre ?",
+   "corps": "Ils seraient contents de te voir, {liste} les premiers."
+  },
+  {
+   "sujet": "Nos jeunes pousses",
+   "corps": "Effectif du centre : {n}. Ceux qui ont le plus de marge : {liste}."
+  }
+ ],
  "echos_mercato": [
   {
    "sujet": "Échos du mercato",
@@ -468,7 +534,7 @@
    "apres": "Personne ne change de club avant le {arrivee}."
   },
   {
-   "sujet": "Ça discute chez les autres",
+   "sujet": "Ça discute en coulisses",
    "avant": "Relevé dans les journaux.",
    "apres": "Ce qui est signé s’appliquera le {arrivee}."
   },
@@ -493,7 +559,7 @@
    "apres": "Pour les accords signés, date d’effet : {arrivee}."
   },
   {
-   "sujet": "Le mercato des autres",
+   "sujet": "Le mercato vu d’ici",
    "avant": "Rien ici ne te demande de réponse.",
    "apres": "Les accords signés comptent à partir du {arrivee}."
   },

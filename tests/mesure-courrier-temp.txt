@@ -1,4 +1,10 @@
-avant scripts/mesure-appuis-courrier.cjs --rythme express --semaines 10 --duree 1700
-avant scripts/mesure-appuis-courrier.cjs --rythme equilibre --semaines 10 --duree 1700 --detail
-avant scripts/mesure-appuis-courrier.cjs --rythme complet --semaines 10 --duree 1700
-apres scripts/mesure-variete-routine.cjs --graine 3 --duree 1600 --textes
+apres scripts/mesure-variete-routine.cjs --graine 11 --club 0 --duree 1700
+apres scripts/mesure-appuis-courrier.cjs --rythme equilibre --semaines 10 --duree 900 --detail
+apres scripts/mesure-appuis-courrier.cjs --rythme complet --semaines 10 --duree 900
+apres scripts/mesure-appuis-courrier.cjs --rythme express --semaines 10 --duree 900
+avant scripts/mesure-appuis-courrier.cjs --rythme equilibre --depart veille --semaines 10 --duree 900
+apres scripts/mesure-appuis-courrier.cjs --rythme equilibre --depart veille --semaines 10 --duree 900 --detail
+avant scripts/mesure-appuis-courrier.cjs --rythme complet --depart veille --semaines 10 --duree 900
+apres scripts/mesure-appuis-courrier.cjs --rythme complet --depart veille --semaines 10 --duree 900
+avant scripts/mesure-appuis-courrier.cjs --rythme express --depart veille --semaines 10 --duree 900
+apres scripts/mesure-appuis-courrier.cjs --rythme express --depart veille --semaines 10 --duree 900

@@ -14,7 +14,7 @@ const Canvas = preload("res://ui/immersive08/reception_canvas.gd")
 const ClubMail = preload("res://ui/club_mail.gd")
 const Memoire = preload("res://ui/immersive08/reception_memoire.gd")
 const Haut = preload("res://ui/immersive08/reception_lettre_haut.gd")
-const ROUTINE := ["meteo", "pelouse", "affluence", "rivaux", "echos_mercato"]
+const ROUTINE := ["meteo", "pelouse", "affluence", "rivaux", "echos_mercato", "rapport_centre"]
 ## Messages d'installation du premier jour (dist/development.js, world-career.cjs) : débuts de phrase, sans accents. Le budget
 ## des salaires et la lettre du président n'y sont pas : ils viennent du conseil.
 const INSTALLATION := ["le centre accueille ", "quinze nouveaux espoirs ", "le vestiaire t’attend", "le vestiaire t'attend"]

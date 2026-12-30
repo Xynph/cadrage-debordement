@@ -11,11 +11,11 @@ const M = require('./helpers/carriere-monde.cjs');
 
 test('Données : tournures en nombre, différentes et lisibles sur une page', () => {
   const pools = { ...Object.fromEntries(Object.entries(R.meteo).map(([k, v]) => ['meteo:' + k, v])), pelouse: R.pelouse,
-    ...Object.fromEntries(Object.entries(R.affluence).map(([k, v]) => ['affluence:' + k, v])), rivaux: R.rivaux, echos_mercato: R.echos_mercato };
-  const connues = new Set(['adversaire', 'quand', 'vent', 'pelouse', 'public', 'capacite', 'taux', 'liste', 'rang', 'arrivee']);
+    ...Object.fromEntries(Object.entries(R.affluence).map(([k, v]) => ['affluence:' + k, v])), rivaux: R.rivaux, echos_mercato: R.echos_mercato, rapport_centre: R.rapport_centre };
+  const connues = new Set(['adversaire', 'quand', 'vent', 'pelouse', 'public', 'capacite', 'taux', 'liste', 'rang', 'arrivee', 'n', 'n_s']);
   for (const [nom, pool] of Object.entries(pools)) {
-    // Rare (déluge, grand vent, forte chaleur) : six ; le reste, qui revient toutes les semaines : huit au moins.
-    assert.ok(pool.length >= (/deluge|grandvent|chaleur/.test(nom) ? 6 : 8), nom + ' : ' + pool.length);
+    // Rare (déluge, grand vent, forte chaleur) ou mensuel (centre) : six ; le reste, qui revient toutes les semaines : huit au moins.
+    assert.ok(pool.length >= (/deluge|grandvent|chaleur|centre/.test(nom) ? 6 : 8), nom + ' : ' + pool.length);
     assert.equal(new Set(pool.map(f => f.sujet)).size, pool.length, nom + ' : objets différents');
     for (const f of pool) {
       const texte = [f.sujet, f.corps, f.avant, f.apres].filter(Boolean).join(' ');
@@ -25,7 +25,7 @@ test('Données : tournures en nombre, différentes et lisibles sur une page', ()
       if (/\{public\}|\{taux\}/.test(texte)) assert.equal(f.public, true, 'chiffre du public sans condition : ' + texte);
     }
   }
-  for (const [cas, pool] of Object.entries(R.affluence)) assert.ok(pool.filter(f => !f.public).length >= 4, cas + ' : tournures sans chiffre');
+  for (const [cas, pool] of Object.entries(R.affluence)) assert.ok(pool.filter(f => !f.public).length >= 8, cas + ' : tournures sans chiffre');
 });
 
 const lire = (jeu, code) => JSON.parse(jeu.bridge.vm.run(`JSON.stringify(${code})`));

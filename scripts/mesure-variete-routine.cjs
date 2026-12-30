@@ -4,7 +4,7 @@
 //   node scripts/mesure-variete-routine.cjs [--graine 3] [--club 29] [--duree 1500] [--textes]
 const M = require('../tests/helpers/carriere-monde.cjs');
 const opt = (nom, defaut) => { const i = process.argv.indexOf('--' + nom); return Number(i < 0 ? defaut : process.argv[i + 1]); };
-const TYPES = ['meteo', 'pelouse', 'affluence', 'rivaux', 'echos_mercato'];
+const TYPES = ['meteo', 'pelouse', 'affluence', 'rivaux', 'echos_mercato', 'rapport_centre'];
 const jeu = M.ouvrir({ testVm: true, simulation: true, partieJoueur: true, seed: opt('graine', 3) });
 const vus = new Map(), t0 = Date.now(), fini = () => Date.now() - t0 > opt('duree', 1500) * 1000;
 const lire = () => {

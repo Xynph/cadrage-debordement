@@ -13,8 +13,9 @@ test('mesure', async () => {
     sh('git fetch -q --depth 1 origin 2a75b6bbf49234a09906e8f2bbca027e893296fe 2>/dev/null || git fetch -q --depth 1 origin main; mkdir -p ' + avant + '; cp -r . ' + avant + '/');
     sh('cd ' + avant + ' && rm -f native/godot/ui/immersive08/reception_matin.gd && git checkout -q FETCH_HEAD -- native dist && git log -1 --format=%h FETCH_HEAD && git diff --stat FETCH_HEAD -- native dist | tail -1');
   }
-  await Promise.all(quoi.map(async q => {
-    const [ou, script, ...args] = q.split(' '), base = ou === 'avant' ? avant : racine;
+  const file = [...quoi];
+  await Promise.all([1, 2, 3, 4].map(async () => { while (file.length) {
+    const q = file.shift(), [ou, script, ...args] = q.split(' '), base = ou === 'avant' ? avant : racine;
     console.log('#### ' + q + '\n' + await lancer([path.join(base, script), ...args], base));
-  }));
+  } }));
 });
