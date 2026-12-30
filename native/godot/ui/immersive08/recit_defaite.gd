@@ -18,7 +18,18 @@ const FILS := {
 	"lourde": ["LOURDE", Charte.PERTE],
 	"blessure": ["BLESSÉ", Charte.PERTE],
 	"serie": ["SÉRIE", Charte.INTENSIF],
+	# Beaux moments (memoire-club.cjs, moments).
+	"titre": ["TITRE", Charte.DORE],
+	"montee": ["MONTÉE", Charte.GAIN],
+	"record": ["RECORD", Charte.DORE],
+	"selection": ["SÉLECTION", Charte.GAIN],
+	"derby": ["DERBY", Charte.GAIN],
+	"large": ["LARGE", Charte.GAIN],
+	"arrachee": ["D’UN RIEN", Charte.GAIN],
 }
+
+## Fils des beaux moments (les autres sont des défaites).
+const BEAUX := ["titre", "montee", "record", "selection", "derby", "large", "arrachee"]
 
 ## Courriers de récit, du plus récent au plus ancien.
 static func mails(model: Dictionary) -> Array:
@@ -38,6 +49,11 @@ static func dernier(model: Dictionary) -> Dictionary:
 static func souvenirs(model: Dictionary) -> Array:
 	var m: Variant = model.get("clubLife", {}).get("memoireClub")
 	return m.get("souvenirs", []) if m is Dictionary and m.get("souvenirs") is Array else []
+
+## Beaux moments du club (titre, montée, record, sélection, victoire marquante), du plus récent au plus ancien.
+static func moments(model: Dictionary) -> Array:
+	var m: Variant = model.get("clubLife", {}).get("memoireClub")
+	return m.get("moments", []) if m is Dictionary and m.get("moments") is Array else []
 
 static func fil(genre: String) -> Array:
 	return FILS.get(genre, FILS.lourde)
@@ -74,12 +90,12 @@ static func ecusson(app: Control, parent: Node, zone: Rect2, id: Variant, nom: S
 	return blason
 
 ## « 6 – 41 » : notre score en ton de défaite, celui d'en face en crème.
-static func score(parent: Node, droite: float, base: float, pour: Variant, contre: Variant, taille: int, nom: String = "") -> void:
+static func score(parent: Node, droite: float, base: float, pour: Variant, contre: Variant, taille: int, nom: String = "", ton: Color = Charte.PERTE) -> void:
 	var l: float = taille * 1.3
 	var gauche: float = droite - 20.0 - l
 	var s := D.text(parent, gauche, base, str(int(contre)), taille, Charte.CREME, 800, l, HORIZONTAL_ALIGNMENT_LEFT)
 	D.text(parent, gauche - 36.0, base - taille * 0.06, "–", taille, Charte.GRIS_VERT, 600, 28, HORIZONTAL_ALIGNMENT_CENTER)
-	D.text(parent, gauche - 44.0 - l, base, str(int(pour)), taille, Charte.PERTE, 800, l, HORIZONTAL_ALIGNMENT_RIGHT)
+	D.text(parent, gauche - 44.0 - l, base, str(int(pour)), taille, ton, 800, l, HORIZONTAL_ALIGNMENT_RIGHT)
 	if not nom.is_empty(): s.name = nom
 
 static func sans_infobulle(racine: Node) -> void:
