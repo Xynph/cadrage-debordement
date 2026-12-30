@@ -12,7 +12,7 @@ const jour = (d, n) => new Date(Date.parse(d) + n * 864e5).toISOString().slice(0
 const TYPE = [['strength', 'Force'], ['team', 'Ateliers par poste', 'Mêlée', 'Lancements'], ['video', 'Vidéo'], ['skills', 'Plaquage'], ['kicking', 'Jeu au pied']];
 // `regler(joueurs)` prépare l'effectif ; `semaines` décale le relevé pour la rotation des tournures.
 const bilans = (regler, semaines = 0) => JSON.parse(h.run(`(()=>{
- const s=JSON.parse(JSON.stringify(S));delete s.preseason;const j=s.clubs[s.club].players;for(const p of j){p.condition=96;p.injury=0;}
+ const s={...S,releveQualites:{...S.releveQualites},clubs:S.clubs.slice()};s.clubs[s.club]=JSON.parse(JSON.stringify(S.clubs[S.club]));delete s.preseason;const j=s.clubs[s.club].players;for(const p of j){p.condition=96;p.injury=0;}
  const d=Date.parse(s.releveQualites.s)-0,lundi=new Date(d+${semaines}*7*864e5).toISOString().slice(0,10);s.releveQualites.s=lundi;
  // Relevé du lundi = valeurs du jour ; « monter » retire ensuite des dixièmes au relevé.
  const vrai=CDReleveQualites,baisse=new Map();const monter=(p,q,n)=>baisse.set(p.id+q,n);
