@@ -223,7 +223,7 @@ const MAX_CARTES_DEPART = 60;
 
   // ------------------------------------------------------------------ faits du jour (lecture seule)
   const genesAvant = () => globalThis.nativeAnciennesGenes === true;
-  // Ligne de journal sans « petitesGenes » (30/12/2026) : courriers de saison finie et double bulletin de commotion d'avant.
+  // Ligne de journal sans « petitesGenes » (30/12/2026) : courriers de saison finie d'avant.
   const petitesAvant = () => globalThis.nativeAncienPetitesGenes === true;
   // Saison finie pour notre club (plus aucune rencontre à jouer), même si la compétition des autres continue.
   const saisonFinie = F => !petitesAvant() && !F.next;
@@ -495,9 +495,7 @@ const MAX_CARTES_DEPART = 60;
     blessure(F) {
       const fresh = F.players.filter(p => p.injury > 0 && p.injuryType && date(p.injuryDate) && p.injuryDate >= F.yesterday).sort((a, b) => b.injury - a.injury || String(a.id).localeCompare(String(b.id)));
       const hurt = F.players.filter(p => p.injury > 0).sort((a, b) => b.injury - a.injury);
-      // Commotion : le courrier du protocole dit déjà tout (motif, repos, date de retour) ; pas de bulletin en plus.
-      const dits = new Set(petitesAvant() ? [] : ['commotion', 'commotion_exception'].flatMap(id => TYPES[id] ? T.commotion(F, TYPES[id]).map(x => x.player) : []));
-      return fresh.filter(p => !dits.has(p.id)).map(p => {
+      return fresh.map(p => {
         const label = injuryLabel(p.injuryType), weeks = Number(p.injury) || 1;
         const cause = causeText(p, F.results, F.name, F.d);
         let impact = '';
