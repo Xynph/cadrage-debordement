@@ -4,6 +4,7 @@ process.env.CD_MATCH_3D = '1'; // Cette suite couvre aussi le match 3D, coupé d
 // intermédiaire), alimentés par une suite scriptée de faits du moteur : en-avant de A, en-avant de B, mêlée ;
 // puis carton suivi d'une blessure. Ces enchaînements n'arrivent presque jamais dans un match filmé
 // (vérificateur de #1319). Carrière Monde préparée ici ; ignoré sans SDK.
+// Second passage sans CD_MATCH_3D (écran 2D livré, vrai moteur) : pause de la régie avant un carton, écran resynchronisé.
 // CD_MATCH_ARRETS_CAPTURES=<dossier> : jeu rendu (pas --headless ; à lancer sur le bureau caché de godot-slot.ps1),
 // une capture PNG par étape copiée dans ce dossier.
 const fs = require('node:fs'), os = require('node:os'), path = require('node:path'), assert = require('node:assert/strict');
@@ -12,7 +13,11 @@ const godot = process.env.CD_GODOT_EXECUTABLE || process.env.CD_GODOT_EXE;
 if (!godot || !fs.existsSync(godot)) { console.log('SKIP godot-match-arrets-ecran : SDK Godot absent (CD_GODOT_EXECUTABLE/CD_GODOT_EXE).'); process.exit(0); }
 const {createBridge} = require('../native/engine/worker.cjs'), {settleClubMeetings} = require('./helpers/club-meetings.cjs');
 const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'cd-match-arrets-ecran-'));
-{
+// Second passage, écran 2D livré (match 3D coupé, sans CD_MATCH_3D) : tests/godot-match-arrets-ecran-2d.gd, vrai jeu et
+// vrai moteur, pause de la régie avant un carton gardée quand l'écran est resynchronisé (#2142).
+// CD_MATCH_ARRETS_PASSE=3d ou 2d : un seul des deux passages.
+const passe = process.env.CD_MATCH_ARRETS_PASSE || '';
+if (passe !== '2d') {
   // Carrière Monde arrêtée le jour du match (même préparation que godot-match-direct-da.cjs).
   const exportText = require('./helpers/carrieres-godot.cjs').texte('direct');
   fs.writeFileSync(path.join(directory, 'monde.json'), exportText);
@@ -51,19 +56,37 @@ function vraiMatchAvecEnAvant(exportText) {
   }
   return null;
 }
-const env = {...process.env, CD_GODOT_SELF_TEST: '0', CD_NODE_EXECUTABLE: process.env.CD_NODE_EXECUTABLE || process.execPath, CD_GODOT_DATA_DIR: path.join(directory, 'jeu', 'PrototypeGodot'),
-  CD_MATCH_ARRETS_ARTIFACTS: directory, CD_MATCH_TEMPS_FORTS: '1', CD_MATCH_TEMPS_FORTS_HORLOGE: 'eclair', CD_MATCH_TEMPS_FORTS_VITESSE: '4', CD_MATCH_TEMPS_FORTS_NIVEAU: 'cles', CD_GODOT_SEED: '3'};
-for (const name of ['CD_MATCH_GESTES', 'CD_MATCH_CHOREGRAPHE', 'CD_MATCH_TEMPS_FORTS_ENTRACTE', 'CD_MATCH_SORTIE']) delete env[name];
-const captures = process.env.CD_MATCH_ARRETS_CAPTURES || '';
-const result = spawnSync(godot, [...(captures ? [] : ['--headless']), '--audio-driver', 'Dummy', '--max-fps', '60', '--path', path.resolve(__dirname, '../native/godot'), '--script', path.resolve(__dirname, 'godot-match-arrets-ecran.gd')],
-  {env, encoding: 'utf8', windowsHide: true, timeout: 900000});
-const output = (result.stdout || '') + (result.stderr || ''); console.log(output);
-if (captures) {
-  fs.mkdirSync(captures, {recursive: true});
-  for (const name of fs.readdirSync(directory).filter(n => n.endsWith('.png'))) fs.copyFileSync(path.join(directory, name), path.join(captures, name));
+function passe3d() {
+  const env = {...process.env, CD_GODOT_SELF_TEST: '0', CD_NODE_EXECUTABLE: process.env.CD_NODE_EXECUTABLE || process.execPath, CD_GODOT_DATA_DIR: path.join(directory, 'jeu', 'PrototypeGodot'),
+    CD_MATCH_ARRETS_ARTIFACTS: directory, CD_MATCH_TEMPS_FORTS: '1', CD_MATCH_TEMPS_FORTS_HORLOGE: 'eclair', CD_MATCH_TEMPS_FORTS_VITESSE: '4', CD_MATCH_TEMPS_FORTS_NIVEAU: 'cles', CD_GODOT_SEED: '3'};
+  for (const name of ['CD_MATCH_GESTES', 'CD_MATCH_CHOREGRAPHE', 'CD_MATCH_TEMPS_FORTS_ENTRACTE', 'CD_MATCH_SORTIE']) delete env[name];
+  const captures = process.env.CD_MATCH_ARRETS_CAPTURES || '';
+  const result = spawnSync(godot, [...(captures ? [] : ['--headless']), '--audio-driver', 'Dummy', '--max-fps', '60', '--path', path.resolve(__dirname, '../native/godot'), '--script', path.resolve(__dirname, 'godot-match-arrets-ecran.gd')],
+    {env, encoding: 'utf8', windowsHide: true, timeout: 900000});
+  const output = (result.stdout || '') + (result.stderr || ''); console.log(output);
+  if (captures) {
+    fs.mkdirSync(captures, {recursive: true});
+    for (const name of fs.readdirSync(directory).filter(n => n.endsWith('.png'))) fs.copyFileSync(path.join(directory, name), path.join(captures, name));
+  }
+  return {result, output};
 }
+// Écran 2D livré : aucune variable ne rallume la 3D ni n'impose un niveau de temps forts.
+function passe2d() {
+  require('./helpers/carrieres-godot.cjs').copier('direct', 'monde.json', path.join(directory, 'monde.json'));
+  const env = {...process.env, CD_GODOT_SELF_TEST: '0', CD_NODE_EXECUTABLE: process.env.CD_NODE_EXECUTABLE || process.execPath, CD_GODOT_DATA_DIR: path.join(directory, 'jeu-2d', 'PrototypeGodot'),
+    CD_MATCH_ARRETS_ARTIFACTS: directory, CD_MATCH_TEMPS_FORTS_HORLOGE: 'eclair', CD_GODOT_SEED: '3'};
+  for (const name of ['CD_MATCH_3D', 'CD_MATCH_TEMPS_FORTS', 'CD_MATCH_TEMPS_FORTS_NIVEAU', 'CD_MATCH_TEMPS_FORTS_VITESSE', 'CD_MATCH_SORTIE', 'CD_MATCH_GESTES', 'CD_MATCH_CHOREGRAPHE', 'CD_MATCH_TEMPS_FORTS_ENTRACTE', 'CD_VARIANTE_VISUELLE']) delete env[name];
+  const result = spawnSync(godot, ['--headless', '--audio-driver', 'Dummy', '--max-fps', '60', '--path', path.resolve(__dirname, '../native/godot'), '--script', path.resolve(__dirname, 'godot-match-arrets-ecran-2d.gd')],
+    {env, encoding: 'utf8', windowsHide: true, timeout: 900000});
+  const output = (result.stdout || '') + (result.stderr || ''); console.log(output);
+  return {result, output};
+}
+const trois = passe !== '2d' ? passe3d() : null, deux = passe !== '3d' ? passe2d() : null;
 fs.rmSync(directory, {recursive: true, force: true});
-if (result.error) throw result.error;
-assert.equal(result.status, 0, output);
-assert.doesNotMatch(output, /SCRIPT ERROR|Parse Error/);
-assert.match(output, /MATCH_ARRETS_ECRAN \d+ controles, 0 echec/);
+for (const [p, motif] of [[trois, /MATCH_ARRETS_ECRAN \d+ controles, 0 echec/], [deux, /MATCH_ARRETS_ECRAN_2D \d+ controles, 0 echec/]]) {
+  if (!p) continue;
+  if (p.result.error) throw p.result.error;
+  assert.equal(p.result.status, 0, p.output);
+  assert.doesNotMatch(p.output, /SCRIPT ERROR|Parse Error/);
+  assert.match(p.output, motif);
+}

@@ -390,6 +390,9 @@ static func _journal(page: Control, ctx: Dictionary) -> float:
 		var hh_club := _club_lien(feuille, ctx, une.clubs[kc], cx_club, y + hc + 2, 360.0)
 		hcl = maxf(hcl, hh_club)
 		cx_club += 380.0
+	for j: Dictionary in _joueurs_lies(ctx, une).slice(0, 2):
+		hcl = maxf(hcl, _joueur_lien(feuille, ctx, j, cx_club, y + hc + 2, 420.0))
+		cx_club += 430.0
 	_filet_v(feuille, W - MARGE - 440, y, maxf(hc + hcl, hs))
 	var h_une := maxf(hc + hcl, hs)
 	_zone(feuille, Rect2(MARGE, y - ht - 4, 1640, ht + 4 + hc), func(): _ouvrir(ctx, une), "RevueUne", "Ouvrir l'article : " + str(une.titre))
@@ -526,6 +529,28 @@ static func _club_lien(feuille: Control, ctx: Dictionary, id: Variant, x: float,
 	var bouton := _zone(feuille, Rect2(x, y, w, h), func(): page.open_target(page.app, "club", cle), "RevueClub_" + ("fen_" if sombre else "") + cle.validate_node_name(), "Fiche du club : " + nom, sombre)
 	bouton.set_meta("entity_kind", "club")
 	return h
+
+## Joueurs nommés dans l'article dont la fiche s'ouvre encore (un joueur parti n'a plus de lien).
+static func _joueurs_lies(ctx: Dictionary, a: Dictionary) -> Array:
+	var nav: Variant = ctx.app.navigation_controller
+	if not is_instance_valid(nav): return []
+	return (a.get("joueurs", []) as Array).filter(func(j): return nav.entity_available({"kind": "player", "id": str(j.id)}))
+
+## Portrait et nom d'un joueur de l'article : clic = sa fiche (même navigation que les fiches des autres écrans).
+static func _joueur_lien(feuille: Control, ctx: Dictionary, j: Dictionary, x: float, y: float, w: float, sombre: bool = false) -> float:
+	var fiche := {}
+	for p: Variant in ctx.app.model.get("squad", []):
+		if p is Dictionary and str(p.get("id")) == str(j.id): fiche = p
+	var portrait := G.portrait_lazy(int(fiche.get("portraitIndex", 0)), C.px(36), fiche)
+	portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	portrait.custom_minimum_size = Vector2.ZERO
+	feuille.add_child(portrait)
+	D.place(portrait, Rect2(x + 4, y + 8, 36, 36))
+	_t(feuille, x + 50, y + 13, w - 56, str(j.nom), C.BOLD, 19, Charte.IVOIRE if sombre else ENCRE, HORIZONTAL_ALIGNMENT_LEFT, 1, 1.15, "JoueurNom")
+	var cible := {"kind": "player", "id": str(j.id)}
+	var bouton := _zone(feuille, Rect2(x, y, w, 52), func(): ctx.app.navigation_controller.open_entity(cible), "RevueJoueur_" + ("fen_" if sombre else "") + str(j.id).validate_node_name(), "Fiche du joueur : " + str(j.nom), sombre)
+	bouton.set_meta("entity_kind", "player")
+	return 52.0
 
 static func _legende(a: Dictionary) -> String:
 	var noms: Array = a.get("noms", [])
@@ -1122,9 +1147,16 @@ static func _article(ctx: Dictionary, a: Dictionary, lecture: Array) -> void:
 	var page: Control = ctx.page
 	var lw := 1340.0
 	# Première passe hors de l'arbre pour mesurer le texte : la fenêtre prend la hauteur de son contenu.
-	var essai := Control.new()
-	var bas := _composer_article(essai, ctx, a, lecture, lw, 0.0, false)
-	essai.free()
+	var bas := _mesurer_article(ctx, a, lecture, lw)
+	# Petite fenêtre : un article trop long perd ses derniers chiffres (jamais sa fin), plutôt que de passer sous la navigation.
+	while bas > 950.0 and (a.corps as Array).size() > 3:
+		var court := a.duplicate()
+		court.corps = (a.corps as Array).duplicate()
+		court.corps.remove_at(court.corps.size() - 2)
+		var bas_court := _mesurer_article(ctx, court, lecture, lw)
+		if bas_court >= bas: break  # c'est la colonne de gauche qui fait la hauteur
+		a = court
+		bas = bas_court
 	var lh := clampf(bas + 150.0, 620.0, 1060.0)
 	var jn: Dictionary = a.get("journaliste", {})
 	var fond := Fenetre.ouvrir(page, "RevueArticle", str(a.rubrique).to_upper(), "globe", lw, lh)
@@ -1141,6 +1173,12 @@ static func _article(ctx: Dictionary, a: Dictionary, lecture: Array) -> void:
 	_t(fond, mx, 28, wm + 10, nom_media, f_media, tm, Charte.IVOIRE, HORIZONTAL_ALIGNMENT_LEFT, 1, 1.2, "ArticleMedia")
 	var eligibles: Array = ctx.numero.eligibles
 	if Donnees.cle_lecture(a) in eligibles: ContinuerArrivee.marquer_journal(ctx.app, [a], eligibles)
+
+static func _mesurer_article(ctx: Dictionary, a: Dictionary, lecture: Array, lw: float) -> float:
+	var essai := Control.new()
+	var bas := _composer_article(essai, ctx, a, lecture, lw, 0.0, false)
+	essai.free()
+	return bas
 
 ## Pose le titre, la signature, le chapeau, la photo et le texte de l'article dans `fond` ; rend le bas du contenu.
 ## `avec_nav` : ajoute aussi la navigation (précédent, suivant, à lire aussi) au pied de la fenêtre de hauteur `lh`.
@@ -1180,11 +1218,13 @@ static func _composer_article(fond: Control, ctx: Dictionary, a: Dictionary, lec
 	if corps.size() > 0: cy += _lettrine_sombre(fond, cx, cy, cw, str(corps[0]), 22.0)
 	for k in range(1, corps.size()):
 		cy += _t(fond, cx, cy, cw, str(corps[k]), _police_texte(400), 22, Color("ebe6d6"), HORIZONTAL_ALIGNMENT_LEFT, 0, 1.4) + 10
-	var yc := maxf(cy, y + h_image + 6.0 + h_leg) + 6.0
-	var h_club := 0.0
-	for kc in mini(2, a.clubs.size()):
-		h_club = maxf(h_club, _club_lien(fond, ctx, a.clubs[kc], marge + kc * 400.0, yc, 380.0, true))
-	var bas := yc + h_club
+	# Sous la photo : les clubs, puis les joueurs nommés par l'article ; clic = leur fiche.
+	var yc := y + h_image + 6.0 + h_leg + 6.0
+	for kc in mini(2, a.clubs.size()): yc += _club_lien(fond, ctx, a.clubs[kc], marge, yc, iw, true)
+	for j: Dictionary in _joueurs_lies(ctx, a).slice(0, 2):
+		if yc + 52.0 > 950.0: break
+		yc += _joueur_lien(fond, ctx, j, marge, yc, iw, true)
+	var bas := maxf(cy, yc)
 	if not avec_nav: return bas
 	# Navigation : précédent, suivant, rang ; à lire aussi
 	var idx := -1
