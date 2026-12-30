@@ -98,6 +98,7 @@ const MOTIFS := [
 	"^TalkChoice_", "^TalkContinue", "^Talk(?!Skip|Player)", "^LineupAutomatic", "^TacticsValidate", "^MatchKickoff", "^MatchFinishButton",
 	"^ImmersiveContinue",
 	"\\|.*(CONTINUER|SUIVANT|VALIDER|TERMINER|COMMENCER|REPRENDRE|COUP D.ENVOI|C.EST PARTI|FERMER|D.ACCORD|OUI|Continuer|Suivant|Valider|Terminer|Fermer|Oui|Compris|→)",
+	"^Creation(Face|Past|Jersey|Diploma|Style|Origin|Specialty|Outfit)_",
 	"(Reply|Option|Choix|Choice|Answer|Decision|Suivre|Staff)",
 ]
 
@@ -210,6 +211,16 @@ func run() -> void:
 						n += 1
 						noter({"n": n, "route": "Création", "nom": c.nom, "bouton": c.t, "effet": "conseil de Gabi suivi"})
 						await attendre()
+				continue
+		if app.route == "Création" and str(app.management_ui.get("creation_step", "")) == "toi":
+			var vides: Array = root.find_children("*", "LineEdit", true, false).filter(func(x: Node): return (x as LineEdit).is_visible_in_tree() and (x as LineEdit).accessibility_name in ["Prénom", "Nom"] and (x as LineEdit).text.is_empty())
+			if not vides.is_empty():
+				for champ: LineEdit in vides:
+					n += 1
+					champ.text = "Camille" if champ.accessibility_name == "Prénom" else "Morel"
+					champ.text_changed.emit(champ.text)
+					noter({"n": n, "route": "Création", "nom": str(champ.name), "bouton": champ.accessibility_name, "effet": "saisie"})
+				await attendre()
 				continue
 		var sig := signature(bs)
 		var c := choisir(bs, sig)
