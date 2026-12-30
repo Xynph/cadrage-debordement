@@ -138,28 +138,27 @@ module.exports=function potentialEvolution(){
   }
   return eclos;
  }
- // Premier jour d'une nouvelle carrière Monde (pyramide.json « releveDepart », même marque) : les 17-19 ans du monde de départ sont
- // trop faibles pour remplacer un jour les 26-29 ans, d'où un creux de l'élite vers la saison 11. Les meilleurs de chaque âge, au plus
- // `parClub` par club et hors des championnats où la progression est freinée, partent mieux armés (niveau et potentiel). Sans tirage.
+ // Premier jour d'une nouvelle carrière Monde (pyramide.json « releveDepart », même marque) : les 17-19 ans du monde de départ ont
+ // trop peu de grands potentiels pour remplacer un jour les 26-29 ans, d'où un creux de l'élite vers la saison 11. Les meilleurs de
+ // chaque âge, au plus `parClub` par club et hors des championnats où la progression est freinée, visent 90. Niveau inchangé, sans tirage.
  function releveDepart(s){
   const R=typeof nativePyramide!=='undefined'&&globalThis.nativeAncienEliteStable!==true?nativePyramide.releveDepart:null;
   if(!R||typeof CDWorldCareer==='undefined'||!CDWorldCareer.active(s))return 0;
-  const ages=new Map(Object.keys(R.ages).map(a=>[Number(a),[]])),freines=nativePyramide.croissance.titulaires;
-  const ajouter=(players,club)=>{if(!Number.isInteger(club)||Object.hasOwn(freines,CDWorldCareer.leagueId(s,club)))return;for(const p of players||[])if(ages.has(p.age)&&eligible(p))ages.get(p.age).push([p,club]);};
+  const ages=new Map(Object.keys(R.plancher).map(a=>[Number(a),[]])),freines=nativePyramide.croissance.titulaires;
+  const ajouter=(players,club)=>{if(!Number.isInteger(club)||Object.hasOwn(freines,CDWorldCareer.leagueId(s,club)))return;for(const p of players||[])if(ages.has(p.age)&&eligible(p)&&p.rating>=R.plancher[p.age])ages.get(p.age).push([p,club]);};
   for(const c of s.clubs)ajouter(c.players,c.id);
   ajouter(s.development?.academy,s.club);
   for(const a of s.aiRoster?.academies||[])ajouter(a.players,a.clubId);
-  const entre=(p,canal,[bas,haut])=>bas+hash(p.id+':'+canal)%(haut-bas+1),clubs=new Map(),hausses=new Map();
-  for(const [age,liste] of ages){
-   const A=R.ages[age];let manque=A.nombre-liste.filter(([p])=>p.rating>=A.niveau[0]&&p.dev.potential>=R.potentiel[0]).length;
-   for(const [p,club] of liste.sort(([a],[b])=>b.rating-a.rating||b.dev.potential-a.dev.potential||(a.id<b.id?-1:1))){
-    if(manque<=0)break;const deja=clubs.get(club)||0;
-    if(deja>=R.parClub||p.rating>=A.niveau[0]&&p.dev.potential>=R.potentiel[0])continue;
-    clubs.set(club,deja+1);manque--;
-    hausses.set(p.id,{niveau:Math.max(p.rating,entre(p,'niveau',A.niveau)),potentiel:Math.max(p.dev.potential,entre(p,'depart',R.potentiel))});
+  const [bas,haut]=R.potentiel,clubs=new Map();let releves=0;
+  for(const liste of ages.values()){
+   let manque=R.parGeneration-liste.filter(([p])=>p.dev.potential>=bas).length;
+   const suivants=liste.filter(([p])=>p.dev.potential<bas).sort(([a],[b])=>b.rating-a.rating||b.dev.potential-a.dev.potential||(a.id<b.id?-1:1));
+   for(const [p,club] of suivants){
+    if(manque<=0)break;const deja=clubs.get(club)||0;if(deja>=R.parClub)continue;
+    clubs.set(club,deja+1);p.dev.potential=bas+hash(p.id+':depart')%(haut-bas+1);manque--;releves++;
    }
   }
-  return hausses.size?nativeCareerVariation.relever(s,hausses):0;
+  return releves;
  }
  function project(s,id){
   const r=record(s,{id});if(!r||!r[C.REVIEW])return null;

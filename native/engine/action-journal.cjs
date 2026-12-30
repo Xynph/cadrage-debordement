@@ -214,8 +214,8 @@
 // moralGarde, 29/12/2026) ; sans cette marque, le moral repart du seul niveau de reprise.
 // "eliteStable":true : le gain de niveau qu'une qualité au plafond ne peut plus recevoir va aux autres qualités, et la note au
 // poste monte autant que le niveau (in-season-development.cjs gainSousPlafond), les derniers points (88 et plus) sont plus longs
-// et une génération pauvre en grands potentiels est complétée à l'intersaison (pyramide.json, 29/12/2026) ; sur la ligne de création, les 17-19 ans du monde de départ sont mieux
-// armés (releveDepart, 30/12/2026) ; sans cette marque, comme avant.
+// et une génération pauvre en grands potentiels est complétée à l'intersaison (pyramide.json, 29/12/2026) ; sur la ligne de création, les 17-19 ans du monde de départ ont
+// de plus grands potentiels (releveDepart, 30/12/2026) ; sans cette marque, comme avant.
 // "venteImposeePlafond":true : la vente que le président impose, au club joué comme aux clubs gérés, respecte le plafond de
 // l'indemnité (president-reprise.cjs, 27/12/2026) ; sans cette marque, 80 % de la valeur sans plafond.
 // "avisZoneRelegation":true : le conseil écrit aussi à la mi-saison quand le club est dans la zone de relégation, à une ou
