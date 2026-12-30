@@ -318,6 +318,21 @@ function factory(){
   const noms=Array.isArray(sh?.nominated)&&sh.nominated.length?sh.nominated:[...(sh?.initial||[]),...(sh?.bench||[])];
   return noms.filter(x=>x!=null).map(String);
  }
+ // Formés au club, sur la feuille de ce match officiel, dont on sait qu'ils n'ont encore marqué aucun essai officiel :
+ // {id: âge} ou null. Mêmes règles que `noterDebuts` (rien d'inventé quand l'histoire d'avant est inconnue), sans écrire.
+ function sansEssai(s,l,cote){
+  if(ancienDebuts()||ancien()||!actif(s)||!l?.sheets?.[cote]||l.pair?.[cote]!==s.club)return null;
+  const m=s.memoireJoueurs||{},st=s.matchNotes||{},suivi=m.suivi?.[s.club];
+  if(suivi===0||suivi===undefined&&(Object.keys(st.detail||{}).length>0||Object.keys(st.passees||{}).length>0||(m.saisons||[]).length>0))return null;
+  const connuJoue=new Set([...(m.saisons||[]).flatMap(l=>l.joueurs.filter(j=>j[1]>0).map(j=>j[0])),...Object.keys(m.totaux||{})]);
+  const connus=new Set((m.debuts||[]).filter(d=>d[9]===s.club).map(d=>d[0]+':'+d[1])),ids=new Map(groupe(s).map(p=>[String(p.id),p])),out={};
+  for(const id of new Set(feuille23(l.sheets[cote]))){
+   const p=ids.get(id);if(!p||connus.has(id+':3')||!formeAuClub(s,p))continue;
+   const vierge=!(st.joueurs?.[id]?.s?.[0]>0)&&!(st.passees?.[id]?.length)&&!connuJoue.has(id);
+   if(connus.has(id+':1')||vierge)out[id]=p.age;
+  }
+  return out;
+ }
  function noterDebuts(s,l,notes,cote,vierges,journal,avant=false){
   if(ancienDebuts()||ancien()||!actif(s)||!l?.sheets?.[cote]||!(vierges instanceof Set))return false;
   const m=assurer(s),sh=l.sheets[cote],w=semaine(s),adv=Number.isSafeInteger(l.pair?.[1-cote])?l.pair[1-cote]:null;
@@ -486,6 +501,6 @@ function factory(){
   Object.assign(wrapped,original);wrapped.__memoireJoueurs=true;advanceSeason=wrapped;
   return true;
  }
- return {feuille23,project,validate,execute(){throw Error('Aucune commande de la mémoire des joueurs.');},installHooks,observe(){return observer(etat());},observer,ligneSaison,dernierDomicile,noterDebuts,feuille23};
+ return {feuille23,project,validate,execute(){throw Error('Aucune commande de la mémoire des joueurs.');},installHooks,observe(){return observer(etat());},observer,ligneSaison,dernierDomicile,noterDebuts,sansEssai,feuille23};
 }
 module.exports={files,commands,factory};

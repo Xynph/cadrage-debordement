@@ -13,6 +13,7 @@ const pourquoi=require('./match-pourquoi.cjs');
 const recit=require('./match-recit.cjs');
 const {zone22}=require('./match-zone22.cjs');
 const bonusFin=require('./match-bonus.cjs');
+const commentaire=require('./match-commentaire.cjs');
 
 const NIVEAUX=Object.freeze(Object.keys(selection.NIVEAUX));
 const LIBELLES=Object.freeze({aucun:'Commentaire seul',resume:'Résumé',cles:'Temps forts clés',etendus:'Temps forts étendus',dynamique:'Dynamique',integral:'Match complet'});
@@ -98,9 +99,13 @@ function lecteur(){
      causerie:l.pilotage?.etats?l.sheets[u].initial.concat(l.sheets[u].bench).map(id=>l.pilotage.etats[id]).filter(x=>x&&!x.adverse).map(x=>x.etat):[],
      plan:l.tacticalStats&&(attaque!=='equilibre'||defense!=='equilibre')?{attaque:nomAttaque,defense:'défense '+(DEFENCES[defense]?.[0]||defense),pertes:[l.tacticalStats[u].handErrors||0,l.tacticalStats[1-u].handErrors||0]}:null};
    }
+   // Mots du bandeau (match-commentaire.cjs) : rang du match dans la carrière (tournures décalées d'un match à l'autre) et
+   // joueurs formés au club sans essai officiel. Lecture seule.
+   const numero=S.season*17+(Array.isArray(S.history)?S.history:[]).filter(r=>r&&r.season===S.season&&r.week!==S.round&&Array.isArray(r.pair)&&r.pair.includes(S.club)).length;
+   const jeunes=l.userSide>=0&&l.worldContext&&typeof nativeSystems!=='undefined'?nativeSystems.domain('memoireJoueurs')?.sansEssai?.(S,l,l.userSide)||null:null;
    // Récit d'après-match (match-recit.cjs) : faits d'avant la rencontre, relus au coup de sifflet final seulement.
    const recit=l.finished&&typeof nativeMatchRecit==='function'?nativeMatchRecit(l):null;
-   return {bonus,notes,energie,choix,recit,rencontre:[S.season,S.round,S.phase,l.pair.join('-')].join(':'),horloge:matchClock(l),camp:l.userSide,possession:l.possession,territoire:l.territory,cartons,effectifAdverse,xvAdverseActuel,
+   return {bonus,notes,energie,choix,recit,numero,jeunes,rencontre:[S.season,S.round,S.phase,l.pair.join('-')].join(':'),horloge:matchClock(l),camp:l.userSide,possession:l.possession,territoire:l.territory,cartons,effectifAdverse,xvAdverseActuel,
     tactique:l.tacticalStats?l.tacticalStats.map(s=>({longGains:s.longGains,handErrors:s.handErrors,metres:Math.round(s.metres)})):null};
   }
  };
@@ -461,16 +466,21 @@ function project(model,niveau,lire,options={}){
  const passe=releve(String(etat.rencontre||''),events.length,{stats:live.stats||[],statsRows:live.statsRows||[],tactique:etat.tactique||null},borne);
  // Fil : sans les messages d'avantage, les retours de carton ni les mises en place.
  const bruit=l=>l.kind==='advantage'||l.kind==='card'&&!l.incident||l.type==='setup'||l.kind==='miss'&&l.type!=='miss'&&!l.loi;
- const fil=vues.filter(l=>!bruit(l)).slice(-10).map(l=>({i:l.i,horloge:horloge(l),texte:nommer(events[l.i].text),kind:l.kind,equipe:l.equipe}));
+ // Mots du bandeau : tournure du fait selon le moment, enjeu d'une fin serrée (affichage seulement ; `texte` reste le journal).
+ let mots={phrases:new Map(),enjeux:new Map(),serres:new Set()};
+ const nomActeur=id=>id?etat.notes?.noms?.[id]||(etat.effectifAdverse||[]).find(p=>String(p.id)===id)?.name||'':'';
+ try{mots=commentaire.commenter(vues,events,{numero:etat.numero||0,camp:etat.camp??-1,bonus:etat.bonus||null,jeunes:etat.jeunes||null,nom:nomActeur,eliminatoire,
+  sigles:[0,1].map(k=>live.teams?.[k]?.presentation?.abbr||live.teams?.[k]?.abbr||'')});}catch(error){mots.erreur=String(error?.message||error)}
+ const phrase=i=>mots.phrases.has(i)?{phrase:mots.phrases.get(i).texte}:{};
+ const fil=vues.filter(l=>!bruit(l)).slice(-10).map(l=>({i:l.i,horloge:horloge(l),texte:nommer(events[l.i].text),kind:l.kind,equipe:l.equipe,...phrase(l.i)}));
  const traces=vues.filter(l=>jouable(l)&&events[l.i].scene).slice(-3).map(l=>({depuis:point(events[l.i].scene.from),vers:point(events[l.i].scene.to),equipe:l.equipe,kind:l.kind})).filter(t=>t.depuis&&t.vers);
  // Repères de la frise : le score après le fait et son acteur (identifiant, nom connu du match), pour l'entracte
  // (« E · Garnier 10-7 », nom en lien vers la fiche pour un joueur du club).
- const nomActeur=id=>id?etat.notes?.noms?.[id]||(etat.effectifAdverse||[]).find(p=>String(p.id)===id)?.name||'':'';
  // Essai de pénalité et drop réussi (faits `message` du bloc des lois, `scene.loi`) : repères « try » (sans marqueur) et
  // « goal » (le botteur), comme le fil du score (`direct.marques`).
  const loiRepere=l=>l.loi||(l.kind==='message'?events[l.i]?.scene?.loi:null);
  const reperes=vues.filter(l=>l.kind==='try'||l.kind==='goal'||l.kind==='card'&&l.incident||['essai-penalite','drop-reussi'].includes(loiRepere(l))).map(l=>{const loi=loiRepere(l),a=loi==='essai-penalite'?null:events[l.i]?.scene?.actor,id=a==null?null:String(a);
-  return {i:l.i,kind:loi==='essai-penalite'?'try':loi==='drop-reussi'?'goal':l.kind,...(loi?{loi}:{}),equipe:l.equipe,horloge:horloge(l),minute:l.minute,x:l.x,y:events[l.i].scene?.to?.y??35,rouge:l.cause==='red',score:l.scoreApres||null,joueur:id,nom:nomActeur(id)};});
+  return {i:l.i,kind:loi==='essai-penalite'?'try':loi==='drop-reussi'?'goal':l.kind,...(loi?{loi}:{}),equipe:l.equipe,horloge:horloge(l),minute:l.minute,x:l.x,y:events[l.i].scene?.to?.y??35,rouge:l.cause==='red',score:l.scoreApres||null,joueur:id,nom:nomActeur(id),...phrase(l.i)};});
  // Chiffres : ceux que le moteur tient déjà.
  // Aucun relevé assez ancien (début de match, reprise) : les libellés, sans valeur.
  const rang=nom=>passe?(passe.statsRows||[]).find(r=>r.label===nom):(live.statsRows||[]).filter(r=>r.label===nom).map(r=>({...r,home:'—',away:'—'}))[0];
@@ -537,7 +547,7 @@ function project(model,niveau,lire,options={}){
   borne,score:vues.length?vues.at(-1).scoreApres:[0,0],statsRows:passe?.statsRows||[],
   tableau,periodes:parPeriode,domination:domination(vues),
   // Entrées dans les 22 adverses, points et secondes qui en découlent (faits montrés seulement).
-  zone22:zone22(vues),notes:notesDuMatch(vues,events,etat.camp??-1,contexteNotes),adversaire:xvAdverse(vues,events,etat.camp??-1,etat.effectifAdverse,etat.xvAdverseActuel,contexteNotes),deroule:deroule(vues,events,lire,String(etat.rencontre||''),nommer),
+  zone22:zone22(vues),notes:notesDuMatch(vues,events,etat.camp??-1,contexteNotes),adversaire:xvAdverse(vues,events,etat.camp??-1,etat.effectifAdverse,etat.xvAdverseActuel,contexteNotes),deroule:deroule(vues,events,lire,String(etat.rencontre||''),nommer).map(d=>mots.serres.has(d.i)?{...d,serre:true,...(mots.enjeux.has(d.i)?{enjeu:mots.enjeux.get(d.i).texte}:{})}:d),
   bilan:{tempsForts:bilan.nombre,action:bilan.dureeAction,rafales:bilan.rafales,rafalesSautees:bilan.rafalesSautees},tempsFort:null,arret:null,hommeDuMatch:null};
  // Bonus de la rencontre vu de notre camp (règle du championnat, état, dilemme de fin de match), sur le score, les
  // essais et la minute du journal montré : rien d'un temps fort à venir. null sans bonus en jeu.
@@ -575,6 +585,7 @@ function project(model,niveau,lire,options={}){
    if(nature==='essai-transforme'&&typeof lire.transformation==='function'){try{const p=(lire.transformation(l.i,true)?.players||[]).find(x=>x.featured);if(p)buteur={joueur:String(p.id),nom:nomDe(String(p.id))};}catch{buteur=null;}}
    return {horloge:horloge(l),minute:l.minute,kind:l.kind==='message'?(penalty?'try':'goal'):l.kind,nature,equipe:l.equipe,joueur:id,nom:nomDe(id),buteur,score:l.scoreApres,texte:nommer(events[l.i].text)};});
  }
+ if(mots.erreur)direct.commentaireErreur=mots.erreur;
  direct.lois=loisDuDirect(lignes,events,nommer);
  direct.feuille=feuille;feuilleStats.habillerAdversaire(direct.adversaire,feuille);
  if(lancersJoues)direct.statsRows=direct.statsRows.map(row=>row.label==='Touches conservées'?{

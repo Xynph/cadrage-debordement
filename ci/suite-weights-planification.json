@@ -746,6 +746,7 @@
     "tests/match-fautes-main-avantage.cjs": 175,
     "tests/match-highlights.cjs": 23,
     "tests/match-importance.cjs": 13,
+    "tests/match-commentaire.cjs": 70,
     "tests/match-lois-completes.cjs": 92,
     "tests/match-pass-live.cjs": 2,
     "tests/match-pilotage.cjs": 1209,
