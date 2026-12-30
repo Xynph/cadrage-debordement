@@ -14,7 +14,8 @@ function preparer(sortie) {
   model = jeu.call('auto_lineup');
   if (!model.selection.valid) jeu.call('promote_cover',{confirmed:true});
   // Le calendrier et l'affiche sont réels. Cette graine fixe le déroulé du match seulement.
-  const seed = 1;
+  // 65 depuis le 30/12/2026 (avant : 1) : les règles des 29 et 30/12 changent les adversaires ; touche à 5 sur 8.
+  const seed = 65;
   const checkpoint = jeu.bridge.vm.etat();
   if (process.argv[2] === '--preparer') fs.writeFileSync(sortie+'.avant.json',jeu.call('export').meta.exportText);
   jeu.bridge.vm.reprendre({...checkpoint,seed});

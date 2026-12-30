@@ -79,8 +79,10 @@ test('Monde : accord entre clubs gérés payé à l’accord, président à la c
     assert.ok(v.ventes.length >= 1 && v.ventes.every(a => a.paye && a.ici), JSON.stringify(v.ventes));
     assert.equal(v.apres, v.avant + v.ventes.reduce((t, a) => t + a.montant, 0), 'argent des ventes encaissé tout de suite');
     // L'acheteur dépasse sa capacité à la bascule (joueurs ajoutés sous contrat) : l'accord est honoré, il libère des joueurs.
+    // Joueurs ajoutés au petit salaire (30/12/2026) : c'est l'effectif qui déborde, pas la masse ; sinon la limite de salaires tenue
+    // (#2146) libère d'abord assez de joueurs et la capacité n'est plus en cause.
     const r = lire(`(()=>{const b=S.clubs[${x.b}],cap=professionalCapacity(b),autres=S.clubs.filter(c=>c.id!==S.club&&c.id!==${x.b}&&c.id!==${x.s});
-      for(const c of autres){if(b.players.length>=cap+3)break;const q=c.players.find(q=>q.contractEnd>S.season+1);if(!q)continue;c.players=c.players.filter(y=>y!==q);q.joinedSeason=S.season-1;b.players.push(q);}
+      for(const c of autres){if(b.players.length>=cap+3)break;const q=c.players.find(q=>q.contractEnd>S.season+1);if(!q)continue;c.players=c.players.filter(y=>y!==q);q.joinedSeason=S.season-1;q.salary=Math.min(q.salary,300);b.players.push(q);}
       for(const q of b.players)if(q.contractEnd!=null&&q.contractEnd<=S.season)q.contractEnd=S.season+1;
       const cash=b.cash;settleContracts();
       return {arrive:b.players.some(q=>q.id==='${x.p}'),n:b.players.length,cap,cash,cashApres:b.cash,fil:S.economy.transfers.map(t=>t.text)};})()`);
