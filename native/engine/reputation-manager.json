@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "_doc": "Réputation nourrie par le parcours (reputation-manager.cjs, 30/12/2026, marque de création reputationParcours). Réputation = celle d'avant (60 % club + confiance + classement) + parcours. points : ce que vaut une saison ; garde : part gardée d'une saison à l'autre ; bornes : parcours le plus bas et le plus haut (titre +5 et total +12 : décision de Léo, 30/12/2026). ecarts.depasse : places de mieux que l'objectif du conseil. Un objectif manqué ne compte pas : la confiance et le classement le font déjà payer. echelle : mots, du plus haut au plus bas. lettre : un club écrit l'été d'une belle saison (chance sur 100, écart de réputation demandé avec le club actuel, marge au-dessus du manager).",
+  "points": {"titre": 5, "titre_d2": 1, "europe": 5, "challenge": 3, "finale": 2, "montee": 3, "maintien": 1, "depasse": 1, "relegation": -3, "renvoi": -3},
+  "garde": 0.85,
+  "bornes": [-12, 12],
+  "ecarts": {"depasse": 3},
+  "libelles": {"titre": "Champion", "titre_d2": "Champion", "europe": "Sacre européen", "challenge": "Challenge gagné", "finale": "Finale", "montee": "Montée", "maintien": "Maintien", "depasse": "Objectif dépassé", "relegation": "Descente", "renvoi": "Renvoi"},
+  "echelle": [[94, "Élite", "Élite"], [84, "Renommé", "Renommée"], [72, "Réputé", "Réputée"], [58, "Reconnu", "Reconnue"], [42, "Apprécié", "Appréciée"], [0, "Méconnu", "Méconnue"]],
+  "lettre": {
+    "chance": 60,
+    "ecart": 3,
+    "marge": 10,
+    "pays": 8,
+    "exploits": {
+      "titre": ["ton titre", "le titre que tu viens de gagner", "ta saison de champion"],
+      "titre_d2": ["ton titre", "la première place de ton équipe", "ta saison de champion"],
+      "europe": ["ta coupe d’Europe", "ton parcours européen jusqu’au bout", "ton sacre européen"],
+      "challenge": ["ton trophée européen", "ta victoire en finale européenne", "ton sacre européen"],
+      "montee": ["ta montée", "la façon dont tu as fait monter ton club", "cette montée que tu as menée"],
+      "depasse": ["ta saison au-dessus des attentes", "ce que tu as tiré de ton groupe", "ton classement inattendu"]
+    }
+  }
+}

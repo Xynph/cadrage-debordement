@@ -7,7 +7,7 @@ const {test,before,after}=require('node:test'),assert=require('node:assert/stric
 const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
 const M=require('./helpers/carriere-monde.cjs');
 const {preparerFin}=require('./helpers/fin-de-saison-monde.cjs');
-const CLUB=18,options={testVm:true,mandatoryPress:false,renvoiManager:true,jugementSaison:true};
+const CLUB=18,options={testVm:true,mandatoryPress:false,renvoiManager:true,jugementSaison:true,reputationParcours:true};
 let jeu,veille,renvoi;
 const vm=code=>jeu.bridge.vm.run(code),lire=code=>JSON.parse(vm('JSON.stringify(('+code+')??null)'));
 // Chaque chargement laisse une copie de sécurité ; leur quota (8) n'est pas le sujet.
@@ -98,14 +98,15 @@ test('carrière d’avant inchangée ; renvoi rejoué à l’identique après un
  };
  try{
   // Carrière créée avant la règle : elle ne la reçoit jamais, même rouverte par le jeu d'aujourd'hui.
-  jeu=ouvrir(dir,{jugementSaison:false});
+  jeu=ouvrir(dir,{jugementSaison:false,reputationParcours:false});
   jeu.call('new_career',{mode:'world-champ',club:CLUB,start:'veille',detailedLeagues:[]});jeu.call('save');
-  rouvrir();assert.equal(vm('!!S.renvoi&&S.renvoi.finSaison===undefined'),true,'carrière d’avant : règle absente');
+  rouvrir();assert.equal(vm('!!S.renvoi&&S.renvoi.finSaison===undefined'),true,'carrière d’avant : règle absente');assert.equal(vm('S.parcoursManager===undefined'),true,'ni parcours noté');
   jeu.bridge.close();jeu=ouvrir(dir);
   jeu.call('import',{text:veille});vm("S.trust=55;0");jeu.call('save');
   jeu.call('advance_day',{fromDate:vm('CDWorldCareer.calendarToday(S)')});
   assert.equal(vm('S.national.role.club'),false);
   assert.ok(fs.readFileSync(path.join(dir,'PrototypeGodot','journal-actions.jsonl'),'utf8').includes('"c":"advance_day"'),'dernier jour au journal');
+  assert.equal(lire('S.parcoursManager.saisons').length,1,'saison notée avant le jugement');assert.ok(lire('S.parcoursManager.saisons[0].faits').includes('relegation'));
   const fin=etat();rouvrir();assert.equal(etat(),fin,'renvoi rejoué à l’identique');
  }finally{jeu?.bridge.close();jeu=null;for(const d of [dir,copie])fs.rmSync(d,{recursive:true,force:true});}
 });
