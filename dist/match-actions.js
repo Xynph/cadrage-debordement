@@ -478,6 +478,70 @@ function staffSheetReasons(proposee=null){
   return out;
  });
 }
+// Mots de ces raisons à l'écran (décision de Léo, 30/12/2026) : la cause ne change pas, la tournure oui. Pour chaque rival :
+// [phrase avec son nom, phrase courte si la place manque, chiffres de la cause au survol]. Chaque liste tourne avec la semaine et
+// la place, sans hasard : même partie rechargée, même texte. {x} rival, {que} « que X », condition c, âge a et forme f des deux.
+const STAFF_REASON_WORDS={
+ fraicheur:[['Plus frais {que}','Plus frais'],['{x} moins frais','Rival moins frais'],['Davantage de jus {que}','Davantage de jus'],['{cy} % contre {cx} % pour {x}','{cy} % contre {cx} %'],
+  ['Mieux remis {que}','Mieux remis'],['La fraîcheur, devant {x}','La fraîcheur d’abord'],['Plus de gaz {que}','Plus de gaz'],['Jambes plus fraîches {que}','Jambes plus fraîches']],
+ retour:[['{x} revient de blessure','Rival tout juste remis'],['{x} sort de l’infirmerie','Rival sorti de blessure'],['{x} tout juste remis','Rival encore court'],['{x} reprend à peine','Rival en reprise']],
+ experience:[['Plus expérimenté {que}','Plus expérimenté'],['{ay} ans, {x} {ax}','{ay} ans contre {ax}'],['Plus de métier {que}','Plus de métier'],['L’expérience, devant {x}','L’expérience d’abord'],
+  ['Plus de bouteille {que}','Plus de bouteille'],['L’aîné passe devant {x}','L’aîné passe devant'],['Plus rodé {que}','Plus rodé'],['Le vécu, devant {x}','Le vécu a compté']],
+ forme:[['Meilleure forme {que}','Meilleure forme'],['Sort de meilleurs matchs {que}','Sort de meilleurs matchs'],['Forme : {fy}, {x} {fx}','Forme : {fy} contre {fx}'],['En ce moment, devant {x}','Devant en ce moment'],
+  ['Mieux noté {que} dernièrement','Mieux noté dernièrement'],['Derniers matchs meilleurs {que}','Derniers matchs meilleurs'],['{x} moins bien ces temps-ci','Rival moins en forme'],['Meilleure série {que}','Meilleure série']],
+ avis:[['Jugé meilleur {que}','Jugé meilleur'],['Le staff le voit devant {x}','Le staff le voit devant'],['Le staff le sent mieux {que}','Le staff le sent mieux'],['Préféré à {x} par le staff','Préféré par le staff'],
+  ['Convainc plus {que}','Convainc davantage'],['À l’œil du staff, devant {x}','L’œil du staff'],['{x} convainc moins le staff','Le staff a tranché'],['Impression du staff : pas {x}','Impression du staff']],
+ poste:[['Mieux à ce poste {que}','Mieux à ce poste'],['Plus fort ici {que}','Plus fort ici'],['À ce maillot, devant {x}','Devant à ce maillot'],['{x} moins bon à ce poste','Meilleur à ce maillot'],
+  ['Plus complet ici {que}','Plus complet ici'],['Ce poste lui va mieux qu’à {x}','Ce poste lui va mieux'],['Tient mieux la place {que}','Tient mieux la place'],['Pour ce poste, avant {x}','Le meilleur choix ici']],
+ qualite:[['{adj} {que}','{adj}'],['Préféré à {x} pour {n}','Préféré : {s}'],['La différence : {n}','La différence : {s}'],['Devant {x} pour {n}','Devant en {s}'],
+  ['Pris pour {n}','Pris pour {n}'],['Un cran au-dessus pour {n}','Avantage {s}'],['{N} avant tout','{S} avant tout'],['{x} en retrait pour {n}','Son atout : {s}']],
+ quota:[['Quota {q}','Quota {q}'],['Compte pour le quota {q}','Compte pour le quota {q}'],['{x} hors quota {q}','Rival hors quota {q}'],['Quota {q} à tenir','Quota {q} à tenir'],
+  ['Il nous le faut pour le quota {q}','Il le faut au quota {q}'],['Quota {q}, sinon {x}','Le quota {q} d’abord'],['Il compte {q}, pas {x}','Lui compte {q}'],['Passe devant {x} : quota {q}','Devant : quota {q}']],
+ repos:[['{x} au repos','Concurrent au repos'],['On ménage {x}','Concurrent ménagé'],['{x} doit souffler','Concurrent à ménager'],['Repos obligatoire pour {x}','Repos imposé au rival']]
+};
+const STAFF_REASON_NOUN={scrum:'la mêlée',lineout:'la touche',tackle:'le plaquage',power:'la puissance',pass:'la passe',kick:'le jeu au pied',speed:'la vitesse',stamina:'l’endurance',mental:'le mental',goal:'les tirs au but',discipline:'la discipline'};
+const STAFF_REASON_CAUSE={'Plus frais':'fraicheur','Plus expérimenté':'experience','Meilleure forme':'forme','Jugé meilleur':'avis','Mieux à ce poste':'poste','Concurrent au repos':'repos'};
+// « Kyle DU TOIT » → « Du Toit » ; sans majuscules, tout ce qui suit le prénom.
+function staffReasonName(p){const t=String(p.name||'').trim().split(/\s+/),caps=t.filter(x=>x.length>1&&x===x.toUpperCase()&&x!==x.toLowerCase());
+ const n=(caps.length?caps:t.length>1?t.slice(1):t).join(' ');return caps.length?n.toLowerCase().replace(/(^|[\s'’-])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase()):n}
+// `raisons` : résultat de staffSheetReasons (place → {rival: cause}). Rend la même forme, avec les mots de l'écran.
+function staffReasonWords(raisons){
+ if(!Array.isArray(raisons)||!S)return null;
+ const own=club(),byId=new Map(own.players.map(p=>[p.id,p])),sheet=[...S.lineup,...S.reserves],rangs={};
+ const aptitudes=typeof nativePositionAptitudes!=='undefined'?nativePositionAptitudes:null,note=(p,i)=>aptitudes&&i<15?aptitudes.rating(p,i):p.rating;
+ // Lettre de retour du médecin dans les quinze derniers jours (club-mail.cjs) : le rival sort vraiment de blessure.
+ let limite=null;try{limite=new Date(Date.parse(CDWorldCareer.calendarToday(S))-15*864e5).toISOString().slice(0,10)}catch(e){limite=null}
+ const revenus=new Set(limite?(S.clubMail?.mails||[]).filter(m=>m.type==='retour_blesse'&&m.date>=limite).map(m=>m.player):[]);
+ const pc=p=>Math.round(p.condition),fr=n=>n===null?'':n.toFixed(1).replace('.',',');
+ const semaine=(S.season||1)*46+(S.round||0);
+ return raisons.map((m,i)=>{
+  const y=byId.get(sheet[i]);if(!m||!y||!Object.keys(m).length)return null;
+  const lire=(x,label)=>{
+   const quota=/^Quota (.+)$/.exec(label);let cause=quota?'quota':STAFF_REASON_CAUSE[label]||'qualite';
+   if(cause==='fraicheur'&&revenus.has(x.id))cause='retour';
+   return {cause,q:quota?.[1]};
+  };
+  // Rang de la place parmi celles de la même cause : deux lignes voisines ne disent pas la même chose. La cause comptée est
+  // celle du meilleur rival, la seule que l'écran montre.
+  const premier=Object.keys(m).map(id=>byId.get(id)).filter(Boolean).sort((a,b)=>note(b,i)-note(a,i)||(a.id<b.id?-1:1))[0];
+  const montre=premier&&note(premier,i)>note(y,i)?lire(premier,m[premier.id]).cause:null,occ=montre?(rangs[montre]=(rangs[montre]??-1)+1):0;
+  const out={};
+  for(const [id,label] of Object.entries(m)){
+   const x=byId.get(id);if(!x)continue;
+   const {cause,q}=lire(x,label),liste=STAFF_REASON_WORDS[cause],nom=staffReasonName(x),lui=staffReasonName(y);
+   const cle=cause==='qualite'?Object.keys(STAFF_REASON_QUALITY).find(k=>STAFF_REASON_QUALITY[k]===label):null,n=STAFF_REASON_NOUN[cle]||'',sans=n.replace(/^(la |le |les |l’)/,'');
+   const fy=recentForm(y),fx=recentForm(x),memes=cause==='fraicheur'&&pc(x)===pc(y)||cause==='forme'&&fr(fy)===fr(fx);
+   const dire=t=>t.replace('{que}',(/^[aeiouyàâäéèêëîïôöùûü]/i.test(nom)?'qu’':'que ')+nom).replace('{x}',nom).replace('{adj}',label).replace('{n}',n).replace('{N}',n.charAt(0).toUpperCase()+n.slice(1)).replace('{s}',sans).replace('{S}',sans.charAt(0).toUpperCase()+sans.slice(1))
+    .replace('{q}',q||'').replace('{cy}',pc(y)).replace('{cx}',pc(x)).replace('{ay}',y.age).replace('{ax}',x.age).replace('{fy}',fr(fy)).replace('{fx}',fr(fx));
+   // Chiffres égaux une fois arrondis : la première tournure, qui n'en cite pas.
+   let mots=liste[(semaine*3+occ)%liste.length];if(memes&&/\{[cf][xy]\}/.test(mots.join()))mots=liste[0];
+   const faits={fraicheur:`Condition : ${lui} ${pc(y)} %, ${nom} ${pc(x)} %`,retour:`${nom} revient de blessure : condition ${pc(x)} %, ${lui} ${pc(y)} %`,experience:`${lui} a ${y.age} ans, ${nom} ${x.age} ans`,
+    forme:`Forme récente : ${lui} ${fr(fy)}, ${nom} ${fr(fx)}`,avis:`Le staff voit ${lui} devant ${nom}`,poste:`À ce poste, ${lui} passe devant ${nom}`,qualite:`${lui} devant ${nom} pour ${n}`,quota:`${lui} compte pour le quota ${q}, pas ${nom}`,repos:`${nom} doit souffler`};
+   out[id]=[dire(mots[0]),dire(mots[1]),faits[cause]+'.'];
+  }
+  return out;
+ });
+}
 // Pour l'interface hors match : choix du staff du club du manager parmi `players` (attribut `key`).
 function staffPickOutsideMatch(players,key){if(!STAFF_JUDGEMENT_RULES)return null;return judgedOrder(S.club,staffJudges(S.club),players,key)[0]||null}
 // Lecture pour l'interface : pour chaque rôle, choix du staff, joueur désigné et candidats du XV

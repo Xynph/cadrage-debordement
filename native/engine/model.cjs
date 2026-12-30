@@ -152,7 +152,10 @@ module.exports=function nativeModel(){
  const proposee=!errors.length&&!l&&pair&&typeof staffSheetAdvice==='function'?buildSheet(club()):null;
  if(proposee){const avis=staffSheetAdvice(proposee);if(avis)selection.staffAdvice=avis;}
  // Ce qui a fait pencher le staff, place par place (Composition : choix surprenants).
- if(proposee&&typeof staffSheetReasons==='function')staffSheetReasons(proposee)?.forEach((raisons,i)=>{if(raisons&&Object.keys(raisons).length)selection.slots[i].raisons=raisons;});
+ if(proposee&&typeof staffSheetReasons==='function'){
+  const causes=staffSheetReasons(proposee),mots=staffReasonWords(causes);
+  causes?.forEach((raisons,i)=>{if(raisons&&Object.keys(raisons).length)Object.assign(selection.slots[i],{raisons,...(mots?.[i]?{raisonsMots:mots[i]}:{})});});
+ }
  // Bulle de composition de Gabi : à chaque maillot du XV, elle ne propose que des joueurs que le staff place devant.
  if(!errors.length&&!l&&pair&&typeof staffSheetBetter==='function')staffSheetBetter()?.forEach((ids,i)=>{if(ids)selection.slots[i].mieuxIds=ids;});
  if(errors.length&&!l&&S.phase!=='ended'){

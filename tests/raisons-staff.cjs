@@ -87,3 +87,24 @@ test('projection : des raisons seulement aux places où la feuille suit le staff
   const model = h.command('auto_lineup');
   assert.ok(model.selection.slots.some(s => s.raisons && Object.keys(s.raisons).length), 'raisons publiées à l’écran');
 });
+
+test('mots : même cause, tournures variées, jamais de trou ni deux fois la même de suite', () => {
+  const h = setup();
+  const lignes = JSON.parse(h.run(`${DUEL};(()=>{const r=S.round,out=[];
+    const c=club(),pretendants=c.players.filter(p=>slotEligible(p,0)),[y,x]=pretendants,sheet=[...S.lineup];
+    y.name='Paul LE GOFF';x.name='Marc ABADIE';y.age=33;x.age=24;y.condition=94;x.condition=71;S.lineup[0]=y.id;
+    S.matchNotes={...S.matchNotes,joueurs:{...S.matchNotes?.joueurs,[y.id]:{f:[72]},[x.id]:{f:[58]}}};
+    for(const label of ['Plus frais','Plus expérimenté','Meilleure forme','Jugé meilleur','Mieux à ce poste','Quota EQP','Concurrent au repos',...Object.values(STAFF_REASON_QUALITY)])
+      for(let k=0;k<16;k++){S.round=k;out.push([label,...staffReasonWords([{[x.id]:label}])[0][x.id]]);}
+    S.round=r;S.lineup=sheet;return JSON.stringify(out)})()`));
+  const parCause = Map.groupBy(lignes, l => l[0]);
+  for (const [cause, l] of parCause) {
+    for (const c of [1, 2, 3]) for (const x of l) assert.doesNotMatch(x[c], /[{}]|undefined|NaN|que Abadie|  /u, x[c]);
+    const attendu = cause === 'Concurrent au repos' ? 4 : 8;
+    assert.equal(new Set(l.map(x => x[1])).size, attendu, cause + ' : phrases différentes');
+    assert.equal(new Set(l.map(x => x[2])).size, attendu, cause + ' : phrases courtes différentes');
+    for (let k = 1; k < l.length; k++) assert.notEqual(l[k][1], l[k - 1][1], cause + ' : deux semaines de suite');
+    for (const x of l) assert.ok(x[2].length <= 27, 'phrase courte trop longue : ' + x[2]);
+  }
+  assert.ok(lignes.some(l => l[1] === 'Plus frais qu’Abadie') && lignes.some(l => l[1] === '33 ans, Abadie 24') && lignes.some(l => l[3] === 'Condition : Le Goff 94 %, Abadie 71 %.'));
+});

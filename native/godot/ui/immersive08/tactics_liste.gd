@@ -531,15 +531,17 @@ static func _cellule_ajoutee(app: Control, contenu: Control, cle: String, place:
 
 ## Lettre d'une ligne : au poste de la place pour le XV (la même que sur le maillot), au poste principal sinon.
 ## Choix surprenant du staff : le titulaire de la place porte une lettre moins bonne qu'un joueur disponible à ce
-## poste. Le moteur dit ce qui a fait pencher le staff face à lui (selection.slots[].raisons) ; "" sinon.
-static func raison_staff(app: Control, person: Dictionary, slot: int) -> String:
-	if slot < 0 or person.is_empty() or Selection.nation(app): return ""
+## poste. Le moteur dit ce qui a fait pencher le staff face à lui (selection.slots[].raisons) et le met en mots
+## (raisonsMots : phrase avec le nom du rival, phrase courte, chiffres au survol) ; [] sinon.
+static func raison_staff(app: Control, person: Dictionary, slot: int) -> Array:
+	if slot < 0 or person.is_empty() or Selection.nation(app): return []
 	var place := Selection.slot(app.model, slot)
 	var raisons: Dictionary = place.get("raisons", {})
-	if raisons.is_empty(): return ""
+	if raisons.is_empty(): return []
 	var meilleur := Notation.rang_lettre(_lettre(app, person, slot))
-	if meilleur < 0.0: return ""
-	var mot := ""
+	if meilleur < 0.0: return []
+	var mots: Dictionary = place.get("raisonsMots", {})
+	var mot: Array = []
 	var ids: Array = place.get("eligibleIds", [])
 	for id: String in raisons:
 		if not id in ids: continue
@@ -549,7 +551,8 @@ static func raison_staff(app: Control, person: Dictionary, slot: int) -> String:
 		var rang := Notation.rang_lettre(Selection.lettre_principale(app.model, autre))
 		if rang > meilleur:
 			meilleur = rang
-			mot = str(raisons[id])
+			var cause := str(raisons[id])
+			mot = (mots.get(id, [cause, cause, cause + "."]) as Array) + [cause]
 	return mot
 
 static func _lettre(app: Control, person: Dictionary, slot: int) -> Dictionary:
@@ -967,8 +970,10 @@ static func _etats(app: Control, bouton: Button, contenu: Control, zone: Rect2, 
 		lu += " · " + str(avis[slot])
 	var raison := raison_staff(app, person, slot)
 	if not raison.is_empty():
-		tags.append([raison, Charte.IVOIRE, "TacticsStaffReason%02d" % (slot + 1)])
-		lu += " · " + raison
+		tags.append([str(raison[0]), Charte.IVOIRE, "TacticsStaffReason%02d" % (slot + 1), [str(raison[1]), str(raison[3])]])
+		lu += " · " + str(raison[0])
+		# Les chiffres de la cause, au survol de la ligne.
+		if bouton.tooltip_text.is_empty(): bouton.tooltip_text = str(raison[2])
 	if slot >= 0 and slot < 15 and not person.is_empty():
 		var familiarite := Selection.familiarite(app.model, person, slot)
 		if familiarite in [1, 2]:
@@ -1000,6 +1005,10 @@ static func _etats(app: Control, bouton: Button, contenu: Control, zone: Rect2, 
 	for tag: Array in tags:
 		var texte := str(tag[0])
 		var l := Kit.largeur(texte, taille) + 18
+		for court: String in (tag[3] if tag.size() > 3 else []): # place courte : la même raison en moins de mots
+			if x + l <= fin: break
+			texte = court
+			l = Kit.largeur(texte, taille) + 18
 		if x + l > fin: continue
 		var couleur: Color = tag[1]
 		var haut := h - (12.0 if C.dense() else 10.0)
