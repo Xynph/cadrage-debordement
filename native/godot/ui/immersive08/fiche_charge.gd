@@ -11,11 +11,14 @@ const Charte = preload("res://ui/charte.gd")
 const Kit = preload("res://ui/immersive08/tactics_kit.gd")
 const IntensiteAuto = preload("res://ui/immersive08/intensite_auto.gd")
 const Commune = preload("res://ui/immersive08/fiche_commune.gd")
-## [mode du moteur, libellé, effet].
-const MODES := [["collective", "Auto", "Intensité adaptée à sa forme (onglet Individuel de l’Entraînement)."],
-	["repos", "Récupération", "Charge allégée pour retrouver de la fraîcheur."],
-	["normal", "Charge normale", "La séance complète, sans travail supplémentaire."],
-	["intense", "Travail intense", "Plus de progression, plus de fatigue."]]
+## [mode du moteur, libellé, accroche, pictogramme].
+const MODES := [["collective", "Auto", "Selon sa forme", "renew"],
+	["repos", "Récupération", "Il souffle", "heart"],
+	["normal", "Charge normale", "Séance complète", "train"],
+	["intense", "Travail intense", "Il force", "warning"]]
+## Ce que fait une séance (dist/development.js, physicalTrainingOutcome et developmentTraining) : repères sur 3 crans
+## [récupération, progression] et sens de la charge accumulée.
+const EFFETS := {"repos":[3, 0, "▼▼"], "normal":[2, 1, "▼"], "intense":[1, 2, "▲"]}
 
 ## La sous-page est demandée pour ce joueur ?
 static func active(app: Control, player: Dictionary) -> bool:
@@ -39,41 +42,120 @@ static func build(app: Control, page: Control, player: Dictionary) -> void:
 	Kit.touche(page, retour.size.x / C.density + 10, 32, "Échap")
 	Kit.titre_page(page, 0, 98, "Charge individuelle · " + Kit.casse(str(player.get("name", ""))), 38, 1600).name = "IndividualInstructions"
 	D.line(page, Vector2(0, 122), Vector2(2248, 122), Charte.FILET)
-	# Blessé (d30) : dit en tête de page. Le moteur le tient au repos tant qu'il l'est (physicalModeFor) ; le réglage
-	# choisi ici est gardé et ne s'applique qu'à son retour.
+	_joueur(app, page, player)
+	_choix(app, page, player)
+
+## Colonne de gauche : qui est-il et dans quel état.
+static func _joueur(app: Control, page: Control, player: Dictionary) -> void:
+	var carte := D.rect(page, Rect2(0, 146, 600, 880), Charte.PANNEAU, Charte.RAYON_PANNEAU)
+	carte.name = "FicheChargeJoueur"
 	var blesse := float(player.get("injury", 0)) > 0
-	var decalage := 68 if blesse else 0
-	var bloc := D.rect(page, Rect2(0, 146, 1300, 520 + decalage), Charte.PANNEAU, 24)
+	D.rect(carte, Rect2(24, 24, 176, 200), Charte.PANNEAU_2, Charte.RAYON_CARTE)
+	var visage := G.portrait(int(player.get("portraitIndex", 0)), 0, player)
+	visage.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	carte.add_child(visage)
+	D.place(visage, Rect2(30, 30, 164, 188))
+	D.text(carte, 224, 76, str(player.get("pos", "")).to_upper(), 24, Charte.IVOIRE, 800, 352)
+	D.text(carte, 224, 116, "%d ans" % int(player.get("age", 0)), 22, Charte.IVOIRE_2, 500, 352)
+	var etat := str(Commune.disponibilite(app, player, "squad").texte)
+	var couleur := Charte.D if blesse else Charte.GAIN
+	D.rect(carte, Rect2(224, 150, 352, 46), Color(couleur, .18), Charte.RAYON_PILULE)
+	D.text(carte, 400, 182, "✚ BLESSÉ" if blesse else ("DISPONIBLE" if etat == "apte" else etat.to_upper()), 22, couleur, 800, 330, HORIZONTAL_ALIGNMENT_CENTER)
+	D.line(carte, Vector2(24, 250), Vector2(576, 250), Charte.FILET)
+	var charge := float(player.get("physicalLoad", 0))
+	var condition := float(player.get("condition", 0))
+	_mesure(carte, 290, "CONDITION", "%s %%" % G.n(condition), condition, Charte.couleur_attribut(condition))
+	_mesure(carte, 400, "CHARGE ACCUMULÉE", "%s / 100" % G.n(charge), charge, Charte.INTENSIF if charge >= 55.0 else Charte.NORMAL)
+	var fragilite := float(player.get("fragilite", 50))
+	_mesure(carte, 510, "FRAGILITÉ", G.n(fragilite), fragilite, Charte.couleur_attribut(100.0 - fragilite))
+	if blesse: return
+	var risque := IntensiteAuto.niveau_risque(app, player)
+	D.text(carte, 24, 650, "RISQUE DE BLESSURE", 20, Charte.IVOIRE_3, 700, 300)
+	D.text(carte, 576, 652, str(IntensiteAuto.RISQUES[risque]).to_upper(), 26, IntensiteAuto.couleur_risque(risque), 800, 240, HORIZONTAL_ALIGNMENT_RIGHT)
+	var avis := IntensiteAuto.kine(player)
+	D.rect(carte, Rect2(24, 710, 552, 146), Charte.PANNEAU_2, Charte.RAYON_CARTE)
+	D.text(carte, 48, 754, "AVIS DU KINÉ", 20, Charte.IVOIRE_3, 700, 300)
+	D.text(carte, 552, 756, str(IntensiteAuto.NOMS_MODE[avis]).to_upper(), 28, IntensiteAuto.couleur_mode(avis), 800, 220, HORIZONTAL_ALIGNMENT_RIGHT)
+	if IntensiteAuto.intensite(app, player) == avis:
+		D.text(carte, 48, 820, "✓ C’est déjà son programme.", 20, Charte.IVOIRE_2, 600, 500)
+	elif app.SquadViews.player_load_unavailable_reason(app).is_empty():
+		Kit.bouton_ivoire(carte, Rect2(48, 784, 504, 52), "Suivre le kiné", func(): IntensiteAuto._suivre_kine(app, player), "IndividualLoadKine")
+
+static func _mesure(carte: Control, y: float, libelle: String, valeur: String, niveau: float, couleur: Color) -> void:
+	D.text(carte, 24, y, libelle, 20, Charte.IVOIRE_3, 700, 320)
+	D.text(carte, 576, y + 6, valeur, 34, couleur, 800, 200, HORIZONTAL_ALIGNMENT_RIGHT)
+	D.rect(carte, Rect2(24, y + 28, 552, 12), Charte.PANNEAU_3, 6)
+	if niveau > 0: D.rect(carte, Rect2(24, y + 28, maxf(12.0, 552.0 * clampf(niveau / 100.0, 0, 1)), 12), couleur, 6)
+
+## Quatre grandes cartes à droite : le choix en cours est cerclé, les effets se comparent d'un coup d'œil.
+static func _choix(app: Control, page: Control, player: Dictionary) -> void:
+	var bloc := Control.new()
 	bloc.name = "FicheChargePage"
-	bloc.mouse_filter = Control.MOUSE_FILTER_PASS
-	var resume := "%s · condition %s %% · charge %s / 100" % [str(player.get("pos", "")), G.n(player.get("condition", 0)), G.n(player.get("physicalLoad", 0))]
-	Kit.texte(bloc, 24, 46, resume, Charte.IVOIRE, 1240, 20)
+	page.add_child(bloc)
+	D.place(bloc, Rect2(620, 146, 1628, 880))
+	var blesse := float(player.get("injury", 0)) > 0
 	var raison: String = app.SquadViews.player_load_unavailable_reason(app)
-	if not raison.is_empty(): Kit.texte(bloc, 24, 84, raison, Charte.D, 1240, 18).name = "PlayerLoadUnavailableReason"
+	var y := 0.0
 	if blesse:
-		var etat := "✚ Blessé · " + str(Commune.disponibilite(app, player, "squad").texte)
-		Kit.texte(bloc, 24, 114 if not raison.is_empty() else 86, etat, Charte.D, 1240, 22).name = "PlayerLoadInjured"
-		Kit.texte(bloc, 24, 146 if not raison.is_empty() else 118, "Au repos jusqu’à son retour. Un réglage choisi ici s’appliquera quand il sera rétabli.", Charte.IVOIRE, 1240, 18).name = "PlayerLoadInjuredNote"
-	D.line(bloc, Vector2(24, 104 + decalage), Vector2(1276, 104 + decalage), Charte.FILET)
+		var bandeau := D.rect(bloc, Rect2(0, 0, 1628, 128), Color(Charte.PANNEAU.lerp(Charte.D, .22), 1), Charte.RAYON_PANNEAU)
+		D.rect(bandeau, Rect2(0, 20, 8, 88), Charte.D, 4)
+		Kit.texte(bandeau, 36, 56, "✚ Blessé · " + str(Commune.disponibilite(app, player, "squad").texte), Charte.IVOIRE, 1560, 28).name = "PlayerLoadInjured"
+		Kit.texte(bandeau, 36, 100, "Au repos jusqu’à son retour. Un réglage choisi ici s’appliquera quand il sera rétabli.", Charte.IVOIRE_2, 1560, 20).name = "PlayerLoadInjuredNote"
+		y = 144.0
+	if not raison.is_empty():
+		Kit.texte(bloc, 8, y + 30, raison, Charte.D, 1600, 20).name = "PlayerLoadUnavailableReason"
+		y += 48.0
 	var actuel := str(player.get("loadPlan", "collective"))
 	for i in MODES.size():
 		var mode: Array = MODES[i]
-		var choisi := actuel == str(mode[0])
-		var ligne := Button.new()
-		ligne.name = "IndividualLoad_" + str(mode[0])
-		Kit.styler_ligne(ligne, Color.TRANSPARENT, choisi, Charte.SELECTION)
-		bloc.add_child(ligne)
-		D.place(ligne, Rect2(24, 116 + decalage + i * 56, 1252, 52))
-		D.line(ligne, Vector2(0, 51), Vector2(1260, 51), Charte.FILET)
-		if choisi: Kit.marqueur(ligne, Rect2(6, 8, 4, 36))
-		var libelle := str(mode[1])
-		# Auto : l’intensité que donne la règle de sa forme (blessé : repos).
-		if mode[0] == "collective": libelle += "  →  " + str(IntensiteAuto.NOMS_MODE.get(IntensiteAuto.intensite(app, player.merged({"loadPlan":"collective", "loadMode":""}, true)), ""))
-		D.text(ligne, 24, 33, libelle, 20, Charte.IVOIRE, 700, 340, HORIZONTAL_ALIGNMENT_LEFT, true).add_theme_font_override("font", Kit.texte_gras())
-		ligne.tooltip_text = str(mode[2])
-		Kit.texte(ligne, 1240, 33, "actuel" if choisi else ("Choisir pour son retour →" if blesse else "Choisir →"), Charte.IVOIRE, 340 if blesse else 160, 18, HORIZONTAL_ALIGNMENT_RIGHT)
-		ligne.disabled = not raison.is_empty()
-		if ligne.disabled: ligne.focus_mode = Control.FOCUS_NONE
-		ligne.accessibility_name = "%s · %s%s" % [mode[1], mode[2], " · actuel" if choisi else ""]
 		var cle := str(mode[0])
-		ligne.pressed.connect(func(): app._command("set_player_load", {"playerId":player.id, "mode":cle}))
+		var choisi := actuel == cle
+		# Auto : l’intensité que donne la règle de sa forme (blessé : repos).
+		var effet := cle
+		if cle == "collective": effet = IntensiteAuto.intensite(app, player.merged({"loadPlan":"collective", "loadMode":""}, true))
+		var teinte: Color = Charte.DORE if cle == "collective" else IntensiteAuto.couleur_mode(effet)
+		var carte := Button.new()
+		carte.name = "IndividualLoad_" + cle
+		carte.focus_mode = Control.FOCUS_ALL
+		carte.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		var fond := Charte.PANNEAU.lerp(teinte, .14) if choisi else Charte.PANNEAU
+		var repos := C.box(fond, teinte if choisi else Charte.FILET, Charte.RAYON_PANNEAU, 0)
+		repos.set_border_width_all(3 if choisi else 1)
+		var survol := C.box(Charte.PANNEAU.lerp(teinte, .2), teinte, Charte.RAYON_PANNEAU, 0)
+		survol.set_border_width_all(2)
+		var focus := C.box(Color.TRANSPARENT, Charte.IVOIRE, Charte.RAYON_PANNEAU, 0)
+		focus.set_border_width_all(2)
+		for nom in ["normal", "disabled"]: carte.add_theme_stylebox_override(nom, repos)
+		for nom in ["hover", "pressed", "hover_pressed"]: carte.add_theme_stylebox_override(nom, survol)
+		carte.add_theme_stylebox_override("focus", focus)
+		bloc.add_child(carte)
+		D.place(carte, Rect2(i * 411.0, y, 395, 640))
+		D.rect(carte, Rect2(147, 32, 100, 100), Color(teinte, .2), 999).mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var picto := C.icon(str(mode[3]), C.px(56), teinte)
+		picto.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		carte.add_child(picto)
+		D.place(picto, Rect2(169, 54, 56, 56))
+		D.text(carte, 197, 190, str(mode[1]).to_upper(), 30, Charte.IVOIRE, 800, 375, HORIZONTAL_ALIGNMENT_CENTER)
+		var accroche := str(mode[2])
+		if cle == "collective": accroche = "Auto  →  " + str(IntensiteAuto.NOMS_MODE.get(effet, ""))
+		D.text(carte, 197, 234, accroche, 22, teinte, 700, 375, HORIZONTAL_ALIGNMENT_CENTER)
+		D.line(carte, Vector2(32, 264), Vector2(363, 264), Charte.FILET)
+		var effets: Array = EFFETS.get(effet, EFFETS.normal)
+		_crans(carte, 312, "Récupération", int(effets[0]), Charte.REPOS)
+		_crans(carte, 408, "Progression", 0 if blesse and choisi and cle == "collective" else int(effets[1]), Charte.NORMAL)
+		D.text(carte, 32, 504, "Charge", 22, Charte.IVOIRE_2, 600, 200)
+		D.text(carte, 363, 506, str(effets[2]), 30, Charte.INTENSIF if effet == "intense" else Charte.REPOS, 800, 100, HORIZONTAL_ALIGNMENT_RIGHT)
+		var pied := "✓ ACTUEL" if choisi else ("POUR SON RETOUR →" if blesse else "CHOISIR →")
+		D.rect(carte, Rect2(24, 556, 347, 60), teinte if choisi else Charte.PANNEAU_3, Charte.RAYON_PILULE).mouse_filter = Control.MOUSE_FILTER_IGNORE
+		D.text(carte, 197, 595, pied, 22, Charte.ENCRE if choisi else Charte.IVOIRE, 800, 335, HORIZONTAL_ALIGNMENT_CENTER)
+		carte.disabled = not raison.is_empty()
+		if carte.disabled:
+			carte.focus_mode = Control.FOCUS_NONE
+			carte.modulate.a = 1.0 if choisi else 0.6
+		carte.accessibility_name = "%s · %s%s" % [mode[1], accroche, " · actuel" if choisi else ""]
+		carte.pressed.connect(func(): app._command("set_player_load", {"playerId":player.id, "mode":cle}))
+
+static func _crans(carte: Control, y: float, libelle: String, niveau: int, couleur: Color) -> void:
+	D.text(carte, 32, y, libelle, 22, Charte.IVOIRE_2, 600, 330)
+	for k in 3:
+		D.rect(carte, Rect2(32 + k * 113.0, y + 18, 105, 14), couleur if k < niveau else Charte.PANNEAU_3, 7).mouse_filter = Control.MOUSE_FILTER_IGNORE
