@@ -171,6 +171,15 @@ func executer() -> void:
 			await attendre_moteur()
 			break
 	await trois_tailles("prolongation-tour")
+	# Baisse demandée sans rien donner : non, et l'agent dit ce qui ferait bouger le salaire.
+	var demande: int = int(dossier(cle).accord.salaire)
+	await pastille("NegoDonnantPlus500")
+	await cliquer("NegoDonnantProposer")
+	await attendre_moteur()
+	var nu: Dictionary = (dossier(cle).get("echanges", []) as Array).back()
+	verifier(str(nu.get("issue", "")) != "accepte" and int(dossier(cle).accord.salaire) == demande, "rien sans contrepartie : " + str(nu))
+	verifier(str(nu.get("raison", "")) != "" and texte("NegoDonnantRaison_%d" % (mini(3, (dossier(cle).echanges as Array).size()) - 1)).contains(str(nu.raison)), "la piste de l'agent à l'écran : " + str(nu))
+	await trois_tailles("prolongation-sans-contrepartie")
 	await cliquer("NegoDonnantSigner")
 	await attendre_moteur()
 	d = dossier(cle)
@@ -237,9 +246,10 @@ func toutes_les_repliques(largeur: int) -> void:
 	verifier(ligne != null, "ligne de la raison à %d" % largeur)
 	if ligne == null: return
 	var regles: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(ProjectSettings.globalize_path("res://").path_join("../engine/nego-donnant.json")))
-	for genre: String in regles.primePesee.repliques:
-		for modele: String in regles.primePesee.repliques[genre]:
-			var t := "« " + modele.format({"montant": "12 500 €", "matchs": "21", "age": "36", "hebdo": "1 250 €", "baisse": "12 500 €"}) + " »"
+	var toutes: Dictionary = regles.primePesee.repliques.merged(regles.contrepartie.repliques)
+	for genre: String in toutes:
+		for modele: String in toutes[genre]:
+			var t := "« " + modele.format({"role": "une place dans la rotation", "montant": "12 500 €", "matchs": "21", "age": "36", "hebdo": "1 250 €", "baisse": "12 500 €"}) + " »"
 			var voulu := ligne.get_theme_font("font").get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, ligne.get_theme_font_size("font_size")).x
 			verifier(voulu <= ligne.size.x + 1.0 and not t.contains("{"), "réplique entière à %d : %s (%d / %d)" % [largeur, t, int(voulu), int(ligne.size.x)])
 

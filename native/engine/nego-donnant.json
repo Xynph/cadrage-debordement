@@ -51,6 +51,25 @@
       "prime:compte": ["{matchs} matchs : {hebdo} par semaine, pas {baisse}.", "Votre prime lui rapporte {hebdo} par semaine.", "Il perd {baisse}, il regagne {hebdo}.", "Vous reprenez {baisse} et vous rendez {hebdo}.", "Faites le compte : {hebdo} par semaine.", "{hebdo} contre {baisse}, vous signeriez, vous ?", "Il jouera {matchs} matchs, pas quarante.", "Sur l'année, il y laisse de l'argent."]
     }
   },
+  "contrepartie": {
+    "geste": { "gourmand": 0.005, "poker": 0.005, "fidele": 0.015, "presse": 0.015, "arrangeant": 0.02, "": 0.01 },
+    "compte": 0.03,
+    "roles": { "titulaire": "une place de titulaire", "rotation": "une place dans la rotation", "espoir": "une place chez les espoirs" },
+    "repliques": {
+      "cp:geste": ["Un petit geste, et je m'arrête là.", "Va pour ça. Le reste se paiera.", "D'accord, mais n'y revenez pas.", "C'est cadeau. Il n'y en aura pas deux.", "Je vous l'accorde, pour la bonne entente."],
+      "cp:trop": ["Ce que vous donnez ne vaut pas {baisse}.", "L'idée est bonne, pas le montant.", "{baisse} pour ça ? Le compte n'y est pas.", "On peut en parler, mais pas à ce tarif.", "Vous donnez un peu et vous reprenez beaucoup.", "Votre offre lui plaît, votre chiffre non.", "Gardez l'échange, revoyez le chiffre.", "Il prend ce que vous offrez, pas ce que vous demandez."],
+      "cp:fond": ["On est au bout : c'est son prix.", "Rien de ce que vous avez ne le fera descendre.", "Plus rien à échanger, signez ou laissez.", "Ce salaire-là, il ne bougera plus.", "J'ai fait le tour, le salaire reste où il est.", "C'est le juste prix, et vous le savez.", "Vous avez tout mis sur la table, lui aussi.", "Le reste, c'est non négociable."],
+      "piste:role": ["Promettez-lui {role}, on reverra le salaire.", "Ce qu'il veut, c'est du jeu : {role}.", "Pour {role}, il ferait un effort.", "Il gagnerait moins pour jouer plus.", "Parlez-moi de son rôle avant du salaire.", "L'argent passe après le temps de jeu.", "Combien il jouera ? Tout part de là.", "Il baissera pour jouer, pas pour vous plaire."],
+      "piste:saisons": ["Une saison de plus, et on en reparle.", "Il échangerait du salaire contre de la durée.", "Allongez le contrat, il sera moins cher.", "Il cherche de la sécurité : ajoutez un an.", "Il veut s'installer : proposez plus long."],
+      "piste:prime": ["Une prime à la signature aiderait.", "Mettez {montant} à la signature, je l'appelle.", "Payez-en une partie le jour de la signature.", "Un chèque à la signature, et ça descend.", "{montant} tout de suite, et moins chaque semaine.", "Il pense à maintenant : une prime le toucherait.", "Côté signature, vous ne proposez rien.", "Le fixe peut bouger si la signature est belle."],
+      "piste:clause": ["Laissez-lui une porte de sortie, ça se négocie.", "Avec une clause de départ, il lâcherait un peu.", "S'il peut partir un jour, il coûtera moins.", "Écrivez une clause de départ, on avancera."],
+      "piste:logement": ["Logez-le, et le salaire peut descendre.", "Trouvez-lui un toit, on parlera chiffres.", "Un logement payé, ça compte pour lui.", "Prenez son logement en charge, ça l'aidera.", "Avec un logement, je peux le convaincre.", "Où va-t-il habiter ? Commencez par là.", "Le logement compris, je discute.", "Un appartement du club, et il est moins cher."],
+      "piste:primeMatch": ["Une prime par match, et on discute.", "Payez-le quand il joue, il baissera le fixe.", "Ajoutez une prime de match, on verra.", "Contre une prime de match, il lâcherait un peu."],
+      "piste:primeSelection": ["Pensez à sa sélection : une prime l'aiderait.", "Une prime quand il est appelé en sélection ?", "Récompensez ses appels en sélection.", "Une prime de sélection, et il fait un effort."],
+      "piste:hausse": ["Promettez une hausse chaque saison.", "Il peut commencer plus bas s'il monte ensuite.", "Moins cette année, plus l'an prochain ?", "Une hausse par saison, et il patiente."],
+      "piste:departDescente": ["Et si le club descend ? Laissez-le partir.", "Rassurez-le sur la relégation, ça aidera.", "Libre en cas de descente, il baisserait un peu.", "La relégation l'inquiète : laissez-lui une sortie."]
+    }
+  },
   "repliques": {
     "accepte": ["Marché conclu.", "Ça nous va.", "D'accord, on avance.", "Ça me paraît juste."],
     "contre": ["{montant}, pas plus.", "Je peux aller jusqu'à {montant}.", "{montant}, c'est mon dernier mot sur ce point."],

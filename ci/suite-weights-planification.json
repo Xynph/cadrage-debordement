@@ -182,6 +182,7 @@
     "tests/blocages-carriere.cjs": 204,
     "tests/fautes-par-poste.cjs": 173,
     "tests/role-promis-rejeu.cjs": 545,
+    "tests/nego-contrepartie.cjs": 165,
     "tests/avant-saison-seance.cjs": 119,
     "tests/enfants-pays.cjs": 120,
     "tests/moral-vestiaire-resultats.cjs": 110,
