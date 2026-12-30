@@ -261,8 +261,11 @@ function factory(){
   now.push({label:'cash',target:0,importance:3,status:c.cash>=0?'pending':'missed'});
   plan.push({season:S.season,current:true,objectives:now});
   const start=rankGoal?rankGoal.target:null,end=start===null?null:Math.max(1,Math.min(start,top??Math.max(1,start-3)));
+  // Cap du président (cap-president.cjs) : le plan mène à sa place, l'année dite.
+  let cap=null;try{cap=nativeSystems.domain('capPresident').cible();}catch(e){}
+  const place=k=>{if(!cap)return Math.round(start+(end-start)*k/4);const n=cap.fin-S.season,but=Math.min(start,cap.rang);return k>=n?but:Math.round(start+(but-start)*k/n);};
   for(let k=1;k<=4;k++){const list=[];
-   if(start!==null)list.push({label:'rank',target:Math.round(start+(end-start)*k/4),importance:4,status:'future'});
+   if(start!==null)list.push({label:'rank',target:place(k),importance:4,status:'future'});
    list.push({label:'cash',target:0,importance:3,status:'future'});
    list.push({label:'youth',target:1,importance:k>=2?3:2,status:'future'});
    plan.push({season:S.season+k,current:false,objectives:list});}

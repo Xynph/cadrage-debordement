@@ -69,12 +69,16 @@
     "histoire-club": {
       "fichiers": [
         "native/engine/histoire-club.cjs",
+        "native/engine/cap-president.cjs",
+        "native/engine/cap-president.json",
+        "native/engine/ce-qui-attend.cjs",
         "native/engine/legendes-club.cjs",
         "native/engine/memoire-club.cjs",
         "native/engine/records-club.cjs",
         "native/engine/records-club-etat.cjs"
       ],
       "suites": [
+        "tests/cap-president.cjs",
         "tests/records-club.cjs",
         "tests/legendes-club.cjs",
         "tests/histoire-club.cjs"

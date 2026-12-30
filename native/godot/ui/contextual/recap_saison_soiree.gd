@@ -64,6 +64,8 @@ func monter(r: Dictionary) -> void:
 	droite.size_flags_stretch_ratio = 1.0
 	corps.add_child(droite)
 	pile.add_child(_bande_basse())
+	var attend := _attend()
+	if attend != null: pile.add_child(attend)
 	# Aucune bulle de survol (règle de Léo) : écussons et portraits n'en portent pas.
 	for c: Node in find_children("*", "Control", true, false): (c as Control).tooltip_text = ""
 	resized.connect(_layout)
@@ -407,7 +409,8 @@ func _joueur_carte(titre: String, joueur: Dictionary, nom: String) -> Control:
 
 func _objectifs() -> Control:
 	var liste: Array = _a(_d("board"), "objectives")
-	if liste.is_empty(): return null
+	var cap: Dictionary = _d("soiree").get("cap") if _d("soiree").get("cap") is Dictionary else {}
+	if liste.is_empty() and cap.is_empty(): return null
 	var c := _carte("RecapSoireeObjectifs")
 	c.size_flags_vertical = Control.SIZE_EXPAND_FILL if not (_d("players").get("seasonPlayer") is Dictionary and _d("soiree").get("revelation") is Dictionary) else Control.SIZE_SHRINK_BEGIN
 	var p := _pile("RecapSoireeObjectifsCorps", 2)
@@ -429,7 +432,26 @@ func _objectifs() -> Control:
 		h.add_child(nom)
 		h.add_child(_lbl(_objectif_valeur(o), 15, Charte.IVOIRE_2, Charte.TEXTE, HORIZONTAL_ALIGNMENT_RIGHT))
 		p.add_child(h)
+	if not cap.is_empty(): p.add_child(_cap(cap))
 	return c
+
+## Cap du président sur trois saisons (cap-president.cjs) : année et place visées, où l'on en est.
+func _cap(cap: Dictionary) -> Control:
+	var tenu: bool = cap.get("tenu") == true
+	var h := HBoxContainer.new()
+	h.name = "RecapSoireeCap"
+	h.add_theme_constant_override("separation", 8)
+	h.custom_minimum_size = Vector2(0, 26)
+	var m := _lbl("✓" if tenu else "•", 16, Charte.V if tenu else Charte.OR, Charte.TEXTE, HORIZONTAL_ALIGNMENT_CENTER)
+	m.custom_minimum_size = Vector2(18, 0)
+	h.add_child(m)
+	h.add_child(_lbl("Cap %d" % int(cap.get("annee", 0)), 16, Charte.OR, Charte.texte_moyen()))
+	var nom := _lbl(str(cap.get("court", "")), 16, Charte.IVOIRE, Charte.texte_moyen())
+	nom.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	h.add_child(nom)
+	var reste := int(cap.get("restantes", 1)) - 1
+	h.add_child(_lbl("Tenu" if tenu else ("Manqué" if reste <= 0 else "Encore " + Outils.accord(reste, "saison")), 15, Charte.IVOIRE_2, Charte.TEXTE, HORIZONTAL_ALIGNMENT_RIGHT))
+	return h
 
 func _objectif_nom(o: Dictionary) -> String:
 	var cible := int(o.get("target", 0)) if Outils.est_nombre(o.get("target")) else 0
@@ -518,6 +540,28 @@ func _suivante(p_: Dictionary) -> Control:
 		h.add_child(_vide())
 		h.add_child(_lbl(str(l_v[1]), 17, Charte.IVOIRE, Charte.texte_moyen(), HORIZONTAL_ALIGNMENT_RIGHT))
 		p.add_child(h)
+	return c
+
+## « Ce qui t'attend » : trois lignes au plus, écrites par le moteur (ce-qui-attend.cjs) ; rien sans fait vrai.
+func _attend() -> Control:
+	var lignes := _a(_d("soiree"), "attend")
+	if lignes.is_empty(): return null
+	var c := _carte("RecapSoireeAttend")
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 20)
+	c.add_child(h)
+	var titre := _etiquette("Ce qui t’attend")
+	titre.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	h.add_child(titre)
+	for l_v: Variant in lignes.slice(0, 3):
+		var l: Dictionary = l_v
+		var t := _lbl(str(l.get("texte", "")), 15, Charte.IVOIRE)
+		t.name = "RecapSoireeAttend_" + str(l.get("genre", ""))
+		t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		t.custom_minimum_size = Vector2(300, 0)
+		t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		t.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		h.add_child(t)
 	return c
 
 # --- Mise à l'échelle (même règle que la fenêtre Traitement) ---

@@ -298,6 +298,19 @@ module.exports=function nativeSuccesCarriereFactory(){
    return {id:r.id,groupe:r.groupe,titre:r.titre,fait:fait(r,m.n,obtenu),obtenu,saison:obtenu&&Number.isSafeInteger(m.saison)?m.saison:null,steam:'ACH_'+r.id.toUpperCase()};
   });
  }
+ // Succès entamés, du plus avancé au moins avancé (soirée de fin de saison) : au moins la moitié du chemin, jamais un « tout ou rien ».
+ function proches(s){
+  if(s===undefined)s=typeof S==='undefined'?null:S;
+  let F=null;try{F=obj(s)?faits(s):null;}catch(e){return [];}
+  if(!F)return [];
+  const out=[];
+  for(const r of SUCCES){
+   if(r.seuil<2)continue;
+   let n=0;try{n=MESURES[r.mesure](F,r.seuil).n;}catch(e){continue;}
+   if(n<r.seuil&&n*2>=r.seuil)out.push({id:r.id,titre:r.titre,fait:fait(r,n,false),part:Math.round(n/r.seuil*1000)/1000});
+  }
+  return out.sort((a,b)=>b.part-a.part||(a.id<b.id?-1:1));
+ }
  // Projection pour l'écran : liste à plat et groupes.
  function project(s){
   const l=liste(s);
@@ -309,5 +322,5 @@ module.exports=function nativeSuccesCarriereFactory(){
   const items=Array.isArray(l)?l:arr(l?.liste);
   return items.map(x=>({id:x.steam,obtenu:x.obtenu===true}));
  }
- return {GROUPES,SUCCES,REGLES,liste,project,exportSteam};
+ return {GROUPES,SUCCES,REGLES,liste,proches,project,exportSteam};
 };
