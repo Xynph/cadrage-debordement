@@ -2813,6 +2813,7 @@ function createBridge(options={}){
    }
    let before=advanceSignal(),today=opts.fromDate,stop=null,n=0;
    // Arrêt suivant du même jour en attente : montré sans avancer ni rien écrire (plusieurs arrêts le même jour).
+   if(!session&&infoQueue)infoQueue.stops=continuer.fileRestante(infoQueue.stops,opts);
    const queued=!session&&infoQueue&&before?.today&&infoQueue.date===before.today?infoQueue.stops.shift():null;
    if(!session&&!queued)infoQueue=null;
    if(queued){
