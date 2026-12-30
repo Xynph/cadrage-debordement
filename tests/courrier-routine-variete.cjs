@@ -70,18 +70,18 @@ test('Lettres hebdomadaires : huit tournures au moins, toutes différentes, tous
 
 const lire = (jeu, code) => JSON.parse(jeu.bridge.vm.run(`JSON.stringify(${code})`));
 const plus = (iso, n) => new Date(Date.parse(iso + 'T00:00:00Z') + n * 86400000).toISOString().slice(0, 10);
-const saison = avant => {
+const saison = (avant, types = ['meteo', 'pelouse'], matchs = Infinity) => {
   const jeu = M.ouvrir({ testVm: true, mandatoryPress: false });
   try {
     M.creer(jeu);
-    if (avant) jeu.bridge.vm.run('globalThis.nativeAncienVarieteRoutine=true');
+    if (avant) jeu.bridge.vm.run(`globalThis.${avant}=true`);
     const depart = lire(jeu, 'CDWorldCareer.calendarToday(S)'), recevoir = j => jeu.bridge.vm.run(`nativeSystems.domain('clubMail').recevoir(S,'${j}')`);
     recevoir(depart);
-    const dates = lire(jeu, `S.worldMode.fixtures.filter(f=>(f.homeId===S.club||f.awayId===S.club)&&f.date>'${plus(depart, 1)}').map(f=>f.date).sort()`);
+    const dates = lire(jeu, `S.worldMode.fixtures.filter(f=>(f.homeId===S.club||f.awayId===S.club)&&f.date>'${plus(depart, 1)}').map(f=>f.date).sort()`).slice(0, matchs);
     const recus = new Map();
     for (const date of dates) {
       recevoir(plus(date, -1));
-      for (const m of lire(jeu, `S.clubMail.mails.filter(m=>['meteo','pelouse'].includes(m.type))`)) recus.set(m.id, m);
+      for (const m of lire(jeu, `S.clubMail.mails.filter(m=>${JSON.stringify(types)}.includes(m.type))`)) recus.set(m.id, m);
     }
     const valide = jeu.bridge.vm.run(`nativeSystems.domain('clubMail').validate(S)`);
     const projetes = lire(jeu, `nativeSystems.domain('clubMail').project(S).mails.filter(m=>['meteo','pelouse'].includes(m.type)).map(m=>({type:m.type,sujet:m.sujet,corps:m.corps}))`);
@@ -115,7 +115,7 @@ test('Lettres hebdomadaires : chaque tournure se lit en entier, chaque fait y es
 });
 
 test('Une saison de veilles de match : la tournure la moins récente d’abord, la même suite à chaque fois', { timeout: 280000 }, () => {
-  const a = saison(false);
+  const a = saison(null);
   assert.ok(a.recus.length >= 20, 'assez de lettres : ' + a.recus.length);
   assert.equal(a.valide, true);
   const pools = {};
@@ -128,9 +128,24 @@ test('Une saison de veilles de match : la tournure la moins récente d’abord, 
   }
   for (const m of a.projetes) assert.doesNotMatch(m.sujet + m.corps, /\{|\}|undefined| {2}/, m.corps);
   const textes = a.recus.map(m => [m.type, m.t, m.vars.pelouse, m.vars.vent].join('|'));
-  assert.deepEqual(saison(false).recus.map(m => [m.type, m.t, m.vars.pelouse, m.vars.vent].join('|')), textes);
-  const b = saison(true);
+  assert.deepEqual(saison(null).recus.map(m => [m.type, m.t, m.vars.pelouse, m.vars.vent].join('|')), textes);
+  const b = saison('nativeAncienVarieteRoutine');
   assert.equal(b.tours, null);
   assert.ok(b.recus.length === a.recus.length && b.recus.every(m => m.t === undefined && m.vars.cas === undefined));
   assert.deepEqual(b.recus.map(m => [m.id, m.type, m.date, m.f]), a.recus.map(m => [m.id, m.type, m.date, m.f]), 'mêmes lettres, mêmes jours');
+});
+
+test('Ligne de journal sans varieteCourrier : mêmes lettres, mêmes jours, formulations d’avant', { timeout: 200000 }, () => {
+  const types = ['meteo', 'arbitre', 'plan_adverse', 'analyste'], cle = m => [m.id, m.type, m.date, m.f, m.status];
+  const a = saison(null, types, 5), b = saison('nativeAncienVarieteCourrier', types, 5);
+  assert.ok(a.recus.some(m => m.type === 'arbitre') && a.valide && b.valide, 'lettres d’arbitre reçues');
+  assert.deepEqual(b.recus.map(cle), a.recus.map(cle));
+  for (const [i, m] of a.recus.entries()) {
+    const vieux = b.recus[i];
+    assert.ok(Number.isInteger(m.t), m.type);
+    if (m.type === 'meteo') { assert.deepEqual(vieux, m, 'routine du matin inchangée'); continue; }
+    assert.equal(vieux.t, undefined);
+    for (const k of Object.keys(vieux.vars)) if (!['conseil', 'confiance'].includes(k)) assert.equal(m.vars[k], vieux.vars[k], m.type + '.' + k);
+  }
+  assert.ok(Object.keys(b.tours).every(k => /^(meteo|pelouse|pelouses|vent|affluence|rivaux|echos_mercato|rapport_centre)(:|$)/.test(k)), JSON.stringify(b.tours));
 });
