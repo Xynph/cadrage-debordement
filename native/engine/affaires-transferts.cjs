@@ -400,7 +400,7 @@ function factory() {
   return { devis: { playerId: dv.player.id, sellerId: dv.seller.id, joueur: { nom: dv.player.name, poste: dv.player.pos, age: dv.player.age, contratFin: dv.contractEnd },
    club: { id: dv.seller.id, nom: dv.seller.name, classement: classement(s, dv.seller) },
    valeur: { estimee: Math.max(E.valeur.arrondi, arrondi(valeur, E.valeur.arrondi)), pastille: rapport < E.valeur.bonneAffaire ? 'bonne_affaire' : rapport > E.valeur.chere ? 'chere' : 'prix_juste' },
-   paliers, rivaux, embuscade: rivaux.length > 0, periode: { immediate: per.immediate, arrivee: arrivee(per), date: per.date, ouverte: per.ouverte, rouvre: per.reopens },
+   paliers, rivaux, embuscade: rivaux.length > 0, periode: { immediate: per.immediate, arrivee: arrivee(per), date: per.date, ouverte: per.ouverte, rouvre: per.reopens, ...(per.jusqu ? { ouverte: true, rouvre: null, jusqu: per.jusqu } : {}) },
    budget: { ...budgetVue(), caisse: Math.round(s.clubs[s.club].cash) }, propositions: { n: ouverte ? ouverte.propositions.n : 0, max: R().propositionsMax }, affaireId: ouverte ? ouverte.id : null } };
  }
  // ------------------------------------------------------------------ achat : offre au club

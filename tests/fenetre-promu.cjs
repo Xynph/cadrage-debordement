@@ -94,6 +94,8 @@ test('refus : hors budget de transferts, hors budget des salaires, cadre et grou
 
 test('achat réussi : arrivée immédiate, vendeur payé et complet ; rechargé au milieu, même suite ; fenêtre fermée ; présent à la première journée', { timeout: 1800000 }, () => {
   let m = importer(ete);
+  const premier = achetables(m)[0], devis = jeu.call('affaire_devis', { playerId: premier.id, sellerId: premier.clubId }).meta.devis.periode;
+  assert.deepEqual([devis.ouverte, devis.jusqu, devis.arrivee], [true, fenetre().fin, 'immediate'], 'écran d’offre : ouvert jusqu’à la date');
   const { c, affaire, signer } = acheter(m);
   assert.equal(affaire.accord.arrivee, 'immediate');
   const avant = lire(`[S.clubs[${c.clubId}].cash,S.clubs[${c.clubId}].players.length,club().cash]`);

@@ -89,6 +89,8 @@ func executer() -> void:
 	await ecran("4-offre", func(): T.ouvrir(app, "offre_club", {"player_id": str(attendu.joueur), "seller_id": int(attendu.vendeur)}), {})
 	var immediate := app.find_children("*", "Label", true, false).any(func(l: Label): return l.is_visible_in_tree() and l.text == "Arrivée immédiate")
 	verifier(immediate, "offre : arrivée immédiate")
+	var periode := app.find_children("*", "Label", true, false).filter(func(l: Label): return l.is_visible_in_tree()).map(func(l: Label): return l.text)
+	verifier("Ouverts" in periode and ("jusqu’au " + date) in periode and not "Fermés" in periode, "offre : transferts ouverts jusqu’à la date")
 	await ecran("5-responsabilites", ouvrir_responsabilites, {})
 	await poser(20)
 	var taches: Array = load("res://ui/immersive08/staff_responsabilites.gd").taches(app)

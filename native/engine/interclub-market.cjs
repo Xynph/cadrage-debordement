@@ -338,7 +338,7 @@ function factory(){
  // Période : accord immédiat ou différé (1er mai, 1er juillet) ; ouverte = les autres clubs enchérissent aussi.
  function periode(){
   const f=mutations(),d=differe();
-  return {immediate:!d,date:d?d.reouverture:null,bascule:!!d?.bascule,ouverte:!!f.ouverte,reopens:f.reouverture||null,note:d?d.raison||'':f.raison||''};
+  return {immediate:!d,date:d?d.reouverture:null,bascule:!!d?.bascule,ouverte:!!f.ouverte,reopens:f.reouverture||null,note:d?d.raison||'':f.raison||'',...(achatImmediat()?{jusqu:promuFenetre().fin}:{})};
  }
  // Clubs rivaux qui enchériraient pour ce joueur (négociation pure) : noms seulement.
  function rivaux(dv){return rivauxDetail(dv).map(o=>({clubId:o.clubId,club:o.club}));}
