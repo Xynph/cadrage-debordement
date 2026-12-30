@@ -129,6 +129,7 @@ const MARQUES_APRES_BASE = [
   { marque: 'libresCredibles', date: '2026-12-28', coupee: true }, // joueurs sans club : demande bornée et marché libre par club
   { marque: 'conqueteObtenue', date: '2026-12-28' }, // conquête finie par une pénalité pour soi comptée gagnée (statistiques seules)
   { marque: 'masseTenue', date: '2026-12-29', coupee: true }, // clubs gérés sous leur limite de salaires : autres prolongations et départs en juillet
+  { marque: 'salairesSaison', date: '2026-12-30' }, // budget salaires de la saison d'arrivée : refus au moment de signer, aucun mouvement de juillet
   { marque: 'recitMatchs', date: '2026-12-29' }, // phrases du commentaire : aucun match pendant la bascule
   { marque: 'quotaFeuille', date: '2026-12-29', coupee: true }, // le staff compose selon la moyenne de formés de la saison
   { marque: 'quotaStaff', date: '2026-12-28', coupee: true }, // le directeur sportif garde chaque poste servi et le quota de formation
@@ -173,6 +174,7 @@ const MARQUES_APRES_BASE = [
   { marque: 'lettreFinSaison', date: '2026-12-30' }, // lettre du président avant la fin : aucun mouvement de juillet
   { marque: 'jugementSaison', date: '2026-12-29' }, // jugement du conseil en fin de saison : carrières créées avec la règle seulement
   { marque: 'mutationsPromus', date: '2026-12-29' }, // achats d'un promu une fois la montée acquise : carrières créées avec la règle seulement
+  { marque: 'achatsPromu', date: '2026-12-30' }, // achats du club du manager l'été de sa montée : carrières créées avec la règle seulement
   { marque: 'margeSalaires', date: '2026-12-29' }, // marge de salaires au départ et prolongations à l'échelle du club : carrières créées avec la règle seulement
   { marque: 'budgetSalaires', date: '2026-12-28' }, // budget salaires fixé par le conseil : carrières créées avec la règle seulement
   { marque: 'poidsLeviers', date: '2026-12-29' }, // poids des leviers d'argent : carrières créées avec la règle seulement
