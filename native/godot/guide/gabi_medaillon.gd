@@ -21,7 +21,7 @@ var indice := false:
 		queue_redraw()
 var reduced_motion := false
 ## Coque commune (charte §3B) : portrait découpé en ovale (rapport 1,5:1) et ovale tracé ivoire-2 en deux virgules qui
-## s'affinent, sans disque ni pastille d'indice (l'attente d'un message est dite par l'infobulle et le nom accessible).
+## s'affinent, sans disque ni pastille d'indice (l'attente d'un message : petite bulle à trois points posée par coach_bandeau.gd, infobulle et nom accessible).
 var ovale := false
 var _image: TextureRect
 var _disque: Control

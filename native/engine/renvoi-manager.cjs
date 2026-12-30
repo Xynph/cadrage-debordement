@@ -21,6 +21,12 @@
 //    places ou plus de l'objectif ET que la confiance affichée est sous `finSaison.confiance`. Objectif tenu (champion compris) :
 //    jamais. Même protection des premières semaines. Seulement dans une carrière créée avec la règle (S.renvoi.finSaison, marque
 //    `jugementSaison`). Il est alors sans club tout l'été : candidatures (Carrière), puis lettres des clubs à la reprise.
+//  - Annonce du jugement (décision de Léo, 30/12/2026, marque de journal `lettreFinSaison`) : au premier lundi où il reste
+//    `finSaison.annonce.journees` journées de championnat ou moins au club (ou au premier lundi d'un poste pris plus tard), à
+//    `finSaison.placesRetard` places ou plus de l'objectif et sous `finSaison.annonce.confiance` (l'objectif raté retirera environ
+//    16 points), le président écrit ce que le conseil fera et la place à atteindre. Une par saison et par club, mêmes carrières que le
+//    jugement. Rien si un ultimatum court, en détente, sans club, ou si la protection des premières semaines jouera encore au
+//    jugement. Elle ne change ni l'étape ni la confiance ; elle remplace un avertissement ou une mi-saison du même lundi ou d'après.
 //  - Renvoyé, le manager est sans club : S.national.role.club passe à false, l'état du sélectionneur seul (sans sélection :
 //    mandat « libre », international-manager.cjs). Le temps avance, le club quitté joue sans lui (S.club reste le club de fond).
 //  - Sans club, renvoyé ou non : candidatures ouvertes toute la saison (managerMobilityWindow, dist/manager-mobility.js), et
@@ -117,7 +123,9 @@ function factory(){
   const w=semaine(s),recente=st.lettre!==null&&w-st.lettre<R().delais.rappel;
   st.etape='averti';
   if(recente)return;
-  st.lettre=w;ecrire(s,'renvoi_avertissement',s.club,faits(s));
+  st.lettre=w;
+  // Après la lettre de fin de saison (ou le même lundi), l'étape avance sans « personne ne parle de ton poste ».
+  if(!finAnnoncee(s)&&!finADire(s,st))ecrire(s,'renvoi_avertissement',s.club,faits(s));
  }
  function ultimer(s,st){
   const w=semaine(s),n=R().delais.ultimatum,d=aujourdhui(s);
@@ -196,7 +204,7 @@ function factory(){
  // Rang dans la zone de relégation du championnat, barrage compris (zones que le moteur de fin de saison applique).
  const menace=(s,r)=>(typeof CDWorldStandingsZones==='undefined'?[]:CDWorldStandingsZones.competitions?.[CDWorldCareer.leagueId(s,s.club)]?.zones||[]).some(z=>String(z.kind).startsWith('relegation')&&r>=z.from&&r<=z.to);
  function avisMiSaison(s,st){
-  if(globalThis.nativeAncienAvisMiSaison===true||sansClub(s)||st.etape!=='serein'||!miSaison(s)||!siege(s,st))return;
+  if(globalThis.nativeAncienAvisMiSaison===true||sansClub(s)||st.etape!=='serein'||!miSaison(s)||!siege(s,st)||finAnnoncee(s))return;
   // Averti il y a peu, puis confiance revenue : la lettre a déjà dit la place et l'objectif.
   if(st.lettre!==null&&semaine(s)-st.lettre<R().delais.rappel)return;
   const o=vise(s),r=rang(s,s.club);
@@ -205,6 +213,27 @@ function factory(){
   if(!loin&&(globalThis.nativeAncienAvisZoneRelegation===true||r<=o.target||!menace(s,r)))return;
   const f=faits(s);
   ecrire(s,loin?'renvoi_mi_saison':'renvoi_zone',s.club,{club:f.club,classement:f.classement,objectif:f.objectif,retard:pluriel(r-o.target,'place')});
+ }
+ // ------------------------------------------------------------------ annonce du jugement, quelques journées avant la fin
+ const cleFin=s=>s.season+':'+s.club;
+ const finAnnoncee=s=>!!s.clubMail?.sent?.['renvoi_fin_saison:'+cleFin(s)];
+ // Ce que la lettre dirait ce lundi ; null s'il n'y a rien à dire. Mêmes place et objectif que `jugement`.
+ function finADire(s,st){
+  if(globalThis.nativeAncienLettreFinSaison===true||st.finSaison!==true||st.detente||st.etape==='ultimatum'||sansClub(s))return null;
+  const F=R().finSaison,w=semaine(s),reste=restants(s,s.club,w);
+  // Un seul moment dans la saison : le passage sous le seuil, ou le premier lundi d'un poste pris après.
+  const arrivee=st.depuis.saison===s.season&&w-st.depuis.semaine<=1;
+  if(reste<1||reste>F.annonce.journees||!arrivee&&restants(s,s.club,w-1)<=F.annonce.journees)return null;
+  const o=vise(s),r=rang(s,s.club),fin=CDWorldCareer.sizing(s).maxRound;
+  if(!o||o.status==='met'||r<1||r-o.target<F.placesRetard||s.trust>=F.annonce.confiance)return null;
+  // Protégé encore au jugement : annoncer un renvoi serait faux.
+  if(enPoste(s,st)+fin-w<R().delais.protection)return null;
+  return {reste,limite:o.target+F.placesRetard-1};
+ }
+ function avisFinSaison(s,st){
+  const a=finADire(s,st);if(!a)return;
+  const f=faits(s);
+  try{boite().deposer(s,'renvoi_fin_saison',cleFin(s),{club:f.club,classement:f.classement,objectif:f.objectif,placeMini:'la '+a.limite+'e place',journees:pluriel(a.reste,'journée')},{varie:true});}catch(e){}
  }
  // Saison finie : une seule réunion. La confiance lue est celle que le jeu affiche, objectif raté déjà compté (jauge-conseil.cjs).
  function jugement(s,st){
@@ -249,7 +278,7 @@ function factory(){
   if(st.club!==s.club){const n=nouveau(s,st);n.semaine=cle(s);s.renvoi=n;return 1;}
   if(st.saison!==s.season){st.saison=s.season;st.lettre=null;st.ultimatumSaison=false;st.offres=[];calmer(st);}
   st.semaine=cle(s);
-  if(!st.detente){reunion(s,st);avisMiSaison(s,st);}
+  if(!st.detente){reunion(s,st);avisFinSaison(s,st);avisMiSaison(s,st);}
   return 1;
  }
 
