@@ -10,6 +10,7 @@ const choregraphe=require('./match-choregraphe.cjs');
 const notesMatch=require('./match-notes.cjs');
 const feuilleStats=require('./match-stats.cjs');
 const pourquoi=require('./match-pourquoi.cjs');
+const recit=require('./match-recit.cjs');
 const {zone22}=require('./match-zone22.cjs');
 const bonusFin=require('./match-bonus.cjs');
 const commentaire=require('./match-commentaire.cjs');
@@ -102,7 +103,9 @@ function lecteur(){
    // joueurs formés au club sans essai officiel. Lecture seule.
    const numero=S.season*17+(Array.isArray(S.history)?S.history:[]).filter(r=>r&&r.season===S.season&&r.week!==S.round&&Array.isArray(r.pair)&&r.pair.includes(S.club)).length;
    const jeunes=l.userSide>=0&&l.worldContext&&typeof nativeSystems!=='undefined'?nativeSystems.domain('memoireJoueurs')?.sansEssai?.(S,l,l.userSide)||null:null;
-   return {bonus,notes,energie,choix,numero,jeunes,rencontre:[S.season,S.round,S.phase,l.pair.join('-')].join(':'),horloge:matchClock(l),camp:l.userSide,possession:l.possession,territoire:l.territory,cartons,effectifAdverse,xvAdverseActuel,
+   // Récit d'après-match (match-recit.cjs) : faits d'avant la rencontre, relus au coup de sifflet final seulement.
+   const recit=l.finished&&typeof nativeMatchRecit==='function'?nativeMatchRecit(l):null;
+   return {bonus,notes,energie,choix,recit,numero,jeunes,rencontre:[S.season,S.round,S.phase,l.pair.join('-')].join(':'),horloge:matchClock(l),camp:l.userSide,possession:l.possession,territoire:l.territory,cartons,effectifAdverse,xvAdverseActuel,
     tactique:l.tacticalStats?l.tacticalStats.map(s=>({longGains:s.longGains,handErrors:s.handErrors,metres:Math.round(s.metres)})):null};
   }
  };
@@ -551,8 +554,10 @@ function project(model,niveau,lire,options={}){
  {const vue=vues.at(-1);direct.bonus=bonusFin.projection(etat.bonus||null,{score:direct.score,essais:vue?vue.essaisApres:[0,0],camp:direct.camp,minute:minuteVue,fini:live.finished===true&&borne>=events.length});}
  // Homme du match (résumé d'après-match) : désigné quand tout le journal a été montré, par le
  // calcul de la note enregistrée (match-notes.cjs).
+ let notesFinales=null;
  if(live.finished&&borne>=events.length&&etat.notes){
   const r=notesMatch.noter(events,{...contexteNotes,fini:true}),h=r.hommeDuMatch,n=h!=null?r.joueurs[h]:null;
+  notesFinales=r.joueurs;
   if(n){const fiche=(etat.effectifAdverse||[]).find(p=>String(p.id)===h);
    // Clé `joueur` (pas id/name), comme le XV adverse : la couche « connaissance » ne la masque pas.
    direct.hommeDuMatch={joueur:h,camp:n.cote,nom:etat.notes.noms?.[h]||fiche?.name||'',note:n.note,essais:n.essais,plaquages:n.plaquages,metres:n.metres};}
@@ -562,6 +567,10 @@ function project(model,niveau,lire,options={}){
   try{const f=pourquoi.faits(direct,{energie:Array.isArray(etat.energie)&&etat.energie.every(Number.isFinite)?etat.energie:null,noms:etat.notes?.noms||{},choix:etat.choix||null});
    direct.pourquoi=pourquoi.raisons(f,live.pair?.indexOf(live.decision?.winner),direct.camp);}
   catch(error){direct.pourquoi={issue:null,raisons:[]};}
+  // Récit d'après-match : phrase-titre du scénario et souvenir du match (match-recit.cjs) ; null sans rien à dire.
+  try{direct.recit=recit.raconter({rencontre:String(etat.rencontre||''),camp:direct.camp,live,fil:vues.map(l=>({minute:l.minute,periode:l.periode,score:l.scoreApres,essais:l.essaisApres})),force:etat.choix?.force??null,
+   acquis:etat.bonus?(score,essais,type)=>type==='offensif'?bonusFin.acquis(etat.bonus,score,essais,direct.camp):!!etat.bonus.defensif&&score[1-direct.camp]-score[direct.camp]<=etat.bonus.defensif.ecart:null,avant:etat.recit??null,joueurs:notesFinales||{}});}
+  catch(error){direct.recit=null;}
   // Fil du score de l'après-match : chaque essai et chaque coup de pied réussi, son auteur (clé `joueur`, comme
   // l'homme du match) et le score qui en découle.
   // `nature` : essai, essai transformé (la transformation est comptée sur la ligne de l'essai), pénalité ou drop ;

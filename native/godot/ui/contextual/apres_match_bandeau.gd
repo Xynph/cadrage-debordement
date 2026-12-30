@@ -1,6 +1,6 @@
 extends "res://ui/contextual/apres_match_joueurs.gd"
 ## Après-match (apres_match.gd), morceau : grand bandeau du score (choix de Léo du 08/12/2026, « C mais avec grand bandeau
-## du score du B ») : les deux clubs aux bords, au centre le résultat, le score géant, puis essais, classement, homme du
+## du score du B ») : les deux clubs aux bords, au centre le résultat, le score géant, la phrase-titre du match, puis essais, classement, homme du
 ## match, bonus et forme. Le menu Plus garde ses entrées (statistiques, classements, calendrier du jour).
 ## Chaîne d'héritage de l'écran : socle ← outils ← joueurs ← bandeau ← verdict ← bilan ← classement ← apres_match.gd.
 
@@ -94,10 +94,35 @@ func _centre_score() -> VBoxContainer:
 	var chiffres := _texte("%d – %d" % [int(score[0]) if score.size() > 0 else 0, int(score[1]) if score.size() > 1 else 0], 88, Charte.IVOIRE, Charte.TITRE_EXTRA)
 	chiffres.name = "ApresMatchScoreChiffres"
 	chiffres.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	centre.add_child(chiffres)
+	var phrase := phrase_titre()
+	if phrase.is_empty(): centre.add_child(chiffres)
+	else:
+		# La phrase prend la place du blanc de la police au-dessus et au-dessous des chiffres : le bandeau garde sa hauteur.
+		var cadre := Control.new()
+		cadre.name = "ApresMatchScoreCadre"
+		cadre.custom_minimum_size = Vector2(chiffres.get_minimum_size().x, _d(72))
+		cadre.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		cadre.add_child(chiffres)
+		chiffres.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+		chiffres.grow_horizontal = Control.GROW_DIRECTION_BOTH
+		chiffres.grow_vertical = Control.GROW_DIRECTION_BOTH
+		centre.add_child(cadre)
+		var recit := _texte(phrase, 24, Charte.IVOIRE, Charte.TITRE_GRAS)
+		recit.name = "ApresMatchTitre"
+		recit.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		centre.add_child(recit)
 	var infos := _infos()
 	if infos != null: centre.add_child(infos)
 	return centre
+
+## Récit du match (moteur : match-recit.cjs) : {titre:{cle, texte}, souvenir:{cle, joueur, nom, texte}} ; {} sans récit.
+func _recit(partie: String) -> Dictionary:
+	var recit: Variant = _direct().get("recit")
+	var bloc: Variant = recit.get(partie) if recit is Dictionary else null
+	return bloc if bloc is Dictionary and not str(bloc.get("texte", "")).is_empty() else {}
+
+func phrase_titre() -> String:
+	return str(_recit("titre").get("texte", ""))
 
 ## Mot du départage, écrit seulement quand il existe : tour à élimination (qualification / élimination), prolongation,
 ## motif du moteur (« aux tirs au but », « au nombre d’essais »…).

@@ -23,7 +23,7 @@ func _reconstruire() -> void:
 	if not is_inside_tree(): return
 	var vue := get_viewport_rect().size
 	_e = clampf(minf(vue.x / 1920.0, vue.y / 1080.0), 0.5, 2.0)
-	var cle := JSON.stringify([vue, detail, _live().get("score"), _live().get("finished"), _live().get("decision"), _direct().get("pourquoi"), _direct().get("hommeDuMatch"), _direct().get("marques"),
+	var cle := JSON.stringify([vue, detail, _live().get("score"), _live().get("finished"), _live().get("decision"), _direct().get("pourquoi"), _direct().get("recit"), _direct().get("hommeDuMatch"), _direct().get("marques"),
 		_journee(), _direct().get("notes"), _direct().get("statsRows"), _live().get("statsRows"), _live().get("events", []).size(), _fixture().get("label"), _fixture().get("phase"), phrase_gabi(), bilan_touche(),
 		page_finisseurs, [] if _entres().is_empty() else [_finisseurs().get("entres"), _finisseurs().get("bilan"), _live().get("lineup"), _live().get("reserves"), _live().get("numeros")]])
 	if cle == _cle: return

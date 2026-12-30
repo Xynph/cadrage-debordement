@@ -751,6 +751,8 @@
     "tests/match-pass-live.cjs": 2,
     "tests/match-pilotage.cjs": 1209,
     "tests/match-pourquoi.cjs": 2,
+    "tests/recit-apres-match.cjs": 2,
+    "tests/recit-apres-match-monde.cjs": 85,
     "tests/prepa-depart.cjs": 20,
     "tests/direct-passif-equilibre.cjs": 155,
     "tests/match-regles.cjs": 18,
