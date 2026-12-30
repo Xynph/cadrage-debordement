@@ -40,7 +40,7 @@ test('« Jour suivant » : la lettre arrive à cinq journées de la fin, avec le
  const m=jusquALaLettre(),[l,...autres]=lettres();
  assert.ok(l,'lettre reçue');assert.deepEqual(autres,[]);
  assert.equal(vm(`S.worldMode.fixtures.filter(f=>f.phase==='league'&&f.week>=S.worldMode.week&&(f.homeId===${CLUB}||f.awayId===${CLUB})).length`),5);
- assert.deepEqual([l.vars.classement,l.vars.objectif,l.vars.limite,l.vars.journees],['16e sur 16','la 12e place','la 15e place','5 journées']);
+ assert.deepEqual([l.vars.classement,l.vars.objectif,l.vars.placeMini,l.vars.journees],['16e sur 16','la 12e place','la 15e place','5 journées']);
  const vue=m.clubLife.clubMail.mails.find(x=>x.id===l.id);
  assert.match(vue.corps,/16e sur 16/);assert.match(vue.corps,/la 15e place/);assert.match(vue.corps,/5 journées/);
  assert.equal(vm('S.renvoi.etape'),'serein');assert.ok(vm('S.trust')<56,'confiance '+vm('S.trust'));

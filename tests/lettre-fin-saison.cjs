@@ -47,7 +47,7 @@ for(const ligue of LIGUES)test('« '+ligue+' » : une seule lettre, à cinq jour
  assert.ok(restants(x,w)<=5&&restants(x,w-1)>5,`semaine ${w} : ${restants(x,w)} journées restantes`);
  assert.equal(vars.journees,'5 journées');
  assert.equal(vars.classement,x.place+'e sur '+x.taille);
- assert.equal(vars.limite,'la '+(x.objectif+3)+'e place');
+ assert.equal(vars.placeMini,'la '+(x.objectif+3)+'e place');
  assert.equal(vars.objectif,x.objectif===1?'la première place':'la '+x.objectif+'e place');
  assert.equal(lire('S.trust'),55);assert.equal(lire('S.renvoi.etape'),'serein');
  assert.doesNotThrow(()=>c.run(`${D}.validate(S)`));
@@ -55,7 +55,7 @@ for(const ligue of LIGUES)test('« '+ligue+' » : une seule lettre, à cinq jour
 test('la place annoncée est exactement la règle du jugement : à cette place il reste, une place plus bas il part',()=>{
  for(const [place,renvoye] of [[0,false],[1,true]]){
   const x=poser('elite',6,55),[[,,vars]]=fin(lundis());
-  const limite=Number(vars.limite.match(/\d+/)[0]);
+  const limite=Number(vars.placeMini.match(/\d+/)[0]);
   // Verdict au classement posé : l'objectif est déplacé pour que le club finisse `place` rang(s) sous la limite annoncée.
   c.run(`S.nativeBoardCalendar.objectives[0].target=${x.place}-${place}-(${limite}-${x.objectif});S.nativeBoardCalendar.objectives[0].status='missed';
    S.trust=39;S.worldMode.week=S.round=${x.fin};S.phase='ended';${D}.observe()`);
@@ -98,7 +98,7 @@ test('mi-saison puis fin de saison : la mi-saison demande de remonter, la lettre
  assert.deepEqual(v.map(l=>l[1]),['renvoi_mi_saison','renvoi_fin_saison']);
  assert.ok(v[1][0]-v[0][0]>1);
  assert.equal(v[0][2].objectif,v[1][2].objectif);
- assert.ok(Number(v[1][2].limite.match(/\d+/)[0])>x.objectif,'la place pour rester est plus facile que l’objectif, jamais plus dure');
+ assert.ok(Number(v[1][2].placeMini.match(/\d+/)[0])>x.objectif,'la place pour rester est plus facile que l’objectif, jamais plus dure');
 });
 test('poste pris à moins de cinq journées de la fin : lettre au premier lundi, sauf si la protection jouera encore au jugement',()=>{
  let x=poser('accession',4,55);

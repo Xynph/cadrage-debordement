@@ -232,7 +232,7 @@ function factory(){
  function avisFinSaison(s,st){
   const a=finADire(s,st);if(!a)return;
   const f=faits(s);
-  try{boite().deposer(s,'renvoi_fin_saison',cleFin(s),{club:f.club,classement:f.classement,objectif:f.objectif,limite:'la '+a.limite+'e place',journees:pluriel(a.reste,'journée')},{varie:true});}catch(e){}
+  try{boite().deposer(s,'renvoi_fin_saison',cleFin(s),{club:f.club,classement:f.classement,objectif:f.objectif,placeMini:'la '+a.limite+'e place',journees:pluriel(a.reste,'journée')},{varie:true});}catch(e){}
  }
  // Saison finie : une seule réunion. La confiance lue est celle que le jeu affiche, objectif raté déjà compté (jauge-conseil.cjs).
  function jugement(s,st){
