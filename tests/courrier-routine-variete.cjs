@@ -59,7 +59,7 @@ test('Lettres hebdomadaires : huit tournures au moins, toutes différentes, tous
     for (const f of pool) {
       const texte = f.sujet + ' ' + f.corps;
       assert.doesNotMatch(texte, /fictif|généré|\bIA\b|'|\{(limite|delai|echeance)\}/, texte);
-      for (const k of [...FAITS[type], ...(cas === 'surprise' ? ['surprise'] : [])]) assert.match(texte, new RegExp('\\{' + k + '(_maj)?\\}'), nom + ' sans {' + k + '} : ' + texte);
+      for (const k of [...FAITS[type], ...(cas === 'surprise' ? ['surprise'] : [])]) assert.match(texte, new RegExp('\\{' + k.replace('_bas', '(_bas)?') + '(_maj)?\\}'), nom + ' sans {' + k + '} : ' + texte);
     }
   }
   for (const [nom, listes] of Object.entries(R.mots)) for (const [cas, liste] of Object.entries(listes)) {

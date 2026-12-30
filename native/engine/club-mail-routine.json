@@ -582,11 +582,11 @@
    },
    {
     "sujet": "Bulletin médical : {joueur}",
-    "corps": "{joueur} ({poste_bas}) a passé ses examens. Résultat : {blessure_bas}. {cause}\n\nDurée prévue : {duree}, avec un retour autour du {retour}. {conseil}\n\n{impact} Les autres soins en cours, lui compris : {infirmerie}."
+    "corps": "{joueur} ({poste_bas}) a passé ses examens. Résultat : {blessure_bas}. {cause}\n\nDurée prévue : {duree}, avec un retour autour du {retour}. {conseil}\n\n{impact} Liste des soins, lui compris : {infirmerie}."
    },
    {
     "sujet": "On perd {joueur} pour {duree}",
-    "corps": "Je préfère te le dire tout de suite : {joueur} s’arrête {duree}. {cause}\n\nC’est clair à l’examen, {blessure_bas}. {conseil} Je le vois revenir vers le {retour}.\n\n{impact} L’infirmerie, à ce jour : {infirmerie}."
+    "corps": "Je préfère te le dire tout de suite : {joueur} s’arrête {duree}. {cause}\n\nL’examen est clair : {blessure_bas}. {conseil} Je le vois revenir vers le {retour}.\n\n{impact} L’infirmerie, à ce jour : {infirmerie}."
    },
    {
     "sujet": "Le verdict pour {joueur}",
@@ -594,7 +594,7 @@
    },
    {
     "sujet": "{joueur} arrêté jusqu’au {retour}",
-    "corps": "{cause} J’ai vu {joueur} ({poste_bas}) aux soins : {blessure_bas}, {duree} d’arrêt. Date visée pour son retour : le {retour}.\n\n{conseil}\n\n{impact} Autour de lui à l’infirmerie : {infirmerie}."
+    "corps": "{cause} J’ai vu {joueur} ({poste_bas}) aux soins : {blessure_bas}, {duree} d’arrêt. Date visée pour son retour : le {retour}.\n\n{conseil}\n\n{impact} Aux soins aujourd’hui : {infirmerie}."
    },
    {
     "sujet": "Un absent de plus : {joueur}",
@@ -636,7 +636,7 @@
    },
    {
     "sujet": "Soins du lundi",
-    "corps": "Toujours en soins : {liste}.\n\nCeux-là ne rejoueront pas plus vite si on se précipite. Pour le reste du groupe, je peux monter une séance légère avant {prochain}."
+    "corps": "En soins ce matin : {liste}.\n\nSe précipiter ne ferait gagner de temps à personne. Pour le reste du groupe, je peux monter une séance légère avant {prochain}."
    },
    {
     "sujet": "Ma liste avant {prochain}",
@@ -1020,7 +1020,7 @@
    },
    {
     "sujet": "Leur carte à jouer",
-    "corps": "Je parie avec le staff là-dessus : {titre_bas}. C’est logique, {raison}. {confiance} Contre ça : {conseil}."
+    "corps": "Pour {adversaire}, je parie avec le staff là-dessus : {titre_bas}. C’est logique, {raison}. {confiance} Contre ça : {conseil}."
    },
    {
     "sujet": "Avant ta feuille de match",
@@ -1031,7 +1031,7 @@
     "corps": "Tableau noir, {quand}, côté {adversaire} : {titre_bas}. {confiance} Ça se tient, {raison}. Moi je dirais : {conseil}."
    },
    {
-    "sujet": "Comment ils vont nous jouer",
+    "sujet": "Comment {adversaire} va nous jouer",
     "corps": "J’ai posé la question, {lecteur_fin} m’a répondu : {titre_bas}. Le point de départ : {raison}. {confiance} Une piste : {conseil}."
    }
   ],
@@ -1260,10 +1260,10 @@
     "Ne compte pas sur lui le {j} contre {a}.",
     "Le match contre {a} ({j}) arrive trop tôt.",
     "Il regardera le match contre {a}, le {j}, sans jouer.",
-    "Sa place sur la feuille est libre pour {a} ({j}).",
+    "Tu ne pourras pas l’inscrire sur la feuille pour {a} ({j}).",
     "Forfait pour la rencontre du {j} face à {a}.",
     "Prépare ta feuille du {j} contre {a} sans son nom.",
-    "Le {j}, {a} se jouera sans lui.",
+    "Le match du {j} contre {a} se jouera sans lui.",
     "Aucune chance de le voir contre {a} ({j}) : regarde qui peut prendre le poste.",
     "Première conséquence : pas de match contre {a}, le {j}.",
     "Pour {a} ({j}), pense à une autre solution à son poste."
