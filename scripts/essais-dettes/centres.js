@@ -1,0 +1,2 @@
+// À 20 et 21 ans, un club garde ses jeunes prometteurs (potentiel 80 et plus, niveau 64 et plus) au lieu de les laisser partir.
+globalThis.__essai={gardes:0};(()=>{const f=aiRosterMeritPromotions,s=f.toString(),a='const crack=p.age>=19&&(p.dev?.potential??0)>=88;';if(!s.includes(a))throw Error('essai centres : règle introuvable');aiRosterMeritPromotions=(0,eval)('('+s.replace(a,'const garde=p.age>=20&&(p.dev?.potential??0)>=80&&niveauMatch(p)>=64;if(garde&&niveauMatch(p)<weakest-2)__essai.gardes++;const crack=garde||p.age>=19&&(p.dev?.potential??0)>=88;')+')');})();0

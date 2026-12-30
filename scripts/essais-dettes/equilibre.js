@@ -1,0 +1,2 @@
+// Un club géré qui doit de l'argent à son actionnaire vise l'équilibre, annuité comprise, au lieu d'une perte.
+globalThis.__essai={vises:{}};(()=>{const N=nativeClubBudget;nativeClubBudget={...N,objectifGestion(f,id,t){const o=N.objectifGestion(f,id,t);if(id===S.club||o===null||!(pretRestant(id)>0))return o;__essai.vises[id]=(__essai.vises[id]||0)+1;return Math.max(o,Math.round(S.clubBudget?.clubs?.[id]?.remboursement||0));}};})();0

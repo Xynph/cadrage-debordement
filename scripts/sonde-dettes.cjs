@@ -9,5 +9,5 @@ const POSE = `(()=>{globalThis.__sd={p:{},c:{},f:{}};Error.stackTraceLimit=9;
  return 0;})()`;
 const INST = `(()=>{let n=0;for(const c of S.clubs){const d=Object.getOwnPropertyDescriptor(c,'cash');if(d.get)continue;n++;let v=d.value;const id=c.id;
  Object.defineProperty(c,'cash',{enumerable:true,configurable:true,get(){return v;},set(x){const e=x-v;v=x;if(e&&Number.isFinite(e)){const s=(new Error().stack||'').split('\\n').slice(2).map(l=>(/at (?:async )?(?:Object\\.)?([\\w$.]+) /.exec(l)||[])[1]).filter(f=>f&&!/^(Array|Map|Set)\\./.test(f)).slice(0,3).join('<');__plus(__sd.c,id,S.phase+'|'+s+(e>0?'|+':'|-'),e);}}});}return n;})()`;
-const LIRE = `(()=>{const o={postes:__sd.p,caisse:__sd.c,cloture:__sd.f};__sd.p={};__sd.c={};__sd.f={};return o;})()`;
+const LIRE = `(()=>{const o={essai:globalThis.__essai?JSON.parse(JSON.stringify(__essai)):null,postes:__sd.p,caisse:__sd.c,cloture:__sd.f};__sd.p={};__sd.c={};__sd.f={};return o;})()`;
 module.exports = { POSE, INST, LIRE };

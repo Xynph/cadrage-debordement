@@ -1,0 +1,2 @@
+// L'échéance du prêt attend quand la caisse est sous la moitié de la réserve.
+globalThis.__essai={reports:{}};(()=>{const N=nativeClubBudget;nativeClubBudget={...N,semaine(a){const c=S.clubs[a.clubId],k=S.clubBudget?.clubs?.[a.clubId];if(a.clubId!==S.club&&a.remboursement>0&&c.cash<.5*(k?.reserve||0)){__essai.reports[a.clubId]=(__essai.reports[a.clubId]||0)+1;return N.semaine({...a,remboursement:0});}return N.semaine(a);}};})();0

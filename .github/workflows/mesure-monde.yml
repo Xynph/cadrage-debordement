@@ -14,13 +14,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { n: a1, g: 4242, c: 29, t: '-', s: 1, k: 1, e: '-' }
-          - { n: a3, g: 4242, c: 29, t: 't1', s: 3, k: 1, e: '-' }
-          - { n: a5, g: 4242, c: 29, t: 't2', s: 5, k: 1, e: '-' }
-          - { n: a7, g: 4242, c: 29, t: 't3', s: 7, k: 1, e: '-' }
-          - { n: b3, g: 7, c: 0, t: 't1', s: 3, k: 1, e: '-' }
-          - { n: b5, g: 7, c: 0, t: 't2', s: 5, k: 1, e: '-' }
-          - { n: b7, g: 7, c: 0, t: 't3', s: 7, k: 1, e: '-' }
+          - { n: qa5, g: 4242, c: 29, t: 't2', s: 5, k: 2, e: 'equilibre' }
+          - { n: qb5, g: 7, c: 0, t: 't2', s: 5, k: 2, e: 'equilibre' }
+          - { n: ha7, g: 4242, c: 29, t: 't3', s: 7, k: 2, e: 'echeance' }
+          - { n: qa7, g: 4242, c: 29, t: 't3', s: 7, k: 2, e: 'equilibre' }
+          - { n: ea5, g: 4242, c: 29, t: 't2', s: 5, k: 2, e: 'eclosion' }
+          - { n: eb5, g: 7, c: 0, t: 't2', s: 5, k: 2, e: 'eclosion' }
+          - { n: ea7, g: 4242, c: 29, t: 't3', s: 7, k: 2, e: 'eclosion' }
+          - { n: ca5, g: 4242, c: 29, t: 't2', s: 5, k: 2, e: 'centres' }
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
