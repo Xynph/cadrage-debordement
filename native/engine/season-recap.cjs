@@ -364,7 +364,13 @@ module.exports=function nativeSeasonRecapFactory(){
    }
    const restent=squad.filter(x=>!vus.has(x.p.id)),rentres=venus.filter(p=>!arrivees.some(a=>a.id===p.id));
    const masse=restent.concat(rentres.map(p=>({p}))).reduce((a,x)=>a+(num(x.p.salary)?x.p.salary:0),0)+arrivees.reduce((a,x)=>a+x.salaire,0);
-   return {revelation:rev?{...person(rev.p),...rev.t}:null,departs,arrivees,
+   // Ce qui t'attend (30/12/2026) : jeune encore au club qui a le plus gagné cette saison, succès entamés ; le record à portée
+   // s'ajoute côté worker (ce-qui-attend.cjs), qui choisit les trois lignes.
+   const monte=restent.filter(x=>x.p.age<=21&&x.t.matchs>=1&&num(x.ratingStart)&&num(x.rating)&&x.rating-x.ratingStart>=2)
+    .sort((a,b)=>(b.rating-b.ratingStart)-(a.rating-a.ratingStart)||b.t.matchs-a.t.matchs||(a.p.id<b.p.id?-1:1))
+    .map(x=>({...person(x.p),gain:x.rating-x.ratingStart,matchs:x.t.matchs,essais:x.t.essais}));
+   let proches=[];try{proches=typeof nativeSuccesCarriere!=='undefined'?nativeSuccesCarriere.proches(S):[];}catch(e){proches=[];}
+   return {revelation:rev?{...person(rev.p),...rev.t}:null,departs,arrivees,aVenir:{jeunes:monte.slice(0,4),succes:proches.slice(0,4)},
     prochaine:{label:(typeof libelleSaison==='function'?libelleSaison:String)(season+1),effectif:restent.length+rentres.length+arrivees.length,masse:Math.round(masse)}};
   })();
   const verdict={code,word:WORDS[code],regularRank};

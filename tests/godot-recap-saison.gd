@@ -160,7 +160,11 @@ func reussie() -> Dictionary:
 			"met":3, "total":4, "trustStart":68, "trustEnd":84},
 		"fans":{"mood":81, "moraleStart":74, "moraleEnd":86},
 		"contracts":[liste[7].merged(decisions), liste[8].merged(decisions), liste[4].merged(decisions), joueur("zero", "Ewan ZEROMATCH", "Ailier", 22, {"matchs":0, "moyenne":null, "essais":0, "points":0, "minutes":0, "hommeDuMatch":0, "ratingStart":50, "rating":52}).merged(decisions)], "trophies":["Champion de Division d’accession anglaise"],
-		"soiree":{"revelation":liste[5], "departs":[joueur("cazalis", "Yvan Cazalis", "Talonneur", 36, {"matchs":18, "moyenne":7.1, "raison":"retraite"}),
+		"soiree":{"cap":{"annee":2029, "court":"S’installer en Division d’accession anglaise", "restantes":2, "tenu":false},
+			"attend":[{"genre":"record", "texte":"Maximilien Vandenberghe tient encore le record avec 1 240 points. Il manque 118 points à Barnabé Lacassagne."},
+				{"genre":"succes", "texte":"Tu as fait plus de la moitié du chemin vers « Un capitaine, trois saisons » (2 / 3 saisons avec le même capitaine)."},
+				{"genre":"jeune", "texte":"La suite peut s’écrire avec Barnabé Lacassagne, 19 ans, +4 cette saison."}],
+			"revelation":liste[5], "departs":[joueur("cazalis", "Yvan Cazalis", "Talonneur", 36, {"matchs":18, "moyenne":7.1, "raison":"retraite"}),
 				joueur("rouvier", "Mathieu Rouvier", "Pilier gauche", 31, {"matchs":15, "moyenne":6.6, "raison":"contrat"}),
 				joueur("vasseur", "Paul Vasseur", "Ailier", 24, {"matchs":9, "moyenne":6.2, "raison":"transfert", "vers":"Alder Fen XV"}),
 				joueur("denis", "Hugo Denis", "Centre", 29, {"matchs":4, "moyenne":null, "raison":"contrat"})],
@@ -650,7 +654,9 @@ func soiree_controles(vue: Control, soiree: Control, ou: String) -> void:
 		if not l.is_visible_in_tree() or l.text.is_empty(): continue
 		var f: Font = l.get_theme_font("font")
 		var t := l.get_theme_font_size("font_size")
-		if f.get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, t).x > l.size.x + 1.5: coupes.append(l.text)
+		if l.autowrap_mode != TextServer.AUTOWRAP_OFF:
+			if l.get_line_count() > l.get_visible_line_count() or l.get_line_count() > 3: coupes.append(l.text)
+		elif f.get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, t).x > l.size.x + 1.5: coupes.append(l.text)
 		# Initiales de repli d'un portrait sans photo (G.portrait, 12 px fixes, commun à tout le récap) : exemptées.
 		if float(t) * echelle < 10.95 and not (l.text.length() <= 2 and not l.get_parent() is Container): petits.append("%s (%.1f px)" % [l.text, float(t) * echelle])
 	for n: Node in soiree.find_children("*", "Control", true, false):
@@ -1058,7 +1064,9 @@ func apres(app: FakeApp, variante: String) -> void:
 			"leagueId":ligue, "trust":(84.0 if variante == "reussie" else 39.0), "calendarToday":"2027-07-01"},
 		"live":null, "club":app.model.club, "seasonRecap":null, "squad":squad, "leagues":leagues,
 		"archives":{"seasons":[{"season":2025.0, "standings":{}}, archive]},
-		"clubLife":{"clubStrategy":{"board":{"objectives":[{"type":"cash", "target":0}, {"type":"rank", "target":(8.0 if variante == "reussie" else 1.0)}]}}},
+		"clubLife":{"capPresident":{"annee":2030, "court":"En haut de tableau", "restantes":3, "auteur":"Barnabé Vandenberghe-Lacassagne",
+			"phrase":"Je tourne la page des trois dernières saisons. D’ici 2030, il faut ne plus trembler pour notre place en Division d’accession anglaise."},
+			"clubStrategy":{"board":{"objectives":[{"type":"cash", "target":0}, {"type":"rank", "target":(8.0 if variante == "reussie" else 1.0)}]}}},
 		"staff":app.model.staff}
 
 func passage(app: FakeApp, director: Node, variante: String) -> void:
@@ -1101,6 +1109,9 @@ func passage(app: FakeApp, director: Node, variante: String) -> void:
 		check(vue.find_child("PassageContratsAucun", true, false) == null, "%s %s : pas de phrase « aucun contrat » quand la carte a des joueurs" % [variante, res])
 		if variante == "reussie": check(t.count("ARRIVÉES") == 1 and t.count("DÉPARTS") == 1, "%s %s : colonnes départs et arrivées" % [variante, res])
 		check(("TOP 8" if variante == "reussie" else "TITRE") in t and ("CONFIANCE %d / 100" % (84 if variante == "reussie" else 39)) in t, "%s %s : objectif et confiance" % [variante, res])
+		var phrase: Label = vue.find_child("PassageCap", true, false)
+		var saison_l: Control = vue.find_child("PassageSaison", true, false)
+		check(phrase != null and phrase.text.begins_with("« ") and phrase.get_global_rect().end.x <= toile.get_global_rect().end.x and phrase.get_global_rect().get_center().y > saison_l.get_global_rect().get_center().y, "%s %s : phrase du président" % [variante, res])
 		check("1ER JUILLET 2027" in t, "%s %s : date du jour" % [variante, res])
 		var fl := textes_coupes(vue, toile.get_global_rect()) + police_mini(vue) + ellipses(vue)
 		check(fl.is_empty(), "%s %s : passage sans texte coupé %s" % [variante, res, str(fl.slice(0, 4))])

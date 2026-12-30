@@ -26,7 +26,9 @@ function managerMobilityProfile(){
  // Sélectionneur sans club (14/12/2026) : les clubs jugent sa réputation gardée, que les résultats de sa sélection font bouger, non l'ancien club joué sans lui.
  if(S?.national?.role?.club===false){const gardee=S.national.reputationGardee;return Number.isInteger(gardee)?clamp(gardee,0,100):50}
  const international=typeof CDWorldCareer!=='undefined'&&CDWorldCareer.active(S),ids=managerMobilityRankIds(S.club),position=ids.indexOf(S.club)+1,n=S.franceMode||international?ids.length:14;
- return clamp(Math.round(worldClub(S.club).reputation*.6+S.trust*.2+(n+1-position)/n*20),0,100);
+ // Parcours du manager (reputation-manager.cjs, carrieres marquees `reputationParcours`) : titres, montees, renvois ; 0 sans la marque.
+ const parcours=S.parcoursManager&&typeof nativeSystems!=='undefined'?nativeSystems.domain('reputationManager').parcours(S):0;
+ return clamp(Math.round(worldClub(S.club).reputation*.6+S.trust*.2+(n+1-position)/n*20)+parcours,0,100);
 }
 function managerMobilityDecision(id){
  const international=typeof CDWorldCareer!=='undefined'&&CDWorldCareer.active(S);

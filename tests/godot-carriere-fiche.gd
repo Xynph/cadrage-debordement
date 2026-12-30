@@ -98,6 +98,10 @@ func noms_longs() -> void:
 	app.model.meta.identiteManager.prenom = "Marie-Antoinette-Maëlys"
 	app.model.meta.identiteManager.nom = "Vandenbroucke-Montmirail"
 	app.model.meta.identiteManager.clubCoeur = long_club.id
+	# Réputation au plus haut et trois faits du parcours (reputation-manager.cjs) : mot et bandeau du Palmarès entiers.
+	var reputation: Variant = app.model.clubLife.get("reputationManager")
+	app.model.clubLife.reputationManager = {"valeur": 100, "mot": "Élite", "parcours": {"points": 12, "faits": [{"texte": "Objectif dépassé", "annee": 2029, "points": 8}, {"texte": "Challenge gagné", "annee": 2028, "points": 5}, {"texte": "Renvoi", "annee": 2030, "points": -3}]}}
+	app.model.clubLife.managerCareer.outlook.reputation = 100
 	for dimensions: Vector2i in [Vector2i(1280, 720), Vector2i(2560, 1440), Vector2i(1920, 1080)]:
 		await taille(dimensions)
 		await ouvrir()
@@ -106,8 +110,13 @@ func noms_longs() -> void:
 		var portrait := node("CareerPortrait")
 		check(nom != null and nom.text == "Marie-Antoinette-Maëlys VANDENBROUCKE-MONTMIRAIL" and nom.get_line_count() == 2, "Nom long sur deux lignes · %s" % dimensions)
 		check(nom != null and portrait != null and portrait.get_global_rect().end.y <= nom.get_global_rect().position.y + 2, "Le portrait ne touche pas le nom · %s" % dimensions)
+		var mot := node("CareerReputationMot") as Label
+		check(mot != null and mot.text == "Élite", "Mot de la réputation · %s" % dimensions)
+		var faits := node("CareerReputationParcours") as Label
+		check(faits != null and faits.text.begins_with("Réputation : Objectif dépassé 2029 +8"), "Faits du parcours · %s" % dimensions)
 		await capture("verif/noms-longs-%d" % dimensions.x)
 	app.model.meta.identiteManager = avant
+	app.model.clubLife.reputationManager = reputation
 
 ## Prise de poste en attente : « Prochaine saison », son « i » et le club visé.
 func prise_de_poste() -> void:

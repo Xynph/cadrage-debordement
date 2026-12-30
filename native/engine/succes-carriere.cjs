@@ -44,6 +44,8 @@ module.exports=function nativeSuccesCarriereFactory(){
   {id:'finale_europe',groupe:'parcours',titre:'Finale européenne',mesure:'finalesEurope',seuil:1,unite:['finale européenne','finales européennes']},
   {id:'double',groupe:'parcours',titre:'Doublé',mesure:'doubles',seuil:1,unite:['doublé','doublés']},
   {id:'montee',groupe:'parcours',titre:'Montée',mesure:'montees',seuil:1,unite:['montée','montées']},
+  {id:'dix_saisons',groupe:'parcours',titre:'Dix saisons sur le banc',mesure:'saisons',seuil:10,unite:['saison','saisons']},
+  {id:'deux_pays',groupe:'parcours',titre:'Deux pays',mesure:'pays',seuil:2,unite:['pays','pays']},
   {id:'podium',groupe:'parcours',titre:'Sur le podium',mesure:'podiums',seuil:1,unite:['podium','podiums']},
   // Jeunes
   {id:'premier_forme',groupe:'jeunes',titre:'Premier joueur formé',mesure:'formes',seuil:1,unite:['joueur formé','joueurs formés']},
@@ -59,6 +61,7 @@ module.exports=function nativeSuccesCarriereFactory(){
   {id:'premiere_victoire',groupe:'matchs',titre:'Première victoire',mesure:'victoires',seuil:1,unite:['victoire','victoires']},
   {id:'dix_victoires',groupe:'matchs',titre:'Dix victoires',mesure:'victoires',seuil:10,unite:['victoire','victoires']},
   {id:'cinquante_victoires',groupe:'matchs',titre:'Cinquante victoires',mesure:'victoires',seuil:50,unite:['victoire','victoires']},
+  {id:'cent_victoires',groupe:'matchs',titre:'Cent victoires',mesure:'victoires',seuil:100,unite:['victoire','victoires']},
   {id:'saison_sans_defaite',groupe:'matchs',titre:'Saison sans défaite',mesure:'sansDefaite',seuil:1,unite:['saison sans défaite','saisons sans défaite']},
   {id:'grande_saison',groupe:'matchs',titre:'Trois victoires sur quatre',mesure:'grandeSaison',seuil:1,unite:['saison à 75 % de victoires','saisons à 75 % de victoires']},
   {id:'large_victoire',groupe:'matchs',titre:'Large victoire',mesure:'marge',seuil:30,unite:['point d’écart au mieux','points d’écart au mieux']},
@@ -210,6 +213,10 @@ module.exports=function nativeSuccesCarriereFactory(){
   return [...m.values()];
  }
 
+ // Pays de chaque club (registre du Monde), vide hors du jeu.
+ function paysDesClubs(s){
+  try{return new Map(CDWorldCareer.edition(s).registry.clubs.filter(c=>c.country).map(c=>[c.id,c.country]));}catch(e){return new Map();}
+ }
  function faits(s){
   const lignes=lignesClub(s),P=parcours(s,lignes),J=joueurs(s);
   const arrivees=J.mouv.filter(x=>x.sens===1),departs=J.mouv.filter(x=>x.sens===-1);
@@ -235,7 +242,7 @@ module.exports=function nativeSuccesCarriereFactory(){
   // Capitaine : mêmes lignes d'un même club, saisons qui se suivent.
   const capSaisons=new Map();
   for(const l of lignes)if(l.capitaine!==null)capSaisons.set(l.club+':'+l.capitaine,[...(capSaisons.get(l.club+':'+l.capitaine)||[]),l.saison]);
-  return {lignes,P,J,achats,ventes,formes,plusValues,fermes,joue,objectifs,capSaisons,formesIds,arrivees};
+  return {paysDe:paysDesClubs(s),lignes,P,J,achats,ventes,formes,plusValues,fermes,joue,objectifs,capSaisons,formesIds,arrivees};
  }
 
  const MESURES={
@@ -246,6 +253,8 @@ module.exports=function nativeSuccesCarriereFactory(){
   doubles:(F,k)=>compte(F.P.doubles,k),
   montees:(F,k)=>compte(F.P.montees,k),
   podiums:(F,k)=>compte(F.P.podiums,k),
+  saisons:(F,k)=>compte([...new Set(F.fermes.map(l=>l.saison))],k),
+  pays:(F,k)=>compte(premiers(F.fermes.map(l=>({id:F.paysDe.get(l.club),saison:l.saison})).filter(x=>x.id)),k),
   formes:(F,k)=>compte(premiers(F.formes),k),
   debuts1:(F,k)=>compte(premiers(F.J.debuts.filter(d=>d.moment===1)),k),
   debuts2:(F,k)=>compte(premiers(F.J.debuts.filter(d=>d.moment===2)),k),
@@ -298,6 +307,19 @@ module.exports=function nativeSuccesCarriereFactory(){
    return {id:r.id,groupe:r.groupe,titre:r.titre,fait:fait(r,m.n,obtenu),obtenu,saison:obtenu&&Number.isSafeInteger(m.saison)?m.saison:null,steam:'ACH_'+r.id.toUpperCase()};
   });
  }
+ // Succès entamés, du plus avancé au moins avancé (soirée de fin de saison) : au moins la moitié du chemin, jamais un « tout ou rien ».
+ function proches(s){
+  if(s===undefined)s=typeof S==='undefined'?null:S;
+  let F=null;try{F=obj(s)?faits(s):null;}catch(e){return [];}
+  if(!F)return [];
+  const out=[];
+  for(const r of SUCCES){
+   if(r.seuil<3)continue;
+   let n=0;try{n=MESURES[r.mesure](F,r.seuil).n;}catch(e){continue;}
+   if(n<r.seuil&&n*2>=r.seuil)out.push({id:r.id,titre:r.titre,fait:fait(r,n,false),part:Math.round(n/r.seuil*1000)/1000});
+  }
+  return out.sort((a,b)=>b.part-a.part||(a.id<b.id?-1:1));
+ }
  // Projection pour l'écran : liste à plat et groupes.
  function project(s){
   const l=liste(s);
@@ -309,5 +331,5 @@ module.exports=function nativeSuccesCarriereFactory(){
   const items=Array.isArray(l)?l:arr(l?.liste);
   return items.map(x=>({id:x.steam,obtenu:x.obtenu===true}));
  }
- return {GROUPES,SUCCES,REGLES,liste,project,exportSteam};
+ return {GROUPES,SUCCES,REGLES,liste,proches,project,exportSteam};
 };

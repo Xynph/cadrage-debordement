@@ -2171,14 +2171,15 @@ const MAX_CARTES_DEPART = 60;
   }
 
   // Courrier déposé par un autre système le jour même (imprevus-carriere.cjs) ; `cle` : une seule fois. Lettres du conseil
-  // (renvoi-manager.cjs) : `varie`, une formulation différente de la précédente ; `attente`, réponse attendue ; `club`, club cité.
-  function deposer(s, type, cle, vars, { varie = false, attente = false, club = null } = {}) {
+  // (renvoi-manager.cjs) : `varie`, une formulation différente de la précédente ; `attente`, réponse attendue ; `club`, club cité ;
+  // `tournure` : rang de la formulation, choisi par l'appelant (reputation-manager.cjs).
+  function deposer(s, type, cle, vars, { varie = false, attente = false, club = null, tournure = null } = {}) {
     if (!TYPES[type] || !world(s)) return false;
     const d = todayOf(s), st = ensure(s), key = type + ':' + cle;
     if (!date(d) || st.sent[key]) return false;
     st.sent[key] = d;
     const n = TYPES[type].formulations.length;
-    let f = varie ? hash(d + '|' + s.club + '|' + key) % n : 0;
+    let f = varie ? hash(d + '|' + s.club + '|' + key) % n : Number.isSafeInteger(tournure) ? tournure % n : 0;
     if (varie) { if (n > 1 && st.memo.lastF[type] === f) f = (f + 1) % n; st.memo.lastF[type] = f; }
     st.mails.push({ id: 'mail-' + (++st.seq), type, date: d, f, vars: sanitize(vars), player: null, ...(club === null ? {} : { club }), status: attente ? 'nouveau' : 'info', choice: null });
     while (st.mails.length > (C.boite ?? 160)) { const i = st.mails.findIndex(m => m.status !== 'nouveau'); st.mails.splice(i < 0 ? 0 : i, 1); }

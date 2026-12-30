@@ -64,6 +64,8 @@ func monter(r: Dictionary) -> void:
 	droite.size_flags_stretch_ratio = 1.0
 	corps.add_child(droite)
 	pile.add_child(_bande_basse())
+	var attend := _attend()
+	if attend != null: pile.add_child(attend)
 	# Aucune bulle de survol (règle de Léo) : écussons et portraits n'en portent pas.
 	for c: Node in find_children("*", "Control", true, false): (c as Control).tooltip_text = ""
 	resized.connect(_layout)
@@ -407,12 +409,17 @@ func _joueur_carte(titre: String, joueur: Dictionary, nom: String) -> Control:
 
 func _objectifs() -> Control:
 	var liste: Array = _a(_d("board"), "objectives")
-	if liste.is_empty(): return null
+	var cap: Dictionary = _d("soiree").get("cap") if _d("soiree").get("cap") is Dictionary else {}
+	if liste.is_empty() and cap.is_empty(): return null
 	var c := _carte("RecapSoireeObjectifs")
 	c.size_flags_vertical = Control.SIZE_EXPAND_FILL if not (_d("players").get("seasonPlayer") is Dictionary and _d("soiree").get("revelation") is Dictionary) else Control.SIZE_SHRINK_BEGIN
 	var p := _pile("RecapSoireeObjectifsCorps", 2)
 	c.add_child(p)
-	p.add_child(_etiquette("Objectifs du conseil"))
+	var haut := HBoxContainer.new()
+	haut.add_child(_etiquette("Objectifs du conseil"))
+	haut.add_child(_vide())
+	if not cap.is_empty(): haut.add_child(_cap(cap))
+	p.add_child(haut)
 	for o_v: Variant in liste:
 		var o: Dictionary = o_v
 		var statut := str(o.get("status", ""))
@@ -430,6 +437,16 @@ func _objectifs() -> Control:
 		h.add_child(_lbl(_objectif_valeur(o), 15, Charte.IVOIRE_2, Charte.TEXTE, HORIZONTAL_ALIGNMENT_RIGHT))
 		p.add_child(h)
 	return c
+
+## Cap du président sur trois saisons (cap-president.cjs), à droite du titre des objectifs.
+func _cap(cap: Dictionary) -> Label:
+	var l := _lbl("Cap %d · %s" % [int(cap.get("annee", 0)), str(cap.get("court", ""))], 15, Charte.IVOIRE, Charte.texte_moyen(), HORIZONTAL_ALIGNMENT_RIGHT)
+	l.name = "RecapSoireeCap"
+	if cap.get("tenu") == true:
+		l.text += " ✓"
+		l.add_theme_color_override("font_color", Charte.V)
+	elif int(cap.get("restantes", 2)) <= 1: l.text += " ✕"
+	return l
 
 func _objectif_nom(o: Dictionary) -> String:
 	var cible := int(o.get("target", 0)) if Outils.est_nombre(o.get("target")) else 0
@@ -520,14 +537,42 @@ func _suivante(p_: Dictionary) -> Control:
 		p.add_child(h)
 	return c
 
+## « Ce qui t'attend » : trois lignes au plus, écrites par le moteur (ce-qui-attend.cjs) ; rien sans fait vrai.
+func _attend() -> Control:
+	var lignes := _a(_d("soiree"), "attend")
+	if lignes.is_empty(): return null
+	var c := _carte("RecapSoireeAttend")
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 16)
+	c.add_child(h)
+	var titre := _etiquette("Ce qui t’attend")
+	titre.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	h.add_child(titre)
+	for l_v: Variant in lignes.slice(0, 3):
+		var l: Dictionary = l_v
+		var t := _lbl(str(l.get("texte", "")), 15, Charte.IVOIRE)
+		t.name = "RecapSoireeAttend_" + str(l.get("genre", ""))
+		t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		t.custom_minimum_size = Vector2(300, 0)
+		t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		t.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		h.add_child(t)
+	return c
+
 # --- Mise à l'échelle (même règle que la fenêtre Traitement) ---
 
 func _layout() -> void:
 	if not is_node_ready() or size.x < 10.0: return
 	var s := maxf(minf(size.x / 1920.0, size.y / 1080.0), 12.0 / PLUS_PETIT + 0.002)
 	var base := Vector2(minf(GRANDE.x, size.x * PART_LARGE / s), minf(GRANDE.y, size.y * PART_HAUTE / s))
+	# Petite fenêtre et saison chargée : les textes gardent leur taille, « Ce qui t'attend » laisse la place.
+	var attend := card.find_child("RecapSoireeAttend", true, false) as Control
+	if attend != null: attend.visible = true
 	card.size = Vector2.ZERO
 	var besoin := card.get_combined_minimum_size()
+	if attend != null and besoin.y * s > size.y * 0.95:
+		attend.visible = false
+		besoin = card.get_combined_minimum_size()
 	var dims := Vector2(maxf(base.x, besoin.x), maxf(base.y, besoin.y))
 	s = minf(s, minf(size.x * 0.97 / dims.x, size.y * 0.95 / dims.y))
 	card.scale = Vector2(s, s)
