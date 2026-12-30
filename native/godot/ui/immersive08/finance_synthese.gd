@@ -232,9 +232,14 @@ static func _vigilances(app: Control, canvas: Control, zone: Rect2, finance: Dic
 			if serre:
 				x -= 8.0
 				fleche = w - 38.0
+			var marges := 22.0 if serre else 32.0
+			# Encore trop juste : la flèche se posait sur la dernière pastille (d30).
+			if serre and x + total - 8.0 - ligne.tuiles.size() * 10.0 > fleche - 6.0:
+				marges = 16.0
+				x -= 6.0
 			for k in ligne.tuiles.size():
 				var t: Array = ligne.tuiles[k]
-				x += Pieces.pastille(p, x, py, "%s %s" % [t[0], t[1]], "", str(t[2]), "", t[3], Charte.PANNEAU_3, func(): F._vers_contrats(app), 18, 22.0 if serre else 32.0) + (7 if serre else 8)
+				x += Pieces.pastille(p, x, py, "%s %s" % [t[0], t[1]], "", str(t[2]), "", t[3], Charte.PANNEAU_3, func(): F._vers_contrats(app), 18, marges) + (7 if serre else 8)
 		else:
 			# Colonne étroite : le mot court ; le détail complet reste dans l'infobulle de la ligne.
 			var detail := str(ligne.detail)

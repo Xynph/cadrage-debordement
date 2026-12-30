@@ -14,6 +14,8 @@ const Kit = preload("res://ui/immersive08/tactics_kit.gd")
 const EnPlace = preload("res://ui/confirmation_en_place.gd")
 const G = preload("res://ui/game_skin.gd")
 const CarteSurvol = preload("res://ui/carte_joueur_survol.gd")
+const SurvolLigne = preload("res://ui/survol_ligne.gd")
+const Notation = preload("res://ui/notation_staff.gd")
 const HOTE := "FormationHote"
 const PAGES := ["suivi", "revue", "pret"]
 const TITRES := {"suivi":"Suivi des jeunes", "revue":"Nouvelle génération du centre", "pret":"Prêt d’un jeune professionnel"}
@@ -225,11 +227,17 @@ static func _revue(app: Control, cadre: Control) -> void:
 		var note := C.wrap(aide, 17, Charte.IVOIRE_2)
 		liste.add_child(note)
 	ligne_titre.call("Les candidats", "Garde ceux que tu veux former.")
-	for joueur: Dictionary in candidats:
+	var entetes := _rang(liste, 30)
+	for colonne: Array in [[40, "JOUEUR"], [480, "POSTE"], [800, "ÂGE"], [930, "NIVEAU"], [1130, "POTENTIEL"]]:
+		D.text(entetes, colonne[0], 22, colonne[1], 15, Charte.IVOIRE_3, 700)
+	for k in candidats.size():
+		var joueur: Dictionary = candidats[k]
+		var rang := _rang(liste, 40)
 		var case_ := CheckBox.new()
 		case_.name = "Keep_" + str(joueur.id).replace("-", "_")
-		case_.text = _ligne(joueur)
-		case_.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		case_.text = str(joueur.name)
+		case_.accessibility_name = _ligne(joueur)
+		case_.clip_text = true
 		Kit.styler_case(case_)
 		case_.set_pressed_no_signal(garder.has(str(joueur.id)))
 		case_.toggled.connect(func(actif: bool):
@@ -237,7 +245,17 @@ static func _revue(app: Control, cadre: Control) -> void:
 			else: garder.erase(str(joueur.id))
 			annuler_confirmation.call()
 			rafraichir.call())
-		liste.add_child(case_)
+		rang.add_child(case_)
+		# La case prend toute la ligne : un clic n'importe où coche.
+		D.place(case_, Rect2(0, 0, 1600, 40))
+		D.text(rang, 480, 27, str(joueur.pos), 18, Charte.IVOIRE_2, 500, 300)
+		D.text(rang, 800, 27, "%d ans" % int(joueur.age), 18, Charte.IVOIRE_2, 500)
+		# Lettres du staff en pastilles, comme au centre de formation.
+		var note := Notation.resume(app.model, joueur, true)
+		Notation.pastille_note(rang, 930, 20, note.niveau_note, 32, "AcademyIntakeNiveau")
+		Notation.pastille_note(rang, 1130, 20, note.potentiel_note, 32, "AcademyIntakePotentiel")
+		if joueur.get("prodigy", false): D.text(rang, 1330, 27, "Prodige", 18, Charte.DORE, 700)
+		SurvolLigne.rayer_ligne(rang, k)
 	ligne_titre.call("Faire de la place", "Les jeunes libérés quittent définitivement le centre. Un nom ouvre sa fiche.")
 	for joueur: Dictionary in academie:
 		var rang := C.h(10)
@@ -277,6 +295,13 @@ static func _revue(app: Control, cadre: Control) -> void:
 				app._command("academy_intake_confirm", {"context": donnees.get("context"), "confirmed": true, "keep": garder_confirmes, "release": liberer_confirmes})
 		var bloc := EnPlace.ouvrir(app, cadre, "AcademyIntakeConfirm", "Libérer et valider" if not liberer.is_empty() else "Valider le choix", lignes, "Libérer et valider" if not liberer.is_empty() else "Confirmer", envoyer)
 		D.place(bloc, Rect2(470, 112, 900, 10)))
+
+static func _rang(liste: Control, hauteur: float) -> Control:
+	var rang := Control.new()
+	rang.custom_minimum_size = Vector2(0, C.px(hauteur))
+	rang.mouse_filter = Control.MOUSE_FILTER_PASS
+	liste.add_child(rang)
+	return rang
 
 static func _ligne(p: Dictionary) -> String:
 	# Notation façon FM : lettres du staff, jamais les chiffres du moteur.

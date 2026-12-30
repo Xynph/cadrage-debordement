@@ -180,7 +180,7 @@ func _row(player:Dictionary,index:int) -> void:
 				Notation.pastille_note(row,milieu-w_n/2.0-14,h/2.0,note_n.niveau_note,32,"RosterLevel")
 				# Cap récent (choix de Léo 19/12/2026) : pilule pleine « ▲ B+ » / « ▼ B+ » accolée à gauche de la lettre.
 				var w_cap := PastilleCap.largeur(player)
-				if w_cap > 0.0: PastilleCap.poser(row, player, milieu - w_n / 2.0 - 14.0 - w_cap - 6.0, h / 2.0, "RosterCap")
+				if w_cap > 0.0: PastilleCap.poser(row, player, milieu - w_n / 2.0 - 14.0 - w_cap - 10.0, h / 2.0, "RosterCap")
 				var fl_niveau: Dictionary = Fleches.donnees(app, player).get("niveau", {})
 				if not fl_niveau.is_empty(): Fleches.poser(app, row, Rect2(milieu+w_n/2.0-12-serre, h/2.0-14, 36-(_niveau_rogne-serre), 28), int(fl_niveau.cran), fl_niveau.serie, "Niveau", "Niveau_" + str(player.id).replace(":", "_"))
 			"evolution":
