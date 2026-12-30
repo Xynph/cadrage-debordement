@@ -16,8 +16,11 @@ const RELEVE = `JSON.stringify((()=>{const o=[];const v=(p,l)=>o.push([p.id,p.ag
 // --vite : semaines closes directement dans le moteur (matchs du club compris), sans commande ni modèle d'interface (rapport du centre
 // retiré : sans manager, le centre du club peut dépasser les 75 noms que sa validation accepte).
 const VITE = args.includes('--vite');
+// Contournement propre à la mesure : un club japonais géré, trop court en joueurs formés sur place pour sa feuille, arrête la semaine
+// (« plafond de 100 joueurs atteint », graine 7, saison 7 ; défaut signalé sur #591). Ses blessés reviennent alors plus tôt.
+const JAPON = `for(const c of S.clubs)if(c.id!==S.club&&/^jlo/.test(CDWorldCareer.leagueId(S,c.id)||'')&&c.players.some(p=>p.injury)){const f=buildSheet(c);if([...f.lineup,...f.bench].filter(Boolean).length<23){for(const p of c.players)p.injury=0;globalThis.retoursJapon=(globalThis.retoursJapon||0)+1}}`;
 function jouerVite() {
-  for (let g = 0; g < 60 && run('S.phase') !== 'ended'; g++) run('S.live=null;finishRound();delete S.academyReport;save=()=>{};');
+  for (let g = 0; g < 60 && run('S.phase') !== 'ended'; g++) run(JAPON + 'S.live=null;finishRound();delete S.academyReport;save=()=>{};');
   return null;
 }
 const ETAT = SORTIE && SORTIE + '-etat.json', depart = new Set();
@@ -37,4 +40,6 @@ for (let n = premiere; n <= SAISONS; n++) {
   console.log(JSON.stringify({ g: GRAINE, s: n, joueurs: J.length, n90: nb(90), n85: nb(85, 90), n80: nb(80, 85), n75: nb(75, 80), n70: nb(70, 75), n60: nb(60, 70), bas: nb(0, 60), crees90: J.filter(j => j[2] >= 90 && !depart.has(j[0])).length,
     age90: (v => v.length ? Math.round(v.reduce((a, j) => a + j[1], 0) / v.length * 10) / 10 : null)(J.filter(j => j[2] >= 90)), moy: Math.round(J.reduce((a, j) => a + j[2], 0) / J.length * 100) / 100 }));
 }
+const retours = run('globalThis.retoursJapon||0');
+if (retours) console.error('Contournement japonais : ' + retours + ' semaine(s) de club.');
 jeu.fermer?.();
