@@ -1059,6 +1059,11 @@ static func _sale(card:Panel,app:Control,player:Dictionary,width:float) -> void:
 		line.name = "PlayerPreContract"
 		line.tooltip_text = str(pre.get("label",""))
 		line.mouse_filter = Control.MOUSE_FILTER_PASS
+	# Prix de vente réaliste (`squad[].prixVente`, plafond appliqué par la vente) quand il s'écarte de la valeur affichée.
+	elif player.get("prixVente") is Dictionary and not pending:
+		var prix := int(player.prixVente.get("prix",0))
+		var vente := ("Vente : %s au plus" % G.euros(prix)) if prix > 0 else "Invendable"
+		D.text(card,24,142,vente+" · "+str(player.prixVente.get("raison","")),22,C.ALERT if prix == 0 else C.GOLD,600,width-48).name = "PlayerSaleRealPrice"
 	var half := (width-60)/2.0
 	# Disponibilité (idée FM 18, choix de Léo du 23/11/2026) : petite fenêtre avec la phrase de l'agent, liste des transferts
 	# ou prêt, qui remplace le bouton « Proposer aux autres clubs ».

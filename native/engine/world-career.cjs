@@ -672,7 +672,11 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
   // plus de plancher de 40 en Monde, décision de Léo du 19/11/2026, professional-depth.cjs).
   const players=initialRoster(REG.clubs[id]);
   // Aperçu (catalogue des clubs) : seules les notes sont lues.
+  // Pack de création (« talents ») : ses joueurs ajoutés et ses potentiels relevés, comme start() les donnera.
+  const talents=full?packTalents():null,ajoutes=(talents?.added||[]).filter(t=>t.clubId===id&&POS.includes(t.position)&&!players.some(p=>p.id===t.id));
+  for(const t of ajoutes)players.push(talentPlayer(t,t.id));
   if(seniorCalibration)seniorCalibration.apply(players,SOURCES,{clubId:id,leagueId:REG.clubs[id].leagueId,registry:REG},{ratingsOnly:!full});
+  if(talents)raiseTalents(talents,[{players}]);
   return players;
  }
  // Aperçu de création d'une carrière avec repère nomsNationaliteVersion : noms de la base renommés par start(),
@@ -702,24 +706,28 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
   for(let k=0;k<60&&parts.length;k++){const name=parts[(seedHash(id)+k*7)%parts.length][0]+' '+parts[(seedHash(id+':nom')+k*13)%parts.length].at(-1);if(!taken.has(name))return name;}
   for(let k=0;;k++){const name=FIRST[(seedHash(id)+k)%FIRST.length]+' '+LAST[(seedHash(id+':nom')+3*k)%LAST.length];if(!taken.has(name))return name;}
  }
+ // Joueur ajouté par le pack : note et potentiel du barème de son championnat, avec le statut et le U20 donnés par le pack.
+ function talentPlayer(t,name){
+  const p={id:t.id,name,pos:t.position,fam:FAMILIES[POS.indexOf(t.position)],gameplayPosition:t.position,age:2026-t.birthYear,birthYear:t.birthYear,ageEstimated:false,
+   rating:60,condition:92+seedHash(t.id)%9,injury:0,salary:1400,contractEnd:2+seedHash(t.id+':contrat')%2,appearanceBankVersion:2};
+  if(t.nation)p.nationCode=t.nation;
+  const potential=seniorCalibration.calibrateAdded(p,{clubId:t.clubId,leagueId:REG.clubs[t.clubId].leagueId,registry:REG},['aucune',t.statut,t.u20,'moyenne']);
+  ensureSkills(p);ensureDevelopment(p);p.dev.potential=potential;
+  return p;
+ }
  function addTalents(talents){
   const taken=new Set(S.clubs.flatMap(c=>c.players.map(p=>p.name)));
   for(const t of talents.added||[]){
    const club=S.clubs[t.clubId];if(!club||club.players.some(p=>p.id===t.id))continue;
-   const index=POS.indexOf(t.position);if(index<0)continue;
-   const p={id:t.id,name:talentName(t.id,club.players,taken,t.nation),pos:t.position,fam:FAMILIES[index],gameplayPosition:t.position,age:2026-t.birthYear,birthYear:t.birthYear,ageEstimated:false,
-    rating:60,condition:92+seedHash(t.id)%9,injury:0,salary:1400,contractEnd:2+seedHash(t.id+':contrat')%2,appearanceBankVersion:2};
-   if(t.nation)p.nationCode=t.nation;
-   // Note et potentiel : barème du championnat, avec le statut et le U20 donnés par le pack.
-   const potential=seniorCalibration.calibrateAdded(p,{clubId:club.id,leagueId:REG.clubs[club.id].leagueId,registry:REG},['aucune',t.statut,t.u20,'moyenne']);
-   ensureSkills(p);ensureDevelopment(p);p.dev.potential=potential;
+   if(!POS.includes(t.position))continue;
+   const p=talentPlayer(t,talentName(t.id,club.players,taken,t.nation));
    taken.add(p.name);club.players.push(p);
   }
  }
  // Potentiels relevés : hausse plafonnée du potentiel de départ, jamais de baisse ; la note ne bouge pas.
- function raiseTalents(talents){
+ function raiseTalents(talents,clubs=S.clubs){
   const raises=new Map([...Object.entries(talents.potentials||{}),...(talents.added||[]).filter(t=>t.potential).map(t=>[t.id,t.potential])]);
-  for(const club of S.clubs)for(const p of club.players){const r=raises.get(p.id);if(!r||!p.dev)continue;p.dev.potential=Math.max(p.dev.potential,Math.min(p.dev.potential+r[0],r[1],99),p.rating);}
+  for(const club of clubs)for(const p of club.players){const r=raises.get(p.id);if(!r||!p.dev)continue;p.dev.potential=Math.max(p.dev.potential,Math.min(p.dev.potential+r[0],r[1],99),p.rating);}
  }
  function start(id,dailyCalendar=false,feuille){
   check(playable.has(id),'club jouable invalide.');

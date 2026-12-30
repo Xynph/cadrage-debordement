@@ -54,6 +54,10 @@ test('Négociation donnant-donnant : prolongation signée et joueur libre rompu 
     const p = model.squad.filter(x => x.renewal?.available).sort((a, b) => b.salary - a.salary)[0];
     const libre = model.market.filter(x => x.available && x.agent).sort((a, b) => b.salary - a.salary)[0];
     assert.ok(p && libre, 'un cadre à prolonger et un joueur libre');
-    return { CD_NEGO_DONNANT_PROLONGE: p.id, CD_NEGO_DONNANT_LIBRE: libre.id };
+    // Fiche : une valeur que la vente ne peut pas atteindre, un joueur en fin de contrat.
+    const vente = model.squad.filter(x => x.prixVente?.prix > 0).sort((a, b) => b.sale.value - b.prixVente.prix - (a.sale.value - a.prixVente.prix))[0];
+    const fini = model.squad.find(x => x.prixVente?.prix === 0 && !x.preContract);
+    assert.ok(vente && fini, 'un prix de vente plafonné et un joueur invendable');
+    return { CD_NEGO_DONNANT_VENTE: vente.id, CD_NEGO_DONNANT_FINI: fini.id, CD_NEGO_DONNANT_PROLONGE: p.id, CD_NEGO_DONNANT_LIBRE: libre.id };
   }, {});
 });

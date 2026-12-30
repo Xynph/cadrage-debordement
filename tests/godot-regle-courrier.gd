@@ -265,6 +265,24 @@ func matin() -> void:
 	check(pages == 1 and ouvertures.size() == 4, "Une page et trois lettres seules : " + str(ouvertures))
 	for seule: String in ["mail-990302", "mail-990304", "mail-990306"]: check(seule in ouvertures, "Arrêt propre : " + seule)
 	check(today() == date, "Lire n'avance pas le temps")
+	# Tour des championnats, article, arbitre et anniversaires (décision de Léo du 30/12/2026) : dans la page, sauf réponse attendue ;
+	# séance, kiné, vidéo, plan adverse et entraîneurs gardent leur arrêt.
+	for type: String in ["tour_championnats", "article", "arbitre", "anniversaire"]:
+		var routine := lettre(1, type, "Le club", "Objet", "Texte", facultative)
+		check(Matin.famille(app, {"id": "x", "day": date, "club_mail": routine}) == "routine", "Sur la page du matin : " + type)
+		check(Matin.famille(app, {"id": "x", "day": date, "club_mail": routine.merged({"arret": true}, true)}) == "", "Réponse attendue, arrêt gardé : " + type)
+	for type: String in ["seance_adjoint", "kine_bilan", "analyse_video", "analyste", "plan_adverse", "entraineur_avants", "entraineur_arrieres"]:
+		check(Matin.famille(app, {"id": "x", "day": date, "club_mail": lettre(1, type, "Le staff", "Objet", "Texte", facultative)}) == "", "À part : " + type)
+	boite.mails = [lettre(990322, "article", "Le quotidien régional", "« Mission accomplie »", "Le journal titre ce matin.", facultative),
+		lettre(990321, "anniversaire", "L'intendant", "C’est l’anniversaire d’un joueur", "Le gâteau est prêt.", facultative)]
+	app._navigate("Bureau")
+	await settle()
+	await espace()
+	check(Matin.ouverte(app.management_ui.reception) and Regle.compte(app) == 0, "Article et anniversaire lus en un appui")
+	for id: String in ["mail-990321", "mail-990322"]:
+		var ligne: Node = app.root_content.find_child("InboxMatinLigne_" + id, true, false)
+		check(ligne != null and (ligne.find_child("InboxMatinExpediteur", true, false) as Label).text.ends_with("réponse possible"), "La ligne dit la réponse possible : " + id)
+		check(Reception._messages(app).any(func(m: Dictionary): return str(m.id) == id and Reception.Reading.status(m, app.model).key == "todo"), "Reste à traiter : " + id)
 	# Lettres du conseil : jamais dans la page, quel que soit leur type.
 	for type: String in Regle.TOUJOURS_VUS + ["president", "defi_conseil", "defi_conseil_bilan", "investissements", "pret_actionnaire", "proprietaire_depart", "reprise_president"]:
 		check(Matin.famille(app, {"id": "x", "day": date, "club_mail": lettre(1, type, "Le président", "Objet", "Texte")}) == "", "Lettre du conseil à part : " + type)

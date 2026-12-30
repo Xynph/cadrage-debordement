@@ -57,6 +57,7 @@ const ANCIEN = [
   ["nativeAncienPyramideStable", "replay.pyramideStable!==true"],
   ["nativeAncienPertinenceCourrier", "replay.pertinenceCourrier!==true"],
   ["nativeAncienVarieteRoutine", "replay.varieteRoutine!==true"],
+  ["nativeAncienVarieteCourrier", "replay.varieteCourrier!==true"],
   ["nativeAncienDivisionChangee", "replay.divisionChangee!==true"],
   ["nativeAncienConqueteObtenue", "replay.conqueteObtenue!==true"],
   ["nativeAncienObjectifEffectif", "replay.objectifEffectif!==true"],
@@ -120,6 +121,7 @@ const ANCIEN = [
   ["nativeAncienRecit", "replay.recitMatchs!==true"],
   ["nativeAncienQuotaFeuille", "replay.quotaFeuille!==true&&replay.c!=='set_tactics'"],
   ["nativeAncienPetitesGenes", "replay.petitesGenes!==true&&replay.c!=='set_tactics'"],
+  ["nativeAncienPrimePesee", "replay.primePesee!==true&&replay.c!=='set_tactics'"],
   ["nativeAncienAlertePostes", "replay.alertePostes!==true&&replay.c!=='set_tactics'"]
 ];
 assert.strictEqual(MARQUES.length, ANCIEN.length, 'autant de marques que dans le bloc d origine');

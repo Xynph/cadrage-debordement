@@ -204,3 +204,51 @@ test('Ancienne carrière : sans négociation donnant-donnant, rien ne change', {
   assert.equal(lire('nativeSystems.domain(\'negoDonnant\').validate(S)'), true);
  } finally { jeu.fermer?.(); }
 });
+
+test('Prime de match contre salaire : pesée, raison dite, ancienne règle rejouée, même suite après rechargement', { timeout: 900000 }, () => {
+ const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
+ const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-nego-prime-'));
+ let jeu = ouvrir({ testVm: true, hebdomadaire: true, dataDir });
+ try {
+  creer(jeu, 29);
+  const { lire } = outils(jeu);
+  // Essais dans le moteur, dossier et tournures remis à l'identique ensuite : rien n'est écrit dans la carrière.
+  const r = lire(`(()=>{const D=nativeSystems.domain('negoDonnant'),garde=JSON.stringify(S.negoDonnant??null),out=[];
+   for(const p of club().players.filter(p=>!p.espoirLoan).sort((a,b)=>b.salary-a.salary).slice(0,24)){
+    const cle='renew:'+p.id;try{D.execute('nego_ouvrir',{playerId:p.id,kind:'renew'});}catch{continue;}
+    const base=JSON.stringify(S.negoDonnant.dossiers[cle]),d0=JSON.parse(base);if(d0.statut!=='ouvert'||!d0.sujets.primeMatch)continue;
+    const juste=D.primeHebdo(d0,{...d0.accord,primeMatch:d0.sujets.primeMatch.valeur}),l={juste,salaire:d0.accord.salaire,car:d0.caractere};
+    for(const regle of ['avant','apres'])for(const f of [1,2,4]){globalThis.nativeAncienPrimePesee=regle==='avant';S.negoDonnant.dossiers[cle]=JSON.parse(base);
+     const n=Math.max(100,Math.round(juste*f/100)*100);try{D.execute('nego_echange',{cle,donne:['primeMatch'],demande:{salaire:n}});}catch{continue;}
+     const d=S.negoDonnant.dossiers[cle],e=d.echanges.at(-1);l[regle+f]={n,issue:e.issue,raison:e.raison||'',replique:e.replique,contre:e.contre?.salaire??null};
+     // Reprendre sa contre-proposition vaut accord.
+     if(e.contre){D.execute('nego_echange',{cle,donne:['primeMatch'],demande:{salaire:e.contre.salaire}});l[regle+f].repris=d.echanges.at(-1).issue;}}
+    out.push(l);}
+   delete globalThis.nativeAncienPrimePesee;const G=JSON.parse(garde);if(G)S.negoDonnant=G;else delete S.negoDonnant;return out;})()`);
+  assert.ok(r.length >= 12, r.length + ' négociations');
+  const tous = k => r.map(x => x[k]).filter(Boolean), part = (k, i) => tous(k).filter(x => x.issue === i).length / tous(k).length;
+  assert.ok(part('avant1', 'accepte') >= 0.8, 'règle d’avant : presque toujours accepté');
+  const nets = r.filter(x => x.apres2 && x.apres2.n >= x.juste * 1.8);
+  assert.ok(nets.length >= 5 && nets.every(x => x.apres2.issue !== 'accepte'), 'deux fois ce que vaut la prime : jamais accepté');
+  assert.ok(tous('apres4').every(x => x.issue !== 'accepte' && x.issue !== 'contre'), 'quatre fois : non, sans contre-proposition');
+  assert.ok(part('apres1', 'accepte') > 0.2 && part('apres1', 'accepte') < 0.8, 'équitable : ni toujours oui, ni toujours non (' + part('apres1', 'accepte') + ')');
+  for (const x of r) for (const k of ['apres1', 'apres2', 'apres4']) if (x[k]) {
+   assert.equal(!!x[k].raison, x[k].issue !== 'accepte', 'raison dite quand ce n’est pas oui : ' + JSON.stringify(x[k]));
+   assert.doesNotMatch(x[k].raison + x[k].replique, /[{}]|undefined|NaN/);
+   if (x[k].repris) assert.equal(x[k].repris, 'accepte');
+  }
+  for (const x of tous('avant1')) assert.equal(x.raison, '', 'ancienne ligne : aucune raison');
+  // Tournures : aucune ne revient avant que les autres aient servi.
+  const dits = r.flatMap(x => ['apres1', 'apres2', 'apres4'].map(k => x[k])).filter(x => x?.issue === 'refuse').map(x => x.replique);
+  for (let i = 1; i < dits.length; i++) assert.ok(!dits.slice(Math.max(0, i - 9), i).includes(dits[i]), 'tournure répétée : ' + dits[i]);
+  // Par les commandes du jeu, puis rechargement : même dossier, même suite.
+  const p = jeu.call('snapshot').squad.filter(x => x.renewal?.available).sort((a, b) => b.salary - a.salary)[0], cle = 'renew:' + p.id;
+  jeu.call('nego_ouvrir', { playerId: p.id, kind: 'renew' });
+  jeu.call('nego_echange', { cle, donne: ['primeMatch'], demande: { salaire: Math.round(p.salary * 0.12 / 100) * 100 } });
+  const avant = lire('JSON.stringify(S.negoDonnant)');
+  assert.ok(JSON.parse(avant).dossiers[cle].echanges[0].raison, 'refus ou contre-proposition expliqués');
+  jeu.fermer(); jeu = ouvrir({ testVm: true, hebdomadaire: true, dataDir });
+  jeu.call('snapshot');
+  assert.equal(JSON.parse(jeu.bridge.vm.run('JSON.stringify(JSON.stringify(S.negoDonnant))')), avant, 'rechargée à l’identique');
+ } finally { jeu.fermer?.(); fs.rmSync(dataDir, { recursive: true, force: true }); }
+});
