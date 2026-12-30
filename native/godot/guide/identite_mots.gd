@@ -34,7 +34,7 @@ static func passe(identite: Dictionary) -> String:
 	if not POSTES.has(numero) or (p == "pro" and numero == 5): return ""
 	var poste: String = POSTES[numero][g]
 	match p:
-		"international": return poste + (" internationale" if g == 1 and numero != 3 and numero != 4 else " international")
+		"international": return poste + (" internationale" if g == 1 else " international")
 		"amateur": return poste + " chez les amateurs"
 		"pro": return poste + " chez les pros"
 	return ""
@@ -67,7 +67,7 @@ const ENTREES := ["Pose ton sac. ", "Prends un banc. ", "Assieds-toi deux minute
 const GABI := {
 	"passe": ["%u ancien%n %p dans mon vestiaire, ça me plaît.", "Alors comme ça, tu as été %p ? Les gars vont vouloir des histoires.",
 		"J’ai lu ta fiche : ancien%n %p. Ça me va très bien.", "Tu as été %p : on va pouvoir parler métier.",
-		"Ancien%e %p, hein ? On a des choses à se dire.", "Il paraît que j’ai pour patron%n un%e ancien%n %p. Parfait."],
+		"Ancien%n %p, hein ? On a des choses à se dire.", "Il paraît que j’ai pour patron%n un%e ancien%n %p. Parfait."],
 	"ici": ["Et te voilà dans ton club de cœur.", "Ton club de cœur, rien que ça. Profite, puis au travail.",
 		"Je sais ce que ce maillot représente pour toi.", "Diriger le club qu’on aime, ça n’arrive pas à tout le monde.",
 		"Ici, c’est ton club de cœur. Moi aussi, ça me fait plaisir."],
@@ -75,11 +75,11 @@ const GABI := {
 		"%c dans le cœur, notre écusson sur la veste : ça me va.", "Tu aimes %c. Le jour du match, tu oublies.",
 		"Garde une pensée pour %c, mais ta tête, je la veux ici."],
 	"caractere": ["%T, paraît-il ? Tant mieux.", "On me dit que tu es %t. Ça peut servir ici.",
-		"%T : c’est le mot qu’on m’a donné sur toi.", "Reste %t, le reste, on le fera à deux.",
+		"%T : c’est le mot qu’on m’a donné sur toi.", "Reste %t comme ça, et on s’entendra.",
 		"Alors tu es %t ? Je note."],
 }
 const PRESSE := {
-	"passe": ["Vous avez été %p.", "Ancien%e %p, vous voici sur le banc.", "Votre fiche le dit : ancien%n %p.",
+	"passe": ["Vous avez été %p.", "Ancien%n %p, vous voici sur le banc.", "Votre fiche le dit : ancien%n %p.",
 		"Vous avez d’abord été %p, vous voilà à la tête d’un groupe.", "Avant ce banc, vous avez été %p.",
 		"%P hier, aux commandes aujourd’hui."],
 	"ici": ["C’est votre club de cœur.", "Vous prenez en main le club que vous aimez.", "Voici donc votre club de cœur.",
@@ -175,7 +175,7 @@ static func entree(modele: Dictionary, dossier: String = "") -> String:
 	return ENTREES[rang(dossier, _cle(modele), "entree", ENTREES.size())]
 
 ## Arrivée au club quand le vestiaire n'a pas lieu (carrières suivantes) : la bulle de Gabi au bandeau.
-const ARRIVEES := ["Te voilà dans la maison.", "Nouveau banc, même adjoint.", "Bienvenue chez nous.", "C’est parti pour une nouvelle histoire.",
+const ARRIVEES := ["Te voilà dans la maison.", "Un banc neuf, tout un groupe à connaître.", "Bienvenue chez nous.", "C’est parti pour une nouvelle histoire.",
 	"Content de te voir arriver.", "Les clés sont à toi."]
 const REPERES := ["Ton avis de moi, c’est un clic sur ma tête.", "Au Bureau, c’est chez moi.", "Un doute ? Clique sur ma tête.",
 	"Je suis là-haut, dans le bandeau.", "Passe me voir au Bureau.", "Quand tu veux mon avis, clique sur ma tête."]
