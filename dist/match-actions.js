@@ -507,25 +507,28 @@ function staffReasonName(p){const t=String(p.name||'').trim().split(/\s+/),caps=
 // `raisons` : résultat de staffSheetReasons (place → {rival: cause}). Rend la même forme, avec les mots de l'écran.
 function staffReasonWords(raisons){
  if(!Array.isArray(raisons)||!S)return null;
- const own=club(),byId=new Map(own.players.map(p=>[p.id,p])),sheet=[...S.lineup,...S.reserves],rangs={};
- const aptitudes=typeof nativePositionAptitudes!=='undefined'?nativePositionAptitudes:null,note=(p,i)=>aptitudes&&i<15?aptitudes.rating(p,i):p.rating;
+ const own=club(),byId=new Map(own.players.map(p=>[p.id,p])),sheet=[...S.lineup,...S.reserves];
+ // Notes derrière les lettres de l'écran : au maillot pour un titulaire, au poste du joueur pour les autres.
+ const aptitudes=typeof nativePositionAptitudes!=='undefined'?nativePositionAptitudes:null,maison=p=>{const k=POS.indexOf(p.pos);return aptitudes&&k>=0?aptitudes.rating(p,k):p.rating},note=(p,i)=>aptitudes&&i<15?aptitudes.rating(p,i):maison(p);
  // Lettre de retour du médecin dans les quinze derniers jours (club-mail.cjs) : le rival sort vraiment de blessure.
  let limite=null;try{limite=new Date(Date.parse(CDWorldCareer.calendarToday(S))-15*864e5).toISOString().slice(0,10)}catch(e){limite=null}
  const revenus=new Set(limite?(S.clubMail?.mails||[]).filter(m=>m.type==='retour_blesse'&&m.date>=limite).map(m=>m.player):[]);
  const pc=p=>Math.round(p.condition),fr=n=>n===null?'':n.toFixed(1).replace('.',',');
  const semaine=(S.season||1)*46+(S.round||0);
+ const lire=(x,label)=>{
+  const quota=/^Quota (.+)$/.exec(label);let cause=quota?'quota':STAFF_REASON_CAUSE[label]||'qualite';
+  if(cause==='fraicheur'&&revenus.has(x.id))cause='retour';
+  return {cause,q:quota?.[1]};
+ };
+ // Rang de chaque place parmi celles de la même cause, les écarts de note les plus nets d'abord (les seuls que l'écran montre) :
+ // deux lignes d'une feuille ne disent pas la même chose.
+ const rangs={},rangDe=new Map(raisons.flatMap((m,i)=>{
+  const y=byId.get(sheet[i]),premier=y&&m?Object.keys(m).map(id=>byId.get(id)).filter(Boolean).sort((a,b)=>maison(b)-maison(a)||(a.id<b.id?-1:1))[0]:null;
+  return premier?[{i,ecart:maison(premier)-note(y,i),cause:lire(premier,m[premier.id]).cause}]:[];
+ }).sort((a,b)=>b.ecart-a.ecart||a.i-b.i).map(({i,cause})=>[i,rangs[cause]=(rangs[cause]??-1)+1]));
  return raisons.map((m,i)=>{
   const y=byId.get(sheet[i]);if(!m||!y||!Object.keys(m).length)return null;
-  const lire=(x,label)=>{
-   const quota=/^Quota (.+)$/.exec(label);let cause=quota?'quota':STAFF_REASON_CAUSE[label]||'qualite';
-   if(cause==='fraicheur'&&revenus.has(x.id))cause='retour';
-   return {cause,q:quota?.[1]};
-  };
-  // Rang de la place parmi celles de la même cause : deux lignes voisines ne disent pas la même chose. La cause comptée est
-  // celle du meilleur rival, la seule que l'écran montre.
-  const premier=Object.keys(m).map(id=>byId.get(id)).filter(Boolean).sort((a,b)=>note(b,i)-note(a,i)||(a.id<b.id?-1:1))[0];
-  const montre=premier&&note(premier,i)>note(y,i)?lire(premier,m[premier.id]).cause:null,occ=montre?(rangs[montre]=(rangs[montre]??-1)+1):0;
-  const out={};
+  const occ=rangDe.get(i)??0,out={};
   for(const [id,label] of Object.entries(m)){
    const x=byId.get(id);if(!x)continue;
    const {cause,q}=lire(x,label),liste=STAFF_REASON_WORDS[cause],nom=staffReasonName(x),lui=staffReasonName(y);

@@ -1523,6 +1523,7 @@
       "tests/godot-salary-preference-live.cjs": 87,
       "tests/godot-sante-financiere.cjs": 34,
       "tests/godot-sante-lisible.cjs": 65,
+      "tests/godot-bilan-seance.cjs": 150,
       "tests/godot-season-label.cjs": 2,
       "tests/godot-selection-direct-seul.cjs": 75,
       "tests/godot-selection-direct.cjs": 178,

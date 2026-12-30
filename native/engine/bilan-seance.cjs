@@ -4,7 +4,7 @@
 //  - Progrès : hausse réelle d'une qualité depuis le relevé du lundi (releve-qualites.cjs), dite par la séance qui travaille cette
 //    qualité pour ce joueur (avants ou arrières, entrainement-cible.cjs). Le moteur donne la progression de la semaine le matin du
 //    match (trainWeek) : avant, aucun progrès n'est annoncé.
-//  - Fatigue : condition du jour sous SEUIL_FATIGUE, dite une fois, par la dernière séance physique.
+//  - Fatigue : condition du jour sous SEUIL_FATIGUE, dite une fois par semaine, par la première séance physique.
 //  - Rien n'a bougé : pas de bilan, l'écran garde le nom de la séance. Un joueur n'est cité qu'une fois par semaine.
 // La tournure tourne avec la semaine et le rang de la séance : même partie rechargée, même texte.
 const files=Object.freeze([]),commands=Object.freeze([]);
@@ -58,11 +58,11 @@ function factory(){
    if(autre)cites.add(autre.id);
    out[x.id]=dire('progres',best.p,autre,EN[best.q]);
   }
-  // Fatigue : la dernière séance physique de la semaine en cours restée sans progrès à dire.
-  const derniere=faites.filter(x=>PHYSIQUES.has(x.kind)&&x.date>=ce&&!out[x.id]).at(-1);
-  if(derniere){
+  // Fatigue : la première séance physique de la semaine en cours, tant qu'elle est toute fraîche (la condition est celle du jour).
+  const premiere=faites.find(x=>PHYSIQUES.has(x.kind)&&x.date>=ce);
+  if(premiere&&!out[premiere.id]&&premiere.date>=plus(today,-2)){
    const vides=presents.filter(p=>Math.round(p.condition)<SEUIL_FATIGUE&&!cites.has(p.id)).sort((a,b)=>a.condition-b.condition||(a.id<b.id?-1:1));
-   if(vides.length)out[derniere.id]=dire('fatigue',vides[0],vides[1],null,Math.round(vides[0].condition));
+   if(vides.length)out[premiere.id]=dire('fatigue',vides[0],vides[1],null,Math.round(vides[0].condition));
   }
   return out;
  }
