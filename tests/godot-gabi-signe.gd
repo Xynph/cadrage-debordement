@@ -114,6 +114,9 @@ func place(nom: String) -> void:
 func run() -> void:
 	root.size = TAILLES[1]
 	app = load("res://main.tscn").instantiate(); root.add_child(app); await wait_model(); app.timer.stop()
+	if OS.get_environment("CD_SIGNE_PHASE") == "match":
+		await jour_de_match()
+		return finir()
 	app._command("new_career", {"club": 0, "mode": "world-champ"}); await wait_model()
 	await ContextualFlow.settle_club_meetings(app, self, check)
 	var coach: Control = app.coach
@@ -190,9 +193,9 @@ func run() -> void:
 	coach.close(); await settle()
 	coach.disable(); await settle(12)
 	check(not allume(), "Gabi coupé : aucun signe")
-	coach.open_help(); await settle()
-	coach.close(); await settle()
-	await jour_de_match()
+	finir()
+
+func finir() -> void:
 	print("GABI_SIGNE ", checks, " controles, ", failures.size(), " echec", "s" if failures.size() > 1 else "")
 	app.bridge.stop()
 	quit(0 if failures.is_empty() else 1)
@@ -205,16 +208,12 @@ func bouge(s: Control) -> bool:
 		for i in 3: if absf(s.saut(i)) > .05: return true
 	return false
 
-## Seconde carrière, un vrai jour de match : à l'avant-match, Gabi est dans une carte à côté de liens ; puis le coup d'envoi.
+## Phase « match » (second lancement, départ la veille du premier match), un vrai jour de match : à l'avant-match, Gabi est dans une carte à côté de liens ; puis le coup d'envoi.
 func jour_de_match() -> void:
-	app._navigate("Bureau"); await settle()
-	if not await ContextualFlow.command_wait(app, self, check, "new_career", {"mode": "world-champ", "club": 102, "start": "premiers-clubs"}): return
+	if not await ContextualFlow.command_wait(app, self, check, "new_career", {"mode": "world-champ", "club": 102, "start": "veille"}): return
 	if app.coach.expanded: app.coach.close()
 	load("res://guide/gabi_premiers_pas.gd").masquer(app.coach.profile)
-	await settle(20); await wait_model()
-	if not await ContextualFlow.prepare_match_day(app, self, check):
-		print("GABI_SIGNE_BLOCAGE attente=", app.waiting, " derniere=", app.last_command, " erreur=", app.last_error, " connexion=", app.connection_error, " route=", app.route, " actions=", load("res://ui/action_obligatoire.gd").en_attente(app.model))
-		return
+	if not await ContextualFlow.prepare_match_day(app, self, check): return
 	for taille: Vector2i in TAILLES:
 		root.size = taille
 		if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(taille)
