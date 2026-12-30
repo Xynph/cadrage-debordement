@@ -147,6 +147,11 @@ test('achats confiés au directeur sportif : il achète dans les budgets, et s�
   assert.ok(lire('budgetMasse(club())') <= lire('S.budgetSalaires.budget'), 'dans le budget des salaires');
   assert.ok(lire('S.budgetTransferts.depense') > 0 && lire('nativeBudgetTransferts.disponible(budgetTransfertsContexte().e,budgetTransfertsContexte().cash,budgetTransfertsContexte().matelas)') >= 0, 'dans le budget de transferts');
   const n = f.staff; m = avancer(m); assert.equal(fenetre().staff, n, 'plus rien après la fermeture');
+  // « Aller à l'ouverture du calendrier » d'un seul geste : mêmes tours, fenêtre close, aucune arrivée oubliée.
+  m = importer(ete); jeu.regler(jeu.call('responsabilite', { key: 'achats', value: true }));
+  jeu.regler(jeu.call('preseason_advance', { fromDate: m.meta.calendarToday, until: 'saison' }));
+  const d = fenetre();
+  assert.equal(d.close, true); assert.equal(d.tour, M.signatures[1]); assert.ok(d.staff >= 1 && d.achats.length === d.staff, 'achats confiés pendant le saut : ' + d.staff);
   console.log('directeur sportif : ' + n + ' achats');
 });
 
@@ -154,15 +159,11 @@ test('club qui ne monte pas, et montée sans la règle : même été qu’avant,
   importer(fin);
   const montee = jeu.bridge.vm.etat();
   const photo = (etat, prepare) => { jeu.bridge.vm.reprendre(etat); run(prepare); run('advanceSeason()'); return lire('[S.clubs,S.economy,S.budgetSalaires,S.budgetTransferts,S.clubDirections]'); };
-  // Un autre club de la division gagne tout et monte ; celui du manager reste.
-  let reste, avec;
-  for (let i = 0; i < 8; i++) {
-    jeu.bridge.vm.reprendre(veille);
-    preparerFin(jeu, { premierClub: lire('S.worldMode.leagues.accession.members.filter(id=>id!==S.club)')[i] });
-    reste = jeu.bridge.vm.etat(); avec = photo(reste, '0');
-    if (lire('CDWorldCareer.leagueId(S,S.club)') === 'accession') break;
-  }
-  assert.equal(lire('CDWorldCareer.leagueId(S,S.club)'), 'accession', 'le club du manager reste');
+  // Un autre club de la division gagne tout et monte ; celui du manager perd tout.
+  jeu.bridge.vm.reprendre(veille);
+  preparerFin(jeu, { premierClub: lire('S.worldMode.leagues.accession.members.find(id=>id!==S.club)'), dernierClub: CLUB });
+  const reste = jeu.bridge.vm.etat(), avec = photo(reste, '0');
+  assert.notEqual(lire('CDWorldCareer.leagueId(S,S.club)'), 'elite', 'le club du manager ne monte pas');
   assert.equal(lire('S.achatsPromu.fenetre??null'), null, 'aucune fenêtre');
   assert.deepEqual(avec, photo(reste, 'delete S.achatsPromu'), 'club non promu inchangé');
   // Montée d'une carrière d'avant : ni fenêtre, ni budget relevé, les autres promus achètent d'un bloc.

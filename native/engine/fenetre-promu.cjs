@@ -33,7 +33,9 @@ function toursDus(jour, f, total, R) {
 // Exécuté dans le moteur après calendrier-mutations.cjs.
 const BRANCHEMENT = `
 const promuEtat=()=>S?.achatsPromu?.version===1&&S.achatsPromu.fenetre?S.achatsPromu.fenetre:null;
-const promuJour=()=>aiRosterJour();
+// Avance de plusieurs jours par-dessus la fin : les tours dus se jouent à la date du dernier jour.
+let promuJourDu=null;
+const promuJour=()=>promuJourDu||aiRosterJour();
 // Fenêtre ouverte aujourd'hui pour le club du manager, sinon null.
 function promuFenetre(){
  return calPasse('promu:fenetre',()=>{
@@ -124,7 +126,7 @@ function promuObserver(){
  // Un dossier dont le club vendeur a déjà dit oui au manager est à lui : les autres promus passent leur chemin.
  while(f.tour<dus){
   f.tour++;
-  if(j<=f.fin)promuAchatDelegue(f);
+  promuJourDu=j>f.fin?f.fin:null;try{promuAchatDelegue(f);}finally{promuJourDu=null;}
   const carte=o=>new Map(Object.entries(o).map(([k,n])=>[Number(k),n])),suite={tours:1,servis:carte(f.servis),vendus:carte(f.vendus),reserves:new Set(f.clubId===S.club?promuAffaires().filter(a=>a.etape>=3).map(a=>a.playerId):[])};
   if(typeof aiRosterMutationsPromus==='function')aiRosterMutationsPromus(promuMouvements(f),suite);
   f.servis=Object.fromEntries(suite.servis);f.vendus=Object.fromEntries(suite.vendus);

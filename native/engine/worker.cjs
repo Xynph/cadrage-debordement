@@ -2506,7 +2506,8 @@ function createBridge(options={}){
      if(advancesCareer)run("if(typeof calJuilletObserver==='function')calJuilletObserver();");
      // Été de la montée du club du manager (fenetre-promu.cjs) : dates et courrier à l'ouverture, achats des autres promus et du
      // directeur sportif, fermeture ; rien sans fenêtre.
-     if(advancesCareer)run("if(S?.achatsPromu?.fenetre)promuObserver();");
+     // Aussi après les avances de l'été (« Semaine suivante », « Aller à l'ouverture du calendrier »), qui ne sont pas des journées.
+     if(advancesCareer||command==='preseason_advance'||command==='reprise_advance')run("if(S?.achatsPromu?.fenetre)promuObserver();");
      // Libres de valeur du début de première saison (ai-roster-cycle.js) : les clubs gérés se servent jour après jour ; rien sans
      // S.libresDebut, posé à la création. Avant la mémoire des joueurs et le courrier du jour.
      if(!stateVersions.untouched(command,payload).includes('clubs'))run("if(S&&S.libresDebut)aiRosterLibresDebut();");
