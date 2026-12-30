@@ -16,8 +16,10 @@ func wait_model() -> void:
 	while (app.waiting or app.model.is_empty()) and Time.get_ticks_msec() < until: await process_frame
 	check(not app.waiting and not app.model.is_empty(), "Réponse native terminée")
 func command(id: String, payload: Dictionary = {}) -> void:
-	app._command(id, payload)
+	var t0 := Time.get_ticks_msec()
+	var pris: bool = app._command(id, payload)
 	await wait_model()
+	print("TMPDIAG cmd=", id, " pris=", pris, " ms=", Time.get_ticks_msec() - t0, " attente=", app.waiting, " vide=", app.model.is_empty(), " derniere=", app.last_command)
 	check(app.bridge.last_response_ok, "Commande native " + id + " · " + str(app.last_error))
 func named(node: Node, id: String) -> Node:
 	if str(node.name) == id: return node
