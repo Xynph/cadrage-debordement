@@ -17,6 +17,20 @@ static func salaries(model: Dictionary) -> Dictionary:
 	var budget: Variant = finance.get("salaryBudget")
 	return budget if budget is Dictionary else {}
 
+## Budget salaires après l'accord en négociation : « Salaires 2027-28 : il restera 3 400 €/sem. » ({reste, saison?} du moteur ; sans
+## saison, celle en cours), ou "" sans budget du conseil.
+static func salaries_after(d: Dictionary) -> String:
+	var s: Variant = d.get("salaires")
+	if not s is Dictionary: return ""
+	var reste := int(s.get("reste", 0))
+	var quand := str(s.get("saison", "cette saison"))
+	return "Salaires %s : %s %s" % [quand, "il restera" if reste >= 0 else "il manque", G.salary(absi(reste))]
+
+## Ce que les salaires déjà signés laissent libre la saison suivante : [saison, montant], ou [].
+static func next_season(budget: Dictionary) -> Array:
+	var s: Variant = budget.get("suivante")
+	return [str(s.get("saison", "")), int(s.get("reste", 0))] if s is Dictionary else []
+
 ## Virement entre transferts et salaires (commande salary_budget_shift), en € par semaine. Un clic envoie.
 static func shift_salaries(app: Control, amount: int) -> void:
 	if app.waiting or amount == 0: return

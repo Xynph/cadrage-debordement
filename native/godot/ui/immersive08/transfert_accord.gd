@@ -62,7 +62,7 @@ static func construire(app: Control, cadre: Control, titre: Label, courant: Dict
 	var zones := T.squelette(app, cadre, titre, libelle, 5 if conclu else 4, a, joueur, player_id, -1 if libre else club.get("id", seller_id), "" if libre else nom_club)
 	var corps: Rect2 = zones.corps
 	_bandeau(app, cadre, Rect2(corps.position.x, corps.position.y, corps.size.x, 84), a, joueur, conclu)
-	var rangees := [["money", LF.libelle("prime_signature") if libre else LF.libelle("indemnite")], ["mail", "Contrat"], ["arrow", "Arrivée"], ["shield", LF.libelle("budget_transferts")], ["rating", LF.libelle("salaires_apres")], ["flag", "Clubs écartés"], ["people", "Effectif"]]
+	var rangees := [["money", LF.libelle("prime_signature") if libre else LF.libelle("indemnite")], ["mail", "Contrat"], ["arrow", "Arrivée"], ["shield", LF.libelle("budget_transferts")], ["rating", LF.libelle("salaires_apres") if not accord.has("masseSaison") else "Salaires " + str(accord.masseSaison)], ["flag", "Clubs écartés"], ["people", "Effectif"]]
 	if libre: rangees.remove_at(5)
 	# Joker médical : un salaire jusqu'à une date, rien d'autre à payer.
 	if a.get("joker") is Dictionary:
