@@ -202,7 +202,7 @@ static func _sujets(model: Dictionary, fixture: Dictionary) -> Array:
 			"Choisis un seul axe contre %s cette semaine, et qu'ils le répètent jusqu'à l'ennui." % adversaire,
 			"Face à %s, commence par ta charnière : le reste du plan en dépend." % adversaire,
 			"Prévois deux débuts de match contre %s : un s'ils nous attendent, un s'ils nous sautent dessus." % adversaire,
-			"Trouve ce que %s déteste défendre. Une fois qu'on le sait, la semaine est simple." % adversaire,
+			"Contre %s, trouve ce qu'ils détestent défendre. Une fois qu'on le sait, la semaine est simple." % adversaire,
 			"Contre %s, pense à la dernière demi-heure en faisant ton banc." % adversaire,
 		]])
 	var dernier := Avis.dernier_resultat(model)
@@ -220,6 +220,8 @@ static func _sujets(model: Dictionary, fixture: Dictionary) -> Array:
 		"Fais monter un jeune à l'entraînement des grands. Juste pour voir ses yeux.",
 		"Demande au centre qui travaille le plus, pas qui court le plus vite.",
 		"Un poste où on est courts ? Regarde au centre avant de regarder le marché.",
+		"Invite un espoir à la séance vidéo. Il ne dira rien, et il retiendra tout.",
+		"Les jeunes jouent aussi cette semaine. Demande le résultat, ils sauront que tu l'as demandé.",
 	]])
 	return sujets
 
@@ -238,6 +240,9 @@ const PROLONGER := [
 	"Les contrats qui finissent, règle-les avant que d'autres clubs ne s'en mêlent.",
 	"Demande-toi qui tu regretterais le plus, et commence ta tournée des contrats par lui.",
 	"Une prolongation signée tôt coûte moins cher qu'une prolongation signée tard.",
+	"Regarde les fins de contrat poste par poste : il y en a un où tu ne peux pas te le permettre.",
+	"Un joueur rassuré sur son avenir joue mieux. Pense à ceux qui finissent leur contrat.",
+	"Fais le tri dans les fins de contrat : qui reste, qui part, et dis-le-leur.",
 ]
 
 ## Sujet du jour, puis sa phrase : la phrase avance quand le sujet revient (rang divisé par le nombre de sujets).
@@ -305,8 +310,8 @@ static func conseil(model: Dictionary, fixture: Dictionary, jours: int) -> Dicti
 			"Mets les plus fatigués au vélo et travaille avec les autres.",
 			"Ils tirent la langue. Une séance courte, et du sommeil.",
 		]), "mise_en_garde", Avis.NEUTRE, "Ouvrir l'entraînement")
-	if _expirants(model) >= 5:
-		return _ecran("Effectif", Avis._variante(model, PROLONGER), "consigne", Avis.NEUTRE, "Ouvrir l'effectif")
+	if _expirants(model) >= 5 and (fixture.is_empty() or posmod(Avis._rang(model), 4) == 0):
+		return _ecran("Effectif", str(PROLONGER[posmod(int(floorf(Avis._rang(model) / 4.0)), PROLONGER.size())]), "consigne", Avis.NEUTRE, "Ouvrir l'effectif")
 	if fixture.is_empty():
 		return _ecran("Club", Avis._variante(model, [
 			"Pas de match en vue : passe voir le club, les installations et le staff.",

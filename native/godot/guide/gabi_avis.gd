@@ -229,7 +229,20 @@ static func _bureau(model: Dictionary) -> Dictionary:
 	# Série de défaites : Gabi a posé son point de crise au courrier, sa réplique reprend ce que les chiffres y disent.
 	var crise_ := point_crise(model)
 	if not crise_.is_empty():
-		return _resultat("%s C'est dans le courrier." % str(crise_.get("gabi", "")), "mauvaise_nouvelle", NEGATIF)
+		# Un jour sur trois, le constat du courrier mot pour mot ; les autres jours, ce qu'on en fait.
+		var mot := str(crise_.get("gabi", ""))
+		var suite := int(_nombre(crise_.get("defaites"), 0))
+		var jour := _rang(model)
+		var texte_crise := "%s C'est dans le courrier." % mot
+		if posmod(jour, 3) != 0 and suite >= 2: texte_crise = str([
+			"%d défaites de suite. J'ai mis mes chiffres dans le courrier, choisis un seul chantier.",
+			"%d matchs perdus d'affilée. Le courrier dit pourquoi, l'entraînement dira comment.",
+			"%d défaites. Reprends mon mot dans le courrier, et parle au capitaine avant de parler au groupe.",
+			"Série de %d défaites. Une seule victoire, même moche, et tout le monde respire.",
+			"%d défaites d'affilée. Ne change pas tout : le courrier montre ce qui tient encore.",
+			"Ça fait %d défaites. Les gars attendent que tu leur dises quoi faire, pas que tu leur dises que c'est grave.",
+		][posmod(int(floorf(jour / 3.0)) * 2 + posmod(jour, 3) - 1, 6)]) % suite
+		return _resultat(texte_crise, "mauvaise_nouvelle", NEGATIF)
 	if trust >= 0 and trust < 45:
 		return _resultat(_variante(model, [
 			"La confiance des dirigeants est à %d sur 100. Ne promets rien cette semaine : montre-leur un groupe qui se bat.",
@@ -280,6 +293,10 @@ static func _bureau(model: Dictionary) -> Dictionary:
 			"Rien au calendrier pour l'instant. Passe au centre, les gamins ne te voient jamais.",
 			"Pas de match en vue. Les bons effectifs se construisent dans ces semaines-là.",
 			"Le calendrier souffle, profites-en : un contrat, un café avec le staff, une vraie nuit.",
+			"Pas de match à préparer aujourd'hui. Va voir ceux qui ne jouent pas, ils ont des choses à dire.",
+			"Rien à l'affiche. Demande au médecin qui triche avec ses douleurs.",
+			"Le week-end est passé, le suivant est loin. Range ton bureau, ou fais semblant.",
+			"Du temps devant nous. Pense à un poste où tu n'es pas tranquille, et règle-le.",
 		]), "consigne", NEUTRE)
 
 static func _effectif(model: Dictionary) -> Dictionary:
@@ -421,7 +438,12 @@ static func _besoins(model: Dictionary) -> Dictionary:
 		]) % str(need.get("pos", "?")).to_lower(), "mise_en_garde", NEUTRE)
 	if not needs.is_empty():
 		var first: Dictionary = needs[0]
-		return _resultat("Rien d'urgent, %d place%s libre%s. Si tu dois renforcer, regarde au poste de %s : %s." % [places, "s" if places > 1 else "", "s" if places > 1 else "", str(first.get("pos", "?")).to_lower(), str((first.get("reasons", ["la relève"]) as Array)[0]) if first.get("reasons") is Array and not (first.reasons as Array).is_empty() else "la relève"], "consigne", NEUTRE)
+		return _resultat(_variante(model, [
+			"Rien d'urgent, %d place%s libre%s. Si tu dois renforcer, regarde au poste de %s : %s.",
+			"On n'est pas à la rue : %d place%s libre%s. Je garderais un œil sur le poste de %s : %s.",
+			"%d place%s libre%s et pas de feu à éteindre. S'il faut anticiper, c'est au poste de %s : %s.",
+			"Pas besoin de courir, il reste %d place%s libre%s. Le premier poste à regarder : %s (%s).",
+		]) % [places, "s" if places > 1 else "", "s" if places > 1 else "", str(first.get("pos", "?")).to_lower(), str((first.get("reasons", ["la relève"]) as Array)[0]) if first.get("reasons") is Array and not (first.reasons as Array).is_empty() else "la relève"], "consigne", NEUTRE)
 	return _resultat(_variante(model, [
 			"Choisis un dossier dans la liste et demande-moi. Je ne juge pas un joueur sur sa photo.",
 			"Rien ne nous manque vraiment. Regarde les jeunes : ce sont eux qu'on signe quand rien ne presse.",
@@ -454,6 +476,9 @@ static func _club(model: Dictionary) -> Dictionary:
 			"Rien d'urgent au club. Regarde les objectifs du conseil tant que l'ambiance est bonne.",
 			"Tout est en ordre. Un club calme, ça se cultive : garde le contact avec les dirigeants.",
 			"Le club va son chemin. C'est le bon moment pour penser à la saison prochaine.",
+			"Pas de fuite au plafond. Va quand même voir le staff, certains contrats se terminent sans bruit.",
+			"La maison est calme. Demande aux supporters ce qu'ils voient, ils voient tout.",
+			"Rien ne grince. Un bon club, c'est celui où on n'a pas besoin de parler du club.",
 		]), "souvenir", NEUTRE)
 
 static func _finances(model: Dictionary) -> Dictionary:
@@ -486,6 +511,9 @@ static func _finances(model: Dictionary) -> Dictionary:
 			"On a %s de côté. L'argent qui dort ne plaque personne, mais il rassure le conseil.",
 			"Trésorerie : %s. Rien ne presse, choisis bien où tu le mets.",
 			"%s à la banque. Je préfère cette conversation-là à celle d'un club qui compte ses ballons.",
+			"On respire : %s de trésorerie. Regarde les contrats qui finissent, c'est là que ça partira.",
+			"%s dans la caisse. Demande-toi ce qui nous manquera en février, pas ce qui te plaît aujourd'hui.",
+			"%s de trésorerie. De quoi voir venir, pas de quoi voir trop grand.",
 		]) % G.euros(cash), "approbation", POSITIF)
 
 static func _competitions(model: Dictionary) -> Dictionary:
@@ -541,6 +569,9 @@ static func _formation(model: Dictionary) -> Dictionary:
 			"Les jeunes font leur chemin. Ne compare pas : à cet âge, chacun a son horloge.",
 			"Le centre va bien. Demande au formateur qui l'a surpris ce mois-ci, pas qui est le meilleur.",
 			"Tout suit son cours chez les jeunes. Un bon espoir, c'est d'abord un gars qui aime s'entraîner.",
+			"Le centre est calme. Regarde les postes qui nous manquent chez les grands, et cherche ici d'abord.",
+			"Les gamins vont bien. Le plus dur à leur apprendre, c'est d'attendre.",
+			"Rien d'urgent chez les jeunes. Passe quand même : un mot de toi leur fait la semaine.",
 		]), "consigne", NEUTRE)
 
 # --- Composition ---------------------------------------------------------------------------------------

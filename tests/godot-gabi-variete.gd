@@ -1,7 +1,7 @@
 extends SceneTree
 # Ce que Gabi dit côté écran sur une demi-saison Monde relevée du moteur (tests/fixtures/gabi-demi-saison.json.br) : son conseil du
 # Bureau, ses avis par écran et son mot d'après-match, un modèle par jour. Textes écrits en JSON, contrôlés par godot-gabi-variete.cjs.
-const ECRANS := ["Bureau", "Réception", "Effectif", "Entraînement", "Recrutement", "Club", "Finances", "Classements", "Formation"]
+const ECRANS := ["Bureau", "Réception", "Effectif", "Préparation", "Recrutement", "Club", "Finances", "Classements", "Formation"]
 
 func _initialize() -> void:
 	var dossier := OS.get_environment("CD_GABI_GUIDE") if not OS.get_environment("CD_GABI_GUIDE").is_empty() else "res://guide/"

@@ -34,7 +34,7 @@ test('Gabi, demi-saison Monde : conseils, avis d’écran et mots d’après-mat
       const l = lignes.map(x => x[e]);
       for (const t of l) {
         assert.ok(t.length > 10 && t.length <= 260, `${e} : ${t}`);
-        assert.doesNotMatch(t, /[{}]|%[sd]|<null>|undefined|\b(vous|votre|vos)\b|fictif/iu, `${e} : ${t}`);
+        assert.doesNotMatch(t, /[{}]|%[sd]|<null>|undefined|(?<!rendez-)\b(vous|votre|vos)\b|fictif/iu, `${e} : ${t}`);
       }
       tableau[e] = mesure(l);
       assert.equal(tableau[e].deSuite <= lignes.length * .1, true, `${e} : même texte deux jours de suite ${tableau[e].deSuite} fois`);
@@ -44,7 +44,7 @@ test('Gabi, demi-saison Monde : conseils, avis d’écran et mots d’après-mat
     // Un mot par match : on le lit quand le score change ; le score est exact, une phrase ne revient pas de la demi-saison.
     const matchs = lignes.filter((l, i) => l.apres && (i === 0 || lignes[i - 1].apres !== l.apres));
     for (const m of matchs) assert.ok(m.apres.includes(m.score), m.score + ' : ' + m.apres);
-    const gabarits = matchs.map(m => m.apres.replace(/\d+-\d+/, '#').replace(/(contre|par|avec|bravo devant|Contre) [^.:,!]+/u, '$1 X'));
+    const gabarits = matchs.map(m => m.apres.replace(/\d+-\d+/, '#').replace(/\p{Lu}[\p{L}-]+(?: \p{Lu}[\p{L}-]+)* XV/u, 'X'));
     assert.equal(new Set(gabarits).size, gabarits.length, gabarits.join('\n'));
     console.log('GABI VARIETE ' + JSON.stringify(tableau));
   } finally { fs.rmSync(dossier, { recursive: true, force: true }); }
