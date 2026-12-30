@@ -1,4 +1,5 @@
 'use strict';
+const { avancer } = require('../tests/helpers/nouvelle-saison-parallele.cjs');
 const { jouerLeMatch } = require('../tests/helpers/carriere-monde.cjs');
 // Provisoire (mesure du 30/12/2026) : vraies saisons simulées, avec et sans la marque.
 if (!process.execArgv.some(a => a.startsWith('--max-old-space-size'))) {
@@ -16,6 +17,7 @@ const jouer = (ancien, n) => {
   for (let a = 1; a <= n; a++) {
     for (let j = 0; j < 600; j++) {
       model = jeu.regler(model); if (run('S.phase') === 'ended') break;
+      if (JSON.parse(run('JSON.stringify(!!CDPreseason.pending(S))'))) { model = avancer(jeu, model, [], 'jour'); continue; }
       if (model.meta.calendarCadence?.matchReady && model.next) { model = jouerLeMatch(jeu, model); relever(); if (run('S.worldMode.week%6===0')) console.log('semaine', run('S.worldMode.week'), Math.round(process.uptime()) + ' s'); }
       else model = jeu.call('advance_day', { fromDate: model.meta.calendarToday });
     }
@@ -25,14 +27,15 @@ const jouer = (ancien, n) => {
     console.log(ancien ? 'AVANT' : 'APRÈS', 'fin saison', a, 'courriers', run('S.clubMail.seq'));
     console.log(ancien ? 'AVANT' : 'APRÈS', 'moments', run('JSON.stringify((S.memoireClub||{}).moments||[])').replace(/\},/g, '},\n'));
     if (a === n) break;
-    for (let j = 0; j < 120 && !model.meta.canAdvanceSeason; j++) { model = jeu.regler(model); if (!model.meta.canAdvanceSeason) model = jeu.call('advance_day', { fromDate: model.meta.calendarToday }); }
+    const reprise = JSON.parse(run('JSON.stringify(CDReprise.jourOuverture(S))'));
+    while (run('S.national.career.date') < reprise) model = avancer(jeu, model, [], 'jour');
     model = saisonSuivante(jeu); relever();
     if (!ancien) console.log(run('JSON.stringify(S.memoireClub.moments||[])').replace(/\},/g, '},\n'), 'valide', run('validateCareer(S)!==false'));
   }
   for (const l of lettres.values()) console.log(ancien ? 'AVANT' : 'APRÈS', l.slice(1).join(' · ').replace(/\n/g, ' | '));
   jeu.fermer(); return out;
 };
-const neuf = jouer(false, 2), vieux = jouer(true, 1);
+const neuf = jouer(false, 2), vieux = jouer(true, 2);
 let ecarts = 0;
 vieux.forEach((l, i) => { const d = l.filter((x, k) => x !== neuf[i][k]); ecarts += d.length; console.log('saison', i + 1, l.length, 'sections, écarts :', d.join(', ') || 'aucun'); });
 process.exit(ecarts ? 1 : 0);
