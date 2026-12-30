@@ -293,6 +293,11 @@ if [[ "${CD_EL_CAPTURES:-false}" == "true" ]]; then
     phase "captures avis du staff (Composition, 1080p)" captures-avis-staff.log \
       env CD_AVIS_GRAPHICS=1 CD_AVIS_OUTPUT="$cap/avis-staff" node tests/godot-avis-staff.cjs
   fi
+  if veut bilan-seance; then
+    mkdir -p "$cap/bilan-seance"
+    phase "captures du bilan des séances (fil de Continuer ; 720p, 1080p, 1440p)" captures-bilan-seance.log \
+      env CD_BILAN_CAPTURES="$cap/bilan-seance" node --test --test-name-pattern=bilan tests/godot-traitement-fil-vide.cjs
+  fi
   if veut prolongations-staff; then
     mkdir -p "$cap/prolongations-staff"
     phase "capture prolongations au staff (vraie carrière, Effectif > Contrats, 1080p)" captures-prolongations-staff.log \
