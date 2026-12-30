@@ -572,5 +572,910 @@
    "avant": "Voici les affaires de la semaine.",
    "apres": "À retenir : une signature n’a d’effet que le {arrivee}."
   }
- ]
+ ],
+ "_doc_courrier": "Lettres du club qui reviennent le plus (décision de Léo du 30/12/2026, marque varieteCourrier) : même tirage que la routine du matin. `courrier` : tournures par type, ou par cas du type. `mots` : morceaux de phrase tirés à part (conseil sur l'arbitre, confiance, humeur du vestiaire, titre du journal, cause et suite d'une blessure) ; `si` : seulement dans ce cas (match serré ou large). Les faits viennent tous des variables de la lettre.",
+ "courrier": {
+  "blessure": [
+   {
+    "sujet": "{joueur} : {blessure}",
+    "corps": "Coach, mauvaise nouvelle pour {joueur} ({poste_bas}). {cause} Diagnostic : {blessure_bas}. Il est indisponible {duree}, retour estimé vers le {retour}.\n\n{conseil}\n\nÀ l’infirmerie en ce moment : {infirmerie}. {impact}"
+   },
+   {
+    "sujet": "Bulletin médical : {joueur}",
+    "corps": "{joueur} ({poste_bas}) a passé ses examens. Résultat : {blessure_bas}. {cause}\n\nDurée prévue : {duree}, avec un retour autour du {retour}. {conseil}\n\n{impact} Les autres soins en cours, lui compris : {infirmerie}."
+   },
+   {
+    "sujet": "On perd {joueur} pour {duree}",
+    "corps": "Je préfère te le dire tout de suite : {joueur} s’arrête {duree}. {cause}\n\nC’est clair à l’examen, {blessure_bas}. {conseil} Je le vois revenir vers le {retour}.\n\n{impact} L’infirmerie, à ce jour : {infirmerie}."
+   },
+   {
+    "sujet": "Le verdict pour {joueur}",
+    "corps": "Le diagnostic est posé : {blessure_bas}. {cause}\n\nPour un {poste_bas}, compte {duree} avant de rejouer, soit vers le {retour}. {conseil}\n\n{impact} Les soins en cours : {infirmerie}."
+   },
+   {
+    "sujet": "{joueur} arrêté jusqu’au {retour}",
+    "corps": "{cause} J’ai vu {joueur} ({poste_bas}) aux soins : {blessure_bas}, {duree} d’arrêt. Date visée pour son retour : le {retour}.\n\n{conseil}\n\n{impact} Autour de lui à l’infirmerie : {infirmerie}."
+   },
+   {
+    "sujet": "Un absent de plus : {joueur}",
+    "corps": "Un nom s’ajoute à ma liste, celui de {joueur} ({poste_bas}). {cause} Nature de la blessure : {blessure_bas}.\n\nIl lui faut {duree} ; je vise le {retour}. {conseil}\n\n{impact} La liste à jour : {infirmerie}."
+   },
+   {
+    "sujet": "Examens de {joueur} : {blessure_bas}",
+    "corps": "Les résultats sont là pour {joueur}, notre {poste_bas}. {cause}\n\nCe que ça veut dire : {duree} sans jouer, et un retour espéré vers le {retour}. {conseil}\n\n{impact} En soins aujourd’hui : {infirmerie}."
+   },
+   {
+    "sujet": "{joueur} rejoint l’infirmerie",
+    "corps": "{blessure} pour {joueur} ({poste_bas}). {cause}\n\n{conseil} Mon estimation : {duree}, donc un retour vers le {retour}.\n\n{impact} À soigner en ce moment : {infirmerie}."
+   },
+   {
+    "sujet": "Blessure de {joueur} : ce qu’il faut savoir",
+    "corps": "Trois choses, coach. La blessure : {blessure_bas}. La durée : {duree}. Le retour : vers le {retour}.\n\n{cause} {conseil}\n\n{impact} L’état de l’infirmerie : {infirmerie}."
+   },
+   {
+    "sujet": "Mauvaise nouvelle du cabinet médical",
+    "corps": "C’est {joueur} ({poste_bas}) cette fois. {cause} Je lui ai annoncé {duree} d’arrêt : {blessure_bas}.\n\n{conseil} On en reparle à l’approche du {retour}.\n\n{impact} Chez moi actuellement : {infirmerie}."
+   }
+  ],
+  "kine_bilan": [
+   {
+    "sujet": "Bilan de l’infirmerie : {n} absent{n_s}",
+    "corps": "Point du lundi, coach. À l’infirmerie : {liste}.\n\nUne séance de récupération soulagerait tout le monde avant {prochain}. Si on garde le programme, je surveille les plus fragiles."
+   },
+   {
+    "sujet": "L’infirmerie cette semaine",
+    "corps": "Voilà ma liste du lundi : {liste}.\n\nJe n’ai besoin que d’une réponse : on récupère, ou on travaille comme prévu ?"
+   },
+   {
+    "sujet": "Du monde sur ma table",
+    "corps": "Occupé dès le matin, coach. J’ai en soins : {liste}.\n\nPour les autres, une semaine plus douce ne ferait pas de mal. C’est toi qui vois."
+   },
+   {
+    "sujet": "Qui est encore aux soins",
+    "corps": "{liste} : voilà où on en est ce lundi.\n\nForme du moment : {forme}. Si tu trouves le groupe émoussé, je prépare une séance de récupération."
+   },
+   {
+    "sujet": "Soins du lundi",
+    "corps": "Toujours en soins : {liste}.\n\nCeux-là ne rejoueront pas plus vite si on se précipite. Pour le reste du groupe, je peux monter une séance légère avant {prochain}."
+   },
+   {
+    "sujet": "Ma liste avant {prochain}",
+    "corps": "Avant de penser à {prochain}, regarde qui manque : {liste}.\n\nAlléger la semaine protégerait ceux qui restent debout. Garder le rythme se défend aussi."
+   },
+   {
+    "sujet": "Le compte des absents",
+    "corps": "{n} absent{n_s} ce matin. En détail : {liste}.\n\nJe tiens la salle de soins, toi le planning. Récupération pour tous, ou programme habituel ?"
+   },
+   {
+    "sujet": "Des nouvelles de la salle de soins",
+    "corps": "La semaine commence avec {liste} en soins.\n\nOn est {classement}, je sais que chaque point compte. Une séance de récupération maintenant, c’est de la fraîcheur pour la suite."
+   },
+   {
+    "sujet": "Point kiné",
+    "corps": "Je fais court. Absents : {liste}.\n\nMa préférence : lever le pied à l’entraînement cette semaine. Si tu maintiens, je m’adapte."
+   },
+   {
+    "sujet": "Lundi à l’infirmerie",
+    "corps": "J’ai fait ma tournée du matin. Restent à l’arrêt : {liste}.\n\nDis-moi si la séance collective passe en récupération, je préviens le staff."
+   }
+  ],
+  "retour_blesse": [
+   {
+    "sujet": "{joueur} reprend l’entraînement",
+    "corps": "Bonne nouvelle : {joueur} ({poste_bas}) a terminé ses soins et rejoint le groupe aujourd’hui. Je conseille une reprise progressive, mais c’est ton choix."
+   },
+   {
+    "sujet": "Feu vert médical pour {joueur}",
+    "corps": "Les derniers examens de {joueur} sont bons : il reprend avec le groupe. Dis-moi comment tu veux gérer sa charge."
+   },
+   {
+    "sujet": "Un nom de moins à l’infirmerie",
+    "corps": "{joueur} ({poste_bas}) a rendu sa place sur la table de soins. On y va par paliers, ou il suit la séance des autres ?"
+   },
+   {
+    "sujet": "{joueur} est apte",
+    "corps": "J’ai signé le bon de sortie de {joueur}. Il peut s’entraîner ; reste à doser ses premiers jours."
+   },
+   {
+    "sujet": "Un {poste_bas} de retour",
+    "corps": "Tu récupères {joueur}. Les soins sont finis. Le ménager serait prudent, le relancer tout de suite lui ferait plaisir."
+   },
+   {
+    "sujet": "Fin des soins pour {joueur}",
+    "corps": "On en a terminé avec la blessure de {joueur}. À partir d’aujourd’hui, sa charge de travail dépend de toi."
+   },
+   {
+    "sujet": "{joueur} retrouve les autres",
+    "corps": "C’est le jour qu’il attendait : {joueur} remet les crampons avec le groupe. Tout doux, ou plein rythme ?"
+   },
+   {
+    "sujet": "Tu peux recompter sur {joueur}",
+    "corps": "Rien ne s’oppose plus au retour de {joueur} ({poste_bas}). Je commencerais par une charge allégée, si tu me demandes mon avis."
+   },
+   {
+    "sujet": "Reprise de {joueur} : à toi de doser",
+    "corps": "Médicalement, {joueur} est prêt. Physiquement, il a du travail à rattraper. Quelle reprise lui donne-t-on ?"
+   }
+  ],
+  "anniversaire": [
+   {
+    "sujet": "C’est l’anniversaire de {joueur}",
+    "corps": "{joueur} fête son anniversaire aujourd’hui. Le gâteau est prêt au vestiaire, il ne manque que toi."
+   },
+   {
+    "sujet": "Gâteau au vestiaire",
+    "corps": "Les gars préparent une surprise pour {joueur}, c’est son anniversaire. Tu passes ?"
+   },
+   {
+    "sujet": "Des bougies pour {joueur}",
+    "corps": "Je les ai cachées dans la réserve. C’est l’anniversaire de {joueur}, on lui fait ça après la séance ?"
+   },
+   {
+    "sujet": "Jour de fête pour {joueur}",
+    "corps": "Notre {poste_bas} a son anniversaire aujourd’hui. {joueur} fait semblant que personne ne le sait."
+   },
+   {
+    "sujet": "À souhaiter ce matin : {joueur}",
+    "corps": "Petit rappel de l’intendance, coach : c’est le jour de {joueur}. Un mot de ta part suffit, un gâteau aide."
+   },
+   {
+    "sujet": "De quoi trinquer",
+    "corps": "{joueur} souffle ses bougies aujourd’hui. J’ai de quoi trinquer sans alcool pour tout le monde."
+   },
+   {
+    "sujet": "N’oublie pas {joueur}",
+    "corps": "Si tu croises {joueur} dans le couloir, pense à le lui souhaiter : son anniversaire tombe aujourd’hui."
+   },
+   {
+    "sujet": "Le vestiaire chante faux",
+    "corps": "Ils répètent depuis ce matin pour l’anniversaire de {joueur}. Viens, ça couvrira les fausses notes."
+   },
+   {
+    "sujet": "Anniversaire au programme",
+    "corps": "Aujourd’hui, c’est {joueur} ({poste_bas}) qui paie sa tournée de croissants. Anniversaire oblige."
+   },
+   {
+    "sujet": "{joueur}, c’est son jour",
+    "corps": "La date est cochée sur mon calendrier : anniversaire de {joueur}. On marque le coup, ou tu lui écris un mot ?"
+   },
+   {
+    "sujet": "Une assiette à part pour {joueur}",
+    "corps": "Le cuisinier a prévu un dessert spécial : {joueur} fête son anniversaire. Il reste une chaise à table."
+   },
+   {
+    "sujet": "Bon anniversaire {joueur}",
+    "corps": "Je t’ai laissé une carte à signer sur le bureau. C’est pour {joueur}, qui a son anniversaire aujourd’hui."
+   }
+  ],
+  "analyse_video": {
+   "victoire": [
+    {
+     "sujet": "Analyse vidéo : {adversaire}",
+     "corps": "Victoire {score} contre {adversaire}. Regarde ce qui a marché, on pourra le refaire."
+    },
+    {
+     "sujet": "Vidéo du match contre {adversaire}",
+     "corps": "{score} pour nous. Gagner n’empêche pas de corriger : tout est dans les images."
+    },
+    {
+     "sujet": "Analyse vidéo : comment on a gagné",
+     "corps": "J’ai repassé le match contre {adversaire}, gagné {score}. Le détail est dessous."
+    },
+    {
+     "sujet": "Vidéo du match contre {adversaire} : la victoire en images",
+     "corps": "Un {score} se savoure aussi en vidéo. Voilà où on a fait la différence."
+    },
+    {
+     "sujet": "Analyse vidéo : à garder, à corriger",
+     "corps": "On s’impose {score} face à {adversaire}. J’ai trié le bon et le moins bon."
+    },
+    {
+     "sujet": "Vidéo du match contre {adversaire} : {score}",
+     "corps": "Bonne matinée de travail pour moi : les images d’une victoire se regardent mieux."
+    },
+    {
+     "sujet": "Analyse vidéo : le match gagné, vu d’en haut",
+     "corps": "Depuis la caméra haute, le {score} contre {adversaire} raconte un peu autre chose. Juge par toi-même."
+    },
+    {
+     "sujet": "Analyse vidéo : retour sur le succès",
+     "corps": "Contre {adversaire}, on finit devant, {score}. Voici qui a pesé, et à quel moment."
+    }
+   ],
+   "defaite": [
+    {
+     "sujet": "Analyse vidéo : {adversaire}",
+     "corps": "Défaite {score} contre {adversaire}. J’ai cherché où le match nous échappe."
+    },
+    {
+     "sujet": "Vidéo du match contre {adversaire}",
+     "corps": "{score}, et des choses à revoir. Les images sont prêtes."
+    },
+    {
+     "sujet": "Analyse vidéo : ce qui a coincé",
+     "corps": "Battus {score} par {adversaire}. Ce n’est pas agréable à revoir, mais c’est utile."
+    },
+    {
+     "sujet": "Vidéo du match contre {adversaire} : à froid",
+     "corps": "J’ai attendu que ça redescende. Le {score} s’explique, tout est ci-dessous."
+    },
+    {
+     "sujet": "Analyse vidéo : les moments qui comptent",
+     "corps": "On s’incline {score} face à {adversaire}. Regarde surtout qui dominait, et quand."
+    },
+    {
+     "sujet": "Vidéo du match contre {adversaire} : la défaite décortiquée",
+     "corps": "Séquence par séquence, voilà comment on arrive à {score}."
+    },
+    {
+     "sujet": "Analyse vidéo : les leçons du match",
+     "corps": "Perdre {score} contre {adversaire}, d’accord. Refaire les mêmes fautes, non."
+    },
+    {
+     "sujet": "Analyse vidéo : dossier {adversaire}",
+     "corps": "Le tableau disait {score}. Les chiffres disent pourquoi."
+    }
+   ],
+   "nul": [
+    {
+     "sujet": "Analyse vidéo : {adversaire}",
+     "corps": "Match nul, {score} contre {adversaire}. Voilà ce qui aurait pu le faire basculer."
+    },
+    {
+     "sujet": "Vidéo du match contre {adversaire}",
+     "corps": "Aucun vainqueur, {score}. Un nul se joue à peu de chose, à toi de regarder."
+    },
+    {
+     "sujet": "Analyse vidéo : un nul à la loupe",
+     "corps": "Personne ne gagne, {score}. J’ai cherché qui méritait mieux, nous ou {adversaire}."
+    },
+    {
+     "sujet": "Vidéo du match contre {adversaire} : dos à dos",
+     "corps": "On se quitte sur {score}. Les images aident à savoir s’il faut s’en contenter."
+    }
+   ]
+  },
+  "seance_adjoint": [
+   {
+    "sujet": "La séance de la semaine",
+    "corps": "Coach, la séance de la semaine est prévue en mode « {mode} ». Condition moyenne du groupe : {condition} %.\n\nIntensifier : plus de progrès, plus de fatigue. Alléger : on récupère. Sinon, je garde le plan."
+   },
+   {
+    "sujet": "Programme d’entraînement",
+    "corps": "Le plan prévu reste « {mode} ». Les organismes sont à {condition} % en moyenne.\n\nJe peux durcir, alléger, ou laisser tel quel."
+   },
+   {
+    "sujet": "On charge ou on souffle ?",
+    "corps": "Groupe à {condition} % de condition. Sur ma feuille, la séance est notée « {mode} ».\n\nUn mot de toi et je change la feuille."
+   },
+   {
+    "sujet": "J’attends ton feu vert",
+    "corps": "Les plots sont posés, les ballons gonflés. Mode « {mode} », avec un groupe à {condition} %.\n\nOn y va comme ça ?"
+   },
+   {
+    "sujet": "Le curseur de la semaine",
+    "corps": "Aujourd’hui le curseur est sur « {mode} ». Les gars affichent {condition} % de condition.\n\nTu peux le pousser vers le travail ou vers le repos avant {prochain}."
+   },
+   {
+    "sujet": "Avant la séance",
+    "corps": "{condition} % : c’est la condition moyenne ce matin. J’ai prévu du « {mode} ».\n\nPlus dur, plus léger, ou on n’y touche pas ?"
+   },
+   {
+    "sujet": "Au tableau cette semaine",
+    "corps": "J’ai écrit « {mode} » au tableau du vestiaire. Avec {condition} % de condition, ça se discute dans les deux sens.\n\nDis-moi si j’efface."
+   },
+   {
+    "sujet": "Préparer {prochain}",
+    "corps": "{prochain} arrive. La séance est calée en « {mode} » et le groupe tourne à {condition} %.\n\nPlus de travail, plus de fraîcheur, ou le plan actuel : tu choisis."
+   },
+   {
+    "sujet": "Une question de dosage",
+    "corps": "Condition du groupe : {condition} %. Forme récente : {forme}.\n\nJe reste sur une séance « {mode} », sauf si tu veux la durcir ou l’alléger."
+   },
+   {
+    "sujet": "Séance collective : ton choix",
+    "corps": "Mode « {mode} » pour l’instant. Je compte {condition} % de condition en moyenne chez les gars aptes.\n\nTravailler plus se paie en fatigue, souffler se paie en progrès."
+   }
+  ],
+  "analyste": [
+   {
+    "sujet": "Vidéo : {adversaire}",
+    "corps": "J’ai découpé les derniers matchs de {adversaire} (forme : {forme}).\n\nLeur point faible : {faiblesse}. On peut orienter la préparation dessus, conquête ou défense, ou rester sur notre plan."
+   },
+   {
+    "sujet": "Ce que j’ai vu de {adversaire}",
+    "corps": "Une chose ressort : {faiblesse}. Forme récente en face : {forme}.\n\nTravailler la conquête, la défense, ou garder notre plan : dis-moi."
+   },
+   {
+    "sujet": "Analyse avant {adversaire}",
+    "corps": "Rapport vidéo prêt. Là où on peut les faire plier : {faiblesse}. Leurs derniers résultats : {forme}.\n\nJe te laisse choisir l’axe des derniers jours."
+   },
+   {
+    "sujet": "{adversaire} : par où passer",
+    "corps": "S’il fallait viser un seul endroit, ce serait celui-ci : {faiblesse}.\n\nIls restent sur {forme}. On prépare quelque chose de précis, ou on pense d’abord à nous ?"
+   },
+   {
+    "sujet": "J − 2 : le dossier {adversaire}",
+    "corps": "Deux jours pour préparer {adversaire}. J’ai entouré ça en rouge : {faiblesse}.\n\nLeur série : {forme}. Je monte les images selon l’axe que tu prends."
+   },
+   {
+    "sujet": "Une faille chez {adversaire}",
+    "corps": "Je l’ai notée en revoyant leurs matchs : {faiblesse}.\n\nÇa peut valoir une séance en conquête ou en défense. Résultats récents chez eux : {forme}."
+   },
+   {
+    "sujet": "Montage terminé sur {adversaire}",
+    "corps": "Dix minutes d’images, une idée : {faiblesse}.\n\nTu veux qu’on bâtisse la préparation autour, ou on garde nos repères ? Leur forme : {forme}."
+   },
+   {
+    "sujet": "Le point faible d’en face",
+    "corps": "Chez {adversaire}, je retiens {faiblesse}.\n\nSi tu veux appuyer là, dis-moi : conquête ou défense. Sinon, notre plan ne bouge pas."
+   },
+   {
+    "sujet": "À regarder avant {adversaire}",
+    "corps": "Forme récente : {forme}. Ce que les scores ne disent pas : {faiblesse}.\n\nOn adapte la préparation à ça ?"
+   }
+  ],
+  "arbitre": {
+   "nomme": [
+    {
+     "sujet": "Arbitre de demain contre {adversaire}",
+     "corps": "Demain contre {adversaire}, ce sera {arbitre}. Tendances : {tendances}. En résumé : {resume} {conseil}"
+    },
+    {
+     "sujet": "Désignation arbitrale",
+     "corps": "Pour la rencontre contre {adversaire}, la commission désigne {arbitre}. Ses habitudes : {tendances}. {resume} {conseil}"
+    },
+    {
+     "sujet": "Au sifflet demain",
+     "corps": "{arbitre} dirigera le match contre {adversaire}. {resume} Dans le détail : {tendances}. {conseil}"
+    },
+    {
+     "sujet": "{adversaire} : l’arbitre est connu",
+     "corps": "Le nom est tombé : {arbitre}. {resume} {conseil} Sévérité par domaine : {tendances}."
+    },
+    {
+     "sujet": "Qui tient le sifflet",
+     "corps": "Demain, {arbitre}. {resume} Notre relevé : {tendances}. {conseil}"
+    },
+    {
+     "sujet": "Le match de demain a son arbitre",
+     "corps": "C’est confirmé, {arbitre} arbitre notre rencontre avec {adversaire}. Son profil : {tendances}. {resume} {conseil}"
+    },
+    {
+     "sujet": "Fiche arbitre avant {adversaire}",
+     "corps": "Nom : {arbitre}. Style : {resume} Notes : {tendances}. {conseil}"
+    },
+    {
+     "sujet": "Un nom à noter pour demain",
+     "corps": "{resume} Voilà pour {arbitre}, au sifflet contre {adversaire}. Point par point : {tendances}. {conseil}"
+    },
+    {
+     "sujet": "Arbitrage : à quoi s’attendre",
+     "corps": "Contre {adversaire}, {arbitre} aura le sifflet. {conseil} Ce qui revient dans ses matchs : {tendances}. {resume}"
+    }
+   ]
+  },
+  "article": [
+   {
+    "sujet": "« {titre} »",
+    "corps": "Le journal titre ce matin : « {titre} ». {score} face à {adversaire}. Un mot pour saluer le groupe ferait plaisir au vestiaire."
+   },
+   {
+    "sujet": "La presse après {adversaire}",
+    "corps": "Article du jour sur notre match, {score} contre {adversaire} : « {titre} ». Si tu ne dis rien, le correspondant le notera."
+   },
+   {
+    "sujet": "En page sport : « {titre} »",
+    "corps": "Une page entière sur le {score} contre {adversaire}. Le correspondant te garde trois lignes si tu veux réagir."
+   },
+   {
+    "sujet": "Notre match dans le journal",
+    "corps": "« {titre} », lit-on ce matin. Le papier revient sur le {score} contre {adversaire} et rappelle notre place : {classement}."
+   },
+   {
+    "sujet": "Lu au petit-déjeuner",
+    "corps": "{score} contre {adversaire}, vu par la presse locale : « {titre} ». Les joueurs l’ont déjà lu."
+   },
+   {
+    "sujet": "Le quotidien revient sur {adversaire}",
+    "corps": "Titre choisi : « {titre} ». Sous la photo, le score, {score}, et une question à laquelle tu peux répondre."
+   },
+   {
+    "sujet": "Ce que le journal retient",
+    "corps": "De notre match contre {adversaire} ({score}), le quotidien retient ceci : « {titre} ». Tu peux saluer le travail du groupe, ou laisser passer."
+   },
+   {
+    "sujet": "Un papier sur nous",
+    "corps": "Après le {score} contre {adversaire}, le journal barre sa page d’un « {titre} ». Notre forme y est résumée ainsi : {forme}."
+   },
+   {
+    "sujet": "« {titre} » : ta réaction ?",
+    "corps": "Le correspondant a écrit son article sur {adversaire}, score {score}. Un mot sur les joueurs serait lu au vestiaire."
+   },
+   {
+    "sujet": "Sur le comptoir de la boulangerie",
+    "corps": "Le journal du jour ouvre sur nous : « {titre} ». Le compte rendu du {score} contre {adversaire} est juste dessous."
+   }
+  ],
+  "plan_adverse": [
+   {
+    "sujet": "{adversaire} : {titre_bas} ?",
+    "corps": "Coach, {lecteur} a décortiqué les derniers matchs de {adversaire}. Sa lecture pour {quand} : {titre_bas}. La raison : {raison}. {confiance} Mon conseil : {conseil}."
+   },
+   {
+    "sujet": "Leur plan de jeu pour {quand}",
+    "corps": "On a regardé {adversaire} à la vidéo. Pour {quand}, {lecteur} pense qu’{titre_bas} : {raison}. {confiance} À ta place : {conseil}."
+   },
+   {
+    "sujet": "À quoi s’attendre {quand}",
+    "corps": "{adversaire} a une idée en tête : {titre_bas}. Vu par {lecteur_fin} : {raison}. {confiance} Pour répondre : {conseil}."
+   },
+   {
+    "sujet": "Dans la tête de {adversaire}",
+    "corps": "Mets-toi à leur place, coach : {raison}. Alors {titre_bas}. {confiance} C’est la lecture que propose {lecteur_fin}. Ce que je ferais : {conseil}."
+   },
+   {
+    "sujet": "{adversaire}, ce qu’on a compris",
+    "corps": "Une phrase à retenir pour {quand} : {titre_bas}. Pourquoi ? {raison_maj}. {confiance} Notre parade : {conseil}."
+   },
+   {
+    "sujet": "Leur carte à jouer",
+    "corps": "Je parie avec le staff là-dessus : {titre_bas}. C’est logique, {raison}. {confiance} Contre ça : {conseil}."
+   },
+   {
+    "sujet": "Avant ta feuille de match",
+    "corps": "Pense à {adversaire} en la remplissant : {titre_bas}. Ce qui le fait dire : {raison}. {confiance} Ce qui les gênerait : {conseil}."
+   },
+   {
+    "sujet": "Le plan d’en face",
+    "corps": "Tableau noir, {quand}, côté {adversaire} : {titre_bas}. {confiance} Ça se tient, {raison}. Moi je dirais : {conseil}."
+   },
+   {
+    "sujet": "Comment ils vont nous jouer",
+    "corps": "J’ai posé la question, {lecteur_fin} m’a répondu : {titre_bas}. Le point de départ : {raison}. {confiance} Une piste : {conseil}."
+   }
+  ],
+  "moral_groupe": {
+   "normal": [
+    {
+     "sujet": "Des nouvelles du vestiaire",
+     "corps": "Coach, petit mot du capitaine : {humeur}. Moral du groupe : {moral}/100.\n\nUne causerie remet tout le monde dans le même sens ; une sortie d’équipe coûte un peu au club mais soude le groupe ; sinon, les cadres peuvent gérer."
+    },
+    {
+     "sujet": "Le moral des troupes",
+     "corps": "Je te fais remonter ce que je sens : {humeur}. On est à {moral}/100 de moral.\n\nAvant {prochain}, tu veux leur parler, les sortir, ou me laisser faire ?"
+    },
+    {
+     "sujet": "Le point du capitaine",
+     "corps": "Comme chaque quinzaine : {humeur}. Moral : {moral}/100.\n\nSur le terrain, ça donne {forme}. Dis-moi comment tu veux le gérer."
+    },
+    {
+     "sujet": "Vu de l’intérieur",
+     "corps": "Tu me demandes souvent comment vont les gars. Réponse du jour : {humeur}.\n\nSi je devais mettre une note, {moral}/100. Un geste de ta part compterait plus qu’un discours de moi."
+    },
+    {
+     "sujet": "Ce qui se dit sous la douche",
+     "corps": "{moral}/100. C’est la température du groupe, et ça se voit : {humeur}.\n\nOn peut en parler tous ensemble, aller manger quelque part, ou en rester là."
+    },
+    {
+     "sujet": "Entre nous",
+     "corps": "Je ne répète que l’essentiel : {humeur}. Moral à {moral}/100.\n\nOn est {classement}. Si tu veux réunir le groupe, je préviens les anciens."
+    },
+    {
+     "sujet": "L’ambiance, sans détour",
+     "corps": "Pas de grand discours : {humeur}. Le moral est à {moral}/100.\n\nJe garde un œil dessus avec les cadres, sauf si tu préfères t’en charger."
+    },
+    {
+     "sujet": "Deux minutes avec toi",
+     "corps": "Je sors du vestiaire. Bilan : {humeur}. Ça nous met à {moral}/100.\n\nUne causerie, une soirée ensemble, ou rien de spécial ?"
+    },
+    {
+     "sujet": "Parole de brassard",
+     "corps": "Porter le brassard, c’est aussi te dire ça : {humeur}. Moral du groupe, {moral}/100.\n\nIl reste du chemin avant {prochain}. Que veux-tu leur donner cette semaine ?"
+    }
+   ]
+  },
+  "entraineur_avants": [
+   {
+    "sujet": "Notre conquête",
+    "corps": "Sur le dernier match : {melees} mêlée{melees_s} gagnée{melees_s} sur {melees_total}, {touches} touche{touches_s} sur {touches_total}. Je veux une séance spécifique conquête cette semaine."
+   },
+   {
+    "sujet": "Mêlée et touche",
+    "corps": "Les chiffres de la conquête : mêlée {melees}/{melees_total}, touche {touches}/{touches_total}. On peut mieux faire. Je te propose un bloc spécifique."
+   },
+   {
+    "sujet": "Des ballons perdus devant",
+    "corps": "Je n’ai pas aimé notre dernier match devant. Mêlée : {melees} sur {melees_total}. Touche : {touches} sur {touches_total}. Donne-moi une séance pour régler ça."
+   },
+   {
+    "sujet": "Il me faut les gros",
+    "corps": "Prête-moi les avants cette semaine. {touches} touche{touches_s} gagnée{touches_s} sur {touches_total}, {melees} mêlée{melees_s} sur {melees_total} : ça ne suffit pas."
+   },
+   {
+    "sujet": "Rien ne marche sans ballon",
+    "corps": "Les trois-quarts attendent des ballons, et on en laisse en route : touche {touches}/{touches_total}, mêlée {melees}/{melees_total}. Je voudrais du temps pour la conquête."
+   },
+   {
+    "sujet": "Du travail pour le huit de devant",
+    "corps": "J’ai recompté deux fois. {melees} sur {melees_total} en mêlée, {touches} sur {touches_total} en touche. Une séance dédiée et on repart sur de bonnes bases."
+   },
+   {
+    "sujet": "Demande de l’entraîneur des avants",
+    "corps": "Liaisons, sauts, lancers : j’ai de quoi remplir une séance. Le dernier match la justifie, {melees}/{melees_total} en mêlée et {touches}/{touches_total} en touche."
+   },
+   {
+    "sujet": "La conquête d’abord",
+    "corps": "On ne gagnera pas grand-chose avec {touches} touche{touches_s} sur {touches_total} et {melees} mêlée{melees_s} sur {melees_total}. Tu me laisses la main cette semaine ?"
+   }
+  ],
+  "entraineur_arrieres": [
+   {
+    "sujet": "Les lignes arrières",
+    "corps": "Nos trois-quarts ont eu du mal à gagner du terrain. Je propose de travailler le jeu au pied d’occupation cette semaine."
+   },
+   {
+    "sujet": "Une idée pour les arrières",
+    "corps": "On s’est trop exposés dans notre camp. Un bloc sur le jeu au pied nous ferait respirer. Tu valides ?"
+   },
+   {
+    "sujet": "Taper plus long",
+    "corps": "Au dernier match, ils ont occupé le terrain mieux que nous. Une séance de jeu au pied et on rend la pareille."
+   },
+   {
+    "sujet": "Sortir de notre camp",
+    "corps": "Trop de ballons joués devant nos poteaux la dernière fois. Je voudrais revoir nos dégagements avec les ouvreurs et les arrières."
+   },
+   {
+    "sujet": "La bataille du terrain",
+    "corps": "On l’a perdue au dernier match. Longueur, chandelles, montée sur le ballon : j’ai de quoi occuper une séance."
+   },
+   {
+    "sujet": "Un peu de pied, coach",
+    "corps": "Courir de nos 22, c’est beau quand ça passe. J’aimerais qu’on sache aussi taper au bon moment. Je prends la séance ?"
+   },
+   {
+    "sujet": "Demande des trois-quarts",
+    "corps": "Le territoire était pour eux la dernière fois. Avec un vrai travail au pied, on jouerait plus souvent chez l’adversaire."
+   },
+   {
+    "sujet": "Occuper avant d’attaquer",
+    "corps": "Avant de lancer nos ailiers, il faut être au bon endroit. Le dernier match l’a montré : je te demande une séance au pied."
+   }
+  ],
+  "tour_championnats": {
+   "surprise": [
+    {
+     "sujet": "Le tour du championnat",
+     "corps": "Ce qu’il fallait retenir de la semaine chez nos concurrents. Le carton : {carton}. La surprise : {surprise}. En tête : {leader}. Et {serie}."
+    },
+    {
+     "sujet": "La semaine chez les autres",
+     "corps": "Petit tour des terrains : {carton}, voilà le score qui marque. Personne ne l’avait vu venir : {surprise}. Devant, {leader} ; {serie}."
+    },
+    {
+     "sujet": "Un favori à terre",
+     "corps": "{surprise}. Le reste de la semaine est plus sage : {leader} en tête, {serie}, et un score large, {carton}."
+    },
+    {
+     "sujet": "Ça a bougé ailleurs",
+     "corps": "On en parlera longtemps chez eux : {surprise}. Le plus gros écart : {carton}. Au sommet, {leader}. Côté séries, {serie}."
+    },
+    {
+     "sujet": "Les résultats qui comptent",
+     "corps": "Première place : {leader}. Coup de la semaine : {surprise}. Plus large victoire : {carton}. Et {serie}."
+    },
+    {
+     "sujet": "Pendant ce temps, ailleurs",
+     "corps": "{carton} : quelqu’un a passé une mauvaise soirée. Un autre aussi, puisque {surprise}. {leader} mène, {serie}."
+    },
+    {
+     "sujet": "Tableau d’affichage",
+     "corps": "Trois lignes à garder. {surprise}. {carton}. {leader} en tête. Pour finir, {serie}."
+    },
+    {
+     "sujet": "Le week-end des autres clubs",
+     "corps": "Les pronostics ont souffert : {surprise}. Le leader, {leader}, regarde ça de haut. Score le plus net, {carton} ; {serie}."
+    }
+   ],
+   "calme": [
+    {
+     "sujet": "Le tour du championnat",
+     "corps": "Pas de grosse surprise cette semaine chez nos concurrents. Le carton : {carton}. En tête : {leader}. Et {serie}."
+    },
+    {
+     "sujet": "La semaine chez les autres",
+     "corps": "La hiérarchie a été respectée. Le score qui marque : {carton}. Le leader : {leader} ; {serie}."
+    },
+    {
+     "sujet": "Revue du week-end",
+     "corps": "En tête, {leader}. Le résultat le plus net : {carton}. Les favoris ont tenu leur rang, et {serie}."
+    },
+    {
+     "sujet": "Rien de renversant ailleurs",
+     "corps": "Les mieux classés ont fait le travail. Plus gros écart de la semaine : {carton}. {leader} mène ; {serie}."
+    },
+    {
+     "sujet": "Les autres terrains",
+     "corps": "{carton}, c’est le score à retenir. Pour le reste, la logique a parlé : {leader} devant, et {serie}."
+    },
+    {
+     "sujet": "Où en sont nos concurrents",
+     "corps": "Première place pour {leader}. Côté séries, {serie}. La plus large victoire : {carton}. Aucun gros coup à signaler."
+    },
+    {
+     "sujet": "Semaine sans coup de tonnerre",
+     "corps": "Si tu cherches une surprise, il n’y en a pas. Si tu cherches un large score : {carton}. Le sommet : {leader}. Et {serie}."
+    },
+    {
+     "sujet": "Vite lu, vite su",
+     "corps": "{leader} en tête, {carton} pour l’écart de la semaine, {serie}. La logique est sauve."
+    }
+   ]
+  },
+  "bilan_match": [
+   {
+    "sujet": "Trois enseignements contre {adversaire}",
+    "corps": "Coach, j’ai revu le match ({score}, {resultat}). Ce que je retiens : un, {un} ; deux, {deux} ; trois, {trois}. Je proposerais d’axer la semaine sur {axe}."
+   },
+   {
+    "sujet": "À froid, après {adversaire}",
+    "corps": "{score} contre {adversaire}. Trois choses à garder en tête : {un}, puis {deux}, et enfin {trois}. Pour moi la priorité de la semaine, c’est {axe}. Tu tranches ?"
+   },
+   {
+    "sujet": "Débrief : {adversaire}",
+    "corps": "Le staff a décortiqué {resultat} ({score}). Premier point : {un}. Deuxième : {deux}. Troisième : {trois}. On oriente la préparation sur {axe} ?"
+   },
+   {
+    "sujet": "Mon carnet du match",
+    "corps": "J’ai noirci trois lignes pendant la rencontre avec {adversaire} ({score}).\n• {un}\n• {deux}\n• {trois}\nSi tu me suis, on travaille {axe}."
+   },
+   {
+    "sujet": "Ce que disent les chiffres",
+    "corps": "Après {resultat}, {score} contre {adversaire}, je me fie aux statistiques. {un_maj}. {deux_maj}. {trois_maj}. Ma conclusion : cap sur {axe}."
+   },
+   {
+    "sujet": "Autour du café, on refait {adversaire}",
+    "corps": "Tout le staff était d’accord sur un point : {un}. Ensuite : {deux}. Et {trois}. Avec ce {score}, je mettrais {axe} au menu de la semaine."
+   },
+   {
+    "sujet": "Retour sur le {score}",
+    "corps": "Le score est une chose, la manière en est une autre. Contre {adversaire} : {un} ; {deux} ; {trois}. Je partirais sur {axe}."
+   },
+   {
+    "sujet": "Pour préparer la suite",
+    "corps": "Avant de tourner la page {adversaire} ({score}), garde ces trois lignes : {un}. {deux_maj}. {trois_maj}. La semaine devrait servir à travailler {axe}."
+   },
+   {
+    "sujet": "{adversaire}, ce qu’il en reste",
+    "corps": "{resultat_maj} est derrière nous, {score}. Il en reste trois constats : {un}, {deux}, {trois}. Le chantier que je propose : {axe}."
+   }
+  ]
+ },
+ "mots": {
+  "impact_manque": {
+   "": [
+    "Il manquera le prochain match contre {a} ({j}) : prévois son remplaçant dans la composition.",
+    "Contre {a} ({j}), il faudra faire sans lui.",
+    "Ne compte pas sur lui le {j} contre {a}.",
+    "Le match contre {a} ({j}) arrive trop tôt.",
+    "Il regardera le match contre {a}, le {j}, sans jouer.",
+    "Sa place sur la feuille est libre pour {a} ({j}).",
+    "Forfait pour la rencontre du {j} face à {a}.",
+    "Prépare ta feuille du {j} contre {a} sans son nom.",
+    "Le {j}, {a} se jouera sans lui.",
+    "Aucune chance de le voir contre {a} ({j}) : regarde qui peut prendre le poste.",
+    "Première conséquence : pas de match contre {a}, le {j}.",
+    "Pour {a} ({j}), pense à une autre solution à son poste."
+   ]
+  },
+  "impact_retabli": {
+   "": [
+    "Il devrait être rétabli pour le prochain match contre {a} ({j}).",
+    "Il peut être là contre {a} ({j}).",
+    "Le délai nous laisse une chance pour {a}, le {j}.",
+    "Sauf contretemps, tu l’auras contre {a} ({j}).",
+    "Le calendrier l’aide : {a}, c’est seulement le {j}.",
+    "Rien de perdu pour la rencontre du {j} contre {a}.",
+    "Garde son nom sous la main pour {a} ({j}).",
+    "Il vise le match du {j} face à {a}, et ça se tient."
+   ]
+  },
+  "cause_match": {
+   "": [
+    "Il est sorti touché {ou}.",
+    "Il s’est fait mal pendant le match joué {ou}.",
+    "La blessure vient du match disputé {ou}.",
+    "C’est arrivé en match, {ou}.",
+    "Il a payé cher le match joué {ou}.",
+    "Touché en match {ou}, il a passé ses examens depuis.",
+    "Le match joué {ou} laisse des traces.",
+    "On l’a perdu en match, {ou}.",
+    "Il ne sort pas indemne du match disputé {ou}.",
+    "Tout est parti du match joué {ou}."
+   ]
+  },
+  "cause_entrainement": {
+   "": [
+    "Il s’est blessé à l’entraînement, le {j}.",
+    "C’est arrivé à l’entraînement, le {j}.",
+    "Il s’est fait mal à l’entraînement du {j}.",
+    "Aucun match en cause : ça s’est passé à l’entraînement, le {j}.",
+    "Une séance qui finit mal pour lui, le {j}.",
+    "La blessure date de l’entraînement du {j}.",
+    "L’entraînement du {j} s’est arrêté là pour lui.",
+    "Même à l’entraînement, ça peut tomber : c’était le {j}."
+   ]
+  },
+  "cause_rechute": {
+   "": [
+    "Il a rechuté à l’entraînement, le {j}, à son retour de blessure.",
+    "La reprise n’a pas tenu : nouvel arrêt à l’entraînement, le {j}.",
+    "Il revenait de blessure ; l’entraînement du {j} le renvoie aux soins.",
+    "C’est une rechute, à l’entraînement du {j}.",
+    "À peine revenu, il s’est arrêté de nouveau à l’entraînement, le {j}."
+   ]
+  },
+  "conseil_arbitre": {
+   "severe": [
+    "À intégrer dans les consignes : {liste}.",
+    "Dis-le aux joueurs avant le match : {liste}.",
+    "La consigne qui s’impose : {liste}.",
+    "Pour éviter les pénalités bêtes : {liste}.",
+    "Un conseil : {liste}.",
+    "À répéter au vestiaire : {liste}.",
+    "Avec ce profil, {liste}.",
+    "Mieux vaut prévenir : {liste}."
+   ],
+   "neutre": [
+    "Rien de marquant : joue ton match, les consignes en direct feront le reste.",
+    "Aucune précaution particulière à prendre.",
+    "Pas de quoi changer tes consignes.",
+    "Joue ton jeu, il n’y a pas de piège.",
+    "Tu peux garder ta préparation telle quelle.",
+    "Rien qui demande une séance à part."
+   ]
+  },
+  "confiance": {
+   "sure": [
+    "La lecture est nette.",
+    "Là-dessus, le staff n’hésite pas.",
+    "Tous les signes vont dans ce sens.",
+    "On est sûrs de nous.",
+    "Difficile de voir autre chose."
+   ],
+   "probable": [
+    "C’est le scénario le plus probable.",
+    "On peut se tromper, mais ça se tient.",
+    "C’est l’idée qui revient le plus.",
+    "On y croit, sans en jurer.",
+    "S’il fallait miser, ce serait là-dessus.",
+    "Le plus plausible à nos yeux."
+   ],
+   "incertaine": [
+    "La lecture reste incertaine : ne mets pas tout sur cette carte.",
+    "À prendre avec des pincettes.",
+    "Le staff hésite encore : garde une autre solution.",
+    "C’est une piste, pas une certitude.",
+    "On n’en mettrait pas notre main au feu."
+   ]
+  },
+  "humeur": {
+   "haut": [
+    "le groupe vit bien, ça rigole à la muscu et ça bosse dur",
+    "l’ambiance est au beau fixe, les jeunes suivent les anciens",
+    "on sent une vraie envie, personne ne traîne aux séances",
+    "ça rigole à la muscu, même le lundi matin",
+    "le ciel est au beau fixe, tout le monde arrive en avance",
+    "il y a une vraie envie de jouer, les remplaçants poussent fort",
+    "une vraie envie dans les yeux, et du bruit à table",
+    "le baromètre est au beau fixe, les nouveaux ont trouvé leur place"
+   ],
+   "moyen": [
+    "l’ambiance est correcte mais un peu plate",
+    "le groupe tient, sans plus : il manque une étincelle",
+    "rien d’alarmant, mais quelques têtes sont basses",
+    "ça travaille bien, ça parle peu",
+    "chacun fait son boulot, on attend le déclic",
+    "ni euphorie ni grogne, on est entre les deux",
+    "les gars sont sérieux, un peu trop peut-être",
+    "ça va, à condition de ne pas gratter"
+   ],
+   "bas": [
+    "le vestiaire est tendu, on se parle moins",
+    "les gars doutent, ça se voit à l’entraînement",
+    "il y a de la frustration, certains commencent à râler",
+    "les repas se font en silence",
+    "des petits groupes se forment, je n’aime pas ça",
+    "on se cherche des excuses au lieu de se parler",
+    "le cœur n’y est pas, même chez les anciens",
+    "ça soupire à l’échauffement, la confiance est partie"
+   ]
+  },
+  "titre": {
+   "victoire": [
+    "Une victoire qui fait du bien",
+    "Le collectif récompensé",
+    "Mission accomplie",
+    "Le travail a payé",
+    "Les nôtres ont répondu présent",
+    "Un succès à savourer",
+    "Le bon coup de la semaine",
+    "Du sérieux et une victoire",
+    {
+     "t": "Au bout du suspense",
+     "si": "serre"
+    },
+    {
+     "t": "Gagné sur un fil",
+     "si": "serre"
+    },
+    {
+     "t": "Il fallait avoir le cœur solide",
+     "si": "serre"
+    },
+    {
+     "t": "Une démonstration",
+     "si": "large"
+    },
+    {
+     "t": "Sans trembler",
+     "si": "large"
+    },
+    {
+     "t": "Le rouleau compresseur",
+     "si": "large"
+    }
+   ],
+   "defaite": [
+    "Une défaite qui interroge",
+    "Le club manque le coche",
+    "Des regrets plein la tête",
+    "Un jour sans",
+    "Il faudra réagir",
+    "Une copie à revoir",
+    "Les nôtres s’inclinent",
+    "Un match à oublier",
+    {
+     "t": "Trop court",
+     "si": "serre"
+    },
+    {
+     "t": "La marche était trop haute",
+     "si": "large"
+    },
+    {
+     "t": "Battus d’un souffle",
+     "si": "serre"
+    },
+    {
+     "t": "Si près du but",
+     "si": "serre"
+    },
+    {
+     "t": "Il a manqué un rien",
+     "si": "serre"
+    },
+    {
+     "t": "La correction",
+     "si": "large"
+    },
+    {
+     "t": "Une claque",
+     "si": "large"
+    },
+    {
+     "t": "Le trou noir",
+     "si": "large"
+    }
+   ],
+   "nul": [
+    "Un nul en demi-teinte",
+    "Partage des points",
+    "Dos à dos",
+    "Personne ne voulait perdre",
+    "Match nul, avis partagés"
+   ]
+  }
+ }
 }

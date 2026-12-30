@@ -505,7 +505,7 @@ const MAX_CARTES_DEPART = 60;
           impact = weeks * 7 > days ? 'Il manquera le prochain match contre ' + opp + ' (' + shortDate(F.next.date) + ') : prévois son remplaçant dans la composition.' : 'Il devrait être rétabli pour le prochain match contre ' + opp + ' (' + shortDate(F.next.date) + ').';
         }
         const list = hurt.slice(0, 5).map(x => x.name + ' (' + injuryLabel(x.injuryType).toLowerCase() + ', ' + x.injury + ' sem.)').join(', ') + (hurt.length > 5 ? ' et ' + (hurt.length - 5) + ' autre(s)' : '');
-        return { key: p.id + ':' + p.injuryDate, player: p.id, vars: { ...playerVars(p), blessure: label, blessure_bas: label.charAt(0).toLowerCase() + label.slice(1), cause, duree: weeks > 1 ? weeks + ' semaines' : 'une semaine', retour: shortDate(shift(F.d, weeks * 7)), conseil: BL.types?.[p.injuryType]?.conseil || 'Reprise progressive conseillée.', impact, infirmerie: list || p.name } };
+        return { key: p.id + ':' + p.injuryDate, player: p.id, routine: { mots: motsBlessure({ cause, impact }) }, vars: { ...playerVars(p), blessure: label, blessure_bas: label.charAt(0).toLowerCase() + label.slice(1), cause, duree: weeks > 1 ? weeks + ' semaines' : 'une semaine', retour: shortDate(shift(F.d, weeks * 7)), conseil: BL.types?.[p.injuryType]?.conseil || 'Reprise progressive conseillée.', impact, infirmerie: list || p.name } };
       });
     },
     retour_blesse(F, t, st) {
@@ -543,7 +543,7 @@ const MAX_CARTES_DEPART = 60;
       const cap = captain(F); if (!cap) return [];
       const n = serieAncienne() ? 0 : F.streak('D');
       const m = Math.round(F.s.morale ?? 70), band = m >= 75 ? 'haut' : m >= 55 ? 'moyen' : 'bas';
-      return [{ key: F.d, player: cap.id, vars: { capitaine: cap.name, moral: m, humeur: pick(D.humeurs?.[band], F.d + band), ...(n >= SERIE.capitaine ? { defaites: n } : {}) }, ...(n >= SERIE.capitaine ? { motif: 'defaites' } : {}) }];
+      return [{ key: F.d, player: cap.id, vars: { capitaine: cap.name, moral: m, humeur: pick(D.humeurs?.[band], F.d + band), ...(n >= SERIE.capitaine ? { defaites: n } : {}) }, ...(n >= SERIE.capitaine ? {} : { routine: { cas: 'normal', mots: { humeur: { liste: 'humeur', cas: band } } } }), ...(n >= SERIE.capitaine ? { motif: 'defaites' } : {}) }];
     },
     temps_de_jeu(F, t, st) {
       if (!(F.s.round >= 3) || F.dow === 5 || saisonFinie(F)) return [];
@@ -604,7 +604,7 @@ const MAX_CARTES_DEPART = 60;
     analyse_video(F) {
       const last = F.season[F.season.length - 1];
       if (!last?.date || last.date < shift(F.d, -3) || last.date >= F.d) return [];
-      return [{ key: last.fixtureId || last.date, club: last.opp, vars: { adversaire: F.name(last.opp), score: last.us + '-' + last.them } }];
+      return [{ key: last.fixtureId || last.date, club: last.opp, routine: { cas: { V: 'victoire', D: 'defaite', N: 'nul' }[F.outcome(last)] }, vars: { adversaire: F.name(last.opp), score: last.us + '-' + last.them } }];
     },
     bilan_match(F) {
       const last = F.season[F.season.length - 1];
@@ -650,7 +650,7 @@ const MAX_CARTES_DEPART = 60;
       if (!leader) return [];
       const runs = [...members].map(id => { let n = 0; const mine = F.hist.filter(r => r.pair.map(String).includes(id)); for (let i = mine.length - 1; i >= 0; i--) { const k = mine[i].pair.map(String).indexOf(id); if (mine[i].score[k] > mine[i].score[1 - k]) n++; else break; } return { id, n }; }).filter(x => x.n >= 3 && String(x.id) !== String(F.s.club)).sort((a, b) => b.n - a.n || a.id.localeCompare(b.id));
       const serie = runs[0] ? F.name(Number.isNaN(Number(runs[0].id)) ? runs[0].id : Number(runs[0].id)) || F.name(runs[0].id) : '';
-      return [{ key: lundi, vars: { carton, surprise, leader, serie: serie ? serie + ' enchaîne ' + runs[0].n + ' victoires de suite' : 'aucune équipe ne s’envole' } }];
+      return [{ key: lundi, routine: { cas: ups[0] ? 'surprise' : 'calme' }, vars: { carton, surprise, leader, serie: serie ? serie + ' enchaîne ' + runs[0].n + ' victoires de suite' : 'aucune équipe ne s’envole' } }];
     },
     analyste(F) {
       if (!F.next || F.next.date !== shift(F.d, 2)) return [];
@@ -750,7 +750,8 @@ const MAX_CARTES_DEPART = 60;
     article(F, t) {
       const g = F.playedOn(F.yesterday); if (!g) return [];
       const r = g.result, o = F.outcome(r), band = o === 'V' ? 'victoire' : o === 'D' ? 'defaite' : 'nul';
-      return [{ key: g.fixture.id, club: r.opp, vars: { adversaire: F.name(r.opp), score: r.us + '-' + r.them, titre: pick(t.variantes?.[band], g.fixture.id) } }];
+      const ecart = Math.abs(r.us - r.them), si = ecart <= 5 ? 'serre' : ecart >= 20 ? 'large' : '';
+      return [{ key: g.fixture.id, club: r.opp, routine: { mots: { titre: { liste: 'titre', cas: band, si } } }, vars: { adversaire: F.name(r.opp), score: r.us + '-' + r.them, titre: pick(t.variantes?.[band], g.fixture.id) } }];
     },
     rumeur(F) {
       if (F.dow !== 5 || !(F.s.round >= 4)) return [];
@@ -992,7 +993,7 @@ const MAX_CARTES_DEPART = 60;
       const tendances = ['rucks', 'melee', 'horsJeu', 'cartons'].map(mot).join(' ; ');
       const sev = [['rucks', 'ne conteste pas chaque ruck'], ['melee', 'soigne la première poussée en mêlée'], ['horsJeu', 'garde la ligne défensive bien alignée'], ['cartons', 'évite les fautes gratuites']].filter(([k]) => a[k] >= 4);
       const conseil = sev.length ? 'À intégrer dans les consignes : ' + sev.map(x => x[1]).join(', ') + '.' : 'Rien de marquant : joue ton match, les consignes en direct feront le reste.';
-      return [{ key: F.next.id, club: F.opponent(F.next), vars: { adversaire, arbitre: a.nom + ' (' + a.pays + ')', tendances, resume: a.resume, conseil, profil: a.resume } }];
+      return [{ key: F.next.id, club: F.opponent(F.next), routine: { cas: 'nomme', mots: { conseil: { liste: 'conseil_arbitre', cas: sev.length ? 'severe' : 'neutre', texte: sev.map(x => x[1]).join(', ') } } }, vars: { adversaire, arbitre: a.nom + ' (' + a.pays + ')', tendances, resume: a.resume, conseil, profil: a.resume } }];
     },
     // Veille du match (avec la météo, dont il dépend) : plan de jeu probable de l'adversaire lu par notre staff
     // (avant-match.cjs planAdverse : même calcul que le choix de l'IA au coup d'envoi, lecture faillible).
@@ -1006,7 +1007,7 @@ const MAX_CARTES_DEPART = 60;
       const l = plan.lecteur || {}, lecteur = l.nom ? l.nom + ', notre ' + l.role + ',' : 'le staff';
       const confiance = { sure: 'La lecture est nette.', probable: 'C’est le scénario le plus probable.', incertaine: 'La lecture reste incertaine : ne mets pas tout sur cette carte.' }[plan.confiance] || '';
       const bas = plan.titre.charAt(0).toLowerCase() + plan.titre.slice(1);
-      return [{ key: f.id, club: F.opponent(f), vars: { adversaire: F.name(F.opponent(f)), quand: f.date === F.d ? 'aujourd’hui' : 'demain', lecteur, titre_bas: bas, raison: plan.raison, confiance, conseil: plan.conseil, style: plan.style } }];
+      return [{ key: f.id, club: F.opponent(f), routine: { mots: confiance ? { confiance: { liste: 'confiance', cas: plan.confiance } } : {} }, vars: { adversaire: F.name(F.opponent(f)), quand: f.date === F.d ? 'aujourd’hui' : 'demain', lecteur, titre_bas: bas, raison: plan.raison, confiance, conseil: plan.conseil, style: plan.style } }];
     },
     rivaux(F) {
       const g = F.playedOn(shift(F.d, -2)); if (!g || g.fixture.competitionId !== F.lid) return [];
@@ -1424,12 +1425,45 @@ const MAX_CARTES_DEPART = 60;
     tours[nom] = [...servis.filter(i => i !== choix), choix];
     return choix;
   }
+  const tableTournures = type => D.routine?.[type] ?? D.routine?.courrier?.[type];
+  // Avant la 1re journée ou sans prochain match : pas de phrase sur la forme, la place ou l'adversaire.
+  const sansObjet = (x, vars) => { const texte = x.sujet + x.corps, v = vars || {};
+    return texte.includes('{forme}') && ['aucun match joué', 'inconnue'].includes(v.forme) || texte.includes('{classement}') && v.classement === 'encore sans classement'
+      || texte.includes('{prochain}') && v.prochain === 'notre prochain adversaire'; };
+  // Blessure : la cause et la suite (texte exact gardé dans la lettre) redites avec la phrase tirée à la réception.
+  const FAITS_BLESSURE = [
+    ['cause', 'cause_match', /^Il est sorti touché ((?:à domicile |sur le terrain |contre ).+)\.$/, ['ou']],
+    ['cause', 'cause_entrainement', /^Il s'est blessé à l'entraînement, le (\d\d\/\d\d)\.$/, ['j']],
+    ['cause', 'cause_rechute', /^Il a rechuté à l'entraînement, le (\d\d\/\d\d), à son retour de blessure\.$/, ['j']],
+    ['impact', 'impact_manque', /^Il manquera le prochain match contre (.+) \((\d\d\/\d\d)\)/, ['a', 'j']],
+    ['impact', 'impact_retabli', /^Il devrait être rétabli pour le prochain match contre (.+) \((\d\d\/\d\d)\)/, ['a', 'j']]
+  ];
+  const motsBlessure = vars => { const out = {}; for (const [cle, liste, re] of FAITS_BLESSURE) if (re.test(vars[cle])) out[cle + '_t'] = { liste, rang: true }; return out; };
+  function redireBlessure(vars) {
+    const out = { ...vars };
+    for (const [cle, liste, re, noms] of FAITS_BLESSURE) {
+      const x = re.exec(String(vars[cle] ?? '')), L = D.routine?.mots?.[liste]?.[''], i = vars[cle + '_t'];
+      if (x && L && Number.isInteger(i)) out[cle] = fill(L[i % L.length], Object.fromEntries(noms.map((n, k) => [n, x[k + 1]])));
+    }
+    return out;
+  }
   function tournureRoutine(st, c, graine) {
-    const R = D.routine || {}, x = c.routine || {}, pool = Array.isArray(R[c.type]) ? R[c.type] : R[c.type]?.[x.cas];
+    const R = D.routine || {}, x = c.routine || {}, table = tableTournures(c.type), pool = Array.isArray(table) ? table : table?.[x.cas];
     if (globalThis.nativeAncienVarieteRoutine === true || !Array.isArray(pool) || !pool.length) return null;
-    const cas = Array.isArray(R[c.type]) ? '' : x.cas, rangs = L => L.map((_, i) => i);
-    const t = servir(st, c.type + (cas ? ':' + cas : ''), rangs(pool).filter(i => !pool[i].public || x.public), graine);
+    // Lettres hebdomadaires (R.courrier) : ligne de journal sans la marque varieteCourrier, formulations d'avant.
+    const hebdo = R[c.type] === undefined;
+    if (hebdo && globalThis.nativeAncienVarieteCourrier === true) return null;
+    const cas = Array.isArray(table) ? '' : x.cas, rangs = L => L.map((_, i) => i);
+    const permis = rangs(pool).filter(i => (!pool[i].public || x.public) && (!hebdo || !sansObjet(pool[i], c.vars)));
+    if (!permis.length) return null;
+    const t = servir(st, c.type + (cas ? ':' + cas : ''), permis, graine);
     const vars = { ...(x.vars || {}), ...(cas ? { cas } : {}) };
+    if (hebdo) for (const [cle, m] of Object.entries(x.mots || {})) {
+      const L = R.mots?.[m.liste]?.[m.cas || ''];
+      if (!L) continue;
+      const i = servir(st, 'mots:' + m.liste + (m.cas ? ':' + m.cas : ''), rangs(L).filter(k => !L[k].si || L[k].si === m.si), graine);
+      vars[cle] = m.rang ? i : (L[i].t || L[i]).replace('{liste}', m.texte || '');
+    }
     if (c.type === 'meteo') {
       const L = R.vent?.[x.vent];
       vars.vent = L && pool[t].corps.includes('{vent}') ? ' ' + L[servir(st, 'vent:' + x.vent, rangs(L), graine)].replace('{camp}', x.camp) : '';
@@ -1440,7 +1474,7 @@ const MAX_CARTES_DEPART = 60;
   }
   const formeRoutine = m => {
     if (!Number.isInteger(m.t)) return null;
-    const R = D.routine?.[m.type], f = (Array.isArray(R) ? R : R?.[m.vars?.cas])?.[m.t];
+    const R = tableTournures(m.type), f = (Array.isArray(R) ? R : R?.[m.vars?.cas])?.[m.t];
     // Liste (échos) : la phrase d'ouverture et celle de la fin varient, les lignes sont les faits de la semaine.
     return f && f.avant ? { sujet: f.sujet, corps: f.avant + '\n\n' + ['a', 'b', 'c', 'd', 'e', 'f'].map(k => '• {echo_' + k + '}').join('\n') + '\n{echo_plus}\n\n' + f.apres } : f || null;
   };
@@ -1561,6 +1595,11 @@ const MAX_CARTES_DEPART = 60;
         partent_en_selection: selection,
         dont_xv_type: titulaires > 0 ? `, dont ${titulaires} de ton XV type` : '',
         dont_titulaires_habituels: titulaires > 0 ? `, dont ${titulaires} ${titulaires === 1 ? 'titulaire habituel' : 'titulaires habituels'}` : '' };
+    }
+    if (Number.isInteger(m.t) && D.routine?.courrier?.[m.type]) {
+      if (m.type === 'blessure') vars = redireBlessure(vars);
+      if (m.type === 'plan_adverse') vars = { ...vars, lecteur_fin: String(vars.lecteur ?? '').replace(/,$/, '') };
+      for (const [, k] of (form.sujet + form.corps).matchAll(/\{([^}]+)_maj\}/g)) { const v = String(vars[k] ?? ''); vars = { ...vars, [k + '_maj']: v.charAt(0).toUpperCase() + v.slice(1) }; }
     }
     let modele = m.contrats || !form.corpsBase ? form.corps : form.corpsBase;
     // Avant la 1re journée : « ça donne aucun match joué sur les derniers matchs » ne voulait rien dire, trois amicaux joués ou non.
@@ -2077,7 +2116,7 @@ const MAX_CARTES_DEPART = 60;
       check(m.status === 'repondu' ? (TYPES[m.type].reponses || []).some(x => x.id === m.choice) : m.choice === null, 'réponse enregistrée invalide');
       check(m.verdict === undefined || text(m.verdict, 200), 'verdict invalide');
       check(m.contrats === undefined || (m.contrats === 1 && TYPES[m.type].declencheur === 'ds_contrats'), 'version du courrier invalide');
-      check(m.t === undefined || (int(m.t, 0, 40) && D.routine?.[m.type] !== undefined), 'tournure du courrier invalide');
+      check(m.t === undefined || (int(m.t, 0, 40) && tableTournures(m.type) !== undefined), 'tournure du courrier invalide');
       check(m.delegue === undefined || (m.delegue === true && m.status === 'repondu'), 'délégation invalide');
       check(m.club === undefined || int(m.club, 0, 1e9) || text(m.club, 40), 'club du mail invalide');
       check(m.affaire === undefined || text(m.affaire, 80), 'affaire du mail invalide');
