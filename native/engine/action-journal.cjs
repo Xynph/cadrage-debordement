@@ -222,6 +222,8 @@
 // deux places de son objectif (renvoi-manager.cjs, 27/12/2026) ; sans ce champ, aucune lettre sous trois places de retard.
 // "sursisRemontee":true : à l’échéance d’un ultimatum, confiance et classement nettement remontés valent un court sursis
 // (renvoi-manager.cjs, 28/12/2026) ; sans ce champ, renvoi à l’échéance.
+// "lettreFinSaison":true : cinq journées avant la fin, le président écrit quand le jugement de fin de saison menace le manager
+// (renvoi-manager.cjs, 30/12/2026) ; sans ce champ, aucune lettre.
 // "argentVrai":true : la vente proposée par le président pour rembourser le prêt de l'actionnaire respecte le plafond de
 // l'indemnité et ne vise plus un joueur en fin de contrat (club-owner.cjs) ; la fin de saison prévue ne compte plus deux fois la réception de
 // la semaine close et suit les dépenses de la semaine (club-budget.cjs), et la direction s'alarme sur ce même montant

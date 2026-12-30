@@ -137,6 +137,11 @@ func run() -> void:
 	await aller("Bureau")
 	check(Regle.non_lus(app).any(func(m: Dictionary): return str(m.get("club_mail", {}).get("type", "")) == "renvoi_zone"), "Express : la lettre de la zone de relégation retient « Continuer »")
 	await lettre("renvoi_zone", "zone-relegation", [])
+	# Cinq journées avant la fin : le président dit ce que le conseil fera, et la lettre retient « Continuer ».
+	await charger("annonce")
+	await aller("Bureau")
+	check(Regle.non_lus(app).any(func(m: Dictionary): return str(m.get("club_mail", {}).get("type", "")) == "renvoi_fin_saison"), "Express : la lettre d'avant la fin retient « Continuer »")
+	await lettre("renvoi_fin_saison", "avant-la-fin", [])
 	# Sursis de remontée à l'échéance de l'ultimatum : sa lettre retient aussi « Continuer ».
 	await charger("sursis")
 	await aller("Bureau")

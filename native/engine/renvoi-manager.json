@@ -29,7 +29,9 @@
   "finSaison": {
     "_doc": "Jugement après la dernière journée (décision de Léo, 29/12/2026, sévérité « équilibrée », marque de journal jugementSaison) : renvoyé à partir de ce nombre de places sous l'objectif ET sous cette confiance. Objectif tenu : jamais.",
     "placesRetard": 4,
-    "confiance": 40
+    "confiance": 40,
+    "_annonce": "Lettre du président avant la fin (décision de Léo, 30/12/2026, marque de journal lettreFinSaison) : quand il reste ce nombre de journées de championnat, à placesRetard places ou plus de l'objectif et sous cette confiance (le seuil du jugement plus les 16 points que retire l'objectif raté).",
+    "annonce": { "journees": 5, "confiance": 56 }
   },
   "matchsRestantsMin": 3,
   "constats": {
