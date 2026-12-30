@@ -68,6 +68,7 @@ const ANCIEN = [
   ["nativeAncienAchatsPromu", "replay.achatsPromu!==true&&replay.c==='new_career'"],
   ["nativeAncienMargeSalaires", "replay.margeSalaires!==true&&replay.c==='new_career'"],
   ["nativeAncienBudgetSalaires", "replay.budgetSalaires!==true&&replay.c==='new_career'"],
+  ["nativeAncienEclosions", "replay.eclosionsJeunes!==true&&replay.c==='new_career'"],
   ["nativeAncienPoidsLeviers", "replay.poidsLeviers!==true&&replay.c==='new_career'"],
   ["nativeAncienLibresCredibles", "replay.libresCredibles!==true"],
   ["nativeAncienCourbeAge", "replay.courbeAge!==true"],
