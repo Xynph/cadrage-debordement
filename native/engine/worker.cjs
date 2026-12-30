@@ -66,7 +66,7 @@ const clubCree=require('./club-cree.cjs');
 const {calendarContext}=require('./calendar-clock.cjs');
 const franceCalendar=require('./france-calendar-cadence.cjs');
 const confirmMatchResult=require('./match-result.cjs');
-const matchDirect=require('./match-direct.cjs');
+const matchDirect=require('./match-direct.cjs'),matchRecit=require('./match-recit.cjs');
 const matchBonus=require('./match-bonus.cjs');
 const calendarPlanning=require('./calendar-planning.cjs'),calendarMail=require('./calendar-mail.cjs');
 const rotationPremiereLigne=require('./rotation-premiere-ligne.cjs');
@@ -543,6 +543,7 @@ function createBridge(options={}){
    }
    const nativeConfirmMatchResult=(${confirmMatchResult.toString()});`);
   // Match en temps forts (mode de base ; repli CD_MATCH_TEMPS_FORTS=0) : lecture seule du match en cours.
+  run(`const nativeMatchRecit=(${matchRecit.releve.toString()});`);
   run(`const nativeMatchDirect=(${matchDirect.lecteur.toString()})();`);
   // Rapport de l'analyste vidéo après le match (match-direct.cjs analyseVideo) : calculé hors de la VM sur le journal du
   // match terminé (lecture seule, aucun tirage), gardé dans `S.lastReport.analyse` à la clôture de la journée

@@ -344,6 +344,24 @@ func _carte_note(id: String, note: float, groupe: String) -> Button:
 	b.custom_minimum_size = Vector2(col.get_combined_minimum_size().x + _d(4), col.get_combined_minimum_size().y + _d(4))
 	return b
 
+## Souvenir du match quand il existe (débuts ou premier essai d'un jeune, cap de matchs, record) : une ligne, le joueur mène à
+## sa fiche ; rien sinon.
+func _souvenir(parent: VBoxContainer) -> void:
+	var s := _recit("souvenir")
+	if s.is_empty(): return
+	var cadre := _panneau(Charte.PANNEAU, 16, 8)
+	cadre.name = "ApresMatchSouvenir"
+	parent.add_child(cadre)
+	var rang := _h(8)
+	cadre.add_child(rang)
+	var nom := str(s.get("nom", ""))
+	if not nom.is_empty(): rang.add_child(_lien_joueur(str(s.get("joueur", "")), nom, _camp(), 16, texte_gras()))
+	var texte := _texte(str(s.texte), 16, Charte.OR, Charte.TITRE_GRAS, true)
+	texte.name = "ApresMatchSouvenirTexte"
+	C.fill(texte)
+	texte.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	rang.add_child(texte)
+
 ## Gabi : portrait, chantier en une puce (phrase entière en infobulle), puis « Préparer la semaine » et les leviers du
 ## « pourquoi » qu'aucune statistique de l'écran ne porte (condition, route du moteur).
 func _gabi(parent: VBoxContainer) -> void:

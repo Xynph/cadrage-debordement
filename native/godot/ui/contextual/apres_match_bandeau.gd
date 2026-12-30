@@ -1,6 +1,6 @@
 extends "res://ui/contextual/apres_match_joueurs.gd"
 ## Après-match (apres_match.gd), morceau : grand bandeau du score (choix de Léo du 08/12/2026, « C mais avec grand bandeau
-## du score du B ») : les deux clubs aux bords, au centre le résultat, le score géant, puis essais, classement, homme du
+## du score du B ») : les deux clubs aux bords, au centre le résultat, le score géant, la phrase-titre du match, puis essais, classement, homme du
 ## match, bonus et forme. Le menu Plus garde ses entrées (statistiques, classements, calendrier du jour).
 ## Chaîne d'héritage de l'écran : socle ← outils ← joueurs ← bandeau ← verdict ← bilan ← classement ← apres_match.gd.
 
@@ -95,9 +95,24 @@ func _centre_score() -> VBoxContainer:
 	chiffres.name = "ApresMatchScoreChiffres"
 	chiffres.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	centre.add_child(chiffres)
+	var phrase := phrase_titre()
+	if not phrase.is_empty():
+		var recit := _texte(phrase, 24, Charte.IVOIRE, Charte.TITRE_GRAS)
+		recit.name = "ApresMatchTitre"
+		recit.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		centre.add_child(recit)
 	var infos := _infos()
 	if infos != null: centre.add_child(infos)
 	return centre
+
+## Récit du match (moteur : match-recit.cjs) : {titre:{cle, texte}, souvenir:{cle, joueur, nom, texte}} ; {} sans récit.
+func _recit(partie: String) -> Dictionary:
+	var recit: Variant = _direct().get("recit")
+	var bloc: Variant = recit.get(partie) if recit is Dictionary else null
+	return bloc if bloc is Dictionary and not str(bloc.get("texte", "")).is_empty() else {}
+
+func phrase_titre() -> String:
+	return str(_recit("titre").get("texte", ""))
 
 ## Mot du départage, écrit seulement quand il existe : tour à élimination (qualification / élimination), prolongation,
 ## motif du moteur (« aux tirs au but », « au nombre d’essais »…).
