@@ -198,6 +198,8 @@
 // new_career, la carrière reçoit S.renvoi ; sans ce champ, rien n'est décidé, et une carrière créée sans lui n'est jamais renvoyée.
 // Renvoyé, le manager reste sans club comme dans FM (23/12/2026) : le temps avance, candidatures ouvertes toute la saison, lettres des
 // clubs, poste pris le lundi ; sans ce champ, candidatures à l'intersaison seulement (dist/manager-mobility.js).
+// "jugementSaison":true (seulement sur la ligne new_career) : le conseil juge aussi la saison après la dernière journée et peut
+// renvoyer le manager (S.renvoi.finSaison, renvoi-manager.cjs, 29/12/2026) ; sans ce champ, rien après la dernière journée, comme avant.
 // "avisMiSaison":true : le conseil écrit à la mi-saison quand le club a trois places de retard ou plus sur l'objectif
 // (renvoi-manager.cjs, 25/12/2026) ; sans ce champ, aucune lettre tant que la confiance tient.
 // "seuilUltimatum":true : le conseil pose son ultimatum sous 35 de confiance (renvoi-manager.cjs, 27/12/2026) ; sans ce champ, sous 30.

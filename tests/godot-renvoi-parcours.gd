@@ -164,6 +164,17 @@ func run() -> void:
 	await ecran("Carrière", "carriere")
 	await ecran("Calendrier", "calendrier")
 	check(found("AgendaSansClub") != null and found("AgendaPostesOuverts") != null, "Calendrier sans club : la page le dit et mène aux postes ouverts")
+	# Renvoyé après la dernière journée : sa lettre retient « Continuer », l'été se passe sans club, les postes sont ouverts.
+	await charger("fin-saison")
+	check(str(app.model.meta.phase) == "ended" and str(app.model.clubLife.renvoiManager.etape) == "sans_club", "Fin de saison : sans club")
+	await aller("Bureau")
+	check(Regle.non_lus(app).any(func(m: Dictionary): return str(m.get("club_mail", {}).get("type", "")) == "renvoi_saison"), "Fin de saison : la lettre du conseil retient « Continuer »")
+	await lettre("renvoi_saison", "fin-saison", [])
+	await ecran("Carrière", "fin-saison-carriere")
+	check(bool(app.model.clubLife.managerCareer.window), "Fin de saison : candidatures ouvertes")
+	await ecran("Calendrier", "fin-saison-calendrier")
+	await charger("poste-ete")
+	await ecran("Carrière", "fin-saison-poste")
 	# Lettre d'un club, un lundi : le texte dit « aujourd'hui », et le poste est pris au clic.
 	await charger("poste")
 	await lettre("renvoi_poste", "poste", ["prendre_poste", "decliner"])
