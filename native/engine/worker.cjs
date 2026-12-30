@@ -1887,10 +1887,12 @@ function createBridge(options={}){
      if(Object.keys(payload).some(k=>k!=='club')||!Number.isSafeInteger(payload.club))throw Error('Paramètres d’aperçu de club invalides : indique seulement l’identifiant du club (club).');
      if(!champ.playable.includes(payload.club))throw Error('Club inconnu : choisis un club du catalogue de la carrière Monde.');
      const priorPayload=ctx.nativePayload;ctx.nativePayload={club:payload.club,daily:options.dailyCalendar===true};
-     let raw;try{raw=JSON.parse(run(clubPreview.VM_SOURCE));}finally{if(priorPayload===undefined)delete ctx.nativePayload;else ctx.nativePayload=priorPayload;}
-     const model=projectKnowledge(snapshotRaw()),names=new Map((model.meta.champCatalogue||[]).map(c=>[c.id,c.name]));
+     // Le pack choisi change l'effectif de départ (joueurs ajoutés, potentiels relevés) : l'aperçu le montre tel qu'il sera créé.
      const pack=compatiblePack(creation('world-champ'),champRegistry.id);
-     model.meta.clubPreview=clubPreview.build({clubId:payload.club,raw,names:id=>names.get(id),pack,playerName:(p,id)=>mediaPacks.playerIdentity(p,id)?.name,
+     ctx.nativePackTalents=pack?.talents??null;
+     let raw;try{raw=JSON.parse(run(clubPreview.VM_SOURCE));}finally{ctx.nativePackTalents=null;if(priorPayload===undefined)delete ctx.nativePayload;else ctx.nativePayload=priorPayload;}
+     const model=projectKnowledge(snapshotRaw()),names=new Map((model.meta.champCatalogue||[]).map(c=>[c.id,c.name]));
+     model.meta.clubPreview=clubPreview.build({clubId:payload.club,raw,names:id=>names.get(id),pack,playerIdentity:mediaPacks.playerIdentity,
       patchLook:process.env.CD_PORTRAIT_CARRURE!=='0'?face=>portraitLooks.patch(face,true):null,registry:champRegistry});
      // L'aperçu a sa propre projection de portraits : il est ajouté après celle du modèle de carrière.
      joindreMeta(model,'clubPreview');

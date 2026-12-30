@@ -6,7 +6,7 @@
 // construction de newSeason), date habituelle de reprise et amicaux (reprise.cjs preview), effectif d'aperçu
 // du catalogue (previewRoster), derbys (DERBYS de rugby.js), président (nom de base pres-<club>,
 // board-identities.cjs, celui que club-directions.cjs lui donne à la création).
-const boardIdentities=require('./board-identities.cjs');
+const path=require('node:path'),boardIdentities=require('./board-identities.cjs');
 
 // Calcul dans la machine du moteur : `nativePayload` = {club, daily}.
 const VM_SOURCE=`(()=>{const id=nativePayload.club,E=CDWorldEditions.forMode('world-champ'),R=E.registry,c=R.clubs[id];
@@ -36,16 +36,19 @@ function kickoff(f){
 }
 
 // raw : résultat de VM_SOURCE ; names(id) : nom du club tel que dans le catalogue de création (pack compris) ;
-// pack : pack d'identités de création compatible (ou null) ; playerName(pack,id) : nom de pack d'un joueur ;
+// pack : pack d'identités de création compatible (ou null) ; playerIdentity(pack,id) : nom et photo de pack d'un joueur ;
 // patchLook(face) : portrait projeté (portrait-looks.cjs) ; registry : base world-champ.
-function build({clubId,raw,names,pack,playerName,patchLook,registry}){
+function build({clubId,raw,names,pack,playerIdentity,patchLook,registry}){
  const nameOf=id=>names(id)??registry.clubs[id]?.name??null;
  const face=p=>{
   if(!p)return null;
-  const out={id:p.id,name:(pack&&playerName(pack,p.id))||p.name,pos:p.pos,age:p.age,rating:p.rating,potential:p.potential};
+  const identity=pack?playerIdentity(pack,p.id):null;
+  const out={id:p.id,name:identity?.name||p.name,pos:p.pos,age:p.age,rating:p.rating,potential:p.potential};
   if(p.appearanceId!==undefined)out.appearanceId=p.appearanceId;
   if(p.appearanceBankVersion!==undefined)out.appearanceBankVersion=p.appearanceBankVersion;
   if(Number.isInteger(p.portraitIndex))out.portraitIndex=p.portraitIndex;
+  // Photo du pack : la même que dans la carrière créée (media-packs.cjs project), à la place du visage de la banque.
+  if(identity?.portrait){out.portraitPath=path.join(pack.folder,identity.portrait);out.portraitStatus=identity.portraitStatus;delete out.appearanceId;}
   if(patchLook)patchLook(out);
   return out;
  };
