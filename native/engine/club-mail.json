@@ -1504,9 +1504,9 @@
         ],
         "selection": [
           {"expediteur": "Le service communication", "sujet": "{temps}, {joueur} en sélection", "corps": "Premier match avec son pays : {nation}.\n{detail}"},
-          {"expediteur": "Gabi, ton adjoint", "sujet": "La première de {joueur}", "corps": "Il quittait le vestiaire pour rejoindre sa sélection, et il a joué.\n{nation}, {temps_bas}.\n{detail}"},
+          {"expediteur": "Gabi, ton adjoint", "sujet": "La première de {joueur}", "corps": "Il quittait notre vestiaire pour sa sélection, et il y jouait.\n{nation}, {temps_bas}.\n{detail}"},
           {"expediteur": "Le directeur sportif", "sujet": "Un international chez nous", "corps": "{joueur} a connu sa première sélection en jouant ici. {temps}.\n{nation}. {detail}"},
-          {"expediteur": "Le président", "sujet": "Une fierté du club", "corps": "{nation} appelait {joueur} et le lançait, {temps_bas}.\n{detail}"}
+          {"expediteur": "Le président", "sujet": "Une fierté du club", "corps": "{joueur} débutait en sélection, {temps_bas} : {nation}.\n{detail}"}
         ],
         "derby": [
           {"expediteur": "Les supporters", "sujet": "Ce derby-là", "corps": "{score} contre {adversaire}.\n{temps}, et on en parle encore."},

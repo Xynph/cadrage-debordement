@@ -7,7 +7,7 @@
 //    chaque jour à partir de la seule mémoire : les plus beaux faits d'abord, bien espacés, jamais deux fois le même.
 //    Rareté (club-mail.json, souvenir.rarete) : `saison` lettres par saison, dont `unAn` au plus sur la saison passée et
 //    `ordinaires` au plus sur une arrivée, un départ ou une première convocation. Variété : une seule lettre par sorte de fait et par
-//    saison (`match` au plus sur un match), et une tournure ne revient que lorsque les autres de sa sorte ont toutes servi.
+//    saison, une sorte racontée la saison passée après les autres, un seul fait de deux, trois ou cinq ans chacun (`match` au plus sur un match), et une tournure ne revient que lorsque les autres de sa sorte ont toutes servi.
 // Injecté dans la machine virtuelle par le prelude de club-mail.cjs, comme courrier-crise.cjs : aucun `require` ici.
 function souvenirs(outils) {
   const { TYPES, date, facts, hash, obj, semaineMonde, shift, todayOf, lignesDuMatch, MOMENTS_SOUVENIR, MOTIFS_DEPART } = outils;
@@ -109,15 +109,19 @@ function souvenirs(outils) {
     const s = F.s, w = semaineMonde(s), R = t.rarete || {}, fenetre = t.fenetre ?? 2;
     const ecrites = st.memo.souvenirsSaison?.saison === s.season ? st.memo.souvenirsSaison.faits : [];
     if (s.season < 2 || ecrites.length >= (R.saison ?? 4)) return [];
+    // Une sorte déjà racontée la saison passée laisse la main aux autres.
+    const memo = st.memo.souvenirsSaison, hier = !memo ? [] : memo.saison === s.season ? memo.avant : memo.saison === s.season - 1 ? memo.faits.map(f => f[3]) : [];
+    const poids = c => c.prio - (hier.includes(c.vars.sorte) ? 4 : 0);
     const vus = new Set(st.memo.souvenirs || []);
     const libres = faitsAnciens(F, t).filter(c => !vus.has(c.key) && !st.sent['souvenir:' + c.key] && c.vars.semaine >= w - fenetre)
-      .sort((a, b) => b.prio - a.prio || b.vars.ans - a.vars.ans || (a.key < b.key ? -1 : 1));
+      .sort((a, b) => poids(b) - poids(a) || b.vars.ans - a.vars.ans || (a.key < b.key ? -1 : 1));
     // Programme de la saison : chaque fait prend sa place s'il en reste une, assez loin des autres lettres et d'une autre sorte.
     const pris = ecrites.map(([ans, semaine, ordinaire, sorte]) => ({ ans, semaine, ordinaire, sorte }));
     for (const c of libres) {
       const place = { ans: c.vars.ans, semaine: c.vars.semaine, ordinaire: c.prio < 4 ? 1 : 0, sorte: c.vars.sorte };
       if (pris.length >= (R.saison ?? 4)) break;
       if (place.ans === 1 && pris.filter(x => x.ans === 1).length >= (R.unAn ?? 2)) continue;
+      if (place.ans > 1 && pris.some(x => x.ans === place.ans)) continue;
       if (place.ordinaire && pris.filter(x => x.ordinaire).length >= (R.ordinaires ?? 1)) continue;
       if (pris.some(x => x.sorte === place.sorte) || MATCHS.includes(place.sorte) && pris.filter(x => MATCHS.includes(x.sorte)).length >= (R.match ?? 2)) continue;
       if (pris.some(x => Math.abs(x.semaine - place.semaine) < (R.ecart ?? 6))) continue;
@@ -137,7 +141,8 @@ function souvenirs(outils) {
   }
   // Lettre partie : fait jamais redit, place prise dans la saison, tournure servie.
   function retenirSouvenir(s, t, st, c) {
-    st.memo.souvenirsSaison = { saison: s.season, faits: [...(st.memo.souvenirsSaison?.saison === s.season ? st.memo.souvenirsSaison.faits : []), c.place] };
+    const memo = st.memo.souvenirsSaison, ici = memo?.saison === s.season;
+    st.memo.souvenirsSaison = { saison: s.season, avant: ici ? memo.avant : memo?.saison === s.season - 1 ? memo.faits.map(f => f[3]) : [], faits: [...(ici ? memo.faits : []), c.place] };
     st.memo.souvenirsTextes = { ...(st.memo.souvenirsTextes || {}), [c.vars.sorte]: [...tournuresServies(t, st, c.vars.sorte), c.vars.tour] };
   }
   // Tous les faits gardés d'il y a 1, 2, 3 et 5 ans, avec leur semaine.

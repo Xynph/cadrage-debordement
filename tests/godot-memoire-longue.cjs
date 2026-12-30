@@ -16,7 +16,7 @@ function preparer(dossier) {
     jeu.regler(jeu.call('new_career', { mode: 'world-champ', club: 32, start: 'veille' }));
     const run = src => jeu.bridge.vm.run(src, 600000), json = src => JSON.parse(run(`JSON.stringify(${src})`));
     const semaine0 = json('S.worldMode.week');
-    run("S.clubMail=null;nativeSystems.domain('clubMail').observe();''");
+    run("S.courrierSansLimite={version:2};S.clubMail=null;nativeSystems.domain('clubMail').observe();''");
     const jour = json('S.clubMail.last');
     const [a, b] = json('S.clubs[S.club].players.slice(16,18).map(p=>({id:String(p.id),nom:p.name}))');
     const faits = [

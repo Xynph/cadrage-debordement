@@ -35,7 +35,7 @@ const memoire = n => {
       { genre: 'derby', semaine: 6, adversaire: 2, pour: 24, contre: 17 + a % 3 },
       { genre: 'arrachee', semaine: 13, adversaire: 3 + a, pour: 21, contre: 20 },
       { genre: 'large', semaine: 20, adversaire: 10 + a, pour: 45 + a, contre: 7 },
-      { genre: 'selection', info: 'ITA', semaine: 27, adversaire: null, pour: null, contre: null, joueur: { id: 'sel' + a, nom: 'Sacha Cap' + 'abcdefgh'[a] } },
+      { genre: 'selection', info: 'ITA', semaine: 27, adversaire: null, pour: null, contre: null, joueur: { id: 'sel' + a, nom: 'Sacha Cap' + 'abcdefghij'[a] } },
       a % 2 ? { genre: 'titre', info: 'elite', semaine: 41, adversaire: 5, pour: 27, contre: 20 } : { genre: 'record', info: 'toi', semaine: 34, adversaire: 7, pour: 62, contre: 5 },
     ].map(x => moment({ ...x, saison: a, date: date(x.semaine) })).join(';') + ';';
     saisons.push({ saison: a, club: 29, bilan: [15, 1, 9], pour: 500, contre: 400, largeVictoire: { pour: 40 + a, contre: 3, adversaire: 20 + a, semaine: 31 }, affluence: null, capitaine: null, joueurs: [] });
@@ -93,7 +93,7 @@ test('Rareté et variété sur sept saisons : quatre par saison, sortes et tourn
   const derouler = ancien => {
     depart(2, memoire(8)); run(`globalThis.nativeAncienMemoireLongue=${ancien};''`);
     const tout = new Map();
-    for (let a = 2; a <= 9; a++) for (let w = 0; w <= 43; w++) { recevoir(a, w); if (w % 6 === 0 || w === 43) for (const l of lettres()) tout.set(l.id, { ...l, a }); }
+    for (let a = 2; a <= 9; a++) for (let w = 0; w <= 43; w++) { recevoir(a, w); if (w % 20 === 0 || w === 43) for (const l of lettres()) if (!tout.has(l.id)) tout.set(l.id, { ...l, a }); }
     run("delete globalThis.nativeAncienMemoireLongue;''");
     return [...tout.values()];
   };
@@ -126,6 +126,18 @@ test('Rareté et variété sur sept saisons : quatre par saison, sortes et tourn
   }
   assert.ok(r.ecart > 4, 'jamais deux fois la même tournure dans une saison');
   assert.equal(run("S.season=9;nativeSystems.domain('clubMail').validate(S)"), true);
+});
+
+test('Partie rechargée au milieu : mêmes lettres, même mémoire, même hasard', { timeout: 900000 }, () => {
+  const derouler = recharge => {
+    depart(2, memoire(5));
+    for (let a = 2; a <= 6; a++) for (let w = 0; w <= 43; w++) {
+      if (recharge && a === 4 && w === 15) run("S=JSON.parse(JSON.stringify(S));''");
+      recevoir(a, w);
+    }
+    return [run('JSON.stringify([S.clubMail,S.memoireClub])'), jeu.bridge.vm.seed()];
+  };
+  assert.deepEqual(derouler(true), derouler(false));
 });
 
 test('Beaux moments : jamais deux fois, trois victoires par saison, finale dans le titre, soixante au plus, taille sur dix ans', { timeout: 900000 }, () => {
