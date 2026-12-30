@@ -91,7 +91,7 @@ func _caler_cap(row: Control) -> void:
 		var droite := t.position.x + minf(large, t.size.x)
 		if t.horizontal_alignment == HORIZONTAL_ALIGNMENT_RIGHT: droite = t.position.x + t.size.x
 		fin = maxf(fin, droite)
-	cap.position.x += clampf(fin + 1.0 - cap.position.x, 0.0, float(C.px(4)))
+	cap.position.x = clampf(fin + 1.0, cap.position.x, maxf(cap.position.x, float(cap.get_meta("au_plus_pres"))))
 
 func _row(player:Dictionary,index:int) -> void:
 	var id := str(player.id)
@@ -195,7 +195,11 @@ func _row(player:Dictionary,index:int) -> void:
 				Notation.pastille_note(row,milieu-w_n/2.0-14,h/2.0,note_n.niveau_note,32,"RosterLevel")
 				# Cap récent (choix de Léo 19/12/2026) : pilule pleine « ▲ B+ » / « ▼ B+ » accolée à gauche de la lettre.
 				var w_cap := PastilleCap.largeur(player)
-				if w_cap > 0.0: PastilleCap.poser(row, player, milieu - w_n / 2.0 - 14.0 - w_cap - 10.0, h / 2.0, "RosterCap")
+				if w_cap > 0.0:
+					var cap_x: float = milieu - w_n / 2.0 - 14.0 - w_cap
+					PastilleCap.poser(row, player, cap_x - 10.0, h / 2.0, "RosterCap")
+					var pilule := row.get_node_or_null("RosterCap")
+					if pilule != null: pilule.set_meta("au_plus_pres", float(C.px(cap_x - 6.0)))
 				var fl_niveau: Dictionary = Fleches.donnees(app, player).get("niveau", {})
 				if not fl_niveau.is_empty(): Fleches.poser(app, row, Rect2(milieu+w_n/2.0-12-serre, h/2.0-14, 36-(_niveau_rogne-serre), 28), int(fl_niveau.cran), fl_niveau.serie, "Niveau", "Niveau_" + str(player.id).replace(":", "_"))
 			"evolution":
