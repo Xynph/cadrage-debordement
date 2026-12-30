@@ -226,7 +226,7 @@ func matin() -> void:
 	# Boîte du plus récent au plus ancien, comme celle du moteur.
 	boite.mails = [
 		lettre(990307, "echos_mercato", "La revue de presse du club", "Échos du mercato", "Ouverture.\n\n• Un joueur signe.\n• Un autre discute.\n• Un troisième part.\n\nFin."),
-		lettre(990306, "renvoi_avertissement", "Le président", "Le conseil s’inquiète", "Il faut gagner."),
+		lettre(990306, "renvoi_fin_saison", "Le président", "Ton poste se joue maintenant", "Il faut finir plus haut."),
 		lettre(990305, "affluence", "Le responsable de la billetterie", "Une affluence honnête", "Le stade était bien garni.", facultative),
 		lettre(990304, "souvenir", "Gabi, ton adjoint", "Il y a un an", "Tu t’en souviens ?"),
 		lettre(990303, "pelouse", "Le responsable de la pelouse", "Le terrain est prêt", "La pelouse est belle."),
@@ -265,6 +265,9 @@ func matin() -> void:
 	check(pages == 1 and ouvertures.size() == 4, "Une page et trois lettres seules : " + str(ouvertures))
 	for seule: String in ["mail-990302", "mail-990304", "mail-990306"]: check(seule in ouvertures, "Arrêt propre : " + seule)
 	check(today() == date, "Lire n'avance pas le temps")
+	# Lettres du conseil : jamais dans la page, quel que soit leur type.
+	for type: String in Regle.TOUJOURS_VUS + ["president", "defi_conseil", "defi_conseil_bilan", "investissements", "pret_actionnaire", "proprietaire_depart", "reprise_president"]:
+		check(Matin.famille(app, {"id": "x", "day": date, "club_mail": lettre(1, type, "Le président", "Objet", "Texte")}) == "", "Lettre du conseil à part : " + type)
 	# Actualités : l'homme du match et le XV de la journée sont de la routine ; un résultat, une blessure, le conseil jamais.
 	for cas: Array in [["Homme du match : Jean Martin (9,3), Alder Fen XV.", true], ["XV de la 2e journée · Accession : aucun joueur de ton club.", true], ["Défaite : AFN 22 – 42 TWA.", false],
 			["Jean Martin est blessé après la rencontre : 13 semaines d’indisponibilité.", false], ["Bilan de direction : -15 confiance.", false], ["Le conseil fixe le budget salaires à 18 700 € par semaine.", false]]:

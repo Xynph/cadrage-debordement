@@ -28,6 +28,16 @@ test('Données : tournures en nombre, différentes et lisibles sur une page', ()
   for (const [cas, pool] of Object.entries(R.affluence)) assert.ok(pool.filter(f => !f.public).length >= 8, cas + ' : tournures sans chiffre');
 });
 
+test('Page du matin : liste fermée, seulement des lettres que le moteur classe en routine', () => {
+  const source = require('node:fs').readFileSync(require('node:path').join(__dirname, '../native/godot/ui/immersive08/reception_matin.gd'), 'utf8');
+  const page = JSON.parse(source.match(/^const ROUTINE := (\[.*\])$/m)[1]), types = require('../native/engine/club-mail.json').types;
+  assert.deepEqual(page, ['meteo', 'pelouse', 'affluence', 'rivaux', 'echos_mercato', 'rapport_centre']);
+  for (const type of page) {
+    assert.equal(types[type].nature, 'routine', type);
+    assert.doesNotMatch(types[type].expediteur, /président|conseil/i, type);
+  }
+});
+
 const lire = (jeu, code) => JSON.parse(jeu.bridge.vm.run(`JSON.stringify(${code})`));
 const plus = (iso, n) => new Date(Date.parse(iso + 'T00:00:00Z') + n * 86400000).toISOString().slice(0, 10);
 const saison = avant => {
