@@ -1,0 +1,114 @@
+{
+  "version": 1,
+  "_doc": "Cap du président sur trois saisons (cap-president.cjs, 30/12/2026) : affichage seul, aucune confiance ni aucun renvoi n'en dépend. niveaux : ce qu'il vise (but : après « on veut » ; court : étiquettes) ; phrases : une par saison, tirée du moment du cap ; la même ne revient pas avant que les autres aient servi. {but}, {annee}, {place} (place finale de la saison passée), {division} (championnat visé, à défaut le nôtre).",
+  "duree": 3,
+  "niveaux": {
+    "titre": {
+      "but": ["être champions", "aller chercher le titre", "soulever le trophée"],
+      "court": ["Champion", "Le titre", "Soulever le trophée"]
+    },
+    "podium": {
+      "but": ["finir dans les trois premiers", "monter sur le podium", "bousculer les trois premiers"],
+      "court": ["Dans les trois premiers", "Sur le podium", "Top 3"]
+    },
+    "haut": {
+      "but": ["jouer le haut de tableau", "finir dans les {n} premiers", "être en haut de tableau"],
+      "court": ["En haut de tableau", "Dans les {n} premiers", "Top {n}"]
+    },
+    "moitie": {
+      "but": ["finir dans la première moitié", "être dans les {n} premiers", "rejoindre la première moitié"],
+      "court": ["Première moitié du tableau", "Dans les {n} premiers", "Top {n}"]
+    },
+    "maintien": {
+      "but": ["installer le club en {division}", "durer en {division}", "ne plus trembler pour notre place en {division}"],
+      "court": ["Durer en {division}", "S’installer en {division}", "Rester en {division}"]
+    },
+    "montee": {
+      "but": ["monter en {division}", "jouer en {division}", "hisser le club en {division}"],
+      "court": ["Monter en {division}", "Jouer en {division}", "La montée"]
+    },
+    "remontee": {
+      "but": ["remonter en {division}", "ramener le club en {division}", "retrouver notre place en {division}"],
+      "court": ["Remonter en {division}", "Retour en {division}", "La remontée"]
+    }
+  },
+  "phrases": {
+    "arrivee": [
+      "Je te donne trois saisons : je veux {but} d’ici {annee}.",
+      "On ne t’a pas pris pour un an. L’idée, c’est de {but} d’ici {annee}.",
+      "Rien ne presse, mais tout compte : d’ici {annee}, il faut {but}.",
+      "Voilà où je nous vois en {annee} : {but}. À toi de tracer la route.",
+      "Le club a une ambition simple : {but}, au plus tard en {annee}.",
+      "Prends le temps de bâtir. En {annee}, je veux {but}."
+    ],
+    "montee": [
+      "La montée est derrière nous. Maintenant, il faut {but} d’ici {annee}.",
+      "Le plus dur commence : {but} d’ici {annee}.",
+      "On n’est pas montés pour visiter. D’ici {annee}, je veux {but}.",
+      "Nouvelle division, nouveau cap : {but} d’ici {annee}."
+    ],
+    "descente": [
+      "La descente fait mal. On se relève : {but} d’ici {annee}.",
+      "On a pris une claque. Le chemin est clair : {but} d’ici {annee}.",
+      "Personne ne s’habitue à cette division. Je veux {but} d’ici {annee}.",
+      "On reconstruit, et vite : {but}, au plus tard en {annee}."
+    ],
+    "tenu": [
+      "Le cap précédent est tenu. Je vois plus loin : {but} d’ici {annee}.",
+      "Tu as fait ce que je demandais. La suite : {but} d’ici {annee}.",
+      "On y est. Prochaine étape : {but} d’ici {annee}.",
+      "Chapeau. Mais on ne s’arrête pas là : d’ici {annee}, je veux {but}.",
+      "Mission remplie. J’en ai une autre : {but} d’ici {annee}."
+    ],
+    "echeance": [
+      "Les trois ans sont passés sans qu’on y arrive. On repart : {but} d’ici {annee}.",
+      "Le cap précédent nous a échappé. Je remets le compteur à zéro : {but} d’ici {annee}.",
+      "On n’a pas tenu le plan. En voici un nouveau : {but} d’ici {annee}.",
+      "Je tourne la page des trois dernières saisons. D’ici {annee}, il faut {but}."
+    ],
+    "revu": [
+      "Le groupe a grandi plus vite que prévu. Je relève la barre : {but} d’ici {annee}.",
+      "L’ancien cap est devenu trop petit pour nous : {but} d’ici {annee}.",
+      "Avec cet effectif, on peut rêver plus grand : {but} d’ici {annee}.",
+      "Je change le plan, dans le bon sens : {but} d’ici {annee}."
+    ],
+    "derniere": [
+      "C’est la dernière saison du plan. Il nous reste un an pour {but}.",
+      "{annee}, c’est maintenant : on a dit qu’on voulait {but}.",
+      "Trois ans, ça passe vite. Cette saison, il faut {but}.",
+      "Plus de lendemain dans ce plan : {but}, c’est cette saison.",
+      "On arrive au bout du chemin. Reste à {but}."
+    ],
+    "proche": [
+      "{place} la saison dernière : on touche au but. Toujours {but} d’ici {annee}.",
+      "On n’en est plus loin. {annee} reste la date pour {but}.",
+      "Encore un petit pas pour {but}. J’attendrai jusqu’en {annee}, pas plus.",
+      "Les autres nous voient arriver. On garde l’idée : {but} d’ici {annee}.",
+      "Il ne manque presque rien. Reste à {but} d’ici {annee}."
+    ],
+    "progres": [
+      "On a gagné des places, ça me va. Le cap ne bouge pas : {but} d’ici {annee}.",
+      "Ça avance. {place} la saison dernière, et l’envie de {but} d’ici {annee}.",
+      "Le club monte marche après marche. Au bout, {but} d’ici {annee}.",
+      "Continue comme ça : en {annee}, je veux {but}.",
+      "Le travail se voit au classement. On vise toujours la même chose : {but} d’ici {annee}."
+    ],
+    "recul": [
+      "On a perdu du terrain, le plan reste le même : {but} d’ici {annee}.",
+      "{place} la saison dernière, c’est un pas en arrière. Je veux encore {but} d’ici {annee}.",
+      "Une saison à oublier, pas un projet à jeter : {but} d’ici {annee}.",
+      "Il va falloir accélérer si on veut {but} d’ici {annee}.",
+      "On s’est éloignés. {annee} approche, et je tiens à {but}."
+    ],
+    "cours": [
+      "{place} la saison dernière. Je rappelle le plan : {but} d’ici {annee}.",
+      "Le cap n’a pas changé : {but} d’ici {annee}.",
+      "On garde la tête froide et la même idée : {but} d’ici {annee}.",
+      "Il reste du chemin. En {annee}, je veux {but}.",
+      "Je n’ai pas oublié ce qu’on s’est dit : {but} d’ici {annee}.",
+      "Chaque saison doit nous rapprocher : {but}, c’est pour {annee}.",
+      "Je suis patient, pas distrait : on doit {but} d’ici {annee}.",
+      "Regarde le calendrier : {annee} arrive, et on veut toujours {but}."
+    ]
+  }
+}

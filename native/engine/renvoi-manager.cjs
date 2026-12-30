@@ -178,6 +178,7 @@ function factory(){
   calmer(st);
   st.offres=[];
   st.renvois=[...st.renvois,{saison:s.season,semaine:semaine(s),club:s.club,motif}].slice(-MAX_RENVOIS);
+  nativeSystems.domain('reputationManager').apresRenvoi(s);
  }
  const ligue=(s,id)=>{const lid=CDWorldCareer.leagueId(s,id);return CDWorldCareer.edition(s).registry.leagues.find(l=>l.id===lid)?.name||'';};
  const duree=(s,st)=>{const n=enPoste(s,st);return n<CDWorldCareer.sizing(s).maxRound?pluriel(n,'semaine'):pluriel(Math.round(n/CDWorldCareer.sizing(s).maxRound),'saison');};

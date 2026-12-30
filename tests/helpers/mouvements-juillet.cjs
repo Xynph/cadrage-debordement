@@ -176,6 +176,7 @@ const MARQUES_APRES_BASE = [
   { marque: 'perteNommee', date: '2026-12-24' }, // ballon perdu toujours nommé dans le journal du match
   { marque: 'lettreFinSaison', date: '2026-12-30' }, // lettre du président avant la fin : aucun mouvement de juillet
   { marque: 'jugementSaison', date: '2026-12-29' }, // jugement du conseil en fin de saison : carrières créées avec la règle seulement
+  { marque: 'reputationParcours', date: '2026-12-30' }, // réputation nourrie par le parcours : carrières créées avec la règle seulement
   { marque: 'mutationsPromus', date: '2026-12-29' }, // achats d'un promu une fois la montée acquise : carrières créées avec la règle seulement
   { marque: 'achatsPromu', date: '2026-12-30' }, // achats du club du manager l'été de sa montée : carrières créées avec la règle seulement
   { marque: 'margeSalaires', date: '2026-12-29' }, // marge de salaires au départ et prolongations à l'échelle du club : carrières créées avec la règle seulement

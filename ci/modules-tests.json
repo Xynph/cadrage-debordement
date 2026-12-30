@@ -59,6 +59,8 @@
         "native/engine/courrier-classe.cjs",
         "native/engine/courrier-crise.cjs",
         "native/engine/courrier-moments.cjs",
+        "native/engine/reputation-manager.cjs",
+        "native/engine/reputation-manager.json",
         "native/engine/courrier-souvenirs.cjs"
       ],
       "suites": [
@@ -70,6 +72,7 @@
         "tests/finitions-renvoi.cjs",
         "tests/conseil-mi-saison.cjs",
         "tests/jugement-saison.cjs",
+        "tests/reputation-manager.cjs",
         "tests/jugement-saison-suite.cjs",
         "tests/traitement-courriers.cjs",
         "tests/courriers-dettes-monde.cjs",
@@ -83,12 +86,16 @@
     "histoire-club": {
       "fichiers": [
         "native/engine/histoire-club.cjs",
+        "native/engine/cap-president.cjs",
+        "native/engine/cap-president.json",
+        "native/engine/ce-qui-attend.cjs",
         "native/engine/legendes-club.cjs",
         "native/engine/memoire-club.cjs",
         "native/engine/records-club.cjs",
         "native/engine/records-club-etat.cjs"
       ],
       "suites": [
+        "tests/cap-president.cjs",
         "tests/records-club.cjs",
         "tests/legendes-club.cjs",
         "tests/histoire-club.cjs"

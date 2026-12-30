@@ -9,7 +9,7 @@ const R = require('../tests/helpers/carriere-reprise.cjs');
 
 function generer(sortie, { graine = 7, club = 102 } = {}) {
   fs.mkdirSync(sortie, { recursive: true });
-  const jeu = M.ouvrir({ testVm: true, hebdomadaire: true, rapide: true, seed: graine });
+  const jeu = M.ouvrir({ testVm: true, hebdomadaire: true, rapide: true, seed: graine, reputationParcours: true });
   let model = M.creer(jeu, club);
   const garder = nom => {
     const texte = jeu.call('export').meta.exportText;
