@@ -80,6 +80,9 @@ function factory(){
   return rentres;
  }
  function returnLoans(s){const loans=loanReturnPlan(s),players=new Map(loans.map(l=>[l.id,s.clubs[l.to].players.find(p=>p.id===l.id)]));for(const l of loans)s.clubs[l.to].players=s.clubs[l.to].players.filter(p=>p.id!==l.id);for(const l of loans)s.clubs[l.from].players.push(players.get(l.id));return true;}
+ // Centre toujours activé (décision de Léo du 30/12/2026) : mêmes effets qu'« Activer les parcours » (gratuit), sans clic.
+ // Sans effet si c'est déjà fait, hors carrière Monde, ou sur une sauvegarde à l'ancien format Espoirs.
+ g.nativeCentreParDefaut=()=>{if(typeof S==='undefined'||!S||!world(S)||active(S)||!S.development||!S.aiRoster?.academies||keys.concat(['v73Espoirs','v74Accession','v75Movement']).some(k=>S[k]!==undefined))return false;activate(S);return true;};
  g.CDNativeAcademy={cloreSaison:closeSeason,convoites,fidelisation,prixFidelisation,annoncerDeparts,noterLiberes,validate,active,worldTopology,minutes,juniorResults,homeUnion,fee,scale,own,roster,name,target,setupLeague,setupAccession,registerAccession,recruit,returnLoans,rentrerPrets,dueLoans,stateFor:st=>typeof S!=='undefined'&&active(S)&&S.v74Accession===st?S:null};
  function advance(s){if(!active(s)||worldTopology(s))return;for(const c of s.nativeAcademy.centers)replenish(s,c);CDEspoirsV73.advance(s);CDEspoirsAccessionV74.advance(s);for(let i=0;i<s.v73Espoirs.fixtures.length;i++)if(!s.v73Espoirs.fixtures[i])s.v73Espoirs.fixtures[i]=[];}
  function closeSeason(s){const n=s.nativeAcademy;if(!active(s)||n.lastClosed===s.season)return null;if(worldTopology(s)){

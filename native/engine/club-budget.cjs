@@ -1643,7 +1643,8 @@ worldNewSeason=function(fundingAlreadyPaid){
  if(mouvements.size&&typeof aiRosterPromus==='function'){
   aiRosterPromus(mouvements);
   // Carrières S.mutationsPromus : il achète aussi à d'autres clubs, une fois la montée acquise.
-  if(typeof aiRosterMutationsPromus==='function')aiRosterMutationsPromus(mouvements);
+  // Si le club du manager monte lui aussi (S.achatsPromu, fenetre-promu.cjs), ils passent tour par tour pendant sa fenêtre d'achat.
+  if(!(typeof promuOuvrirFenetre==='function'&&promuOuvrirFenetre(mouvements))&&typeof aiRosterMutationsPromus==='function')aiRosterMutationsPromus(mouvements);
   if(typeof nativeClubDirections!=='undefined')nativeClubDirections.reclasser(mouvements);
  }
  return actif;

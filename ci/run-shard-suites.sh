@@ -105,6 +105,8 @@ budget() {
     tests/infirmerie-saison-suivante.cjs) echo 900s ;;
     # Reprise sans décision (12/12/2026) : une carrière Monde à la semaine, deux rejeux du journal : 107 s en local sous charge.
     tests/infirmerie-reprise-sans-decision.cjs) echo 300s ;;
+    # Fenêtre d'achat du promu (30/12/2026) : fin de saison, été vécu deux fois jusqu'à la fermeture puis au premier match, été délégué : 4 min 40 en local.
+    tests/fenetre-promu.cjs) echo 900s ;;
     # Archives détaillées (08/12/2026) : six fins de saison Monde (scores posés) et un journal court : 231 s en local.
     tests/archives.cjs) echo 900s ;;
     # Réputation du sélectionneur sans club (07/12/2026) : trois carrières jusqu'à début septembre, 170 s en local.
