@@ -125,16 +125,19 @@ module.exports=function potentialEvolution(){
  function releve(s){
   const R=typeof nativePyramide!=='undefined'&&globalThis.nativeAncienEliteStable!==true?nativePyramide.releve:null;
   if(!R||typeof CDWorldCareer==='undefined'||!CDWorldCareer.active(s))return 0;
-  const ages=new Map(Object.keys(R.plancher).map(a=>[Number(a),[]])),vus=new Set();let eclos=0;
+  const ages=new Map(Object.keys(R.plancher).map(a=>[Number(a),[]])),vus=new Map();let eclos=0;
+  // Un joueur libre est aussi au marché : même objet en jeu, deux copies après un rechargement, et celle du marché ne vieillit pas.
+  // Seule la première compte et toutes suivent, sinon la carrière rechargée diffère (30/12/2026).
   for(const pool of pools(s))for(const p of pool){
-   if(!ages.has(p.age)||vus.has(p.id)||!eligible(p)||p.rating<R.plancher[p.age])continue;
-   vus.add(p.id);ages.get(p.age).push(p);
+   if(vus.has(p.id)){vus.get(p.id).push(p);continue;}
+   vus.set(p.id,[p]);
+   if(ages.has(p.age)&&eligible(p)&&p.rating>=R.plancher[p.age])ages.get(p.age).push(p);
   }
   const [bas,haut]=R.potentiel;
   for(const liste of ages.values()){
    let manque=R.parGeneration-liste.filter(p=>p.dev.potential>=bas).length;
    const suivants=liste.filter(p=>p.dev.potential<bas).sort((a,b)=>b.rating-a.rating||b.dev.potential-a.dev.potential||(a.id<b.id?-1:1));
-   for(const p of suivants){if(manque--<=0)break;p.dev.potential=bas+hash(p.id+':eclosion')%(haut-bas+1);eclos++;}
+   for(const p of suivants){if(manque--<=0)break;const potentiel=bas+hash(p.id+':eclosion')%(haut-bas+1);for(const q of vus.get(p.id))if(q.dev)q.dev.potential=potentiel;eclos++;}
   }
   return eclos;
  }

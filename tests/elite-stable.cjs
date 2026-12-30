@@ -116,3 +116,19 @@ test('Une création rejouée sans la marque garde le monde de départ d’avant'
     }
   } finally { avant.fermer(); }
 });
+
+test('Un joueur libre aussi au marché : ses deux copies d’une carrière rechargée éclosent ensemble', () => {
+  const r = JSON.parse(jeu.bridge.vm.run(`JSON.stringify((() => {
+    const age = Number(Object.keys(nativePyramide.releve.plancher)[0]);
+    const libre = JSON.parse(JSON.stringify(S.clubs.flatMap(c => c.players).find(p => p.age === age && p.dev?.potential && !p.retired)));
+    // Meilleur de sa génération, seule génération en manque : il éclot forcément.
+    Object.assign(libre, { id: 'essai-deux-copies', rating: 85 }); libre.dev.potential = 86;
+    for (const p of S.clubs.flatMap(c => c.players)) if (p.age === age && p.dev.potential >= 90) p.dev.potential = 89;
+    const copie = JSON.parse(JSON.stringify(libre));
+    S.economy.freeAgents.push(libre); S.market.push(copie);
+    nativePotentialEvolution.releve(S);
+    return [libre.dev.potential, copie.dev.potential];
+  })())`));
+  assert.ok(r[0] >= 90, 'il éclot');
+  assert.equal(r[1], r[0], 'même potentiel dans les deux listes');
+});
