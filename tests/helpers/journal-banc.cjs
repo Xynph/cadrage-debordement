@@ -80,6 +80,8 @@ function atelier(nom) {
   // Carrière de départ du moteur parent, comme ses lignes (sans marque « pyramideStable », 28/12/2026) : les renforts créés
   // par le jeu gardent leurs notes d'avant ; la graine attendue reste celle d'avant ce lot.
   jeu.bridge.vm.run('globalThis.nativeAncienPyramideStable=true');
+  // Même règle pour les 17-19 ans du monde de départ (marque « eliteStable », 30/12/2026) : potentiels d'avant à la création.
+  jeu.bridge.vm.run('globalThis.nativeAncienEliteStable=true');
   try { preparer(jeu); } finally { jeu.fermer(); }
   const texte = fs.readFileSync(path.join(profileDir(base), 'donnees.json'));
   let n = 0;
