@@ -124,6 +124,7 @@ const MARQUES_APRES_BASE = [
   { marque: 'clubsGeresLibres', date: '2026-12-21', coupee: true },
   { marque: 'pyramideStable', date: '2026-12-28', coupee: true }, // jeunes créés : niveau et potentiel par division, bilan de saison borné
   { marque: 'pertinenceCourrier', date: '2026-12-28' }, // courriers et défi plus justes : aucun mouvement de juillet
+  { marque: 'varieteRoutine', date: '2026-12-30' }, // tournures du courrier de routine : aucun mouvement de juillet
   { marque: 'libresDeValeur', date: '2026-12-28', coupee: true }, // clubs gérés : signature des libres nettement meilleurs que leurs titulaires
   { marque: 'divisionChangee', date: '2026-12-28', coupee: true }, // montée ou descente : départs du relégué, recrues du promu, objectif selon l'effectif
   { marque: 'libresCredibles', date: '2026-12-28', coupee: true }, // joueurs sans club : demande bornée et marché libre par club

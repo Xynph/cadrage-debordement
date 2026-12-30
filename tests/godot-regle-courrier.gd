@@ -4,6 +4,7 @@ extends SceneTree
 ## - aucune avance (jour suivant, avance de plusieurs jours, nouvelle saison) tant qu'il en reste ;
 ## - un courrier à trancher bloque comme une action obligatoire, son échéance dit « aujourd'hui », Espace y ramène ;
 ## - Continuer s'arrête au jour où un courrier arrive : rien de non lu n'est jamais antérieur au jour atteint ;
+## - la routine du jour (météo, pelouse, affluence…) se lit en un appui sur une page, tout autre courrier garde son arrêt ;
 ## - le courrier d'avant la mise en place de la règle ne retient pas une carrière en cours.
 ## Imprime une ligne REGLE {checks, failures}.
 const Flow = preload("helpers/contextual_flow.gd")
@@ -102,6 +103,7 @@ func run() -> void:
 	await non_lu()
 	await decision()
 	await avance()
+	await matin()
 	await ancienne_carriere()
 	print("REGLE ", JSON.stringify({"checks": checks, "failures": failures}))
 	app.closing = true
@@ -209,6 +211,79 @@ func avance() -> void:
 		for message: Dictionary in Regle.non_lus(app):
 			check(Reception._day(message) == today(), "L'avance s'arrête au jour où le courrier arrive : %s reçu le %s, jour %s" % [str(message.get("subject", message.id)), Reception._day(message), today()])
 	check(today() > depart, "Le temps a avancé : actions %s ; décisions %s ; non lus %d ; commande %s" % [app.actions_obligatoires().map(func(x: Dictionary): return str(x.type) + ":" + str(x.id)), Regle.decisions(app.model), Regle.compte(app), app._daily_progression().get("command", "")])
+
+func lettre(numero: int, type: String, expediteur: String, sujet: String, corps: String, reponses: Array = []) -> Dictionary:
+	return {"id": "mail-%d" % numero, "type": type, "categorie": "meteo" if type == "meteo" else "direction", "categorieLabel": "Club", "date": today(), "status": "info" if reponses.is_empty() else "nouveau",
+		"arret": false, "nature": "routine", "expediteur": expediteur, "sujet": sujet, "corps": corps, "ecran": "Bureau", "joueur": null, "reponses": reponses}
+
+## Page « courrier du matin » (ui/immersive08/reception_matin.gd) : la routine du jour lue en un appui, tout le reste un par un.
+func matin() -> void:
+	await tout_lire()
+	var Matin = load("res://ui/immersive08/reception_matin.gd")
+	var boite: Dictionary = app.model.clubLife.clubMail
+	var garde: Array = boite.mails.duplicate(true)
+	var facultative := [{"id": "operation", "libelle": "Opération", "disponible": true, "effets": ""}, {"id": "rien", "libelle": "Rien", "disponible": true, "effets": ""}]
+	# Boîte du plus récent au plus ancien, comme celle du moteur.
+	boite.mails = [
+		lettre(990307, "echos_mercato", "La revue de presse du club", "Échos du mercato", "Ouverture.\n\n• Un joueur signe.\n• Un autre discute.\n• Un troisième part.\n\nFin."),
+		lettre(990306, "renvoi_fin_saison", "Le président", "Ton poste se joue maintenant", "Il faut finir plus haut."),
+		lettre(990305, "affluence", "Le responsable de la billetterie", "Une affluence honnête", "Le stade était bien garni.", facultative),
+		lettre(990304, "souvenir", "Gabi, ton adjoint", "Il y a un an", "Tu t’en souviens ?"),
+		lettre(990303, "pelouse", "Le responsable de la pelouse", "Le terrain est prêt", "La pelouse est belle."),
+		lettre(990302, "type_inconnu", "Le staff", "Nouveau type", "Un type que la page ne connaît pas."),
+		lettre(990301, "meteo", "Le staff technique", "Temps sec", "Rien à changer.", facultative)]
+	app._navigate("Bureau")
+	await settle()
+	var date := today()
+	check(Regle.compte(app) == 7, "Sept lettres retiennent le temps : %d" % Regle.compte(app))
+	var ouvertures: Array = []
+	var pages := 0
+	while Regle.compte(app) > 0 and ouvertures.size() < 12:
+		var avant := Regle.compte(app)
+		await espace()
+		var state: Dictionary = app.management_ui.reception
+		ouvertures.append(str(state.selected))
+		if Matin.ouverte(state):
+			pages += 1
+			check(avant - Regle.compte(app) == 4, "La page lit les quatre lettres de routine")
+			check(app.root_content.find_child("InboxMatinTitre", true, false) != null, "Page à l'écran")
+			var lignes: Array = app.root_content.find_children("InboxMatinLigne_*", "Button", true, false).map(func(b: Node): return str(b.get_meta("message_id")))
+			lignes.sort()
+			check(lignes == ["mail-990301", "mail-990303", "mail-990305", "mail-990307"], "Une ligne par lettre de routine, rien d'autre : " + str(lignes))
+			check(Reception._messages(app).any(func(m: Dictionary): return str(m.id) == "mail-990305" and Reception.Reading.status(m, app.model).key == "todo"), "L'opération de la billetterie reste à traiter")
+			# Chaque ligne s'ouvre en entier, et la page se retrouve d'un clic.
+			(app.root_content.find_child("InboxMatinLigne_mail-990303", true, false) as Button).pressed.emit()
+			await settle()
+			check(str(app.management_ui.reception.selected) == "mail-990303" and not Matin.ouverte(app.management_ui.reception) and app.root_content.find_child("InboxTitle", true, false) != null, "Une ligne ouvre sa lettre")
+			var retour := app.root_content.find_child("InboxMatinRetour", true, false) as Button
+			check(retour != null, "Retour à la page")
+			if retour != null:
+				retour.pressed.emit()
+				await settle()
+				check(Matin.ouverte(app.management_ui.reception) and app.root_content.find_child("InboxMatinTitre", true, false) != null, "La page revient")
+		else: check(avant - Regle.compte(app) == 1, "Une lettre hors routine se lit seule : " + str(state.selected))
+	check(pages == 1 and ouvertures.size() == 4, "Une page et trois lettres seules : " + str(ouvertures))
+	for seule: String in ["mail-990302", "mail-990304", "mail-990306"]: check(seule in ouvertures, "Arrêt propre : " + seule)
+	check(today() == date, "Lire n'avance pas le temps")
+	# Lettres du conseil : jamais dans la page, quel que soit leur type.
+	for type: String in Regle.TOUJOURS_VUS + ["president", "defi_conseil", "defi_conseil_bilan", "investissements", "pret_actionnaire", "proprietaire_depart", "reprise_president"]:
+		check(Matin.famille(app, {"id": "x", "day": date, "club_mail": lettre(1, type, "Le président", "Objet", "Texte")}) == "", "Lettre du conseil à part : " + type)
+	# Actualités : l'homme du match et le XV de la journée sont de la routine ; un résultat, une blessure, le conseil jamais.
+	for cas: Array in [["Homme du match : Jean Martin (9,3), Alder Fen XV.", true], ["XV de la 2e journée · Accession : aucun joueur de ton club.", true], ["Défaite : AFN 22 – 42 TWA.", false],
+			["Jean Martin est blessé après la rencontre : 13 semaines d’indisponibilité.", false], ["Bilan de direction : -15 confiance.", false], ["Le conseil fixe le budget salaires à 18 700 € par semaine.", false]]:
+		check(Matin.nouvelle({"id": "x", "text": cas[0]}) == cas[1] and not Matin.installation({"id": "x", "text": cas[0]}), "Routine ou non : " + str(cas[0]))
+	# Accroche : la même au même jour, jamais deux fois tant que les autres n'ont pas servi, et une seule lettre s'ouvre sans page.
+	var Memoire = load("res://ui/immersive08/reception_memoire.gd")
+	var servies: Array = []
+	for i in 8: servies.append(Memoire.accroche(app, "2031-01-%02d" % (i + 1), "essai", 8))
+	check(servies.duplicate().reduce(func(a: Array, x: int): return a if x in a else a + [x], []).size() == 8, "Huit jours, huit accroches : " + str(servies))
+	check(Memoire.accroche(app, "2031-01-03", "essai", 8) == servies[2] and Memoire.accroche(app, "2031-01-09", "essai", 8) == servies[0], "Stable au même jour, puis la plus ancienne")
+	boite.mails = [lettre(990310, "pelouse", "Le responsable de la pelouse", "Le terrain est prêt", "La pelouse est belle.")]
+	app._navigate("Bureau")
+	await settle()
+	await espace()
+	check(not Matin.ouverte(app.management_ui.reception) and Regle.compte(app) == 0, "Une seule lettre de routine : pas de page")
+	boite.mails = garde
 
 func ancienne_carriere() -> void:
 	await tout_lire()

@@ -52,8 +52,14 @@ test('Un seul courrier « Bulletin météo » (routine de la veille), qui ouvre 
   // Routine (18/11/2026) : n'arrête pas « Continuer » à lui seul, rangé dans l'arrêt « veille » du jour.
   assert.equal(vu.nature, 'routine');
   assert.equal(vu.arret, false);
-  assert.match(vu.sujet, /Bulletin météo/);
-  assert.match(vu.corps, new RegExp(veille.next.meteo.libelle));
+  // Textes variés depuis le 30/12/2026 (club-mail-routine.json) : la lettre dit le temps annoncé, avec une tournure de ce temps-là.
+  assert.equal(mails[0].vars.ciel_bas, veille.next.meteo.libelle);
+  const cas = { sec: 'sec', 'pluie, terrain glissant': 'pluie', 'forte pluie, terrain lourd': 'deluge', vent: 'vent', 'grand vent': 'grandvent', 'forte chaleur': 'chaleur' }[veille.next.meteo.libelle];
+  assert.equal(mails[0].vars.cas, cas);
+  const tournure = require('../native/engine/club-mail-routine.json').meteo[cas][mails[0].t];
+  const remplir = t => t.replace(/\{(\w+)\}/g, (_, k) => String(mails[0].vars[k] ?? ''));
+  assert.equal(vu.sujet, remplir(tournure.sujet));
+  assert.equal(vu.corps, remplir(tournure.corps));
   assert.ok(vu.reponses.some(r => r.ouvrir && r.disponible), 'réponse qui ouvre la composition');
 });
 

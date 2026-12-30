@@ -135,6 +135,7 @@ func courrier() -> void:
 	p.set_value("continue_rythme", "complet")
 	check(Regle.non_lus(app).map(func(m: Dictionary): return str(m.id)) == equilibre.map(func(m: Dictionary): return str(m.id)), "Complet : même courrier retenu qu'en équilibré")
 	check(Barre.etat(app, false) == "messages", "Complet : état MESSAGES")
+	check(not app._continue_payload(today()).stops.has("dejaLu"), "Complet, courrier non lu : rien n'est dit lu au moteur")
 	p.set_value("continue_rythme", "express")
 	var express: Array = Regle.non_lus(app)
 	check(express.all(func(m: Dictionary): return exige(m)), "Express : seuls les courriers à décision retiennent Continuer")
@@ -168,6 +169,14 @@ func courrier() -> void:
 		await wait_engine()
 		check(today() == avant, rythme + " : le temps n'a pas bougé")
 	boite.mails = garde
+	# Tout est lu : le moteur le sait en Complet (les messages du jour ne reviennent pas sur place), les autres rythmes ne changent pas.
+	p.set_value("continue_rythme", "complet")
+	for lecture in 80:
+		if not Regle.ouvrir_plus_ancien(app): break
+	check(Regle.compte(app) == 0 and app._continue_payload(today()).stops.get("dejaLu", false) == true, "Complet, tout est lu : confirmé au moteur")
+	for rythme: String in ["equilibre", "express"]:
+		p.set_value("continue_rythme", rythme)
+		check(not app._continue_payload(today()).stops.has("dejaLu"), rythme + " : appui inchangé")
 	p.set_value("continue_rythme", "equilibre")
 
 ## Écran Réglages de la carrière (ui/reglages_images.gd).

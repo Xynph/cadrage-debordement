@@ -476,6 +476,8 @@ static func continue_payload(m: Control, from_date: String) -> Dictionary:
 	var stops := CareerProgression.continue_stops(m.user_preferences.data)
 	# L'avance de plusieurs jours s'arrête au jour où un courrier arrive (ui/regle_courrier.gd).
 	if RegleCourrier.active(): stops.courrier = true
+	# Rythme Complet, tout est lu : les messages du jour ont eu leur arrêt en Réception, ils n'en refont pas un sur place.
+	if stops.get("rythme", "") == "complet" and RegleCourrier.active() and RegleCourrier.compte(m) == 0: stops.dejaLu = true
 	# Alerte « Effectif au 1er juillet » réellement montrée par la dernière arrivée : le moteur la marque vue (jamais avant).
 	var vue: int = int(m.continue_progress.alerte_vue_palier) if is_instance_valid(m.continue_progress) else -1
 	if vue >= 0: stops.alerteVue = vue

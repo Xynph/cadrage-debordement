@@ -21,6 +21,7 @@ const Liste = preload("res://ui/immersive08/reception_liste.gd")
 const Outils = preload("res://ui/immersive08/shell_outils.gd")
 const Filtres = preload("res://ui/immersive08/reception_filtres.gd")
 const Lettre = preload("res://ui/immersive08/reception_lettre.gd")
+const Matin = preload("res://ui/immersive08/reception_matin.gd")
 const Coupure = preload("res://ui/immersive08/reception_coupure_infirmerie.gd")
 const Memoire = preload("res://ui/immersive08/reception_memoire.gd")
 const RegleCourrier = preload("res://ui/regle_courrier.gd")
@@ -433,6 +434,7 @@ static func open_message(app: Control, id: String) -> void:
 		state.expanded_threads[Reading.thread_key(message)] = true
 		break
 	state.selected = id
+	Matin.fermer(state)
 	app._navigate("Réception")
 
 ## Prochain message non lu, dans l'ordre d'affichage de la boîte (priorités en tête, jours, fils, lignes « ×N »).
@@ -452,9 +454,11 @@ static func open_next_unread(app: Control, skip_id: String = "") -> bool:
 	ouvrir_non_lu(app, message)
 	return true
 
-## Ouvre `message` en Réception : sélection, marqué lu, dossier et filtres remis à « Tous ».
+## Ouvre `message` en Réception : sélection, marqué lu, dossier et filtres remis à « Tous ». Une lettre de routine ouvre la page
+## « courrier du matin » : toute la routine du même jour, lue d'un coup (reception_matin.gd).
 static func ouvrir_non_lu(app: Control, message: Dictionary) -> void:
 	var state := _state(app)
+	var page := Matin.page_de(app, message)
 	state.folder = 0
 	state.recherche = ""
 	state.activity_filter = "all"
@@ -464,6 +468,10 @@ static func ouvrir_non_lu(app: Control, message: Dictionary) -> void:
 	if message.has("international_event"): state.expanded_threads[CLE_SELECTIONS] = true
 	state.scroll = 0
 	_mark_members(state, message, "read", true)
+	Matin.fermer(state)
+	if not page.is_empty():
+		Matin.ouvrir(state, page, str(message.id))
+		for lettre: Dictionary in page: _mark_members(state, lettre, "read", true)
 	if app.route == "Réception": app._render()
 	else: app._navigate("Réception")
 
@@ -595,7 +603,9 @@ static func _construire(app: Control) -> Control:
 	# Deux colonnes seulement (1/3, 2/3) : les joueurs, clubs et rencontres cités sont des liens dans la lettre et sous
 	# elle (mini-fiche au survol d'un joueur).
 	_w = DETAIL_WIDTH
-	Lettre._detail(_surface(page,Rect2(LIST_WIDTH+GAP,0,_w,height),"InboxDetail"),app,state,current,height)
+	var lecture := _surface(page,Rect2(LIST_WIDTH+GAP,0,_w,height),"InboxDetail")
+	if not current.is_empty() and Matin.ouverte(state): Matin.detail(lecture,app,state,messages,height)
+	else: Lettre._detail(lecture,app,state,current,height)
 	if state.get("return_focus", false):
 		state.return_focus = false
 		_restore_reading.call_deferred(page, state)
