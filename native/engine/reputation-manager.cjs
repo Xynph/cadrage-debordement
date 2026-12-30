@@ -64,7 +64,7 @@ function factory(){
   const promu=w.yearbook.at(-1)?.standings?.[lid]?.includes(moi)===false&&!DESCEND_DE(w,lid,moi);
   // Maintien : seulement là où l'on peut descendre, pour un promu ou un club attendu dans le dernier tiers.
   if(DESCEND[lid]&&!monte&&!descend&&(promu||but>n*2/3))out.push('maintien');
-  if(Number.isInteger(but)&&rang>0){if(but-rang>=T.ecarts.depasse)out.push('depasse');else if(rang-but>=T.ecarts.rate)out.push('rate');}
+  if(Number.isInteger(but)&&rang>0&&but-rang>=T.ecarts.depasse)out.push('depasse');
   return out;
  }
  // Le club vient-il d'en dessus ? (un relégué qui reste dans sa nouvelle division ne s'est pas « maintenu »)

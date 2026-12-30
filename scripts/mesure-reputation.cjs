@@ -14,8 +14,8 @@ const petit=de('accession',10),promu=petit,grand=de('elite',1),moyen=de('elite',
 const PARCOURS={
  'Petit club qui monte':[[1,petit,5,70,['depasse']],[2,petit,1,95,['titre_d2','montee','depasse']],[3,promu,11,60,['maintien']],[4,promu,8,70,['depasse']],[5,promu,5,85,['depasse']]],
  'Grand club qui gagne':[[1,grand,2,75,['finale']],[2,grand,1,95,['titre']],[3,grand,1,100,['titre','europe']],[4,grand,3,80,[]],[5,grand,1,95,['titre']]],
- 'Manager renvoyé':[[1,moyen,9,50,[]],[2,moyen,13,20,['rate'],true]],
- 'Champion, puis renvoyé':[[1,grand,1,95,['titre']],[2,grand,1,95,['titre']],[3,grand,9,22,['rate'],true]],
+ 'Manager renvoyé':[[1,moyen,9,50,[]],[2,moyen,13,20,[],true]],
+ 'Champion, puis renvoyé':[[1,grand,1,95,['titre']],[2,grand,1,95,['titre']],[3,grand,9,22,[],true]],
  'Dix saisons moyennes':Array.from({length:10},(_,i)=>[i+1,moyen,[8,9,7,10,8,9,6,9,8,8][i],[55,50,60,45,52,50,64,50,54,55][i],i===6?['depasse']:[]]),
 };
 const base=c.checkpoint(),P=require('../native/engine/reputation-manager.json').points;

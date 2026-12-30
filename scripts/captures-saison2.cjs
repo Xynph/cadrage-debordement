@@ -16,7 +16,7 @@ if (!carriere) {
 }
 let echec = false;
 for (const [moment, fichier] of [['fin', 'fin'], ['juillet', 'juillet'], ['saison2', 'saison2']]) {
-  for (const taille of ['720', '1080']) {
+  for (const taille of moment === 'fin' ? ['720', '1080', '1440'] : ['720', '1080']) {
     const dossier = path.join(sortie, moment);
     fs.mkdirSync(dossier, { recursive: true });
     const profil = fs.mkdtempSync(path.join(os.tmpdir(), 'cd-saison2-profil-'));

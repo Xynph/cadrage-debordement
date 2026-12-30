@@ -106,7 +106,7 @@ test('carrière d’avant inchangée ; renvoi rejoué à l’identique après un
   jeu.call('advance_day',{fromDate:vm('CDWorldCareer.calendarToday(S)')});
   assert.equal(vm('S.national.role.club'),false);
   assert.ok(fs.readFileSync(path.join(dir,'PrototypeGodot','journal-actions.jsonl'),'utf8').includes('"c":"advance_day"'),'dernier jour au journal');
-  assert.equal(lire('S.parcoursManager.saisons').length,1,'saison notée avant le jugement');assert.ok(lire('S.parcoursManager.saisons[0].faits').includes('rate'));
+  assert.equal(lire('S.parcoursManager.saisons').length,1,'saison notée avant le jugement');assert.ok(lire('S.parcoursManager.saisons[0].faits').includes('relegation'));
   const fin=etat();rouvrir();assert.equal(etat(),fin,'renvoi rejoué à l’identique');
  }finally{jeu?.bridge.close();jeu=null;for(const d of [dir,copie])fs.rmSync(d,{recursive:true,force:true});}
 });
