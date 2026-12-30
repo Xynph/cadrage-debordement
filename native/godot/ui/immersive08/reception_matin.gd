@@ -135,10 +135,17 @@ static func detail(card: Panel, app: Control, state: Dictionary, messages: Array
 	var lignes := C.v(0)
 	lignes.name = "InboxMatinLignes"
 	scroll.add_child(lignes)
-	for m: Dictionary in page: _ligne(lignes, app, state, m, largeur - 14.0, page.size() >= 5)
+	# Page qui déborderait (petite fenêtre) : lignes resserrées, pour tout lire sans défiler.
+	var total := 0.0
+	for m: Dictionary in page: total += _ligne(lignes, app, state, m, largeur - 14.0)
+	if total > height - haut - pied:
+		for ligne: Node in lignes.get_children():
+			lignes.remove_child(ligne)
+			ligne.queue_free()
+		for m: Dictionary in page: _ligne(lignes, app, state, m, largeur - 14.0, true)
 	load("res://ui/immersive08/reception_lettre.gd")._pied(card, app, page[-1], height)
 
-static func _ligne(lignes: Control, app: Control, state: Dictionary, message: Dictionary, largeur: float, serre := false) -> void:
+static func _ligne(lignes: Control, app: Control, state: Dictionary, message: Dictionary, largeur: float, serre := false) -> float:
 	var dit := contenu(message)
 	var gauche := 78.0
 	var place := largeur - gauche - 20.0
@@ -151,7 +158,6 @@ static func _ligne(lignes: Control, app: Control, state: Dictionary, message: Di
 		return 0.0 if texte.is_empty() else maxf((C.font(graisse).get_multiline_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, float(C.px(place)) - 4.0, corps, -1, drapeaux).y + 2.0), 24.0) / C.density
 	var h_objet: float = mesure.call(str(dit[0]), corps_objet, 700)
 	var h_texte: float = mesure.call(str(dit[1]), corps_texte, 500)
-	# Cinq lignes et plus : resserrées, pour tenir sans défiler même en petite fenêtre.
 	var haut := 8.0 if serre else 16.0
 	var entre := 0.0 if serre else 4.0
 	var hauteur := haut + h_exp + entre + h_objet + (entre + h_texte if h_texte > 0.0 else 0.0) + (9.0 if serre else 18.0)
@@ -178,6 +184,7 @@ static func _ligne(lignes: Control, app: Control, state: Dictionary, message: Di
 	y += h_objet + entre
 	if h_texte > 0.0: _texte(row, Rect2(gauche, y, place, h_texte), str(dit[1]), corps_texte, C.Charte.IVOIRE_2, 500, "InboxMatinTexte")
 	for noeud: Node in row.find_children("*", "Control", true, false): (noeud as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return hauteur
 
 static func _texte(parent: Control, zone: Rect2, valeur: String, corps: int, couleur: Color, graisse: int, nom: String) -> void:
 	var label := Label.new()
