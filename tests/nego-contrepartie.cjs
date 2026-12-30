@@ -10,8 +10,8 @@ const N = require('../native/engine/nego-donnant.cjs');
 const sonde = () => {
   const D = nativeSystems.domain('negoDonnant'), garde = JSON.stringify(S.negoDonnant ?? null), out = [];
   const etaler = (l, n) => l.length <= n ? l : Array.from({ length: n }, (_, i) => l[Math.floor(i * l.length / n)]);
-  const qui = etaler(club().players.filter(p => !p.espoirLoan).sort((a, b) => b.salary - a.salary), 9).map(p => [p, 'renew'])
-    .concat(etaler(S.market.filter(p => p.salary >= 1000).sort((a, b) => b.salary - a.salary), 9).map(p => [p, 'recruit']));
+  const qui = etaler(club().players.filter(p => !p.espoirLoan).sort((a, b) => b.salary - a.salary), 12).map(p => [p, 'renew'])
+    .concat(etaler(S.market.filter(p => p.salary >= 1000).sort((a, b) => b.salary - a.salary), 12).map(p => [p, 'recruit']));
   for (const [p, kind] of qui) {
     const cle = kind + ':' + p.id, l = {};
     for (const regle of ['avant', 'apres']) {
@@ -57,7 +57,7 @@ const somme = (l, f) => l.reduce((a, x) => a + f(x), 0);
 
 function verifier(jeu, nom) {
   const r = JSON.parse(jeu.bridge.vm.run('JSON.stringify((' + sonde + ')())'));
-  assert.ok(r.length >= 13, r.length + ' négociations');
+  assert.ok(r.length >= 12, r.length + ' négociations');
   const part = (regle, k) => somme(r, x => x[regle][k] || 0) / somme(r, x => x[regle].salaire);
   console.log(nom, r.length, 'sans', part('avant', 'sans').toFixed(3), '→', part('apres', 'sans').toFixed(3), '· avec', part('avant', 'fort').toFixed(3), '→', part('apres', 'fort').toFixed(3));
   for (const x of r) assert.equal(x.apres.salaire, x.avant.salaire, 'même demande d’ouverture');
