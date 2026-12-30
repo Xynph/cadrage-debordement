@@ -1139,6 +1139,15 @@
       ],
       "reponses": []
     },
+    "fenetre_promu": {
+      "categorie": "transferts", "declencheur": "fenetre_promu", "priorite": 9, "nature": "info", "ecran": "Recrutement",
+      "expediteur": "Le directeur sportif",
+      "formulations": [
+        {"sujet":"Montée : on peut acheter jusqu’au {fin}","corps":"Coach, notre montée nous ouvre une fenêtre d’achat : jusqu’au {fin}, un joueur acheté à un autre club nous rejoint tout de suite. Passé cette date, il n’arrivera que l’été prochain.\n\n{budget} {salaires} Ce sont nos moyens dans la nouvelle division.\n\nNe rêve pas trop : les clubs gardent leurs cadres et leur groupe de match, et les meilleurs joueurs de la division ne viendront pas chez un promu. Les autres clubs promus cherchent aussi, ne tarde pas.\n\nSi tu préfères que je m’en charge : Club, Staff, Responsabilités, « Achats après la montée »."},
+        {"sujet":"Promus : une fenêtre pour se renforcer","corps":"Coach, on joue un cran au-dessus et l’effectif doit suivre. Jusqu’au {fin}, on peut acheter à d’autres clubs, avec arrivée immédiate. Après, tout achat attendra l’été prochain.\n\n{budget} {salaires} Ce sont nos moyens dans la nouvelle division.\n\nCherche plutôt des remplaçants de la division ou de bons joueurs des divisions du dessous : personne ne nous vendra un cadre. Les autres clubs promus sont sur les mêmes joueurs.\n\nTu peux aussi me confier ces achats : Club, Staff, Responsabilités, « Achats après la montée »."}
+      ],
+      "reponses": []
+    },
     "transferts_dernier_jour": {
       "categorie": "transferts", "declencheur": "transferts_dernier_jour", "priorite": 6, "nature": "action", "ecran": "dernier_jour", "liste": true,
       "expediteur": "Le directeur sportif",

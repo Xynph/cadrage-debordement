@@ -34,10 +34,13 @@ function factory(){
  // execution : revérification d'un accord au changement de saison (phase de fin de saison acceptée, engagements ignorés).
  function quote(c,p,loanIds=new Set(loans().map(l=>l.id)),budget=typeof budgetTransfertsContexte==='function'?budgetTransfertsContexte():null,execution=false){
   const own=S.clubs[S.club],weeks=wageForecastWeeks(S),sourceSalary=p.salary,contractEnd=p.contractEnd;
+  // Fenêtre d'achat du promu (fenetre-promu.cjs) : le joueur arrive tout de suite, comme avant la v2 (sa saison en cours compte
+  // dans l'indemnité, place d'aujourd'hui, dernière année de contrat achetable).
+  const immediat=!execution&&achatImmediat();
   // v2 : indemnité plafonnée aux salaires que l'acheteur reprend (calendrier-mutations.cjs, calIndemnite).
-  const brut=Math.max(20000,Math.ceil(sourceSalary*weeks*Math.max(1,contractEnd-S.season+1)/20000)*10000),fee=typeof calIndemnite==='function'?calIndemnite(p,brut):brut;
+  const brut=Math.max(20000,Math.ceil(sourceSalary*weeks*Math.max(1,contractEnd-S.season+1)/20000)*10000),fee=immediat?nativeCalendrierMutations.indemnite(brut,sourceSalary,contractEnd,S.season-1):typeof calIndemnite==='function'?calIndemnite(p,brut):brut;
   // v2 : joueur engagé par un club géré, ou en fin de contrat (il partirait libre à son arrivée) : pré-contrat seulement.
-  const v2=!execution&&typeof calBascule==='function'&&calBascule(),engage=v2?calIAReserve(p.id).replace(/\.$/,''):'';
+  const bascule=!execution&&typeof calBascule==='function'&&calBascule(),v2=bascule&&!immediat,engage=bascule?calIAReserve(p.id).replace(/\.$/,''):'';
   // Retraite annoncée (calendrier-mutations.cjs, décision de Léo du 20/11/2026) : plus achetable.
   const retraite=typeof calRaisonRetraite==='function'?calRaisonRetraite(p).replace(/\.$/,''):'';
   const salary=salaireMain(sourceSalary);
@@ -57,6 +60,7 @@ function factory(){
   let garde='';
   if(!reason&&c.players.length<=releasePolicy(S).minimum)garde='Le vendeur conserve au moins '+releasePolicy(S).minimum+' professionnels';
   else if(!reason&&((p.fam===0&&c.players.filter(q=>q.id!==p.id&&q.pos===p.pos).length<2)||c.players.filter(q=>q.id!==p.id&&q.fam===p.fam).length<2))garde='Le vendeur doit conserver deux joueurs de cette famille de poste';
+  if(!reason&&!garde&&immediat)garde=promuGarde(c,p);
   if(garde&&!clause)reason=garde;
   const releaseReason=reason;
   // v2 : place de la saison suivante (contrats qui continuent, arrivées et départs conclus), réservée dès l'accord.
@@ -102,7 +106,9 @@ function factory(){
  // Période des mutations (vente-joueurs.json, fenetres) : hors période, un accord est conclu et exécuté à l'ouverture.
  const mutations=()=>typeof calInterclub==='function'?calInterclub():{ouverte:true,reouverture:null,raison:'',note:''};
  // Accord différé ? v2 : toujours (changement de saison) ; avant : hors période des mutations (exécuté à l'ouverture).
- const differe=()=>{const b=typeof calFenetreAccords==='function'?calFenetreAccords():null;if(b)return b;const f=mutations();return !f.ouverte&&f.reouverture?f:null;};
+ // Montée : achats immédiats pendant la fenêtre du club du manager promu.
+ const achatImmediat=()=>typeof promuFenetre==='function'&&!!promuFenetre();
+ const differe=()=>{if(achatImmediat())return null;const b=typeof calFenetreAccords==='function'?calFenetreAccords():null;if(b)return b;const f=mutations();return !f.ouverte&&f.reouverture?f:null;};
  function project(){
   const available=typeof S!=='undefined'&&!!S?.economy&&!!S.clubs?.[S.club];
   const base={available,releasePolicy:available?releasePolicy(S):null,context:available?context():null,candidates:[],notice:'Accord de libération anticipée. Indemnité intégralement versée au club vendeur ; salaire proposé +5 % (minimum 1 000 €/semaine), échéance conservée. La profondeur de libération dépend de l’univers et reste affichée ; deux joueurs de la famille et deux piliers de chaque côté sont conservés. Réserve de 400 000 € et provision des huit prochaines semaines du nouveau salaire ; aucune inscription réglementaire automatique.'};
@@ -112,6 +118,7 @@ function factory(){
   base.followed=Array.isArray(S.interclubSuivis)?S.interclubSuivis.slice():[];
   const f=mutations();
   base.window={open:f.ouverte,reopens:f.reouverture,reopensLabel:f.reouverture?nativeVenteJoueurs.dateFr(f.reouverture):'',reason:f.raison,note:f.note};
+  const promu=typeof promuVue==='function'?promuVue():null;if(promu)base.window={open:true,reopens:null,reopensLabel:'',reason:'',note:promu.note,promoted:promu};
   const activeLoans=new Map(loans().map(l=>[l.id,l])),budget=typeof budgetTransfertsContexte==='function'?budgetTransfertsContexte():null;
   // Une seule mémoire des demandes par passe (club-budget.cjs, recrueMemoAvec).
   const lire=fn=>typeof recrueMemoAvec==='function'?recrueMemoAvec(fn):fn();
@@ -133,7 +140,7 @@ function factory(){
  }
  // v2 : place (et masse des clubs gérés) de la saison suivante, arrivées et départs conclus compris (calIASuivante).
  function affordable(c,fee,salary,ai=false){
-  if(typeof calBascule==='function'&&calBascule()&&typeof calIASuivante==='function'){
+  if(typeof calBascule==='function'&&calBascule()&&typeof calIASuivante==='function'&&!(c.id===S.club&&achatImmediat())){
    const s=calIASuivante(c);
    return s.places>0&&c.cash-fee-400000>=salary*Math.min(8,Math.max(0,wageForecastWeeks(S)-week()))&&(!ai||calIAPeutAcheter(c,salary,s));
   }
@@ -172,7 +179,7 @@ function factory(){
   offers.sort((a,b)=>b.salary-a.salary||b.fee-a.fee||b.need-a.need||a.clubId-b.clubId);
   return {playerId:player.id,sellerId:seller.id,context:now,seller:sellerResponse,player:playerResponse,humanReady,humanReason:humanReady?'Offre recevable.':a2r?a2r:horsBudget?horsBudget:qs>100000?'La demande du joueur dépasse le plafond salarial de 100 000 € ; aucun accord possible.':!affordable(S.clubs[S.club],p.fee,p.salary)?'Effectif ou provision financière insuffisants.':'Indemnité ou salaire refusé.',offers,winner:offers[0]||null,
    deferred:d?{date:d.reouverture,dateLabel:nativeVenteJoueurs.dateFr(d.reouverture),note:d.raison}:null,
-   notice:d?.bascule?d.raison+(f.ouverte?' Les autres clubs enchérissent aussi pendant la période des mutations.':' Les autres clubs n’enchérissent qu’en période des mutations.')+' Aucune transaction avant confirmation.':f.ouverte?'Les offres sont examinées à la clôture selon le salaire, l’indemnité et les besoins du club. Aucune transaction avant confirmation.':f.raison+' Les autres clubs n’enchérissent qu’en période des mutations. Aucune transaction avant confirmation.'};
+   notice:achatImmediat()?promuVue().note+' Aucune transaction avant confirmation.':d?.bascule?d.raison+(f.ouverte?' Les autres clubs enchérissent aussi pendant la période des mutations.':' Les autres clubs n’enchérissent qu’en période des mutations.')+' Aucune transaction avant confirmation.':f.ouverte?'Les offres sont examinées à la clôture selon le salaire, l’indemnité et les besoins du club. Aucune transaction avant confirmation.':f.raison+' Les autres clubs n’enchérissent qu’en période des mutations. Aucune transaction avant confirmation.'};
  }
  // Accord d'achat conclu hors période (vente-joueurs.cjs, liste des accords) : l'indemnité est engagée sur le budget de
  // transferts tout de suite, l'argent et l'arrivée attendent l'ouverture.
@@ -263,6 +270,7 @@ function factory(){
   const avant=buyer.cash;
   if(buyer.id===S.club){ledgerEntry('Libération anticipée négociée : '+player.name,-win.fee);if(typeof budgetTransfertsDepenser==='function')budgetTransfertsDepenser(win.fee);}else buyer.cash-=win.fee;
   player.salary=win.salary;player.joinedSeason=S.season;player.joinedRound=S.round;
+  if(buyer.id===S.club&&typeof promuApresAchat==='function')promuApresAchat(seller,player);
   delete S.economy.listings[player.id];S.economy.offers=S.economy.offers.filter(o=>o.playerId!==player.id);S.market=S.market.filter(x=>x.id!==player.id);S.economy.freeAgents=S.economy.freeAgents.filter(x=>x.id!==player.id);
   if(buyer.id===S.club&&typeof repriseApresAchat==='function'&&!(typeof budgetTransfertsExempte==='function'&&budgetTransfertsExempte()))repriseApresAchat(buyer,avant);
   transferEvent(player.name+' rejoint '+buyer.name+' après concurrence entre '+result.offers.length+' club(s), pour '+money(win.fee)+'.');
@@ -310,6 +318,7 @@ function factory(){
   seller.players=seller.players.filter(x=>x.id!==player.id);buyer.players.push(player);seller.cash+=p.fee;
   const avant=buyer.cash;ledgerEntry('Libération anticipée : '+player.name,-p.fee);if(typeof budgetTransfertsDepenser==='function')budgetTransfertsDepenser(p.fee);
   player.salary=p.salary;player.joinedSeason=S.season;player.joinedRound=S.round;
+  if(typeof promuApresAchat==='function')promuApresAchat(seller,player);
   delete S.economy.listings[player.id];S.economy.offers=S.economy.offers.filter(o=>o.playerId!==player.id);
   S.market=S.market.filter(x=>x.id!==player.id);S.economy.freeAgents=S.economy.freeAgents.filter(x=>x.id!==player.id);
   if(typeof repriseApresAchat==='function'&&!(typeof budgetTransfertsExempte==='function'&&budgetTransfertsExempte()))repriseApresAchat(buyer,avant);
@@ -354,6 +363,14 @@ function factory(){
   transferEvent(player.name+' rejoint '+buyer.name+' depuis '+seller.name+' après concurrence, pour '+money(p.fee)+'.');
   return {deferred:false,buyerId:buyer.id};
  }
+ // Achat confié au directeur sportif (fenetre-promu.cjs) : prix demandé par le vendeur, salaire et durée demandés par l'agent ;
+ // null si l'achat n'est pas possible ou sort du budget. Lecture seule, `conclure` revérifie tout.
+ function devisDelegue(c,p){
+  const q=quote(c,p),max=typeof careerContractYears==='function'?careerContractYears(p):3;
+  if(!q.available||q.clauseRequise||q.salaryWarning||max<1)return null;
+  const voulues=nativeAffairesReglages.agent.saisonsDemandees.find(x=>p.age<=x.ageMax).saisons;
+  return {fee:q.fee,salary:q.salary,years:Math.max(1,Math.min(3,max,voulues))};
+ }
  // Conclusion d'un achat négocié (affaire signée) : indemnité acceptée par le vendeur, salaire et durée négociés avec l'agent ;
  // mêmes gardes d'argent, de budget et de place que l'accord direct, même exécution (immédiate ou différée à la période).
  function conclure(p){
@@ -371,6 +388,7 @@ function factory(){
   seller.players=seller.players.filter(x=>x.id!==player.id);buyer.players.push(player);seller.cash+=p.fee;
   const avant=buyer.cash;ledgerEntry('Libération anticipée : '+player.name,-p.fee);if(typeof budgetTransfertsDepenser==='function')budgetTransfertsDepenser(p.fee);
   player.salary=p.salary;player.joinedSeason=S.season;player.joinedRound=S.round;player.contractEnd=S.season+p.years-1;
+  if(typeof promuApresAchat==='function')promuApresAchat(seller,player);
   if(typeof calProlongerCarriere==='function')calProlongerCarriere(player,player.contractEnd);
   delete S.economy.listings[player.id];S.economy.offers=S.economy.offers.filter(o=>o.playerId!==player.id);
   S.market=S.market.filter(x=>x.id!==player.id);S.economy.freeAgents=S.economy.freeAgents.filter(x=>x.id!==player.id);
@@ -381,6 +399,6 @@ function factory(){
  }
  // releasePolicy : même effectif minimum pour la vente de joueurs du club joué (vente-joueurs.cjs).
  // executerAchat : accords d'achat différés (calendrier-mutations.cjs), exécutés à l'ouverture par vente-joueurs.cjs.
- return {project,execute,validate:valider,installHooks:()=>true,releasePolicy,executerAchat,devisVendeur,periode,rivaux,rivauxDetail,rivalPrend,conclure};
+ return {project,execute,validate:valider,installHooks:()=>true,releasePolicy,executerAchat,devisVendeur,periode,rivaux,rivauxDetail,rivalPrend,conclure,devisDelegue};
 }
 module.exports={files:[],commands:['interclub_transfer','interclub_negotiate','interclub_auction','interclub_follow'],factory};

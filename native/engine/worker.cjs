@@ -597,6 +597,7 @@ function createBridge(options={}){
    ctx.nativeDernierJour=require('./dernier-jour-mutations.cjs');run(ctx.nativeDernierJour.BRANCHEMENT);
    ctx.nativeBudgetSalaires=require('./budget-salaires.cjs');run(ctx.nativeBudgetSalaires.BRANCHEMENT);
    ctx.nativePoidsLeviers=require('./poids-leviers.cjs');run(ctx.nativePoidsLeviers.BRANCHEMENT);
+   ctx.nativeFenetrePromu=require('./fenetre-promu.cjs');run(ctx.nativeFenetrePromu.BRANCHEMENT);
   }
   // La décision de prolonger dépend du groupe après vieillissement, des transferts et de la
   // caisse disponible à cet instant. Exécuter la même bascule en mémoire jusqu'à l'arrêté du club.
@@ -1533,6 +1534,7 @@ function createBridge(options={}){
     if(command==='new_career'&&peek('!!S?.poidsLeviers'))action.poidsLeviers=true;
     if(command==='new_career'&&peek('!!S?.margeSalaires'))action.margeSalaires=true;
     if(command==='new_career'&&peek('!!S?.mutationsPromus'))action.mutationsPromus=true;
+    if(command==='new_career'&&peek('!!S?.achatsPromu'))action.achatsPromu=true;
     if(command==='reprise_choose')Object.assign(action,peek('CDReprise.journalChoice(S)'));
     if(REPRISE_DEFAUT.has(command))action.reprise=1;
     if(command.startsWith('pret_pro_')&&ctx.nativeReglesPretsJournal===REGLES_PRETS_JOURNAL)action.vPrets=REGLES_PRETS_JOURNAL;
@@ -2411,6 +2413,8 @@ function createBridge(options={}){
       if(replay?replay.margeSalaires===true:(options.margeSalaires??options.partieJoueur===true)&&process.env.CD_SALAIRES_PAR_NIVEAU!=='0')run('if(CDWorldCareer.active(S))S.margeSalaires=1;');
       // Mutations des promus (ai-roster-cycle.js, 29/12/2026) ; marque `mutationsPromus`. Tests : `mutationsPromus: true`.
       if(replay?replay.mutationsPromus===true:options.mutationsPromus??options.partieJoueur===true)run('if(CDWorldCareer.active(S))S.mutationsPromus=1;');
+      // Fenêtre d'achat du club du manager promu (fenetre-promu.cjs, 30/12/2026) ; marque `achatsPromu`. Tests : `achatsPromu: true`.
+      if(replay?replay.achatsPromu===true:options.achatsPromu??options.partieJoueur===true)run('if(CDWorldCareer.active(S))S.achatsPromu={version:1};');
       if(process.env.CD_SALAIRES_PAR_NIVEAU!=='0')run("if(budgetFrance()||budgetMonde()){nativeStartingSalaries.apply(S,budgetForces(),nativeLeagueEconomy,budgetLimites(true));budgetMassesTenues();[...S.economy.freeAgents,...S.market].forEach(budgetValeur);budgetOuvrir(true);}");
       // Budget des salaires du conseil (budget-salaires.cjs, 28/12/2026) : carrières créées dans la partie du joueur ; tests : `budgetSalaires: true`.
       if(replay?replay.budgetSalaires===true:options.budgetSalaires??options.partieJoueur===true)run('budgetSalairesCreer()');
@@ -2500,6 +2504,9 @@ function createBridge(options={}){
      // des prolongations du directeur sportif s'exécutent à la date annoncée ; avant la mémoire des joueurs et le courrier du jour.
      // Ligne de journal sans marque `juillet` : rien (ancien rejeu).
      if(advancesCareer)run("if(typeof calJuilletObserver==='function')calJuilletObserver();");
+     // Été de la montée du club du manager (fenetre-promu.cjs) : dates et courrier à l'ouverture, achats des autres promus et du
+     // directeur sportif, fermeture ; rien sans fenêtre.
+     if(advancesCareer)run("if(S?.achatsPromu?.fenetre)promuObserver();");
      // Libres de valeur du début de première saison (ai-roster-cycle.js) : les clubs gérés se servent jour après jour ; rien sans
      // S.libresDebut, posé à la création. Avant la mémoire des joueurs et le courrier du jour.
      if(!stateVersions.untouched(command,payload).includes('clubs'))run("if(S&&S.libresDebut)aiRosterLibresDebut();");
