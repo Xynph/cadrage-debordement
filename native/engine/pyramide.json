@@ -36,7 +36,7 @@
   "potentiel": [90, 93]
  },
  "eclosion": {
-  "parAn": 15,
+  "parAn": 8,
   "parGeneration": 95,
   "seuil": 80,
   "plancher": { "20": 66, "21": 69, "22": 72, "23": 74, "24": 76 },
