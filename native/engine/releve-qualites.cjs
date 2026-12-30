@@ -174,7 +174,7 @@ function factory(){
   if(typeof nativeInSeasonDevelopment!=='undefined'&&typeof nativeInSeasonDevelopment.validate==='function')nativeInSeasonDevelopment.validate(s);
   return true;
  }
- const api=Object.freeze({CLES,lire,fleches,semaines});
+ const api=Object.freeze({CLES,lire,fleches,semaines,valeurs});
  let installe=false;
  function installHooks(){
   globalThis.CDReleveQualites=api;

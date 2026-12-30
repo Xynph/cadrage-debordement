@@ -841,6 +841,13 @@ function createBridge(options={}){
     ...(fixtures===model.calendar ? {} : {fixtures}),simulatedDates
    };
    if(!leanModel&&!simulatedDates&&today&&peek('!!S')){
+    // Bilan des séances faites (bilan-seance.cjs) : une phrase vraie, ou rien.
+    const debut=new Date(Date.parse(today)-14*864e5).toISOString().slice(0,10),faites=(model.calendarPlanning.sessions||[]).filter(x=>x.date<today&&x.date>=debut);
+    if(faites.length){
+     ctx.nativeSeancesFaites=JSON.stringify(faites.map(x=>({id:x.id,date:x.date,kind:x.kind,q:calendarPlanning.qualitesCamp(x)})));
+     try{const bilans=JSON.parse(run("JSON.stringify(nativeSystems.domain('bilanSeance').lire(S,JSON.parse(nativeSeancesFaites),"+JSON.stringify(today)+"))"));for(const x of faites)if(bilans[x.id])x.bilan=bilans[x.id];}
+     finally{delete ctx.nativeSeancesFaites;}
+    }
     const camps=calendarPlanning.vueCamps(planningModel,planning,today,{anchors:calendarMail.anchors(mail),trained:model.meta?.trained===true});
     if(camps)model.calendarPlanning.camps={...camps,adjoint:adjointEntrainement().vue};
    }
