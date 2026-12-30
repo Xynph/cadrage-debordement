@@ -179,12 +179,25 @@ static func _courbe(app: Control, canvas: Control, carte: Panel, largeur: float,
 	var xa := gauche + pas * (lignes.size() - .5)
 	var ya := sommet + haut_trace * trace.part(float(dernier.cash))
 	var apres := xa + 330.0 < gauche + large_trace
-	Brique._titre(carte, xa + (14 if apres else -14), ya + 34, "%s · auj." % U.amount(dernier.cash), 24, Charte.IVOIRE, 300, HORIZONTAL_ALIGNMENT_LEFT if apres else HORIZONTAL_ALIGNMENT_RIGHT).name = "FinanceSaisonAujourdhui"
+	# L'étiquette se met du côté que la courbe laisse libre : au-dessus quand elle descend, sinon elle la barrait.
+	var voisin := float(dernier.cash)
+	if apres and not chemin.is_empty(): voisin = float(chemin[mini(chemin.size(), ceili(300.0 / pas)) - 1])
+	elif not apres and lignes.size() > 1: voisin = float(lignes[maxi(0, lignes.size() - 1 - ceili(300.0 / pas))].cash)
+	var dessus := voisin < float(dernier.cash) and ya - sommet > 40.0
+	Brique._titre(carte, xa + (14 if apres else -14), ya + (-12 if dessus else 34), "%s · auj." % U.amount(dernier.cash), 24, Charte.IVOIRE, 300, HORIZONTAL_ALIGNMENT_LEFT if apres else HORIZONTAL_ALIGNMENT_RIGHT).name = "FinanceSaisonAujourdhui"
 	if prevue != null:
 		var yf := sommet + haut_trace * trace.part(float(prevue))
-		var bas := yf < sommet + 70
-		Brique._titre(carte, gauche + large_trace - pas - 16, yf + (38 if bas else -16), "≈ %s" % U.amount(prevue), 28, Charte.PERTE if float(prevue) < 0.0 else BLEU, 260, HORIZONTAL_ALIGNMENT_RIGHT).name = "FinanceSaisonPrevue"
-		Brique._texte(carte, gauche + large_trace - pas - 16, yf + (64 if bas else -46), "estimation du staff", 16, Charte.IVOIRE_2, 260, HORIZONTAL_ALIGNMENT_RIGHT).name = "FinanceSaisonEstimation"
+		# Au-dessus (ou au-dessous) de tout le bout de courbe que l'étiquette recouvre, pas seulement du dernier point.
+		var haut_local := yf
+		var bas_local := yf
+		for i in range(maxi(0, chemin.size() - 1 - ceili(280.0 / pas)), chemin.size()):
+			var y_point := sommet + haut_trace * trace.part(float(chemin[i]))
+			haut_local = minf(haut_local, y_point)
+			bas_local = maxf(bas_local, y_point)
+		var bas := haut_local < sommet + 70
+		var repere_y := bas_local if bas else haut_local
+		Brique._titre(carte, gauche + large_trace - pas - 16, repere_y + (38 if bas else -36), "≈ %s" % U.amount(prevue), 28, Charte.PERTE if float(prevue) < 0.0 else BLEU, 260, HORIZONTAL_ALIGNMENT_RIGHT).name = "FinanceSaisonPrevue"
+		Brique._texte(carte, gauche + large_trace - pas - 16, repere_y + (64 if bas else -12), "estimation du staff", 16, Charte.IVOIRE_2, 260, HORIZONTAL_ALIGNMENT_RIGHT).name = "FinanceSaisonEstimation"
 		_rendez_vous(app, carte, ps.get("rendezVous", []), Rect2(gauche, sommet, large_trace, haut_trace), trace, xa, pas)
 
 static func _date_axe(date: String) -> String:

@@ -270,6 +270,7 @@ func _gabi(data: Dictionary) -> Control:
 	medaillon.custom_minimum_size = Vector2(M(84), M(56))
 	medaillon.size_flags_vertical = Control.SIZE_SHRINK_END
 	medaillon.set_meta("compact", true)
+	medaillon.set_meta("signe_deborde", float(M(6)))
 	bas.add_child(medaillon)
 	column.add_child(bas)
 	if is_instance_valid(app.get("coach")) and app.coach.has_method("installer_bandeau"):

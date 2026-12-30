@@ -330,12 +330,12 @@ static func _balance(app: Control, page: Control, d: Dictionary, b: Dictionary) 
 	var cran := func(x0: float, mot: String, delta: int, id: String) -> float:
 		var lw3 := Pieces.largeur_pastille(mot, "", 18)
 		Pieces.pastille(boite, x0, 104, mot, "", id, "", Charte.IVOIRE, Charte.PANNEAU_3, (func(): _baisse(app, d, delta)) if ouvert else Callable())
-		return lw3 + 6
+		return lw3 + 10
 	dx += cran.call(dx, "−", -100, "NegoDonnantMoins")
 	var montant := "▼ " + Salary.exact(int(b.baisse)) if int(b.baisse) > 0 else "Salaire"
 	var mw := Pieces.largeur_pastille(montant, "", 18)
 	Pieces.pastille(boite, dx, 104, montant, "", "NegoDonnantBaisse", "", Pieces.ORANGE if int(b.baisse) > 0 else Charte.IVOIRE_3)
-	dx += mw + 6
+	dx += mw + 10
 	dx += cran.call(dx, "+", 100, "NegoDonnantPlus")
 	cran.call(dx, "+500", 500, "NegoDonnantPlus500")
 	var sy := 150.0

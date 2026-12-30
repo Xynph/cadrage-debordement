@@ -57,6 +57,8 @@ var _bandeau_masque := false
 var _bandeau_compact := false
 
 var _visage: Control
+## Petite bulle à trois points près de sa tête : un mot attend (gabi_signe.gd ; choix de Léo du 30/12/2026).
+var _signe: Control
 var _pastille: Panel
 var _bandeau_titre: Label
 var _fil: Control
@@ -287,7 +289,21 @@ func _maj_indice() -> void:
 		var waiting := not _attente.is_empty() and not _bulle.visible
 		_bandeau.accessibility_name = "Gabi, ton adjoint · F1" + (" · un mot pour toi" if waiting else "")
 		_bandeau.tooltip_text = ("Gabi a un mot pour toi · clic pour le lire" if waiting else "Gabi, ton adjoint · clic : son avis sur cet écran") + " · F1 : l'aide"
+	_maj_signe()
 	_maj_remarque()
+
+## Un clic sur Gabi ouvrirait maintenant un mot en attente (même condition que `_clic_bandeau`), hors match et tant qu'il
+## ne parle pas déjà (bulle ouverte, aide ou visite en grand).
+func _mot_attend() -> bool:
+	return is_instance_valid(app) and not _attente.is_empty() and _attente.get("route") == str(app.route) \
+		and not expanded and not _bulle.visible and app._live().is_empty()
+
+## Signe allumé ou éteint : relu à chaque image, un mot périmé ou un coup d'envoi l'éteint aussitôt.
+func _maj_signe() -> void:
+	if not is_instance_valid(_signe): return
+	_signe.reduced_motion = is_instance_valid(app) and is_instance_valid(app.user_preferences) and bool(app.user_preferences.data.get("reduced_motion", false))
+	var attend := _mot_attend()
+	if _signe.visible != attend: _signe.visible = attend
 
 ## Rectangle global du bouton de Continuer (vide s'il n'est pas à l'écran).
 func _rect_continuer() -> Rect2:
