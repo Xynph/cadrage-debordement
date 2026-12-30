@@ -153,7 +153,8 @@ for (const c of commandes) {
   assert.deepStrictEqual(docVide, [], 'marques sans explication dans journal-marques.cjs');
   // annonceListe et directSelectionSeul : marques de création, écrites sur la seule ligne new_career et lues une fois (worker.cjs → initialize) pour poser
   // `S.national.annonce` et `S.national.directSeul` ; ensuite c'est la carrière qui porte la règle, aucun drapeau « ancien » par ligne à décoder.
-  const HORS_TABLE = ['semaineDoublon', 'defisConseil', 'courrierSansLimite', 'courrierSansPlafond', 'annonceListe', 'directSelectionSeul', 'choixFormation', 'salairesCredibles', 'prixFidelisation', 'preSaison', 'presseArrivee', 'prepaDepart'];
+  // centreActif : lue une seule fois à la création ou à l'import (worker.cjs) pour activer le centre de la carrière.
+  const HORS_TABLE = ['semaineDoublon', 'defisConseil', 'courrierSansLimite', 'courrierSansPlafond', 'annonceListe', 'directSelectionSeul', 'choixFormation', 'salairesCredibles', 'prixFidelisation', 'preSaison', 'presseArrivee', 'prepaDepart', 'centreActif'];
   const orphelines = [...documentees].filter(d => !MARQUES.some(m => m.marque === d) && !HORS_TABLE.includes(d));
   assert.deepStrictEqual(orphelines, [], 'marques documentées absentes de la table');
 }

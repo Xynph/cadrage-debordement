@@ -657,6 +657,8 @@ function createBridge(options={}){
   // son finally) : une partie enregistrée en plein match porte donc déjà la valeur durable, matchLineup n'y compte pas.
   // Les carrières de test (createBridge sans partieJoueur) restent « historique ».
   run(`function nativeFeuilleReprise(){const d=S?.manager?.delegation;if(${options.partieJoueur===true}&&d&&d.feuille===undefined)reglerFeuille(d.lineup===true?'staff':'manuel');}`);
+  // Centre de formation toujours activé dans la partie du joueur ; tests : `centreActif: true`.
+  const centreVoulu=()=>options.centreActif??(options.partieJoueur===true&&process.env.CD_CENTRE_ACTIF!=='0');
   run('function nativeStadesDuJeu(s){if(!s?.worldMode)return;for(const c of s.clubs){const r=c.id<58&&CDWorldRegistry.clubs[c.id];if(r&&c.id!==s.clubCree?.clubId)c.stadium=r.stadium;}}');
   // Seule la lecture du profil (ou son import) atteste que l'offre sans marque était déjà annoncée.
   run('function nativeReprendreOffresVente(s){for(const o of s.economy?.offers||[])if(o.plafondIndemnite===undefined)o.plafondIndemnite=false;}');
@@ -1545,6 +1547,7 @@ function createBridge(options={}){
     if(command==='new_career'&&(options.annonceListe??options.partieJoueur===true))action.annonceListe=true;
     if(command==='new_career'&&(options.directSelectionSeul??options.partieJoueur===true))action.directSelectionSeul=true;
     if(command==='new_career'&&presseArrivee())action.presseArrivee=true;
+    if((command==='new_career'||command==='import')&&centreVoulu())action.centreActif=true;
     if(command==='train')action.seanceEte=true;
     // La première décision prise après la reprise part de la pause imposée au manager.
     if(pauseReprise)action.pauseReprise=true;
@@ -2325,6 +2328,7 @@ function createBridge(options={}){
        run("if(!confirmSaveImport())throw Error('Import annulé : sauvegarde impossible.');");
        reloadingUnchanged=reloadSameSeed&&typeof reloadStateText==='string'&&reloadStateText===store['bdt-v1'];
        run("normalizeAcademyPotential(S);nativeCorrigerContrats();nativeStadesDuJeu(S);nativeFeuilleReprise();nativeReprendreOffresVente(S);nativeSystems.domain('clubWorld').recoverHistory(S);nativeSystems.domain('clubStrategy').resumePresidentObjective();");
+       if(replay?replay.centreActif===true:centreVoulu())run('nativeCentreParDefaut()');
       }
       finally{delete ctx.nativeBeforeImportText;}
       if(options.dailyCalendar)run('nativeEnableDailyCalendar()');
@@ -2358,6 +2362,8 @@ function createBridge(options={}){
       // Renvoi par le conseil (renvoi-manager.cjs) : carrières créées dans la partie du joueur depuis le 22/12/2026 ; tests : `renvoiManager: true`.
       // La ligne de création ne porte la marque `renvoiManager` que si l'état est posé (journalAppend).
       if(replay?replay.renvoiManager===true:options.renvoiManager??options.partieJoueur===true)run('nativeSystems.domain("renvoiManager").activer(S)');
+      // Centre de formation toujours activé (30/12/2026) ; le journal porte la marque `centreActif`.
+      if(replay?replay.centreActif===true:centreVoulu())run('nativeCentreParDefaut()');
       // Jugement du conseil après la dernière journée (29/12/2026) : même porte ; tests : `jugementSaison: true` avec `renvoiManager: true`.
       if(replay?replay.jugementSaison===true:options.jugementSaison??options.partieJoueur===true)run('nativeSystems.domain("renvoiManager").jugerSaisons(S)');
       // Consignes de match gardées et brassard (consignes-capitaine.cjs) : carrières créées depuis le 22/12/2026 ; marque `consignesCapitaine`.
@@ -3150,6 +3156,8 @@ function createBridge(options={}){
     ctx.nativeReglesDettesJournal=REGLES_DETTES_JOURNAL;
     migre=(!nombre||versionAction(actions[nombre-1])!==REGLES_DETTES_JOURNAL)&&reprendreFinances();
     contratsAdaptes=run('nativeCorrigerContrats()');
+    // Partie en cours : le centre s'ouvre à la reprise, après le rejeu de ses anciennes actions.
+    if(centreVoulu()&&run('nativeCentreParDefaut()'))contratsAdaptes=true;
    };
    const reposerRoles=()=>{if(rolesAvant){ctx.nativeAnnulationRoles=annulation;ctx.nativeRolesAvantAlignement=true;}};
    terminer(applied);
@@ -3208,7 +3216,7 @@ function createBridge(options={}){
    return true;
   }
   let reprise=false;try{reprise=resumeJournal();}catch(e){throw e.syscall===undefined?e:Error('Ta sauvegarde ne peut pas être reprise pour le moment : '+profilSecours.causeClaire(e)+' Rien n’est perdu : relance le jeu ensuite.');}
-  if(!reprise){reprendreFinances();if(run('nativeCorrigerContrats()'))run('save()');}
+  if(!reprise){reprendreFinances();const corriges=run('nativeCorrigerContrats()'),centre=centreVoulu()&&run('nativeCentreParDefaut()');if(corriges||centre)run('save()');}
   // Annulation faite en quittant (ou juste avant) : dite maintenant.
   if(filetActif&&!profileError){const avis=filetAntiBlocage.lireAvis(dataDir,loadedSha);if(avis){filetAntiBlocage.retirerAvis(dataDir);if(!journalNotice?.alert)journalNotice={alert:true,stockage:false,text:avis.text};}}
   // Le jalon influe sur l'humeur des tribunes. Rejouer d'abord les actions avec l'objectif qu'elles avaient.
