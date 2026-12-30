@@ -274,7 +274,8 @@ function factory() {
   const joueurId = p.id;
   const s = vm(); if (!actif(s) || !entier(clubId) || clubId === s.club) return null;
   // Contrat qui s'achève cette saison : pré-contrat (calendrier-mutations.cjs), dont le devis donne la demande affichée.
-  if (p.contractEnd === s.season) return null;
+  // Sauf l'été d'une montée (fenetre-promu.cjs) : il s'achète et négocie comme un autre.
+  if (p.contractEnd === s.season && !(typeof promuFenetre === 'function' && promuFenetre())) return null;
   const ancien = etat(false).dossiers['recruit:' + joueurId];
   if (ancien && ancien.statut === 'ouvert' && ancien.saison === s.season && ancien.libre === false && ancien.vendeur === clubId) return ancien.ouverture;
   // `affaireId` : seule sa présence compte (le minimum de l'agent est celui d'une affaire entre clubs).
