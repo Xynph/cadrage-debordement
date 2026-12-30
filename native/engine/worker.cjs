@@ -1532,6 +1532,7 @@ function createBridge(options={}){
     if(command==='new_career'&&peek('!!S?.budgetSalaires'))action.budgetSalaires=true;
     if(command==='new_career'&&peek('!!S?.poidsLeviers'))action.poidsLeviers=true;
     if(command==='new_career'&&peek('!!S?.margeSalaires'))action.margeSalaires=true;
+    if(command==='new_career'&&peek('!!S?.mutationsPromus'))action.mutationsPromus=true;
     if(command==='reprise_choose')Object.assign(action,peek('CDReprise.journalChoice(S)'));
     if(REPRISE_DEFAUT.has(command))action.reprise=1;
     if(command.startsWith('pret_pro_')&&ctx.nativeReglesPretsJournal===REGLES_PRETS_JOURNAL)action.vPrets=REGLES_PRETS_JOURNAL;
@@ -2406,6 +2407,8 @@ function createBridge(options={}){
       // Marge de salaires au départ (starting-salaries.cjs, 29/12/2026) : le club joué garde de la place sous sa limite et
       // ses joueurs prolongent à l'échelle du club. Carrières créées dans la partie du joueur ; tests : `margeSalaires: true`.
       if(replay?replay.margeSalaires===true:(options.margeSalaires??options.partieJoueur===true)&&process.env.CD_SALAIRES_PAR_NIVEAU!=='0')run('if(CDWorldCareer.active(S))S.margeSalaires=1;');
+      // Mutations des promus (ai-roster-cycle.js, 29/12/2026) ; marque `mutationsPromus`. Tests : `mutationsPromus: true`.
+      if(replay?replay.mutationsPromus===true:options.mutationsPromus??options.partieJoueur===true)run('if(CDWorldCareer.active(S))S.mutationsPromus=1;');
       if(process.env.CD_SALAIRES_PAR_NIVEAU!=='0')run("if(budgetFrance()||budgetMonde()){nativeStartingSalaries.apply(S,budgetForces(),nativeLeagueEconomy,budgetLimites(true));budgetMassesTenues();[...S.economy.freeAgents,...S.market].forEach(budgetValeur);budgetOuvrir(true);}");
       // Budget des salaires du conseil (budget-salaires.cjs, 28/12/2026) : carrières créées dans la partie du joueur ; tests : `budgetSalaires: true`.
       if(replay?replay.budgetSalaires===true:options.budgetSalaires??options.partieJoueur===true)run('budgetSalairesCreer()');
