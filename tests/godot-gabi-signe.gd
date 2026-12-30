@@ -101,8 +101,12 @@ func place(nom: String) -> void:
 	var s := signe()
 	if s == null: return
 	var cadre := s.get_global_rect()
-	var barre := (app.root_content.find_child("ImmersiveTopbar", true, false) as Control).get_global_rect()
-	check(barre.encloses(cadre) or str(app.route) == "Match", "%s : signe dans la barre (%s / %s)" % [nom, cadre, barre])
+	# L'avant-match n'a pas la barre du haut : le signe tient alors dans la carte de Gabi.
+	var cadre_hote := app.root_content.find_child("TuileGabi" if str(app.route) == "Match" else "ImmersiveTopbar", true, false) as Control
+	check(cadre_hote != null, nom + " : barre ou carte de Gabi présente")
+	if cadre_hote == null: return
+	var barre := cadre_hote.get_global_rect()
+	check(barre.encloses(cadre), "%s : signe dans la barre (%s / %s)" % [nom, cadre, barre])
 	check(cadre.size.x >= 16.0 and cadre.size.x <= 48.0, "%s : signe petit mais lisible (%s)" % [nom, cadre.size])
 	check(cadre.intersects(bandeau().get_global_rect()), "%s : signe contre la tête de Gabi" % nom)
 	for n: Node in app.root_content.find_children("*", "Control", true, false):
@@ -228,6 +232,11 @@ func jour_de_match() -> void:
 		check(allume(), nom + " : signe visible quand un mot attend")
 		place(nom)
 		await capture(nom)
+		# Écran tout juste ouvert : Gabi ne répond qu'une fois le moteur et la page prêts.
+		var debut := Time.get_ticks_msec()
+		while app.coach._blocked_adjoint() and Time.get_ticks_msec() - debut < 10000: await process_frame
+		print("GABI_SIGNE_PRET ", nom, " ", Time.get_ticks_msec() - debut, " ms attente=", app.waiting)
+		check(not app.coach._blocked_adjoint(), nom + " : Gabi répond")
 		if allume():
 			await click_at(signe().get_global_rect().get_center())
 			await lu(nom + ", clic sur le signe")
