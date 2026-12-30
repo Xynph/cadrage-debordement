@@ -503,7 +503,7 @@ const STAFF_REASON_WORDS={
 };
 const STAFF_REASON_NOUN={scrum:'la mêlée',lineout:'la touche',tackle:'le plaquage',power:'la puissance',pass:'la passe',kick:'le jeu au pied',speed:'la vitesse',stamina:'l’endurance',mental:'le mental',goal:'les tirs au but',discipline:'la discipline'};
 const STAFF_REASON_CAUSE={'Plus frais':'fraicheur','Plus expérimenté':'experience','Meilleure forme':'forme','Jugé meilleur':'avis','Mieux à ce poste':'poste','Concurrent au repos':'repos'};
-// « Kyle DU TOIT » → « Du Toit » ; sans majuscules, tout ce qui suit le prénom.
+// « Paul LE GOFF » → « Le Goff » ; sans majuscules, tout ce qui suit le prénom.
 function staffReasonName(p){const t=String(p.name||'').trim().split(/\s+/),caps=t.filter(x=>x.length>1&&x===x.toUpperCase()&&x!==x.toLowerCase());
  const n=(caps.length?caps:t.length>1?t.slice(1):t).join(' ');return caps.length?n.toLowerCase().replace(/(^|[\s'’-])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase()):n}
 // `raisons` : résultat de staffSheetReasons (place → {rival: cause}). Rend la même forme, avec les mots de l'écran.
