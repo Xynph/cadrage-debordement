@@ -66,6 +66,7 @@
     "tests/budget-salaires-saison.cjs": 67,
     "tests/bulles-phrases-gardees.cjs": 2,
     "tests/calendar-mail.cjs": 2,
+    "tests/centre-retour-appele.cjs": 60,
     "tests/calendar-planning.cjs": 2,
     "tests/calendrier-mutations.cjs": 953,
     "tests/calendrier01.cjs": 2,
