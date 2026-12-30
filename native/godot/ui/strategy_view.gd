@@ -147,7 +147,7 @@ static func build(app: Control) -> Control:
 	if data.is_empty():
 		entete.add_child(Tuile.pastille("Carrière fermée", Charte.GRIS_VERT, "info"))
 		return page
-	var onglets := C.h(6)
+	var onglets := C.h(10)
 	onglets.name = "StrategyTabs"
 	entete.add_child(onglets)
 	var vide := Control.new()

@@ -13,8 +13,8 @@ const VUES_S2 := [
 ## Fenêtres jamais ouvertes en deuxième saison (d30) : photographiées puis refermées, rien n'est confirmé.
 const VUES_FENETRES := [
 	"plus-s2-prolongation|r:Effectif;o:fincontrat",
-	"plus-s2-partenaire-page|r:Stratégie;b:StrategyTab_1",
-	"plus-s2-partenaire|r:Stratégie;b:StrategyTab_1;p:club_sponsor_sign_",
+	"plus-s2-partenaire-page|r:Stratégie;b:StrategyTab_0",
+	"plus-s2-partenaire|r:Stratégie;b:StrategyTab_0;p:club_sponsor_sign_",
 	"plus-s2-jeunes|o:formation,revue",
 	"plus-s2-blesses-groupes|o:entrainement;b:TrainingOpenGroups",
 	"plus-s2-blesse-charge|o:blesse;b:FullPlayerTab0;b:PlayerLoad",
