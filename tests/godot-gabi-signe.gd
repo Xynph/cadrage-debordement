@@ -4,7 +4,7 @@ extends SceneTree
 ## - petite bulle à trois points près de la tête du médaillon seulement quand un mot attend, entière dans la barre, sans
 ##   toucher un texte ni un bouton ;
 ## - un clic dessus, un clic sur Gabi ou Entrée ouvre CE mot ; il s'éteint à la lecture et le reste sur l'écran suivant ;
-## - le mot propre à un écran ne suit pas le coach ailleurs ; rien en match, ni pendant la visite, ni Gabi coupé ;
+## - le mot propre à un écran ne suit pas le coach ailleurs ; à l'avant-match aussi, rien en match, ni pendant la visite, ni Gabi coupé ;
 ## - les points bougent, sauf si les animations sont réduites.
 const ContextualFlow = preload("helpers/contextual_flow.gd")
 const TAILLES := [Vector2i(2560, 1440), Vector2i(1920, 1080), Vector2i(1280, 720)]
@@ -148,14 +148,6 @@ func run() -> void:
 				await capture(nom + "-ouvert")
 				await lu(nom + ", clic sur le signe")
 				await capture(nom + "-lu")
-		# Avant-match : Gabi est dans une carte, à côté de liens ; le signe n'y touche rien non plus.
-		await aller("Match")
-		await settle(60)
-		await rien(); await mot()
-		print("GABI_SIGNE_AVANT_MATCH ", taille, " zone=", bandeau().get_path() if bandeau() != null else "aucune", " signe=", allume())
-		if allume(): place("avant-match-%d" % taille.x)
-		await capture("avant-match-%d" % taille.x)
-		await rien()
 	root.size = TAILLES[1]
 	if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(TAILLES[1])
 	await settle(20)
@@ -206,6 +198,9 @@ func run() -> void:
 	coach.close(); await settle()
 	coach.disable(); await settle(12)
 	check(not allume(), "Gabi coupé : aucun signe")
+	coach.open_help(); await settle()
+	coach.close(); await settle()
+	await jour_de_match()
 	print("GABI_SIGNE ", checks, " controles, ", failures.size(), " echec", "s" if failures.size() > 1 else "")
 	app.bridge.stop()
 	quit(0 if failures.is_empty() else 1)
@@ -217,3 +212,38 @@ func bouge(s: Control) -> bool:
 		await process_frame
 		for i in 3: if absf(s.saut(i)) > .05: return true
 	return false
+
+## Seconde carrière, un vrai jour de match : à l'avant-match, Gabi est dans une carte à côté de liens ; puis le coup d'envoi.
+func jour_de_match() -> void:
+	app._navigate("Bureau"); await settle()
+	if not await ContextualFlow.command_wait(app, self, check, "new_career", {"mode": "world-champ", "club": 102, "start": "premiers-clubs"}): return
+	if app.coach.expanded: app.coach.close()
+	load("res://guide/gabi_premiers_pas.gd").masquer(app.coach.profile)
+	if not await ContextualFlow.prepare_match_day(app, self, check): return
+	for taille: Vector2i in TAILLES:
+		root.size = taille
+		if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(taille)
+		await settle(20)
+		await aller("Match")
+		await create_timer(.8).timeout
+		var nom := "avant-match-%d" % taille.x
+		await rien()
+		check(not allume(), nom + " : aucun signe sans mot en attente")
+		await mot()
+		print("GABI_SIGNE_AVANT_MATCH ", taille, " zone=", bandeau().get_path() if bandeau() != null else "aucune")
+		check(allume(), nom + " : signe visible quand un mot attend")
+		place(nom)
+		await capture(nom)
+		if allume():
+			await click_at(signe().get_global_rect().get_center())
+			await lu(nom + ", clic sur le signe")
+	# Vrai coup d'envoi, un mot en attente : aucun signe pendant le match.
+	await mot()
+	if not await ContextualFlow.command_wait(app, self, check, "auto_lineup"): return
+	if not await ContextualFlow.command_wait(app, self, check, "begin_match"): return
+	await ContextualFlow._skip_scene_talk(app, self, check)
+	await settle(20)
+	check(not app._live().is_empty(), "Vrai match commencé")
+	await mot()
+	check(not allume(), "Vrai match : aucun signe, même avec un mot en attente")
+	await capture("en-match")
