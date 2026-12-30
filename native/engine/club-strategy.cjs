@@ -261,9 +261,10 @@ function factory(){
   now.push({label:'cash',target:0,importance:3,status:c.cash>=0?'pending':'missed'});
   plan.push({season:S.season,current:true,objectives:now});
   const start=rankGoal?rankGoal.target:null,end=start===null?null:Math.max(1,Math.min(start,top??Math.max(1,start-3)));
-  // Cap du président (cap-president.cjs) : le plan mène à sa place, l'année dite.
+  // Cap du président (cap-president.cjs) : le plan atteint sa place l'année dite ; un cap plus modeste (durer après une montée)
+  // ne ralentit pas le plan d'avant.
   let cap=null;try{cap=nativeSystems.domain('capPresident').cible();}catch(e){}
-  const place=k=>{if(!cap)return Math.round(start+(end-start)*k/4);const n=cap.fin-S.season,but=Math.min(start,cap.rang);return k>=n?but:Math.round(start+(but-start)*k/n);};
+  const place=k=>{const avant=Math.round(start+(end-start)*k/4);if(!cap)return avant;const n=cap.fin-S.season,but=Math.min(start,cap.rang);return Math.min(avant,k>=n?but:Math.round(start+(but-start)*k/n));};
   for(let k=1;k<=4;k++){const list=[];
    if(start!==null)list.push({label:'rank',target:place(k),importance:4,status:'future'});
    list.push({label:'cash',target:0,importance:3,status:'future'});
