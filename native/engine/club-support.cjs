@@ -257,7 +257,10 @@ function factory(){
   if(command==='strategic_briefing'){const d=matchDossier();check(d&&payload.fixture===v69Context(d)&&Object.hasOwn(V69_PLANS,payload.plan),'Préparation de rencontre périmée.');S.v69Briefing={version:1,context:payload.fixture,plan:payload.plan};ok=true;}
   if(command==='agent_negotiate'||command==='agent_confirm'){const vise=command==='agent_negotiate'?payload.id:S.economy.talks[payload.key]?.id;check(!(typeof pretEntrantEst==='function'&&pretEntrantEst(vise)),'Un joueur en prêt ne se prolonge pas : son contrat reste à son club.');}
   if(command==='agent_negotiate'){check(typeof payload.id==='string'&&roster(S).some(p=>p.id===payload.id)&&int(payload.years,1,3)&&Object.hasOwn(CDAgentsV71.POLICY,payload.policy),'Mandat d’agent invalide.');if(typeof preContratRefusProlongation==='function'){const parti=preContratRefusProlongation(payload.id);check(!parti,parti);}ok=CDAgentsV71.perform(S,payload.id,payload.years,payload.policy,bridge());}
-  if(command==='agent_confirm'){check(payload.confirmed===true&&typeof payload.key==='string','Confirme la prime et l’engagement salarial.');const t=S.economy.talks[payload.key];check(t&&t.kind==='renew'&&payload.key===talkKey(t.id,'renew')&&['ready','counter'].includes(t.status)&&CDAgentsV71.eligible(S,roster(S).find(p=>p.id===t.id),t.years)&&payload.wage===t.acceptedSalary&&payload.years===t.years&&payload.fee===t.fee,'Accord contractuel périmé.');ok=confirmContract(payload.key);if(ok){
+  if(command==='agent_confirm'){check(payload.confirmed===true&&typeof payload.key==='string','Confirme la prime et l’engagement salarial.');const t=S.economy.talks[payload.key];check(t&&t.kind==='renew'&&payload.key===talkKey(t.id,'renew')&&['ready','counter'].includes(t.status)&&CDAgentsV71.eligible(S,roster(S).find(p=>p.id===t.id),t.years)&&payload.wage===t.acceptedSalary&&payload.years===t.years&&payload.fee===t.fee,'Accord contractuel périmé.');
+    // Budget des salaires du conseil : la confirmation y passe aussi (marque salairesSaison).
+    const horsSalaires=typeof budgetSalairesNeufs==='function'&&budgetSalairesNeufs()?budgetSalairesRefusProlongation(player(t.id),t.acceptedSalary):'';check(!horsSalaires,horsSalaires);
+    ok=confirmContract(payload.key);if(ok){
     CDAgentsV71.signed(S,payload.key);
     if(t.plafonne&&contractRulesVersion()>=2){
      const signe=player(t.id);

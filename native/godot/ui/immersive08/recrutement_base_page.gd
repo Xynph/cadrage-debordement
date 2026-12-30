@@ -342,6 +342,9 @@ func _cartes() -> void:
 	# Ce que le budget salaires du conseil laisse libre, puis le plafond de la compétition.
 	var salaires := Budget.salaries(app.model)
 	if not salaires.is_empty(): Commun.ligne_carte(budgets, "Salaires libres", G.salary(maxi(0, int(salaires.get("reste", 0)))), Charte.IVOIRE, "BaseSalairesLibres", _vers_finances)
+	# Achats et pré-contrats arrivent au 1er juillet : ce que les contrats signés laissent libre la saison suivante.
+	var suivante := Budget.next_season(salaires)
+	if not suivante.is_empty(): Commun.ligne_carte(budgets, "Libres " + str(suivante[0]), G.salary(maxi(0, int(suivante[1]))), Charte.IVOIRE, "BaseSalairesSuivants", _vers_finances)
 	var vue := Jauges.donnees(app)
 	if Jauges.a_masse(vue):
 		var masse := float(vue.seasons[0].wageBill)

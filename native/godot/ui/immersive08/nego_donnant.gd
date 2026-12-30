@@ -425,7 +425,12 @@ static func _echanges(app: Control, page: Control, d: Dictionary, b: Dictionary)
 	var hy := 548.0
 	var carte_a := D.rect(p, Rect2(16, hy, w - 32, 290), Charte.PANNEAU_3, Charte.RAYON_CARTE)
 	carte_a.name = "NegoDonnantAccord"
-	Kit.titre(carte_a, 16, 38, "Accord actuel", 20, 400)
+	Kit.titre(carte_a, 16, 38, "Accord actuel", 20, 200)
+	# Budget des salaires du conseil : la saison où ce contrat pèse et ce qui restera après signature.
+	var restera := Budget.salaries_after(d)
+	if restera != "":
+		var mot_reste := D.text(carte_a, w - 48, 36, restera, 17, Pieces.ROUGE if d.has("horsSalaires") else Charte.IVOIRE_2, 700, w - 270, HORIZONTAL_ALIGNMENT_RIGHT)
+		mot_reste.name = "NegoDonnantSalaires"
 	var lignes: Array = [["Salaire", Salary.exact(int(a.get("salaire", 0)))], ["Durée", valeur("saisons", a.get("saisons", 1))], ["Rôle", valeur("role", a.get("role", ""))]]
 	var av: Array = []
 	for k: String in ["logement", "primeMatch", "primeSelection", "hausse"]:
@@ -453,16 +458,17 @@ static func _echanges(app: Control, page: Control, d: Dictionary, b: Dictionary)
 		# Au-delà du budget des salaires du conseil : signature fermée, la raison sur la carte de l’accord.
 		if d.has("horsSalaires"):
 			Ferme.si(signer, true, "budget", "", Ferme.ECRAN)
-			Pieces.pastille(carte_a, 16, 260, "Hors budget salaires", "lock", "NegoDonnantHorsSalaires", "", Pieces.ROUGE)
+			Pieces.pastille(carte_a, 16, 252, "Hors budget" if restera != "" else "Hors budget salaires", "lock", "NegoDonnantHorsSalaires", "", Pieces.ROUGE)
 			if d.has("manqueSalaires"):
 				var salaires := Budget.salaries(app.model)
 				var voulu := int(d.manqueSalaires)
 				var ferme := Budget.salary_closed(salaires)
 				if ferme != "":
-					var mot := D.text(carte_a, w - 48, 36, ferme, 17, Pieces.ORANGE, 700, 340, HORIZONTAL_ALIGNMENT_RIGHT)
+					# À la place du bouton de demande, à droite de la pastille (le haut de la carte dit ce qui manque).
+					var mot := D.text(carte_a, w - 48, 276, ferme, 17, Pieces.ORANGE, 700, 340, HORIZONTAL_ALIGNMENT_RIGHT)
 					mot.name = "NegoDonnantConseilFerme"
 				else:
-					Kit.bouton_ivoire(carte_a, Rect2(w - 32 - 336, 252, 320, 40), Budget.salary_request_button(voulu), func(): Budget.ask_salaries(app, voulu), "NegoDonnantRallonge")
+					Kit.bouton_ivoire(carte_a, Rect2(w - 32 - 396, 248, 384, 38), "Demander + %s au conseil" % Salary.exact_amount(voulu), func(): Budget.ask_salaries(app, voulu), "NegoDonnantRallonge")
 		var rompre := Kit.bouton_ivoire(p, Rect2(28 + (w - 44) * .62, by + 68, (w - 44) * .38, 52), "Rompre", func(): _envoyer(app, "nego_rompre", {"cle": str(d.cle)}), "NegoDonnantRompre")
 		rompre.add_theme_color_override("font_color", Pieces.ROUGE)
 	var reponse := Budget.salary_answer(app)
