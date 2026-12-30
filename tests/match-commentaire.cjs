@@ -30,13 +30,13 @@ test('Chaque phrase dit vrai : score avant et après, moment, doublé, triplé, 
       vues++; const [famille, sit] = p.cle.split('.'), u = l.equipe, v = 1 - u, a = avant[u] - avant[v], b = score[u] - score[v], t = p.texte;
       situations[famille + '.' + sit] = (situations[famille + '.' + sit] || 0) + 1;
       const faux = raison => fautes.push(`${m.abbr.join('-')} ${l.minute}′ ${avant}→${score} « ${t} » : ${raison}`);
-      if (/undefined|null|NaN|\{|\}|de [aeiouéè]/i.test(t.replace(/Joueur \S+/g, 'X'))) faux('texte mal rempli');
+      if (/undefined|\bnull\b|NaN|\{|\}|\bde [aeiouéè]/.test(t.replace(/Joueur \S+/g, 'X'))) faux('texte mal rempli');
       if (!(famille === 'essais' || famille === 'buts')) continue;
       const base = sit.replace('Fin', '');
       const vrai = { ouvre: avant[0] + avant[1] === 0, devant: a <= 0 && b > 0, egal: a < 0 && b === 0, creuse: a > 0 && b > a, reduit: a < 0 && b < 0 && b > a }[base];
       if (vrai === false) faux('situation ' + sit);
       if (sit.endsWith('Fin') && l.minute < 75) faux('trop tôt');
-      if (/devant|vire en tête|mène\b|l’avantage/.test(t) && !/arrache l’égalité/.test(t) && !(b > 0)) faux('pas devant');
+      if (/devant|vire en tête|(?<!ra)mène\b|l’avantage/.test(t) && !/arrache l’égalité/.test(t) && !(b > 0)) faux('pas devant');
       if (/[ée]galité|égalise|partout|hauteur/.test(t) && b !== 0) faux('pas à égalité');
       const e = /(\d+) points?\b/.exec(t); if (e && !/3 points/.test(t) && +e[1] !== Math.abs(b)) faux('écart');
       const q = /à la (\d+)e minute/.exec(t); if (q && +q[1] !== l.minute) faux('minute');
