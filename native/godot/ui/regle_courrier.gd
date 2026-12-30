@@ -1,6 +1,7 @@
 extends RefCounted
 ## Règle du courrier (demande de Léo du 10/12/2026) : aucun passage au jour suivant avec du courrier non lu, ni avec un
 ## courrier qui exige une décision. Continuer (Espace) ouvre le plus ancien non lu, un par appui, sans avancer le temps ;
+## (la routine du jour s'ouvre et se lit en une page : ui/immersive08/reception_matin.gd, 30/12/2026) ;
 ## les décisions bloquent comme les autres actions obligatoires (ui/action_obligatoire.gd, type « courrier »), et
 ## « Continuer » s'arrête au jour où un courrier arrive (native/engine/continuer.cjs, réglage d'arrêt `courrier`).
 ##

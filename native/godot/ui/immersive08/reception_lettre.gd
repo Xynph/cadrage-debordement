@@ -299,6 +299,11 @@ static func _pied(card: Panel, app: Control, message: Dictionary, height: float)
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	card.add_child(box)
 	D.place(box, Rect2(Canvas.PAD, height - 22 - _context_bar() + 8, width, _context_bar() - 8))
+	# Lettre ouverte depuis la page « courrier du matin » : retour à la page.
+	if Canvas.Matin.contient(Canvas._state(app), str(message.get("id", ""))) and not Canvas.Matin.ouverte(Canvas._state(app)):
+		var retour := D.button(box, Rect2(0, 0, 340, C.reach(44)), "← Courrier du matin", Canvas.Matin.revenir.bind(app), false, "", true, app.accent, "InboxMatinRetour")
+		C.style_bouton_contour(retour, 19)
+		retour.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	# Jamais grisé à tort : « suivant » = le premier non lu AUTRE que le courrier ouvert ; « Tout est lu » seulement s'il n'en reste aucun.
 	var next := Canvas.next_unread(app, str(message.get("id", "")))
 	var follow_width := 300.0

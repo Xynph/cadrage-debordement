@@ -267,13 +267,15 @@ function factory(){
    // Ni son titulaire ni son premier remplaçant, et le club garde deux joueurs au poste.
    for(const p of poste.slice(2))if(disponible(s,p)&&p.contractEnd!=null&&p.contractEnd>=s.season)ailleurs.push({p,origine:c});
   }
+  // Retenu en sélection aujourd'hui ou au prochain match : il manquerait aussitôt signé, la liste le dit avant.
+  const auj=aujourdhui(s),retenu=id=>{try{return (auj&&CDWorldCareer.clubReleaseOn(s,id,auj))||CDWorldCareer.clubReleaseOn(s,id)||null;}catch(e){return null;}};
   return [...tri(libres),...tri(ailleurs)].map(({p,origine})=>{
    const salaire=demande(s,p,origine),k=conditions(s,p,origine,blesse,absence,salaire);
    // Présentation comme sur le marché : la frontière de connaissance (player-knowledge.cjs) masque ensuite ce que le
    // staff ne sait pas, et tire de là l'estimation affichée.
    const copie=JSON.parse(JSON.stringify(p)),fiche=typeof nativePlayerAttributes==='function'?nativePlayerAttributes(copie):{};
    return {...fiche,...(p.appearanceId===undefined?{}:{appearanceId:p.appearanceId}),...(p.appearanceBankVersion===undefined?{}:{appearanceBankVersion:p.appearanceBankVersion}),
-    rating:p.rating,condition:p.condition??null,playerId:p.id,name:p.name,pos:p.pos,age:p.age,origine:origine?'club':'libre',clubId:origine?origine.id:null,clubName:origine?origine.name:null,
+    rating:p.rating,condition:p.condition??null,playerId:p.id,name:p.name,pos:p.pos,age:p.age,...(retenu(p.id)?{enSelection:retenu(p.id).through}:{}),origine:origine?'club':'libre',clubId:origine?origine.id:null,clubName:origine?origine.name:null,
     salaire,formeFrance:k.formeFrance,masseApres:k.masseApres,horsPlafond:k.horsPlafond,verrou:k.verrou,raison:k.raison};
   });
  }

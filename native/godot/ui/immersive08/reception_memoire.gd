@@ -101,6 +101,25 @@ static func debut_regle(app: Control) -> String:
 		app.set_meta("regle_courrier_depuis", seance)
 	return str(seance[cle_c])
 
+## Accroche de la page « courrier du matin » (reception_matin.gd) : rang de la phrase servie ce jour-là pour cette occasion. La même
+## au même jour ; sinon une jamais servie, puis la plus ancienne. Mémoire coupée : rang tiré du jour.
+static func accroche(app: Control, jour: String, occasion: String, nombre: int) -> int:
+	var depart := posmod(hash(cle_carriere(app.model) + occasion), nombre)
+	var carriere := _carriere(app)
+	if carriere.is_empty(): return posmod(depart + int(Time.get_unix_time_from_datetime_string(jour) / 86400), nombre)
+	if not carriere.get("accroches") is Dictionary: carriere.accroches = {}
+	if not carriere.accroches.get(occasion) is Dictionary: carriere.accroches[occasion] = {}
+	var servies: Dictionary = carriere.accroches[occasion]
+	if servies.has(jour): return posmod(int(servies[jour]), nombre)
+	var derniere := {}
+	for date: String in servies: derniere[int(servies[date])] = maxi(int(derniere.get(int(servies[date]), 0)), int(Time.get_unix_time_from_datetime_string(date)))
+	var choix := -1
+	for pas in nombre:
+		var rang := (depart + pas) % nombre
+		if choix < 0 or int(derniere.get(rang, 0)) < int(derniere.get(choix, 0)): choix = rang
+	servies[jour] = choix
+	return choix
+
 ## Réponse du moteur reçue : mémoire de la carrière ouverte, jours oubliés si la date a reculé, marques rendues.
 static func recevoir(app: Control, commande: String, reponse_ok: bool) -> void:
 	var memoire := _memoire(app)
@@ -161,6 +180,12 @@ static func _oublier_futur(carriere: Dictionary, aujourd_hui: String) -> bool:
 			var jour: String = str(table[cle_m].get("j", "")) if table[cle_m] is Dictionary else str(table[cle_m])
 			# Sans jour : déjà là à la création de la mémoire ; oublié si l'on rouvre une date antérieure à celle-ci.
 			if (jour.is_empty() and recul) or (not jour.is_empty() and (jour > aujourd_hui or jour < limite)): table.erase(cle_m)
+	# Accroches des jours pas encore vécus : tirées de nouveau.
+	if carriere.get("accroches") is Dictionary:
+		for servies: Variant in carriere.accroches.values():
+			if servies is Dictionary:
+				for jour: Variant in servies.keys():
+					if str(jour) > aujourd_hui or str(jour) < limite: servies.erase(jour)
 	return recul
 
 ## Écriture seulement si quelque chose a changé ; fichier temporaire puis remplacement.

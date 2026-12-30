@@ -221,3 +221,13 @@ test('Poste pris : un arrêt « Prise de poste », jamais « calendrier modifié
     assert.deepEqual(liste(C.arrets(sans, { ...apres, matchReady: true }, reglages(rythme))), ['match', 'info:prise_de_poste'], rythme + ' : un match reste devant');
   }
 });
+
+test('Complet, tout est lu : les messages déjà lus ne reviennent pas sur place, les autres arrêts du jour restent', () => {
+  const jour = { ...base, serial: 6, inbox: [{ n: 6, title: 'C' }, { n: 5, title: 'B' }, { n: 4, title: 'A' }], injured: ['t1'], veille: VEILLE, courrier: [mail('m1', 'action', 12)] };
+  const { queue } = C.arrets(hier, jour, reglages('complet'));
+  assert.deepEqual(queue.map(cle), ['info:veille', ACTION, 'message', 'message', 'message']);
+  assert.deepEqual(C.fileRestante(queue, reglages('complet', { dejaLu: true })).map(cle), ['info:veille', ACTION]);
+  assert.deepEqual(C.fileRestante(queue, reglages('complet')), queue, 'sans confirmation de lecture : comme avant');
+  assert.equal('dejaLu' in reglages('complet', { dejaLu: false }), false);
+  assert.throws(() => reglages('complet', { dejaLu: 'oui' }), /Réglages d’arrêt invalides/);
+});

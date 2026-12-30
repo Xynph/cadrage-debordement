@@ -56,6 +56,7 @@ const ANCIEN = [
   ["nativeAncienLibresDeValeur", "replay.libresDeValeur!==true"],
   ["nativeAncienPyramideStable", "replay.pyramideStable!==true"],
   ["nativeAncienPertinenceCourrier", "replay.pertinenceCourrier!==true"],
+  ["nativeAncienVarieteRoutine", "replay.varieteRoutine!==true"],
   ["nativeAncienDivisionChangee", "replay.divisionChangee!==true"],
   ["nativeAncienConqueteObtenue", "replay.conqueteObtenue!==true"],
   ["nativeAncienObjectifEffectif", "replay.objectifEffectif!==true"],
@@ -116,7 +117,8 @@ const ANCIEN = [
   ["nativeAncienMasseTenue", "replay.masseTenue!==true&&replay.c!=='set_tactics'"],
   ["nativeAncienSalairesSaison", "replay.salairesSaison!==true&&replay.c!=='set_tactics'"],
   ["nativeAncienRecit", "replay.recitMatchs!==true"],
-  ["nativeAncienQuotaFeuille", "replay.quotaFeuille!==true&&replay.c!=='set_tactics'"]
+  ["nativeAncienQuotaFeuille", "replay.quotaFeuille!==true&&replay.c!=='set_tactics'"],
+  ["nativeAncienPetitesGenes", "replay.petitesGenes!==true&&replay.c!=='set_tactics'"]
 ];
 assert.strictEqual(MARQUES.length, ANCIEN.length, 'autant de marques que dans le bloc d origine');
 assert.strictEqual(new Set(MARQUES.map(m => m.ancien)).size, MARQUES.length, 'drapeau en double');

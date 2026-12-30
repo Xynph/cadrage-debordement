@@ -235,7 +235,7 @@ static func _compteurs(page: Control, v: Dictionary) -> void:
 				var masse := _millions(v.masse)
 				var plein: bool = v.plafond != null and float(v.masse) > float(v.plafond)
 				_texte(f, 24, 85, masse, 36, ROUGE if plein else Charte.IVOIRE, 800, 130)
-				_texte(f, 26 + Kit.largeur(masse, 36), 85, "/ %s M€" % _millions(v.plafond), 20, Charte.IVOIRE_2, 700, 170)
+				_texte(f, 26 + Kit.largeur(masse, 36), 85, "M€" if v.plafond == null else "/ %s M€" % _millions(v.plafond), 20, Charte.IVOIRE_2, 700, 170)
 			2:
 				var utilises := int(places.get("utilises", 0))
 				_texte(f, 24, 85, str(utilises), 36, ROUGE if utilises > int(places.get("max", 0)) else ORANGE, 800, 70)
@@ -278,7 +278,7 @@ static func _absents(page: Control, app: Control, v: Dictionary, liste: Array, b
 		_zone(ligne, Rect2(6, 0, 548, 124), _choisir.bind(app, "joker_blesse", id, "JokerAbsent_" + _cle(id)), "JokerAbsent_" + _cle(id), str(a.name))
 		_visage(ligne, p if not p.is_empty() else _joueur(a), Rect2(20, 22, 76, 76))
 		_texte(ligne, 112, 40, Kit.casse(str(a.name)), 25, Charte.IVOIRE, 700, 330)
-		_texte(ligne, 112, 68, str(a.pos).to_upper(), 17, Charte.IVOIRE_2, 700, 330)
+		_texte(ligne, 112, 68, str(a.pos).to_upper(), 17, Charte.IVOIRE_2, 700, 220)
 		var x := 112.0
 		x += _pilule(ligne, x, 80, "BLE", ROUGE) + 6.0
 		if a.get("premiereLigne", false): x += _pilule(ligne, x, 80, "1RE LIGNE ∞", BLEU) + 6.0
@@ -288,7 +288,8 @@ static func _absents(page: Control, app: Control, v: Dictionary, liste: Array, b
 		if a.get("joker") is Dictionary: _pilule(ligne, x, 80, "JOKER ✓", VERT, "JokerPris_" + _cle(id))
 		elif not a.get("ouvert", false): _pilule(ligne, x, 80, "FERMÉ", Charte.IVOIRE_3)
 		if not p.is_empty(): Notation.pastille_note(ligne, 478, 40, Notation.lettre_niveau(app.model, p, true), 44)
-		_texte(ligne, 544, 102, _jour(str(a.retour)), 24, ROUGE, 800, 124, HORIZONTAL_ALIGNMENT_RIGHT)
+		# Sur la ligne du poste : en bas, les pastilles (« Hors plafond ») l'atteignaient.
+		_texte(ligne, 466, 68, _jour(str(a.retour)), 24, ROUGE, 800, 124, HORIZONTAL_ALIGNMENT_RIGHT)
 	var y := 1030.0 - h_cases
 	_texte(panneau, 24, y + 28, "JOKERS ENGAGÉS", 18, Charte.IVOIRE_2, 800, 520)
 	var pris: Array = []
@@ -404,6 +405,10 @@ static func _table(page: Control, app: Control, v: Dictionary, blesse: Dictionar
 		var club := _texte(cellules, 1234, 45, "Sans club" if c.get("clubName") == null else str(c.clubName), 19, Charte.IVOIRE, 600, 150)
 		club.clip_text = true
 		club.size.x = 150 * C.density
+		# Retenu en sélection : dit sous le club, avant de signer.
+		if c.get("enSelection") != null:
+			club.position.y -= 12 * C.density
+			_pilule(cellules, 1234, 40, "SÉL. → " + _jour(str(c.enSelection)), VIOLET, "JokerSelection_" + _cle(cid), 14)
 		_texte(cellules, 1470, 45, _milliers(c.salaire), 22, Charte.IVOIRE, 800, 96, HORIZONTAL_ALIGNMENT_RIGHT)
 		# Verrouillé : la pastille du motif prend la place de la masse.
 		if verrou != null: pass
@@ -545,6 +550,6 @@ static func bloc_mail(app: Control, mail: Dictionary, largeur: float) -> Control
 	bx += large + 12.0
 	bx += _pilule(racine, bx, 146, "CONTRAT JUSQU'AU " + _jour(str(a.finJoker)), BLEU, "", 20) + 12.0
 	bx += _pilule(racine, bx, 146, "DOSSIER AVANT LE " + _jour(str(v.dates.limiteDossier)), ORANGE, "", 20) + 12.0
-	_pilule(racine, bx, 146, "MASSE %s / %s M€" % [_millions(v.masse), _millions(v.plafond)], Charte.IVOIRE, "", 20)
+	_pilule(racine, bx, 146, "MASSE %s M€" % (_millions(v.masse) if v.plafond == null else "%s / %s" % [_millions(v.masse), _millions(v.plafond)]), Charte.IVOIRE, "", 20)
 	racine.custom_minimum_size = Vector2(C.px(largeur), C.px(190.0))
 	return racine

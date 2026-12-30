@@ -126,8 +126,8 @@ func verifier(contexte: String) -> void:
 	check(ecran.domination.reperes.all(func(x: Variant): return int(x.i) < l), "Courbe %s : un fait non montré" % ou)
 	# Phrase : jamais un marqueur ou un exclu que le terrain n'a pas encore montré.
 	var phrase: String = ecran.etat.text
-	if phrase.begins_with("Essai de ") or phrase.begins_with("Carton ") or phrase.ends_with("passe les poteaux"):
-		var connu := reperes.any(func(x: Variant): return int(x.i) < l and not str(x.get("nom", "")).is_empty() and phrase.contains(str(x.nom)))
+	if reperes.any(func(x: Variant): return not str(x.get("phrase", "")).is_empty() and str(x.phrase) == phrase):
+		var connu := reperes.any(func(x: Variant): return int(x.i) < l and not str(x.get("nom", "")).is_empty() and str(x.phrase) == phrase)
 		check(connu, "Phrase %s : « %s » en avance sur le terrain" % [ou, phrase])
 	check(r.montre(live()).events.size() == l, "Journal %s : %d faits, attendu %d" % [ou, r.montre(live()).events.size(), l])
 	var fenetres: Dictionary = view._montre() if view.has_method("_montre") else live()
