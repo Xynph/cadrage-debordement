@@ -236,7 +236,7 @@ function factory() {
    return s.clubs[s.club].cash - montant < 400000 ? 'Réserve financière insuffisante.' : null;
   }
   if (montant <= a.rival.notre) return salaireMaxAffaire(a) < SALAIRE_MAX ? 'Salaire maximum du club atteint.' : 'Plafond salarial de 100 000 € atteint.';
-  return typeof a2rRefusRecrue === 'function' ? a2rRefusRecrue(montant) || null : null;
+  return typeof a2rRefusRecrue === 'function' ? a2rRefusRecrue(montant, true) || null : null;
  }
  // Vue du rival : sans son offre ni l'exécution prévue ; nos montants et les pastilles du staff seulement.
  function rivalVue(a) {
@@ -280,7 +280,14 @@ function factory() {
    && m.buyer === a.clubId && m.conclu === a.conclu && m.fee === a.accord?.indemnite);
  }
  // La masse d'un accord conclu n'est pas figée à la signature : elle se relit à chaque affichage (même valeur que Finances).
- const vivant = (a, accord) => accord && a.statut === 'conclu' && entier(accord.masseApres) ? { ...accord, masseApres: engagee() } : accord;
+ // Arrivée ou départ attendu au 1er juillet : la masse prévue de la saison suivante (budget-salaires.cjs), et son libellé pour l'écran.
+ const vivant = (a, accord) => {
+  if (!accord || !entier(accord.masseApres)) return accord;
+  const attente = regleSaison() && accord.arrivee !== 'immediate' && (a.statut === 'a_traiter' && a.sens === 'achat' && a.etape === 4 || a.statut === 'conclu' && enAttente(a));
+  if (attente) return { ...accord, masseApres: apresSaison(a.statut === 'a_traiter' ? accord.salaire || 0 : 0), masseSaison: budgetSalairesLibelle() };
+  return a.statut === 'conclu' ? { ...accord, masseApres: engagee() } : accord;
+ };
+ const enAttente = a => !!vm().venteJoueurs?.accords?.some(x => x.playerId === a.playerId && x.bascule && x.clubId === vm().club && (x.sens === 'achat') === (a.sens === 'achat'));
  function accordVenteVue(s, a) {
   const accord = vivant(a, a.accord);
   if (!accord || fini(accord.budgetRendu)) return accord;
@@ -369,7 +376,13 @@ function factory() {
  // Une seule masse : celle de Finances (club-budget.cjs : salaires + avantages). « Engagée » : plus les accords déjà signés pour le 1er juillet.
  function masse() { return Math.round(typeof budgetMasse === 'function' ? budgetMasse(vm().clubs[vm().club]) : vm().clubs[vm().club].players.reduce((n, p) => n + p.salary, 0)); }
  // Hors budget des salaires du conseil (budget-salaires.cjs) : clé présente seulement quand c'est le cas.
- function horsSalaires(w) { return typeof budgetSalairesRefus === 'function' && budgetSalairesRefus(w) ? { horsSalaires: true } : {}; }
+ function horsSalaires(w, achat = false) { return typeof budgetSalairesRefus === 'function' && budgetSalairesRefus(w, achat) ? { horsSalaires: true, ...(achat && achatSuivante() ? { salairesSaison: budgetSalairesLibelle() } : {}) } : {}; }
+ // Achat entre clubs : le joueur arrive au 1er juillet, c'est la masse de la saison suivante qui compte (marque salairesSaison).
+ const regleSaison = () => typeof budgetSalairesNeufs === 'function' && budgetSalairesNeufs();
+ const apresSaison = w => Math.round(budgetSalairesProjetee()) + w;
+ // Été de la montée (fenetre-promu.cjs) : l'achat arrive tout de suite, ce sont les salaires de cette saison qui comptent.
+ const achatSuivante = () => regleSaison() && !(typeof promuFenetre === 'function' && promuFenetre());
+ const apresAchat = w => achatSuivante() ? apresSaison(w) : engagee() + w;
  function engagee() { return Math.round(typeof masseEngagee === 'function' ? masseEngagee(vm().clubs[vm().club]) : masse()); }
  // ------------------------------------------------------------------ achat : devis (indemnité)
  function palierIndemnite(s, dv, fee) {
@@ -551,16 +564,16 @@ function factory() {
   // marge salariale ou du plafond de 100 000 € ; l'écran garde alors le palier de la grille (montant proposable, comme main).
   let demande = a.agent.demande || (regleRecrueMain() ? { salaire: Math.max(base, salaires(pl, voulues).min), saisons: voulues } : ouvertureAgent(pl));
   const maximum = salaireMax(pl, a);
-  if (!regleRecrueMain()) demande = { ...demande, hors: demande.salaire > maximum || (typeof a2rRefusRecrue === 'function' && !!a2rRefusRecrue(demande.salaire)) };
+  if (!regleRecrueMain()) demande = { ...demande, hors: demande.salaire > maximum || (typeof a2rRefusRecrue === 'function' && !!a2rRefusRecrue(demande.salaire, true)) };
   return { devis: { id: a.id, playerId: pl.id, joueur: { nom: pl.name, poste: pl.pos, age: pl.age }, agent: { nom, demande, saisonsVoulues: Math.min(saisonsVoulues(pl), max) },
    // Arrivée si la signature se fait aujourd'hui (jauges réglementaires de l'écran).
    arrivee: arrivee(IM().periode()),
    // Demande pour chaque durée (lecture seule) : jamais sous le minimum de l'agent pour cette durée ; la reprendre conclut.
    demandes: Object.fromEntries(saisons.map(y => [y, Math.max(demande.salaire, minimums[y])])),
-   saisons, paliers: paliersSalaire.map((w, i) => ({ salaire: w, a2r: typeof a2rRefusRecrue === 'function' ? !!a2rRefusRecrue(w) : false, ...horsSalaires(w), masseApres: engagee() + w * 1, accueil: Object.fromEntries(saisons.map(y => [y, grille[y][i]])) })),
+   saisons, paliers: paliersSalaire.map((w, i) => ({ salaire: w, a2r: typeof a2rRefusRecrue === 'function' ? !!a2rRefusRecrue(w, true) : false, ...horsSalaires(w, true), masseApres: apresAchat(w), accueil: Object.fromEntries(saisons.map(y => [y, grille[y][i]])) })),
    masse: { actuelle, caisse: Math.round(s.clubs[s.club].cash) }, indemnite: a.indemnite, propositions: { ...a.propositions },
    ...(maximum < SALAIRE_MAX ? { salaireMax: maximum } : {}),
-   ...(p.salaire !== undefined ? { salaireLibre: { salaire: p.salaire, a2r: typeof a2rRefusRecrue === 'function' ? !!a2rRefusRecrue(p.salaire) : false, ...horsSalaires(p.salaire), masseApres: engagee() + p.salaire,
+   ...(p.salaire !== undefined ? { salaireLibre: { salaire: p.salaire, a2r: typeof a2rRefusRecrue === 'function' ? !!a2rRefusRecrue(p.salaire, true) : false, ...horsSalaires(p.salaire, true), masseApres: apresAchat(p.salaire),
     accueil: Object.fromEntries(saisons.map(y => [y, accueilDe(p.salaire, estimes[y])])), bornes: salaireBornes(1000, maximum) } } : {}) } };
  }
  function niveauReaction(ratio, humeur) {
@@ -578,7 +591,7 @@ function factory() {
   if (a.rival?.statut === 'en_lice') fail(RIVAL_EN_LICE);
   if (a.propositions.n >= max) fail('trois propositions déjà faites');
   const tropHaut = salaireTropHaut(pl, a, p.salaire); if (tropHaut) throw Error(tropHaut);
-  const a2r = typeof a2rRefusRecrue === 'function' ? a2rRefusRecrue(p.salaire) : ''; if (a2r) throw Error(a2r);
+  const a2r = typeof a2rRefusRecrue === 'function' ? a2rRefusRecrue(p.salaire, true) : ''; if (a2r) throw Error(a2r);
   const { ask, min } = salaires(pl, p.saisons);
   repondreAgent(s, a, pl, p, ask, min, () => accordAchat(s, a, p.salaire, p.saisons));
   return reponse(a);
@@ -984,7 +997,7 @@ function factory() {
    if (a.rival?.statut === 'en_lice') fail(RIVAL_EN_LICE);
    if (p.saisons > saisonsMax(t.p)) fail('cette durée dépasse la retraite prévue du joueur');
    const tropHaut = salaireTropHaut(t.p, a, p.salaire); if (tropHaut) throw Error(tropHaut);
-   const a2r = typeof a2rRefusRecrue === 'function' ? a2rRefusRecrue(p.salaire) : ''; if (a2r) throw Error(a2r);
+   const a2r = typeof a2rRefusRecrue === 'function' ? a2rRefusRecrue(p.salaire, true) : ''; if (a2r) throw Error(a2r);
    ouvrirEchange(a, { de: 'nous', kind: 'offre', montant: p.salaire, unite: 'eur_sem', saisons: p.saisons, verdict: 'ok', delta: null });
    ouvrirEchange(a, { de: 'agent', kind: 'accord', montant: p.salaire, unite: 'eur_sem', saisons: p.saisons, verdict: null });
    a.reaction = 'satisfait'; a.contrat = { salaire: p.salaire, saisons: p.saisons }; a.agent.demande = null; a.etape = 4;

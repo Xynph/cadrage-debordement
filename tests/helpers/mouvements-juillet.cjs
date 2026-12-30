@@ -129,6 +129,7 @@ const MARQUES_APRES_BASE = [
   { marque: 'libresCredibles', date: '2026-12-28', coupee: true }, // joueurs sans club : demande bornée et marché libre par club
   { marque: 'conqueteObtenue', date: '2026-12-28' }, // conquête finie par une pénalité pour soi comptée gagnée (statistiques seules)
   { marque: 'masseTenue', date: '2026-12-29', coupee: true }, // clubs gérés sous leur limite de salaires : autres prolongations et départs en juillet
+  { marque: 'salairesSaison', date: '2026-12-30' }, // budget salaires de la saison d'arrivée : refus au moment de signer, aucun mouvement de juillet
   { marque: 'recitMatchs', date: '2026-12-29' }, // phrases du commentaire : aucun match pendant la bascule
   { marque: 'quotaFeuille', date: '2026-12-29', coupee: true }, // le staff compose selon la moyenne de formés de la saison
   { marque: 'quotaStaff', date: '2026-12-28', coupee: true }, // le directeur sportif garde chaque poste servi et le quota de formation
@@ -170,6 +171,7 @@ const MARQUES_APRES_BASE = [
   { marque: 'demiEnveloppe', date: '2026-12-25' }, // « Couper en deux » moitié moins cher : ces bases n'ont pas de dilemme
   { marque: 'dilemmeSalaires', date: '2026-12-25' }, // argent des dilemmes : ces bases n'ont pas de dilemme
   { marque: 'perteNommee', date: '2026-12-24' }, // ballon perdu toujours nommé dans le journal du match
+  { marque: 'lettreFinSaison', date: '2026-12-30' }, // lettre du président avant la fin : aucun mouvement de juillet
   { marque: 'jugementSaison', date: '2026-12-29' }, // jugement du conseil en fin de saison : carrières créées avec la règle seulement
   { marque: 'mutationsPromus', date: '2026-12-29' }, // achats d'un promu une fois la montée acquise : carrières créées avec la règle seulement
   { marque: 'achatsPromu', date: '2026-12-30' }, // achats du club du manager l'été de sa montée : carrières créées avec la règle seulement

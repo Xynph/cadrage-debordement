@@ -59,6 +59,7 @@ const ANCIEN = [
   ["nativeAncienDivisionChangee", "replay.divisionChangee!==true"],
   ["nativeAncienConqueteObtenue", "replay.conqueteObtenue!==true"],
   ["nativeAncienObjectifEffectif", "replay.objectifEffectif!==true"],
+  ["nativeAncienLettreFinSaison", "replay.lettreFinSaison!==true&&replay.c!=='set_tactics'"],
   ["nativeAncienJugementSaison", "replay.jugementSaison!==true&&replay.c==='new_career'"],
   ["nativeAncienMutationsPromus", "replay.mutationsPromus!==true&&replay.c==='new_career'"],
   ["nativeAncienAchatsPromu", "replay.achatsPromu!==true&&replay.c==='new_career'"],
@@ -112,6 +113,7 @@ const ANCIEN = [
   ["nativeAncienMoralPreparation", "replay.moralPreparation!==true&&replay.c!=='set_tactics'"],
   ["nativeAncienEliteStable", "replay.eliteStable!==true&&replay.c!=='set_tactics'"],
   ["nativeAncienMasseTenue", "replay.masseTenue!==true&&replay.c!=='set_tactics'"],
+  ["nativeAncienSalairesSaison", "replay.salairesSaison!==true&&replay.c!=='set_tactics'"],
   ["nativeAncienRecit", "replay.recitMatchs!==true"],
   ["nativeAncienQuotaFeuille", "replay.quotaFeuille!==true&&replay.c!=='set_tactics'"]
 ];

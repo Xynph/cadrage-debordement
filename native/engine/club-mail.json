@@ -1016,6 +1016,17 @@
       ],
       "reponses": []
     },
+    "renvoi_fin_saison": {
+      "_doc": "Annonce du jugement quelques journées avant la fin (renvoi-manager.cjs, avisFinSaison, 30/12/2026) : la place, la place à atteindre pour garder son poste, les journées restantes.",
+      "categorie": "direction", "declencheur": "suite", "priorite": 1, "nature": "info", "ecran": "Club",
+      "expediteur": "Le président",
+      "formulations": [
+        {"sujet":"Ton poste se joue maintenant","corps":"Coach, je préfère te le dire avant la fin. On est {classement}, et il reste {journees} de championnat. Si la saison s’arrête là, le conseil changera d’entraîneur.\n\nPour garder ton poste, il faut finir au moins à {placeMini}. L’objectif, lui, était {objectif}."},
+        {"sujet":"Je dois te prévenir","corps":"Coach, le conseil en a parlé hier soir, et je ne vais pas te le cacher. Nous sommes {classement}. Si le championnat se termine ainsi, tu ne seras plus notre entraîneur.\n\nIl reste {journees} de championnat. Amène le club au moins à {placeMini} et tu restes. On attendait {objectif}."},
+        {"sujet":"La fin de saison décidera","corps":"Coach, les choses sont simples. {classement} aujourd’hui, avec {journees} de championnat à jouer : si rien ne bouge, le conseil changera d’entraîneur à la fin de la saison.\n\nNous voulions {objectif}. Pour que tu gardes ton poste, il faudra au moins {placeMini}."}
+      ],
+      "reponses": []
+    },
     "renvoi_saison": {
       "_doc": "Renvoi décidé après la dernière journée (renvoi-manager.cjs, jugement, 29/12/2026) : la place, l’objectif, la confiance, puis ce que le manager peut faire.",
       "categorie": "direction", "declencheur": "suite", "priorite": 1, "nature": "info", "ecran": "Carrière",

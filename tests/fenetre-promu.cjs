@@ -92,6 +92,27 @@ test('refus : hors budget de transferts, hors budget des salaires, cadre et grou
   run(`S.clubs[${c.clubId}].players=__e;delete globalThis.__e`);
 });
 
+// Raccord avec la marque salairesSaison (budget-salaires.cjs) : un achat qui arrive tout de suite pèse sur cette saison.
+test('salaires : pendant la fenêtre, un achat est jugé sur les salaires de cette saison ; après, sur ceux de la suivante', () => {
+  const m = importer(ete);
+  assert.equal(lire('budgetSalairesNeufs()'), true, 'règle des salaires de la saison suivante active');
+  const { c, affaire, signer } = acheter(m), w = affaire.accord.salaire, reste = lire('S.budgetSalaires.budget-budgetSalairesEngage()');
+  assert.equal(affaire.accord.masseSaison, undefined, 'accord : aucune autre saison nommée');
+  assert.equal(affaire.accord.masseApres, lire('Math.round(masseEngagee(club()))') + w, 'masse de cette saison');
+  const juge = `budgetSalairesApres({salaire:${w},achat:true})`;
+  assert.deepEqual(lire(juge), { reste: Math.floor(reste - w) }, 'négociation : ce qui reste cette saison');
+  const masse = lire('budgetMasse(club())'); signer();
+  assert.ok(Math.abs(lire('budgetMasse(club())') - masse - w) < 1, 'payé tout de suite');
+  // Budget de cette saison plein : refusé, même si des contrats s'achèvent en fin de saison ; la raison ne parle pas d'une autre saison.
+  run('S.budgetSalaires.budget=Math.ceil(budgetMasse(club()))');
+  assert.ok(lire('budgetSalairesProjetee()') < lire('budgetMasse(club())'), 'des contrats s’achèvent en fin de saison');
+  assert.equal(lire('a2rRefusRecrue(1000,true)'), 'Hors budget salaires : le budget du conseil est déjà engagé.');
+  // Fenêtre fermée : la même offre arrive le 1er juillet, elle est jugée sur la saison suivante et la nomme.
+  run('S.achatsPromu.fenetre.close=true;save()');
+  assert.equal(lire('a2rRefusRecrue(1000,true)'), '');
+  assert.equal(lire('budgetSalairesApres({salaire:1000,achat:true}).saison'), lire('budgetSalairesLibelle()'));
+});
+
 test('achat réussi : arrivée immédiate, vendeur payé et complet ; rechargé au milieu, même suite ; fenêtre fermée ; présent à la première journée', { timeout: 1800000 }, () => {
   let m = importer(ete);
   const premier = achetables(m)[0], devis = jeu.call('affaire_devis', { playerId: premier.id, sellerId: premier.clubId }).meta.devis.periode;

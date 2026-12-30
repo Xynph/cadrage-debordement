@@ -228,6 +228,8 @@
 // deux places de son objectif (renvoi-manager.cjs, 27/12/2026) ; sans ce champ, aucune lettre sous trois places de retard.
 // "sursisRemontee":true : à l’échéance d’un ultimatum, confiance et classement nettement remontés valent un court sursis
 // (renvoi-manager.cjs, 28/12/2026) ; sans ce champ, renvoi à l’échéance.
+// "lettreFinSaison":true : cinq journées avant la fin, le président écrit quand le jugement de fin de saison menace le manager
+// (renvoi-manager.cjs, 30/12/2026) ; sans ce champ, aucune lettre.
 // "argentVrai":true : la vente proposée par le président pour rembourser le prêt de l'actionnaire respecte le plafond de
 // l'indemnité et ne vise plus un joueur en fin de contrat (club-owner.cjs) ; la fin de saison prévue ne compte plus deux fois la réception de
 // la semaine close et suit les dépenses de la semaine (club-budget.cjs), et la direction s'alarme sur ce même montant
@@ -297,6 +299,8 @@
 // (club-world.cjs, 29/12/2026) ; sans ce champ, non.
 // "masseTenue":true : un club géré reste sous sa limite de salaires (prolongations rabotées, départs des moins utiles, recrue
 // contre un remplaçant ; dist/ai-roster-cycle.js, 29/12/2026) ; sans ce champ, il peut la dépasser.
+// "salairesSaison":true : un achat ou pré-contrat qui prend effet au 1er juillet est jugé sur la masse salariale prévue de la
+// saison suivante, et une prolongation sur ce qui y reste (budget-salaires.cjs, 30/12/2026) ; sans ce champ, sur les salaires du moment.
 // "recitMatchs":true : un match créé raconte ses courses comme des séquences de temps de jeu (dist/restarts.js recitSequence,
 // 29/12/2026, texte seul) ; sans ce champ, les phrases d'avant.
 // Journal léger : `vRegion`, `niveauClassique`, `attributionMatch`, `vedettes`, `berceaux`, `enfantsPays`, `relaisSuspendu`, `doublonPostes`, `dilemmeSalaires`, `demiEnveloppe`, `vedettesEcart`, `resteNote`, `blessuresLongues`, `blessuresReelles`, `nomsBlessures`, `enveloppeBudget`, `plafondRecit`, `plaintesSuivantes`, `prolongeTitulaires`, `primeLibreValeur`, `surcoutTitulaire`, `clubsGeresLibres`, `libresDeValeur`, `libresCredibles`, `divisionChangee`, `objectifEffectif`, `pyramideStable`, `conqueteObtenue`, `jaugeConseil`, `renvoiManager`, `avisMiSaison`, `seuilUltimatum`, `courbeAge`, `formulationDepots`, `riviereCentre`, `prodigesSansContrat` et `semaineDoublon` sont absents des lignes set_tactics (aucun effet sur elles).
