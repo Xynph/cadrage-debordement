@@ -751,12 +751,6 @@
    "motif": "deja_lisible"
   }
  ],
- "ui/immersive08/fiche_charge.gd": [
-  {
-   "code": "ligne.disabled = not raison.is_empty()",
-   "motif": "deja_lisible"
-  }
- ],
  "ui/immersive08/fiche_club_rapport.gd": [
   {
    "code": "bouton.disabled = not suivi",
@@ -783,12 +777,6 @@
   {
    "code": "next.disabled = page + 1 >= page_count",
    "motif": "evident"
-  }
- ],
- "ui/immersive08/formation_pages.gd": [
-  {
-   "code": "valider.disabled = plein or app.waiting",
-   "motif": "deja_lisible"
   }
  ],
  "ui/immersive08/formation_suivi.gd": [

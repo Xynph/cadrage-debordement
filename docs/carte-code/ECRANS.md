@@ -275,6 +275,8 @@ Numéros de ligne approximatifs (au 24/11/2026) : relancer carte-code.cjs avant 
 | Centre › Générations (la rivière : rubans par saison, génération choisie à droite, liste en petite fenêtre) ; données `riviere` en lecture seule dans `native/engine/academy.cjs` | `ui/immersive08/centre_generations.gd` | `poser`, `generations`, `_riviere`, `_panneau`, `fenetre` |
 | Suivi des jeunes | `ui/academy_follow_up_view.gd` | — |
 | Formation › sous-page « Suivi des jeunes » (classement de progression E → S, tri, cases à cocher, barre d'objectifs en un clic, détail d'un jeune en petite fenêtre ; la fenêtre d'origine `ui/youth_development_view.gd` fournit bilan et faits) | `ui/immersive08/formation_suivi.gd` (aiguillage `formation_pages.gd`) ; test `tests/godot-formation-suivi` | `build`, `_ligne`, `_dessiner_barre`, `_detail` |
+| Formation › sous-page « Nouvelle génération du centre » (repères juniors / centre / recrues, table des candidats, jeunes à libérer) | `ui/immersive08/nouvelle_generation.gd` (aiguillage `formation_pages.gd`) ; test `tests/godot-formation-preparation-robustesse` | `build` |
+| Fiche joueur › « Charge individuelle » (colonne du joueur, quatre cartes de choix) | `ui/immersive08/fiche_charge.gd` | `build`, `_joueur`, `_choix` |
 
 ## Compétition
 | Écran | Fichier(s) | Entrée |
