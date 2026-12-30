@@ -163,6 +163,7 @@ function reconcile(before, after, trace) {
 //                              même fonction (événements d'effectif) ;
 //   aiRosterRelegues           joueurs vendus par un club relégué : payés par l'acheteur, reçus par le vendeur (`vendeur` de
 //                              l'événement d'arrivée) ; aiRosterPromus : primes des libres signés par un club promu ;
+//   aiRosterMutationsPromus    joueurs achetés à d'autres clubs par un promu (même lecture que aiRosterRelegues) ;
 //   calIANouvelAccord          accords conclus (accordsIA) ; settle : indemnités de formation (formationFees) ;
 //   closeSeason                fonds JIFF et amendes EQP de la saison close (jiff.results) ;
 //   a2rEcheances               apport de l'actionnaire exigé par l'A2R, versé au verdict de la bascule (décision
@@ -209,6 +210,7 @@ function reconcileInterseason(before, after, trace) {
       aiRosterRecruitmentWeek:{expected:-fee('aiRosterRecruitmentWeek'), observed:cashBy('aiRosterRecruitmentWeek')},
       aiRosterRelegues:{expected:sales('aiRosterRelegues', c.id) - fee('aiRosterRelegues'), observed:cashBy('aiRosterRelegues')},
       aiRosterPromus:{expected:-fee('aiRosterPromus'), observed:cashBy('aiRosterPromus')},
+      aiRosterMutationsPromus:{expected:sales('aiRosterMutationsPromus', c.id) - fee('aiRosterMutationsPromus'), observed:cashBy('aiRosterMutationsPromus')},
       calIANouvelAccord:{expected:sum(accords.map(a => (a.vendeurId === c.id ? a.montant : 0) - (a.acheteurId === c.id ? a.montant : 0))), observed:cashBy('calIANouvelAccord')},
       settle:{expected:sum(fees.map(f => (f.to === c.id ? f.amount : 0) - (f.from === c.id ? f.amount : 0))), observed:cashBy('settle')},
       closeSeason:{expected:sum(jiff.filter(x => x.clubId === c.id).map(x => (x.bonus || 0) - (x.fine || 0))), observed:cashBy('closeSeason')},

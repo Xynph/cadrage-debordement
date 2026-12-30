@@ -230,6 +230,17 @@ test('Players sold by a relegated club and free agents signed by a promoted one 
   assert.equal(mouvements(e => { e.at(-2).vendeur = null; }).rows.find(x => x.clubId === 12).status, 'unknown', 'sale without its seller');
   assert.equal(mouvements(e => { e.pop(); }).rows.find(x => x.clubId === 0).status, 'unknown', 'signing bonus not declared');
 });
+test('Players bought by a promoted club from other clubs reconcile, only against their own record', () => {
+  const achat = vendeur => {
+    const f = interseasonFixture(), write = (id, delta) => { f.b.clubs.find(c => c.id === id).cash += delta; f.trace.writes.push({clubId: id, delta, fn: 'aiRosterMutationsPromus'}); };
+    write(12, 90000); write(0, -90000);
+    f.trace.events.push({clubId: 0, kind: 'recruit', fee: 90000, fn: 'aiRosterMutationsPromus', vendeur});
+    return reconcileInterseason(f.a, f.b, f.trace);
+  };
+  const r = achat(12);
+  assert.equal(r.ai.reconciled, 2); assert.equal(r.ai.flows.aiRosterMutationsPromus, 0, 'the fee moves between clubs');
+  assert.equal(achat(null).rows.find(x => x.clubId === 12).status, 'unknown', 'sale without its seller');
+});
 test('Interseason flows without their own record, or a loan the owner did not grant, stay unknown', () => {
   const cases = {
     'dividend not voted': f => { f.b.dividends[0] = 0; },

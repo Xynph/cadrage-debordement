@@ -48,6 +48,9 @@ test('The season change reconciles every managed club: closing, loans, facilitie
   // Ventes des clubs relégués (28/12/2026) : l'argent passe d'un club géré à l'autre, rien n'est créé.
   assert.ok(s.rows.some(x => x.kind === 'ai' && x.flows.aiRosterRelegues.observed > 0), 'relegated clubs sell players');
   assert.equal(f.aiRosterRelegues, 0, 'relegation sales move cash between clubs, never create it');
+  // Achats des clubs promus à d'autres clubs (29/12/2026) : même règle.
+  assert.ok(s.rows.some(x => x.kind === 'ai' && x.flows.aiRosterMutationsPromus.observed > 0), 'promoted clubs buy players');
+  assert.equal(f.aiRosterMutationsPromus, 0, 'promotion purchases move cash between clubs, never create it');
   // Entre clubs, au même euro : ce que les clubs gérés versent au club joué (ou en reçoivent) est son solde d'indemnités.
   assert.ok(s.formationFees > 0 && f.settle + s.humanFormationFees === 0, 'formation fees move cash between clubs');
   assert.ok(s.jiff > 0 && f.closeSeason !== 0, 'JIFF fund and EQP fines');
