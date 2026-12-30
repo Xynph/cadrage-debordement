@@ -41,6 +41,7 @@ const garderEtat = nom => { if (ETATS) { fs.mkdirSync(ETATS, { recursive: true }
 function releverMemoire(w) { global.gc?.(); const m = process.memoryUsage(); (saison.memoire ||= []).push([w, mo(m.heapUsed), mo(m.rss)]); }
 const creer = () => jeu.regler(jeu.call('new_career', { mode: 'world-champ', club: CLUB, feuille: 'staff', start: 'premiers-clubs', varyCurrent: true, detailedLeagues: LIGUES }));
 let model = creer();
+const ESSAI = opt('--essai', null), poserEssai = () => { if (ESSAI) run(fs.readFileSync(path.join(__dirname, 'essais-dettes', ESSAI + '.js'), 'utf8')); };
 // --ancien nativeAncienX : rejoue avec une ancienne règle (comparaison avant / après sur le même code).
 if (opt('--ancien', null)) run('globalThis.' + opt('--ancien') + '=true;0');
 
@@ -52,7 +53,9 @@ const N1 = run('S.season'), CIBLE = Number(opt('--cible', 0));
 const crochets = () => run(`globalThis.__notes=Array.from({length:15},()=>[0,0,0,0]);globalThis.__hdm=new Array(15).fill(0);(()=>{const o=CDMatchNotesMoteur.noter;CDMatchNotesMoteur.noter=function(j,c){const r=o.apply(this,arguments);
  if(c&&c.fini&&!c.journalReduit&&c.postes)for(const [id,n] of Object.entries(r.joueurs)){const k=c.postes[id]??-1;if(k<0||k>14)continue;if(r.hommeDuMatch===id)__hdm[k]++;if(n.minutes>=40){const t=__notes[k];t[0]++;t[1]+=n.note;t[2]+=n.note*n.note;if(n.note<5.5)t[3]++;}}
  return r;};})();0`);
-crochets();
+poserEssai(); crochets();
+const SONDE = require('./sonde-dettes.cjs'), sonder = () => run(SONDE.INST);
+run(SONDE.POSE); sonder();
 
 const JOUEURS = `(()=>{const o={};for(const c of S.clubs)for(const p of c.players)o[p.id]=[c.id,Math.round(roleNote(p)*100)/100,p.rating,p.age,Math.max(0,Math.ceil(p.injury||0)),p.dev?.potential??null];for(const p of S.economy.freeAgents)o[p.id]=[-1,Math.round(roleNote(p)*100)/100,p.rating,p.age,Math.max(0,Math.ceil(p.injury||0)),p.dev?.potential??null];return o;})()`;
 const SEMAINE = `(()=>{const f=[];for(const c of S.clubs)if(c.cash<0||c.id===S.club)f.push([c.id,Math.round(c.cash)]);const l=CDWorldCareer.leagueId(S,S.club),t=l==='guest'?[]:CDWorldCareer.rows(S,l);
@@ -82,7 +85,7 @@ const POSTES = `(()=>{const n=Array(9).fill(0);for(const p of S.clubs[S.club]?.p
 // Une signature refusée après avoir modifié la carrière arrête le mode rapide : partie rouverte à l'état d'avant l'essai.
 function rouvrir(etatAvant) {
   const notes = [run('JSON.stringify(__notes)'), run('JSON.stringify(__hdm)')];
-  jeu.fermer(); jeu = ouvrirJeu(); creer(); jeu.bridge.vm.reprendre(etatAvant); crochets(); run(`__notes=${notes[0]};__hdm=${notes[1]};0`);
+  jeu.fermer(); jeu = ouvrirJeu(); creer(); jeu.bridge.vm.reprendre(etatAvant); poserEssai(); crochets(); run(SONDE.POSE); sonder(); run(`__notes=${notes[0]};__hdm=${notes[1]};0`);
   model = jeu.regler(jeu.call('snapshot')); rapport.reouvertures = (rapport.reouvertures || 0) + 1;
 }
 // Une recrue au plus par semaine : poste le plus dégarni ; toutes les quatre semaines un joueur sous contrat (indemnité ≤ 40 % du budget), sinon un libre.
@@ -178,7 +181,7 @@ for (let n = N1; n < N1 + SAISONS; n++) {
     if (!saison.matchs.some(m => m[1] === 'league' && m[2].includes(run('S.club'))) && model.meta.calendarCadence?.matchReady && model.next) saison.condition = lire(CONDITION); // la dernière relevée est celle de la 1re journée
     if (model.meta.calendarCadence?.matchReady && model.next) model = jouerLeMatch(jeu, model);
     else model = jeu.call('advance_day', { fromDate: model.meta.calendarToday });
-    if (CONTROLE) controler();
+    sonder(); if (CONTROLE) controler();
     const w = run('S.worldMode.week');
     if (w !== semaine) { semaine = w; etat(); if (CONTROLE) { releverMemoire(w); garderEtat('recent'); } if (RECRUTE) { model = jeu.regler(model); recruter(w); } if (w % 5 === 0) process.stderr.write(`g${GRAINE} c${CLUB} s${n} sem. ${w}, ${Math.round((Date.now() - t0) / 1000)} s\n`); }
   }
@@ -186,7 +189,7 @@ for (let n = N1; n < N1 + SAISONS; n++) {
   saison.fin = lire(CLUBS); saison.poidsFin = poids(); saison.renvoi = lire('S.renvoi??null'); saison.bilans = lire('(S.careerManagement?.boardHistory||[]).map(b=>[b.season,b.round,b.before??null,b.after??null])');
   saison.directions = lire('S.clubDirections?.tally??null'); saison.blessuresClubJoue = lire('S.blessuresSaison??null');
   saison.notes = lire('__notes'); saison.hdm = lire('__hdm'); run('__notes.forEach(t=>t.fill(0));__hdm.fill(0);0');
-  const joueursFin = lire(JOUEURS); ecrire();
+  const joueursFin = lire(JOUEURS); saison.sonde1 = lire(SONDE.LIRE); ecrire();
   if (run('S.phase') !== 'ended') { saison.incomplete = true; ecrire(); break; }
   model = jeu.regler(jeu.call('snapshot')); // conférence ou rendez-vous né avec la fin de saison
   // Intersaison jour par jour, jusqu'au jour où « Nouvelle saison » s'ouvre (le modèle réduit ne porte pas ce bouton).
@@ -194,9 +197,10 @@ for (let n = N1; n < N1 + SAISONS; n++) {
   releverTextes();
   // État juste avant « Nouvelle saison » : --depuis le reprend pour rejouer la même bascule avec d'autres règles.
   if (ETATS) { fs.mkdirSync(ETATS, { recursive: true }); fs.writeFileSync(path.join(ETATS, `g${GRAINE}-c${CLUB}-s${n}-avant.br`), zlib.brotliCompressSync(JSON.stringify({ ...jeu.bridge.vm.etat(), postesDepart, dernierAchat }), { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 5, [zlib.constants.BROTLI_PARAM_LGWIN]: 24 } })); }
-  model = jeu.regler(jeu.call('next_season', { confirmed: true }));
+  saison.sonde2 = lire(SONDE.LIRE); saison.avantBascule = lire(CLUBS); sonder();
+  model = jeu.regler(jeu.call('next_season', { confirmed: true })); saison.sonde3 = lire(SONDE.LIRE); sonder();
   saison.apresBascule = lire(CLUBS); saison.libres.push(lire(LIBRES));
-  const apres = lire(JOUEURS);
+  const apres = lire(JOUEURS); saison.joueurs = [joueursDebut, joueursFin, apres].map(o => Object.entries(o).map(([id, x]) => [id, x[0], x[1], x[2], x[3], x[5]]));
   saison.bascule = { libreVersClub: 0, clubVersLibre: 0, clubVersClub: 0, partis: 0, nouveaux: 0 };
   for (const [id, a] of Object.entries(joueursFin)) { const x = apres[id]; if (!x) saison.bascule.partis++; else if (a[0] !== x[0]) saison.bascule[a[0] < 0 ? 'libreVersClub' : x[0] < 0 ? 'clubVersLibre' : 'clubVersClub']++; }
   saison.bascule.nouveaux = Object.keys(apres).filter(id => !joueursFin[id]).length;
