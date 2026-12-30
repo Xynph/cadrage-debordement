@@ -182,6 +182,7 @@ const MARQUES_APRES_BASE = [
   { marque: 'achatsPromu', date: '2026-12-30' }, // achats du club du manager l'été de sa montée : carrières créées avec la règle seulement
   { marque: 'margeSalaires', date: '2026-12-29' }, // marge de salaires au départ et prolongations à l'échelle du club : carrières créées avec la règle seulement
   { marque: 'budgetSalaires', date: '2026-12-28' }, // budget salaires fixé par le conseil : carrières créées avec la règle seulement
+  { marque: 'eclosionsJeunes', date: '2026-12-30' }, // éclosions d'été : carrières créées avec la règle seulement
   { marque: 'poidsLeviers', date: '2026-12-29' }, // poids des leviers d'argent : carrières créées avec la règle seulement
   { marque: 'plafondMoral', date: '2026-12-28' }, // montée du moral freinée près de 100 : aucun mouvement de juillet
   { marque: 'moralPreparation', date: '2026-12-29' }, // moral gardé à la clôture de la préparation : rien avant août, aucun mouvement de juillet
