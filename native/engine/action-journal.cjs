@@ -91,6 +91,8 @@
 // "defisConseil":true (seulement sur la ligne new_career) : la carrière reçoit les défis de période du conseil (S.defisConseil,
 // defis-conseil.cjs, 19/12/2026 : défi de 4 à 6 semaines coché seul, courrier du président, ±2 de confiance du conseil) ;
 // sans ce champ, rien n'est écrit, comme avant (même règle que "visagesClub").
+// "centreActif":true (lignes new_career et import) : le centre de formation est activé d'office (30/12/2026) ; sans ce champ, à la
+// demande comme avant.
 // "choixFormation":true (seulement sur la ligne new_career) : entraînement et centre de formation à vrais choix (S.choixFormation,
 // choix-formation.cjs, 22/12/2026) ; sans ce champ, règles d'avant.
 // "preSaison":true (seulement sur les lignes new_career et next_season) : programme de pré-saison dès la reprise du club, pour tous
