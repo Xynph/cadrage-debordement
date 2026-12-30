@@ -29,6 +29,28 @@
   },
   "adjoint": { "precis": 75, "moyen": 60, "flou": [0.1, 0.2, 0.35] },
   "balance": 0.12,
+  "primePesee": {
+    "ages": [{ "des": 35, "part": 0.7 }, { "des": 33, "part": 0.8 }, { "des": 31, "part": 0.9 }],
+    "fragile": { "des": 75, "part": 0.85 },
+    "blesse": { "des": 4, "max": 26 },
+    "gout": { "1": 1.05, "2": 1.25, "3": 1.5 },
+    "surete": { "gourmand": 1, "poker": 1.07, "fidele": 1, "presse": 1, "arrangeant": 1.05, "": 1 },
+    "humeur": 0.2,
+    "ecartContre": 2,
+    "repliques": {
+      "accepte": ["Marché conclu.", "Ça nous va.", "D'accord, on avance.", "Ça me paraît juste.", "Topez là.", "Il signe pour ça.", "Rien à redire, c'est équilibré.", "Bon. On garde ça.", "On ne va pas se battre pour ça.", "Je l'ai eu au téléphone : c'est oui."],
+      "contre": ["{montant}, pas plus.", "Je peux aller jusqu'à {montant}.", "{montant}, c'est mon dernier mot sur ce point.", "Coupons : {montant} et on n'en parle plus.", "Si c'est {montant}, je le convaincs.", "Trop gourmand. {montant}, là, oui.", "Vous voulez une baisse ? {montant}.", "Il lâche {montant}, le reste est à lui.", "Descendez à {montant} et c'est fait.", "J'ai fait le calcul : {montant}."],
+      "refuse": ["Il y tient.", "Non, ça il le garde.", "Pas question.", "On ne prend pas.", "Il perdrait au change.", "Je ne peux pas lui vendre ça.", "Trouvez autre chose.", "Il ne me suivra pas là-dessus.", "C'est non, et il ne changera pas d'avis.", "Je l'appelle pour rien, je connais sa réponse."],
+      "insulte": ["Vous plaisantez ?", "On n'est pas là pour perdre du temps.", "Mon client mérite mieux que ça.", "Je fais comme si je n'avais rien entendu.", "À ce prix-là, prenez un junior.", "Vous le voulez vraiment, ce joueur ?"],
+      "rupture": ["On s'arrête là.", "Mon client va écouter les autres clubs.", "J'ai assez attendu, bonne journée.", "Restons-en là, ça ne mène nulle part.", "Rappelez-moi quand vous serez sérieux.", "Je range le dossier."],
+      "prime:sur": ["Le salaire tombe toujours, la prime non.", "Une blessure et la prime s'envole.", "Il préfère du fixe à des promesses.", "Une prime, ça se mérite ; un loyer, ça se paie.", "S'il ne joue pas, il ne touche rien.", "Vous mettez le risque de son côté."],
+      "prime:banc": ["Avec ce rôle, il jouera {matchs} matchs par saison.", "Une prime de match pour un remplaçant ?", "Donnez-lui du jeu, on reparlera de prime.", "Du banc, on touche peu de primes.", "{matchs} matchs par saison : ça ne nourrit pas."],
+      "prime:age": ["À {age} ans, on ne joue plus chaque semaine.", "Vous le ferez souffler, et qui paiera ?", "Il a {age} ans : le fixe d'abord.", "À son âge, on compte les matchs.", "{age} ans, {matchs} matchs par saison, pas davantage."],
+      "prime:fragile": ["Son corps encaisse mal, comptez avec.", "Il se blesse facilement, vous le savez.", "Il est fragile : je ne parie pas là-dessus.", "Avec sa santé, je veux du sûr.", "Un physique pareil, ça se paie en fixe."],
+      "prime:blesse": ["Il est blessé : quelle prime de match ?", "Il doit d'abord revenir de blessure.", "Pour l'instant, il est à l'infirmerie.", "Tant qu'il est arrêté, votre prime vaut zéro."],
+      "prime:compte": ["{matchs} matchs : {hebdo} par semaine, pas {baisse}.", "Votre prime lui rapporte {hebdo} par semaine.", "Il perd {baisse}, il regagne {hebdo}.", "Vous reprenez {baisse} et vous rendez {hebdo}.", "Faites le compte : {hebdo} par semaine.", "{hebdo} contre {baisse}, vous signeriez, vous ?", "Il jouera {matchs} matchs, pas quarante.", "Sur l'année, il y laisse de l'argent."]
+    }
+  },
   "repliques": {
     "accepte": ["Marché conclu.", "Ça nous va.", "D'accord, on avance.", "Ça me paraît juste."],
     "contre": ["{montant}, pas plus.", "Je peux aller jusqu'à {montant}.", "{montant}, c'est mon dernier mot sur ce point."],

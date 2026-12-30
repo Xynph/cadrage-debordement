@@ -322,6 +322,16 @@ function venteVueJoueur(p,loans=venteLoans()){
  const o=(S.economy?.offers||[]).find(x=>x.playerId===p.id&&x.expires>=S.economy.week),a=venteAccord(p.id);
  return {listed:!!S.economy?.listings?.[p.id],value:Math.round(transferValue(p)),blocked:venteRaisonListe(p,loans),offerId:o?o.id:null,pending:a?venteVueAccord(a):null};
 }
+// Prix de vente réaliste (squad[].prixVente, affichage seul, décision de Léo du 30/12/2026) : le plafond que la vente applique
+// (calIndemnite) à la valeur affichée. Rien si l'écart est faible ou si le joueur n'est pas à vendre. prix 0 : invendable.
+const VENTE_ECART=.85;
+function ventePrixRealiste(p){
+ if(typeof calIndemnite!=='function'||typeof calBascule!=='function'||!calBascule()||p.espoirLoan||typeof pretEntrantEst==='function'&&pretEntrantEst(p.id)||venteAccord(p.id)||typeof calRetraite==='function'&&calRetraite(p)||typeof preContratSigne==='function'&&preContratSigne(p.id))return null;
+ if(typeof calRaisonVenteFin==='function'&&calRaisonVenteFin(p))return {prix:0,raison:'contrat fini en juin '+calAnneeFin(p.contractEnd)};
+ const valeur=Math.round(transferValue(p)),prix=calIndemnite(p,valeur);
+ if(!(prix<valeur*VENTE_ECART))return null;
+ return {prix,raison:p.contractEnd-S.season<=2?'contrat jusqu’en juin '+calAnneeFin(p.contractEnd):'salaire de '+venteEuros(p.salary)+' par semaine'};
+}
 const venteVueAccord=a=>({id:a.id,playerId:a.playerId,name:a.joueur,buyerId:a.buyer,buyer:S.clubs[a.buyer]?.name||a.acheteur,fee:a.fee,date:a.date,dateLabel:nativeVenteJoueurs.dateFr(a.date),concluded:a.conclu,
  ...(a.imposee?{imposed:true}:{}),label:(a.imposee?'Vente décidée par le président : départ pour ':'Vente en attente : départ pour ')+(S.clubs[a.buyer]?.name||a.acheteur)+' le '+nativeVenteJoueurs.dateFr(a.date)+' ('+venteEuros(a.fee)+').'});
 // Vue des ventes (model.sales) : joueurs proposés, offres reçues avec ce que chaque réponse permet.

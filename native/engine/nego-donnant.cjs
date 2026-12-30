@@ -12,6 +12,11 @@
 //  - Il accepte un paquet si sa valeur dépasse M × (1 + marge du tour) ; la marge part de celle de son caractère et
 //    recule à chaque tour. Sinon il contre-propose la plus forte baisse qu'il accepte (jamais son minimum : la marge du
 //    tour reste au-dessus) ou refuse ; patience cachée (ton-agent + caractère) ; à zéro, il rompt.
+//  - Prime de match contre salaire (décision de Léo du 30/12/2026, marque de journal « primePesee », réglages « primePesee ») :
+//    la prime vaut ce qu'il touchera (matchs attendus selon son rôle, son âge, sa fragilité, sa blessure), pesé par son goût
+//    et son agent (une prime n'est jamais sûre). L'échange où la prime entre se juge pour lui-même : la baisse ne
+//    dépasse pas cette valeur (à l'humeur de l'agent près), la marge du tour ne s'y ajoute pas. Ensuite, une baisse seule reste
+//    jugée comme avant, sans compter la prime : elle ne fait jamais obtenir plus. L'agent dit pourquoi (`raison`).
 //  - Accord actuel : à l'ouverture, sa demande (salaire d'ouverture, ses exigences : clause de départ, départ si
 //    relégation) ; chaque échange accepté le remplace. « Signer l'accord actuel » signe par les chemins existants
 //    (extend_contract, affaire libre, affaire entre clubs) avec le salaire convenu.
@@ -197,6 +202,7 @@ function factory() {
   if (sujet === 'prime') return a.prime ? a.prime / (52 * a.saisons) * K : 0;
   if (sujet === 'clause') return a.clause ? x.remise * B * K : 0;
   if (sujet === 'logement') return a.logement ? a.logement * V.logementAttrait * K : 0;
+  if (sujet === 'primeMatch' && a.primeMatch && primePesee()) return primeHebdo(d, a) * R().primePesee.gout[etoiles] * (R().primePesee.surete[d.caractere] ?? R().primePesee.surete['']);
   if (sujet === 'primeMatch') return a.primeMatch ? a.primeMatch * (V.partJeu[a.role] ?? .5) * V.matchsParSaison / 52 * K : 0;
   if (sujet === 'primeSelection') return a.primeSelection ? a.primeSelection * V.rassemblementsParSaison / 52 * V.primeSelectionAttrait * K : 0;
   if (sujet === 'hausse') return a.hausse && a.saisons > 1 ? B * a.hausse / 100 * (a.saisons - 1) / 2 * K : 0;
@@ -207,6 +213,33 @@ function factory() {
   let v = R().etoilesSalaire[d.sujets.salaire.etoiles] * a.salaire;
   for (const s of SUJETS) if (d.sujets[s]) v += valeurSujet(d, s, a, etoilesDe(s));
   return v;
+ }
+ // Règle d'avant (ligne de journal sans « primePesee ») : prime comptée sur le seul rôle, répliques tirées sans mémoire.
+ const primePesee = () => !globalThis.nativeAncienPrimePesee && !!R().primePesee;
+ // Matchs payés par saison qu'il peut attendre avec ce contrat ; `causes` : ce qui les réduit (raisons vraies de l'agent).
+ function matchsAttendus(d, a) {
+  const P = R().primePesee, p = trouver(d.playerId)?.p, causes = [];
+  let part = R().valeurs.partJeu[a.role] ?? .5;
+  if (NIV[a.role] <= NIV.espoir) causes.push('banc');
+  const age = P.ages.find(x => p && p.age >= x.des);
+  if (age) { part *= age.part; causes.push('age'); }
+  if (p && typeof valeurFragilite === 'function' && valeurFragilite(p) >= P.fragile.des) { part *= P.fragile.part; causes.push('fragile'); }
+  let n = R().valeurs.matchsParSaison * part;
+  if (p && p.injury >= P.blesse.des) { n = Math.max(0, n - Math.min(p.injury, P.blesse.max) * part / Math.max(1, a.saisons)); causes.push('blesse'); }
+  return { n, causes, age: p?.age ?? null };
+ }
+ // Ce que la prime lui rapporte par semaine (sans goût ni prudence de l'agent) : c'est aussi ce qu'elle coûte au club.
+ const primeHebdo = (d, a) => a.primeMatch * matchsAttendus(d, a).n / 52;
+ const sansPrime = a => ({ ...a, primeMatch: 0 });
+ const humeurPrime = d => 1 + ((hache('primePesee:' + d.cle + ':' + d.graine) % 201) / 100 - 1) * R().primePesee.humeur;
+ // Plus forte baisse acceptée pour le paquet `a` pris à son salaire d'avant la demande (négative : même sans baisse, non).
+ // `entre` : la prime est donnée dans cet échange.
+ function baisseMax(d, a, r, k, ref, entre) {
+  const nu = valeur(d, sansPrime(a));
+  if (!a.primeMatch) return (nu - r) / k;
+  const prime = valeurSujet(d, 'primeMatch', a, d.sujets.primeMatch?.etoiles ?? 2);
+  const pesee = Math.min((nu + prime - r) / k, (nu - ref + prime * humeurPrime(d)) / k);
+  return entre ? pesee : Math.max((nu - r) / k, pesee);
  }
  const requis = (d, tour) => R().etoilesSalaire[d.sujets.salaire.etoiles] * d.B * (1 + marge(R(), d, tour));
  const memeAccord = (x, y) => JSON.stringify(x) === JSON.stringify(y);
@@ -396,6 +429,24 @@ function factory() {
   for (const [k, v] of Object.entries(extra)) t = t.replace('{' + k + '}', v);
   return t;
  }
+ // Tournures à tour de rôle (compteur par situation dans S.negoDonnant.dites) : aucune ne revient avant que les autres aient servi.
+ function dire(genre, extra = {}) {
+  const L = R().primePesee.repliques[genre]; if (!Array.isArray(L) || !L.length) return '';
+  const e = etat(true), dites = e.dites ??= {}, n = dites[genre] || 0;
+  dites[genre] = n + 1;
+  let t = L[(hache('dire:' + graine(vm()) + ':' + genre) + n) % L.length];
+  for (const [k, v] of Object.entries(extra)) t = t.replace('{' + k + '}', v);
+  return t;
+ }
+ const repondre = (d, genre, extra) => primePesee() ? dire(genre, extra) : replique(d, genre, extra);
+ // Pourquoi l'agent ne prend pas cette prime contre cette baisse : une raison vraie, la moins dite d'abord.
+ function raisonPrime(d, a, baisse) {
+  const m = matchsAttendus(d, a), n = Math.round(m.n), hebdo = arr(primeHebdo(d, a), 10), causes = ['sur', ...m.causes];
+  if (n >= 2 && hebdo > 0 && baisse > hebdo) causes.push('compte');
+  const dites = etat(true).dites || {}, possibles = causes.filter(c => n >= 2 || c !== 'banc');
+  const c = possibles.map((x, i) => [x, dites['prime:' + x] || 0, -i]).sort((x, y) => x[1] - y[1] || x[2] - y[2])[0][0];
+  return dire('prime:' + c, { matchs: n, age: m.age, hebdo: euros(hebdo), baisse: euros(baisse) });
+ }
  const euros = n => String(Math.round(Math.abs(n))).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' €';
 
  function echange(p) {
@@ -418,25 +469,32 @@ function factory() {
   const ligne = { tour: d.tour, donne, demande: { ...(baisse ? { salaire: baisse } : {}), ...(sans.length ? { sans } : {}) } };
   const reprise = d.contre && memeAccord({ donne: [...donne].sort(), sans: [...sans].sort(), salaire: baisse }, { donne: [...d.contre.donne].sort(), sans: [...d.contre.sans].sort(), salaire: d.contre.salaire });
   const v = valeur(d, a), r = requis(d, avant), k = R().etoilesSalaire[d.sujets.salaire.etoiles];
-  if (reprise || v >= r) {
+  // Valeur de l'accord sans la prime au moment où elle y est entrée : les baisses suivantes se comptent depuis là.
+  const pesee = primePesee(), ref = pesee && a.primeMatch ? d.primeRef ?? valeur(d, sansPrime(d.accord)) : null;
+  const max = pesee ? baisseMax(d, { ...a, salaire: a.salaire + baisse }, r, k, ref, donne.includes('primeMatch')) : 0;
+  if (reprise || (pesee ? baisse <= max + 1e-6 : v >= r)) {
    d.accord = a; d.contre = null;
-   Object.assign(ligne, { issue: 'accepte', replique: replique(d, 'accepte') });
+   if (ref !== null) d.primeRef = ref; else delete d.primeRef;
+   Object.assign(ligne, { issue: 'accepte', replique: repondre(d, 'accepte') });
   } else {
    // Plus forte baisse qu'il accepte avec les mêmes concessions (jamais son minimum : la marge du tour reste au-dessus).
    const sansBaisse = { ...a, salaire: a.salaire + baisse };
-   const possible = baisse ? f100((valeur(d, sansBaisse) - r) / k) : -1;
+   let possible = baisse ? f100(pesee ? max : (valeur(d, sansBaisse) - r) / k) : -1;
+   // Prime en jeu et demande très au-dessus de ce qu'elle rapporte : non, sans contre-proposition.
+   const enPrime = pesee && !!a.primeMatch && baisse > 0;
+   if (enPrime && baisse > R().primePesee.ecartContre * Math.max(primeHebdo(d, a), possible)) possible = -1;
    const insulte = v < r - R().insulte * k * d.B;
    d.patience -= insulte ? 2 : 1;
    if (d.patience <= 0) {
     d.statut = 'rompu'; d.journee = journee(s);
-    Object.assign(ligne, { issue: 'rupture', replique: replique(d, 'rupture') });
+    Object.assign(ligne, { issue: 'rupture', replique: repondre(d, 'rupture') });
     if (typeof tonAgentRelationAffaire === 'function') tonAgentRelationAffaire(d.playerId, -1);
    } else if (!insulte && possible >= 100 && possible < baisse) {
     d.contre = { donne, sans, salaire: possible };
-    Object.assign(ligne, { issue: 'contre', contre: { salaire: possible }, replique: replique(d, 'contre', { montant: euros(possible) }) });
+    Object.assign(ligne, { issue: 'contre', contre: { salaire: possible }, replique: repondre(d, 'contre', { montant: euros(possible) }), ...(enPrime ? { raison: raisonPrime(d, a, baisse) } : {}) });
    } else {
     d.contre = null;
-    Object.assign(ligne, { issue: insulte ? 'insulte' : 'refuse', replique: replique(d, insulte ? 'insulte' : 'refuse') });
+    Object.assign(ligne, { issue: insulte ? 'insulte' : 'refuse', replique: repondre(d, insulte ? 'insulte' : 'refuse'), ...(enPrime ? { raison: raisonPrime(d, a, baisse) } : {}) });
    }
   }
   d.echanges.push(ligne);
@@ -517,7 +575,7 @@ function factory() {
    }
   }
   d.statut = 'signe';
-  d.echanges.push({ tour: d.tour, issue: 'signe', replique: replique(d, 'accepte') });
+  d.echanges.push({ tour: d.tour, issue: 'signe', replique: repondre(d, 'accepte') });
   if (typeof tonAgentRelationAffaire === 'function' && d.kind === 'renew') tonAgentRelationAffaire(d.playerId, 1);
   return { negoDonnant: { cle: d.cle, statut: 'signe' }, ...(res && typeof res === 'object' ? res : {}) };
  }
@@ -712,7 +770,7 @@ function factory() {
   }
   return true;
  }
- return { project, validate, execute, installHooks, observe: () => appliquerAttente(), etat, valeur, requis, marge, profil, jetons, appliquer, avantagesHebdo, avantSaison, apresSaison, primesSelection, primesMatch, joueur, descend, relegable, selectionnable };
+ return { project, validate, execute, installHooks, observe: () => appliquerAttente(), etat, primeHebdo, matchsAttendus, valeur, requis, marge, profil, jetons, appliquer, avantagesHebdo, avantSaison, apresSaison, primesSelection, primesMatch, joueur, descend, relegable, selectionnable };
 }
 
 const pur = factory();

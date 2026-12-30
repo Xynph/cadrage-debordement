@@ -400,7 +400,10 @@ static func _echanges(app: Control, page: Control, d: Dictionary, b: Dictionary)
 	var contre: Variant = d.get("contre")
 	for i in montres.size():
 		var e: Dictionary = montres[i]
-		var carte := D.rect(p, Rect2(16, y, w - 32, 112), Charte.PANNEAU_2, Charte.RAYON_CARTE)
+		# Pourquoi il refuse ou contre-propose (prime de match contre salaire) : une seconde ligne sous sa réplique.
+		var raison := str(e.get("raison", ""))
+		var haut := 138.0 if not raison.is_empty() else 112.0
+		var carte := D.rect(p, Rect2(16, y, w - 32, haut), Charte.PANNEAU_2, Charte.RAYON_CARTE)
 		carte.name = "NegoDonnantTour_%d" % i
 		carte.mouse_filter = Control.MOUSE_FILTER_PASS
 		Kit.etiquette(carte, 16, 32, "Tour %d" % int(e.get("tour", 0)), 140)
@@ -412,13 +415,14 @@ static func _echanges(app: Control, page: Control, d: Dictionary, b: Dictionary)
 			if e.has("donne"): T.texte(carte, 16, 74, _resume(e), Charte.IVOIRE, 18, w - 70)
 		var rep := str(e.get("replique", ""))
 		if not rep.is_empty(): T.texte(carte, 18, 102, "« " + rep + " »", Charte.IVOIRE_2, 18, w - 70)
+		if not raison.is_empty(): T.texte(carte, 18, 128, "« " + raison + " »", Charte.IVOIRE, 18, w - 70).name = "NegoDonnantRaison_%d" % i
 		# Sa contre-proposition : la reprendre en un clic.
 		if i == montres.size() - 1 and str(e.get("issue", "")) == "contre" and contre is Dictionary and statut == "ouvert":
 			var mot := "Accepter ▼" + Salary.exact_amount(int(contre.get("salaire", 0)))
 			var lw := Pieces.largeur_pastille(mot.to_upper(), "", 18)
 			Pieces.pastille(carte, w - 50 - lw, 8, mot.to_upper(), "", "NegoDonnantReprendre", "", Pieces.VERT, Charte.PANNEAU_3,
 				func(): _envoyer(app, "nego_echange", {"cle": str(d.cle), "donne": (contre.get("donne", []) as Array).duplicate(), "demande": _demande_contre(contre)}))
-		y += 122.0
+		y += haut + 10.0
 	if statut == "ouvert":
 		Kit.etiquette(p, 24, y + 24, "Tour %d · en préparation" % (int(d.get("tour", 0)) + 1), w - 48, false, Charte.OR)
 	# Accord actuel.
