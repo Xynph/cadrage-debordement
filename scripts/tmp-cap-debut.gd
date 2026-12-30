@@ -44,6 +44,7 @@ func run() -> void:
 	await wait_engine()
 	var e: Dictionary = Identite.etat(app)
 	e.merge({"genre": "f", "prenom": "Camille", "nom": "Verdier", "visage": "manager-f07", "passe": "international", "poste": 1, "caractere": "franc", "club": 0}, true)
+	e.visage = Identite.Visage.visages("f", Identite.Visage.tranche(Identite.age(e)))[0]
 	app.management_ui[Entry.CREATION_STEP] = "carriere"
 	app.management_ui[Entry.CREATION_SELECTION] = 0
 	app._render()
@@ -72,6 +73,7 @@ func run() -> void:
 			await shot("attente")
 	await wait_engine()
 	await taille(Vector2i(1920, 1080))
+	print("identite=", app.model.meta.get("identiteManager", {}).get("passe", "ABSENTE"))
 	var scene := app.get_node_or_null("GabiVestiaire")
 	print("vestiaire=", scene != null, " attente_restante=", app.get_node_or_null("CreationAttente") != null)
 	if scene != null:
