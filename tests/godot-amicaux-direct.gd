@@ -384,6 +384,9 @@ func direct_entier() -> void:
 		if noeud("MatchBetweenStandingsColumn") == null: return check(false, "moi : écran 2D du direct à la %de minute" % minute)
 		if not app.model.get("live") is Dictionary: return
 		var fini := bool(app.model.live.get("finished", false))
+		# Le terrain tient l'image de l'enjeu le temps que la pause arrive au moteur (sinon un fait de plus se joue).
+		var tenu: Control = app.contextual_director.view.regie.between.terrain if minute == 78 and enjeu_au_bandeau() != null else null
+		if tenu != null: tenu.set_process(false)
 		if not fini and not bool(app.model.live.get("paused", false)): await basculer_pause(true)
 		for taille: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(2560, 1440)]:
 			root.size = taille
@@ -397,6 +400,7 @@ func direct_entier() -> void:
 				check(enjeu.get_theme_font_size("font_size") >= 12 and enjeu.get_visible_line_count() == enjeu.get_line_count() and rect(app.contextual_director.view.regie.between.phrase_fm).grow(1.0).encloses(rect(enjeu)), "moi : enjeu entier au bandeau, %s" % str(taille))
 			await capture("amical-direct-%s-%d" % ["fin" if fini else str(minute), taille.y])
 		root.size = Vector2i(1280, 720)
+		if is_instance_valid(tenu): tenu.set_process(true)
 		if fini: return
 
 ## Minute du relevé atteinte ; en fin de match serrée (7 points ou moins), le relevé attend l'enjeu au bandeau.
