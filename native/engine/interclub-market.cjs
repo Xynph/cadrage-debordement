@@ -62,7 +62,7 @@ function factory(){
   // v2 : place de la saison suivante (contrats qui continuent, arrivées et départs conclus), réservée dès l'accord.
   const pleine=v2&&typeof calRaisonPlaceSuivante==='function'?(reason?'':placeSuivante(own)):professionalPlaces(own,S)<=0?'Effectif acheteur complet':'';
   if(!reason&&pleine)reason=pleine;
-  else if(!reason&&typeof a2rRefusRecrue==='function'&&a2rRefusRecrue(salary))reason=a2rRefusRecrue(salary);
+  else if(!reason&&typeof a2rRefusRecrue==='function'&&a2rRefusRecrue(salary,true))reason=a2rRefusRecrue(salary,true);
   else if(own.cash<fee+400000)reason='Réserve de trésorerie de 400 000 € requise après indemnité';
   else if(salary>100000)reason='La demande salariale dépasse le plafond de 100 000 € par semaine';
   else if(own.cash-fee-400000<salary*Math.min(8,Math.max(0,weeks-week())))reason='Trésorerie insuffisante pour provisionner les huit prochaines semaines du nouveau salaire';
@@ -94,7 +94,7 @@ function factory(){
   // C'est le salaire auquel l'agent ouvre la négociation (nego-donnant.cjs, negoDemandeRecrue), comme pour un joueur libre.
   const ouverture=!execution&&demandeUnique()&&typeof negoDemandeRecrue==='function'?negoDemandeRecrue(p,c.id):null;
   const affiche=!execution&&demandeUnique()?Math.max(1000,Number.isFinite(ouverture)?ouverture:affairesDemandeRecrue(p,c.id)):salary;
-  const salaryWarning=affiche>salary&&!reason&&typeof a2rRefusRecrue==='function'?a2rRefusRecrue(affiche):'';
+  const salaryWarning=affiche>salary&&!reason&&typeof a2rRefusRecrue==='function'?a2rRefusRecrue(affiche,true):'';
   return {id:p.id,name:p.name,clubId:c.id,club:c.name,pos:p.pos,family:p.fam,age:p.age,contractEnd,sourceSalary,fee,salary:affiche,available:!reason,reason,releaseReason,...(vedette?{vedette:true}:{}),...(salaryWarning?{salaryWarning}:{}),
    ...(clause?{clause:clause.montant}:{}),...(garde&&clause?{clauseRequise:true,garde}:{}),
    ...(pending?{pending:{date:pending.date,dateLabel:nativeVenteJoueurs.dateFr(pending.date),fee:pending.fee}}:{}),...(pre?{preContract:pre}:{}),...(fm?{forme:fm}:{}),...(niv!=null?{niveauCalcule:{niveau:niv}}:{})};
@@ -155,7 +155,7 @@ function factory(){
   // Vedette : le joueur dit non à notre club, quel que soit le salaire ; les enchères des autres clubs sont inchangées.
   const vedette=typeof vedetteRefus==='function'?vedetteRefus(player):'';
   const qs=salaireMain(player.salary),playerResponse={accepted:!vedette&&p.salary>=qs,counter:qs,reason:vedette||(p.salary>=qs?'Le joueur accepte ce salaire.':'Le joueur demande au moins '+money(qs)+' par semaine.')};
-  const a2r=(typeof salaireMaxRefus==='function'?salaireMaxRefus(player,'recruit',p.salary):'')||(typeof a2rRefusRecrue==='function'?a2rRefusRecrue(p.salary):''),horsBudget=typeof budgetTransfertsRefus==='function'?budgetTransfertsRefus(p.fee):null,offers=[],humanReady=!a2r&&!horsBudget&&sellerResponse.accepted&&playerResponse.accepted&&affordable(S.clubs[S.club],p.fee,p.salary);
+  const a2r=(typeof salaireMaxRefus==='function'?salaireMaxRefus(player,'recruit',p.salary):'')||(typeof a2rRefusRecrue==='function'?a2rRefusRecrue(p.salary,true):''),horsBudget=typeof budgetTransfertsRefus==='function'?budgetTransfertsRefus(p.fee):null,offers=[],humanReady=!a2r&&!horsBudget&&sellerResponse.accepted&&playerResponse.accepted&&affordable(S.clubs[S.club],p.fee,p.salary);
   if(humanReady)offers.push({clubId:S.club,club:S.clubs[S.club].name,fee:p.fee,salary:p.salary,need:publicNeed(S.clubs[S.club],player),human:true});
   // Hors période des mutations, les autres clubs n'enchérissent pas (ils respectent le même calendrier) : seul l'accord
   // différé du manager est possible.
@@ -302,6 +302,8 @@ function factory(){
   const q=quote(seller,player);check(q.available,q.reason);check(player.salary===p.sourceSalary&&player.contractEnd===p.contractEnd,'contrat source modifié');
   check(p.fee>=(q.clauseRequise?q.clause:typeof clauseVendeurMinimum==='function'?Math.min(q.fee,clauseVendeurMinimum(player,q.fee)):q.fee)||Number.isSafeInteger(q.clause)&&p.fee>=q.clause,'le vendeur refuse cette indemnité');check(p.salary>=salaireMain(player.salary),'le joueur refuse ce salaire');
   const tropHaut=typeof salaireMaxRefus==='function'?salaireMaxRefus(player,'recruit',p.salary):'';if(tropHaut)throw Error(tropHaut);
+  // Salaire proposé au-dessus de la demande : lui aussi dans le budget des salaires de sa saison (marque salairesSaison).
+  const horsSalaires=typeof budgetSalairesNeufs==='function'&&budgetSalairesNeufs()?a2rRefusRecrue(p.salary,true):'';if(horsSalaires)throw Error(horsSalaires);
   check(buyer.cash-p.fee>=400000,'réserve financière insuffisante');
   const horsBudget=typeof budgetTransfertsRefus==='function'?budgetTransfertsRefus(p.fee):null;if(horsBudget)throw Error(horsBudget);check(buyer.cash-p.fee-400000>=p.salary*Math.min(8,Math.max(0,wageForecastWeeks(S)-week())),'provision salariale insuffisante');
   // Accord différé (calendrier-mutations.cjs) : v2 toujours (changement de saison), sinon hors période des mutations.
@@ -363,7 +365,7 @@ function factory(){
   check(!buyer.players.some(q=>q.id===player.id),'joueur indisponible');check(!dv.releaseReason,dv.releaseReason);
   check(!(typeof calAccordAchat==='function'&&calAccordAchat(player.id)),'accord déjà conclu pour ce joueur');
   check(p.fee>=dv.plancher||dv.clause!==null&&p.fee>=dv.clause,'le vendeur refuse cette indemnité');
-  const a2r=typeof a2rRefusRecrue==='function'?a2rRefusRecrue(p.salary):'';check(!a2r,a2r);
+  const a2r=typeof a2rRefusRecrue==='function'?a2rRefusRecrue(p.salary,true):'';check(!a2r,a2r);
   const horsBudget=typeof budgetTransfertsRefus==='function'?budgetTransfertsRefus(p.fee):null;check(!horsBudget,horsBudget);
   check(buyer.cash-p.fee>=400000,'réserve financière insuffisante');
   check(affordable(buyer,p.fee,p.salary),'effectif ou provision financière insuffisants');
