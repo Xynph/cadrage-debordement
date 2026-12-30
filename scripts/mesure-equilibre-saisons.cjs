@@ -46,6 +46,7 @@ if (opt('--ancien', null)) run('globalThis.' + opt('--ancien') + '=true;0');
 
 let clubSuivi = CLUB, postesDepart = null, dernierAchat = -9; // mémoire du manager de test, gardée avec l'état
 if (DEPUIS) { const e = JSON.parse((DEPUIS.endsWith('.gz') ? zlib.gunzipSync : zlib.brotliDecompressSync)(fs.readFileSync(DEPUIS))); jeu.bridge.vm.reprendre(e); postesDepart = e.postesDepart ?? null; dernierAchat = e.dernierAchat ?? -9; model = jeu.regler(jeu.call('snapshot')); }
+if (opt('--poser', null)) run(opt('--poser') + ';0'); // règle posée sur la carrière reprise (mesure)
 const N1 = run('S.season'), CIBLE = Number(opt('--cible', 0));
 
 // Notes de match : lues au moment où le moteur les pose (même crochet que tests/homme-du-match-postes.cjs).
