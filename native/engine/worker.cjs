@@ -1558,6 +1558,7 @@ function createBridge(options={}){
     if(command==='new_career'&&peek('S?.renvoi?.finSaison===true'))action.jugementSaison=true;
     if(command==='new_career'&&peek('!!S?.parcoursManager'))action.reputationParcours=true;
     if(command==='new_career'&&peek('!!S?.passeManager'))action.passeManager=true;
+    if(command==='new_career'&&peek('!!S?.diplomesManager'))action.diplomesManager=true;
     if(command==='new_career'&&peek('!!S?.budgetSalaires'))action.budgetSalaires=true;
     if(command==='new_career'&&peek('!!S?.poidsLeviers'))action.poidsLeviers=true;
     if(command==='new_career'&&peek('!!S?.margeSalaires'))action.margeSalaires=true;
@@ -2431,6 +2432,8 @@ function createBridge(options={}){
       // Le passé choisi compte (passe-manager.cjs, 31/12/2026) : carrières créées avec une identité dans la partie du joueur ; marque
       // `passeManager`, portée ensuite par S.passeManager. Tests : `passeManager: true`.
       if(replay?replay.passeManager===true:options.passeManager??options.partieJoueur===true)run('nativeSystems.domain("passeManager").activer(S)');
+      // Diplômes à passer en carrière (diplomes-manager.cjs, 31/12/2026) : même porte, marque `diplomesManager`. Tests : `diplomesManager: true`.
+      if(replay?replay.diplomesManager===true:options.diplomesManager??options.partieJoueur===true)run('nativeSystems.domain("diplomesManager").activer(S)');
       if(payload.qualites==='fourchette')run("S.qualitesJoueurs={version:1,mode:'fourchette',debut:{season:S.season,week:S.worldMode?.week??S.franceMode?.week??S.round??0}}");
       // Budget de saison réaliste (salaires par niveau, budget du club, centre de formation) : activé par défaut
       // pour les carrières créées (décision de Léo du 13 novembre). CD_SALAIRES_PAR_NIVEAU=0 le coupe (tests,
@@ -2583,6 +2586,8 @@ function createBridge(options={}){
      run("nativeSystems.domain('clubMail').observe(nativeCommand);");
      // Lettres nées du passé du manager et style joué (passe-manager.cjs), après le courrier du jour ; rien sans S.passeManager.
      run("nativeSystems.domain('passeManager').observe();");
+     // Cours et examen du diplôme en cours (diplomes-manager.cjs) ; rien sans formation.
+     run("nativeSystems.domain('diplomesManager').observe();");
      // Défis de période du conseil (defis-conseil.cjs) : clôtures et proposition de la semaine, après le courrier du jour (la
      // lettre du président respecte le plafond du jour, sinon elle attend le lendemain) ; inactif sans S.defisConseil.
      run("nativeSystems.domain('defisConseil').observe();");
