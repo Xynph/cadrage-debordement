@@ -681,6 +681,7 @@ static func _match_vise(app: Control, mail: Dictionary) -> String:
 static func _deadline(app: Control, message: Dictionary, long: bool = false) -> String:
 	var today := _today(app)
 	var mail: Dictionary = message.get("club_mail", {})
+	if bool(mail.get("facultative", false)): return ""  # Réponse facultative : ni « À faire » ni date butoir.
 	# Décision à prendre le jour même (ui/regle_courrier.gd) : courrier du club qui l'exige, changement de date.
 	if RegleCourrier.exige_decision(app.model, mail) or (RegleCourrier.active() and message.get("calendar_notice", {}).get("status") == "pending"):
 		return "aujourd'hui"
