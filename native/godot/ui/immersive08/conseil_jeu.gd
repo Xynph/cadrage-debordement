@@ -113,7 +113,7 @@ static func build(app: Control, corps: Control) -> void:
 	panneau.mouse_filter = Control.MOUSE_FILTER_PASS
 	if d.is_empty() or d.get("familles", []).is_empty() or d.get("note") == null:
 		Kit.titre(panneau, 24, 40, "Notre jeu", 28)
-		Kit.texte(panneau, 24, 120, "—", Charte.IVOIRE_2, 400, 34).name = "ConseilJeuVide"
+		Kit.texte(panneau, 24, 120, "Le conseil donnera son avis après notre premier match de championnat.", Charte.IVOIRE_2, 2200, 28).name = "ConseilJeuVide"
 		return
 	_bandeau(app, panneau, d)
 	_tableau(app, panneau, d)
