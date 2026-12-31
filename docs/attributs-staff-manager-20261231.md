@@ -151,3 +151,7 @@ En ligne, club 29, `scripts/mesure-attributs.cjs --vite`. Une même graine bouge
 - Première borne des effets de jugement (±8 points de niveau) : +8,8 points dès la 1re saison. Ramenée à **±4**.
 - Monde avec et sans la règle : mêmes nombres de joueurs par tranche à moins de 3 % près, même domination, 0 à 3 clubs en dette.
 - Non mesuré ainsi : causeries, plan adverse, négociation (le mode rapide ne les joue pas) ; leurs bornes sont testées.
+
+**Manager à 16 partout contre 5 partout** (valeurs figées, même staff) : 7 graines, +0,4 point la 1re saison (0 dans six cas sur sept) et
++1,6 la 2e, 0,7 place ; 3 graines sur une 3e saison, +10 ± 10, trop bruité pour conclure. Manager à 10 partout : carrière identique au bit
+près à une carrière sans attributs (`tests/attributs-manager-neutre.cjs`).
