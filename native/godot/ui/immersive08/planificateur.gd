@@ -430,7 +430,7 @@ static func fermer_essai(app: Control) -> void:
 ## promouvoir pour voir, sans rien signer.
 static func essai(page: Control, app: Control, terrain: Rect2, bas: float) -> void:
 	var l := R.largeur("Tester un contrat", 20) + 2.0 + 24.0 + 29.0
-	var pilule := R.pastille(page, terrain.end.x - l - 14.0, terrain.position.y + terrain.size.y / 2.0 + 14.0, "Tester un contrat", Charte.IVOIRE, "search", "PlanTester", 20)
+	var pilule := R.pastille(page, terrain.end.x - l - 14.0, terrain.position.y + terrain.size.y / 2.0 + 40.0, "Tester un contrat", Charte.IVOIRE, "search", "PlanTester", 20)
 	R.cliquable(pilule, func():
 		app.management_ui.roster[CLE_ESSAI] = true
 		app._render(false), "PlanTesterOuvrir", "Tester un contrat")
