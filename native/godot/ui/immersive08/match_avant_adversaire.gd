@@ -240,7 +240,7 @@ func _gabi(data: Dictionary) -> Control:
 		mots.add_theme_constant_override("separation", 0)
 		mots.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		C.fill(mots)
-		var titre := texte(str(cle.get("titreDit", cle.get("titre", ""))), 14, Charte.IVOIRE, false, 700)
+		var titre := texte("Conseil", 14, Charte.IVOIRE, false, 700)
 		titre.add_theme_font_override("font", C.BODY)
 		titre.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		titre.clip_text = true

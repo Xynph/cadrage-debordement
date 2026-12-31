@@ -266,7 +266,7 @@ if [[ "${CD_EL_CAPTURES:-false}" == "true" ]]; then
   if veut presse; then
     mkdir -p "$cap/presse"
     phase "captures salle de presse (rentrée, bilan, après-match, adjoint ; 1080p)" captures-presse.log \
-      env CD_PRESSE_CAPTURES="$cap/presse" node tests/godot-presse-rapide.cjs
+      env CD_PLANCHER_TAILLE=1440 CD_PLANCHER_VUES=plus-revue-article CD_PLANCHER_CAPTURES="$cap/presse" node tests/godot-plancher-tous-ecrans-1440.cjs
   fi
   if veut meteo; then
     mkdir -p "$cap/meteo"
