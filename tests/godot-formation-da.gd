@@ -222,6 +222,8 @@ func tabs() -> void:
 	check(node("AcademyPathwayPane") != null, "Passerelles : panneau")
 	for id in ["AcademyStage0", "AcademyStage1", "AcademyStage2", "AcademyOpenCentre", "AcademyFollowUp", "AcademyJuniorCompetition"]:
 		check(node(id) != null, "Passerelles : lien · " + id)
+	var junior := str(node("AcademyJuniorCompetition").get("text")) if node("AcademyJuniorCompetition") != null else ""
+	check(not junior.contains(" À "), "Passerelles : pas de majuscule au milieu de la phrase junior (%s)" % junior)
 	# Le (i) d'un nom ne recouvre jamais la colonne du poste.
 	var chevauche := 0
 	for info: Control in node("AcademyPathwayPane").find_children("CarteJoueurInfo_*", "Control", true, false):
