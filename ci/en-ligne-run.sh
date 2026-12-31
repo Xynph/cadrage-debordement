@@ -121,7 +121,7 @@ if [[ "${CD_EL_CAPTURES:-false}" == "true" ]]; then
   if veut gabi-signe; then
     mkdir -p "$cap/gabi-signe"
     phase "captures signe « Gabi a un conseil » (Bureau, Effectif ; 720p, 1080p, 1440p)" captures-gabi-signe.log \
-      env CD_HARNAIS_FEUILLE_HISTORIQUE=1 CD_HARNAIS_PRESSE_ARRIVEE=0 CD_TMP_CAP="$cap/gabi-signe" node tests/godot-gabi-vestiaire.cjs
+      env CD_HARNAIS_COURRIER_LU=1 CD_HARNAIS_FEUILLE_HISTORIQUE=1 CD_HARNAIS_PRESSE_ARRIVEE=0 CD_SIGNE_CAPTURES="$cap/gabi-signe" node tests/godot-gabi-signe.cjs
   fi
   if veut precedemment; then
     mkdir -p "$cap/precedemment"

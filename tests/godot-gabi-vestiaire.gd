@@ -55,13 +55,6 @@ func creer() -> void:
 			(enfant as ConfirmationDialog).confirmed.emit(); (enfant as ConfirmationDialog).hide()
 	await wait_model(); await settle()
 
-func photo(nom: String) -> void:
-	var dossier := OS.get_environment("CD_TMP_CAP")
-	if dossier.is_empty(): return
-	await create_timer(0.6).timeout
-	await RenderingServer.frame_post_draw
-	root.get_texture().get_image().save_png(dossier.path_join(nom + ".png"))
-
 func run() -> void:
 	app = load("res://main.tscn").instantiate(); root.add_child(app); await wait_model(); app.timer.stop()
 	root.size = Vector2i(1920, 1080); DisplayServer.window_set_size(root.size); await settle()
@@ -93,29 +86,9 @@ func run() -> void:
 	await create_timer(0.5).timeout
 	guide = app.get_node_or_null("GabiGuidage") as Control
 	check(guide != null and not guide.visible, "Aide du courrier ouverte : pas de flèche vers Club")
-	await photo("aide-ouverte")
 	app.coach.fermer_bulle()
 	await create_timer(0.5).timeout
 	check(guide != null and guide.visible and str(guide.nom_cible) == "Nav_Club" and guide.spot_visible(), "Aide fermée : la flèche montre Club (" + str(guide.nom_cible if guide != null else "") + ")")
-	await photo("aide-fermee")
-	var boite: Dictionary = app.model.clubLife.clubMail
-	var garde: Array = boite.mails.duplicate(true)
-	boite.mails = [{"id": "mail-990300", "type": "ds_staff", "categorie": "staff", "categorieLabel": "Staff", "date": str(app.model.meta.calendarToday), "status": "nouveau", "arret": false, "facultative": true, "nature": "action", "classe": "decision",
-		"expediteur": "Le directeur sportif", "sujet": "Le staff : ce que j’ai réglé", "corps": "Coach, comme convenu, je me suis occupé des contrats du staff.", "ecran": "Club", "joueur": null,
-		"reponses": [{"id": "ok", "libelle": "Bien reçu", "disponible": true, "effets": ""}, {"id": "econome", "libelle": "Consigne : sois plus économe", "disponible": true, "effets": ""}]}]
-	app._navigate("Réception"); app._render(); await settle(20)
-	app.coach.fermer_bulle()
-	for message: Dictionary in load("res://ui/immersive08/reception_canvas.gd").display_order(app):
-		if str(message.get("club_mail", {}).get("id", "")) == "mail-990300":
-			load("res://ui/immersive08/reception_canvas.gd").ouvrir_non_lu(app, message)
-	await settle(30)
-	await photo("lettre-staff")
-	for taille: Vector2i in [Vector2i(1280, 720)]:
-		root.size = taille; DisplayServer.window_set_size(taille); app._render(); await settle(30)
-		app.coach.fermer_bulle(); await settle(10)
-		await photo("lettre-staff-720")
-		root.size = Vector2i(1920, 1080); DisplayServer.window_set_size(root.size); await settle(20)
-	boite.mails = garde
 	app._navigate("Bureau"); await settle()
 	app._render(); await settle()
 	check(vestiaire() == null, "Jamais deux fois")
