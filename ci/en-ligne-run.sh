@@ -74,9 +74,8 @@ if [[ "${CD_EL_CAPTURES:-false}" == "true" ]]; then
   done
   veut() { [[ "$quoi" == *" $1 "* ]]; }
   cap="$out/captures"; mkdir -p "$cap"
-  mkdir -p "$cap/renforts" "$cap/detail"
-  phase "captures renforts (temporaire)" captures-renforts.log env CD_RENFORTS_TEXTE_CAPTURES="$cap/renforts" node tests/godot-renforts-texte.cjs
-  phase "captures détail du match (temporaire)" captures-detail.log env CD_APRES_MATCH_BILAN_CAPTURES="$cap/detail" node tests/godot-apres-match-bilan.cjs
+  mkdir -p "$cap/detail"
+  phase "captures détail du match (temporaire)" captures-detail.log env CD_HARNAIS_PRESSE_ARRIVEE=0 CD_HARNAIS_COURRIER_LU=1 CD_HARNAIS_FEUILLE_HISTORIQUE=1 CD_APRES_MATCH_BILAN_CAPTURES="$cap/detail" node tests/godot-apres-match-bilan.cjs
   if veut intro; then
     mkdir -p "$cap/intro"
     if [[ -f tests/godot-intro.cjs ]]; then

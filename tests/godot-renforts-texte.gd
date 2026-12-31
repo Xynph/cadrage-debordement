@@ -49,17 +49,6 @@ func salaires_differents(mode: String) -> void:
 	devis.clear()
 	devis.merge(reel)
 
-func apres_signature() -> void:
-	app._command("auto_lineup", {}); await wait_model()
-	Cover.sign(app, app.model.selection.coverage); await wait_model()
-	for i in 60: await process_frame
-	await capture("staff-apres-signature.png")
-	app._navigate("Composition")
-	for i in 90: await process_frame
-	await capture("staff-composition.png")
-
-const Cover = preload("res://ui/lineup_cover.gd")
-
 func run() -> void:
 	root.size = Vector2i(1920, 1080)
 	app = load("res://main.tscn").instantiate(); root.add_child(app); await wait_model(); app.timer.stop()
@@ -82,7 +71,6 @@ func run() -> void:
 		SousPages.fermer(app)
 		for i in 5: await process_frame
 		await salaires_differents(mode)
-	await apres_signature()
 	print("RENFORTS_TEXTE ", checks, " controles, ", failures.size(), " echec", "s" if failures.size() > 1 else "")
 	app.closing = true
 	app.bridge.stop()
