@@ -83,6 +83,7 @@
         "tests/passe-manager-mots.cjs",
         "tests/diplomes-manager.cjs",
         "tests/attributs-staff.cjs",
+        "tests/attributs-reprise.cjs",
         "tests/passe-manager-reprise.cjs",
         "tests/jugement-saison-suite.cjs",
         "tests/traitement-courriers.cjs",
