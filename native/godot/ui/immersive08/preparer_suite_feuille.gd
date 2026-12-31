@@ -29,7 +29,8 @@ func construire(ecran: Control, h: float) -> void:
 	banc = Kit.texte(page, 1074, HAUT + 31, "8 / 8", Charte.IVOIRE_2, 140, 18, HORIZONTAL_ALIGNMENT_RIGHT)
 	banc.name = "SuiteResumeBanc"
 	var pelouse := Vertical._pelouse(page, Rect2(0, bas, 770, h - bas))
-	var taille := Vertical.CARTE_COMPACTE if C.dense() else Vertical.CARTE
+	# Petite fenêtre : cartes un peu moins hautes que dans la Composition, la pelouse est plus courte.
+	var taille := Vector2(Vertical.CARTE_COMPACTE.x, 121) if C.dense() else Vertical.CARTE
 	for numero in range(1, 16):
 		var f: Vector2 = Vertical.PLACES[numero]
 		if C.dense(): f.x = float(Vertical.PLACES_COMPACTES.get(numero, f.x))

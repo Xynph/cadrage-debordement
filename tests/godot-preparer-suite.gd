@@ -326,6 +326,19 @@ func reprise() -> void:
 		app._render()
 		await settle(3)
 		(nom("SuiteFeuille") as Button).pressed.emit())
+	# Places que le moteur laisserait vides (projection mise en scène ; règles : tests/preparer-suite.cjs).
+	var garde: Dictionary = app.model
+	var m: Dictionary = garde.duplicate()
+	m.managerPlanning = garde.managerPlanning.duplicate(true)
+	m.managerPlanning.reprise.refus = [{"slot":4.0, "id":voulue[4], "motif":"blesse"}, {"slot":9.0, "id":voulue[9], "motif":"selection"}, {"slot":18.0, "id":voulue[18], "motif":"suspendu"}]
+	app.model = m
+	await tailles("reprise-absents", func():
+		app._render()
+		await settle(3)
+		(nom("SuiteFeuille") as Button).pressed.emit())
+	var annonce := textes(nom("SuiteReprise"))
+	check(annonce.contains("Resteront vides") and annonce.contains("5 · ") and annonce.contains(", blessé") and annonce.contains(", en sélection") and annonce.contains("19 · ") and annonce.contains(", suspendu"), "Places laissées vides dites avant, avec leur raison (%s)" % annonce)
+	app.model = garde
 	await touche(KEY_ESCAPE)
 	await create_timer(.3).timeout
 	check(nom("SuiteReprise") == null and nom("ManagerPlanning") != null and feuille() == faite, "Échap : rien n'est remplacé")
