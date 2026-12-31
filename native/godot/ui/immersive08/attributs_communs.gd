@@ -53,6 +53,7 @@ const GROUPES := {"terrain": "Terrain", "mental": "Mental", "jugement": "Jugemen
 ## Trois colonnes, toujours les mêmes ; sous la dernière, la ligne qui explique l'attribut survolé.
 const COLONNES := [["terrain"], ["mental", "specialite"], ["jugement"]]
 const PAS := 38.0
+const COURTS := {"jeunes": "Avec les jeunes", "gestion": "Gestion", "potentiel": "Juger l’avenir"}
 const ECART := 32.0
 ## Ce que l'attribut change, chez un membre du staff (native/engine/attributs-staff.cjs).
 const EFFETS := {
@@ -107,21 +108,13 @@ static func texte(v: Array) -> String:
 static func couleur(v: Array) -> Color:
 	return Charte.couleur_attribut((float(v[0]) + float(v[1])) * 2.5)
 
-## Métiers pour lesquels l'attribut est une clé, en clair.
-static func metiers_de(attribut: Array) -> String:
-	var noms: Array[String] = []
-	for i in METIERS.size():
-		if int(attribut[4][i]) >= 4: noms.append(str(METIERS[i][1]))
-	for i in METIERS.size():
-		if int(attribut[4][i]) == 3 and noms.size() < 3: noms.append(str(METIERS[i][1]))
-	return ", ".join(noms.slice(0, 3))
-
 ## Hauteur de la grille pour un pas donné (colonne la plus haute : Mental puis Spécialités).
 static func hauteur(pas := PAS) -> float:
 	return pas * 9.0
 
 ## La grille. `autre` : valeurs d'une deuxième personne (comparaison), en petit à droite, à la même place partout. `marques` : ce que
-## les choix ont déplacé (+3, −2). `options` : pas (hauteur d'une ligne), aide (zone d'explication), eteints (attributs sans effet).
+## les choix ont déplacé (+3, −2). `options` : pas (hauteur d'une ligne), aide (zone d'explication), eteints (attributs sans effet),
+## muet (lecture seule : l'effet dans une bulle, aucune ligne à cliquer).
 static func grille(parent: Control, zone: Rect2, v: Array, metier: String, effets: Dictionary, autre: Array = [], marques: Dictionary = {}, options: Dictionary = {}) -> Control:
 	var pas := float(options.get("pas", PAS))
 	var tete := pas - 4.0
@@ -132,7 +125,7 @@ static func grille(parent: Control, zone: Rect2, v: Array, metier: String, effet
 	parent.add_child(hote)
 	D.place(hote, zone)
 	var large := (zone.size.x - ECART * 2.0) / 3.0
-	var haut := 4.0 * pas + tete + 20.0
+	var haut := 4.0 * pas + tete + 6.0
 	var aide: Array = _aide(hote, Rect2(2.0 * (large + ECART), haut, large, zone.size.y - haut)) if options.get("aide", true) else []
 	for c in COLONNES.size():
 		var x := c * (large + ECART)
@@ -143,12 +136,12 @@ static func grille(parent: Control, zone: Rect2, v: Array, metier: String, effet
 			y += tete
 			for i in LISTE.size():
 				if LISTE[i][3] != g: continue
-				_ligne(hote, Rect2(x, y, large, pas), i, v[i], metier, effets, autre[i] if not autre.is_empty() else [], marques, aide, LISTE[i][0] in options.get("eteints", []))
+				_ligne(hote, Rect2(x, y, large, pas), i, v[i], metier, effets, autre[i] if not autre.is_empty() else [], marques, aide, LISTE[i][0] in options.get("eteints", []), options.get("muet", false))
 				y += pas
 			y += pas - tete
 	return hote
 
-static func _ligne(hote: Control, zone: Rect2, i: int, v: Array, metier: String, effets: Dictionary, autre: Array, marques: Dictionary, aide: Array, eteint: bool) -> void:
+static func _ligne(hote: Control, zone: Rect2, i: int, v: Array, metier: String, effets: Dictionary, autre: Array, marques: Dictionary, aide: Array, eteint: bool, muet: bool) -> void:
 	var a: Array = LISTE[i]
 	var pas := zone.size.y
 	var n := poids(a, metier)
@@ -156,19 +149,31 @@ static func _ligne(hote: Control, zone: Rect2, i: int, v: Array, metier: String,
 		var teinte: Color = Roles.CLE if n == 2 else Roles.UTILE
 		D.rect(hote, Rect2(zone.position.x - 10, zone.position.y + 2, zone.size.x + 20, pas - 4), Color(teinte, .2), 6).name = ("AttributCle_" if n == 2 else "AttributUtile_") + str(a[0])
 		D.rect(hote, Rect2(zone.position.x - 10, zone.position.y + 2, 5, pas - 4), teinte, 2)
-	var base := zone.position.y + pas - 11.0 + (2.0 if pas < 34.0 else 0.0)
+	var base := zone.position.y + pas / 2.0 + 8.0
 	var ton: Color = Charte.IVOIRE_3 if eteint else couleur(v)
 	var droite := zone.end.x
 	if not autre.is_empty():
-		var second := D.text(hote, droite, base, texte(autre), 20, couleur(autre), 700, 58, HORIZONTAL_ALIGNMENT_RIGHT)
+		var second := D.text(hote, droite, base, texte(autre), 20, couleur(autre), 700, 58.0 if autre[0] != autre[1] else 34.0, HORIZONTAL_ALIGNMENT_RIGHT)
 		second.name = "AttributAutre_" + str(a[0])
-		droite -= 66.0
-	var place := 62.0
+		droite -= 62.0 if autre[0] != autre[1] else 38.0
+	var place := 62.0 if v[0] != v[1] else 38.0
 	var delta := int(marques.get(a[0], 0))
-	D.text(hote, zone.position.x, base, a[1], 21, Charte.IVOIRE_3 if eteint else Charte.IVOIRE, 500, droite - zone.position.x - place - (44.0 if delta != 0 else 0.0), HORIZONTAL_ALIGNMENT_LEFT, not C.dense()).mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var place_nom := droite - zone.position.x - place - (44.0 if delta != 0 else 0.0)
+	var nom := D.text(hote, zone.position.x, base, a[1], 21, Charte.IVOIRE_3 if eteint else Charte.IVOIRE, 500, place_nom, HORIZONTAL_ALIGNMENT_LEFT, not C.dense())
+	nom.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# Colonne trop étroite : forme courte, le nom entier reste dans la bulle et à la lecture d'écran.
+	if COURTS.has(a[0]) and nom.get_theme_font("font").get_string_size(nom.text, HORIZONTAL_ALIGNMENT_LEFT, -1, nom.get_theme_font_size("font_size")).x > C.px(place_nom): nom.text = str(COURTS[a[0]])
 	if delta != 0:
 		D.text(hote, droite - place + 6.0, base, ("+%d" if delta > 0 else "−%d") % absi(delta), 18, Charte.GAIN if delta > 0 else Charte.OR, 700, 44, HORIZONTAL_ALIGNMENT_RIGHT).name = "AttributDelta_" + str(a[0])
 	D.text(hote, droite, base, texte(v), 25 if v[0] == v[1] else 21, ton, 700, place, HORIZONTAL_ALIGNMENT_RIGHT).name = "Attribut_" + str(a[0])
+	if muet:
+		var bulle := Control.new()
+		bulle.name = "AttributLigne_" + str(a[0])
+		bulle.tooltip_text = "%s · %s" % [a[1], str(effets.get(a[0], ""))]
+		bulle.accessibility_name = "%s, %s sur 20. %s" % [a[1], texte(v), str(effets.get(a[0], ""))]
+		hote.add_child(bulle)
+		D.place(bulle, zone)
+		return
 	# Toute la ligne se survole et se prend au clavier : l'effet s'écrit dans la zone fixe.
 	var b := Button.new()
 	b.name = "AttributLigne_" + str(a[0])
@@ -180,14 +185,11 @@ static func _ligne(hote: Control, zone: Rect2, i: int, v: Array, metier: String,
 	hote.add_child(b)
 	D.place(b, Rect2(zone.position.x - 10, zone.position.y + 2, zone.size.x + 20, pas - 4))
 	var montrer := func() -> void: _expliquer(aide, a, effets)
-	if aide.is_empty():
-		b.tooltip_text = str(effets.get(a[0], ""))
-		return
 	b.mouse_entered.connect(montrer)
 	b.focus_entered.connect(montrer)
 	b.pressed.connect(montrer)
 
-## Zone fixe : nom de l'attribut, ce qu'il change, les métiers où il compte le plus.
+## Zone fixe : nom de l'attribut et ce qu'il change.
 static func _aide(hote: Control, zone: Rect2) -> Array:
 	var fond := D.rect(hote, zone, Color(Charte.PANNEAU_3, .6), 8)
 	fond.name = "AttributsAide"
@@ -198,14 +200,17 @@ static func _aide(hote: Control, zone: Rect2) -> Array:
 	corps.add_theme_font_override("font", Charte.TEXTE)
 	corps.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	corps.clip_text = true
+	# 1280 × 720 : police étroite et lignes serrées, trois lignes entières dans la zone.
+	if C.dense(): corps.add_theme_font_override("font", Charte.TITRE)
+	corps.add_theme_constant_override("line_spacing", 0)
 	hote.add_child(corps)
-	D.place(corps, Rect2(zone.position.x + 14, zone.position.y + 36, zone.size.x - 28, zone.size.y - 42))
+	D.place(corps, Rect2(zone.position.x + 14, zone.position.y + 40, zone.size.x - 28, zone.size.y - 44))
 	return [titre, corps]
 
 static func _expliquer(aide: Array, a: Array, effets: Dictionary) -> void:
 	if aide.is_empty() or not is_instance_valid(aide[0]): return
 	aide[0].text = str(a[1]).to_upper()
-	aide[1].text = "%s\nCompte pour : %s." % [str(effets.get(a[0], "")), metiers_de(a)]
+	aide[1].text = str(effets.get(a[0], ""))
 
 ## Liste des métiers, même geste et même allure que les rôles de la fiche joueur : ligne verte, liseré, flèche ; pastille sur le sien.
 ## `colonnes` : la même liste en plusieurs colonnes, sous une grille.
@@ -224,12 +229,12 @@ static func metiers(card: Control, zone_totale: Rect2, choisi: String, sien: Str
 		b.accessibility_name = str(liste[k][1]) + (", son métier" if id == sien else "") + (", choisi" if actif else "")
 		if actif:
 			D.rect(card, Rect2(zone.position.x, y, 8, pas - 1), Roles.CLE, 3).name = "StaffRoleSelection"
-			D.text(card, zone.position.x + 13, y + pas - 8, "▶", 16, Charte.CREME, 800, 24).mouse_filter = Control.MOUSE_FILTER_IGNORE
-		D.text(card, zone.position.x + 42, y + pas - 8, liste[k][1], 20, Charte.CREME if actif else Charte.IVOIRE_2, 800 if actif else 500, zone.size.x - 48 - (62 if id == sien else 0)).mouse_filter = Control.MOUSE_FILTER_IGNORE
+			D.text(card, zone.position.x + 13, y + pas / 2.0 + 6.5, "▶", 16, Charte.CREME, 800, 24).mouse_filter = Control.MOUSE_FILTER_IGNORE
+		D.text(card, zone.position.x + 42, y + pas / 2.0 + 6.5, liste[k][1], 20, Charte.CREME if actif else Charte.IVOIRE_2, 800 if actif else 500, zone.size.x - 48 - (62 if id == sien else 0)).mouse_filter = Control.MOUSE_FILTER_IGNORE
 		if id == sien:
-			var pastille := D.rect(card, Rect2(zone.end.x - 60, y + 2, 54, pas - 5), Charte.CREME, 10)
+			var pastille := D.rect(card, Rect2(zone.end.x - (72 if C.dense() else 60), y + 1, 66 if C.dense() else 54, pas - 3), Charte.CREME, 10)
 			pastille.name = "StaffRoleSien"
-			D.text(card, zone.end.x - 33, y + pas - 8, "TOI" if avec_manager else "SIEN", 13, Charte.ENCRE, 800, 54, HORIZONTAL_ALIGNMENT_CENTER).mouse_filter = Control.MOUSE_FILTER_IGNORE
+			D.text(card, zone.end.x - (39 if C.dense() else 33), y + pas / 2.0 + 6.5, "TOI" if avec_manager else "SIEN", 13, Charte.ENCRE, 800, 66 if C.dense() else 54, HORIZONTAL_ALIGNMENT_CENTER).mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 ## Légende des deux surbrillances, posée à droite sur `droite`.
 static func legende(card: Control, droite: float, base: float) -> void:

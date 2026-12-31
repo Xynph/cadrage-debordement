@@ -1006,6 +1006,8 @@
     "tests/passe-manager.cjs": 34,
     "tests/passe-manager-mots.cjs": 2,
     "tests/diplomes-manager.cjs": 22,
+    "tests/attributs-staff.cjs": 30,
+    "tests/godot-attributs-staff.cjs": 120,
     "tests/passe-manager-reprise.cjs": 77,
     "tests/attributs-manager.cjs": 60,
     "tests/attributs-manager-neutre.cjs": 300,

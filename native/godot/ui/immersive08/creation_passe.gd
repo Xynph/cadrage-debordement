@@ -10,6 +10,8 @@ const I = preload("res://ui/immersive08/creation_identite.gd")
 const Mots = preload("res://ui/immersive08/passe_manager_mots.gd")
 const Attributs = preload("res://ui/immersive08/attributs_manager.gd")
 const PAPIER := Color("efe7d3")
+## Écrans de création : 14 px au moins (attributs_communs.gd suit d'ordinaire le plancher de 12).
+const PLANCHER := 14
 
 static func _phrase(texte: String, unites: float, couleur: Color, graisse := 500) -> Label:
 	var l := I._t(texte, unites, couleur, I._police(Charte.TEXTE, 0, I._fs(unites), graisse))
@@ -185,7 +187,7 @@ static func _effets(scene: Control, e: Dictionary) -> void:
 		r.add_child(_phrase(lignes[k][1], 1.15, Charte.CREME))
 	I._ressort(col)
 	# Profil en direct : la grille commune, à la même place que partout ; ce que tes choix ont déplacé à côté du chiffre.
-	_grille(col, "CreationPastProfile", 47.0, 28.0, e, "manager", {"aide": false})
+	_grille(col, "CreationPastProfile", 47.0, 32.0, e, "manager", {"aide": false, "muet": true})
 	I._ressort(col)
 	var papier := PanelContainer.new()
 	papier.name = "CreationPastLetter"
@@ -235,7 +237,10 @@ static func _grille(col: Control, nom: String, unites: float, pas: float, e: Dic
 	var o := options.duplicate()
 	o.pas = pas
 	o.eteints = Attributs.reglages().sansEffet
+	var avant: int = C.plancher
+	C.plancher = PLANCHER
 	Attributs.Communs.grille(cadre, Rect2(10, 0, large - 20.0, Attributs.Communs.hauteur(pas)), Attributs.en_grille(profil), metier, Attributs.effets(profil), [], Attributs.deplacements(e, joueur), o)
+	C.plancher = avant
 
 ## « Ta fiche » : tes attributs au centre, les métiers à essayer dessous ; à droite, ce que tes choix changent aussi.
 static func fiche(app: Control, scene: Control, e: Dictionary) -> void:
@@ -254,17 +259,20 @@ static func fiche(app: Control, scene: Control, e: Dictionary) -> void:
 	tete.add_child(I._t(("Diplôme %s : jusqu’à %d" % [diplome, int(Attributs.reglages().plafond.get(str(e.diplome), 20))]).to_upper(), .95, Charte.DORE, Charte.TITRE_EXTRA, .06))
 	I._ressort(milieu)
 	var metier := str(app.management_ui.get("creation_metier", "manager"))
-	_grille(milieu, "CreationSheetGrid", 51.0, 40.0, e, metier, {})
+	_grille(milieu, "CreationSheetGrid", 51.0, 52.0, e, metier, {})
 	I._ressort(milieu)
 	milieu.add_child(I._sur("Et dans un autre métier ?"))
 	var large := I._r(51.0) / C.density
 	var liste := Control.new()
 	liste.name = "CreationSheetRoles"
-	liste.custom_minimum_size = Vector2(large, 5 * 32.0) * C.density
+	liste.custom_minimum_size = Vector2(large, 5 * 50.0) * C.density
 	milieu.add_child(liste)
-	Attributs.Communs.metiers(liste, Rect2(0, 0, large, 5 * 32.0), metier, "manager", func(id: String):
+	var avant: int = C.plancher
+	C.plancher = PLANCHER
+	Attributs.Communs.metiers(liste, Rect2(0, 0, large, 5 * 50.0), metier, "manager", func(id: String):
 		app.management_ui.creation_metier = id
 		I.aller(app, "fiche"), true, 3)
+	C.plancher = avant
 	var cadre := I._panneau("CreationSheetTable", .93, 1.8, 1.4)
 	I._poser(scene, cadre, 87.0, 7, 30.5, 45.2)
 	var col := _pile(0)

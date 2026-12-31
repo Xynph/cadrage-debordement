@@ -148,7 +148,7 @@ function factory(){
   return 1;
  }
  // ------------------------------------------------------------------ l'effet en mots, projection, validation
- const signe=n=>{const y=Math.round(n*10)/10;return y===0?'0':(y>0?'+':'−')+String(Math.abs(y)).replace('.',',');};
+ const signe=n=>{const y=Math.sign(n)*Math.round(Math.abs(n)*10+1e-6)/10;return y===0?'0':(y>0?'+':'−')+String(Math.abs(y)).replace('.',',');};
  function effet(k,v){
   const T=R(),d=v-10,m=T.mots[k];
   if(m)return T.effets[k].replace('{v}',m[d>=m[0]?3:d<=-m[0]?1:2]);

@@ -43,7 +43,7 @@ static func en_grille(p: Dictionary) -> Array:
 	return cles().map(func(k: String) -> Array: return [int(p.get(k, 1)), int(p.get(k, 1))])
 
 static func _signe(n: float) -> String:
-	var y := roundf(n * 10.0) / 10.0
+	var y := signf(n) * roundf(absf(n) * 10.0 + .000001) / 10.0
 	if is_zero_approx(y): return "0"
 	var t := str(absf(y))
 	if t.ends_with(".0"): t = t.trim_suffix(".0")

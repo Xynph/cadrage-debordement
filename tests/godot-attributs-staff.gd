@@ -104,10 +104,15 @@ func run() -> void:
 	if not failures.is_empty():
 		terminer()
 		return
+	# Le dilemme déjà tranché reste ouvert : le vrai bouton le ferme.
+	var fermer := noeud("DilemmeFenetreFermer") as Button
+	if fermer != null: fermer.pressed.emit()
+	await pause(10)
 	for taille: Vector2i in TAILLES:
 		root.size = taille
 		if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(taille)
 		await pause(12)
+		verifier(noeud("DilemmeFenetreFermer") == null, "rien ne recouvre l'écran en %d" % taille.y)
 		var t := " en %d" % taille.y
 		await fiche(avants)
 		var reference := places()
