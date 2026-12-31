@@ -69,16 +69,11 @@ if [[ "${CD_EL_CAPTURES:-false}" == "true" ]]; then
   # « toutes » = vraiment toutes, sauf match-rendu (57 min sous llvmpipe : à demander à part).
   [[ "$quoi" == *" toutes "* ]] && quoi=" intro finitions fiche-club feuille-espoir reception reception-medicale presse meteo pilotage equipe vestiaire banque-images avis-staff prolongations-staff investissements sante proprietaire regles-financieres dilemmes comparateur creation centre derby audio "
   for q in $quoi; do
-    case "$q" in gabi-signe|attributs|negociation|decor-match|decor-joueurs|intro|finitions|fiche-club|feuille-espoir|match-rendu|comparateur|audio|reception|reception-medicale|creation|derby|avis-staff|meteo|presse|banque-images|prolongations-staff|investissements|sante|proprietaire|regles-financieres|equipe|pilotage|vestiaire|dilemmes|centre|centres|mobilite|retour-club|menu-selection|groupe-selection|direct-seul|direct-fin|renvoi|frise-selections|plancher-pot|strategie-finances|mots-finances|precedemment|filet|coque|sauvegardes|ecrans|finances-recrutement|espacements|genes|presaison|oublies|contacts|contacts-maul|vente|salaires-saison|promu|banc-contacts|saison-deux|bilan-seance) ;;
+    case "$q" in gabi-signe|negociation|decor-match|decor-joueurs|intro|finitions|fiche-club|feuille-espoir|match-rendu|comparateur|audio|reception|reception-medicale|creation|derby|avis-staff|meteo|presse|banque-images|prolongations-staff|investissements|sante|proprietaire|regles-financieres|equipe|pilotage|vestiaire|dilemmes|centre|centres|mobilite|retour-club|menu-selection|groupe-selection|direct-seul|direct-fin|renvoi|frise-selections|plancher-pot|strategie-finances|mots-finances|precedemment|filet|coque|sauvegardes|ecrans|finances-recrutement|espacements|genes|presaison|oublies|contacts|contacts-maul|vente|salaires-saison|promu|banc-contacts|saison-deux|bilan-seance) ;;
       *) echo "Capture inconnue : $q" >> "$out/echecs.txt"; echo "- ECHEC : capture inconnue $q" >> "$out/resume.md"; failed=1 ;; esac
   done
   veut() { [[ "$quoi" == *" $1 "* ]]; }
   cap="$out/captures"; mkdir -p "$cap"
-  if veut attributs; then # jetable : esquisse de l'étape 1 des attributs
-    mkdir -p "$cap/attributs"
-    phase "captures esquisse des attributs (720p, 1080p, 1440p)" captures-attributs.log \
-      env CD_ATTRIBUTS_CAPTURES="$cap/attributs" node tests/godot-esquisse-attributs.cjs
-  fi
   if veut intro; then
     mkdir -p "$cap/intro"
     if [[ -f tests/godot-intro.cjs ]]; then

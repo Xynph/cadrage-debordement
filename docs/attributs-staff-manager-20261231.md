@@ -1,15 +1,22 @@
 # Attributs du staff et du manager : conception (étape 1, 31/12/2026)
 
 Décision de Léo : « Il faut que chaque membre du staff ait les mêmes attributs, juste plus ou moins élevés en fonction de leur rôle
-et compétences, capacités ». Même grille pour le manager. **Aucun code de jeu écrit** : cette note, un calcul d'essai
-(`scripts/esquisse-attributs.cjs`) et une mise en scène jetable des deux fiches.
+et compétences, capacités ». Même grille pour le manager.
 
-Statuts : **vérifié** = lu dans le code ou calculé sur les 3 104 membres du staff du Monde ; **proposé** = à coder puis à mesurer.
-Aucune carrière n'a encore été simulée avec ces règles.
+**Décisions de Léo du 31/12, 14 h 29 (elles priment sur la suite de cette note) :**
+
+1. **Une grille fixe des 19 attributs**, même ordre et même place pour tout le monde (staff de tous métiers, manager, candidats,
+   comparaison). Un sélecteur de rôle met en surbrillance les attributs utiles, comme les rôles de la fiche joueur : vert pour les
+   clés (importance 3 et 4), bleu pour les utiles (2). Par défaut, le métier de la personne. Plus de grande colonne par métier.
+2. **Entraîneurs en place** : effet sur la progression, ±3 % au plus.
+3. **L'âge** change le profil, jamais le niveau ni le salaire.
+4. **Candidats : chiffres exacts.** En fourchette seulement dans une carrière créée avec « Qualités des joueurs : En fourchette »
+   (réglage existant, `S.qualitesJoueurs`), qui commande donc aussi le staff. « Juger le staff » garde un effet dans les deux cas : avis
+   sur les candidats, et largeur des fourchettes quand elles existent.
 
 ## 1. La grille : 19 attributs, de 1 à 20
 
-L'importance va de 0 à 4. En gras, les attributs du métier (3 et 4), montrés en premier.
+L'importance va de 0 à 4. En gras, les attributs du métier (3 et 4).
 
 | Attribut | Manager | Adjoint | Avants | Arrières | Défense | Resp. prépa | Prépa | Réathlé. | Médecin | Kiné | Analyste | Recruteur | Formation | Team manager | Intendant |
 | --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
@@ -77,7 +84,7 @@ Deux repères, pour que le jeu moyen reste celui d'aujourd'hui :
 | Gestion des hommes | mentorat (entraîneurs, formation), entretiens avec toi (autres) | un match de plus ou de moins avant qu'un joueur réclame | existant |
 | Juger le niveau | feuille du staff, lettres, rapports et délai du recruteur | largeur du premier rapport | existant |
 | Juger le potentiel | erreur sur le potentiel affiché | erreur ±10 % | existant |
-| Juger le staff | avis sur les candidats | attributs d'un candidat montrés en fourchette, plus ou moins large | existant, puis nouveau |
+| Juger le staff | avis sur les candidats (et largeur des fourchettes si la carrière en a) | de même | existant |
 | Négociation | estimation des prix (recruteur), billetterie (team manager, intendant) | demande de l'agent : ±1 % | existant |
 | Soins | postes en plus : 8 à 12 % au lieu de 10 % ; minutes conseillées au retour | **aucun** | existant |
 | Analyse | fiabilité du dossier adverse ; fatigue vue plus tôt (préparateurs) | **aucun** | existant |
@@ -117,27 +124,14 @@ le manager débutant part un peu en dessous du jeu d'aujourd'hui, le plus diplô
 
 ## 5. À l'écran
 
-- **Fiche du staff** : les attributs du métier en grand, avec un repère blanc (la moyenne du métier) et l'effet en clair ; les autres en
-  petit. La carte remplace « Qualités », qui ne montrait que le niveau en lettre, déjà dans le bandeau. L'effet du service, l'avis des
-  dirigeants et les postes pourvus quittent cette fiche ; ils restent dans Staff › Services.
-- **« Ta fiche »** : les attributs au centre, avec ce que tes choix ont déplacé ; à droite, les appuis et les poids déjà validés, resserrés.
-  La colonne « Durée » disparaît.
-- Étape 2 : mêmes attributs du poste dans la liste des candidats, la comparaison, et en direct dans « Ton passé ».
-- Un candidat se lit en fourchette, un membre du club en valeur exacte.
+- La grille fixe (quatre colonnes : Terrain, Mental, Jugement, Spécialités) sert partout. Seule la surbrillance change avec le rôle choisi.
+- L'effet en clair d'un attribut s'affiche dans une ligne fixe, au survol et au focus.
+- **Fiche du staff** : la grille remplace « Qualités », qui ne montrait que le niveau en lettre, déjà dans le bandeau.
+- **« Ta fiche »** : la même grille, avec ce que tes choix ont déplacé ; en direct dans « Ton passé ».
 
-Images : vrai Godot, vraies fiches, proposition posée par-dessus ; contrôle automatique en 720, 1080 et 1440 (rien de coupé ni
-superposé, 12 px au moins). Non vérifié : version féminine, autres métiers et autres passés, clic, liste des candidats et comparaison.
-
-## 6. Étape 2, seulement après accord
+## 6. Étape 2
 
 Deux PR en brouillon (manager, puis staff), une marque de journal chacune, anciennes carrières identiques au bit près. Mesure en ligne,
 plusieurs graines, trois saisons au moins : manager puis staff faible, moyen, fort (classement, points, progression, blessures, masse
 salariale) ; le Monde entier avec et sans la règle (niveaux, dettes, domination). Critère : l'écart entre deux effectifs pèse nettement
 plus que manager et staff réunis ; sinon les bornes baissent. **Chiffres montrés à Léo avant toute fusion.**
-
-## 7. Choix pour Léo
-
-1. Les entraîneurs en place font-ils progresser les joueurs ? **A oui, ±3 % au plus (conseillé)** ; B non, les attributs n'agissent que
-   là où le staff agit déjà, et cinq d'entre eux seraient presque décoratifs.
-2. L'âge du staff : **A change le profil, pas le niveau ni le salaire (conseillé)** ; B vrai déclin après 60 ans, salaires compris.
-3. Candidats du staff : **A en fourchette, resserrée par « Juger le staff » (conseillé)** ; B valeurs exactes.
