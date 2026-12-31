@@ -35,6 +35,19 @@ if(fs.existsSync(source)){
   assert.doesNotThrow(()=>validateRequest(m,'manager_plan_scenario',{operations:[Object.fromEntries(Object.entries(ops[1]).reverse())]}));
   assert.throws(()=>validateRequest(m,'manager_plan_scenario',{operations:[{...ops[1],salary:2000}]}));
  });
+ test('absents de chaque rencontre : sélection annoncée, suspension en matchs, blessure et retour',()=>{
+  const m=model();m.squad[0].suspension=1;m.squad.push({id:'p3',name:'Pilier C',pos:'Pilier',salary:900,contractEnd:2,condition:88,injury:0});
+  m.international={availability:{players:[],announced:[{id:'p3',from:'2026-09-08',returnDate:'2026-09-18'}]}};
+  const vus=project(m).fixtures.map(f=>f.absences.map(a=>[a.id,a.motif,a.sur]));
+  // Matchs des 4, 11 et 18 septembre, aujourd'hui le 1er : p2 est blessé deux semaines.
+  assert.deepEqual(vus,[[['p1','suspendu',true],['p2','blesse',true]],[['p2','blesse',true],['p3','selection',true]],[['p2','blesse',false]]]);
+ });
+ test('joueurs prêtés ailleurs, professionnels et jeunes : dits avec leur club',()=>{
+  const S={season:1,club:0,round:0,history:[],clubs:[{id:0,name:'Nous',players:[]},{id:1,name:'Accueil',players:[{id:'pro',name:'Prêté Pro',pos:'Pilier'},{id:'jeune',name:'Prêté Jeune',pos:'Ailier'}]}],
+   pretsPros:{prets:[{joueur:'pro',nom:'Prêté Pro',de:0,vers:1,saison:1,statut:'en-cours'},{joueur:'ancien',nom:'Rentré',de:0,vers:1,saison:1,statut:'termine'}]},v78to81:{loans:[{id:'jeune',season:1,from:0,to:1}]}};
+  const c=vm.createContext({S});vm.runInContext('domain=('+factory.toString()+')()',c);
+  assert.deepEqual(JSON.parse(JSON.stringify(c.domain.project().horsEffectif)).map(x=>[x.id,x.name,x.motif,x.club]),[['pro','Prêté Pro','pret','Accueil'],['jeune','Prêté Jeune','pret','Accueil']]);
+ });
  function office(){const players=[{id:'p1',pos:'Pilier'},{id:'p2',pos:'Pilier'}],S={season:1,club:0,round:0,history:[],clubs:[{id:0,players}]};const c=vm.createContext({S,slotEligible:(_p,s)=>[0,2].includes(s),benchEligible:(_p,s)=>s===1});vm.runInContext('domain=('+factory.toString()+')()',c);return {S,domain:c.domain};}
  test('intentions bornées : doublons, contexte et schéma refusés sans mutation',()=>{
   const {S,domain:d}=office(),context={season:1,week:0,club:0};
