@@ -26,9 +26,9 @@ const ETAPE := "creation_step"
 const PAGE := "creation_toi"
 ## [écran, libellé du fil, nom du lien du fil, titre, bouton pour avancer]
 const PAGES := [["identite", "Identité", "CreationStepIdentity", "QUI ES-TU ?", "Visage  →"],
-	["visage", "Visage", "CreationStepFace", "TON VISAGE", "Parcours  →"],
-	["parcours", "Parcours", "CreationStepPath", "TON PARCOURS", "Personnage  →"],
-	["personnage", "Personnage", "CreationStepPersona", "TON PERSONNAGE", "Choisir mon club  →"]]
+	["visage", "Visage", "CreationStepFace", "TON VISAGE", "Ton passé  →"],
+	["parcours", "Ton passé", "CreationStepPath", "D’OÙ VIENS-TU ?", "Ta fiche  →"],
+	["personnage", "Ta fiche", "CreationStepPersona", "CE QUE TON PASSÉ CHANGE", "Choisir mon club  →"]]
 ## Chargé à la demande : il précharge ce script.
 const PERSONNAGE := "res://ui/immersive08/creation_personnage.gd"
 ## Début de la carrière Monde (worker.cjs, identite-manager.cjs DEBUT_CARRIERE) : l'âge affiché est celui de ce jour.
@@ -583,9 +583,9 @@ static func build(app: Control) -> Control:
 	match p:
 		"identite": _page_identite(app, scene, e)
 		"visage": _page_visage(app, scene, e)
-		"parcours": _page_parcours(app, scene, e)
-		_: load(PERSONNAGE).construire(app, scene, e)
-	if p != "personnage": _manager(app, scene, e, p)
+		"parcours": load("res://ui/immersive08/proto_manager_passe.gd").passe(app, scene, e)
+		_: load("res://ui/immersive08/proto_manager_passe.gd").fiche(app, scene, e)
+	if p in ["identite", "visage"]: _manager(app, scene, e, p)
 	if index > 0:
 		_poser(scene, _retour("←  " + str(PAGES[index - 1][1]), func(): precedent(app), "CreationIdentityBack"), 66.5, 54.8, 30, 2.8, "gauche")
 	var go := _bouton_or(str(PAGES[index][4]), func(): suivant(app), "CreationIdentityNext", page_ok(e, p))
