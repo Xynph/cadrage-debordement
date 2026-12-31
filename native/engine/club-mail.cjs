@@ -542,8 +542,9 @@ const MAX_CARTES_DEPART = 60;
       return [{ key: t.fixture, club: opp, vars: { adversaire: F.name(opp), match: shortDate(F.next.date), liste: lignes.join(', ') + '.', n: lignes.length } }];
     },
     surcharge(F, t, st) {
-      const sx = t.seuils || {};
-      const list = F.lineup.filter(p => !(p.injury > 0) && !retenu(F, p) && fatigueOf(p) >= (sx.fatigue ?? 25) && conditionOf(p) <= (sx.condition ?? 62)).sort((a, b) => fatigueOf(b) - fatigueOf(a) || String(a.id).localeCompare(String(b.id)));
+      // Un ancien préparateur est prévenu plus tôt (passe-manager.cjs).
+      const sx = t.seuils || {}, tot = F.s.passeManager ? nativeSystems.domain('passeManager').charge(F.s) : { fatigue: 0, condition: 0 };
+      const list = F.lineup.filter(p => !(p.injury > 0) && !retenu(F, p) && fatigueOf(p) >= (sx.fatigue ?? 25) - tot.fatigue && conditionOf(p) <= (sx.condition ?? 62) + tot.condition).sort((a, b) => fatigueOf(b) - fatigueOf(a) || String(a.id).localeCompare(String(b.id)));
       const cle = p => p.id + ':' + Math.floor(dayNumber(F.d) / 14), p = joueurARepos(F, st, 'surcharge', list, cle); if (!p) return [];
       return [{ key: cle(p), player: p.id, vars: { ...playerVars(p), fatigue: Math.round(fatigueOf(p)), condition: conditionOf(p), minutes: Number(p.dev?.minutes) || 0 }, ...(reposAncien() ? {} : { repos: situationRepos(F, p) }) }];
     },
@@ -575,7 +576,9 @@ const MAX_CARTES_DEPART = 60;
       const juste = globalThis.nativeAncienPertinenceCourrier !== true;
       // La place compte au mieux : rôle écrit au contrat ou rang actuel à son poste (un joueur devenu le meilleur réclame).
       const attendu = p => { const roles = [p.roleContrat?.role, nativeSystems.domain('roleContrat')?.deduire(p, F.players)];
-        return roles.includes('titulaire') ? 5 : roles.includes('rotation') ? 8 : 0; };
+        // Certains écrivent un match plus tôt selon le passé du manager (passe-manager.cjs).
+        const tot = F.s.passeManager ? nativeSystems.domain('passeManager').patience(F.s, p) : 0;
+        return roles.includes('titulaire') ? 5 - tot : roles.includes('rotation') ? 8 - tot : 0; };
       const manque = p => { const seuil = attendu(p); return seuil > 0 && played - missed(p) >= seuil && (Number(p.dev?.appearances) || 0) <= 1
         && !Object.keys(st?.sent || {}).some(k => k.startsWith('temps_de_jeu:' + p.id + ':' + F.s.season + ':')); };
       const list = F.players.filter(p => !F.sheet.has(p.id) && !(p.injury > 0) && (p.age || 0) >= 20 && p.rating >= median - 2 && !p.satisfaction?.promise && !(p.rolePromis?.palier > 0) && !parti(p) && (juste ? manque(p) : deficit(p)))
@@ -2172,8 +2175,8 @@ const MAX_CARTES_DEPART = 60;
 
   // Courrier déposé par un autre système le jour même (imprevus-carriere.cjs) ; `cle` : une seule fois. Lettres du conseil
   // (renvoi-manager.cjs) : `varie`, une formulation différente de la précédente ; `attente`, réponse attendue ; `club`, club cité ;
-  // `tournure` : rang de la formulation, choisi par l'appelant (reputation-manager.cjs).
-  function deposer(s, type, cle, vars, { varie = false, attente = false, club = null, tournure = null } = {}) {
+  // `tournure` : rang de la formulation, choisi par l'appelant (reputation-manager.cjs) ; `joueur` : celui qui écrit.
+  function deposer(s, type, cle, vars, { varie = false, attente = false, club = null, tournure = null, joueur = null } = {}) {
     if (!TYPES[type] || !world(s)) return false;
     const d = todayOf(s), st = ensure(s), key = type + ':' + cle;
     if (!date(d) || st.sent[key]) return false;
@@ -2181,7 +2184,7 @@ const MAX_CARTES_DEPART = 60;
     const n = TYPES[type].formulations.length;
     let f = varie ? hash(d + '|' + s.club + '|' + key) % n : Number.isSafeInteger(tournure) ? tournure % n : 0;
     if (varie) { if (n > 1 && st.memo.lastF[type] === f) f = (f + 1) % n; st.memo.lastF[type] = f; }
-    st.mails.push({ id: 'mail-' + (++st.seq), type, date: d, f, vars: sanitize(vars), player: null, ...(club === null ? {} : { club }), status: attente ? 'nouveau' : 'info', choice: null });
+    st.mails.push({ id: 'mail-' + (++st.seq), type, date: d, f, vars: sanitize(vars), player: joueur, ...(club === null ? {} : { club }), status: attente ? 'nouveau' : 'info', choice: null });
     while (st.mails.length > (C.boite ?? 160)) { const i = st.mails.findIndex(m => m.status !== 'nouveau'); st.mails.splice(i < 0 ? 0 : i, 1); }
     return true;
   }

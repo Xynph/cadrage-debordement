@@ -64,11 +64,13 @@ const ANCIEN = [
   ["nativeAncienLettreFinSaison", "replay.lettreFinSaison!==true&&replay.c!=='set_tactics'"],
   ["nativeAncienJugementSaison", "replay.jugementSaison!==true&&replay.c==='new_career'"],
   ["nativeAncienReputationParcours", "replay.reputationParcours!==true&&replay.c==='new_career'"],
+  ["nativeAncienPasseManager", "replay.passeManager!==true&&replay.c==='new_career'"],
   ["nativeAncienMutationsPromus", "replay.mutationsPromus!==true&&replay.c==='new_career'"],
   ["nativeAncienAchatsPromu", "replay.achatsPromu!==true&&replay.c==='new_career'"],
   ["nativeAncienDettesEquilibre", "replay.dettesEquilibre!==true&&replay.c==='new_career'"],
   ["nativeAncienMargeSalaires", "replay.margeSalaires!==true&&replay.c==='new_career'"],
   ["nativeAncienBudgetSalaires", "replay.budgetSalaires!==true&&replay.c==='new_career'"],
+  ["nativeAncienEclosions", "replay.eclosionsJeunes!==true&&replay.c==='new_career'"],
   ["nativeAncienPoidsLeviers", "replay.poidsLeviers!==true&&replay.c==='new_career'"],
   ["nativeAncienLibresCredibles", "replay.libresCredibles!==true"],
   ["nativeAncienCourbeAge", "replay.courbeAge!==true"],
@@ -126,7 +128,9 @@ const ANCIEN = [
   ["nativeAncienDilemmeVeille", "replay.c==='new_career'&&replay.dilemmeApresMatch!==true"],
   ["nativeAncienPrimePesee", "replay.primePesee!==true&&replay.c!=='set_tactics'"],
   ["nativeAncienAlertePostes", "replay.alertePostes!==true&&replay.c!=='set_tactics'"],
-  ["nativeAncienContrepartieSalaire", "replay.contrepartieSalaire!==true&&replay.c!=='set_tactics'"]
+  ["nativeAncienContrepartieSalaire", "replay.contrepartieSalaire!==true&&replay.c!=='set_tactics'"],
+  ["nativeAncienJokerQualifie", "replay.c==='promote_cover'&&replay.jokerQualifie!==true"],
+  ["nativeAncienArriveeSansDepart", "replay.arriveeSansDepart!==true&&replay.c!=='set_tactics'"]
 ];
 assert.strictEqual(MARQUES.length, ANCIEN.length, 'autant de marques que dans le bloc d origine');
 assert.strictEqual(new Set(MARQUES.map(m => m.ancien)).size, MARQUES.length, 'drapeau en double');

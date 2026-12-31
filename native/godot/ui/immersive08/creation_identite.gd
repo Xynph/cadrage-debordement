@@ -4,9 +4,10 @@ extends RefCounted
 ## 1. « Qui es-tu ? » (Identité) : genre (Homme d'emblée), prénom, nom, naissance et âge, nationalité, club de cœur ;
 ## 2. « Ton visage » : les 8 visages du genre et de l'âge saisis (banque art/managers, ui/visage_manager.gd), « Ma photo »
 ##    (ui/visage_manager_photo.gd) et « Au hasard » ; on ne passe au parcours qu'avec un visage choisi ;
-## 3. « Ton parcours » : passé, ancien poste (on clique sur le terrain, tout le groupe s'allume), diplôme en escalier,
-##    ton rugby, caractère ;
-## 4. « Ton personnage » (facultatif, maquette « Personnalisation » du 07/12/2026) : creation_personnage.gd.
+## 3. « Ton passé » (31/12/2026, creation_passe.gd) : passé, poste (on clique sur le terrain, tout le groupe s'allume), rugby
+##    défendu, caractère, diplôme ; à droite ce que le passé change ;
+## 4. « Ta fiche » (creation_passe.gd) : une ligne « appui / poids / durée » par choix ; « Surnom et tenue », facultatif, ouvre
+##    creation_personnage.gd (page `tenue`, hors du fil).
 ## Stade du soir voilé en fond ; à gauche les choix, à droite le manager présenté comme un joueur à la télé : grand cadre
 ## (silhouette tant qu'aucun visage n'est choisi), prénom, NOM en Anton, et une fiche de 8 lignes qui ne montre que ce qui
 ## a été choisi. Un clic choisit ; le bouton doré avance, « ← » revient sans rien perdre (l'état reste dans management_ui).
@@ -22,15 +23,19 @@ const Identity = preload("res://ui/player_identity.gd")
 
 const ETAT := "creation_manager"
 const ETAPE := "creation_step"
-## Écran de l'étape « toi » : identite → visage → parcours → personnage (07/12/2026 : l'écran unique était trop chargé).
+## Écran de l'étape « toi » : identite → visage → parcours (« Ton passé ») → fiche (« Ta fiche »), 31/12/2026.
 const PAGE := "creation_toi"
 ## [écran, libellé du fil, nom du lien du fil, titre, bouton pour avancer]
 const PAGES := [["identite", "Identité", "CreationStepIdentity", "QUI ES-TU ?", "Visage  →"],
-	["visage", "Visage", "CreationStepFace", "TON VISAGE", "Parcours  →"],
-	["parcours", "Parcours", "CreationStepPath", "TON PARCOURS", "Personnage  →"],
-	["personnage", "Personnage", "CreationStepPersona", "TON PERSONNAGE", "Choisir mon club  →"]]
+	["visage", "Visage", "CreationStepFace", "TON VISAGE", "Ton passé  →"],
+	["parcours", "Ton passé", "CreationStepPath", "D’OÙ VIENS-TU ?", "Ta fiche  →"],
+	["fiche", "Ta fiche", "CreationStepSheet", "CE QUE TON PASSÉ CHANGE", "Choisir mon club  →"]]
+## Page facultative ouverte depuis « Ta fiche » (« Surnom et tenue »), hors du fil.
+const TENUE := "tenue"
 ## Chargé à la demande : il précharge ce script.
 const PERSONNAGE := "res://ui/immersive08/creation_personnage.gd"
+## Écrans « Ton passé » et « Ta fiche », chargés à la demande pour la même raison.
+const PASSE := "res://ui/immersive08/creation_passe.gd"
 ## Début de la carrière Monde (worker.cjs, identite-manager.cjs DEBUT_CARRIERE) : l'âge affiché est celui de ce jour.
 const DEBUT := [2026, 7, 13]
 const MOIS := ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"]
@@ -55,9 +60,8 @@ const MAILLOTS := {1: [70, 32, 1], 2: [70, 50, 2], 3: [70, 68, 1], 4: [60, 42, 3
 	9: [38, 40, 5], 10: [30, 54, 6], 12: [23, 66, 7], 13: [18, 78, 7], 11: [28, 13, 8], 14: [11, 89, 8], 15: [9, 50, 9]}
 ## Maillot montré pour un poste choisi avant le terrain (carrière reprise sans numéro).
 const MAILLOT_DU_POSTE := {1: 1, 2: 2, 3: 4, 4: 6, 5: 9, 6: 10, 7: 12, 8: 11, 9: 15}
-## [valeur, nom, couleur] ; hauteurs de l'escalier en part de la place.
+## [valeur, nom, couleur].
 const DIPLOMES := [["initial", "Initial", Charte.GRIS_VERT], ["confirme", "Confirmé", Charte.REPOS], ["avance", "Avancé", Charte.CONDITION], ["elite", "Élite", Charte.CONFIANCE]]
-const MARCHES := [.34, .54, .76, 1.0]
 const RUGBY := [["conquete", "Conquête", Charte.INTENSIF], ["large", "Jeu large", Charte.MORAL], ["occupation", "Occupation", Charte.REPOS], ["equilibre", "Équilibre", Charte.GRIS_VERT]]
 ## [valeur, masculin, féminin, couleur]
 const CARACTERES := [["calme", "Calme", "Calme", Charte.CONDITION], ["passionne", "Passionné", "Passionnée", Charte.PERTE], ["methodique", "Méthodique", "Méthodique", Charte.CONFIANCE], ["franc", "Franc", "Franche", Charte.INTENSIF]]
@@ -254,10 +258,10 @@ static func rang(p: String) -> int:
 		if PAGES[k][0] == p: return k
 	return -1
 
-## Écran de l'étape en cours (identite, visage, parcours, personnage).
+## Écran de l'étape en cours (identite, visage, parcours, fiche ; tenue : facultatif).
 static func page(app: Control) -> String:
 	var p := str(app.management_ui.get(PAGE, "identite"))
-	return p if rang(p) >= 0 else "identite"
+	return p if rang(p) >= 0 or p == TENUE else "identite"
 
 static func accessible(e: Dictionary, p: String) -> bool:
 	match p:
@@ -269,12 +273,12 @@ static func accessible(e: Dictionary, p: String) -> bool:
 ## L'écran peut-il passer au suivant ?
 static func page_ok(e: Dictionary, p: String) -> bool:
 	if p == "identite": return identite_ok(e)
-	return pret(e) if p == "personnage" else complet(e)
+	return pret(e) if p in ["fiche", TENUE] else complet(e)
 
 ## Ce qui retient le bouton doré, en une phrase ("" quand l'écran est prêt).
 static func manque(e: Dictionary, p: String) -> String:
 	if page_ok(e, p): return ""
-	if p == "personnage" and complet(e): return "Surnom et ville : lettres, tiret ou apostrophe."
+	if p in ["fiche", TENUE] and complet(e): return "Surnom : lettres, tiret ou apostrophe."
 	if not identite_ok(e):
 		var prenom := str(e.prenom).strip_edges()
 		var nom := str(e.nom).strip_edges()
@@ -297,7 +301,7 @@ static func suivant(app: Control) -> void:
 	match p:
 		"identite": aller(app, "visage")
 		"visage": aller(app, "parcours")
-		"parcours": aller(app, "personnage")
+		"parcours", TENUE: aller(app, "fiche")
 		_:
 			app.management_ui[ETAPE] = "club"
 			app._render()
@@ -312,7 +316,8 @@ static func precedent(app: Control) -> void:
 	match page(app):
 		"visage": aller(app, "identite")
 		"parcours": aller(app, "visage")
-		"personnage": aller(app, "parcours")
+		"fiche": aller(app, "parcours")
+		TENUE: aller(app, "fiche")
 
 # ================================================================ mesures et briques
 
@@ -572,23 +577,25 @@ static func build(app: Control) -> Control:
 	if not accessible(e, p):
 		p = "identite"
 		app.management_ui[PAGE] = p
-	var index := rang(p)
-	scene.set_meta("creation_ctx", {"etape": "toi", "page": p, "selected": {}, "teams": [], "preferred": preferred, "pack_name": pack_label})
+	var tenue := p == TENUE
+	var index := rang("fiche" if tenue else p)
+	scene.set_meta("creation_ctx", {"etape": "toi", "page": PAGES[index][0], "selected": {}, "teams": [], "preferred": preferred, "pack_name": pack_label})
 	scene.theme = load("res://ui/immersive08/legacy_style.gd").theme(C.IVORY)
 	_fond(scene)
-	var titre := _t(str(PAGES[index][3]), 3.6, Charte.CREME, Charte.TITRE_FICHE, .01)
+	var titre := _t("SURNOM ET TENUE" if tenue else str(PAGES[index][3]), 3.6, Charte.CREME, Charte.TITRE_FICHE, .01)
 	titre.name = "CreationIdentityTitle"
 	_poser(scene, titre, 2.5, 1.7, 60, 5.0)
-	# Gauche : les choix de l'écran ; droite : le manager (cadre, nom) et sa fiche. « Personnage » : aperçu à gauche.
+	# Gauche : les choix de l'écran ; droite : le manager (cadre, nom) et sa fiche, puis ce que son passé change.
 	match p:
 		"identite": _page_identite(app, scene, e)
 		"visage": _page_visage(app, scene, e)
-		"parcours": _page_parcours(app, scene, e)
+		"parcours": load(PASSE).passe(app, scene, e)
+		"fiche": load(PASSE).fiche(app, scene, e)
 		_: load(PERSONNAGE).construire(app, scene, e)
-	if p != "personnage": _manager(app, scene, e, p)
+	if p in ["identite", "visage"]: _manager(app, scene, e, p)
 	if index > 0:
-		_poser(scene, _retour("←  " + str(PAGES[index - 1][1]), func(): precedent(app), "CreationIdentityBack"), 66.5, 54.8, 30, 2.8, "gauche")
-	var go := _bouton_or(str(PAGES[index][4]), func(): suivant(app), "CreationIdentityNext", page_ok(e, p))
+		_poser(scene, _retour("←  " + str(PAGES[index if tenue else index - 1][1]), func(): precedent(app), "CreationIdentityBack"), 66.5, 54.8, 30, 2.8, "gauche")
+	var go := _bouton_or("Valider  →" if tenue else str(PAGES[index][4]), func(): suivant(app), "CreationIdentityNext", page_ok(e, p))
 	_poser(scene, go, 80, 54.4, 37.5, 3.6, "droite")
 	var mot := _t(manque(e, p), 1.05, Charte.IVOIRE_2, Charte.TITRE_GRAS)
 	mot.name = "CreationIdentityMissing"
@@ -597,7 +604,7 @@ static func build(app: Control) -> Control:
 	_poser(scene, mot, 80, 52.7, 37.5, 1.6)
 	return scene
 
-## Droite des trois premiers écrans : grand cadre, nom, fiche (ou atelier du visage).
+## Droite des deux premiers écrans : grand cadre, nom, fiche (ou atelier du visage).
 static func _manager(app: Control, scene: Control, e: Dictionary, p: String) -> void:
 	var cote := Control.new()
 	cote.name = "CreationSheet"
@@ -1105,70 +1112,7 @@ class GrilleVisages extends Container:
 	func _get_minimum_size() -> Vector2:
 		return Vector2(60, 60)
 
-# ---------------------------------------------------------------- 3 · parcours
-
-static func _page_parcours(app: Control, scene: Control, e: Dictionary) -> void:
-	# Les valeurs enregistrées par défaut sont présélectionnées dès l'ouverture du parcours, et lues dans la fiche.
-	for cle in ["passe", "poste", "diplome", "rugby", "caractere"]: _marquer(e, cle)
-	var cadre := _panneau("CreationSheetFields", .93, 2.6, 2.0)
-	_poser(scene, cadre, 2.5, 7, 62, 51)
-	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 0)
-	cadre.add_child(col)
-	# Passé : joueur puis technicien.
-	var passe := _section(col, "CreationRowPast", "Passé")
-	var passe_vu := choisi(e, "passe")
-	for groupe in [[_accord(e, "Joueur", "Joueuse"), 0, 3], [_accord(e, "Technicien", "Technicienne"), 3, 6]]:
-		var r := HBoxContainer.new()
-		r.add_theme_constant_override("separation", _ri(.5))
-		passe.add_child(r)
-		var l := _t(str(groupe[0]).to_upper(), .95, Charte.IVOIRE_3, Charte.TITRE_GRAS, .07)
-		l.name = "CreationPastGroup%d" % int(groupe[1])
-		l.custom_minimum_size.x = _r(8.4 if feminin(e) else 7.4)
-		r.add_child(l)
-		for k in range(groupe[1], groupe[2]):
-			var p: Array = PASSES[k]
-			var valeur: String = p[0]
-			r.add_child(_pil(_accord(e, p[1], p[2]), passe_vu and str(e.passe) == valeur, p[3], func(): _changer(app, "passe", valeur), "CreationPast_" + valeur))
-	_ressort(col)
-	# Ancien poste (terrain) et diplôme (escalier).
-	var duo_cadre := _section(col, "CreationRowPosition", "")
-	var duo := HBoxContainer.new()
-	duo.add_theme_constant_override("separation", _ri(2.2))
-	duo_cadre.add_child(duo)
-	var gauche := VBoxContainer.new()
-	gauche.add_theme_constant_override("separation", _ri(.75))
-	# Nom du poste choisi en tête du terrain (sur le terrain, il recouvrait les maillots voisins du 9).
-	var tete := HBoxContainer.new()
-	tete.add_theme_constant_override("separation", _ri(.5))
-	tete.add_child(_sur("Ancien poste"))
-	tete.add_child(C.fill(Control.new()))
-	if passe_joueur(str(e.passe)):
-		var nom_l := _t(nom_poste(e, int(e.poste)).to_upper(), .95, Charte.CREME, Charte.TITRE_EXTRA, .06)
-		nom_l.name = "CreationPositionName"
-		tete.add_child(nom_l)
-	gauche.add_child(tete)
-	gauche.add_child(_terrain(app, e))
-	duo.add_child(gauche)
-	var droite := VBoxContainer.new()
-	droite.add_theme_constant_override("separation", _ri(.75))
-	droite.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	droite.add_child(_sur("Diplôme"))
-	droite.add_child(_escalier(app, e))
-	duo.add_child(droite)
-	_ressort(col)
-	# Ton rugby, caractère.
-	for bloc in [["CreationRowRugby", "Ton rugby", "rugby", RUGBY, "CreationRugby_"], ["CreationRowCharacter", "Caractère", "caractere", CARACTERES, "CreationCharacter_"]]:
-		var r := HBoxContainer.new()
-		r.add_theme_constant_override("separation", _ri(.5))
-		_section(col, bloc[0], bloc[1]).add_child(r)
-		var cle: String = bloc[2]
-		var vu := choisi(e, cle)
-		for d: Array in bloc[3]:
-			var valeur: String = d[0]
-			var texte: String = _accord(e, d[1], d[2]) if d.size() > 3 else d[1]
-			r.add_child(_pil(texte, vu and str(e[cle]) == valeur, d[d.size() - 1], func(): _changer(app, cle, valeur), str(bloc[4]) + valeur))
-		if cle == "rugby": _ressort(col)
+# ---------------------------------------------------------------- 3 · terrain de « Ton passé » (creation_passe.gd)
 
 ## Terrain de l'ancien poste : les 15 maillots ; un clic choisit, tout le groupe du poste s'allume.
 static func _terrain(app: Control, e: Dictionary) -> Control:
@@ -1227,78 +1171,6 @@ class Bandes extends Control:
 		draw_rect(Rect2(size.x * .92 - 1, 0, 2, size.y), blanc)
 		draw_rect(Rect2(size.x * .64, 0, 1, size.y), Color(blanc, blanc.a * .6))
 		draw_rect(Rect2(size.x * .04, 0, 2, size.y), blanc)
-
-## Escalier du diplôme : quatre marches de plus en plus hautes ; un clic choisit, les marches d'en dessous se teintent.
-static func _escalier(app: Control, e: Dictionary) -> Control:
-	var escalier := Escalier.new()
-	escalier.name = "CreationDiplomaStairs"
-	escalier.ecart = _r(.5)
-	escalier.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	escalier.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var vu := choisi(e, "diplome")
-	var rang := -1
-	for k in DIPLOMES.size():
-		if vu and DIPLOMES[k][0] == str(e.diplome): rang = k
-	var teinte: Color = DIPLOMES[rang][2] if rang >= 0 else Charte.GRIS_VERT
-	for k in DIPLOMES.size():
-		var d: Array = DIPLOMES[k]
-		var valeur: String = d[0]
-		var etat_ := "on" if k == rang else ("av" if k < rang else "")
-		var fond: Color = teinte if etat_ == "on" else (Charte.PANNEAU_2.lerp(teinte, .3) if etat_ == "av" else Charte.PANNEAU_3)
-		var b := Button.new()
-		b.name = "CreationDiploma_" + valeur
-		b.focus_mode = Control.FOCUS_ALL
-		b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		b.accessibility_name = "Niveau %d · %s" % [k + 1, d[1]]
-		b.set_meta("hauteur", MARCHES[k])
-		b.set_meta("choisi", etat_ == "on")
-		for look in ["normal", "pressed", "hover_pressed"]:
-			var s := _boite(fond, .375)
-			s.corner_radius_bottom_left = 0; s.corner_radius_bottom_right = 0
-			b.add_theme_stylebox_override(look, s)
-		var survol := _boite(fond.lerp(Charte.CREME, .08), .375)
-		survol.corner_radius_bottom_left = 0; survol.corner_radius_bottom_right = 0
-		b.add_theme_stylebox_override("hover", survol)
-		b.add_theme_stylebox_override("focus", _boite(Color.TRANSPARENT, .375, Charte.OR, 2))
-		b.pressed.connect(func(): _changer(app, "diplome", valeur))
-		var marge := MarginContainer.new()
-		marge.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		for bord in ["left", "right"]: marge.add_theme_constant_override("margin_" + bord, _ri(.5))
-		for bord in ["top", "bottom"]: marge.add_theme_constant_override("margin_" + bord, _ri(.5))
-		b.add_child(marge)
-		marge.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		var pile := VBoxContainer.new()
-		pile.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		pile.alignment = BoxContainer.ALIGNMENT_END
-		pile.add_theme_constant_override("separation", _ri(.25))
-		marge.add_child(pile)
-		var encre: Color = Charte.ENCRE if etat_ == "on" else (Charte.CREME if etat_ == "av" else Charte.GRIS_VERT)
-		var niv := _t("NIV. %d" % (k + 1), .8, Charte.ENCRE if etat_ == "on" else Charte.IVOIRE_3, Charte.TITRE_GRAS, .06)
-		niv.name = "Niveau"
-		pile.add_child(niv)
-		var nom := _t(str(d[1]).to_upper(), 1.15, encre, Charte.TITRE_EXTRA, .03)
-		nom.name = "Nom"
-		pile.add_child(nom)
-		escalier.add_child(b)
-	return escalier
-
-class Escalier extends Container:
-	var ecart := 8.0
-	func _notification(what: int) -> void:
-		if what != NOTIFICATION_SORT_CHILDREN: return
-		var marches := get_children().filter(func(n: Node): return n is Control)
-		if marches.is_empty(): return
-		var l := (size.x - ecart * (marches.size() - 1)) / marches.size()
-		for i in marches.size():
-			var h := maxf(size.y * float((marches[i] as Control).get_meta("hauteur", 1.0)), _bas(marches[i]))
-			fit_child_in_rect(marches[i], Rect2(i * (l + ecart), size.y - h, l, h))
-	func _bas(c: Control) -> float:
-		return c.get_child(0).get_combined_minimum_size().y if c.get_child_count() > 0 else 0.0
-	func _get_minimum_size() -> Vector2:
-		var h := 0.0
-		for c in get_children():
-			if c is Control: h = maxf(h, _bas(c) / float((c as Control).get_meta("hauteur", 1.0)))
-		return Vector2(0, h)
 
 # ---------------------------------------------------------------- droite : cadre, nom, fiche
 
@@ -1718,6 +1590,6 @@ static func _rafraichir(app: Control) -> void:
 	if go != null: go.disabled = not page_ok(e, page(app))
 	var mot := app.find_child("CreationIdentityMissing", true, false) as Label
 	if mot != null: mot.text = manque(e, page(app))
-	for lien: Array in [["CreationStepFace", "visage"], ["CreationStepPath", "parcours"], ["CreationStepPersona", "personnage"], ["CreationStepClub", "club"]]:
+	for lien: Array in [["CreationStepFace", "visage"], ["CreationStepPath", "parcours"], ["CreationStepSheet", "fiche"], ["CreationStepClub", "club"]]:
 		var etape := app.find_child(lien[0], true, false) as Button
 		if etape != null: etape.disabled = not accessible(e, lien[1])

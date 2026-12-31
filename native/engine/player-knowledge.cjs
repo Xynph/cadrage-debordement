@@ -88,7 +88,9 @@ function factory(){
   return true;
  }
  function record(s,p,token,at,prior=null,forceDeep=false){
-  const tokens=[...new Set([...(prior?.tokens||[]),token])].slice(-2),stage=forceDeep||prior?.stage==='deep'||tokens.length===2?'deep':'observed';
+  // Le manager a joué à ce poste (passe-manager.cjs) : le premier rapport suffit.
+  const sien=!!s.passeManager&&Number.isInteger(s.identiteManager?.poste)&&s.identiteManager.poste===p.family;
+  const tokens=[...new Set([...(prior?.tokens||[]),token])].slice(-2),stage=forceDeep||sien||prior?.stage==='deep'||tokens.length===2?'deep':'observed';
   const unchanged=prior&&prior.rating===p.rating&&prior.potential===p.potential;
   const base=salt(s)+':'+p.id+':'+stage;
   return {id:p.id,stage,season:at.season,week:at.week,tokens,rating:p.rating,potential:p.potential,

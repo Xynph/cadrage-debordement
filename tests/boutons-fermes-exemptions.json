@@ -709,7 +709,7 @@
  ],
  "ui/immersive08/creation_personnage.gd": [
   {
-   "code": "if go != null: go.disabled = not I.page_ok(e, \"personnage\")",
+   "code": "if go != null: go.disabled = not I.page_ok(e, I.TENUE)",
    "motif": "evident"
   },
   {

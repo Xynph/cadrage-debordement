@@ -141,6 +141,22 @@ module.exports=function potentialEvolution(){
   }
   return eclos;
  }
+ // Éclosions d'été (pyramide.json « eclosion », S.eclosions, décision de Léo du 30/12/2026 ; docs/dettes-et-niveau-20261230.md) : les
+ // jeunes créés par le jeu s'arrêtaient sous 80 et les 85-89 fondaient. Chaque été, un âge de 20 à 24 ans qui compte moins de
+ // parGeneration joueurs de club au potentiel de 80 et plus en voit éclore quelques-uns, les mieux notés, parAn au plus par âge :
+ // leur potentiel monte (jamais jusqu'à 90), leur niveau du jour ne bouge pas. Sans tirage.
+ function eclosion(s){
+  const R=typeof nativePyramide!=='undefined'&&s?.eclosions===1?nativePyramide.eclosion:null;
+  if(!R||typeof CDWorldCareer==='undefined'||!CDWorldCareer.active(s))return 0;
+  const ages=new Map(Object.keys(R.plancher).map(a=>[Number(a),[]])),[bas,haut]=R.potentiel;let eclos=0;
+  for(const c of s.clubs)for(const p of c.players)if(ages.has(p.age)&&eligible(p))ages.get(p.age).push(p);
+  for(const [age,liste] of ages){
+   let places=Math.min(R.parAn,R.parGeneration-liste.filter(p=>p.dev.potential>=R.seuil).length);
+   const suivants=liste.filter(p=>p.dev.potential<R.seuil&&p.rating>=R.plancher[age]).sort((a,b)=>b.rating-a.rating||b.dev.potential-a.dev.potential||(a.id<b.id?-1:1));
+   for(const p of suivants){if(places--<=0)break;p.dev.potential=Math.max(p.rating,bas+hash(p.id+':eclosion-ete')%(haut-bas+1));eclos++;}
+  }
+  return eclos;
+ }
  // Premier jour d'une nouvelle carrière Monde (pyramide.json « releveDepart », même marque) : les 17-19 ans du monde de départ ont
  // trop peu de grands potentiels pour remplacer un jour les 26-29 ans, d'où un creux de l'élite vers la saison 11. Les meilleurs de
  // chaque âge, au plus `parClub` par club et hors des championnats où la progression est freinée, visent 90. Niveau inchangé, sans tirage.
@@ -191,8 +207,8 @@ module.exports=function potentialEvolution(){
   const oldEvent=addEvent;addEvent=function(l,text,type='play',meta={}){action(l,type,meta);return oldEvent.apply(this,arguments);};
   const oldWeek=trainWeek;trainWeek=function(){const fresh=S&&!S.trained;if(fresh)for(const pool of pools(S))for(const p of pool)if(p.injury&&eligible(p))training(S,p,'repos');const result=oldWeek.apply(this,arguments);if(fresh&&S.trained)for(const pool of [...(S.aiRoster?.academies||[]).map(a=>a.players||[]),...(S.nativeAcademy?.centers||[]).map(c=>c.players||[])])for(const p of pool)training(S,p,'normal');return result;};
   const oldMatch=recordDevelopmentMatch;recordDevelopmentMatch=function(l){if(!l.developmentRecorded)match(S,l);return oldMatch.apply(this,arguments);};
-  const oldBegin=beginDevelopmentSeason;beginDevelopmentSeason=function(){const result=oldBegin.apply(this,arguments);releve(S);return result;};
+  const oldBegin=beginDevelopmentSeason;beginDevelopmentSeason=function(){const result=oldBegin.apply(this,arguments);releve(S);eclosion(S);return result;};
   const oldAge=ageDevelopmentPlayer;ageDevelopmentPlayer=function(p,season=S.season){const age=p.age,recorded=p.dev?.lastYear===season,result=oldAge.apply(this,arguments);if(!recorded&&p.dev?.lastYear===season){const outcome=review(S,p,season,age);if(outcome.delta&&S.clubs[S.club]?.players.some(q=>q.id===p.id)&&typeof managerMessage==='function')managerMessage('Évolution du potentiel',p.name+' : '+(outcome.delta>0?'le staff relève ses perspectives après cette saison.':'le staff revoit ses perspectives après une stagnation prolongée.'),'staff','team');}return result;};
  }
- return Object.freeze({training,match,academyMatch,action,review,releve,releveDepart,project,traits,validate,installHooks});
+ return Object.freeze({training,match,academyMatch,action,review,releve,eclosion,releveDepart,project,traits,validate,installHooks});
 };
