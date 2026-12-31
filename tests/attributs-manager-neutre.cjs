@@ -1,9 +1,10 @@
 'use strict';
 // Un manager à dix partout joue la même carrière, au bit près, qu'un manager sans attributs : même graine, deux matchs joués ;
+// (diplôme fédéral : les autres donnaient un petit appui à l'entraînement, passé dans les attributs) ;
 // un manager qui a tout à vingt, non (les attributs sont bien branchés).
 const {test}=require('node:test'),assert=require('node:assert/strict');
 const M=require('./helpers/carriere-monde.cjs');
-const manager={genre:'h',prenom:'Bastien',nom:'Orvalle',naissance:'1981-03-14',nation:'FRA',visage:{type:'banque',id:'manager-h15'},passe:'pro',poste:5,diplome:'confirme',rugby:'equilibre',caractere:'calme',clubCoeur:null};
+const manager={genre:'h',prenom:'Bastien',nom:'Orvalle',naissance:'1981-03-14',nation:'FRA',visage:{type:'banque',id:'manager-h15'},passe:'pro',poste:5,diplome:'initial',rugby:'equilibre',caractere:'calme',clubCoeur:null};
 function carriere(note){
  const jeu=M.ouvrir({testVm:true,hebdomadaire:true,rapide:true,passeManager:true,diplomesManager:true,attributsManager:note!==null});
  try{
