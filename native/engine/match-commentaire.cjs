@@ -8,7 +8,7 @@
 // Une phrase ne dépend que des faits qui la précèdent : même partie rechargée, même texte ; elle ne change plus ensuite.
 //
 // Une tournure est un texte, ou [texte, condition] quand elle n'est vraie que dans certains cas. Repères : {n} auteur,
-// {dn} « de » + auteur, {c} son équipe, {dc} « de » + équipe, {a} l'autre ({da}), {p} l'autre joueur, {g} distance, {e} écart, {s} points de chacun à égalité, {quand} moment de la fin.
+// {dn} « de » + auteur, {c} son équipe, {dc} « de » + équipe, {a} l'autre ({da}), {p} l'autre joueur, {q} celui qui joue vite, {g} distance, {e} écart, {s} points de chacun à égalité, {quand} moment de la fin.
 const MINUTE_FIN=70,ECART_SERRE=7,SIRENE=80;
 
 const ESSAIS={
@@ -69,6 +69,7 @@ const ROUTINES={
  toucheLigne:{pas:3,lu:/ trouve la touche à (?<g>\d+ mètres) de la ligne adverse\.$/u,mots:['{n} trouve la touche à {g} de la ligne adverse','Touche trouvée par {n}, à {g} de la ligne','Bien tapé : {n} met le ballon dehors à {g} de la ligne','Le ballon sort à {g} de la ligne {da}','{n} vise la touche et la trouve, à {g} de la ligne','{n} botte en touche, à {g} de la ligne {da}']},
  toucheLongue:{pas:4,lu:/ (?:dégage en touche|trouve la touche(?: après rebond)?), (?<g>\d+ mètres) gagnés\.$/u,mots:['{n} trouve la touche, {g} gagnés','{g} au pied pour {n}, le ballon sort','{c} se donne de l’air : {g} au pied avec {n}','Coup de pied {dn} en touche, {g} de mieux','{n} soulage {c} de {g}','Le ballon file en touche, {g} gagnés par {n}','{n} allonge : {g} et la touche','{c} gagne {g} grâce au pied {dn}']},
  pousse:{pas:5,lu:/ est poussé en touche\.$/u,mots:['{c} est poussé en touche','Le porteur {dc} est poussé dehors','{a} pousse {c} en touche','Plus de place pour {c}, le ballon sort','{c} finit en touche sous la pression','{a} défend bien son couloir, {c} sort','Trop près de la ligne : {c} est en touche','{a} ferme le couloir et sort {c}']},
+ coupFranc:{pas:3,lu:/^(?<q>.+?) \([^)]+\) joue vite le coup franc ; (?<p>.+) avance de (?<g>\d+ mètres?)\.$/u,mots:[['{q} joue vite le coup franc, {p} avance de {g}',f=>f.q!==f.p],'Coup franc joué à la main : {g} pour {p}',['{q} n’attend pas, {p} gagne {g}',f=>f.q!==f.p],'Vite joué : {p} avance de {g} après le coup franc','{c} repart aussitôt, {g} de mieux avec {p}',['{q} surprend tout le monde, {p} prend {g}',f=>f.q!==f.p],'Pas de temps mort pour {c} : {p} avance de {g}']},
  maulBloque:{pas:3,lu:/^(?<p>.+?) \([^)]+\) est pris dans un maul arrêté, ballon injouable : mêlée pour \S+\.$/u,mots:['{p} est pris dans un maul arrêté : mêlée pour {c}','{p} reste enfermé debout, mêlée pour {c}','Le maul n’avance plus, {c} aura l’introduction','{c} tient {p} debout et obtient la mêlée','Ballon bloqué dans le maul, introduction pour {c}','{p} ne peut plus sortir le ballon, mêlée pour {c}','{a} s’enferme dans le maul, mêlée pour {c}']},
  volTouche:{pas:3,lu:/ récupère le lancer adverse en touche !$/u,mots:['{c} vole la touche !','Le lancer {da} finit chez {c}','{a} perd sa touche, ballon pour {c}','Touche volée par {c}','{c} monte plus haut et prend le lancer {da}','{c} a lu l’alignement et vole le ballon','{c} chipe le ballon sur le lancer {da}']},
  volMelee:{pas:2,lu:/ récupère le ballon en mêlée !$/u,mots:['{c} vole la mêlée !','{a} perd sa mêlée, ballon pour {c}','{c} récupère sur introduction adverse','La mêlée tourne à l’avantage {dc}','{c} arrache le ballon en mêlée']},
@@ -107,7 +108,7 @@ const points=n=>n+(n>1?' points':' point');
 // Moment d'une fin de match (75e et après).
 const quand=m=>m>SIRENE?'après la sirène':m===SIRENE?'sur la sirène':'à la '+m+'e minute';
 function remplir(mot,f){
- const v={n:f.n,dn:de(f.n||''),c:f.c,a:f.a,dc:de(f.c||''),da:de(f.a||''),p:f.p,g:f.g,e:points(Math.abs(f.apres)),s:f.s,d:f.d,age:f.age,quand:quand(f.m)};
+ const v={n:f.n,dn:de(f.n||''),c:f.c,a:f.a,dc:de(f.c||''),da:de(f.a||''),p:f.p,q:f.q,g:f.g,e:points(Math.abs(f.apres)),s:f.s,d:f.d,age:f.age,quand:quand(f.m)};
  return mot.replace(/\{(\w+)\}/g,(_,k)=>String(v[k])).replace(/ ([:!?;])/g,' $1');
 }
 // Ordre d'essai des tournures pour ce match. Elles sont réparties en groupes d'environ `pas` (emplois courants par match),
@@ -187,7 +188,7 @@ function commenter(lignes,events,{numero=0,sigles=['',''],camp=-1,bonus=null,jeu
    if(dit)phrases.set(l.i,dit);
    if(marque)dernier=u;
   }
-  else if(u!==null&&sigles[u]&&sigles[1-u]&&!l.bandeau){
+  else if(u!==null&&sigles[u]&&sigles[1-u]&&(!l.bandeau||scene?.loi==='injouable')){
    const f={n:id?nom(id):'',c:sigles[u],a:sigles[1-u],apres:0,m:l.minute},texte=String(events[l.i]?.text||'');
    for(const [sit,{lu,mots}] of Object.entries(ROUTINES)){
     const m=lu.exec(texte);if(!m||!f.n&&mots.some(x=>/\{d?n\}/.test(String(x))))continue;

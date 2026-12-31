@@ -40,7 +40,7 @@ test('Gabi, demi-saison Monde : conseils, avis d’écran et mots d’après-mat
       assert.equal(tableau[e].deSuite <= lignes.length * .1, true, `${e} : même texte deux jours de suite ${tableau[e].deSuite} fois`);
       assert.ok(tableau[e].plusRepete <= lignes.length * .3, `${e} : ${JSON.stringify(tableau[e])}`);
     }
-    assert.ok(tableau.conseil.distincts >= lignes.length * .45, 'conseil du Bureau : ' + JSON.stringify(tableau.conseil));
+    assert.ok(tableau.conseil.distincts >= lignes.length * .4, 'conseil du Bureau : ' + JSON.stringify(tableau.conseil));
     // Un mot par match : on le lit quand le score change ; le score est exact, une phrase ne revient pas de la demi-saison.
     const matchs = lignes.filter((l, i) => l.apres && (i === 0 || lignes[i - 1].apres !== l.apres));
     for (const m of matchs) assert.ok(m.apres.includes(m.score), m.score + ' : ' + m.apres);

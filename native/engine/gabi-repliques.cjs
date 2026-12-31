@@ -140,7 +140,7 @@ function candidats(model, varie = false) {
   if (expirants.length) {
     // Deux joueurs cités, pas toujours les mêmes : les huit meilleurs passent à tour de rôle, deux par deux.
     const cites = expirants.slice(0, 8), dire = rang => {
-    const depart = (((rang * 2) % cites.length) + cites.length) % cites.length;
+    const depart = (((rang * 2 + Math.floor(rang / 8)) % cites.length) + cites.length) % cites.length;
     const tete = cites.length <= 2 ? cites : [cites[depart], cites[(depart + 1) % cites.length]];
     const noms = liste2(tete.map(p => `${prenomNom(p)} (${Math.round(num(p.rating))})`));
     const seul = tete.length === 1;

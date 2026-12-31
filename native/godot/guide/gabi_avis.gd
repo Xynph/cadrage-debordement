@@ -64,11 +64,12 @@ static func _nombre(value: Variant, defaut: float = 0.0) -> float:
 static func _semaine(model: Dictionary) -> int:
 	return int(_nombre(model.get("meta", {}).get("week", 0)))
 
-## Rang du jour : avance chaque jour du calendrier et d'un cran de plus chaque semaine. Même jour rechargé, même phrase.
+## Rang du jour : avance d'un cran par jour et de 22 de plus par semaine (29 d'un samedi à l'autre : premier avec toutes les
+## longueurs de liste, le même jour de la semaine ne ramène donc pas la même phrase). Même jour rechargé, même phrase.
 static func _rang(model: Dictionary) -> int:
 	var meta: Dictionary = model.get("meta", {}) if model.get("meta") is Dictionary else {}
 	var jour := str(meta.get("calendarToday", "")).left(10)
-	return _semaine(model) + (int(Time.get_unix_time_from_datetime_string(jour + "T00:00:00") / 86400.0) if jour.length() == 10 else 0)
+	return _semaine(model) * 22 + (int(Time.get_unix_time_from_datetime_string(jour + "T00:00:00") / 86400.0) if jour.length() == 10 else 0)
 
 static func _variante(model: Dictionary, choix: Array) -> String:
 	return str(choix[posmod(_rang(model), choix.size())])
@@ -253,11 +254,11 @@ static func _bureau(model: Dictionary) -> Dictionary:
 	if not opponent.is_empty() and _jour_de_match(model):
 		return _resultat(_variante(model, [
 			"C'est jour de match contre %s. Vérifie la feuille, la fraîcheur des avants, et laisse les gars respirer.",
-			"On y est : %s aujourd'hui. Un dernier regard sur le banc, c'est lui qui finit les matchs.",
-			"Aujourd'hui, %s. Trouve la phrase juste pour la causerie, le reste est fait.",
+			"C'est jour de match, et c'est %s. Un dernier regard sur le banc, c'est lui qui finit les matchs.",
+			"Un jour de match contre %s, ça se sent dès l'entrée. Trouve la phrase juste pour la causerie, le reste est fait.",
 			"Jour de match, et %s en face. Les gars ont mangé, dormi, révisé. À toi de jouer.",
-			"%s, c'est aujourd'hui. Regarde qui a la tête au match, ça se voit dès le matin.",
-			"Match contre %s. Ne change plus rien sans une bonne raison.",
+			"%s en face, jour de match pour nous. Regarde qui a la tête à ça, ça se voit dès le matin.",
+			"Un jour de match, contre %s, on ne change plus rien sans une bonne raison.",
 		]) % opponent, "consigne", NEUTRE)
 	if not opponent.is_empty():
 		var texte := "Prochain rendez-vous : %s. " % opponent
@@ -469,6 +470,9 @@ static func _club(model: Dictionary) -> Dictionary:
 			"On peut payer le niveau %d des installations. Les joueurs passent, les murs restent.",
 			"Niveau %d possible pour les installations. Les recrues regardent la salle avant de regarder le salaire.",
 			"On a de quoi monter les installations au niveau %d. C'est moins glorieux qu'un transfert, et ça dure plus longtemps.",
+			"Le niveau %d des installations est à notre portée. Les gars verront que le club avance.",
+			"Installations : niveau %d possible, et la caisse suit. Pense-y avant que l'argent parte ailleurs.",
+			"Un joueur soigné dans de bons locaux revient plus vite. Le niveau %d est payable.",
 		]) % int(_nombre(facility.get("nextLevel"), 0)), "consigne", POSITIF)
 	return _resultat(_variante(model, [
 			"La maison tient debout. Pense aux bénévoles : ceux qui posent les protections des poteaux ne sont jamais sur la photo.",
@@ -487,9 +491,9 @@ static func _finances(model: Dictionary) -> Dictionary:
 	if cash < 0:
 		return _resultat(_variante(model, [
 			"On est dans le rouge. Plus un euro sur un joueur tant que les comptes ne sont pas remis d'aplomb : redresse avant de repeindre.",
-			"La caisse est vide, et même un peu plus. Regarde ce qu'on peut alléger dans les salaires.",
-			"Compte négatif. Une vente bien choisie vaut mieux que dix économies de bouts de chandelle.",
-			"On doit de l'argent. Tant que c'est comme ça, chaque signature est un pari.",
+			"La caisse est dans le rouge. Regarde ce qu'on peut alléger dans les salaires.",
+			"On est dans le rouge, coach. Une vente bien choisie vaut mieux que dix économies de bouts de chandelle.",
+			"On doit de l'argent, le compte est au rouge. Tant que c'est comme ça, chaque signature est un pari.",
 		]), "mauvaise_nouvelle", NEGATIF)
 	if marge < 0:
 		return _resultat(_variante(model, [
@@ -497,6 +501,9 @@ static func _finances(model: Dictionary) -> Dictionary:
 			"On perd %s par semaine. Ce n'est pas dramatique aujourd'hui, ça le devient si on n'y touche pas.",
 			"%s de moins chaque semaine dans la caisse. Regarde la masse salariale avant le reste.",
 			"Il sort %s de plus qu'il n'en rentre chaque semaine. Garde ça en tête à la prochaine prolongation.",
+			"La semaine nous coûte %s. Une affiche à guichets fermés aide, mais ça ne fait pas tout.",
+			"%s de perte par semaine. Qui est payé et ne joue pas ? Commence par là.",
+			"On vit sur nos réserves : %s de moins chaque semaine.",
 		]) % G.euros(-marge), "mise_en_garde", NEUTRE)
 	if marge > 0 and marge < 20000:
 		return _resultat(_variante(model, [
