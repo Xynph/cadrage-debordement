@@ -341,7 +341,7 @@ static func build(app: Control, parent: Container, data: Dictionary) -> void:
 			var choix := OptionButton.new()
 			choix.name = "StaffMetier"
 			choix.accessibility_name = "Attributs en surbrillance"
-			choix.add_item("Le métier de chacun")
+			choix.add_item("Chacun son métier")
 			choix.set_item_metadata(0, "")
 			for m: Array in Attributs.METIERS:
 				if m[0] == "manager": continue
@@ -349,7 +349,7 @@ static func build(app: Control, parent: Container, data: Dictionary) -> void:
 				choix.set_item_metadata(choix.item_count - 1, m[0])
 				if m[0] == str(reading.get("metier", "")): choix.select(choix.item_count - 1)
 			choix.item_selected.connect(func(i: int): reading.metier = str(choix.get_item_metadata(i)); app._render())
-			styler_liste(choix, 260)
+			styler_liste(choix, 290)
 			acces.add_child(choix)
 	var service_voulu := str(reading.get("service", "")) if int(reading.get("tab", 0)) == 1 else ""
 	var candidats_service: Array = []
