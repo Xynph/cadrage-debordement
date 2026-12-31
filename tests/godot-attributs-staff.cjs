@@ -1,5 +1,6 @@
 'use strict';
 // Attributs du staff à l'écran : grille fixe, rôle en surbrillance, comparaison, tableau des candidats, trois tailles.
+// Carrière créée comme par le jeu (HISTORIQUE=0) : les attributs n'existent pas dans les carrières du harnais historique.
 // Captures : CD_ATTRIBUTS_CAPTURES=<dossier>.
 const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
@@ -15,7 +16,7 @@ test('Attributs du staff : grille fixe, rôle choisi, candidats, trois tailles',
     const affichage = captures ? ['--rendering-method', 'gl_compatibility', '--windowed', '--resolution', '1920x1080'] : ['--headless', '--fixed-fps', '60'];
     const r = spawnSync(godot, [...affichage, '--audio-driver', 'Dummy', '--path', 'native/godot', '--script', path.resolve(__dirname, 'godot-attributs-staff.gd')], {
       cwd: racine, encoding: 'utf8', timeout: 900000,
-      env: { ...process.env, CD_GODOT_SELF_TEST: '0', CD_GODOT_GUIDE_MODULE_TEST: '1', CD_NODE_EXECUTABLE: process.execPath, CD_GODOT_DATA_DIR: profil, CD_ATTRIBUTS_CAPTURES: captures ? path.resolve(captures) : '' },
+      env: { ...process.env, CD_HARNAIS_FEUILLE_HISTORIQUE: '0', CD_GODOT_SELF_TEST: '0', CD_GODOT_GUIDE_MODULE_TEST: '1', CD_NODE_EXECUTABLE: process.execPath, CD_GODOT_DATA_DIR: profil, CD_ATTRIBUTS_CAPTURES: captures ? path.resolve(captures) : '' },
     });
     const journal = (r.stdout || '') + (r.stderr || '');
     if (r.error) throw new Error(r.error.message + '\n' + journal.slice(-4000));
