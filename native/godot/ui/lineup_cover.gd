@@ -15,6 +15,50 @@ static func caption(quote: Dictionary) -> String:
 		return "Renforts · " + capacity.to_lower()
 	return "Renforts · +%s" % G.salary(quote.totalWeeklySalary)
 
+# --- Les jeunes du centre d'abord (décision de Léo du 31/12/2026) -------------------------------------------------
+
+## Jeunes qui montent le temps du match (vide : seuls les renforts sont proposés).
+static func jeunes(quote: Dictionary) -> Array:
+	return quote.get("jeunes", [])
+
+## Contrats proposés en second choix : les renforts nettement meilleurs, et les places sans jeune.
+static func renforts(quote: Dictionary) -> Array:
+	return quote.get("complement", {}).get("contracts", [])
+
+static func renforts_total(quote: Dictionary) -> int:
+	return int(quote.get("complement", {}).get("totalWeeklySalary", 0))
+
+static func _jeune_a(quote: Dictionary, place: int) -> bool:
+	return jeunes(quote).any(func(j): return int(j.slot) + 1 == place)
+
+static func texte_jeunes(quote: Dictionary, feuille: String = "") -> String:
+	var liste := jeunes(quote)
+	var lignes: PackedStringArray = []
+	for j: Dictionary in liste:
+		lignes.append("n° %d · %s, %d ans, %s, niveau %s" % [int(j.number), j.name, int(j.age), str(j.pos).to_lower(), G.rating_text(j, true)])
+	var un := liste.size() == 1
+	var suite := "Il monte le temps du match, sans contrat ni salaire, puis retourne au centre." if un else "Ils montent le temps du match, sans contrat ni salaire, puis retournent au centre."
+	if feuille == "manuel": suite += " Seules les places vides changent sur ta feuille."
+	return "\n".join(lignes) + "\n\n" + suite
+
+static func texte_renforts(quote: Dictionary, feuille: String = "") -> String:
+	var lignes: PackedStringArray = []
+	for c: Dictionary in renforts(quote):
+		var motif := "nettement meilleur que notre jeune" if _jeune_a(quote, int(c.slot)) else "aucun jeune à cette place"
+		var qui := str(c.get("name", "Un espoir à engager")) if c.get("joker", false) else "Un espoir à engager"
+		lignes.append("n° %d · %s, %s · %s" % [int(c.slot), qui, G.salary(c.salary), motif])
+	var tete := "En second choix, payés jusqu’à la fin de la saison"
+	if feuille == "manuel": tete += " (ta feuille ne bouge pas)"
+	return tete + " :\n" + "\n".join(lignes)
+
+static func monter(app: Control, quote: Dictionary) -> void:
+	app._command("espoirs_monter", {"confirmed": true, "expectedIds": jeunes(quote).map(func(j): return j.id)})
+
+## Renforts signés alors que des jeunes sont disponibles : le moteur ne les engage qu'aux places du devis.
+static func signer_renforts(app: Control, quote: Dictionary) -> void:
+	app._command("promote_cover", {"confirmed": true, "complement": true, "expectedSlots": quote.slots.duplicate(),
+		"expectedTotalWeeklySalary": renforts_total(quote), "expectedContracts": renforts(quote).duplicate(true)})
+
 static func configure(button: Button, quote: Dictionary, feuille: String = "") -> void:
 	# Le libellé du lien dit déjà la capacité (caption) : il garde son dessin.
 	Ferme.si(button, int(quote.places) < quote.slots.size(), "complet", "Le groupe professionnel compte trop peu de places libres.", Ferme.ECRAN)

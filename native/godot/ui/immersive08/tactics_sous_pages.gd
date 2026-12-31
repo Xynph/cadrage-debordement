@@ -11,6 +11,8 @@ const Kit = preload("res://ui/immersive08/tactics_kit.gd")
 const Roles = preload("res://ui/immersive08/tactics_roles.gd")
 const Espoir = preload("res://ui/espoir_appel.gd")
 const Cover = preload("res://ui/lineup_cover.gd")
+const G = preload("res://ui/carnet_skin.gd")
+const P = preload("res://ui/immersive08/projection.gd")
 const Rotation = preload("res://ui/immersive08/tactics_rotation.gd")
 const Selection = preload("res://ui/immersive08/tactics_selection.gd")
 const Candidats = preload("res://ui/immersive08/tactics_candidats.gd")
@@ -47,7 +49,8 @@ static func build(app: Control, page: Control, kind: String) -> void:
 	var retour := Kit.lien(page, Rect2(0, 4, 0, 38), "← Retour à la composition", func(): fermer(app), "CompositionRetour", 20)
 	retour.tooltip_text = "Retour à la composition · Échap"
 	Kit.touche(page, retour.size.x / C.density + 10, 32, "Échap")
-	var titre := Kit.titre_page(page, 0, 98, str(TITRES.get(kind, "")), 38, 1400)
+	var avec_jeunes := kind == "renforts" and not Cover.jeunes(Cover.data(app)).is_empty()
+	var titre := Kit.titre_page(page, 0, 98, "Feuille incomplète" if avec_jeunes else str(TITRES.get(kind, "")), 38, 1400)
 	titre.name = "CompositionSubpageTitle"
 	D.line(page, Vector2(0, 122), Vector2(2248, 122), Charte.FILET)
 	if kind == "rotation":
@@ -68,7 +71,9 @@ static func build(app: Control, page: Control, kind: String) -> void:
 			fermer(app))
 		return
 	# Les pages courtes (espoir, renforts) n'ont pas à dérouler un grand panneau vide : hauteur au contenu.
-	var bloc := D.rect(page, Rect2(0, 146, 1500, 640 if kind == "roles" else HAUTEUR_COURTE), Charte.PANNEAU, Charte.RAYON_PANNEAU)
+	var hauteur_bloc := 640.0 if kind == "roles" else _hauteur_jeunes(app) if avec_jeunes else HAUTEUR_COURTE
+	page.custom_minimum_size.y = maxf(page.custom_minimum_size.y, C.px(hauteur_bloc + 146.0))
+	var bloc := D.rect(page, Rect2(0, 146, 1500, hauteur_bloc), Charte.PANNEAU, Charte.RAYON_PANNEAU)
 	bloc.name = "CompositionSubpage_" + kind
 	bloc.mouse_filter = Control.MOUSE_FILTER_PASS
 	match kind:
@@ -115,6 +120,9 @@ static func _espoir(app: Control, bloc: Control) -> void:
 ## Renforts d'urgence : places, salaires ; « Signer les renforts » envoie promote_cover (confirmé).
 static func _renforts(app: Control, bloc: Control) -> void:
 	var quote := Cover.data(app)
+	if not Cover.jeunes(quote).is_empty():
+		_jeunes(app, bloc, quote)
+		return
 	var corps := _corps(bloc)
 	_paragraphe(corps, Cover.caption(quote), Charte.IVOIRE_2, 22).name = "LineupCoverCaption"
 	_paragraphe(corps, Cover.detail(quote, str(app.model.get("meta", {}).get("feuilleMode", "")))).name = "LineupCoverDetail"
@@ -125,6 +133,41 @@ static func _renforts(app: Control, bloc: Control) -> void:
 	signer.disabled = int(quote.get("places", 0)) < (quote.get("slots", []) as Array).size()
 	if signer.disabled: _paragraphe(corps, "Le groupe professionnel compte trop peu de places libres.", Charte.D, 18)
 	Kit.lien(bloc, Rect2(380, HAUTEUR_COURTE - 76, 0, 40), "Annuler", func(): fermer(app), "LineupCoverCancel", 20)
+
+static func _hauteur_jeunes(app: Control) -> float:
+	var quote := Cover.data(app)
+	var renforts := Cover.renforts(quote).size()
+	return 250.0 + 34.0 * Cover.jeunes(quote).size() + (90.0 + 34.0 * renforts if renforts > 0 else 0.0)
+
+## Feuille incomplète, jeunes disponibles : « Faire monter les jeunes » d'abord ; les renforts payants en second choix
+## quand ils apportent mieux ; la feuille à 22 reste ouverte quand la règle la permet.
+static func _jeunes(app: Control, bloc: Control, quote: Dictionary) -> void:
+	var feuille := str(app.model.get("meta", {}).get("feuilleMode", ""))
+	var corps := _corps(bloc)
+	_paragraphe(corps, Cover.texte_jeunes(quote, feuille)).name = "LineupYouthDetail"
+	var renforts := Cover.renforts(quote)
+	if not renforts.is_empty():
+		_paragraphe(corps, Cover.texte_renforts(quote, feuille), Charte.IVOIRE_2, 22).name = "LineupCoverDetail"
+	var bas := bloc.size.y / C.density - 80.0
+	var monter := Kit.bouton_ivoire(bloc, Rect2(24, bas, 328, 48), "Faire monter les jeunes", func():
+		if app.waiting: return
+		app.management_ui.erase("composition_page")
+		Cover.monter(app, quote), "LineupCoverYouth")
+	var x := 24.0 + monter.size.x / C.density + 28.0
+	if not renforts.is_empty():
+		var signer := Kit.lien(bloc, Rect2(x, bas + 4, 0, 40), "Signer les renforts · +%s" % G.salary(Cover.renforts_total(quote)), func():
+			if app.waiting: return
+			app.management_ui.erase("composition_page")
+			Cover.signer_renforts(app, quote), "LineupCoverConfirm", 20)
+		Cover.configure(signer, {"places": quote.get("places", 0), "slots": renforts}, feuille)
+		if signer.disabled: _paragraphe(corps, "Le groupe professionnel compte trop peu de places libres.", Charte.D, 18)
+		x += signer.size.x / C.density + 28.0
+	if P.reduced_bench_number(app.model) != 0:
+		var a22 := Kit.lien(bloc, Rect2(x, bas + 4, 0, 40), "Jouer à 22", func():
+			app.management_ui.erase("composition_page")
+			app._navigate("Match"), "LineupCoverReduced", 20)
+		x += a22.size.x / C.density + 28.0
+	Kit.lien(bloc, Rect2(x, bas + 4, 0, 40), "Annuler", func(): fermer(app), "LineupCoverCancel", 20)
 
 ## Habille les contrôles génériques d'une sous-page aux jetons de la charte (pas de thème historique) : listes
 ## déroulantes, cases et boutons radio, textes en DM Sans.

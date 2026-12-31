@@ -140,6 +140,7 @@ const MARQUES_APRES_BASE = [
   { marque: 'contrepartieSalaire', date: '2026-12-30' }, // baisse de salaire contre contrepartie : négociation du manager seule, aucun mouvement de juillet
   { marque: 'jokerQualifie', date: '2026-12-31' }, // renfort signé par le manager : joker alignable et placé, aucun mouvement de juillet
   { marque: 'arriveeSansDepart', date: '2026-12-31' }, // questions de la conférence d'arrivée : aucun mouvement de juillet
+  { marque: 'jeunesDabord', date: '2026-12-31' }, // jeunes montés sans salaire et renforts en second choix : feuille de match, aucun mouvement de juillet
   { marque: 'quotaStaff', date: '2026-12-28', coupee: true }, // le directeur sportif garde chaque poste servi et le quota de formation
   { marque: 'objectifEffectif', date: '2026-12-28', coupee: true }, // à partir de la 2e saison, objectif selon la réputation et la force
   { marque: 'groupeSelection', date: '2026-12-22' }, // groupe de sélection retouché par le manager

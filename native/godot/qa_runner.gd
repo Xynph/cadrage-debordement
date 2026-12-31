@@ -571,15 +571,16 @@ func _run() -> void:
 	if not app.model.get("selection",{}).get("valid",true):
 		app._navigate("Composition")
 		# Renforts d'urgence : sous-page de la Composition (plus de fenêtre), « Signer les renforts » confirme.
-		_press_named("LineupCover")
+		var jeunes: bool = not app.model.get("selection", {}).get("coverage", {}).get("jeunes", []).is_empty()
+		_press_named("LineupYouth" if jeunes else "LineupCover")
 		await _settle()
 		await _capture("renforts-confirmation")
-		_press_named("LineupCoverConfirm")
+		_press_named("LineupCoverYouth" if jeunes else "LineupCoverConfirm")
 		await _wait()
 		var promoted: bool = app.bridge.last_response_ok
 		# Accord du directeur, 04/12 : depuis #1521 la signature des renforts ne refait plus la feuille du manager.
 		if promoted: await _ask("auto_lineup")
-		_check(promoted and app.model.selection.valid,"Explicit paid promotions restore initial source coverage")
+		_check(promoted and app.model.selection.valid,"Academy call-up or paid promotions restore initial source coverage")
 		_dismiss()
 	var tactics:Dictionary=app.model.get("tactics",{})
 	for option in tactics.get("attacks",[]):

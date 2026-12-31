@@ -926,7 +926,10 @@ const budgetForces=(liguesProjetees=null)=>{
 };
 const budgetSemaineNo=()=>S.franceMode?S.franceMode.week:S.worldMode.week;
 // Avantages en nature du club joué (logement, nego-donnant.cjs) : payés avec les salaires et comptés dans le plafond.
-const budgetMasse=c=>c.players.reduce((s,p)=>s+p.salary,0)+(typeof negoAvantagesHebdo==='function'?negoAvantagesHebdo(c):0);
+// Un jeune du centre monté le temps d'un match n'a ni contrat ni salaire (décision de Léo du 31/12/2026) : il ne pèse
+// pas sur la masse du club joué. Lignes de journal sans « jeunesDabord » : payé comme avant.
+const budgetSalaireDu=(c,p)=>p.espoirLoan&&c.id===S.club&&globalThis.nativeAncienJeunesDabord!==true?0:p.salary;
+const budgetMasse=c=>c.players.reduce((s,p)=>s+budgetSalaireDu(c,p),0)+(typeof negoAvantagesHebdo==='function'?negoAvantagesHebdo(c):0);
 // Masse « engagée » : celle des contrats en cours plus les arrivées déjà signées pour le 1er juillet (accords d'achat, pré-contrats).
 // C'est elle que l'écran d'accord compare au plafond ; Finances affiche la masse des contrats en cours (transferts à venir non comptés).
 const masseEngagee=(c=club())=>budgetMasse(c)+(c.id===S.club&&typeof calJoueMouvements==='function'?calJoueMouvements().filter(x=>x.vers===S.club&&(x.type==='achat'||x.type==='precontrat')).reduce((n,x)=>n+(x.salaire||0),0):0);
@@ -1996,8 +1999,8 @@ function budgetJokerAbsent(p){
  if(globalThis.nativeAncienJokerQualifie===true)return p.injury>0;
  return !clubMatchEligible(p)||typeof CDWorldCareer!=='undefined'&&CDWorldCareer.active(S)&&!!CDWorldCareer.clubReleaseOn(S,p.id);
 }
-function budgetJoker(slot,exclus){
- const c=club(),l=budgetLimites(false).get(c.id),limite=l?l.limite:Infinity,masse=budgetMasse(c)*52,niveau=budgetJokerNiveau(c);
+function budgetJoker(slot,exclus,minimum=0){
+ const c=club(),l=budgetLimites(false).get(c.id),limite=l?l.limite:Infinity,masse=budgetMasse(c)*52,niveau=Math.max(minimum,budgetJokerNiveau(c));
  let meilleur=null,salaire=0;
  // Une passe de lecture ; le refus des vedettes (le plus coûteux : il range les effectifs) ne vient qu'après les filtres
  // immédiats. Il a ralenti chaque étape d'une semaine dès qu'une feuille avait des trous, saisons avancées.
@@ -2014,6 +2017,17 @@ function budgetJoker(slot,exclus){
  }});
  return meilleur?{p:meilleur,salaire}:null;
 }
+// Engagement d'un joueur libre retenu par budgetJoker ; en devis, une copie du joueur entre dans le brouillon.
+function budgetSignerJoker(choix,apercu){
+ const p=apercu?{...choix.p}:choix.p;
+ p.salary=choix.salaire;p.contractEnd=S.season;p.joinedSeason=S.season;p.joinedRound=S.round;p.condition=100;
+ S.economy.freeAgents=S.economy.freeAgents.filter(x=>x.id!==p.id);S.market=(S.market||[]).filter(x=>x.id!==p.id);
+ if(typeof satisfactionActive==='function'&&satisfactionActive())ensureSatisfaction(p);
+ club().players.push(p);
+ if(!apercu)transferEvent(p.name+' rejoint le club comme joker jusqu’à la fin de la saison, à '+money(p.salary)+' par semaine.');
+ return p;
+}
+const budgetNouvelleJokers=(jokers,apercu)=>{if(!apercu&&jokers.length)news('Le directeur sportif a engagé '+jokers.length+' joueur'+(jokers.length>1?'s':'')+' libre'+(jokers.length>1?'s':'')+' jusqu’à la fin de la saison pour compléter la feuille de match.');};
 const promoteCoverV1=promoteCover;
 promoteCover=function(apercu=false){
  if(!budgetActif())return promoteCoverV1(apercu);
@@ -2029,14 +2043,9 @@ promoteCover=function(apercu=false){
   if(liste[j])continue;
   const slot=banc?[1,0,2,3,5,8,9,10][j]:j,choix=budgetJoker(slot,exclus);
   if(!choix)continue;
-  const p=apercu?{...choix.p}:choix.p;exclus.add(p.id);
-  p.salary=choix.salaire;p.contractEnd=S.season;p.joinedSeason=S.season;p.joinedRound=S.round;p.condition=100;
-  S.economy.freeAgents=S.economy.freeAgents.filter(x=>x.id!==p.id);S.market=(S.market||[]).filter(x=>x.id!==p.id);
-  if(typeof satisfactionActive==='function'&&satisfactionActive())ensureSatisfaction(p);
-  c.players.push(p);liste[j]=p.id;jokers.push(p);
-  if(!apercu)transferEvent(p.name+' rejoint le club comme joker jusqu’à la fin de la saison, à '+money(p.salary)+' par semaine.');
+  const p=budgetSignerJoker(choix,apercu);exclus.add(p.id);liste[j]=p.id;jokers.push(p);
  }
- if(!apercu&&jokers.length)news('Le directeur sportif a engagé '+jokers.length+' joueur'+(jokers.length>1?'s':'')+' libre'+(jokers.length>1?'s':'')+' jusqu’à la fin de la saison pour compléter la feuille de match.');
+ budgetNouvelleJokers(jokers,apercu);
  let resultat=true;
  if([...S.lineup,...S.reserves].some(id=>!id))resultat=promoteCoverV1(apercu);
  else if(!apercu){save();render();}
@@ -2044,18 +2053,45 @@ promoteCover=function(apercu=false){
  for(const p of c.players)if(!avant.has(p.id)&&!exclus.has(p.id)){p.salary=Math.max(plancher,nativeStartingSalaries.marche(p));p.contractEnd=S.season;}
  return resultat;
 };
+// Les jeunes du centre montent d'abord (décision de Léo du 31/12/2026). Un renfort n'est engagé à leur place que s'il est
+// nettement meilleur : BUDGET_JOKER_ECART points de niveau de plus. Les places sans jeune gardent le renfort habituel.
+const BUDGET_JOKER_ECART=5;
+function budgetComplementer(apercu=false){
+ const domaine=nativeSystems.domain('espoirsMatch'),montes=new Set(domaine.monter(S));
+ const exclus=new Set(),jokers=[];
+ if(budgetMonde()&&!(typeof CDWorldJapanQuota!=='undefined'&&CDWorldJapanQuota.activeClub(S,S.club)))for(let i=0;i<23;i++){
+  const banc=i>=15,j=banc?i-15:i,liste=banc?S.reserves:S.lineup,id=liste[j];
+  if(!montes.has(id))continue;
+  const jeune=club().players.find(p=>p.id===id),choix=budgetJoker(banc?[1,0,2,3,5,8,9,10][j]:j,exclus,jeune.rating+BUDGET_JOKER_ECART);
+  if(!choix)continue;
+  // Essai : le renfort à la place du jeune ne doit pas rendre la feuille plus fautive (quota de joueurs formés).
+  const avant=sheetErrors().length;
+  club().players.push({...choix.p});liste[j]=choix.p.id;
+  const pire=sheetErrors().length>avant;
+  club().players.pop();liste[j]=id;
+  if(pire)continue;
+  const p=budgetSignerJoker(choix,apercu);exclus.add(p.id);liste[j]=p.id;jokers.push(p);
+ }
+ budgetNouvelleJokers(jokers,apercu);
+ if([...S.lineup,...S.reserves].some(id=>!id))promoteCover(apercu);
+ // Le jeune remplacé par un renfort repart au centre.
+ domaine.returnOwn(S);
+ if(!apercu){save();render();}
+}
 // Le devis suit la même sélection que la signature, y compris le tirage du niveau des espoirs.
 // Seuls le groupe, la feuille et les listes de recrutement sont utilisés comme brouillon.
-function budgetDevisRenforts(){
+// complement : devis des renforts quand les jeunes montent (nom et niveau joints pour l'écran).
+function budgetDevisRenforts(complement=false){
  const etat=S,equipe=club(),avant=equipe.players.length,libres=new Set((S.economy?.freeAgents||[]).map(p=>p.id));
  const brouillon={...etat,clubs:etat.clubs.slice(),economy:{...etat.economy},lineup:etat.lineup.slice(),reserves:etat.reserves.slice()};
  brouillon.clubs[etat.club]={...equipe,players:budgetCopie(equipe.players)};
+ if(complement){brouillon.brouillonJeunes=true;brouillon.development={...etat.development,academy:budgetCopie(etat.development.academy)};}
  try{
   S=brouillon;
   return nativeRandomPreview(()=>{
-   promoteCover(true);
+   if(complement)budgetComplementer(true);else promoteCover(true);
    const feuille=[...S.lineup,...S.reserves];
-   return club().players.slice(avant).map(p=>({id:p.id,slot:feuille.indexOf(p.id)+1,salary:p.salary,joker:libres.has(p.id)}));
+   return club().players.slice(avant).filter(p=>!p.espoirLoan).map(p=>({id:p.id,slot:feuille.indexOf(p.id)+1,salary:p.salary,joker:libres.has(p.id),...(complement?{name:p.name,rating:p.rating}:{})}));
   });
  }finally{S=etat;}
 }

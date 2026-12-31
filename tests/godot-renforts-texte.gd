@@ -55,6 +55,10 @@ func run() -> void:
 	for mode: String in ["historique", "manuel", "vides", "staff"]:
 		app._command("import", {"text": FileAccess.get_file_as_string(OS.get_environment("CD_RENFORTS_DOSSIER").path_join(mode + ".json"))}); await wait_model()
 		check(str(app.model.meta.get("feuilleMode", "historique")) == mode, "Réglage de feuille « %s » chargé" % mode)
+		# Cette suite lit le texte des renforts seuls (aucun jeune disponible) : avec des jeunes, la page les propose
+		# d'abord (godot-jeunes-feuille).
+		app.model.selection.coverage.erase("jeunes")
+		app.model.selection.coverage.erase("complement")
 		SousPages.ouvrir(app, "renforts")
 		for i in 10: await process_frame
 		var detail := app.root_content.find_child("LineupCoverDetail", true, false) as Label

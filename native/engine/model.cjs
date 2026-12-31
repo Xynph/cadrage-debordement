@@ -175,6 +175,12 @@ module.exports=function nativeModel(){
     const after=buildSheet(recovered,S.lineup,S.reserves);
     if(vacantMatchSlots(after.lineup,after.bench).length<slots.length)quote.reviewAfterTraining=true;
    }
+   // Les jeunes du centre d'abord ; les renforts en second choix, s'ils sont nettement meilleurs.
+   const jeunes=typeof nativeSystems!=='undefined'?nativeSystems.domain('espoirsMatch')?.devisJeunes(S):null;
+   if(jeunes?.length){
+    const renforts=quote.contracts?budgetDevisRenforts(true):[];
+    Object.assign(quote,{jeunes,complement:{contracts:renforts,totalWeeklySalary:renforts.reduce((sum,c)=>sum+c.salary,0)}});
+   }
    selection.coverage=quote;
   }
  }

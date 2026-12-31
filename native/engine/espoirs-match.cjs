@@ -1,5 +1,5 @@
 'use strict';
-const files=Object.freeze([]),commands=Object.freeze(['espoir_appeler','espoir_rendre']);
+const files=Object.freeze([]),commands=Object.freeze(['espoir_appeler','espoir_rendre','espoirs_monter']);
 // Espoirs (18-21 ans) en feuille de match des clubs de l'ordinateur.
 // Réel (Top 14 2025-26) : un club utilise en moyenne 7 Espoirs différents par saison, jusqu'à 11,
 // davantage pendant les fenêtres internationales (joueurs partis en sélection) et dans les
@@ -320,7 +320,7 @@ function factory(){
   if(s.live&&!s.live.finished&&s.live.pair?.includes(s.club))return 0;
   // Matchs des jeunes joués jusqu'à aujourd'hui AVANT le retour : un jeune qui était avec les pros cette semaine
   // ne joue pas aussi avec le centre le même week-end (calendrier journalier : ces matchs attendent la clôture).
-  if(!s.live&&typeof CDYouthMatches!=='undefined'&&CDYouthMatches&&typeof CDYouthMatches.process==='function')CDYouthMatches.process(s,CDYouthMatches.today(s));
+  if(!s.live&&!s.brouillonJeunes&&typeof CDYouthMatches!=='undefined'&&CDYouthMatches&&typeof CDYouthMatches.process==='function')CDYouthMatches.process(s,CDYouthMatches.today(s));
   inReturn=true;
   try{
    const gone=new Set(back.map(p=>p.id));
@@ -476,6 +476,53 @@ function factory(){
   return called;
  }
  function setOff(on){ownOff=Math.max(0,ownOff+(on?1:-1));}
+ // Jeunes qui montent pour le match (décision de Léo du 31/12/2026 : proposés avant les renforts payants) : ce que le
+ // coup d'envoi ferait d'une feuille incomplète sans autre choix du manager (emergencyOwnSheet, callUpProposed). Hors
+ // impasse (feuille à 22 ouverte), le coup d'envoi n'appelle personne : ce sont les jeunes proposés pour les places vides.
+ function monter(s){
+  if(!ownWorld(s)||s.live||s.phase==='ended'||ownFixtureId(s)===null)return [];
+  returnOwn(s);
+  if(feuilleMode()==='historique')return callUpProposed(s);
+  if(feuilleMode()!=='manuel'&&sheetErrors().length)repairSheet();
+  const urgence=emergencyOwnSheet(s);
+  if(urgence.length||ownRegistered(s))return urgence;
+  const slots=callableVacancies(s);if(!slots.length)return [];
+  const {picks}=propose(s,slots);
+  placeOwn(s,picks.map(c=>({slot:c.slot,p:c.p})));
+  return picks.map(c=>c.p.id);
+ }
+ // Copie de travail du club (effectif, centre, feuille) : un devis ne change rien à la carrière.
+ function brouillon(s){
+  const own=s.clubs[s.club],clubs=s.clubs.slice();
+  clubs[s.club]={...own,players:own.players.map(p=>({...p}))};
+  return {...s,brouillonJeunes:true,clubs,economy:s.economy&&{...s.economy},development:{...s.development,academy:s.development.academy.map(p=>({...p}))},lineup:s.lineup.slice(),reserves:s.reserves.slice()};
+ }
+ // Devis des jeunes : la montée jouée sur la copie ; [{slot, number, label, id, name, age, pos, rating}] dans l'ordre de la feuille.
+ function devisJeunes(s){
+  if(!ownWorld(s)||s.live||s.phase==='ended')return [];
+  const etat=s;
+  try{
+   S=brouillon(etat);
+   return nativeRandomPreview(()=>{
+    const ids=new Set(monter(S));
+    return S.lineup.concat(S.reserves).flatMap((x,slot)=>{
+     if(!ids.has(x))return [];
+     const p=S.clubs[S.club].players.find(q=>q.id===x);
+     return [{slot,number:slotNumber(slot),label:slotLabel(slot),id:p.id,name:p.name,age:p.age,pos:p.pos,rating:p.rating}];
+    });
+   });
+  }finally{S=etat;}
+ }
+ // Commande « Faire monter les jeunes » : { confirmed: true, expectedIds }.
+ function monterCommande(s,payload){
+  check(ownWorld(s)&&!s.live&&s.phase!=='ended','appel impossible pendant le match ou après la saison');
+  check(object(payload)&&payload.confirmed===true&&Array.isArray(payload.expectedIds),'appel à confirmer');
+  const devis=devisJeunes(s);
+  check(devis.length,'aucun jeune à faire monter');
+  check(devis.length===payload.expectedIds.length&&devis.every(x=>payload.expectedIds.includes(x.id)),'la feuille a changé : consulte la nouvelle proposition');
+  monter(s);
+  return {espoirAppele:devis.map(x=>({slot:x.slot,playerId:x.id,name:x.name}))};
+ }
  // Alerte d'avant-match (décision de Léo du 19/11/2026, plus de plancher de 40 pour le club joué) : places de la
  // feuille de 23 (premières lignes comprises) que les seuls professionnels disponibles le jour du prochain match ne
  // peuvent pas tenir (blessés, suspendus, joueurs retenus en sélection et jeunes déjà appelés exclus). Lecture
@@ -516,6 +563,7 @@ function factory(){
  function execute(command,payload){
   const s=state();
   if(command==='espoir_appeler')return callUp(s,payload?.assignments);
+  if(command==='espoirs_monter')return monterCommande(s,payload);
   if(command==='espoir_rendre'){check(object(payload)&&id(payload.playerId),'jeune invalide');return release(s,payload.playerId);}
   throw Error('Espoirs en feuille : commande inconnue.');
  }
@@ -602,6 +650,6 @@ function factory(){
   }
   return true;
  }
- return {project,validate,execute,installHooks,withArmed,plan,sheetFor,returnLoans,summary,seasonGoal,ensure,absences,offers,callUp,callUpProposed,emergencyOwnSheet,impasse:s=>!!ownImpasse(s),manualImpasse,returnOwn,setOff,completeOwn,rewardOwn,shortage};
+ return {project,validate,execute,installHooks,withArmed,plan,sheetFor,returnLoans,summary,seasonGoal,ensure,absences,offers,callUp,callUpProposed,emergencyOwnSheet,monter,devisJeunes,brouillon,impasse:s=>!!ownImpasse(s),manualImpasse,returnOwn,setOff,completeOwn,rewardOwn,shortage};
 }
 module.exports={files,commands,factory};
