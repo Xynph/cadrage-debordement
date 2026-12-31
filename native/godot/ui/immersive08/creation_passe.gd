@@ -207,6 +207,8 @@ static func lignes(app: Control, e: Dictionary) -> Array:
 		for d: Array in bloc[1]:
 			if d[0] == str(e[bloc[0]]):
 				out.append([I._accord(e, d[1], d[2]) if d.size() > 3 else d[1]] + bloc[2][d[0]] + [d[d.size() - 1], bloc[0]])
+	for d: Array in I.DIPLOMES:
+		if d[0] == str(e.diplome): out.append(["Diplôme " + str(d[1]).to_lower()] + Mots.DIPLOMES[d[0]] + [d[2], "diplome"])
 	var club := I._club_choisi(app, e)
 	if not club.is_empty():
 		var ici := int(app.management_ui.get("selected_club", -1)) == int(club.get("id", -2))

@@ -136,6 +136,44 @@ func prise_de_poste() -> void:
 	app.model.clubLife.managerCareer = avant
 	await ouvrir()
 
+## Diplôme (diplomes-manager.cjs) : la ligne s'ouvre ; à demander, trop tôt, refusé, en cours, plus rien à passer ; entier aux trois tailles.
+func diplome() -> void:
+	await ouvrir()
+	var avant: Dictionary = (app.model.clubLife.get("diplomesManager", {}) as Dictionary).duplicate(true)
+	check(str(avant.get("niveau", "")) == "avance" and avant.get("suivant") is Dictionary and str(avant.suivant.cible) == "elite", "Moteur : diplôme choisi, le suivant proposé (%s)" % JSON.stringify(avant))
+	check(avant.get("bloque") != null, "Tout juste arrivé : le président veut d'abord voir")
+	var formation := {"cible": "elite", "nom": "Diplôme haut niveau", "debut": "2026-10-20", "fin": "2027-04-06", "seances": ["2026-11-17", "2026-12-08", "2027-01-05", "2027-01-26", "2027-02-23", "2027-03-16"], "suivies": 2, "rattrapage": false}
+	var cas := {"trop-tot": {}, "a-demander": {"bloque": null}, "refuse": {"bloque": "Le président a déjà répondu. Redemande à partir du 14 décembre 2026.", "refus": "la caisse du club est trop basse en ce moment"},
+		"en-cours": {"formation": formation, "bloque": null}, "maximum": {"niveau": "elite", "suivant": null, "bloque": "Tu as le plus haut diplôme.", "obtenus": [{"niveau": "elite", "nom": "Diplôme haut niveau", "date": "2027-04-06", "saison": 1, "club": 102}]}}
+	for dimensions: Vector2i in [Vector2i(1280, 720), Vector2i(2560, 1440), Vector2i(1920, 1080)]:
+		await taille(dimensions)
+		for nom: String in cas:
+			var etat := avant.duplicate(true)
+			etat.merge(cas[nom], true)
+			app.model.clubLife.diplomesManager = etat
+			await ouvrir()
+			var ligne := node("CareerDiplome") as Button
+			check(ligne != null and not ligne.disabled, "Diplôme cliquable · %s" % nom)
+			if ligne == null: continue
+			ligne.pressed.emit()
+			await settle(10)
+			var fenetre := node("DiplomeFenetrePanneau")
+			check(fenetre != null and Rect2(Vector2.ZERO, app.size).encloses(fenetre.get_global_rect()), "Fenêtre dans l'écran · %s · %s" % [nom, dimensions])
+			if fenetre == null: continue
+			for l: Label in fenetre.find_children("*", "Label", true, false):
+				if not l.is_visible_in_tree() or l.text.is_empty(): continue
+				var large := l.get_theme_font("font").get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x
+				check(l.autowrap_mode != TextServer.AUTOWRAP_OFF or large <= l.size.x + 1.5, "Entier « %s » (%d > %d) · %s · %s" % [l.text, ceili(large), floori(l.size.x), nom, dimensions])
+				check(fenetre.get_global_rect().grow(1).encloses(l.get_global_rect()), "« %s » dans la fenêtre · %s · %s" % [l.text, nom, dimensions])
+			var demander := node("DiplomeDemander") as Button
+			check((demander != null) == (nom in ["trop-tot", "a-demander", "refuse"]), "Bouton de demande · %s" % nom)
+			if demander != null: check(demander.disabled == (nom != "a-demander"), "Demande ouverte seulement quand elle est possible · %s" % nom)
+			check((node("DiplomeMaximum") != null) == (nom == "maximum"), "Plus rien à passer · %s" % nom)
+			if nom == "maximum": check(node("DiplomeObtenus") != null, "Diplôme passé en route écrit au parcours")
+			await capture("diplome-%s-%d" % [nom, dimensions.x])
+	app.model.clubLife.diplomesManager = avant
+	await ouvrir()
+
 func run() -> void:
 	root.size = Vector2i(1920, 1080)
 	if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(root.size)
@@ -186,6 +224,7 @@ func run() -> void:
 		await ouvrir()
 		entier(dimensions)
 		await capture("carriere-%d" % dimensions.x)
+	await diplome()
 	await noms_longs()
 	await prise_de_poste()
 	var activer := node("ManagerCareerActivate") as Button
