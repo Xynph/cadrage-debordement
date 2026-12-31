@@ -176,6 +176,9 @@ static func _aide(hote: Control, zone: Rect2) -> Array:
 	corps.add_theme_font_override("font", Charte.TEXTE)
 	corps.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	corps.clip_text = true
+	# 1280 × 720 : police étroite et lignes serrées, trois lignes entières dans la zone.
+	if C.dense(): corps.add_theme_font_override("font", Charte.TITRE)
+	corps.add_theme_constant_override("line_spacing", 0)
 	hote.add_child(corps)
 	D.place(corps, Rect2(zone.position.x + 14, zone.position.y + 40, zone.size.x - 28, zone.size.y - 44))
 	return [titre, corps]
@@ -201,9 +204,9 @@ static func metiers(card: Control, zone: Rect2, choisi: String, sien: String, ch
 			D.text(card, zone.position.x + 13, y + pas - 8, "▶", 16, Charte.CREME, 800, 24).mouse_filter = Control.MOUSE_FILTER_IGNORE
 		D.text(card, zone.position.x + 42, y + pas - 8, liste[k][1], 20, Charte.CREME if actif else Charte.IVOIRE_2, 800 if actif else 500, zone.size.x - 48 - (62 if id == sien else 0)).mouse_filter = Control.MOUSE_FILTER_IGNORE
 		if id == sien:
-			var pastille := D.rect(card, Rect2(zone.end.x - 60, y + 2, 54, pas - 5), Charte.CREME, 10)
+			var pastille := D.rect(card, Rect2(zone.end.x - (72 if C.dense() else 60), y + 1, 66 if C.dense() else 54, pas - 3), Charte.CREME, 10)
 			pastille.name = "StaffRoleSien"
-			D.text(card, zone.end.x - 33, y + pas - 8, "SIEN", 13, Charte.ENCRE, 800, 54, HORIZONTAL_ALIGNMENT_CENTER).mouse_filter = Control.MOUSE_FILTER_IGNORE
+			D.text(card, zone.end.x - (39 if C.dense() else 33), y + pas - 8, "SIEN", 13, Charte.ENCRE, 800, 66 if C.dense() else 54, HORIZONTAL_ALIGNMENT_CENTER).mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 ## Légende des deux surbrillances, posée à droite sur `droite`.
 static func legende(card: Control, droite: float, base: float) -> void:

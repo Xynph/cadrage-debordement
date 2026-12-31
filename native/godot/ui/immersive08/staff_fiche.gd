@@ -335,8 +335,8 @@ static func _attributs(card: Panel, app: Control, infos: Dictionary) -> void:
 	_carriere().styler_liste(liste, 420)
 	liste.item_selected.connect(func(i: int): changer.call("autre", str(liste.get_item_metadata(i)), "StaffCompare"))
 	card.add_child(liste)
-	D.place(liste, Rect2(GAUCHE - 24 - 420, 10, 420, 40))
-	Attributs.grille(card, Rect2(338, 68, GAUCHE - 24 - 338, 350), Attributs.valeurs(personne), str(etat.metier), Attributs.EFFETS, Attributs.valeurs(autre))
+	D.place(liste, Rect2(GAUCHE - 24 - 420, 5, 420, 40))
+	Attributs.grille(card, Rect2(338, 74, GAUCHE - 24 - 338, 348), Attributs.valeurs(personne), str(etat.metier), Attributs.EFFETS, Attributs.valeurs(autre))
 
 ## Personnes à comparer pour ce métier : les nôtres d'abord, puis les candidats, du meilleur niveau au moins bon.
 static func _comparables(app: Control, infos: Dictionary, metier: String) -> Array:
