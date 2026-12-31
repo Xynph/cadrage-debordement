@@ -51,6 +51,6 @@ func run() -> void:
 			await RenderingServer.frame_post_draw
 			var nom := "%s-%d" % ["choix" if p == "parcours" else "fiche", taille.y]
 			controle(nom)
-			root.get_texture().get_image().save_png(OS.get_environment("CD_SORTIE").path_join(nom + ".png"))
+			root.get_texture().get_image().save_jpg(OS.get_environment("CD_SORTIE").path_join(nom + ".jpg"), .92)
 	print("RATES ", rates)
 	quit(0)
