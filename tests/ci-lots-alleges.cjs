@@ -1,7 +1,7 @@
 'use strict';
 // PR en couverture allégée et mode rapide : LOTS_ALLEGES lots « Suites » remplis, les autres vides et sautés par tests.yml
 // (22/12/2026). Mêmes suites qu'avant, une seule fois ; jamais une suite dans un lot dont les étapes sont sautées ; couverture
-// complète (PR moteur, push de main, batterie de nuit) : 25 lots, plan inchangé.
+// complète (PR moteur, push de main, batterie de nuit) : 24 lots, plan inchangé.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

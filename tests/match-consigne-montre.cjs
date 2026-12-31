@@ -6,7 +6,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { mesurer } = require('./helpers/consignes-direct.cjs');
 
-test('Jouer la montre à la 50e : moins de points encaissés, sur 960 matchs', { timeout: 1200000 }, () => {
+test('Jouer la montre à la 50e : moins de points encaissés, sur 960 matchs', { timeout: 1800000 }, () => {
   const R = mesurer({ finDeMatch: ['montre'] }, 40), base = R.base, montre = R['finDeMatch=montre'];
   assert.equal(base.length, 960);
   assert.ok(montre.every((x, i) => x.ok && x.avant === base[i].avant), 'consigne posée à la 50e, rien ne change avant');

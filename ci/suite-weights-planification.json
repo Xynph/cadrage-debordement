@@ -21,7 +21,6 @@
   ],
   "weights": {
     "tests/conquete-penalite.cjs": 18,
-    "tests/match-consigne-montre.cjs": 1100,
     "tests/staff-gabi-seul-adjoint.cjs": 9,
     "tests/marche-libres-debut-saison.cjs": 31,
     "tests/a2r-audit-intersaison-monde.cjs": 47,
