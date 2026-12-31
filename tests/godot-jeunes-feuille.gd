@@ -40,6 +40,9 @@ func ouvrir(nom: String) -> void:
 func page(nom: String) -> void:
 	var lien := bouton("LineupYouthLien")
 	check(lien != null and lien.is_visible_in_tree(), nom + " : « Faire monter les jeunes » sur la Composition")
+	for id: String in ["LineupYouthLien", "LineupCallEspoirLien"]:
+		var commande := bouton(id)
+		check(commande == null or commande.get_global_rect().end.x <= root.get_visible_rect().size.x, nom + " : " + id + " entier à l'écran")
 	await capture(nom + "-composition")
 	if lien == null: return
 	lien.pressed.emit(); await settle()
