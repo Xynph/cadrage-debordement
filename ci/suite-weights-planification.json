@@ -952,7 +952,7 @@
     "tests/reprise-monde-quota-sauvegarde.cjs": 37,
     "tests/reprise-promesse-quota-monde.cjs": 38,
     "tests/renfort-joker-qualifie.cjs": 43,
-    "tests/jeunes-avant-renforts.cjs": 341,
+    "tests/jeunes-avant-renforts.cjs": 180,
     "tests/reputation.cjs": 2,
     "tests/restarts.cjs": 2,
     "tests/roster-foundation-data.cjs": 2,

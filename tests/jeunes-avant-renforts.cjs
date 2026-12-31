@@ -11,20 +11,24 @@ const lire = (jeu, e) => JSON.parse(jeu.bridge.vm.run('JSON.stringify(' + e + ')
 const masse = jeu => lire(jeu, 'budgetMasse(club())');
 const trie = liste => [...liste].sort();
 
-// Vingt et un joueurs disponibles, première ligne doublée : les places 22 et 23 restent vides.
+// Une seule carrière créée et menée jusqu'au match ; chaque scénario la réimporte. Vingt et un joueurs disponibles,
+// première ligne doublée : les places 22 et 23 restent vides.
+let depart = null;
 function ouvrirCourt(feuille) {
   const jeu = ouvrir({ hebdomadaire: true, testVm: true });
-  let m = jeu.regler(jeu.call('new_career', { mode: 'world-champ', club: 29, feuille }));
-  m = jusquAuMatch(jeu, m);
-  lire(jeu, `(() => {
-    const par = [...club().players].sort((a, b) => b.rating - a.rating), garder = new Set();
-    for (const i of [0, 1, 2]) par.filter(p => p.pos === POS[i]).slice(0, 2).forEach(p => garder.add(p.id));
-    for (const p of par) if (garder.size < 21) garder.add(p.id);
-    for (const p of club().players) { p.injury = 0; p.suspension = garder.has(p.id) ? 0 : 3; }
-    return 1;
-  })()`);
-  m = jeu.call('auto_lineup');
-  return { jeu, m };
+  if (!depart) {
+    jusquAuMatch(jeu, jeu.regler(jeu.call('new_career', { mode: 'world-champ', club: 29, feuille: 'staff' })));
+    lire(jeu, `(() => {
+      const par = [...club().players].sort((a, b) => b.rating - a.rating), garder = new Set();
+      for (const i of [0, 1, 2]) par.filter(p => p.pos === POS[i]).slice(0, 2).forEach(p => garder.add(p.id));
+      for (const p of par) if (garder.size < 21) garder.add(p.id);
+      for (const p of club().players) { p.injury = 0; p.suspension = garder.has(p.id) ? 0 : 3; }
+      return 1;
+    })()`);
+    depart = jeu.call('export').meta.exportText;
+  } else jeu.call('import', { text: depart });
+  if (feuille !== 'staff') jeu.regler(jeu.call('set_delegation', { key: 'feuille', mode: feuille }));
+  return { jeu, m: jeu.regler(jeu.call('auto_lineup')) };
 }
 // Aucun joueur libre ne dépasse les jeunes, sauf celui que la suite désigne.
 const libres = (jeu, niveau) => lire(jeu, `(() => { for (const p of [...S.economy.freeAgents, ...S.market]) p.rating = Math.min(p.rating, ${niveau}); return 1; })()`);
