@@ -214,6 +214,7 @@
       "tests/match-bandeau-possession.cjs": 95,
       "tests/match-choregraphe.cjs": 862,
       "tests/match-conquete.cjs": 34,
+      "tests/match-consigne-montre.cjs": 1015,
       "tests/match-consignes-direct.cjs": 1213,
       "tests/match-courses.cjs": 9,
       "tests/match-cris-joueur.cjs": 306,

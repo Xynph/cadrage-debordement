@@ -273,6 +273,11 @@ func matin() -> void:
 		check(Matin.famille(app, {"id": "x", "day": date, "club_mail": routine.merged({"arret": true}, true)}) == "", "Réponse attendue, arrêt gardé : " + type)
 	for type: String in ["seance_adjoint", "kine_bilan", "analyse_video", "analyste", "plan_adverse", "entraineur_avants", "entraineur_arrieres"]:
 		check(Matin.famille(app, {"id": "x", "day": date, "club_mail": lettre(1, type, "Le staff", "Objet", "Texte", facultative)}) == "", "À part : " + type)
+	# Réponse facultative (bilan du staff, 31/12/2026) : ni « À faire », ni date butoir, ni arrêt de Continuer.
+	var bilan := {"id": "x", "day": date, "club_mail": lettre(1, "ds_staff", "Le directeur sportif", "Le staff : ce que j’ai réglé", "Texte", facultative).merged({"arret": false, "facultative": true, "nature": "action"}, true)}
+	check(load("res://ui/immersive08/reception_reading.gd").status(bilan, app.model).key == "info", "Réponse facultative : rien à faire")
+	check(load("res://ui/immersive08/reception_canvas.gd")._deadline(app, bilan) == "", "Réponse facultative : pas de date butoir")
+	check(not Regle.exige_decision(app.model, bilan.club_mail), "Réponse facultative : Continuer n'attend pas")
 	boite.mails = [lettre(990322, "article", "Le quotidien régional", "« Mission accomplie »", "Le journal titre ce matin.", facultative),
 		lettre(990321, "anniversaire", "L'intendant", "C’est l’anniversaire d’un joueur", "Le gâteau est prêt.", facultative)]
 	app._navigate("Bureau")

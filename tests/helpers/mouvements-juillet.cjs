@@ -138,6 +138,8 @@ const MARQUES_APRES_BASE = [
   { marque: 'primePesee', date: '2026-12-30' }, // prime de match contre salaire : négociation du manager seule, aucun mouvement de juillet
   { marque: 'alertePostes', date: '2026-12-30' }, // mémoire de l'avertissement « personne de disponible » : aucun match pendant la bascule
   { marque: 'contrepartieSalaire', date: '2026-12-30' }, // baisse de salaire contre contrepartie : négociation du manager seule, aucun mouvement de juillet
+  { marque: 'jokerQualifie', date: '2026-12-31' }, // renfort signé par le manager : joker alignable et placé, aucun mouvement de juillet
+  { marque: 'arriveeSansDepart', date: '2026-12-31' }, // questions de la conférence d'arrivée : aucun mouvement de juillet
   { marque: 'quotaStaff', date: '2026-12-28', coupee: true }, // le directeur sportif garde chaque poste servi et le quota de formation
   { marque: 'objectifEffectif', date: '2026-12-28', coupee: true }, // à partir de la 2e saison, objectif selon la réputation et la force
   { marque: 'groupeSelection', date: '2026-12-22' }, // groupe de sélection retouché par le manager
@@ -183,6 +185,8 @@ const MARQUES_APRES_BASE = [
   { marque: 'passeManager', date: '2026-12-31' }, // passé du manager : carrières créées avec la règle seulement
   { marque: 'mutationsPromus', date: '2026-12-29' }, // achats d'un promu une fois la montée acquise : carrières créées avec la règle seulement
   { marque: 'achatsPromu', date: '2026-12-30' }, // achats du club du manager l'été de sa montée : carrières créées avec la règle seulement
+  { marque: 'troisCracks', date: '2026-12-31' }, // texte d'une nouvelle du centre : aucun joueur ne change
+  { marque: 'dilemmeApresMatch', date: '2026-12-31' }, // carrières commencées la veille seulement (S.dilemmesApresMatch)
   { marque: 'dettesEquilibre', date: '2026-12-30' }, // clubs gérés endettés à l'équilibre : carrières créées avec la règle seulement
   { marque: 'margeSalaires', date: '2026-12-29' }, // marge de salaires au départ et prolongations à l'échelle du club : carrières créées avec la règle seulement
   { marque: 'budgetSalaires', date: '2026-12-28' }, // budget salaires fixé par le conseil : carrières créées avec la règle seulement

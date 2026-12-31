@@ -1766,7 +1766,7 @@
       ]
     },
     "ds_staff": {
-      "categorie":  "staff", "declencheur":  "ds_staff", "priorite":  26, "nature": "action", "ecran":  "Club",
+      "categorie":  "staff", "declencheur":  "ds_staff", "priorite":  26, "nature": "action", "facultative": true, "ecran":  "Club",
       "expediteur": "{signature}",
       "formulations": [
         {"sujet": "Le staff : ce que j’ai réglé", "corps": "Coach, comme convenu, je me suis occupé des contrats du staff.\n\n{resume}\n\nJ’ai visé ce qui est à la portée du club. Si tu veux que je serre davantage les cordons de la bourse, dis-le moi ; tu gardes la main dans l’écran du staff pour engager ou libérer qui tu veux."},
