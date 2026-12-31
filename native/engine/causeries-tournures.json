@@ -1,0 +1,152 @@
+{
+  "_note": "Mots des six déclarations de causerie (31/12/2026, demande de Léo : varier ce qu'on lit). Affichage seulement : le ton, l'intention, l'effet et l'identifiant restent ceux de scene-dialogues-bank.json. Chaque liste est vraie pour tout match de sa situation ; `faits` : phrase propre au match (causeries-variete.cjs dit quand). Repères : {a} adversaire, {n} nombre en lettres, {s} score vu de notre camp, {e} écart en points.",
+  "pre": {
+    "calm": {
+      "commun": ["Parlez-vous et restez disponibles. Je veux vous voir jouer ensemble.", "Regardez les espaces et choisissez le bon rythme.", "Soignez la conquête : une annonce claire, et chacun à son poste."],
+      "home": ["Prenez l’énergie du public et gardez votre calme.", "Ici, vous connaissez chaque mètre. Jouez posés, dans l’ordre.", "Le stade va s’enflammer. Nous, on garde la tête froide.", "Premier quart d’heure propre. Le public suivra le terrain.", "On est chez nous : prenez le temps de bien faire les choses."],
+      "away": ["À l’extérieur, on garde la tête froide. Parlez-vous tout le temps.", "Le voyage est derrière nous. Dix minutes propres pour entrer dedans.", "Ils voudront aller vite. À nous de choisir le tempo.", "Chez eux, chaque ballon gardé fait taire le stade.", "Oubliez les tribunes. Il y a un terrain, un ballon, et nous."]
+    },
+    "demanding": {
+      "commun": ["Chacun fait son boulot, surtout loin du ballon.", "Je veux de l’engagement et de la discipline. Gardez votre lucidité.", "Pas de round d’observation. Je vous veux dedans dès la première seconde."],
+      "home": ["Je veux zéro faute bête, surtout devant notre public.", "Chez nous, on ne donne rien. Pas un mètre, pas une pénalité.", "Les gens sont venus vous voir plaquer. Ne les décevez pas.", "Ce terrain est à vous : je veux que ça se sente dès l’entrée.", "Personne ne vient se promener ici. À vous de le leur montrer."],
+      "away": ["Chez eux, chaque faute se paie. Soyez propres.", "On n’a pas fait la route pour regarder. Je veux des duels gagnés.", "En déplacement, c’est la discipline qui tient une équipe. Tenez-la.", "Leur terrain n’excuse rien. J’attends le même niveau qu’à la maison.", "Le premier ruck doit leur faire comprendre pourquoi on est venus."]
+    },
+    "warm": {
+      "commun": ["J’ai confiance en vous. Jouez sans craindre la première erreur.", "Titulaires et remplaçants, je compte sur tout le groupe.", "Regardez le gars à côté de vous. C’est pour lui que vous jouez."],
+      "home": ["On est chez nous. On défend la maison ensemble.", "Le public est là pour vous. Offrez-lui un beau match.", "Écoutez-les derrière la porte. Ce bruit-là, il est pour vous.", "J’aime vous voir jouer ici. Faites-vous plaisir.", "On a une maison à défendre et de quoi la défendre. Allez-y."],
+      "away": ["Loin de chez nous, on se serre les coudes.", "Ici, on n’a que nous. Et ça me suffit largement.", "Ceux qui ont fait la route pour nous méritent un grand match.", "Un vestiaire uni voyage toujours bien. Restez collés.", "Rien de plus beau que de gagner chez les autres. Allez le vivre."]
+    },
+    "furious": {
+      "commun": ["Je ne veux pas d’un match à moitié. Sinon, on en reparlera.", "Je veux de l’agressivité dans chaque contact. Réveillez-vous !", "Ça parle, ça parle… Moi, je veux entendre les impacts."],
+      "home": ["À domicile, on ne se cherche pas d’excuses. Je veux du caractère.", "Qu’on vienne nous marcher dessus ici ? Jamais. Vous m’entendez ?", "Je ne veux voir personne trottiner devant notre public !", "Chez nous, le premier qui recule s’assoit à côté de moi.", "Ils sont venus gagner chez nous. Faites-leur regretter le trajet !"],
+      "away": ["On se déplace pour gagner, pas pour subir. Soyez durs dès le coup d’envoi.", "Si c’est pour jouer les touristes, le car est encore chaud !", "Ils nous attendent tranquilles. Gâchez-leur la fête !", "Je ne veux pas entendre parler du terrain ni du voyage. Cognez !", "Dehors, il n’y a personne pour vous aider. Alors réveillez-vous !"]
+    },
+    "protective": {
+      "commun": ["Une erreur ne change rien à ma confiance. Replacez-vous et repartez.", "Si ça fait mal, dites-le. Je ne veux personne sur une jambe.", "La pression, je la prends. Vous, vous jouez."],
+      "home": ["Le stade va pousser. Ne vous enflammez pas, jouez votre jeu.", "Le public pardonne un ballon tombé, pas un gars qui n’ose plus.", "Ne jouez pas pour les tribunes. Jouez pour vous.", "Un raté devant les nôtres, ça arrive. On enchaîne.", "Vous n’avez rien à prouver ici. Faites ce que vous savez faire."],
+      "away": ["Leur public va gueuler, laissez-le faire. Jouez votre jeu.", "Si ça siffle, c’est qu’on les gêne. Continuez.", "Les premières minutes seront dures. C’est prévu, ne vous affolez pas.", "Personne ne vous en voudra d’avoir tenté ici.", "S’ils prennent les devants, pas de panique : un match, c’est long."]
+    },
+    "assertive": {
+      "commun": ["Je veux de la précision dès le coup d’envoi. Soyez prêts.", "Allez au soutien sans hésiter. Personne ne joue seul.", "Osez prendre le jeu à votre compte. Soyez disponibles."],
+      "home": ["Ici, c’est nous qui imposons le jeu. Prenez-les d’entrée.", "On tient le ballon, on tient le terrain, on tient le match.", "Mettez-les dans leur camp et gardez-les-y.", "Chez nous, c’est nous qui posons les questions.", "Premier plaquage, premier ruck : ils doivent savoir où ils sont."],
+      "away": ["On n’est pas venus pour visiter. Allez les chercher.", "Attaquez-les tout de suite, ils ne s’y attendent pas chez eux.", "On joue notre rugby, même ici. Surtout ici.", "Prenez le milieu du terrain, et le stade se taira tout seul.", "Avancez sur chaque contact. Le reste viendra."]
+    }
+  },
+  "half": {
+    "calm": {
+      "commun": ["Reprenez avec une idée claire et restez concentrés.", "Une action après l’autre. Restez dans votre rôle."],
+      "winning": ["On est devant, mais rien n’est fait. Restez concentrés.", "Pas de faute bête, ne les remettez pas dans le match.", "On mène. On garde le ballon et on les laisse courir.", "Le plus dur est de refaire la même chose. Refaites-la.", "Buvez, soufflez, et on repart sur les mêmes bases.", "Ils vont revenir fort. On les attend bien en place."],
+      "losing": ["On revient à des choses simples. Le reste suivra.", "Pas de faute par frustration. Gardez la tête froide.", "On est derrière, il reste quarante minutes. C’est beaucoup.", "Commençons par gagner le premier ballon. Un seul, le premier.", "Le jeu au pied, puis la conquête, puis les points. Dans cet ordre.", "Asseyez-vous, respirez. On corrige deux choses, pas dix."],
+      "drawing": ["Égalité : un nouveau match commence. Soyez précis.", "Parlez-vous et assumez vos choix. C’est là que ça se joue.", "Personne n’a pris le dessus. Le plus patient va le prendre.", "Même score, quarante minutes. Restez dans le plan."]
+    },
+    "demanding": {
+      "commun": ["Je veux vous voir prêts dès la reprise. Pas de temps perdu.", "Gardez votre lucidité. Je ne veux aucune faute évitable."],
+      "winning": ["Même exigence qu’en début de match. Le score ne change rien.", "L’avance ne dispense personne de ses efforts. Tenez votre rôle.", "On mène, donc je demande plus. C’est maintenant qu’on tue le match.", "Je veux voir les mêmes courses à la soixantième minute.", "Ne gérez pas. Une équipe qui gère recule.", "Les prochains points doivent être pour nous. Je n’en démords pas."],
+      "losing": ["Chacun fait d’abord son boulot, avant de regarder celui du voisin.", "Je veux voir une autre équipe à la reprise.", "On perd des duels qu’on doit gagner. Allez les gagner.", "Le tableau dit la vérité. À vous de lui faire dire autre chose.", "Dix minutes. Je vous donne dix minutes pour les faire douter.", "Arrêtez de subir. Montez, plaquez, relevez-vous."],
+      "drawing": ["Je veux plus de précision, et tout de suite.", "À égalité, c’est le plus rigoureux qui passe. Soyez celui-là.", "On ne partage pas. Je veux les quarante prochaines minutes.", "Un nul à la pause, c’est qu’on en a gardé sous le pied. Donnez tout."]
+    },
+    "warm": {
+      "commun": ["Je crois en vous. Repartez avec confiance.", "Rien ne vaut un gars qui se relève pour son voisin. Continuez."],
+      "winning": ["Restez soudés et finissez le travail.", "Vous me régalez. Encore quarante minutes comme ça.", "Regardez ce que vous faites quand vous jouez ensemble.", "C’est votre avance, c’est vous qui l’avez construite. Gardez-la.", "Je vous sens bien. Repartez avec le même plaisir.", "Quarante minutes entre nous et la victoire. On y va ensemble."],
+      "losing": ["On est menés, mais je crois encore en vous.", "Je préfère être derrière avec vous que devant avec d’autres.", "Personne ne lâche personne. On remonte ensemble.", "Je sais ce que vous valez, et ce n’est pas ce score-là.", "Un ballon, un essai, et le match se relance. Croyez-y.", "Serrez-vous. C’est dans ces moments qu’un groupe se construit."],
+      "drawing": ["Serrez les rangs. La différence, on la fera ensemble.", "On les tient. Encore un peu de cœur et ça passe.", "J’aime votre match. Allez chercher ce qu’il mérite.", "À égalité, c’est le plus uni qui gagne. Et c’est nous."]
+    },
+    "furious": {
+      "commun": ["Qui prend ses responsabilités, là, maintenant ? Je veux des actes !", "Trop d’erreurs bêtes. Reprenez-vous et jouez simple, sinon je change."],
+      "winning": ["On mène, mais c’est loin d’être parfait. Ne vous endormez pas.", "Vous croyez que c’est gagné ? Moi, je vois des gars qui marchent !", "Le premier qui sourit avant la fin, je le fais asseoir.", "Une avance, ça se perd en cinq minutes. Je l’ai déjà vu, plus jamais !", "Vous leur laissez de l’air. Étouffez-les, bon sang !", "Je ne félicite personne à la pause. Retournez finir ça !"],
+      "losing": ["On est derrière et c’est l’affaire de tous. On répare, tout de suite.", "Vous valez mieux que ça. Je veux de la révolte.", "Qui a envie de sortir d’ici battu ? Personne ? Alors montrez-le !", "Ils ont plus faim que nous. Ça, je ne le supporte pas !", "Levez la tête et regardez le score. Ça ne vous met pas en rage ?", "Ce score vous va ? Moi, il me rend malade. Changez-le !"],
+      "drawing": ["Égalité ? Ce n’est pas assez. Je veux bien plus d’intensité.", "On les laisse exister ! Fermez-leur la porte !", "Un point partout ou dix partout, je m’en moque : on ne gagne pas !", "Je veux du feu à la reprise, pas un pacte de non-agression !"]
+    },
+    "protective": {
+      "commun": ["Dites au staff si vous avez mal. Ne gardez rien pour vous.", "Laissez les erreurs au vestiaire. Vous pouvez repartir sereinement."],
+      "winning": ["Ne jouez pas pour protéger le score. Continuez comme s’il y avait 0-0.", "Je vous fais confiance pour aller au bout.", "S’ils marquent, ce n’est pas grave. On a de quoi répondre.", "Pas besoin d’en faire trop. Ce que vous faites marche.", "Ceux qui n’en peuvent plus, dites-le. Le banc est prêt.", "Jouez relâchés. Le score, je le surveille pour vous."],
+      "losing": ["On ne rattrape pas tout d’un coup. Une action après l’autre.", "Oubliez le tableau et soignez la prochaine action.", "Personne n’est pointé du doigt ici. On regarde devant.", "Ce retard, je le prends pour moi. Vous, jouez.", "Le ballon perdu est perdu. Le prochain est à nous.", "Tentez. Je préfère une erreur à un gars qui se cache."],
+      "drawing": ["Pas de précipitation, la différence viendra.", "Vous êtes dans le match. Ne vous mettez rien d’autre en tête.", "Ne cherchez pas l’exploit. Il viendra d’un geste simple.", "Rien n’est perdu, rien n’est gagné : jouez l’esprit libre."]
+    },
+    "assertive": {
+      "commun": ["Resserrez les liens. Je veux vous voir agir ensemble.", "Osez davantage à la reprise. Faites-vous disponibles."],
+      "winning": ["Ne reculez pas. Continuez à prendre des initiatives.", "Frappez les premiers à la reprise.", "Ils cherchent leur souffle. Ne leur en laissez pas.", "On ne défend pas une avance, on l’agrandit.", "Le premier essai de la reprise est pour nous.", "Allez jouer chez eux et n’en sortez plus."],
+      "losing": ["Montrez-moi une réaction dès la reprise.", "Revenez ensemble, personne ne tente l’exploit tout seul.", "On change le match dès le premier ballon. Pas le deuxième.", "Ils pensent avoir fait le plus dur. Prouvez-leur que non.", "Prenez-leur le ballon et gardez-le. C’est comme ça qu’on revient.", "On accélère, on écarte, on les fait courir."],
+      "drawing": ["Tout est à faire. Allez chercher la différence.", "Pas de faute bête : c’est elle qui peut faire basculer le match.", "N’attendez pas leur erreur. Provoquez-la.", "Le prochain qui marque prend la main. Ce sera nous."]
+    }
+  },
+  "post": {
+    "calm": {
+      "commun": ["Nous ferons le bilan au calme. Gardez vos observations pour le débrief.", "Place à la récupération. Faites le nécessaire avant de repartir."],
+      "win": ["On a gagné. On regardera quand même ce qui reste à régler.", "La victoire est à nous. Relâchez la pression et profitez-en.", "Du travail bien fait. Demain, on reprend le fil.", "On savoure ce soir, on range ça demain.", "C’est une victoire. Notez ce qui a marché, on le refera.", "Douche, repas, sommeil. Vous l’avez gagné, ce repos."],
+      "loss": ["On a perdu. On fera le bilan à froid.", "On a perdu. Soignez-vous et récupérez, le travail attendra demain.", "La déception est là, le bilan aura lieu à tête reposée.", "Pas de grandes phrases ce soir. On se retrouve pour travailler.", "Ce match est fini. Le prochain se prépare dès la reprise.", "Rentrez, dormez. On cherchera les réponses avec la vidéo."],
+      "draw": ["Match nul. On regardera ce qui pouvait faire la différence.", "Ni gagné ni perdu. Préparons la suite avec des idées claires.", "On repart avec un nul. On verra à la vidéo ce qu’il valait.", "Un partage. Gardez ce qui a marché, on corrigera le reste."]
+    },
+    "demanding": {
+      "commun": ["Chacun devra répondre de son match, moi compris.", "Ce match a des leçons. Je veux que chacun vienne avec la sienne."],
+      "win": ["C’est gagné. Je veux revoir cette exigence à chaque match.", "On a gagné, mais chacun reverra quand même son match.", "Une victoire oblige. La suivante, je la veux aussi.", "Bien. Maintenant, je sais que vous en êtes capables. Plus d’excuses.", "Le résultat est là. Je veux aussi la manière, tout le temps.", "Gagner une fois, c’est bien. Recommencer, c’est un métier."],
+      "loss": ["Cette défaite me déçoit. Chacun doit regarder sa part de responsabilité.", "Cette défaite doit nous servir. Revenons avec une priorité claire.", "On ne perd pas par hasard. Venez avec une idée de ce qui a manqué.", "J’attends des réponses à l’entraînement, pas dans les journaux.", "Regardez vos plaquages, vos rucks, vos courses. Puis on parlera.", "Perdre, ça arrive. S’y habituer, non."],
+      "draw": ["Ce nul laisse du travail. Chacun doit voir ce qu’il peut mieux faire.", "Un nul, c’est un match qu’on n’a pas su gagner. On verra pourquoi.", "Il manquait une action. Chacun a eu la sienne : retrouvez-la.", "Je ne fête pas un nul. On travaillera la fin de nos actions."]
+    },
+    "warm": {
+      "commun": ["Restez ensemble après le match. Chacun a sa place dans ce groupe.", "Merci pour ce que vous avez laissé sur le terrain."],
+      "win": ["Bravo pour cette victoire. Profitez de ce moment ensemble.", "Bravo à vous. Savourez : cette victoire, vous êtes allés la chercher.", "Félicitations à tout le groupe pour cette victoire.", "Chantez, les gars. C’est pour ça qu’on se lève le matin.", "Quel plaisir de vous voir comme ça. Bravo.", "Un mot pour ceux du banc : elle est à vous aussi, celle-là."],
+      "loss": ["Personne ne reste seul avec cette défaite. On la porte ensemble.", "Je suis triste pour vous. On relèvera la tête ensemble.", "Venez là. On perd ensemble, on se relève ensemble.", "Je ne vous échangerais contre personne, même ce soir.", "Prenez soin les uns des autres ce soir. Ça compte.", "Ça pique. C’est que ce maillot compte pour vous, et j’aime ça."],
+      "draw": ["Pas de vainqueur. On reste soudés et on avance.", "Vous vous êtes battus jusqu’au bout. Ça, je le garde.", "Ce partage, vous l’avez tenu ensemble.", "Ni la fête, ni le deuil. Restez ensemble, ça me suffit."]
+    },
+    "furious": {
+      "commun": ["Ce soir, personne ne se cache. On regarde ce qui n’a pas été fait.", "Je vous le dis en face : j’en veux plus. À la reprise, on parlera vrai."],
+      "win": ["On a gagné, mais je n’ai pas tout aimé. Que personne ne s’emballe.", "Oui, on gagne. Et alors ? Il y a encore trop de déchet !", "Gardez vos accolades. On reverra tout à la vidéo, image par image !", "Vous avez gagné, pas fini d’apprendre. Pensez-y sous la douche.", "La victoire n’efface pas les ballons rendus. On en parlera, croyez-moi !", "Vous gagnez, et je râle encore. Parce que vous valez mieux !"],
+      "loss": ["Je suis en colère après cette défaite. Je veux des réponses à la reprise.", "Je n’accepte pas cette défaite. Je ne veux plus revoir ça.", "Où étaient les plaqueurs ? Où étaient les soutiens ? Réfléchissez-y !", "Je ne veux entendre ni l’arbitre, ni la malchance. C’est nous !", "Ce maillot mérite autre chose. Réveillez-vous !", "Celui qui trouve ça normal peut rendre ses crampons."],
+      "draw": ["Ce nul, je ne le digère pas. Ce manque d’appétit me met hors de moi.", "Un nul, bon sang ! On ne s’entraîne pas pour partager !", "Ne me dites pas que c’est un bon résultat. Pas à moi !", "Il fallait un geste de plus. Personne ne l’a fait !"]
+    },
+    "protective": {
+      "commun": ["Signalez vos douleurs au staff. Prenez soin de vous.", "Laissez retomber la tension. Nous parlerons du jeu à tête reposée."],
+      "win": ["Match gagné. Soignez-vous et récupérez bien avant de reprendre.", "Vous avez beaucoup donné. Maintenant, on pense aux corps.", "Pas d’excès ce soir : j’ai besoin de tout le monde la semaine prochaine.", "C’est gagné, vous pouvez souffler. Vraiment souffler.", "Ne vous mettez pas de pression pour la suite. Une chose à la fois.", "Passez voir le kiné avant de fêter ça."],
+      "loss": ["Ne vous flinguez pas le moral. Un match ne fait pas une saison.", "Cette défaite ne résume pas votre valeur. Prenez du recul.", "Si on doit critiquer quelqu’un, ce sera moi. Rentrez tranquilles.", "Ne lisez rien ce soir. Coupez, et voyez vos proches.", "Personne n’a perdu ce match tout seul. Que ce soit clair.", "On a le droit de rater un match. Pas de s’en vouloir une semaine."],
+      "draw": ["Restez unis, on fera le bilan ensemble.", "Pas de regrets ce soir. Vous avez tenu jusqu’au bout.", "Ne refaites pas le match toute la nuit. On s’en chargera ensemble.", "Un nul, et des corps à soigner. Commencez par les corps."]
+    },
+    "assertive": {
+      "commun": ["La suite commence maintenant. Soyez prêts à la reprise.", "On sait où on veut aller. Ce match ne change pas la route."],
+      "win": ["Cette victoire appartient au groupe. Restez unis.", "On a gagné. Gardez l’ambition d’aller encore plus loin.", "Voilà notre rugby. On ne le lâche plus.", "On a pris ce qu’on était venus chercher. Au suivant.", "Que les autres regardent ce score. Nous, on avance.", "On ne s’arrête pas là. Une victoire, ça en appelle une autre."],
+      "loss": ["La défaite fait mal. J’attends une réaction à l’entraînement.", "J’assume mes choix. J’attends la même franchise de votre part.", "On ne va pas pleurer. On va travailler.", "Ce match, on le leur laisse. Le prochain, on le prend.", "Je ne change pas de cap ce soir. On corrige et on avance.", "La meilleure réponse, c’est le match d’après. Préparez-la."],
+      "draw": ["Il nous a manqué un petit quelque chose. On va trouver quoi.", "On prend le nul et on repart à l’attaque.", "La prochaine fois, on finit le travail avant la fin.", "On valait la victoire ou pas ? La réponse est au prochain match."]
+    }
+  },
+  "faits": {
+    "pre": {
+      "finale": [["calm", "Un match à élimination directe se gagne calmement. Un ballon après l’autre."], ["demanding", "Il n’y a pas de match retour. Je veux tout, tout de suite."], ["warm", "On a travaillé des mois pour vivre ça. Vivez-le ensemble."], ["assertive", "Un match, et on continue. Allez le prendre."]],
+      "premier": [["warm", "Premier match de la saison. J’ai hâte de vous voir jouer."], ["demanding", "Premier match : on donne le ton pour toute la saison."], ["calm", "C’est le premier de la saison. Retrouvez vos repères, tranquillement."], ["assertive", "La saison commence maintenant. Mettez votre marque."]],
+      "derby": [["calm", "C’est un derby. Gardez la tête froide et restez disciplinés."], ["warm", "{a}, c’est un derby. Jouez avec du cœur."], ["demanding", "Un derby ne justifie aucune faute inutile. Maîtrisez-vous."], ["furious", "C’est un derby, bon sang ! On ne sort pas d’ici sans avoir tout donné !"]],
+      "revanche": [["assertive", "{a} nous a battus cette saison. On a un compte à régler."], ["demanding", "Contre {a}, on avait perdu {s}. Je veux une autre réponse."], ["warm", "On a perdu contre {a} cette saison. On a grandi depuis, montrez-le."], ["calm", "{a} nous a pris la première manche. On sait maintenant à quoi s’attendre."]],
+      "dejaBattus": [["demanding", "On a déjà battu {a}. Ils ne l’ont pas oublié : redoublez d’efforts."], ["calm", "On a gagné {s} contre {a} cette saison. Ça ne compte plus aujourd’hui."], ["assertive", "{a}, on sait comment les battre. Refaites-le."]],
+      "serieV": [["demanding", "{n} victoires de suite, et mon exigence reste la même. Ne relâchez rien."], ["warm", "{n} victoires d’affilée, tous ensemble. Gardez cette envie."], ["assertive", "On reste sur {n} victoires. Que {a} soit la suivante."], ["protective", "{n} victoires de suite, ça ne pèse rien sur vos épaules. Jouez libérés."], ["furious", "{n} victoires, et alors ? Le premier qui se croit arrivé ira s’asseoir !"]],
+      "serieD": [["calm", "{n} défaites de suite. Revenons à des choses simples et bien faites."], ["warm", "Je reste avec vous malgré ces {n} défaites. Faites-vous confiance."], ["assertive", "{n} défaites d’affilée. Allez chercher une vraie réaction."], ["protective", "{n} défaites ne disent pas ce que vous valez. Jouez libérés."], ["furious", "{n} défaites de suite, ça suffit ! C’est maintenant que ça s’arrête !"]],
+      "leader": [["assertive", "{a} est premier. Voyons si ça tient quand on leur rentre dedans."], ["warm", "Le premier du classement en face : c’est pour ces matchs-là qu’on joue."], ["calm", "{a} est en tête. Respectez-les, puis jouez comme d’habitude."]],
+      "voisin": [["demanding", "{a} est notre voisin au classement. Des points contre eux, ça vaut cher."], ["assertive", "Une place nous sépare de {a}. Allez la chercher sur le terrain."], ["calm", "{a} et nous, on se vaut au classement. Le plus propre passera."]],
+      "favorite": [["calm", "On est favoris. Maintenant, montrez-le sur le terrain."], ["demanding", "Le statut ne marque pas de points. Je veux un match plein."], ["warm", "Si on est favoris, c’est que vous le valez. Faites votre match."], ["furious", "Favoris ? Alors jouez comme tels, ou ça va chauffer à la pause."], ["protective", "Favoris ou pas, personne ne vous demande d’être parfaits. Jouez libérés."], ["assertive", "On nous attend devant. Prenez les commandes dès le départ."]],
+      "underdog": [["calm", "On est outsiders. Faites ce que vous savez faire, et faites-le bien."], ["demanding", "Outsiders, ce n’est pas une excuse. Je veux du combat sur chaque ballon."], ["warm", "Moi, je crois qu’on peut les battre. Croyez-y avec moi."], ["furious", "On nous enterre déjà. Faites-moi taire ces gens-là, tout de suite."], ["protective", "C’est à eux qu’on demande de gagner. Vous, jouez libérés."], ["assertive", "On nous donne peu de chances. À vous de bousculer les pronostics."]],
+      "pluie": [["calm", "Il pleut : mains sûres, jeu simple, et du pied quand il faut."], ["demanding", "Ballon mouillé ou pas, je ne veux pas d’en-avant bête."], ["assertive", "Sous la pluie, c’est l’équipe qui avance qui gagne. Avancez."]],
+      "vent": [["calm", "Il y a du vent : réfléchissez avant de taper dans le ballon."], ["demanding", "Avec ce vent, chaque coup de pied se décide. Pas de ballon rendu."]]
+    },
+    "half": {
+      "largeDevant": [["protective", "{e} d’avance : vous avez fait le plus dur. Jouez libérés, sans risques inutiles."], ["furious", "{e} d’avance, alors le premier qui lève le pied, je le sors."], ["demanding", "{e} d’avance. Je veux que ce soit pareil au coup de sifflet final."], ["warm", "{s} à la pause, c’est beau à voir. Ne changez rien."]],
+      "largeDerriere": [["calm", "{e} de retard, n’y pensez plus. Gagnez d’abord la seconde période."], ["furious", "On se fait marcher dessus. Rentrez-leur dedans, tout de suite."], ["warm", "{e} à remonter. On va le faire ensemble, marche par marche."], ["assertive", "{e} de retard : marquez vite, et on verra leur tête."]],
+      "serreDevant": [["calm", "{e} d’avance, ce n’est rien. On joue comme à égalité."], ["demanding", "{s} : une pénalité bête et tout s’envole. Discipline !"], ["assertive", "{e} d’avance, ça ne suffit pas. Allez en chercher d’autres."], ["warm", "{s}, on tient le bon bout. Tenez-le tous ensemble."], ["protective", "{e} devant : ne comptez pas les minutes, jouez-les."]],
+      "serreDerriere": [["assertive", "{e} de retard : un bon ballon et on passe devant."], ["warm", "{e}, c’est tout ce qui nous sépare d’eux. On y est presque."], ["protective", "{e} de retard, ce n’est rien. Continuez à jouer."], ["demanding", "{e} derrière, c’est une action. Je veux que ce soit la prochaine."], ["calm", "{s} : tout est encore ouvert. On choisit bien, on finit bien."], ["furious", "{e} de retard, et vous laissez faire ? Allez me chercher ça !"]],
+      "sansPoint": [["demanding", "Zéro point en quarante minutes. Je veux qu’on marque, et vite."], ["calm", "On n’a pas encore marqué. Choisissez mieux la dernière passe."]],
+      "rienEncaisse": [["warm", "Pas un point encaissé : cette défense, c’est du bonheur."], ["demanding", "Zéro point pris. Je veux le même mur jusqu’au bout."]],
+      "sansEssai": [["assertive", "Pas encore d’essai pour nous. Allez franchir cette ligne."], ["demanding", "On marque au pied, d’accord. Maintenant, je veux un essai."]],
+      "pluie": [["calm", "Le ballon glisse. Au près, propre, et on tape loin."], ["demanding", "Oui, il pleut. Pour eux aussi. Tenez le ballon."]],
+      "vent": [["calm", "Le vent tourne avec la mi-temps : adaptez votre jeu au pied."]]
+    },
+    "post": {
+      "finieD": [["warm", "La série de défaites est finie. Savourez, vous l’avez mérité."], ["calm", "La mauvaise série s’arrête ce soir. On repart d’ici."], ["assertive", "La série noire est derrière nous. On n’y retourne plus."]],
+      "finieV": [["calm", "La série s’arrête ici. On en commencera une autre."], ["protective", "Une série finit toujours par finir. Soyez fiers de celle-là."], ["demanding", "Notre série est terminée. Je veux savoir pourquoi, et repartir."]],
+      "serieV": [["warm", "{n} victoires de suite ! Ce groupe est en train de grandir."], ["demanding", "{n} d’affilée. Plus on gagne, plus on nous attend : gardez les pieds sur terre."], ["assertive", "{n} victoires de suite. Et la prochaine est déjà dans ma tête."]],
+      "serieD": [["calm", "{n} défaites de suite. On change notre semaine, pas notre confiance."], ["warm", "{n} défaites, et personne n’a lâché personne. On va s’en sortir."], ["furious", "{n} défaites de suite ! Ça s’arrête maintenant, vous m’entendez ?"], ["protective", "{n} défaites, c’est lourd. Je porte ma part, ne prenez pas tout."]],
+      "premiereV": [["warm", "Première victoire de la saison ! Elle a un goût particulier, profitez-en."], ["calm", "La première victoire est là. On sait maintenant que ça marche."]],
+      "largeV": [["furious", "{s}, très bien. Le premier qui se croit arrivé aura affaire à moi."], ["warm", "{s} ! Vous avez régalé tout le monde. Bravo."], ["calm", "{e} d’écart. Belle copie, on la range et on passe à la suite."]],
+      "largeD": [["furious", "On s’est fait marcher dessus. Que personne ne sorte d’ici content de lui."], ["calm", "{e} d’écart, c’est lourd. On analysera ça sans rien se cacher."], ["protective", "Il y a des soirs comme ça. On prend le score, on le digère, et on revient."]],
+      "serreV": [["warm", "{e} d’écart, et il est pour nous. Quel cœur !"], ["demanding", "On gagne de {e}. On aurait dû se mettre à l’abri avant."], ["calm", "{s}, au bout du suspense. On retiendra qu’on n’a pas paniqué."]],
+      "serreD": [["calm", "Ça s’est joué à {e}. Relevez la tête, on regardera ça à froid."], ["warm", "{e} d’écart, c’est cruel. Restez ensemble ce soir."], ["demanding", "{e} : ça tient à une touche, un rebond, un détail. On va le trouver."]],
+      "derbyV": [["warm", "On a gagné le derby ! Ce soir, la région est à vous."], ["assertive", "Le derby est à nous. Profitez-en, puis on repart."]],
+      "derbyD": [["calm", "Perdre un derby fait plus mal que le reste. On s’en souviendra."], ["furious", "Un derby perdu ! Gardez ce goût-là en bouche jusqu’au prochain."]]
+    }
+  }
+}

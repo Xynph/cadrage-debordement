@@ -209,6 +209,9 @@ static func _defiler(canvas: Control, colonne: Control, indice: int, zone: Rect2
 	defile.name = "TrainingListScroll_" + cle
 	defile.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	colonne.add_child(defile)
+	# Des lignes entières seulement : la dernière, coupée à mi-hauteur, posait ses flèches sur le filet du pied (d30).
+	var pas := float(C.px(66.0 if C.dense() else 56.0))
+	zone.size.y = floorf((zone.size.y - 6.0) * C.density / pas) * pas / C.density
 	D.place(defile, zone)
 	var deux := indice == 1 and not C.dense()
 	var grille := GridContainer.new()

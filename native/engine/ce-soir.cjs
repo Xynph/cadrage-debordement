@@ -5,8 +5,8 @@
 // voisin de classement, série en jeu), la marque « Sauvegardé » et deux sorties : continuer ou s'arrêter.
 //
 // Module PUR, en lecture seule : il lit le modèle que l'interface a déjà, n'écrit rien (aucun champ de sauvegarde),
-// ne lit pas l'horloge ni le hasard : le choix de la phrase est déterministe (empreinte du match) et la variante du
-// match précédent est écartée pour ne jamais redire deux fois la même phrase de suite. Aucun chiffre caché : seuls
+// ne lit pas l'horloge ni le hasard : le choix de la phrase est déterministe (rang du match parmi ceux du même genre), une
+// phrase ne revient qu'après toutes les autres. Aucun chiffre caché : seuls
 // des faits publics (score, série, classement voisin) servent à choisir. Mots : ce-soir-textes.json.
 const TEXTES = require('./ce-soir-textes.json');
 
@@ -17,7 +17,6 @@ const SERIE_DEFAITES = 2;
 
 const tableau = v => (Array.isArray(v) ? v : []);
 const gabarit = (modele, vars = {}) => String(modele).replace(/\{(\w+)\}/g, (_, k) => (k in vars ? vars[k] : '{' + k + '}'));
-const empreinte = texte => { let h = 2166136261; for (const c of String(texte)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return h >>> 0; };
 const motNombre = n => TEXTES.mots_nombre[n] ?? String(n);
 const majuscule = s => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -56,19 +55,11 @@ function bassin(matchs, i) {
   return { cle: base, serie };
 }
 
-function indexVariante(cle, matchs, i) {
-  const liste = TEXTES.gabi[cle], m = matchs[i];
-  let idx = empreinte(cle + '|' + (m.fixtureId ?? m.date) + '|' + m.adversaireId) % liste.length;
-  // Jamais la même phrase deux fois de suite : si le match précédent tombait dans le même bassin sur la même variante, on avance.
-  if (i > 0) {
-    const avant = bassin(matchs, i - 1);
-    if (avant.cle === cle) {
-      const p = matchs[i - 1];
-      const idxAvant = empreinte(cle + '|' + (p.fixtureId ?? p.date) + '|' + p.adversaireId) % liste.length;
-      if (idxAvant === idx) idx = (idx + 1) % liste.length;
-    }
-  }
-  return idx;
+// Tournure suivante de ce genre de match (31/12/2026) : on compte les matchs du même genre déjà joués cette saison, une phrase ne
+// revient donc qu'après toutes les autres. `saison` décale le départ d'une saison à l'autre. Rien à enregistrer.
+function indexVariante(cle, matchs, i, saison = 0) {
+  let rang = 0; for (let k = 0; k < i; k++) if (bassin(matchs, k).cle === cle) rang++;
+  return (rang + saison * 3) % TEXTES.gabi[cle].length;
 }
 
 function jourLisible(date) {
@@ -113,7 +104,7 @@ function contenu(model) {
   if (!model || !model.club || model.club.id == null) return { afficher: false, raison: 'rien-a-dire' };
   const matchs = matchsJoues(model);
   if (!matchs.length) return { afficher: false, raison: 'aucun-match' };
-  const i = matchs.length - 1, m = matchs[i], { cle, serie } = bassin(matchs, i), idx = indexVariante(cle, matchs, i);
+  const i = matchs.length - 1, m = matchs[i], { cle, serie } = bassin(matchs, i), saison = Math.max(0, (Number(model.meta?.season) || 1) - 1), idx = indexVariante(cle, matchs, i, saison);
   const ecart = Math.abs(m.pour - m.contre);
   const gabi = { cle: cle + ':' + idx, texte: gabarit(TEXTES.gabi[cle][idx], { serie_mot: majuscule(motNombre(serie.n)) }) };
   const suivant = prochain(model, m);
@@ -121,7 +112,7 @@ function contenu(model) {
   if (suivant) {
     const { adv, tags } = charges(model, matchs, i, suivant, serie);
     const principale = tags[0] || 'neutre', liste = TEXTES.prochain[principale];
-    const j = empreinte(principale + '|' + (suivant.id ?? suivant.date) + '|' + adv.id) % liste.length;
+    const j = (matchs.length - 1 + saison * 3) % liste.length;
     const jour = jourLisible(suivant.date);
     prochainMatch = {
       adversaireId: adv.id, adversaire: adv.name || null, domicile: suivant.home.id === model.club.id, date: suivant.date || null, jour, charge: tags, etiquettes: tags.slice(0, 2).map(t => TEXTES.etiquettes[t]),

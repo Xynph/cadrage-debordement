@@ -44,6 +44,17 @@ static func _club(model: Dictionary) -> String:
 
 ## Carrière Monde, avant la 1re journée : aucun match joué, pas de direct, et pas le jour du match.
 static func avant_premiere_journee(model: Dictionary) -> bool:
+	return _aucun_match(model) and _jours(model) != 0
+
+## Le matin du tout premier match (amical compris) : la carte est rangée, mais la feuille se compose maintenant.
+static func jour_du_premier_match(model: Dictionary, donnees: Dictionary) -> bool:
+	return str(etat(donnees).fin).is_empty() and _aucun_match(model) and _jours(model) == 0
+
+static func _jours(model: Dictionary) -> int:
+	var prochain := Semaine.prochain_match(model)
+	return -1 if prochain.is_empty() else Semaine.jours_avant(model, prochain)
+
+static func _aucun_match(model: Dictionary) -> bool:
 	var meta: Dictionary = model.get("meta", {}) if model.get("meta") is Dictionary else {}
 	if not meta.get("hasCareer", false) or str(meta.get("mode", "")) != "world": return false
 	if int(Semaine._nombre(meta.get("season"), 1)) != 1: return false
@@ -52,8 +63,7 @@ static func avant_premiere_journee(model: Dictionary) -> bool:
 	for fixture: Variant in model.get("calendar", []) if model.get("calendar") is Array else []:
 		if not fixture is Dictionary or not fixture.get("played", false): continue
 		if str(fixture.get("home", {}).get("id", "")) == propre or str(fixture.get("away", {}).get("id", "")) == propre: return false
-	var prochain := Semaine.prochain_match(model)
-	return prochain.is_empty() or Semaine.jours_avant(model, prochain) != 0
+	return true
 
 ## La carte se montre : pas de fin enregistrée, Gabi présent (réglage), et avant la 1re journée.
 static func visible(model: Dictionary, donnees: Dictionary) -> bool:

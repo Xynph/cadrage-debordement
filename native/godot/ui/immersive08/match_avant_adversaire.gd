@@ -214,7 +214,7 @@ func _plan_adverse(column: VBoxContainer, plan: Dictionary) -> void:
 func _gabi(data: Dictionary) -> Control:
 	var column := _tuile("TuileGabi", "Le mot de Gabi", "%d clés" % data.get("gabi", {}).get("cles", []).size() if data.get("gabi", {}).get("cles") is Array and not data.get("gabi", {}).get("cles", []).is_empty() else "")
 	var gabi: Dictionary = data.get("gabi", {})
-	var phrase := lignes("« %s »" % str(gabi.get("phrase", "On prépare ce match ensemble. Trois clés pour moi :")), 13, Charte.IVOIRE_2, 2, false, 500)
+	var phrase := lignes("« %s »" % str(gabi.get("phraseDite", gabi.get("phrase", "On prépare ce match ensemble. Trois clés pour moi :"))), 13, Charte.IVOIRE_2, 2, false, 500)
 	phrase.name = "GabiPhrase"
 	column.add_child(phrase)
 	var cles := VBoxContainer.new()
@@ -240,12 +240,12 @@ func _gabi(data: Dictionary) -> Control:
 		mots.add_theme_constant_override("separation", 0)
 		mots.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		C.fill(mots)
-		var titre := texte(str(cle.get("titre", "")), 14, Charte.IVOIRE, false, 700)
+		var titre := texte(str(cle.get("titreDit", cle.get("titre", ""))), 14, Charte.IVOIRE, false, 700)
 		titre.add_theme_font_override("font", C.BODY)
 		titre.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		titre.clip_text = true
 		mots.add_child(titre)
-		var detail := lignes(str(cle.get("detail", "")), 12, Charte.IVOIRE_2, 2, false, 500)
+		var detail := lignes(str(cle.get("detailDit", cle.get("detail", ""))), 12, Charte.IVOIRE_2, 2, false, 500)
 		mots.add_child(detail)
 		ligne.add_child(mots)
 		cles.add_child(ligne)

@@ -21,7 +21,8 @@ const ROUTINE := ["meteo", "pelouse", "affluence", "rivaux", "echos_mercato", "r
 const NOUVELLES := "^(homme du match : |xv de la [0-9]+(re|e) journee )"
 ## Messages d'installation du premier jour (dist/development.js, world-career.cjs) : débuts de phrase, sans accents. Le budget
 ## des salaires et la lettre du président n'y sont pas : ils viennent du conseil.
-const INSTALLATION := ["le centre accueille ", "quinze nouveaux espoirs ", "le vestiaire t’attend", "le vestiaire t'attend"]
+const INSTALLATION := ["le centre accueille ", "quinze nouveaux espoirs ", "le vestiaire t’attend", "le vestiaire t'attend",
+	"le directeur sportif a engage ", "contrat prolonge : ", "contrats prolonges : ", "fin de la preparation : "]
 const INSTALLATION_CONTIENT := ["contrats expirent a la fin de cette saison", "contrat expire a la fin de cette saison"]
 ## Accroche de Gabi en tête de page : la moins récemment servie de l'occasion (reception_memoire.gd `accroche`).
 const ACCROCHES := {

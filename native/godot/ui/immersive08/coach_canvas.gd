@@ -34,6 +34,7 @@ func consider_context(route: String, model: Dictionary, command: String, respons
 		super.consider_context(route, model, command, response_ok)
 		return
 	if not response_ok or app.waiting or app.closing or expanded: return
+	if vestiaire_a_l_ecran(): return
 	if app.connection_error or not str(app.last_error).is_empty(): return
 	_humeur(model)
 	if _blocked(): return
@@ -63,7 +64,10 @@ func _sans_accueil(model: Dictionary) -> void:
 func _accueil(route: String, model: Dictionary) -> bool:
 	# Choix de Léo (02/12/2026) : Gabi parle seul pendant les premiers pas ; une fois faits ou masqués, plus de bulle
 	# d'elle-même (seulement au clic sur lui).
-	if not premiers_pas_visibles(): return false
+	# Le matin du premier match, la carte des premiers pas est rangée : la feuille et l'avant-match s'expliquent quand même.
+	if not premiers_pas_visibles() and not (route in ["Composition", "Match"] and PremiersPas.jour_du_premier_match(model, profile.data)): return false
+	# Compte rendu de Continuer à l'écran : l'explication attend qu'il se ferme, elle serait dessous.
+	if vestiaire_a_l_ecran() or (route == "Réception" and depart_vers_le_bureau()) or is_instance_valid(app.get("continue_progress")) and app.continue_progress.visible: return false
 	var dit := Accueil.a_dire(route, model, profile.data)
 	if dit.is_empty() or _has_dialog(app): return false
 	var live: Dictionary = app._live()
@@ -144,7 +148,7 @@ func _replique_utile(ambiance: Dictionary, texte_ambiance: String) -> Dictionary
 		return ambiance if complement and utile.is_empty() else {}
 	var message: Dictionary = ambiance.duplicate(true)
 	message.texte = str(utile.texte) + ("\n" + texte_ambiance if complement else "")
-	message.titre = "GABI · " + {"courrier": "COURRIER", "feuille": "LA FEUILLE", "blesses": "INFIRMERIE", "condition": "CONDITION", "contrat": "CONTRATS", "match": "PROCHAIN MATCH"}.get(str(utile.get("genre", "")), "UN MOT")
+	message.titre = "GABI · " + {"courrier": "COURRIER", "feuille": "LA FEUILLE", "blesses": "INFIRMERIE", "condition": "CONDITION", "contrat": "CONTRATS", "match": "PROCHAIN MATCH", "serie": "LA SÉRIE", "classement": "CLASSEMENT", "forme": "EN FORME", "retour": "INFIRMERIE"}.get(str(utile.get("genre", "")), "UN MOT")
 	message.categorie = "mise_en_garde" if str(utile.get("genre", "")) in ["feuille", "blesses", "condition", "contrat"] else "consigne"
 	message.ton = Avis.NEUTRE
 	if utile.get("action") is Dictionary: message.action = (utile.action as Dictionary).duplicate(true)
@@ -220,13 +224,9 @@ func _humeur(model: Dictionary) -> void:
 	_moment_portraits({"id": humeur.cle, "categorie": humeur.categorie if not first else "consigne", "ton": humeur.ton})
 	if first: return  # Résultat déjà connu à l'ouverture de la partie : simple ton, sans réaction.
 	var dernier := Avis.dernier_resultat(model)
-	var texte: String = {
-		"victoire": "On a gagné %d-%d contre %s. Savoure ce soir ; demain, on regarde ce qui a coincé, il y a toujours quelque chose.",
-		"defaite": "On a perdu %d-%d contre %s. Pas de coupable ce soir : on en reparle demain, à froid, le carnet ouvert.",
-		"nul": "Match nul, %d-%d contre %s. Ni fête ni drame : un point, ça se garde au chaud.",
-	}.get(str(dernier.get("issue", "")), "")
+	var texte := Avis.mot_apres_match(model, dernier)
 	if texte.is_empty(): return
-	_attente = {"genre": "humeur", "titre": "GABI · APRÈS LE MATCH", "texte": texte % [dernier.pour, dernier.contre, dernier.adversaire], "categorie": humeur.categorie, "ton": humeur.ton, "route": str(app.route), "partout": true}
+	_attente = {"genre": "humeur", "titre": "GABI · APRÈS LE MATCH", "texte": texte, "categorie": humeur.categorie, "ton": humeur.ton, "route": str(app.route), "partout": true}
 
 func refresh() -> void:
 	var moment := _moment_courant if expanded and mode == "context" else ""

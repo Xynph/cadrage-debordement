@@ -56,10 +56,10 @@ func executer() -> void:
 	quit(0 if echecs.is_empty() else 1)
 
 ## Feuille : chaque raison écrite est l'une de celles du moteur pour la place, jamais sur la place que le manager a
-## changée contre l'avis du staff. Captures 1920×1080 et 1280×720.
+## changée contre l'avis du staff. Captures 1920×1080, 2560×1440 et 1280×720.
 func raisons_de_la_feuille() -> Dictionary:
 	var vues := {}
-	for taille: Vector2i in [Vector2i(1920, 1080), Vector2i(1280, 720)]:
+	for taille: Vector2i in [Vector2i(1920, 1080), Vector2i(2560, 1440), Vector2i(1280, 720)]:
 		root.size = taille
 		if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(taille)
 		app._render(); await poser(10)
@@ -73,7 +73,9 @@ func raisons_de_la_feuille() -> Dictionary:
 			if tag == null: continue
 			var mot := (tag.get_child(0) as Label).text
 			mots.append("%d %s" % [n, mot])
-			verifier(mot in (place.get("raisons", {}) as Dictionary).values(), "raison du moteur au n° %d : %s" % [n, mot])
+			var admis: Array = (place.get("raisons", {}) as Dictionary).values()
+			for dits: Array in (place.get("raisonsMots", {}) as Dictionary).values(): admis.append_array(dits.slice(0, 2))
+			verifier(mot in admis, "raison du moteur au n° %d : %s" % [n, mot])
 			verifier(n != poste + 1, "aucune raison sur le choix du manager")
 		verifier(not mots.is_empty(), "au moins une raison écrite à %d de large" % taille.x)
 		vues[str(taille.x)] = mots

@@ -110,7 +110,7 @@ func run() -> void:
 	check("meteo" in types and "pelouse" in types and types.all(func(t: String): return t in Matin.ROUTINE), "Page de la veille : la routine seulement (%s)" % str(types))
 	if not page.is_empty(): await controler("matin", page.size())
 	await taille(TAILLES["1080p"])
-	check(app._command("new_career", {"mode": "world-champ", "club": 102, "start": "premiers-clubs"}), "Carrière neuve")
+	check(app._command("new_career", {"mode": "world-champ", "club": 102, "start": "veille"}), "Carrière neuve")
 	await attendre()
 	await Flow.settle_club_meetings(app, self, check)
 	app._navigate("Bureau")

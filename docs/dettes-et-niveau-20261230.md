@@ -125,3 +125,22 @@ Mesure : trois carrières (graine 4242 club 29, graine 7 clubs 0 et 29), reprise
 
 85-89 saison par saison (S6 à S9) : 349, 341, 334, 319 sans ; 349, 352, 358, 366 avec la dose de 8. Ils ne baissent plus, mais montent encore
 un peu : l'effet au-delà de la saison 9 n'est pas mesuré.
+
+## Suite : correction A livrée (marque `dettesEquilibre`)
+
+Décision de Léo du 30/12 : un club géré qui doit de l'argent vise l'équilibre, échéance du prêt et vraie dette (250 000 € par an au plus)
+comprises, jusqu'à avoir remboursé. Réglages : `native/engine/dettes-clubs.json`. Il économise sur son fonctionnement et son train de vie
+(15 % des recettes au plus) ; sa limite de salaires ne change pas. Club du manager non concerné ; carrières créées après seulement.
+
+Mesure : trois carrières (graine 4242 club 29, graine 7 clubs 0 et 29), reprises au début de la saison 5, quatre saisons chacune,
+avec et sans la règle. Moyennes au début de la saison 9, club du manager exclu (runs 52823050619, 52828344592 et 52833483955) :
+
+| | Début S5 | S9 sans | S9 avec |
+| --- | --- | --- | --- |
+| Dette totale (M€) | 3,4 | 6,3 | **3,1** |
+| Clubs endettés | 12 | 15,7 | **12** |
+| Clubs à zéro | 0 | 3,7 (3, 4, 4) | **0** (0, 0, 0) |
+| Niveau des 23 meilleurs, clubs endettés au départ | 66,0 | 66,3 | 66,5 |
+| Effectif moyen des mêmes clubs | 46,3 | 45,8 | 46,3 |
+
+La règle ne supprime pas les prêts : un club qui a remboursé vise de nouveau la perte que son propriétaire comble, et emprunte encore.

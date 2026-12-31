@@ -69,7 +69,7 @@ if [[ "${CD_EL_CAPTURES:-false}" == "true" ]]; then
   # « toutes » = vraiment toutes, sauf match-rendu (57 min sous llvmpipe : à demander à part).
   [[ "$quoi" == *" toutes "* ]] && quoi=" intro finitions fiche-club feuille-espoir reception reception-medicale presse meteo pilotage equipe vestiaire banque-images avis-staff prolongations-staff investissements sante proprietaire regles-financieres dilemmes comparateur creation centre derby audio "
   for q in $quoi; do
-    case "$q" in gabi-signe|decor-match|decor-joueurs|intro|finitions|fiche-club|feuille-espoir|match-rendu|comparateur|audio|reception|reception-medicale|creation|derby|avis-staff|meteo|presse|banque-images|prolongations-staff|investissements|sante|proprietaire|regles-financieres|equipe|pilotage|vestiaire|dilemmes|centre|centres|mobilite|retour-club|menu-selection|groupe-selection|direct-seul|direct-fin|renvoi|frise-selections|plancher-pot|strategie-finances|mots-finances|precedemment|filet|coque|sauvegardes|ecrans|finances-recrutement|espacements|genes|presaison|oublies|contacts|contacts-maul|vente|salaires-saison|promu|banc-contacts|saison-deux) ;;
+    case "$q" in gabi-signe|negociation|decor-match|decor-joueurs|intro|finitions|fiche-club|feuille-espoir|match-rendu|comparateur|audio|reception|reception-medicale|creation|derby|avis-staff|meteo|presse|banque-images|prolongations-staff|investissements|sante|proprietaire|regles-financieres|equipe|pilotage|vestiaire|dilemmes|centre|centres|mobilite|retour-club|menu-selection|groupe-selection|direct-seul|direct-fin|renvoi|frise-selections|plancher-pot|strategie-finances|mots-finances|precedemment|filet|coque|sauvegardes|ecrans|finances-recrutement|espacements|genes|presaison|oublies|contacts|contacts-maul|vente|salaires-saison|promu|banc-contacts|saison-deux|bilan-seance) ;;
       *) echo "Capture inconnue : $q" >> "$out/echecs.txt"; echo "- ECHEC : capture inconnue $q" >> "$out/resume.md"; failed=1 ;; esac
   done
   veut() { [[ "$quoi" == *" $1 "* ]]; }
@@ -186,6 +186,11 @@ if [[ "${CD_EL_CAPTURES:-false}" == "true" ]]; then
         env CD_HARNAIS_COURRIER_LU=1 CD_HARNAIS_FEUILLE_HISTORIQUE=1 CD_VENTE_SOUS_RESERVE="$m" CD_VENTE_GRAPHICS=1 CD_VENTE_OUTPUT="$cap/vente-$m" node tests/godot-vente-joueurs.cjs
     done
   fi
+  if veut negociation; then
+    mkdir -p "$cap/negociation"
+    phase "captures négociation avec l'agent (1280×720, 1920×1080, 2560×1440)" captures-negociation.log \
+      env CD_HARNAIS_COURRIER_LU=1 CD_HARNAIS_FEUILLE_HISTORIQUE=1 CD_HARNAIS_PRESSE_ARRIVEE=0 CD_NEGO_DONNANT_GRAPHICS=1 CD_NEGO_DONNANT_OUTPUT="$cap/negociation" node tests/godot-nego-donnant.cjs
+  fi
   if veut salaires-saison; then
     mkdir -p "$cap/salaires-saison"
     phase "captures budget salaires de la saison suivante (1280×720, 1920×1080)" captures-salaires-saison.log \
@@ -292,6 +297,11 @@ if [[ "${CD_EL_CAPTURES:-false}" == "true" ]]; then
     mkdir -p "$cap/avis-staff"
     phase "captures avis du staff (Composition, 1080p)" captures-avis-staff.log \
       env CD_AVIS_GRAPHICS=1 CD_AVIS_OUTPUT="$cap/avis-staff" node tests/godot-avis-staff.cjs
+  fi
+  if veut bilan-seance; then
+    mkdir -p "$cap/bilan-seance"
+    phase "captures du bilan des séances (fil de Continuer ; 720p, 1080p, 1440p)" captures-bilan-seance.log \
+      env CD_BILAN_CAPTURES="$cap/bilan-seance" node --test --test-name-pattern=bilan tests/godot-traitement-fil-vide.cjs
   fi
   if veut prolongations-staff; then
     mkdir -p "$cap/prolongations-staff"

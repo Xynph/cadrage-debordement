@@ -192,6 +192,8 @@
 // montée acquise (S.mutationsPromus, ai-roster-cycle.js, 29/12/2026) ; sans ce champ, il ne signe que des libres.
 // "achatsPromu":true (seulement sur la ligne new_career) : l'été de sa montée, le club du manager achète à d'autres clubs pendant
 // deux semaines, arrivée immédiate, et les autres promus passent tour par tour (S.achatsPromu, fenetre-promu.cjs, 30/12/2026).
+// "dettesEquilibre":true (seulement sur la ligne new_career) : un club géré qui doit de l'argent vise l'équilibre, échéance comprise,
+// jusqu'à avoir remboursé (S.dettesEquilibre, club-budget.cjs, 30/12/2026) ; sans ce champ, il vise la perte que son propriétaire comble.
 // "margeSalaires":true (seulement sur la ligne new_career) : au départ, le club joué reste sous sa limite de salaires avec de
 // la marge, et ses joueurs prolongent à l'échelle du club (S.margeSalaires, starting-salaries.cjs, 29/12/2026).
 // "budgetSalaires":true (seulement sur la ligne new_career) : le conseil fixe un budget des salaires et refuse au-delà
@@ -316,6 +318,10 @@
 // champ, les courriers d'avant.
 // "primePesee":true : une prime de match échangée contre du salaire est pesée selon les matchs attendus, l'âge, la santé et
 // l'agent, et ses répliques tournent (nego-donnant.cjs, 30/12/2026) ; sans ce champ, échange presque toujours accepté.
+// "alertePostes":true : les postes sans personne sont retenus chaque matin, pour n'avertir que quand leur liste change puis la
+// veille du match (alerte-postes.cjs, 30/12/2026) ; sans ce champ, rien n'est retenu.
+// "contrepartieSalaire":true : une négociation ouverte par cette ligne ne baisse presque plus le salaire sans contrepartie, et
+// l'agent dit ce qui le ferait bouger (nego-donnant.cjs, 30/12/2026) ; sans ce champ, il rendait sa marge à qui insistait.
 // "salairesSaison":true : un achat ou pré-contrat qui prend effet au 1er juillet est jugé sur la masse salariale prévue de la
 // saison suivante, et une prolongation sur ce qui y reste (budget-salaires.cjs, 30/12/2026) ; sans ce champ, sur les salaires du moment.
 // "recitMatchs":true : un match créé raconte ses courses comme des séquences de temps de jeu (dist/restarts.js recitSequence,

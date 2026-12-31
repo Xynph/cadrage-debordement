@@ -321,7 +321,7 @@ function factory(){
   // Les recherches en cours étaient payées par le club quitté (les joueurs déjà vus restent connus).
   if(obj(s.rechercheFM)){const f=s.rechercheFM;f.vus=[...f.vus,...f.recherches.filter(j=>j.status!=='done').flatMap(j=>j.fm.resultats.map(r=>r.playerId))].slice(-400);f.recherches=f.recherches.filter(j=>j.status==='done');}
   if(obj(s.billetterie))Object.assign(s.billetterie,{base:null,abonnement:null,affiche:null});
-  delete s.cashHistory;delete s.groupHistory;delete s.blessuresSaison;delete s.memeSemaine;delete s.academyReport;delete s.worldMode.meteo;
+  delete s.cashHistory;delete s.groupHistory;delete s.blessuresSaison;delete s.memeSemaine;delete s.alertePostes;delete s.academyReport;delete s.worldMode.meteo;
   if(obj(s.defisConseil)){s.defisConseil.actifs=[];delete s.defisConseil.attente;}
   for(const k of ['conversations','conversationsStaff','conversationsGroupe'])if(obj(s[k]))s[k].courante=null;
   if(obj(s.negoDonnant)){s.negoDonnant.dossiers={};s.negoDonnant.attente={};}
