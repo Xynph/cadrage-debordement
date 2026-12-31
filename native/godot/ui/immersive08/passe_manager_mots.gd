@@ -5,7 +5,7 @@ extends RefCounted
 
 ## passé : [nom masculin, féminin, accroche, appui, poids, à l'arrivée, en saison, appui court, poids court, durée, début de lettre, signature]
 const PASSES := {
-	"international": ["Ancien international", "Ancienne internationale", "Le vestiaire connaît ton nom",
+	"international": ["Ancien international", "Ancienne internationale", "Ton nom te précède",
 		"Au premier match, tes causeries portent plus.", "Dès deux défaites de suite, la presse te convoque.",
 		"Un jeune du groupe t’écrit.", "Ton nom de joueur revient dans les questions.",
 		"Au premier match, tes causeries portent plus", "Deux défaites de suite, et la presse te convoque", "Appui : un match",
