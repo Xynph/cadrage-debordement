@@ -127,5 +127,5 @@ func _junior(parent: Control) -> void:
 		var adverse := _club(dernier.get("away") if domicile else dernier.get("home"))
 		var score: Array = dernier.get("score", [])
 		if score.size() == 2: phrase = "Dernier résultat connu · période %s · %s %s – %s %s" % [G.n(int(dernier.get("round", 0)) + 1), G.club_abbr(club), G.n(score[0 if domicile else 1]), G.n(score[1 if domicile else 0]), G.club_abbr(adverse)]
-	var ligne := Kit.lien(parent, Rect2(24, 806, 0, 40), "%s · %s →" % [contexte.capitalize(), phrase], func(): app._navigate("Centre"), "AcademyJuniorCompetition", 19)
+	var ligne := Kit.lien(parent, Rect2(24, 806, 0, 40), "%s · %s →" % [contexte.left(1).to_upper() + contexte.substr(1), phrase], func(): app._navigate("Centre"), "AcademyJuniorCompetition", 19)
 	ligne.tooltip_text = ""
