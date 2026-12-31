@@ -87,7 +87,7 @@ test('Faits : revanche, première victoire, large écart, match couperet, amical
   const post = V.faits(m({ history: passe }), { phase: 'post', context: c({ score: [40, 10], scoreState: 'winning', result: 'win' }) });
   assert.ok(post.cles.includes('premiereV') && post.cles.includes('largeV')); assert.equal(post.valeurs.e, '30 points');
   assert.ok(V.faits(m({}), { phase: 'pre', context: c({ competitionPhase: 'semi' }) }).cles.includes('finale'));
-  assert.deepEqual(V.faits(m({}), { phase: 'pre', context: c({ competitionPhase: 'amical', round: 0 }) }).cles, []);
+  assert.deepEqual(V.faits(m({}), { phase: 'pre', context: c({ fixture: 'amical-2026-08-08', round: 0 }) }).cles, [], 'un amical n’ouvre pas la saison');
 });
 
 test('Vraie carrière Monde : la banque garde la parole, l’écran montre les mots du match', () => {

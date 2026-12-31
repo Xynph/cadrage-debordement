@@ -78,7 +78,7 @@ func run() -> void:
 	var options: Array = []
 	# Six tons, un par déclaration (match-pilotage.js) : calme, exigeant, encourageant, furieux, rassurant, affirmé.
 	var tones := [["calm","Calme"],["demanding","Exigeant"],["warm","Encourageant"],["furious","Furieux"],["protective","Rassurant"],["assertive","Affirmé"]]
-	for i in 6: options.append({"id":"test:choice:%d" % i,"text":["Il pleut : mains sûres, jeu simple, et du pied quand il faut.","Biarritz Côte Basque XV est notre voisin au classement. Des points contre eux, ça vaut cher.","Ceux qui ont fait la route pour nous méritent un grand match.","Je ne veux pas entendre parler du terrain ni du voyage. Cognez !","Les premières minutes seront dures. C’est prévu, ne vous affolez pas.","Prenez le milieu du terrain, et le stade se taira tout seul."][i],"tone":tones[i][0],"toneLabel":tones[i][1],"intent":"focus","tendance":["porte","crispe","divise","neutre"][i % 4],"gabi":i == 0})
+	for i in 6: options.append({"id":"test:choice:%d" % i,"text":"Une déclaration courte %d." % i,"tone":tones[i][0],"toneLabel":tones[i][1],"intent":"focus","tendance":["porte","crispe","divise","neutre"][i % 4],"gabi":i == 0})
 	# Une phrase longue (comme la vraie déclaration furieuse à l'extérieur) : jamais coupée sur sa carte.
 	options[4].text = "On se déplace pour gagner, pas pour subir. Soyez durs dès le coup d'envoi et ne lâchez rien jusqu'au bout."
 	var scene := {"key":"test:fixture","phase":"pre","context":{"score":[0,0]},"participants":participants,"options":options,"decision":null}

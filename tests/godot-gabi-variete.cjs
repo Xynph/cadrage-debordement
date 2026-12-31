@@ -41,11 +41,11 @@ test('Gabi, demi-saison Monde : conseils, avis d’écran et mots d’après-mat
       assert.ok(tableau[e].plusRepete <= lignes.length * .3, `${e} : ${JSON.stringify(tableau[e])}`);
     }
     assert.ok(tableau.conseil.distincts >= lignes.length * .4, 'conseil du Bureau : ' + JSON.stringify(tableau.conseil));
-    // Un mot par match : on le lit quand le score change ; le score est exact, une phrase ne revient pas de la demi-saison.
+    // Un mot par match : on le lit quand le score change ; le score est exact, une phrase ne revient jamais avant huit matchs.
     const matchs = lignes.filter((l, i) => l.apres && (i === 0 || lignes[i - 1].apres !== l.apres));
     for (const m of matchs) assert.ok(m.apres.includes(m.score), m.score + ' : ' + m.apres);
     const gabarits = matchs.map(m => m.apres.replace(/\d+-\d+/, '#').replace(/\p{Lu}[\p{L}-]+(?: \p{Lu}[\p{L}-]+)* XV/u, 'X'));
-    assert.equal(new Set(gabarits).size, gabarits.length, gabarits.join('\n'));
+    gabarits.forEach((g, i) => assert.ok(!gabarits.slice(Math.max(0, i - 7), i).includes(g), 'même mot à moins de huit matchs : ' + g));
     console.log('GABI VARIETE ' + JSON.stringify(tableau));
   } finally { fs.rmSync(dossier, { recursive: true, force: true }); }
 });

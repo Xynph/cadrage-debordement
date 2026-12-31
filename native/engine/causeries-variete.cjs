@@ -43,13 +43,13 @@ function faits(model, scene) {
   const derby = !!model.next?.derby, essais = Array.isArray(model.live?.tries) ? model.live.tries[c.userSide] : null;
   const poser = (ok, cle) => { if (ok && T.faits[scene.phase][cle]) out.push(cle); };
   if (scene.phase === 'pre') {
-    const league = ['league', 'pool', 'amical', undefined].includes(c.competitionPhase);
+    const amical = /^amical/.test(String(c.fixture)), league = amical || ['league', 'pool', undefined].includes(c.competitionPhase);
     const duel = [...avant].reverse().find(m => m.adv === adv && m.pour !== m.contre);
     const rang = id => { const r = (model.league || []).findIndex(e => e?.id === id); return r < 0 ? null : Number((model.league[r].rank) ?? r + 1); };
     const jouees = Number((model.league || []).find(e => e?.id === club)?.played) || 0, moi = rang(club), lui = rang(adv);
     if (duel) v.s = duel.pour + '-' + duel.contre;
     if (s.n >= SERIE) v.n = NOMBRES[s.n] || String(s.n);
-    poser(!league, 'finale'); poser(derby && nom, 'derby'); poser(!avant.length && c.competitionPhase === 'league' && Number(c.round) <= 1, 'premier');
+    poser(!league, 'finale'); poser(derby && nom, 'derby'); poser(!amical && !avant.length && c.competitionPhase === 'league' && Number(c.round) <= 1, 'premier');
     if (nom && duel) poser(true, duel.pour < duel.contre ? 'revanche' : 'dejaBattus');
     if (s.n >= SERIE && nom) poser(true, s.sens > 0 ? 'serieV' : 'serieD');
     if (nom && jouees >= 4 && c.competitionPhase === 'league' && moi && lui) { poser(lui === 1, 'leader'); poser(lui !== 1 && Math.abs(moi - lui) === 1, 'voisin'); }

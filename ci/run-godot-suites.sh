@@ -54,7 +54,6 @@ declare -A suite_limits=(
   [tests/godot-doublon-ecran.cjs]=1200
   # Mesure du chrono des arrêts (à la demande en ligne seulement, sautée en CI) : ≈ 15 min sur runner.
   [tests/mesure-chrono-arrets.cjs]=2100
-  [tests/mesure-variete-temp.cjs]=2100
   # Remesure 1 200 matchs (large, bonus défensif à la 72e) : estimée 25 à 40 min sur runner.
   [tests/mesure-chrono-1200.cjs]=4200
   # Fins de match à la 72e (−8, −6, −4), 1 200 rejeux par consigne : estimées 15 à 25 min.

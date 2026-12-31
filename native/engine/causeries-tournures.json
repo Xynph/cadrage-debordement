@@ -13,7 +13,7 @@
     },
     "warm": {
       "commun": ["J’ai confiance en vous. Jouez sans craindre la première erreur.", "Titulaires et remplaçants, je compte sur tout le groupe.", "Regardez le gars à côté de vous. C’est pour lui que vous jouez."],
-      "home": ["On est chez nous. On défend la maison ensemble.", "C’est notre public, notre terrain. Offrez-leur un beau match.", "Écoutez-les derrière la porte. Ce bruit-là, il est pour vous.", "J’aime vous voir jouer ici. Faites-vous plaisir.", "On a une maison à défendre et de quoi la défendre. Allez-y."],
+      "home": ["On est chez nous. On défend la maison ensemble.", "Le public est là pour vous. Offrez-lui un beau match.", "Écoutez-les derrière la porte. Ce bruit-là, il est pour vous.", "J’aime vous voir jouer ici. Faites-vous plaisir.", "On a une maison à défendre et de quoi la défendre. Allez-y."],
       "away": ["Loin de chez nous, on se serre les coudes.", "Ici, on n’a que nous. Et ça me suffit largement.", "Ceux qui ont fait la route pour nous méritent un grand match.", "Un vestiaire uni voyage toujours bien. Restez collés.", "Rien de plus beau que de gagner chez les autres. Allez le vivre."]
     },
     "furious": {
