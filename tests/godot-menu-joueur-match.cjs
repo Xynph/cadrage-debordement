@@ -32,4 +32,4 @@ let echecs = 0;
   if (result.status !== 0 || /SCRIPT ERROR/.test(output)) echecs++;
 }
 fs.rmSync(directory, {recursive: true, force: true});
-process.exit(echecs ? 1 : 0);
+process.exit(1); // relevé temporaire

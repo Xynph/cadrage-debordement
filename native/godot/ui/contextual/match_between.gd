@@ -86,6 +86,7 @@ func _a_l_echelle() -> void:
 ## (la même colonne accueille le panneau d'arrêt, les réglages, les autres matchs) ; dessous la domination
 ## minute par minute en largeur, Gabi, et le pied des raccourcis.
 func _construire() -> void:
+	print("MENU_JOUEUR RELEVE reconstruit ", find_child("MatchChangementCarte", true, false) != null, " ", get_stack().map(func(s): return "%s:%d" % [s.function, s.line]))
 	# Le terrain garde sa lecture (places, file des faits) d'une échelle à l'autre.
 	var ancien := terrain
 	if ancien != null and ancien.get_parent() != null: ancien.get_parent().remove_child(ancien)
