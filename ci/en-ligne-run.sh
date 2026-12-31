@@ -74,6 +74,9 @@ if [[ "${CD_EL_CAPTURES:-false}" == "true" ]]; then
   done
   veut() { [[ "$quoi" == *" $1 "* ]]; }
   cap="$out/captures"; mkdir -p "$cap"
+  mkdir -p "$cap/renforts" "$cap/detail"
+  phase "captures renforts (temporaire)" captures-renforts.log env CD_RENFORTS_TEXTE_CAPTURES="$cap/renforts" node tests/godot-renforts-texte.cjs
+  phase "captures détail du match (temporaire)" captures-detail.log env CD_APRES_MATCH_BILAN_CAPTURES="$cap/detail" node tests/godot-apres-match-bilan.cjs
   if veut intro; then
     mkdir -p "$cap/intro"
     if [[ -f tests/godot-intro.cjs ]]; then
