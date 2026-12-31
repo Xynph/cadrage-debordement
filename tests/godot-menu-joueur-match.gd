@@ -265,6 +265,12 @@ func run() -> void:
 		check(carte_ch != null and not carte_ch.get_global_rect().intersects(bt().terrain.get_global_rect()), "carte qui ne recouvre pas le terrain 2D")
 		check(carte_ch != null and bt().phrase_fm.get_global_rect().grow(4.0).encloses(carte_ch.get_global_rect()), "carte posée sur la bande de la phrase de jeu")
 		await capture("final-remplacement-1920")
+		# Écran reconstruit pendant que la carte est montrée (fenêtre redimensionnée, page reposée) : elle revient.
+		bt()._construire()
+		bt().update_frame.callv(bt()._brut)
+		await settle(10)
+		carte_ch = bt().find_child("MatchChangementCarte", true, false) as Control
+		check(carte_ch != null and bt().phrase_fm.get_global_rect().grow(4.0).encloses(carte_ch.get_global_rect()), "carte gardée quand l'écran est reconstruit")
 		# Le numéro sur la médaille arrive avec le dernier rafraîchissement de la carte (runner lent) : on attend qu'il s'affiche.
 		var chiffre := ""
 		var lire_numero := func() -> String:
