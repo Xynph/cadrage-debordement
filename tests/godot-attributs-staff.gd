@@ -91,14 +91,15 @@ func run() -> void:
 		if int(t.id) == int(app.model.club.id): nous = t.members
 		elif voisins.is_empty(): voisins = t.members
 	var libres: Array = app.model.clubLife.staffCareer.candidates
-	var un := func(l: Array, metier: String) -> Dictionary:
-		for m: Dictionary in l:
-			if str(m.get("metier", "")) == metier: return m
+	var un := func(l: Array, metiers: Array) -> Dictionary:
+		for metier: String in metiers:
+			for m: Dictionary in l:
+				if str(m.get("metier", "")) == metier: return m
 		return {}
-	var avants: Dictionary = un.call(nous, "forwards")
-	var kine: Dictionary = un.call(nous, "physio")
-	var candidat: Dictionary = un.call(libres, "forwards")
-	verifier(not avants.is_empty() and not kine.is_empty() and not candidat.is_empty(), "personnes à montrer")
+	var avants: Dictionary = un.call(nous, ["forwards", "backs", "assistant"])
+	var kine: Dictionary = un.call(nous, ["physio", "doctor", "rehab"])
+	var candidat: Dictionary = un.call(libres, [str(avants.get("metier", "")), "assistant", "scout"])
+	verifier(not avants.is_empty() and not kine.is_empty() and not candidat.is_empty(), "personnes à montrer : %s / %s" % [nous.map(func(m: Dictionary): return m.get("metier", "")), libres.map(func(m: Dictionary): return m.get("metier", ""))])
 	verifier(not voisins.is_empty() and Attributs.valeurs(voisins[0]).size() == 19, "staff d'un autre club noté")
 	if not failures.is_empty():
 		terminer()
@@ -111,12 +112,12 @@ func run() -> void:
 		await fiche(avants)
 		var reference := places()
 		verifier(reference.size() == 19, "19 lignes" + t)
-		surbrillance("forwards", "avants" + t)
+		surbrillance(str(avants.metier), "avants" + t)
 		entier(noeud("StaffQualitiesCard"), "avants" + t)
 		await shot("fiche-avants")
 		await fiche(kine)
 		verifier(places() == reference, "la grille a bougé d'un métier à l'autre" + t)
-		surbrillance("physio", "kiné" + t)
+		surbrillance(str(kine.metier), "kiné" + t)
 		entier(noeud("StaffQualitiesCard"), "kiné" + t)
 		await shot("fiche-kine")
 		# Un autre métier choisi : mêmes chiffres, même place, autre surbrillance ; le sien reste marqué.
