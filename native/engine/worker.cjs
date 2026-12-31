@@ -1559,6 +1559,7 @@ function createBridge(options={}){
     if(command==='new_career'&&peek('!!S?.parcoursManager'))action.reputationParcours=true;
     if(command==='new_career'&&peek('!!S?.passeManager'))action.passeManager=true;
     if(command==='new_career'&&peek('!!S?.budgetSalaires'))action.budgetSalaires=true;
+    if(command==='new_career'&&peek('!!S?.eclosions'))action.eclosionsJeunes=true;
     if(command==='new_career'&&peek('!!S?.poidsLeviers'))action.poidsLeviers=true;
     if(command==='new_career'&&peek('!!S?.margeSalaires'))action.margeSalaires=true;
     if(command==='new_career'&&peek('!!S?.mutationsPromus'))action.mutationsPromus=true;
@@ -2452,6 +2453,8 @@ function createBridge(options={}){
       // Marge de salaires au départ (starting-salaries.cjs, 29/12/2026) : le club joué garde de la place sous sa limite et
       // ses joueurs prolongent à l'échelle du club. Carrières créées dans la partie du joueur ; tests : `margeSalaires: true`.
       if(replay?replay.margeSalaires===true:(options.margeSalaires??options.partieJoueur===true)&&process.env.CD_SALAIRES_PAR_NIVEAU!=='0')run('if(CDWorldCareer.active(S))S.margeSalaires=1;');
+      // Éclosions d'été (pyramide.json « eclosion », potential-evolution.cjs, 30/12/2026) ; marque `eclosionsJeunes`. Tests : `eclosionsJeunes: true`.
+      if(replay?replay.eclosionsJeunes===true:options.eclosionsJeunes??options.partieJoueur===true)run('if(CDWorldCareer.active(S))S.eclosions=1;');
       // Mutations des promus (ai-roster-cycle.js, 29/12/2026) ; marque `mutationsPromus`. Tests : `mutationsPromus: true`.
       if(replay?replay.mutationsPromus===true:options.mutationsPromus??options.partieJoueur===true)run('if(CDWorldCareer.active(S))S.mutationsPromus=1;');
       // Fenêtre d'achat du club du manager promu (fenetre-promu.cjs, 30/12/2026) ; marque `achatsPromu`. Tests : `achatsPromu: true`.
