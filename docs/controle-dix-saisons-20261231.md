@@ -1,6 +1,6 @@
 # Contrôle sur dix saisons avec le `main` du 30/12 au soir (`83712d728`)
 
-**Point d'étape : saisons 1 à 3, quatre carrières, aucun blocage, aucune erreur, aucun refus de sauvegarde.** Mesure en cours (saison 4).
+**Point d’étape : saisons 1 à 4, quatre carrières, aucun blocage, aucune erreur, aucun refus de sauvegarde.** Toulouse 4242 passe la saison 4 où #2170 se bloquait (correction #2171). Mesure en cours.
 
 ## Méthode
 
