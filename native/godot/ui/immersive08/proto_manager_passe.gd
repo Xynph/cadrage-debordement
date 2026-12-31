@@ -7,7 +7,7 @@ const Visage = preload("res://ui/visage_manager.gd")
 const I = preload("res://ui/immersive08/creation_identite.gd")
 const JOURNAL := Color("efe7d3")
 
-const ACCROCHES := {"international": "Attendu partout", "pro": "Des amis sur d’autres bancs", "amateur": "Tout à prouver",
+const ACCROCHES := {"international": "Attendu partout", "pro": "Un ami sur un autre banc", "amateur": "Tout à prouver",
 	"formateur": "Tes jeunes ont grandi", "preparateur": "L’œil sur les corps", "analyste": "L’adversaire à la loupe"}
 
 static func _p(texte: String, unites: float, couleur: Color, graisse := 500) -> Label:
@@ -53,7 +53,8 @@ static func _tuile(app: Control, e: Dictionary, p: Array) -> Button:
 static func _pilules(app: Control, e: Dictionary, titre: String, cle: String, table: Array) -> VBoxContainer:
 	var v := _pile(.7)
 	v.add_child(I._sur(titre))
-	var flux := HFlowContainer.new()
+	var flux := GridContainer.new()
+	flux.columns = 2
 	flux.add_theme_constant_override("h_separation", I._ri(.5))
 	flux.add_theme_constant_override("v_separation", I._ri(.55))
 	v.add_child(flux)
@@ -186,7 +187,7 @@ static func fiche(app: Control, scene: Control, e: Dictionary) -> void:
 	cadre.add_child(col)
 	var club := I._club_choisi(app, e)
 	var lignes := [["TON CHOIX", "UN APPUI", "UN POIDS", "DURÉE"],
-		["Ancien pro", "Tu connais les habitudes d’un entraîneur rival", "Son équipe se prépare à ton rugby", "Tant qu’il entraîne"],
+		["Ancien pro", "Tu connais les habitudes d’un entraîneur adverse", "Son équipe se prépare à ton rugby", "Tant qu’il entraîne"],
 		["Demi de mêlée", "Tu juges un demi de mêlée adverse dès le premier rapport", "Tes remplaçants au poste réclament plus vite", "Toute la carrière"],
 		["Jeu large", "Les trois-quarts et les tribunes te suivent d’emblée", "Trop de jeu au pied, et la presse te le rappelle", "Jusqu’à la trêve"],
 		["Franc", "Un refus dit en face blesse moins", "Une parole non tenue coûte plus cher", "Selon tes actes"],
@@ -219,11 +220,11 @@ static func fiche(app: Control, scene: Control, e: Dictionary) -> void:
 				var g := _rang(.6)
 				g.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 				g.custom_minimum_size.x = I._r(tailles[0])
-				var ecu := G.crest(club, I._ri(2.6))
-				ecu.custom_minimum_size = Vector2(I._r(2.6), I._r(2.6))
+				var ecu := G.crest(club, I._ri(3.4))
+				ecu.custom_minimum_size = Vector2(I._r(3.4), I._r(3.4))
 				ecu.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 				g.add_child(ecu)
-				cel.custom_minimum_size.x = I._r(tailles[0] - 3.2)
+				cel.custom_minimum_size.x = I._r(tailles[0] - 4.0)
 				g.add_child(cel)
 				r.add_child(g)
 				continue
