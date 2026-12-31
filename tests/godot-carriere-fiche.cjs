@@ -15,7 +15,7 @@ test('Carrière : la fiche du manager', { skip: !godot && 'SDK Godot requis' }, 
     const affichage = captures ? ['--rendering-method', 'gl_compatibility', '--windowed', '--resolution', '1920x1080'] : ['--headless'];
     const r = spawnSync(godot, [...affichage, '--audio-driver', 'Dummy', '--path', 'native/godot', '--script', path.resolve(__dirname, 'godot-carriere-fiche.gd')], {
       cwd: racine, encoding: 'utf8', timeout: 600000,
-      env: { ...process.env, CD_GODOT_SELF_TEST: '0', CD_GODOT_GUIDE_MODULE_TEST: '1', CD_NODE_EXECUTABLE: process.env.CD_NODE_EXECUTABLE || process.execPath, CD_GODOT_DATA_DIR: profil, CD_CARRIERE_CAPTURES: captures ? path.resolve(captures) : '' },
+      env: { ...process.env, CD_DILEMMES: '0', CD_GODOT_SELF_TEST: '0', CD_GODOT_GUIDE_MODULE_TEST: '1', CD_NODE_EXECUTABLE: process.env.CD_NODE_EXECUTABLE || process.execPath, CD_GODOT_DATA_DIR: profil, CD_CARRIERE_CAPTURES: captures ? path.resolve(captures) : '' },
     });
     const journal = (r.stdout || '') + (r.stderr || '');
     if (r.error) throw new Error(r.error.message + '\n' + journal.slice(-4000));

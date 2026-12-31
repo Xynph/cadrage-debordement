@@ -90,9 +90,9 @@ static func _suivant(app: Control, page: Control, fond: Control, d: Dictionary) 
 	var s: Dictionary = d.suivant
 	_titre(fond, 250, "Le suivant : %s" % str(s.nom).to_lower())
 	_pastilles(fond, 306, [[G.euros(int(s.cout)) + " payés par le club", Charte.INTENSIF, "money", "DiplomeCout"], ["%d semaines" % int(s.semaines), Charte.MORAL, "calendar", "DiplomeDuree"],
-		["%d cours" % int(s.seances), Charte.REPOS, "clock", "DiplomeCours"], ["Examen : %d %% de réussite" % int(s.reussite), Charte.CONFIANCE, "check", "DiplomeExamen"]])
+		["%d cours" % int(s.seances), Charte.REPOS, "clock", "DiplomeCours"], ["Examen : %d %%, puis rattrapage" % int(s.reussite), Charte.CONFIANCE, "check", "DiplomeExamen"]])
 	_texte(fond, 32, 360, "Les semaines de cours, ton adjoint dirige l’entraînement et le groupe progresse un peu moins.", 22, Charte.IVOIRE_2, LARGEUR - 64)
-	_texte(fond, 32, 394, "Avec ce diplôme, tes séances font progresser le groupe de %d %% de plus qu’avec un simple brevet. Un échec se rattrape." % int(s.progression), 22, Charte.IVOIRE_2, LARGEUR - 64)
+	_texte(fond, 32, 394, "Ensuite, tes séances font progresser le groupe un peu plus : +%d %%." % int(s.progression), 22, Charte.IVOIRE_2, LARGEUR - 64)
 	var bloque: Variant = d.get("bloque")
 	var b := D.button(fond, Rect2(32, 430, 420, 62), "Demander au président", func():
 		app.management_ui[ROUVRIR] = true
@@ -102,7 +102,10 @@ static func _suivant(app: Control, page: Control, fond: Control, d: Dictionary) 
 	if bloque != null: Ferme.si(b, true, "trop_tot" if d.get("refus") == null else "refus_club", str(bloque))
 	var mot := str(bloque) if bloque != null else "Il accepte ou refuse, et te dit pourquoi."
 	if d.get("refus") != null and bloque != null: mot = "Refusé : %s. %s" % [str(d.refus), str(bloque).trim_prefix("Le président a déjà répondu. ")]
-	_texte(fond, 476, 468, mot, 22, Charte.IVOIRE if bloque != null else Charte.IVOIRE_3, LARGEUR - 508, "DiplomeMot")
+	# Deux lignes au plus, centrées en hauteur sur le bouton.
+	var l := _texte(fond, 476, 468, mot, 22, Charte.IVOIRE if bloque != null else Charte.IVOIRE_3, LARGEUR - 508, "DiplomeMot")
+	D.fit_title(l, LARGEUR - 508, 66, 2, 20)
+	l.position.y = C.px(461) - l.size.y / 2.0
 
 static func _en_cours(fond: Control, f: Dictionary) -> void:
 	var seances: Array = f.get("seances", [])
