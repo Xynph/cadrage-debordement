@@ -20,10 +20,13 @@ func _pathways() -> void:
 		["PASSERELLES", P.plural(loans.size(), "prêt en cours", "prêts en cours") if active else _inactive_pathway_status(), "Joueurs en prêt", loans, func(): app._navigate("Centre"), "AcademyStage1"],
 		["ÉQUIPE PREMIÈRE", P.plural(promoted.size(), "promotion", "promotions") if active else "Premiers contrats", "Joueurs promus", promoted, func(): app._navigate("Effectif"), "AcademyStage2"],
 	]
-	var largeur := (WIDTH - 48.0 - 2 * 24.0) / 3.0
+	# La première colonne porte aussi le poste et le potentiel : elle est la plus large.
+	var libre := WIDTH - 48.0 - 2 * 24.0
+	var largeurs := [libre * .5, libre * .25, libre * .25]
+	var x := 24.0
 	for i in entries.size():
 		var entry: Array = entries[i]
-		var x := 24.0 + i * (largeur + 24.0)
+		var largeur: float = largeurs[i]
 		var tuile := Button.new()
 		tuile.name = str(entry[5])
 		tuile.flat = true
@@ -51,6 +54,7 @@ func _pathways() -> void:
 			Kit.texte(panel, x, 312, legende, Charte.IVOIRE_3, largeur, 18)
 		for j in mini(8, people.size()):
 			_ligne_personne(panel, people[j], Rect2(x, 288 + j * 40, largeur, 38), i == 0)
+		x += largeur + 24.0
 	var centre := Kit.lien(panel, Rect2(24, 650, 0, 40), "Ouvrir les parcours du centre : mentorats, prêts et détection →", func(): app._navigate("Centre"), "AcademyOpenCentre", 20)
 	centre.tooltip_text = ""
 	var suivi := Kit.lien(panel, Rect2(24, 698, 0, 40), "Suivre les objectifs et gains observés →", func(): Pages.ouvrir(app, "suivi"), "AcademyFollowUp", 20)
@@ -67,11 +71,14 @@ func _ligne_personne(parent: Control, p: Dictionary, zone: Rect2, avec_potentiel
 	var cible := {"kind":"academy", "id":id}
 	var nom_texte := str(p.get("name", "Joueur"))
 	var lien: Control = null
+	var large_nom := 280.0 if avec_potentiel else 240.0
 	if not id.is_empty() and app.navigation_controller.entity_available(cible):
 		var bouton := Button.new()
 		bouton.name = "AcademyPathway_" + id.replace(":", "_")
 		bouton.flat = true
 		bouton.text = nom_texte
+		bouton.clip_text = true
+		bouton.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		bouton.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		bouton.focus_mode = Control.FOCUS_ALL
 		bouton.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -87,12 +94,13 @@ func _ligne_personne(parent: Control, p: Dictionary, zone: Rect2, avec_potentiel
 			state.player = id
 			app.navigation_controller.open_entity(cible))
 		ligne.add_child(bouton)
-		D.place(bouton, Rect2(44, 0, 300, zone.size.y))
+		D.place(bouton, Rect2(44, 0, large_nom, zone.size.y))
 		CarteSurvol.lier_info(app, bouton, id, "academy", Callable(), false)
 		lien = bouton
 	else:
-		D.text(ligne, 44, 26, nom_texte, 22, Charte.IVOIRE, 700, 300)
-	Kit.texte(ligne, 360, 26, "%s · %s ans" % [str(p.get("pos", "Carrière")), G.n(p.get("age", "—"))], Charte.IVOIRE_2, zone.size.x - 520, 17)
+		D.text(ligne, 44, 26, nom_texte, 22, Charte.IVOIRE, 700, large_nom)
+	var x_poste := large_nom + 44.0 + 60.0
+	Kit.texte(ligne, x_poste, 26, "%s · %s ans" % [str(p.get("pos", "Carrière")), G.n(p.get("age", "—"))], Charte.IVOIRE_2, zone.size.x - x_poste - (160.0 if avec_potentiel else 8.0), 17)
 	if avec_potentiel:
 		var potentiel: Variant = G.knowledge_sort_value(p, "potential")
 		var note_pot := Notation.resume(app.model, p, true)
@@ -119,5 +127,5 @@ func _junior(parent: Control) -> void:
 		var adverse := _club(dernier.get("away") if domicile else dernier.get("home"))
 		var score: Array = dernier.get("score", [])
 		if score.size() == 2: phrase = "Dernier résultat connu · période %s · %s %s – %s %s" % [G.n(int(dernier.get("round", 0)) + 1), G.club_abbr(club), G.n(score[0 if domicile else 1]), G.n(score[1 if domicile else 0]), G.club_abbr(adverse)]
-	var ligne := Kit.lien(parent, Rect2(24, 806, 0, 40), "%s · %s →" % [contexte.capitalize(), phrase], func(): app._navigate("Centre"), "AcademyJuniorCompetition", 19)
+	var ligne := Kit.lien(parent, Rect2(24, 806, 0, 40), "%s · %s →" % [contexte.left(1).to_upper() + contexte.substr(1), phrase], func(): app._navigate("Centre"), "AcademyJuniorCompetition", 19)
 	ligne.tooltip_text = ""

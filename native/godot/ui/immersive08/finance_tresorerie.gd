@@ -344,11 +344,11 @@ static func _familles(app: Control, carte: Panel, ledger: Array, largeur: float)
 		Brique._zone(carte, Rect2(12, y, largeur - 24, pas - 3), _aller(app, str(f[3])), "FinanceFamille_" + cle, "Ouvrir · " + str(DESTINATIONS[f[3]]), true)
 		U.icon(carte, f[2], Vector2(26, m - 13), f[1], 24)
 		Brique._titre(carte, 64, m + 8, str(f[0]).to_upper(), 21, Charte.IVOIRE, 230).mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var barre := largeur - 300.0 - 400.0
+		var barre := largeur - 300.0 - 460.0
 		D.rect(carte, Rect2(300, m - 5, barre, 10), Charte.PANNEAU_3, 5).mouse_filter = Control.MOUSE_FILTER_IGNORE
 		D.rect(carte, Rect2(300, m - 5, maxf(8.0, barre * absf(montant) / plus_grande), 10), f[1], 5).mouse_filter = Control.MOUSE_FILTER_IGNORE
-		Brique._titre(carte, largeur - 224, m + 8, _signe(montant, G.euros(absf(montant))), 23, Charte.GAIN if montant > 0.0 else Charte.PERTE, 170, HORIZONTAL_ALIGNMENT_RIGHT).mouse_filter = Control.MOUSE_FILTER_IGNORE
-		Brique._texte(carte, largeur - 24, m + 7, str(DESTINATIONS[f[3]]) + " →", 18, Charte.IVOIRE_2, 180, HORIZONTAL_ALIGNMENT_RIGHT).mouse_filter = Control.MOUSE_FILTER_IGNORE
+		Brique._titre(carte, largeur - 278, m + 8, _signe(montant, G.euros(absf(montant))), 23, Charte.GAIN if montant > 0.0 else Charte.PERTE, 170, HORIZONTAL_ALIGNMENT_RIGHT).mouse_filter = Control.MOUSE_FILTER_IGNORE
+		Brique._texte(carte, largeur - 24, m + 7, str(DESTINATIONS[f[3]]) + " →", 18, Charte.IVOIRE_2, 240, HORIZONTAL_ALIGNMENT_RIGHT).mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 # ---------------------------------------------------------------- journal
 

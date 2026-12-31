@@ -135,7 +135,7 @@ static func _bandeau(page, y: float, ligues: Array) -> float:
 			D.text(tuile, tw - 14, 40 + k * 40, str(int(_n(r.score[k]))), 22, col if gagne else Charte.IVOIRE_2, 800, 50, HORIZONTAL_ALIGNMENT_RIGHT)
 		var fid := str(r.get("fixtureId", ""))
 		_cliquable(tuile, func(): page.open_target(page.app, "fixture", fid), "MondeAfficheLien%d" % i, "%s · %s" % [_nom_ligue(ligues, lid), _score_txt(r)])
-	if n == 0: D.text(page, 0, y + 100, "—", 24, Charte.IVOIRE_2, 800, 40)
+	if n == 0: D.text(page, 0, y + 100, "Aucun résultat pour l’instant", 24, Charte.IVOIRE_2, 800, 900).name = "MondeAffichesVide"
 	return y + 170.0
 
 # ---- Page ----------------------------------------------------------------------------------------------------------
@@ -160,7 +160,9 @@ static func construire(page) -> float:
 
 static func _une(page, y: float, ligues: Array, u: Dictionary) -> void:
 	_titre(page, 0, y + 30, "À LA UNE")
-	if u.is_empty(): return
+	if u.is_empty():
+		D.text(page, 0, y + 100, "Rien à la une pour l’instant", 24, Charte.IVOIRE_2, 800, 900).name = "MondeUneVide"
+		return
 	var col := _couleur_ligue(ligues, str(u.ligue))
 	var une := D.rect(page, Rect2(0, y + 48, GAUCHE, 430), Charte.PANNEAU, Charte.RAYON_CARTE)
 	une.name = "MondeUne"

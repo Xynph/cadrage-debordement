@@ -287,6 +287,10 @@ static func _profile_contexts(parent:VBoxContainer,p:Dictionary,app:Control) -> 
 		for member:Dictionary in squad:total+=float(member.get(field[0],0))
 		var mean:float=total/squad.size() if not squad.is_empty() else NAN
 		var average:String="—" if not is_finite(mean) else G.salary_amount(mean) if field[0]=="salary" else ("%.1f"%mean).replace(".",",")+field[2]
+		# Niveau en lettres des deux côtés : la moyenne prend la même échelle que le joueur, jamais un chiffre.
+		if field[0]=="rating" and is_finite(mean):
+			var notation:GDScript=load("res://ui/notation_staff.gd")
+			average=notation.texte_lettre(notation.indice(mean,notation.reference_effectif(app.model)))
 		var own:String=G.rating_text(p,true) if field[0]=="rating" else G.salary_amount(p.get(field[0],0)) if field[0]=="salary" else G.n(p.get(field[0],0))+field[2]
 		_profile_fact(cohort,"ProfileMean_"+str(field[0]),field[1],own+" / "+average)
 	var peers:=G.v(3);peers.name="ProfileContextPeers";competition.add_child(peers)
