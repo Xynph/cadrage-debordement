@@ -590,7 +590,7 @@ static func build(app: Control) -> Control:
 		_poser(scene, _retour("←  " + str(PAGES[index - 1][1]), func(): precedent(app), "CreationIdentityBack"), 66.5, 54.8, 30, 2.8, "gauche")
 	var go := _bouton_or(str(PAGES[index][4]), func(): suivant(app), "CreationIdentityNext", page_ok(e, p))
 	_poser(scene, go, 80, 54.4, 37.5, 3.6, "droite")
-	var mot := _t(manque(e, p), 1.05, Charte.IVOIRE_2)
+	var mot := _t(manque(e, p), 1.05, Charte.IVOIRE_2, Charte.TITRE_GRAS)
 	mot.name = "CreationIdentityMissing"
 	mot.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	mot.mouse_filter = Control.MOUSE_FILTER_IGNORE
