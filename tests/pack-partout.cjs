@@ -19,7 +19,7 @@ try {
   const apercu = jeu.call('pack_inspect', { path: pack.file, mode }).packs.preview;
   jeu.call('pack_install', { path: pack.file, mode, digest: apercu.digest });
   jeu.call('pack_select', { scope: 'creation', mode, id: apercu.id });
-  let m = jeu.regler(jeu.call('new_career', { mode, club: CLUB }));
+  let m = jeu.regler(jeu.call('new_career', { mode, club: CLUB, start: 'veille' }));
   const etat = () => JSON.parse(jeu.call('export').meta.exportText).state;
   const depart = etat();
 
