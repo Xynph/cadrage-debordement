@@ -58,12 +58,13 @@ const quand = j => j === null ? '' : j === 0 ? 'aujourd’hui' : j === 1 ? 'dema
 const prenomNom = p => String(p?.name ?? '') || 'un joueur';
 const liste2 = noms => noms.length <= 1 ? (noms[0] || '') : noms.slice(0, -1).join(', ') + ' et ' + noms.at(-1);
 
-function candidats(model) {
+// `varie` : la tournure et le sujet calme du jour (choisir) ; sans lui, la première tournure de chaque sujet.
+function candidats(model, varie = false) {
   const sorties = [];
   const fixture = prochainMatch(model), jours = fixture ? joursAvant(model, fixture) : null;
   const adv = adversaire(model, fixture);
   const squad = liste(model.squad), parId = new Map(squad.map(p => [p.id, p]));
-  const proche = jours !== null && jours <= JOURS_ALERTE, jour = jourNumero(model);
+  const proche = jours !== null && jours <= JOURS_ALERTE, jour = varie ? jourNumero(model) : 0;
 
   // 1. Courrier important : changement de date en attente, conférence de presse en attente.
   const courrier = liste(model.calendarMail).filter(m => m?.status === 'pending');
@@ -248,7 +249,7 @@ function candidats(model) {
   // Rien ne presse : contrats, saison et match se relaient d'un jour à l'autre (« Prochain match » reste le repli).
   // La tournure avance quand le sujet revient, pas tous les jours : sinon deux ou trois seulement serviraient.
   const calmes = sorties.filter(x => x.dire), rang = Math.floor(jour / Math.max(1, calmes.length));
-  if (calmes.length > 1) tour(jour, calmes).priorite = 65;
+  if (varie && calmes.length > 1) tour(jour, calmes).priorite = 65;
   for (const x of calmes) { Object.assign(x, x.dire(rang)); delete x.dire; }
   return sorties.sort((a, b) => b.priorite - a.priorite || a.cle.localeCompare(b.cle));
 }
@@ -257,7 +258,7 @@ function candidats(model) {
 // `ambiance` : autorise le complément d'ambiance (une fois sur quatre, déterministe selon le jour et la réplique).
 function choisir(model) {
   if (!obj(model).club || !obj(model.meta).hasCareer) return { replique: null, autres: [], ambiance: false };
-  const liste_ = candidats(model), premier = liste_[0] || null;
+  const liste_ = candidats(model, true), premier = liste_[0] || null;
   const jour = String(model.meta?.calendarToday ?? '') + '|' + String(model.club.id);
   const ambiance = fnv(jour + '|' + (premier ? premier.cle : 'rien')) % AMBIANCE_UNE_SUR === 0;
   return {
