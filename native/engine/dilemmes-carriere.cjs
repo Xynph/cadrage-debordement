@@ -83,7 +83,11 @@ function factory(){
   appliquerEvenements(s,CDDilemmes.avancer(s,today));
   // Un imprévu en attente garde la main : jamais deux décisions à la fois.
   if((s.imprevus?.dossiers||[]).some(d=>d.etat==='alerte'))return;
-  CDDilemmes.tirer(s,today);
+  // Départ la veille (S.dilemmesApresMatch, posé à la création) : rien avant le premier match ; celui-ci joué, le dilemme
+  // arrive au premier jour où la situation en justifie un (sans tirage de jour), puis le rythme ordinaire reprend.
+  if(s.dilemmesApresMatch!==1){CDDilemmes.tirer(s,today);return;}
+  if(!(s.history||[]).some(r=>r.pair?.includes(s.club)))return;
+  if(CDDilemmes.tirer(s,today,true))delete s.dilemmesApresMatch;
  }
  function execute(command,payload){
   const s=etat();

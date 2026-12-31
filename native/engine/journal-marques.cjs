@@ -129,6 +129,8 @@ const MARQUES = Object.freeze([
   {ancien:"nativeAncienPrimePesee",marque:"primePesee",sauf:"set_tactics",doc:"Avant primePesee : un agent acceptait presque toujours une prime de match contre une baisse de salaire, et ses répliques étaient tirées sans mémoire (nego-donnant.cjs, 30/12/2026)."},
   {ancien:"nativeAncienAlertePostes",marque:"alertePostes",sauf:"set_tactics",doc:"Avant alertePostes : aucune mémoire des postes sans personne, l'arrêt revenait à chaque match même quand rien n'avait changé (alerte-postes.cjs, 30/12/2026)."},
   {ancien:"nativeAncienContrepartieSalaire",marque:"contrepartieSalaire",sauf:"set_tactics",doc:"Avant contrepartieSalaire : un agent rendait toute sa marge de départ à qui insistait, sans rien recevoir (nego-donnant.cjs, 30/12/2026)."},
+  {ancien:"nativeAncienTroisCracks",marque:"troisCracks",sauf:"set_tactics",doc:"Avant troisCracks : la nouvelle des cracks du centre en citait quatre, « et N autre(s) » (academy-follow-up.cjs, 31/12/2026)."},
+  {ancien:"nativeAncienDilemmeVeille",marque:"dilemmeApresMatch",seulement:"new_career",doc:"Avant dilemmeApresMatch : une carrière commencée la veille pouvait recevoir un dilemme avant son premier match (dilemmes-carriere.cjs, S.dilemmesApresMatch, 31/12/2026)."},
 ].map(Object.freeze));
 
 // Au rejeu d'une ligne : pose chaque drapeau « ancien » selon les marques de la ligne.
