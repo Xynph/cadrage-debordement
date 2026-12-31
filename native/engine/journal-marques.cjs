@@ -109,6 +109,7 @@ const MARQUES = Object.freeze([
   {ancien:"nativeAncienReputationParcours",marque:"reputationParcours",seulement:"new_career",doc:"Avant reputationParcours : la réputation du manager ne tenait qu'au club, à la confiance et au classement, et aucun club n'écrivait après une belle saison (S.parcoursManager absent ; reputation-manager.cjs, 30/12/2026)."},
   {ancien:"nativeAncienMutationsPromus",marque:"mutationsPromus",seulement:"new_career",doc:"Avant mutationsPromus : un club géré qui monte ne signait que des libres, ses accords avec d'autres clubs étant conclus avant la montée (ai-roster-cycle.js, affaires-transferts.json divisionChangee.mutations, 29/12/2026)."},
   {ancien:"nativeAncienAchatsPromu",marque:"achatsPromu",seulement:"new_career",doc:"Avant achatsPromu : le club du manager qui monte ne signait que des libres pour la saison qui s'ouvre, tout achat entre clubs prenant effet au 1er juillet suivant (S.achatsPromu absent ; fenetre-promu.cjs, 30/12/2026)."},
+  {ancien:"nativeAncienDettesEquilibre",marque:"dettesEquilibre",seulement:"new_career",doc:"Avant dettesEquilibre : un club géré qui devait de l'argent continuait de viser la perte que son propriétaire comble, et l'échéance de son prêt vidait sa caisse (club-budget.cjs duAnnuel, dettes-clubs.json, 30/12/2026)."},
   {ancien:"nativeAncienMargeSalaires",marque:"margeSalaires",seulement:"new_career",doc:"Avant margeSalaires : salaires de départ du club joué jusqu'à la limite, prolongations au tarif non raboté (starting-salaries.cjs, 29/12/2026)."},
   {ancien:"nativeAncienBudgetSalaires",marque:"budgetSalaires",seulement:"new_career",doc:"Avant budgetSalaires : carrière créée sans budget des salaires du conseil (S.budgetSalaires absent ; budget-salaires.cjs, 28/12/2026)."},
   {ancien:"nativeAncienPoidsLeviers",marque:"poidsLeviers",seulement:"new_career",doc:"Avant poidsLeviers : carrière créée avec des prix, un partenaire et des projets presque sans effet sur l'argent (S.poidsLeviers absent ; poids-leviers.cjs, 29/12/2026)."},
@@ -127,6 +128,7 @@ const MARQUES = Object.freeze([
   {ancien:"nativeAncienPetitesGenes",marque:"petitesGenes",sauf:"set_tactics",doc:"Avant petitesGenes : saison finie, des joueurs réclamaient encore du temps de jeu et le médecin proposait un joker (club-mail.cjs, 30/12/2026)."},
   {ancien:"nativeAncienPrimePesee",marque:"primePesee",sauf:"set_tactics",doc:"Avant primePesee : un agent acceptait presque toujours une prime de match contre une baisse de salaire, et ses répliques étaient tirées sans mémoire (nego-donnant.cjs, 30/12/2026)."},
   {ancien:"nativeAncienAlertePostes",marque:"alertePostes",sauf:"set_tactics",doc:"Avant alertePostes : aucune mémoire des postes sans personne, l'arrêt revenait à chaque match même quand rien n'avait changé (alerte-postes.cjs, 30/12/2026)."},
+  {ancien:"nativeAncienContrepartieSalaire",marque:"contrepartieSalaire",sauf:"set_tactics",doc:"Avant contrepartieSalaire : un agent rendait toute sa marge de départ à qui insistait, sans rien recevoir (nego-donnant.cjs, 30/12/2026)."},
 ].map(Object.freeze));
 
 // Au rejeu d'une ligne : pose chaque drapeau « ancien » selon les marques de la ligne.

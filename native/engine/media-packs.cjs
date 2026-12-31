@@ -130,12 +130,19 @@ function* mediaFiles(pack){
  }
  yield* venueIdentities.files(pack.venues);
 }
+const echappe=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+// « Paul LE GOFF » → « Le Goff » ; sans majuscules, tout ce qui suit le prénom (même règle que staffReasonName du jeu).
+function nomDeFamille(complet){
+ const mots=complet.trim().split(/\s+/),capitales=mots.filter(x=>x.length>1&&x===x.toUpperCase()&&x!==x.toLowerCase());
+ const n=(capitales.length?capitales:mots.length>1?mots.slice(1):mots).join(' ');
+ return capitales.length?n.toLowerCase().replace(/(^|[\s'’-])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase()):n;
+}
 function createStore(dataDir,database,worldDatabase=null,pacificDatabase=null,japanDatabase=null,nationaleDatabase=null,champDatabase=null,pressCatalogue=null,venueCatalogue=null,readCoachContext=null){
  const pressBank=pressCatalogue||pressIdentities.defaultCatalogue();
  const venueBank=venueCatalogue||venueIdentities.defaultCatalogue();
  const databases=new Map([database,worldDatabase,pacificDatabase,japanDatabase,nationaleDatabase,champDatabase].filter(Boolean).map(db=>[db.id,db]));
  const databaseFor=id=>{const found=databases.get(id);check(found,'base de données incompatible.');return found;};
- const physical=fs.realpathSync.native(dataDir),root=path.join(physical,'packs');let preview=null,storageWarning=null;const cache=new Map();let lastWalk=null,lastRename=null;
+ const physical=fs.realpathSync.native(dataDir),root=path.join(physical,'packs');let preview=null,storageWarning=null;const cache=new Map();let lastWalk=null;
  function confined(target){let p=path.resolve(target);while(!fs.existsSync(p))p=path.dirname(p);const real=fs.realpathSync.native(p),rel=path.relative(physical,real);check(rel===''||!rel.startsWith('..'+path.sep)&&rel!=='..'&&!path.isAbsolute(rel),'stockage hors du profil physique.');let ancestor=p;while(ancestor!==physical){check(!fs.lstatSync(ancestor).isSymbolicLink(),'lien de stockage interdit.');const parent=path.dirname(ancestor);if(parent===ancestor)break;ancestor=parent;}}
  function mediaSignature(pack,folder){
   const names=new Set(mediaFiles(pack));
@@ -377,8 +384,27 @@ function createStore(dataDir,database,worldDatabase=null,pacificDatabase=null,ja
    if(pack.meta.id.slice(0,-65)==='rugby-reel-monde-champ-atlas'&&club.id>=0&&club.id<30)club.licensedTerritoryArchive=true;
   }
   // Clés gardées telles quelles (identifiants, chemins, export) : jamais renommées par le pack.
+  const PHRASES_FAMILLE=new Set(['raisonsMots','bilan','seasonRecap']);
   const KEPT_KEYS=new Set(['id','playerId','outId','inIds','eligibleIds','captain','kicker','pair','slug','dataDir','database','exportText']);
-  function walk(value,pack,replace){if(value&&typeof value==='object'&&value[SECTION_SENTINEL])return value;if(typeof value==='string')return replace&&pattern?value.replace(pattern,s=>replacements.get(s)):value;if(!value||typeof value!=='object')return value;if(Array.isArray(value))return value.map(x=>walk(x,pack,replace));const out={};for(const k of Object.keys(value)){const v=value[k];out[k]=k==='coachNotebook'?walk(v,pack,false):KEPT_KEYS.has(k)||cree&&k==='clubCree'?v:walk(v,pack,replace);}if(pack){if(typeof value.slug==='string'&&Number.isInteger(value.id))projectTerritory(out,pack);if(typeof value.playerId==='string'&&Object.hasOwn(value,'playerName')&&playerIdentity(pack,value.playerId)?.name)out.playerName=playerIdentity(pack,value.playerId).name;if(Number.isInteger(value.clubId)&&Object.hasOwn(value,'clubName')&&pack.clubs[value.clubId]?.name)out.clubName=pack.clubs[value.clubId].name;if(typeof value.venue==='string'&&Number.isInteger(value.home?.id)&&!value.neutral&&value.venue===value.home.stadium&&pack.clubs[value.home.id]?.stadium)out.venue=pack.clubs[value.home.id].stadium;if(replace&&pack===chosen&&venueRows&&typeof value.venue==='string'){const venueId=venueIdentities.idOf(value.venue,venueBank);if(venueId&&venueRows[venueId]){out.venueId=venueId;if(venueRows[venueId].photo)out.venuePhoto={...venueRows[venueId].photo};}}const item=typeof value.id==='number'?pack.clubs[value.id]:playerIdentity(pack,value.id)||pack.staff?.[value.id];if(item){if(staff.ids.has(value.id)){out.identityStatus='custom';if(!item.portrait)out.portraitStatus='missing';}if(item.name)out.name=item.name;if(item.abbr)out.abbr=item.abbr;if(item.city)out.city=item.city;if(item.stadium)out.stadium=item.stadium;if(item.role)out.role=item.role;if(item.logo)out.logoPath=path.join(pack.folder,item.logo);if(item.portrait){out.portraitPath=path.join(pack.folder,item.portrait);out.portraitStatus=item.portraitStatus;/* photo réelle : le visage de la banque (visages-clubs.cjs) n'est pas exposé */if(typeof value.pos==='string'&&Object.hasOwn(out,'appearanceId')&&value.sourcePlayerId===undefined)delete out.appearanceId;}}}if(cree&&replace)clubCree.habiller(cree.cree,cree.origine,value,out);return out;}
+  // Quelques phrases ne citent que le nom de famille (avis du staff sur la feuille, bilan de séance, point de crise, bilan de
+  // saison) : le remplacement par nom complet ne les voit pas. Dans ces seules rubriques, le nom de famille des joueurs du
+  // club suit le pack. Deux joueurs de même nom de base et de noms différents dans le pack : rien n'est deviné.
+  const familles=new Map(),partagees=new Set();
+  if(chosen)for(const p of Array.isArray(model.squad)?model.squad:[]){
+   const to=playerIdentity(chosen,p?.id)?.name;if(!to||typeof p.name!=='string')continue;
+   const a=nomDeFamille(p.name),b=nomDeFamille(to);
+   if(familles.has(a)&&familles.get(a)!==b)partagees.add(a);
+   familles.set(a,b);
+  }
+  for(const [a,b]of familles)if(a.length<3||a===b||partagees.has(a))familles.delete(a);
+  const motifFamilles=familles.size?new RegExp('(qu’|que )?(?<![\\p{L}-])('+[...familles.keys()].sort((a,b)=>b.length-a.length).map(echappe).join('|')+')(?![\\p{L}-])','gu'):null;
+  const enFamille=value=>{
+   if(typeof value==='string')return value.replace(motifFamilles,(s,que,nom)=>{const to=familles.get(nom);return (que?/^[aeiouyàâäéèêëîïôöùûü]/iu.test(to)?'qu’':'que ':'')+to;});
+   if(!value||typeof value!=='object')return value;
+   if(Array.isArray(value))return value.map(enFamille);
+   return Object.fromEntries(Object.entries(value).map(([k,v])=>[k,KEPT_KEYS.has(k)?v:enFamille(v)]));
+  };
+  function walk(value,pack,replace){if(value&&typeof value==='object'&&value[SECTION_SENTINEL])return value;if(typeof value==='string')return replace&&pattern?value.replace(pattern,s=>replacements.get(s)):value;if(!value||typeof value!=='object')return value;if(Array.isArray(value))return value.map(x=>walk(x,pack,replace));const out={};for(const k of Object.keys(value)){const v=value[k];out[k]=k==='coachNotebook'?walk(v,pack,false):KEPT_KEYS.has(k)||cree&&k==='clubCree'?v:walk(v,pack,replace);if(replace&&motifFamilles&&PHRASES_FAMILLE.has(k))out[k]=enFamille(out[k]);}if(pack){if(typeof value.slug==='string'&&Number.isInteger(value.id))projectTerritory(out,pack);if(typeof value.playerId==='string'&&Object.hasOwn(value,'playerName')&&playerIdentity(pack,value.playerId)?.name)out.playerName=playerIdentity(pack,value.playerId).name;if(Number.isInteger(value.clubId)&&Object.hasOwn(value,'clubName')&&pack.clubs[value.clubId]?.name)out.clubName=pack.clubs[value.clubId].name;if(typeof value.venue==='string'&&Number.isInteger(value.home?.id)&&!value.neutral&&value.venue===value.home.stadium&&pack.clubs[value.home.id]?.stadium)out.venue=pack.clubs[value.home.id].stadium;if(replace&&pack===chosen&&venueRows&&typeof value.venue==='string'){const venueId=venueIdentities.idOf(value.venue,venueBank);if(venueId&&venueRows[venueId]){out.venueId=venueId;if(venueRows[venueId].photo)out.venuePhoto={...venueRows[venueId].photo};}}const item=typeof value.id==='number'?pack.clubs[value.id]:playerIdentity(pack,value.id)||pack.staff?.[value.id];if(item){if(staff.ids.has(value.id)){out.identityStatus='custom';if(!item.portrait)out.portraitStatus='missing';}if(item.name)out.name=item.name;if(item.abbr)out.abbr=item.abbr;if(item.city)out.city=item.city;if(item.stadium)out.stadium=item.stadium;if(item.role)out.role=item.role;if(item.logo)out.logoPath=path.join(pack.folder,item.logo);if(item.portrait){out.portraitPath=path.join(pack.folder,item.portrait);out.portraitStatus=item.portraitStatus;/* photo réelle : le visage de la banque (visages-clubs.cjs) n'est pas exposé */if(typeof value.pos==='string'&&Object.hasOwn(out,'appearanceId')&&value.sourcePlayerId===undefined)delete out.appearanceId;}}}if(cree&&replace)clubCree.habiller(cree.cree,cree.origine,value,out);return replace&&motifFamilles&&value.type==='point_crise'?enFamille(out):out;}
   const quotaMails=chosen?.competitions?model.clubLife?.clubMail?.mails:null;
   const catalogue=model.meta.catalogue,worldCatalogue=model.meta.worldCatalogue,legacyCatalogue=model.meta.legacyCatalogue,pacificCatalogue=model.meta.pacificCatalogue,japanCatalogue=model.meta.japanCatalogue,nationaleCatalogue=model.meta.nationaleCatalogue,champCatalogue=model.meta.champCatalogue;model=walk(model,chosen,true);
   // Berceaux des jeunes : champs de la fiche seulement, à l'égalité exacte (berceaux-identites.cjs).
@@ -397,15 +423,15 @@ function createStore(dataDir,database,worldDatabase=null,pacificDatabase=null,ja
    model.clubLife.clubMail.mails[index].corps=morceaux.map(texte=>walk(texte,chosen,true)).join(leagues.deChampionnat(nom,chosen.competitions[mail.ligueId].article));
   }
   // Pack v5 : les histoires de clubs du catalogue citent aussi le trophée ; elles suivent les noms de compétitions.
-  const projectCatalogue=(clubs,pack)=>{const out=walk(clubs,pack,false)||[],rename=pack&&leagues.renamer(databaseFor(pack.meta.databaseId),pack);return rename?rename(out):out;};
-  lastRename=leagues.renamer(edition,chosen);
+  // Les histoires citent aussi des stades et des clubs par leur nom : celui du pack de ce catalogue.
+  const projectCatalogue=(clubs,pack)=>{const out=walk(clubs,pack,false)||[],rename=pack&&leagues.renamer(databaseFor(pack.meta.databaseId),pack);
+   if(pack){const histoire=histoiresDe(pack,databaseFor(pack.meta.databaseId));if(histoire&&Array.isArray(out))for(const c of out)if(c?.history)c.history=histoire(c.history);}
+   return rename?rename(out):out;};
   model.meta.catalogue=projectCatalogue(catalogue,creationPack);
   // Club gardant un ancien nom (carrière d'avant un renommage) : le pack de la carrière le présente aussi au catalogue.
   if(world&&chosen&&model.meta.careerClubNames)model.meta.catalogue=model.meta.catalogue.map(c=>Object.hasOwn(model.meta.careerClubNames,c.id)&&chosen.clubs[c.id]?.name?{...c,name:chosen.clubs[c.id].name,...(chosen.clubs[c.id].abbr?{abbr:chosen.clubs[c.id].abbr}:{})}:c);
   if(cree){
-   // Données jointes après coup (coupes, arrêts de « Continuer ») : mêmes noms.
-   const renameCree=clubCree.renommeur(cree.cree,cree.origine),renameLeagues=lastRename;
-   lastRename=value=>renameCree(renameLeagues?renameLeagues(value):value);
+   const renameCree=clubCree.renommeur(cree.cree,cree.origine);
    // Catalogue de la partie en cours seulement : les catalogues de création gardent les clubs d'origine.
    model.meta.catalogue=model.meta.catalogue.map((row,index)=>row.id===cree.cree.clubId?clubCree.ligneCatalogue(cree.cree,catalogue[index]):renameCree(row));
   }
@@ -427,11 +453,17 @@ function createStore(dataDir,database,worldDatabase=null,pacificDatabase=null,ja
   }
   return model;
  }
+  // Noms de clubs, de stades et d'enceintes cités dans les histoires de clubs du catalogue de création.
+  function histoiresDe(pack,edition){
+   const paires=new Map(pack.venues?venueIdentities.replacements(pack.venues,venueBank):[]);
+   for(const c of edition.clubs){const to=pack.clubs[c.id];if(to?.name)paires.set(c.name,to.name);if(to?.stadium&&c.stadium)paires.set(c.stadium,to.stadium);}
+   if(!paires.size)return null;
+   const motif=new RegExp([...paires.keys()].sort((a,b)=>b.length-a.length).map(echappe).join('|'),'gu');
+   const dire=v=>typeof v==='string'?v.replace(motif,s=>paires.get(s)):Array.isArray(v)?v.map(dire):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,dire(x)])):v;
+   return dire;
+  }
  // Données lues à part (fiche d'un club…) : même présentation que la dernière projection du modèle (pack actif compris).
  function projectExtra(value){return lastWalk?lastWalk(value):value;}
- // Donnée ajoutée après la projection du modèle (arrêts de « Continuer », coupes, édition archivée) : un pack v5
- // y présente ses noms de compétitions ; sinon elle est rendue telle quelle.
- function projectLate(value){return lastRename?lastRename(value):value;}
- return {inspect,install,get,project,installed,projectExtra,projectLate};
+ return {inspect,install,get,project,installed,projectExtra};
 }
 module.exports={createStore,playerIdentity,analyse,readZip,imageInfo,crc32,LIMITS,WORLD_LIMITS};

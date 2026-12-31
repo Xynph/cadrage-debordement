@@ -19,90 +19,145 @@
       "Elle est belle, celle-là. Savoure-la.",
       "Les gars l'ont gagnée. Profite, ce soir.",
       "Un vestiaire qui chante, ça se mérite. Bravo.",
-      "Voilà ce qu'on venait chercher."
+      "Voilà ce qu'on venait chercher.",
+      "Écoute-les, dans le couloir. Ça, ça ne s'achète pas.",
+      "Du bon travail. Même moi, je n'ai rien à redire.",
+      "Range tes notes. Ce soir, on a gagné.",
+      "Le car sera bruyant, et c'est très bien comme ça."
     ],
     "victoire_large": [
       "Une démonstration. Même eux ont applaudi.",
       "Rien à dire, ils ont tout écrasé. Bravo.",
       "Un match comme on en rêve. Garde-le en tête.",
-      "Dominés de bout en bout. Quelle soirée."
+      "Dominés de bout en bout. Quelle soirée.",
+      "J'ai arrêté de compter à la fin. Quel match.",
+      "Tout leur a réussi. Profites-en, c'est rare.",
+      "Le banc est entré et ça n'a pas bougé. Grande soirée.",
+      "Un match plein, de la première à la dernière minute."
     ],
     "victoire_serree": [
       "Au courage, jusqu'au bout. J'en ai encore les mains moites.",
       "Ça s'est joué à rien. Et c'est pour nous.",
       "On est allés la chercher. Quel caractère.",
-      "Serrée, mais gagnée. Ça compte double."
+      "Serrée, mais gagnée. Ça compte double.",
+      "J'ai perdu dix ans sur la fin. On a gagné, ça va.",
+      "Pas la plus belle, mais je la prends.",
+      "Ils ont poussé, on a tenu. Voilà.",
+      "Il fallait des nerfs. Les gars en avaient."
     ],
     "victoire_serie": [
       "{serie_mot} victoires de suite. Le vestiaire y croit.",
       "Ça devient une habitude. Ne le leur dis pas.",
       "{serie_mot} d'affilée. Le groupe tient debout.",
-      "La confiance est revenue, ça se voit."
+      "La confiance est revenue, ça se voit.",
+      "Encore une. Je ne dis plus rien, ça porte malheur.",
+      "Les gars ne se posent plus de questions. Toi non plus, j'espère.",
+      "{serie_mot} de rang. On commence à parler de nous.",
+      "Quand ça tourne comme ça, le plus dur est de dormir."
     ],
     "nul": [
       "Un nul. Ni vainqueurs, ni battus. Dormons dessus.",
-      "On repart avec un point. Pas de quoi pleurer.",
+      "On ne repart pas les mains vides. Pas de quoi pleurer.",
       "Match fermé. On a vu pire, on a vu mieux.",
-      "Égalité. Le reste se jouera la semaine prochaine."
+      "Égalité. Le reste se jouera la semaine prochaine.",
+      "Personne ne sait quelle tête faire dans le vestiaire.",
+      "Dos à dos. Ça laisse un drôle de goût.",
+      "On n'a pas perdu. Garde ça pour la nuit.",
+      "Il manquait un rien. Dans un sens comme dans l'autre."
     ],
     "defaite": [
       "C'est dur. Mais ça ne dit pas tout de nous.",
       "Pas ce soir. On en reparle demain, à froid.",
       "Une défaite, pas un drame. Respire.",
-      "Ils étaient meilleurs aujourd'hui. Ça arrive."
+      "Ils étaient meilleurs aujourd'hui. Ça arrive.",
+      "Le vestiaire est silencieux. Laisse-le tranquille un moment.",
+      "Va te coucher. Les réponses seront encore là demain.",
+      "On n'y était pas. On y sera.",
+      "Je range les ballons, toi range ta colère."
     ],
     "defaite_large": [
       "Une soirée à oublier. Ne cherche pas de coupable ce soir.",
       "Rien n’a marché. On regarde ça demain, à tête reposée.",
       "Ça fait mal, je sais. Dors, on regarde ça demain.",
-      "Un jour sans. Il y en a dans toutes les saisons."
+      "Un jour sans. Il y en a dans toutes les saisons.",
+      "Ce soir, on coupe tout. Même la vidéo.",
+      "Je n'ai rien à dire d'intelligent. Alors je me tais, et je reste là.",
+      "Ils nous ont fait mal. Le groupe s'en relèvera.",
+      "Il n'y a pas de bon mot pour ça. Bonne nuit, coach."
     ],
     "defaite_serree": [
       "À un souffle. Les gars n'ont rien lâché.",
       "Ça ne tenait à rien. C'est cruel, et c'est le rugby.",
       "On a failli l'avoir. Garde cette envie.",
-      "Perdue de si peu. Ils méritent mieux que ça."
+      "Perdue de si peu. Ils méritent mieux que ça.",
+      "Un rebond, et on parlait d'autre chose ce soir.",
+      "Les gars sont assis par terre. Ils ont tout donné.",
+      "Si près. C'est ce qui fait le plus mal.",
+      "On n'était pas loin. Ça veut dire qu'on sait faire."
     ],
     "defaite_serie": [
       "{serie_mot} défaites. Le groupe a besoin de toi, pas de reproches.",
       "La série est longue. Mais tout reste à faire.",
       "Ça n'a pas tourné. On cherche ensemble, calmement.",
-      "Je sais ce que ça fait. On tient bon."
+      "Je sais ce que ça fait. On tient bon.",
+      "Encore une. Reste droit, ils te regardent.",
+      "{serie_mot} de suite. Je n'ai pas peur, et toi non plus.",
+      "C'est long, un tunnel. On avance quand même.",
+      "Personne ne quitte le navire. Je les ai regardés un par un."
     ]
   },
   "prochain": {
     "phase": [
       "{adversaire}, {jour}. Là, tout se joue.",
-      "{jour} : {adversaire}. Un match qui compte."
+      "{jour} : {adversaire}. Un match qui compte.",
+      "{jour}, {adversaire}. Un match couperet.",
+      "Prochain rendez-vous {jour}, {adversaire}. Tout le reste attendra."
     ],
     "derby": [
       "Le derby contre {adversaire}, {jour}.",
-      "{jour} : le derby. {adversaire} nous attend."
+      "{jour} : le derby. {adversaire} nous attend.",
+      "{adversaire}, {jour}. Un derby, ça ne s'explique pas.",
+      "{jour}, {adversaire}. Personne ne dort bien avant un derby."
     ],
     "revanche": [
       "{adversaire}, {jour} : la revanche.",
-      "{jour}, on retrouve {adversaire}. L'occasion de rendre la pareille."
+      "{jour}, on retrouve {adversaire}. L'occasion de rendre la pareille.",
+      "{jour} : {adversaire}. On leur doit quelque chose.",
+      "{adversaire} encore, {jour}. Cette fois, on les connaît."
     ],
     "devant": [
       "{adversaire}, {jour}. Juste devant nous au classement.",
-      "{jour} : {adversaire}, la place au-dessus à prendre."
+      "{jour} : {adversaire}, la place au-dessus à prendre.",
+      "{jour}, {adversaire}. Ils sont juste au-dessus : à nous de les rattraper.",
+      "{adversaire} nous précède d'un rang. Rendez-vous {jour}."
     ],
     "derriere": [
       "{adversaire}, {jour}. Juste derrière nous au classement.",
-      "{jour} : {adversaire} revient dans notre dos."
+      "{jour} : {adversaire} revient dans notre dos.",
+      "{jour}, {adversaire}. Ils veulent notre place.",
+      "{adversaire} nous suit d'un rang. Rendez-vous {jour}."
     ],
     "serie_victoires": [
       "{adversaire}, {jour}. La série est en jeu.",
-      "{jour} : {adversaire}. On garde le fil ?"
+      "{jour} : {adversaire}. On garde le fil ?",
+      "{jour}, {adversaire}. Encore une, et on continue ?",
+      "Prochaine marche : {adversaire}, {jour}."
     ],
     "serie_defaites": [
       "{adversaire}, {jour}. L'occasion de relever la tête.",
-      "{jour} : {adversaire}. Une page à tourner."
+      "{jour} : {adversaire}. Une page à tourner.",
+      "{jour}, {adversaire}. Un bon jour pour que ça tourne.",
+      "{adversaire}, {jour}. On repart de zéro."
     ],
     "neutre": [
       "Ensuite, {adversaire}, {jour}.",
       "La suite : {adversaire}, {jour}.",
-      "{jour}, c'est {adversaire}."
+      "{jour}, c'est {adversaire}.",
+      "Rendez-vous {jour}, contre {adversaire}.",
+      "On enchaîne : {adversaire}, {jour}.",
+      "Au programme, {adversaire}, {jour}.",
+      "{jour}, on joue {adversaire}.",
+      "Prochaine étape : {adversaire}, {jour}."
     ]
   },
   "etiquettes": {

@@ -143,8 +143,18 @@ func _remplir_adjoint(conseil: Variant, live: Dictionary, direct: Dictionary, ap
 		if not chiffres.is_empty(): phrases.append([" · ".join(chiffres), IVOIRE])
 	for alerte: Dictionary in ([] if fini else (graves + fatigues).slice(0, 1)):
 		var texte := "N° %d %s : %s." % [int(alerte.poste) + 1, str(alerte.nom), str(alerte.alerte)]
-		if str(alerte.alerte) in ["épuisé", "fatigué"]: texte = "N° %d %s : %d %% d’énergie, à surveiller." % [int(alerte.poste) + 1, str(alerte.nom), roundi(float(alerte.condition))]
-		if str(alerte.alerte) == "épuisé": texte = "N° %d %s est à bout (%d %%) : un remplacement s’impose." % [int(alerte.poste) + 1, str(alerte.nom), roundi(float(alerte.condition))]
+		if str(alerte.alerte) in ["épuisé", "fatigué"]: texte = _tour(direct, [
+			"N° %d %s : %d %% d’énergie, à surveiller.",
+			"N° %d %s commence à tirer la langue : %d %% d’énergie.",
+			"Regarde le n° %d, %s : %d %% d’énergie. Prépare la relève.",
+			"N° %d %s baisse de pied (%d %% d’énergie).",
+		]) % [int(alerte.poste) + 1, str(alerte.nom), roundi(float(alerte.condition))]
+		if str(alerte.alerte) == "épuisé": texte = _tour(direct, [
+			"N° %d %s est à bout (%d %%) : un remplacement s’impose.",
+			"N° %d %s n’en peut plus : %d %% d’énergie. Sors-le.",
+			"Le n° %d, %s, est cuit (%d %%). Il ne te le dira pas.",
+			"N° %d %s à %d %% d’énergie : chaque plaquage devient un risque.",
+		]) % [int(alerte.poste) + 1, str(alerte.nom), roundi(float(alerte.condition))]
 		if str(alerte.alerte) in ["épuisé", "fatigué", "blessé"]: remplacer = int(alerte.poste)
 		phrases.append([texte, IVOIRE, str(alerte.id)])
 	var raisons: Array = []
@@ -301,9 +311,21 @@ static func _au_tableau(raison: String, direct: Dictionary) -> String:
 			return "%s%d%s" % [mot[0], affiche, raison.substr(raison.find(" %"))]
 	return raison
 
+## Tournure du moment (31/12/2026) : change toutes les cinq minutes de jeu et d'un match à l'autre, jamais entre deux rendus.
+## Aucun tirage. Phrases de 95 signes au plus : quatre lignes dans la carte en 1280 × 720.
+func _tour(direct: Dictionary, choix: Array) -> String:
+	var minute := float(_brut[1].get("minute", 0.0)) if _brut.size() > 1 and _brut[1] is Dictionary else 0.0
+	var rencontre := str(direct.get("rencontre", ""))
+	return str(choix[posmod((0 if rencontre.is_empty() else rencontre.hash() % 997) + int(minute / 5.0), choix.size())])
+
 func _lecture_generale(direct: Dictionary, conseil: Variant = null) -> String:
 	var camp := int(direct.get("camp", -1))
-	if not camp in [0, 1] or est_court(direct): return "Le match se met en place : je te signale le premier joueur en difficulté."
+	if not camp in [0, 1] or est_court(direct): return _tour(direct, [
+			"Le match se met en place : je te signale le premier joueur en difficulté.",
+			"Laisse-les entrer dedans. Je regarde qui gagne ses duels.",
+			"Je prends mes premières notes. Rien à changer pour l’instant.",
+			"Trop tôt pour juger : on regarde leur placement.",
+		])
 	var valeurs := {}
 	for rang: Variant in direct.get("tableau", []):
 		if rang is Dictionary and not rang.get("vide", false): valeurs[str(rang.get("cle", ""))] = rang.get("valeurs", [0, 0])
@@ -311,22 +333,72 @@ func _lecture_generale(direct: Dictionary, conseil: Variant = null) -> String:
 	var ecart := int(score[camp]) - int(score[1 - camp]) if score.size() == 2 else 0
 	if valeurs.has("occupation"):
 		var o := int(valeurs.occupation[camp])
-		if o >= SEUIL_LECTURE: return ("On joue dans leur moitié (%d %% d’occupation) : restons patients, les points viendront." % o) if ecart <= 0 else ("On mène et on occupe leur camp (%d %%) : garde cette pression." % o)
+		if o >= SEUIL_LECTURE: return _tour(direct, [
+			"On joue dans leur moitié (%d %% d’occupation) : restons patients, les points viendront.",
+			"%d %% du match dans leur camp, et on n’est pas devant : il manque la dernière passe.",
+			"On est chez eux (%d %% d’occupation). Prends les points quand ils se présentent.",
+			"Le terrain est à nous (%d %%), pas encore le score.",
+		] if ecart <= 0 else [
+			"On mène et on occupe leur camp (%d %%) : garde cette pression.",
+			"%d %% du match chez eux, et devant au score : continue comme ça.",
+			"Ils sortent peu de leur camp (%d %% d’occupation pour nous). Ne desserre rien.",
+			"Devant au score et dans leur moitié (%d %%) : tout va bien, coach.",
+		]) % o
 		if o <= 100 - SEUIL_LECTURE:
 			var deja: bool = conseil is Dictionary and str(conseil.get("attack", "")) == "occupation" and not bool(conseil.get("attackChanged", true))
 			if deja: return "On joue beaucoup dans notre moitié (%d %% d’occupation), même en tapant : gardons le ballon plus longtemps." % o
-			return "On joue beaucoup dans notre moitié (%d %% d’occupation) : un dégagement au pied nous ferait du bien." % o
+			return _tour(direct, [
+			"On joue beaucoup dans notre moitié (%d %% d’occupation) : un dégagement au pied nous ferait du bien.",
+			"%d %% d’occupation seulement : un long dégagement, et on respire.",
+			"On est coincés chez nous (%d %% d’occupation). Un bon dégagement, on jouera après.",
+			"Trop de jeu devant notre ligne (%d %% d’occupation) : un dégagement les fera reculer.",
+		]) % o
 	if valeurs.has("possession"):
 		var p := int(valeurs.possession[camp])
-		if p >= SEUIL_LECTURE: return "On a le ballon (%d %%) : cherchons maintenant à gagner la ligne d’avantage." % p
-		if p <= 100 - SEUIL_LECTURE: return "Ils ont davantage le ballon (%d %%) : une défense qui monte groupée les gênera." % (100 - p)
-	if ecart <= -15: return "Menés de %d points : il nous faut du jeu et des points, sans attendre." % -ecart
-	if ecart < 0: return "Menés de %d point%s, mais le match reste ouvert : pas de précipitation." % [-ecart, "s" if -ecart > 1 else ""]
-	if ecart > 0: return "On mène de %d point%s : restons disciplinés, ne leur rendons pas le match." % [ecart, "s" if ecart > 1 else ""]
+		if p >= SEUIL_LECTURE: return _tour(direct, [
+			"On a le ballon (%d %%) : cherchons maintenant à gagner la ligne d’avantage.",
+			"%d %% de possession. Il faut que ça avance, pas seulement que ça circule.",
+			"Le ballon est à nous (%d %%). Un porteur lancé, et leur rideau va craquer.",
+			"On tient le ballon (%d %%) : fatigue-les, puis écarte.",
+		]) % p
+		if p <= 100 - SEUIL_LECTURE: return _tour(direct, [
+			"Ils ont davantage le ballon (%d %%) : une défense qui monte groupée les gênera.",
+			"%d %% de possession pour eux : on défend beaucoup, pense au banc.",
+			"Le ballon est chez eux (%d %%). Un seul grattage peut tout changer.",
+			"Ils gardent le ballon (%d %%). Laisse-les jouer loin de notre ligne.",
+		]) % (100 - p)
+	if ecart <= -15: return _tour(direct, [
+			"Menés de %d points : il nous faut du jeu et des points, sans attendre.",
+			"%d points de retard. On ne remonte pas ça au pied, joue tout.",
+			"Menés de %d points : c’est le moment de lancer du sang neuf.",
+			"%d points à refaire. Un essai d’abord, on comptera après.",
+		]) % -ecart
+	if ecart < 0: return _tour(direct, [
+			"Menés de %d point%s, mais le match reste ouvert : pas de précipitation.",
+			"%d point%s de retard. Garde ton plan, il n’est pas mauvais.",
+			"On est derrière de %d point%s. Une bonne séquence et on les fait douter.",
+			"Retard de %d point%s : va chercher leur camp, le reste suivra.",
+		]) % [-ecart, "s" if -ecart > 1 else ""]
+	if ecart > 0: return _tour(direct, [
+			"On mène de %d point%s : restons disciplinés, ne leur rendons pas le match.",
+			"%d point%s d’avance. Joue chez eux, c’est là qu’on est tranquilles.",
+			"Devant de %d point%s. Regarde qui fatigue avant que ça se voie.",
+			"Avance de %d point%s : prends ce qui vient, même trois points.",
+		]) % [ecart, "s" if ecart > 1 else ""]
 	# « Début de match » seulement au début : au-delà de 20 minutes, la phrase était dite à 23-7 jusqu'en seconde période.
 	var minute := float(_brut[1].get("minute", 0.0)) if _brut.size() > 1 and _brut[1] is Dictionary else 0.0
-	if minute >= 20.0: return "Rien n’est fait, on se tient : la prochaine occasion doit rapporter des points."
-	return "Début de match équilibré : j’observe leur organisation et je te signale le premier joueur en difficulté."
+	if minute >= 20.0: return _tour(direct, [
+			"Rien n’est fait, on se tient : la prochaine occasion doit rapporter des points.",
+			"À égalité. Le premier qui commet une faute bête paiera.",
+			"Même score, mêmes jambes : c’est le banc qui peut faire pencher la balance.",
+			"Ça se tient. Cherche où ils plaquent le moins bien.",
+		])
+	return _tour(direct, [
+			"Début de match équilibré : j’observe leur organisation et je te signale le premier joueur en difficulté.",
+			"Personne n’a pris la main. Je regarde leur défense, il y aura un trou.",
+			"On se jauge. Tiens le ballon, ça les fera parler.",
+			"Équilibré pour l’instant. Garde ton idée de départ.",
+		])
 
 ## Une phrase tirée des chiffres du moteur : qui domine depuis cinq minutes, la discipline.
 ## Rien tant que l'échantillon est court (premières minutes) : l'adjoint ne s'alarme pas d'un départ.
@@ -338,12 +410,32 @@ func _lecture(direct: Dictionary) -> String:
 		var somme := 0.0
 		for v: Variant in minutes.slice(minutes.size() - 5): somme += float(v)
 		var nous := somme / 5.0 * (1.0 if camp == 0 else -1.0)
-		if nous <= -35.0: return "Ils nous font reculer depuis cinq minutes : cherchons à sortir de notre camp."
-		if nous >= 35.0: return "On domine depuis cinq minutes : à nous de concrétiser cette pression."
+		if nous <= -35.0: return _tour(direct, [
+			"Ils nous font reculer depuis cinq minutes : cherchons à sortir de notre camp.",
+			"Cinq minutes qu’on subit. On se replace, et on tient.",
+			"On recule trop depuis cinq minutes : resserre les rangs.",
+			"Ils ont pris le dessus depuis cinq minutes. Le prochain duel est pour nous.",
+			"Ça pousse dur en face depuis cinq minutes. Pas de faute, surtout.",
+			"Cinq minutes sans respirer : il nous faut un ballon propre.",
+		])
+		if nous >= 35.0: return _tour(direct, [
+			"On domine depuis cinq minutes : à nous de concrétiser cette pression.",
+			"Cinq minutes qu’ils reculent. C’est maintenant qu’il faut marquer.",
+			"Le match est dans nos mains depuis cinq minutes. Ne lâche pas le ballon.",
+			"Ils plient depuis cinq minutes. Encore un effort.",
+			"Ça sent bon depuis cinq minutes : prends les points, d’une façon ou d’une autre.",
+			"On les étouffe depuis cinq minutes. Ne leur rends pas le ballon.",
+		])
 	for rang: Variant in direct.get("tableau", []):
 		if rang is Dictionary and str(rang.get("cle", "")) == "penalites":
 			var v: Array = rang.get("valeurs", [0, 0])
-			if int(v[camp]) >= int(v[1 - camp]) + 3: return "Déjà %d pénalités concédées : attention à la discipline." % int(v[camp])
+			if int(v[camp]) >= int(v[1 - camp]) + 3: return _tour(direct, [
+			"Déjà %d pénalités concédées : attention à la discipline.",
+			"%d pénalités contre nous. L’arbitre a l’œil sur nous, calme-les.",
+			"On en est à %d pénalités. La prochaine peut coûter un carton.",
+			"%d fautes sifflées : recule d’un pas au ruck, ça suffira.",
+			"%d pénalités : on leur offre le terrain. Passe le mot.",
+		]) % int(v[camp])
 	return ""
 
 ## Entracte : la régie annonce encore son compte à rebours ; l'écran ne l'affiche plus.

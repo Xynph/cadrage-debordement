@@ -149,6 +149,16 @@
         "tests/reprise-selectionneur-seul-77.cjs"
       ]
     },
+    "dettes-clubs": {
+      "fichiers": [
+        "native/engine/dettes-clubs.json",
+        "native/engine/club-owner.cjs"
+      ],
+      "suites": [
+        "tests/dettes-equilibre-monde.cjs",
+        "tests/dettes-centimes-monde.cjs"
+      ]
+    },
     "transferts": {
       "fichiers": [
         "native/engine/affaires-transferts.cjs",

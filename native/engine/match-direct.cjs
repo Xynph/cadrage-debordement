@@ -564,7 +564,7 @@ function project(model,niveau,lire,options={}){
  }
  // « Pourquoi » d'après-match : trois raisons au plus, tirées des faits mesurés ci-dessus (match-pourquoi.cjs).
  if(live.finished&&borne>=events.length){
-  try{const f=pourquoi.faits(direct,{energie:Array.isArray(etat.energie)&&etat.energie.every(Number.isFinite)?etat.energie:null,noms:etat.notes?.noms||{},choix:etat.choix||null});
+  try{const f=pourquoi.faits(direct,{energie:Array.isArray(etat.energie)&&etat.energie.every(Number.isFinite)?etat.energie:null,noms:etat.notes?.noms||{},choix:etat.choix||null,numero:etat.numero||0});
    direct.pourquoi=pourquoi.raisons(f,live.pair?.indexOf(live.decision?.winner),direct.camp);}
   catch(error){direct.pourquoi={issue:null,raisons:[]};}
   // Récit d'après-match : phrase-titre du scénario et souvenir du match (match-recit.cjs) ; null sans rien à dire.

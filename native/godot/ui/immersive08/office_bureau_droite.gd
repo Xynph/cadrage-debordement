@@ -334,7 +334,7 @@ static func _bloc_infirmerie(card: Panel, app: Control, w: float, h: float, list
 	var pi := pas_infirmerie()
 	var y := tete_h()
 	if liste.is_empty():
-		_t(card, 24, y + pi / 2.0 + asc(18) * .4, TIRET, 18, Charte.IVOIRE_3)
+		_t(card, 24, y + pi / 2.0 + asc(18) * .4, "Personne à l’infirmerie", 18, Charte.IVOIRE_3)
 		return
 	var place := maxi(1, int((h - y - 4.0) / pi))
 	var nombre := mini(liste.size(), place)
