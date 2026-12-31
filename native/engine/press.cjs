@@ -101,6 +101,8 @@ function factory(){
   if(kind==='postmatch')return postmatchPlan(s);
   if(kind==='prematch'){const a=affiche(s);return {themes:[...(a?.kind==='derby'?['derby']:[]),'avant_match',...(a?.kind==='europe'||a?.kind==='gros'?['classement']:['supporters'])],subjects:null};}
   if(kind==='weekly')return {themes:undefined,subjects:null};
+  // Jour de l'arrivée : on parle méthode, pas d'un départ (marque arriveeSansDepart).
+  if(kind==='arrival'&&globalThis.nativeAncienArriveeSansDepart!==true&&moment(s,invitation).kind==='arrivee')return {themes:baseThemes[kind],subjects:{carriere:['philosophie de jeu']}};
   return {themes:baseThemes[kind],subjects:null};
  }
  const extraOf=(s,invitation)=>{const p=plan(s,invitation);return {derby:moment(s,invitation)?.kind==='derby',slot:slotOf(invitation?.context??context(s)),...(p.subjects?{subjects:p.subjects}:{})};};
