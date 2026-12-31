@@ -107,15 +107,6 @@ static func texte(v: Array) -> String:
 static func couleur(v: Array) -> Color:
 	return Charte.couleur_attribut((float(v[0]) + float(v[1])) * 2.5)
 
-## Métiers pour lesquels l'attribut est une clé, en clair.
-static func metiers_de(attribut: Array) -> String:
-	var noms: Array[String] = []
-	for i in METIERS.size():
-		if int(attribut[4][i]) >= 4: noms.append(str(METIERS[i][1]))
-	for i in METIERS.size():
-		if int(attribut[4][i]) == 3 and noms.size() < 3: noms.append(str(METIERS[i][1]))
-	return ", ".join(noms.slice(0, 3))
-
 ## La grille. `autre` : valeurs d'une deuxième personne (comparaison), en petit à droite, à la même place partout.
 static func grille(parent: Control, zone: Rect2, v: Array, metier: String, effets: Dictionary, autre: Array = [], marques: Dictionary = {}) -> Control:
 	var hote := Control.new()
@@ -125,7 +116,7 @@ static func grille(parent: Control, zone: Rect2, v: Array, metier: String, effet
 	parent.add_child(hote)
 	D.place(hote, zone)
 	var large := (zone.size.x - ECART * 2.0) / 3.0
-	var aide := _aide(hote, Rect2(2.0 * (large + ECART), 4.0 * PAS + 58.0, large, zone.size.y - 4.0 * PAS - 58.0))
+	var aide := _aide(hote, Rect2(2.0 * (large + ECART), 4.0 * PAS + 44.0, large, zone.size.y - 4.0 * PAS - 44.0))
 	for c in COLONNES.size():
 		var x := c * (large + ECART)
 		var y := 0.0
@@ -150,10 +141,10 @@ static func _ligne(hote: Control, zone: Rect2, i: int, v: Array, metier: String,
 	var base := zone.position.y + 27.0
 	var droite := zone.end.x
 	if not autre.is_empty():
-		var second := D.text(hote, droite, base, texte(autre), 20, couleur(autre), 700, 58, HORIZONTAL_ALIGNMENT_RIGHT)
+		var second := D.text(hote, droite, base, texte(autre), 20, couleur(autre), 700, 58.0 if autre[0] != autre[1] else 34.0, HORIZONTAL_ALIGNMENT_RIGHT)
 		second.name = "AttributAutre_" + str(a[0])
-		droite -= 66.0
-	var place := 62.0
+		droite -= 62.0 if autre[0] != autre[1] else 38.0
+	var place := 62.0 if v[0] != v[1] else 38.0
 	var delta := int(marques.get(a[0], 0))
 	D.text(hote, zone.position.x, base, a[1], 21, Charte.IVOIRE, 500, droite - zone.position.x - place - (44.0 if delta != 0 else 0.0), HORIZONTAL_ALIGNMENT_LEFT, not C.dense()).mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if delta != 0:
@@ -174,7 +165,7 @@ static func _ligne(hote: Control, zone: Rect2, i: int, v: Array, metier: String,
 	b.focus_entered.connect(montrer)
 	b.pressed.connect(montrer)
 
-## Zone fixe : nom de l'attribut, ce qu'il change, les métiers où il compte le plus.
+## Zone fixe : nom de l'attribut et ce qu'il change.
 static func _aide(hote: Control, zone: Rect2) -> Array:
 	var fond := D.rect(hote, zone, Color(Charte.PANNEAU_3, .6), 8)
 	fond.name = "AttributsAide"
@@ -186,13 +177,13 @@ static func _aide(hote: Control, zone: Rect2) -> Array:
 	corps.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	corps.clip_text = true
 	hote.add_child(corps)
-	D.place(corps, Rect2(zone.position.x + 14, zone.position.y + 36, zone.size.x - 28, zone.size.y - 42))
+	D.place(corps, Rect2(zone.position.x + 14, zone.position.y + 40, zone.size.x - 28, zone.size.y - 44))
 	return [titre, corps]
 
 static func _expliquer(aide: Array, a: Array, effets: Dictionary) -> void:
 	if not is_instance_valid(aide[0]): return
 	aide[0].text = str(a[1]).to_upper()
-	aide[1].text = "%s\nCompte pour : %s." % [str(effets.get(a[0], "")), metiers_de(a)]
+	aide[1].text = str(effets.get(a[0], ""))
 
 ## Liste des métiers, même geste et même allure que les rôles de la fiche joueur : ligne verte, liseré, flèche ; pastille sur le sien.
 static func metiers(card: Control, zone: Rect2, choisi: String, sien: String, choisir: Callable, avec_manager := false) -> void:
