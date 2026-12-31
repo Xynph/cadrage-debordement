@@ -1,6 +1,9 @@
 'use strict';
 const files=Object.freeze([]),commands=Object.freeze(['manager_plan_lineup','manager_plan_scenario','manager_plan_goal']);
 // Intentions only. No call to a lineup setter, transfer, growth or RNG function.
+// Écran « Préparer la suite » retiré (31/12/2026) : seul manager_plan_scenario est encore envoyé par le jeu (« Tester un
+// contrat », Planificateur). manager_plan_lineup et manager_plan_goal restent acceptées pour rejouer les anciens journaux et
+// garder les anciennes sauvegardes ; leurs données restent dans la carrière mais ne sont plus projetées.
 function factory(){
  const copy=x=>JSON.parse(JSON.stringify(x));
  const obj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
@@ -24,17 +27,13 @@ function factory(){
   check(p.goal===null||shape(p.goal,['metric','target','startedAt'])&&['lineouts','scrums','penalties'].includes(p.goal.metric)&&Number.isFinite(p.goal.target)&&p.goal.target>=0&&p.goal.target<=100&&int(p.goal.startedAt,0,10000000),'objectif invalide');return true;
  }
  function project(){
-  if(typeof S==='undefined'||!S)return {context:null,settings:null,slots:[],goalRows:[]};
-  const p=current(),players=S.clubs[S.club].players;
-  const goalRows=p?.goal?(S.history||[]).slice(p.goal.startedAt).filter(r=>r.pair?.includes(S.club)&&(r.season===undefined||r.season===S.season)).slice(-40).map(r=>{
-   const side=r.pair.indexOf(S.club),opponent=r.pair[1-side];
-   return {fixtureId:r.fixtureId??null,week:r.week??r.round??null,phase:r.phase??null,opponent,opponentName:S.clubs[opponent]?.name??'Adversaire',home:side===0,neutral:r.neutral??null,score:r.score??null,stats:copy(r.stats?.[side]||{}),events:(r.events||[]).filter(e=>['lineout','scrum','penalty'].includes(e.scene?.kind??e.kind)).slice(-30).map(e=>({minute:e.minute??null,kind:e.scene?.kind??e.kind,text:e.text??''}))};
-  }):[];
+  if(typeof S==='undefined'||!S)return {context:null,settings:null};
+  const p=current();
   const loans=[S.v78to81,...Object.values(S.nativeAcademy?.offices||{}).map(o=>o.v78to81)].flatMap(o=>o?.loans||[]).filter(l=>l.season===S.season&&(l.from===S.club||l.to===S.club)).filter((l,i,a)=>a.findIndex(x=>x.id===l.id)===i).map(l=>{
    const player=S.clubs[l.to]?.players.find(p=>p.id===l.id);
    return {id:l.id,from:l.from,to:l.to,returnSeason:S.season+1,player:player?{id:player.id,name:player.name,pos:player.pos,age:player.age,salary:player.salary,contractEnd:player.contractEnd??null}:null};
   });
-  return {context:context(),settings:p?copy(p):null,slots:players.map(p=>({id:p.id,eligible:Array.from({length:23},(_,slot)=>slot).filter(slot=>slot<15?slotEligible(p,slot):benchEligible(p,slot-15))})),goalRows,loans};
+  return {context:context(),settings:p?copy(p):null,loans};
  }
  function execute(command,payload){
   check(typeof S!=='undefined'&&!!S,'aucune carrière');
@@ -63,24 +62,6 @@ const publicPlayer=p=>Object.fromEntries(['id','name','pos','age','salary','fee'
 const candidatesOf=model=>{const seen=new Set();return [...(model.market||[]),...(model.clubLife?.interclubMarket?.candidates||[])].filter(p=>{const id=p.id;if(seen.has(id))return false;seen.add(id);return true;});};
 function project(model){
  const domain=model.clubLife?.managerPlanning||{},settings=domain.settings||{},own=model.squad||[],club=model.club?.id;
- const byId=new Map(own.map(p=>[p.id,p]));
- const slots=new Map((domain.slots||[]).map(p=>[p.id,p.eligible]));
- const players=own.map(p=>({...publicPlayer(p),eligible:slots.get(p.id)||[]}));
- const calls=model.international?.availability?.players||[];
- const relations=new Map((model.clubLife?.relationships?.players||[]).map(p=>[p.id,p]));
- const promiseMinutes=new Map((model.clubLife?.relationships?.promiseOptions||[]).map(p=>[p.id,p.minutes]));
- const fixtures=(model.calendar||[]).filter(f=>!f.played&&f.id&&(f.home?.id===club||f.away?.id===club)&&(typeof f.date!=='string'||!model.meta?.today||f.date>=model.meta.today)).sort((a,b)=>String(a.date||'').localeCompare(String(b.date||''))||(a.week??0)-(b.week??0)||String(a.id).localeCompare(String(b.id))).slice(0,3).map(f=>{
-  const draft=settings.lineups?.find(l=>l.fixtureId===f.id),lineup=draft?.slots||Array(23).fill(null),warnings=[];
-  for(const id of lineup.filter(Boolean)){
-   const p=byId.get(id);if(!p){warnings.push('Un joueur prévu a quitté l’effectif.');continue;}
-   if(p.injury>0)warnings.push(p.name+' : blessé actuellement ; retour à confirmer.');
-   if(p.suspension>0)warnings.push(p.name+' : suspension actuelle à vérifier.');
-   const call=calls.find(c=>c.id===id||c.playerId===id);
-   if(call&&(!f.date||!call.returnDate||f.date<call.returnDate))warnings.push(p.name+' : sélection confirmée, retour '+(call.returnDate||'non renseigné')+'.');
-  }
-  const promises=players.filter(p=>relations.get(p.id)?.promise).map(p=>({id:p.id,name:p.name,promise:copy(relations.get(p.id).promise),targetMinutes:promiseMinutes.get(relations.get(p.id).promise.target)??null,planned:lineup.includes(p.id)}));
-  return {id:f.id,date:f.date??null,week:f.week??null,home:f.home,away:f.away,slots:lineup.slice(),filled:lineup.filter(Boolean).length,warnings,promises};
- });
  const candidates=candidatesOf(model);
  const academy=(model.decisions?.development?.academy||[]).filter(p=>!p.sansContrat).map(publicPlayer);
  const finance=model.clubLife?.clubStrategy?.finance||{};
@@ -107,28 +88,19 @@ function project(model){
   const positions=[...new Set(own.map(p=>p.pos))].map(pos=>({pos,count:planned.filter(p=>p.pos===pos).length}));
   return {...h,players:planned,positions,expiring:planned.filter(p=>p.contractEnd===season).length,unknownContracts:planned.filter(p=>!finite(p.contractEnd)).length,weeklyWages:planned.every(p=>finite(p.salary))?planned.reduce((n,p)=>n+p.salary,0):null};
  });
- const goal=settings.goal?goalProjection(settings.goal,domain.goalRows||[]):null;
- return {available:!!model.meta?.hasCareer||!!model.club,editable:!!model.club&&!model.live&&model.meta?.phase!=='ended',context:domain.context??null,fixtures,players,candidateCount:candidates.length,academy,staleLineups:(settings.lineups||[]).filter(l=>!fixtures.some(f=>f.id===l.fixtureId)),settings:copy(settings),scenario:{operations,upFront,weeklyWages,totalCommitment,weeksPerSeason:weeks,incomplete:operations.some(o=>!o.available)||weeklyWages===null||weeks===null},horizons,goal,notice:'Intentions de préparation : aucune feuille officielle, signature ou dépense n’est modifiée. Les disponibilités seront revérifiées le jour du match.'};
+ return {available:!!model.meta?.hasCareer||!!model.club,editable:!!model.club&&!model.live&&model.meta?.phase!=='ended',context:domain.context??null,academy,settings:copy(settings),scenario:{operations,upFront,weeklyWages,totalCommitment,weeksPerSeason:weeks,incomplete:operations.some(o=>!o.available)||weeklyWages===null||weeks===null},horizons};
 }
-function goalProjection(goal,source){
- const metric=goal.metric,kind={lineouts:'lineout',scrums:'scrum',penalties:'penalty'}[metric];
- let attempts=0,won=0,total=0,measuredMatches=0;
- const rows=source.map(r=>{
-  const stats=r.stats||{},valid=metric==='penalties'?finite(stats.penalties)&&stats.penalties>=0:finite(stats[metric])&&stats[metric]>0&&finite(stats[metric+'Won'])&&stats[metric+'Won']>=0&&stats[metric+'Won']<=stats[metric];
-  if(valid){measuredMatches++;if(metric==='penalties')total+=stats.penalties;else{attempts+=stats[metric];won+=stats[metric+'Won'];}}
-  return {...r,value:valid?(metric==='penalties'?stats.penalties:100*stats[metric+'Won']/stats[metric]):null,events:(r.events||[]).filter(e=>e.kind===kind)};
- });
- return {...goal,rows,measuredMatches,value:measuredMatches?(metric==='penalties'?total/measuredMatches:100*won/attempts):null,notice:'Suivi des matchs depuis le choix de cet objectif, dans la limite de 40 matchs. À lire avec prudence : la préparation n’explique pas tout.'};
-}
+// Trois prochaines rencontres publiées : seules acceptées par manager_plan_lineup (calculées à la commande, jamais au rendu).
+const nextFixtureIds=model=>{const club=model.club?.id;return (model.calendar||[]).filter(f=>!f.played&&f.id&&(f.home?.id===club||f.away?.id===club)&&(typeof f.date!=='string'||!model.meta?.today||f.date>=model.meta.today)).sort((a,b)=>String(a.date||'').localeCompare(String(b.date||''))||(a.week??0)-(b.week??0)||String(a.id).localeCompare(String(b.id))).slice(0,3).map(f=>f.id);};
 function validateRequest(model,command,payload){
  const p=project(model);
- if(command==='manager_plan_lineup'&&!p.fixtures.some(f=>f.id===payload.fixtureId)&&!(payload.playerId===null&&p.settings.lineups?.some(f=>f.fixtureId===payload.fixtureId)))throw Error('Rencontre absente des trois prochaines rencontres publiées.');
+ if(command==='manager_plan_lineup'&&!nextFixtureIds(model).includes(payload.fixtureId)&&!(payload.playerId===null&&p.settings.lineups?.some(f=>f.fixtureId===payload.fixtureId)))throw Error('Rencontre absente des trois prochaines rencontres publiées.');
  if(command==='manager_plan_scenario'){
   if(!Array.isArray(payload.operations))throw Error('Hypothèses invalides.');
   for(const o of payload.operations){
    const unchanged=p.settings.scenario?.some(old=>['kind','playerId','years','salary','fee'].every(k=>old[k]===o[k]));
    if(unchanged)continue;
-   const source=(o.kind==='renew'?p.players:o.kind==='promote'?p.academy:candidatesOf(model)).find(p=>p.id===o.playerId);if(!source)throw Error('Joueur absent du dossier de préparation.');
+   const source=(o.kind==='renew'?model.squad||[]:o.kind==='promote'?p.academy:candidatesOf(model)).find(p=>p.id===o.playerId);if(!source)throw Error('Joueur absent du dossier de préparation.');
    if(o.kind==='renew'&&(model.clubLife?.managerPlanning?.loans||[]).some(l=>l.id===o.playerId&&l.to===model.club.id&&l.from!==model.club.id))throw Error('Prêt entrant : le contrat propriétaire ne peut pas être prolongé dans ce scénario.');
   }
  }

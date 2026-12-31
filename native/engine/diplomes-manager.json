@@ -1,0 +1,17 @@
+{
+  "_doc": "Diplômes du manager (diplomes-manager.cjs, 31/12/2026). progression : pourcentage ajouté au travail d'une semaine d'entraînement, dans la borne ±12 % que le contenu des séances a déjà ; presse : points de relation perdus en plus quand une conférence tourne mal, pour le seul diplôme de départ ; patience : matchs d'attente en moins avant qu'un joueur réclame, idem.",
+  "niveaux": ["initial", "confirme", "avance", "elite"],
+  "noms": { "initial": "Brevet fédéral", "confirme": "Diplôme national", "avance": "Diplôme supérieur", "elite": "Diplôme haut niveau" },
+  "progression": { "initial": 0, "confirme": 1, "avance": 2, "elite": 3 },
+  "presse": { "initial": 0, "confirme": 0, "avance": 1, "elite": 2 },
+  "patience": { "initial": 0, "confirme": 0, "avance": 0, "elite": 1 },
+  "formations": {
+    "confirme": { "cout": 6000, "semaines": 14, "seances": 3, "reussite": 90 },
+    "avance": { "cout": 12000, "semaines": 18, "seances": 4, "reussite": 80 },
+    "elite": { "cout": 25000, "semaines": 24, "seances": 6, "reussite": 70 }
+  },
+  "absence": 3,
+  "rattrapage": 6,
+  "moral": 2,
+  "conseil": { "arrivee": 8, "confiance": 50, "confianceDebutant": 40, "caisse": 10, "silence": 56 }
+}

@@ -61,6 +61,10 @@
         "native/engine/courrier-moments.cjs",
         "native/engine/reputation-manager.cjs",
         "native/engine/reputation-manager.json",
+        "native/engine/passe-manager.cjs",
+        "native/engine/passe-manager.json",
+        "native/engine/diplomes-manager.cjs",
+        "native/engine/diplomes-manager.json",
         "native/engine/courrier-souvenirs.cjs"
       ],
       "suites": [
@@ -73,6 +77,10 @@
         "tests/conseil-mi-saison.cjs",
         "tests/jugement-saison.cjs",
         "tests/reputation-manager.cjs",
+        "tests/passe-manager.cjs",
+        "tests/passe-manager-mots.cjs",
+        "tests/diplomes-manager.cjs",
+        "tests/passe-manager-reprise.cjs",
         "tests/jugement-saison-suite.cjs",
         "tests/traitement-courriers.cjs",
         "tests/courriers-dettes-monde.cjs",
@@ -213,6 +221,16 @@
         "tests/prolongations-staff.cjs",
         "tests/staff-renouvellement.cjs",
         "tests/staff-negociation.cjs"
+      ]
+    },
+    "eclosions": {
+      "fichiers": [
+        "native/engine/potential-evolution.cjs",
+        "native/engine/pyramide.json"
+      ],
+      "suites": [
+        "tests/eclosions-ete.cjs",
+        "tests/elite-stable.cjs"
       ]
     },
     "sauvegarde": {

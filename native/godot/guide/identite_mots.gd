@@ -13,6 +13,9 @@ const Carriere = preload("res://ui/immersive08/reception_memoire.gd")
 const FICHIER := "mots-creation.json"
 const GARDEES := 40
 const FAITS := ["passe", "coeur", "caractere"]
+## La presse peut aussi parler du rugby défendu et du surnom.
+const FAITS_PRESSE := ["passe", "coeur", "caractere", "rugby", "surnom"]
+const RUGBY := {"conquete": "le combat devant", "large": "le jeu au large", "occupation": "le jeu au pied"}
 const METIERS := {"formateur": ["formateur", "formatrice"], "preparateur": ["préparateur physique", "préparatrice physique"],
 	"analyste": ["analyste", "analyste"]}
 const CARACTERES := {"passionne": ["passionné", "passionnée"], "methodique": ["méthodique", "méthodique"], "franc": ["franc", "franche"]}
@@ -42,6 +45,25 @@ static func passe(identite: Dictionary) -> String:
 static func caractere(identite: Dictionary) -> String:
 	var c := str(identite.get("caractere", ""))
 	return CARACTERES[c][_rang(identite)] if CARACTERES.has(c) else ""
+
+static func _personnage(identite: Dictionary) -> Dictionary:
+	return identite.get("personnage") if identite.get("personnage") is Dictionary else {}
+
+static func surnom(identite: Dictionary) -> String:
+	return str(_personnage(identite).get("surnom", ""))
+
+## Comment Gabi s'adresse au manager (« on t'appelle », page « Surnom et tenue ») ; "" : rien de choisi, ou « coach ».
+static func appel(identite: Dictionary) -> String:
+	match str(_personnage(identite).get("appel", "")):
+		"patron": return ["patron", "patronne"][_rang(identite)]
+		"prenom": return str(identite.get("prenom", ""))
+		"surnom":
+			var s := surnom(identite)
+			for article in ["La ", "Le ", "L’", "L'"]:
+				if s.begins_with(article) and s.length() > article.length(): return s.substr(article.length())
+			return s
+		"civilite": return "%s %s" % [["Monsieur", "Madame"][_rang(identite)], str(identite.get("nom", ""))]
+	return ""
 
 ## Club de cœur : {"ici": true} quand c'est le club dirigé, {"nom": …} sinon ; {} sans choix ou club inconnu.
 static func coeur(modele: Dictionary) -> Dictionary:
@@ -90,6 +112,10 @@ const PRESSE := {
 		"Vous aimez %c, et c’est ici que vous travaillez."],
 	"caractere": ["On vous dit %t.", "Il paraît que vous êtes %t.", "Votre réputation vous précède : %t.",
 		"%T : le mot revient à votre sujet.", "Ceux qui vous connaissent vous disent %t.", "Vous vous décrivez comme %t."],
+	"rugby": ["Vous défendez %r.", "Votre rugby, c’est %r.", "On vous attend sur un terrain précis : %r.",
+		"Vous n’avez jamais caché votre goût pour %r."],
+	"surnom": ["On vous surnomme « %s ».", "« %s » : le surnom vous suit jusqu’ici.", "Dans le milieu, on dit « %s ».",
+		"Votre surnom est arrivé avant vous : « %s »."],
 }
 
 static func _cle(modele: Dictionary) -> String:
@@ -131,16 +157,18 @@ static func _faits(modele: Dictionary) -> Array:
 	if not passe(identite).is_empty(): faits.append("passe")
 	if not coeur(modele).is_empty(): faits.append("coeur")
 	if not caractere(identite).is_empty(): faits.append("caractere")
+	if RUGBY.has(str(identite.get("rugby", ""))): faits.append("rugby")
+	if not surnom(identite).is_empty(): faits.append("surnom")
 	return faits
 
 ## Le fait dont parle Gabi ou la presse : il tourne d'une carrière à l'autre ; `sauf` évite de redire le même.
-static func _fait(modele: Dictionary, dossier: String, usage: String, sauf: String = "") -> String:
-	var possibles := _faits(modele)
+static func _fait(modele: Dictionary, dossier: String, usage: String, sauf: String = "", liste: Array = FAITS) -> String:
+	var possibles := _faits(modele).filter(func(f: String): return liste.has(f))
 	if possibles.size() > 1: possibles.erase(sauf)
 	if possibles.is_empty(): return ""
-	var depart := rang(dossier, _cle(modele), usage, FAITS.size())
-	for i in FAITS.size():
-		var fait: String = FAITS[(depart + i) % FAITS.size()]
+	var depart := rang(dossier, _cle(modele), usage, liste.size())
+	for i in liste.size():
+		var fait: String = liste[(depart + i) % liste.size()]
 		if possibles.has(fait): return fait
 	return ""
 
@@ -158,7 +186,7 @@ static func _phrase(banque: Dictionary, modele: Dictionary, fait: String, dossie
 		.replace("%u", "Une" if femme else "Un").replace("%e", "e" if femme else "").replace("%n", "ne" if femme else "") \
 		.replace("%P", avant.left(1).to_upper() + avant.substr(1)).replace("%p", avant) \
 		.replace("%T", trait_dit.left(1).to_upper() + trait_dit.substr(1)).replace("%t", trait_dit) \
-		.replace("%c", str(club.get("nom", "")))
+		.replace("%c", str(club.get("nom", ""))).replace("%r", str(RUGBY.get(str(identite.get("rugby", "")), ""))).replace("%s", surnom(identite))
 
 ## Phrase de Gabi sur un choix de la création ; "" sans rien à dire.
 static func gabi(modele: Dictionary, dossier: String = "") -> String:
@@ -166,10 +194,11 @@ static func gabi(modele: Dictionary, dossier: String = "") -> String:
 
 ## Amorce de la première question, sur un autre fait que Gabi quand le manager en a choisi plusieurs.
 static func presse(modele: Dictionary, dossier: String = "") -> String:
-	return _phrase(PRESSE, modele, _fait(modele, dossier, "fait_presse", _fait(modele, dossier, "fait_gabi")), dossier, "presse_")
+	return _phrase(PRESSE, modele, _fait(modele, dossier, "fait_presse", _fait(modele, dossier, "fait_gabi"), FAITS_PRESSE), dossier, "presse_")
 
 static func salut(modele: Dictionary, dossier: String = "") -> String:
-	return SALUTS[rang(dossier, _cle(modele), "salut", SALUTS.size())]
+	var nom := appel(_identite(modele))
+	return (nom.left(1).to_upper() + nom.substr(1) + " ! " if not nom.is_empty() else "") + SALUTS[rang(dossier, _cle(modele), "salut", SALUTS.size())]
 
 static func entree(modele: Dictionary, dossier: String = "") -> String:
 	return ENTREES[rang(dossier, _cle(modele), "entree", ENTREES.size())]
@@ -183,5 +212,6 @@ const REPERES := ["Ton avis de moi, c’est un clic sur ma tête.", "Au Bureau, 
 static func arrivee(modele: Dictionary, dossier: String = "") -> String:
 	var toi := gabi(modele, dossier)
 	var cle := _cle(modele)
-	return "%s %s%s" % [ARRIVEES[rang(dossier, cle, "arrivee", ARRIVEES.size())], toi + " " if not toi.is_empty() else "",
+	var nom := appel(_identite(modele))
+	return "%s%s %s%s" % [nom.left(1).to_upper() + nom.substr(1) + " ! " if not nom.is_empty() else "", ARRIVEES[rang(dossier, cle, "arrivee", ARRIVEES.size())], toi + " " if not toi.is_empty() else "",
 		REPERES[rang(dossier, cle, "repere", REPERES.size())]]

@@ -20,6 +20,7 @@ const Identity = preload("res://ui/player_identity.gd")
 const Accord = preload("res://ui/accord_manager.gd")
 const Objectif = preload("res://ui/immersive08/office_priorites_groupe.gd")
 const Ferme = preload("res://ui/ferme.gd")
+const Diplome = preload("res://ui/immersive08/diplome_manager.gd")
 const KEY := "immersive08_career_tab"
 const PLAN_KEY := "immersive08_career_plan_index"
 const LARGEUR := 2248.0
@@ -63,6 +64,10 @@ static func construire(app: Control, canvas: Control, data: Dictionary) -> void:
 	_plan(app, canvas, data, Rect2(centre_x, HAUT + 614, centre_w, HAUTEUR - HAUT - 614))
 	_interet(app, canvas, data, Rect2(LARGEUR - COTE, HAUT, COTE, 540))
 	_recrutement(app, canvas, data, Rect2(LARGEUR - COTE, HAUT + 560, COTE, HAUTEUR - HAUT - 560))
+	# Réponse du président à une demande de diplôme : la fenêtre se rouvre sur ce qu'il a décidé.
+	if bool(app.management_ui.get(Diplome.ROUVRIR, false)) and not app.waiting:
+		app.management_ui.erase(Diplome.ROUVRIR)
+		Diplome.ouvrir.call_deferred(app, canvas)
 
 static func _titre(app: Control, canvas: Control) -> void:
 	var titre := D.text(canvas, 4, 52, Accord.a(app.model, "LE PARCOURS DU MANAGER", "LE PARCOURS DE LA MANAGER"), 56, Charte.IVOIRE, 700, 1120)
@@ -99,7 +104,7 @@ static func _libelle(table: Array, valeur: Variant, colonne: int = 1) -> String:
 static func _parcours(app: Control, identite: Dictionary) -> Array:
 	var f := 2 if str(identite.get("genre", "")) == "f" else 1
 	var lignes: Array = [
-		["DIPLÔME", _libelle(Identite.DIPLOMES, identite.get("diplome")), Charte.INTENSIF],
+		["DIPLÔME", Diplome.nom(Diplome.donnees(app).get("niveau", identite.get("diplome"))), Charte.INTENSIF],
 		["PASSÉ", _libelle(Identite.PASSES, identite.get("passe"), f), Charte.MORAL],
 		["TON RUGBY", _libelle(Identite.RUGBY, identite.get("rugby")), Charte.GAIN],
 		["CARACTÈRE", _libelle(Identite.CARACTERES, identite.get("caractere"), f), Charte.CONFIANCE],
@@ -185,6 +190,10 @@ static func _fiche(app: Control, canvas: Control, data: Dictionary, zone: Rect2)
 			D.fit_title(valeur, 214, 58, 2, 20)
 			# Deux lignes : sous la légende, jamais dessus.
 			if int(valeur.get_meta("fit_title_lines")) > 1: valeur.position.y = C.px(y + 33)
+			# Le diplôme s'ouvre : le suivant à demander, la formation en cours, ou plus rien à passer.
+			if i == 0 and not Diplome.donnees(app).is_empty():
+				var zone_d := _ligne(app, p, Rect2(x - 10, y, 226, 82), 0, func(): Diplome.ouvrir(app, canvas), "CareerDiplome", "Ton diplôme : " + str(lignes[i][1]))
+				p.move_child(zone_d, valeur.get_index() - 1)
 	_filet(p, 1046, zone.size.x)
 	_texte(p, 40, 1108, "EN POSTE DEPUIS", 21, Charte.IVOIRE_3, 220, 700, false)
 	var depuis := _chiffre(p, zone.size.x - 40 - 240, 1112, G.season_label(_arrivee(data)), 34, Charte.REPOS, 240, HORIZONTAL_ALIGNMENT_LEFT)

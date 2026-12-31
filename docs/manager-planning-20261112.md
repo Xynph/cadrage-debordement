@@ -1,5 +1,9 @@
 # Fluidité et atelier de préparation du manager
 
+> **31/12/2026** : l'écran « Préparer la suite » est retiré du jeu (décision de Léo). Reste l'essai des contrats
+> (Effectif › Planificateur › « Tester un contrat »). `manager_plan_lineup` et `manager_plan_goal` ne sont plus envoyées ;
+> le moteur les rejoue toujours (anciens journaux et sauvegardes). Ce qui suit est l'historique du lot.
+
 Lot du 12 novembre 2026, depuis main `3cc02a337c4bf02153b6c2401ed847ffcdee060b`.
 Autorisation de Léo : réduire les réponses du moteur et réaliser les trois
 ajouts proposés dans l'audit. L'économie #552/#589, désormais intégrée, reste hors des modifications de ce lot.

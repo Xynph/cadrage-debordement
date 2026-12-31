@@ -773,7 +773,10 @@ function reactionAttendue(p,tone,phase,c,banc){
  let r=(base+ctx)*(.5+t/100)+(t-50)*.02;
  if((tone==='furious'||tone==='demanding')&&t<35)r-=.8;
  // Un ton répété s'use (la colère surtout).
- const n=(banc?.tons||tonsRecents()).slice(-4).filter(x=>x===tone).length;r-=n*(tone==='furious'?1:.6);
+ const n=(banc?.tons||tonsRecents()).slice(-4).filter(x=>x===tone).length;
+ // Passé et caractère du manager (passe-manager.cjs), pour son vestiaire seulement ; rien sans S.passeManager.
+ const m=!banc&&typeof S!=='undefined'&&S?.passeManager&&typeof nativeSystems!=='undefined'?nativeSystems.domain('passeManager').causerie(p,tone,tonsRecents().length,t):null;
+ r-=n*(tone==='furious'?1:.6)*(m?m.usure:1);if(m)r+=m.ecart;
  return r;
 }
 function reactionJoueur(p,tone,phase,c,key,seul,ctx){
@@ -815,7 +818,8 @@ function niveauStaff(clubId=S.club,repli){
 }
 // Banc adverse sans entraîneur réel : niveau tiré du réglage « niveau adverse » du match.
 const NIVEAU_ADVERSE={decouverte:50,classique:60,expert:72};
-function niveauAdverse(l){return niveauStaff(l.pair[1-l.userSide],NIVEAU_ADVERSE[l.aiLevel||S?.difficulty]||NIVEAU_ADVERSE.classique)}
+// Banc de l'ancien coéquipier du manager : il lit ses consignes un peu plus vite (passe-manager.cjs ; rien sans S.passeManager).
+function niveauAdverse(l){const n=niveauStaff(l.pair[1-l.userSide],NIVEAU_ADVERSE[l.aiLevel||S?.difficulty]||NIVEAU_ADVERSE.classique);return S?.passeManager&&typeof nativeSystems!=='undefined'?nativeSystems.domain('passeManager').banc(n,l.pair[1-l.userSide]):n}
 function tonDuStaff(joueurs,phase,c,key,tons=TONS_CAUSERIE,ctx){
  const classes=tons.map(tone=>({tone,v:joueurs.reduce((n,p)=>n+reactionAttendue(p,tone,phase,c,ctx),0)})).sort((a,b)=>b.v-a.v||(a.tone<b.tone?-1:1));
  const lv=Number.isFinite(ctx?.niveau)?ctx.niveau:niveauStaff(),juste=Math.max(0,Math.min(1,(lv-45)/40))*.65+.25;

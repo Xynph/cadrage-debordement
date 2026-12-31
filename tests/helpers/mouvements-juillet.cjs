@@ -183,6 +183,8 @@ const MARQUES_APRES_BASE = [
   { marque: 'lettreFinSaison', date: '2026-12-30' }, // lettre du président avant la fin : aucun mouvement de juillet
   { marque: 'jugementSaison', date: '2026-12-29' }, // jugement du conseil en fin de saison : carrières créées avec la règle seulement
   { marque: 'reputationParcours', date: '2026-12-30' }, // réputation nourrie par le parcours : carrières créées avec la règle seulement
+  { marque: 'diplomesManager', date: '2026-12-31' }, // diplômes du manager : carrières créées avec la règle seulement
+  { marque: 'passeManager', date: '2026-12-31' }, // passé du manager : carrières créées avec la règle seulement
   { marque: 'mutationsPromus', date: '2026-12-29' }, // achats d'un promu une fois la montée acquise : carrières créées avec la règle seulement
   { marque: 'achatsPromu', date: '2026-12-30' }, // achats du club du manager l'été de sa montée : carrières créées avec la règle seulement
   { marque: 'troisCracks', date: '2026-12-31' }, // texte d'une nouvelle du centre : aucun joueur ne change
@@ -190,6 +192,7 @@ const MARQUES_APRES_BASE = [
   { marque: 'dettesEquilibre', date: '2026-12-30' }, // clubs gérés endettés à l'équilibre : carrières créées avec la règle seulement
   { marque: 'margeSalaires', date: '2026-12-29' }, // marge de salaires au départ et prolongations à l'échelle du club : carrières créées avec la règle seulement
   { marque: 'budgetSalaires', date: '2026-12-28' }, // budget salaires fixé par le conseil : carrières créées avec la règle seulement
+  { marque: 'eclosionsJeunes', date: '2026-12-30' }, // éclosions d'été : carrières créées avec la règle seulement
   { marque: 'poidsLeviers', date: '2026-12-29' }, // poids des leviers d'argent : carrières créées avec la règle seulement
   { marque: 'plafondMoral', date: '2026-12-28' }, // montée du moral freinée près de 100 : aucun mouvement de juillet
   { marque: 'moralPreparation', date: '2026-12-29' }, // moral gardé à la clôture de la préparation : rien avant août, aucun mouvement de juillet

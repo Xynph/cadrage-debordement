@@ -178,7 +178,10 @@ function factory(donnees){
   if(pro<=30&&nature==='exigence')r--;
   if(amb>=70&&nature==='promesse')r++;
   if(sat<35)r--;else if(sat>=70)r++;
-  if(rompues(p,s)>0&&(nature==='promesse'||nature==='soutien'))r-=2;
+  // Le passé et le caractère du manager (passe-manager.cjs) ; rien sans S.passeManager.
+  const passe=s?.passeManager&&typeof nativeSystems!=='undefined'?nativeSystems.domain('passeManager'):null;
+  if(rompues(p,s)>0&&(nature==='promesse'||nature==='soutien'))r-=2+(passe?passe.paroleRompue(s):0);
+  if(passe)r+=passe.entretien(s,{nature,rang:c.rang,connu:(s.conversations?.connus?.[c.playerId]||0)>0,joueur:p});
   if(nature!=='conclure'&&c.tours.some(t=>phrase(t.p)?.nature===nature))r--;
   r+=[-1,0,0,1][hache(cle+':imprevu')%4];
   // Rôle promis non tenu, il a écrit (role-contrat.cjs) : neutre au mieux, sauf si on lui promet du temps de jeu.
