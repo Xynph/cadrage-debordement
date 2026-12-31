@@ -1012,7 +1012,7 @@
     "tests/attributs-reprise.cjs": 55,
     "tests/godot-attributs-staff.cjs": 100,
     "tests/passe-manager-reprise.cjs": 77,
-    "tests/attributs-manager.cjs": 60,
+    "tests/attributs-manager.cjs": 19,
     "tests/attributs-manager-neutre.cjs": 300,
     "tests/succes-carriere.cjs": 2,
     "tests/suivi-touche.cjs": 2,
