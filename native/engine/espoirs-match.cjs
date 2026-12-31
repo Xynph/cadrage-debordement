@@ -508,7 +508,7 @@ function factory(){
     return S.lineup.concat(S.reserves).flatMap((x,slot)=>{
      if(!ids.has(x))return [];
      const p=S.clubs[S.club].players.find(q=>q.id===x);
-     return [{slot,number:slotNumber(slot),label:slotLabel(slot),id:p.id,name:p.name,age:p.age,pos:p.pos,rating:p.rating}];
+     return [{slot,number:slotNumber(slot),label:slotLabel(slot),id:p.id,name:p.name,age:p.age,pos:p.pos,rating:p.rating,niveau:noteAt(p,slot)}];
     });
    });
   }finally{S=etat;}

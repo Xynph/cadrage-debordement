@@ -33,6 +33,16 @@ function ouvrirCourt(feuille) {
 // Aucun joueur libre ne dépasse les jeunes, sauf celui que la suite désigne.
 const libres = (jeu, niveau) => lire(jeu, `(() => { for (const p of [...S.economy.freeAgents, ...S.market]) p.rating = Math.min(p.rating, ${niveau}); return 1; })()`);
 const feuilleJouee = jeu => lire(jeu, '[...S.live.sheets[S.live.userSide].on, ...S.live.sheets[S.live.userSide].bench]');
+// Poste de la place (maillot couvert) et critère « joue à ce poste » de la Composition (mêmes rôles : ailiers, centres…).
+const ROLES = [1, 2, 3, 4, 4, 6, 6, 8, 9, 10, 11, 12, 12, 11, 15];
+const joue = place => `(x => { const a = nativePositionAptitudes.project(x), role = ${JSON.stringify(ROLES)}[nativePositionAptitudes.positionNumber(${place}) - 1];
+  return [a.primaryPosition, ...a.primaryPositions, ...a.secondaryPositions].some(n => ${JSON.stringify(ROLES)}[n - 1] === role); })`;
+// Un libre désigné (au poste de la place, ou surtout pas) reçoit la note voulue ; rend son identifiant.
+const designer = (jeu, place, niveau, auPoste = true) => lire(jeu, `(() => {
+  const p = S.economy.freeAgents.find(x => ${joue(place)}(x) === ${auPoste} && ${auPoste ? 'true' : "x.pos === POS[0]"} && !x.injury && !(x.suspension > 0) && !CDWorldCareer.clubReleaseOn(S, x.id) && x.age < 30);
+  for (const x of [p, ...S.market.filter(q => q.id === p.id)]) { x.rating = ${niveau}; x.salary = 900; }
+  return p.id;
+})()`);
 
 test('Devis : les jeunes du coup d’envoi, sans toucher à la carrière ; « Faire monter » les place sans contrat', () => {
   const { jeu } = ouvrirCourt('staff');
@@ -71,14 +81,9 @@ test('Renfort nettement meilleur : proposé avec son coût ; l’autre place res
   try {
     libres(jeu, 40);
     const [premier, second] = m.selection.coverage.jeunes;
-    const poste = [1, 0, 2, 3, 5, 8, 9, 10][premier.slot - 15];
-    const libre = lire(jeu, `(() => {
-      const p = S.economy.freeAgents.find(x => slotEligible(x, ${poste}) && !x.injury && !(x.suspension > 0) && !CDWorldCareer.clubReleaseOn(S, x.id) && x.age < 30);
-      for (const x of [p, ...S.market.filter(q => q.id === p.id)]) { x.rating = ${premier.rating} + 4; x.salary = 900; }
-      return p.id;
-    })()`);
-    assert.deepEqual(jeu.call('snapshot').selection.coverage.complement.contracts, [], 'quatre points de plus : pas nettement meilleur');
-    lire(jeu, `(() => { for (const x of [...S.economy.freeAgents, ...S.market]) if (x.id === ${JSON.stringify(libre)}) x.rating = ${premier.rating} + 12; return 1; })()`);
+    const libre = designer(jeu, premier.slot, premier.niveau + 2);
+    assert.deepEqual(jeu.call('snapshot').selection.coverage.complement.contracts, [], 'deux points de plus : pas nettement meilleur');
+    lire(jeu, `(() => { for (const x of [...S.economy.freeAgents, ...S.market]) if (x.id === ${JSON.stringify(libre)}) x.rating = ${premier.niveau} + 12; return 1; })()`);
     const devis = jeu.call('snapshot').selection.coverage;
     const [renfort] = devis.complement.contracts;
     assert.equal(devis.complement.contracts.length, 1, JSON.stringify(devis.complement));
@@ -88,7 +93,7 @@ test('Renfort nettement meilleur : proposé avec son coût ; l’autre place res
     assert.equal(devis.complement.totalWeeklySalary, renfort.salary);
     // La ligne dit qui il remplace, à quelle place, avec son poste et son niveau.
     assert.deepEqual([renfort.remplaceId, renfort.remplaceNom], [premier.id, premier.name], 'à la place du jeune nommé');
-    assert.ok(renfort.poste && renfort.niveau >= premier.rating + 5, JSON.stringify(renfort));
+    assert.ok(renfort.poste && renfort.niveau >= premier.niveau + 5, 'écart mesuré au poste de la place ' + JSON.stringify(renfort));
     const effectif = lire(jeu, 'club().players.length');
     const signe = jeu.call('promote_cover', { confirmed: true, complement: true, expectedSlots: devis.slots,
       expectedTotalWeeklySalary: devis.complement.totalWeeklySalary, expectedContracts: devis.complement.contracts });
@@ -101,17 +106,24 @@ test('Renfort nettement meilleur : proposé avec son coût ; l’autre place res
   } finally { jeu.fermer(); }
 });
 
+test('Renfort au poste de la place seulement : un pilier, même bien plus fort, ne remplace pas un demi d’ouverture', () => {
+  const { jeu, m } = ouvrirCourt('staff');
+  try {
+    libres(jeu, 40);
+    const [premier] = m.selection.coverage.jeunes;
+    designer(jeu, premier.slot, premier.niveau + 12, false);
+    assert.deepEqual(jeu.call('snapshot').selection.coverage.complement.contracts, [], 'pas de renfort hors poste');
+    const bon = designer(jeu, premier.slot, premier.niveau + 12);
+    assert.deepEqual(jeu.call('snapshot').selection.coverage.complement.contracts.map(c => c.id), [bon], 'au bon poste : proposé, pas le pilier');
+  } finally { jeu.fermer(); }
+});
+
 test('« Je fais moi-même » : le renfort signé laisse la feuille ; les jeunes ne prennent que les places vides', () => {
   const { jeu, m } = ouvrirCourt('manuel');
   try {
     libres(jeu, 40);
     const [premier] = m.selection.coverage.jeunes;
-    const poste = [1, 0, 2, 3, 5, 8, 9, 10][premier.slot - 15];
-    lire(jeu, `(() => {
-      const p = S.economy.freeAgents.find(x => slotEligible(x, ${poste}) && !x.injury && !(x.suspension > 0) && !CDWorldCareer.clubReleaseOn(S, x.id) && x.age < 30);
-      for (const x of [p, ...S.market.filter(q => q.id === p.id)]) { x.rating = ${premier.rating} + 12; x.salary = 900; }
-      return 1;
-    })()`);
+    designer(jeu, premier.slot, premier.niveau + 12);
     const feuille = lire(jeu, '[S.lineup, S.reserves]');
     const devis = jeu.call('snapshot').selection.coverage, effectif = lire(jeu, 'club().players.length');
     assert.equal(devis.complement.contracts.length, 1, JSON.stringify(devis.complement));
