@@ -444,7 +444,8 @@ static func essai(page: Control, app: Control, terrain: Rect2, bas: float) -> vo
 	voile.accessibility_name = "Fermer"
 	# Au-dessus des (i) des noms, dessinés devant leur page.
 	voile.z_index = 20
-	var zone := Rect2(84, 40, LARGEUR_PAGE - 168.0, minf(bas - 80.0, 1040.0))
+	# Bords assez larges pour couvrir en entier les étiquettes de l'en-tête, pas à moitié.
+	var zone := Rect2(40, 40, LARGEUR_PAGE - 80.0, minf(bas - 80.0, 1040.0))
 	var cadre := D.rect(page, zone, Charte.FOND, 24, Color(Charte.DORE, .6))
 	cadre.name = "PlanEssai"
 	cadre.z_index = 20

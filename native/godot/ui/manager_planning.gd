@@ -116,6 +116,7 @@ func _number(id: String, caption: String, value: float, maximum: float, step: fl
 	input.step = step
 	input.value = value
 	input.custom_minimum_size.y = 34
+	input.get_line_edit().add_theme_font_size_override("font_size", _corps_bouton())
 	content.add_child(input)
 	return input
 
@@ -197,6 +198,7 @@ func _essai() -> void:
 	search.name = "PlannerCandidateSearch"
 	search.placeholder_text = "Chercher un joueur par nom ou poste"
 	search.text = search_text
+	search.add_theme_font_size_override("font_size", _corps_bouton())
 	content.add_child(search)
 	search.text_changed.connect(func(text: String):
 		search_text = text
