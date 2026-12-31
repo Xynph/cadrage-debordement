@@ -24,13 +24,15 @@ function factory(){
  const hash=x=>{let h=2166136261;for(const c of String(x)){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return h>>>0;};
  const salt=s=>s?.careerVariation?.seed??s?.commonDatabase?.id??s?.worldMode?.edition??'legacy';
  const rangeValid=(r,width)=>shape(r,['min','max'])&&integer(r.min,0,100)&&integer(r.max,0,100)&&r.max-r.min===width-1;
- function interval(value,width,key,previous=null){
+ function interval(value,width,key,previous=null,justesse=0){
   check(number(value)&&value>=0&&value<=100&&[5,9,11].includes(width),'note ou amplitude invalide');
   let low=Math.max(0,Math.ceil(value-width+1)),high=Math.min(101-width,Math.floor(value));
   if(previous&&previous.min<=value&&previous.max>=value&&previous.max-previous.min>=width-1){
    low=Math.max(low,previous.min);high=Math.min(high,previous.max-width+1);
   }
-  const choices=[];for(let min=low;min<=high;min++)if(min+(width-1)/2!==value)choices.push(min);
+  let choices=[];for(let min=low;min<=high;min++)if(min+(width-1)/2!==value)choices.push(min);
+  // Recruteur au bon œil (attributs-staff.cjs) : fourchette plutôt centrée sur la vérité ; mauvais œil : plutôt décalée.
+  if(justesse&&choices.length>2){const loin=min=>Math.abs(min+(width-1)/2-value),tri=[...choices].sort((a,b)=>justesse*(loin(a)-loin(b))||a-b);choices=tri.slice(0,Math.ceil(tri.length/2)).sort((a,b)=>a-b);}
   const min=choices.length?choices[hash(key)%choices.length]:low;
   return {min,max:min+width-1};
  }
@@ -87,15 +89,20 @@ function factory(){
   }
   return true;
  }
- function record(s,p,token,at,prior=null,forceDeep=false){
+ function record(s,p,token,at,prior=null,forceDeep=false,oeil=null){
   // Le manager a joué à ce poste (passe-manager.cjs) : le premier rapport suffit.
   const sien=!!s.passeManager&&Number.isInteger(s.identiteManager?.poste)&&s.identiteManager.poste===p.family;
   const tokens=[...new Set([...(prior?.tokens||[]),token])].slice(-2),stage=forceDeep||sien||prior?.stage==='deep'||tokens.length===2?'deep':'observed';
   const unchanged=prior&&prior.rating===p.rating&&prior.potential===p.potential;
   const base=salt(s)+':'+p.id+':'+stage;
   return {id:p.id,stage,season:at.season,week:at.week,tokens,rating:p.rating,potential:p.potential,
-   ratingRange:interval(p.rating,stage==='deep'?5:9,base+':rating',unchanged?prior.ratingRange:null),
-   potentialRange:interval(p.potential,stage==='deep'?5:11,base+':potential',unchanged?prior.potentialRange:null)};
+   ratingRange:interval(p.rating,stage==='deep'?5:9,base+':rating',unchanged?prior.ratingRange:null,oeil?.niveau??0),
+   potentialRange:interval(p.potential,stage==='deep'?5:11,base+':potential',unchanged?prior.potentialRange:null,oeil?.potentiel??0)};
+ }
+ // Œil du meilleur recruteur : 1 juste, -1 trompeur, 0 moyen (ou carrière sans attributs), pour le niveau et le potentiel.
+ function oeilDe(s){
+  if(typeof CDAttributsStaff==='undefined'||!CDAttributsStaff.actif(s))return null;const p=scout(s);if(!p)return null;
+  const de=k=>{const d=CDAttributsStaff.niveau(p,k,s)-p.level;return d>=3?1:d<=-3?-1:0;};return {niveau:de('niveau'),potentiel:de('potentiel')};
  }
  // Read-only fallback for old saves: report values and dates are archived facts,
  // unlike current AI attributes or an unrecorded historical match assessment.
@@ -117,8 +124,8 @@ function factory(){
   if(!s||!prior||['new_career','import','save'].includes(command))return false;
   // Tous les joueurs du monde : décrits seulement si un fait nouveau en désigne un (la plupart des commandes n'en ont pas).
   let tous=null;const people={get:pid=>(tous??=players(s)).get(pid)},notres=players(s,true);
-  const out=new Map((prior.known||[]).map(r=>[r.id,r]));for(const r of unpack(s.playerKnowledge))out.set(r.id,r);let changed=false;
-  const add=(p,token,at={season:s.season,week:week(s)},deep=false)=>{if(!p)return;const old=out.get(p.id);if(old?.tokens.includes(token))return;out.set(p.id,record(s,p,token,at,old,deep));changed=true;};
+  const out=new Map((prior.known||[]).map(r=>[r.id,r]));for(const r of unpack(s.playerKnowledge))out.set(r.id,r);let changed=false,oeil;
+  const add=(p,token,at={season:s.season,week:week(s)},deep=false)=>{if(!p)return;const old=out.get(p.id);if(old?.tokens.includes(token))return;out.set(p.id,record(s,p,token,at,old,deep,oeil===undefined?oeil=oeilDe(s):oeil));changed=true;};
   for(const r of s.manager?.reports||[]){const token='mission:'+r.mission+':'+r.playerId;if(!prior.events.has(token))add(people.get(r.playerId),'mission:'+r.mission,{season:s.season,week:week(s)});}
   for(const p of prior.owned)if(!notres.has(p.id))add(p,'club:'+prior.club+':'+s.season+':'+week(s),undefined,true);
   if(command==='academy_watch')add(people.get(payload.playerId),'academy:'+s.season+':'+week(s)+':'+(s.v95to100?.network?.players.find(p=>p.id===payload.playerId)?.scouted??0));
@@ -135,11 +142,11 @@ function factory(){
  }
  function captureMatch(s,l){
   if(!s||!l?.finished||l!==s.live||!l.pair?.includes(s.club)||!integer(l.userSide,0,1))return false;
-  const people=players(s),out=records(s),token='match:'+s.season+':'+week(s)+':'+s.phase+':'+l.pair.join('-');let changed=false;
+  const people=players(s),out=records(s),token='match:'+s.season+':'+week(s)+':'+s.phase+':'+l.pair.join('-'),oeil=oeilDe(s);let changed=false;
   for(let side=0;side<2;side++)for(const pid of new Set(l.sheets?.[side]?.used||[])){
    const minutes=l.sheets[side].minutes?.[pid],p=people.get(pid);if(!number(minutes)||minutes<=0||!p||p.owned||out.get(pid)?.tokens.includes(token))continue;
 
-   out.set(pid,record(s,p,token,{season:s.season,week:week(s)},out.get(pid)));changed=true;
+   out.set(pid,record(s,p,token,{season:s.season,week:week(s)},out.get(pid),false,oeil));changed=true;
   }
   if(changed)store(s,out);return changed;
  }
@@ -156,7 +163,7 @@ function factory(){
  const montant=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' ');
  // cost : coût d’observation, calculé une fois par vue par visibility() (le bonus du staff relit tout le staff).
  function scouting(s,p,staff=scout(s),cost=coutObservation(s)){
-  const job=(s?.playerKnowledge?.jobs||[]).find(j=>j.playerId===p.id&&j.status!=='done'),workCycles=job?.workCycles??(staff?.level>=70?1:2),context={season:s.season,week:week(s),club:s.club};
+  const job=(s?.playerKnowledge?.jobs||[]).find(j=>j.playerId===p.id&&j.status!=='done'),workCycles=job?.workCycles??((typeof CDAttributsStaff!=='undefined'?CDAttributsStaff.niveau(staff,'niveau',s):staff?.level)>=70?1:2),context={season:s.season,week:week(s),club:s.club};
   const reason=p.owned?'Les joueurs du club sont déjà suivis.':s?.national?.role?.club===false?(s.identiteManager?.genre==='f'?'Observation réservée à la manager d’un club.':'Observation réservée au manager d’un club.'):s.live?'Observation indisponible pendant le match.':s.phase==='ended'?'Saison terminée.':job?'Observation en cours.':pending(s).length+(s?.rechercheFM?.recherches||[]).filter(j=>j.status!=='done').length>=4?'Quatre missions sont déjà en attente.':(s.clubs[s.club]?.cash??0)<cost?'Trésorerie insuffisante ('+montant(cost)+' €).':'';
   return {available:!reason,reason,cost,workCycles,workUnit:'week',sourceScoutId:job?job.sourceScoutId:staff?.id??null,sourceScoutLevel:job?job.sourceScoutLevel:staff?.level??null,pending:!!job,job:job?{id:job.id,status:job.status,remaining:job.remaining,remainingWeeks:weeksLeft(s,job)}:null,context};
  }
@@ -185,7 +192,7 @@ function factory(){
    job.remaining--;
    if(job.remaining===0){
     job.status='done';job.completedSeason=s.season;job.completedWeek=week(s);const p=players(s).get(job.playerId);
-    if(p){const out=records(s);out.set(p.id,record(s,p,'target:'+job.id,{season:s.season,week:week(s)},out.get(p.id)));store(s,out);effects.message?.('Rapport d’observation disponible','Le suivi du joueur a été actualisé. Consulte sa fiche avant de décider.');}
+    if(p){const out=records(s);out.set(p.id,record(s,p,'target:'+job.id,{season:s.season,week:week(s)},out.get(p.id),false,oeilDe(s)));store(s,out);effects.message?.('Rapport d’observation disponible','Le suivi du joueur a été actualisé. Consulte sa fiche avant de décider.');}
     else effects.message?.('Observation terminée','Ce joueur n’est plus accessible dans le vivier actuel.');
    }
   }

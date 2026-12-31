@@ -45,6 +45,7 @@ function bootstrap(){
  ${domains.reputationManager.prelude}
  ${domains.passeManager.prelude}
  ${domains.diplomesManager.prelude}
+ ${domains.attributsStaff.prelude}
  ${domains.negoDonnant.prelude}
  ${domains.conversations.prelude}
  ${domains.conversationsStaff.prelude}
@@ -64,7 +65,7 @@ function bootstrap(){
   const domains={${definitions}},owners=new Map(),memo=new Map(),memoStats={};
   // Domaines mémorisables : projections coûteuses relues sans changement entre deux décisions (marché entre clubs,
   // carrière du manager, staff…), sans état transitoire ni dépendance au déroulé d'une commande.
-  const MEMO_DOMAINS=new Set(['interclubMarket','managerCareer','regenScouting','clubSupport','staffCareer','coachNotebook','youthDevelopment','staffMentoring','clubWorld','performanceAnalysis','staffEmployment','staffNegociation','press','rechercheCiblee','conseilJeu']);
+  const MEMO_DOMAINS=new Set(['interclubMarket','managerCareer','regenScouting','clubSupport','staffCareer','coachNotebook','youthDevelopment','staffMentoring','clubWorld','performanceAnalysis','staffEmployment','staffNegociation','press','rechercheCiblee','conseilJeu','attributsStaff']);
   // Domaines mémorisables que les simulations du harnais lisent (rendez-vous médicaux, conférence de presse).
   const MINIMAL_GARDES=new Set(['clubSupport','press']);
   // Réglage hors de S dont dépend une projection mémorisée (d.memoKey, ex. presse obligatoire) : un autre réglage périme la mémoire.
@@ -307,6 +308,9 @@ domains.passeManager=require('./passe-manager.cjs');
 // Diplômes du manager : formation demandée au président, cours, examen ; inactif sans S.diplomesManager, posé à la création
 // (native/engine/diplomes-manager.cjs).
 domains.diplomesManager=require('./diplomes-manager.cjs');
+// Attributs communs du staff (19, de 1 à 20) et leurs effets ; inactif sans S.attributsStaff, posé à la création
+// (native/engine/attributs-staff.cjs).
+domains.attributsStaff=require('./attributs-staff.cjs');
 // Enfants du pays (lot 2 des origines) : moral au derby, bassin visé par les recruteurs, noms et portraits des territoires ;
 // inactif sans S.enfantsPays, posé à la création (native/engine/enfants-pays.cjs).
 domains.enfantsPays=require('./enfants-pays.cjs');

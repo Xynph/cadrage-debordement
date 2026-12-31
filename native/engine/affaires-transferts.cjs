@@ -163,7 +163,7 @@ function factory() {
   return p ? { p, club: s.clubs[s.club] } : null;
  }
  function niveauRecruteur(s) {
-  const l = (s.staffCareer?.people || []).flat().filter(p => p && p.role === 'scout' && p.clubId === s.club && Number.isFinite(p.level) && p.contractEnd >= s.season).map(p => p.level);
+  const l = (s.staffCareer?.people || []).flat().filter(p => p && p.role === 'scout' && p.clubId === s.club && Number.isFinite(p.level) && p.contractEnd >= s.season).map(p => typeof CDAttributsStaff !== 'undefined' ? CDAttributsStaff.niveau(p, 'nego', s) : p.level);
   return l.length ? Math.max(...l) : null;
  }
  // Ampleur du bruit des estimations du staff (en %), selon le niveau du meilleur recruteur.

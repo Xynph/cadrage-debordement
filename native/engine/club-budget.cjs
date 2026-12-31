@@ -1195,7 +1195,7 @@ function budgetResponsable(c){
  const p=choisi||encadrement[0]||gens.sort(parNiveau)[0];
  // Fiche réduite pour le portrait de l'écran (mêmes champs que l'annuaire du staff).
  const fiche=Object.fromEntries(['id','name','role','roleLabel','age','appearanceId','appearanceAge','appearanceBankVersion','portraitStatus','identityStatus','sourceKind','level'].filter(k=>p[k]!==undefined).map(k=>[k,p[k]]));
- return {id:p.id,nom:p.name,niveau:Number.isFinite(p.level)?p.level:55,fiche};
+ return {id:p.id,nom:p.name,niveau:Number.isFinite(p.level)?typeof CDAttributsStaff!=='undefined'?CDAttributsStaff.niveau(p,'nego',S):p.level:55,fiche};
 }
 // Grosse affiche : phase finale, derby, ou adversaire nettement plus fort (base + 5) ou parmi les grands (base 80 et plus).
 function budgetAffiche(c,f){
@@ -1247,7 +1247,7 @@ function budgetConseils(c){
  const capacite=budgetCapacite(c),cle=JSON.stringify([S.season,c.id,c.base,r,budgetBilletterieEtat(),budgetPolitique(c),budgetPrixReference(c),capacite,
   c.id===S.club?budgetHumeur():null,budgetAccueil(c.id),budgetDemande(c),c.id===S.club?S.v111to116?.subscribers??null:null]);
  const calcul=()=>{const o=budgetPrixOptimaux(c);
-  return {par:{name:r.nom,level:r.niveau,person:r.fiche},base:nativeClubBudget.conseilPrix(o.base,r.niveau,S.season+'|base|'+r.id),
+  return {par:{name:r.nom,level:r.fiche.level??r.niveau,person:r.fiche},base:nativeClubBudget.conseilPrix(o.base,r.niveau,S.season+'|base|'+r.id),
    abonnement:nativeClubBudget.conseilPrix(o.abonnement,r.niveau,S.season+'|abonnement|'+r.id),affiche:nativeClubBudget.conseilPrix(o.affiche,r.niveau,S.season+'|affiche|'+r.id)};};
  const m=budgetConseilsMemo;
  if(m&&m.etat===S&&m.cle===cle)return budgetMemoRetrouve('conseils',m.valeur,calcul);
