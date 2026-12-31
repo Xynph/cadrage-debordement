@@ -785,6 +785,9 @@ static func fatigue_courte(model: Dictionary, avis: Dictionary) -> String:
 		"Des jambes fraîches : je ferais souffler %s. %s.",
 		"Il est temps de laisser souffler %s : %s.",
 		"Ne tire pas sur la corde, fais souffler %s : %s.",
+		"Avant de penser au plan, fais souffler %s : %s.",
+		"Pour finir le match debout, fais souffler %s : %s.",
+		"Je préfère des gars frais. Fais souffler %s : %s.",
 	]) % [qui, liste]
 
 
