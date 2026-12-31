@@ -53,6 +53,7 @@ func page(nom: String) -> void:
 	var monter := bouton("LineupCoverYouth")
 	check(monter != null and monter.is_visible_in_tree() and not monter.disabled, nom + " : bouton principal")
 	await capture(nom + "-page")
+	await capture_v2("reel-" + nom)
 	controler_lignes(nom, Cover.data(app))
 	var corps := app.root_content.find_child("CompositionSubpageBody", true, false) as Control
 	if corps != null and monter != null:
