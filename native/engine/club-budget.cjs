@@ -2058,7 +2058,7 @@ promoteCover=function(apercu=false){
 const BUDGET_JOKER_ECART=5;
 function budgetComplementer(apercu=false){
  const domaine=nativeSystems.domain('espoirsMatch'),montes=new Set(domaine.monter(S));
- const exclus=new Set(),jokers=[];
+ const exclus=new Set(),jokers=[],remplaces=new Map();
  if(budgetMonde()&&!(typeof CDWorldJapanQuota!=='undefined'&&CDWorldJapanQuota.activeClub(S,S.club)))for(let i=0;i<23;i++){
   const banc=i>=15,j=banc?i-15:i,liste=banc?S.reserves:S.lineup,id=liste[j];
   if(!montes.has(id))continue;
@@ -2071,16 +2071,19 @@ function budgetComplementer(apercu=false){
   club().players.pop();liste[j]=id;
   if(pire)continue;
   const p=budgetSignerJoker(choix,apercu);exclus.add(p.id);liste[j]=p.id;jokers.push(p);
+  remplaces.set(p.id,jeune);
  }
  budgetNouvelleJokers(jokers,apercu);
  if([...S.lineup,...S.reserves].some(id=>!id))promoteCover(apercu);
  // Le jeune remplacé par un renfort repart au centre.
  domaine.returnOwn(S);
  if(!apercu){save();render();}
+ return remplaces;
 }
 // Le devis suit la même sélection que la signature, y compris le tirage du niveau des espoirs.
 // Seuls le groupe, la feuille et les listes de recrutement sont utilisés comme brouillon.
-// complement : devis des renforts quand les jeunes montent (nom et niveau joints pour l'écran).
+// complement : devis des renforts quand les jeunes montent (nom, poste, niveau et jeune remplacé joints pour l'écran ;
+// le niveau sous un autre nom que celui de la fiche : la ligne le dit même d'un joueur jamais observé).
 function budgetDevisRenforts(complement=false){
  const etat=S,equipe=club(),avant=equipe.players.length,libres=new Set((S.economy?.freeAgents||[]).map(p=>p.id));
  const brouillon={...etat,clubs:etat.clubs.slice(),economy:{...etat.economy},lineup:etat.lineup.slice(),reserves:etat.reserves.slice()};
@@ -2089,9 +2092,10 @@ function budgetDevisRenforts(complement=false){
  try{
   S=brouillon;
   return nativeRandomPreview(()=>{
-   if(complement)budgetComplementer(true);else promoteCover(true);
+   const remplaces=complement?budgetComplementer(true):(promoteCover(true),null);
+   const ligne=p=>{const jeune=remplaces?.get(p.id);return {name:p.name,poste:p.pos,niveau:p.rating,...(jeune?{remplaceId:jeune.id,remplaceNom:jeune.name}:{})};};
    const feuille=[...S.lineup,...S.reserves];
-   return club().players.slice(avant).filter(p=>!p.espoirLoan).map(p=>({id:p.id,slot:feuille.indexOf(p.id)+1,salary:p.salary,joker:libres.has(p.id),...(complement?{name:p.name,rating:p.rating}:{})}));
+   return club().players.slice(avant).filter(p=>!p.espoirLoan).map(p=>({id:p.id,slot:feuille.indexOf(p.id)+1,salary:p.salary,joker:libres.has(p.id),...(complement?ligne(p):{})}));
   });
  }finally{S=etat;}
 }
