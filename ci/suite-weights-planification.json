@@ -1005,6 +1005,7 @@
     "tests/reputation-manager.cjs": 17,
     "tests/passe-manager.cjs": 60,
     "tests/passe-manager-mots.cjs": 1,
+    "tests/passe-manager-reprise.cjs": 90,
     "tests/succes-carriere.cjs": 2,
     "tests/suivi-touche.cjs": 2,
     "tests/super-rugby-saison-complete.cjs": 2,
