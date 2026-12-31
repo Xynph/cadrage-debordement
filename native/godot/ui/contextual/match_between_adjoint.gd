@@ -349,9 +349,9 @@ func _lecture_generale(direct: Dictionary, conseil: Variant = null) -> String:
 			if deja: return "On joue beaucoup dans notre moitié (%d %% d’occupation), même en tapant : gardons le ballon plus longtemps." % o
 			return _tour(direct, [
 			"On joue beaucoup dans notre moitié (%d %% d’occupation) : un dégagement au pied nous ferait du bien.",
-			"%d %% d’occupation seulement : trouve une longue touche et on respire.",
-			"On est coincés chez nous (%d %% d’occupation). Tape loin, on jouera après.",
-			"Trop de jeu devant notre ligne (%d %% d’occupation) : fais-les reculer au pied.",
+			"%d %% d’occupation seulement : un long dégagement, et on respire.",
+			"On est coincés chez nous (%d %% d’occupation). Un bon dégagement, on jouera après.",
+			"Trop de jeu devant notre ligne (%d %% d’occupation) : un dégagement les fera reculer.",
 		]) % o
 	if valeurs.has("possession"):
 		var p := int(valeurs.possession[camp])
