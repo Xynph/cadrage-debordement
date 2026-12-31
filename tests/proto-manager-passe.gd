@@ -41,15 +41,15 @@ func run() -> void:
 	e.passe = "pro"; e.poste = 5; e.maillot = 9; e.rugby = "large"; e.caractere = "franc"
 	var clubs: Array = Identite.clubs_directs(Identite._clubs(app), e)
 	e.club = int(clubs[1].id)
-	for taille: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080)]:
+	for taille: Vector2i in [Vector2i(1920, 1080)]:
 		root.size = taille
 		DisplayServer.window_set_size(taille)
 		await create_timer(.4).timeout
-		for p: String in ["parcours", "personnage"]:
+		for p: String in ["identite", "visage", "parcours", "personnage"]:
 			Identite.aller(app, p)
 			await pause(30)
 			await RenderingServer.frame_post_draw
-			var nom := "%s-%d" % ["choix" if p == "parcours" else "fiche", taille.y]
+			var nom := "%s-%d" % ["actuel-" + p, taille.y]
 			controle(nom)
 			root.get_texture().get_image().save_jpg(OS.get_environment("CD_SORTIE").path_join(nom + ".jpg"), .92)
 	print("RATES ", rates)
