@@ -116,8 +116,9 @@ static func _attachments(card: Panel, app: Control, state: Dictionary, message: 
 	elif not focused and next is Dictionary and not next.is_empty():
 		if draw:
 			var prep := D.button(card,Rect2(x,y,link_width,Canvas._h(40)),"Dossier de préparation · "+str(next.get("label","Prochain match")),Callable(Canvas, "_open_related").bind(app,message,Callable(app,"_navigate").bind("Préparation")),false,"tactic",true,app.accent,"InboxPreparation")
-			# Le nom de la compétition se lit en entier : le bouton prend la place de son texte.
+			# Le nom de la compétition se lit en entier : le bouton prend la place de son texte et garde celle de sa flèche.
 			prep.clip_text = false
+			prep.expand_icon = false
 			prep.tooltip_text = "Ouvrir l’analyse de la prochaine rencontre · " + P.fixture_date(next)
 			C.style_bouton_lien(prep, 18)
 		drew = true
