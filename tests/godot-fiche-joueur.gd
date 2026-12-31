@@ -464,8 +464,8 @@ func run() -> void:
 	var reperes: Control = load("res://ui/immersive08/player_canvas.gd").build(app, target, "squad")
 	app.add_child(reperes)
 	await settle(4)
-	var moyenne_niveau := reperes.find_child("ProfileMean_rating", true, false)
+	var moyenne_niveau := reperes.find_child("ProfileMean_rating", true, false) as Label
 	var chiffree := RegEx.create_from_string("\\d,\\d")
-	check(moyenne_niveau != null and moyenne_niveau.find_children("*", "Label", true, false).all(func(l: Label): return chiffree.search(l.text) == null), "Repères : niveau moyen en lettre")
+	check(moyenne_niveau != null and moyenne_niveau.text.contains("/") and chiffree.search(moyenne_niveau.text) == null, "Repères : niveau moyen en lettre (%s)" % (moyenne_niveau.text if moyenne_niveau != null else "absent"))
 	reperes.queue_free()
 	finish()
