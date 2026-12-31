@@ -460,7 +460,9 @@ function arretInfo(items) {
   const plusieurs = ordre.filter(i => i.nature !== 'routine').length > 1;
   // Détail qui se présente déjà (« Mi-saison : 13e sur 14… ») : pas de libellé en double (« Mi-saison : Mi-saison : », 28/11).
   const ligne = i => i.type === 'courrier' || i.detail.toLowerCase().startsWith(i.label.toLowerCase()) ? i.detail : i.label + ' : ' + i.detail;
-  return { kind: 'info', label: lead.label, detail: [lead.detail, ...ordre.slice(1).map(ligne)].join(' · '), type: plusieurs ? 'groupe' : lead.type, nature: 'info',
+  // Le groupe contient un autre moment que le courrier et le bilan du match : il garde son arrêt même tout lu.
+  const autres = items.some(i => i.type !== 'courrier' && i.type !== 'lendemain');
+  return { kind: 'info', ...(autres ? { autres } : {}), label: lead.label, detail: [lead.detail, ...ordre.slice(1).map(ligne)].join(' · '), type: plusieurs ? 'groupe' : lead.type, nature: 'info',
     // Courrier d'info rangé (ou rien d'autre où aller) : la Réception sur le plus important ; sinon l'écran du plus
     // important (veille : la composition), la routine restant lisible en Réception.
     ...(mails.length && (lead.mail || ordre.some(i => i.mail && i.nature !== 'routine') || !TYPES[lead.type]?.ecran) ? { ecran: 'Réception', mail: mails[0] }
@@ -533,7 +535,10 @@ function arrets(before, after, settings, repriseDate = null) {
 // File des arrêts du jour à l'appui suivant. Rythme Complet : la règle du courrier fait lire chaque message avant de repartir ; quand
 // l'interface confirme que tout est lu (`dejaLu`), ces messages ont eu leur arrêt et ne reviennent pas sur place (30/12/2026). Le
 // reste (veille, rapport médical, courrier à réponse…) garde le sien.
-const fileRestante = (stops, settings) => settings.dejaLu === true ? stops.filter(s => s.kind !== 'message') : stops;
+// Équilibré (aucune clé rythme), tout lu et tranché (décision de Léo, 31/12/2026) : quittent aussi la file les arrêts qui ne feraient que
+// changer d'écran : une lettre déjà lue, le bilan du match, leur groupe. Un moment qui mène ailleurs (veille, rapport médical…) reste.
+const ecranSeul = s => s.kind === 'message' || s.kind === 'info' && !s.autres && (s.type === 'lendemain' || s.ecran === 'Réception' && !!s.mail);
+const fileRestante = (stops, settings) => settings.dejaLu !== true ? stops : stops.filter(s => settings.rythme === 'complet' ? s.kind !== 'message' : !ecranSeul(s));
 
 // Prochain arrêt PRÉVISIBLE depuis l'état du jour (pour le panneau « Continuer ») : le premier de la rencontre du
 // club (jour de match), de la reprise de l'entraînement et d'un rendez-vous déjà en file (le jour suivant).

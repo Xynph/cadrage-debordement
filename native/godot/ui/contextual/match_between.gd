@@ -90,6 +90,10 @@ func _construire() -> void:
 	var ancien := terrain
 	if ancien != null and ancien.get_parent() != null: ancien.get_parent().remove_child(ancien)
 	if is_instance_valid(fiche_match): fermer_fiche()
+	# Carte sortant / entrant encore montrée : elle part avec l'ancienne bande, le rafraîchissement qui suit la remet.
+	if is_instance_valid(phrase_fm) and phrase_fm.find_child("MatchChangementCarte", true, false) != null:
+		_changement_vu -= 1
+		_changement_amorce = true
 	for enfant in get_children():
 		remove_child(enfant)
 		enfant.queue_free()

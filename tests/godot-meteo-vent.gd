@@ -315,7 +315,10 @@ func avant_match() -> void:
 	app.match_screen.update_frame(app.model)
 	await poser(4)
 	textes.gabi = textes_de(tableau.find_child("TuileGabi", true, false) if tableau != null else null)
-	for cle: Dictionary in donnees.get("gabi", {}).get("cles", []): verifier(str(textes.gabi).contains(str(cle.get("titre", ""))), "clé de Gabi affichée : " + str(cle.get("titre", "")))
+	# Le titre à l'écran est celui du jour (`titreDit`, tournures variées ; accord de Léo, 31/12/2026) ; à défaut, le titre fixe.
+	for cle: Dictionary in donnees.get("gabi", {}).get("cles", []):
+		var titre_du_jour := str(cle.get("titreDit", cle.get("titre", "")))
+		verifier(not titre_du_jour.is_empty() and str(textes.gabi).contains(titre_du_jour), "clé de Gabi affichée : " + titre_du_jour)
 	await capturer("avant-match-ecran")
 	# Chaque ciel : photo du tunnel et tuile météo (variantes absentes : photo d'origine).
 	var ciels := {"sec": {"libelle": "temps sec", "pluie": 0, "vent": 0, "chaleur": 0, "terrain": "souple"},

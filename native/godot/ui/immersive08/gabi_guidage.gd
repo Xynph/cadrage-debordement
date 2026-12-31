@@ -119,6 +119,7 @@ func actif() -> bool:
 	if not is_instance_valid(app) or coach.profile == null or not bool(coach.profile.data.get("enabled", true)): return false
 	if not coach.premiers_pas_visibles() or remis(): return false
 	if not app._live().is_empty() or coach.expanded: return false
+	if aide_du_courrier_ouverte(): return false
 	var vestiaire := app.get_node_or_null("GabiVestiaire")
 	if vestiaire != null and not vestiaire.is_queued_for_deletion(): return false
 	if "contextual_director" in app and is_instance_valid(app.contextual_director) and app.contextual_director.active(): return false
@@ -132,6 +133,13 @@ func actif() -> bool:
 	for enfant: Node in app.get_children():
 		if enfant is Window and (enfant as Window).visible: return false
 	return true
+
+## L'explication du courrier (« Messages ») est à l'écran : la flèche vers « Club » attend qu'elle soit fermée,
+## deux Gabi ne montrent pas deux boutons à la fois (décision de Léo, 31/12/2026).
+func aide_du_courrier_ouverte() -> bool:
+	var bulle_aide: Variant = coach.get("_bulle")
+	var contenu: Variant = coach.get("_contenu")
+	return is_instance_valid(bulle_aide) and (bulle_aide as Control).visible and contenu is Dictionary and contenu.get("genre") == "accueil" and str(contenu.get("route", "")) == "Réception"
 
 func actualiser() -> void:
 	if not is_instance_valid(coach): return

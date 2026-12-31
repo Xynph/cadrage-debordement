@@ -28,7 +28,7 @@ const DETAILS = {
   'avancer sur chaque impact': ['avancer sur chaque impact', 'le soutien arrive en même temps que le porteur', 'le premier qui recule perd le ruck'],
   'patience et discipline': ['patience et discipline', 'même si le score ne vient pas tout de suite', 'une idée, et tout le monde la suit'],
   'le premier temps fort donne le ton': ['le premier temps fort donne le ton', 'les premiers points pèsent toujours lourd', 'des sorties de camp propres, pas de cadeau'],
-  'on est favoris : causerie exigeante avant le coup d’envoi': ['on est favoris : causerie exigeante avant le coup d’envoi', 'favoris, donc attendus : sois exigeant à la causerie', 'notre niveau ne suffira pas seul : secoue-les avant'],
+  'on est favoris : causerie exigeante avant le coup d’envoi': ['on est favoris : causerie exigeante avant le coup d’envoi', 'favoris, donc attendus : une causerie exigeante s’impose', 'notre niveau ne suffira pas seul : secoue-les avant'],
 };
 const FINS = ['Trois clés pour moi :', 'Voilà ce que je surveillerais :', 'Trois choses à garder en tête :', 'Si je devais n’en garder que trois :', 'Mon carnet dit ceci :', 'Pour les gêner, je vois ça :', 'Ce que je dirais aux gars :', 'Trois priorités :'];
 const FIN = 'Trois clés pour moi :';
