@@ -43,8 +43,8 @@ deux ensuite.
 | Lettres différentes | 610 (449) | 652 (467) | 687 (491) | 700 (518) | 703 (507) | 707 (529) |
 
 - **Effectifs** : aucun club sous 30 joueurs ; une trentaine dépassent 55, comme dans #2170.
-- **Masse du manager sur la limite** : à la fin de 8 saisons sur 40.
-- **Renvois** : 6 en 40 saisons (3 en 31 dans #2170) ; aucun manager ne reste sans club à la fin.
+- **Masse du manager sur la limite** : à la fin de 7 saisons sur 40.
+- **Renvois** : 6 en 40 saisons (3 en 31 dans #2170).
 - **« Continuer »** (jour sans match, moteur seul, médiane) : 1,8 à 3,8 s de la saison 1 à la saison 11, au pire 12,7 s
   (#2170 : 1,5 à 4,3 s, au pire 13,2 s). Pas de ralentissement après la saison 3.
 - **Sauvegarde non compressée** : 16 Mo, puis 22,6 (S3), 24,4 (S5) et jusqu'à 25 Mo (S11). Une carrière passe le plafond de
