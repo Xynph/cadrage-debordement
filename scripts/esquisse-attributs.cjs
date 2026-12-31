@@ -56,22 +56,23 @@ function attributs(p){
 }
 // ---------------------------------------------------------------- manager : somme nulle pour chaque choix, sauf le diplôme
 const M={
- passe:{international:{motivation:3,determination:2,technique:2,attaque:1,analyse:-3,jugeStaff:-2,nego:-1,jeunes:-1,soins:-1},
-  pro:{tactique:2,technique:2,defense:1,attaque:1,conquete:1,nego:-2,analyse:-2,jugeStaff:-1,soins:-2},
-  amateur:{adaptation:3,gestion:2,determination:2,motivation:1,analyse:-2,technique:-2,potentiel:-2,physique:-2},
-  formateur:{jeunes:4,potentiel:3,technique:1,discipline:1,nego:-3,motivation:-2,soins:-1,conquete:-2,adaptation:-1},
-  preparateur:{physique:4,soins:3,discipline:2,niveau:-1,attaque:-2,pied:-2,nego:-2,tactique:-2},
-  analyste:{analyse:4,tactique:3,niveau:2,motivation:-3,gestion:-2,physique:-2,conquete:-1,determination:-1}},
+ // Soins et Analyse n'ont aucun effet pour un manager : hors du total, jamais une contrepartie.
+ passe:{international:{motivation:3,determination:2,technique:2,attaque:1,jugeStaff:-3,nego:-2,jeunes:-2,potentiel:-1},
+  pro:{tactique:2,technique:2,defense:1,attaque:1,conquete:1,nego:-3,jugeStaff:-2,jeunes:-2},
+  amateur:{adaptation:3,gestion:2,determination:2,motivation:1,technique:-3,potentiel:-3,physique:-2},
+  formateur:{jeunes:4,potentiel:3,technique:1,discipline:1,nego:-3,motivation:-2,conquete:-2,adaptation:-2},
+  preparateur:{physique:4,discipline:2,determination:1,soins:3,attaque:-2,pied:-2,nego:-2,niveau:-1},
+  analyste:{tactique:3,niveau:2,potentiel:1,analyse:4,motivation:-3,gestion:-2,physique:-1}},
  poste:{1:{conquete:2,attaque:-1,pied:-1},2:{conquete:2,pied:-2},3:{conquete:2,pied:-1,attaque:-1},4:{defense:2,pied:-2},5:{tactique:1,pied:1,conquete:-2},6:{pied:2,tactique:1,conquete:-3},7:{attaque:1,defense:1,conquete:-2},8:{attaque:2,conquete:-2},9:{pied:2,conquete:-2}},
  rugby:{conquete:{conquete:2,attaque:-1,pied:-1},large:{attaque:2,conquete:-1,pied:-1},occupation:{pied:2,attaque:-2},equilibre:{}},
  caractere:{calme:{gestion:2,motivation:-1,determination:-1},passionne:{motivation:2,discipline:-2},methodique:{discipline:2,adaptation:-2},franc:{determination:1,niveau:1,nego:-2}},
  diplome:{initial:0,confirme:7,avance:14,elite:21},plafond:{initial:14,confirme:16,avance:18,elite:20}};
-const ORDRE_DIPLOME=['tactique','niveau','gestion','discipline','technique','jugeStaff','analyse'];
+const ORDRE_DIPLOME=['tactique','niveau','gestion','discipline','technique','jugeStaff','nego'];
 function manager(e){
  const v=Object.fromEntries(ATTR.map(([k])=>[k,9])),choix={};
  for(const t of [M.passe[e.passe],['international','pro','amateur'].includes(e.passe)?M.poste[e.poste]:null,M.rugby[e.rugby],M.caractere[e.caractere]])for(const [k,n] of Object.entries(t||{})){v[k]+=n;choix[k]=(choix[k]||0)+n;}
  for(let i=0;i<M.diplome[e.diplome];i++)v[ORDRE_DIPLOME[i%7]]++;
- return {v,choix,total:Object.values(v).reduce((a,b)=>a+b,0),plafond:M.plafond[e.diplome]};
+ return {v,choix,total:Object.entries(v).reduce((a,[k,b])=>a+(['soins','analyse'].includes(k)?0:b),0),plafond:M.plafond[e.diplome]};
 }
 module.exports={ATTR,FONCTIONS,IMP,imp,attributs,manager,M,fonctionsDe};
 if(require.main!==module)return;

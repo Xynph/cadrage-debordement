@@ -127,6 +127,9 @@ func staff() -> void:
 	app._command("new_career", {"mode": "world-champ", "club": 102, "start": "veille"})
 	await moteur()
 	await Flow.settle_club_meetings(app, self, func(ok: bool, m: String) -> void: if not ok: failures.append(m))
+	await Flow.settle_mandatory_actions(app, self, func(ok: bool, m: String) -> void: if not ok: failures.append(m))
+	await moteur()
+	if load("res://ui/dilemme_fenetre.gd").obligatoire(app.model): failures.append("Un dilemme recouvre la fiche")
 	var equipes: Array = app.model.get("staff", {}).get("teams", [])
 	var club := int(app.model.club.id)
 	var tous: Array = []
