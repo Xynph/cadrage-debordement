@@ -15,6 +15,7 @@ const Charte = preload("res://ui/charte.gd")
 const PastillesClub = preload("res://ui/immersive08/pastilles_club.gd")
 const PAGE_SIZE := 20
 ## Colonnes du tableau (unités du gabarit) : libellé, largeur, aligné à droite.
+const Attributs = preload("res://ui/immersive08/attributs_communs.gd")
 const COLONNES := [["Rôle", 365.0, false], ["Nom", 240.0, false], ["Âge", 56.0, true], ["Niveau", 72.0, true], ["Contrat", 190.0, true], ["€ / sem.", 115.0, true]]
 ## Ligne de tableau : 35 unités ≈ 26 px à 1920 (densité FM, choix de Léo du 20/11/2026).
 const LIGNE := 35.0
@@ -196,6 +197,62 @@ static func rangee(gap: float = 14.0) -> HBoxContainer:
 	row.alignment = BoxContainer.ALIGNMENT_BEGIN
 	return row
 
+## Vue « Attributs » du tableau : les 19 colonnes de la grille commune, toujours dans le même ordre, pour comparer d'un coup d'œil.
+const LARGEUR_ATTRIBUT := 72.0
+static func vue_attributs(app: Control) -> bool:
+	var lecture: Variant = app.management_ui.get("staff")
+	return lecture is Dictionary and lecture.get("vue", "") == "attributs" and app.model.get("clubLife", {}).get("attributsStaff") is Dictionary and int(lecture.get("tab", 0)) != 2
+
+## Métier dont les colonnes sont en surbrillance : celui choisi, sinon celui de chaque personne.
+static func metier_vu(app: Control, person: Dictionary) -> String:
+	var choisi := str(app.management_ui.staff.get("metier", ""))
+	return choisi if not choisi.is_empty() else str(person.get("metier", ""))
+
+static func entete_attributs(app: Control, parent: Container) -> void:
+	var marge := MarginContainer.new()
+	marge.add_theme_constant_override("margin_left", C.px(12))
+	marge.add_theme_constant_override("margin_right", C.px(12))
+	parent.add_child(marge)
+	var tete := rangee(0)
+	tete.name = "StaffTableHead"
+	marge.add_child(tete)
+	tete.add_child(etiquette("Nom", 270))
+	tete.add_child(etiquette("Métier", 210))
+	tete.add_child(etiquette("Niveau", 76, true))
+	for a: Array in Attributs.LISTE:
+		var t := etiquette(a[2], LARGEUR_ATTRIBUT, true)
+		t.name = "StaffHeadAttribut_" + str(a[0])
+		t.tooltip_text = "%s · %s" % [a[1], Attributs.EFFETS[a[0]]]
+		t.mouse_filter = Control.MOUSE_FILTER_PASS
+		tete.add_child(t)
+	tete.add_child(etiquette("", 0.0))
+	filet(parent)
+
+static func ligne_attributs(app: Control, row: HBoxContainer, person: Dictionary) -> void:
+	row.add_theme_constant_override("separation", 0)
+	var nom: Button = load("res://ui/staff_view.gd").name_link(app, person, 18)
+	nom.custom_minimum_size.x = C.px(270)
+	row.add_child(nom)
+	row.add_child(texte(Attributs.nom_metier(str(person.get("metier", ""))), 18, Charte.IVOIRE_2, 210))
+	var niveau := texte(G.n(person.get("level")) if person.get("level") != null else "—", 18, Charte.IVOIRE, 76, true)
+	niveau.add_theme_font_override("font", Kit.texte_gras())
+	row.add_child(niveau)
+	var v := Attributs.valeurs(person)
+	var metier := metier_vu(app, person)
+	for i in Attributs.LISTE.size():
+		var a: Array = Attributs.LISTE[i]
+		var n := Attributs.poids(a, metier)
+		var chiffre := texte(Attributs.texte(v[i]) if not v.is_empty() else "—", 18, Attributs.couleur(v[i]) if not v.is_empty() else Charte.IVOIRE_3, LARGEUR_ATTRIBUT, true)
+		chiffre.name = "StaffAttribut_" + str(a[0])
+		chiffre.add_theme_font_override("font", Kit.texte_gras())
+		chiffre.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		if n > 0:
+			var fond := StyleBoxFlat.new()
+			fond.bg_color = Color(Attributs.Roles.CLE if n == 2 else Attributs.Roles.UTILE, .2)
+			chiffre.add_theme_stylebox_override("normal", fond)
+			chiffre.set_meta("poids", n)
+		row.add_child(chiffre)
+
 ## En-tête du tableau (capitales IVOIRE_3, alignées sur leurs valeurs) et filet dessous. `salaire` : colonne € / sem.
 static func entete(parent: Container, salaire: bool) -> void:
 	var tete := rangee()
@@ -275,6 +332,25 @@ static func build(app: Control, parent: Container, data: Dictionary) -> void:
 			reading.tab = 1; reading.page = 0; reading.search = ""; reading.scroll = 0; reading.service = ""
 			app._render(), "StaffRecruitOpen")
 	# Candidats d'un seul service (« Recruter » de l'organigramme) : liste donnée par le moteur, filtre retiré d'un clic.
+	if app.model.get("clubLife", {}).get("attributsStaff") is Dictionary and int(reading.get("tab", 0)) != 2:
+		var vue := vue_attributs(app)
+		bouton(acces, "Contrats" if vue else "Attributs", func():
+			reading.vue = "" if vue else "attributs"
+			app._render(), "StaffVueAttributs", false)
+		if vue:
+			var choix := OptionButton.new()
+			choix.name = "StaffMetier"
+			choix.accessibility_name = "Attributs en surbrillance"
+			choix.add_item("Le métier de chacun")
+			choix.set_item_metadata(0, "")
+			for m: Array in Attributs.METIERS:
+				if m[0] == "manager": continue
+				choix.add_item(str(m[1]))
+				choix.set_item_metadata(choix.item_count - 1, m[0])
+				if m[0] == str(reading.get("metier", "")): choix.select(choix.item_count - 1)
+			choix.item_selected.connect(func(i: int): reading.metier = str(choix.get_item_metadata(i)); app._render())
+			styler_liste(choix, 260)
+			acces.add_child(choix)
 	var service_voulu := str(reading.get("service", "")) if int(reading.get("tab", 0)) == 1 else ""
 	var candidats_service: Array = []
 	for s: Dictionary in app.model.get("clubLife", {}).get("staffServices", {}).get("services", []):
@@ -284,7 +360,8 @@ static func build(app: Control, parent: Container, data: Dictionary) -> void:
 		bouton(acces, "%s ✕" % load("res://ui/immersive08/staff_services.gd").SERVICES.get(service_voulu, {}).get("titre", ""), func():
 			reading.service = ""; reading.page = 0; reading.scroll = 0
 			app._render(), "StaffFiltreService")
-	entete(parent, _salaire_visible(app))
+	if vue_attributs(app): entete_attributs(app, parent)
+	else: entete(parent, _salaire_visible(app))
 	var scroll := ScrollContainer.new()
 	scroll.name = "StaffList"
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -340,11 +417,16 @@ static func build(app: Control, parent: Container, data: Dictionary) -> void:
 	previous.pressed.connect(func(): local.page -= 1; redraw.call())
 	next.pressed.connect(func(): local.page += 1; redraw.call())
 	tabs.item_selected.connect(func(index: int):
+		var tableau_attributs := vue_attributs(app)
 		reading.tab = index; local.page = 0
 		# Changer d'onglet retire le filtre de service.
 		reading.service = ""; filtre_service[0] = ""
 		var puce := acces.get_node_or_null("StaffFiltreService")
 		if puce != null: puce.hide()
+		# La vue « Attributs » n'existe pas dans les archives : l'écran se refait.
+		if tableau_attributs != vue_attributs(app):
+			app._render()
+			return
 		redraw.call())
 	search.text_changed.connect(func(query: String): reading.search = query; local.page = 0; redraw.call())
 	redraw.call()
@@ -388,6 +470,17 @@ static func _person(app: Control, parent: Container, person: Dictionary, data: D
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.set_meta("staff_id", person.get("id", ""))
 	marge.add_child(row)
+	if vue_attributs(app):
+		ligne_attributs(app, row, person)
+		var recruter := rangee(4)
+		recruter.alignment = BoxContainer.ALIGNMENT_END
+		recruter.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(recruter)
+		if person.get("canHire", false):
+			var lien_recruter := lien("Recruter →", func(): _contract(app, person, data, false), "StaffHire", 17)
+			lien_recruter.set_meta("staff_id", person.id)
+			recruter.add_child(lien_recruter)
+		return
 	# Annuaire (carrières du staff inactives) : la fonction écrite telle que l'annuaire du club la publie.
 	var role := str(person.get("role", "Staff")) if data.get("role_publie", false) else str(person.get("roleLabel", data.get("roles", {}).get(person.get("role", ""), person.get("role", "Staff"))))
 	if person.get("sourcePlayerId") != null: role += " · ancien joueur"

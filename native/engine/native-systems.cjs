@@ -65,7 +65,7 @@ function bootstrap(){
   const domains={${definitions}},owners=new Map(),memo=new Map(),memoStats={};
   // Domaines mémorisables : projections coûteuses relues sans changement entre deux décisions (marché entre clubs,
   // carrière du manager, staff…), sans état transitoire ni dépendance au déroulé d'une commande.
-  const MEMO_DOMAINS=new Set(['interclubMarket','managerCareer','regenScouting','clubSupport','staffCareer','coachNotebook','youthDevelopment','staffMentoring','clubWorld','performanceAnalysis','staffEmployment','staffNegociation','press','rechercheCiblee','conseilJeu','attributsStaff']);
+  const MEMO_DOMAINS=new Set(['interclubMarket','managerCareer','regenScouting','clubSupport','staffCareer','coachNotebook','youthDevelopment','staffMentoring','clubWorld','performanceAnalysis','staffEmployment','staffNegociation','press','rechercheCiblee','conseilJeu']);
   // Domaines mémorisables que les simulations du harnais lisent (rendez-vous médicaux, conférence de presse).
   const MINIMAL_GARDES=new Set(['clubSupport','press']);
   // Réglage hors de S dont dépend une projection mémorisée (d.memoKey, ex. presse obligatoire) : un autre réglage périme la mémoire.

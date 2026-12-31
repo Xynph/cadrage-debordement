@@ -239,7 +239,7 @@ function factory(){
    // Un candidat parti chez un autre club après une rupture garde son dossier, sans profil à négocier.
    const base=profile||{};
    const contrat=s.staffEmployment?.contracts.find(c=>c.staffId===p.id&&c.clubId===s.club);
-   membres[p.id]={...base,...(gainFormation(s,p)===GAIN_FORMATION?{}:{gainFormation:gainFormation(s,p)}),...(profile?{priorite:dossier&&dossier.offres>0?profile.priorite:'',avis:equipe.map(c=>avis(s,c,p,profile,meilleurs)),
+   membres[p.id]={...base,...(profile?{priorite:dossier&&dossier.offres>0?profile.priorite:'',avis:equipe.map(c=>avis(s,c,p,profile,meilleurs)),
     provisionAutres:emploi().provision(s,p.id).autres,aContrat:!!contrat,
     ...(reconductible(s,p.id,profile,[...(dossier?.fil||[])].reverse().find(e=>e.qui==='lui'&&e.type!=='rupture')||profile.demande)?{reconduction:true}:{})}:{})};
   }

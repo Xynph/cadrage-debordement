@@ -14,7 +14,7 @@
 //
 // S.attributsStaff = {version:1}, posé à la création seulement (worker.cjs, marque de journal `attributsStaff`) ; sans lui, chaque
 // lecture rend p.level et chaque facteur vaut 1 : une carrière d'avant se joue au bit près comme avant.
-// Projection : clubLife.attributsStaff (voir project). Écran : ui/immersive08/attributs_communs.gd (mêmes listes, comparées par
+// Projection : champs `metier` et `attributs` de chaque membre (lecteurEcran). Écran : ui/immersive08/attributs_communs.gd (mêmes listes, comparées par
 // tests/attributs-staff.cjs).
 const files=Object.freeze([]),commands=Object.freeze([]);
 const prelude='const nativeAttributsReglages='+JSON.stringify(require('./attributs-staff.json'))+';';
@@ -171,24 +171,26 @@ function factory(){
  }
  // Fourchette stable qui contient toujours la vraie valeur, sans qu'elle en soit le milieu.
  function fourchette(p,k,v,largeur){const bas=borne(v-hash('fourchette|'+p.id+'|'+k)%(largeur+1),1,Math.max(1,20-largeur));return [bas,Math.min(20,bas+largeur)];}
- // {fonctions:{id:fonction}, valeurs:{id:[19]}, fourchettes:{id:[[bas,haut]…19]}} : notre staff en valeurs exactes ; les candidats
- // aussi, sauf dans une carrière « En fourchette », où aucune valeur exacte ne part vers l'écran.
- function project(){
-  const s=etat();if(!s||!actif(s))return null;
-  const out={version:1,fonctions:{},valeurs:{},fourchettes:{}},cache=enFourchette(s),l=cache?flou(s):0,cles=base('assistant').cles;
-  for(const p of gens(s)){
-   if(p.clubId!==null&&p.clubId!==s.club)continue;
-   const r=profil(p);out.fonctions[p.id]=r.f;
-   if(cache&&p.clubId===null)out.fourchettes[p.id]=r.v.map((v,i)=>fourchette(p,cles[i],v,l));else out.valeurs[p.id]=r.v;
-  }
-  return out;
+ // Ce que l'écran reçoit de chaque membre (staff-career.cjs, project) : `metier` et `attributs`, 19 lettres dans l'ordre de la
+ // grille (A = 1 … T = 20). Dans une carrière « En fourchette », hors de notre club : `attributs` = les bas, `attributsHaut` = les
+ // hauts, jamais la valeur. Rien dans une carrière d'avant.
+ const lettres=v=>String.fromCharCode(...v.map(x=>64+x));
+ function lecteurEcran(s){
+  if(!actif(s))return ()=>null;
+  const cache=enFourchette(s),l=cache?flou(s):0,cles=base('assistant').cles;
+  return p=>{
+   const r=profil(p);if(!cache||p.clubId===s.club)return {metier:r.f,attributs:lettres(r.v)};
+   const f=r.v.map((v,i)=>fourchette(p,cles[i],v,l));return {metier:r.f,attributs:lettres(f.map(x=>x[0])),attributsHaut:lettres(f.map(x=>x[1]))};
+  };
  }
+ // Règle en vigueur ? (les valeurs partent avec chaque membre du staff)
+ function project(){return actif(etat())?{version:1}:null;}
  function validate(s){
   if(s?.attributsStaff===undefined)return true;
   if(!(s.attributsStaff&&typeof s.attributsStaff==='object'&&Object.keys(s.attributsStaff).length===1&&s.attributsStaff.version===1))throw Error('Attributs du staff : état invalide.');
   return true;
  }
- const api=Object.freeze({actif,fonction,importance,profil,valeur,niveau,poste,mentorat,formation,entretien,progression,facteur});
+ const api=Object.freeze({actif,fonction,importance,profil,valeur,niveau,poste,mentorat,formation,entretien,progression,facteur,lecteurEcran});
  return {project,validate,activer,installHooks,execute(){throw Error('Aucune commande des attributs du staff.');},...api,_tests:{ecart,encadrement,poidsSemaine,semainesAdaptation,arrive,flou,fourchette}};
 }
 // Seule la politique locale de confiance est recomposée ici (même procédé que staff-services.cjs).

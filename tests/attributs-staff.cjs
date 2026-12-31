@@ -16,6 +16,12 @@ test('grille : 19 attributs, une importance par fonction, quatre groupes',()=>{
  for(const k of CLES)assert.equal(T.importance[k].length,T.fonctions.length,k);
  for(let i=0;i<T.fonctions.length;i++)assert.ok(CLES.filter(k=>T.importance[k][i]>=3).length>=2,T.fonctions[i]);
 });
+test('écran et moteur : même grille, même ordre, même importance',()=>{
+ const gd=require('node:fs').readFileSync(require('node:path').join(__dirname,'../native/godot/ui/immersive08/attributs_communs.gd'),'utf8');
+ const listes=[...gd.matchAll(/^\t\["(\w+)", "([^"]+)", "([^"]+)", "(\w+)", \[([\d, ]+)\]\]/gm)];
+ assert.deepEqual(listes.map(m=>[m[1],m[2],m[4],m[5].split(',').map(Number)]),T.attributs.map(([k,n,g])=>[k,n,g,T.importance[k]]));
+ assert.deepEqual([...gd.matchAll(/^\t\["(\w+)", "[^"]+"\],/gm)].map(m=>m[1]),T.fonctions);
+});
 test('valeurs : de 1 à 20, moyenne pondérée du métier = niveau / 5, deux collègues jamais identiques',()=>{
  const vus=new Set();let ecarts=[];
  for(const p of gens){
@@ -59,17 +65,18 @@ test('nouveau venu : son écart compte à moitié, de 2 à 8 semaines',()=>{
   if(se)S.staffEmployment=se;else delete S.staffEmployment;S.staffCareer.history=h;return {avant,neuf,apres,prolonge,n}})()`);
  assert.ok(Math.abs(r.neuf-r.avant/2)<1e-9);assert.equal(r.apres,r.avant);assert.equal(r.prolonge,r.avant);assert.ok(r.n>=2&&r.n<=8);
 });
-test('écran : candidats et staff du club en valeurs exactes ; en fourchette seulement avec le réglage des joueurs',()=>{
- const exact=lire(D+'.project()'),libres=gens.filter(p=>p.club===null),nous=gens.filter(p=>p.club===29);
- assert.deepEqual(exact.fourchettes,{});for(const p of [...libres,...nous])assert.deepEqual(exact.valeurs[p.id],p.v);
- assert.equal(Object.keys(exact.valeurs).length,libres.length+nous.length);
+test('écran : tout le monde en valeurs exactes ; hors du club en fourchette seulement avec le réglage des joueurs',()=>{
+ const vue=()=>{const v=lire("nativeSystems.domain('staffCareer').project()"),m=new Map();for(const p of [...v.teams.flatMap(t=>t.members),...v.candidates])m.set(p.id,p);return m;},val=x=>[...x].map(c=>c.charCodeAt(0)-64);
+ const exact=vue();for(const p of gens){assert.deepEqual(val(exact.get(p.id).attributs),p.v);assert.equal(exact.get(p.id).metier,p.f);assert.equal(exact.get(p.id).attributsHaut,undefined);}
  c.run("S.qualitesJoueurs={version:1,mode:'fourchette',debut:{season:1,week:0}}");
- const flou=lire(D+'.project()');c.run('delete S.qualitesJoueurs');
- for(const p of nous)assert.deepEqual(flou.valeurs[p.id],p.v);
- for(const p of libres){assert.equal(flou.valeurs[p.id],undefined);flou.fourchettes[p.id].forEach(([a,b],i)=>assert.ok(a<=p.v[i]&&p.v[i]<=b&&b-a>=2&&b-a<=6&&a>=1&&b<=20));}
+ const flou=vue();c.run('delete S.qualitesJoueurs');
+ for(const p of gens){
+  const x=flou.get(p.id);if(p.club===29){assert.deepEqual(val(x.attributs),p.v);assert.equal(x.attributsHaut,undefined);continue;}
+  const bas=val(x.attributs),haut=val(x.attributsHaut);p.v.forEach((v,i)=>assert.ok(bas[i]<=v&&v<=haut[i]&&haut[i]-bas[i]>=2&&haut[i]-bas[i]<=6&&bas[i]>=1&&haut[i]<=20));
+ }
 });
 test('sans la règle : niveau et facteurs d’avant, rien à l’écran',()=>{
  c.run('delete S.attributsStaff');
- const r=lire(`(()=>{const l=S.staffCareer.people.flat();return {niveau:l.every(p=>${D}.niveau(p,'soins')===p.level&&${D}.poste(p,'physique')===1&&${D}.formation(p,2)===2&&${D}.mentorat(p)===1&&${D}.entretien(p,-1)===-1),f:${D}.facteur(S,S.clubs[S.club].players[0],S.club),vue:${D}.project()}})()`);
- assert.deepEqual(r,{niveau:true,f:1,vue:null});c.restore(depart);
+ const r=lire(`(()=>{const l=S.staffCareer.people.flat();return {niveau:l.every(p=>${D}.niveau(p,'soins')===p.level&&${D}.poste(p,'physique')===1&&${D}.formation(p,2)===2&&${D}.mentorat(p)===1&&${D}.entretien(p,-1)===-1),f:${D}.facteur(S,S.clubs[S.club].players[0],S.club),vue:${D}.project(),champ:nativeSystems.domain('staffCareer').project().candidates.some(p=>'attributs' in p)}})()`);
+ assert.deepEqual(r,{niveau:true,f:1,vue:null,champ:false});c.restore(depart);
 });
