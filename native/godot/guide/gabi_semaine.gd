@@ -171,12 +171,10 @@ static func _ligne_alerte(model: Dictionary, fixture: Dictionary, jours: int) ->
 static func _ecran(route: String, texte: String, categorie: String, ton: String, detail: String) -> Dictionary:
 	return {"texte": texte, "categorie": categorie, "ton": ton, "action": {"type": "ecran", "route": route, "libelle": "Suivre le conseil", "detail": detail}}
 
-## Loin du match (plus de trois jours), Gabi ne rabâche pas la même chose : les sujets du moment tournent d'une semaine à
+## Loin du match (plus de trois jours), Gabi ne rabâche pas la même chose : les sujets du moment tournent d'un jour à
 ## l'autre, et la phrase d'un sujet change quand il revient.
 static func _sujets(model: Dictionary, fixture: Dictionary) -> Array:
 	var sujets: Array = []
-	var fatigue := Avis.fatigue(model)
-	if not fatigue.get("action", {}).is_empty(): sujets.append([fatigue, []])
 	var urgent := _besoin_urgent(model)
 	if not urgent.is_empty(): sujets.append([urgent, []])
 	if _expirants(model) >= 5: sujets.append([_ecran("Effectif", "", "consigne", Avis.NEUTRE, "Ouvrir l'effectif"), PROLONGER])
@@ -253,7 +251,6 @@ static func _sujet_du_jour(model: Dictionary, fixture: Dictionary) -> Dictionary
 	var conseil_: Dictionary = (choix[0] as Dictionary).duplicate(true)
 	var phrases: Array = choix[1]
 	if not phrases.is_empty(): conseil_.texte = str(phrases[posmod(int(floorf(float(rang) / sujets.size())), phrases.size())])
-	elif conseil_.get("action", {}).get("type", "") == "composition": conseil_.texte = Avis.fatigue_courte(model, conseil_)
 	return conseil_
 
 static func _besoin_urgent(model: Dictionary) -> Dictionary:
@@ -274,7 +271,9 @@ static func conseil(model: Dictionary, fixture: Dictionary, jours: int) -> Dicti
 	# L'argent passe d'abord (comme l'alerte de la semaine) : trésorerie négative, on regarde les comptes.
 	var fatigue := Avis.fatigue(model)
 	var cash_fatigue := _nombre(model.get("finance", {}).get("cash") if model.get("finance") is Dictionary else null, 0.0)
-	if cash_fatigue >= 0 and not fixture.is_empty() and jours > 3:
+	# Loin du match, les sujets tournent, sauf si des titulaires épuisés ont un remplaçant frais : cette alerte ne vit qu'un jour
+	# ou deux après un match, la faire tourner avec le reste revenait à ne pas la dire (Gabi parlait contrats, onze joueurs à plat).
+	if cash_fatigue >= 0 and not fixture.is_empty() and jours > 3 and fatigue.get("action", {}).is_empty():
 		return _sujet_du_jour(model, fixture)
 	if cash_fatigue >= 0 and not fixture.is_empty() and fatigue.get("garder", false):
 		return _ecran("Composition", str(fatigue.texte), "consigne", Avis.NEUTRE, "Ouvrir la composition")

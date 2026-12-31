@@ -5,6 +5,9 @@ test('Analyses : vraie application, activation, rencontre, lecture et reprise',{
  const root=fs.mkdtempSync(path.join(os.tmpdir(),'cd-analytics-app-')),source=process.env.CD_DEEPEN_ANALYTICS_SOURCE||path.resolve(__dirname,'../native/godot'),project=path.join(root,'app/native/godot'),engine=path.join(root,'app/native/engine');
  assert.ok(fs.existsSync(path.join(source,'assets/clubs.json')),'Projet stagé requis : build-godot-prototype.py --stage-only');fs.mkdirSync(project,{recursive:true});
  for(const entry of fs.readdirSync(source,{withFileTypes:true})){if(entry.name==='.godot')continue;const from=path.join(source,entry.name),to=path.join(project,entry.name);if(entry.isFile())fs.copyFileSync(from,to);else if(['ui','guide','audio'].includes(entry.name))fs.cpSync(from,to,{recursive:true});else fs.symlinkSync(from,to,'junction');}
+ // Ressources déjà importées du projet reprises (comme godot-immersive-reception.cjs) : l'import ci-dessous reste contrôlé, il ne
+ // retraite que ce qui diffère au lieu des 355 Mo du projet (plus de 90 s sur une machine lente).
+ if(fs.existsSync(path.join(source,'.godot')))fs.cpSync(path.join(source,'.godot'),path.join(project,'.godot'),{recursive:true});
  fs.cpSync(path.resolve(source,'../engine'),engine,{recursive:true});fs.symlinkSync(path.resolve(source,'../../dist'),path.join(root,'app/dist'),'junction');
  fs.copyFileSync(path.resolve(__dirname,'../native/engine/player-match-history.cjs'),path.join(engine,'player-match-history.cjs'));
  fs.copyFileSync(path.resolve(__dirname,'../native/godot/ui/performance_analysis_view.gd'),path.join(project,'ui/performance_analysis_view.gd'));
