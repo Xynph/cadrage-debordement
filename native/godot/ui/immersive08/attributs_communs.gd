@@ -53,7 +53,7 @@ const GROUPES := {"terrain": "Terrain", "mental": "Mental", "jugement": "Jugemen
 ## Trois colonnes, toujours les mêmes ; sous la dernière, la ligne qui explique l'attribut survolé.
 const COLONNES := [["terrain"], ["mental", "specialite"], ["jugement"]]
 const PAS := 38.0
-const ECART := 28.0
+const ECART := 32.0
 ## Ce que l'attribut change, chez un membre du staff (native/engine/attributs-staff.cjs).
 const EFFETS := {
 	"attaque": "Lancements et jeu de ligne : le groupe y progresse plus vite.",
