@@ -33,10 +33,21 @@ const NOTE_FAIBLE = 5.5;
 const HORS_POSTE_LOURD = 4;
 const ETATS_PORTES = ['galvanise', 'motive', 'serein'], ETATS_CRISPES = ['tendu', 'vexe', 'relache'];
 // Rapport de force au coup d'envoi (pronostic de la causerie) × issue.
+// Tournures (31/12/2026, demande de Léo) : chaque fait se dit de plusieurs façons, à tour de rôle d'un match à l'autre
+// (`f.numero`, rang du match dans la carrière). Mêmes chiffres, mêmes poids : seuls les mots changent.
 const RAPPORT = Object.freeze({
-  favori: { victoire: 'On était les plus forts sur le papier : la logique est respectée.', defaite: 'On était favoris : ce match s’est perdu dans le jeu, pas sur le papier.', nul: 'On était favoris : ce nul nous laisse des points.' },
-  outsider: { victoire: 'Ils étaient plus forts sur le papier : on les a fait tomber.', defaite: 'Ils étaient plus forts sur le papier.', nul: 'Ils étaient plus forts sur le papier : ce nul vaut cher.' },
-  egal: { victoire: 'Deux équipes de même niveau au coup d’envoi : on a fait la différence.', defaite: 'Deux équipes de même niveau au coup d’envoi : ils ont fait la différence.', nul: 'Deux équipes de même niveau au coup d’envoi.' },
+  favori: {
+    victoire: ['On était les plus forts sur le papier : la logique est respectée.', 'Favoris au coup d’envoi, vainqueurs à la fin : on a tenu notre rang.', 'On était attendus devant, on y est.', 'Le niveau était de notre côté, et ça s’est vu au score.'],
+    defaite: ['On était favoris : ce match s’est perdu dans le jeu, pas sur le papier.', 'Le niveau était de notre côté : c’est ailleurs que ça s’est joué.', 'On avait la meilleure équipe au coup d’envoi. Pas à la fin.', 'Favoris et battus : la feuille de match n’explique rien ici.'],
+    nul: ['On était favoris : ce nul nous laisse des points.', 'On avait de quoi gagner sur le papier : ce nul est une occasion ratée.', 'Favoris au coup d’envoi, on n’a pas su faire la différence.'] },
+  outsider: {
+    victoire: ['Ils étaient plus forts sur le papier : on les a fait tomber.', 'On n’était pas favoris : ce match a été gagné dans le jeu.', 'Leur effectif valait mieux que le nôtre. Le score, non.', 'On partait de plus loin, on arrive devant.'],
+    defaite: ['Ils étaient plus forts sur le papier.', 'Au coup d’envoi, le niveau penchait pour eux.', 'En face, l’équipe était meilleure au départ : il fallait un grand match.', 'On partait de plus loin qu’eux, l’écart de niveau a compté.'],
+    nul: ['Ils étaient plus forts sur le papier : ce nul vaut cher.', 'Le niveau penchait pour eux : tenir le nul, c’est déjà beaucoup.', 'On partait de plus loin, et ils ne nous ont pas battus.'] },
+  egal: {
+    victoire: ['Deux équipes de même niveau au coup d’envoi : on a fait la différence.', 'Aucun favori au départ : c’est notre match qui a parlé.', 'Niveaux égaux sur le papier, tout s’est joué sur le terrain, et pour nous.', 'Rien ne séparait les deux équipes au départ, à part l’envie d’aller la chercher.'],
+    defaite: ['Deux équipes de même niveau au coup d’envoi : ils ont fait la différence.', 'Aucun favori au départ : tout s’est joué sur le terrain, et contre nous.', 'Deux équipes du même niveau : ce match était à notre portée.', 'On se valait au coup d’envoi, pas au coup de sifflet final.'],
+    nul: ['Deux équipes de même niveau au coup d’envoi.', 'Même niveau au départ, même score à la fin.', 'Rien ne séparait les deux équipes sur le papier, ni au score.'] },
 });
 
 const pluriel = (n, mot, pl = mot + 's') => n + ' ' + (n > 1 ? pl : mot);
@@ -61,27 +72,39 @@ function faits(direct, extra = {}) {
     score, possession: paire('possession'), occupation: paire('occupation'), penalites: paire('penalites'), cartons: paire('cartons'),
     manques: paire('plaquages_manques'), touches: paire('touches'), touchesSur: sur('touches'), lancersJoues: rang('touches')?.lancersJoues===true, melees: paire('melees'), meleesSur: sur('melees'),
     energie: Array.isArray(extra.energie) && extra.energie.every(Number.isFinite) ? extra.energie.map(Math.round) : null, notes,
-    choix: extra.choix || null,
+    choix: extra.choix || null, numero: Number.isSafeInteger(extra.numero) ? extra.numero : 0,
   };
 }
 
 // Candidats : {levier, poids (+ : a coûté), texte}. Textes du point de vue du club (« on », « nous »).
 function candidats(f) {
-  const out = [];
+  const out = [], dire = (...mots) => mots[(((f.numero || 0) % mots.length) + mots.length) % mots.length];
   const add = (levier, poids, texte) => { if (Math.abs(poids) >= SEUIL) out.push({ levier, poids: Math.round(poids * 10) / 10, texte }); };
   if (f.penalites) {
     const [nous, eux] = f.penalites, [cn, ce] = f.cartons || [0, 0];
     const poids = (nous - eux) * POIDS.penalite + (cn - ce) * POIDS.carton;
     const cartons = cn ? ' et ' + pluriel(cn, 'carton') : '';
     add('discipline', poids, poids > 0
-      ? 'On a concédé ' + pluriel(nous, 'pénalité') + cartons + ' (' + eux + ' pour eux) : trop de ballons et de points offerts.'
-      : 'Discipline propre : ' + pluriel(nous, 'pénalité') + ' concédée' + (nous > 1 ? 's' : '') + ' contre ' + eux + ' en face' + (ce ? ', et ' + pluriel(ce, 'carton') + ' pour eux' : '') + '.');
+      ? dire('On a concédé ' + pluriel(nous, 'pénalité') + cartons + ' (' + eux + ' pour eux) : trop de ballons et de points offerts.',
+        pluriel(nous, 'pénalité') + cartons + ' contre nous, ' + eux + ' contre eux : on a joué contre l’arbitre.',
+        'Trop de fautes : ' + pluriel(nous, 'pénalité') + cartons + ', contre ' + eux + ' en face.',
+        'La discipline nous a coûté cher : ' + pluriel(nous, 'pénalité') + cartons + ' (' + eux + ' en face).')
+      : dire('Discipline propre : ' + pluriel(nous, 'pénalité') + ' concédée' + (nous > 1 ? 's' : '') + ' contre ' + eux + ' en face' + (ce ? ', et ' + pluriel(ce, 'carton') + ' pour eux' : '') + '.',
+        'On a su se tenir : ' + pluriel(nous, 'pénalité') + ' pour nous, ' + eux + ' pour eux' + (ce ? ' avec ' + pluriel(ce, 'carton') : '') + '.',
+        'Les fautes étaient en face : ' + pluriel(eux, 'pénalité') + (ce ? ' et ' + pluriel(ce, 'carton') : '') + ' contre ' + nous + ' chez nous.',
+        pluriel(nous, 'pénalité') + ' seulement, ' + eux + ' pour eux' + (ce ? ' et ' + pluriel(ce, 'carton') : '') + ' : rien donné gratuitement.'));
   }
   if (f.occupation) {
     const occ = f.occupation[0], poids = (50 - occ) * POIDS.occupation;
     add('tactique', poids, poids > 0
-      ? 'On a joué ' + (100 - occ) + ' % du match dans notre moitié : il fallait sortir de notre camp au pied.'
-      : 'On a occupé leur moitié ' + occ + ' % du temps : la pression territoriale a payé.');
+      ? dire('On a joué ' + (100 - occ) + ' % du match dans notre moitié : il fallait sortir de notre camp au pied.',
+        (100 - occ) + ' % du match chez nous : à force de défendre près de sa ligne, on finit par céder du terrain.',
+        'Trop longtemps enfermés dans notre camp (' + (100 - occ) + ' % du match) : il a manqué du pied.',
+        'Le match s’est joué dans notre moitié (' + (100 - occ) + ' % du temps) : on n’a pas su s’en échapper.')
+      : dire('On a occupé leur moitié ' + occ + ' % du temps : la pression territoriale a payé.',
+        occ + ' % du match dans leur camp : on les a fait jouer loin de notre ligne.',
+        'Le terrain était à nous : ' + occ + ' % du temps passé chez eux.',
+        'On s’est installés dans leur moitié (' + occ + ' % du match), et ils n’en sont pas sortis facilement.'));
   }
   const horsPoste = f.choix?.horsPoste || [];
   if (horsPoste.length >= 2) {
@@ -98,14 +121,25 @@ function candidats(f) {
   if (etats?.length) {
     const portes = etats.filter(e => ETATS_PORTES.includes(e)).length, crispes = etats.filter(e => ETATS_CRISPES.includes(e)).length;
     add('preparation', (crispes - portes) * POIDS.causerie, crispes > portes
-      ? 'Causerie mal reçue : ' + pluriel(crispes, 'joueur crispé ou vexé', 'joueurs crispés ou vexés') + ', ' + pluriel(portes, 'porté') + '.'
-      : 'Causerie bien reçue : ' + pluriel(portes, 'joueur porté', 'joueurs portés') + ', ' + pluriel(crispes, 'crispé') + '.');
+      ? dire('Causerie mal reçue : ' + pluriel(crispes, 'joueur crispé ou vexé', 'joueurs crispés ou vexés') + ', ' + pluriel(portes, 'porté') + '.',
+        'Tes mots n’ont pas pris : ' + pluriel(crispes, 'joueur crispé ou vexé', 'joueurs crispés ou vexés') + ' contre ' + pluriel(portes, 'porté') + '.',
+        'La causerie a serré les têtes : ' + pluriel(crispes, 'joueur crispé ou vexé', 'joueurs crispés ou vexés') + ', ' + pluriel(portes, 'porté') + ' seulement.')
+      : dire('Causerie bien reçue : ' + pluriel(portes, 'joueur porté', 'joueurs portés') + ', ' + pluriel(crispes, 'crispé') + '.',
+        'Tes mots ont porté : ' + pluriel(portes, 'joueur transcendé', 'joueurs transcendés') + ' pour ' + pluriel(crispes, 'crispé') + '.',
+        'Le vestiaire t’a suivi : ' + pluriel(portes, 'joueur porté', 'joueurs portés') + ' par la causerie, ' + pluriel(crispes, 'crispé') + '.',
+        'La causerie a fait du bien : ' + pluriel(portes, 'joueur est sorti', 'joueurs sont sortis') + ' plus fort' + (portes > 1 ? 's' : '') + ' du vestiaire (' + pluriel(crispes, 'crispé') + ').'));
   }
   if (f.manques && !(horsPoste.length >= HORS_POSTE_LOURD)) {
     const [nous, eux] = f.manques, poids = (nous - eux) * POIDS.plaquage;
     add('tactique', poids, poids > 0
-      ? pluriel(nous, 'plaquage manqué', 'plaquages manqués') + ' contre ' + eux + ' : notre défense a laissé trop d’espaces.'
-      : 'Défense solide : ' + pluriel(nous, 'plaquage manqué', 'plaquages manqués') + ' seulement, contre ' + eux + ' pour eux.');
+      ? dire(pluriel(nous, 'plaquage manqué', 'plaquages manqués') + ' contre ' + eux + ' : notre défense a laissé trop d’espaces.',
+        'On a raté ' + pluriel(nous, 'plaquage') + ', eux ' + eux + ' : la différence est là.',
+        'Trop de portes ouvertes en défense : ' + pluriel(nous, 'plaquage manqué', 'plaquages manqués') + ', contre ' + eux + ' en face.',
+        pluriel(nous, 'plaquage manqué', 'plaquages manqués') + ' (' + eux + ' pour eux) : trop de duels perdus.')
+      : dire('Défense solide : ' + pluriel(nous, 'plaquage manqué', 'plaquages manqués') + ' seulement, contre ' + eux + ' pour eux.',
+        'On a plaqué juste : ' + pluriel(nous, 'raté') + ' contre ' + eux + ' en face.',
+        'Le rideau a tenu : ' + pluriel(nous, 'plaquage manqué', 'plaquages manqués') + ' chez nous, ' + eux + ' chez eux.',
+        'Ils ont manqué ' + pluriel(eux, 'plaquage') + ', nous ' + nous + ' : la défense a fait le travail.'));
   }
   const conquete = (nom, gagnes, lances, lancersJoues = false) => {
     if (!gagnes || !lances) return;
@@ -123,14 +157,21 @@ function candidats(f) {
   if (f.energie) {
     const [nous, eux] = f.energie, poids = (eux - nous) * POIDS.energie;
     add('condition', poids, poids > 0
-      ? 'Notre XV a fini à ' + nous + ' % d’énergie contre ' + eux + ' % en face : on a manqué de jus en fin de match.'
-      : 'Notre XV a fini plus frais (' + nous + ' % d’énergie contre ' + eux + ' %) : on a tenu la distance.');
+      ? dire('Notre XV a fini à ' + nous + ' % d’énergie contre ' + eux + ' % en face : on a manqué de jus en fin de match.',
+        'Les jambes ont lâché : ' + nous + ' % d’énergie à la fin, ' + eux + ' % pour eux.',
+        nous + ' % d’énergie au coup de sifflet final contre ' + eux + ' % : ils ont mieux fini que nous.')
+      : dire('Notre XV a fini plus frais (' + nous + ' % d’énergie contre ' + eux + ' %) : on a tenu la distance.',
+        'On avait encore des jambes : ' + nous + ' % d’énergie à la fin, ' + eux + ' % en face.',
+        'Le physique était pour nous : ' + nous + ' % d’énergie au bout du match, contre ' + eux + ' %.'));
   }
   if (f.notes?.length) {
     const faibles = f.notes.filter(n => n.note < NOTE_FAIBLE);
     if (faibles.length >= 2) {
       const noms = faibles.slice(0, 3).map(n => (n.nom || 'un joueur') + ' (' + virgule(n.note) + ')').join(', ');
-      add('composition', faibles.length * POIDS.note, pluriel(faibles.length, 'joueur') + ' sous ' + virgule(NOTE_FAIBLE) + ' de note : ' + noms + '. À reconsidérer pour la feuille.');
+      add('composition', faibles.length * POIDS.note, dire(pluriel(faibles.length, 'joueur') + ' sous ' + virgule(NOTE_FAIBLE) + ' de note : ' + noms + '. À reconsidérer pour la feuille.',
+        'Certains sont passés à côté du match : ' + noms + '.',
+        pluriel(faibles.length, 'joueur') + ' en dessous de ' + virgule(NOTE_FAIBLE) + ' : ' + noms + '. La concurrence est ouverte.',
+        'Ça n’a pas suivi pour ' + noms + ' : à revoir avant la prochaine feuille.'));
     }
   }
   return out;
@@ -151,7 +192,7 @@ function raisons(f, campGagnant, camp) {
   const cle = c => issue === 'defaite' ? -c.poids : issue === 'victoire' ? c.poids : -Math.abs(c.poids);
   liste.sort((x, y) => cle(x) - cle(y) || (x.levier < y.levier ? -1 : x.levier > y.levier ? 1 : 0));
   // Le rapport de force ouvre l'explication : il dit d'où partait le match, sans levier à actionner.
-  const force = RAPPORT[f.choix?.force]?.[issue];
+  const forces = RAPPORT[f.choix?.force]?.[issue], force = forces && forces[(f.numero || 0) % forces.length];
   const vus = new Set(force ? ['rapport'] : []), choisis = force ? [{ levier: 'rapport', poids: 0, texte: force }] : [];
   for (const c of liste) {
     if (vus.has(c.levier)) continue;

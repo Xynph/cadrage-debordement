@@ -31,6 +31,15 @@ test('Chaque phrase dit vrai : score avant et après, moment, doublé, triplé, 
       situations[famille + '.' + sit] = (situations[famille + '.' + sit] || 0) + 1;
       const faux = raison => fautes.push(`${m.abbr.join('-')} ${l.minute}′ ${avant}→${score} « ${t} » : ${raison}`);
       if (/undefined|\bnull\b|NaN|\{|\}|(?<!\p{L})de [aeiouéè]/u.test(t.replace(/Joueur \S+/g, 'X'))) faux('texte mal rempli');
+      // Faits de jeu : la distance et l'autre joueur sont ceux du journal, et l'équipe citée n'est jamais inversée.
+      if (famille === 'routines') {
+        const brut = String(m.journal[l.i].text);
+        for (const [x] of t.replace(/Joueur \S+/g, '').matchAll(/\d+/g)) if (!m.abbr.some(z => z.includes(x)) && !new RegExp('\\b' + x + '\\b').test(brut)) faux('nombre absent du journal : ' + brut);
+        for (const [x] of t.matchAll(/\p{Lu}[\p{Ll}’-]+ \p{Lu}[\p{Lu}’-]+(?: \p{Lu}[\p{Lu}’-]+)*/gu)) if (!brut.includes(x)) faux('joueur absent du journal : ' + brut);
+        const gagnant = /(?:pour|mêlée pour) (\S+)\.$/.exec(brut);
+        if (['vol', 'maulBloque'].includes(sit) && gagnant && gagnant[1] !== m.abbr[u]) faux('équipe inversée : ' + brut);
+        if (['volTouche', 'volMelee', 'pousse', 'passeAvant', 'tropLong'].includes(sit) && !brut.startsWith(m.abbr[u] + ' ')) faux('équipe inversée : ' + brut);
+      }
       if (!(famille === 'essais' || famille === 'buts')) continue;
       const base = sit.replace('Fin', '');
       const vrai = { ouvre: avant[0] + avant[1] === 0, devant: a <= 0 && b > 0, egal: a < 0 && b === 0, creuse: a > 0 && b > a, reduit: a < 0 && b < 0 && b > a }[base];
