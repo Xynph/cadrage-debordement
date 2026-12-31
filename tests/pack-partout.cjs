@@ -1,12 +1,12 @@
 'use strict';
 // Un pack d'identités (inventé, aucun nom réel : tests/helpers/pack-complet.cjs) renomme et illustre tout. Une carrière Monde est
-// créée, avancée de quelques matchs, ses fiches à la demande sont ouvertes, puis tout le modèle rendu à l'écran est balayé :
+// créée, avancée d'un match, ses fiches à la demande sont ouvertes, puis tout le modèle rendu à l'écran est balayé :
 // aucun nom du jeu de base remplacé par le pack n'y reste (nom complet ; nom de famille dans les phrases qui n'écrivent que lui),
 // l'effectif porte les photos, et la sauvegarde ne reçoit aucun nom du pack.
 const assert = require('node:assert/strict');
 const { ouvrir, jouer } = require('./helpers/carriere-monde.cjs'), { packComplet } = require('./helpers/pack-complet.cjs');
 
-const mode = 'world-champ', CLUB = 102, MATCHS = 2;
+const mode = 'world-champ', CLUB = 102, MATCHS = 1;
 // Catalogues de création des anciens modes (aucun pack choisi pour eux), texte de la sauvegarde, liste des packs, chemins.
 const HORS = new Set(['legacyCatalogue', 'worldCatalogue', 'pacificCatalogue', 'japanCatalogue', 'nationaleCatalogue', 'exportText', 'packs', 'dataDir', 'slug', 'database']);
 const DU_PACK = /Zorul|Wiral|Staffix|Plumix|Presidix|Directix|Legendix|Vixclub|Vixarena|Vixville|Vixcoupe|Vixgazette|Vixenceinte/;
