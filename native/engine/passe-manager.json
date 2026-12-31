@@ -14,7 +14,7 @@
   "formateur": { "jeune": 21, "cadre": 28 },
   "preparateur": { "fatigue": 4, "condition": 4 },
   "rugby": { "ecoute": 0.2, "familles": { "conquete": [1, 2, 3, 4], "large": [7, 8, 9], "occupation": [5, 6, 9] }, "matchs": 6, "part": 0.34 },
-  "supporters": { "derby": -3, "coeur": -3, "accueil": 1 },
+  "supporters": { "derby": -3, "coeur": -3, "accueil": 1, "saison": 8 },
   "banc": 30,
   "scenes": 3,
   "questions": {
