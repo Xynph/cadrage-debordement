@@ -149,6 +149,15 @@ function factory(){
    const avant=g.trainWeek,w=function(){dernier=null;try{return avant.apply(this,arguments);}finally{dernier=null;}};
    Object.assign(w,avant);w.__attributsStaff=true;g.trainWeek=w;
   }
+  // Jeunes qui arrivent au centre : « Travail avec les jeunes » du responsable de la formation, même calcul et même borne (dist/development.js).
+  if(typeof g.academyFormationStaffBonus==='function'&&!g.academyFormationStaffBonus.__attributsStaff){
+   const avant=g.academyFormationStaffBonus,w=function(club){
+    const s=etat();if(!actif(s))return avant.apply(this,arguments);
+    const l=gens(s).filter(p=>p.clubId===club?.id&&p.role==='formation'&&Number.isFinite(p.level)).map(p=>niveau(p,'jeunes',s));
+    return l.length?borne((Math.max(...l)-60)/10,-1.5,1.5):0;
+   };
+   w.__attributsStaff=true;g.academyFormationStaffBonus=w;
+  }
   if(typeof g.developmentTraining==='function'&&!g.developmentTraining.__attributsStaff){
    const avant=g.developmentTraining,w=function(p,mode,ci){
     const s=etat(),f=mode==='repos'||!p||p.injury?1:facteur(s,p,ci);

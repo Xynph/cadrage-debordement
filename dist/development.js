@@ -201,7 +201,7 @@ function academyFacilitiesBonus(club){
 }
 function academyFormationStaffBonus(club){
  const people=S?.staffCareer?.version===1&&Array.isArray(S.staffCareer.people)?S.staffCareer.people.flat():[];
- const levels=people.filter(p=>p?.clubId===club?.id&&p.role==='formation'&&Number.isFinite(p.level)).map(p=>typeof CDAttributsStaff!=='undefined'?CDAttributsStaff.niveau(p,'jeunes',S):p.level);
+ const levels=people.filter(p=>p?.clubId===club?.id&&p.role==='formation'&&Number.isFinite(p.level)).map(p=>p.level);
  return levels.length?clamp((Math.max(...levels)-60)/10,-1.5,1.5):0;
 }
 function academyRecruitmentWeight(club){

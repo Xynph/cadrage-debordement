@@ -80,3 +80,8 @@ test('sans la règle : niveau et facteurs d’avant, rien à l’écran',()=>{
  const r=lire(`(()=>{const l=S.staffCareer.people.flat();return {niveau:l.every(p=>${D}.niveau(p,'soins')===p.level&&${D}.poste(p,'physique')===1&&${D}.formation(p,2)===2&&${D}.mentorat(p)===1&&${D}.entretien(p,-1)===-1),f:${D}.facteur(S,S.clubs[S.club].players[0],S.club),vue:${D}.project(),champ:nativeSystems.domain('staffCareer').project().candidates.some(p=>'attributs' in p)}})()`);
  assert.deepEqual(r,{niveau:true,f:1,vue:null,champ:false});c.restore(depart);
 });
+test('centre : le responsable de la formation compte par « Travail avec les jeunes », dans la borne d’avant',()=>{
+ c.restore(depart);
+ const r=lire(`(()=>{const f=()=>S.clubs.map(x=>academyFormationStaffBonus(x)),a=f(),e=S.attributsStaff;delete S.attributsStaff;const b=f();S.attributsStaff=e;return {a,b}})()`);
+ assert.ok(r.a.every(x=>Math.abs(x)<=1.5));assert.notDeepEqual(r.a,r.b);assert.ok(Math.abs(moy(r.a)-moy(r.b))<.15,moy(r.a)+' / '+moy(r.b));
+});
