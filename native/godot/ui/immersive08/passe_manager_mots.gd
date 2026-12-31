@@ -27,7 +27,7 @@ const PASSES := {
 		"« À dix-sept ans, tu m’avais mis sur le banc pour un sac mal rangé. Je le range encore. »", "Un joueur que tu as formé"],
 	"preparateur": ["Préparateur physique", "Préparatrice physique", "L’œil sur les corps",
 		"Un joueur trop chargé t’est signalé plus tôt.", "Ton préparateur physique prend mal tes reproches.",
-		"Ton préparateur physique t’écrit.", "Tu reposes un joueur avant les autres clubs.",
+		"Ton préparateur physique t’écrit.", "Tu peux reposer un joueur avant qu’il casse.",
 		"Un joueur trop chargé t’est signalé plus tôt", "Ton préparateur physique prend mal tes reproches", "Toute la carrière",
 		"« Je te préviendrai plus tôt quand un joueur tire la langue. En échange, laisse-moi écrire mes séances. »", "Ton préparateur physique"],
 	"analyste": ["Analyste", "Analyste", "L’adversaire à la loupe",
