@@ -23,6 +23,7 @@
 //   - la ligue plafonne les salaires des joueurs en première division (league-economy.cjs, plafondSalarial), et
 //     52 % des recettes dans les deux divisions.
 const ECONOMIE = require('./league-economy.cjs');
+const DETTES = require('./dettes-clubs.json').equilibre;
 // Une entrée par championnat de la base ; les deux divisions françaises sont relevées, les autres en partie estimées.
 const DIVISIONS = Object.freeze(Object.fromEntries(Object.entries(ECONOMIE.CHAMPIONNATS).map(([nom, c]) => [nom, Object.freeze({
   moyenne: c.recettes, bas: c.bas, haut: c.haut, partenaires: c.partenaires, ligue: c.ligue, billetterie: c.billetterie, boutique: c.boutique, divers: c.divers })])));
@@ -418,6 +419,16 @@ function objectifGestion(forces, clubId, typeConnu = null) {
   return p.type === 'association' ? rond(annuel * (regle.min + regle.ecart * u)) : -rond(p.enveloppe * (regle.min + regle.ecart * u));
 }
 
+// Club géré qui doit de l'argent (décision de Léo du 30/12/2026, S.dettesEquilibre, dettes-clubs.json) : ce que sa saison doit
+// dégager, l'échéance du prêt de son actionnaire et une part de sa vraie dette ; 0 s'il ne doit rien. Son objectif ne descend plus
+// sous ce montant : il économise sur son fonctionnement et son train de vie. Sa limite de salaires (limites) et son budget de
+// recrutement ne changent pas. Avant, l'actionnaire versait la perte et l'échéance vidait la caisse (docs/dettes-et-niveau-20261230.md).
+function duAnnuel({ remboursement = 0, crise = 0 } = {}) {
+  const du = v => Number.isFinite(v) && v > 0 ? v : 0;
+  return rond(du(remboursement) * DETTES.echeance + Math.min(DETTES.criseMax, du(crise) * DETTES.crisePart));
+}
+const objectifEndette = (objectif, du) => du > 0 ? Math.max(objectif ?? 0, DETTES.vise, du) : objectif;
+
 // Masse salariale annuelle qu'un club s'autorise : la plus basse de trois bornes — le plafond de la
 // ligue, 52 % des recettes là où la règle existe, et ce que ses recettes et son propriétaire peuvent
 // porter (économies de fonctionnement comprises). Chaque club garde une marge qui lui est propre ;
@@ -594,7 +605,8 @@ function regles({ division, masseAnnuelle, recettes: recettesClub, creditAcademi
 // de la réserve ne se dépense plus d'un coup en une saison déficitaire (25/11/2026, carrière Monde réelle, graines 4242, 7 et
 // 2026 : 1 à 2,4 M€ réinvestis en saison 2 par des clubs du Élite française, de Élite anglaise, du championnat celte et du Japon, associations
 // jusqu'à -4,4 M€). Le dividende d'un groupe actionnaire ne change pas (il sort de la caisse, pas du résultat).
-function ouverture({ forces, saison, clubs, types = null, excedents = false, aides = null, joue = null }) {
+// dus : {id: montant} ce que la saison d'un club géré endetté doit dégager (duAnnuel) ; il ne réinvestit pas cet argent.
+function ouverture({ forces, saison, clubs, types = null, excedents = false, aides = null, joue = null, dus = null }) {
   const tailles = new Map(), annuels = recettes(forces);
   for (const force of forces) tailles.set(force.division, (tailles.get(force.division) ?? 0) + 1);
   return { version: 1, saison, semaines: 0, alertes: {}, clubs: clubs.map(club => {
@@ -603,7 +615,7 @@ function ouverture({ forces, saison, clubs, types = null, excedents = false, aid
     const engage = engagement(surplus, reserve, p.type, ECONOMIE.CHAMPIONNATS[division]?.engagementMax * annuels.get(club.id)), dividende = engage.dividende;
     const annuel = annuels.get(club.id), aide = Number.isFinite(aides?.[club.id]) && aides[club.id] > 0 ? aides[club.id] : 0;
     const projete = annuel - fonctionnementAnnuel(annuel) - (Number.isFinite(club.masse) ? club.masse : 0) * (1 + COTISATIONS) + aide;
-    const vise = club.id === joue ? epargne(division, annuel) : objectifGestion(forces, club.id, p.type) ?? 0;
+    const vise = club.id === joue ? epargne(division, annuel) : objectifEndette(objectifGestion(forces, club.id, p.type), dus?.[club.id]) ?? 0;
     // Jamais réinvesti dans une perte prévue (entreprise ou mécène dont l'objectif est une perte comblée) : 25/11/2026, graine
     // 4242, saison 3, Élite anglaise, une entreprise réinvestissait 1,07 M€ et finissait à 133 % de l'enveloppe de son propriétaire.
     const investissement = Math.min(engage.investissement, rond(Math.max(0, projete - Math.max(0, vise))));
@@ -1382,12 +1394,26 @@ function budgetReprendreFinances(){
 const budgetLisible=b=>!!b&&b.version===1&&Number.isInteger(b.saison)&&Number.isInteger(b.semaines)&&b.semaines>=0&&!!b.alertes&&typeof b.alertes==='object'&&!Array.isArray(b.alertes)&&Array.isArray(b.clubs)&&b.clubs.length===S.clubs.length&&
  b.clubs.every(c=>!!c&&Object.hasOwn(nativeClubBudget.PROPRIETAIRES,c.type)&&[c.enveloppe,c.depart,c.recettes,c.charges,c.salaires,c.masse].every(Number.isFinite)&&c.enveloppe>=0&&
   typeof c.division==='string'&&Object.hasOwn(nativeClubBudget.DIVISIONS,c.division)&&Number.isInteger(c.taille)&&c.taille>=2&&Number.isInteger(c.rang)&&c.rang>=1&&c.rang<=c.taille);
+// Clubs gérés endettés (S.dettesEquilibre, carrières créées avec la règle) : ce que la saison doit dégager (duAnnuel), sinon 0.
+// remboursement : échéance de la saison, connue dès l'ouverture ; elle reste visée même une fois le dernier versement fait.
+function budgetDu(id,remboursement){
+ if(S.dettesEquilibre!==1||id===S.club||!budgetMonde())return 0;
+ return nativeClubBudget.duAnnuel({remboursement,crise:typeof detteDeCrise==='function'?detteDeCrise(id):0});
+}
+function budgetObjectif(forces,id){
+ const k=S.clubBudget.clubs[id];return nativeClubBudget.objectifEndette(nativeClubBudget.objectifGestion(forces,id,k.type),budgetDu(id,k.remboursement));
+}
+function budgetDus(){
+ if(S.dettesEquilibre!==1)return null;
+ const dus={};for(const c of S.clubs){const du=budgetDu(c.id,typeof nativeClubOwner!=='undefined'?nativeClubOwner.remboursementSaison(S.pretsActionnaires?.[c.id],S.season):0);if(du>0)dus[c.id]=du;}
+ return dus;
+}
 function budgetOuvrir(annoncer,nouvelleSaison=false){
  const forces=budgetForces(),types=budgetLisible(S.clubBudget)?S.clubBudget.clubs.map(c=>c.type):null;
  // Nouvelle saison seulement : l'excédent au-dessus de la réserve est réinvesti ou remonte à l'actionnaire.
  // Aide de la ligue aux relégués (S.aidesRelegation = {id:{depuis, saison}}, posée par worldNewSeason à la descente).
  const aides={};for(const [id,a] of Object.entries(S.aidesRelegation||{})){const v=nativeClubBudget.aideRelegation(budgetLigue(Number(id)),a?.depuis,S.season-a?.saison);if(v>0)aides[id]=v;}
- S.clubBudget=budgetCopie(nativeClubBudget.ouverture({forces,saison:S.season,types,excedents:nouvelleSaison===true,aides,joue:S.club,clubs:S.clubs.map(c=>({id:c.id,cash:c.cash,masse:budgetMasse(c)*52}))}));
+ S.clubBudget=budgetCopie(nativeClubBudget.ouverture({forces,saison:S.season,types,excedents:nouvelleSaison===true,aides,dus:budgetDus(),joue:S.club,clubs:S.clubs.map(c=>({id:c.id,cash:c.cash,masse:budgetMasse(c)*52}))}));
  // Niveau des clubs noté avec le budget : la limite de masse de la saison en dépend (budgetForcesLimites).
  if(!budgetFrance())for(const c of S.clubs){const k=S.clubBudget.clubs[c.id];if(k)k.base=c.base;}
  // Prêt de l'actionnaire (club-owner.cjs) : remboursé au fil de la saison qui suit le prêt.
@@ -1433,7 +1459,7 @@ function budgetSemaine(forces,repere,c,rencontre,libelle,caisse=c.cash){
   encaisse:k.recettes,ecoulees:ecoulees??0,derniereSemaine:contractRulesVersion()>=3&&(ecoulees??budgetSemaineNo())===semaines-1,
   // Clubs gérés d'un championnat encadré : l'excédent que vise leur budget n'est pas dépensé (le club joué fait ses propres choix).
   // Ailleurs, gestion par défaut (GESTION_DEFAUT) ; le club joué ne dépense pas en train de vie ce qui le ferait finir dans le rouge (plancher).
-  marge:c.id===S.club?0:Math.max(0,nativeClubBudget.objectifGestion(forces,c.id,b.clubs[c.id].type)??0),objectif:c.id===S.club?null:nativeClubBudget.objectifGestion(forces,c.id,b.clubs[c.id].type),plancher:c.id===S.club?0:null,depense,classement:repere.classement[c.id]||null,
+  marge:c.id===S.club?0:Math.max(0,budgetObjectif(forces,c.id)??0),objectif:c.id===S.club?null:budgetObjectif(forces,c.id),plancher:c.id===S.club?0:null,depense,classement:repere.classement[c.id]||null,
   // Accueil du stade relevé par les investissements des excédents (club-investments.cjs).
   accueil:typeof investAccueil==='function'?nativeClubInvestments.facteurAccueil(investAccueil(c.id)):1,
   // Humeur des supporters du club du manager (club-strategy.cjs) : public payant de ses réceptions.
@@ -2140,4 +2166,4 @@ module.exports = Object.freeze({ fonctionnementAnnuel, SEUIL_FONCTIONNEMENT, FON
   aideRelegation, annonceAideRelegation, LIBELLE_AIDE_RELEGATION, LIBELLE_REMBOURSEMENT, LIBELLE_APPORT_A2R,
   RESERVE, EXCEDENTS, EXCEDENT_DORMANT, TRAIN_DE_VIE, reserveCible, engagement, apportProprietaire, annonceDividende, annonceInvestissement,
   recettesImprevues, fraisDeMatch, PART_FRAIS_IMPREVUS, deficitPrevu, LIBELLE_FRAIS_MATCH, SEMAINES_AVANT_MANQUE, manqueRecettes, surcoutReference,
-  recettes, semaine, proprietaire, cibleGestion, objectifGestion, limites, annonceClauses, annonceMasseSalariale, forme, affluence, spectateurs, ajustement, primeClassement, regles, ouverture, compter, annonce, prevision, cascade, cloture, leviers, euros, facteurHumeur, HUMEUR_PUBLIC });
+  recettes, semaine, proprietaire, cibleGestion, objectifGestion, duAnnuel, objectifEndette, limites, annonceClauses, annonceMasseSalariale, forme, affluence, spectateurs, ajustement, primeClassement, regles, ouverture, compter, annonce, prevision, cascade, cloture, leviers, euros, facteurHumeur, HUMEUR_PUBLIC });

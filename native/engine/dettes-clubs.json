@@ -1,0 +1,4 @@
+{
+  "_doc": "Clubs gérés endettés (décision de Léo du 30/12/2026, carrières S.dettesEquilibre, club-budget.cjs duAnnuel). vise : résultat visé au moins tant que le club doit de l'argent, en euros (0 = équilibre). echeance : part de l'échéance annuelle du prêt de l'actionnaire que la saison doit dégager. crisePart et criseMax : part de la vraie dette (découvert, intérêts) à dégager dans l'année, et montant au plus (l'échéance prélevée au passage de saison est de 250 000 € au plus).",
+  "equilibre": { "vise": 0, "echeance": 1, "crisePart": 1, "criseMax": 250000 }
+}
