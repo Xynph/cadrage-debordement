@@ -1,6 +1,6 @@
 extends SceneTree
 ## Écran « Préparation » (dossier adverse, revue DA du 19/11/2026) : tout ce qui a l'air cliquable change d'écran ou de
-## sous-page, aucune petite fenêtre ouverte par un clic (hors « Préparer la suite » et « La reprise », partagées),
+## sous-page, aucune petite fenêtre ouverte par un clic (hors « La reprise », partagée),
 ## aucun or hors Continuer, remarque de l'adjoint lue dans le staff. Carrière world-champ préparée par le .cjs.
 const ContextualFlow = preload("helpers/contextual_flow.gd")
 const Charte = preload("res://ui/charte.gd")
@@ -220,7 +220,7 @@ func clic_pendant_la_reponse() -> void:
 	DisplayServer.window_set_size(root.size)
 	await settle()
 	# [bouton, « route|onglet|sous-page » attendu ; "" : relâché hors du bouton ; "set_tactics" : commande envoyée]
-	for cas: Array in [["PreparationTabConsignes", "Préparation|1|"], ["PreparationTabEntrainement", "Préparation|2|"], ["PreparationComposition", "Composition|0|"], ["PreparationOpenPlaybook", "Plan de jeu|0|"], ["PreparationManagerPlanning", "Préparation|0|planning"], ["OpenOppositionDossier", "Préparation|0|conseils"], ["PreparationTabConsignes", ""], ["PreparationAdoptPlan", "set_tactics"]]:
+	for cas: Array in [["PreparationTabConsignes", "Préparation|1|"], ["PreparationTabEntrainement", "Préparation|2|"], ["PreparationComposition", "Composition|0|"], ["PreparationOpenPlaybook", "Plan de jeu|0|"], ["OpenOppositionDossier", "Préparation|0|conseils"], ["PreparationTabConsignes", ""], ["PreparationAdoptPlan", "set_tactics"]]:
 		var id: String = cas[0]
 		var attendu: String = cas[1]
 		await ouvrir_comme_la_premiere_fois()
@@ -1029,8 +1029,8 @@ func run() -> void:
 	app.navigation_controller._travel(-1)
 	await settle()
 	check(str(app.management_ui.preparation.get("sub", "")) == "" and named("PreparationComparison") != null, "Précédent revient du sous-écran au dossier")
-	# Planning du manager et reprise : sous-pages pleine page (jamais une fenêtre), Échap ramène au dossier.
-	for pair: Array in [["PreparationManagerPlanning", "planning", "ManagerPlanning"], ["PreparationReprise", "reprise", "RepriseDialog"]]:
+	# Reprise : sous-page pleine page (jamais une fenêtre), Échap ramène au dossier.
+	for pair: Array in [["PreparationReprise", "reprise", "RepriseDialog"]]:
 		await reset()
 		var lien := named(pair[0]) as Button
 		if lien == null: continue
