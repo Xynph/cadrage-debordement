@@ -26,7 +26,9 @@ function collectiveStrength(l,side,focus){
  const c=S.clubs[l.pair[side]],ids=l.sheets[side].initial;
  const relevant=ids.map(id=>c.players.find(p=>p.id===id)).filter(p=>p&&collectiveSpecialist(p,focus));
  const fatigue=mean(relevant.map(p=>physicalLoadValue(p)));
- return Math.round(clamp(1-fatigue/160,.55,1)*100)/100;
+ const v=Math.round(clamp(1-fatigue/160,.55,1)*100)/100;
+ // Attribut « Tactique » du manager (attributs-manager.cjs), pour son club seulement ; rien sans S.attributsManager.
+ return S.attributsManager?nativeSystems.domain('attributsManager').preparation(S,l.pair[side],v):v;
 }
 function initializeCollectivePreparation(l){
  if(S.collectivePrepVersion!==1)return;

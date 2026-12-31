@@ -774,6 +774,8 @@ function factory(){
   if(pm){for(const q of questions)if(q.passe)pm.questionPosee(S,q.passe);if(!delegation)S.pressRelations.fanTrust=pm.supporters(S,before.fanTrust,S.pressRelations.fanTrust);}
   // Un haut diplôme de départ : la presse pardonne moins (diplomes-manager.cjs).
   if(!delegation&&S.diplomesManager&&typeof nativeSystems!=='undefined')S.pressRelations.mediaTrust=nativeSystems.domain('diplomesManager').presse(S,before.mediaTrust,S.pressRelations.mediaTrust);
+  // Et le président s'en agace un peu, avec les attributs du manager (attentes d'un haut diplôme de départ).
+  if(!delegation&&S.attributsManager&&S.pressRelations.mediaTrust<before.mediaTrust&&['avance','elite'].includes(S.diplomesManager?.depart))S.pressRelations.boardPressure=Math.min(100,S.pressRelations.boardPressure+1);
   // Moral du joueur concerné par chaque question (pas pour Gabi : « rien d'autre ne bouge »).
   const players=[];
   if(!delegation&&S.satisfactionVersion===1&&typeof ensureSatisfaction==='function'){

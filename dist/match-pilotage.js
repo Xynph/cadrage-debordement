@@ -217,7 +217,12 @@ const poidsFin=(l,side)=>coteOrdinateur(l,side)?CONSIGNES_POIDS.ordinateur.fin:C
 // absents de la version web et des matchs sans pilotage (effet nul).
 const pilIndiv=()=>typeof CDMatchArrets!=='undefined'?CDMatchArrets.effets:null;
 // Probabilité de faute de l'équipe `fautif` : 'jeu' (en défense : hors-jeu, rucks), 'attaque' (ballon non libéré).
+// Attribut « Discipline » du manager (attributs-manager.cjs), pour son club ; 1 sans S.attributsManager.
 function pilotageFoul(l,fautif,kind){
+ const f=pilotageFoulSansManager(l,fautif,kind);
+ return S?.attributsManager&&typeof nativeSystems!=='undefined'?f*nativeSystems.domain('attributsManager').penalites(S,l.pair[fautif]):f;
+}
+function pilotageFoulSansManager(l,fautif,kind){
  if(!pilotageActif(l))return 1;
  const a=l.pilotage.arbitre;let f=kind==='attaque'?pilSev(a.rucks,.08):pilSev(a.horsJeu,.04)*pilSev(a.rucks,.04);
  const r=pilConsigne(l,fautif,'rucks'),d=pilConsigne(l,fautif,'discipline'),y=pilConsigne(l,fautif,'rythme');
@@ -776,7 +781,8 @@ function reactionAttendue(p,tone,phase,c,banc){
  const n=(banc?.tons||tonsRecents()).slice(-4).filter(x=>x===tone).length;
  // Passé et caractère du manager (passe-manager.cjs), pour son vestiaire seulement ; rien sans S.passeManager.
  const m=!banc&&typeof S!=='undefined'&&S?.passeManager&&typeof nativeSystems!=='undefined'?nativeSystems.domain('passeManager').causerie(p,tone,tonsRecents().length,t):null;
- r-=n*(tone==='furious'?1:.6)*(m?m.usure:1);if(m)r+=m.ecart;
+ const at=!banc&&typeof S!=='undefined'&&S?.attributsManager&&typeof nativeSystems!=='undefined'?nativeSystems.domain('attributsManager').causerie(S):null;
+ r-=n*(tone==='furious'?1:.6)*(m?m.usure:1)*(at?at.usure:1);if(m)r+=m.ecart;if(at)r+=at.ecart;
  return r;
 }
 function reactionJoueur(p,tone,phase,c,key,seul,ctx){

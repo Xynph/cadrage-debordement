@@ -180,6 +180,7 @@ const MARQUES_APRES_BASE = [
   { marque: 'lettreFinSaison', date: '2026-12-30' }, // lettre du président avant la fin : aucun mouvement de juillet
   { marque: 'jugementSaison', date: '2026-12-29' }, // jugement du conseil en fin de saison : carrières créées avec la règle seulement
   { marque: 'reputationParcours', date: '2026-12-30' }, // réputation nourrie par le parcours : carrières créées avec la règle seulement
+  { marque: 'attributsManager', date: '2026-12-31' }, // attributs du manager : carrières créées avec la règle seulement
   { marque: 'diplomesManager', date: '2026-12-31' }, // diplômes du manager : carrières créées avec la règle seulement
   { marque: 'passeManager', date: '2026-12-31' }, // passé du manager : carrières créées avec la règle seulement
   { marque: 'mutationsPromus', date: '2026-12-29' }, // achats d'un promu une fois la montée acquise : carrières créées avec la règle seulement

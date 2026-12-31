@@ -181,6 +181,7 @@ function factory(donnees){
   // Le passé et le caractère du manager (passe-manager.cjs) ; rien sans S.passeManager.
   const passe=s?.passeManager&&typeof nativeSystems!=='undefined'?nativeSystems.domain('passeManager'):null;
   if(rompues(p,s)>0&&(nature==='promesse'||nature==='soutien'))r-=2+(passe?passe.paroleRompue(s):0);
+  if(s?.attributsManager&&typeof nativeSystems!=='undefined')r+=nativeSystems.domain('attributsManager').entretien(s,cle);
   if(passe)r+=passe.entretien(s,{nature,rang:c.rang,connu:(s.conversations?.connus?.[c.playerId]||0)>0,joueur:p});
   if(nature!=='conclure'&&c.tours.some(t=>phrase(t.p)?.nature===nature))r--;
   r+=[-1,0,0,1][hache(cle+':imprevu')%4];

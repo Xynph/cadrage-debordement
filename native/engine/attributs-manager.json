@@ -1,0 +1,46 @@
+{
+  "_doc": "Attributs du manager (attributs-manager.cjs, 31/12/2026), 1 à 20. 10 = neutre : le jeu d'avant, au bit près. Chaque écart à 10 vaut `pas` dans l'unité dite par `effet` ({v} : valeur signée). passe, poste, rugby, caractere : écarts de somme nulle, donc même total pour tous ; diplome : points ajoutés aux attributs de `apprises`.",
+  "groupes": [
+    ["Terrain", ["attaque", "defense", "conquete", "pied", "technique", "physique", "tactique", "jeunes"]],
+    ["Mental", ["determination", "discipline", "adaptation", "motivation", "gestion"]],
+    ["Œil et réseau", ["niveau", "potentiel", "staff", "negociation"]]
+  ],
+  "noms": { "attaque": "Attaque", "defense": "Défense", "conquete": "Conquête", "pied": "Jeu au pied", "technique": "Technique", "physique": "Physique", "tactique": "Tactique", "jeunes": "Travail avec les jeunes",
+    "determination": "Détermination", "discipline": "Discipline", "adaptation": "Adaptation", "motivation": "Motivation", "gestion": "Gestion des hommes",
+    "niveau": "Juger le niveau", "potentiel": "Juger le potentiel", "staff": "Juger le staff", "negociation": "Négociation" },
+  "pas": { "attaque": 0.4, "defense": 0.4, "conquete": 0.4, "pied": 0.4, "technique": 0.4, "physique": 0.4, "tactique": 1, "jeunes": 0.6,
+    "determination": 0.2, "discipline": 0.8, "adaptation": 0.015, "motivation": 3, "gestion": 8, "niveau": 5, "potentiel": 0.4, "staff": 0.25, "negociation": 1.5 },
+  "adaptationSemaines": 10,
+  "bornes": [1, 20],
+  "plafond": { "initial": 14, "confirme": 16, "avance": 18, "elite": 20 },
+  "diplome": { "initial": -1, "confirme": 0, "avance": 1, "elite": 2 },
+  "apprises": ["attaque", "defense", "conquete", "pied", "technique", "physique", "tactique", "jeunes", "motivation", "niveau", "potentiel", "negociation"],
+  "passe": {
+    "international": { "motivation": 3, "determination": 3, "technique": 2, "niveau": 1, "negociation": -2, "jeunes": -2, "tactique": -2, "staff": -1, "adaptation": -2 },
+    "pro": { "technique": 2, "gestion": 2, "niveau": 2, "adaptation": 1, "negociation": 1, "jeunes": -2, "physique": -2, "potentiel": -2, "staff": -1, "tactique": -1 },
+    "amateur": { "gestion": 3, "determination": 3, "adaptation": 2, "discipline": 1, "technique": -2, "tactique": -2, "negociation": -2, "niveau": -2, "staff": -1 },
+    "formateur": { "jeunes": 4, "potentiel": 3, "technique": 2, "motivation": -2, "negociation": -2, "determination": -2, "staff": -2, "conquete": -1 },
+    "preparateur": { "physique": 4, "discipline": 2, "staff": 2, "determination": 1, "technique": -2, "attaque": -2, "potentiel": -2, "pied": -1, "negociation": -1, "gestion": -1 },
+    "analyste": { "tactique": 4, "defense": 2, "niveau": 2, "attaque": 1, "motivation": -3, "gestion": -3, "adaptation": -2, "determination": -1 }
+  },
+  "poste": {
+    "1": { "conquete": 2, "pied": -2 }, "2": { "conquete": 2, "attaque": -1, "pied": -1 }, "3": { "conquete": 1, "physique": 1, "pied": -2 },
+    "4": { "defense": 2, "technique": -1, "pied": -1 }, "5": { "tactique": 1, "pied": 1, "physique": -2 }, "6": { "pied": 2, "conquete": -2 },
+    "7": { "attaque": 1, "defense": 1, "conquete": -2 }, "8": { "attaque": 2, "conquete": -2 }, "9": { "attaque": 1, "pied": 1, "conquete": -2 }
+  },
+  "rugby": { "conquete": { "conquete": 2, "attaque": -1, "technique": -1 }, "large": { "attaque": 2, "conquete": -1, "pied": -1 }, "occupation": { "pied": 2, "attaque": -2 }, "equilibre": {} },
+  "caractere": { "calme": { "gestion": 1, "adaptation": 1, "motivation": -1, "determination": -1 }, "passionne": { "motivation": 2, "discipline": -2 }, "methodique": { "discipline": 1, "tactique": 1, "motivation": -1, "adaptation": -1 }, "franc": { "determination": 1, "gestion": 1, "negociation": -2 } },
+  "progression": { "_doc": "Actes comptés un par un ; +1 quand `base` + (valeur − 8, au moins 0) actes sont réunis ; `saison` hausses au plus par saison, diplômes à part.", "base": 6, "bases": { "staff": 2, "potentiel": 2, "niveau": 3, "negociation": 4 }, "saison": 4 },
+  "seances": { "force": "physique", "physique": "physique", "vitesse": "physique", "activation": "physique", "melee": "conquete", "touche": "conquete", "conquete": "conquete", "lancements": "attaque", "ligne": "attaque", "circulation": "attaque", "plaquage": "defense", "passes": "technique", "pied": "pied" },
+  "effets": {
+    "attaque": "Séances des trois-quarts : {v} % de progrès", "defense": "Séances de plaquage : {v} % de progrès", "conquete": "Séances de mêlée et de touche : {v} % de progrès", "pied": "Séances de jeu au pied : {v} % de progrès",
+    "technique": "Séances de passes : {v} % de progrès", "physique": "Séances de force et de vitesse : {v} % de progrès", "tactique": "Préparation du match : {v} % d’effet", "jeunes": "Progrès des 21 ans et moins : {v} %",
+    "determination": "Moral après une défaite : {v}", "discipline": "Risque de pénalité de ton équipe : {v} %", "adaptation": "Tes causeries à ton arrivée dans un club : {v} %", "motivation": "Usure d’un ton répété : {v} %", "gestion": "Un entretien qui passe mieux : {v} % de chances",
+    "niveau": "Chance qu’un rapport soit plus net : {v} %", "potentiel": "Marge d’erreur sur tes joueurs : {v} points", "staff": "Marge d’erreur des avis sur le staff : {v} points", "negociation": "Marge demandée par les agents : {v} %"
+  },
+  "raisons": {
+    "attaque": "tes trois-quarts enchaînent les matchs à quatre essais", "defense": "ton équipe ne lâche presque plus d’essais", "conquete": "ta mêlée et ta touche ont dominé", "pied": "tes buteurs ne tremblent plus", "technique": "ton équipe garde le ballon", "physique": "ton équipe finit ses matchs debout", "tactique": "tes préparations ont fait gagner des matchs", "jeunes": "tu fais jouer tes jeunes",
+    "determination": "tu relèves ton équipe après les défaites", "discipline": "ton équipe ne donne plus de pénalités faciles", "adaptation": "tu gagnes loin de chez toi", "motivation": "tes causeries portent", "gestion": "tes entretiens se finissent bien",
+    "niveau": "tes rapports d’observation s’accumulent", "potentiel": "tu as fait monter des jeunes du centre", "staff": "tu as choisi ton staff", "negociation": "tu as mené des contrats jusqu’à la signature"
+  }
+}

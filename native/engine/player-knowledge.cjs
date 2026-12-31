@@ -25,7 +25,7 @@ function factory(){
  const salt=s=>s?.careerVariation?.seed??s?.commonDatabase?.id??s?.worldMode?.edition??'legacy';
  const rangeValid=(r,width)=>shape(r,['min','max'])&&integer(r.min,0,100)&&integer(r.max,0,100)&&r.max-r.min===width-1;
  function interval(value,width,key,previous=null){
-  check(number(value)&&value>=0&&value<=100&&[5,9,11].includes(width),'note ou amplitude invalide');
+  check(number(value)&&value>=0&&value<=100&&integer(width,3,11),'note ou amplitude invalide');
   let low=Math.max(0,Math.ceil(value-width+1)),high=Math.min(101-width,Math.floor(value));
   if(previous&&previous.min<=value&&previous.max>=value&&previous.max-previous.min>=width-1){
    low=Math.max(low,previous.min);high=Math.min(high,previous.max-width+1);
@@ -90,7 +90,11 @@ function factory(){
  function record(s,p,token,at,prior=null,forceDeep=false){
   // Le manager a joué à ce poste (passe-manager.cjs) : le premier rapport suffit.
   const sien=!!s.passeManager&&Number.isInteger(s.identiteManager?.poste)&&s.identiteManager.poste===p.family;
-  const tokens=[...new Set([...(prior?.tokens||[]),token])].slice(-2),stage=forceDeep||sien||prior?.stage==='deep'||tokens.length===2?'deep':'observed';
+  // Attribut « Juger le niveau » (attributs-manager.cjs) : un rapport suffit, ou deux n'y suffisent pas encore ; 0 sinon.
+  const oeil=s.attributsManager&&typeof nativeSystems!=='undefined'?nativeSystems.domain('attributsManager').rapport(s,p.id):0;
+  let tokens=[...new Set([...(prior?.tokens||[]),token])].slice(-2);
+  const stage=forceDeep||sien||oeil>0||prior?.stage==='deep'||tokens.length===2&&oeil===0?'deep':'observed';
+  if(stage==='observed')tokens=tokens.slice(-1);
   const unchanged=prior&&prior.rating===p.rating&&prior.potential===p.potential;
   const base=salt(s)+':'+p.id+':'+stage;
   return {id:p.id,stage,season:at.season,week:at.week,tokens,rating:p.rating,potential:p.potential,
@@ -239,7 +243,9 @@ function factory(){
   return new Set((nat.career?.callups||[]).filter(c=>c.nation===nation&&c.from<=vu&&vu<=c.through).flatMap(c=>c.playerIds||[]));
  }
  // Fourchette de potentiel d'un joueur du club, telle que l'écran la montre (lue aussi par le prix de fidélisation, academy.cjs).
- const fourchetteClub=(s,pid,plafond)=>interval(plafond,5,salt(s)+':'+pid+':club:potential:'+plafond);
+ // Largeur 5, sauf attribut « Juger le potentiel » du manager (attributs-manager.cjs `potentiel`, même calcul : lu aussi hors de la VM).
+ const largeurPotentiel=s=>{const v=s?.attributsManager?.valeurs?.potentiel;return integer(v,1,20)?Math.max(3,Math.min(9,5-Math.round((v-10)*.4))):5;};
+ const fourchetteClub=(s,pid,plafond)=>interval(plafond,largeurPotentiel(s),salt(s)+':'+pid+':club:potential:'+plafond);
  function visibility(s){
   const known=records(s),out=Object.create(null),staff=scout(s),masque=fourchette(s),cout=coutObservation(s),convoques=convoquesSelection(s);
   for(const p of players(s).values()){
