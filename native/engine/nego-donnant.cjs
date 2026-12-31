@@ -17,6 +17,11 @@
 //    et son agent (une prime n'est jamais sûre). L'échange où la prime entre se juge pour lui-même : la baisse ne
 //    dépasse pas cette valeur (à l'humeur de l'agent près), la marge du tour ne s'y ajoute pas. Ensuite, une baisse seule reste
 //    jugée comme avant, sans compter la prime : elle ne fait jamais obtenir plus. L'agent dit pourquoi (`raison`).
+//  - Contrepartie (décision de Léo du 30/12/2026, marque « contrepartieSalaire », réglages « contrepartie ») : sans rien recevoir,
+//    il ne lâche qu'un petit geste sur toute la négociation. La marge qu'il met dans sa demande ne s'ouvre qu'avec ce que
+//    le club a donné depuis l'ouverture (dossier.depart) et à proportion ; à partir de « compte » × son minimum, c'est la baisse
+//    d'avant. Ce qui est donné reste acquis : la baisse peut se demander plus tard. Reprendre un avantage donné referme
+//    d'autant ; seul le retrait d'une exigence du départ se juge comme avant. L'agent dit ce qui le ferait bouger.
 //  - Accord actuel : à l'ouverture, sa demande (salaire d'ouverture, ses exigences : clause de départ, départ si
 //    relégation) ; chaque échange accepté le remplace. « Signer l'accord actuel » signe par les chemins existants
 //    (extend_contract, affaire libre, affaire entre clubs) avec le salaire convenu.
@@ -216,6 +221,8 @@ function factory() {
  }
  // Règle d'avant (ligne de journal sans « primePesee ») : prime comptée sur le seul rôle, répliques tirées sans mémoire.
  const primePesee = () => !globalThis.nativeAncienPrimePesee && !!R().primePesee;
+ // Ligne de journal sans « contrepartieSalaire » : la marge de départ se rendait à qui insistait.
+ const contrepartie = () => !globalThis.nativeAncienContrepartieSalaire && !!R().contrepartie && primePesee();
  // Matchs payés par saison qu'il peut attendre avec ce contrat ; `causes` : ce qui les réduit (raisons vraies de l'agent).
  function matchsAttendus(d, a) {
   const P = R().primePesee, p = trouver(d.playerId)?.p, causes = [];
@@ -232,14 +239,21 @@ function factory() {
  const primeHebdo = (d, a) => a.primeMatch * matchsAttendus(d, a).n / 52;
  const sansPrime = a => ({ ...a, primeMatch: 0 });
  const humeurPrime = d => 1 + ((hache('primePesee:' + d.cle + ':' + d.graine) % 201) / 100 - 1) * R().primePesee.humeur;
+ // Baisse encore ouverte (€/semaine) par ce que le club a donné depuis l'ouverture ; la prime de match se pèse à part (baisseMax).
+ const horsSalaire = (d, a) => valeur(d, { ...sansPrime(a), salaire: 0 });
+ function baissePermise(d, a, r, k) {
+  const C = R().contrepartie, donne = (horsSalaire(d, a) - horsSalaire(d, d.depart)) / k;
+  const jeu = Math.max(0, (valeur(d, d.depart) - r) / k);
+  return (C.geste[d.caractere] ?? C.geste['']) * d.ouverture + donne + jeu * borne(donne / (C.compte * d.B), 0, 1) - (d.ouverture - a.salaire);
+ }
  // Plus forte baisse acceptée pour le paquet `a` pris à son salaire d'avant la demande (négative : même sans baisse, non).
  // `entre` : la prime est donnée dans cet échange.
  function baisseMax(d, a, r, k, ref, entre) {
-  const nu = valeur(d, sansPrime(a));
-  if (!a.primeMatch) return (nu - r) / k;
+  const nu = valeur(d, sansPrime(a)), seul = d.depart ? Math.min((nu - r) / k, baissePermise(d, a, r, k)) : (nu - r) / k;
+  if (!a.primeMatch) return seul;
   const prime = valeurSujet(d, 'primeMatch', a, d.sujets.primeMatch?.etoiles ?? 2);
   const pesee = Math.min((nu + prime - r) / k, (nu - ref + prime * humeurPrime(d)) / k);
-  return entre ? pesee : Math.max((nu - r) / k, pesee);
+  return entre ? pesee : Math.max(seul, pesee);
  }
  const requis = (d, tour) => R().etoilesSalaire[d.sujets.salaire.etoiles] * d.B * (1 + marge(R(), d, tour));
  const memeAccord = (x, y) => JSON.stringify(x) === JSON.stringify(y);
@@ -360,6 +374,8 @@ function factory() {
    saison: s.season, journee: journee(s), graine: graine(s), statut: 'ouvert', tour: 0, questions: 0, patience: 0, echanges: [], connus: {}, contre: null };
   const c = cadre(s, d); if (!c) fail('Sa carrière ne permet plus ce contrat.');
   const pr = composer(s, d, c);
+  // Règle de la contrepartie : attachée au dossier dès son ouverture (un dossier ouvert avant garde la règle d'avant).
+  if (contrepartie()) d.depart = { ...d.accord };
   const ag = agentDe(p.playerId);
   const base = typeof tonAgentPatience === 'function' ? tonAgentPatience(p.playerId) : 3;
   d.patience = d.patienceMax = Math.max(3, base + 1 + (R().marges[d.caractere] || R().marges['']).patience);
@@ -431,7 +447,7 @@ function factory() {
  }
  // Tournures à tour de rôle (compteur par situation dans S.negoDonnant.dites) : aucune ne revient avant que les autres aient servi.
  function dire(genre, extra = {}) {
-  const L = R().primePesee.repliques[genre]; if (!Array.isArray(L) || !L.length) return '';
+  const L = R().primePesee.repliques[genre] || R().contrepartie.repliques[genre]; if (!Array.isArray(L) || !L.length) return '';
   const e = etat(true), dites = e.dites ??= {}, n = dites[genre] || 0;
   dites[genre] = n + 1;
   let t = L[(hache('dire:' + graine(vm()) + ':' + genre) + n) % L.length];
@@ -446,6 +462,19 @@ function factory() {
   const dites = etat(true).dites || {}, possibles = causes.filter(c => n >= 2 || c !== 'banc');
   const c = possibles.map((x, i) => [x, dites['prime:' + x] || 0, -i]).sort((x, y) => x[1] - y[1] || x[2] - y[2])[0][0];
   return dire('prime:' + c, { matchs: n, age: m.age, hebdo: euros(hebdo), baisse: euros(baisse) });
+ }
+ // Ce qui ferait baisser le salaire : une contrepartie encore disponible qui ouvre vraiment 100 € de plus, parmi les deux
+ // meilleures pour lui, la moins dite dans cette négociation. Aucune : c'est son prix.
+ function raisonContrepartie(s, d, donne, baisse, issue, possible) {
+  if (donne.length && (issue === 'contre' || possible >= 100)) return dire('cp:trop', { baisse: euros(baisse) });
+  const r = requis(d, d.tour), k = R().etoilesSalaire[d.sujets.salaire.etoiles], base = d.accord, dites = d.pistes ??= {};
+  const max = a => f100(baisseMax(d, a, r, k, a.primeMatch ? d.primeRef ?? valeur(d, sansPrime(base)) : null, !!a.primeMatch && !base.primeMatch));
+  const deja = Math.max(0, max(base));
+  const pistes = d.tour >= R().toursMax ? [] : jetons(s, d).filter(j => !donne.includes(j.sujet)).map((j, i) => ({ ...j, i, gain: max({ ...base, [j.sujet]: j.valeur }) - deja })).filter(j => j.gain >= 100 && base.salaire - j.gain >= plancher(d))
+   .sort((x, y) => y.gain - x.gain || x.i - y.i).slice(0, 2).sort((x, y) => (dites[x.sujet] || 0) - (dites[y.sujet] || 0));
+  if (!pistes.length) return deja >= 100 ? '' : dire('cp:fond');
+  const j = pistes[0]; dites[j.sujet] = (dites[j.sujet] || 0) + 1;
+  return dire('piste:' + j.sujet, { role: R().contrepartie.roles[j.valeur] ?? '', montant: euros(j.valeur) });
  }
  const euros = n => String(Math.round(Math.abs(n))).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' €';
 
@@ -471,17 +500,21 @@ function factory() {
   const v = valeur(d, a), r = requis(d, avant), k = R().etoilesSalaire[d.sujets.salaire.etoiles];
   // Valeur de l'accord sans la prime au moment où elle y est entrée : les baisses suivantes se comptent depuis là.
   const pesee = primePesee(), ref = pesee && a.primeMatch ? d.primeRef ?? valeur(d, sansPrime(d.accord)) : null;
-  const max = pesee ? baisseMax(d, { ...a, salaire: a.salaire + baisse }, r, k, ref, donne.includes('primeMatch')) : 0;
+  // Sans baisse demandée ni avantage repris, rien n'est à compenser : jugé comme avant.
+  const compte = !!d.depart && pesee && (baisse > 0 || sans.some(x => !d.depart[x]));
+  const max = pesee ? baisseMax(compte ? d : { ...d, depart: null }, { ...a, salaire: a.salaire + baisse }, r, k, ref, donne.includes('primeMatch')) : 0;
+  const geste = compte && baisse > 0 && !donne.length && !a.primeMatch && horsSalaire(d, a) <= horsSalaire(d, d.depart) && max - baisse < 100;
   if (reprise || (pesee ? baisse <= max + 1e-6 : v >= r)) {
    d.accord = a; d.contre = null;
    if (ref !== null) d.primeRef = ref; else delete d.primeRef;
-   Object.assign(ligne, { issue: 'accepte', replique: repondre(d, 'accepte') });
+   Object.assign(ligne, { issue: 'accepte', replique: repondre(d, geste ? 'cp:geste' : 'accepte') });
   } else {
    // Plus forte baisse qu'il accepte avec les mêmes concessions (jamais son minimum : la marge du tour reste au-dessus).
    const sansBaisse = { ...a, salaire: a.salaire + baisse };
    let possible = baisse ? f100(pesee ? max : (valeur(d, sansBaisse) - r) / k) : -1;
    // Prime en jeu et demande très au-dessus de ce qu'elle rapporte : non, sans contre-proposition.
-   const enPrime = pesee && !!a.primeMatch && baisse > 0;
+   const enPrime = pesee && baisse > 0 && (d.depart ? donne.includes('primeMatch') : !!a.primeMatch);
+   const raison = issue => enPrime ? { raison: raisonPrime(d, a, baisse) } : compte && baisse > 0 ? { raison: raisonContrepartie(s, d, donne, baisse, issue, possible) } : {};
    if (enPrime && baisse > R().primePesee.ecartContre * Math.max(primeHebdo(d, a), possible)) possible = -1;
    const insulte = v < r - R().insulte * k * d.B;
    d.patience -= insulte ? 2 : 1;
@@ -491,10 +524,10 @@ function factory() {
     if (typeof tonAgentRelationAffaire === 'function') tonAgentRelationAffaire(d.playerId, -1);
    } else if (!insulte && possible >= 100 && possible < baisse) {
     d.contre = { donne, sans, salaire: possible };
-    Object.assign(ligne, { issue: 'contre', contre: { salaire: possible }, replique: repondre(d, 'contre', { montant: euros(possible) }), ...(enPrime ? { raison: raisonPrime(d, a, baisse) } : {}) });
+    Object.assign(ligne, { issue: 'contre', contre: { salaire: possible }, replique: repondre(d, 'contre', { montant: euros(possible) }), ...raison('contre') });
    } else {
     d.contre = null;
-    Object.assign(ligne, { issue: insulte ? 'insulte' : 'refuse', replique: repondre(d, insulte ? 'insulte' : 'refuse'), ...(enPrime ? { raison: raisonPrime(d, a, baisse) } : {}) });
+    Object.assign(ligne, { issue: insulte ? 'insulte' : 'refuse', replique: repondre(d, insulte ? 'insulte' : 'refuse'), ...raison('refuse') });
    }
   }
   d.echanges.push(ligne);

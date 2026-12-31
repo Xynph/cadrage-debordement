@@ -51,6 +51,25 @@
       "prime:compte": ["{matchs} matchs : {hebdo} par semaine, pas {baisse}.", "Votre prime lui rapporte {hebdo} par semaine.", "Il perd {baisse}, il regagne {hebdo}.", "Vous reprenez {baisse} et vous rendez {hebdo}.", "Faites le compte : {hebdo} par semaine.", "{hebdo} contre {baisse}, vous signeriez, vous ?", "Il jouera {matchs} matchs, pas quarante.", "Sur l'année, il y laisse de l'argent."]
     }
   },
+  "contrepartie": {
+    "geste": { "gourmand": 0.005, "poker": 0.005, "fidele": 0.015, "presse": 0.015, "arrangeant": 0.02, "": 0.01 },
+    "compte": 0.03,
+    "roles": { "titulaire": "une place de titulaire", "rotation": "un rôle de rotation", "espoir": "un rôle d'espoir" },
+    "repliques": {
+      "cp:geste": ["Un petit geste, et je m'arrête là.", "Va pour ça. Le reste se paiera.", "D'accord, mais n'y revenez pas.", "C'est cadeau. Il n'y en aura pas deux.", "Je vous l'accorde, pour la bonne entente."],
+      "cp:trop": ["Ce que vous donnez ne vaut pas {baisse}.", "L'idée est bonne, pas le montant.", "{baisse} pour ça ? Le compte n'y est pas.", "On peut en parler, pas à ce tarif.", "Vous donnez peu, vous reprenez beaucoup.", "Votre offre lui plaît, votre chiffre non.", "Gardez l'échange, revoyez le chiffre.", "Il prend l'offre, pas la baisse demandée."],
+      "cp:fond": ["On est au bout : c'est son prix.", "Vos autres offres n'y changeront rien.", "Plus rien à échanger, signez ou laissez.", "Ce salaire-là, il ne bougera plus.", "J'ai fait le tour, le salaire reste là.", "C'est le juste prix, et vous le savez.", "Tout est sur la table, de son côté aussi.", "Le reste, c'est non négociable."],
+      "piste:role": ["Promettez {role}, ça baissera.", "Il veut jouer : {role}.", "Pour {role}, il céderait.", "Il gagnerait moins pour jouer plus.", "Parlez-moi de son rôle avant du salaire.", "L'argent passe après le temps de jeu.", "Combien il jouera ? Tout part de là.", "Il baissera pour jouer, pas pour plaire."],
+      "piste:saisons": ["Une saison de plus, et on en reparle.", "Il troquerait du salaire contre un an.", "Allongez le contrat, il sera moins cher.", "Il cherche de la sécurité : ajoutez un an.", "Il veut s'installer : proposez plus long."],
+      "piste:prime": ["Une prime à la signature aiderait.", "{montant} à la signature, je l'appelle.", "Payez une part à la signature.", "Un chèque à la signature, et ça descend.", "{montant} d'entrée, et moins par semaine.", "Il veut du concret : une prime.", "Et à la signature, vous mettez quoi ?", "Belle signature, fixe plus doux."],
+      "piste:clause": ["Une porte de sortie, ça se négocie.", "Avec une clause de départ, il céderait.", "S'il peut partir un jour, il coûtera moins.", "Une clause de départ, et on avance."],
+      "piste:logement": ["Logez-le, et le salaire peut descendre.", "Trouvez-lui un toit, on parlera chiffres.", "Un logement payé, ça compte pour lui.", "Prenez son logement en charge.", "Avec un logement, je peux le convaincre.", "Où va-t-il habiter ? Commencez par là.", "Le logement compris, je discute.", "Un appartement, et il coûte moins."],
+      "piste:primeMatch": ["Une prime par match, et on discute.", "Payez-le s'il joue, il baissera le fixe.", "Ajoutez une prime de match, on verra.", "Contre une prime de match, il céderait."],
+      "piste:primeSelection": ["Pensez à une prime de sélection.", "Appelé en sélection, il toucherait quoi ?", "Récompensez ses appels en sélection.", "Une prime de sélection, et il cède."],
+      "piste:hausse": ["Promettez une hausse chaque saison.", "Il peut commencer bas, s'il monte ensuite.", "Moins cette année, plus l'an prochain ?", "Une hausse par saison, et il patiente."],
+      "piste:departDescente": ["Si le club descend, laissez-le partir.", "Rassurez-le sur la relégation, ça aidera.", "Libre s'il y a descente, il céderait.", "La relégation l'inquiète, rassurez-le."]
+    }
+  },
   "repliques": {
     "accepte": ["Marché conclu.", "Ça nous va.", "D'accord, on avance.", "Ça me paraît juste."],
     "contre": ["{montant}, pas plus.", "Je peux aller jusqu'à {montant}.", "{montant}, c'est mon dernier mot sur ce point."],
