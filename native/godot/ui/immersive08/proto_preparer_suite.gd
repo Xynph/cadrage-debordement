@@ -101,7 +101,7 @@ static func _rencontres(app: Control, page: Control, data: Dictionary, e: Dictio
 		_titre(b, 124, 76, G.club_name(eux), 390, 32)
 		var lieu := "Domicile" if dom else "Extérieur"
 		var ll := Kit.largeur(lieu, 17) + 26
-		var puce := D.rect(b, Rect2(124, 87, ll, 30), Charte.VOILE_VERT if dom else Charte.PANNEAU_3, Charte.RAYON_PILULE)
+		var puce := D.rect(b, Rect2(124, 87, ll, 30), Charte.PANNEAU if i == e.match else Charte.PANNEAU_3, Charte.RAYON_PILULE)
 		D.text(puce, ll / 2.0, 21, lieu, 17, Charte.V if dom else Charte.IVOIRE, 600, ll, HORIZONTAL_ALIGNMENT_CENTER, true)
 		if i > 0:
 			var jours := _ecart(str(matchs[i - 1].date), str(m.date))
@@ -146,6 +146,12 @@ static func _rencontres(app: Control, page: Control, data: Dictionary, e: Dictio
 static func _possibles(m: Dictionary, admis: Dictionary, slot: int) -> Array:
 	return admis.keys().filter(func(id): return admis[id].has(slot) and not m.slots.has(id))
 
+## Combien de joueurs libres dont c'est le métier (1er ou 2e poste) ; banc 19 à 23 : tous les postes conviennent.
+static func _combien(app: Control, m: Dictionary, joueurs: Dictionary, admis: Dictionary, slot: int) -> String:
+	if slot >= 18: return "Tous postes"
+	var n := _possibles(m, admis, slot).filter(func(id): return slot >= 15 or Selection.familiarite(app.model, joueurs[id], slot) >= 2).size()
+	return "%d au poste" % n
+
 static func _choisir(app: Control, e: Dictionary, slot: int) -> void:
 	e.slot = -1 if e.slot == slot else slot
 	app._render()
@@ -182,7 +188,7 @@ static func _maillot(app: Control, page: Control, zone: Rect2, slot: int, m: Dic
 		var vide := D.rect(b, Rect2((w - cote) / 2.0, 2, cote, cote), Color(Charte.PANNEAU, .7), Charte.RAYON_PILULE, Charte.DORE)
 		D.text(vide, cote / 2.0, cote / 2.0 + 9, str(slot + 1), 26, Charte.IVOIRE, 700, cote, HORIZONTAL_ALIGNMENT_CENTER, true)
 		D.text(plaque, (w - 4) / 2.0, 22, "À choisir", 18, Charte.D, 600, w - 8, HORIZONTAL_ALIGNMENT_CENTER, true)
-		D.text(plaque, (w - 4) / 2.0, 47, "%d possibles" % _possibles(m, admis, slot).size(), 17, Charte.IVOIRE_2, 500, w - 8, HORIZONTAL_ALIGNMENT_CENTER, true)
+		D.text(plaque, (w - 4) / 2.0, 47, _combien(app, m, joueurs, admis, slot), 17, Charte.IVOIRE_2, 500, w - 8, HORIZONTAL_ALIGNMENT_CENTER, true)
 		return
 	var portrait := Vertical._portrait(p, cote)
 	b.add_child(portrait)
@@ -207,7 +213,7 @@ static func _banc(app: Control, page: Control, zone: Rect2, slot: int, m: Dictio
 		var vide := D.rect(b, Rect2(12, y, cote, cote), Charte.PANNEAU_2, Charte.RAYON_PILULE, Charte.DORE)
 		D.text(vide, cote / 2.0, cote / 2.0 + 9, str(slot + 1), 26, Charte.IVOIRE, 700, cote, HORIZONTAL_ALIGNMENT_CENTER, true)
 		Kit.texte(b, 104, hh / 2.0 - 6, "À choisir", Charte.D, 168, 18)
-		Kit.texte(b, 104, hh / 2.0 + 24, "%d possibles" % _possibles(m, admis, slot).size(), Charte.IVOIRE_2, 168, 17)
+		Kit.texte(b, 104, hh / 2.0 + 24, _combien(app, m, joueurs, admis, slot), Charte.IVOIRE_2, 168, 17)
 		return
 	var portrait := Vertical._portrait(p, cote)
 	b.add_child(portrait)
@@ -215,14 +221,14 @@ static func _banc(app: Control, page: Control, zone: Rect2, slot: int, m: Dictio
 	portrait.size = Vector2(cote, cote) * C.density
 	Kit.ovale(b, Rect2(4, y + cote - 22, 36, 24), str(slot + 1), app.accent)
 	var c := _court(str(p.name), 164, 18)
-	Kit.texte(b, 104, hh / 2.0 - 6, c[0], Charte.IVOIRE, 170, c[1])
+	Kit.texte(b, 104, hh / 2.0 - 14, c[0], Charte.IVOIRE, 170, c[1])
 	var forme := float(p.get("condition", 0))
 	_gras(Kit.texte(b, 104, hh / 2.0 + 28, "%d %%" % roundi(forme), Visuels.couleur_condition(forme), 80, 17))
-	Poste.poser(b, Rect2(192, hh / 2.0 + 5, 48, 30), Selection.lettre_principale(app.model, p), 3, "ProtoNoteBanc%02d" % (slot + 1))
+	Poste.poser(b, Rect2(196, hh / 2.0 + 10, 44, 27.5), Selection.lettre_principale(app.model, p), 3, "ProtoNoteBanc%02d" % (slot + 1))
 
 const COLS := {"pos":[16.0, 52.0], "face":[70.0, 38.0], "name":[116.0, 292.0], "note":[412.0, 56.0], "cond":[484.0, 196.0]}
-const M0 := 700.0
-const ML := 106.0
+const M0 := 692.0
+const ML := 116.0
 
 static func _groupe(app: Control, page: Control, zone: Rect2, matchs: Array, e: Dictionary, admis: Dictionary) -> void:
 	var bloc := D.rect(page, zone, Charte.PANNEAU, Charte.RAYON_PANNEAU)
@@ -231,10 +237,18 @@ static func _groupe(app: Control, page: Control, zone: Rect2, matchs: Array, e: 
 	tous.sort_custom(func(a, b):
 		var pa := int(a.get("primaryPosition", 99) if a.get("primaryPosition") != null else 99)
 		var pb := int(b.get("primaryPosition", 99) if b.get("primaryPosition") != null else 99)
-		return pa < pb if pa != pb else str(a.name) < str(b.name))
+		if e.slot >= 0 and e.slot < 15:
+			var fa := Selection.familiarite(app.model, a, e.slot)
+			var fb := Selection.familiarite(app.model, b, e.slot)
+			if fa != fb: return fa > fb
+			pa = e.slot + 1
+			pb = pa
+		var na := float(a.get("positionRatings", {}).get(str(pa), 0))
+		var nb := float(b.get("positionRatings", {}).get(str(pb), 0))
+		return pa < pb if pa != pb else na > nb)
 	var m: Dictionary = matchs[e.match]
 	var filtres := [["tous", "Tous"], ["avants", "Avants"], ["arrieres", "Arrières"], ["libres", "Au repos"]]
-	if e.slot >= 0: filtres = [["poste", "Pour le n° %d" % (e.slot + 1)], ["tous", "Tous"]]
+	if e.slot >= 0: filtres = [["poste", "Au poste n° %d" % (e.slot + 1)], ["tous", "Tous"]]
 	var x := 14.0
 	for f: Array in filtres:
 		var actif: bool = (f[0] == "poste") if e.slot >= 0 else f[0] == e.filtre
@@ -245,7 +259,7 @@ static func _groupe(app: Control, page: Control, zone: Rect2, matchs: Array, e: 
 			app._render())
 		x += l + 6
 	var lignes := tous.filter(func(p):
-		if e.slot >= 0: return admis.get(p.id, []).has(e.slot)
+		if e.slot >= 0: return admis.get(p.id, []).has(e.slot) and (e.slot >= 15 or Selection.familiarite(app.model, p, e.slot) >= 2)
 		var pp := int(p.get("primaryPosition", 0) if p.get("primaryPosition") != null else 0)
 		if e.filtre == "avants": return pp <= 8
 		if e.filtre == "arrieres": return pp > 8
@@ -265,7 +279,7 @@ static func _groupe(app: Control, page: Control, zone: Rect2, matchs: Array, e: 
 		var c := Charte.IVOIRE if i == e.match else Charte.IVOIRE_2
 		Kit.texte(bloc, cx, 88, "Match %d" % (i + 1), c, ML, 17, HORIZONTAL_ALIGNMENT_CENTER)
 		Kit.texte(bloc, cx, 115, _date(str(matchs[i].date), true), c, ML, 16, HORIZONTAL_ALIGNMENT_CENTER)
-	Kit.texte(bloc, 1080, 102, "Débuts", Charte.IVOIRE_2, 100, 17, HORIZONTAL_ALIGNMENT_CENTER)
+	Kit.texte(bloc, 1090, 102, "Débuts", Charte.IVOIRE_2, 96, 17, HORIZONTAL_ALIGNMENT_CENTER)
 	var defil := ScrollContainer.new()
 	defil.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	bloc.add_child(defil)
@@ -280,10 +294,10 @@ static func _groupe(app: Control, page: Control, zone: Rect2, matchs: Array, e: 
 	var yp := zone.size.y - 66.0
 	D.rect(bloc, Rect2(0, yp, zone.size.x, 1.5), Charte.FILET)
 	_repere(bloc, Rect2(18, yp + 17, 42, 32), 0, "7")
-	Kit.texte(bloc, 68, yp + 40, "débute", Charte.IVOIRE_2, 90, 17)
-	_repere(bloc, Rect2(158, yp + 17, 42, 32), 1, "19")
-	Kit.texte(bloc, 208, yp + 40, "banc", Charte.IVOIRE_2, 80, 17)
-	Kit.texte(bloc, 286, yp + 40, "–  repos", Charte.IVOIRE_2, 110, 17)
+	Kit.texte(bloc, 70, yp + 40, "débute", Charte.IVOIRE_2, 90, 17)
+	_repere(bloc, Rect2(182, yp + 17, 42, 32), 1, "19")
+	Kit.texte(bloc, 234, yp + 40, "banc", Charte.IVOIRE_2, 80, 17)
+	Kit.texte(bloc, 318, yp + 40, "–  repos", Charte.IVOIRE_2, 124, 17)
 	var droite := zone.size.x - 14
 	Kit.bouton_ivoire(bloc, Rect2(droite - 170, yp + 11, 170, 44), "Tout vider", func(): pass, "ProtoVider")
 	if e.match > 0: Kit.bouton_ivoire(bloc, Rect2(droite - 170 - 350, yp + 11, 338, 44), "Reprendre le match %d" % e.match, func(): pass, "ProtoReprendre")
@@ -327,7 +341,7 @@ static func _ligne(app: Control, corps: Control, zone: Rect2, p: Dictionary, mat
 		if s < 0: D.text(b, cx, base, "–", 18, Charte.IVOIRE_3, 600, 40, HORIZONTAL_ALIGNMENT_CENTER, true)
 		else: _repere(b, Rect2(cx - 23, 5, 46, h - 10), 0 if s < 15 else 1, str(s + 1))
 		if s >= 0 and s < 15: debuts += 1
-	_gras(D.text(b, 1080, base, "%d" % debuts if debuts > 0 else "–", 18, Charte.INTENSIF if debuts >= 3 else Charte.IVOIRE if debuts > 0 else Charte.IVOIRE_3, 700, 60, HORIZONTAL_ALIGNMENT_CENTER, true))
+	_gras(D.text(b, 1090, base, "%d" % debuts if debuts > 0 else "–", 18, Charte.INTENSIF if debuts >= 3 else Charte.IVOIRE if debuts > 0 else Charte.IVOIRE_3, 700, 60, HORIZONTAL_ALIGNMENT_CENTER, true))
 
 # --- Effectif futur (esquisse) ---
 static func _futur(app: Control, page: Control, data: Dictionary, h: float) -> void:
@@ -348,7 +362,7 @@ static func _futur(app: Control, page: Control, data: Dictionary, h: float) -> v
 	var complet := {}
 	for p: Dictionary in app.model.get("squad", []): complet[p.id] = p
 	var apres: Array = hz[2].players.map(func(p): return complet.get(p.id, p))
-	for g: Array in [["Pilier gauche", ["PG"], .19, .15, 2], ["Talonneur", ["T"], .5, .15, 2], ["Pilier droit", ["PD"], .81, .15, 2], ["2e ligne", ["2L"], .5, .29, 4], ["3e ligne", ["3L"], .27, .43, 4], ["Numéro 8", ["N8"], .73, .43, 2], ["Mêlée", ["DM"], .3, .57, 2], ["Ouverture", ["DO"], .7, .57, 2], ["Centres", ["C"], .5, .71, 4], ["Ailiers", ["AL"], .22, .85, 4], ["Arrière", ["AR"], .73, .85, 2]]:
+	for g: Array in [["Pilier gauche", ["PG"], .19, .15, 2], ["Talonneur", ["T"], .5, .15, 2], ["Pilier droit", ["PD"], .81, .15, 2], ["2e ligne", ["2L"], .5, .29, 4], ["3e ligne", ["3L", "N8"], .5, .43, 6], ["Mêlée", ["DM"], .3, .57, 2], ["Ouverture", ["DO"], .7, .57, 2], ["Centres", ["C"], .5, .71, 4], ["Ailiers", ["AL"], .22, .85, 4], ["Arrière", ["AR"], .73, .85, 2]]:
 		var c := pel.point(g[2] * 70.0, g[3] * 110.0) / C.density + Vector2(0, HAUT)
 		var avant: int = compte.call(app.model.squad, g[1])
 		var suite: int = compte.call(apres, g[1])
@@ -363,10 +377,19 @@ static func _futur(app: Control, page: Control, data: Dictionary, h: float) -> v
 	fins.sort_custom(func(a, b): return float(a.get("salary", 0)) > float(b.get("salary", 0)))
 	Kit.texte(bloc, 1430, 40, "Tester n’engage rien", Charte.IVOIRE_2, 420, 18, HORIZONTAL_ALIGNMENT_RIGHT)
 	var hl := 60.0
-	for i in mini(fins.size(), int((h - HAUT - 160) / hl)):
+	var defil := ScrollContainer.new()
+	defil.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	bloc.add_child(defil)
+	D.place(defil, Rect2(0, 66, 1448, h - HAUT - 66 - 74))
+	var cadre := bloc
+	bloc = Panel.new()
+	bloc.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	bloc.custom_minimum_size = Vector2(C.px(1430), C.px(hl * fins.size()))
+	defil.add_child(bloc)
+	for i in fins.size():
 		var p: Dictionary = fins[i]
-		var y := 66.0 + i * hl
-		if i % 2 == 0: D.rect(bloc, Rect2(8, y, 1438, hl), Charte.PANNEAU_2, Charte.RAYON_PETIT)
+		var y := i * hl
+		if i % 2 == 0: D.rect(bloc, Rect2(8, y, 1416, hl), Charte.PANNEAU_2, Charte.RAYON_PETIT)
 		_gras(Kit.texte(bloc, 24, y + 38, Etoiles.abrege(p), Charte.IVOIRE_2, 60, 18))
 		var visage := G.portrait(int(p.get("portraitIndex", 0)), C.px(50), p)
 		bloc.add_child(visage)
@@ -374,8 +397,9 @@ static func _futur(app: Control, page: Control, data: Dictionary, h: float) -> v
 		Kit.texte(bloc, 160, y + 38, Kit.casse(str(p.name), false), Charte.IVOIRE, 400, 19)
 		Kit.texte(bloc, 580, y + 38, "%d ans" % int(p.get("age", 0)), Charte.IVOIRE_2, 110, 18)
 		Poste.poser(bloc, Rect2(720, y + 15, 48, 30), Selection.lettre_principale(app.model, p), 3, "ProtoFin%d" % i)
-		Kit.texte(bloc, 1090, y + 38, G.salary(p.get("salary", 0)), Charte.IVOIRE, 290, 18, HORIZONTAL_ALIGNMENT_RIGHT)
-		Kit.bouton_ivoire(bloc, Rect2(1130, y + 8, 306, 44), "Tester la prolongation", func(): pass, "ProtoTester%d" % i)
+		Kit.texte(bloc, 1070, y + 38, G.salary(p.get("salary", 0)), Charte.IVOIRE, 290, 18, HORIZONTAL_ALIGNMENT_RIGHT)
+		Kit.bouton_ivoire(bloc, Rect2(1106, y + 8, 306, 44), "Tester la prolongation", func(): pass, "ProtoTester%d" % i)
+	bloc = cadre
 	var yb := h - HAUT - 72
 	D.rect(bloc, Rect2(0, yb, 1454, 1.5), Charte.FILET)
 	Kit.texte(bloc, 24, yb + 44, "Tester aussi :", Charte.IVOIRE_2, 200, 18)
@@ -393,7 +417,7 @@ static func _objectif(app: Control, page: Control, data: Dictionary, h: float) -
 		_titre(b, 28, 58, choix[i][0], 480, 34)
 		Kit.texte(b, 28, 98, choix[i][2], Charte.IVOIRE if actif else Charte.IVOIRE_2, 460, 20)
 		if actif:
-			var pc := D.rect(b, Rect2(w - 170, 44, 146, 38), Charte.VOILE_VERT, Charte.RAYON_PILULE)
+			var pc := D.rect(b, Rect2(w - 170, 44, 146, 38), Charte.PANNEAU, Charte.RAYON_PILULE)
 			D.text(pc, 73, 26, "En cours", 18, Charte.V, 600, 140, HORIZONTAL_ALIGNMENT_CENTER, true)
 		else: Kit.bouton_ivoire(b, Rect2(w - 170, 42, 146, 44), "Choisir", func(): pass, "ProtoBut%d" % i)
 	if not but is Dictionary: return
