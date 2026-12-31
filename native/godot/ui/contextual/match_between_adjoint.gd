@@ -412,17 +412,17 @@ func _lecture(direct: Dictionary) -> String:
 		var nous := somme / 5.0 * (1.0 if camp == 0 else -1.0)
 		if nous <= -35.0: return _tour(direct, [
 			"Ils nous font reculer depuis cinq minutes : cherchons à sortir de notre camp.",
-			"Cinq minutes qu’on subit. Une longue touche, et on se replace.",
-			"On recule trop depuis cinq minutes : ralentis le jeu.",
-			"Ils ont pris le dessus depuis cinq minutes. Casse leur rythme.",
-			"Ça pousse dur en face depuis cinq minutes. Pas de faute, et on dégage.",
+			"Cinq minutes qu’on subit. On se replace, et on tient.",
+			"On recule trop depuis cinq minutes : resserre les rangs.",
+			"Ils ont pris le dessus depuis cinq minutes. Le prochain duel est pour nous.",
+			"Ça pousse dur en face depuis cinq minutes. Pas de faute, surtout.",
 			"Cinq minutes sans respirer : il nous faut un ballon propre.",
 		])
 		if nous >= 35.0: return _tour(direct, [
 			"On domine depuis cinq minutes : à nous de concrétiser cette pression.",
 			"Cinq minutes qu’ils reculent. C’est maintenant qu’il faut marquer.",
 			"Le match est dans nos mains depuis cinq minutes. Ne lâche pas le ballon.",
-			"Ils plient depuis cinq minutes. Garde le même tempo.",
+			"Ils plient depuis cinq minutes. Encore un effort.",
 			"Ça sent bon depuis cinq minutes : prends les points, d’une façon ou d’une autre.",
 			"On les étouffe depuis cinq minutes. Ne leur rends pas le ballon.",
 		])
