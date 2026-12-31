@@ -172,6 +172,7 @@ func run() -> void:
 	root.size = TAILLE
 	if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(TAILLE)
 	await settle(8)
+	essai_filets()
 	# Captures en rendu logiciel : seules les images enregistrées sont dessinées.
 	if not sortie.is_empty() and DisplayServer.get_name() != "headless": RenderingServer.render_loop_enabled = false
 	var seules := OS.get_environment("CD_PLANCHER_VUES")
@@ -414,6 +415,56 @@ func sous_fenetre(c: Control, rects: Array) -> bool:
 			if z.intersects(r): return true
 	return false
 
+## Le morceau de filet qui croise ce texte est entièrement sous une fenêtre opaque posée dessus : personne ne le voit.
+## (Accord de Léo, 31/12/2026.) Un voile, une fenêtre à demi transparente ou un filet peint par-dessus ne cachent rien.
+func filet_cache(filet: Control, texte: Rect2) -> bool:
+	var morceau := zone_de(filet).intersection(texte)
+	for f: Control in fonds:
+		if f == filet or f.is_ancestor_of(filet) or filet.is_ancestor_of(f) or not f.is_greater_than(filet): continue
+		if (f is Panel or f is PanelContainer) and opaque(f) and zone_de(f).encloses(morceau): return true
+	return false
+
+func opaque(c: Control) -> bool:
+	var style := c.get_theme_stylebox("panel") as StyleBoxFlat
+	var alpha: float = style.bg_color.a * c.self_modulate.a if style != null and style.draw_center else 0.0
+	var n: Node = c
+	while n is CanvasItem:
+		alpha *= (n as CanvasItem).modulate.a
+		n = n.get_parent()
+	return alpha > .99
+
+## Le contrôle des filets voit toujours un vrai défaut : seul un filet sous une fenêtre opaque est ignoré.
+func essai_filets() -> void:
+	var page := Control.new()
+	app.add_child(page)
+	page.size = Vector2(600, 400)
+	var poser_fond := func(alpha: float) -> Panel:
+		var p := Panel.new()
+		var style := StyleBoxFlat.new()
+		style.bg_color = Color(0, 0, 0, alpha)
+		p.add_theme_stylebox_override("panel", style)
+		page.add_child(p)
+		p.position = Vector2(50, 50)
+		p.size = Vector2(400, 200)
+		return p
+	var filet := ColorRect.new()
+	page.add_child(filet)
+	filet.position = Vector2(20, 100)
+	filet.size = Vector2(500, 1)
+	var fenetre: Panel = poser_fond.call(1.0)
+	var sur := page.get_global_transform_with_canvas() * Rect2(100, 90, 80, 20)
+	var bord := page.get_global_transform_with_canvas() * Rect2(20, 90, 80, 20)
+	fonds.assign([fenetre])
+	check(filet_cache(filet, sur), "Filet sous une fenêtre opaque : ignoré")
+	check(not filet_cache(filet, bord), "Filet qui dépasse de la fenêtre sous le texte : signalé")
+	page.move_child(filet, -1)
+	check(not filet_cache(filet, sur), "Filet peint par-dessus la fenêtre : signalé")
+	page.move_child(filet, 0)
+	fenetre.modulate.a = .8
+	check(not filet_cache(filet, sur), "Fenêtre à demi transparente : filet signalé")
+	fonds.clear()
+	page.free()
+
 ## Tous les défauts de la vue : [signature, phrase lisible].
 func defauts() -> Array:
 	relever_fonds()
@@ -479,7 +530,7 @@ func defauts() -> Array:
 					fautes.append([signe("sur une jauge", c), "sur une jauge « %s »" % e.texte])
 			for filet: Control in filets:
 				if filet.is_ancestor_of(c) or c.is_ancestor_of(filet): continue
-				if r.grow_individual(0, 1.0, 0, 1.0).intersects(zone_de(filet)): fautes.append([signe("sur un filet", c, filet), "sur un filet « %s »" % e.texte])
+				if r.grow_individual(0, 1.0, 0, 1.0).intersects(zone_de(filet)) and not filet_cache(filet, r.grow_individual(0, 1.0, 0, 1.0)): fautes.append([signe("sur un filet", c, filet), "sur un filet « %s »" % e.texte])
 			# Séparateur vertical entre deux tuiles : le texte garde 3 px d'air.
 			for filet: Control in filets_debout:
 				if filet.is_ancestor_of(c) or c.is_ancestor_of(filet): continue
