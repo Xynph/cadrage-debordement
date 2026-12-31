@@ -103,8 +103,11 @@ func run() -> void:
 				check(texte("CreationSheetRow_passe").contains(Mots.PASSES[passe][7]) and texte("CreationSheetRow_passe").contains(Mots.PASSES[passe][8]), "Ligne du passé · " + contexte)
 				check(texte("CreationSheetRow_rugby").contains(Mots.RUGBY[e.rugby][0]) and texte("CreationSheetRow_caractere").contains(Mots.CARACTERES[e.caractere][0]), "Lignes du rugby et du caractère · " + contexte)
 				var profil: Dictionary = Attributs.profil(e, Identite.passe_joueur(passe))
-				check(profil.values().reduce(func(a: int, b: int) -> int: return a + b, 0) == 170, "Même total pour tous les passés · " + contexte)
-				for a: String in profil: check(texte("CreationAttribute_" + a) == "%s %d" % [Attributs.nom(a), profil[a]], "Attribut %s · %s" % [a, contexte])
+				var total := 0
+				for a: String in profil:
+					if not a in Attributs.reglages().sansEffet: total += int(profil[a])
+				check(total == 153 + int(Attributs.reglages().diplome[e.diplome]), "Même total pour tous les passés · " + contexte)
+				for a: String in profil: check((node("Attribut_" + a) as Label).text == str(profil[a]), "Attribut %s · %s" % [a, contexte])
 				check((node("CreationSheetRow_poste") != null) == Identite.passe_joueur(passe) and (node("CreationSheetRow_coeur") != null) == (k % 2 == 0), "Lignes facultatives · " + contexte)
 				if taille.x != 2560 or k == 1: await shot("manager-fiche-%s-%s-%d" % [passe, genre, taille.y])
 				k += 1

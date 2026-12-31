@@ -116,8 +116,15 @@ static func metiers_de(attribut: Array) -> String:
 		if int(attribut[4][i]) == 3 and noms.size() < 3: noms.append(str(METIERS[i][1]))
 	return ", ".join(noms.slice(0, 3))
 
-## La grille. `autre` : valeurs d'une deuxième personne (comparaison), en petit à droite, à la même place partout.
-static func grille(parent: Control, zone: Rect2, v: Array, metier: String, effets: Dictionary, autre: Array = [], marques: Dictionary = {}) -> Control:
+## Hauteur de la grille pour un pas donné (colonne la plus haute : Mental puis Spécialités).
+static func hauteur(pas := PAS) -> float:
+	return pas * 9.0
+
+## La grille. `autre` : valeurs d'une deuxième personne (comparaison), en petit à droite, à la même place partout. `marques` : ce que
+## les choix ont déplacé (+3, −2). `options` : pas (hauteur d'une ligne), aide (zone d'explication), eteints (attributs sans effet).
+static func grille(parent: Control, zone: Rect2, v: Array, metier: String, effets: Dictionary, autre: Array = [], marques: Dictionary = {}, options: Dictionary = {}) -> Control:
+	var pas := float(options.get("pas", PAS))
+	var tete := pas - 4.0
 	var hote := Control.new()
 	hote.name = "AttributsGrille"
 	hote.set_meta("metier", metier)
@@ -125,29 +132,32 @@ static func grille(parent: Control, zone: Rect2, v: Array, metier: String, effet
 	parent.add_child(hote)
 	D.place(hote, zone)
 	var large := (zone.size.x - ECART * 2.0) / 3.0
-	var aide := _aide(hote, Rect2(2.0 * (large + ECART), 4.0 * PAS + 58.0, large, zone.size.y - 4.0 * PAS - 58.0))
+	var haut := 4.0 * pas + tete + 20.0
+	var aide: Array = _aide(hote, Rect2(2.0 * (large + ECART), haut, large, zone.size.y - haut)) if options.get("aide", true) else []
 	for c in COLONNES.size():
 		var x := c * (large + ECART)
 		var y := 0.0
 		for g: String in COLONNES[c]:
-			D.text(hote, x, y + 20, str(GROUPES[g]).to_upper(), 20, Charte.IVOIRE, 700, large)
-			D.line(hote, Vector2(x, y + 29), Vector2(x + large, y + 29), Color(Charte.FILET, .9))
-			y += 34.0
+			D.text(hote, x, y + tete - 13.0, str(GROUPES[g]).to_upper(), 20, Charte.IVOIRE, 700, large)
+			D.line(hote, Vector2(x, y + tete - 4.0), Vector2(x + large, y + tete - 4.0), Color(Charte.FILET, .9))
+			y += tete
 			for i in LISTE.size():
 				if LISTE[i][3] != g: continue
-				_ligne(hote, Rect2(x, y, large, PAS), i, v[i], metier, effets, autre[i] if not autre.is_empty() else [], marques, aide)
-				y += PAS
-			y += 8.0
+				_ligne(hote, Rect2(x, y, large, pas), i, v[i], metier, effets, autre[i] if not autre.is_empty() else [], marques, aide, LISTE[i][0] in options.get("eteints", []))
+				y += pas
+			y += pas - tete
 	return hote
 
-static func _ligne(hote: Control, zone: Rect2, i: int, v: Array, metier: String, effets: Dictionary, autre: Array, marques: Dictionary, aide: Array) -> void:
+static func _ligne(hote: Control, zone: Rect2, i: int, v: Array, metier: String, effets: Dictionary, autre: Array, marques: Dictionary, aide: Array, eteint: bool) -> void:
 	var a: Array = LISTE[i]
+	var pas := zone.size.y
 	var n := poids(a, metier)
 	if n > 0:
 		var teinte: Color = Roles.CLE if n == 2 else Roles.UTILE
-		D.rect(hote, Rect2(zone.position.x - 10, zone.position.y + 2, zone.size.x + 20, PAS - 4), Color(teinte, .2), 6).name = ("AttributCle_" if n == 2 else "AttributUtile_") + str(a[0])
-		D.rect(hote, Rect2(zone.position.x - 10, zone.position.y + 2, 5, PAS - 4), teinte, 2)
-	var base := zone.position.y + 27.0
+		D.rect(hote, Rect2(zone.position.x - 10, zone.position.y + 2, zone.size.x + 20, pas - 4), Color(teinte, .2), 6).name = ("AttributCle_" if n == 2 else "AttributUtile_") + str(a[0])
+		D.rect(hote, Rect2(zone.position.x - 10, zone.position.y + 2, 5, pas - 4), teinte, 2)
+	var base := zone.position.y + pas - 11.0 + (2.0 if pas < 34.0 else 0.0)
+	var ton: Color = Charte.IVOIRE_3 if eteint else couleur(v)
 	var droite := zone.end.x
 	if not autre.is_empty():
 		var second := D.text(hote, droite, base, texte(autre), 20, couleur(autre), 700, 58, HORIZONTAL_ALIGNMENT_RIGHT)
@@ -155,10 +165,10 @@ static func _ligne(hote: Control, zone: Rect2, i: int, v: Array, metier: String,
 		droite -= 66.0
 	var place := 62.0
 	var delta := int(marques.get(a[0], 0))
-	D.text(hote, zone.position.x, base, a[1], 21, Charte.IVOIRE, 500, droite - zone.position.x - place - (44.0 if delta != 0 else 0.0), HORIZONTAL_ALIGNMENT_LEFT, not C.dense()).mouse_filter = Control.MOUSE_FILTER_IGNORE
+	D.text(hote, zone.position.x, base, a[1], 21, Charte.IVOIRE_3 if eteint else Charte.IVOIRE, 500, droite - zone.position.x - place - (44.0 if delta != 0 else 0.0), HORIZONTAL_ALIGNMENT_LEFT, not C.dense()).mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if delta != 0:
 		D.text(hote, droite - place + 6.0, base, ("+%d" if delta > 0 else "−%d") % absi(delta), 18, Charte.GAIN if delta > 0 else Charte.OR, 700, 44, HORIZONTAL_ALIGNMENT_RIGHT).name = "AttributDelta_" + str(a[0])
-	D.text(hote, droite, base, texte(v), 25 if v[0] == v[1] else 21, couleur(v), 700, place, HORIZONTAL_ALIGNMENT_RIGHT).name = "Attribut_" + str(a[0])
+	D.text(hote, droite, base, texte(v), 25 if v[0] == v[1] else 21, ton, 700, place, HORIZONTAL_ALIGNMENT_RIGHT).name = "Attribut_" + str(a[0])
 	# Toute la ligne se survole et se prend au clavier : l'effet s'écrit dans la zone fixe.
 	var b := Button.new()
 	b.name = "AttributLigne_" + str(a[0])
@@ -168,8 +178,11 @@ static func _ligne(hote: Control, zone: Rect2, i: int, v: Array, metier: String,
 	for s in ["hover", "focus", "hover_pressed"]: b.add_theme_stylebox_override(s, contour)
 	b.accessibility_name = "%s, %s sur 20. %s" % [a[1], texte(v), str(effets.get(a[0], ""))]
 	hote.add_child(b)
-	D.place(b, Rect2(zone.position.x - 10, zone.position.y + 2, zone.size.x + 20, PAS - 4))
+	D.place(b, Rect2(zone.position.x - 10, zone.position.y + 2, zone.size.x + 20, pas - 4))
 	var montrer := func() -> void: _expliquer(aide, a, effets)
+	if aide.is_empty():
+		b.tooltip_text = str(effets.get(a[0], ""))
+		return
 	b.mouse_entered.connect(montrer)
 	b.focus_entered.connect(montrer)
 	b.pressed.connect(montrer)
@@ -190,18 +203,22 @@ static func _aide(hote: Control, zone: Rect2) -> Array:
 	return [titre, corps]
 
 static func _expliquer(aide: Array, a: Array, effets: Dictionary) -> void:
-	if not is_instance_valid(aide[0]): return
+	if aide.is_empty() or not is_instance_valid(aide[0]): return
 	aide[0].text = str(a[1]).to_upper()
 	aide[1].text = "%s\nCompte pour : %s." % [str(effets.get(a[0], "")), metiers_de(a)]
 
 ## Liste des métiers, même geste et même allure que les rôles de la fiche joueur : ligne verte, liseré, flèche ; pastille sur le sien.
-static func metiers(card: Control, zone: Rect2, choisi: String, sien: String, choisir: Callable, avec_manager := false) -> void:
+## `colonnes` : la même liste en plusieurs colonnes, sous une grille.
+static func metiers(card: Control, zone_totale: Rect2, choisi: String, sien: String, choisir: Callable, avec_manager := false, colonnes := 1) -> void:
 	var liste: Array = METIERS.filter(func(m: Array) -> bool: return avec_manager or m[0] != "manager")
-	var pas := zone.size.y / liste.size()
+	var rangs := ceili(float(liste.size()) / colonnes)
+	var pas := zone_totale.size.y / rangs
+	var large := (zone_totale.size.x - 16.0 * (colonnes - 1)) / colonnes
 	for k in liste.size():
+		var zone := Rect2(zone_totale.position.x + (k / rangs) * (large + 16.0), zone_totale.position.y, large, zone_totale.size.y)
 		var id := str(liste[k][0])
 		var actif := id == choisi
-		var y := zone.position.y + k * pas
+		var y := zone.position.y + (k % rangs) * pas
 		var b := Roles._bouton(card, Rect2(zone.position.x, y, zone.size.x, pas - 1), "StaffRole_" + id, actif, func(): choisir.call(id))
 		b.tooltip_text = "Voir les attributs utiles : " + str(liste[k][1])
 		b.accessibility_name = str(liste[k][1]) + (", son métier" if id == sien else "") + (", choisi" if actif else "")
@@ -212,7 +229,7 @@ static func metiers(card: Control, zone: Rect2, choisi: String, sien: String, ch
 		if id == sien:
 			var pastille := D.rect(card, Rect2(zone.end.x - 60, y + 2, 54, pas - 5), Charte.CREME, 10)
 			pastille.name = "StaffRoleSien"
-			D.text(card, zone.end.x - 33, y + pas - 8, "SIEN", 13, Charte.ENCRE, 800, 54, HORIZONTAL_ALIGNMENT_CENTER).mouse_filter = Control.MOUSE_FILTER_IGNORE
+			D.text(card, zone.end.x - 33, y + pas - 8, "TOI" if avec_manager else "SIEN", 13, Charte.ENCRE, 800, 54, HORIZONTAL_ALIGNMENT_CENTER).mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 ## Légende des deux surbrillances, posée à droite sur `droite`.
 static func legende(card: Control, droite: float, base: float) -> void:
