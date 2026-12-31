@@ -230,6 +230,12 @@ func run() -> void:
 		var n_notes := defile.find_children("ApresMatchJoueur_*", "Button", true, false).size() if defile != null else -1
 		check(ecran.find_child("ApresMatchDetailTitre", true, false) != null and libelle == "Les %d notes →" % n_notes, "Détail : toutes les notes (%d)" % n_notes)
 		check(ecran.find_child("ApresMatchJournal", true, false) != null and ecran.find_child("ApresMatchStatsDefile", true, false) != null, "Détail : statistiques complètes et journal")
+		var lien_notes := ecran.find_child("ApresMatchToutesNotes", true, false) as Button
+		check(lien_notes != null and not lien_notes.visible, "Détail ouvert : le lien vers les notes, sans effet, est retiré")
+		var decimale := RegEx.create_from_string("^\\d+\\.0(′|$)")
+		var decimales: Array = ecran.find_children("*", "Label", true, false).filter(func(l: Label): return decimale.search(l.text) != null).map(func(l: Label): return l.text.left(20))
+		check(decimales.is_empty(), "Détail : statistiques et minutes en entiers %s" % str(decimales.slice(0, 5)))
+		await capture("detail-1920", Vector2i(1920, 1080))
 		var retour := ecran.find_child("ApresMatchRetour", true, false) as Button
 		if retour != null: await cliquer(retour)
 		await settle(6)

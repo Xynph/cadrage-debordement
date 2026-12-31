@@ -324,6 +324,10 @@
 // veille du match (alerte-postes.cjs, 30/12/2026) ; sans ce champ, rien n'est retenu.
 // "contrepartieSalaire":true : une négociation ouverte par cette ligne ne baisse presque plus le salaire sans contrepartie, et
 // l'agent dit ce qui le ferait bouger (nego-donnant.cjs, 30/12/2026) ; sans ce champ, il rendait sa marge à qui insistait.
+// "jokerQualifie":true : un renfort signé peut être aligné (ni suspendu ni en sélection) et, quand le staff tient la feuille,
+// il y prend sa place (club-budget.cjs, gestion.cjs, 31/12/2026) ; sans ce champ, l'ancien choix et l'ancienne feuille.
+// "arriveeSansDepart":true : à la conférence d'arrivée, la question de carrière porte sur la méthode, pas sur un départ
+// (press.cjs, 31/12/2026) ; sans ce champ, les questions d'avant.
 // "salairesSaison":true : un achat ou pré-contrat qui prend effet au 1er juillet est jugé sur la masse salariale prévue de la
 // saison suivante, et une prolongation sur ce qui y reste (budget-salaires.cjs, 30/12/2026) ; sans ce champ, sur les salaires du moment.
 // "recitMatchs":true : un match créé raconte ses courses comme des séquences de temps de jeu (dist/restarts.js recitSequence,
