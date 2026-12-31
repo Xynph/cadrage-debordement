@@ -82,6 +82,13 @@ func run() -> void:
 	var limite := Time.get_ticks_msec() + 4000
 	while not app.coach._bulle.visible and Time.get_ticks_msec() < limite: await process_frame
 	check(app.coach._bulle.visible and str(app.coach._contenu.get("titre", "")) == "GABI · LE COURRIER", "Après la scène, Gabi explique le courrier")
+	# La flèche vers « Club » attend que cette explication (« Messages ») soit fermée.
+	await create_timer(0.5).timeout
+	guide = app.get_node_or_null("GabiGuidage") as Control
+	check(guide != null and not guide.visible, "Aide du courrier ouverte : pas de flèche vers Club")
+	app.coach.fermer_bulle()
+	await create_timer(0.5).timeout
+	check(guide != null and guide.visible and str(guide.nom_cible) == "Nav_Club" and guide.spot_visible(), "Aide fermée : la flèche montre Club (" + str(guide.nom_cible if guide != null else "") + ")")
 	app._navigate("Bureau"); await settle()
 	app._render(); await settle()
 	check(vestiaire() == null, "Jamais deux fois")
