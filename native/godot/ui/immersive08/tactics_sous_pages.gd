@@ -246,7 +246,7 @@ static func _ligne(app: Control, corps: Control, y: float, k: float, ligne: Dict
 		var nom := D.text(carte, texte, milieu - 4 * t, str(jeune.name), int(36 * t), Charte.IVOIRE, 700, fin_jeune - note - 20 - texte)
 		nom.name = "LineupYouthName%d" % numero
 		D.text(carte, texte, milieu + 36 * t, "%d ans · %s" % [int(jeune.age), str(jeune.pos).to_lower()], int(25 * t), Charte.IVOIRE_2, 500, fin_jeune - note - 20 - texte, HORIZONTAL_ALIGNMENT_LEFT, true)
-		_niveau(app, carte, fin_jeune - note, milieu, note, jeune.get("rating"), "LineupYouthLevel%d" % numero)
+		_niveau(app, carte, fin_jeune - note, milieu, note, jeune.get("niveau", jeune.get("rating")), "LineupYouthLevel%d" % numero)
 	if renfort.is_empty(): return
 	D.text(carte, DROITE - 44.0, milieu + 18, "→", 52, Charte.GAIN, 700, 90, HORIZONTAL_ALIGNMENT_CENTER)
 	_niveau(app, carte, DROITE + 34.0, milieu, note, renfort.get("niveau"), "LineupRenfortLevel%d" % numero)
@@ -256,16 +256,12 @@ static func _ligne(app: Control, corps: Control, y: float, k: float, ligne: Dict
 	if connu: Visuel.portrait(carte, zone, renfort, Charte.DORE, true)
 	else: D.rect(carte, zone, Charte.PANNEAU_3, 999, Charte.DORE)
 	var tr := xr + face + 26.0
-	var remplace := renfort.has("remplaceNom")
-	var base := milieu - (18.0 if remplace else 4.0) * t
+	var base := milieu - 4.0 * t
 	var qui := D.text(carte, tr, base, str(renfort.get("name", "")) if connu else "Un espoir à engager", int(34 * t), Charte.IVOIRE, 700, 1900 - tr)
 	qui.name = "LineupRenfortName%d" % numero
 	var infos := str(renfort.get("poste", "")).to_lower()
 	if renfort.has("age"): infos = "%d ans · %s" % [int(renfort.age), infos]
 	D.text(carte, tr, base + 36 * t, infos, int(24 * t), Charte.IVOIRE_2, 500, 1900 - tr, HORIZONTAL_ALIGNMENT_LEFT, true)
-	if remplace:
-		var qui_sort := D.text(carte, tr, base + 70 * t, "à la place de %s" % renfort.remplaceNom, int(24 * t), Charte.IVOIRE, 500, 2220 - tr, HORIZONTAL_ALIGNMENT_LEFT, true)
-		qui_sort.name = "LineupRenfortReplace%d" % numero
 	D.text(carte, 2220, milieu - 4 * t, G.salary(renfort.salary), int(32 * t), Charte.DORE, 700, 300, HORIZONTAL_ALIGNMENT_RIGHT)
 	D.text(carte, 2220, milieu + 36 * t, "jusqu’en fin de saison", int(23 * t), Charte.IVOIRE_2, 500, 320, HORIZONTAL_ALIGNMENT_RIGHT, true)
 

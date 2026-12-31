@@ -1999,23 +1999,27 @@ function budgetJokerAbsent(p){
  if(globalThis.nativeAncienJokerQualifie===true)return p.injury>0;
  return !clubMatchEligible(p)||typeof CDWorldCareer!=='undefined'&&CDWorldCareer.active(S)&&!!CDWorldCareer.clubReleaseOn(S,p.id);
 }
-function budgetJoker(slot,exclus,minimum=0){
- const c=club(),l=budgetLimites(false).get(c.id),limite=l?l.limite:Infinity,masse=budgetMasse(c)*52,niveau=Math.max(minimum,budgetJokerNiveau(c));
- let meilleur=null,salaire=0;
+// noteAuPoste (second choix derrière les jeunes) : le libre est jugé à cette note, et écarté s'il n'en a pas. Sans elle,
+// rien ne change : note générale.
+function budgetJoker(slot,exclus,minimum=0,noteAuPoste=null){
+ const c=club(),l=budgetLimites(false).get(c.id),limite=l?l.limite:Infinity,masse=budgetMasse(c)*52,niveau=Math.max(noteAuPoste?0:minimum,budgetJokerNiveau(c));
+ let meilleur=null,salaire=0,meilleureNote=-Infinity;
  // Une passe de lecture ; le refus des vedettes (le plus coûteux : il range les effectifs) ne vient qu'après les filtres
  // immédiats. Il a ralenti chaque étape d'une semaine dès qu'une feuille avait des trous, saisons avancées.
  recrueMemoAvec(()=>{for(const p of S.economy?.freeAgents||[]){
   if(!p||exclus.has(p.id)||budgetJokerAbsent(p)||!(p.rating>=niveau)||!slotEligible(p,slot)||p.age>=(p.dev?.retireAge??40))continue;
-  if(meilleur&&p.rating<=meilleur.rating||vedetteRefus(p))continue;
+  // La note au poste ne dépasse la note générale que d'un point : inutile de la calculer pour les autres.
+  const note=!noteAuPoste?p.rating:p.rating+2<minimum?null:noteAuPoste(p);
+  if(note===null||noteAuPoste&&note<minimum||meilleur&&note<=meilleureNote||vedetteRefus(p))continue;
   // Un très bon libre qui nous refuserait (préférences, ai-roster-cycle.js) ne vient pas en dépannage.
   if(typeof aiRosterLibreRefus==='function'&&aiRosterLibreRefus(p))continue;
   const demande=salaryDemandBreakdown(p,'recruit').asked;
   if(!Number.isFinite(demande))continue;
   const salairePropose=contractRulesVersion()<0?demande:Math.min(demande,CONTRACT_MAX_WEEKLY_WAGE);
   if(masse+salairePropose*52>limite)continue;
-  meilleur=p;salaire=salairePropose;
+  meilleur=p;salaire=salairePropose;meilleureNote=note;
  }});
- return meilleur?{p:meilleur,salaire}:null;
+ return meilleur?{p:meilleur,salaire,note:meilleureNote}:null;
 }
 // Engagement d'un joueur libre retenu par budgetJoker ; en devis, une copie du joueur entre dans le brouillon.
 function budgetSignerJoker(choix,apercu){
@@ -2062,7 +2066,9 @@ function budgetComplementer(apercu=false){
  if(budgetMonde()&&!(typeof CDWorldJapanQuota!=='undefined'&&CDWorldJapanQuota.activeClub(S,S.club)))for(let i=0;i<23;i++){
   const banc=i>=15,j=banc?i-15:i,liste=banc?S.reserves:S.lineup,id=liste[j];
   if(!montes.has(id))continue;
-  const jeune=club().players.find(p=>p.id===id),choix=budgetJoker(banc?[1,0,2,3,5,8,9,10][j]:j,exclus,jeune.rating+BUDGET_JOKER_ECART);
+  // Il doit jouer au poste de la place, et l'écart se mesure à ce poste.
+  const jeune=club().players.find(p=>p.id===id),duJeune=domaine.noteAt(jeune,i);
+  const choix=budgetJoker(banc?[1,0,2,3,5,8,9,10][j]:j,exclus,duJeune+BUDGET_JOKER_ECART,p=>domaine.noteAuPoste(p,i));
   if(!choix)continue;
   // Essai : le renfort à la place du jeune ne doit pas rendre la feuille plus fautive (quota de joueurs formés).
   const avant=sheetErrors().length;
@@ -2071,7 +2077,7 @@ function budgetComplementer(apercu=false){
   club().players.pop();liste[j]=id;
   if(pire)continue;
   const p=budgetSignerJoker(choix,apercu);exclus.add(p.id);liste[j]=p.id;jokers.push(p);
-  remplaces.set(p.id,jeune);
+  remplaces.set(p.id,{jeune,niveau:choix.note});
  }
  budgetNouvelleJokers(jokers,apercu);
  if([...S.lineup,...S.reserves].some(id=>!id))promoteCover(apercu);
@@ -2093,7 +2099,7 @@ function budgetDevisRenforts(complement=false){
   S=brouillon;
   return nativeRandomPreview(()=>{
    const remplaces=complement?budgetComplementer(true):(promoteCover(true),null);
-   const ligne=p=>{const jeune=remplaces?.get(p.id);return {name:p.name,poste:p.pos,niveau:p.rating,...(jeune?{remplaceId:jeune.id,remplaceNom:jeune.name}:{})};};
+   const ligne=p=>{const r=remplaces?.get(p.id);return {name:p.name,poste:p.pos,niveau:r?r.niveau:p.rating,...(r?{remplaceId:r.jeune.id,remplaceNom:r.jeune.name}:{})};};
    const feuille=[...S.lineup,...S.reserves];
    return club().players.slice(avant).filter(p=>!p.espoirLoan).map(p=>({id:p.id,slot:feuille.indexOf(p.id)+1,salary:p.salary,joker:libres.has(p.id),...(complement?ligne(p):{})}));
   });

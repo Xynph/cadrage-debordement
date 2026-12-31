@@ -243,6 +243,14 @@ function factory(){
   return q;
  }
  const noteAt=(p,slot)=>typeof nativePositionAptitudes!=='undefined'?nativePositionAptitudes.rating(calibrated(p),slot):(p.rating||0);
+ // Note d'un renfort à cette place, ou null s'il n'y joue pas : poste naturel ou couvert, mêmes rôles que la Composition
+ // (tactics_selection.gd, ROLES : les deux deuxième ligne, les deux ailiers… se valent).
+ const ROLES=[1,2,3,4,4,6,6,8,9,10,11,12,12,11,15];
+ const noteAuPoste=(p,slot)=>{
+  if(typeof nativePositionAptitudes==='undefined')return slotEligible(p,slotNumber(slot)-1)?noteAt(p,slot):null;
+  const q=calibrated(p),a=nativePositionAptitudes.project(q),role=ROLES[slotNumber(slot)-1];
+  return [a.primaryPosition,...a.primaryPositions,...a.secondaryPositions].some(n=>ROLES[n-1]===role)?noteAt(p,slot):null;
+ };
  const slotLabel=slot=>slot<15?POS[slot]:BENCH_LABELS[slot-15];
  const slotNumber=slot=>typeof nativePositionAptitudes!=='undefined'?nativePositionAptitudes.positionNumber(slot):slot+1;
  // Marqueur de prêt du club du joueur : identifiant de la rencontre pour laquelle le jeune est appelé (texte compact) ;
@@ -650,6 +658,6 @@ function factory(){
   }
   return true;
  }
- return {project,validate,execute,installHooks,withArmed,plan,sheetFor,returnLoans,summary,seasonGoal,ensure,absences,offers,callUp,callUpProposed,emergencyOwnSheet,monter,devisJeunes,brouillon,impasse:s=>!!ownImpasse(s),manualImpasse,returnOwn,setOff,completeOwn,rewardOwn,shortage};
+ return {project,validate,execute,installHooks,withArmed,plan,sheetFor,returnLoans,summary,seasonGoal,ensure,absences,offers,callUp,callUpProposed,emergencyOwnSheet,monter,devisJeunes,noteAt,noteAuPoste,brouillon,impasse:s=>!!ownImpasse(s),manualImpasse,returnOwn,setOff,completeOwn,rewardOwn,shortage};
 }
 module.exports={files,commands,factory};

@@ -18,26 +18,36 @@ test('Feuille incomplète : les jeunes du centre d’abord, les renforts ensuite
     let m = jeu.regler(jeu.call('new_career', { mode: 'world-champ', club: 29, feuille: 'staff' }));
     m = Monde.jusquAuMatch(jeu, m);
     const lire = e => JSON.parse(jeu.bridge.vm.run('JSON.stringify(' + e + ')'));
-    // Vingt et un joueurs disponibles : les places 22 et 23 restent vides. Aucun libre au-dessus des jeunes.
+    // Vingt et un joueurs disponibles : les places 22 et 23 restent vides.
     lire(`(() => {
       const par = [...club().players].sort((a, b) => b.rating - a.rating), garder = new Set();
       for (const i of [0, 1, 2]) par.filter(p => p.pos === POS[i]).slice(0, 2).forEach(p => garder.add(p.id));
       for (const p of par) if (garder.size < 21) garder.add(p.id);
       for (const p of club().players) { p.injury = 0; p.suspension = garder.has(p.id) ? 0 : 12; }
-      for (const p of [...S.economy.freeAgents, ...S.market]) p.rating = Math.min(p.rating, 40);
       return 1;
     })()`);
+    jeu.call('auto_lineup');
+    const depart = jeu.call('export').meta.exportText;
+    // Premier cas : aucun libre au-dessus des jeunes.
+    lire('(() => { for (const p of [...S.economy.freeAgents, ...S.market]) p.rating = Math.min(p.rating, 40); return 1; })()');
     m = jeu.regler(jeu.call('auto_lineup'));
     const [premier] = m.selection.coverage.jeunes;
     fs.writeFileSync(path.join(root, 'seuls.json'), jeu.call('export').meta.exportText);
-    // Un libre nettement meilleur que le premier jeune : le second choix apparaît.
-    const poste = [1, 0, 2, 3, 5, 8, 9, 10][premier.slot - 15];
-    lire(`(() => {
-      const p = S.economy.freeAgents.find(x => slotEligible(x, ${poste}) && !x.injury && !(x.suspension > 0) && !CDWorldCareer.clubReleaseOn(S, x.id) && x.age < 30);
-      for (const x of [p, ...S.market.filter(q => q.id === p.id)]) { x.rating = ${premier.rating} + 12; x.salary = 900; }
-      return 1;
-    })()`);
-    assert.equal(jeu.call('snapshot').selection.coverage.complement.contracts.length, 1, 'un renfort nettement meilleur');
+    // Vrai cas : les libres retrouvent leur note. S'il n'y a alors aucun renfort, un libre qui joue au poste est relevé.
+    jeu.call('import', { text: depart });
+    if (!jeu.call('snapshot').selection.coverage.complement.contracts.length) {
+      lire(`(() => {
+        const ROLES = [1, 2, 3, 4, 4, 6, 6, 8, 9, 10, 11, 12, 12, 11, 15], role = ROLES[nativePositionAptitudes.positionNumber(${premier.slot}) - 1];
+        const p = S.economy.freeAgents.find(x => { const a = nativePositionAptitudes.project(x); return [a.primaryPosition, ...a.primaryPositions, ...a.secondaryPositions].some(n => ROLES[n - 1] === role)
+          && !x.injury && !(x.suspension > 0) && !CDWorldCareer.clubReleaseOn(S, x.id) && x.age < 30; });
+        for (const x of [p, ...S.market.filter(q => q.id === p.id)]) { x.rating = ${premier.niveau} + 12; x.salary = 900; }
+        return 1;
+      })()`);
+      console.log('MIEUX : libre relevé');
+    } else console.log('MIEUX : renfort trouvé sans rien changer aux libres');
+    const contrats = jeu.call('snapshot').selection.coverage.complement.contracts;
+    assert.ok(contrats.length, 'un renfort nettement meilleur');
+    console.log(JSON.stringify(contrats.map(c => [c.slot, c.poste, c.niveau, c.remplaceNom])));
     fs.writeFileSync(path.join(root, 'mieux.json'), jeu.call('export').meta.exportText);
   } finally { jeu.fermer(); }
   if (captures) fs.mkdirSync(path.dirname(captures + 'x'), { recursive: true });

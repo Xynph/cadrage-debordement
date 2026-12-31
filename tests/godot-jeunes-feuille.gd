@@ -73,7 +73,8 @@ func controler_lignes(nom: String, devis: Dictionary) -> void:
 		var en_face := ecrit("LineupRenfortName%d" % n)
 		for c: Dictionary in Cover.renforts(devis):
 			if str(c.get("remplaceId", "")) != str(j.id): continue
-			check(en_face == str(c.name) and ecrit("LineupRenfortReplace%d" % n) == "à la place de %s" % j.name, nom + " : le renfort dit qui il remplace")
+			# La flèche dit le remplacement : le renfort est sur la ligne du jeune, sans phrase en plus.
+			check(en_face == str(c.name) and app.root_content.find_child("LineupRenfortReplace%d" % n, true, false) == null, nom + " : le renfort en face du jeune qu'il remplace")
 			check(app.root_content.find_child("LineupRenfortLevel%d" % n, true, false) != null, nom + " : niveau du renfort")
 		if Cover.renforts(devis).is_empty(): check(en_face.is_empty(), nom + " : rien en face sans renfort")
 	for c: Dictionary in Cover.renforts(devis):
@@ -171,8 +172,8 @@ func run() -> void:
 	var second := bouton("LineupCoverConfirm")
 	var renforts := Cover.renforts(devis)
 	check(second != null and second.text.begins_with("Signer les renforts · +"), "Second choix : les renforts et leur coût")
-	check(renforts.size() == 1 and not Cover.jeunes(devis).is_empty(), "Un renfort en face d'un jeune")
-	if renforts.size() == 1:
+	check(not renforts.is_empty() and not Cover.jeunes(devis).is_empty(), "Un renfort en face d'un jeune")
+	if not renforts.is_empty():
 		gabarit_jeune = Cover.jeunes(devis)[0].duplicate(true)
 		gabarit_renfort = renforts[0].duplicate(true)
 		for places in [1, 4, 6]:
@@ -184,7 +185,7 @@ func run() -> void:
 		app._navigate("Composition"); await settle()
 		await page("mieux")
 		second = bouton("LineupCoverConfirm")
-	if second != null and renforts.size() == 1:
+	if second != null and not renforts.is_empty():
 		second.pressed.emit(); await settle(3); await wait_model()
 		check(app.model.selection.valid, "Feuille complète : un renfort et un jeune")
 		check(app.model.selection.slots[int(renforts[0].slot) - 1].playerId == renforts[0].id, "Le renfort prend sa place")
