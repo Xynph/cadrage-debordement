@@ -105,11 +105,13 @@ function textes(model, scene) {
   return out;
 }
 
-/** Modèle rendu : options et parole prononcée de la causerie ouverte, redites avec les mots de ce match. */
-function varier(model) {
+/** Modèle rendu : options et parole prononcée de la causerie ouverte, redites avec les mots de ce match.
+ *  `accorder` (liste → liste) : accord au manager ou à la manager (accords-manager.cjs), le même que pour la banque. */
+function varier(model, accorder = l => l) {
   const talks = model?.clubLife?.matchTalks, scene = talks?.scene;
   if (!scene || !PHASES[scene.phase] || !Array.isArray(scene.context?.pair) || !Array.isArray(scene.context.score)) return model;
-  const mots = textes(model, scene), dit = o => o && mots.has(o.tone) ? { ...o, text: mots.get(o.tone) } : o;
+  const choisis = [...textes(model, scene)], accordes = accorder(choisis.map(([, t]) => t));
+  const mots = new Map(choisis.map(([ton], i) => [ton, accordes[i]])), dit = o => o && mots.has(o.tone) ? { ...o, text: mots.get(o.tone) } : o;
   model.clubLife = { ...model.clubLife, matchTalks: { ...talks, scene: { ...scene, options: scene.options.map(dit), decision: dit(scene.decision) } } };
   return model;
 }

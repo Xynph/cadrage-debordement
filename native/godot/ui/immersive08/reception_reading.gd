@@ -19,6 +19,8 @@ static func status(message: Dictionary, model: Dictionary) -> Dictionary:
 		return {"key":"info", "label":"Information", "urgent":false, "reason":"Bulletin météo : à consulter."}
 	# Classe du moteur (courrier-classe.cjs) : une action qui ouvre un écran (joker médical, doublon) est aussi une décision.
 	if not mail.is_empty() and (ClubMail.awaiting(model, mail) or str(mail.get("classe", "")) == "decision"):
+		# Réponse facultative (bilan du staff, 31/12/2026) : on peut répondre, rien n'est « à faire ».
+		if bool(mail.get("facultative", false)): return {"key":"info", "label":"Réponse possible", "urgent":false, "reason":"Tu peux répondre, rien ne l'exige."}
 		return {"key":"todo", "label":"Réponse attendue", "urgent":bool(mail.get("arret", false)), "reason":"Choisis une réponse : elle a des conséquences."}
 	var scene: Dictionary = message.get("scene_invitation", {})
 	if scene.get("status") == "pending":
