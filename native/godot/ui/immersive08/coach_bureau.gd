@@ -232,8 +232,8 @@ func rencontre_au_vestiaire() -> void:
 
 ## Scène du vestiaire à l'écran, ou sur le point de s'ouvrir : une bulle posée maintenant serait dessous, donc perdue.
 func vestiaire_a_l_ecran() -> bool:
-	var scene := app.get_node_or_null("GabiVestiaire")
-	return bool(app.get_meta("gabi_vestiaire", false)) or (scene != null and not scene.is_queued_for_deletion())
+	# Encore vrai l'image où la scène se retire : le Bureau est peut-être l'écran suivant (rejoindre_le_bureau).
+	return bool(app.get_meta("gabi_vestiaire", false)) or app.get_node_or_null("GabiVestiaire") != null
 
 ## Puis le Bureau, où Gabi montre le premier pas ; « Je connais la maison » lui épargne la visite (Réglages la remet).
 func _sortir_du_vestiaire(reponse: String) -> void:
