@@ -264,19 +264,15 @@ func selections() -> void:
 	await stabiliser()
 
 func planification() -> void:
-	app._navigate("Préparation", false)
+	app._navigate("Effectif", false)
+	app.management_ui.roster.immersive_tab = 4
+	app._render()
 	await stabiliser()
-	var ouvrir := nom("PreparationManagerPlanning") as Button
-	verifier(ouvrir != null and not ouvrir.disabled, "Préparer la suite accessible depuis Préparation")
+	var ouvrir := nom("PlanTesterOuvrir") as Button
+	verifier(ouvrir != null and not ouvrir.disabled, "Tester un contrat accessible depuis le Planificateur")
 	if ouvrir == null or ouvrir.disabled:
 		return
 	ouvrir.pressed.emit()
-	await stabiliser()
-	var onglets := nom("PlannerTabs") as TabBar
-	verifier(onglets != null, "Préparer la suite : onglets présents")
-	if onglets == null:
-		return
-	onglets.current_tab = 1
 	await stabiliser()
 	var champ := nom("PlannerSalary") as SpinBox
 	var ajouter := nom("PlannerScenarioAdd") as Button
@@ -298,7 +294,7 @@ func planification() -> void:
 	var attendues := operations.filter(func(op: Dictionary): return str(op.get("playerId", "")) == joueur_id)
 	var hebdo := int(attendues[0].get("salary", -1)) if attendues.size() == 1 else -1
 	verifier(hebdo == HYPOTHESES_HEBDO[periode], "Effectif futur : moteur reçoit %s € hebdo (reçu %d, joueur %s, hypothèses %s)" % [HYPOTHESES_HEBDO[periode], hebdo, joueur_id, str(operations)])
-	var bloc := " · ".join(textes(nom("ManagerPlanning")))
+	var bloc := " · ".join(textes(nom("PlanEssais")))
 	verifier(bloc.contains(montant(HYPOTHESES_HEBDO[periode]) + " " + UNITES[periode]), "Effectif futur : salaire enregistré réaffiché dans l’unité choisie")
 
 func prolongation() -> void:

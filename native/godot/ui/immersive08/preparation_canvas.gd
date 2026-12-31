@@ -1,7 +1,7 @@
 extends "res://ui/immersive08/preparation_xv.gd"
 const RepriseEcran = preload("res://ui/reprise_ecran.gd")
 const Ferme = preload("res://ui/ferme.gd")
-## Dossier adverse et intentions de jeu. Le troisième onglet ouvre le planning.
+## Dossier adverse, consignes et entraînement.
 ## Fichier public de l'écran (construction, compact, bandeau, onglets, dossier, restauration) ; le reste vit dans la chaîne
 ## preparation_socle.gd ← preparation_dossier.gd ← preparation_xv.gd ; rapport adverse : preparation_rapport.gd.
 
@@ -86,7 +86,7 @@ static func _compact_fixture(app: Control, next: Dictionary, show_date: bool = f
 
 ## ---- Construction -----------------------------------------------------------------------------------
 
-## Ouvre une sous-page pleine page de la Préparation (« planning », « reprise », « reperes », « conseils », « xv »), depuis
+## Ouvre une sous-page pleine page de la Préparation (« reprise », « reperes », « conseils », « xv »), depuis
 ## n'importe quel écran : retour par « ← Retour » ou Échap, une étape d'historique (Précédent / Suivant).
 static func ouvrir_sous_page(application: Control, sous_page: String) -> void:
 	if not application.management_ui.get("preparation") is Dictionary:
@@ -293,12 +293,11 @@ func _barre_onglets(rectangle: Rect2, gauche: float, sous: String) -> Control:
 				_choose(posmod(i + (1 if event.keycode == KEY_RIGHT else -1), TABS.size())))
 	return barre
 
-## Liens d'organisation alignés à droite : composition, reprise, préparer la suite, carnet de jeu, avant-match.
+## Liens d'organisation alignés à droite : composition, reprise, carnet de jeu, avant-match.
 func _liens(parent: Control, droite: float, centre_y: float) -> void:
 	var voir_match := MatchContext.match_available(app.model)
 	var x := droite
 	x -= _lien_entete(parent, x, centre_y, "Carnet de jeu", "folder", func(): app._navigate("Plan de jeu"), "PreparationOpenPlaybook") + 10.0
-	x -= _lien_entete(parent, x, centre_y, "Préparer la suite", "calendar", func(): load("res://ui/manager_planning.gd").open(app), "PreparationManagerPlanning") + 10.0
 	if not voir_match and preload("res://ui/reprise_view.gd").relevant(app.model):
 		x -= _lien_entete(parent, x, centre_y, "La reprise", "renew", func(): load("res://ui/reprise_dialog.gd").open(app), "PreparationReprise") + 10.0
 	x -= _lien_entete(parent, x, centre_y, "Revoir la composition", "people", func(): app._navigate("Composition"), "PreparationComposition") + 10.0
@@ -419,7 +418,6 @@ func _dossier() -> float:
 		"conseils": return HAUT + _sous_conseils(section)
 		"xv": return HAUT + _sous_xv(section)
 		"adversaire": return HAUT + Rapport.construire(self, section)
-		"planning": return HAUT + _sous_externe(section, sous)
 	var opponent := _opponent()
 	if reports.is_empty():
 		var vide := _carte(section, Rect2(0, 0, 1514, 440), "PreparationUnknownOpponent")

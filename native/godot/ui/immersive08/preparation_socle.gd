@@ -609,7 +609,7 @@ func _choose(index: int) -> void:
 		var next := owner.find_child("TrainingTab0", true, false) as Button
 		if next != null: FocusLater.grab(next)
 
-## Sous-pages du dossier (« conseils », « adversaire », « xv », « planning », « reprise ») ; « reperes » = petite fenêtre.
+## Sous-pages du dossier (« conseils », « adversaire », « xv », « reprise ») ; « reperes » = petite fenêtre.
 ## Chaque ouverture est une étape d'historique (Précédent / Suivant de la coque).
 func _ouvrir_sous(sous_page: String) -> void:
 	if app.body_scroll != null: state.outer[0] = 0 if not sous_page.is_empty() else state.outer[0]

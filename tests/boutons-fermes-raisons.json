@@ -86,7 +86,7 @@
  "ui/international_view.gd": 1,
  "ui/lineup_cover.gd": 1,
  "ui/manager_career_view.gd": 4,
- "ui/manager_planning.gd": 7,
+ "ui/manager_planning.gd": 3,
  "ui/match_screen.gd": 1,
  "ui/negociation_agent.gd": 2,
  "ui/performance_analysis_view.gd": 1,
