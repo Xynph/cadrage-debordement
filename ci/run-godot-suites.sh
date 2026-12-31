@@ -45,6 +45,7 @@ engine_skip='SDK Godot (requis|absent)|Godot SDK required|SKIP [^ ]+ : SDK absen
 # au cas par cas, jamais pour l'ensemble. Les assertions elles-mêmes ne changent pas.
 # (Les plafonds et suites informatives ci-dessous des suites exclues — CD_MODES_HERITES — sont conservés pour leur retour.)
 declare -A suite_limits=(
+  [tests/sonde-n31-montre.cjs]=2100
   # Sélectionneur sans club : carrières Monde longues (une saison jusqu’à la tournée d’été ; reprises), plus de 15 min sur runner.
   [tests/selection-direct-seul-ete.cjs]=2100
   [tests/reprise-selectionneur-seul.cjs]=2100
