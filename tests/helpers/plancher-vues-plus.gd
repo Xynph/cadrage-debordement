@@ -32,7 +32,6 @@ const VUES_PLUS := [
 	"plus-entrainement|o:entrainement",
 	"plus-entrainement-mois|o:mois",
 	# Préparation : sous-pages
-	"plus-prepa-planning|o:prepa,planning",
 	"plus-prepa-reprise|o:prepa,reprise",
 	"plus-prepa-reperes|o:prepa,reperes",
 	"plus-prepa-conseils|o:prepa,conseils",
@@ -66,6 +65,7 @@ const VUES_PLUS := [
 	"plus-revue-journaliste|r:Classements;b:CompetitionRevue;p:RevueJournaliste_",
 	"plus-selection-fiche|r:Sélections;b:InternationalTab_callups;lien:nation",
 	"plus-affaires-en-cours|o:recrutement,affaires",
+	"plus-plan-essai|r:Effectif;b:RosterTab4;b:PlanTesterOuvrir",
 ]
 
 ## Vues à la demande : jouées seulement si CD_PLANCHER_VUES les nomme (captures), jamais dans la suite. Elles remplissent la carrière
@@ -97,11 +97,11 @@ const VUES_A_VERIFIER := [
 	"plus-histoire-succes|r:Club;b:ClubTab_history;b:ClubHistorySub_succes",
 	"plus-carriere-compteur|r:Carrière;b:CareerTab_summary;p:CareerMetricLien",
 	"plus-centre-espoir|r:Centre;p:CentreEspoir",
-	"plus-prepa-suite|r:Préparation;b:PreparationTabDossier;b:PreparationManagerPlanning",
 ]
 
 ## nom de vue → nom du nœud (ou préfixe suivi de « * ») visible quand la vue est bien ouverte.
 const ATTENDUS := {
+	"plus-plan-essai": "PlanEssai",
 	"plus-menu-pause": "ImmersivePauseMenu",
 	"plus-carrieres": "CareerSlots",
 	"plus-comparateur": "ComparateurNom0",

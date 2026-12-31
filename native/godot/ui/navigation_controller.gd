@@ -61,7 +61,7 @@ func observe(route: String, player_id: String = "", staff_club: int = -1, roster
 		entry.charge = str(app.management_ui.get("charge_joueur", ""))
 	if route == "Préparation":
 		entry.preparation_tab = int(app.management_ui.get("preparation", {}).get("tab", 0))
-		# Sous-page du dossier (repères, conseils, XV, planning, reprise) : une étape d'historique à part.
+		# Sous-page du dossier (repères, conseils, XV, reprise) : une étape d'historique à part.
 		entry.preparation_sub = str(app.management_ui.get("preparation", {}).get("sub", ""))
 	if route == "Recrutement": entry.market = str(app.management_ui.get("market", {}).get("navigation_id", ""))
 	# Sous-page de l'avant-match (délégation, feuille incomplète) : une étape d'historique distincte de l'écran.
