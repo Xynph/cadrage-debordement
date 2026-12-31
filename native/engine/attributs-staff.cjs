@@ -7,7 +7,7 @@
 //    La moyenne pondérée des attributs clés vaut niveau / 5 : le niveau, sa lettre et le salaire ne bougent pas. L'âge déplace le
 //    profil, jamais cette moyenne.
 //  - Effets existants : `niveau(p, attribut)` remplace p.level dans un calcul déjà là. Un profil moyen pour son métier et son niveau
-//    rend exactement p.level ; l'écart est borné (±8 points de niveau).
+//    rend exactement p.level ; l'écart est borné (±4 points de niveau).
 //  - Effet nouveau : les entraîneurs en place pèsent sur la progression de la séance (±3 % au plus), pour tous les clubs, contre un
 //    repère qui suit la base du club : un grand club ne gagne rien du seul fait d'être grand.
 //  Jamais le score, la note d'un joueur, l'argent, la confiance du président ou le renvoi. Aucun tirage dans le hasard de la carrière.

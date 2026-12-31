@@ -31,7 +31,7 @@
  "_doc3": "Effets (attributs-staff.cjs). seance : part de progression ajoutée ou retirée, ±max %, au bout de `ecart` points d'écart au repère du club (repere : [ordonnée, pente] contre la base du club, meilleur du staff du Monde, relevé sur 116 clubs). existants : un attribut remplace le niveau dans un calcul déjà là, à ±niveauMax points près. postes : renforts de staff-services. adaptation : semaines pendant lesquelles l'écart d'un nouveau compte à moitié. fourchette : largeur montrée pour un candidat dans une carrière « En fourchette », selon « Juger le staff ».",
  "effets": {
   "seance": {"max": 3, "ecart": 4, "repere": {"attaque": [9.08, 0.0787], "defense": [7.26, 0.1022], "conquete": [8.46, 0.0769], "pied": [6.85, 0.0775], "technique": [9.97, 0.0565], "physique": [7.11, 0.1096]}},
-  "niveauMax": 8,
+  "niveauMax": 4,
   "postes": {"part": 0.2, "ecart": 4},
   "formation": 1.5,
   "entretien": 2,

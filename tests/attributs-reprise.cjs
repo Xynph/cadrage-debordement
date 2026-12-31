@@ -1,5 +1,9 @@
 'use strict';
+<<<<<<< HEAD
 // Attributs et sauvegarde (attributs-staff.cjs, attributs-manager.cjs) : la carrière rouverte est la même et son journal se rejoue à l'identique ; à la
+=======
+// Attributs et sauvegarde (attributs-staff.cjs) : la carrière rouverte est la même et son journal se rejoue à l'identique ; à la
+>>>>>>> claude/n31-attributs
 // veille du premier match, seuls les joueurs et les jeunes du centre portent déjà l'effet (été joué) ; une carrière d'avant rouverte aujourd'hui ne la reçoit jamais.
 const {test}=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
