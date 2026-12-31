@@ -231,3 +231,16 @@ test('Complet, tout est lu : les messages déjà lus ne reviennent pas sur place
   assert.equal('dejaLu' in reglages('complet', { dejaLu: false }), false);
   assert.throws(() => reglages('complet', { dejaLu: 'oui' }), /Réglages d’arrêt invalides/);
 });
+
+test('Équilibré, tout est lu : plus d’arrêt qui ne ferait que changer d’écran ; ce qui mène ailleurs reste', () => {
+  const lendemain = { id: 'x', opponent: 'Autres', home: false, us: 20, them: 13, injured: 1 };
+  const jour = { ...base, injured: ['t1'], lendemain, courrier: [mail('m1', 'action', 12), mail('m2', 'info')] };
+  const { queue } = C.arrets(hier, jour, reglages('equilibre'));
+  assert.equal(queue.length, 2, 'le bilan groupé puis la lettre à réponse');
+  assert.deepEqual(C.fileRestante(queue, reglages('equilibre', { dejaLu: true })), []);
+  assert.deepEqual(C.fileRestante(queue, reglages('equilibre')), queue, 'courrier non lu ou à trancher : rien ne saute');
+  const bilan = C.arrets(hier, { ...base, injured: ['t1'], lendemain }, reglages('equilibre')).queue;
+  assert.deepEqual(C.fileRestante(bilan, reglages('equilibre', { dejaLu: true })), [], 'bilan du match seul');
+  const veille = C.arrets(hier, { ...jour, veille: VEILLE }, reglages('equilibre')).queue;
+  assert.deepEqual(C.fileRestante(veille, reglages('equilibre', { dejaLu: true })).map(cle), veille.slice(0, 1).map(cle), 'la veille mène à la composition');
+});
