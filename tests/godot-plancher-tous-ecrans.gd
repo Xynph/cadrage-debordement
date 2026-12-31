@@ -479,7 +479,7 @@ func defauts() -> Array:
 					fautes.append([signe("sur une jauge", c), "sur une jauge « %s »" % e.texte])
 			for filet: Control in filets:
 				if filet.is_ancestor_of(c) or c.is_ancestor_of(filet): continue
-				if r.grow_individual(0, 1.0, 0, 1.0).intersects(zone_de(filet)): fautes.append([signe("sur un filet", c, filet), "sur un filet « %s »" % e.texte])
+				if r.grow_individual(0, 1.0, 0, 1.0).intersects(zone_de(filet)): print("PLANCHER-TOUS RELEVE ", e.texte, " texte ", r, " filet ", zone_de(filet), " fonds ", fonds.filter(func(f): return f.is_greater_than(filet) and not f.is_ancestor_of(filet)).map(func(f): return [str(f.name), zone_de(f)])); fautes.append([signe("sur un filet", c, filet), "sur un filet « %s »" % e.texte])
 			# Séparateur vertical entre deux tuiles : le texte garde 3 px d'air.
 			for filet: Control in filets_debout:
 				if filet.is_ancestor_of(c) or c.is_ancestor_of(filet): continue
