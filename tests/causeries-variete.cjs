@@ -90,6 +90,36 @@ test('Faits : revanche, première victoire, large écart, match couperet, amical
   assert.deepEqual(V.faits(m({}), { phase: 'pre', context: c({ fixture: 'amical-2026-08-08', round: 0 }) }).cles, [], 'un amical n’ouvre pas la saison');
 });
 
+// L'accord du manager (accords-manager.cjs) vaut pour toutes les tournures : une phrase où il parle de lui au masculin a sa
+// forme féminine, et l'écran la montre à une manager. Les mots de Gabi n'ont pas d'accord : ils se disent aux deux.
+test('Accord : aucune tournure ne parle d’une manager au masculin', () => {
+  const { PHRASES } = require('../native/engine/accords-manager.cjs');
+  const MASCULIN = 'compris|déçu|sûr|content|fier|seul|clair|furieux|prêt|certain|confiant|convaincu|serein|exigeant|patient|satisfait|heureux|surpris|inquiet|têtu|dur|franc|honoré|venu|arrivé|resté|fatigué|énervé|agacé|soulagé|conscient|persuadé|le premier|le dernier|un manager|un entraîneur';
+  const parle = new RegExp("(?:\\bmoi |\\bje (?:suis|reste|serai|serais|me sens)(?: [^ .,;:!?]+)? |\\bj’étais )(?:" + MASCULIN + ')(?![\\p{L}])', 'iu');
+  assert.match('Je suis très fier de vous.', parle); assert.match('Chacun, moi compris.', parle);
+  const toutes = []; const lire = o => typeof o === 'string' ? toutes.push(o) : o && typeof o === 'object' && Object.values(o).forEach(lire);
+  for (const cle of ['pre', 'half', 'post', 'faits']) lire(T[cle]);
+  assert.ok(toutes.length > 400, String(toutes.length));
+  assert.deepEqual(toutes.filter(t => parle.test(t) && !PHRASES[t]), []);
+  const tutoie = new RegExp("(?:\\b(?:tu es|sois|reste|te voilà|tu seras)(?: [^ .,;:!?]+)? )(?:droit|" + MASCULIN + ')(?![\\p{L}])', 'iu');
+  assert.match('Encore une. Reste droit, ils te regardent.', tutoie);
+  const gabi = []; const lireGabi = o => typeof o === 'string' ? gabi.push(o) : o && typeof o === 'object' && Object.values(o).forEach(lireGabi);
+  lireGabi(G.TITRES); lireGabi(G.DETAILS); lireGabi(G.FINS); lireGabi(require('../native/engine/ce-soir-textes.json'));
+  assert.deepEqual(gabi.filter(t => tutoie.test(t)), []);
+  // Chaque texte montré passe par l'accord : une manager lit la forme féminine, un manager le texte d'origine.
+  let accordes = 0;
+  for (const phase of ['pre', 'half', 'post']) for (let k = 0; k < 24; k++) {
+    const context = { season: 1, round: 5, club: 0, pair: [0, 5], competitionPhase: 'league', fixture: 'x', venue: 'home', userSide: 0, score: [12, 9], scoreState: 'winning', result: 'win' };
+    const scene = { phase, context, options: Object.keys(T[phase]).map(tone => ({ id: tone, tone, text: '' })), decision: null };
+    const modele = () => ({ meta: { season: 1 }, club: { id: 0 }, league: [], history: Array.from({ length: k }, (_, i) => ({ season: 1, pair: [0, 6], score: [i % 2 ? 10 : 20, 15], fixtureId: 'h' + i, phase: 'league' })), clubLife: { matchTalks: { scene } } });
+    const lus = V.varier(modele()).clubLife.matchTalks.scene.options.map(o => o.text);
+    const elle = V.varier(modele(), l => l.map(t => PHRASES[t] ?? t)).clubLife.matchTalks.scene.options.map(o => o.text);
+    assert.deepEqual(elle, lus.map(t => PHRASES[t] ?? t));
+    accordes += elle.filter((t, i) => t !== lus[i]).length;
+  }
+  assert.ok(accordes > 0, 'une tournure accordée est montrée');
+});
+
 test('Vraie carrière Monde : la banque garde la parole, l’écran montre les mots du match', () => {
   const M = require('./helpers/carriere-monde.cjs');
   const jeu2 = M.ouvrir({ hebdomadaire: true, testVm: true });
