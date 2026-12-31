@@ -348,7 +348,7 @@ if [[ "${CD_EL_CAPTURES:-false}" == "true" ]]; then
     phase "captures création (choix du club, options de carrière ; 1080p)" captures-creation.log \
       env CD_REPRISE_UI_GRAPHICS=1 CD_REPRISE_UI_OUTPUT="$cap/creation" node --test tests/godot-reprise.cjs
     phase "captures création du manager (720p, 1080p, 1440p)" captures-creation-manager.log \
-      env CD_CREATION_IDENTITE_CAPTURES="$cap/creation" node tests/godot-creation-identite.cjs
+      env CD_CREATION_PASSE_CAPTURES="$cap/creation" node tests/godot-creation-passe.cjs
     phase "captures fiche du manager et diplôme (720p, 1080p, 1440p)" captures-carriere-fiche.log \
       env CD_CARRIERE_CAPTURES="$cap/creation" node tests/godot-carriere-fiche.cjs
   fi
