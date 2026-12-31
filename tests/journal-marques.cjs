@@ -64,6 +64,7 @@ const ANCIEN = [
   ["nativeAncienLettreFinSaison", "replay.lettreFinSaison!==true&&replay.c!=='set_tactics'"],
   ["nativeAncienJugementSaison", "replay.jugementSaison!==true&&replay.c==='new_career'"],
   ["nativeAncienReputationParcours", "replay.reputationParcours!==true&&replay.c==='new_career'"],
+  ["nativeAncienPasseManager", "replay.passeManager!==true&&replay.c==='new_career'"],
   ["nativeAncienMutationsPromus", "replay.mutationsPromus!==true&&replay.c==='new_career'"],
   ["nativeAncienAchatsPromu", "replay.achatsPromu!==true&&replay.c==='new_career'"],
   ["nativeAncienDettesEquilibre", "replay.dettesEquilibre!==true&&replay.c==='new_career'"],

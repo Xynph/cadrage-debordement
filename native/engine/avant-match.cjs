@@ -149,6 +149,8 @@ function factory(){
   const p=meilleur('analyst')||meilleur('assistant');
   return p?{id:String(p.id),nom:p.name||null,role:p.role==='analyst'?'analyste vidéo':'adjoint',niveau:p.level}:{id:'club:'+own,nom:null,role:'staff',niveau:60};
  }
+ // Passé du manager (passe-manager.cjs) : part gardée du risque d'erreur, 0 contre l'équipe de son ancien coéquipier.
+ const duPasse=(s,adv)=>s.passeManager&&typeof nativeSystems!=='undefined'?nativeSystems.domain('passeManager').lecture(s,adv):1;
  const pret=()=>typeof managerSheet==='function'&&typeof styleScores==='function'&&typeof chooseManagerStyle==='function'&&typeof managerStyle==='function'&&typeof buildSheet==='function';
  // weather : libellé du moteur (« Pluie », « Vent »…) ; par défaut, la météo annoncée de cette rencontre. controle
  // (tests, mesures) : ajoute `reel`, le style que l'IA retiendrait si notre feuille ne bouge plus ; jamais projeté.
@@ -172,11 +174,11 @@ function factory(){
    const classe=notes?Object.entries(notes).sort((a,b)=>b[1]-a[1]):[[style,0]];
    const ecart=classe.length>1?classe[0][1]-classe[1][1]:99;
    // Lecture du staff : fiable en Découverte (identité fixe), presque en Expert, moins sûre en Classique.
-   const qui=lecteur(s,own),E=PLAN.erreur;
+   const qui=lecteur(s,own),E=PLAN.erreur,connu=duPasse(s,adv)===0;
    let chance=0;
    if(level!=='decouverte'&&classe.length>1){
     const t=Math.min(1,Math.max(0,(qui.niveau-E.niveauMin)/(E.niveauMax-E.niveauMin)));
-    chance=(E.max+(E.min-E.max)*t)*(ecart<E.serre?E.serreFacteur:ecart>=E.net?E.netFacteur:1)*(level==='expert'?E.expert:1);
+    chance=(E.max+(E.min-E.max)*t)*(ecart<E.serre?E.serreFacteur:ecart>=E.net?E.netFacteur:1)*(level==='expert'?E.expert:1)*duPasse(s,adv);
    }
    const trompe=chance>0&&empreinte(qui.id+'|'+f.id+'|plan')/4294967296<chance;
    const annonce=trompe?classe[1][0]:style;
@@ -197,7 +199,7 @@ function factory(){
     if(top)raison=top[0];
    }
    const C=PLAN.confiance;
-   const confiance=level==='decouverte'||ecart>=C.sur&&(qui.niveau>=C.niveauSur||level==='expert')?'sure':ecart>=C.probable?'probable':'incertaine';
+   const confiance=level==='decouverte'||connu||ecart>=C.sur&&(qui.niveau>=C.niveauSur||level==='expert')?'sure':ecart>=C.probable?'probable':'incertaine';
    const contre=PLAN.contres[annonce];
    const out={style:annonce,titre:PLAN.titres[annonce],raison:PLAN.raisons[annonce][raison],cle:raison,confiance,
     lecteur:{nom:qui.nom,role:qui.role},conseil:contre.conseil,action:contre.action,libelle:contre.libelle};

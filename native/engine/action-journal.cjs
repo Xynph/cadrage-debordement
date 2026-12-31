@@ -215,6 +215,8 @@
 // "reputationParcours":true (seulement sur la ligne new_career) : titres, montées, maintiens, objectifs dépassés et renvois comptent
 // dans la réputation du manager, et un club peut écrire l'été d'une belle saison (S.parcoursManager, reputation-manager.cjs,
 // 30/12/2026) ; sans ce champ, réputation d'avant et aucune lettre.
+// "passeManager":true (seulement sur la ligne new_career) : ce qui est choisi à la création du manager donne un appui et un poids,
+// une première lettre et des retrouvailles (S.passeManager, passe-manager.cjs, 31/12/2026) ; sans ce champ, aucun effet, comme avant.
 // "avisMiSaison":true : le conseil écrit à la mi-saison quand le club a trois places de retard ou plus sur l'objectif
 // (renvoi-manager.cjs, 25/12/2026) ; sans ce champ, aucune lettre tant que la confiance tient.
 // "seuilUltimatum":true : le conseil pose son ultimatum sous 35 de confiance (renvoi-manager.cjs, 27/12/2026) ; sans ce champ, sous 30.

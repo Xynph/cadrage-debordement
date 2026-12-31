@@ -1,7 +1,7 @@
 'use strict';
 // Identité du manager choisie à la création (écran « Qui es-tu ? », 07/12/2026) : champ facultatif `manager` de
-// new_career, écrit tel quel (normalisé) dans S.identiteManager. Aucun tirage du hasard, aucun effet de jeu dans ce lot :
-// une carrière sans la clé (toutes celles d'avant) se joue au bit près comme avant.
+// new_career, écrit tel quel (normalisé) dans S.identiteManager. Aucun tirage du hasard ; ce que ces choix changent dans la
+// partie est à part (passe-manager.cjs, S.passeManager) : une carrière sans la clé se joue au bit près comme avant.
 //
 // S.identiteManager = {version:1 (2 avec des réglages de visage), genre:'f'|'h', prenom, nom, naissance:'AAAA-MM-JJ', nation, visage, passe, poste,
 //   diplome, rugby, caractere, clubCoeur}

@@ -1060,6 +1060,65 @@
       ],
       "reponses": []
     },
+    "passe_lettre": {
+      "_doc": "Première lettre du manager au passé choisi (passe-manager.cjs, 31/12/2026) : une seule par carrière, écrite par quelqu’un qui existe dans la carrière. `passe` : formulations de ce passé.",
+      "categorie": "moments", "declencheur": "suite", "priorite": 23, "nature": "info", "ecran": "Club", "expediteur": "{contact}",
+      "formulations": [
+        {"passe": "international", "expediteur": "{contact}", "sujet": "On a grandi avec tes matchs", "corps": "J’avais une affiche de toi dans ma chambre. Ne le dis pas aux anciens, ils en feraient une chanson.\n\nPour ta première causerie, tout le monde sera assis à l’heure. Après, ce sera au terrain de parler."},
+        {"passe": "international", "expediteur": "{contact}", "sujet": "Une question avant de commencer", "corps": "Coach, comment on dort la veille d’un match international ? Je pose la question pour un ami.\n\nLe vestiaire t’attend. Le premier mot, on l’écoutera sans bouger une oreille."},
+        {"passe": "international", "expediteur": "{contact}", "sujet": "Mon père ne me croit pas", "corps": "Je lui ai dit que tu m’entraînais, il a raccroché. Il faudra que tu passes le bonjour en tribune.\n\nPlus sérieusement : on a tous hâte d’entendre ce que tu vas nous dire la première fois."},
+        {"passe": "international", "expediteur": "{contact}", "sujet": "Au premier match", "corps": "Les gars ont ressorti tes vieux matchs au réfectoire. Il y a débat sur un plaquage, tu trancheras.\n\nLe jour J, tu auras le silence dans le vestiaire. Profites-en, il ne dure jamais longtemps."},
+        {"passe": "pro", "expediteur": "{contact}, entraîneur ({club_contact})", "sujet": "Alors ça y est, tu prends un banc ?", "corps": "Huit ans dans le même vestiaire : je sais déjà ce que tu diras à la pause. Et toi, tu sais ce que je ferai du ballon.\n\nOn se retrouve en championnat. Le premier qui perd paie le repas."},
+        {"passe": "pro", "expediteur": "{contact}, entraîneur ({club_contact})", "sujet": "De banc à banc", "corps": "J’ai appris la nouvelle ce matin. J’ai souri, puis j’ai pensé à nos deux matchs de la saison et j’ai arrêté de sourire.\n\nTu connais mes habitudes par cœur. Dommage pour toi, je connais aussi les tiennes."},
+        {"passe": "pro", "expediteur": "{contact}, entraîneur ({club_contact})", "sujet": "Toujours assis au fond du bus ?", "corps": "Bienvenue du mauvais côté de la ligne. Ici on ne plaque plus personne, on dort mal et on a toujours tort le lundi.\n\nJe te préviens : avec {club_contact}, je prépare déjà le match contre toi."},
+        {"passe": "pro", "expediteur": "{contact}, entraîneur ({club_contact})", "sujet": "Un vieux coéquipier t’écrit", "corps": "Tu me piquais mes chaussettes, maintenant tu voudras me piquer les points. Rien ne change.\n\nBonne chance pour tes débuts. Sauf deux week-ends dans la saison."},
+        {"passe": "amateur", "expediteur": "{contact}, capitaine", "sujet": "Ici, on ne te connaît pas", "corps": "Je préfère te le dire en face : personne au vestiaire ne t’a vu jouer. Les anciens attendent de voir.\n\nMontre-nous un entraînement, un vrai. Ensuite on parlera."},
+        {"passe": "amateur", "expediteur": "{contact}, capitaine", "sujet": "Le mot du capitaine", "corps": "Les supporters t’aiment déjà : quelqu’un qui vient du rugby du dimanche, ça leur parle.\n\nNous, les cadres, on est plus durs à convaincre. Passe nous voir un par un, ça ira plus vite."},
+        {"passe": "amateur", "expediteur": "{contact}, capitaine", "sujet": "Bienvenue, et bon courage", "corps": "On m’a demandé ce que je pensais de toi. J’ai répondu que je n’en savais rien, et c’est vrai.\n\nLes tribunes te laisseront du temps. Le vestiaire t’en laissera un peu moins."},
+        {"passe": "amateur", "expediteur": "{contact}, capitaine", "sujet": "Avant le premier entretien", "corps": "Coach, un conseil : ne commence pas par un grand discours. Ici, trois ou quatre joueurs font la météo.\n\nIls vont te tester. Réponds simplement, et ils te suivront."},
+        {"passe": "formateur", "expediteur": "{contact}, {club_contact}", "sujet": "Le sac mal rangé", "corps": "À dix-sept ans, tu m’avais mis sur le banc pour un sac mal rangé. Je le range encore.\n\nJe joue à {club_contact} maintenant. Je te dirai bonjour avant le match, pas après."},
+        {"passe": "formateur", "expediteur": "{contact}, {club_contact}", "sujet": "Ton ancien élève", "corps": "J’ai vu ton nom dans le journal et j’ai refait mes lacets, par réflexe.\n\nTes jeunes ont de la chance. Dis-leur de t’écouter tout de suite, moi j’ai mis deux ans."},
+        {"passe": "formateur", "expediteur": "{contact}, {club_contact}", "sujet": "Merci, en retard", "corps": "Je ne t’ai jamais remercié pour les séances du mercredi. Voilà, c’est fait.\n\nÀ {club_contact}, on m’a déjà demandé comment tu travailles. J’ai répondu : avec les jeunes d’abord. Les anciens de chez toi vont compter leurs minutes."},
+        {"passe": "formateur", "expediteur": "{contact}, {club_contact}", "sujet": "Tu te souviens de moi ?", "corps": "Le petit qui ratait tous ses renvois, c’était moi. Je les réussis, maintenant, à {club_contact}.\n\nAvec toi, les moins de vingt ans parlaient plus que les cadres. J’imagine que ça n’a pas changé."},
+        {"passe": "preparateur", "expediteur": "{contact}, {role_contact}", "sujet": "Entre gens du métier", "corps": "J’ai lu que tu avais fait mon travail avant d’être sur le banc. Je te préviendrai plus tôt que d’habitude quand un joueur tire la langue.\n\nEn échange, laisse-moi écrire mes séances. Un seul chronomètre par terrain."},
+        {"passe": "preparateur", "expediteur": "{contact}, {role_contact}", "sujet": "Mes chiffres, tes yeux", "corps": "Avec toi, pas besoin d’expliquer ce qu’est une charge trop haute. Je baisse mes seuils d’alerte, tu verras les signaux avant les autres.\n\nJe demande une chose : si tu n’es pas d’accord avec moi, dis-le-moi doucement."},
+        {"passe": "preparateur", "expediteur": "{contact}, {role_contact}", "sujet": "La salle est ouverte", "corps": "J’ai rangé la salle avant ton arrivée, on ne sait jamais avec les anciens préparateurs.\n\nDès qu’un joueur fatigue, tu as mon mot. Pour le reste, j’ai ma façon de faire et j’y tiens."},
+        {"passe": "preparateur", "expediteur": "{contact}, {role_contact}", "sujet": "On va se comprendre", "corps": "Quelqu’un qui sait lire une courbe de fatigue, c’est rare. On gagnera du temps sur les joueurs à reposer.\n\nMais je te connais déjà un peu : tu voudras corriger mes séances. Je ne promets pas de sourire."},
+        {"passe": "analyste", "expediteur": "{contact}, {role_contact}", "sujet": "Le premier dossier est prêt", "corps": "Je l’ai relu trois fois en sachant qui allait le lire. Si l’adversaire cache son plan, à deux on le trouvera plus souvent.\n\nUn détail : les joueurs te connaissent derrière un écran. Va les voir sur le terrain."},
+        {"passe": "analyste", "expediteur": "{contact}, {role_contact}", "sujet": "Enfin quelqu’un qui lit tout", "corps": "D’habitude, on me demande la page une. Toi, tu voudras les annexes.\n\nOn lira mieux les autres. Reste à parler aux nôtres : au vestiaire, ils attendent de te connaître avant de te croire."},
+        {"passe": "analyste", "expediteur": "{contact}, {role_contact}", "sujet": "Deux paires d’yeux", "corps": "Tu reprends mes images, je reprends tes notes : on devrait se tromper moins souvent sur le plan d’en face.\n\nEntre nous, les gars se demandent si tu sais tenir un sifflet. Rassure-les vite."},
+        {"passe": "analyste", "expediteur": "{contact}, {role_contact}", "sujet": "Avant de couper l’écran", "corps": "J’ai préparé le découpage du premier adversaire comme tu l’aurais fait.\n\nLe plus dur ne sera pas sur les images. Le vestiaire écoute d’abord ceux avec qui il a transpiré."}
+      ],
+      "reponses": []
+    },
+    "passe_retrouvailles": {
+      "_doc": "La veille d’un match contre l’ancien coéquipier entraîneur (cas pro) ou le joueur formé (cas formateur), passe-manager.cjs : une par saison.",
+      "categorie": "moments", "declencheur": "suite", "priorite": 23, "nature": "info", "ecran": "Compétitions", "expediteur": "{contact}",
+      "formulations": [
+        {"cas": "pro", "expediteur": "{contact}, entraîneur ({club_contact})", "sujet": "On y est", "corps": "Demain, tu seras à vingt mètres de moi et tu feras semblant de ne pas me regarder.\n\nJ’ai changé deux ou trois choses, tu les trouveras. J’ai aussi travaillé les tiennes."},
+        {"cas": "pro", "expediteur": "{contact}, entraîneur ({club_contact})", "sujet": "Demain, pas de cadeau", "corps": "J’ai dit à mes joueurs que je te connaissais par cœur. Ils m’ont demandé pourquoi je dormais mal.\n\nOn se serre la main avant. Après, on verra qui paie."},
+        {"cas": "pro", "expediteur": "{contact}, entraîneur ({club_contact})", "sujet": "À demain, vieux frère de vestiaire", "corps": "Toute la semaine, {club_contact} a travaillé contre ton rugby. Je leur ai raconté tes manies, pas toutes.\n\nQue le meilleur banc gagne. Le mien, donc."},
+        {"cas": "pro", "expediteur": "{contact}, entraîneur ({club_contact})", "sujet": "Le repas est réservé", "corps": "J’ai pris une table pour demain soir, au nom du perdant. J’ai donné le tien.\n\nBlague à part, je suis content que ce soit toi en face."},
+        {"cas": "formateur", "expediteur": "{contact}, {club_contact}", "sujet": "Je te dirai bonjour avant", "corps": "Demain, on joue l’un contre l’autre. Je te dirai bonjour avant le match, comme promis.\n\nPendant, je ne te connais plus. C’est toi qui m’as appris ça."},
+        {"cas": "formateur", "expediteur": "{contact}, {club_contact}", "sujet": "Demain, contre toi", "corps": "Ma mère ne sait plus pour qui elle doit crier. Je lui ai dit : pour celui qui court.\n\nÀ demain, coach. Mon sac est rangé."},
+        {"cas": "formateur", "expediteur": "{contact}, {club_contact}", "sujet": "Tu vas me regarder jouer", "corps": "Demain, tu verras si j’ai retenu quelque chose. Tu as le droit d’être fier, pas de le montrer à tes joueurs.\n\nJe te préviens, je ne rate plus mes renvois."},
+        {"cas": "formateur", "expediteur": "{contact}, {club_contact}", "sujet": "Un maillot à échanger", "corps": "Je garde mon maillot de demain pour toi, si tu le veux.\n\nMais seulement après le coup de sifflet. Avant, il est à {club_contact}."}
+      ],
+      "reponses": []
+    },
+    "coeur_veille": {
+      "_doc": "La veille d’un match contre le club de cœur du manager (passe-manager.cjs) : une par saison.",
+      "categorie": "moments", "declencheur": "suite", "priorite": 23, "nature": "info", "ecran": "Compétitions", "expediteur": "Gabi, ton adjoint",
+      "formulations": [
+        {"sujet": "Demain, ton club de cœur", "corps": "{adversaire}, ce n’est pas un match comme les autres pour toi. Pour le groupe, si.\n\nDemain, tu gardes tes souvenirs dans la voiture."},
+        {"sujet": "Les tribunes ont bonne mémoire", "corps": "Nos supporters savent très bien que tu aimes {adversaire}. Si on gagne, ils en riront. Si on perd, ils en parleront.\n\nLe plus simple, c’est de gagner."},
+        {"sujet": "Je n’ai rien dit au groupe", "corps": "Personne ne parle de {adversaire} devant toi depuis lundi. Ils font exprès, et ils le font mal.\n\nDis-leur un mot demain. Un seul suffira."},
+        {"sujet": "Quel maillot, demain ?", "corps": "Je vérifie, on ne sait jamais : demain, c’est bien nous que tu entraînes ?\n\nLa presse sera là pour toi. Donne-lui un match, pas une histoire."},
+        {"sujet": "{adversaire}, forcément", "corps": "Tu connais ce club mieux que nous tous, alors profites-en.\n\nMais demain soir, je veux te voir content du bon côté."},
+        {"sujet": "Une drôle de semaine", "corps": "Tu as regardé trois fois le calendrier cette semaine. Je n’ai rien dit, mais j’ai compté.\n\nDemain, {adversaire} n’est qu’un adversaire. Après, tu fais ce que tu veux."}
+      ],
+      "reponses": []
+    },
     "renvoi_poste": {
       "categorie": "direction", "declencheur": "suite", "priorite": 2, "nature": "action", "ecran": "Réception", "sansDelegation": true,
       "expediteur": "{president}",
