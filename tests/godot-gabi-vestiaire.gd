@@ -71,15 +71,18 @@ func run() -> void:
 	await cliquer("GabiVestiaire_voyons")
 	await cliquer("GabiVestiaire_suite")
 	check(vestiaire() == null, "La scène se retire")
-	var limite := Time.get_ticks_msec() + 4000
-	while not app.coach._bulle.visible and Time.get_ticks_msec() < limite: await process_frame
-	check(app.coach._bulle.visible and str(app.coach._contenu.get("titre", "")) == "GABI · LE COURRIER", "La scène finie, Gabi explique le courrier")
 	await ContextualFlow.settle_club_meetings(app, self, check)
 	await settle()
 	check(str(app.route) == "Bureau", "Rendez-vous d'arrivée finis : le Bureau, sans rien demander (" + str(app.route) + ")")
 	check(not app.coach.expanded and not app.coach._bulle.visible, "Pas de second accueil de Gabi")
 	guide = app.get_node_or_null("GabiGuidage") as Control
 	check(guide != null and guide.visible and guide.grand, "Gabi en grand montre le premier pas")
+	# L'explication du courrier n'a pas été dépensée sous la scène : elle vient à la première visite de la Réception.
+	app._navigate("Réception")
+	var limite := Time.get_ticks_msec() + 4000
+	while not app.coach._bulle.visible and Time.get_ticks_msec() < limite: await process_frame
+	check(app.coach._bulle.visible and str(app.coach._contenu.get("titre", "")) == "GABI · LE COURRIER", "Après la scène, Gabi explique le courrier")
+	app._navigate("Bureau"); await settle()
 	app._render(); await settle()
 	check(vestiaire() == null, "Jamais deux fois")
 	await creer()

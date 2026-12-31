@@ -163,7 +163,9 @@ func prendre_club() -> void:
 	print("PH SELECTION ", app.management_ui.get("creation_selection", -1), " ", Kit.club_by_id(app, int(app.management_ui.get("creation_selection", -1))).get("name", ""))
 
 func run() -> void:
-	root.size = Vector2i(1920, 1080)
+	root.size = Vector2i(1920, 1080) if cote == "petit" else Vector2i(1280, 720)
+	root.content_scale_size = root.size
+	app = null
 	journal = FileAccess.open(sortie.path_join("journal.jsonl"), FileAccess.WRITE)
 	app = load("res://main.tscn").instantiate()
 	root.add_child(app)
@@ -227,6 +229,7 @@ func run() -> void:
 		if app.route == "Création" and str(app.management_ui.get("creation_step", "")) == "toi":
 			var vides: Array = root.find_children("*", "LineEdit", true, false).filter(func(x: Node): return (x as LineEdit).is_visible_in_tree() and (x as LineEdit).accessibility_name in ["Prénom", "Nom"] and (x as LineEdit).text.is_empty())
 			if not vides.is_empty():
+				await image("000-manque")
 				for champ: LineEdit in vides:
 					n += 1
 					champ.text = "Camille" if champ.accessibility_name == "Prénom" else "Morel"
@@ -255,6 +258,7 @@ func run() -> void:
 		var apres := boutons()
 		r.effet = ("jour %s" % jour()) if jour() != avant else ("SANS EFFET" if signature(apres) == sig else "")
 		noter(r)
+		if c.nom == "MatchKickoff": break
 	print("PH FIN n=", n, " jour=", jour(), " matchs=", matchs, " duree=", (Time.get_ticks_msec() - debut) / 1000)
 	app.closing = true
 	app.bridge.stop()
