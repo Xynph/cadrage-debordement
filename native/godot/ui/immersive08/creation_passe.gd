@@ -172,7 +172,7 @@ static func _effets(scene: Control, e: Dictionary) -> void:
 		var ligne := PanelContainer.new()
 		var s := StyleBoxFlat.new()
 		s.draw_center = false
-		s.content_margin_top = I._r(.55); s.content_margin_bottom = I._r(.55)
+		s.content_margin_top = I._r(.5); s.content_margin_bottom = I._r(.5)
 		if k < lignes.size() - 1:
 			s.border_color = Charte.FILET
 			s.border_width_bottom = 1
