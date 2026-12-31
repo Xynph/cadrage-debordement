@@ -114,7 +114,9 @@ test('presse : l’international questionné dès deux défaites, le club de cœ
  c.run("S.passeManager.jeu.n={occupation:3,large:4}");assert.equal(q({serie:0}),null,'rien si c’est faux');
  c.run("S.passeManager.jeu.n={occupation:6};S.passeManager.scenes=[1,2,3].map(n=>({saison:1,cle:'x'+n}))");assert.equal(q({serie:0}),null,'trois scènes au plus');
  avec({passe:'amateur'});assert.equal(lire(D+'.supporters(S,50,44)'),47);assert.equal(lire(D+'.supporters(S,50,53)'),53);
- avec({clubCoeur:CLUB});assert.equal(lire(D+'.supporters(S,50,53)'),54);assert.equal(lire(D+'.supporters(S,50,44)'),44);
+ // Quelques points par saison au plus, puis comme tout le monde ; la saison d'après repart de zéro.
+ c.run('for(let i=0;i<20;i++)'+D+'.supporters(S,50,44)');assert.equal(lire("S.passeManager.tours['supporters-'+S.season]"),8);assert.equal(lire(D+'.supporters(S,50,44)'),44);
+ avec({clubCoeur:CLUB});c.run('S.passeManager.tours={}');assert.equal(lire(D+'.supporters(S,50,53)'),54);assert.equal(lire(D+'.supporters(S,50,44)'),44);
 });
 test('matchs : style joué compté une fois, défaite contre le club de cœur ressentie, club de cœur en tête l’été',()=>{
  avec({clubCoeur:4});

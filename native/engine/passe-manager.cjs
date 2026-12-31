@@ -148,13 +148,16 @@ function factory(){
  const NOMBRES=['zéro','une','deux','trois','quatre','cinq','six','sept','huit','neuf','dix'];
  const noter=(s,cle)=>{const p=s.passeManager;p.scenes=[...p.scenes,{saison:s.season,cle}].slice(-MAX_SCENES);p.tours[cle]=(p.tours[cle]||0)+1;};
  const questionPosee=(s,cle)=>{if(present(s)&&['coeur','etiquette','rugby'].includes(cle))noter(s,cle);};
- // Supporters après une conférence : indulgents avec un ancien amateur, chaleureux quand le manager dirige son club de cœur.
+ // Supporters après une conférence : indulgents avec un ancien amateur, chaleureux quand le manager dirige son club de cœur ; quelques
+ // points par saison au plus (réglage supporters.saison) : sans cette borne, l'écart s'additionnait sur toute une saison (mesuré : +45).
  function supporters(s,avant,apres){
   const m=moi(s);if(!m||!Number.isFinite(avant)||!Number.isFinite(apres))return apres;
   const d=apres-avant;
-  if(d<0&&m.passe==='amateur')return avant+Math.ceil(d/2);
-  if(d>0&&m.clubCoeur===s.club)return Math.min(100,apres+R().supporters.accueil);
-  return apres;
+  const voulu=d<0&&m.passe==='amateur'?Math.ceil(d/2)-d:d>0&&m.clubCoeur===s.club?Math.min(100-apres,R().supporters.accueil):0;
+  const t=s.passeManager.tours,cle='supporters-'+s.season,gain=Math.min(voulu,R().supporters.saison-(t[cle]||0));
+  if(!(gain>0))return apres;
+  t[cle]=(t[cle]||0)+Math.ceil(gain);
+  return apres+gain;
  }
 
  // ------------------------------------------------------------------ chaque jour
