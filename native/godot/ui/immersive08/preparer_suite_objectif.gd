@@ -28,17 +28,17 @@ static func _choix(page: Control, i: int, but: Variant) -> void:
 	bloc.mouse_filter = Control.MOUSE_FILTER_PASS
 	Kit.titre(bloc, 28, 54, c[1], 34, 480).add_theme_font_override("font", Charte.TITRE_GRAS)
 	var pct: bool = c[0] != "penalties"
-	Kit.texte(bloc, 28, 100, "Au moins" if pct else "Au plus", Charte.IVOIRE_2, 90, 20)
-	var valeur := page.gras(Kit.texte(bloc, 216, 101, _valeur(cible, pct), Charte.IVOIRE, 90, 24, HORIZONTAL_ALIGNMENT_CENTER)) as Label
+	Kit.texte(bloc, 28, 100, "Au moins" if pct else "Au plus", Charte.IVOIRE_2, 116, 20)
+	var valeur := page.gras(Kit.texte(bloc, 244, 101, _valeur(cible, pct), Charte.IVOIRE, 90, 24, HORIZONTAL_ALIGNMENT_CENTER)) as Label
 	valeur.name = "SuiteCible_" + str(c[0])
-	if not pct: Kit.texte(bloc, 322, 100, "par match", Charte.IVOIRE_2, 110, 20)
+	if not pct: Kit.texte(bloc, 350, 100, "par match", Charte.IVOIRE_2, 126, 20)
 	if not page.modifiable: return
 	var regler := func(sens: int):
 		cibles[c[0]] = clampf(cible + sens * float(c[5]), c[3], c[4])
 		page.app._render()
-	var moins := Kit.bouton_ivoire(bloc, Rect2(122, 72, 44, 42), "–", regler.bind(-1), "SuiteCibleMoins_" + str(c[0]))
+	var moins: Button = page.rond(bloc, Rect2(148, 70, 46, 46), "–", regler.bind(-1), "SuiteCibleMoins_" + str(c[0]))
 	moins.accessibility_name = "Baisser la cible : " + str(c[1]).to_lower()
-	var plus := Kit.bouton_ivoire(bloc, Rect2(266, 72, 44, 42), "+", regler.bind(1), "SuiteCiblePlus_" + str(c[0]))
+	var plus: Button = page.rond(bloc, Rect2(294, 70, 46, 46), "+", regler.bind(1), "SuiteCiblePlus_" + str(c[0]))
 	plus.accessibility_name = "Relever la cible : " + str(c[1]).to_lower()
 	if actif and is_equal_approx(cible, float(but.target)):
 		var pilule := D.rect(bloc, Rect2(w - 170, 44, 146, 38), Charte.PANNEAU, Charte.RAYON_PILULE)
@@ -85,14 +85,14 @@ static func _suivi(page: Control, but: Dictionary) -> void:
 	corps.custom_minimum_size = Vector2(10, C.px(130.0 * (joues.size() + venir.size())))
 	defil.add_child(corps)
 	for k in joues.size() + venir.size():
-		var joue: bool = k >= venir.size()
+		var joue: bool = k < joues.size()
 		var ligne: Control
 		if joue:
 			var b := Button.new()
-			b.name = "SuiteObjectifMatch%d" % (k - venir.size())
-			Survol.appliquer(b, k - venir.size() == ouvert, Color.TRANSPARENT, page.app.accent)
+			b.name = "SuiteObjectifMatch%d" % k
+			Survol.appliquer(b, k == ouvert, Color.TRANSPARENT, page.app.accent)
 			b.pressed.connect(func():
-				page.e.moment = k - venir.size()
+				page.e.moment = k
 				page.app._render())
 			ligne = b
 		else:
@@ -100,7 +100,7 @@ static func _suivi(page: Control, but: Dictionary) -> void:
 			ligne.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		corps.add_child(ligne)
 		D.place(ligne, Rect2(8, k * 130.0, large - 32, 126))
-		var row: Dictionary = joues[k - venir.size()] if joue else venir[k]
+		var row: Dictionary = joues[k] if joue else venir[k - joues.size()]
 		var chez_nous: bool = bool(row.get("home", false)) if joue else int(row.home.id) == int(page.app.model.club.id)
 		var nom: String = str(row.get("opponentName", "Adversaire")) if joue else G.club_name(row.away if chez_nous else row.home)
 		if not joue:

@@ -66,7 +66,7 @@ func _couche(nom: String) -> Control:
 
 ## Vide la couche si sa clé a changé ; faux quand il n'y a rien à refaire. Le bouton qui avait le focus le retrouve.
 func _refaire(couche: Control, cle: Array) -> bool:
-	if couche.get_meta("cle", null) == cle: return false
+	if couche.has_meta("cle") and couche.get_meta("cle") == cle: return false
 	couche.set_meta("cle", cle)
 	var tenu: Control = couche.get_viewport().gui_get_focus_owner() if couche.is_inside_tree() else null
 	couche.set_meta("focus", str(tenu.name) if tenu != null and couche.is_ancestor_of(tenu) else "")
@@ -227,8 +227,7 @@ func _ligne(id: String, zone: Vector2) -> Button:
 	var h := zone.y
 	var base := h / 2.0 + (8.0 if C.dense() else 6.0)
 	var ici: bool = page.joueurs.has(id)
-	var court := Feuille.nom_court(page.nom(id), 232, 18)
-	Kit.texte(b, 116, base, court[0], Charte.IVOIRE if ici else Charte.IVOIRE_3, 236, court[1]).name = "SuiteNom"
+	Feuille.ecrire_nom(b, 122, base, page.nom(id), 226, false, Charte.IVOIRE if ici else Charte.IVOIRE_2)
 	b.accessibility_name = page.nom(id)
 	if not ici:
 		var a: Dictionary = page.absence(0, id)
@@ -251,7 +250,7 @@ func _reperes(b: Button, id: String, h: float) -> void:
 	var a: Dictionary = page.absence(page.e.match, id)
 	var roles: Array = range(page.matchs().size()).map(func(i: int): return page.slots(i).find(id))
 	var cle := [numero, a, roles, p.get("condition")]
-	if b.get_meta("cle", null) == cle: return
+	if b.has_meta("cle") and b.get_meta("cle") == cle: return
 	b.set_meta("cle", cle)
 	var ancien := b.get_node_or_null("SuiteReperes")
 	if ancien != null:
@@ -269,7 +268,7 @@ func _reperes(b: Button, id: String, h: float) -> void:
 		var teinte := Visuels.couleur_condition(v)
 		D.rect(c, Rect2(500, h / 2.0 - 4, 96, 8), Charte.PANNEAU_3, Charte.RAYON_PILULE)
 		if v > 0: D.rect(c, Rect2(500, h / 2.0 - 4, maxf(8.0, 96 * v / 100.0), 8), teinte, Charte.RAYON_PILULE)
-		page.gras(D.text(c, 678, base, "%d %%" % roundi(v), 18, teinte, 700, 76, HORIZONTAL_ALIGNMENT_RIGHT, true)).name = "SuiteEtat"
+		page.gras(D.text(c, 690, base, "%d %%" % roundi(v), 18, teinte, 700, 92, HORIZONTAL_ALIGNMENT_RIGHT, true)).name = "SuiteEtat"
 	else: page.gras(Kit.texte(c, 500, base, page.mot_absence(a), Charte.PERTE if a.get("sur", false) else Charte.INTENSIF, 186, 17)).name = "SuiteEtat"
 	var debuts := 0
 	for i in roles.size():

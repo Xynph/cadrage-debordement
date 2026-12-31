@@ -116,14 +116,27 @@ func _clavier(event: InputEvent, b: Button, slot: int) -> void:
 		b.accept_event()
 		page.retirer(slot)
 
-## Nom court en entier : « S. Leclerc », le nom seul s'il est trop long, puis un corps plus petit. [texte, taille]
-static func nom_court(nom: String, largeur: float, taille: int) -> Array:
+## Nom du joueur, toujours entier : « S. Leclerc » ; trop long, le nom seul, puis en lettres étroites, puis resserré.
+## `x` : bord gauche, ou milieu si `centre`.
+static func ecrire_nom(parent: Control, x: float, base: float, nom: String, largeur: float, centre: bool, couleur: Color) -> Label:
 	var texte := nom
-	var t := Vertical._taille_nom(texte, largeur, taille)
-	if Kit.largeur(texte, t) > largeur and texte.find(". ") > 0:
-		texte = texte.substr(texte.find(". ") + 2)
-		t = Vertical._taille_nom(texte, largeur, taille)
-	return [texte, t]
+	if Kit.largeur(texte, 18) > largeur and texte.find(". ") > 0: texte = texte.substr(texte.find(". ") + 2)
+	var align := HORIZONTAL_ALIGNMENT_CENTER if centre else HORIZONTAL_ALIGNMENT_LEFT
+	var label := Kit.texte(parent, x, base, texte, couleur, largeur, 18, align)
+	label.name = "SuiteNom"
+	if Kit.largeur(texte, 18) <= largeur: return label
+	var corps := maxi(C.plancher, C.px(19))
+	var police: Font = C.DISPLAY
+	label.add_theme_font_override("font", police)
+	label.add_theme_font_size_override("font_size", corps)
+	label.position.y = C.px(base) - police.get_ascent(corps)
+	var vrai := ceilf(police.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, corps).x) + 1.0
+	var place := largeur * C.density
+	if vrai > place:
+		label.size.x = vrai
+		label.scale.x = place / vrai
+		label.position.x = x * C.density - (place / 2.0 if centre else 0.0)
+	return label
 
 ## Ligne du dessous : la condition d'aujourd'hui, ou l'absence.
 func _etat(p: Dictionary, a: Dictionary) -> Array:
@@ -152,8 +165,7 @@ func _maillot(b: Button, taille: Vector2, slot: int, id: String, p: Dictionary, 
 	var px := w / 2.0 - cote + 10.0
 	_portrait(b, p, px, 2, cote, a)
 	Kit.ovale(b, Rect2(px - 12, cote - 20, 36, 24), str(slot + 1), page.app.accent)
-	var court := nom_court(page.nom(id), w - 16, 18)
-	D.text(plaque, (w - 4) / 2.0, 22, court[0], court[1], Charte.IVOIRE, 500, w - 6, HORIZONTAL_ALIGNMENT_CENTER, true).name = "SuiteNom"
+	ecrire_nom(plaque, (w - 4) / 2.0, 22, page.nom(id), w - 12, true, Charte.IVOIRE)
 	var etat := _etat(p, a)
 	page.gras(D.text(plaque, (w - 4) / 2.0, 48, etat[0], 17, etat[1], 700, w - 8, HORIZONTAL_ALIGNMENT_CENTER, true)).name = "SuiteEtat"
 	if page.joueurs.has(id):
@@ -171,8 +183,7 @@ func _remplacant(b: Button, hh: float, slot: int, id: String, p: Dictionary, a: 
 		return
 	_portrait(b, p, 12, y, cote, a)
 	Kit.ovale(b, Rect2(4, y + cote - 22, 36, 24), str(slot + 1), page.app.accent)
-	var court := nom_court(page.nom(id), 166, 18)
-	Kit.texte(b, 104, hh / 2.0 - 14, court[0], Charte.IVOIRE, 170, court[1]).name = "SuiteNom"
+	ecrire_nom(b, 104, hh / 2.0 - 14, page.nom(id), 168, false, Charte.IVOIRE)
 	var etat := _etat(p, a)
 	page.gras(Kit.texte(b, 104, hh / 2.0 + 28, etat[0], etat[1], 80 if a.is_empty() else 172, 17)).name = "SuiteEtat"
 	if not page.joueurs.has(id): return

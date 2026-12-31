@@ -56,7 +56,7 @@ static func embed(application: Control, parent: Control, retour: Callable) -> fl
 	ecran.app = application
 	ecran.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(ecran)
-	ecran.h = 1262.0 if C.dense() else 1298.0
+	ecran.h = 1246.0 if C.dense() else 1298.0
 	D.place(ecran, Rect2(0, 0, LARGEUR, ecran.h))
 	ecran._construire(retour)
 	return ecran.h
@@ -333,7 +333,7 @@ func _construire(retour: Callable) -> void:
 	maj()
 
 func _entete(retour: Callable) -> void:
-	var fleche := Kit.bouton_ivoire(self, Rect2(0, 4, 56, 48), "←", retour, "PreparationSubBack")
+	var fleche := rond(self, Rect2(0, 4, 56, 48), "←", retour, "PreparationSubBack")
 	fleche.accessibility_name = "Retour au dossier adverse"
 	var l := large("PRÉPARER LA SUITE", Charte.TITRE_FICHE, 42) + 12
 	app.heading = Kit.titre_page(self, 74, 46, "Préparer la suite", 42, l)
@@ -413,6 +413,16 @@ static func carte_choix(parent: Control, i: int, choisie: bool, id: String) -> B
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	parent.add_child(b)
 	D.place(b, Rect2(i * (w + 16), 70, w, 128))
+	return b
+
+## Petit bouton d'un seul signe (retour, + et –) : sans les marges d'une pilule, qui rogneraient le signe.
+static func rond(parent: Control, zone: Rect2, signe: String, action: Callable, id: String) -> Button:
+	var b := Kit.bouton_ivoire(parent, zone, signe, action, id)
+	for etat in ["normal", "hover", "pressed", "hover_pressed", "focus", "disabled"]:
+		var style := b.get_theme_stylebox(etat).duplicate() as StyleBox
+		for bord in [SIDE_LEFT, SIDE_RIGHT, SIDE_TOP, SIDE_BOTTOM]: style.set_content_margin(bord, 0)
+		b.add_theme_stylebox_override(etat, style)
+	b.clip_text = false
 	return b
 
 static func cadre_focus() -> StyleBoxFlat:

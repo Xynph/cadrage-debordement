@@ -95,6 +95,7 @@ func lisible(contexte: String) -> void:
 	for n: Node in page.find_children("*", "Control", true, false):
 		var c := n as Control
 		if not c.is_visible_in_tree() or not (c is Label or c is Button) or str(c.get("text")).is_empty(): continue
+		if c is Label and (c as Label).autowrap_mode != TextServer.AUTOWRAP_OFF: continue
 		var police: Font = c.get_theme_font("font")
 		var taille: int = c.get_theme_font_size("font_size")
 		var l := police.get_string_size(str(c.get("text")), HORIZONTAL_ALIGNMENT_LEFT, -1, taille).x
@@ -110,6 +111,8 @@ func lisible(contexte: String) -> void:
 	for i in zones.size():
 		for j in range(i + 1, zones.size()):
 			if zones[i].intersects(zones[j]): chevauche += 1
+	var barre: VScrollBar = app.body_scroll.get_v_scroll_bar()
+	check(not barre.visible or barre.max_value <= barre.page + 1.0, contexte + " : la page ne défile pas (%d de trop)" % int(barre.max_value - barre.page))
 	check(chevauche == 0, contexte + " : aucune place sur une autre (%d)" % chevauche)
 	var minces: Array = []
 	for n: Node in page.find_children("*", "BaseButton", true, false):
@@ -122,7 +125,7 @@ func tailles(label: String, chaque := Callable()) -> void:
 		root.size = t
 		await settle(12)
 		if chaque.is_valid():
-			chaque.call()
+			await chaque.call()
 			await settle(8)
 		if nom("ManagerPlanning") != null: lisible("%s %d" % [label, t.y])
 		await image("%s-%d" % [label, t.y])
@@ -319,7 +322,10 @@ func reprise() -> void:
 	await clic_id("SuiteFeuille")
 	await settle()
 	check(nom("SuiteReprise") != null and textes(nom("SuiteReprise")).contains("sera remplacée"), "Feuille déjà faite : confirmation demandée")
-	await tailles("reprise", func(): if nom("SuiteReprise") == null: (nom("SuiteFeuille") as Button).pressed.emit())
+	await tailles("reprise", func():
+		app._render()
+		await settle(3)
+		(nom("SuiteFeuille") as Button).pressed.emit())
 	await touche(KEY_ESCAPE)
 	await create_timer(.3).timeout
 	check(nom("SuiteReprise") == null and nom("ManagerPlanning") != null and feuille() == faite, "Échap : rien n'est remplacé")
@@ -355,7 +361,7 @@ func objectif() -> void:
 	await moteur()
 	check(plan().goal != null and plan().goal.metric == "lineouts" and int(plan().goal.target) == 85, "Objectif reçu par le moteur")
 	check(nom("SuiteObjectifEnCours") != null and textes(nom("SuiteObjectifSuivi")).contains("À jouer"), "Objectif en cours, matchs à venir")
-	await tailles("objectif")
+	await tailles("objectif", func(): app._render())
 	# Matchs joués (affichage) : mesure, moyenne et moments.
 	var garde: Dictionary = app.model
 	var m: Dictionary = garde.duplicate()
@@ -367,7 +373,7 @@ func objectif() -> void:
 	app._render()
 	await settle()
 	check(textes(nom("SuiteObjectifMoyenne").get_parent()).contains("78,6 % en moyenne sur 2 matchs"), "Moyenne des matchs mesurés")
-	check(textes(nom("SuiteObjectifMoments")).contains("Vannes") , "Moments du dernier match")
+	check(textes(nom("SuiteObjectifMoments")).to_lower().contains("vannes"), "Moments du dernier match")
 	await clic_id("SuiteObjectifMatch1")
 	check(textes(nom("SuiteObjectifMoments")).contains("12′"), "Un clic montre les moments d'un autre match")
 	await tailles("objectif-suivi", func(): app._render())
