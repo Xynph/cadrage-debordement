@@ -19,7 +19,7 @@ const Candidats = preload("res://ui/immersive08/tactics_candidats.gd")
 const Visuel = preload("res://ui/immersive08/centre_visuel.gd")
 const Notation = preload("res://ui/notation_staff.gd")
 const Tenue = preload("res://ui/tenue_club.gd")
-const Skin = preload("res://ui/game_skin.gd")
+const HabitJeu = preload("res://ui/game_skin.gd")
 const HAUTEUR_COURTE := 480.0
 const PAGES := ["roles", "espoir", "renforts", "rotation"]
 const TITRES := {"roles":"Tireurs et lanceur", "espoir":"Appeler un espoir", "renforts":"Renforts d’urgence", "rotation":"Rotation première ligne"}
@@ -249,7 +249,7 @@ static func _ligne(app: Control, corps: Control, y: float, ligne: Dictionary) ->
 
 ## Maillot du club, numéro de la place par-dessus.
 static func _maillot(app: Control, carte: Control, numero: int) -> void:
-	var maillot: TextureRect = Tenue.maillot(Skin.identity(app.model.get("club", {})))
+	var maillot: TextureRect = Tenue.maillot(HabitJeu.identity(app.model.get("club", {})))
 	if maillot == null:
 		Kit.ovale(carte, Rect2(32, 34, 88, 60), str(numero), app.accent)
 		return
