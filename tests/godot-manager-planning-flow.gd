@@ -60,32 +60,33 @@ func run() -> void:
 	await settle()
 	var panel = app.find_child("ManagerPlanning", true, false)
 	check(panel != null and panel.visible, "Atelier ouvert")
-	var players := panel.find_child("PlannerPlayer", true, false) as OptionButton
-	check(players.item_count > 1, "Joueur qualifié disponible")
-	players.select(1)
-	(panel.find_child("PlannerSaveLineup", true, false) as Button).pressed.emit()
+	# Une place, puis le premier joueur proposé (écran refait le 31/12/2026 ; détail : tests/godot-preparer-suite.gd).
+	(panel.find_child("SuitePlace01", true, false) as Button).pressed.emit()
+	check(panel.groupe.ordre.size() > 1, "Joueur qualifié disponible")
+	(panel.groupe.lignes[panel.groupe.ordre[0]] as Button).pressed.emit()
 	await wait_command()
-	panel = app.find_child("ManagerPlanning", true, false)
 	check(app.model.managerPlanning.fixtures[0].slots[0] != null, "Intention reçue par le vrai moteur")
 	await shot("01-trois-rencontres-1280")
-	panel.tabs.current_tab = 1
+	app.management_ui.roster.immersive_tab = 4
+	app.management_ui.roster.plan_essai = true
+	app._navigate("Effectif")
 	await settle()
-	panel = app.find_child("ManagerPlanning", true, false)
-	(panel.find_child("PlannerScenarioAdd", true, false) as Button).pressed.emit()
+	(app.find_child("PlannerScenarioAdd", true, false) as Button).pressed.emit()
 	await wait_command()
-	panel = app.find_child("ManagerPlanning", true, false)
 	check(app.model.managerPlanning.scenario.operations.size() == 1, "Hypothèse enregistrée sans signature")
-	if not app.bridge.last_response_ok or not is_instance_valid(panel):
+	if not app.bridge.last_response_ok or app.find_child("PlanEssais", true, false) == null:
+		check(false, "Essai des contrats ouvert")
 		app.bridge.stop()
 		quit(1)
 		return
-	await shot("02-effectif-futur-1280")
-	panel.tabs.current_tab = 2
+	await shot("02-essai-contrat-1280")
+	app.management_ui.roster.erase("plan_essai")
+	load("res://ui/immersive08/preparer_suite.gd").open(app)
 	await settle()
-	panel = app.find_child("ManagerPlanning", true, false)
-	(panel.find_child("PlannerSaveGoal", true, false) as Button).pressed.emit()
+	(app.find_child("SuiteOnglet1", true, false) as Button).pressed.emit()
+	await settle()
+	(app.find_child("SuiteObjectifChoisir_lineouts", true, false) as Button).pressed.emit()
 	await wait_command()
-	panel = app.find_child("ManagerPlanning", true, false)
 	check(app.model.managerPlanning.goal != null and app.model.managerPlanning.goal.value == null, "Objectif enregistré, mesure inconnue avant match")
 	await shot("03-objectif-1280")
 	for size in [Vector2i(1280, 720), Vector2i(1920, 1080)]:
@@ -93,7 +94,7 @@ func run() -> void:
 		await settle()
 		panel = app.find_child("ManagerPlanning", true, false)
 		check(panel != null and Rect2(Vector2.ZERO, Vector2(root.size)).grow(2).encloses(panel.get_global_rect()), "Page contenue dans l'écran " + str(size))
-		var scroll := panel.find_child("PlannerScroll", true, false) as ScrollContainer
+		var scroll := panel.find_child("SuiteObjectifDefilement", true, false) as ScrollContainer
 		check(scroll.get_h_scroll_bar().max_value <= scroll.size.x + 1, "Pas de débordement horizontal " + str(size))
 	await shot("04-objectif-1920")
 	var after := await state()

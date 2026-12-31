@@ -24,6 +24,7 @@ const CarteClub = preload("res://ui/carte_club_survol.gd")
 const RI = preload("res://ui/contextual/rooms/room_identity.gd")
 const FeuilleMatch = preload("res://ui/feuille_match.gd")
 const Dialogue = preload("res://ui/delegation_dialog.gd")
+const EquipePreparee = preload("res://ui/immersive08/preparer_suite_reprise.gd")
 const MemeSemaine = preload("res://ui/immersive08/meme_semaine.gd")
 ## Deux couleurs de club plus proches que cela : l'adversaire passe en anneau (comme l'Avant-match).
 const CLUBS_PROCHES := 0.22
@@ -349,6 +350,10 @@ static func _suite_feuille(app: Control, page: Control, gauche: float, rappels: 
 	var y := LIGNE_2 + (HAUT_PLAQUE - 34) / 2.0
 	var x := gauche
 	var selection: Dictionary = app.model.get("selection", {})
+	# Équipe faite dans « Préparer la suite » pour ce match : un clic la met sur la feuille.
+	if EquipePreparee.visible(app) and Selection.editable(app):
+		var prete := _pastille(page, x, y, "Reprendre l’équipe préparée", "renew", "TacticsEquipePreparee", Pieces.VERT, func(): EquipePreparee.demander(app, page))
+		x += float(prete[1]) + 10
 	if not bool(selection.get("valid", false)):
 		if not Espoir.offer(app.model).is_empty():
 			var e := _pastille(page, x, y, "Appeler un espoir", "school", "LineupCallEspoir", Pieces.BLEU, func(): SousPages.ouvrir(app, "espoir"))

@@ -29,6 +29,7 @@ const CAREER_REPLACEMENTS := ["new_career", "import", "recover_profile", "restor
 const FicheClub = preload("res://ui/immersive08/club_sheet_canvas.gd")
 const AccueilPages = preload("res://ui/immersive08/accueil_pages.gd")
 const ManagerPlanning = preload("res://ui/manager_planning.gd")
+const PreparerSuite = preload("res://ui/immersive08/preparer_suite.gd")
 ## « Continuer » : tranche de calcul du moteur entre deux mises à jour du panneau (date qui défile, « Arrêter »).
 const CONTINUE_SLICE_MS := 700
 ## Commandes de lecture pure (aucun changement d'état de carrière).
@@ -125,6 +126,7 @@ static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
 	var pret_actualise: bool = response_ok and received_command == "academy_loan" and load("res://ui/immersive08/formation_pages.gd").apres_pret(m)
 	if response_ok and received_command == "academy_intake_confirm": m.management_ui.erase("academy_intake_draft")
 	if received_command == "manager_plan_scenario": ManagerPlanning.solder_hypothese(m, response_ok)
+	PreparerSuite.solder(m, received_command, response_ok)
 	if m.decision_feedback != null: m.decision_feedback.complete(received_command, response_ok, value)
 	if not m.preferences_loaded and not str(m.model.get("meta", {}).get("dataDir", "")).is_empty():
 		m.preferences_loaded = true
@@ -264,6 +266,8 @@ static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
 	m._record_timing(received_command, receive_us)
 	if live_opening: m.command_wait_overlay.dismiss()
 	if response_ok: _send_queued_action(m)
+	# « Préparer la suite » : l'équipe retouchée pendant cette réponse part maintenant.
+	PreparerSuite.pomper(m)
 	# Fiche cliquée pendant cette requête (navigation_controller.open_entity) : ouverte maintenant que la page est à jour.
 	if is_instance_valid(m.navigation_controller): m.navigation_controller.call_deferred("reprendre_differee")
 
@@ -442,6 +446,11 @@ static func refresh_after_response(m: Control, response_ok: bool, force_full: bo
 	if m.refresh_by_screen and response_ok and not force_full and m._has_career():
 		m.last_refresh = ScreenRefresh.plan(m.route, m._screen_stamp, m._screen_state(), m.bridge.last_changes, m.bridge.last_full_model)
 	if m.last_refresh == ScreenRefresh.FULL:
+		# « Préparer la suite » : l'équipe acceptée met l'écran à jour sans le reconstruire.
+		if response_ok and not force_full and m.last_command == PreparerSuite.COMMANDE and m.route == "Préparation" and PreparerSuite.recevoir(m):
+			m._update_live_bar()
+			m._update_header_date()
+			return
 		# « Ton club » (création) : l'aperçu reçu ne refait que sa colonne, une frappe en cours n'est pas perdue.
 		if response_ok and m.last_command == "club_preview" and load("res://ui/immersive08/creation_club_identite.gd").recevoir_apercu(m): return
 		# Lecture de fond (fiche du club adverse, demandée à la 1re ouverture de la Préparation) arrivée pendant un
@@ -531,6 +540,7 @@ static func refuse_action(m: Control, message: String) -> void:
 
 static func failed(m: Control, message: String) -> void:
 	ManagerPlanning.solder_hypothese(m, false)
+	PreparerSuite.solder(m, m.last_command, false)
 	var model_refusal := m.has_meta(ROLE_QUEUE_REFUSAL)
 	if model_refusal: m.remove_meta(ROLE_QUEUE_REFUSAL)
 	var connection_lost: bool = m.bridge.child_pid <= 0 or m.bridge._stopping

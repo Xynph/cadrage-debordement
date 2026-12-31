@@ -1,6 +1,7 @@
 extends "res://ui/immersive08/preparation_xv.gd"
 const RepriseEcran = preload("res://ui/reprise_ecran.gd")
 const Ferme = preload("res://ui/ferme.gd")
+const PreparerSuite = preload("res://ui/immersive08/preparer_suite.gd")
 ## Dossier adverse et intentions de jeu. Le troisième onglet ouvre le planning.
 ## Fichier public de l'écran (construction, compact, bandeau, onglets, dossier, restauration) ; le reste vit dans la chaîne
 ## preparation_socle.gd ← preparation_dossier.gd ← preparation_xv.gd ; rapport adverse : preparation_rapport.gd.
@@ -162,7 +163,7 @@ func _refresh_briefing(model: Dictionary) -> void:
 
 func _heading() -> void:
 	var sous := str(state.get("sub", "")) if active_tab == 0 else ""
-	if sous == "reprise": return
+	if sous in ["reprise", "planning"]: return
 	if sous == "conseils" and not reports.is_empty():
 		_entete_conseils()
 		return
@@ -298,7 +299,7 @@ func _liens(parent: Control, droite: float, centre_y: float) -> void:
 	var voir_match := MatchContext.match_available(app.model)
 	var x := droite
 	x -= _lien_entete(parent, x, centre_y, "Carnet de jeu", "folder", func(): app._navigate("Plan de jeu"), "PreparationOpenPlaybook") + 10.0
-	x -= _lien_entete(parent, x, centre_y, "Préparer la suite", "calendar", func(): load("res://ui/manager_planning.gd").open(app), "PreparationManagerPlanning") + 10.0
+	x -= _lien_entete(parent, x, centre_y, "Préparer la suite", "calendar", func(): PreparerSuite.open(app), "PreparationManagerPlanning") + 10.0
 	if not voir_match and preload("res://ui/reprise_view.gd").relevant(app.model):
 		x -= _lien_entete(parent, x, centre_y, "La reprise", "renew", func(): load("res://ui/reprise_dialog.gd").open(app), "PreparationReprise") + 10.0
 	x -= _lien_entete(parent, x, centre_y, "Revoir la composition", "people", func(): app._navigate("Composition"), "PreparationComposition") + 10.0
@@ -414,12 +415,12 @@ func _dossier() -> float:
 	if sous == "reprise":
 		RepriseEcran.embed(app, _section("PreparationDossier", 0.0), 1230.0 + supplement)
 		return 1230.0 + supplement
+	if sous == "planning": return PreparerSuite.embed(app, _section("PreparationDossier", 0.0), func(): _ouvrir_sous(""))
 	var section := _section("PreparationDossier", HAUT)
 	match sous:
 		"conseils": return HAUT + _sous_conseils(section)
 		"xv": return HAUT + _sous_xv(section)
 		"adversaire": return HAUT + Rapport.construire(self, section)
-		"planning": return HAUT + _sous_externe(section, sous)
 	var opponent := _opponent()
 	if reports.is_empty():
 		var vide := _carte(section, Rect2(0, 0, 1514, 440), "PreparationUnknownOpponent")

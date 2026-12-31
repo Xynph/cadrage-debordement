@@ -46,13 +46,13 @@ func ouverture_carriere() -> bool:
 	var release := controle(release_name) as CheckBox
 	if not check(release != null and not release.button_pressed, "2 · case Libérer prête à être cochée"): return false
 	release.button_pressed = true
-	app._navigate("Préparation")
+	app._navigate("Effectif")
+	app.management_ui.roster.immersive_tab = 4
+	app._render()
 	await settle()
-	if not press("PreparationManagerPlanning"): return false
+	if not press("PlanTesterOuvrir"): return false
 	await settle()
-	var tabs := controle("PlannerTabs") as TabBar
-	if not check(tabs != null, "9 · atelier disponible avant la bascule"): return false
-	tabs.current_tab = 1
+	if not check(controle("PlanEssais") != null, "9 · atelier disponible avant la bascule"): return false
 	var salaire := controle("PlannerSalary") as SpinBox
 	if not check(salaire != null, "9 · salaire de l’hypothèse disponible"): return false
 	salaire.value += 100
@@ -157,13 +157,13 @@ func choisir(option: OptionButton, index: int) -> void:
 	option.item_selected.emit(index)
 
 func planning() -> void:
-	app._navigate("Préparation")
+	app._navigate("Effectif")
+	app.management_ui.roster.immersive_tab = 4
+	app._render()
 	await settle()
-	if not press("PreparationManagerPlanning"): return
+	if not press("PlanTesterOuvrir"): return
 	await settle()
-	var tabs := controle("PlannerTabs") as TabBar
-	if not check(tabs != null, "9 · atelier ouvert depuis la Préparation"): return
-	tabs.current_tab = 1
+	if not check(controle("PlanEssais") != null, "9 · atelier ouvert depuis le Planificateur"): return
 	var candidat := controle("PlannerCandidate") as OptionButton
 	if not check(candidat != null and candidat.item_count >= 2, "9 · deux candidats possibles"): return
 	var initial := termes()
@@ -181,9 +181,11 @@ func planning() -> void:
 	choisir(kind, 2)
 	choisir(controle("PlannerOperationKind") as OptionButton, 0)
 	check(termes() == premier, "9 · le brouillon suit le type d’opération")
-	tabs.current_tab = 2
-	tabs.current_tab = 1
-	if not check(controle("PlannerSalary") != null and termes() == premier, "9 · les trois champs survivent au changement d’onglet"): return
+	if not press("PlanEssaiFermer"): return
+	await settle()
+	if not press("PlanTesterOuvrir"): return
+	await settle()
+	if not check(controle("PlannerSalary") != null and termes() == premier, "9 · les trois champs survivent à la fermeture de l’essai"): return
 	if not press("PlannerScenarioAdd") or not await wait_engine(): return
 	var operations: Array = app.model.managerPlanning.settings.scenario
 	check(operations.size() == 1 and Vector3i(int(operations[0].salary), int(operations[0].fee), int(operations[0].years)) == premier, "9 · enregistrement des champs réellement saisis")

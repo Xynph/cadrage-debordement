@@ -260,6 +260,8 @@ const Y_ZONE := 180.0
 const LARGEUR_PAGE := 2248.0
 const LARGEUR_COTE := 640.0
 const CLE_FENETRE := "plan_fenetre"
+## « Tester un contrat » ouvert (ui/manager_planning.gd).
+const CLE_ESSAI := "plan_essai"
 ## Sous cette largeur de fenêtre : terrain pleine largeur, liste du poste dans une petite fenêtre.
 const LARGEUR_COMPACTE := 1600
 const HAUTEUR_MIN := 1100.0
@@ -350,6 +352,7 @@ class Corps extends Control:
 		var Poste: Script = load("res://ui/immersive08/planificateur_poste.gd")
 		if not etroit: Poste.colonne(self, app, ordres_postes[choisi], doubles, choisi, decalage, saison, Rect2(largeur + 18.0, Plan.Y_ZONE, Plan.LARGEUR_COTE, h - Plan.Y_ZONE))
 		elif bool(app.management_ui.roster.get(Plan.CLE_FENETRE, false)): Poste.fenetre(self, app, ordres_postes[choisi], doubles, choisi, decalage, saison, h)
+		Plan.essai(self, app, Rect2(0, Plan.Y_ZONE, largeur, h - Plan.Y_ZONE), h)
 
 ## Un clic applique tout de suite (règle de Léo du 23/11 : jamais de bouton Valider).
 static func _changer(app: Control, cle: String, valeur: int) -> void:
@@ -416,6 +419,42 @@ static func signes(item: Dictionary, i: int, doubles: Dictionary) -> Array:
 	elif bool(e.derniere): sortie.append({"t": "⧗", "c": R.ORANGE, "aide": "Dernière année de contrat", "rond": false})
 	if bool(item.depanne): sortie.append({"t": "DÉP", "c": Charte.IVOIRE_3, "aide": "Dépanne", "rond": false})
 	return sortie
+
+# ---------------------------------------------------------------- tester un contrat
+
+static func fermer_essai(app: Control) -> void:
+	app.management_ui.roster.erase(CLE_ESSAI)
+	app._render(false)
+
+## Bouton « Tester un contrat » dans le coin libre du terrain (rang des demis), et sa petite fenêtre : prolonger, recruter ou
+## promouvoir pour voir, sans rien signer.
+static func essai(page: Control, app: Control, terrain: Rect2, bas: float) -> void:
+	var l := R.largeur("Tester un contrat", 20) + 2.0 + 24.0 + 29.0
+	var pilule := R.pastille(page, terrain.end.x - l - 14.0, terrain.position.y + terrain.size.y / 2.0 + 14.0, "Tester un contrat", Charte.IVOIRE, "search", "PlanTester", 20)
+	R.cliquable(pilule, func():
+		app.management_ui.roster[CLE_ESSAI] = true
+		app._render(false), "PlanTesterOuvrir", "Tester un contrat")
+	if not bool(app.management_ui.roster.get(CLE_ESSAI, false)): return
+	var voile := _bouton(page, Rect2(0, 0, LARGEUR_PAGE, bas), fermer_essai.bind(app), "PlanEssaiVoile", "", 22)
+	var sombre := StyleBoxFlat.new()
+	sombre.bg_color = Color(0, 0, 0, .6)
+	sombre.set_corner_radius_all(C.px(22))
+	for etat: String in ["normal", "hover", "pressed"]: voile.add_theme_stylebox_override(etat, sombre)
+	voile.mouse_default_cursor_shape = Control.CURSOR_ARROW
+	voile.accessibility_name = "Fermer"
+	var zone := Rect2(84, 40, LARGEUR_PAGE - 168.0, minf(bas - 80.0, 1040.0))
+	var cadre := D.rect(page, zone, Charte.FOND, 24, Color(Charte.DORE, .6))
+	cadre.name = "PlanEssai"
+	cadre.mouse_filter = Control.MOUSE_FILTER_STOP
+	D.text(cadre, 32, 60, "TESTER UN CONTRAT", 36, Charte.IVOIRE, 800, zone.size.x - 160.0)
+	var fermer := _bouton(cadre, Rect2(zone.size.x - 80, 18, 52, 52), fermer_essai.bind(app), "PlanEssaiFermer", "Fermer", 999)
+	D.text(fermer, 26, 37, "✕", 30, Charte.IVOIRE, 800, 52, HORIZONTAL_ALIGNMENT_CENTER)
+	var hote := Control.new()
+	hote.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cadre.add_child(hote)
+	D.place(hote, Rect2(32, 92, zone.size.x - 64.0, zone.size.y - 116.0))
+	load("res://ui/manager_planning.gd").embed(app, hote)
+	load("res://ui/petite_fenetre.gd").enregistrer(cadre, fermer_essai.bind(app))
 
 # ---------------------------------------------------------------- rangée des saisons et des totaux
 
