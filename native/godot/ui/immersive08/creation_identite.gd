@@ -61,7 +61,7 @@ const MAILLOTS := {1: [70, 32, 1], 2: [70, 50, 2], 3: [70, 68, 1], 4: [60, 42, 3
 ## Maillot montré pour un poste choisi avant le terrain (carrière reprise sans numéro).
 const MAILLOT_DU_POSTE := {1: 1, 2: 2, 3: 4, 4: 6, 5: 9, 6: 10, 7: 12, 8: 11, 9: 15}
 ## [valeur, nom, couleur].
-const DIPLOMES := [["initial", "Initial", Charte.GRIS_VERT], ["confirme", "Confirmé", Charte.REPOS], ["avance", "Avancé", Charte.CONDITION], ["elite", "Élite", Charte.CONFIANCE]]
+const DIPLOMES := [["initial", "Fédéral", Charte.GRIS_VERT], ["confirme", "National", Charte.REPOS], ["avance", "Supérieur", Charte.CONDITION], ["elite", "Haut niveau", Charte.CONFIANCE]]
 const RUGBY := [["conquete", "Conquête", Charte.INTENSIF], ["large", "Jeu large", Charte.MORAL], ["occupation", "Occupation", Charte.REPOS], ["equilibre", "Équilibre", Charte.GRIS_VERT]]
 ## [valeur, masculin, féminin, couleur]
 const CARACTERES := [["calme", "Calme", "Calme", Charte.CONDITION], ["passionne", "Passionné", "Passionnée", Charte.PERTE], ["methodique", "Méthodique", "Méthodique", Charte.CONFIANCE], ["franc", "Franc", "Franche", Charte.INTENSIF]]

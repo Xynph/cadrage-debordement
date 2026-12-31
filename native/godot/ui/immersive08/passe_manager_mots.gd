@@ -52,6 +52,13 @@ const CARACTERES := {
 	"methodique": ["Exiger porte mieux et lasse moins", "Tes encouragements portent moins", "Toute la carrière"],
 	"franc": ["Une critique dite en face passe mieux", "Une promesse non tenue se paie plus cher en entretien", "Toute la carrière"],
 }
+## Diplôme de départ (native/engine/diplomes-manager.cjs) ; le suivant se passe en carrière.
+const DIPLOMES := {
+	"initial": ["Ton président finance plus volontiers la suite", "Rien de plus à l’entraînement", "Le suivant se passe en carrière"],
+	"confirme": ["Ton groupe progresse un peu mieux à l’entraînement", "Il te reste deux diplômes à passer", "Le suivant se passe en carrière"],
+	"avance": ["Ton groupe progresse mieux à l’entraînement", "Une conférence ratée te coûte plus cher", "Toute la carrière"],
+	"elite": ["Ton groupe progresse encore mieux à l’entraînement", "La presse et les joueurs te passent moins de choses", "Toute la carrière"],
+}
 ## Club de cœur : dirigé ailleurs, ou celui que l'on dirige.
 const COEUR := {
 	"ailleurs": ["Après une belle saison, il pense à toi en premier", "Perdre contre lui fâche tes supporters", "Toute la carrière"],

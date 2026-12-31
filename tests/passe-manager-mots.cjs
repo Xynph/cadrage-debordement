@@ -13,13 +13,17 @@ assert.ok(bloc('PASSES').includes('joueurs de '+R.formateur.jeune+' ans et moins
 assert.equal(R.international.defaites,2);assert.ok(bloc('PASSES').includes('Dès deux défaites de suite'));assert.equal(R.analyste.erreur,.5);assert.ok(bloc('PASSES').includes('deux fois moins'));
 assert.deepEqual([R.rugby.familles.conquete,R.rugby.familles.large,R.rugby.familles.occupation],[[1,2,3,4],[7,8,9],[5,6,9]]);
 assert.deepEqual(R.tons.calme,{ton:'protective',contraire:'furious'});assert.deepEqual(R.tons.passionne,{ton:'furious',contraire:'calm'});assert.deepEqual(R.tons.methodique,{ton:'demanding',contraire:'warm'});
+// Diplômes (diplomes-manager.json) : mêmes noms partout, tournures en nombre.
+const P=require('../native/engine/diplomes-manager.json'),fenetre=lire('native/godot/ui/immersive08/diplome_manager.gd');
+assert.deepEqual(P.niveaux,[...I.DIPLOMES]);assert.deepEqual(cles('DIPLOMES'),[...I.DIPLOMES].sort());for(const [k,nom] of Object.entries(P.noms))assert.ok(fenetre.includes('["'+k+'", "'+nom+'"]'),nom);
+for(const [k,n] of [['diplome_accord',4],['diplome_refus',4],['diplome_seance',8],['diplome_obtenu',4],['diplome_ajourne',4]])assert.ok(T[k].formulations.length>=n,k);
 // L'écran ne promet que ce qui existe.
 assert.doesNotMatch(mots+ecran,/"[^"\n]*(Plus tard|Et ensuite)[^"\n]*"/i);
 // Lettres et questions : assez de tournures, aucun accord qui ne vaudrait que pour un homme.
 for(const p of I.PASSES)assert.ok(T.passe_lettre.formulations.filter(x=>x.passe===p).length>=4,p);
 for(const c of ['pro','formateur'])assert.ok(T.passe_retrouvailles.formulations.filter(x=>x.cas===c).length>=4,c);
 assert.ok(T.coeur_veille.formulations.length>=4);
-const textes=[...['passe_lettre','passe_retrouvailles','coeur_veille'].flatMap(k=>T[k].formulations.map(x=>x.sujet+' '+x.corps)),...['etiquette','rugby','coeur'].flatMap(k=>{const q=R.questions[k];assert.ok(q.length>=4,k);return q.flatMap(x=>{assert.equal(x.reponses.length,5);return [x.question,...x.reponses];});})];
+const textes=[...['passe_lettre','passe_retrouvailles','coeur_veille','diplome_accord','diplome_refus','diplome_seance','diplome_obtenu','diplome_ajourne'].flatMap(k=>T[k].formulations.map(x=>x.sujet+' '+x.corps)),...['etiquette','rugby','coeur'].flatMap(k=>{const q=R.questions[k];assert.ok(q.length>=4,k);return q.flatMap(x=>{assert.equal(x.reponses.length,5);return [x.question,...x.reponses];});})];
 for(const t of textes)assert.doesNotMatch(t,/\b(le manager|un manager|tu es (prêt|venu|arrivé|parti|content|sûr)|vous êtes (venu|arrivé|prêt)|je suis (prêt|sûr|venu|payé|arrivé)|bienvenu\b)/i,t);
 assert.equal(new Set(textes).size,textes.length,'aucun texte en double');
 console.log('ok passe-manager-mots : '+textes.length+' textes');

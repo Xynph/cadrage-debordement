@@ -1,12 +1,12 @@
 'use strict';
 // Passé du manager et sauvegarde : avec la règle, la carrière rouverte est la même et son journal se rejoue à l'identique (lettre
 // d'arrivée comprise) ; sans la règle, la même identité et les mêmes jours donnent la même carrière, aux seules traces de la règle
-// près tant qu'aucun effet n'a joué (création) ; une carrière d'avant rouverte aujourd'hui ne la reçoit jamais.
+// près tant qu'aucun effet n'a joué (création, diplôme sans poids de départ : un diplôme avancé pèse dès la conférence d'arrivée) ; une carrière d'avant rouverte aujourd'hui ne la reçoit jamais.
 const {test}=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
 const M=require('./helpers/carriere-monde.cjs');
-const fiche={genre:'f',prenom:'Camille',nom:'Arrabet',naissance:'1981-03-14',nation:'FRA',visage:{type:'banque',id:'manager-f15'},passe:'pro',poste:5,diplome:'avance',rugby:'large',caractere:'franc',clubCoeur:20};
-const REGLES=['passeManager'];
+const fiche={genre:'f',prenom:'Camille',nom:'Arrabet',naissance:'1981-03-14',nation:'FRA',visage:{type:'banque',id:'manager-f15'},passe:'pro',poste:5,diplome:'confirme',rugby:'large',caractere:'franc',clubCoeur:20};
+const REGLES=['passeManager','diplomesManager'];
 const ouvrir=(dataDir,regle)=>M.ouvrir({testVm:true,mandatoryPress:false,renvoiManager:true,dataDir,deferredCommits:true,journal:true,savePolicy:'mois',...Object.fromEntries(REGLES.map(k=>[k,regle]))});
 const etat=(jeu,sans=[])=>jeu.bridge.vm.run(`JSON.stringify({...S,calendarMail:null},(k,v)=>${JSON.stringify(sans)}.includes(k)?undefined:v)`);
 const creer=jeu=>jeu.regler(jeu.call('new_career',{mode:'world-champ',club:18,start:'veille',detailedLeagues:[],manager:fiche}));

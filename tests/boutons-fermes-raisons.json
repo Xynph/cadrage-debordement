@@ -38,6 +38,7 @@
  "ui/immersive08/comparateur_colonnes.gd": 1,
  "ui/immersive08/consignes_brassard.gd": 4,
  "ui/immersive08/developpement_qualites.gd": 2,
+ "ui/immersive08/diplome_manager.gd": 1,
  "ui/immersive08/discussion_contrat.gd": 1,
  "ui/immersive08/etoile_suivi.gd": 1,
  "ui/immersive08/fiche_charge.gd": 1,

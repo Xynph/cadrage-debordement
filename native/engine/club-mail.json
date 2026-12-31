@@ -1119,6 +1119,65 @@
       ],
       "reponses": []
     },
+    "diplome_accord": {
+      "_doc": "Le président finance une formation du manager (diplomes-manager.cjs, 31/12/2026).",
+      "categorie": "direction", "declencheur": "suite", "priorite": 23, "nature": "info", "ecran": "Carrière", "expediteur": "{president}",
+      "formulations": [
+        {"sujet": "C’est oui pour ta formation", "corps": "Le club paie : {cout}, pour ton {diplome_bas}. {seances} cours sur ton temps d’entraînement, examen le {fin}.\n\nGabi dirigera les séances ces jours-là. Reviens avec le diplôme."},
+        {"sujet": "Ta demande est acceptée", "corps": "J’ai signé le chèque ({cout}). Quand le banc apprend, tout le club avance.\n\n{seances} cours, puis l’examen le {fin}. Le terrain ne doit pas en souffrir."},
+        {"sujet": "Va apprendre", "corps": "Mon trésorier a levé un sourcil, puis il a payé : {cout}.\n\nTu seras absent {seances} fois. L’examen est le {fin}. Je le mets dans mon agenda, moi aussi."},
+        {"sujet": "{diplome} : accordé", "corps": "Je préfère investir {cout} sur le banc que sur un tableau d’affichage.\n\nBon courage pour les {seances} cours. On fêtera ça après le {fin}, pas avant."}
+      ],
+      "reponses": []
+    },
+    "diplome_refus": {
+      "_doc": "Le président refuse une formation et dit pourquoi.",
+      "categorie": "direction", "declencheur": "suite", "priorite": 23, "nature": "info", "ecran": "Carrière", "expediteur": "{president}",
+      "formulations": [
+        {"sujet": "Pas maintenant", "corps": "J’ai lu ta demande pour le {diplome_bas}. C’est non pour l’instant : {raison}.\n\nReviens m’en parler à partir du {retour}. La porte n’est pas fermée."},
+        {"sujet": "Ta formation attendra", "corps": "Le projet est bon, le moment non : {raison}.\n\nOn en reparle à partir du {retour}."},
+        {"sujet": "Je dis non, et je t’explique", "corps": "Pas de {diplome_bas} cette fois. La raison est simple : {raison}.\n\nCela ne change rien à ma façon de te juger. Redemande après le {retour}."},
+        {"sujet": "Réponse du président", "corps": "Je ne signe pas : {raison}.\n\nGarde le dossier au chaud jusqu’au {retour}."}
+      ],
+      "reponses": []
+    },
+    "diplome_seance": {
+      "_doc": "Jour de cours du manager : l’adjoint dirige l’entraînement, le groupe progresse un peu moins cette semaine-là.",
+      "categorie": "staff", "declencheur": "suite", "priorite": 23, "nature": "info", "ecran": "Carrière", "expediteur": "Gabi, ton adjoint",
+      "formulations": [
+        {"sujet": "Tu es en cours, je tiens le sifflet", "corps": "Cours {numero} sur {total}. Je mène l’entraînement aujourd’hui.\n\nOn travaillera un peu moins bien sans toi. {reste}"},
+        {"sujet": "Bonne journée d’école", "corps": "Prends des notes, je prends les gars. Cours {numero} sur {total}.\n\n{reste}"},
+        {"sujet": "Pas de coach aujourd’hui", "corps": "Ils ont essayé de raccourcir l’échauffement. J’ai rallongé la fin.\n\nCours {numero} sur {total}. {reste}"},
+        {"sujet": "Je garde la maison", "corps": "Pendant que tu écoutes, je crie. Chacun son métier.\n\nC’est ton cours {numero} sur {total}. {reste}"},
+        {"sujet": "Tableau noir pour toi, terrain pour moi", "corps": "La séance sera plus simple que les tiennes, je préfère te le dire.\n\nCours {numero} sur {total}. {reste}"},
+        {"sujet": "Le groupe demande où tu es", "corps": "J’ai répondu : à l’école. Ils ont ri, puis ils ont couru.\n\nCours {numero} sur {total}. {reste}"},
+        {"sujet": "Ta place est vide au bord du terrain", "corps": "Personne n’a osé s’asseoir sur ta chaise. Cours {numero} sur {total}.\n\n{reste}"},
+        {"sujet": "Je te raconterai la séance", "corps": "Tu me raconteras le cours. {numero} sur {total}, si je compte bien.\n\n{reste}"}
+      ],
+      "reponses": []
+    },
+    "diplome_obtenu": {
+      "_doc": "Diplôme obtenu, inscrit au parcours du manager.",
+      "categorie": "direction", "declencheur": "suite", "priorite": 23, "nature": "info", "ecran": "Carrière", "expediteur": "Le jury des entraîneurs",
+      "formulations": [
+        {"sujet": "{diplome} obtenu", "corps": "Le jury t’accorde le {diplome_bas}. Ton exposé a tenu la salle éveillée, ce qui est rare.\n\n{suite}"},
+        {"sujet": "Reçu", "corps": "Félicitations. Le {diplome_bas} est inscrit à ton parcours à compter d’aujourd’hui.\n\n{suite}"},
+        {"sujet": "Résultat de l’examen", "corps": "Avis favorable du jury, à l’unanimité moins une voix. Elle préférait la mêlée à cinq.\n\nTu as ton {diplome_bas}. {suite}"},
+        {"sujet": "Le jury a délibéré", "corps": "Dossier solide, réponses courtes : le {diplome_bas} est à toi.\n\n{suite}"}
+      ],
+      "reponses": []
+    },
+    "diplome_ajourne": {
+      "_doc": "Examen manqué : rattrapage six semaines plus tard, sans nouveau cours ni nouveau paiement.",
+      "categorie": "direction", "declencheur": "suite", "priorite": 23, "nature": "info", "ecran": "Carrière", "expediteur": "Le jury des entraîneurs",
+      "formulations": [
+        {"sujet": "Il faudra revenir", "corps": "Le jury ne valide pas encore ton {diplome_bas}. Le fond est bon, l’exposé trop pressé.\n\nRattrapage le {fin}. Aucun nouveau cours, rien à payer."},
+        {"sujet": "Ce n’est pas pour cette fois", "corps": "Tu connais ton sujet, tu l’as gardé pour toi. Le jury veut t’entendre à nouveau.\n\nRendez-vous le {fin}, sans frais pour le club."},
+        {"sujet": "Résultat de l’examen", "corps": "Il manque peu de chose à ton {diplome_bas}. Le jury te revoit le {fin}.\n\nPas de cours supplémentaire d’ici là."},
+        {"sujet": "Un deuxième passage", "corps": "Le jury a aimé tes idées et cherché tes réponses.\n\nOn recommence le {fin}. Le club n’a rien à payer."}
+      ],
+      "reponses": []
+    },
     "renvoi_poste": {
       "categorie": "direction", "declencheur": "suite", "priorite": 2, "nature": "action", "ecran": "Réception", "sansDelegation": true,
       "expediteur": "{president}",

@@ -399,7 +399,7 @@ func ta_fiche() -> void:
 	check(Identite.page(app) == "fiche" and texte("CreationIdentityTitle") == "CE QUE TON PASSÉ CHANGE", "Vrai clic : « Ta fiche » s'ouvre")
 	check(pilule("CreationIdentityNext") == "CHOISIR MON CLUB  →" and pilule("CreationIdentityBack") == "←  TON PASSÉ", "Pied : club et retour (%s / %s)" % [pilule("CreationIdentityNext"), pilule("CreationIdentityBack")])
 	var lignes: Array = app.root_content.find_children("CreationSheetRow_*", "PanelContainer", true, false).map(func(n: Node) -> String: return str(n.name).trim_prefix("CreationSheetRow_"))
-	check(lignes == ["titre", "passe", "poste", "rugby", "caractere"], "Sans club de cœur : quatre lignes (%s)" % [lignes])
+	check(lignes == ["titre", "passe", "poste", "rugby", "caractere", "diplome"], "Sans club de cœur : cinq lignes (%s)" % [lignes])
 	check(mots_de("CreationSheetRow_passe") == [Mots.PASSES.pro[1].to_upper(), Mots.PASSES.pro[7], Mots.PASSES.pro[8], Mots.PASSES.pro[9]], "Ligne du passé (%s)" % [mots_de("CreationSheetRow_passe")])
 	check(mots_de("CreationSheetRow_poste")[1].contains("demi de mêlée"), "Ligne du poste (%s)" % [mots_de("CreationSheetRow_poste")])
 	for l: Label in app.root_content.find_children("*", "Label", true, false):
@@ -442,7 +442,7 @@ func personnage() -> void:
 	check(texte("CreationPersoHeadline") == "ARRABET VEUT UN RUGBY COMPLET", "Titre de presse (%s)" % texte("CreationPersoHeadline"))
 	for club: Dictionary in Identite._clubs(app):
 		if texte("CreationPersoHeadline").contains(load("res://ui/game_skin.gd").club_name(club).to_upper()): check(false, "Le titre de presse cite un club : " + texte("CreationPersoHeadline"))
-	check(tag("CreationPersoOrigin") == "FRANCE" and tag("CreationPersoPosition") == "EX-DEMI DE MÊLÉE" and tag("CreationPersoDiploma") == "DIPLÔME AVANCÉ" and texte("CreationPersoAge") == "45 ans", "Carte : pays, âge, ex-poste, diplôme (%s, %s, %s, %s)" % [tag("CreationPersoOrigin"), tag("CreationPersoPosition"), tag("CreationPersoDiploma"), texte("CreationPersoAge")])
+	check(tag("CreationPersoOrigin") == "FRANCE" and tag("CreationPersoPosition") == "EX-DEMI DE MÊLÉE" and tag("CreationPersoDiploma") == "DIPLÔME SUPÉRIEUR" and texte("CreationPersoAge") == "45 ans", "Carte : pays, âge, ex-poste, diplôme (%s, %s, %s, %s)" % [tag("CreationPersoOrigin"), tag("CreationPersoPosition"), tag("CreationPersoDiploma"), texte("CreationPersoAge")])
 	var dessin := node("CreationPersoOutfitDrawing") as TextureRect
 	check(dessin != null and dessin.texture != null and dessin.size.y >= root.size.y * .2, "La tenue est dessinée en grand")
 	tenue("1920 × 1080 · personnage vierge")
