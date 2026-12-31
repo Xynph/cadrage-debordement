@@ -86,12 +86,16 @@ test('Renfort nettement meilleur : proposé avec son coût ; l’autre place res
     assert.equal(renfort.slot, premier.slot + 1);
     assert.ok(renfort.name && renfort.salary > 0);
     assert.equal(devis.complement.totalWeeklySalary, renfort.salary);
+    // La ligne dit qui il remplace, à quelle place, avec son poste et son niveau.
+    assert.deepEqual([renfort.remplaceId, renfort.remplaceNom], [premier.id, premier.name], 'à la place du jeune nommé');
+    assert.ok(renfort.poste && renfort.niveau >= premier.rating + 5, JSON.stringify(renfort));
     const effectif = lire(jeu, 'club().players.length');
     const signe = jeu.call('promote_cover', { confirmed: true, complement: true, expectedSlots: devis.slots,
       expectedTotalWeeklySalary: devis.complement.totalWeeklySalary, expectedContracts: devis.complement.contracts });
     assert.equal(signe.selection.valid, true, signe.selection.errors.join(' '));
     assert.equal(signe.selection.slots[premier.slot].playerId, libre, 'le renfort à la place annoncée');
     assert.equal(signe.selection.slots[second.slot].playerId, second.id, 'le jeune garde l’autre place');
+    assert.ok(!signe.squad.some(p => p.id === renfort.remplaceId), 'le jeune remplacé est rentré au centre');
     assert.equal(lire(jeu, 'club().players.length'), effectif + 2, 'un contrat et un jeune, aucun espoir payé en plus');
     assert.equal(signe.meta.coverage.totalWeeklySalary, renfort.salary);
   } finally { jeu.fermer(); }

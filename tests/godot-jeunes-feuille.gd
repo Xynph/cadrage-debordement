@@ -51,6 +51,15 @@ func page(nom: String) -> void:
 	var monter := bouton("LineupCoverYouth")
 	check(monter != null and monter.is_visible_in_tree() and not monter.disabled, nom + " : bouton principal")
 	await capture(nom + "-page")
+	# Le numéro est celui de la place sur la feuille ; un renfort dit quel jeune il remplace, avec poste et niveau.
+	var devis: Dictionary = Cover.data(app)
+	var mieux := app.root_content.find_child("LineupCoverDetail", true, false) as Label
+	for j: Dictionary in Cover.jeunes(devis):
+		check(texte != null and ("n° %d · %s," % [int(j.slot) + 1, j.name]) in texte.text, nom + " : %s à sa place n° %d" % [j.name, int(j.slot) + 1])
+		for c: Dictionary in Cover.renforts(devis):
+			if int(c.slot) != int(j.slot) + 1: continue
+			var debut := "n° %d · %s, %s, niveau " % [int(c.slot), c.name, str(c.get("poste", "?")).to_lower()]
+			check(mieux != null and debut in mieux.text and ("à la place de %s" % j.name) in mieux.text, nom + " : le renfort dit qui il remplace (%s)" % (mieux.text if mieux != null else ""))
 	var corps := app.root_content.find_child("CompositionSubpageBody", true, false) as Control
 	if corps != null and monter != null:
 		check(corps.get_global_rect().position.y + corps.get_combined_minimum_size().y <= monter.get_global_rect().position.y, nom + " : le texte ne passe pas sous les boutons")
