@@ -35,6 +35,8 @@ const UNTOUCHED = Object.freeze({
   epcr_validate: NONE,
   set_delegation: NONE, press_policy: NONE, club_follow: NONE, set_lineup: NONE, auto_lineup: NONE,
   set_intensite_auto: NONE,
+  // « Préparer la suite » (manager-planning.cjs) : S.managerPlanning seul ; la reprise écrit la feuille, comme set_lineup.
+  manager_plan_sheet: NONE, manager_plan_scenario: NONE, manager_plan_goal: NONE, manager_plan_apply: NONE,
   // Brassard et consignes de match gardées (consignes-capitaine.cjs) : S.consignesCapitaine et le direct (sections légères).
   brassard: NONE, consignes_match: NONE,
   club_meeting_ack: NONE, club_meeting_continue: NONE, pause: NONE, match_talk_decide: NONE, match_incident_choice: NONE,

@@ -2045,7 +2045,7 @@ function createBridge(options={}){
      }
      if(command!=='new_career'&&command!=='import'&&!peek('!!S'))throw Error('Crée ou importe une carrière.');
      ctx.nativeCommand=command;
-     if(managerPlanning.commands.includes(command))managerPlanning.validateRequest(snapshot(),command,payload);
+     if(managerPlanning.commands.includes(command))ctx.nativePlanRencontres=managerPlanning.validateRequest(snapshot(),command,payload);
      run("nativeSystems.domain('matchTalks').guard(nativeCommand,nativePayload);nativeSystems.domain('sceneInvitations').guard(nativeCommand,nativePayload);nativeSystems.domain('clubMeetings').guard(nativeCommand,nativePayload);");
      if(command==='next_season')national.checkSeason();
      // Direct de la sélection dirigée (double poste, selection-direct.cjs) : coup d'envoi, commandes du direct et clôture
