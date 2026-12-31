@@ -1001,6 +1001,7 @@
     "tests/steam-preparation.cjs": 2,
     "tests/succes-carriere-monde.cjs": 90,
     "tests/cap-president.cjs": 2,
+    "tests/eclosions-ete.cjs": 54,
     "tests/dettes-equilibre-monde.cjs": 53,
     "tests/reputation-manager.cjs": 17,
     "tests/succes-carriere.cjs": 2,

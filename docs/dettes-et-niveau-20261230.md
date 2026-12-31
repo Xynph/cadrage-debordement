@@ -106,6 +106,32 @@ un promu dans l'élite. La troisième carrière s'arrête à l'ouverture de la s
   ont pas bougé, sauf retouches du recrutement et du centre).
 - Toute correction change le déroulé : marque de journal, et suites de rejeu.
 
+## Suite : éclosions d'été, dose mesurée (marque `eclosionsJeunes`)
+
+Décision de Léo du 30/12 : un peu plus de jeunes de 20 à 24 ans éclosent chaque été, à petite dose. Réglages : `pyramide.json`
+« eclosion ». Chaque été, un âge qui compte moins de 95 joueurs de club au potentiel de 80 et plus en voit éclore au plus `parAn`, les mieux
+notés (potentiel de 81 à 87, niveau du jour inchangé). Carrières créées après seulement. **Dose retenue : 5.**
+
+Mesure : trois carrières (graine 4242 club 29, graine 7 clubs 0 et 29), reprises au début de la saison 5 et menées jusqu'au début de la
+saison 11 (runs 52823050619, 52828344592, 52833483955 et 52865737844). Moyennes par carrière ; première éclosion à l'été qui ouvre la saison 6.
+
+| Au début de la saison 11 | Sans la règle | Dose 5 (retenue) | Dose 8 | Début S5 |
+| --- | --- | --- | --- | --- |
+| 90 et plus | 55 | **57** | 57 | 56 |
+| 85-89 | 278 | **345** | 362 | 346 |
+| 80-84 | 550 | **520** | 535 | 534 |
+| 75-79 | 1051 | **992** | 953 | 692 |
+| Note moyenne du monde | 69,82 | **69,87** | 69,88 | 68,11 |
+
+| 85-89 au début de la saison | 5 | 6 | 7 | 8 | 9 | 10 | 11 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Sans la règle | 346 | 349 | 341 | 334 | 319 | 291 | 278 |
+| Dose 5 | 346 | 349 | 348 | 348 | 354 | 346 | **345** |
+| Dose 8 | 346 | 349 | 352 | 358 | 366 | 364 | 362 |
+
+Dispersion à la saison 11 avec la dose 5 : 351, 363 et 320 (283, 287 et 263 sans). Les 75-79 montent toujours : la règle freine cette
+montée sans l'arrêter. Mesure faite sans la règle des dettes (`dettesEquilibre`), sur le code d'avant la fusion de `main`.
+
 ## Suite : correction A livrée (marque `dettesEquilibre`)
 
 Décision de Léo du 30/12 : un club géré qui doit de l'argent vise l'équilibre, échéance du prêt et vraie dette (250 000 € par an au plus)

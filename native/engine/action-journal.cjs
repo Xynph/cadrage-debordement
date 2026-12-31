@@ -202,6 +202,8 @@
 // la marge, et ses joueurs prolongent à l'échelle du club (S.margeSalaires, starting-salaries.cjs, 29/12/2026).
 // "budgetSalaires":true (seulement sur la ligne new_career) : le conseil fixe un budget des salaires et refuse au-delà
 // (S.budgetSalaires, budget-salaires.cjs, 28/12/2026) ; sans ce champ, aucune limite, comme avant.
+// "eclosionsJeunes":true (seulement sur la ligne new_career) : chaque été, quelques joueurs de club de 20 à 24 ans éclosent dans les
+// âges pauvres en potentiels de 80 et plus (S.eclosions, pyramide.json « eclosion », 30/12/2026) ; sans ce champ, aucun.
 // "poidsLeviers":true (seulement sur la ligne new_career) : prix du billet, partenaire à la performance et projets pèsent
 // jusqu'à 10 % des recettes chacun (S.poidsLeviers, poids-leviers.cjs, 29/12/2026) ; sans ce champ, comme avant.
 // "renvoiManager":true : le conseil avertit, pose un ultimatum puis renvoie le manager (renvoi-manager.cjs, 22/12/2026) ; sur la ligne
