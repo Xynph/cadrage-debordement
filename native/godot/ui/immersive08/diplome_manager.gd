@@ -92,7 +92,7 @@ static func _suivant(app: Control, page: Control, fond: Control, d: Dictionary) 
 	_pastilles(fond, 306, [[G.euros(int(s.cout)) + " payés par le club", Charte.INTENSIF, "money", "DiplomeCout"], ["%d semaines" % int(s.semaines), Charte.MORAL, "calendar", "DiplomeDuree"],
 		["%d cours" % int(s.seances), Charte.REPOS, "clock", "DiplomeCours"], ["Examen : %d %%, puis rattrapage" % int(s.reussite), Charte.CONFIANCE, "check", "DiplomeExamen"]])
 	_texte(fond, 32, 360, "Les semaines de cours, ton adjoint dirige l’entraînement et le groupe progresse un peu moins.", 22, Charte.IVOIRE_2, LARGEUR - 64)
-	_texte(fond, 32, 394, "Ensuite, tes séances font progresser le groupe un peu plus : +%d %%." % int(s.progression), 22, Charte.IVOIRE_2, LARGEUR - 64)
+	_texte(fond, 32, 394, "Ensuite, douze de tes attributs gagnent un point, et leur plafond monte.", 22, Charte.IVOIRE_2, LARGEUR - 64)
 	var bloque: Variant = d.get("bloque")
 	var b := D.button(fond, Rect2(32, 430, 420, 62), "Demander au président", func():
 		app.management_ui[ROUVRIR] = true

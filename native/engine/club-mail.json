@@ -1178,6 +1178,30 @@
       ],
       "reponses": []
     },
+    "attribut_hausse": {
+      "_doc": "Un attribut du manager monte d’un point (attributs-manager.cjs), avec la raison ; quatre par saison au plus.",
+      "categorie": "staff", "declencheur": "suite", "priorite": 23, "nature": "info", "ecran": "Carrière", "expediteur": "Gabi, ton adjoint",
+      "formulations": [
+        {"sujet": "+1 en {attribut}", "corps": "Je te le dis parce que tu ne le verras pas : {raison}.\n\n{attribut} passe à {valeur} sur 20. {effet}."},
+        {"sujet": "Tu progresses, toi aussi", "corps": "On regarde toujours les joueurs, jamais le banc. Pourtant, {raison}.\n\n{attribut} : {valeur} sur 20. {effet}."},
+        {"sujet": "{attribut} : {valeur} sur 20", "corps": "Un point de plus, et il n’est pas volé : {raison}.\n\n{effet}."},
+        {"sujet": "Le staff l’a remarqué", "corps": "On en parlait au café ce matin : {raison}.\n\nTu gagnes un point en {attribut}, te voilà à {valeur}. {effet}."},
+        {"sujet": "J’ai mis ta fiche à jour", "corps": "J’ai effacé un chiffre et j’en ai écrit un meilleur. La raison : {raison}.\n\n{attribut}, {valeur} sur 20. {effet}."},
+        {"sujet": "Ça commence à se voir", "corps": "Depuis quelques semaines, {raison}.\n\n+1 en {attribut} ({valeur} sur 20). {effet}."}
+      ],
+      "reponses": []
+    },
+    "attribut_diplome": {
+      "_doc": "Hausse des attributs après un diplôme obtenu.",
+      "categorie": "staff", "declencheur": "suite", "priorite": 23, "nature": "info", "ecran": "Carrière", "expediteur": "Gabi, ton adjoint",
+      "formulations": [
+        {"sujet": "Les cours ont servi", "corps": "Je me moquais de tes cahiers. J’arrête.\n\nTon diplôme te donne un point dans {nombre} domaines, dont {liste}. Tu peux désormais monter jusqu’à {plafond}."},
+        {"sujet": "Un point partout, ou presque", "corps": "J’ai repris ta fiche après l’examen : {nombre} attributs gagnent un point ({liste}…).\n\nTon plafond passe à {plafond} sur 20."},
+        {"sujet": "Diplôme en poche, ça change", "corps": "Tu ne parles plus pareil au tableau. {nombre} domaines montent d’un point, dont {liste}.\n\nEt la suite est ouverte : jusqu’à {plafond}."},
+        {"sujet": "La fiche du bureau", "corps": "{nombre} chiffres à corriger d’un coup, je n’avais jamais vu ça : {liste}, et le reste.\n\nAvec ce diplôme, tu peux viser {plafond}."}
+      ],
+      "reponses": []
+    },
     "renvoi_poste": {
       "categorie": "direction", "declencheur": "suite", "priorite": 2, "nature": "action", "ecran": "Réception", "sansDelegation": true,
       "expediteur": "{president}",

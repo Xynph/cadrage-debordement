@@ -174,6 +174,32 @@ func diplome() -> void:
 	app.model.clubLife.diplomesManager = avant
 	await ouvrir()
 
+## Fenêtre « Tes attributs » : les dix-sept valeurs et effets du moteur, entiers aux trois tailles ; même calcul que la création.
+func attributs() -> void:
+	const Attributs = preload("res://ui/immersive08/attributs_manager.gd")
+	var d: Dictionary = Attributs.donnees(app)
+	check(d.get("valeurs", {}).size() == 17, "Moteur : dix-sept attributs")
+	if d.is_empty(): return
+	var attendu: Dictionary = Attributs.profil({"passe": "pro", "poste": 5, "diplome": "avance", "rugby": "conquete", "caractere": "methodique"}, true)
+	for k: String in attendu:
+		check(int(d.valeurs[k]) == int(attendu[k]), "Création et moteur d'accord : " + k)
+		check(Attributs.effet(k, int(d.valeurs[k])) == str(d.effets[k]), "Même effet écrit : %s (%s / %s)" % [k, Attributs.effet(k, int(d.valeurs[k])), d.effets[k]])
+	d.hausses = [{"attribut": "conquete", "nom": "Conquête", "raison": "ta mêlée et ta touche ont dominé", "valeur": 15}]
+	for dimensions: Vector2i in [Vector2i(1280, 720), Vector2i(2560, 1440), Vector2i(1920, 1080)]:
+		await taille(dimensions)
+		await ouvrir()
+		(node("CareerAttributs") as Button).pressed.emit()
+		await settle(10)
+		var fenetre := node("AttributsFenetrePanneau")
+		check(fenetre != null and Rect2(Vector2.ZERO, app.size).encloses(fenetre.get_global_rect()), "Attributs dans l'écran · %s" % dimensions)
+		if fenetre == null: continue
+		for l: Label in fenetre.find_children("*", "Label", true, false):
+			var large := l.get_theme_font("font").get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x
+			check(large <= l.size.x + 1.5, "Entier « %s » (%d > %d) · %s" % [l.text, ceili(large), floori(l.size.x), dimensions])
+			check(fenetre.get_global_rect().grow(1).encloses(l.get_global_rect()), "« %s » dans la fenêtre · %s" % [l.text, dimensions])
+		await capture("manager-attributs-%d" % dimensions.y)
+	await ouvrir()
+
 func run() -> void:
 	root.size = Vector2i(1920, 1080)
 	if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(root.size)
@@ -225,6 +251,7 @@ func run() -> void:
 		entier(dimensions)
 		await capture("carriere-%d" % dimensions.x)
 	await diplome()
+	await attributs()
 	await noms_longs()
 	await prise_de_poste()
 	var activer := node("ManagerCareerActivate") as Button

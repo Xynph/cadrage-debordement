@@ -8,6 +8,7 @@ const G = preload("res://ui/carnet_skin.gd")
 const Visage = preload("res://ui/visage_manager.gd")
 const I = preload("res://ui/immersive08/creation_identite.gd")
 const Mots = preload("res://ui/immersive08/passe_manager_mots.gd")
+const Attributs = preload("res://ui/immersive08/attributs_manager.gd")
 const PAPIER := Color("efe7d3")
 ## Largeurs des colonnes de la fiche, en unités (choix, appui, poids, durée).
 const COLONNES := [18.5, 25.0, 23.0, 12.2]
@@ -185,6 +186,26 @@ static func _effets(scene: Control, e: Dictionary) -> void:
 		r.add_child(t)
 		r.add_child(_phrase(lignes[k][1], 1.15, Charte.CREME))
 	I._ressort(col)
+	# Profil en direct : ce que l'ensemble des choix donne de plus fort et de plus faible.
+	var profil := Attributs.profil(e, I.passe_joueur(str(e.passe)))
+	var bandes := _pile(.35)
+	bandes.name = "CreationPastProfile"
+	col.add_child(bandes)
+	for bande: Array in [["Points forts", Attributs.extremes(profil, 4, true)], ["À travailler", Attributs.extremes(profil, 3, false)]]:
+		var r := HFlowContainer.new()
+		r.add_theme_constant_override("h_separation", I._ri(.9))
+		r.add_theme_constant_override("v_separation", 0)
+		bandes.add_child(r)
+		var t := I._t(str(bande[0]).to_upper(), .95, Charte.IVOIRE_3, Charte.TITRE_GRAS, .07)
+		t.custom_minimum_size.x = I._r(9.1)
+		r.add_child(t)
+		for a: Array in bande[1]:
+			var duo_a := HBoxContainer.new()
+			duo_a.add_theme_constant_override("separation", I._ri(.35))
+			r.add_child(duo_a)
+			duo_a.add_child(I._t(Attributs.nom(a[0]), 1.05, Charte.CREME, I._police(Charte.TEXTE, 0, I._fs(1.05), 500)))
+			duo_a.add_child(I._t(str(a[1]), 1.2, Attributs.couleur(a[1]), Charte.TITRE_EXTRA))
+	I._ressort(col)
 	var papier := PanelContainer.new()
 	papier.name = "CreationPastLetter"
 	papier.add_theme_stylebox_override("panel", I._boite(PAPIER, .75, Color.TRANSPARENT, 1, 1.4, .9))
@@ -222,8 +243,9 @@ static func _teinte(table: Array, valeur: String) -> Color:
 
 static func fiche(app: Control, scene: Control, e: Dictionary) -> void:
 	_portrait(app, scene, e)
-	var cadre := I._panneau("CreationSheetTable", .93, 2.0, 1.3)
-	I._poser(scene, cadre, 30.5, 7, 87, 45.2)
+	var cadre := I._panneau("CreationSheetTable", .93, 2.0, .9)
+	I._poser(scene, cadre, 30.5, 7, 87, 30.4)
+	_attributs(scene, e)
 	var col := _pile(0)
 	cadre.add_child(col)
 	var tout: Array = [["Ton choix", "Un appui", "Un poids", "Durée", Charte.IVOIRE_3, "titre"]] + lignes(app, e)
@@ -244,6 +266,35 @@ static func fiche(app: Control, scene: Control, e: Dictionary) -> void:
 		rangee.add_child(r)
 		for c in 4: r.add_child(_cellule(app, e, l, k == 0, c))
 	I._poser(scene, I._retour("Surnom et tenue", func(): I.aller(app, I.TENUE), "CreationOutfitOpen"), 2.5, 54.8, 26, 2.8, "gauche")
+
+## Les dix-sept attributs de départ, par famille ; ce que chacun change se lit au survol et dans Carrière.
+static func _attributs(scene: Control, e: Dictionary) -> void:
+	var profil := Attributs.profil(e, I.passe_joueur(str(e.passe)))
+	var cadre := I._panneau("CreationSheetAttributes", .93, 2.0, 1.0)
+	I._poser(scene, cadre, 30.5, 38.2, 87, 14.0)
+	var r := _rangee(2.0)
+	cadre.add_child(r)
+	for g: Array in Attributs.reglages().groupes:
+		var bloc := _pile(.35)
+		bloc.size_flags_stretch_ratio = 3.0 if (g[1] as Array).size() > 5 else 2.4
+		r.add_child(bloc)
+		bloc.add_child(I._t(str(g[0]).to_upper(), .95, Charte.DORE, Charte.TITRE_EXTRA, .08))
+		var grille := GridContainer.new()
+		grille.columns = 2
+		grille.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		grille.add_theme_constant_override("h_separation", I._ri(1.4))
+		grille.add_theme_constant_override("v_separation", I._ri(.2))
+		bloc.add_child(grille)
+		for k: String in g[1]:
+			var case := _rangee(.3)
+			case.name = "CreationAttribute_" + k
+			case.mouse_filter = Control.MOUSE_FILTER_STOP
+			case.tooltip_text = Attributs.effet(k, int(profil[k]))
+			grille.add_child(case)
+			var n := I._t(Attributs.nom(k), 1.05, Charte.CREME, I._police(Charte.TEXTE, 0, I._fs(1.05), 500))
+			n.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			case.add_child(n)
+			case.add_child(I._t(str(profil[k]), 1.3, Attributs.couleur(int(profil[k])), Charte.TITRE_EXTRA))
 
 static func _cellule(app: Control, e: Dictionary, l: Array, entete: bool, c: int) -> Control:
 	var place: float = I._r(COLONNES[c])

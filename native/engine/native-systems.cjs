@@ -46,6 +46,7 @@ function bootstrap(){
  ${domains.passeManager.prelude}
  ${domains.diplomesManager.prelude}
  ${domains.attributsStaff.prelude}
+ ${domains.attributsManager.prelude}
  ${domains.negoDonnant.prelude}
  ${domains.conversations.prelude}
  ${domains.conversationsStaff.prelude}
@@ -311,6 +312,8 @@ domains.diplomesManager=require('./diplomes-manager.cjs');
 // Attributs communs du staff (19, de 1 à 20) et leurs effets ; inactif sans S.attributsStaff, posé à la création
 // (native/engine/attributs-staff.cjs).
 domains.attributsStaff=require('./attributs-staff.cjs');
+// Attributs du manager (17, de 1 à 20) ; inactif sans S.attributsManager, posé à la création (native/engine/attributs-manager.cjs).
+domains.attributsManager=require('./attributs-manager.cjs');
 // Enfants du pays (lot 2 des origines) : moral au derby, bassin visé par les recruteurs, noms et portraits des territoires ;
 // inactif sans S.enfantsPays, posé à la création (native/engine/enfants-pays.cjs).
 domains.enfantsPays=require('./enfants-pays.cjs');

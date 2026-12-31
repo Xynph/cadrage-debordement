@@ -103,6 +103,7 @@ function factory(){
  // Séance collective : quel attribut chaque groupe de qualités travaille (entrainement-cible.cjs).
  const DU_GROUPE={force:'physique',physique:'physique',vitesse:'physique',activation:'physique',melee:'conquete',touche:'conquete',conquete:'conquete',
   lancements:'attaque',ligne:'attaque',circulation:'attaque',transitions:'attaque',plaquage:'defense',miseEnPlace:'defense',passes:'technique',pied:'pied'};
+ const TOTAL=6;
  const TERRAIN=['attaque','defense','conquete','pied','technique','physique'];
  // Poids des attributs dans la semaine d'un camp ; semaine sans séance connue : la semaine type du staff.
  function poidsSemaine(seances,camp){
@@ -128,20 +129,28 @@ function factory(){
  }
  // Part de progression (en %) que l'encadrement ajoute ou retire à la séance du club `ci`, par camp.
  function progression(s,ci){
-  if(!actif(s)||!s.clubs?.[ci])return {avants:0,arrieres:0};
-  const m=encadrement(s,ci),l=semaineDe(s,ci),out={};
+  const moi=ci===s?.club?manager(s):null;
+  if(!actif(s)&&!moi||!s.clubs?.[ci])return {avants:0,arrieres:0};
+  const m=actif(s)?encadrement(s,ci):{},l=semaineDe(s,ci),out={};
   for(const camp of ['avants','arrieres']){
-   const p=poidsSemaine(l,camp);let n=0,t=0;for(const [k,x] of Object.entries(p)){t+=x;n+=x*(m[k]??0);}
-   out[camp]=t?Math.round(E().seance.max*n/t*1000)/1000:0;
+   const p=poidsSemaine(l,camp);let n=0,t=0;for(const [k,x] of Object.entries(p)){t+=x;n+=x*(E().seance.max*(m[k]??0)+(moi?moi.terrain(s,k):0));}
+   out[camp]=t?Math.round(n/t*1000)/1000:0;
   }
   return out;
  }
+ // Attributs du manager (attributs-manager.cjs), pour son club ; null sans eux.
+ const manager=s=>s?.attributsManager&&typeof nativeSystems!=='undefined'?nativeSystems.domain('attributsManager'):null;
  // Séances jouées club par club (trainWeek, pré-saison) : l'encadrement se calcule une fois par club, au premier joueur.
  let dernier=null;
  function facteur(s,p,ci){
-  if(!actif(s)||!Number.isInteger(ci))return 1;
+  const moi=manager(s);
+  // Jeune du centre, entraîné hors de l'effectif : les attributs du manager seulement.
+  if(!Number.isInteger(ci))return moi&&(s.development?.academy||[]).includes(p)?1+moi.jeunes(s,p)/100:1;
+  if(!actif(s)&&!(moi&&ci===s.club))return 1;
   if(!dernier||dernier.s!==s||dernier.ci!==ci)dernier={s,ci,pct:progression(s,ci)};
-  return 1+dernier.pct[p.fam<=3?'avants':'arrieres']/100;
+  const pct=dernier.pct[p.fam<=3?'avants':'arrieres'];
+  // Entraîneurs et manager réunis : ±6 % au plus.
+  return 1+(moi&&ci===s.club?borne(pct+moi.jeunes(s,p),-TOTAL,TOTAL):pct)/100;
  }
  function installHooks(){
   g.CDAttributsStaff=api;

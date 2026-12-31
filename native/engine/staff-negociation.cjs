@@ -216,7 +216,7 @@ function factory(){
   const c=conseiller.personne;if(c.id===p.id)return 'sans_avis';
   if(conseiller.cle==='intendance')return profile.demande.salaire>profile.bareme*1.2?'trop_cher':profile.demande.salaire<profile.bareme*1.1?'bon_prix':'sans_avis';
   if(conseiller.cle==='medecin'&&p.role!=='medical'&&p.role!=='fitness')return 'sans_avis';
-  const lv=(typeof CDAttributsStaff!=='undefined'?CDAttributsStaff.niveau(c,'jugeStaff',s):c.level),flou=lv>=75?2:lv>=60?4:7,lu=p.level+hache('avis:'+graine(s)+':'+s.season+':'+c.id+':'+p.id)%(2*flou+1)-flou;
+  const lv=(typeof CDAttributsStaff!=='undefined'?CDAttributsStaff.niveau(c,'jugeStaff',s):c.level),base=lv>=75?2:lv>=60?4:7,flou=s.attributsManager?nativeSystems.domain('attributsManager').avisStaff(s,base):base,lu=p.level+hache('avis:'+graine(s)+':'+s.season+':'+c.id+':'+p.id)%(2*flou+1)-flou;
   const best=meilleurs.get(p.role+'|'+(profile.renew?p.id:''));
   return best===undefined||lu>=best+3?'bon_choix':lu<=best-6?'moins_bon':'sans_avis';
  }

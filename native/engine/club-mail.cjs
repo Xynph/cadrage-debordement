@@ -577,7 +577,9 @@ const MAX_CARTES_DEPART = 60;
       // La place compte au mieux : rôle écrit au contrat ou rang actuel à son poste (un joueur devenu le meilleur réclame).
       const attendu = p => { const roles = [p.roleContrat?.role, nativeSystems.domain('roleContrat')?.deduire(p, F.players)];
         // Certains écrivent un match plus tôt selon le passé du manager (passe-manager.cjs) ou son diplôme de départ (diplomes-manager.cjs).
-        const tot = Math.max(F.s.passeManager ? nativeSystems.domain('passeManager').patience(F.s, p) : 0, F.s.diplomesManager ? nativeSystems.domain('diplomesManager').patience(F.s) : 0);
+        const tot = Math.max(F.s.passeManager ? nativeSystems.domain('passeManager').patience(F.s, p) : 0, F.s.diplomesManager ? nativeSystems.domain('diplomesManager').patience(F.s) : 0)
+          // « Gestion des hommes » du manager (attributs-manager.cjs) : un match plus tôt ou plus tard.
+          + (F.s.attributsManager ? nativeSystems.domain('attributsManager').patience(F.s) : 0);
         return roles.includes('titulaire') ? 5 - tot : roles.includes('rotation') ? 8 - tot : 0; };
       const manque = p => { const seuil = attendu(p); return seuil > 0 && played - missed(p) >= seuil && (Number(p.dev?.appearances) || 0) <= 1
         && !Object.keys(st?.sent || {}).some(k => k.startsWith('temps_de_jeu:' + p.id + ':' + F.s.season + ':')); };

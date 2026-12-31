@@ -150,7 +150,7 @@ function factory(){
   return p?{id:String(p.id),nom:p.name||null,role:p.role==='analyst'?'analyste vidéo':'adjoint',niveau:(typeof CDAttributsStaff!=='undefined'?CDAttributsStaff.niveau(p,'tactique',s):p.level),fiable:(typeof CDAttributsStaff!=='undefined'?CDAttributsStaff.niveau(p,'analyse',s):p.level)}:{id:'club:'+own,nom:null,role:'staff',niveau:60,fiable:60};
  }
  // Passé du manager (passe-manager.cjs) : part gardée du risque d'erreur, 0 contre l'équipe de son ancien coéquipier.
- const duPasse=(s,adv)=>s.passeManager&&typeof nativeSystems!=='undefined'?nativeSystems.domain('passeManager').lecture(s,adv):1;
+ const duPasse=(s,adv)=>typeof nativeSystems==='undefined'?1:(s.passeManager?nativeSystems.domain('passeManager').lecture(s,adv):1)*(s.attributsManager?nativeSystems.domain('attributsManager').lecture(s):1);
  const pret=()=>typeof managerSheet==='function'&&typeof styleScores==='function'&&typeof chooseManagerStyle==='function'&&typeof managerStyle==='function'&&typeof buildSheet==='function';
  // weather : libellé du moteur (« Pluie », « Vent »…) ; par défaut, la météo annoncée de cette rencontre. controle
  // (tests, mesures) : ajoute `reel`, le style que l'IA retiendrait si notre feuille ne bouge plus ; jamais projeté.
