@@ -53,8 +53,12 @@ profil d'environ un demi-point en dix ans, à moyenne égale. Un vrai déclin du
 
 ## 3. Ce que chaque attribut change
 
-Règle commune : on compare la personne à **un collègue moyen du même métier et du même niveau**. À la moyenne, le jeu est celui
-d'aujourd'hui. L'attribut remplace le niveau dans le calcul existant, avec un écart limité à 8 points de niveau sur 100.
+Deux repères, pour que le jeu moyen reste celui d'aujourd'hui :
+
+- effets **existants** : l'attribut remplace le niveau dans le calcul. Repère : un collègue moyen du même métier et du même niveau (le
+  niveau compte déjà). Écart limité à 8 points de niveau sur 100 ;
+- effets **nouveaux** (séances) : le niveau n'y comptait pas. Repère : la moyenne du métier dans un club du même rang. Un meilleur
+  entraîneur y gagne donc vraiment. Les images montrent, elles, la moyenne du métier dans tout le Monde.
 
 | Attribut | Staff | Manager (10 = neutre) | Branchement |
 | --- | --- | --- | --- |
@@ -88,8 +92,7 @@ le contenu des séances. Jamais le score, la note d'un joueur, l'argent, la conf
 donnent, et leur bonus ne regarde pas la qualité de la personne. Les cinq premières lignes sont donc de **nouveaux** effets. C'est ce
 qui fait d'une embauche un vrai choix, et c'est le point à mesurer en premier.
 
-**Les autres clubs** suivent la même règle de séance. Leur repère est le niveau attendu d'un club de leur rang : un grand club ne gagne
-rien du seul fait d'être grand.
+**Les autres clubs** suivent la même règle : grâce au repère du même rang, un grand club ne gagne rien du seul fait d'être grand.
 
 ## 4. Le manager
 
@@ -104,7 +107,7 @@ rien du seul fait d'être grand.
 | Supérieur | 167 | 18 |
 | Haut niveau | 174 | 20 |
 
-Vérifié sur les 864 combinaisons de chaque diplôme : total unique, valeurs de départ entre 4 et 16. Deux totaux sont sous le neutre (170) :
+Vérifié sur les 864 combinaisons de chaque diplôme : total unique, valeurs de départ entre 4 et 16. Trois totaux sur quatre sont sous le neutre (170) :
 le manager débutant part un peu en dessous du jeu d'aujourd'hui, le plus diplômé un peu au-dessus.
 
 - **Progression** : un diplôme passé donne 7 points. Sinon, au plus 3 points par saison, chacun né d'actes déjà mémorisés (jeunes
@@ -122,8 +125,8 @@ le manager débutant part un peu en dessous du jeu d'aujourd'hui, le plus diplô
 - Étape 2 : mêmes attributs du poste dans la liste des candidats, la comparaison, et en direct dans « Ton passé ».
 - Un candidat se lit en fourchette, un membre du club en valeur exacte.
 
-Images : vrai Godot, vraies fiches, proposition posée par-dessus ; contrôle automatique en 720, 1080 et 1440 (rien de coupé, 12 px au
-moins). Non vérifié : version féminine, autres métiers et autres passés, clic, liste des candidats et comparaison.
+Images : vrai Godot, vraies fiches, proposition posée par-dessus ; contrôle automatique en 720, 1080 et 1440 (rien de coupé ni
+superposé, 12 px au moins). Non vérifié : version féminine, autres métiers et autres passés, clic, liste des candidats et comparaison.
 
 ## 6. Étape 2, seulement après accord
 

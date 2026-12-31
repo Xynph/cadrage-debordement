@@ -15,7 +15,7 @@ const GROUPES := {"terrain": "Terrain", "mental": "Mental", "oeil": "Œil et ré
 const PLUS := {
 	"attaque": ["Lancements et jeu de ligne : le groupe y progresse %s", 1], "defense": ["Plaquage et placement : le groupe y progresse %s", 1],
 	"conquete": ["Mêlée et touche : tes avants y progressent %s", 1], "pied": ["Jeu au pied : tes botteurs y progressent %s", 1],
-	"technique": ["Passes et mains : tes jeunes y progressent %s", 1], "physique": ["Force et vitesse : le groupe y progresse %s", 1],
+	"technique": ["Mains : tes jeunes progressent %s", 1], "physique": ["Force et vitesse : le groupe y progresse %s", 1],
 	"motivation": ["Portera %s la causerie si tu lui laisses le match", 0], "niveau": ["Se trompe %s en jugeant tes joueurs", -1],
 	"tactique": ["Lit %s juste le plan de l’adversaire", 0], "jeunes": ["Tes jeunes du centre y gagnent %s", 0],
 	"soins": ["Tes blessés soignés %s vite", 0], "analyse": ["Dossier de l’adversaire %s fiable", 0], "potentiel": ["Se trompe %s sur l’avenir d’un joueur", -1],
@@ -73,6 +73,15 @@ func entier(ou: Node, contexte: String) -> void:
 			if l.autowrap_mode == TextServer.AUTOWRAP_OFF:
 				var large := l.get_theme_font("font").get_string_size(l.text.to_upper() if l.uppercase else l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x
 				if large > l.size.x + 2: failures.append("Coupé « %s » %s" % [l.text, contexte])
+		var vus: Array = carte.find_children("*", "Label", true, false).filter(func(l: Label) -> bool: return l.is_visible_in_tree() and not l.text.is_empty())
+		var encre := func(l: Label) -> Rect2:
+			var r := l.get_global_rect()
+			if l.autowrap_mode != TextServer.AUTOWRAP_OFF: return r
+			var w := l.get_theme_font("font").get_string_size(l.text.to_upper() if l.uppercase else l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x * l.get_global_transform().get_scale().x
+			return Rect2(r.end.x - w if l.horizontal_alignment == HORIZONTAL_ALIGNMENT_RIGHT else r.position.x, r.position.y + r.size.y * .22, w, r.size.y * .56)
+		for i in vus.size():
+			for j in range(i + 1, vus.size()):
+				if (encre.call(vus[i]) as Rect2).intersects(encre.call(vus[j])): failures.append("Chevauche « %s » / « %s » %s" % [vus[i].text, vus[j].text, contexte])
 
 # ---------------------------------------------------------------- fiche d'un membre du staff
 func barre(card: Control, x: float, y: float, l: float, v: float, h: float, repere := -1.0) -> void:
