@@ -103,6 +103,19 @@ test('Alertes : crack une seule fois, fin de contrat une fois par saison, rien p
   })();
 });
 
+test('Cracks : au-delà de trois, la nouvelle n’annonce que les trois meilleurs ; anciennes lignes inchangées', () => {
+  const annonce = ancien => {
+    const { S, api, context } = world();
+    if (ancien) context.nativeAncienTroisCracks = true;
+    S.development.academy = [86, 90, 88, 95, 85, 87].map((potentiel, i) => youth(i + 1, 17, 55, potentiel));
+    return api.alerts(S)[0];
+  };
+  const neuve = annonce(false);
+  assert.match(neuve, /Les trois meilleurs : Jeune 4 .*, Jeune 2 .* et Jeune 3 /);
+  assert.doesNotMatch(neuve, /autre\(s\)|Jeune [156] |\d cracks/);
+  assert.match(annonce(true), /6 cracks au centre : .* et 2 autre\(s\)/);
+});
+
 test('Monde : la fin de contrat attend la 30e semaine', () => {
   (() => {
     const { S, api } = world({ france: false });

@@ -122,6 +122,8 @@ const ANCIEN = [
   ["nativeAncienRecit", "replay.recitMatchs!==true"],
   ["nativeAncienQuotaFeuille", "replay.quotaFeuille!==true&&replay.c!=='set_tactics'"],
   ["nativeAncienPetitesGenes", "replay.petitesGenes!==true&&replay.c!=='set_tactics'"],
+  ["nativeAncienTroisCracks", "replay.troisCracks!==true&&replay.c!=='set_tactics'"],
+  ["nativeAncienDilemmeVeille", "replay.c==='new_career'&&replay.dilemmeApresMatch!==true"],
   ["nativeAncienPrimePesee", "replay.primePesee!==true&&replay.c!=='set_tactics'"],
   ["nativeAncienAlertePostes", "replay.alertePostes!==true&&replay.c!=='set_tactics'"],
   ["nativeAncienContrepartieSalaire", "replay.contrepartieSalaire!==true&&replay.c!=='set_tactics'"]
