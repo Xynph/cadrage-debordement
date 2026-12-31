@@ -33,21 +33,13 @@ static func texte_jeunes(quote: Dictionary, feuille: String = "") -> String:
 	var lignes: PackedStringArray = []
 	for j: Dictionary in liste:
 		lignes.append("n° %d · %s, %d ans, %s, niveau %s" % [int(j.slot) + 1, j.name, int(j.age), str(j.pos).to_lower(), G.rating_text(j, true)])
-	var un := liste.size() == 1
-	var suite := "Il monte le temps du match, sans contrat ni salaire, puis retourne au centre." if un else "Ils montent le temps du match, sans contrat ni salaire, puis retournent au centre."
-	if feuille == "manuel": suite += " Seules les places vides changent sur ta feuille."
-	return "\n".join(lignes) + "\n\n" + suite
+	return "\n".join(lignes) + "\n\n" + phrase_jeunes(quote, feuille)
 
-static func texte_renforts(quote: Dictionary, feuille: String = "") -> String:
-	var lignes: PackedStringArray = []
-	for c: Dictionary in renforts(quote):
-		var qui := str(c.get("name", "Un espoir à engager")) if c.get("joker", false) else "Un espoir à engager"
-		var motif := "nettement meilleur, à la place de %s" % c.remplaceNom if c.has("remplaceNom") else "aucun jeune à cette place"
-		lignes.append("n° %d · %s, %s, niveau %s · %s · %s" % [int(c.slot), qui, str(c.get("poste", "")).to_lower(),
-			G.rating_text({"rating": c.get("niveau")}, true), G.salary(c.salary), motif])
-	var tete := "En second choix, payés jusqu’à la fin de la saison"
-	if feuille == "manuel": tete += " (ta feuille ne bouge pas)"
-	return tete + " :\n" + "\n".join(lignes)
+## La phrase de la page « Feuille incomplète » : les cartes disent le reste.
+static func phrase_jeunes(quote: Dictionary, feuille: String = "") -> String:
+	var suite := "Le jeune monte sans contrat ni salaire et retourne au centre après le match" if jeunes(quote).size() == 1 else "Les jeunes montent sans contrat ni salaire et retournent au centre après le match"
+	if feuille == "manuel": suite += " ; seules les places vides changent sur ta feuille"
+	return suite + "."
 
 static func monter(app: Control, quote: Dictionary) -> void:
 	app._command("espoirs_monter", {"confirmed": true, "expectedIds": jeunes(quote).map(func(j): return j.id)})

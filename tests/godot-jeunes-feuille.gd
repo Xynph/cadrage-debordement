@@ -4,6 +4,8 @@ const Cover = preload("res://ui/lineup_cover.gd")
 var app: Control
 var checks := 0
 var failures: Array[String] = []
+var gabarit_jeune := {}
+var gabarit_renfort := {}
 
 func _initialize() -> void: call_deferred("run")
 
@@ -47,22 +49,82 @@ func page(nom: String) -> void:
 	if lien == null: return
 	lien.pressed.emit(); await settle()
 	var texte := app.root_content.find_child("LineupYouthDetail", true, false) as Label
-	check(texte != null and "niveau" in texte.text and "sans contrat ni salaire" in texte.text, nom + " : les jeunes sont nommés avec leur niveau")
+	check(texte != null and "sans contrat ni salaire" in texte.text, nom + " : la phrase des jeunes")
 	var monter := bouton("LineupCoverYouth")
 	check(monter != null and monter.is_visible_in_tree() and not monter.disabled, nom + " : bouton principal")
 	await capture(nom + "-page")
-	# Le numéro est celui de la place sur la feuille ; un renfort dit quel jeune il remplace, avec poste et niveau.
-	var devis: Dictionary = Cover.data(app)
-	var mieux := app.root_content.find_child("LineupCoverDetail", true, false) as Label
-	for j: Dictionary in Cover.jeunes(devis):
-		check(texte != null and ("n° %d · %s," % [int(j.slot) + 1, j.name]) in texte.text, nom + " : %s à sa place n° %d" % [j.name, int(j.slot) + 1])
-		for c: Dictionary in Cover.renforts(devis):
-			if int(c.slot) != int(j.slot) + 1: continue
-			var debut := "n° %d · %s, %s, niveau " % [int(c.slot), c.name, str(c.get("poste", "?")).to_lower()]
-			check(mieux != null and debut in mieux.text and ("à la place de %s" % j.name) in mieux.text, nom + " : le renfort dit qui il remplace (%s)" % (mieux.text if mieux != null else ""))
+	controler_lignes(nom, Cover.data(app))
 	var corps := app.root_content.find_child("CompositionSubpageBody", true, false) as Control
 	if corps != null and monter != null:
 		check(corps.get_global_rect().position.y + corps.get_combined_minimum_size().y <= monter.get_global_rect().position.y, nom + " : le texte ne passe pas sous les boutons")
+
+func ecrit(id: String) -> String:
+	var l := app.root_content.find_child(id, true, false) as Label
+	return l.text if l != null else ""
+
+## Une carte par place vide : numéro de la place, jeune et niveau ; en face, le renfort et le jeune qu'il remplace.
+func controler_lignes(nom: String, devis: Dictionary) -> void:
+	var attendus := 0
+	for j: Dictionary in Cover.jeunes(devis):
+		var n := int(j.slot) + 1
+		attendus += 1
+		check(app.root_content.find_child("LineupRow%d" % n, true, false) != null and ecrit("LineupYouthName%d" % n) == str(j.name), nom + " : %s à sa place n° %d" % [j.name, n])
+		check(app.root_content.find_child("LineupYouthLevel%d" % n, true, false) != null, nom + " : niveau de " + str(j.name))
+		var en_face := ecrit("LineupRenfortName%d" % n)
+		for c: Dictionary in Cover.renforts(devis):
+			if str(c.get("remplaceId", "")) != str(j.id): continue
+			check(en_face == str(c.name) and ("à la place de %s" % j.name) in ecrit("LineupRenfortDetail%d" % n), nom + " : le renfort dit qui il remplace")
+			check(app.root_content.find_child("LineupRenfortLevel%d" % n, true, false) != null, nom + " : niveau du renfort")
+		if Cover.renforts(devis).is_empty(): check(en_face.is_empty(), nom + " : rien en face sans renfort")
+	for c: Dictionary in Cover.renforts(devis):
+		if not c.has("remplaceId"): attendus += 1
+	var cartes: Array = app.root_content.find_children("LineupRow*", "Panel", true, false).filter(func(k): return not str(k.name).begins_with("LineupRowNumber"))
+	check(cartes.size() == attendus, nom + " : une carte par place (%d/%d)" % [cartes.size(), attendus])
+	for k: Control in cartes:
+		for l: Label in k.find_children("*", "Label", true, false):
+			check(l.get_global_rect().end.x <= k.get_global_rect().end.x + 1.0, nom + " : texte dans sa carte (" + l.text + ")")
+	var annuler := bouton("LineupCoverCancel")
+	check(annuler != null and annuler.get_global_rect().end.y <= root.get_visible_rect().size.y and annuler.get_global_rect().end.x <= root.get_visible_rect().size.x, nom + " : les boutons tiennent à l'écran")
+
+## Images d'une page remplie de 1 à 6 places (devis recopié : dessin seul, aucune commande).
+func gabarit(places: int, avec: bool) -> void:
+	var cover: Dictionary = app.model.selection.coverage
+	var jeune: Dictionary = gabarit_jeune
+	cover.jeunes = []
+	cover.complement = {"contracts": [], "totalWeeklySalary": 0}
+	for i in places:
+		var j := jeune.duplicate(true)
+		j.slot = 17 + i
+		j.id = "%s-%d" % [jeune.id, i]
+		cover.jeunes.append(j)
+		if avec and i % 2 == 0:
+			var c := gabarit_renfort.duplicate(true)
+			c.slot = 18 + i
+			c.id = "%s-%d" % [c.id, i]
+			c.remplaceId = j.id
+			c.remplaceNom = j.name
+			cover.complement.contracts.append(c)
+			cover.complement.totalWeeklySalary += int(c.salary)
+	app.management_ui.erase("composition_page")
+	app._navigate("Composition"); await settle()
+	var lien := bouton("LineupYouthLien")
+	if lien == null:
+		check(false, "gabarit %d : lien" % places)
+		return
+	lien.pressed.emit(); await settle()
+	var nom := "%d-%s" % [places, "avec" if avec else "sans"]
+	controler_lignes(nom, cover)
+	await capture_v2(nom)
+
+func capture_v2(nom: String) -> void:
+	var prefixe := OS.get_environment("CD_ESPOIR_CAPTURE")
+	if prefixe.is_empty() or DisplayServer.get_name() == "headless": return
+	for taille: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080)]:
+		DisplayServer.window_set_size(taille)
+		root.size = taille
+		await settle(40)
+		await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_jpg("%sfeuille-v2-%s-%d.jpg" % [prefixe, nom, taille.y], 0.92)
 
 func run() -> void:
 	create_timer(380.0).timeout.connect(func():
@@ -91,8 +153,16 @@ func run() -> void:
 	var second := bouton("LineupCoverConfirm")
 	var renforts := Cover.renforts(devis)
 	check(second != null and second.text.begins_with("Signer les renforts · +"), "Second choix : les renforts et leur coût")
-	var detail := app.root_content.find_child("LineupCoverDetail", true, false) as Label
-	check(detail != null and renforts.size() == 1 and str(renforts[0].name) in detail.text, "Le renfort est nommé")
+	check(renforts.size() == 1 and not Cover.jeunes(devis).is_empty(), "Un renfort en face d'un jeune")
+	if renforts.size() == 1:
+		gabarit_jeune = Cover.jeunes(devis)[0].duplicate(true)
+		gabarit_renfort = renforts[0].duplicate(true)
+		for places in [1, 4, 6]:
+			await gabarit(places, false)
+			await gabarit(places, true)
+		await ouvrir("mieux")
+		await page("mieux")
+		second = bouton("LineupCoverConfirm")
 	if second != null and renforts.size() == 1:
 		second.pressed.emit(); await settle(3); await wait_model()
 		check(app.model.selection.valid, "Feuille complète : un renfort et un jeune")

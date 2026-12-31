@@ -16,6 +16,10 @@ const P = preload("res://ui/immersive08/projection.gd")
 const Rotation = preload("res://ui/immersive08/tactics_rotation.gd")
 const Selection = preload("res://ui/immersive08/tactics_selection.gd")
 const Candidats = preload("res://ui/immersive08/tactics_candidats.gd")
+const Visuel = preload("res://ui/immersive08/centre_visuel.gd")
+const Notation = preload("res://ui/notation_staff.gd")
+const Tenue = preload("res://ui/tenue_club.gd")
+const Skin = preload("res://ui/game_skin.gd")
 const HAUTEUR_COURTE := 480.0
 const PAGES := ["roles", "espoir", "renforts", "rotation"]
 const TITRES := {"roles":"Tireurs et lanceur", "espoir":"Appeler un espoir", "renforts":"Renforts d’urgence", "rotation":"Rotation première ligne"}
@@ -73,7 +77,8 @@ static func build(app: Control, page: Control, kind: String) -> void:
 	# Les pages courtes (espoir, renforts) n'ont pas à dérouler un grand panneau vide : hauteur au contenu.
 	var hauteur_bloc := 640.0 if kind == "roles" else _hauteur_jeunes(app) if avec_jeunes else HAUTEUR_COURTE
 	page.custom_minimum_size.y = maxf(page.custom_minimum_size.y, C.px(hauteur_bloc + 146.0))
-	var bloc := D.rect(page, Rect2(0, 146, 1500, hauteur_bloc), Charte.PANNEAU, Charte.RAYON_PANNEAU)
+	# Feuille incomplète : pleine largeur, les cartes portent leur propre fond.
+	var bloc := D.rect(page, Rect2(0, 146, 2248 if avec_jeunes else 1500, hauteur_bloc), Color.TRANSPARENT if avec_jeunes else Charte.PANNEAU, Charte.RAYON_PANNEAU)
 	bloc.name = "CompositionSubpage_" + kind
 	bloc.mouse_filter = Control.MOUSE_FILTER_PASS
 	match kind:
@@ -134,40 +139,133 @@ static func _renforts(app: Control, bloc: Control) -> void:
 	if signer.disabled: _paragraphe(corps, "Le groupe professionnel compte trop peu de places libres.", Charte.D, 18)
 	Kit.lien(bloc, Rect2(380, HAUTEUR_COURTE - 76, 0, 40), "Annuler", func(): fermer(app), "LineupCoverCancel", 20)
 
-static func _hauteur_jeunes(app: Control) -> float:
-	var quote := Cover.data(app)
-	var renforts := Cover.renforts(quote).size()
-	return 250.0 + 34.0 * Cover.jeunes(quote).size() + (90.0 + 34.0 * renforts if renforts > 0 else 0.0)
+# --- Feuille incomplète : une carte par place vide, le jeune à gauche, le renfort proposé en face -----------------
 
-## Feuille incomplète, jeunes disponibles : « Faire monter les jeunes » d'abord ; les renforts payants en second choix
-## quand ils apportent mieux ; la feuille à 22 reste ouverte quand la règle la permet.
+const LIGNE := 128.0
+const PAS := 140.0
+const DROITE := 1188.0
+
+## Lignes de la page, dans l'ordre des maillots : {numero, jeune, renfort}. Un renfort qui remplace un jeune est sur la
+## ligne de ce jeune ; les autres sont sur la leur.
+static func _lignes(quote: Dictionary) -> Array:
+	var lignes: Array = []
+	var libres: Array = Cover.renforts(quote).duplicate()
+	for j: Dictionary in Cover.jeunes(quote):
+		var renfort := {}
+		for c: Dictionary in libres:
+			if str(c.get("remplaceId", "")) == str(j.id) or (not c.has("remplaceId") and int(c.slot) == int(j.slot) + 1):
+				renfort = c
+				break
+		if not renfort.is_empty(): libres.erase(renfort)
+		lignes.append({"numero": int(j.slot) + 1, "jeune": j, "renfort": renfort})
+	for c: Dictionary in libres:
+		lignes.append({"numero": int(c.slot), "jeune": {}, "renfort": c})
+	lignes.sort_custom(func(a, b): return int(a.numero) < int(b.numero))
+	return lignes
+
+static func _hauteur_jeunes(app: Control) -> float:
+	return _lignes(Cover.data(app)).size() * PAS + 200.0
+
 static func _jeunes(app: Control, bloc: Control, quote: Dictionary) -> void:
 	var feuille := str(app.model.get("meta", {}).get("feuilleMode", ""))
-	var corps := _corps(bloc)
-	_paragraphe(corps, Cover.texte_jeunes(quote, feuille)).name = "LineupYouthDetail"
+	var lignes := _lignes(quote)
 	var renforts := Cover.renforts(quote)
-	if not renforts.is_empty():
-		_paragraphe(corps, Cover.texte_renforts(quote, feuille), Charte.IVOIRE_2, 22).name = "LineupCoverDetail"
-	var bas := bloc.size.y / C.density - 80.0
-	var monter := Kit.bouton_ivoire(bloc, Rect2(24, bas, 328, 48), "Faire monter les jeunes", func():
+	var corps := Control.new()
+	corps.name = "CompositionSubpageBody"
+	corps.mouse_filter = Control.MOUSE_FILTER_PASS
+	bloc.add_child(corps)
+	var fin := lignes.size() * PAS
+	corps.custom_minimum_size = Vector2(C.px(2248), C.px(fin - (PAS - LIGNE)))
+	D.place(corps, Rect2(0, 0, 2248, fin - (PAS - LIGNE)))
+	for i in lignes.size():
+		_ligne(app, corps, i * PAS, lignes[i])
+	var phrase := D.text(bloc, 4, fin + 30, Cover.phrase_jeunes(quote, feuille), 25, Charte.IVOIRE_2, 500, 2200, HORIZONTAL_ALIGNMENT_LEFT, true)
+	phrase.name = "LineupYouthDetail"
+
+	var bas := fin + 62.0
+	var monter := _pilule(bloc, Rect2(0, bas, 430, 66), "Faire monter les jeunes", "LineupCoverYouth", true, func():
 		if app.waiting: return
 		app.management_ui.erase("composition_page")
-		Cover.monter(app, quote), "LineupCoverYouth")
-	var x := 24.0 + monter.size.x / C.density + 28.0
+		Cover.monter(app, quote))
+	var x := monter.size.x / C.density + 24.0
 	if not renforts.is_empty():
-		var signer := Kit.lien(bloc, Rect2(x, bas + 4, 0, 40), "Signer les renforts · +%s" % G.salary(Cover.renforts_total(quote)), func():
+		var libelle := "Signer les renforts · +%s" % G.salary(Cover.renforts_total(quote))
+		var signer := _pilule(bloc, Rect2(x, bas, 560, 66), libelle, "LineupCoverConfirm", false, func():
 			if app.waiting: return
 			app.management_ui.erase("composition_page")
-			Cover.signer_renforts(app, quote), "LineupCoverConfirm", 20)
+			Cover.signer_renforts(app, quote))
 		Cover.configure(signer, {"places": quote.get("places", 0), "slots": renforts}, feuille)
-		if signer.disabled: _paragraphe(corps, "Le groupe professionnel compte trop peu de places libres.", Charte.D, 18)
-		x += signer.size.x / C.density + 28.0
+		x += signer.size.x / C.density + 36.0
+		if signer.disabled: D.text(bloc, 4, bas + 104, "Le groupe professionnel compte trop peu de places libres.", 24, Charte.PERTE, 600, 1400)
 	if P.reduced_bench_number(app.model) != 0:
-		var a22 := Kit.lien(bloc, Rect2(x, bas + 4, 0, 40), "Jouer à 22", func():
+		var a22 := Kit.lien(bloc, Rect2(x, bas + 13, 0, 40), "Jouer à 22", func():
 			app.management_ui.erase("composition_page")
 			app._navigate("Match"), "LineupCoverReduced", 20)
-		x += a22.size.x / C.density + 28.0
-	Kit.lien(bloc, Rect2(x, bas + 4, 0, 40), "Annuler", func(): fermer(app), "LineupCoverCancel", 20)
+		x += a22.size.x / C.density + 36.0
+	var annuler := Kit.lien(bloc, Rect2(x, bas + 13, 0, 40), "Annuler", func(): fermer(app), "LineupCoverCancel", 20)
+	annuler.modulate.a = 0.7
+
+static func _pilule(parent: Control, zone: Rect2, libelle: String, id: String, principal: bool, action: Callable) -> Button:
+	var b := Button.new()
+	b.name = id
+	b.text = libelle
+	if principal: C.style_bouton_ivoire_plein(b, 24)
+	else: C.style_bouton_contour(b, 24)
+	b.pressed.connect(action)
+	parent.add_child(b)
+	D.place(b, zone)
+	return b
+
+static func _ligne(app: Control, corps: Control, y: float, ligne: Dictionary) -> void:
+	var numero := int(ligne.numero)
+	var jeune: Dictionary = ligne.jeune
+	var renfort: Dictionary = ligne.renfort
+	var carte := D.rect(corps, Rect2(0, y, 2248 if not renfort.is_empty() else DROITE - 24.0, LIGNE), Charte.PANNEAU, Charte.RAYON_CARTE)
+	carte.name = "LineupRow%d" % numero
+	_maillot(app, carte, numero)
+	if jeune.is_empty():
+		D.text(carte, 160, LIGNE / 2.0 + 10, "Aucun jeune à ce poste", 26, Charte.IVOIRE_2, 500, 700, HORIZONTAL_ALIGNMENT_LEFT, true)
+	else:
+		Visuel.portrait(carte, Rect2(156, 12, 104, 104), jeune, Charte.VERT_CLAIR, true)
+		var nom := D.text(carte, 286, 60, str(jeune.name), 36, Charte.IVOIRE, 700, 650)
+		nom.name = "LineupYouthName%d" % numero
+		D.text(carte, 286, 100, "%d ans · %s · centre de formation" % [int(jeune.age), str(jeune.pos).to_lower()], 25, Charte.IVOIRE_2, 500, 680, HORIZONTAL_ALIGNMENT_LEFT, true)
+		_niveau(app, carte, 1076 if not renfort.is_empty() else 1064, jeune.get("rating"), "LineupYouthLevel%d" % numero)
+	if renfort.is_empty(): return
+	D.text(carte, 1124, LIGNE / 2.0 + 18, "→", 52, Charte.GAIN, 700, 90, HORIZONTAL_ALIGNMENT_CENTER)
+	_niveau(app, carte, 1200, renfort.get("niveau"), "LineupRenfortLevel%d" % numero)
+	var connu := bool(renfort.get("joker", false))
+	if connu: Visuel.portrait(carte, Rect2(1290, 12, 104, 104), renfort, Charte.DORE, true)
+	else: D.rect(carte, Rect2(1290, 12, 104, 104), Charte.PANNEAU_3, 999, Charte.DORE)
+	var qui := D.text(carte, 1420, 52, str(renfort.get("name", "")) if connu else "Un espoir à engager", 34, Charte.IVOIRE, 700, 470)
+	qui.name = "LineupRenfortName%d" % numero
+	var infos := str(renfort.get("poste", "")).to_lower()
+	if renfort.has("age"): infos = "%d ans · %s" % [int(renfort.age), infos]
+	if renfort.has("remplaceNom"): infos += " · à la place de %s" % renfort.remplaceNom
+	var detail := D.text(carte, 1420, 94, infos, 24, Charte.IVOIRE_2, 500, 800, HORIZONTAL_ALIGNMENT_LEFT, true)
+	detail.name = "LineupRenfortDetail%d" % numero
+	D.text(carte, 1900, 54, G.salary(renfort.salary), 32, Charte.DORE, 700, 324, HORIZONTAL_ALIGNMENT_RIGHT)
+	D.text(carte, 1900, 94 if not renfort.has("remplaceNom") else 118, "jusqu’en fin de saison", 23, Charte.IVOIRE_2, 500, 324, HORIZONTAL_ALIGNMENT_RIGHT, true)
+
+## Maillot du club, numéro de la place par-dessus.
+static func _maillot(app: Control, carte: Control, numero: int) -> void:
+	var maillot: TextureRect = Tenue.maillot(Skin.identity(app.model.get("club", {})))
+	if maillot == null:
+		Kit.ovale(carte, Rect2(32, 34, 88, 60), str(numero), app.accent)
+		return
+	maillot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	maillot.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	maillot.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	carte.add_child(maillot)
+	D.place(maillot, Rect2(22, 10, 108, 108))
+	var chiffre := D.text(carte, 22, 82, str(numero), 40, Color.WHITE, 700, 108, HORIZONTAL_ALIGNMENT_CENTER)
+	chiffre.name = "LineupRowNumber%d" % numero
+	chiffre.add_theme_color_override("font_outline_color", Color(0, 0, 0, .85))
+	chiffre.add_theme_constant_override("outline_size", maxi(3, C.px(8)))
+
+## Pastille habituelle du Niveau.
+static func _niveau(app: Control, carte: Control, x: float, valeur: Variant, id: String) -> void:
+	Notation.pastille_note(carte, x, LIGNE / 2.0, Notation.lettre_niveau(app.model, {"rating": valeur}, true), 60, id)
 
 ## Habille les contrôles génériques d'une sous-page aux jetons de la charte (pas de thème historique) : listes
 ## déroulantes, cases et boutons radio, textes en DM Sans.

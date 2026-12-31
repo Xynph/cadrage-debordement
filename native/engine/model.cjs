@@ -179,7 +179,18 @@ module.exports=function nativeModel(){
    const jeunes=typeof nativeSystems!=='undefined'?nativeSystems.domain('espoirsMatch')?.devisJeunes(S):null;
    if(jeunes?.length){
     const renforts=quote.contracts?budgetDevisRenforts(true):[];
-    Object.assign(quote,{jeunes,complement:{contracts:renforts,totalWeeklySalary:renforts.reduce((sum,c)=>sum+c.salary,0)}});
+    // Visage et âge de chaque ligne de la page « Feuille incomplète » (affichage seul).
+    const viviers=[team.players,S.development?.academy||[],S.economy?.freeAgents||[],S.market||[]];
+    const visage=x=>{
+     const p=viviers.reduce((trouve,v)=>trouve||v.find(q=>q.id===x.id),null);
+     if(!p)return x;
+     let hash=2166136261;for(const ch of p.id){hash^=ch.charCodeAt(0);hash=Math.imul(hash,16777619);}const nativeId=/^p\d+-(\d+)-\d+$/.exec(p.id);
+     return {...x,age:p.age,portraitIndex:nativeId?Number(nativeId[1])%32:(hash>>>0)%32,rosterProfile:p.rosterProfile??null,
+      ...(p.appearanceBankVersion===undefined?{}:{appearanceBankVersion:p.appearanceBankVersion}),...(p.appearanceId===undefined?{}:{appearanceId:p.appearanceId}),
+      ...(p.identity?{identity:JSON.parse(JSON.stringify(p.identity))}:{}),...(p.portraitPath?{portraitPath:p.portraitPath}:{})};
+    };
+    const proposes=renforts.map(visage);
+    Object.assign(quote,{jeunes:jeunes.map(visage),complement:{contracts:proposes,totalWeeklySalary:proposes.reduce((sum,c)=>sum+c.salary,0)}});
    }
    selection.coverage=quote;
   }
