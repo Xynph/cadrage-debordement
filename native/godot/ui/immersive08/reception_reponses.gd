@@ -29,18 +29,15 @@ static func _actions(card: Panel, app: Control, state: Dictionary, message: Dict
 				Ferme.occupe(action, app.waiting)
 	elif message.has("scene_invitation"):
 		var scene: Dictionary = message.scene_invitation
-		var blocking := Canvas._blocking(app)
-		# Rendez-vous obligatoire d'abord : une phrase dit quoi faire, au lieu de deux boutons fermés.
-		if not blocking.is_empty():
-			var place := _action_rect(0, top)
-			D.text(card, place.position.x, top + 34, "À ouvrir après " + app.contextual_director.meeting_label(blocking) + ".", 22, C.MUTED, 600, Canvas._reading_width()).name = "InboxSceneApres"
-			return
 		var open := D.button(card,_action_rect(0,top),Canvas.scene_invitation_caption(scene),func():
 			if is_instance_valid(app.contextual_director): app.contextual_director.open_invitation(str(scene.id)),true,"arrow",false,app.accent,"InboxOpenSceneInvitation")
+		var blocking := Canvas._blocking(app)
+		Ferme.si(open, not blocking.is_empty(), "ordre", "Disponible après " + app.contextual_director.meeting_label(blocking) + "." if not blocking.is_empty() else "")
 		Ferme.occupe(open, app.waiting)
 		# Tenir ou décliner : un entretien qui retient « Continuer » doit toujours avoir sa sortie.
 		var decline := D.button(card,_action_rect(1,top),"Décliner",func():
 			if is_instance_valid(app.contextual_director): app.contextual_director.command("scene_invitation_close", {"id":str(scene.id), "dismiss":true}),false,"",false,app.accent,"InboxDeclineSceneInvitation")
+		Ferme.si(decline, not blocking.is_empty(), "ordre", "Disponible après " + app.contextual_director.meeting_label(blocking) + "." if not blocking.is_empty() else "")
 		Ferme.occupe(decline, app.waiting)
 	# Point de crise : ses actions sont dans sa fiche (reception_crise.gd), pas de bouton « Ouvrir ».
 	elif message.get("club_mail") is Dictionary and str(message.club_mail.get("type", "")) in ["point_crise", "defaite_recit"]:
