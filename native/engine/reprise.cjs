@@ -332,10 +332,11 @@ function factory(){
   if(s.season===1&&g.nativeAncienneRepriseArrivee!==true)for(const k of DECISION_KEYS)jours[k]=Math.min(first-1,Math.max(jours[k],ARRIVEE));
   return jours;
  }
- // Décisions attendues aujourd'hui (jour dû atteint, pas encore prises) : arrêt de « Continuer ».
+ // Décisions attendues aujourd'hui (jour dû, pas encore prises) : arrêt de « Continuer ». Un jour déjà passé (manager arrivé
+ // en cours de préparation, après un renvoi) n'est plus demandé : le moteur le refuserait, `settle` le confie au staff.
  function due(s){
   const d=dueDays(s);if(!d)return [];
-  const now=today(s);return DECISION_KEYS.filter(k=>s.reprise[DECISIONS[k].field]==null&&now>=d[k]);
+  const now=today(s);return DECISION_KEYS.filter(k=>s.reprise[DECISIONS[k].field]==null&&now===d[k]);
  }
  // Prochaine décision prévisible (info-bulle de « Continuer ») : {date, detail} ou null.
  function nextDecision(s){

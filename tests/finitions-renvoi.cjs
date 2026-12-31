@@ -172,3 +172,67 @@ test('Express : « Continuer » s’arrête sur l’avertissement, l’ultimatum
   }
  }finally{jeu.fermer();}
 });
+
+// 5. (31/12) Arrivé dans un club dont les jours de décision de la préparation sont passés : la décision n'est plus demandée
+// (le moteur la refuserait), le choix du staff s'applique. Avant : « Continuer », « La reprise » et la délégation refusés.
+{
+// Une seule carrière en mémoire à la fois : la précédente est fermée avant d'ouvrir celle-ci.
+let c2;after(()=>c2?.close());
+const lire=code=>JSON.parse(c2.run('JSON.stringify(('+code+')??null)'));
+const avancer=(commande='advance_day')=>c2.command(commande,{fromDate:c2.command('snapshot').meta.calendarToday});
+const choix=()=>lire('[S.reprise.program,S.reprise.camp]');
+const STAFF={id:'equilibre',staff:true};
+let ete,cible;
+// Un club qui écrit ; ses deux jours de décision sont passés, sa première rencontre n'est pas jouée.
+const accepter=()=>{
+ c2.run(`S.renvoi.offres.push({club:${cible},semaine:S.worldMode.week});nativeSystems.domain('clubMail').deposer(S,'renvoi_poste','essai',{club:'x',president:'y',classement:'z',championnat:'w',matchs:'2 matchs'},{attente:true,club:${cible}})`);
+ const m=lire("S.clubMail.mails.find(m=>m.type==='renvoi_poste'&&m.status==='nouveau')");
+ return c2.command('club_mail_reply',{id:m.id,choice:'prendre_poste'});
+};
+// Renvoyé avant la reprise (seuils inchangés : on appelle l'étape finale), l'été passe sans club.
+test('préparation : été passé sans club',()=>{
+ c.close();c2=context(4242,{club:29,selections:true,career:{detailedLeagues:[],start:'premiers-clubs'},bridge:{dailyCalendar:true,mandatoryPress:false,renvoiManager:true}});
+ c2.run("S.clubMail?.last||nativeSystems.domain('clubMail').recevoir(S,CDWorldCareer.calendarToday(S))");
+ assert.equal(c2.run(D+".renvoyer('confiance')"),true);
+ for(let i=0;i<60&&lire('!!CDPreseason.pending(S)');i++)avancer();
+ assert.deepEqual(choix(),[null,null],'rien n’a été décidé sans club');
+ cible=lire('S.reprise.plan.clubs.find(r=>!r[4]&&r[0]!==S.club&&managerMobilityOutlook(r[0]))[0]');
+ ete=c2.checkpoint();
+});
+
+test('prise de poste : aucune décision périmée demandée, « Continuer » repart, le staff a choisi',()=>{
+ c2.restore(ete);
+ const modele=accepter();
+ assert.equal(c2.run('S.club'),cible);
+ assert.deepEqual(modele.clubLife.reprise.due,[]);
+ assert.ok(modele.clubLife.reprise.decisions.every(d=>!d.pending&&!d.editable));
+ avancer('advance_until_event');
+ assert.deepEqual(choix(),[STAFF,STAFF]);
+});
+
+// Carrière déjà bloquée : le manager est en poste, les deux choix sont vides et les jours passés.
+test('carrière déjà dans cet état : « Jour suivant » et la délégation de l’été passent',()=>{
+ c2.restore(ete);accepter();
+ const bloquee=c2.checkpoint();
+ assert.deepEqual(choix(),[null,null]);
+ c2.command('responsabilite',{key:'ete',value:true});
+ c2.restore(bloquee);avancer();
+ assert.deepEqual(choix(),[STAFF,STAFF]);
+});
+
+test('poste accepté en semaine, pris le lundi pendant « Continuer » : pas d’arrêt sur une décision périmée',()=>{
+ c2.restore(ete);
+ avancer();
+ accepter();
+ assert.notEqual(c2.run('S.club'),cible,'prise de poste lundi');
+ for(let i=0;i<8&&c2.run('S.club')!==cible;i++){
+  const modele=avancer('advance_until_event');
+  assert.notEqual(modele.meta.advanceUntilEvent?.stop?.kind,'decision');
+  assert.deepEqual(modele.clubLife.reprise.due??[],[]);
+ }
+ assert.equal(c2.run('S.club'),cible);
+ avancer('advance_until_event');
+ assert.deepEqual(choix(),[STAFF,STAFF]);
+ assert.doesNotThrow(()=>c2.run('validateCareer(S)'));
+});
+}
