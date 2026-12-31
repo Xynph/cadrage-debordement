@@ -1,6 +1,11 @@
 # Le manager : ce que ton passé change (étude du 31/12/2026)
 
 Demande de Léo : rendre la personnalisation du départ plus évoluée et imaginer ses conséquences en carrière.
+**Suite (31/12/2026)** : Léo a choisi 1 A, 2 A, 4 A. Les lots « Petit » et « Moyen » sont codés (`native/engine/passe-manager.cjs`,
+marque `passeManager`, écrans `creation_passe.gd`). Sur le diplôme, il n'a pas suivi le conseil : il reste choisi au départ et le
+suivant se passe en carrière (seconde PR). L'écran n'affiche ni « Plus tard » ni « Et ensuite ? ». Le reste du document est l'étude
+telle qu'elle lui a été présentée.
+
 **Étude seule : aucun code de jeu.** Prototype jetable retiré de la branche (dernier état : commit `83e4563b`).
 
 Statuts : **vérifié** = lu dans le code ou vu à l'écran ; **proposé** = à trancher ; les durées et les effets chiffrés
