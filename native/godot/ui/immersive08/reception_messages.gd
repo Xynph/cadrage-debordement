@@ -113,6 +113,8 @@ static func bande(card: Panel, app: Control, message: Dictionary, largeur: float
 	D.place(zone, Rect2(0, bas - h, largeur, h))
 	var suite := D.button(zone, Rect2(largeur - 40 - 54, (38.0 if ouverte else h / 2.0) - 24, 54, 48), "", suivant, false, "arrow", true, app.accent, "InboxReplyBandNext")
 	suite.tooltip_text = "Courrier suivant non lu"
+	# Plus rien à lire ailleurs : la flèche n'ouvrirait rien.
+	suite.visible = not load("res://ui/immersive08/reception_canvas.gd").next_unread(app, str(message.get("id", ""))).is_empty()
 	C.style_bouton_lien(suite, 19)
 	if ouverte: _requise(zone, app, message, largeur, echeance, requise, envoyer)
 	else: _faite(zone, app, message, largeur, h)

@@ -271,6 +271,19 @@ static func page_ok(e: Dictionary, p: String) -> bool:
 	if p == "identite": return identite_ok(e)
 	return pret(e) if p == "personnage" else complet(e)
 
+## Ce qui retient le bouton doré, en une phrase ("" quand l'écran est prêt).
+static func manque(e: Dictionary, p: String) -> String:
+	if page_ok(e, p): return ""
+	if p == "personnage" and complet(e): return "Surnom et ville : lettres, tiret ou apostrophe."
+	if not identite_ok(e):
+		var prenom := str(e.prenom).strip_edges()
+		var nom := str(e.nom).strip_edges()
+		if prenom.is_empty() and nom.is_empty(): return "Il manque ton prénom et ton nom."
+		if prenom.is_empty(): return "Il manque ton prénom."
+		if nom.is_empty(): return "Il manque ton nom."
+		return "Prénom et nom : lettres, tiret ou apostrophe." if str(e.genre) in ["f", "h"] else "Homme ou femme ? Choisis en haut."
+	return "Choisis un visage, ou ta photo."
+
 static func aller(app: Control, p: String) -> void:
 	if not accessible(etat(app), p): return
 	app.management_ui[ETAPE] = "toi"
@@ -577,6 +590,11 @@ static func build(app: Control) -> Control:
 		_poser(scene, _retour("←  " + str(PAGES[index - 1][1]), func(): precedent(app), "CreationIdentityBack"), 66.5, 54.8, 30, 2.8, "gauche")
 	var go := _bouton_or(str(PAGES[index][4]), func(): suivant(app), "CreationIdentityNext", page_ok(e, p))
 	_poser(scene, go, 80, 54.4, 37.5, 3.6, "droite")
+	var mot := _t(manque(e, p), 1.05, Charte.IVOIRE_2, Charte.TITRE_GRAS)
+	mot.name = "CreationIdentityMissing"
+	mot.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	mot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_poser(scene, mot, 80, 52.7, 37.5, 1.6)
 	return scene
 
 ## Droite des trois premiers écrans : grand cadre, nom, fiche (ou atelier du visage).
@@ -1698,6 +1716,8 @@ static func _rafraichir(app: Control) -> void:
 		_ajuster_nom(nom)
 	var go := app.find_child("CreationIdentityNext", true, false) as Button
 	if go != null: go.disabled = not page_ok(e, page(app))
+	var mot := app.find_child("CreationIdentityMissing", true, false) as Label
+	if mot != null: mot.text = manque(e, page(app))
 	for lien: Array in [["CreationStepFace", "visage"], ["CreationStepPath", "parcours"], ["CreationStepPersona", "personnage"], ["CreationStepClub", "club"]]:
 		var etape := app.find_child(lien[0], true, false) as Button
 		if etape != null: etape.disabled = not accessible(e, lien[1])

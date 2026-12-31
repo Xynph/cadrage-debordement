@@ -85,6 +85,11 @@ func run() -> void:
 	await ContextualFlow.settle_club_meetings(app, self, check)
 	await settle()
 	check(app._has_career() and str(app.model.club.get("goal", "")) == "Maintien", "Carrière créée avec l'objectif du défi")
+	# La rencontre au vestiaire se termine d'abord : Gabi n'explique rien derrière elle.
+	for reponse: String in ["GabiVestiaire_voyons", "GabiVestiaire_suite"]:
+		var bouton := find(reponse) as BaseButton
+		check(bouton != null, "Vestiaire : « %s »" % reponse)
+		if bouton != null: bouton.pressed.emit(); await settle(30)
 	if not app._has_career():
 		print("PREMIERE_HEURE ", checks, " controles, ", failures.size(), " echecs (création impossible)")
 		quit(1); return
@@ -132,6 +137,12 @@ func run() -> void:
 	# --- Après le 1er match officiel + 14 jours (modèle simulé : un Continuer peut sauter des semaines) ---
 	print("PHASE apres-14-jours")
 	check(Accueil.actif(app.model, coach.profile.data), "Toujours actif en préparation")
+	# Matin du premier match : la carte des premiers pas est rangée, la feuille s'explique encore ; plus après un match joué.
+	var Pas = load("res://guide/gabi_premiers_pas.gd")
+	var jour_j: Dictionary = app.model.duplicate(true)
+	jour_j.meta.calendarToday = str(load("res://guide/gabi_semaine.gd").prochain_match(jour_j).date).left(10)
+	check(not Pas.visible(jour_j, {}) and Pas.jour_du_premier_match(jour_j, {}), "Premier match : la feuille s'explique")
+	check(not Pas.jour_du_premier_match(app.model, {}) and not Pas.jour_du_premier_match(jour_j, {"premiers_pas": {"fin": "masque", "vus": [], "club": ""}}), "Ni avant ce jour, ni premiers pas masqués")
 	var simule: Dictionary = app.model.duplicate(true)
 	var propre := str(simule.club.id)
 	var premier := ""

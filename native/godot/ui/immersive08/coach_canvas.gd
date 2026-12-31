@@ -34,6 +34,7 @@ func consider_context(route: String, model: Dictionary, command: String, respons
 		super.consider_context(route, model, command, response_ok)
 		return
 	if not response_ok or app.waiting or app.closing or expanded: return
+	if vestiaire_a_l_ecran(): return
 	if app.connection_error or not str(app.last_error).is_empty(): return
 	_humeur(model)
 	if _blocked(): return
@@ -63,7 +64,10 @@ func _sans_accueil(model: Dictionary) -> void:
 func _accueil(route: String, model: Dictionary) -> bool:
 	# Choix de Léo (02/12/2026) : Gabi parle seul pendant les premiers pas ; une fois faits ou masqués, plus de bulle
 	# d'elle-même (seulement au clic sur lui).
-	if not premiers_pas_visibles(): return false
+	# Le matin du premier match, la carte des premiers pas est rangée : la feuille et l'avant-match s'expliquent quand même.
+	if not premiers_pas_visibles() and not (route in ["Composition", "Match"] and PremiersPas.jour_du_premier_match(model, profile.data)): return false
+	# Compte rendu de Continuer à l'écran : l'explication attend qu'il se ferme, elle serait dessous.
+	if vestiaire_a_l_ecran() or (route == "Réception" and depart_vers_le_bureau()) or is_instance_valid(app.get("continue_progress")) and app.continue_progress.visible: return false
 	var dit := Accueil.a_dire(route, model, profile.data)
 	if dit.is_empty() or _has_dialog(app): return false
 	var live: Dictionary = app._live()

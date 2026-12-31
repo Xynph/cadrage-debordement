@@ -28,6 +28,13 @@ static func a_remplacer(places: Array) -> int:
 		if int(p.slot) < 15 and (p.joueur.is_empty() or etat_joueur(p.joueur) == "blesse"): n += 1
 	return n
 
+## Pastille de « Mon XV » : places jamais remplies, ou blessés à remplacer.
+static func places_a_pourvoir(places: Array) -> String:
+	var n := a_remplacer(places)
+	if n == 0: return ""
+	var vides := places.filter(func(p: Dictionary) -> bool: return int(p.slot) < 15 and p.joueur.is_empty()).size()
+	return ("%d place%s vide%s" % [n, "s" if n > 1 else "", "s" if n > 1 else ""]) if vides == n else "%d à remplacer" % n
+
 static func pas_banc() -> float:
 	return atteinte(maxf(32.0, lh(18) + 6.0))
 
