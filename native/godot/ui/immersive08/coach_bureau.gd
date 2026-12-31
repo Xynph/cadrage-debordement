@@ -252,14 +252,19 @@ func _bienvenue_dite() -> void:
 	profile.data.events.append(cle)
 	profile.save_profile(profile.data)
 
+## Les rendez-vous d'arrivée sont finis et le Bureau va s'ouvrir : une explication de la Réception s'afficherait pour rien.
+func depart_vers_le_bureau() -> bool:
+	if not _bureau_attendu: return false
+	var vie: Variant = app.model.get("clubLife")
+	var rendez_vous: Variant = vie.get("clubMeetings") if vie is Dictionary else null
+	return not (rendez_vous is Dictionary and rendez_vous.get("scene") is Dictionary)
+
 ## Sorti du vestiaire : le Bureau dès que les rendez-vous d'arrivée sont finis (appelé à chaque image).
 var _bureau_attendu := false
 func rejoindre_le_bureau() -> void:
 	if not _bureau_attendu or app.waiting or not app._has_career() or app.get_node_or_null("GabiVestiaire") != null: return
 	if is_instance_valid(app.contextual_director) and app.contextual_director.active(): return
-	var vie: Variant = app.model.get("clubLife")
-	var rendez_vous: Variant = vie.get("clubMeetings") if vie is Dictionary else null
-	if rendez_vous is Dictionary and rendez_vous.get("scene") is Dictionary: return
+	if not depart_vers_le_bureau(): return
 	_bureau_attendu = false
 	# Parti ailleurs de lui-même entre-temps : on ne le ramène pas.
 	if str(app.route) == "Réception": app._navigate("Bureau")

@@ -47,10 +47,6 @@ func cliquer(nom: String) -> void:
 		await process_frame
 	await settle()
 
-func dia(t: String) -> void:
-	var c: Control = app.coach
-	print("DIA ", t, " route=", app.route, " vus=", c.Accueil.etat(c.profile.data), " bulle=", c._bulle.visible, " ", c._contenu.get("titre", ""), " attendu=", c._bureau_attendu, " vest=", c.vestiaire_a_l_ecran(), " pas=", c.premiers_pas_visibles(), " expanded=", c.expanded, " adj=", c._adjoint_actif(), " dialog=", c._has_dialog(app), " dit=", c.Accueil.a_dire(str(app.route), app.model, c.profile.data).get("titre", ""), " reunion=", app.model.get("clubLife", {}).get("clubMeetings", {}).get("scene") is Dictionary, " dir=", app.contextual_director.active())
-
 func creer() -> void:
 	Entree._create(app, {"id": 0}, "world-champ")
 	# Une carrière en place demande confirmation : la commande est alors jouée par la boîte.
@@ -73,10 +69,7 @@ func run() -> void:
 	check(guide == null or not guide.visible, "Le guide se tait pendant la scène")
 	check(not app.coach._bulle.visible and "Réception" not in app.coach.Accueil.etat(app.coach.profile.data).get("vus", []), "Aucune explication perdue sous la scène")
 	await cliquer("GabiVestiaire_voyons")
-	dia("avant suite")
-	app.find_child("GabiVestiaire_suite", true, false).pressed.emit()
-	for i in 6: dia("suite+%d" % i); await process_frame
-	await settle(); dia("suite fin")
+	await cliquer("GabiVestiaire_suite")
 	check(vestiaire() == null, "La scène se retire")
 	await ContextualFlow.settle_club_meetings(app, self, check)
 	await settle()
@@ -85,7 +78,7 @@ func run() -> void:
 	guide = app.get_node_or_null("GabiGuidage") as Control
 	check(guide != null and guide.visible and guide.grand, "Gabi en grand montre le premier pas")
 	# L'explication du courrier n'a pas été dépensée sous la scène : elle vient à la première visite de la Réception.
-	dia("avant reception"); app._navigate("Réception"); await settle(); dia("reception"); await settle(30); dia("reception2")
+	app._navigate("Réception")
 	var limite := Time.get_ticks_msec() + 4000
 	while not app.coach._bulle.visible and Time.get_ticks_msec() < limite: await process_frame
 	check(app.coach._bulle.visible and str(app.coach._contenu.get("titre", "")) == "GABI · LE COURRIER", "Après la scène, Gabi explique le courrier")
