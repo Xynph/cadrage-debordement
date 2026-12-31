@@ -291,7 +291,10 @@ func absents() -> void:
 	check(textes(place(5)).contains("Blessé, 3 sem.") and textes(place(4)).contains("Suspendu") and textes(place(12)).contains("Sélection"), "Absents écrits sur leur place")
 	check(textes(nom("SuiteMatch1")).contains("3 absents"), "La carte du match compte les trois absents, pas le blessé qui revient à temps")
 	check(ligne("prete-essai") != null and textes(ligne("prete-essai")).contains("En prêt à Meadowbridge Rovers"), "Joueur prêté visible et expliqué")
-	await tailles("trois-rencontres", func(): app._render())
+	await tailles("trois-rencontres", func():
+		app._render()
+		await settle(4)
+		(nom("SuiteDefilement") as ScrollContainer).scroll_vertical = 0)
 	for cas: Array in [[5, "blessé, encore 3 semaines"], [4, "suspendu, encore 2 matchs"], [12, "en sélection, retour le 22 nov."], [7, "blessé, retour prévu avant ce match"]]:
 		await clic(place(cas[0]), "absent")
 		check(textes(nom("SuitePied")).contains(cas[1]), "Raison entière : " + str(cas[1]))
@@ -357,6 +360,7 @@ func reprise() -> void:
 	await clic_id("TacticsEquipePrepareeLien")
 	await settle()
 	check(nom("SuiteRepriseOui") != null, "Composition : même confirmation")
+	await image("composition-reprise-1080")
 	await clic_id("SuiteRepriseOui")
 	await moteur()
 	check(app.route == "Composition" and feuille() == voulue, "La vraie feuille est l'équipe préparée")

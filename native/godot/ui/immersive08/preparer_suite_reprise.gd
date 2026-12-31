@@ -57,6 +57,7 @@ static func _fenetre(app: Control, page: Control, r: Dictionary) -> void:
 	var haut_page := page.size.y / C.density
 	var voile := Control.new()
 	voile.name = "SuiteReprise"
+	voile.z_index = 20 # au-dessus des (i) des noms de la Composition
 	voile.mouse_filter = Control.MOUSE_FILTER_STOP
 	page.add_child(voile)
 	D.place(voile, Rect2(0, 0, 2248, haut_page))

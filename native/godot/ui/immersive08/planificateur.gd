@@ -442,9 +442,12 @@ static func essai(page: Control, app: Control, terrain: Rect2, bas: float) -> vo
 	for etat: String in ["normal", "hover", "pressed"]: voile.add_theme_stylebox_override(etat, sombre)
 	voile.mouse_default_cursor_shape = Control.CURSOR_ARROW
 	voile.accessibility_name = "Fermer"
+	# Au-dessus des (i) des noms, dessinés devant leur page.
+	voile.z_index = 20
 	var zone := Rect2(84, 40, LARGEUR_PAGE - 168.0, minf(bas - 80.0, 1040.0))
 	var cadre := D.rect(page, zone, Charte.FOND, 24, Color(Charte.DORE, .6))
 	cadre.name = "PlanEssai"
+	cadre.z_index = 20
 	cadre.mouse_filter = Control.MOUSE_FILTER_STOP
 	D.text(cadre, 32, 60, "TESTER UN CONTRAT", 36, Charte.IVOIRE, 800, zone.size.x - 160.0)
 	var fermer := _bouton(cadre, Rect2(zone.size.x - 80, 18, 52, 52), fermer_essai.bind(app), "PlanEssaiFermer", "Fermer", 999)
