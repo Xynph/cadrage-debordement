@@ -98,6 +98,9 @@ test('Carrière Monde : sans délégation le staff tombe à zéro, avec le direc
     assert.ok(mails.length >= 1, 'courrier du directeur sportif');
     assert.ok(mails.every(m => /directeur sportif/.test(m.vars.signature) && m.vars.resume.length > 20));
     assert.ok(mails.some(m => /Arrivés au club/.test(m.vars.resume)), mails.map(m => m.vars.resume).join(' | '));
+    // Réponse facultative (31/12/2026) : la lettre garde ses réponses mais, lue, ne retient plus « Continuer ».
+    const vues = JSON.parse(r("JSON.stringify(nativeSystems.domain('clubMail').project().mails.filter(m=>m.type==='ds_staff'))"));
+    assert.ok(vues.length && vues.every(m => m.facultative === true && m.arret === false), 'réponse facultative : ' + JSON.stringify(vues.map(m => [m.facultative, m.arret])));
     // Bascule partielle (staff seul) : on vérifie le bureau, pas toute la carrière.
     assert.doesNotThrow(() => r('nativeStaffRenouvellement.valider(S.manager,S.season)'));
     assert.throws(() => r('{const s=JSON.parse(JSON.stringify(S));s.manager.staffDesk.decisions.push({id:"x",name:"x",role:"chef",d:"prolonge",raison:"solide",date:"2027-03-10"});nativeStaffRenouvellement.valider(s.manager,s.season)}'), /staff/);

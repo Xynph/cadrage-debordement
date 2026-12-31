@@ -85,6 +85,7 @@
         "tests/passe-manager-mots.cjs",
         "tests/diplomes-manager.cjs",
         "tests/attributs-staff.cjs",
+        "tests/attributs-reprise.cjs",
         "tests/passe-manager-reprise.cjs",
         "tests/attributs-manager.cjs",
         "tests/attributs-manager-neutre.cjs",
@@ -228,6 +229,16 @@
         "tests/prolongations-staff.cjs",
         "tests/staff-renouvellement.cjs",
         "tests/staff-negociation.cjs"
+      ]
+    },
+    "eclosions": {
+      "fichiers": [
+        "native/engine/potential-evolution.cjs",
+        "native/engine/pyramide.json"
+      ],
+      "suites": [
+        "tests/eclosions-ete.cjs",
+        "tests/elite-stable.cjs"
       ]
     },
     "sauvegarde": {

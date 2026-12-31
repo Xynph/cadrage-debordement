@@ -22,7 +22,10 @@
 // que plafond relevé). 811 suites comptaient 1 s faute de poids (136 min de travail réel, dont 29 suites de plus de 60 s) :
 // pesées (ci/suite-weights-planification.json, ci/poids-planification.cjs), le pic rejoué de tests/ci-shard-replay.cjs
 // passait de 2685 à 2906 s à dix-neuf lots (2719 à 21, 2620 à 22) ; 2497 s à vingt-trois (limite 2700, inchangée). 23 lots JS + 10 Godot = 33 jobs.
-const SHARD_COUNT = 23;
+// 31/12/2026 : vingt-quatre lots (accord de Léo, 31/12, pour 26 : au plus 40 jobs de batterie au pic, tests/ci-godot-nuit.cjs) : à vingt-trois, toute suite longue ajoutée faisait dépasser le pic rejoué
+// (2704 à 2798 s avec match-consigne-montre, limite 2700 inchangée), même en repesant les suites sur la batterie du 31/12.
+// 24 lots JS + 16 Godot = 40 jobs au pic, la nuit.
+const SHARD_COUNT = 24;
 // 22/12/2026 : une PR en couverture allégée (godot-ui, web, native-art) et en mode rapide ne remplit que les huit premiers
 // lots ; les autres gardent leur nom (listes exactes des gates) mais sautent toutes leurs étapes et rendent la machine en
 // quelques secondes. Mesure (runs 51043624556, 51054523444, 51063228891) : 23 lots de 1,3 à 1,7 min pour 40 à 45 min de suites,

@@ -16,6 +16,8 @@ test('premier jour : la conférence d’arrivée attend, puis « Continuer » re
     const model = jeu.reglerSaufPresse(nouvelle(jeu));
     const scene = model.clubLife.clubMeetings.scene;
     assert.equal(scene?.kind, 'press', 'conférence en attente le premier jour');
+    const questions = model.clubLife.press.conference.questions.map(q => q.id);
+    assert.ok(questions.length && questions.every(id => !/^carriere-(?!2-)/.test(id)), 'ni départ ni bilan le jour de l’arrivée : ' + questions.join(' '));
     const refus = avancer(jeu, model);
     assert.equal(refus.ok, false);
     assert.match(refus.error, /conf[ée]rence/i);

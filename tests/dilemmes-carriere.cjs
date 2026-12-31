@@ -113,3 +113,21 @@ for (const [titre, modele, choix, depart, attendu] of [
     } finally { jeu.fermer(); }
   });
 }
+
+test('Carrière commencée la veille : aucun dilemme avant le premier match, puis il arrive dès qu’un sujet se présente', () => {
+  const jeu = M.ouvrir({ testVm: true, dilemmes: true, simulation: true, mandatoryPress: false });
+  try {
+    let m = jeu.regler(jeu.call('new_career', { mode: 'world-champ', club: 102, start: 'veille' }));
+    const vm = code => jeu.bridge.vm.run(code);
+    vm(FORCER);
+    assert.equal(vm('S.dilemmesApresMatch'), 1);
+    for (let n = 0; n < 5 && !m.meta.calendarCadence.matchReady; n++) m = jeu.regler(jeu.call('advance_day', { fromDate: m.meta.calendarToday }));
+    assert.equal(vm('S.dilemmes'), undefined, 'rien avant le premier match');
+    assert.equal(m.clubLife.dilemmes?.ouvert ?? null, null);
+    m = M.jouerLeMatch(jeu, m);
+    for (let n = 0; n < 6 && !m.clubLife.dilemmes?.ouvert; n++) m = jeu.regler(jeu.call('advance_day', { fromDate: m.meta.calendarToday }));
+    assert.equal(vm('S.dilemmesApresMatch'), undefined);
+    assert.ok(m.clubLife.dilemmes.ouvert, 'le dilemme suit le premier match');
+    assert.ok(m.clubLife.dilemmes.ouvert.options.length >= 2);
+  } finally { jeu.fermer(); }
+});

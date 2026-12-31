@@ -6,10 +6,12 @@
 const { ouvrir, jouerLeMatch } = require('../tests/helpers/carriere-monde.cjs');
 const { saisonSuivante } = require('../tests/helpers/carriere-reprise.cjs');
 const opt = (n, d) => { const i = process.argv.indexOf('--' + n); return i >= 0 ? process.argv[i + 1] : d; };
+// --vite : semaines closes dans le moteur, match du club compris (comme scripts/mesure-elite.cjs), pour jouer beaucoup de graines.
+const VITE = process.argv.includes('--vite');
 // --etat dossier --minutes n : s'arrête proprement après n minutes, garde la carrière et reprend au lancement suivant.
 const fs = require('node:fs'), DEBUT = Date.now(), MINUTES = Number(opt('minutes', 1e6)), ETAT = opt('etat', null);
 const graine = Number(opt('graine', 7)), cas = opt('cas', 'moyen'), saisons = Number(opt('saisons', 3)), club = Number(opt('club', 29));
-const jeu = ouvrir({ testVm: true, hebdomadaire: true, rapide: true, seed: graine, attributsStaff: cas !== 'sans', attributsManager: cas.startsWith('manager') });
+const jeu = ouvrir({ testVm: true, hebdomadaire: true, rapide: true, projectionMinimale: true, seed: graine, attributsStaff: cas !== 'sans', attributsManager: cas.startsWith('manager') });
 const vm = src => jeu.bridge.vm.run(src);
 const manager = { genre: 'h', prenom: 'Bastien', nom: 'Orvalle', naissance: '1981-03-14', nation: 'FRA', visage: { type: 'banque', id: 'manager-h15' }, passe: 'pro', poste: 5, diplome: 'initial', rugby: 'equilibre', caractere: 'calme', clubCoeur: null };
 // Manager à 5, 10 ou 16 partout, valeurs figées : aucune hausse de carrière ne brouille la comparaison.
@@ -23,6 +25,7 @@ const ECHANGE = {
     const v=S.clubs.filter(c=>c.id!==a.id&&CDWorldCareer.leagueId(S,c.id)===l).sort((x,y)=>${sens}*(n(y)-n(x)))[0],r='effectif '+n(a).toFixed(1)+' -> '+n(v).toFixed(1);
     [a.players,v.players]=[v.players,a.players];if(typeof autoLineup==='function')autoLineup();return r})()`,
 };
+const JAPON = `for(const c of S.clubs)if(c.id!==S.club&&/^jlo/.test(CDWorldCareer.leagueId(S,c.id)||'')&&c.players.some(p=>p.injury)){const f=buildSheet(c);if([...f.lineup,...f.bench].filter(Boolean).length<23){for(const p of c.players)p.injury=0;globalThis.retoursJapon=(globalThis.retoursJapon||0)+1}}`;
 const releve = () => new Map(JSON.parse(vm('JSON.stringify(S.clubs[S.club].players.map(p=>[p.id,p.age,roleNote(p)]))')).map(x => [x[0], x]));
 const moy = l => l.length ? Math.round(l.reduce((a, b) => a + b, 0) / l.length * 100) / 100 : null;
 const garde = ETAT && ETAT + '/' + cas + '-' + graine + '.json';
@@ -43,6 +46,7 @@ try {
     if (!avant) { avant = releve(); pct = JSON.parse(vm(`JSON.stringify(nativeSystems.domain('attributsStaff').progression(S,S.club))`)); blesses = 0; }
     for (let g = 0; g < 200 && vm('S.phase') !== 'ended'; g++) {
       if (garde && temps()) { fs.writeFileSync(garde, JSON.stringify({ etat: jeu.bridge.vm.etat(), note, n, pct, blesses, avant: [...avant] })); coupe = true; console.log('COUPE ' + cas + ' ' + graine + ' s' + n + ' semaine ' + vm('S.worldMode.week')); break; }
+      if (VITE) { vm(JAPON + 'S.live=null;finishRound();delete S.academyReport;save=()=>{};'); blesses += vm('S.clubs[S.club].players.filter(p=>p.injury>0).length'); continue; }
       model = jeu.regler(model);
       if (vm('S.phase') === 'ended') break;
       model = model.next ? jouerLeMatch(jeu, model) : jeu.regler(jeu.call('finish_round'));

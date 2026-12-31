@@ -161,10 +161,10 @@ function ouvrir(s,modeleId,sig,today){
  return d;
 }
 // Tirage du jour : au plus un dilemme, choisi parmi ceux que la situation justifie.
-function tirer(s,today){
+function tirer(s,today,sur=false){
  if(!peutOuvrir(s,today).ok)return null;
  const L=eligibles(s,today);if(!L.length)return null;
- if(draw(s,'jour|'+today)>=R.plafonds.probaParJour)return null;
+ if(!sur&&draw(s,'jour|'+today)>=R.plafonds.probaParJour)return null;
  const sig=L[Math.min(L.length-1,Math.floor(draw(s,'choix|'+today)*L.length))];
  return ouvrir(s,sig.modele,sig,today);
 }

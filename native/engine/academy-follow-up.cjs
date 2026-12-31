@@ -97,9 +97,12 @@ function factory(){
   st.caps=st.caps.filter(x=>present.has(x.slice(0,x.lastIndexOf('@'))));
   const known=new Set(st.cracks),cracks=academy(s).filter(p=>id(p.id)&&!known.has(p.id)&&isCrack(p));
   if(cracks.length){
-   const names=cracks.map(p=>`${p.name} (${p.pos}, ${p.age} ans)`);
+   const nom=p=>`${p.name} (${p.pos}, ${p.age} ans)`,names=cracks.map(nom);
+   // Trois noms au plus, les meilleurs d'abord (décision de Léo, 31/12/2026) ; la liste entière est au centre.
+   const meilleurs=cracks.slice().sort((a,b)=>potentialOf(b)-potentialOf(a)||b.rating-a.rating||(a.id<b.id?-1:1)).slice(0,3).map(nom);
    out.push(cracks.length===1?`Le responsable de la formation a repéré un crack : ${names[0]}. Son potentiel est très élevé.`
-    :`Le responsable de la formation a repéré ${cracks.length} cracks au centre : ${short(names)}. Leur potentiel est très élevé.`);
+    :cracks.length<=3||globalThis.nativeAncienTroisCracks===true?`Le responsable de la formation a repéré ${cracks.length} cracks au centre : ${cracks.length<=3?list(names):short(names)}. Leur potentiel est très élevé.`
+    :`Le responsable de la formation a repéré de gros potentiels au centre. Les trois meilleurs : ${list(meilleurs)}.`);
    st.cracks=st.cracks.concat(cracks.map(p=>p.id)).slice(-LIMIT);
   }
   const w=week(s);

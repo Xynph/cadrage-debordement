@@ -1990,13 +1990,19 @@ aiRosterTrimFreeAgents=function(){
 // que le club s'autorise le permet ; sinon un espoir monte, payé au salaire de son niveau. Dans les deux cas,
 // un contrat de dépannage jusqu'à la fin de la saison : rien ne s'accumule au plancher d'une saison à l'autre.
 const budgetJokerNiveau=c=>Math.max(55,c.base-12);
+// Un joker doit pouvoir être aligné au prochain match : ni blessé, ni suspendu, ni parti en sélection. Sans cela le devis
+// proposait un joueur que la feuille refuse, et « Signer les renforts » échouait (marque jokerQualifie).
+function budgetJokerAbsent(p){
+ if(globalThis.nativeAncienJokerQualifie===true)return p.injury>0;
+ return !clubMatchEligible(p)||typeof CDWorldCareer!=='undefined'&&CDWorldCareer.active(S)&&!!CDWorldCareer.clubReleaseOn(S,p.id);
+}
 function budgetJoker(slot,exclus){
  const c=club(),l=budgetLimites(false).get(c.id),limite=l?l.limite:Infinity,masse=budgetMasse(c)*52,niveau=budgetJokerNiveau(c);
  let meilleur=null,salaire=0;
  // Une passe de lecture ; le refus des vedettes (le plus coûteux : il range les effectifs) ne vient qu'après les filtres
  // immédiats. Il a ralenti chaque étape d'une semaine dès qu'une feuille avait des trous, saisons avancées.
  recrueMemoAvec(()=>{for(const p of S.economy?.freeAgents||[]){
-  if(!p||exclus.has(p.id)||p.injury>0||!(p.rating>=niveau)||!slotEligible(p,slot)||p.age>=(p.dev?.retireAge??40))continue;
+  if(!p||exclus.has(p.id)||budgetJokerAbsent(p)||!(p.rating>=niveau)||!slotEligible(p,slot)||p.age>=(p.dev?.retireAge??40))continue;
   if(meilleur&&p.rating<=meilleur.rating||vedetteRefus(p))continue;
   // Un très bon libre qui nous refuserait (préférences, ai-roster-cycle.js) ne vient pas en dépannage.
   if(typeof aiRosterLibreRefus==='function'&&aiRosterLibreRefus(p))continue;
