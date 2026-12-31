@@ -131,7 +131,7 @@ func tailles(label: String, chaque := Callable()) -> void:
 
 func image(label: String) -> void:
 	if dossier.is_empty(): return
-	app.coach.close()
+	if app.coach != null: app.coach.close()
 	await settle(20)
 	await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_png(dossier.path_join(label + ".png"))
@@ -415,11 +415,13 @@ func run() -> void:
 	app.bridge.command_failed.connect(func(message: String): printerr("REFUS MOTEUR : ", message))
 	var fin := Time.get_ticks_msec() + 60000
 	while app.model.is_empty() and Time.get_ticks_msec() < fin: await process_frame
+	# Une erreur de script arrête la suite tout de suite, sans attendre le délai de la CI.
+	create_timer(380).timeout.connect(func(): print("PREPARER : arrêt après %d controles" % controles); quit(1))
 	app.timer.stop()
 	app._command("new_career", {"mode":"world-champ", "club":0})
 	await moteur()
 	await Flow.settle_club_meetings(app, self, check)
-	app.coach.close()
+	if app.coach != null: app.coach.close()
 	await rencontres()
 	if nom("ManagerPlanning") != null:
 		await clavier()

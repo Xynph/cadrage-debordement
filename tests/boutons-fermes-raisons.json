@@ -59,6 +59,7 @@
  "ui/immersive08/planificateur_juillet.gd": 1,
  "ui/immersive08/player_canvas.gd": 5,
  "ui/immersive08/preparation_canvas.gd": 1,
+ "ui/immersive08/preparer_suite.gd": 1,
  "ui/immersive08/progression_fiche.gd": 2,
  "ui/immersive08/reception_reponses.gd": 3,
  "ui/immersive08/recherche_ciblee.gd": 1,
