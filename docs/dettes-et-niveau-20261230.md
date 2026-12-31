@@ -110,21 +110,27 @@ un promu dans l'élite. La troisième carrière s'arrête à l'ouverture de la s
 
 Décision de Léo du 30/12 : un peu plus de jeunes de 20 à 24 ans éclosent chaque été, à petite dose. Réglages : `pyramide.json`
 « eclosion ». Chaque été, un âge qui compte moins de 95 joueurs de club au potentiel de 80 et plus en voit éclore au plus `parAn`, les mieux
-notés (potentiel de 81 à 87, niveau du jour inchangé). Carrières créées après seulement.
+notés (potentiel de 81 à 87, niveau du jour inchangé). Carrières créées après seulement. **Dose retenue : 5.**
 
-Mesure : trois carrières (graine 4242 club 29, graine 7 clubs 0 et 29), reprises au début de la saison 5, quatre saisons chacune
-(runs 52823050619, 52828344592 et 52833483955). Moyennes ; la première éclosion a lieu à l'été qui ouvre la saison 6.
+Mesure : trois carrières (graine 4242 club 29, graine 7 clubs 0 et 29), reprises au début de la saison 5 et menées jusqu'au début de la
+saison 11 (runs 52823050619, 52828344592, 52833483955 et 52865737844). Moyennes par carrière ; première éclosion à l'été qui ouvre la saison 6.
 
-| Joueurs en club | Début S5 | S9 sans | S9, 8 par âge (retenue) | S9, 15 par âge |
+| Au début de la saison 11 | Sans la règle | Dose 5 (retenue) | Dose 8 | Début S5 |
 | --- | --- | --- | --- | --- |
-| 90 et plus | 56 | 52 | **52** | 55 |
-| 85-89 | 346 | 319 | **366** | 375 |
-| 80-84 | 534 | 519 | **522** | 545 |
-| 75-79 | 692 | 988 | **926** | 887 |
-| Note moyenne du monde | 68,1 | 69,62 | **69,67** | 69,58 |
+| 90 et plus | 55 | **57** | 57 | 56 |
+| 85-89 | 278 | **345** | 362 | 346 |
+| 80-84 | 550 | **520** | 535 | 534 |
+| 75-79 | 1051 | **992** | 953 | 692 |
+| Note moyenne du monde | 69,82 | **69,87** | 69,88 | 68,11 |
 
-85-89 saison par saison (S6 à S9) : 349, 341, 334, 319 sans ; 349, 352, 358, 366 avec la dose de 8. Ils ne baissent plus, mais montent encore
-un peu : l'effet au-delà de la saison 9 n'est pas mesuré.
+| 85-89 au début de la saison | 5 | 6 | 7 | 8 | 9 | 10 | 11 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Sans la règle | 346 | 349 | 341 | 334 | 319 | 291 | 278 |
+| Dose 5 | 346 | 349 | 348 | 348 | 354 | 346 | **345** |
+| Dose 8 | 346 | 349 | 352 | 358 | 366 | 364 | 362 |
+
+Dispersion à la saison 11 avec la dose 5 : 351, 363 et 320 (283, 287 et 263 sans). Les 75-79 montent toujours : la règle freine cette
+montée sans l'arrêter. Mesure faite sans la règle des dettes (`dettesEquilibre`), sur le code d'avant la fusion de `main`.
 
 ## Suite : correction A livrée (marque `dettesEquilibre`)
 
