@@ -2,7 +2,7 @@
 // Poids des attributs (docs/attributs-staff-manager-20261231.md) : la même carrière Monde jouée sans la règle, avec, et avec un staff, un
 // effectif ou un manager plus faible ou plus fort. Une ligne JSON par saison : rang, points, progression par âge, blessures, masse
 // salariale, puis le Monde (niveaux par tranche, dettes, domination).
-// Usage : node scripts/mesure-attributs.cjs --graine 7 --cas sans|moyen|staff-faible|staff-fort|effectif-faible|effectif-fort|manager-faible|manager-fort [--saisons 3] [--club 29]
+// Usage : node scripts/mesure-attributs.cjs --graine 7 --cas sans|moyen|staff-faible|staff-fort|effectif-faible|effectif-fort|temoin-faible|temoin-fort (échange de staff sans la règle)|seance-faible|seance-fort|manager-faible|manager-moyen|manager-fort [--saisons 3] [--club 29]
 const { ouvrir, jouerLeMatch } = require('../tests/helpers/carriere-monde.cjs');
 const { saisonSuivante } = require('../tests/helpers/carriere-reprise.cjs');
 const opt = (n, d) => { const i = process.argv.indexOf('--' + n); return i >= 0 ? process.argv[i + 1] : d; };
@@ -11,8 +11,11 @@ const VITE = process.argv.includes('--vite');
 // --etat dossier --minutes n : s'arrête proprement après n minutes, garde la carrière et reprend au lancement suivant.
 const fs = require('node:fs'), DEBUT = Date.now(), MINUTES = Number(opt('minutes', 1e6)), ETAT = opt('etat', null);
 const graine = Number(opt('graine', 7)), cas = opt('cas', 'moyen'), saisons = Number(opt('saisons', 3)), club = Number(opt('club', 29));
-const jeu = ouvrir({ testVm: true, hebdomadaire: true, rapide: true, projectionMinimale: true, seed: graine, attributsStaff: cas !== 'sans', attributsManager: cas.startsWith('manager') });
+const jeu = ouvrir({ testVm: true, hebdomadaire: true, rapide: true, projectionMinimale: true, seed: graine, attributsStaff: !/^(sans|temoin|seance)/.test(cas), attributsManager: cas.startsWith('manager') });
 const vm = src => jeu.bridge.vm.run(src);
+const manager = { genre: 'h', prenom: 'Bastien', nom: 'Orvalle', naissance: '1981-03-14', nation: 'FRA', visage: { type: 'banque', id: 'manager-h15' }, passe: 'pro', poste: 5, diplome: 'initial', rugby: 'equilibre', caractere: 'calme', clubCoeur: null };
+// Manager à 5, 10 ou 16 partout, valeurs figées : aucune hausse de carrière ne brouille la comparaison.
+const FIGER = { faible: 5, moyen: 10, fort: 16 };
 // Échange tout le staff (ou tout l'effectif) avec le club le plus faible ou le plus fort : de vraies personnes, un état valide.
 const ECHANGE = {
   staff: sens => `(()=>{const g=S.staffCareer.people.flat(),m=id=>{const l=g.filter(p=>p.clubId===id);return l.length<8?null:l.reduce((n,p)=>n+p.level,0)/l.length};
@@ -30,12 +33,16 @@ const temps = () => (Date.now() - DEBUT) / 60000 > MINUTES;
 try {
   if (garde && fs.existsSync(garde + '.fini')) { console.log('FINI ' + cas + ' ' + graine); process.exitCode = 0; }
   else {
-  let model = jeu.regler(jeu.call('new_career', { mode: 'world-champ', club, detailedLeagues: [] })), note = '', n = 1, avant = null, pct = null, blesses = 0;
+  let model = jeu.regler(jeu.call('new_career', { mode: 'world-champ', club, detailedLeagues: [], ...(cas.startsWith('manager') ? { manager } : {}) })), note = '', n = 1, avant = null, pct = null, blesses = 0;
   const [quoi, sens] = cas.split('-');
+  // seance-fort / seance-faible : sans la règle, notre club seul gagne 3 % de plus ou de moins à chaque séance (bornes de l'encadrement).
+  if (quoi === 'seance') vm(`(()=>{const f=${sens === 'fort' ? 1.03 : .97},d=developmentTraining;developmentTraining=function(p,mode,ci){if(ci!==S.club)return d.apply(this,arguments);const g=growPlayer;growPlayer=function(q,xp,...r){return g.call(this,q,q===p?xp*f:xp,...r)};try{return d.apply(this,arguments)}finally{growPlayer=g}};return 0})()`);
+  if (quoi === 'manager') vm('nativeAttributsManagerReglages.progression.saison=0;0');
   if (garde && fs.existsSync(garde)) {
     const g = JSON.parse(fs.readFileSync(garde, 'utf8'));
-    jeu.bridge.vm.reprendre(g.etat); model = jeu.regler(jeu.call('snapshot')); ({ note, n, pct, blesses } = g); avant = g.avant && new Map(g.avant);
-  } else if (ECHANGE[quoi]) note = vm(ECHANGE[quoi](sens === 'fort' ? 1 : -1));
+    jeu.bridge.vm.reprendre(g.etat); if (!VITE) model = jeu.regler(jeu.call('snapshot')); ({ note, n, pct, blesses } = g); avant = g.avant && new Map(g.avant);
+  } else if (ECHANGE[quoi === 'temoin' ? 'staff' : quoi]) note = vm(ECHANGE[quoi === 'temoin' ? 'staff' : quoi](sens === 'fort' ? 1 : -1));
+  else if (quoi === 'manager') note = 'manager à ' + vm(`(()=>{const a=S.attributsManager;for(const k in a.valeurs)a.valeurs[k]=a.depart[k]=${FIGER[sens]};return ${FIGER[sens]}})()`);
   let coupe = false;
   for (; n <= saisons && !coupe; n++) {
     if (!avant) { avant = releve(); pct = JSON.parse(vm(`JSON.stringify(nativeSystems.domain('attributsStaff').progression(S,S.club))`)); blesses = 0; }

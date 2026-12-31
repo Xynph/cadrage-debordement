@@ -1,6 +1,6 @@
 'use strict';
 // Attributs et sauvegarde (attributs-staff.cjs) : la carrière rouverte est la même et son journal se rejoue à l'identique ; à la
-// création, rien d'autre que la marque ne s'ajoute ; une carrière d'avant rouverte aujourd'hui ne la reçoit jamais.
+// veille du premier match, seuls les joueurs et les jeunes du centre portent déjà l'effet (été joué) ; une carrière d'avant rouverte aujourd'hui ne la reçoit jamais.
 const {test}=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
 const M=require('./helpers/carriere-monde.cjs');
@@ -20,7 +20,7 @@ test('attributs : réouverture, rejeu et carrière d’avant',{timeout:800000},(
   // Rouverte par un moteur dont l'option est éteinte : la règle est portée par la carrière.
   jeu.bridge.close();jeu=ouvrir(copie,false);assert.equal(etat(jeu)===fin,true,'même carrière après rejeu');
   jeu.bridge.close();fs.rmSync(copie,{recursive:true,force:true});fs.mkdirSync(copie);
-  jeu=ouvrir(copie,false);creer(jeu);assert.equal(etat(jeu)===depart,true,'à la création, seule la marque s’ajoute');
+  jeu=ouvrir(copie,false);creer(jeu);{const a=JSON.parse(depart),b=JSON.parse(etat(jeu));assert.deepEqual(Object.keys({...a,...b}).filter(k=>JSON.stringify(a[k])!==JSON.stringify(b[k])),['clubs','development'],'à la veille du premier match, l’été a déjà joué : séances et jeunes du centre seulement');}
   for(const k of REGLES)assert.equal(jeu.bridge.vm.run('S.'+k+'===undefined'),true,k);
   jeu.call('save');jeu.bridge.close();jeu=ouvrir(copie,true);
   for(const k of REGLES)assert.equal(jeu.bridge.vm.run('S.'+k+'===undefined'),true,'carrière d’avant : jamais ajoutée ('+k+')');
