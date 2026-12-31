@@ -118,10 +118,25 @@ func controler(mail: Dictionary, nom: String) -> void:
 		check(contenu.get_combined_minimum_size().y <= defile.size.y + 1.5, "%d : fiche sans défilement (%d > %d)" % [v.x, contenu.get_combined_minimum_size().y, defile.size.y])
 		check(bloc.size.x <= defile.size.x + 1.5, "%d : fiche dans la largeur" % v.x)
 		check(coupes(bloc).is_empty(), "%d : aucun texte coupé %s" % [v.x, coupes(bloc)])
+		await controler_objets(mail, bloc, v)
 		if str(mail.get("status", "")) == "nouveau":
 			for reponse: Dictionary in mail.get("reponses", []):
 				check(app.root_content.find_children("*", "Button", true, false).any(func(b: Button): return b.is_visible_in_tree() and (b.accessibility_name.contains(str(reponse.libelle)) or b.text.contains(str(reponse.libelle)) or b.find_children("*", "Label", true, false).any(func(l: Label): return l.text == str(reponse.libelle)))), "%d : réponse « %s » toujours là" % [v.x, reponse.libelle])
 		await capture(nom)
+
+## Tous les objets de la lettre (tirage hebdomadaire), avec le club d’en face, sans et avec échéance.
+func controler_objets(mail: Dictionary, bloc: Control, v: Vector2i) -> void:
+	var adversaire := str(Arbitre.G.club_name(Arbitre._club(app, fiches()[str(mail.id)].match.adversaire)))
+	var objets: Array = JSON.parse_string(FileAccess.get_file_as_string(ProjectSettings.globalize_path("res://").path_join("../engine/club-mail-routine.json"))).courrier.arbitre.nomme
+	check(objets.size() >= 8, "Objets de la lettre d'arbitre lus")
+	for o: Dictionary in objets:
+		var sujet := str(o.sujet).replace("{adversaire}", adversaire)
+		for echeance: String in ["", "avant demain"]:
+			var essai := Arbitre.bloc_mail(app, mail, bloc.size.x / Arbitre.C.density, sujet, echeance, false)
+			bloc.get_parent().add_child(essai)
+			await settle(2)
+			check(coupes(essai).is_empty(), "%d : objet « %s » entier %s" % [v.x, sujet, coupes(essai)])
+			essai.free()
 
 func run() -> void:
 	root.size = Vector2i(1920, 1080)
