@@ -32,9 +32,9 @@ test('valeurs : de 1 à 20, moyenne pondérée du métier = niveau / 5, deux col
  }
  assert.ok(Math.abs(moy(ecarts))<.03,'moyenne '+moy(ecarts));assert.ok(Math.max(...ecarts.map(Math.abs))<.8);
 });
-test('effets existants : un staff moyen rend son niveau, écart borné à 8',()=>{
+test('effets existants : un staff moyen rend son niveau, écart borné à 4',()=>{
  for(const k of Object.keys(gens[0].effectif)){
-  const d=gens.map(p=>p.effectif[k]-p.level);assert.ok(Math.max(...d.map(Math.abs))<=8+1e-9,k);assert.ok(Math.abs(moy(d))<1,k+' '+moy(d));
+  const d=gens.map(p=>p.effectif[k]-p.level);assert.ok(Math.max(...d.map(Math.abs))<=4+1e-9,k);assert.ok(Math.abs(moy(d))<1,k+' '+moy(d));
  }
 });
 test("l'âge change le profil, jamais la moyenne du métier",()=>{

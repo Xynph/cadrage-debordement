@@ -63,7 +63,7 @@ profil d'environ un demi-point en dix ans, à moyenne égale. Un vrai déclin du
 Deux repères, pour que le jeu moyen reste celui d'aujourd'hui :
 
 - effets **existants** : l'attribut remplace le niveau dans le calcul. Repère : un collègue moyen du même métier et du même niveau (le
-  niveau compte déjà). Écart limité à 8 points de niveau sur 100 ;
+  niveau compte déjà). Écart limité à 4 points de niveau sur 100 (8 dans la première mesure : un staff fort pesait trop) ;
 - effets **nouveaux** (séances) : le niveau n'y comptait pas. Repère : la moyenne du métier dans un club du même rang. Un meilleur
   entraîneur y gagne donc vraiment. Les images montrent, elles, la moyenne du métier dans tout le Monde.
 
