@@ -15,8 +15,8 @@ const GROUPES := {"terrain": "Terrain", "mental": "Mental", "oeil": "Œil et ré
 const PLUS := {
 	"attaque": ["Lancements et jeu de ligne : le groupe y progresse %s", 1], "defense": ["Plaquage et placement : le groupe y progresse %s", 1],
 	"conquete": ["Mêlée et touche : tes avants y progressent %s", 1], "pied": ["Jeu au pied : tes botteurs y progressent %s", 1],
-	"technique": ["Passes et mains : le groupe y progresse %s", 1], "physique": ["Force et vitesse : le groupe y progresse %s", 1],
-	"motivation": ["Ses causeries portent %s quand il dirige le match à ta place", 0], "niveau": ["Se trompe %s en jugeant tes joueurs", -1],
+	"technique": ["Passes et mains : tes jeunes y progressent %s", 1], "physique": ["Force et vitesse : le groupe y progresse %s", 1],
+	"motivation": ["Portera %s la causerie si tu lui laisses le match", 0], "niveau": ["Se trompe %s en jugeant tes joueurs", -1],
 	"tactique": ["Lit %s juste le plan de l’adversaire", 0], "jeunes": ["Tes jeunes du centre y gagnent %s", 0],
 	"soins": ["Tes blessés soignés %s vite", 0], "analyse": ["Dossier de l’adversaire %s fiable", 0], "potentiel": ["Se trompe %s sur l’avenir d’un joueur", -1],
 	"discipline": ["Oublie %s de détails dans la semaine", -1], "gestion": ["Tes jeunes apprennent %s avec lui", 0], "nego": ["Estime %s juste les prix", 0],
@@ -96,8 +96,8 @@ func carte_staff(page: Control, a: Dictionary, moyennes: Dictionary, attr: Array
 		var v := float(a.v[k])
 		var m := float(moyennes[k])
 		var y := 60.0 + i * haut + (haut - 62.0) / 2.0
-		D.text(card, 24, y + 27, noms[k], 25, Charte.IVOIRE, 700, 260, HORIZONTAL_ALIGNMENT_LEFT, true)
-		barre(card, 292, y + 13, 300, v, 10, m)
+		D.text(card, 24, y + 27, noms[k], 25, Charte.IVOIRE, 700, 300, HORIZONTAL_ALIGNMENT_LEFT, true)
+		barre(card, 330, y + 13, 262, v, 10, m)
 		Fiche._anton(D.text(card, 676, y + 33, str(int(v)), 36, Charte.couleur_attribut(v * 5.0), 800, 70, HORIZONTAL_ALIGNMENT_RIGHT))
 		var mot := ""
 		var e := v - m
