@@ -1,0 +1,44 @@
+{
+  "_doc": "Ce que le passé du manager change (passe-manager.cjs, 31/12/2026). Petits effets, chacun dans les bornes du système qu'il touche ; jamais le score, une note, l'argent, la confiance du président ou le renvoi.",
+  "tons": {
+    "_doc": "Causerie : écart de réaction attendue par caractère (une réaction va de -3 à 3, l'imprévu seul vaut ±0,6). `usure` : part gardée de l'usure d'un ton répété, pour le seul ton du caractère.",
+    "calme": { "ton": "protective", "contraire": "furious" },
+    "passionne": { "ton": "furious", "contraire": "calm" },
+    "methodique": { "ton": "demanding", "contraire": "warm" },
+    "ecart": 0.25,
+    "usure": 0.65
+  },
+  "international": { "causeries": 3, "ecoute": 0.3, "defaites": 2 },
+  "analyste": { "reserve": 0.2, "confiance": 55, "erreur": 0.5 },
+  "pro": { "banc": 8, "bancMax": 85 },
+  "formateur": { "jeune": 21, "cadre": 28 },
+  "preparateur": { "fatigue": 4, "condition": 4 },
+  "rugby": { "ecoute": 0.2, "familles": { "conquete": [1, 2, 3, 4], "large": [7, 8, 9], "occupation": [5, 6, 9] }, "matchs": 6, "part": 0.34 },
+  "supporters": { "derby": -3, "coeur": -3, "accueil": 1 },
+  "banc": 30,
+  "scenes": 3,
+  "questions": {
+    "_doc": "Questions de presse nées du passé, une au plus par conférence. Réponses dans l'ordre de la banque : confiant, honnête, offensif, prudent, humour. {x}, {n}, {annonce}, {joue}, {club} : faits de la carrière.",
+    "etiquette": [
+      { "question": "{n} défaites de suite. Votre nom de joueur vous protège-t-il encore ?", "reponses": ["Mon nom n’a jamais gagné un match. Ce groupe, lui, va en gagner.", "Non, et c’est normal. Aujourd’hui, on me juge sur le banc.", "Posez-moi des questions sur le match, pas sur mes photos.", "Je laisse le passé aux archives. On travaille.", "Il me protège surtout de la file d’attente au restaurant."] },
+      { "question": "Certains disent que vous jouiez mieux que vous n’entraînez. Que répondez-vous ?", "reponses": ["Qu’ils reviennent dans un mois.", "Pour l’instant, ils n’ont pas tort. À moi de changer ça.", "Qu’ils viennent le dire à l’entraînement.", "Que ce sont deux métiers différents, et que j’apprends le second.", "Qu’ils ont oublié mes placages."] },
+      { "question": "Quand on a joué à votre niveau, comment vit-on {n} défaites de suite sur un banc ?", "reponses": ["Mal, et c’est pour cela que ça va s’arrêter.", "Très mal. Depuis le banc, on ne peut pas plaquer.", "Comme tout le monde dans ce club. La question est mal posée.", "On analyse, on corrige, on avance.", "On cherche ses crampons, puis on se souvient de son âge."] },
+      { "question": "Vos joueurs vous écoutent-ils encore comme au premier jour ?", "reponses": ["Oui. Et ils me le montreront au prochain match.", "Le premier jour, ils écoutaient un nom. Maintenant, je dois les convaincre.", "Demandez-leur, si vous osez entrer dans le vestiaire.", "Le travail de la semaine est sérieux, c’est ce qui compte.", "Ils m’écoutent. Mes enfants, un peu moins."] }
+    ],
+    "rugby": [
+      { "question": "Vous annonciez {annonce}. {joue_maj}, c’est votre choix dans {x} matchs sur {n}. Qu’est-ce qui a changé ?", "reponses": ["Rien. On construit, et vous le verrez bientôt.", "Le terrain m’a répondu. Je fais avec le groupe que j’ai.", "Je ne prends pas mes consignes dans le journal.", "On s’adapte à chaque adversaire.", "La météo, l’arbitre et mon courage, dans cet ordre."] },
+      { "question": "Les supporters attendaient {annonce}. Ils voient surtout {joue}. Que leur dites-vous ?", "reponses": ["Que ça vient. Qu’ils gardent leur place.", "Qu’ils ont raison d’attendre. Je leur dois une explication, et des matchs.", "Que mon métier est de gagner, pas de décorer.", "Que chaque match demande autre chose.", "Que je les entends très bien, surtout le deuxième rang."] },
+      { "question": "Votre rugby, c’était {annonce}. Est-ce encore vrai ?", "reponses": ["Plus que jamais.", "Un peu moins qu’en arrivant. J’apprends.", "Mon rugby, c’est de gagner.", "C’est une direction. On ne la prend pas en un jour.", "Il est au garage. Il démarre par temps sec."] },
+      { "question": "Sur {n} matchs, {x} avec {joue}. Avez-vous renoncé à {annonce} ?", "reponses": ["Je ne renonce à rien.", "J’ai mis l’idée de côté, le temps que le groupe suive.", "Comptez les points plutôt que les ballons.", "Non, mais je choisis le moment.", "Disons que nous sommes en pause."] }
+    ],
+    "coeur": [
+      { "question": "Vous venez d’affronter {club}, votre club de cœur. Qu’avez-vous ressenti ?", "reponses": ["De la fierté pour mon équipe. La seule que j’ai.", "Un pincement avant, plus rien pendant.", "Je suis là pour mon club. Le reste vous fait vendre du papier.", "Un match comme un autre, avec les mêmes points.", "J’ai failli me tromper de vestiaire."] },
+      { "question": "Face à {club}, laissez-vous vos souvenirs au vestiaire ?", "reponses": ["Sans hésiter. Je veux gagner tous mes matchs.", "Presque. Je ne vais pas vous mentir.", "Qui a le temps pour les souvenirs, ici ?", "Le coup de sifflet règle la question.", "Ils boudent dans la voiture."] },
+      { "question": "On vous sait proche de {club}. Vos joueurs vous en ont-ils parlé ?", "reponses": ["Ils savent de quel côté je suis.", "Oui, et on en a ri. C’était mieux que de se taire.", "Ils ont autre chose à faire que lire ma fiche.", "Nous avons parlé du match, rien d’autre.", "Ils m’ont caché mon écharpe."] },
+      { "question": "Reverrez-vous un jour {club} d’un autre œil que celui de l’adversaire ?", "reponses": ["Aujourd’hui, mon club est ici.", "Un jour, peut-être. Pas cette semaine.", "Vous cherchez une histoire, il n’y en a pas.", "Je ne parle pas de demain.", "D’un œil seulement. L’autre reste sur mes joueurs."] }
+    ]
+  },
+  "mots": {
+    "conquete": "le combat devant", "large": "du jeu au large", "occupation": "de l’occupation au pied", "equilibre": "un jeu équilibré"
+  }
+}

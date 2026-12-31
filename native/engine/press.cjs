@@ -38,6 +38,7 @@ function factory(){
  const delegatedAt=(s,c)=>(s.pressDelegation?.delegated||[]).some(d=>sameContext(d,c));
  const ownId=s=>s.clubs?.[s.club]?.id??s.club;
  const top15=c=>{const r=(c?.players||[]).map(p=>p.rating||0).sort((a,b)=>b-a).slice(0,15);return r.length?r.reduce((a,b)=>a+b,0)/r.length:0;};
+ const passeOf=s=>s?.passeManager&&typeof nativeSystems!=='undefined'?nativeSystems.domain('passeManager'):null;
  function weekFixture(s){
   if(s.phase==='ended'||!world(s))return null;
   const f=CDWorldCareer.userFixture?.(s);return f&&f.week===s.round?f:null;
@@ -215,6 +216,8 @@ function factory(){
   const r=liveResult(s);if(!r)return false;
   const run=streak(s);
   if(affiche(s)||Math.abs(r.for-r.against)>=20||run>=4||run<=-3||weekOf(s)-lastPressWeek(s)>=QUIET_WEEKS)return true;
+  // La presse vient plus vite selon le passé du manager (passe-manager.cjs).
+  if(passeOf(s)?.convoque(s,run,r.rival))return true;
   return (s.trust??50)<35||(s.pressRelations?.boardPressure??0)>=75;
  }
  function invitationKind(s,previous,current,created,arrivee){
@@ -705,6 +708,12 @@ function factory(){
    }
    return q;
   });
+  // Une question née du passé du manager (passe-manager.cjs) remplace la dernière, sauf celle qui relance une réponse.
+  const duPasse=invitation&&prepared.length?passeOf(s)?.question(s,{apres:invitation.kind==='postmatch',arrivee:invitation.kind==='arrival',serie:streak(s),rival:liveResult(s)?.rival??null}):null;
+  if(duPasse){
+   const i=prepared.findLastIndex(q=>!q.followUp);
+   if(i>=0)prepared[i]=accorderQuestion({...prepared[i],question:duPasse.question,rewritten:true,about:'passe',passe:duPasse.cle,answers:prepared[i].answers.map((a,k)=>({...a,text:duPasse.reponses[k]}))});
+  }
   return assignPlayers(s,prepared,facts);
  }
  function project(){
@@ -761,6 +770,8 @@ function factory(){
    archived.questionText=q.question;
    archived.answerText=q.answers.find(a=>a.id===answers[index].answerId).text;
   }
+  const pm=passeOf(S);
+  if(pm){for(const q of questions)if(q.passe)pm.questionPosee(S,q.passe);if(!delegation)S.pressRelations.fanTrust=pm.supporters(S,before.fanTrust,S.pressRelations.fanTrust);}
   // Moral du joueur concerné par chaque question (pas pour Gabi : « rien d'autre ne bouge »).
   const players=[];
   if(!delegation&&S.satisfactionVersion===1&&typeof ensureSatisfaction==='function'){

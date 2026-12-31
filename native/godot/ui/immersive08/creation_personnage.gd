@@ -1,9 +1,8 @@
 extends RefCounted
-## Création de carrière, 4e écran du manager « Personnage » (maquette « Personnalisation » validée le 07/12/2026,
-## captures/personnalisation-20261207/personnage.html), dans le style « Plein stade » des trois premiers : à droite les
-## seuls choix nouveaux (surnom, origine, spécialités, « on t'appelle », tenue, couleurs, accessoire ; l'ancien poste, le
-## diplôme et le rugby sont déjà demandés au « Parcours »), à gauche l'aperçu : carte, tenue, réponse de Gabi, titre de
-## presse. Aucun effet de jeu. Tant que rien n'est touché, aucune clé `personnage` ne part au moteur.
+## Création de carrière, page facultative « Surnom et tenue », ouverte par un bouton de « Ta fiche » (décision de Léo du
+## 31/12/2026 ; maquette « Personnalisation » du 07/12/2026) : à droite surnom, « on t'appelle », tenue, couleurs, accessoire ;
+## à gauche l'aperçu : carte, tenue, réponse de Gabi, titre de presse. Aucun effet de jeu. L'origine et les spécialités, jamais
+## relues par le jeu, ne sont plus demandées (le moteur reçoit la nationalité et des listes vides). Tant que rien n'est touché, aucune clé `personnage` ne part au moteur.
 ## Sans club de cœur : teintes neutres et pas d'écusson. « Au hasard » : tirage local, jamais le hasard du jeu.
 const I = preload("res://ui/immersive08/creation_identite.gd")
 const Canvas = preload("res://ui/immersive08/creation_canvas.gd")
@@ -18,11 +17,6 @@ const Tenues = preload("res://ui/immersive08/tenues_manager.gd")
 ## Surnoms proposés (inventés) : [masculin, féminin] ; les premiers en pilules, tous au hasard.
 const SURNOMS := [["Le Stratège", "La Stratège"], ["La Pince", "La Pince"], ["L’Horloge", "L’Horloge"], ["Le Sorcier", "La Sorcière"], ["La Boussole", "La Boussole"]]
 const SURNOMS_MONTRES := 3
-## Pays en pilules ; les autres nations du jeu dans « Autre ».
-const PAYS_DIRECTS := ["FRA", "IRL", "RSA", "ARG"]
-## [valeur, nom, couleur]
-const SPECIALITES := [["preparation", "Préparation physique", Charte.INTENSIF], ["video", "Analyse vidéo", Charte.REPOS], ["formation", "Formation", Charte.CONDITION],
-	["melee", "Mêlée", Charte.PERTE], ["pied", "Jeu au pied", Charte.OR], ["mental", "Mental", Charte.CONFIANCE]]
 const APPELS := ["coach", "patron", "prenom", "surnom", "civilite"]
 const TENUES := [["costume", "Costume"], ["survetement", "Survêtement"], ["polo", "Polo"], ["coupevent", "Coupe-vent"], ["doudoune", "Doudoune"]]
 const TEINTES := [["club", "Club"], ["noir", "Noir"], ["marine", "Marine"], ["gris", "Gris"]]
@@ -67,10 +61,7 @@ static func donnees(e: Dictionary) -> Dictionary:
 	var p := perso(e)
 	var nom := surnom(e) if _texte_ok(str(p.surnom)) else ""
 	var ville := str(p.ville).strip_edges() if _texte_ok(str(p.ville)) else ""
-	var choisies: Array = []
-	for s: Array in SPECIALITES:
-		if s[0] in p.specialites: choisies.append(s[0])
-	return {"surnom": nom, "ville": ville, "pays": pays(e), "specialites": choisies, "appel": "coach" if str(p.appel) == "surnom" and nom.is_empty() else str(p.appel),
+	return {"surnom": nom, "ville": ville, "pays": pays(e), "specialites": [], "appel": "coach" if str(p.appel) == "surnom" and nom.is_empty() else str(p.appel),
 		"tenue": str(p.tenue), "teinte": str(p.teinte), "accessoire": str(p.accessoire)}
 
 static func _changer(app: Control, cle: String, valeur: Variant) -> void:
@@ -82,13 +73,7 @@ static func _changer(app: Control, cle: String, valeur: Variant) -> void:
 	e.perso_touche = true
 	app._render(false)
 
-static func basculer_specialite(app: Control, valeur: String) -> void:
-	var liste: Array = (perso(I.etat(app)).specialites as Array).duplicate()
-	if valeur in liste: liste.erase(valeur)
-	else: liste.append(valeur)
-	_changer(app, "specialites", liste)
-
-## « Au hasard » (côté écran, jamais le hasard du jeu) ; la ville tapée et les spécialités restent.
+## « Au hasard » (côté écran, jamais le hasard du jeu).
 static func au_hasard(app: Control) -> void:
 	var e := I.etat(app)
 	var p := perso(e)
@@ -99,7 +84,6 @@ static func au_hasard(app: Control) -> void:
 	for s: Array in SURNOMS: surnoms.append(I._accord(e, s[0], s[1]))
 	p.surnom = tire.call(surnoms)
 	p.propose = true
-	p.pays = tire.call(PAYS_DIRECTS)
 	p.appel = tire.call(["coach", "patron", "prenom", "civilite"])
 	p.tenue = tire.call(TENUES)[0]
 	p.teinte = tire.call(TEINTES)[0]
@@ -166,19 +150,6 @@ static func construire(app: Control, scene: Control, e: Dictionary) -> void:
 	var noms := _ligne(col, "CreationRowPersoNickname", "Surnom", "CreationNicknameRow")
 	noms.add_child(_champ(app, "surnom", "CreationNickname", 14.0, "Surnom", ""))
 	_pilules_surnom(app, noms, e)
-	# Origine.
-	var origine := _ligne(col, "CreationRowPersoOrigin", "Origine", "CreationOriginRow")
-	origine.add_child(_champ(app, "ville", "CreationTown", 10.0, "Ville", "Ville"))
-	for code: String in PAYS_DIRECTS:
-		var n := I._nation(code)
-		var valeur := code
-		origine.add_child(I._pil(n[2], pays(e) == code, null, func(): _changer(app, "pays", valeur), "CreationOrigin_" + code, "p", Identity.flag_texture(n[1])))
-	origine.add_child(_autres_pays(app, e))
-	# Spécialités : plusieurs.
-	var spes := _ligne(col, "CreationRowPersoSpecialties", "Spécialités", "CreationSpecialtyRow")
-	for s: Array in SPECIALITES:
-		var valeur: String = s[0]
-		spes.add_child(I._pil(s[1], valeur in perso(e).specialites, s[2], func(): basculer_specialite(app, valeur), "CreationSpecialty_" + valeur))
 	# On t'appelle.
 	_pilules_appel(app, _ligne(col, "CreationRowPersoAddress", "On t’appelle", "CreationAddressRow"), e)
 	# Tenue.
@@ -283,33 +254,6 @@ static func _pilules_appel(app: Control, choix: HFlowContainer, e: Dictionary) -
 		var valeur := code
 		choix.add_child(I._pil(libelle_appel(e, code), actuel == code, null, func(): _changer(app, "appel", valeur), "CreationAddress_" + code))
 
-## « Autre ▾ » : les nations sans pilule ; la nation choisie dedans s'y affiche avec son drapeau.
-static func _autres_pays(app: Control, e: Dictionary) -> OptionButton:
-	var autres: Array = I.NATIONS.filter(func(n: Array) -> bool: return not n[0] in PAYS_DIRECTS)
-	var libelles: Array = []
-	var choisi := -1
-	for n: Array in autres:
-		if pays(e) == n[0]: choisi = libelles.size()
-		libelles.append(str(n[2]).to_upper())
-	var o := I._menu(libelles, choisi, func(k: int): _changer(app, "pays", autres[k][0]), "CreationOriginOther")
-	for k in autres.size(): o.set_item_icon(k, Identity.flag_texture(autres[k][1]))
-	# Le titre « Autre » est celui du bouton, pas une ligne du menu.
-	o.select(choisi)
-	if choisi < 0: o.text = "AUTRE"
-	o.accessibility_name = "Autre pays"
-	var dims: Array = I.PILULES["p"]
-	var taille := I._fs(dims[1])
-	o.add_theme_font_override("font", I._police(Charte.TITRE_GRAS, .03, taille))
-	o.add_theme_font_size_override("font_size", taille)
-	I._habiller(o, choisi >= 0, null, dims)
-	o.custom_minimum_size.y = maxf(25.0, I._r(dims[0]))
-	o.add_theme_constant_override("icon_max_width", I._ri(1.45))
-	o.add_theme_constant_override("h_separation", I._ri(.5))
-	o.add_theme_icon_override("arrow", Tenues.texture(Tenues.svg_fleche(Charte.ENCRE if choisi >= 0 else Charte.CREME, maxi(8, I._ri(.75)))))
-	o.add_theme_constant_override("arrow_margin", I._ri(dims[2]))
-	o.set_meta("choisi", choisi >= 0)
-	return o
-
 static func _vignette_tenue(type: String, nom: String, actif: bool, teintes: Array, action: Callable) -> Button:
 	var b := Button.new()
 	b.name = "CreationOutfit_" + type
@@ -349,9 +293,9 @@ static func _rafraichir(app: Control, cle: String) -> void:
 			_vider(appels, 0)
 			_pilules_appel(app, appels, e)
 	var go := app.find_child("CreationIdentityNext", true, false) as Button
-	if go != null: go.disabled = not I.page_ok(e, "personnage")
+	if go != null: go.disabled = not I.page_ok(e, I.TENUE)
 	var mot := app.find_child("CreationIdentityMissing", true, false) as Label
-	if mot != null: mot.text = I.manque(e, "personnage")
+	if mot != null: mot.text = I.manque(e, I.TENUE)
 	var club := app.find_child("CreationStepClub", true, false) as Button
 	if club != null: club.disabled = not I.pret(e)
 

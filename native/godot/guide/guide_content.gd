@@ -27,8 +27,13 @@ const ACCORDS_FEMININS := [
 	["quand tu seras parti.", "quand tu seras partie.", true],
 ]
 
-## Réplique accordée au manager de la carrière ; inchangée pour un manager.
+## Réplique accordée au manager de la carrière ; inchangée pour un manager. Celui qui a choisi comment on l'appelle est appelé ainsi.
 static func accorder(model: Dictionary, texte: String) -> String:
+	var meta: Variant = model.get("meta")
+	var identite: Variant = meta.get("identiteManager") if meta is Dictionary else null
+	if identite is Dictionary and texte.contains(", coach"):
+		var nom: String = load("res://guide/identite_mots.gd").appel(identite)
+		if not nom.is_empty(): texte = texte.replace(", coach", ", " + nom)
 	if not AccordManager.feminin(model): return texte
 	for accord: Array in ACCORDS_FEMININS: texte = texte.replace(accord[0], accord[1])
 	return texte

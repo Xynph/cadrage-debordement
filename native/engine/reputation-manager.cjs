@@ -89,7 +89,7 @@ function factory(){
   if(!beau||s.managerMobility?.pending||h('lettre')%100>=L.chance||!worldActive()||!careerIntegrated()||!aiRosterActive())return 1;
   const reg=new Map(CDWorldCareer.edition(s).registry.clubs.map(c=>[c.id,c.country??null])),ici=worldClub(s.club).reputation,moi=managerMobilityProfile(),deja=new Set(p.lettres.slice(-4).map(l=>l.club));
   const rangs=s.clubs.map(c=>({id:c.id,rep:worldClub(c.id).reputation})).filter(c=>c.id!==s.club&&!deja.has(c.id)&&c.rep>=ici+L.ecart&&c.rep<=moi+L.marge&&CDWorldCareer.leagueId(s,c.id)!=='guest'&&s.worldMode.leagues[CDWorldCareer.leagueId(s,c.id)]?.champion!==c.id)
-   .map(c=>({...c,note:c.rep+(reg.get(c.id)===reg.get(s.club)?L.pays:0)+h(c.id)%12})).sort((a,b)=>b.note-a.note||a.id-b.id);
+   .map(c=>({...c,note:c.rep+(reg.get(c.id)===reg.get(s.club)?L.pays:0)+h(c.id)%12+(s.passeManager?nativeSystems.domain('passeManager').banDete(s,c.id):0)})).sort((a,b)=>b.note-a.note||a.id-b.id);
   const cible=rangs.find(c=>managerMobilityOutlook(c.id)?.accepted);if(!cible)return 1;
   const id=cible.id,nom=String(s.clubs[id].name),lid=CDWorldCareer.leagueId(s,id),table=CDWorldCareer.rows(s,lid),mots=L.exploits[beau],n=p.lettres.length;
   const pr=s.clubDirections?.clubs?.[id]?.president?.name;

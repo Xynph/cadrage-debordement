@@ -161,13 +161,15 @@ function factory(donnees,outils){
   // Suivre son propre conseil ne le vexe jamais : au moins « bien ».
   if(conseil)return Math.max(1,borne(r+[-1,0,0,1][hache(cle+':imprevu')%4],-BORNE,BORNE));
   if(nature!=='conclure'&&c.tours.some(t=>phrase(t.p)?.nature===nature))r--;
-  r+=[-1,0,0,1][hache(cle+':imprevu')%4];
+  r+=[-1,0,0,1][hache(cle+':imprevu')%4]+duPasse(c,nature);
   return borne(r,-BORNE,BORNE);
  }
+ // Un ancien préparateur qui corrige le sien (passe-manager.cjs) ; 0 sans S.passeManager.
+ const duPasse=(c,nature)=>{const s=vm();if(!s?.passeManager||typeof nativeSystems==='undefined')return 0;return nativeSystems.domain('passeManager').entretienStaff(s,membres(s).find(p=>p.id===c.staffId)?.role,nature);};
  // Trancher contre son conseil : une exigence, un cran plus dure, adoucie s'il est déjà d'accord avec toi.
  function reactionImpose(c,cle){
   let r=BASE.exigence+(TEMP[c.temperament]?.exigence||0)-1+(c.effet>=3?1:0);
-  r+=[-1,0,0,1][hache(cle+':imprevu')%4];
+  r+=[-1,0,0,1][hache(cle+':imprevu')%4]+duPasse(c,'exigence');
   return borne(r,-BORNE,BORNE);
  }
  const degreDe=r=>J().degreDe(r);

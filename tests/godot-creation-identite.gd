@@ -1,13 +1,14 @@
 extends SceneTree
-## Création de carrière, quatre écrans « Identité », « Visage », « Parcours » (maquette A « Plein stade » du 07/12/2026) et
-## « Personnage » (maquette « Personnalisation » du 07/12/2026), Godot réel + moteur réel :
-## - « Personnage » : jamais touché, rien n'est envoyé ; un vrai clic de souris choisit ; surnom, ville, spécialités,
-##   appel, tenue, couleurs, accessoire se voient dans l'aperçu ; écusson et couleurs du club de cœur seulement ;
-##   « Au hasard » ; enregistré avec la carrière, surnom à l'organigramme ;
+## Création de carrière, quatre écrans « Identité », « Visage » (maquette A « Plein stade » du 07/12/2026), « Ton passé » et
+## « Ta fiche » (images du 31/12/2026), et la page facultative « Surnom et tenue », Godot réel + moteur réel :
+## - « Ton passé » : le passé choisi dit son appui et son poids ; « Ta fiche » : une ligne par choix, rien pour plus tard ;
+## - « Surnom et tenue » : jamais touché, rien n'est envoyé ; un vrai clic de souris choisit ; surnom, appel, tenue, couleurs,
+##   accessoire se voient dans l'aperçu ; écusson et couleurs du club de cœur seulement ; « Au hasard » ; enregistré avec la
+##   carrière, surnom à l'organigramme ;
 ## - « Nouvelle carrière » ouvre « Identité », Homme choisi d'emblée ; « Visage » éteint tant que prénom et nom manquent ;
 ## - aucune photo nulle part tant qu'aucun visage n'est choisi (silhouette) ; la fiche ne montre que ce qui a été choisi ;
 ## - club de cœur : écussons en accès direct, « Aucun », tous les clubs ; ancien poste sur le terrain (le groupe s'allume) ;
-##   diplôme en escalier ; sans clic au parcours, les valeurs par défaut d'avant partent au moteur ;
+##   diplôme en une ligne ; sans clic à « Ton passé », les valeurs par défaut d'avant partent au moteur ;
 ## - pour chaque genre et chaque tranche d'âge (30-39 … 60-69) saisis à « Identité », l'écran « Visage » montre exactement
 ##   les 8 visages de la banque du genre et de la tranche (textures 512 × 512) plus la case « importer » ; jamais un autre ;
 ## - atelier du visage : chaque visage de la banque a ses calques et chaque réglage proposé change son portrait ; visage
@@ -25,6 +26,7 @@ const Identite = preload("res://ui/immersive08/creation_identite.gd")
 const Visage = preload("res://ui/visage_manager.gd")
 const Atelier = preload("res://ui/visage_atelier.gd")
 const Perso = preload("res://ui/immersive08/creation_personnage.gd")
+const Mots = preload("res://ui/immersive08/passe_manager_mots.gd")
 const Flow = preload("helpers/contextual_flow.gd")
 var app: Control
 var checks := 0
@@ -115,12 +117,16 @@ func tenue(contexte: String) -> void:
 	var propres := ["CreationFaces"] if Identite.page(app) == "visage" else ["CreationSheetFields"]
 	var atelier := Identite.page(app) == "visage" and not Identite.categories(etat()).is_empty()
 	var attendus := ["CreationIdentityTitle", "CreationSheet", "CreationFaceTools" if atelier else "CreationIdentityCard", "CreationIdentityNext", "CreationIdentityPortrait", "CreationIdentityName", "CreationSteps"] + propres
-	if Identite.page(app) == "personnage":
+	if Identite.page(app) == "parcours":
+		attendus = ["CreationIdentityTitle", "CreationSheetFields", "CreationPastEffects", "CreationPastHelp", "CreationPastWeight", "CreationPastTimes", "CreationPastLetter", "CreationIdentityNext", "CreationIdentityBack", "CreationSteps"]
+	if Identite.page(app) == "fiche":
+		attendus = ["CreationIdentityTitle", "CreationIdentityPortrait", "CreationIdentityName", "CreationSheetTable", "CreationOutfitOpen", "CreationIdentityNext", "CreationIdentityBack", "CreationSteps"]
+	if Identite.page(app) == Identite.TENUE:
 		attendus = ["CreationIdentityTitle", "CreationPersoPreview", "CreationPersoFields", "CreationPersoRandom", "CreationPersoCard", "CreationPersoWardrobe", "CreationPersoReaction", "CreationPersoPress", "CreationIdentityNext", "CreationIdentityBack", "CreationSteps"]
 	for id in attendus:
 		var n := node(id)
 		check(n != null and n.is_visible_in_tree() and fenetre.encloses(n.get_global_rect()), "%s dans la fenêtre · %s" % [id, contexte])
-	for panneau_id in ["CreationFaces", "CreationSheetFields", "CreationIdentityCard", "CreationFaceTools", "CreationPersoFields", "CreationPersoPreview"]:
+	for panneau_id in ["CreationFaces", "CreationSheetFields", "CreationIdentityCard", "CreationFaceTools", "CreationPersoFields", "CreationPersoPreview", "CreationPastEffects", "CreationSheetTable"]:
 		var panneau := node(panneau_id)
 		if panneau == null: continue
 		var cadre := panneau.get_global_rect().grow(1)
@@ -138,8 +144,8 @@ func tenue(contexte: String) -> void:
 		check(c.get_theme_font_size("font_size") >= 14, "Texte ≥ 14 px %s (%d) · %s" % [c.name, c.get_theme_font_size("font_size"), contexte])
 		if c is Label and not (c as Label).clip_text and (c as Label).autowrap_mode == TextServer.AUTOWRAP_OFF:
 			check(c.get_combined_minimum_size().x <= c.size.x + 1, "%s entier (%d > %d) · %s" % [c.name, roundi(c.get_combined_minimum_size().x), roundi(c.size.x), contexte])
-	# Marches de l'escalier et cases de club : nom entier dans la case.
-	for b: Control in app.root_content.find_children("CreationDiploma_*", "Button", true, false) + app.root_content.find_children("CreationHeartClub*", "Button", true, false):
+	# Cases de club : nom entier dans la case.
+	for b: Control in app.root_content.find_children("CreationHeartClub*", "Button", true, false):
 		var nom := b.find_child("Nom", true, false) as Label
 		if nom != null and nom.autowrap_mode == TextServer.AUTOWRAP_OFF: check(b.get_global_rect().grow(1).encloses(nom.get_global_rect()) and nom.get_combined_minimum_size().x <= nom.size.x + 1, "Nom de %s dans sa case · %s" % [b.name, contexte])
 		# Nom sur plusieurs lignes : toutes visibles, jamais coupé par « … ».
@@ -298,35 +304,38 @@ func accords() -> void:
 		await aller("visage")
 		await press("CreationFace_manager-%s%s" % [genre, "15" if genre == "f" else "14"])
 		await aller("parcours")
-		var titres: Array = node("CreationRowPast").find_children("CreationPastGroup*", "Label", true, false).map(func(n: Node) -> String: return (n as Label).text)
-		check(titres == (["JOUEUSE", "TECHNICIENNE"] if genre == "f" else ["JOUEUR", "TECHNICIEN"]), "%s : titres des rangées du passé (%s)" % [genre, titres])
 		for passe: String in passes:
 			var nom: String = passes[passe][f]
-			check((node("CreationPast_" + passe) as Button).text == nom.to_upper(), "%s : pilule « %s » (%s)" % [genre, nom, (node("CreationPast_" + passe) as Button).text])
+			check(mots_de("CreationPast_" + passe).has(nom.to_upper()), "%s : case « %s » (%s)" % [genre, nom, mots_de("CreationPast_" + passe)])
 		for passe: String in passes:
 			await press("CreationPast_" + passe)
 			var nom: String = passes[passe][f]
 			if not Identite.passe_joueur(passe):
-				check(fiche()[3] == nom.to_upper() and ligne_nom().has(nom.to_upper()), "%s %s : « %s » (%s / %s)" % [genre, passe, nom, fiche()[3], ligne_nom()])
+				check(texte("CreationPastTitle") == Mots.PASSES[passe][f].to_upper(), "%s %s : titre « %s »" % [genre, passe, texte("CreationPastTitle")])
+				check(node("CreationPositionName") == null, "%s %s : aucun poste demandé" % [genre, passe])
 				check(Identite.payload(app).passe == passe and Identite.payload(app).poste == null, "%s %s : valeur envoyée inchangée" % [genre, passe])
 				continue
-			var ancien := ("Ancienne " if genre == "f" else "Ancien ")
-			check(fiche()[3] == (ancien + nom).to_upper(), "%s %s : fiche « %s%s » (%s)" % [genre, passe, ancien, nom, fiche()[3]])
+			check(texte("CreationPastTitle") == Mots.PASSES[passe][f].to_upper(), "%s %s : titre « %s »" % [genre, passe, texte("CreationPastTitle")])
 			for maillot: int in postes:
 				await press("CreationJersey_%d" % maillot)
 				var poste: Array = postes[maillot]
 				var libelle: String = poste[1 + f]
-				var phrase := (ancien + str(poste[3 + f]) + " " + nom).to_upper()
-				check(ligne_nom().has(phrase), "%s : « %s » sous le nom (%s)" % [genre, phrase, ligne_nom()])
-				check((node("CreationPositionName") as Label).text == libelle.to_upper() and fiche()[4] == "%s · %d" % [libelle.to_upper(), maillot], "%s : poste « %s » en tête du terrain et dans la fiche (%s)" % [genre, libelle, fiche()[4]])
+				check((node("CreationPositionName") as Label).text == libelle.to_upper(), "%s : poste « %s » en tête du terrain" % [genre, libelle])
 				check((node("CreationJersey_%d" % maillot) as Button).accessibility_name == "%d · %s" % [maillot, libelle], "%s : maillot %d « %s »" % [genre, maillot, libelle])
 				check(Identite.payload(app).passe == passe and Identite.payload(app).poste == poste[0], "%s %s %d : valeur envoyée inchangée" % [genre, passe, maillot])
-		# La phrase la plus longue reste dans la fenêtre.
+		# Le passé et le poste se lisent encore sous le nom à « Identité ».
 		await press("CreationPast_international")
 		await press("CreationJersey_10")
-		var ligne := node("CreationIdentityLine")
-		check(root.get_visible_rect().grow(1).encloses(ligne.get_global_rect()), "%s : ligne la plus longue dans la fenêtre (%s)" % [genre, ligne.get_global_rect()])
-		tenue("1280 × 720 · %s · phrase la plus longue" % genre)
+		await aller("identite")
+		check(fiche()[3] == ("ANCIENNE INTERNATIONALE" if genre == "f" else "ANCIEN INTERNATIONAL") and fiche()[4] == "OUVERTURE · 10", "%s : passé et poste dans la fiche (%s)" % [genre, fiche()])
+		await aller("parcours")
+		for passe: String in passes:
+			await press("CreationPast_" + passe)
+			tenue("1280 × 720 · %s · %s" % [genre, passe])
+			await shot("passe-%s-%s" % [passe, genre])
+			await aller("fiche")
+			tenue("1280 × 720 · %s · fiche %s" % [genre, passe])
+			await aller("parcours")
 		await press("CreationJersey_2")
 		await press("CreationPast_amateur")
 		await taille(1920, 1080)
@@ -382,18 +391,55 @@ func tag(name: String) -> String:
 	var n := node(name)
 	return (n.find_child("Texte", true, false) as Label).text if n != null else "<absent>"
 
-## Écran « Personnage » : femme, ancienne pro, demi de mêlée, diplôme avancé, sans club de cœur à l'entrée.
+## Textes d'un contrôle et de ses enfants.
+func mots_de(name: String) -> Array:
+	var n := node(name)
+	return n.find_children("*", "Label", true, false).map(func(l: Node) -> String: return (l as Label).text) if n != null else []
+
+## Écran « Ta fiche » : une ligne par choix, exactement ce que le passé change, le club de cœur seulement s'il est choisi.
+func ta_fiche() -> void:
+	await taille(1920, 1080)
+	await aller("parcours")
+	check(pilule("CreationIdentityNext") == "TA FICHE  →", "« Ton passé » → « Ta fiche » (%s)" % pilule("CreationIdentityNext"))
+	await clic("CreationIdentityNext")
+	check(Identite.page(app) == "fiche" and texte("CreationIdentityTitle") == "CE QUE TON PASSÉ CHANGE", "Vrai clic : « Ta fiche » s'ouvre")
+	check(pilule("CreationIdentityNext") == "CHOISIR MON CLUB  →" and pilule("CreationIdentityBack") == "←  TON PASSÉ", "Pied : club et retour (%s / %s)" % [pilule("CreationIdentityNext"), pilule("CreationIdentityBack")])
+	var lignes: Array = app.root_content.find_children("CreationSheetRow_*", "PanelContainer", true, false).map(func(n: Node) -> String: return str(n.name).trim_prefix("CreationSheetRow_"))
+	check(lignes == ["titre", "passe", "poste", "rugby", "caractere"], "Sans club de cœur : quatre lignes (%s)" % [lignes])
+	check(mots_de("CreationSheetRow_passe") == [Mots.PASSES.pro[1].to_upper(), Mots.PASSES.pro[7], Mots.PASSES.pro[8], Mots.PASSES.pro[9]], "Ligne du passé (%s)" % [mots_de("CreationSheetRow_passe")])
+	check(mots_de("CreationSheetRow_poste")[1].contains("demi de mêlée"), "Ligne du poste (%s)" % [mots_de("CreationSheetRow_poste")])
+	for l: Label in app.root_content.find_children("*", "Label", true, false):
+		check(not l.text.to_lower().contains("plus tard") and not l.text.to_lower().contains("et ensuite"), "Rien n'est promis pour plus tard (%s)" % l.text)
+	await shot("fiche")
+	var club: Dictionary = Identite.clubs_directs(Identite._clubs(app), etat())[0]
+	etat().club = int(club.id)
+	app._render(false)
+	await settle(12)
+	check(node("CreationSheetRow_coeur") != null and mots_de("CreationSheetRow_coeur").has(Mots.COEUR.ailleurs[1]), "Club de cœur : sa ligne")
+	for format: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(2560, 1440)]:
+		await taille(format.x, format.y)
+		tenue("%d × %d · fiche avec club de cœur" % [format.x, format.y])
+		await shot("fiche-coeur")
+	etat().club = -1
+	etat().passe = "formateur"
+	app._render(false)
+	await settle()
+	check(node("CreationSheetRow_poste") == null, "Formateur : aucune ligne de poste")
+	etat().passe = "pro"
+	await taille(1920, 1080)
+
+## Page « Surnom et tenue » : femme, ancienne pro, demi de mêlée, diplôme avancé, sans club de cœur à l'entrée.
 func personnage() -> void:
 	await taille(1920, 1080)
 	await aller("parcours")
-	check(pilule("CreationIdentityNext") == "PERSONNAGE  →", "Parcours → « Personnage » (%s)" % pilule("CreationIdentityNext"))
-	await clic("CreationIdentityNext")
-	check(Identite.page(app) == "personnage" and texte("CreationIdentityTitle") == "TON PERSONNAGE", "Vrai clic : l'écran « Personnage » s'ouvre")
-	check(pilule("CreationIdentityNext") == "CHOISIR MON CLUB  →" and pilule("CreationIdentityBack") == "←  PARCOURS", "Pied : « Choisir mon club » et retour au parcours")
+	await aller("fiche")
+	await clic("CreationOutfitOpen")
+	check(Identite.page(app) == Identite.TENUE and texte("CreationIdentityTitle") == "SURNOM ET TENUE", "Vrai clic : « Surnom et tenue » s'ouvre")
+	check(pilule("CreationIdentityNext") == "VALIDER  →" and pilule("CreationIdentityBack") == "←  TA FICHE", "Pied : valider et retour à la fiche")
 	for id in ["CreationJersey_9", "CreationDiploma_avance", "CreationRugby_large", "CreationPast_pro"]:
-		check(node(id) == null, "« Personnage » ne redemande pas le parcours (%s)" % id)
+		check(node(id) == null, "« Surnom et tenue » ne redemande pas le passé (%s)" % id)
 	check(not Identite.payload(app).is_empty() and not Identite.payload(app).has("personnage"), "Écran non touché : aucune clé « personnage » (%s)" % JSON.stringify(Identite.payload(app)))
-	check(choisie("CreationOutfit_survetement") and choisie("CreationColors_club") and choisie("CreationAccessory_rien") and choisie("CreationAddress_coach") and choisie("CreationNicknameNone") and choisie("CreationOrigin_FRA"), "Valeurs de départ présélectionnées")
+	check(choisie("CreationOutfit_survetement") and choisie("CreationColors_club") and choisie("CreationAccessory_rien") and choisie("CreationAddress_coach") and choisie("CreationNicknameNone") and node("CreationTown") == null and node("CreationSpecialtyRow") == null, "Valeurs de départ présélectionnées")
 	check(node("CreationAddress_surnom") == null and node("CreationPersoNickname") == null, "Sans surnom : ni pilule ni ligne de surnom")
 	check(int(etat().club) == -1 and node("CreationPersoCrest") == null, "Sans club de cœur : aucun écusson")
 	var neutre := Perso.couleurs(app, etat(), "club")
@@ -421,14 +467,14 @@ func personnage() -> void:
 	check(texte("CreationPersoHeadline").begins_with("« LA STRATÈGE » "), "Titre de presse au surnom (%s)" % texte("CreationPersoHeadline"))
 	await clic("CreationNicknameNone")
 	check(str(Perso.perso(etat()).appel) == "coach" and node("CreationAddress_surnom") == null, "« Aucun » : l'appel revient à « coach »")
-	# Saisie libre : surnom et ville, refus d'un texte impossible.
+	# Saisie libre : surnom, refus d'un texte impossible.
 	await taper("CreationNickname", "Camou")
 	check(texte("CreationPersoNickname") == "« Camou »" and pilule("CreationAddress_surnom") == "CAMOU", "Surnom tapé : aperçu et pilule suivent")
 	await taper("CreationNickname", "Camou <3")
 	check((node("CreationIdentityNext") as Button).disabled and (node("CreationStepClub") as Button).disabled, "Surnom impossible : on n'avance pas")
 	Identite.aller_club(app)
 	await settle()
-	check(Identite.page(app) == "personnage" and node("CreationPersoFields") != null, "Surnom impossible : pas d'étape Club")
+	check(Identite.page(app) == Identite.TENUE and node("CreationPersoFields") != null, "Surnom impossible : pas d'étape Club")
 	await taper("CreationNickname", "Camou")
 	check(not (node("CreationIdentityNext") as Button).disabled and not (node("CreationStepClub") as Button).disabled, "Corrigé : on avance")
 	await clic("CreationAddress_surnom")
@@ -443,28 +489,7 @@ func personnage() -> void:
 	app._render(false)
 	await settle()
 	check((node("CreationNickname") as LineEdit).text == "Le Sorcier" and texte("CreationPersoNickname") == "« Le Sorcier »", "Après redessin aussi")
-	await taper("CreationTown", "Saint-Pierre-des-Combes")
-	var ville := node("CreationTown") as LineEdit
-	check(ville.get_theme_font("font").get_string_size(ville.text, HORIZONTAL_ALIGNMENT_LEFT, -1, ville.get_theme_font_size("font_size")).x < ville.size.x, "Ville longue lisible en entier dans son champ")
-	await taper("CreationTown", "Oloron")
-	check(tag("CreationPersoOrigin") == "OLORON", "La ville tapée est sur la carte (%s)" % tag("CreationPersoOrigin"))
-	await clic("CreationOrigin_IRL")
-	check(choisie("CreationOrigin_IRL") and str(Identite.payload(app).personnage.pays) == "IRL" and str(Identite.payload(app).nation) == "FRA", "Pays d'origine à part de la nationalité")
-	var autre := node("CreationOriginOther") as OptionButton
-	check(autre.text == "AUTRE" and autre.selected == -1 and autre.get_theme_icon("arrow").get_width() >= 8, "« Autre » avec sa flèche")
-	for k in autre.item_count: if autre.get_item_text(k) == "AUTRE": check(false, "« Autre » : une ligne du menu ne fait rien")
-	var nz := -1
-	for k in autre.item_count: if autre.get_item_text(k) == "NOUVELLE-ZÉLANDE": nz = k
-	check(nz >= 0, "« Nouvelle-Zélande » dans « Autre »")
-	if nz >= 0:
-		autre.select(nz); autre.item_selected.emit(nz)
-		await settle()
-		check(choisie("CreationOriginOther") and str(Identite.payload(app).personnage.pays) == "NZL", "« Autre » choisit le pays")
-	await clic("CreationSpecialty_melee")
-	await clic("CreationSpecialty_video")
-	await clic("CreationSpecialty_mental")
-	await clic("CreationSpecialty_mental")
-	check(choisie("CreationSpecialty_video") and choisie("CreationSpecialty_melee") and not choisie("CreationSpecialty_mental") and Identite.payload(app).personnage.specialites == ["video", "melee"], "Plusieurs spécialités (%s)" % [Identite.payload(app).personnage.specialites])
+	check(Identite.payload(app).personnage.pays == "FRA" and Identite.payload(app).personnage.ville == "" and Identite.payload(app).personnage.specialites == [], "Origine et spécialités plus demandées : nationalité et listes vides")
 	# Chaque tenue, couleur et accessoire se dessine.
 	var vus: Array = []
 	for t: Array in Perso.TENUES:
@@ -500,7 +525,6 @@ func personnage() -> void:
 	check(not texte("CreationPersoHeadline").contains(load("res://ui/game_skin.gd").club_name(club).to_upper()), "Le club de cœur n'est pas cité par la presse")
 	await clic("CreationAddress_coach")
 	await clic("CreationNicknameChoice0")
-	await clic("CreationOrigin_FRA")
 	for format: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(2560, 1440)]:
 		await taille(format.x, format.y)
 		tenue("%d × %d · personnage rempli" % [format.x, format.y])
@@ -512,14 +536,14 @@ func personnage() -> void:
 		initiales(club, str(t[0]))
 		await shot("perso-ecusson-" + str(t[0]))
 	await clic("CreationOutfit_survetement")
-	# « Au hasard » : tirage dans les listes, ville et spécialités gardées.
+	# « Au hasard » : tirage dans les listes.
 	await taille(1920, 1080)
 	var tirages: Array = []
 	for k in 6:
 		await clic("CreationPersoRandom")
 		var d: Dictionary = Identite.payload(app).personnage
 		tirages.append(JSON.stringify(d))
-		check(d.ville == "Oloron" and d.specialites == ["video", "melee"] and d.pays in Perso.PAYS_DIRECTS and d.appel in Perso.APPELS, "Au hasard : %s" % JSON.stringify(d))
+		check(d.pays == "FRA" and d.appel in Perso.APPELS, "Au hasard : %s" % JSON.stringify(d))
 	check(tirages.any(func(t: String) -> bool: return t != tirages[0]), "« Au hasard » change")
 	# Textes les plus longs, aux trois tailles, femme puis homme (accords).
 	var avant: Dictionary = etat().duplicate(true)
@@ -527,9 +551,7 @@ func personnage() -> void:
 	etat().nom = "Etcheverrigaray-Lassalle"
 	var p := Perso.perso(etat())
 	p.surnom = "La Grande Inarrêtable"
-	p.ville = "Saint-Pierre-des-Combes"
 	p.appel = "civilite"
-	p.pays = "NZL"
 	p.accessoire = "bonnet"
 	p.tenue = "doudoune"
 	for format: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(2560, 1440)]:
@@ -551,9 +573,11 @@ func personnage() -> void:
 	# Retour sans rien perdre.
 	var choisi: Dictionary = Identite.payload(app).personnage
 	await clic("CreationIdentityBack")
-	check(Identite.page(app) == "parcours", "Retour au parcours")
-	await press("CreationStepPersona")
-	check(Identite.page(app) == "personnage" and Identite.payload(app).personnage == choisi, "Retour : le personnage est gardé")
+	check(Identite.page(app) == "fiche", "Retour à la fiche")
+	await clic("CreationOutfitOpen")
+	check(Identite.page(app) == Identite.TENUE and Identite.payload(app).personnage == choisi, "Retour : surnom et tenue gardés")
+	await clic("CreationIdentityNext")
+	check(Identite.page(app) == "fiche", "« Valider » revient à la fiche")
 
 ## Initiales du club lisibles sur la tenue et sur la casquette.
 func initiales(club: Dictionary, contexte: String) -> void:
@@ -568,7 +592,7 @@ func initiales(club: Dictionary, contexte: String) -> void:
 
 ## Tenue des quatre écrans à une taille, avec captures v5-ecrans-<écran>-<largeur>.
 func quatre_ecrans(contexte: String, captures: bool) -> void:
-	for p in ["identite", "visage", "parcours", "personnage"]:
+	for p in ["identite", "visage", "parcours", "fiche", Identite.TENUE]:
 		await aller(p)
 		check(Identite.page(app) == p, "Écran %s ouvert · %s" % [p, contexte])
 		tenue("%s · %s" % [p, contexte])
@@ -664,7 +688,7 @@ func run() -> void:
 				tenue("%d × %d · club de cœur au nom long" % [format.x, format.y])
 				await shot("v5-club-long")
 	await press("CreationHeartClub_none")
-	check((node("CreationStepFace") as Button).disabled and (node("CreationStepPath") as Button).disabled and (node("CreationStepPersona") as Button).disabled, "Fil : « Visage », « Parcours » et « Personnage » fermés tant que l'identité manque")
+	check((node("CreationStepFace") as Button).disabled and (node("CreationStepPath") as Button).disabled and (node("CreationStepSheet") as Button).disabled, "Fil : « Visage », « Ton passé » et « Ta fiche » fermés tant que l'identité manque")
 	await shot("identite-vide")
 	await press("CreationGenre_f")
 	await nommer("Camille", "Arrabet")
@@ -726,7 +750,7 @@ func run() -> void:
 	# Parcours ouvert : les valeurs enregistrées par défaut sont présélectionnées et lues dans la fiche (demande du 07/12).
 	var choisis_parcours: Array = app.root_content.find_children("CreationPast_*", "Button", true, false).filter(func(b: Node) -> bool: return bool(b.get_meta("choisi", false))).map(func(b: Node) -> String: return str(b.name))
 	check(choisis_parcours == ["CreationPast_pro"] and bool(node("CreationJersey_9").get_meta("choisi", false)) and bool(node("CreationDiploma_confirme").get_meta("choisi", false)), "Parcours ouvert : pro, 9 et Confirmé présélectionnés (%s)" % [choisis_parcours])
-	check(fiche()[3] == "ANCIENNE PRO" and fiche()[4] in ["DEMI DE MÊLÉE · 9", "MÊLÉE · 9"] and not "" in fiche().slice(5), "Parcours ouvert : fiche remplie des valeurs par défaut (%s)" % [fiche()])
+	check(texte("CreationPastTitle") == "ANCIENNE PRO" and texte("CreationPositionName") == "DEMI DE MÊLÉE", "« Ton passé » ouvert : valeurs par défaut lues (%s)" % texte("CreationPastTitle"))
 	var defaut := Identite.payload(app)
 	check(defaut.passe == "pro" and defaut.poste == 5 and defaut.diplome == "confirme" and defaut.rugby == "equilibre" and defaut.caractere == "calme", "Sans clic, les valeurs par défaut d'avant partent au moteur (%s)" % JSON.stringify(defaut))
 	await press("CreationPast_pro")
@@ -735,19 +759,13 @@ func run() -> void:
 	var groupe: Array = app.root_content.find_children("CreationJersey_*", "Button", true, false).filter(func(b: Node) -> bool: return bool(b.get_meta("groupe", false))).map(func(b: Node) -> String: return str(b.name).trim_prefix("CreationJersey_"))
 	groupe.sort()
 	check(int(etat().poste) == 4 and groupe == ["6", "7", "8"] and bool(node("CreationJersey_7").get_meta("choisi", false)), "Terrain : le 7 choisit la 3e ligne, 6-7-8 allumés (%s)" % [groupe])
-	check(fiche()[4] == "3E LIGNE · 7", "Fiche : ancien poste « 3e ligne · 7 » (%s)" % fiche()[4])
 	var nom_poste_l := node("CreationPositionName") as Label
 	check(nom_poste_l != null and nom_poste_l.text == "3E LIGNE" and not node("CreationPositionField").get_global_rect().intersects(nom_poste_l.get_global_rect()), "Nom du poste en tête du terrain, hors des maillots")
 	await press("CreationJersey_9")
-	# Escalier : marches de plus en plus hautes ; un clic choisit.
-	var marches := ["initial", "confirme", "avance", "elite"].map(func(d: String) -> float: return node("CreationDiploma_" + d).size.y)
-	check(marches[0] < marches[1] and marches[1] < marches[2] and marches[2] < marches[3], "Diplôme en escalier (%s)" % [marches])
 	await press("CreationDiploma_avance")
-	check(str(etat().diplome) == "avance" and fiche()[5] == "AVANCÉ", "Un clic choisit le diplôme")
+	check(str(etat().diplome) == "avance" and choisie("CreationDiploma_avance") and not choisie("CreationDiploma_confirme"), "Un clic choisit le diplôme")
 	await press("CreationCharacter_methodique")
-	check(not (node("CreationIdentityNext") as Button).disabled, "Fiche complète : « Choisir mon club » s'allume")
-	check((node("CreationIdentityLast") as Label).text == "ARRABET", "Le nom s'affiche en grand dans la fiche")
-	check(node("CreationPast_pro") != null and fiche()[3] == "ANCIENNE PRO" and fiche()[4] == "DEMI DE MÊLÉE · 9", "Passé accordé pour une manager (« Ancienne pro »), poste « Demi de mêlée · 9 » (%s)" % [fiche()])
+	check(not (node("CreationIdentityNext") as Button).disabled, "Fiche complète : « Ta fiche » s'allume")
 	for format: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(2560, 1440)]:
 		await taille(format.x, format.y)
 		await quatre_ecrans("%d × %d · femme 40-49" % [format.x, format.y], format.x != 2560)
@@ -807,7 +825,7 @@ func run() -> void:
 	check(await press("CreationIdentityBack") and Identite.page(app) == "visage", "Retour du parcours au visage")
 	check(choisis() == ["CreationFaceImport"], "Retour : la photo importée reste choisie")
 	check(await press("CreationIdentityBack") and Identite.page(app) == "identite", "Retour du visage à l'identité")
-	check(fiche()[3] == "ANCIENNE PRO" and fiche()[4] in ["DEMI DE MÊLÉE · 9", "MÊLÉE · 9"], "Retour : passé et ancien poste restent dans la fiche, en entier (%s)" % [fiche()])
+	check(fiche()[3] == "ANCIENNE PRO" and fiche()[4] in ["DEMI DE MÊLÉE · 9", "MÊLÉE · 9"] and not "" in fiche().slice(5), "Retour : passé et ancien poste restent dans la fiche, en entier (%s)" % [fiche()])
 	check(Identite.payload(app) == avant and (node("CreationFirstName") as LineEdit).text == "Camille", "Retour : rien de perdu (%s)" % JSON.stringify(Identite.payload(app)))
 	await aller("visage")
 	await press("CreationFace_manager-f15")
@@ -856,6 +874,7 @@ func run() -> void:
 	await press("CreationJersey_9")
 	var attendu := Identite.payload(app)
 	check(not attendu.is_empty() and attendu.genre == "f" and attendu.visage == {"type": "banque", "id": "manager-f15", "reglages": regles} and not attendu.has("personnage"), "Identité prête à partir, sans « personnage » (%s)" % JSON.stringify(attendu))
+	await ta_fiche()
 	await personnage()
 	Perso.perso(etat()).surnom = "La Stratège"
 	app._render(false)

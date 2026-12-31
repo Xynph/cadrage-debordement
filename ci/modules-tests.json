@@ -61,6 +61,8 @@
         "native/engine/courrier-moments.cjs",
         "native/engine/reputation-manager.cjs",
         "native/engine/reputation-manager.json",
+        "native/engine/passe-manager.cjs",
+        "native/engine/passe-manager.json",
         "native/engine/courrier-souvenirs.cjs"
       ],
       "suites": [
@@ -73,6 +75,8 @@
         "tests/conseil-mi-saison.cjs",
         "tests/jugement-saison.cjs",
         "tests/reputation-manager.cjs",
+        "tests/passe-manager.cjs",
+        "tests/passe-manager-mots.cjs",
         "tests/jugement-saison-suite.cjs",
         "tests/traitement-courriers.cjs",
         "tests/courriers-dettes-monde.cjs",
