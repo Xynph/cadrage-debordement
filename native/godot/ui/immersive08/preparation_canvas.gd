@@ -162,7 +162,7 @@ func _refresh_briefing(model: Dictionary) -> void:
 
 func _heading() -> void:
 	var sous := str(state.get("sub", "")) if active_tab == 0 else ""
-	if sous == "reprise": return
+	if sous == "reprise" or sous == "planning": return
 	if sous == "conseils" and not reports.is_empty():
 		_entete_conseils()
 		return
@@ -414,6 +414,7 @@ func _dossier() -> float:
 	if sous == "reprise":
 		RepriseEcran.embed(app, _section("PreparationDossier", 0.0), 1230.0 + supplement)
 		return 1230.0 + supplement
+	if sous == "planning": return load("res://ui/immersive08/proto_preparer_suite.gd").construire(self, app, _section("PreparationDossier", 0.0))
 	var section := _section("PreparationDossier", HAUT)
 	match sous:
 		"conseils": return HAUT + _sous_conseils(section)
