@@ -80,6 +80,7 @@
         "tests/passe-manager.cjs",
         "tests/passe-manager-mots.cjs",
         "tests/diplomes-manager.cjs",
+        "tests/passe-manager-reprise.cjs",
         "tests/jugement-saison-suite.cjs",
         "tests/traitement-courriers.cjs",
         "tests/courriers-dettes-monde.cjs",
