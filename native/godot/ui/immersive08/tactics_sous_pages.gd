@@ -164,7 +164,12 @@ static func _lignes(quote: Dictionary) -> Array:
 	return lignes
 
 static func _hauteur_jeunes(app: Control) -> float:
-	return _lignes(Cover.data(app)).size() * PAS + 200.0
+	var n := _lignes(Cover.data(app)).size()
+	return n * PAS * _echelle(n) + 200.0
+
+## Peu de places vides : cartes plus grandes, pour que la page ne reste pas aux trois quarts vide.
+static func _echelle(n: int) -> float:
+	return clampf(900.0 / (maxi(n, 1) * PAS), 1.0, 1.7)
 
 static func _jeunes(app: Control, bloc: Control, quote: Dictionary) -> void:
 	var feuille := str(app.model.get("meta", {}).get("feuilleMode", ""))
@@ -174,11 +179,12 @@ static func _jeunes(app: Control, bloc: Control, quote: Dictionary) -> void:
 	corps.name = "CompositionSubpageBody"
 	corps.mouse_filter = Control.MOUSE_FILTER_PASS
 	bloc.add_child(corps)
-	var fin := lignes.size() * PAS
+	var k := _echelle(lignes.size())
+	var fin := lignes.size() * PAS * k
 	corps.custom_minimum_size = Vector2(C.px(2248), C.px(fin - (PAS - LIGNE)))
 	D.place(corps, Rect2(0, 0, 2248, fin - (PAS - LIGNE)))
 	for i in lignes.size():
-		_ligne(app, corps, i * PAS, lignes[i])
+		_ligne(app, corps, i * PAS * k, k, lignes[i])
 	var phrase := D.text(bloc, 4, fin + 30, Cover.phrase_jeunes(quote, feuille), 25, Charte.IVOIRE_2, 500, 2200, HORIZONTAL_ALIGNMENT_LEFT, true)
 	phrase.name = "LineupYouthDetail"
 
@@ -216,56 +222,74 @@ static func _pilule(parent: Control, zone: Rect2, libelle: String, id: String, p
 	D.place(b, zone)
 	return b
 
-static func _ligne(app: Control, corps: Control, y: float, ligne: Dictionary) -> void:
+## `k` grandit les images et la hauteur ; `t`, plus mesuré, grandit les textes.
+static func _ligne(app: Control, corps: Control, y: float, k: float, ligne: Dictionary) -> void:
 	var numero := int(ligne.numero)
 	var jeune: Dictionary = ligne.jeune
 	var renfort: Dictionary = ligne.renfort
-	var carte := D.rect(corps, Rect2(0, y, 2248 if not renfort.is_empty() else DROITE - 24.0, LIGNE), Charte.PANNEAU, Charte.RAYON_CARTE)
+	var t := minf(k, 1.3)
+	var haut := LIGNE * k
+	var milieu := haut / 2.0
+	var face := 104.0 * k
+	var note := 60.0 * t
+	var carte := D.rect(corps, Rect2(0, y, 2248 if not renfort.is_empty() else DROITE - 24.0, haut), Charte.PANNEAU, Charte.RAYON_CARTE)
 	carte.name = "LineupRow%d" % numero
-	_maillot(app, carte, numero)
+	_maillot(app, carte, numero, k)
+	var x := 22.0 + 108.0 * k + 24.0
+	var texte := x + face + 26.0
+	var fin_jeune := DROITE - 124.0
 	if jeune.is_empty():
-		D.text(carte, 160, LIGNE / 2.0 + 10, "Aucun jeune à ce poste", 26, Charte.IVOIRE_2, 500, 700, HORIZONTAL_ALIGNMENT_LEFT, true)
+		D.text(carte, x, milieu + 10, "Aucun jeune à ce poste", int(26 * t), Charte.IVOIRE_2, 500, 700, HORIZONTAL_ALIGNMENT_LEFT, true)
 	else:
-		Visuel.portrait(carte, Rect2(156, 12, 104, 104), jeune, Charte.VERT_CLAIR, true)
-		var nom := D.text(carte, 286, 60, str(jeune.name), 36, Charte.IVOIRE, 700, 650)
+		Visuel.portrait(carte, Rect2(x, (haut - face) / 2.0, face, face), jeune, Charte.VERT_CLAIR, true)
+		var nom := D.text(carte, texte, milieu - 4 * t, str(jeune.name), int(36 * t), Charte.IVOIRE, 700, fin_jeune - note - 20 - texte)
 		nom.name = "LineupYouthName%d" % numero
-		D.text(carte, 286, 100, "%d ans · %s · centre de formation" % [int(jeune.age), str(jeune.pos).to_lower()], 25, Charte.IVOIRE_2, 500, 680, HORIZONTAL_ALIGNMENT_LEFT, true)
-		_niveau(app, carte, 1076 if not renfort.is_empty() else 1064, jeune.get("rating"), "LineupYouthLevel%d" % numero)
+		D.text(carte, texte, milieu + 36 * t, "%d ans · %s · centre de formation" % [int(jeune.age), str(jeune.pos).to_lower()], int(25 * t), Charte.IVOIRE_2, 500, fin_jeune - note - 20 - texte, HORIZONTAL_ALIGNMENT_LEFT, true)
+		_niveau(app, carte, fin_jeune - note, milieu, note, jeune.get("rating"), "LineupYouthLevel%d" % numero)
 	if renfort.is_empty(): return
-	D.text(carte, 1124, LIGNE / 2.0 + 18, "→", 52, Charte.GAIN, 700, 90, HORIZONTAL_ALIGNMENT_CENTER)
-	_niveau(app, carte, 1200, renfort.get("niveau"), "LineupRenfortLevel%d" % numero)
+	D.text(carte, DROITE - 44.0, milieu + 18, "→", 52, Charte.GAIN, 700, 90, HORIZONTAL_ALIGNMENT_CENTER)
+	_niveau(app, carte, DROITE + 34.0, milieu, note, renfort.get("niveau"), "LineupRenfortLevel%d" % numero)
+	var xr := DROITE + 34.0 + note + 30.0
+	var zone := Rect2(xr, (haut - face) / 2.0, face, face)
 	var connu := bool(renfort.get("joker", false))
-	if connu: Visuel.portrait(carte, Rect2(1290, 12, 104, 104), renfort, Charte.DORE, true)
-	else: D.rect(carte, Rect2(1290, 12, 104, 104), Charte.PANNEAU_3, 999, Charte.DORE)
-	var qui := D.text(carte, 1420, 52, str(renfort.get("name", "")) if connu else "Un espoir à engager", 34, Charte.IVOIRE, 700, 470)
+	if connu: Visuel.portrait(carte, zone, renfort, Charte.DORE, true)
+	else: D.rect(carte, zone, Charte.PANNEAU_3, 999, Charte.DORE)
+	var tr := xr + face + 26.0
+	var remplace := renfort.has("remplaceNom")
+	var base := milieu - (18.0 if remplace else 4.0) * t
+	var qui := D.text(carte, tr, base, str(renfort.get("name", "")) if connu else "Un espoir à engager", int(34 * t), Charte.IVOIRE, 700, 1900 - tr)
 	qui.name = "LineupRenfortName%d" % numero
 	var infos := str(renfort.get("poste", "")).to_lower()
 	if renfort.has("age"): infos = "%d ans · %s" % [int(renfort.age), infos]
-	if renfort.has("remplaceNom"): infos += " · à la place de %s" % renfort.remplaceNom
-	var detail := D.text(carte, 1420, 94, infos, 24, Charte.IVOIRE_2, 500, 800, HORIZONTAL_ALIGNMENT_LEFT, true)
-	detail.name = "LineupRenfortDetail%d" % numero
-	D.text(carte, 1900, 54, G.salary(renfort.salary), 32, Charte.DORE, 700, 324, HORIZONTAL_ALIGNMENT_RIGHT)
-	D.text(carte, 1900, 94 if not renfort.has("remplaceNom") else 118, "jusqu’en fin de saison", 23, Charte.IVOIRE_2, 500, 324, HORIZONTAL_ALIGNMENT_RIGHT, true)
+	D.text(carte, tr, base + 36 * t, infos, int(24 * t), Charte.IVOIRE_2, 500, 1900 - tr, HORIZONTAL_ALIGNMENT_LEFT, true)
+	if remplace:
+		var qui_sort := D.text(carte, tr, base + 70 * t, "à la place de %s" % renfort.remplaceNom, int(24 * t), Charte.IVOIRE, 500, 1900 - tr, HORIZONTAL_ALIGNMENT_LEFT, true)
+		qui_sort.name = "LineupRenfortReplace%d" % numero
+	D.text(carte, 2220, milieu - 4 * t, G.salary(renfort.salary), int(32 * t), Charte.DORE, 700, 300, HORIZONTAL_ALIGNMENT_RIGHT)
+	D.text(carte, 2220, milieu + 36 * t, "jusqu’en fin de saison", int(23 * t), Charte.IVOIRE_2, 500, 320, HORIZONTAL_ALIGNMENT_RIGHT, true)
 
 ## Maillot du club, numéro de la place par-dessus.
-static func _maillot(app: Control, carte: Control, numero: int) -> void:
+static func _maillot(app: Control, carte: Control, numero: int, k: float) -> void:
+	var cote := 108.0 * k
+	var zone := Rect2(22, (LIGNE * k - cote) / 2.0, cote, cote)
 	var maillot: TextureRect = Tenue.maillot(HabitJeu.identity(app.model.get("club", {})))
 	if maillot == null:
-		Kit.ovale(carte, Rect2(32, 34, 88, 60), str(numero), app.accent)
+		Kit.ovale(carte, Rect2(zone.position.x + 10, zone.position.y + 24, cote - 20, cote - 48), str(numero), app.accent)
 		return
 	maillot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	maillot.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	maillot.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	carte.add_child(maillot)
-	D.place(maillot, Rect2(22, 10, 108, 108))
-	var chiffre := D.text(carte, 22, 82, str(numero), 40, Color.WHITE, 700, 108, HORIZONTAL_ALIGNMENT_CENTER)
+	D.place(maillot, zone)
+	var taille := int(40 * minf(k, 1.4))
+	var chiffre := D.text(carte, zone.get_center().x, zone.get_center().y + taille * .45, str(numero), taille, Color.WHITE, 700, cote, HORIZONTAL_ALIGNMENT_CENTER)
 	chiffre.name = "LineupRowNumber%d" % numero
 	chiffre.add_theme_color_override("font_outline_color", Color(0, 0, 0, .85))
 	chiffre.add_theme_constant_override("outline_size", maxi(3, C.px(8)))
 
 ## Pastille habituelle du Niveau.
-static func _niveau(app: Control, carte: Control, x: float, valeur: Variant, id: String) -> void:
-	Notation.pastille_note(carte, x, LIGNE / 2.0, Notation.lettre_niveau(app.model, {"rating": valeur}, true), 60, id)
+static func _niveau(app: Control, carte: Control, x: float, y: float, taille: float, valeur: Variant, id: String) -> void:
+	Notation.pastille_note(carte, x, y, Notation.lettre_niveau(app.model, {"rating": valeur}, true), taille, id)
 
 ## Habille les contrôles génériques d'une sous-page aux jetons de la charte (pas de thème historique) : listes
 ## déroulantes, cases et boutons radio, textes en DM Sans.

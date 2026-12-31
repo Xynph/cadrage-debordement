@@ -73,7 +73,7 @@ func controler_lignes(nom: String, devis: Dictionary) -> void:
 		var en_face := ecrit("LineupRenfortName%d" % n)
 		for c: Dictionary in Cover.renforts(devis):
 			if str(c.get("remplaceId", "")) != str(j.id): continue
-			check(en_face == str(c.name) and ("à la place de %s" % j.name) in ecrit("LineupRenfortDetail%d" % n), nom + " : le renfort dit qui il remplace")
+			check(en_face == str(c.name) and ecrit("LineupRenfortReplace%d" % n) == "à la place de %s" % j.name, nom + " : le renfort dit qui il remplace")
 			check(app.root_content.find_child("LineupRenfortLevel%d" % n, true, false) != null, nom + " : niveau du renfort")
 		if Cover.renforts(devis).is_empty(): check(en_face.is_empty(), nom + " : rien en face sans renfort")
 	for c: Dictionary in Cover.renforts(devis):
@@ -86,6 +86,18 @@ func controler_lignes(nom: String, devis: Dictionary) -> void:
 	var annuler := bouton("LineupCoverCancel")
 	check(annuler != null and annuler.get_global_rect().end.y <= root.get_visible_rect().size.y and annuler.get_global_rect().end.x <= root.get_visible_rect().size.x, nom + " : les boutons tiennent à l'écran")
 
+## Noms, âges, postes et visages inventés pour que les images de mise en page ne répètent pas le même joueur.
+const GABARIT := [["Hugo Lacaze", 19, "Talonneur"], ["Mathis Ferrand", 18, "Deuxième ligne"], ["Noa Delpech", 20, "Troisième ligne"],
+	["Enzo Vidal", 19, "Demi de mêlée"], ["Tom Arrieta", 18, "Centre"], ["Sacha Roumieu", 19, "Ailier"],
+	["Bastien Orsal", 27, ""], ["Peni Tuilagi Vunisa", 29, ""], ["Quentin Maurel", 31, ""]]
+
+func varier(joueur: Dictionary, profil: Array) -> void:
+	joueur.name = profil[0]
+	joueur.age = profil[1]
+	if not str(profil[2]).is_empty(): joueur.pos = profil[2]
+	joueur.portraitIndex = GABARIT.find(profil) * 3 + 1
+	joueur.erase("appearanceId")
+
 ## Images d'une page remplie de 1 à 6 places (devis recopié : dessin seul, aucune commande).
 func gabarit(places: int, avec: bool) -> void:
 	var cover: Dictionary = app.model.selection.coverage
@@ -96,11 +108,14 @@ func gabarit(places: int, avec: bool) -> void:
 		var j := jeune.duplicate(true)
 		j.slot = 17 + i
 		j.id = "%s-%d" % [jeune.id, i]
+		varier(j, GABARIT[i])
 		cover.jeunes.append(j)
 		if avec and i % 2 == 0:
 			var c := gabarit_renfort.duplicate(true)
 			c.slot = 18 + i
 			c.id = "%s-%d" % [c.id, i]
+			varier(c, GABARIT[6 + i / 2])
+			c.poste = j.pos
 			c.remplaceId = j.id
 			c.remplaceNom = j.name
 			cover.complement.contracts.append(c)
@@ -160,7 +175,8 @@ func run() -> void:
 		for places in [1, 4, 6]:
 			await gabarit(places, false)
 			await gabarit(places, true)
-		await ouvrir("mieux")
+		# Les images ont réécrit le devis affiché : on rend le vrai avant de signer.
+		app.model.selection.coverage = devis.duplicate(true)
 		await page("mieux")
 		second = bouton("LineupCoverConfirm")
 	if second != null and renforts.size() == 1:
