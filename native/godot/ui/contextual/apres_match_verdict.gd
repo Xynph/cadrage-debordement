@@ -267,6 +267,8 @@ func _notes(parent: VBoxContainer) -> void:
 	titre.add_child(C.fill(Control.new()))
 	var tout := _lien("Les %d notes →" % lignes.size() if not lignes.is_empty() else "Notes, statistiques, journal →", {"kind": "detail", "ouvert": true}, 13)
 	tout.name = "ApresMatchToutesNotes"
+	# Détail déjà ouvert : les notes sont à gauche, le lien n'aurait plus rien à ouvrir.
+	tout.visible = not detail
 	titre.add_child(tout)
 	if lignes.is_empty():
 		col.add_child(_texte("Notes indisponibles pour ce match.", 13, Charte.IVOIRE_2))
@@ -469,8 +471,8 @@ func _sous_page(parent: VBoxContainer) -> void:
 		var libelle := _texte(str(s.get("label", "")), 13, Charte.IVOIRE_2)
 		C.fill(libelle)
 		ligne.add_child(libelle)
-		ligne.add_child(_cellule_stat(str(s.get("home", ""))))
-		ligne.add_child(_cellule_stat(str(s.get("away", ""))))
+		ligne.add_child(_cellule_stat(texte_nombre(s.get("home", ""))))
+		ligne.add_child(_cellule_stat(texte_nombre(s.get("away", ""))))
 		col_stats.add_child(ligne)
 	# Notes de ton XV.
 	var notes := _panneau(Charte.PANNEAU, 16, 10)
@@ -511,8 +513,12 @@ func _sous_page(parent: VBoxContainer) -> void:
 	C.fill(lignes_journal)
 	defile.add_child(lignes_journal)
 	for ev: Variant in _live().get("events", []):
-		var texte := ("%s′  %s" % [str(ev.get("min", "")), str(ev.get("text", ""))]) if ev is Dictionary else str(ev)
+		var texte := ("%s′  %s" % [texte_nombre(ev.get("min", "")), str(ev.get("text", ""))]) if ev is Dictionary else str(ev)
 		lignes_journal.add_child(_texte(texte, 13, Charte.IVOIRE, Charte.TEXTE, true))
+
+## Les nombres du moteur arrivent en décimaux : « 7 », jamais « 7.0 ».
+static func texte_nombre(v: Variant) -> String:
+	return str(int(v)) if v is float and v == floorf(v) else str(v)
 
 func _cellule_stat(texte: String, couleur: Color = Charte.IVOIRE) -> Label:
 	var l := _texte(texte, 13, couleur, Charte.TITRE_GRAS)

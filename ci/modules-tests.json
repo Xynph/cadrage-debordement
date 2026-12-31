@@ -223,6 +223,16 @@
         "tests/staff-negociation.cjs"
       ]
     },
+    "eclosions": {
+      "fichiers": [
+        "native/engine/potential-evolution.cjs",
+        "native/engine/pyramide.json"
+      ],
+      "suites": [
+        "tests/eclosions-ete.cjs",
+        "tests/elite-stable.cjs"
+      ]
+    },
     "sauvegarde": {
       "fichiers": [
         "native/engine/career-slots.cjs",

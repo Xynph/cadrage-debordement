@@ -140,6 +140,9 @@ module.exports=function nativeGestion(command,p){
   requireThat(count>0,'La feuille de match est déjà complète.');
   requireThat(count<=professionalPlaces(),'Effectif trop important pour promouvoir ces joueurs.');
   const lineup=S.lineup,bench=S.reserves;
+  // Le devis annonce les places que les recrues prendront : quand le staff tient la feuille (« staff », « vides »),
+  // elles y restent. En « Je fais moi-même », la feuille du manager n'est pas touchée.
+  const rendre=!historical&&(feuilleMode()==='manuel'||globalThis.nativeAncienJokerQualifie===true);
   if(!historical){S.lineup=sheet.lineup;S.reserves=sheet.bench;}
   let signes;
   try{
@@ -155,7 +158,8 @@ module.exports=function nativeGestion(command,p){
    promoteCover();
    requireThat(sheetErrors().length===0,'La promotion ne permet pas de compléter une feuille qualifiée.');
    signes=club().players.slice(avant);
-  }finally{if(!historical){S.lineup=lineup;S.reserves=bench;}}
+  }catch(e){if(!historical){S.lineup=lineup;S.reserves=bench;}throw e;}
+  if(rendre){S.lineup=lineup;S.reserves=bench;}
   const totalWeeklySalary=signes.reduce((sum,joueur)=>sum+joueur.salary,0);
   const coverSalary=signes.every(joueur=>joueur.salary===signes[0]?.salary)?signes[0]?.salary:null;
   return {coverage:{count,weeklySalary:coverSalary,totalWeeklySalary,message:`${count} renfort${count===1?'':'s'} signé${count===1?'':'s'}. Salaires supplémentaires de ${totalWeeklySalary.toLocaleString('fr-FR')} € par semaine.`+(historical?' Feuille à 23 complète.':'')}};
