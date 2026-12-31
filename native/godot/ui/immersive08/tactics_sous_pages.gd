@@ -184,7 +184,7 @@ static func _jeunes(app: Control, bloc: Control, quote: Dictionary) -> void:
 	corps.custom_minimum_size = Vector2(C.px(2248), C.px(fin - (PAS - LIGNE)))
 	D.place(corps, Rect2(0, 0, 2248, fin - (PAS - LIGNE)))
 	for i in lignes.size():
-		_ligne(app, corps, i * PAS * k, k, lignes[i])
+		_ligne(app, corps, i * PAS * k, k, lignes[i], not renforts.is_empty())
 	var phrase := D.text(bloc, 4, fin + 30, Cover.phrase_jeunes(quote, feuille), 25, Charte.IVOIRE_2, 500, 2200, HORIZONTAL_ALIGNMENT_LEFT, true)
 	phrase.name = "LineupYouthDetail"
 
@@ -223,7 +223,7 @@ static func _pilule(parent: Control, zone: Rect2, libelle: String, id: String, p
 	return b
 
 ## `k` grandit les images et la hauteur ; `t`, plus mesuré, grandit les textes.
-static func _ligne(app: Control, corps: Control, y: float, k: float, ligne: Dictionary) -> void:
+static func _ligne(app: Control, corps: Control, y: float, k: float, ligne: Dictionary, en_face: bool) -> void:
 	var numero := int(ligne.numero)
 	var jeune: Dictionary = ligne.jeune
 	var renfort: Dictionary = ligne.renfort
@@ -232,19 +232,20 @@ static func _ligne(app: Control, corps: Control, y: float, k: float, ligne: Dict
 	var milieu := haut / 2.0
 	var face := 104.0 * k
 	var note := 60.0 * t
-	var carte := D.rect(corps, Rect2(0, y, 2248 if not renfort.is_empty() else DROITE - 24.0, haut), Charte.PANNEAU, Charte.RAYON_CARTE)
+	var carte := D.rect(corps, Rect2(0, y, 2248, haut), Charte.PANNEAU, Charte.RAYON_CARTE)
 	carte.name = "LineupRow%d" % numero
 	_maillot(app, carte, numero, k)
 	var x := 22.0 + 108.0 * k + 24.0
 	var texte := x + face + 26.0
-	var fin_jeune := DROITE - 124.0
+	# Sans aucun renfort sur la page, le niveau va au bout de la ligne ; sinon il fait face à celui du renfort.
+	var fin_jeune := DROITE - 124.0 if en_face else 2200.0
 	if jeune.is_empty():
 		D.text(carte, x, milieu + 10, "Aucun jeune à ce poste", int(26 * t), Charte.IVOIRE_2, 500, 700, HORIZONTAL_ALIGNMENT_LEFT, true)
 	else:
 		Visuel.portrait(carte, Rect2(x, (haut - face) / 2.0, face, face), jeune, Charte.VERT_CLAIR, true)
 		var nom := D.text(carte, texte, milieu - 4 * t, str(jeune.name), int(36 * t), Charte.IVOIRE, 700, fin_jeune - note - 20 - texte)
 		nom.name = "LineupYouthName%d" % numero
-		D.text(carte, texte, milieu + 36 * t, "%d ans · %s · centre de formation" % [int(jeune.age), str(jeune.pos).to_lower()], int(25 * t), Charte.IVOIRE_2, 500, fin_jeune - note - 20 - texte, HORIZONTAL_ALIGNMENT_LEFT, true)
+		D.text(carte, texte, milieu + 36 * t, "%d ans · %s" % [int(jeune.age), str(jeune.pos).to_lower()], int(25 * t), Charte.IVOIRE_2, 500, fin_jeune - note - 20 - texte, HORIZONTAL_ALIGNMENT_LEFT, true)
 		_niveau(app, carte, fin_jeune - note, milieu, note, jeune.get("rating"), "LineupYouthLevel%d" % numero)
 	if renfort.is_empty(): return
 	D.text(carte, DROITE - 44.0, milieu + 18, "→", 52, Charte.GAIN, 700, 90, HORIZONTAL_ALIGNMENT_CENTER)
@@ -263,7 +264,7 @@ static func _ligne(app: Control, corps: Control, y: float, k: float, ligne: Dict
 	if renfort.has("age"): infos = "%d ans · %s" % [int(renfort.age), infos]
 	D.text(carte, tr, base + 36 * t, infos, int(24 * t), Charte.IVOIRE_2, 500, 1900 - tr, HORIZONTAL_ALIGNMENT_LEFT, true)
 	if remplace:
-		var qui_sort := D.text(carte, tr, base + 70 * t, "à la place de %s" % renfort.remplaceNom, int(24 * t), Charte.IVOIRE, 500, 1900 - tr, HORIZONTAL_ALIGNMENT_LEFT, true)
+		var qui_sort := D.text(carte, tr, base + 70 * t, "à la place de %s" % renfort.remplaceNom, int(24 * t), Charte.IVOIRE, 500, 2220 - tr, HORIZONTAL_ALIGNMENT_LEFT, true)
 		qui_sort.name = "LineupRenfortReplace%d" % numero
 	D.text(carte, 2220, milieu - 4 * t, G.salary(renfort.salary), int(32 * t), Charte.DORE, 700, 300, HORIZONTAL_ALIGNMENT_RIGHT)
 	D.text(carte, 2220, milieu + 36 * t, "jusqu’en fin de saison", int(23 * t), Charte.IVOIRE_2, 500, 320, HORIZONTAL_ALIGNMENT_RIGHT, true)

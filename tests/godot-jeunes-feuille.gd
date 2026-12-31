@@ -83,6 +83,9 @@ func controler_lignes(nom: String, devis: Dictionary) -> void:
 	for k: Control in cartes:
 		for l: Label in k.find_children("*", "Label", true, false):
 			check(l.get_global_rect().end.x <= k.get_global_rect().end.x + 1.0, nom + " : texte dans sa carte (" + l.text + ")")
+			if l.text_overrun_behavior != TextServer.OVERRUN_NO_TRIMMING:
+				var voulu := l.get_theme_font("font").get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x
+				check(voulu <= l.size.x + 1.0, nom + " : texte entier (" + l.text + ")")
 	var annuler := bouton("LineupCoverCancel")
 	check(annuler != null and annuler.get_global_rect().end.y <= root.get_visible_rect().size.y and annuler.get_global_rect().end.x <= root.get_visible_rect().size.x, nom + " : les boutons tiennent à l'écran")
 
@@ -177,6 +180,8 @@ func run() -> void:
 			await gabarit(places, true)
 		# Les images ont réécrit le devis affiché : on rend le vrai avant de signer.
 		app.model.selection.coverage = devis.duplicate(true)
+		app.management_ui.erase("composition_page")
+		app._navigate("Composition"); await settle()
 		await page("mieux")
 		second = bouton("LineupCoverConfirm")
 	if second != null and renforts.size() == 1:
