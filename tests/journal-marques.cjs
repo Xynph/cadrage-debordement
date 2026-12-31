@@ -66,6 +66,7 @@ const ANCIEN = [
   ["nativeAncienReputationParcours", "replay.reputationParcours!==true&&replay.c==='new_career'"],
   ["nativeAncienMutationsPromus", "replay.mutationsPromus!==true&&replay.c==='new_career'"],
   ["nativeAncienAchatsPromu", "replay.achatsPromu!==true&&replay.c==='new_career'"],
+  ["nativeAncienDettesEquilibre", "replay.dettesEquilibre!==true&&replay.c==='new_career'"],
   ["nativeAncienMargeSalaires", "replay.margeSalaires!==true&&replay.c==='new_career'"],
   ["nativeAncienBudgetSalaires", "replay.budgetSalaires!==true&&replay.c==='new_career'"],
   ["nativeAncienPoidsLeviers", "replay.poidsLeviers!==true&&replay.c==='new_career'"],

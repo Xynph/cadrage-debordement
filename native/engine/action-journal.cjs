@@ -192,6 +192,8 @@
 // montée acquise (S.mutationsPromus, ai-roster-cycle.js, 29/12/2026) ; sans ce champ, il ne signe que des libres.
 // "achatsPromu":true (seulement sur la ligne new_career) : l'été de sa montée, le club du manager achète à d'autres clubs pendant
 // deux semaines, arrivée immédiate, et les autres promus passent tour par tour (S.achatsPromu, fenetre-promu.cjs, 30/12/2026).
+// "dettesEquilibre":true (seulement sur la ligne new_career) : un club géré qui doit de l'argent vise l'équilibre, échéance comprise,
+// jusqu'à avoir remboursé (S.dettesEquilibre, club-budget.cjs, 30/12/2026) ; sans ce champ, il vise la perte que son propriétaire comble.
 // "margeSalaires":true (seulement sur la ligne new_career) : au départ, le club joué reste sous sa limite de salaires avec de
 // la marge, et ses joueurs prolongent à l'échelle du club (S.margeSalaires, starting-salaries.cjs, 29/12/2026).
 // "budgetSalaires":true (seulement sur la ligne new_career) : le conseil fixe un budget des salaires et refuse au-delà
