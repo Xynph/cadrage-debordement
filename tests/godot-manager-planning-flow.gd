@@ -47,61 +47,44 @@ func run() -> void:
 	await wait_command()
 	await Flow.settle_club_meetings(app, self, check)
 	var before := await state()
-	# Le Bureau n'ouvre plus cette fenêtre (DA du 19/11/2026) : l'entrée est « Préparer la suite » de la Préparation.
+	# L'écran « Préparer la suite » est sorti du jeu (31/12/2026) : l'entrée de l'essai est Effectif › Planificateur.
 	app._navigate("Préparation")
 	await settle()
-	var entry := app.find_child("PreparationManagerPlanning", true, false) as Button
-	check(entry != null, "Entrée réelle de la Préparation")
+	check(app.find_child("PreparationManagerPlanning", true, false) == null, "Plus d'entrée « Préparer la suite » dans la Préparation")
+	app._navigate("Effectif")
+	app.management_ui.roster.immersive_tab = 4
+	app._render()
+	await settle()
+	var entry := app.find_child("PlanTesterOuvrir", true, false) as Button
+	check(entry != null, "Entrée réelle du Planificateur")
 	if entry == null:
 		app.bridge.stop()
 		quit(1)
 		return
 	entry.pressed.emit()
 	await settle()
-	var panel = app.find_child("ManagerPlanning", true, false)
+	var panel = app.find_child("PlanEssais", true, false)
 	check(panel != null and panel.visible, "Atelier ouvert")
-	var players := panel.find_child("PlannerPlayer", true, false) as OptionButton
-	check(players.item_count > 1, "Joueur qualifié disponible")
-	players.select(1)
-	(panel.find_child("PlannerSaveLineup", true, false) as Button).pressed.emit()
-	await wait_command()
-	panel = app.find_child("ManagerPlanning", true, false)
-	check(app.model.managerPlanning.fixtures[0].slots[0] != null, "Intention reçue par le vrai moteur")
-	await shot("01-trois-rencontres-1280")
-	panel.tabs.current_tab = 1
-	await settle()
-	panel = app.find_child("ManagerPlanning", true, false)
 	(panel.find_child("PlannerScenarioAdd", true, false) as Button).pressed.emit()
 	await wait_command()
-	panel = app.find_child("ManagerPlanning", true, false)
+	panel = app.find_child("PlanEssais", true, false)
 	check(app.model.managerPlanning.scenario.operations.size() == 1, "Hypothèse enregistrée sans signature")
 	if not app.bridge.last_response_ok or not is_instance_valid(panel):
 		app.bridge.stop()
 		quit(1)
 		return
-	await shot("02-effectif-futur-1280")
-	panel.tabs.current_tab = 2
-	await settle()
-	panel = app.find_child("ManagerPlanning", true, false)
-	(panel.find_child("PlannerSaveGoal", true, false) as Button).pressed.emit()
-	await wait_command()
-	panel = app.find_child("ManagerPlanning", true, false)
-	check(app.model.managerPlanning.goal != null and app.model.managerPlanning.goal.value == null, "Objectif enregistré, mesure inconnue avant match")
-	await shot("03-objectif-1280")
+	await shot("01-essai-contrat-1280")
 	for size in [Vector2i(1280, 720), Vector2i(1920, 1080)]:
 		root.size = size
 		await settle()
-		panel = app.find_child("ManagerPlanning", true, false)
+		panel = app.find_child("PlanEssais", true, false)
 		check(panel != null and Rect2(Vector2.ZERO, Vector2(root.size)).grow(2).encloses(panel.get_global_rect()), "Page contenue dans l'écran " + str(size))
 		var scroll := panel.find_child("PlannerScroll", true, false) as ScrollContainer
 		check(scroll.get_h_scroll_bar().max_value <= scroll.size.x + 1, "Pas de débordement horizontal " + str(size))
-	await shot("04-objectif-1920")
+	await shot("02-essai-contrat-1920")
 	var after := await state()
 	after.erase("managerPlanning")
 	check(after == before, "État sportif, financier et hasard inchangés")
-	app._navigate("Préparation")
-	await settle()
-	check(app.find_child("PreparationManagerPlanning", true, false) != null, "Entrée réelle de Préparation")
 	print("ATELIER COMPLET : ", checks, " contrôles ; ", failures.size(), " échec(s)")
 	app.bridge.stop()
 	quit(0 if failures.is_empty() else 1)

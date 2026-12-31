@@ -183,6 +183,7 @@ func _onglets() -> void:
 		var onglet := _lien(self, Rect2(x, y, largeur, 44), VUES[i], func():
 			state.immersive_tab = i
 			state.erase("plan_fenetre")
+			state.erase("plan_essai")
 			state.sort = ["Poste","Condition","Échéance","Potentiel","Poste","Poste"][i]
 			state.descending = i in [1,3]
 			app.roster_sort = state.sort
@@ -236,6 +237,7 @@ func _onglet_prets(x: float, y: float, courant: int) -> void:
 	var onglet := _lien(self, Rect2(x, y, largeur, 44), "Prêts", func():
 		state.immersive_tab = ONGLET_PRETS
 		state.erase("plan_fenetre")
+		state.erase("plan_essai")
 		app._render(), "RosterTab%d" % ONGLET_PRETS, Charte.IVOIRE if actif else Charte.IVOIRE_2, 19.0, HORIZONTAL_ALIGNMENT_CENTER)
 	onglet.accessibility_name = "Onglet Prêts" + (" · actif" if actif else "")
 	Commun.habiller_onglet(onglet, Vector2(largeur, 44), actif)
@@ -255,6 +257,7 @@ func _onglet_capitaines(x: float, y: float, courant: int) -> void:
 	var onglet := _lien(self, Rect2(x, y, largeur, 44), "Capitaines", func():
 		state.immersive_tab = ONGLET_CAPITAINES
 		state.erase("plan_fenetre")
+		state.erase("plan_essai")
 		app._render(), "RosterTab%d" % ONGLET_CAPITAINES, Charte.IVOIRE if actif else Charte.IVOIRE_2, 19.0, HORIZONTAL_ALIGNMENT_CENTER)
 	onglet.accessibility_name = "Onglet Capitaines" + (" · actif" if actif else "")
 	Commun.habiller_onglet(onglet, Vector2(largeur, 44), actif)

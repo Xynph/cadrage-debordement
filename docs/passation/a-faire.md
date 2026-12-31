@@ -126,10 +126,9 @@ Source détaillée : [moteur-match.md](moteur-match.md). Toujours : calage réel
 - Faire : `git log --since=2026-11-17 --name-only -- native/godot/ui` pour lister les fichiers d'écran touchés ; comparer à `docs/carte-code/ECRANS.md` ; les écrans de la carte absents de ce journal sont à auditer. Utiliser l'agent `eclaireur`, puis la commande `/ux-review` ; faire des captures **après** seulement.
 - Critère de fin : liste des écrans non touchés avec, pour chacun, les écarts à la charte (voir P2-2) ; lots courts d'une famille d'écrans.
 - Fait le 27/12/2026 sur 50 captures de `main` en 1920×1080 : Accueil, Paramètres, « Sélection seule », Compétitions des sélections, « Tireurs et lanceur » repris. Restent, du plus au moins vu par le joueur :
-  1. Préparation › « Préparer la suite » : page de texte, trois listes superposées, quinze lignes sans mise en forme (`ui/manager_planning.gd`).
-  2. Formation › Passerelles et Encadrement : textes très petits, icône sur le poste du joueur, liens empilés, grand vide.
-  3. Composition › « Rotation première ligne » : tableau de texte sans visages (`ui/immersive08/tactics_rotation.gd`).
-  4. Club › Staff › « Engagements du staff » : un paragraphe de texte, montants sans séparateur (`ui/staff_career_view.gd`, `engagements_page`).
+  1. Formation › Passerelles et Encadrement : textes très petits, icône sur le poste du joueur, liens empilés, grand vide.
+  2. Composition › « Rotation première ligne » : tableau de texte sans visages (`ui/immersive08/tactics_rotation.gd`).
+  3. Club › Staff › « Engagements du staff » : un paragraphe de texte, montants sans séparateur (`ui/staff_career_view.gd`, `engagements_page`).
   5. Compétitions › Rivalités › « Carnet complet » : phrases explicatives, ancien style (`ui/club_memory_view.gd`).
   6. États vides à une ligne en haut d'un grand panneau : Rivalités (Échos, Palmarès), Formation › Nouvelle génération, Club › Notre jeu avant le premier match.
 

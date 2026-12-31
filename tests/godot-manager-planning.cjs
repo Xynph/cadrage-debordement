@@ -1,7 +1,7 @@
 'use strict';
 const {test}=require('node:test'),assert=require('node:assert/strict'),path=require('node:path'),fs=require('node:fs'),os=require('node:os'),{spawnSync}=require('node:child_process');
 const godot=process.env.CD_GODOT_EXECUTABLE;
-test('atelier manager : trois parcours Godot réels et intentions seules',{skip:!godot&&'SDK Godot requis'},()=>{
+test('essai des contrats : parcours Godot réel et intentions seules',{skip:!godot&&'SDK Godot requis'},()=>{
  let model=process.env.CD_MANAGER_PLANNING_MODEL;
  if(!model){
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'oval-planner-fixture-')),b=require('../native/engine/worker.cjs').createBridge({dataDir:dir,seed:27,now:1700000000000,dailyCalendar:true});
