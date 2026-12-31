@@ -113,6 +113,7 @@ function jouerLeMatch(jeu, model, { delegue = true } = {}) {
   // Rendez-vous du jour (point médical d'un blessé à l'entraînement, etc.) réglés avant le coup d'envoi.
   model = jeu.regler(model);
   if (!model.selection.valid) model = jeu.call('auto_lineup');
+  if (!model.selection.valid && process.env.CD_DIAG_ETAT) { require('node:fs').writeFileSync(process.env.CD_DIAG_ETAT, require('node:zlib').gzipSync(JSON.stringify(jeu.bridge.vm.etat()))); process.stderr.write('DIAG etat garde ' + jeu.bridge.vm.run('CDWorldCareer.calendarToday(S)') + '\n'); }
   if (!model.selection.valid) model = jeu.call('promote_cover', { confirmed: true });
   // Blessure à la séance lancée par le coup d'envoi, poste vide que ni les pros ni le centre ne couvrent : le coup d'envoi
   // est refusé et annulé (séance comprise). Comme un manager : séance faite d'abord, point médical réglé, feuille
