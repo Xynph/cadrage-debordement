@@ -14,9 +14,7 @@ const Kit = preload("res://ui/immersive08/tactics_kit.gd")
 const Charte = preload("res://ui/charte.gd")
 const PastillesClub = preload("res://ui/immersive08/pastilles_club.gd")
 const PAGE_SIZE := 20
-## Colonnes du tableau (unités du gabarit) : libellé, largeur, aligné à droite.
 const Attributs = preload("res://ui/immersive08/attributs_communs.gd")
-const COLONNES := [["Rôle", 365.0, false], ["Nom", 240.0, false], ["Âge", 56.0, true], ["Niveau", 72.0, true], ["Contrat", 190.0, true], ["€ / sem.", 115.0, true]]
 ## Ligne de tableau : 35 unités ≈ 26 px à 1920 (densité FM, choix de Léo du 20/11/2026).
 const LIGNE := 35.0
 const RAYON_LIGNE := Charte.RAYON_PETIT
@@ -190,6 +188,14 @@ static func styler_rangee(ligne: Button, liste: bool = true) -> void:
 	pied.offset_top = -maxf(1.0, C.px(1))
 	pied.offset_bottom = 0.0
 
+## Carte cliquable d'un membre : fond de tuile, arrondi et ombre des cartes.
+static func styler_carte(carte: Button) -> void:
+	carte.add_theme_stylebox_override("normal", C.box(Charte.PANNEAU_2, Color.TRANSPARENT, Charte.RAYON_CARTE, 0))
+	for etat in ["hover", "pressed", "hover_pressed"]: carte.add_theme_stylebox_override(etat, C.box(Charte.PANNEAU_3, Color.TRANSPARENT, Charte.RAYON_CARTE, 0))
+	carte.add_theme_stylebox_override("focus", anneau_focus(Charte.RAYON_CARTE))
+	carte.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	carte.focus_mode = Control.FOCUS_ALL
+
 ## Rangée horizontale sans fond.
 static func rangee(gap: float = 14.0) -> HBoxContainer:
 	var row := HBoxContainer.new()
@@ -255,22 +261,23 @@ static func ligne_attributs(app: Control, row: HBoxContainer, person: Dictionary
 			chiffre.set_meta("poids", n)
 		row.add_child(chiffre)
 
-## En-tête du tableau (capitales IVOIRE_3, alignées sur leurs valeurs) et filet dessous. `salaire` : colonne € / sem.
-static func entete(parent: Container, salaire: bool) -> void:
-	var tete := rangee()
+## Cartes du staff : hauteur d'une carte, deux colonnes.
+const CARTE := 84.0
+static func grille_cartes() -> GridContainer:
+	var grille := GridContainer.new()
+	grille.columns = 2
+	grille.add_theme_constant_override("h_separation", C.px(12))
+	grille.add_theme_constant_override("v_separation", C.px(8))
+	return grille
+
+static func entete_cartes(parent: Container, valeur: String, compte: Label) -> Label:
+	var tete := rangee(14)
 	tete.name = "StaffTableHead"
-	var marge := MarginContainer.new()
-	marge.add_theme_constant_override("margin_left", C.px(12))
-	marge.add_theme_constant_override("margin_right", C.px(12))
-	parent.add_child(marge)
-	marge.add_child(tete)
-	for colonne: Array in COLONNES:
-		if str(colonne[0]) == "€ / sem." and not salaire: continue
-		# Montants sans période dans les cellules : la période choisie dans les réglages figure dans l'en-tête.
-		var titre := "€ " + G.salary_period(true) if str(colonne[0]) == "€ / sem." else str(colonne[0])
-		tete.add_child(etiquette(titre, float(colonne[1]), bool(colonne[2])))
-	tete.add_child(etiquette("", 0.0))
-	filet(parent)
+	parent.add_child(tete)
+	var mot := titre(valeur, 28)
+	tete.add_child(mot)
+	tete.add_child(compte)
+	return mot
 
 static func _salaire_visible(app: Control) -> bool:
 	return app.model.get("clubLife", {}).get("staffEmployment", {}).get("enabled", false) == true
@@ -319,7 +326,7 @@ static func build(app: Control, parent: Container, data: Dictionary) -> void:
 	outils.add_child(search)
 	var count := texte("", 17, Charte.IVOIRE_2, 0.0, true)
 	count.name = "StaffCount"
-	outils.add_child(count)
+	if vue_attributs(app): outils.add_child(count)
 	# Deuxième ligne : ce que dit le club du staff, puis les accès (mentorat, contrats rémunérés) et l'action principale.
 	var acces := rangee(18)
 	acces.name = "StaffAccess"
@@ -363,15 +370,16 @@ static func build(app: Control, parent: Container, data: Dictionary) -> void:
 			reading.service = ""; reading.page = 0; reading.scroll = 0
 			app._render(), "StaffFiltreService")
 	if vue_attributs(app): entete_attributs(app, parent)
-	else: entete(parent, _salaire_visible(app))
+	var titre_cartes: Label = null if vue_attributs(app) else entete_cartes(parent, "", count)
 	var scroll := ScrollContainer.new()
 	scroll.name = "StaffList"
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	parent.add_child(scroll)
-	var list := VBoxContainer.new()
-	list.add_theme_constant_override("separation", 0)
+	# Cartes sur deux colonnes (visage, niveau en lettre) ; la vue « Attributs » garde son tableau.
+	var list: Container = VBoxContainer.new() if vue_attributs(app) else grille_cartes()
+	if list is VBoxContainer: list.add_theme_constant_override("separation", 0)
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(list)
 	scroll.set_deferred("scroll_vertical", int(reading.get("scroll", 0)))
@@ -405,6 +413,7 @@ static func build(app: Control, parent: Container, data: Dictionary) -> void:
 		var own: bool = tabs.selected == 0 and app.selected_staff_club == int(app.model.club.id)
 		var page_people: Array = filtered.slice(start, start + PAGE_SIZE)
 		generation[0] += 1
+		if titre_cartes != null: titre_cartes.text = ["Équipe du club", "Candidats disponibles", "Retraites et archives"][tabs.selected].to_upper()
 		for person: Dictionary in page_people.slice(0, FIRST_CARDS): _person(app, list, person, data, own)
 		if page_people.size() > FIRST_CARDS: _more_cards(app, list, page_people, data, own, generation, generation[0])
 		count.text = "%d / %d membres · %s" % [filtered.size(), people.size(), ["staff en poste", "candidats recrutables", "archives conservées"][tabs.selected]]
@@ -436,7 +445,7 @@ static func build(app: Control, parent: Container, data: Dictionary) -> void:
 const FIRST_CARDS := 6
 const CARDS_PER_FRAME := 7
 
-static func _more_cards(app: Control, list: VBoxContainer, people: Array, data: Dictionary, own: bool, generation: Array, mine: int) -> void:
+static func _more_cards(app: Control, list: Container, people: Array, data: Dictionary, own: bool, generation: Array, mine: int) -> void:
 	var tree := Engine.get_main_loop() as SceneTree
 	var next := FIRST_CARDS
 	while next < people.size():
@@ -457,7 +466,8 @@ static func _person(app: Control, parent: Container, person: Dictionary, data: D
 	var ligne := Button.new()
 	ligne.name = "StaffRow_" + staff_id.validate_node_name()
 	ligne.set_meta("staff_id", person.get("id", ""))
-	styler_rangee(ligne)
+	if vue_attributs(app): styler_rangee(ligne)
+	else: styler_carte(ligne)
 	ligne.custom_minimum_size.y = C.px(LIGNE)
 	ligne.accessibility_name = "Fiche · " + str(person.get("name", ""))
 	ligne.pressed.connect(func(): app.navigation_controller.open_entity({"kind":"staff", "id":staff_id}))
@@ -487,25 +497,53 @@ static func _person(app: Control, parent: Container, person: Dictionary, data: D
 	var role := str(person.get("role", "Staff")) if data.get("role_publie", false) else str(person.get("roleLabel", data.get("roles", {}).get(person.get("role", ""), person.get("role", "Staff"))))
 	if person.get("sourcePlayerId") != null: role += " · ancien joueur"
 	if person.get("historical", false): role += " · ancien membre"
-	row.add_child(texte(role, 18, Charte.IVOIRE_2, COLONNES[0][1]))
-	var nom: Button = staff_view.name_link(app, person, 18)
-	nom.custom_minimum_size.x = C.px(COLONNES[1][1])
-	row.add_child(nom)
-	row.add_child(texte(G.n(person.get("age")) if person.get("age") != null else "—", 18, Charte.IVOIRE_2, COLONNES[2][1], true))
-	var niveau := texte(G.n(person.get("level")) if person.get("level") != null else "—", 18, Charte.IVOIRE, COLONNES[3][1], true)
-	niveau.add_theme_font_override("font", Kit.texte_gras())
-	row.add_child(niveau)
-	row.add_child(texte("fin " + G.season_label(person.contractEnd) if person.get("contractEnd") != null else "—", 18, Charte.IVOIRE_2, COLONNES[4][1], true))
+	row.add_theme_constant_override("separation", C.px(16))
+	ligne.custom_minimum_size.y = C.px(CARTE)
+	ligne.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var cote := CARTE - 14.0
+	load("res://ui/immersive08/cellule_medicale.gd").visage_staff(_place(row, cote, cote), Rect2(0, 0, cote, cote), person)
+	var identite := C.v(0)
+	identite.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	identite.alignment = BoxContainer.ALIGNMENT_CENTER
+	identite.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(identite)
+	var nom: Button = staff_view.name_link(app, person, 27)
+	nom.add_theme_font_override("font", Charte.TITRE_GRAS)
+	identite.add_child(nom)
+	identite.add_child(texte(role, 20, Charte.IVOIRE_2))
 	var employment := _employment_person(app, str(person.id))
+	# À droite : fin de contrat et âge (ou salaire) ; les gestes prennent leur place au survol ou au clavier.
+	var droite := Control.new()
+	droite.name = "StaffCarteDroite"
+	droite.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(droite)
+	var infos := C.v(2)
+	infos.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	infos.alignment = BoxContainer.ALIGNMENT_CENTER
+	droite.add_child(infos)
+	infos.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var lignes: Array = []
+	if person.get("contractEnd") != null:
+		var finit: bool = own and int(person.contractEnd) <= int(app.model.get("meta", {}).get("season", 0))
+		lignes.append(["fin " + G.season_label(person.contractEnd), Charte.INTENSIF if finit else Charte.IVOIRE])
 	if _salaire_visible(app):
 		# Salaire réellement payé : le contrat signé, sinon la paie ordinaire du club (même barème).
-		var paie := G.salary_amount(employment.get("displayPaidSalary", employment.paidSalary)) if employment.get("employed", false) else G.salary_amount(employment.get("displaySalary", employment.salary)) if employment.has("salary") and employment.get("clubId") != null else "—"
-		row.add_child(texte(paie, 18, Charte.IVOIRE, COLONNES[5][1], true))
+		var paie: String = G.salary(employment.get("displayPaidSalary", employment.paidSalary)) if employment.get("employed", false) else G.salary(employment.get("displaySalary", employment.salary)) if employment.has("salary") and employment.get("clubId") != null else ""
+		if not paie.is_empty(): lignes.append([paie, Charte.IVOIRE_2])
+	if lignes.size() < 2 and person.get("age") != null: lignes.append(["%s ans" % G.n(person.age), Charte.IVOIRE_2])
+	for l: Array in lignes:
+		var mot := texte(l[0], 20, l[1], 0.0, true)
+		mot.clip_text = false
+		mot.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+		infos.add_child(mot)
+	var note: Dictionary = load("res://ui/conversation_fiche.gd").lettre_staff(person.get("level"))
+	var rond := _place(row, 58, 58)
+	if int(note.get("bas", -1)) >= 0: load("res://ui/notation_staff.gd").pastille_centree(rond, 29, 29, note, 54, "StaffCarteNiveau")
 	var actions := rangee(4)
 	actions.alignment = BoxContainer.ALIGNMENT_END
 	actions.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	actions.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_child(actions)
+	droite.add_child(actions)
 	if own and not employment.is_empty() and not employment.get("employed", false) and app.model.get("clubLife", {}).get("staffEmployment", {}).get("enabled", false):
 		var adopt := lien("Rémunérer →", func():
 			var data_finance: Dictionary = app.model.clubLife.staffEmployment
@@ -522,6 +560,42 @@ static func _person(app: Control, parent: Container, person: Dictionary, data: D
 		actions.add_child(renew)
 	if own and person.get("canRelease", false): _departure(app, actions, person, data, "staff_release", "Libérer", "Le membre du staff redeviendra disponible au recrutement.")
 	if own and person.get("canRetire", false): _departure(app, actions, person, data, "staff_retire", "Retraite", "Cette personne quittera définitivement le marché du staff.")
+	_gestes_au_survol(ligne, droite, infos, actions, person.get("canHire", false))
+
+## Boîte fixe (unités du gabarit) centrée en hauteur dans une rangée.
+static func _place(row: Container, largeur: float, hauteur: float) -> Control:
+	var boite := Control.new()
+	boite.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	boite.custom_minimum_size = Vector2(largeur, hauteur) * C.density
+	boite.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(boite)
+	return boite
+
+## Les gestes d'une carte remplacent ses informations quand la souris est dessus ou que le clavier y est ; `toujours` : les deux
+## côte à côte (candidats, dont « Recruter » est la raison d'être).
+static func _gestes_au_survol(ligne: Button, droite: Control, infos: Control, actions: Control, toujours: bool) -> void:
+	var large_infos := infos.get_combined_minimum_size().x
+	var large_actions := actions.get_combined_minimum_size().x
+	actions.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	if toujours:
+		droite.custom_minimum_size.x = large_infos + large_actions + C.px(16)
+		infos.offset_right = -large_actions - C.px(16)
+		return
+	droite.custom_minimum_size.x = large_infos
+	if actions.get_child_count() == 0: return
+	actions.modulate.a = 0.0
+	var montrer := func():
+		if not is_instance_valid(ligne) or not ligne.is_inside_tree(): return
+		var dessus := ligne.get_global_rect().has_point(ligne.get_global_mouse_position())
+		var clavier := ligne.has_focus() or actions.get_children().any(func(b: Node): return b is Control and (b as Control).has_focus())
+		var vu := dessus or clavier
+		actions.modulate.a = 1.0 if vu else 0.0
+		infos.visible = not vu
+		droite.custom_minimum_size.x = large_actions if vu else large_infos
+	var sources: Array = [ligne]
+	sources.append_array(actions.get_children().filter(func(b: Node): return b is Control))
+	for c: Control in sources:
+		for signal_: Signal in [c.mouse_entered, c.mouse_exited, c.focus_entered, c.focus_exited]: signal_.connect(montrer, CONNECT_DEFERRED)
 
 ## Recruter ou prolonger : sous-page du Staff (club_pages.gd), jamais une fenêtre.
 static func _contract(app: Control, person: Dictionary, _data: Dictionary, renew: bool) -> void:
