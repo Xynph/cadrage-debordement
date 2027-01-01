@@ -125,6 +125,8 @@ module.exports=function nativeGestion(command,p){
   requireThat(p.confirmed===true,'Confirme le salaire hebdomadaire de chaque renfort.');
   requireThat(!S.live&&S.phase!=='ended','Promotion indisponible pendant le match ou après la saison.');
   const historical=feuilleMode()==='historique';
+  // complement : les jeunes du centre montent, et seuls les renforts nettement meilleurs sont engagés.
+  const complement=p.complement===true&&globalThis.nativeAncienJeunesDabord!==true;
   let sheet;
   if(historical){
    repairSheet();sheet={lineup:S.lineup,bench:S.reserves};
@@ -138,16 +140,18 @@ module.exports=function nativeGestion(command,p){
     'La feuille a changé. Consulte le nouveau devis de renfort.');
   }
   requireThat(count>0,'La feuille de match est déjà complète.');
-  requireThat(count<=professionalPlaces(),'Effectif trop important pour promouvoir ces joueurs.');
-  const lineup=S.lineup,bench=S.reserves;
+  requireThat(complement||count<=professionalPlaces(),'Effectif trop important pour promouvoir ces joueurs.');
+  // Copies : la montée des jeunes écrit dans la feuille en place.
+  const lineup=S.lineup.slice(),bench=S.reserves.slice();
   // Le devis annonce les places que les recrues prendront : quand le staff tient la feuille (« staff », « vides »),
   // elles y restent. En « Je fais moi-même », la feuille du manager n'est pas touchée.
   const rendre=!historical&&(feuilleMode()==='manuel'||globalThis.nativeAncienJokerQualifie===true);
-  if(!historical){S.lineup=sheet.lineup;S.reserves=sheet.bench;}
+  if(!historical&&!complement){S.lineup=sheet.lineup;S.reserves=sheet.bench;}
   let signes;
   try{
    if(Object.hasOwn(p,'expectedTotalWeeklySalary')){
-    const contracts=typeof budgetDevisRenforts==='function'&&budgetActif()&&budgetMonde()?budgetDevisRenforts():null;
+    const contracts=typeof budgetDevisRenforts==='function'&&budgetActif()&&budgetMonde()?budgetDevisRenforts(complement):null;
+    if(complement)requireThat(contracts?.length>0&&contracts.length<=professionalPlaces(),'Aucun renfort à engager.');
     const total=contracts?contracts.reduce((sum,c)=>sum+c.salary,0):count*(typeof budgetActif==='function'&&budgetActif()?budgetPlancherHebdo():COVER_WEEKLY_SALARY);
     requireThat(p.expectedTotalWeeklySalary===total&&(!Object.hasOwn(p,'expectedContracts')||
      contracts&&Array.isArray(p.expectedContracts)&&p.expectedContracts.length===contracts.length&&
@@ -155,11 +159,12 @@ module.exports=function nativeGestion(command,p){
      'La feuille a changé. Consulte le nouveau devis de renfort.');
    }
    const avant=club().players.length;
-   promoteCover();
+   if(complement)budgetComplementer();else promoteCover();
    requireThat(sheetErrors().length===0,'La promotion ne permet pas de compléter une feuille qualifiée.');
-   signes=club().players.slice(avant);
+   signes=club().players.slice(avant).filter(j=>!j.espoirLoan);
   }catch(e){if(!historical){S.lineup=lineup;S.reserves=bench;}throw e;}
-  if(rendre){S.lineup=lineup;S.reserves=bench;}
+  // Les jeunes montés pour l'essai repartent avec la feuille du manager rendue.
+  if(rendre){S.lineup=lineup;S.reserves=bench;if(complement)nativeSystems.domain('espoirsMatch').returnOwn(S);}
   const totalWeeklySalary=signes.reduce((sum,joueur)=>sum+joueur.salary,0);
   const coverSalary=signes.every(joueur=>joueur.salary===signes[0]?.salary)?signes[0]?.salary:null;
   return {coverage:{count,weeklySalary:coverSalary,totalWeeklySalary,message:`${count} renfort${count===1?'':'s'} signé${count===1?'':'s'}. Salaires supplémentaires de ${totalWeeklySalary.toLocaleString('fr-FR')} € par semaine.`+(historical?' Feuille à 23 complète.':'')}};

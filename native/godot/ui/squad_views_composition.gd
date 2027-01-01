@@ -161,7 +161,15 @@ static func lineup(app:Control) -> Control:
 	load("res://ui/ferme.gd").si(auto, not app._live().is_empty(), "match")
 	side.add_child(auto)
 	var quote := Cover.data(app)
-	if not quote.is_empty():
+	if not Cover.jeunes(quote).is_empty():
+		var jeunes := G.button("FAIRE MONTER LES JEUNES", func(): Cover.monter(app, quote))
+		jeunes.name = "LineupYouth"
+		side.add_child(jeunes)
+		if not Cover.renforts(quote).is_empty():
+			var mieux := G.button("Renforts · +%s" % G.salary(Cover.renforts_total(quote)), func(): Cover.signer_renforts(app, quote))
+			mieux.name = "LineupCover"
+			side.add_child(mieux)
+	elif not quote.is_empty():
 		var cover := G.button(Cover.caption(quote), func(): Cover.confirm(app, quote))
 		cover.name = "LineupCover"
 		Cover.configure(cover, quote, str(app.model.get("meta",{}).get("feuilleMode","")))

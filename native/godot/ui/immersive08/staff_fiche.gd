@@ -19,6 +19,7 @@ const Negociation = preload("res://ui/immersive08/staff_negociation.gd")
 const Identity = preload("res://ui/player_identity.gd")
 const Ferme = preload("res://ui/ferme.gd")
 const Nations = preload("res://ui/immersive08/creation_identite.gd")
+const Attributs = preload("res://ui/immersive08/attributs_communs.gd")
 
 const ONGLETS := [[0, "Vue d’ensemble"], [3, "Contrat"], [4, "Parcours"]]
 ## Hauteur utile : les cartes finissent à 1246, comme la fiche joueur.
@@ -72,7 +73,10 @@ static func construire(app: Control, personne: Dictionary) -> Control:
 			else: _situation(D.panel(page, Rect2(DROITE_X, TOP, DROITE, 300), "", "", "", "StaffStatusCard"), infos)
 			if _mentorat_possible(app, infos): _mentorat(D.panel(page, Rect2(DROITE_X, TOP + 316, DROITE, 210), "", "", "", "StaffMentoringCard"), app, infos)
 		_:
-			_qualites(D.panel(page, Rect2(0, TOP, GAUCHE, 430), "", "", "", "StaffQualitiesCard"), app, infos)
+			# Carrière à attributs (native/engine/attributs-staff.cjs) : la grille commune ; carrière d'avant : le Niveau et le poste.
+			var carte := D.panel(page, Rect2(0, TOP, GAUCHE, 430), "", "", "", "StaffQualitiesCard")
+			if Attributs.valeurs(personne).is_empty(): _qualites(carte, app, infos)
+			else: _attributs(carte, app, infos)
 			var y := TOP + 446
 			if infos.notre and str(infos.service_id) != "club":
 				_groupe(D.panel(page, Rect2(0, y, 700, PIED - y), "", "", "", "StaffGroupCard"), app, infos)
@@ -298,6 +302,63 @@ static func _qualites(card: Panel, app: Control, infos: Dictionary) -> void:
 	var avis: Array = Services.AVIS.get(str(service.get("avis", {}).get("verdict", "")), [])
 	if not avis.is_empty(): _fait(card, 740, 296, GAUCHE - 24 - 740, "Dirigeants", str(avis[0]), avis[1], "StaffBoardView")
 	_fait(card, 740, 340, GAUCHE - 24 - 740, "Postes pourvus", "%d / %d" % [int(service.get("occupes", 0)), int(service.get("vises", 0))], Charte.IVOIRE, "StaffServiceSeats")
+
+## Attributs : les métiers à gauche (même geste que les rôles d'un joueur), la grille fixe à droite, une comparaison au choix.
+static func _attributs(card: Panel, app: Control, infos: Dictionary) -> void:
+	var personne: Dictionary = infos.p
+	var sien := str(personne.get("metier", ""))
+	var lecture: Dictionary = _vue().reading(app)
+	var etat: Variant = lecture.get("attributs")
+	if not etat is Dictionary or str(etat.get("id", "")) != str(infos.id): etat = {"id": infos.id, "metier": sien, "autre": ""}
+	var changer := func(champ: String, valeur: String, cible: String) -> void:
+		var suite: Dictionary = etat.duplicate()
+		suite[champ] = valeur
+		_vue().reading(app).attributs = suite
+		app._render()
+		ClubUI.focus(app, cible)
+	Attributs.metiers(card, Rect2(12, 13, 290, 406), str(etat.metier), sien, func(id: String): changer.call("metier", id, "StaffRole_" + id))
+	D.line(card, Vector2(314, 16), Vector2(315, 414), Color(Charte.FILET, .9))
+	Fiche._anton(D.text(card, 338, 40, "ATTRIBUTS", 26, Charte.IVOIRE, 800, 200)).name = "CardTitle"
+	Attributs.legende(card, 690, 38)
+	var autre: Dictionary = {}
+	var liste := OptionButton.new()
+	liste.name = "StaffCompare"
+	liste.add_item("Comparer à…")
+	liste.set_item_metadata(0, "")
+	for m: Dictionary in _comparables(app, infos, str(etat.metier)):
+		liste.add_item(str(m.name) + (" · candidat" if m.get("clubId") == null else ""))
+		liste.set_item_metadata(liste.item_count - 1, str(m.id))
+		if str(m.id) == str(etat.autre):
+			autre = m
+			liste.select(liste.item_count - 1)
+	# Toi aussi : même grille, même place.
+	var toi: Variant = app.model.get("clubLife", {}).get("attributsManager")
+	var valeurs_autre: Array = Attributs.valeurs(autre)
+	if toi is Dictionary and infos.notre or toi is Dictionary and infos.candidat:
+		liste.add_item("Toi")
+		liste.set_item_metadata(liste.item_count - 1, "manager")
+		if str(etat.autre) == "manager":
+			liste.select(liste.item_count - 1)
+			valeurs_autre = Attributs.LISTE.map(func(a: Array) -> Array: return [int(toi.valeurs.get(a[0], 1)), int(toi.valeurs.get(a[0], 1))])
+	liste.accessibility_name = "Comparer à un autre membre du staff"
+	_carriere().styler_liste(liste, 420)
+	liste.item_selected.connect(func(i: int): changer.call("autre", str(liste.get_item_metadata(i)), "StaffCompare"))
+	card.add_child(liste)
+	D.place(liste, Rect2(GAUCHE - 24 - 420, 5, 420, 40))
+	Attributs.grille(card, Rect2(338, 74, GAUCHE - 24 - 338, 348), Attributs.valeurs(personne), str(etat.metier), Attributs.EFFETS, valeurs_autre)
+
+## Personnes à comparer pour ce métier : les nôtres d'abord, puis les candidats, du meilleur niveau au moins bon.
+static func _comparables(app: Control, infos: Dictionary, metier: String) -> Array:
+	var sortie: Array = []
+	for team: Dictionary in app.model.get("staff", {}).get("teams", []):
+		if int(team.get("id", -1)) == int(infos.club): sortie = team.get("members", []).duplicate()
+	var tri := func(a: Dictionary, b: Dictionary) -> bool: return float(a.get("level", 0)) > float(b.get("level", 0)) or a.get("level") == b.get("level") and str(a.id) < str(b.id)
+	var retenir := func(l: Array) -> Array: return l.filter(func(m: Dictionary) -> bool: return str(m.get("metier", "")) == metier and str(m.id) != str(infos.id))
+	sortie = retenir.call(sortie)
+	sortie.sort_custom(tri)
+	var libres: Array = retenir.call(infos.carriere.get("candidates", []))
+	libres.sort_custom(tri)
+	return sortie + libres.slice(0, 12)
 
 ## Ligne cliquable d'une carte.
 static func _ligne_clic(card: Control, zone: Rect2, id: String, action: Callable, bulle: String, liste: bool = true) -> Button:

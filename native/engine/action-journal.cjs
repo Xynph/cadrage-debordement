@@ -219,6 +219,10 @@
 // une première lettre et des retrouvailles (S.passeManager, passe-manager.cjs, 31/12/2026) ; sans ce champ, aucun effet, comme avant.
 // "diplomesManager":true (seulement sur la ligne new_career) : le diplôme du manager a un effet et le suivant se passe en carrière
 // (S.diplomesManager, diplomes-manager.cjs, 31/12/2026) ; sans ce champ, aucun effet, comme avant.
+// "attributsStaff":true (seulement sur la ligne new_career) : chaque membre du staff a 19 attributs qui pèsent sur son travail
+// (S.attributsStaff, attributs-staff.cjs, 31/12/2026) ; sans ce champ, seul son niveau compte, comme avant.
+// "attributsManager":true (seulement sur la ligne new_career) : dix-sept attributs du manager, chacun avec un petit effet, qui montent
+// par ses actes et ses diplômes (S.attributsManager, attributs-manager.cjs, 31/12/2026) ; sans ce champ, tout se passe comme avant.
 // "avisMiSaison":true : le conseil écrit à la mi-saison quand le club a trois places de retard ou plus sur l'objectif
 // (renvoi-manager.cjs, 25/12/2026) ; sans ce champ, aucune lettre tant que la confiance tient.
 // "seuilUltimatum":true : le conseil pose son ultimatum sous 35 de confiance (renvoi-manager.cjs, 27/12/2026) ; sans ce champ, sous 30.
@@ -334,6 +338,9 @@
 // il y prend sa place (club-budget.cjs, gestion.cjs, 31/12/2026) ; sans ce champ, l'ancien choix et l'ancienne feuille.
 // "arriveeSansDepart":true : à la conférence d'arrivée, la question de carrière porte sur la méthode, pas sur un départ
 // (press.cjs, 31/12/2026) ; sans ce champ, les questions d'avant.
+// "jeunesDabord":true : un jeune du centre monté pour un match ne pèse pas sur la paie, et les renforts signés en second choix
+// ne prennent que les places où ils sont nettement meilleurs que lui (club-budget.cjs, gestion.cjs, 31/12/2026) ; sans ce
+// champ, il est payé cette semaine-là et le champ `complement` d'un renfort est ignoré.
 // "salairesSaison":true : un achat ou pré-contrat qui prend effet au 1er juillet est jugé sur la masse salariale prévue de la
 // saison suivante, et une prolongation sur ce qui y reste (budget-salaires.cjs, 30/12/2026) ; sans ce champ, sur les salaires du moment.
 // "recitMatchs":true : un match créé raconte ses courses comme des séquences de temps de jeu (dist/restarts.js recitSequence,

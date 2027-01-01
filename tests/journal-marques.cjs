@@ -64,6 +64,8 @@ const ANCIEN = [
   ["nativeAncienLettreFinSaison", "replay.lettreFinSaison!==true&&replay.c!=='set_tactics'"],
   ["nativeAncienJugementSaison", "replay.jugementSaison!==true&&replay.c==='new_career'"],
   ["nativeAncienReputationParcours", "replay.reputationParcours!==true&&replay.c==='new_career'"],
+  ["nativeAncienAttributsStaff", "replay.attributsStaff!==true&&replay.c==='new_career'"],
+  ["nativeAncienAttributsManager", "replay.attributsManager!==true&&replay.c==='new_career'"],
   ["nativeAncienDiplomesManager", "replay.diplomesManager!==true&&replay.c==='new_career'"],
   ["nativeAncienPasseManager", "replay.passeManager!==true&&replay.c==='new_career'"],
   ["nativeAncienMutationsPromus", "replay.mutationsPromus!==true&&replay.c==='new_career'"],
@@ -131,7 +133,8 @@ const ANCIEN = [
   ["nativeAncienAlertePostes", "replay.alertePostes!==true&&replay.c!=='set_tactics'"],
   ["nativeAncienContrepartieSalaire", "replay.contrepartieSalaire!==true&&replay.c!=='set_tactics'"],
   ["nativeAncienJokerQualifie", "replay.c==='promote_cover'&&replay.jokerQualifie!==true"],
-  ["nativeAncienArriveeSansDepart", "replay.arriveeSansDepart!==true&&replay.c!=='set_tactics'"]
+  ["nativeAncienArriveeSansDepart", "replay.arriveeSansDepart!==true&&replay.c!=='set_tactics'"],
+  ["nativeAncienJeunesDabord", "replay.jeunesDabord!==true&&replay.c!=='set_tactics'"]
 ];
 assert.strictEqual(MARQUES.length, ANCIEN.length, 'autant de marques que dans le bloc d origine');
 assert.strictEqual(new Set(MARQUES.map(m => m.ancien)).size, MARQUES.length, 'drapeau en double');

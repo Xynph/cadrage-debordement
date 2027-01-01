@@ -1,16 +1,17 @@
 extends RefCounted
 ## Création du manager, écrans 3 « Ton passé » et 4 « Ta fiche » (images validées par Léo le 31/12/2026,
-## docs/etude-manager-personnalise-20261231.md) : à gauche les choix, à droite ce qu'ils changent ; puis le portrait et une ligne
-## « appui / poids / durée » par choix. Les mots viennent de `passe_manager_mots.gd`, qui ne dit que ce que le moteur fait.
+## docs/etude-manager-personnalise-20261231.md) : à gauche les choix, à droite ce qu'ils changent ; puis le portrait, la grille des
+## attributs (attributs_communs.gd) et l'appui et le poids de chaque choix. Les mots viennent de `passe_manager_mots.gd`, qui ne dit que ce que le moteur fait.
 const C = preload("res://ui/immersive08/components.gd")
 const Charte = preload("res://ui/charte.gd")
 const G = preload("res://ui/carnet_skin.gd")
 const Visage = preload("res://ui/visage_manager.gd")
 const I = preload("res://ui/immersive08/creation_identite.gd")
 const Mots = preload("res://ui/immersive08/passe_manager_mots.gd")
+const Attributs = preload("res://ui/immersive08/attributs_manager.gd")
 const PAPIER := Color("efe7d3")
-## Largeurs des colonnes de la fiche, en unités (choix, appui, poids, durée).
-const COLONNES := [18.5, 25.0, 23.0, 12.2]
+## Écrans de création : 14 px au moins (attributs_communs.gd suit d'ordinaire le plancher de 12).
+const PLANCHER := 14
 
 static func _phrase(texte: String, unites: float, couleur: Color, graisse := 500) -> Label:
 	var l := I._t(texte, unites, couleur, I._police(Charte.TEXTE, 0, I._fs(unites), graisse))
@@ -155,7 +156,7 @@ static func _effets(scene: Control, e: Dictionary) -> void:
 	var tete := _pile(-.2)
 	col.add_child(tete)
 	tete.add_child(I._sur("Ce que ça change"))
-	var titre := I._t(titre_passe(e).to_upper(), 3.4, Charte.CREME, Charte.TITRE_FICHE, .01)
+	var titre := I._t(titre_passe(e).to_upper(), 2.6, Charte.CREME, Charte.TITRE_FICHE, .01)
 	titre.name = "CreationPastTitle"
 	tete.add_child(titre)
 	I._ressort(col)
@@ -184,6 +185,9 @@ static func _effets(scene: Control, e: Dictionary) -> void:
 		t.custom_minimum_size.x = I._r(9.5)
 		r.add_child(t)
 		r.add_child(_phrase(lignes[k][1], 1.15, Charte.CREME))
+	I._ressort(col)
+	# Profil en direct : la grille commune, à la même place que partout ; ce que tes choix ont déplacé à côté du chiffre.
+	_grille(col, "CreationPastProfile", 47.0, 32.0, e, "manager", {"aide": false, "muet": true})
 	I._ressort(col)
 	var papier := PanelContainer.new()
 	papier.name = "CreationPastLetter"
@@ -220,56 +224,93 @@ static func _teinte(table: Array, valeur: String) -> Color:
 		if d[0] == valeur: return d[d.size() - 1]
 	return Charte.CREME
 
+## Grille commune posée dans un conteneur : `unites` de large, `pas` d'une ligne.
+static func _grille(col: Control, nom: String, unites: float, pas: float, e: Dictionary, metier: String, options: Dictionary) -> void:
+	var joueur := I.passe_joueur(str(e.passe))
+	var profil := Attributs.profil(e, joueur)
+	var large := I._r(unites) / C.density
+	var cadre := Control.new()
+	cadre.name = nom
+	cadre.custom_minimum_size = Vector2(large, Attributs.Communs.hauteur(pas)) * C.density
+	cadre.set_meta("profil", profil)
+	col.add_child(cadre)
+	var o := options.duplicate()
+	o.pas = pas
+	o.eteints = Attributs.reglages().sansEffet
+	var avant: int = C.plancher
+	C.plancher = PLANCHER
+	Attributs.Communs.grille(cadre, Rect2(10, 0, large - 20.0, Attributs.Communs.hauteur(pas)), Attributs.en_grille(profil), metier, Attributs.effets(profil), [], Attributs.deplacements(e, joueur), o)
+	C.plancher = avant
+
+## « Ta fiche » : tes attributs au centre, les métiers à essayer dessous ; à droite, ce que tes choix changent aussi.
 static func fiche(app: Control, scene: Control, e: Dictionary) -> void:
 	_portrait(app, scene, e)
-	var cadre := I._panneau("CreationSheetTable", .93, 2.0, 1.3)
-	I._poser(scene, cadre, 30.5, 7, 87, 45.2)
+	var centre := I._panneau("CreationSheetAttributes", .93, 2.0, 1.4)
+	I._poser(scene, centre, 30.5, 7, 55, 45.2)
+	var milieu := _pile(0)
+	centre.add_child(milieu)
+	var tete := _rangee(.6)
+	milieu.add_child(tete)
+	tete.add_child(I._sur("Tes attributs"))
+	tete.add_child(C.fill(Control.new()))
+	var diplome := ""
+	for d: Array in I.DIPLOMES:
+		if d[0] == str(e.diplome): diplome = str(d[1])
+	tete.add_child(I._t(("Diplôme %s : jusqu’à %d" % [diplome, int(Attributs.reglages().plafond.get(str(e.diplome), 20))]).to_upper(), .95, Charte.DORE, Charte.TITRE_EXTRA, .06))
+	I._ressort(milieu)
+	var metier := str(app.management_ui.get("creation_metier", "manager"))
+	_grille(milieu, "CreationSheetGrid", 51.0, 52.0, e, metier, {})
+	I._ressort(milieu)
+	milieu.add_child(I._sur("Et dans un autre métier ?"))
+	var large := I._r(51.0) / C.density
+	var liste := Control.new()
+	liste.name = "CreationSheetRoles"
+	liste.custom_minimum_size = Vector2(large, 5 * 50.0) * C.density
+	milieu.add_child(liste)
+	var avant: int = C.plancher
+	C.plancher = PLANCHER
+	Attributs.Communs.metiers(liste, Rect2(0, 0, large, 5 * 50.0), metier, "manager", func(id: String):
+		app.management_ui.creation_metier = id
+		I.aller(app, "fiche"), true, 3)
+	C.plancher = avant
+	var cadre := I._panneau("CreationSheetTable", .93, 1.8, 1.4)
+	I._poser(scene, cadre, 87.0, 7, 30.5, 45.2)
 	var col := _pile(0)
 	cadre.add_child(col)
-	var tout: Array = [["Ton choix", "Un appui", "Un poids", "Durée", Charte.IVOIRE_3, "titre"]] + lignes(app, e)
-	for k in tout.size():
-		var l: Array = tout[k]
+	var surtitre := PanelContainer.new()
+	surtitre.name = "CreationSheetRow_titre"
+	surtitre.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	surtitre.add_child(I._sur("Ce que tes choix changent aussi"))
+	col.add_child(surtitre)
+	for l: Array in lignes(app, e):
+		I._ressort(col)
 		var rangee := PanelContainer.new()
 		rangee.name = "CreationSheetRow_" + str(l[5])
-		var s := StyleBoxFlat.new()
-		s.draw_center = false
-		if k < tout.size() - 1:
-			s.border_color = Charte.FILET
-			s.border_width_bottom = 1
-		rangee.add_theme_stylebox_override("panel", s)
-		rangee.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		rangee.size_flags_stretch_ratio = .4 if k == 0 else 1.0
+		rangee.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 		col.add_child(rangee)
-		var r := _rangee(1.4)
-		rangee.add_child(r)
-		for c in 4: r.add_child(_cellule(app, e, l, k == 0, c))
+		var bloc := _pile(.05)
+		rangee.add_child(bloc)
+		bloc.add_child(I._t(str(l[0]).to_upper(), 1.25, l[4], Charte.TITRE_EXTRA, .03))
+		for k in 2:
+			var r := _rangee(.5)
+			bloc.add_child(r)
+			r.add_child(_signe(k == 0))
+			r.add_child(_phrase(l[1 + k], 1.02, Charte.CREME))
 	I._poser(scene, I._retour("Surnom et tenue", func(): I.aller(app, I.TENUE), "CreationOutfitOpen"), 2.5, 54.8, 26, 2.8, "gauche")
 
-static func _cellule(app: Control, e: Dictionary, l: Array, entete: bool, c: int) -> Control:
-	var place: float = I._r(COLONNES[c])
-	var cel: Label
-	if entete: cel = I._t(str(l[c]).to_upper(), .95, [Charte.IVOIRE_3, Charte.VERT_CLAIR, Charte.DORE, Charte.IVOIRE_3][c], Charte.TITRE_EXTRA, .08)
-	elif c == 0:
-		cel = I._t(str(l[0]).to_upper(), 1.45, l[4], Charte.TITRE_EXTRA, .03)
-		cel.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		cel.add_theme_constant_override("line_spacing", -I._ri(.2))
-	else: cel = _phrase(l[c], 1.15 if c < 3 else 1.05, Charte.CREME if c < 3 else Charte.GRIS_VERT)
-	cel.name = ["Choix", "Appui", "Poids", "Duree"][c]
-	cel.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	cel.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	if c == 0 and str(l[5]) == "coeur":
-		var g := _rangee(.6)
-		g.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-		g.custom_minimum_size.x = place
-		var ecu := G.crest(I._club_choisi(app, e), I._ri(3.4))
-		ecu.custom_minimum_size = Vector2(I._r(3.4), I._r(3.4))
-		ecu.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		g.add_child(ecu)
-		cel.custom_minimum_size.x = place - I._r(4.0)
-		g.add_child(cel)
-		return g
-	cel.custom_minimum_size.x = place
-	return cel
+## Appui (plus vert) ou poids (moins doré), dessinés : aucun mot de plus dans la ligne.
+static func _signe(plus: bool) -> Control:
+	var s := Control.new()
+	s.custom_minimum_size = Vector2(I._r(.9), I._r(1.2))
+	s.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	s.draw.connect(func() -> void:
+		var t: Color = Charte.VERT_CLAIR if plus else Charte.DORE
+		var m := Vector2(I._r(.4), I._r(.85))
+		var b := I._r(.32)
+		var ep := maxf(2.0, I._r(.14))
+		s.draw_line(m - Vector2(b, 0), m + Vector2(b, 0), t, ep)
+		if plus: s.draw_line(m - Vector2(0, b), m + Vector2(0, b), t, ep))
+	return s
 
 static func _portrait(app: Control, scene: Control, e: Dictionary) -> void:
 	var cadre := Panel.new()
