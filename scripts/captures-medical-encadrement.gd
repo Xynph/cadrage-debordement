@@ -148,6 +148,7 @@ func run() -> void:
 	await settle(30)
 	var carte := noeud("StaffRow_*")
 	carte.grab_focus()
+	print("MEDENC-DONNEE vue-attributs ", noeud("StaffVueAttributs"))
 	await settle(20)
 	for passe in 2: RenderingServer.force_draw(false)
 	root.get_texture().get_image().save_jpg(sortie.path_join("staff-gestes-1080.jpg"), .92)
