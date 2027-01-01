@@ -73,6 +73,10 @@ static func _plan(app: Control, carte: Control) -> void:
 	b.name = "ConseilJeuAttenteRegler"
 	b.text = "Régler le plan de jeu"
 	C.style_bouton_ivoire_plein(b, 25)
+	var focus := b.get_theme_stylebox("focus").duplicate() as StyleBoxFlat
+	focus.border_color = Charte.IVOIRE
+	focus.set_border_width_all(2)
+	b.add_theme_stylebox_override("focus", focus)
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	b.pressed.connect(func(): app._navigate("Plan de jeu"))
 	carte.add_child(b)

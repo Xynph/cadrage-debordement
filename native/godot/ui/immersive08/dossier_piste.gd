@@ -18,7 +18,6 @@ const Prospect = preload("res://ui/prospect_profile.gd")
 const Commune = preload("res://ui/immersive08/fiche_commune.gd")
 const Sort = preload("res://ui/recruitment_sort.gd")
 const Copy = preload("res://ui/management_copy.gd")
-const Ferme = preload("res://ui/ferme.gd")
 
 const LARGEUR := 2248.0
 const HAUTEUR := 1000.0
@@ -128,7 +127,7 @@ static func _bandeau(app: Control, cadre: Control, r: Dictionary, courant: Dicti
 	_connaissance(cadre, p, 1340, 66)
 	if float(r.note) >= 0 and int(r.numero) > 0:
 		Kit.texte(cadre, 1344, 134, ("%d%s à son poste chez nous" % [int(r.rang), "er" if int(r.rang) == 1 else "e"]), Charte.IVOIRE, 400, 21).name = "ProspectRang"
-	if entre_clubs and p.get("clubId") != null: _offre(app, cadre, p, id, courant)
+	if entre_clubs and p.get("clubId") != null: load("res://ui/immersive08/recruitment_pages.gd").bouton_offre(app, cadre, p, id, courant)
 	if sur_le_marche:
 		var fiche := Kit.lien(cadre, Rect2(LARGEUR - 24, 112 if entre_clubs else 36, 0, 38), "Ouvrir la fiche complète →", func(): app.navigation_controller.open_entity({"kind":"market", "id":id}), "ProspectOpenSheet", 20, true)
 		fiche.tooltip_text = ""
@@ -141,31 +140,6 @@ static func _connaissance(parent: Control, p: Dictionary, x: float, y: float) ->
 	var stade := str(p.get("knowledge", {}).get("stage", "")) if p.get("knowledge") is Dictionary else ""
 	var mot := {"deep": "Bien connu", "observed": "Observé"}.get(stade, "Non observé") as String
 	return Pieces.pastille(parent, x, y, mot, "search", "ProspectConnaissance", "", {"deep": Pieces.VERT, "observed": Pieces.BLEU}.get(stade, Pieces.ORANGE))
-
-## « Faire une offre » ouvre l'écran de l'offre au club (ou l'affaire déjà ouverte) : le seul bouton doré de la page.
-static func _offre(app: Control, cadre: Control, p: Dictionary, id: String, courant: Dictionary) -> void:
-	var Transfert: Script = load("res://ui/immersive08/transfert_kit.gd")
-	var ouverte: Dictionary = Transfert.affaire_du_joueur(app, id, true)
-	var retour := {"kind": "dossier", "source": "interclub", "id": id, "retour": str(courant.get("retour", "interclub"))}
-	var b := Button.new()
-	b.name = "TransfertFaireUneOffre"
-	b.text = "Suivre l’affaire" if not ouverte.is_empty() else "Faire une offre"
-	b.accessibility_name = b.text
-	C.style_bouton_ivoire_plein(b, 25)
-	b.add_theme_font_size_override("font_size", maxi(16, C.px(25)))
-	b.set_meta("style_charte", true)
-	for etat in ["normal", "hover", "pressed"]:
-		var style := b.get_theme_stylebox(etat).duplicate() as StyleBoxFlat
-		style.border_color = Charte.OR_VIF
-		style.set_border_width_all(1)
-		b.add_theme_stylebox_override(etat, style)
-	b.pressed.connect(func():
-		if ouverte.is_empty(): Transfert.ouvrir(app, "offre_club", {"player_id": id, "seller_id": int(float(str(p.clubId))), "retour_page": retour})
-		else: Transfert.ouvrir_affaire(app, ouverte, retour))
-	cadre.add_child(b)
-	D.place(b, Rect2(LARGEUR - 24 - 400, 30, 400, 66))
-	# Vedette qui refuse notre club : pas d'offre à monter pour rien.
-	Ferme.si(b, ouverte.is_empty() and bool(p.get("vedette", false)), "refus_joueur", str(p.get("reason", "")))
 
 # --- Profil ---------------------------------------------------------------------------------------------------------------
 

@@ -330,6 +330,34 @@ static func _suivre_ajouts(zone: Control) -> void:
 static func _dossier(app: Control, cadre: Control, titre: Label, courant: Dictionary) -> void:
 	load("res://ui/immersive08/dossier_piste.gd").construire(app, cadre, titre, courant)
 
+## « Faire une offre » ouvre l'écran de l'offre au club (ou l'affaire déjà ouverte) : le seul bouton doré de la page.
+static func bouton_offre(app: Control, cadre: Control, p: Dictionary, id: String, courant: Dictionary) -> void:
+	var Transfert: Script = load("res://ui/immersive08/transfert_kit.gd")
+	var ouverte: Dictionary = Transfert.affaire_du_joueur(app, id, true)
+	var retour := {"kind": "dossier", "source": "interclub", "id": id, "retour": str(courant.get("retour", "interclub"))}
+	var offrir := Button.new()
+	offrir.name = "TransfertFaireUneOffre"
+	offrir.text = "Suivre l’affaire" if not ouverte.is_empty() else "Faire une offre"
+	offrir.accessibility_name = offrir.text
+	C.style_bouton_ivoire_plein(offrir, 25)
+	offrir.add_theme_font_size_override("font_size", maxi(16, C.px(25)))
+	offrir.set_meta("style_charte", true)
+	for etat in ["normal", "hover", "pressed", "focus"]:
+		var style := offrir.get_theme_stylebox(etat).duplicate() as StyleBoxFlat
+		style.border_color = Charte.IVOIRE if etat == "focus" else Charte.OR_VIF
+		style.set_border_width_all(2 if etat == "focus" else 1)
+		offrir.add_theme_stylebox_override(etat, style)
+	offrir.pressed.connect(func():
+		if ouverte.is_empty(): Transfert.ouvrir(app, "offre_club", {"player_id": id, "seller_id": int(float(str(p.clubId))), "retour_page": retour})
+		else: Transfert.ouvrir_affaire(app, ouverte, retour))
+	cadre.add_child(offrir)
+	D.place(offrir, Rect2(2248.0 - 24 - 400, 30, 400, 66))
+	# Vedette qui refuse notre club : pas d'offre à monter pour rien.
+	if ouverte.is_empty() and p.get("vedette", false):
+		offrir.disabled = true
+		offrir.text = "Refuse de venir"
+		offrir.tooltip_text = str(p.get("reason", ""))
+
 ## Hôte du contenu adopté pour cette page : créé au premier affichage (construit la fenêtre d'origine puis l'adopte).
 static func _hote(app: Control, kind: String) -> Control:
 	var hote := app.get_node_or_null(HOTE) as Control
