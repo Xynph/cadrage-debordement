@@ -171,16 +171,15 @@ static func _serrer(card: Panel, depart: float = Canvas.PAD) -> void:
 
 ## Courrier court : actions plus hautes et plus lisibles, la première est l'action principale.
 const HAUTEUR_BREVE := 68.0
-## Bouton principal doré demandé par la refonte du 01/01/2027. Éteint : deux contrôles exigent encore « Continuer » seul
-## doré (tests/godot-courrier-club.gd, tests/godot-reception-da.gd) ; Léo décide, puis cette ligne passe à `true`.
-static var principal_dore := false
-
 static func agrandir(card: Panel, hauteur: float) -> void:
 	var premiere := true
 	for action: Node in card.get_children():
 		if not action is Button or not _est_action(action): continue
 		var bouton := action as Button
-		if premiere and principal_dore: C.style_bouton_ivoire_plein(bouton, 24)
+		if premiere:
+			# Seul doré du courrier, avec « Continuer » (accord de Léo du 01/01/2027).
+			C.style_bouton_ivoire_plein(bouton, 24)
+			bouton.set_meta("principal_dore", true)
 		else: bouton.add_theme_font_size_override("font_size", maxi(bouton.get_theme_font_size("font_size"), C.px(24)))
 		bouton.size.y = C.px(hauteur)
 		premiere = false
