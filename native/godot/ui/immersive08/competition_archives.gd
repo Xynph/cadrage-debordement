@@ -313,9 +313,9 @@ static func _premiere(page, cadre: Control, s: Dictionary, club_id: int) -> void
 	if not ligue.is_empty():
 		_image_trophee(coupe, ligue, Rect2(24, 14, 236, h - 28))
 		var champion: int = s.champions.get(ligue, -1)
-		D.text(coupe, 290, 82, "À GAGNER" if champion < 0 else "À NOUS" if champion == club_id else "GAGNÉ PAR", 26, Charte.OR, 800, w - 310)
-		if champion >= 0: D.fit_title(D.text(coupe, 290, 176, _nom(page, champion), 40, C.IVORY, 800, w - 310), w - 310, 88, 2, 26)
-		else: D.fit_title(D.text(coupe, 290, 176, Club.competition_name(ligue, page.app.model), 40, C.IVORY, 800, w - 310), w - 310, 88, 2, 26)
+		var nom: String = _nom(page, champion) if champion >= 0 else Club.competition_name(ligue, page.app.model)
+		var grand = D.fit_title(D.text(coupe, 290, 176, nom, 40, C.IVORY, 800, w - 310), w - 310, 88, 2, 26)
+		D.text(coupe, 290, 124.0 - 42.0 * (int(grand.get_meta("fit_title_lines", 1)) - 1), "À GAGNER" if champion < 0 else "À NOUS" if champion == club_id else "GAGNÉ PAR", 26, Charte.OR, 800, w - 310)
 		D.text(coupe, 290, 220, "%d clubs en course" % (s.standings[ligue] as Array).size(), 25, Charte.IVOIRE_2, 600, w - 310)
 		page._entity_area(coupe, Rect2(0, 0, w, h), {"kind": "competition", "id": ligue}, "ArchiveTropheeLien", "Voir le classement")
 	# Les saisons à venir : un fil, sans case vide.
@@ -839,7 +839,7 @@ static func _a_prendre(page, panneau: Control, saison: Dictionary, ligue: String
 	var fond: float = (700.0 if titres else FIN - BAS - 12.0) - (0.0 if coupe.is_empty() else 52.0) - mini(lignes.size(), 2) * 30.0
 	var y: float = 436.0
 	if not zones.is_empty(): D.text(panneau, 24, 420, "CE QUE VAUT CHAQUE PLACE", 24, Charte.IVOIRE_2, 800, DROITE - 48)
-	var pas: float = clampf((fond - y) / maxf(1.0, zones.size()), 58.0, 80.0)
+	var pas: float = clampf((fond - y) / maxf(1.0, zones.size()), 58.0, 68.0)
 	for z: Variant in zones:
 		if not z is Dictionary or y + pas > fond + 1.0: continue
 		var teinte: Color = Zones.tint(str(z.kind))
@@ -854,11 +854,32 @@ static func _a_prendre(page, panneau: Control, saison: Dictionary, ligue: String
 		Tag.build(panneau, Rect2(24, y + 6, 300, 36), coupe.cup, page.app.model, {"court": true, "pastille": true, "taille": 18, "ajuste": true, "nom": "ArchiveCoupe"})
 		D.text(panneau, DROITE - 24, y + 33, str(coupe.libelle), 24, C.IVORY, 700, 260, HORIZONTAL_ALIGNMENT_RIGHT).name = "ArchiveCoupeTour"
 		y += 52.0
+	y = _rendez_vous(page, panneau, ligue, y + 10.0, fond)
 	for k in mini(lignes.size(), 2):
 		var l = D.text(panneau, 24, y + 24 + k * 30, lignes[k], 17, Charte.IVOIRE_2, 600, DROITE - 48)
 		l.name = "ArchiveMouvementLigne_%d" % k
 		_raccourcir(page, l)
 	_titres(page, panneau, saison, ligue)
+
+## Dates des phases finales du championnat (trois derniers tours), si la place le permet ; rend le bas.
+static func _rendez_vous(page, panneau: Control, ligue: String, y: float, fond: float) -> float:
+	var tours: Array = []
+	for l: Variant in page.app.model.get("leagues", []):
+		if not l is Dictionary or str(l.get("id")) != ligue or not l.get("bracket") is Dictionary: continue
+		for tour: Variant in l.bracket.get("stages", []):
+			if not tour is Dictionary or (tour.get("matches", []) as Array).is_empty() or not tour.matches[0].get("date") is String: continue
+			tours.append([str(COURT.get(str(tour.get("phase", "")), "")), str(tour.matches[0].date)])
+	tours = tours.slice(maxi(0, tours.size() - 3))
+	if tours.is_empty() or fond - y < 110.0: return y - 10.0
+	var h: float = minf(fond - y, 140.0)
+	var w: float = (DROITE - 48.0 - (tours.size() - 1) * 12.0) / tours.size()
+	for k in tours.size():
+		var finale: bool = k == tours.size() - 1
+		var carte = D.rect(panneau, Rect2(24 + k * (w + 12), y, w, h), Charte.PANNEAU_2, Charte.RAYON_CARTE)
+		carte.name = "ArchiveRendezVous_%d" % k
+		D.text(carte, w / 2.0, h / 2.0 - 12, str(tours[k][0]).to_upper(), 24, Charte.OR if finale else Charte.IVOIRE_2, 800, w - 16, HORIZONTAL_ALIGNMENT_CENTER)
+		D.text(carte, w / 2.0, h / 2.0 + 36, Monde._jj_mm(tours[k][1]), 42, C.IVORY, 800, w - 16, HORIZONTAL_ALIGNMENT_CENTER).add_theme_font_override("font", Charte.TITRE_GRAS)
+	return y + h
 
 ## Compétitions dont les matchs à élimination concernent la division (mêmes règles que la page Phases finales).
 static func _competitions(ligue: String) -> Array:

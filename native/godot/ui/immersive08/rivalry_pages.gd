@@ -97,7 +97,10 @@ static func echos(page: Control) -> void:
 	var y := 68.0 + visibles.size() * 173.0
 	if pages == 1 and visibles.size() < 4 and not duels.is_empty():
 		D.text(panel, 24, y + 36, "NOS PROCHAINS DUELS", 26, Charte.DORE, 800, 600)
-		_rangee_duels(page, panel, duels, Rect2(16, y + 54, LEFT - 32, minf(240.0, HEIGHT - y - 72)))
+		var place := HEIGHT - 16.0 - y - 54.0
+		var rangs := clampi(floori((place + 16.0) / 196.0), 1, 2)
+		var haut := minf(290.0, (place - (rangs - 1) * 16.0) / rangs)
+		for k in rangs: _rangee_duels(page, panel, duels.slice(k * 3), Rect2(16, y + 54 + k * (haut + 16), LEFT - 32, haut), 1 + k * 3)
 	_bancs(page)
 
 static func _echo(page: Control, panel: Control, zone: Rect2, event: Dictionary, i: int) -> void:
