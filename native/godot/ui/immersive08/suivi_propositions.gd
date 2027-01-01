@@ -81,8 +81,13 @@ static func construire(app: Control, page: Control, zone: Rect2, cat: String, ga
 	var cats: Array = Etoile.CATEGORIES if cat.is_empty() else [cat]
 	var total := 0
 	var large := (zone.size.x - Esp.BLOC * (cats.size() - 1)) / cats.size()
+	# Un joueur montré dans une colonne ne revient pas dans la suivante (un jeune en fin de contrat, par exemple).
+	var montres: Array = []
 	for i in cats.size():
-		total += _colonne(app, page, Rect2(zone.position.x + i * (large + Esp.BLOC), zone.position.y, large, zone.size.y), str(cats[i]), joueurs(app, str(cats[i]), garder))
+		var liste := joueurs(app, str(cats[i]), garder).filter(func(e: Dictionary) -> bool: return not str(e.p.id) in montres)
+		var n := _colonne(app, page, Rect2(zone.position.x + i * (large + Esp.BLOC), zone.position.y, large, zone.size.y), str(cats[i]), liste)
+		for e: Dictionary in liste.slice(0, n): montres.append(str(e.p.id))
+		total += n
 	return total
 
 static func _colonne(app: Control, page: Control, zone: Rect2, cat: String, liste: Array) -> int:
