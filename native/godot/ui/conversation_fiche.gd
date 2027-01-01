@@ -1,6 +1,6 @@
 extends RefCounted
 ## Écran de conversation (lot 2, forme F choisie par Léo le 05/12/2026) : haut du panneau de droite, c'est-à-dire le
-## bandeau « ENTRETIEN EN COURS » avec ses points de progression, la fiche du joueur (portrait, numéro, nom, note,
+## bandeau « ENTRETIEN EN COURS » avec ses points de progression, la fiche du joueur (grand visage, numéro, nom, note,
 ## drapeau, prénom · poste · âge, pastilles du sujet, de l'attitude et du caractère) et la rangée de faits (minutes par
 ## match, entrées, prochain match, concurrent devant lui). Données : model.squad, model.next et la projection
 ## clubLife.conversations.courante ; rien de chiffré sur l'effet d'une phrase (ce sont des faits, pas des effets).
@@ -16,8 +16,15 @@ const Identite = preload("res://ui/player_identity.gd")
 ## Fond olive du haut du panneau (voile doré de la charte).
 const OLIVE := Charte.VOILE_DORE
 const ENCRE := Charte.ENCRE
-## Portrait du dossier (maquette A : visage carré à gauche du nom).
-const PORTRAIT := 190
+const NotesMatch = preload("res://ui/notes_match.gd")
+const Role = preload("res://ui/role_contrat.gd")
+const Base = preload("res://ui/game_skin.gd")
+const Tenue = preload("res://ui/tenue_club.gd")
+## Dossier (01/01/2027) : grand visage rond posé sur un bandeau aux couleurs du club, nom centré dessous.
+## Côté du visage en unités (300 au plus : 225 px en 1080p, les visages du jeu en ont 256), réglé par le panneau selon la hauteur.
+static var visage := 300.0
+## Rangées de faits sous la fiche : au-delà, le dossier dépasserait l'écran.
+const RANGEES := 6
 
 static func joueur(model: Dictionary, id: String) -> Dictionary:
 	for s: Variant in model.get("squad", []):
@@ -131,38 +138,97 @@ static func _caractere(c: Dictionary) -> Control:
 	if trait_nom.is_empty(): return Pastilles.pastille("Caractère ?", Charte.IVOIRE_2, "info", "Caractère à découvrir", 24, "ConversationCaractere")
 	return Pastilles.pastille(trait_nom, Pastilles.VIOLET, "heart", "Caractère", 24, "ConversationCaractere")
 
-## Fiche : portrait à gauche ; à droite le sujet, « 23 NOM » et la note, l'identité, l'attitude et le caractère.
+## Haut du dossier : bandeau aux couleurs du club (écusson en filigrane) et grand visage rond ; l'anneau prend la couleur de l'attitude.
+static func _tete(model: Dictionary, identite: Dictionary, index: int, anneau: Color) -> Control:
+	var scene := Control.new()
+	scene.name = "ConversationTete"
+	scene.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	scene.custom_minimum_size.y = C.px(visage + 30)
+	var club: Dictionary = model.get("club", {}) if model.get("club") is Dictionary else {}
+	var fond := Panel.new()
+	fond.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fond.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
+	var style := StyleBoxFlat.new()
+	style.bg_color = Charte.PANNEAU_2
+	style.corner_radius_top_left = C.px(12)
+	style.corner_radius_top_right = C.px(12)
+	fond.add_theme_stylebox_override("panel", style)
+	scene.add_child(fond)
+	fond.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	fond.offset_bottom = C.px(visage * .79)
+	var teinte: Color = Tenue.couleurs(club)[0] if not club.is_empty() else Charte.BANDEAU
+	var degrade := Gradient.new()
+	degrade.set_color(0, Charte.NOIR_PANNEAU.lerp(teinte, .62))
+	degrade.set_color(1, Charte.NOIR_PANNEAU)
+	var texture := GradientTexture2D.new()
+	texture.gradient = degrade
+	texture.fill_from = Vector2.ZERO
+	texture.fill_to = Vector2.DOWN
+	var voile := TextureRect.new()
+	voile.texture = texture
+	voile.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	voile.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	voile.stretch_mode = TextureRect.STRETCH_SCALE
+	fond.add_child(voile)
+	voile.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	if not club.is_empty():
+		for cote in 2:
+			var blason := Base.crest(club, C.px(190), 1.0e9)
+			blason.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			blason.tooltip_text = ""
+			blason.modulate = Color(1, 1, 1, .16)
+			fond.add_child(blason)
+			blason.set_anchors_preset(Control.PRESET_TOP_LEFT if cote == 0 else Control.PRESET_TOP_RIGHT)
+			blason.offset_left = C.px(14) if cote == 0 else -C.px(204)
+			blason.offset_right = blason.offset_left + C.px(190)
+			blason.offset_top = C.px(18)
+			blason.offset_bottom = C.px(208)
+	var disque: Control = load("res://ui/immersive08/avant_match_delegation.gd").Disque.new()
+	disque.name = "ConversationPortrait"
+	disque.couleur = anneau
+	scene.add_child(disque)
+	var cote_px := float(C.px(visage))
+	disque.anchor_left = .5
+	disque.anchor_right = .5
+	disque.offset_left = -cote_px / 2.0
+	disque.offset_right = cote_px / 2.0
+	disque.offset_top = C.px(22)
+	disque.offset_bottom = C.px(22) + cote_px
+	disque.size = Vector2.ONE * cote_px
+	disque._poser()
+	var image := G.portrait(index, C.px(visage), identite)
+	image.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	disque.fond.add_child(image)
+	image.position = Vector2.ZERO
+	image.size = Vector2.ONE * cote_px
+	return scene
+
+static func _couleur_attitude(c: Dictionary) -> Color:
+	return Discussion.ATTITUDES[clampi(int(c.get("attitude", 2)), 0, Discussion.ATTITUDES.size() - 1)][1]
+
+static func _centre(contenu: Control) -> Control:
+	contenu.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	return contenu
+
+## Fiche : grand visage en haut ; dessous, centrés : « 23 NOM » et la note, l'identité, le sujet et le caractère.
 static func fiche(model: Dictionary, c: Dictionary, p: Dictionary) -> Control:
-	var cadre := C.h(24)
-	cadre.name = "ConversationFiche"
-	var photo := Control.new()
-	photo.name = "ConversationPortrait"
-	photo.custom_minimum_size = Vector2(C.px(PORTRAIT), C.px(PORTRAIT))
-	photo.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	photo.clip_contents = true
-	photo.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var identite: Dictionary = p if not p.is_empty() else {"id": str(c.get("playerId", "")), "name": str(c.get("nom", ""))}
-	var visage := G.portrait(int(identite.get("portraitIndex", posmod(str(c.get("playerId", "")).hash(), 32))), C.px(PORTRAIT), identite)
-	visage.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	visage.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	photo.add_child(visage)
-	visage.position = Vector2.ZERO
-	visage.size = photo.custom_minimum_size
-	cadre.add_child(photo)
-	var colonne := C.v(10)
+	var colonne := C.v(8)
+	colonne.name = "ConversationFiche"
 	colonne.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	colonne.alignment = BoxContainer.ALIGNMENT_CENTER
 	colonne.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var identite: Dictionary = p if not p.is_empty() else {"id": str(c.get("playerId", "")), "name": str(c.get("nom", ""))}
+	colonne.add_child(_tete(model, identite, int(identite.get("portraitIndex", posmod(str(c.get("playerId", "")).hash(), 32))), _couleur_attitude(c)))
 	# Il a demandé à te voir : sujet qu'il amène lui-même (temps de jeu, moral, cadre) ou courrier de la Réception (lot 5).
 	var demande := ["temps_jeu", "mecontent", "cadre"].has(str(c.get("sujet", ""))) or not str(c.get("courrier", "")).is_empty() or not str(c.get("invitation", "")).is_empty()
 	var gabarit := "%s · IL A DEMANDÉ À TE VOIR" if demande else "%s · TU L'AS FAIT VENIR"
 	# Réunion du groupe (lot 6) : le capitaine parle au nom du groupe.
 	if bool(c.get("groupe", false)): gabarit = "RÉUNION DU GROUPE · %s"
-	var sujet := Pastilles.pastille(gabarit % str(c.get("titre", "")).to_upper(), Pastilles.ORANGE, "people" if bool(c.get("groupe", false)) else "clock", "Sujet de l'entretien", 20, "ConversationSujet")
-	colonne.add_child(sujet)
+	var sujet := Pastilles.pastille(gabarit % str(c.get("titre", "")).to_upper(), Pastilles.ORANGE, "people" if bool(c.get("groupe", false)) else "clock", "Sujet de l'entretien", 22, "ConversationSujet")
 	var n := noms(str(identite.get("name", c.get("nom", ""))))
 	var tete := C.h(16)
 	tete.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tete.alignment = BoxContainer.ALIGNMENT_CENTER
 	if identite.get("shirtNumber") is int or identite.get("shirtNumber") is float:
 		tete.add_child(_titre(str(int(identite.shirtNumber)), "ConversationNumero"))
 	tete.add_child(_titre(str(n[1]).to_upper(), "ConversationNom"))
@@ -176,6 +242,7 @@ static func fiche(model: Dictionary, c: Dictionary, p: Dictionary) -> Control:
 	colonne.add_child(tete)
 	var civil := C.h(8)
 	civil.name = "ConversationIdentite"
+	civil.alignment = BoxContainer.ALIGNMENT_CENTER
 	civil.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var drapeau := Identite.flag_texture(str(identite.get("flagCode", "")))
 	if drapeau != null:
@@ -192,18 +259,19 @@ static func fiche(model: Dictionary, c: Dictionary, p: Dictionary) -> Control:
 	if not str(n[0]).is_empty(): morceaux.append(str(n[0]))
 	if not str(identite.get("pos", "")).is_empty(): morceaux.append(str(identite.pos))
 	if identite.has("age"): morceaux.append("%d ans" % int(identite.age))
-	var ligne_civile := C.wrap(" · ".join(morceaux), 24, Charte.CREME, false, 600)
-	ligne_civile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var ligne_civile := C.label(" · ".join(morceaux), 24, Charte.CREME, false, 600)
 	civil.add_child(ligne_civile)
 	colonne.add_child(civil)
 	var etats := HFlowContainer.new()
+	etats.alignment = FlowContainer.ALIGNMENT_CENTER
 	etats.add_theme_constant_override("h_separation", C.px(8))
 	etats.add_theme_constant_override("v_separation", C.px(8))
 	etats.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	etats.add_child(_caractere(c))
+	etats.add_child(sujet)
+	# Réunion : le capitaine parle pour tous, son caractère n'est pas le sujet.
+	if not bool(c.get("groupe", false)) or not str(c.get("caractere", "")).is_empty(): etats.add_child(_caractere(c))
 	colonne.add_child(etats)
-	cadre.add_child(colonne)
-	return cadre
+	return colonne
 
 # ---- Staff (lot 4) ------------------------------------------------------------------------------------------------
 
@@ -241,33 +309,20 @@ static func _casse(texte: String) -> String:
 	var t := texte.strip_edges().to_lower()
 	return t.substr(0, 1).to_upper() + t.substr(1) if not t.is_empty() else ""
 
-## Fiche du staff : visage à gauche ; à droite le sujet, le NOM et le Niveau en lettre, la fonction, l'attitude et le tempérament
+## Fiche du staff : grand visage ; dessous le sujet, le NOM et le Niveau en lettre, la fonction, l'attitude et le tempérament
 ## (seulement une fois découvert). Aucun chiffre.
-static func fiche_staff(_model: Dictionary, c: Dictionary, p: Dictionary) -> Control:
-	var cadre := C.h(24)
-	cadre.name = "ConversationFiche"
-	var photo := Control.new()
-	photo.name = "ConversationPortrait"
-	photo.custom_minimum_size = Vector2(C.px(PORTRAIT), C.px(PORTRAIT))
-	photo.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	photo.clip_contents = true
-	photo.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var visage := G.portrait(0, C.px(PORTRAIT), p)
-	visage.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	visage.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	photo.add_child(visage)
-	visage.position = Vector2.ZERO
-	visage.size = photo.custom_minimum_size
-	cadre.add_child(photo)
-	var colonne := C.v(10)
+static func fiche_staff(model: Dictionary, c: Dictionary, p: Dictionary) -> Control:
+	var colonne := C.v(8)
+	colonne.name = "ConversationFiche"
 	colonne.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	colonne.alignment = BoxContainer.ALIGNMENT_CENTER
 	colonne.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	colonne.add_child(_tete(model, p, 0, _couleur_attitude(c)))
 	var demande := not str(c.get("invitation", "")).is_empty()
-	colonne.add_child(Pastilles.pastille(("%s · DEMANDE À TE VOIR" if demande else "%s · TU L'AS FAIT VENIR") % str(c.get("titre", "")).to_upper(), Pastilles.BLEU, "people", "Sujet de l'entretien", 20, "ConversationSujet"))
+	var sujet := Pastilles.pastille(("%s · DEMANDE À TE VOIR" if demande else "%s · TU L'AS FAIT VENIR") % str(c.get("titre", "")).to_upper(), Pastilles.BLEU, "people", "Sujet de l'entretien", 22, "ConversationSujet")
 	var n := noms(str(c.get("nom", p.get("name", ""))))
 	var tete := C.h(16)
 	tete.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tete.alignment = BoxContainer.ALIGNMENT_CENTER
 	tete.add_child(_titre(str(n[1]).to_upper(), "ConversationNom"))
 	var lettre := lettre_staff(c.get("niveau", p.get("level")))
 	if int(lettre.get("bas", -1)) >= 0:
@@ -281,17 +336,18 @@ static func fiche_staff(_model: Dictionary, c: Dictionary, p: Dictionary) -> Con
 	if not role.is_empty(): morceaux.append(role)
 	var civil := C.wrap(" · ".join(morceaux), 24, Charte.CREME, false, 600)
 	civil.name = "ConversationIdentite"
+	civil.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	colonne.add_child(civil)
 	var etats := HFlowContainer.new()
+	etats.alignment = FlowContainer.ALIGNMENT_CENTER
 	etats.add_theme_constant_override("h_separation", C.px(8))
 	etats.add_theme_constant_override("v_separation", C.px(8))
 	etats.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	etats.add_child(sujet)
 	var temperament := str(c.get("temperament", ""))
 	if not temperament.is_empty(): etats.add_child(Pastilles.pastille(temperament, Pastilles.VIOLET, "heart", "Tempérament", 24, "ConversationTemperament"))
-	if etats.get_child_count() == 0: etats.visible = false
 	colonne.add_child(etats)
-	cadre.add_child(colonne)
-	return cadre
+	return colonne
 
 static func _titre(texte: String, nom: String) -> Label:
 	# Anton, grand : le nom rétrécit quand il est long pour rester entier à côté de la note.
@@ -301,170 +357,276 @@ static func _titre(texte: String, nom: String) -> Label:
 	mot.add_theme_font_override("font", Charte.TITRE_FICHE)
 	return mot
 
-static func _fait(icone: String, couleur: Color, texte: String, nom: String, poids: float = 1.0, infobulle: String = "") -> Control:
-	var tuile := PanelContainer.new()
-	tuile.name = nom
-	tuile.add_theme_stylebox_override("panel", _fond(Charte.PANNEAU_2.lerp(couleur, .13), 12, 10, 8))
-	tuile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	tuile.size_flags_stretch_ratio = poids
-	tuile.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	tuile.tooltip_text = infobulle if infobulle != "" else texte
-	var ligne := C.h(10)
-	ligne.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	ligne.add_child(carre_icone(icone, couleur, 48))
-	var mot := C.label(texte, 28, couleur, true, 700)
+## Tuile d'un fait : pictogramme, légende courte, valeur en grand.
+static func _fait(icone: String, couleur: Color, legende: String, valeur: String, nom: String, infobulle: String = "") -> Control:
+	var col := _colonne_fait(legende)
+	var mot := C.label(valeur, 30, couleur, true, 800)
 	mot.clip_text = true
 	mot.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	mot.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	mot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	ligne.add_child(mot)
+	col.add_child(mot)
+	return _tuile(carre_icone(icone, couleur, 52), col, null, nom, couleur, infobulle if infobulle != "" else "%s : %s" % [legende, valeur])
+
+## Tuile d'un état en jauge (moral, condition) : la barre dit le niveau, sans chiffre.
+static func _fait_jauge(icone: String, couleur: Color, legende: String, part: float, nom: String) -> Control:
+	var col := _colonne_fait(legende)
+	col.add_theme_constant_override("separation", C.px(12))
+	var barre := C.gauge(clampf(part, 0.0, 100.0), couleur, 14)
+	barre.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	barre.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_child(barre)
+	return _tuile(carre_icone(icone, couleur, 52), col, null, nom, couleur, legende)
+
+static func _colonne_fait(legende: String) -> VBoxContainer:
+	var col := C.v(0)
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	col.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var titre := C.label(legende.to_upper(), 19, Charte.IVOIRE_2, true, 700)
+	titre.clip_text = true
+	titre.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	col.add_child(titre)
+	return col
+
+static func _tuile(debut: Control, milieu: Control, fin: Control, nom: String, couleur: Color, infobulle: String = "") -> Control:
+	var tuile := PanelContainer.new()
+	tuile.name = nom
+	tuile.add_theme_stylebox_override("panel", _fond(Charte.PANNEAU_2.lerp(couleur, .10), 12, 14, 10))
+	tuile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tuile.custom_minimum_size.y = C.px(84)
+	tuile.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tuile.tooltip_text = infobulle
+	var ligne := C.h(14)
+	ligne.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for morceau: Control in [debut, milieu, fin]:
+		if morceau == null: continue
+		if morceau != milieu: morceau.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		ligne.add_child(morceau)
 	tuile.add_child(ligne)
 	return tuile
 
-## Rangée de faits : minutes par match, entrées, prochain match, concurrent devant lui (avec sa note).
-static func faits(model: Dictionary, p: Dictionary) -> Control:
-	var rangee := C.h(10)
-	rangee.name = "ConversationFaits"
-	var tj: Dictionary = p.get("tempsJeu", {}) if p.get("tempsJeu") is Dictionary else {}
-	if int(tj.get("juges", 0)) > 0:
-		rangee.add_child(_fait("clock", Pastilles.ORANGE, "%d min" % int(tj.get("moyenne", 0)), "ConversationFaitMinutes", .8, "%d min par match" % int(tj.get("moyenne", 0))))
-		rangee.add_child(_fait("ball", Pastilles.BLEU, "%d entrée%s" % [int(tj.get("joues", 0)), "s" if int(tj.get("joues", 0)) > 1 else ""], "ConversationFaitEntrees", 1.0))
+static func petit_visage(j: Dictionary, cote: float, index: int = -1) -> Control:
+	var rond: Control = load("res://ui/immersive08/avant_match_delegation.gd").Disque.new()
+	rond.couleur = Charte.IVOIRE_3
+	rond.custom_minimum_size = Vector2.ONE * C.px(cote)
+	var image := G.portrait(index if index >= 0 else int(j.get("portraitIndex", 0)), C.px(cote), j)
+	image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	image.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rond.fond.add_child(image)
+	image.position = Vector2.ZERO
+	image.size = rond.custom_minimum_size
+	rond.size = rond.custom_minimum_size
+	rond._poser()
+	return rond
+
+static func _nom_ligne(texte: String, taille: int = 28) -> Label:
+	var nom := C.label(texte, taille, Charte.CREME, true, 800)
+	nom.clip_text = true
+	nom.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	return nom
+
+## Prochain match : écusson et nom de l'adversaire, à domicile ou à l'extérieur. null sans match.
+static func _prochain(model: Dictionary) -> Control:
 	var adv := adversaire(model)
-	if not adv.is_empty(): rangee.add_child(_fait("calendar", Charte.ATTRIBUT_55, adv, "ConversationFaitProchain", 1.45))
+	if adv.is_empty(): return null
+	var suivant: Dictionary = model.next
+	var recoit := str(suivant.get("away", {}).get("name", "")) == adv
+	var club: Dictionary = suivant.get("away" if recoit else "home", {})
+	var col := _colonne_fait("Prochain match")
+	col.add_child(_nom_ligne(adv))
+	var blason := Base.crest(club, C.px(60), 7.5)
+	blason.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var lieu := "Terrain neutre" if bool(suivant.get("neutral", false)) else "Domicile" if recoit else "Extérieur"
+	return _tuile(blason, col, Pastilles.pastille(lieu, Pastilles.VERT if recoit else Pastilles.ORANGE, "", lieu, 20), "ConversationFaitProchain", Charte.IVOIRE_2, "Prochain match : " + adv)
+
+## Joueur devant lui à son poste, avec sa note en lettre. null s'il est le premier.
+static func _devant(model: Dictionary, p: Dictionary) -> Control:
 	var devant := concurrent(model, p)
-	if not devant.is_empty():
-		var tuile := PanelContainer.new()
-		tuile.name = "ConversationFaitDevant"
-		tuile.add_theme_stylebox_override("panel", _fond(Charte.PANNEAU_2.lerp(Charte.ATTRIBUT_55, .13), 12, 10, 8))
-		tuile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		tuile.size_flags_stretch_ratio = 1.3
-		tuile.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		tuile.tooltip_text = "Devant lui : " + str(devant.get("name", ""))
-		var ligne := C.h(10)
-		ligne.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var rond := Control.new()
-		rond.custom_minimum_size = Vector2(C.px(48), C.px(48))
-		rond.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		rond.clip_contents = true
-		rond.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var visage := G.portrait(int(devant.get("portraitIndex", 0)), C.px(48), devant)
-		visage.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-		visage.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		rond.add_child(visage)
-		visage.size = rond.custom_minimum_size
-		ligne.add_child(rond)
-		var colonne := C.v(0)
-		colonne.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		colonne.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		colonne.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		colonne.add_child(C.label("Devant lui", 21, Charte.CREME, true, 600))
-		var nom := C.label(str(noms(str(devant.get("name", "")))[1]).to_upper(), 24, Charte.CREME, true, 800)
-		nom.clip_text = true
-		nom.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		colonne.add_child(nom)
-		ligne.add_child(colonne)
-		var lettre_devant := Staff.lettre_niveau(model, devant, true)
-		if int(lettre_devant.get("bas", -1)) >= 0:
-			var note := Staff.porte_pastille(lettre_devant, 40, "ConversationNoteDevant")
-			ligne.add_child(note)
-		tuile.add_child(ligne)
-		rangee.add_child(tuile)
-	return rangee
+	if devant.is_empty(): return null
+	var col := _colonne_fait("Devant lui")
+	col.add_child(_nom_ligne(str(noms(str(devant.get("name", "")))[1]).to_upper()))
+	var lettre := Staff.lettre_niveau(model, devant, true)
+	var note: Control = Staff.porte_pastille(lettre, 46, "ConversationNoteDevant") if int(lettre.get("bas", -1)) >= 0 else null
+	return _tuile(petit_visage(devant, 60), col, note, "ConversationFaitDevant", Charte.IVOIRE_2, "Devant lui : " + str(devant.get("name", "")))
+
+## Ses dernières notes de match, la plus récente à droite. null sans match noté.
+static func _notes(model: Dictionary, p: Dictionary) -> Control:
+	var notes := NotesMatch.forme(NotesMatch.joueur(model, str(p.get("id", ""))))
+	if notes.is_empty(): return null
+	var rangee := C.h(8)
+	rangee.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for v: Variant in notes.slice(maxi(0, notes.size() - 5)):
+		var case_ := PanelContainer.new()
+		case_.add_theme_stylebox_override("panel", _fond(Charte.couleur_note(float(v)), 6, 8, 4))
+		case_.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		case_.add_child(C.label(NotesMatch.texte_note(v), 24, Charte.encre_note(float(v)), true, 800))
+		rangee.add_child(case_)
+	var col := _colonne_fait("Dernières notes")
+	col.add_child(C.label("Moyenne " + NotesMatch.texte_note(NotesMatch.forme_moyenne(model, str(p.get("id", "")))), 26, Charte.CREME, true, 800))
+	return _tuile(carre_icone("star", Charte.DORE, 52), col, rangee, "ConversationFaitNotes", Charte.DORE, "Dernières notes de match")
+
+## Nos derniers matchs : écusson adverse, score et V / N / D. null tant qu'aucun match n'est joué.
+static func _derniers(model: Dictionary) -> Control:
+	if not model.get("calendar") is Array: return null
+	var resultats: Array = load("res://ui/immersive08/office_affiche.gd")._nos_resultats(model)
+	if resultats.is_empty(): return null
+	if resultats.size() == 1:
+		var seul: Dictionary = resultats[0]
+		var texte := _colonne_fait("Dernier match")
+		texte.add_child(_nom_ligne(str(seul.adversaire.get("name", ""))))
+		var ecusson := Base.crest(seul.adversaire, C.px(60), 7.5)
+		ecusson.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var ton: Color = Pastilles.VERT if str(seul.issue) == "V" else Pastilles.ROUGE if str(seul.issue) == "D" else Charte.IVOIRE_2
+		return _tuile(ecusson, texte, Pastilles.pastille("%s %s" % [str(seul.issue), str(seul.score)], ton, "", "Résultat", 24), "ConversationFaitDerniers", ton)
+	var tuile := PanelContainer.new()
+	tuile.name = "ConversationFaitDerniers"
+	tuile.add_theme_stylebox_override("panel", _fond(Charte.PANNEAU_2, 12, 14, 12))
+	tuile.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var pile := C.v(8)
+	pile.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pile.add_child(C.label("DERNIERS MATCHS", 19, Charte.IVOIRE_2, true, 700))
+	var rangee := C.h(8)
+	rangee.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for r: Dictionary in resultats:
+		var issue := str(r.issue)
+		var couleur: Color = Pastilles.VERT if issue == "V" else Pastilles.ROUGE if issue == "D" else Charte.IVOIRE_2
+		var case_ := PanelContainer.new()
+		case_.add_theme_stylebox_override("panel", _fond(Charte.PANNEAU_2.lerp(couleur, .22), 8, 6, 8))
+		case_.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		case_.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		case_.tooltip_text = "%s · %s" % [str(r.adversaire.get("name", "")), str(r.score)]
+		var col := C.v(4)
+		col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var blason := Base.crest(r.adversaire, C.px(48), 1.0e9)
+		blason.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		col.add_child(_centre(blason))
+		col.add_child(_centre(C.label("%s %s" % [issue, str(r.score)], 24, couleur.lerp(Charte.CREME, .35), true, 800)))
+		case_.add_child(col)
+		rangee.add_child(case_)
+	pile.add_child(rangee)
+	tuile.add_child(pile)
+	return tuile
+
+static func _grille(nom: String, tuiles: Array) -> GridContainer:
+	var grille := GridContainer.new()
+	grille.name = nom
+	grille.columns = 2
+	grille.add_theme_constant_override("h_separation", C.px(12))
+	grille.add_theme_constant_override("v_separation", C.px(12))
+	grille.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for tuile: Control in tuiles: grille.add_child(tuile)
+	return grille
+
+static func _nombre(v: Variant) -> bool:
+	return v is int or v is float
 
 # ---- Dossier (le fil, proposition A) --------------------------------------------------------------------------------
 
-## Dossier du joueur sous la fiche : les faits (minutes, entrées, prochain match, devant lui) en grille de deux, et la promesse en cours.
+## Dossier du joueur sous la fiche : ce que le manager sait déjà de lui et qui compte dans l'échange (temps de jeu, rôle au
+## contrat, condition, fin de contrat, promesse), puis ses notes, le prochain match et celui qui joue devant lui. Groupe : le vestiaire.
 static func dossier_joueur(model: Dictionary, c: Dictionary, p: Dictionary, groupe: bool) -> Control:
-	var pile := C.v(14)
+	var pile := C.v(12)
 	pile.name = "ConversationDossierFaits"
 	pile.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	if groupe: return pile
-	var rangee := faits(model, p)
-	var grille := GridContainer.new()
-	grille.name = "ConversationFaits"
-	grille.columns = 2
-	grille.add_theme_constant_override("h_separation", C.px(8))
-	grille.add_theme_constant_override("v_separation", C.px(8))
-	grille.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	for enfant in rangee.get_children():
-		rangee.remove_child(enfant)
-		grille.add_child(enfant)
-	rangee.free()
+	if groupe:
+		_collectif(pile, model, true)
+		return pile
+	var tuiles: Array = []
+	if int(p.get("injury", 0)) > 0: tuiles.append(_fait("warning", Pastilles.ROUGE, "Santé", "Blessé", "ConversationFaitBlesse"))
+	var tj: Dictionary = p.get("tempsJeu", {}) if p.get("tempsJeu") is Dictionary else {}
+	if int(tj.get("juges", 0)) > 0:
+		tuiles.append(_fait("clock", Pastilles.ORANGE, "Par match", "%d min" % int(tj.get("moyenne", 0)), "ConversationFaitMinutes"))
+		tuiles.append(_fait("ball", Pastilles.BLEU, "Matchs joués", "%d / %d" % [int(tj.get("joues", 0)), int(tj.juges)], "ConversationFaitEntrees"))
 	var pr: Variant = c.get("promesse")
 	if pr is Dictionary:
-		grille.add_child(_fait("check", Pastilles.VIOLET, "Promesse %d/%d" % [int(pr.get("joues", 0)), int(pr.get("sur", 3))], "ConversationFaitPromesse", 1.0, "%s : %d match(s) joué(s) sur %d" % [str(pr.get("libelle", "")), int(pr.get("joues", 0)), int(pr.get("sur", 3))]))
-	if grille.get_child_count() > 0: pile.add_child(grille)
+		tuiles.append(_fait("check", Pastilles.VIOLET, "Promesse", "%d / %d" % [int(pr.get("joues", 0)), int(pr.get("sur", 3))], "ConversationFaitPromesse", "%s : %d match(s) joué(s) sur %d" % [str(pr.get("libelle", "")), int(pr.get("joues", 0)), int(pr.get("sur", 3))]))
+	var role := Role.role(p)
+	if not role.is_empty(): tuiles.append(_fait("flag", Role.couleur(role), "Rôle", Role.libelle(role), "ConversationFaitRole"))
+	if _nombre(p.get("condition")): tuiles.append(_fait_jauge("heart", _teinte_condition(float(p.condition)), "Condition", float(p.condition), "ConversationFaitCondition"))
+	if _nombre(p.get("contractEnd")): tuiles.append(_fait("mail", Charte.CREME, "Contrat", "jusqu’en " + G.contract_year(p.contractEnd), "ConversationFaitContrat"))
+	if not tuiles.is_empty(): pile.add_child(_grille("ConversationFaits", tuiles))
+	var restent := RANGEES - ceili(tuiles.size() / 2.0)
+	# Gardés d'abord : celui qui joue devant lui et le prochain match ; les notes seulement s'il reste de la place.
+	var devant := _devant(model, p)
+	var prochain := _prochain(model)
+	var notes: Control = _notes(model, p) if restent - int(devant != null) - int(prochain != null) > 0 else null
+	for rangee: Control in [notes, devant, prochain]:
+		if rangee != null: pile.add_child(rangee)
 	return pile
 
-## Dossier du staff : prochain match et les joueurs dont il parle (blessés pour le médecin, les plus entamés sinon), sans chiffre.
+static func _teinte_condition(valeur: float) -> Color:
+	return Pastilles.VERT if valeur >= 75 else (Pastilles.ORANGE if valeur >= 60 else Pastilles.ROUGE)
+
+## État du groupe : moral, condition moyenne, derniers matchs, prochain match ; `entames` : puis les joueurs les plus entamés.
+static func _collectif(pile: Control, model: Dictionary, entames: bool) -> void:
+	var tuiles: Array = []
+	var meta: Dictionary = model.get("meta", {}) if model.get("meta") is Dictionary else {}
+	if _nombre(meta.get("morale")): tuiles.append(_fait_jauge("heart", Charte.MORAL, "Moral du groupe", float(meta.morale), "ConversationFaitMoral"))
+	var total := 0.0
+	var n := 0
+	for s: Variant in model.get("squad", []):
+		if s is Dictionary and _nombre(s.get("condition")) and int(s.get("injury", 0)) <= 0:
+			total += float(s.condition)
+			n += 1
+	if n > 0: tuiles.append(_fait_jauge("rating", _teinte_condition(total / n), "Condition", total / n, "ConversationFaitCondition"))
+	if not tuiles.is_empty(): pile.add_child(_grille("ConversationFaitsGroupe", tuiles))
+	for rangee: Control in [_derniers(model), _prochain(model)]:
+		if rangee != null: pile.add_child(rangee)
+	if entames: _liste(pile, model, false, 3)
+
+## Dossier du staff : l'état dont il parle (infirmerie pour le médecin, groupe pour les autres), le prochain match et les joueurs
+## concernés (blessés, ou les plus entamés), sans chiffre.
 static func dossier_staff(model: Dictionary, c: Dictionary) -> Control:
 	var pile := C.v(12)
 	pile.name = "ConversationDossierStaff"
 	pile.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var adv := adversaire(model)
-	if not adv.is_empty(): pile.add_child(_fait("calendar", Charte.ATTRIBUT_55, adv, "ConversationFaitProchain", 1.0, "Prochain match : " + adv))
-	var medical := str(c.get("role", "")) == "medical"
+	if str(c.get("role", "")) != "medical":
+		_collectif(pile, model, true)
+		return pile
+	var squad: Array = (model.get("squad", []) as Array).filter(func(s: Variant) -> bool: return s is Dictionary)
+	var blesses := squad.filter(func(s: Dictionary) -> bool: return int(s.get("injury", 0)) > 0).size()
+	if not squad.is_empty():
+		var suspendus := squad.filter(func(s: Dictionary) -> bool: return int(s.get("injury", 0)) <= 0 and int(s.get("suspension", 0)) > 0).size()
+		pile.add_child(_grille("ConversationFaitsInfirmerie", [
+			_fait("heart", Pastilles.VERT if blesses == 0 else Pastilles.ROUGE, "Infirmerie", "Vide" if blesses == 0 else "%d blessé%s" % [blesses, "s" if blesses > 1 else ""], "ConversationFaitInfirmerie"),
+			_fait("people", Pastilles.BLEU, "Disponibles", "%d / %d" % [squad.size() - blesses - suspendus, squad.size()], "ConversationFaitDisponibles")]))
+	var prochain := _prochain(model)
+	if prochain != null: pile.add_child(prochain)
+	_liste(pile, model, blesses > 0, 5)
+	# Peu de blessés : la place restante montre ceux qu'il surveille.
+	if blesses in [1, 2]: _liste(pile, model, false, 4 - blesses)
+	return pile
+
+## Les joueurs dont on parle : à l'infirmerie, ou les plus entamés du groupe.
+static func _liste(pile: Control, model: Dictionary, medical: bool, combien: int) -> void:
 	var joueurs: Array = []
 	for s: Variant in model.get("squad", []):
 		if not (s is Dictionary): continue
 		if medical and int(s.get("injury", 0)) <= 0: continue
-		if not medical and (int(s.get("injury", 0)) > 0 or not (s.get("condition") is int or s.get("condition") is float)): continue
+		if not medical and (int(s.get("injury", 0)) > 0 or not _nombre(s.get("condition"))): continue
 		joueurs.append(s)
 	if medical: joueurs.sort_custom(func(a, b): return int(a.injury) > int(b.injury))
 	else: joueurs.sort_custom(func(a, b): return float(a.condition) < float(b.condition))
-	joueurs = joueurs.slice(0, 3)
-	if joueurs.is_empty(): return pile
-	var titre := C.label("À L'INFIRMERIE" if medical else "LES PLUS ENTAMÉS", 24, Charte.IVOIRE_2, true, 800)
+	joueurs = joueurs.slice(0, combien)
+	if joueurs.is_empty(): return
+	var titre := C.label("À L'INFIRMERIE" if medical else "LES PLUS ENTAMÉS" if float(joueurs[0].condition) < 90.0 else "LE GROUPE EST FRAIS", 24, Charte.IVOIRE_2, true, 800)
 	titre.name = "ConversationDossierTitre"
 	pile.add_child(titre)
 	for j: Dictionary in joueurs: pile.add_child(_ligne_joueur(j, medical))
-	return pile
 
 static func _ligne_joueur(j: Dictionary, medical: bool) -> Control:
-	var tuile := PanelContainer.new()
-	tuile.name = "ConversationDossierJoueur"
-	tuile.add_theme_stylebox_override("panel", _fond(Charte.PANNEAU_2, 10, 12, 8))
-	tuile.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var ligne := C.h(12)
-	ligne.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var rond := Control.new()
-	rond.custom_minimum_size = Vector2(C.px(46), C.px(46))
-	rond.clip_contents = true
-	rond.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var visage := G.portrait(int(j.get("portraitIndex", 0)), C.px(46), j)
-	visage.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	visage.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	rond.add_child(visage)
-	visage.size = rond.custom_minimum_size
-	ligne.add_child(rond)
 	var col := C.v(0)
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	col.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var nom := C.label(str(noms(str(j.get("name", "")))[1]).to_upper(), 24, Charte.CREME, true, 800)
-	nom.clip_text = true
-	nom.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	col.add_child(nom)
-	col.add_child(C.label(str(j.get("pos", "")), 21, Charte.IVOIRE_2, false, 500))
-	ligne.add_child(col)
-	# État en barre (jamais le chiffre) : condition pour le préparateur et l'adjoint ; « Blessé » pour le médecin.
-	if medical:
-		var mot := Pastilles.pastille("Blessé", Pastilles.ROUGE, "warning", "Blessé", 18)
-		mot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		ligne.add_child(mot)
+	col.add_child(_nom_ligne(str(noms(str(j.get("name", "")))[1]).to_upper(), 26))
+	col.add_child(C.label(str(j.get("pos", "")), 20, Charte.IVOIRE_2, false, 500))
+	# État en barre (jamais le chiffre) ; « Blessé » pour le médecin.
+	var fin: Control
+	if medical: fin = Pastilles.pastille("Blessé", Pastilles.ROUGE, "warning", "Blessé", 20)
 	else:
-		var valeur := float(j.get("condition", 0))
-		var fond_barre := PanelContainer.new()
-		fond_barre.add_theme_stylebox_override("panel", _fond(Charte.PANNEAU_3, 3, 0, 0))
-		fond_barre.custom_minimum_size = Vector2(C.px(110), maxi(4, C.px(10)))
-		fond_barre.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		fond_barre.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		fond_barre.tooltip_text = "Condition"
-		var plein := ColorRect.new()
-		plein.color = Pastilles.VERT if valeur >= 75 else (Pastilles.ORANGE if valeur >= 60 else Pastilles.ROUGE)
-		plein.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		plein.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-		plein.custom_minimum_size = Vector2(C.px(110) * clampf(valeur / 100.0, 0.0, 1.0), maxi(4, C.px(10)))
-		fond_barre.add_child(plein)
-		ligne.add_child(fond_barre)
-	tuile.add_child(ligne)
-	return tuile
+		var barre := C.gauge(float(j.get("condition", 0)), _teinte_condition(float(j.get("condition", 0))), 12)
+		barre.custom_minimum_size.x = C.px(180)
+		barre.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		barre.tooltip_text = "Condition"
+		fin = barre
+	return _tuile(petit_visage(j, 60), col, fin, "ConversationDossierJoueur", Pastilles.ROUGE if medical else Charte.IVOIRE_2)

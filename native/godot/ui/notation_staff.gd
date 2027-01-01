@@ -364,7 +364,8 @@ static func palier_groupe(moyenne: Variant) -> Dictionary:
 ## Largeur des fourchettes de qualités (option de carrière « En fourchette ») : 0 si précises.
 static func qualites_largeur(p: Dictionary) -> float:
 	var k: Variant = p.get("knowledge")
-	var l: Variant = k.get("qualitesLargeur") if k is Dictionary else null
+	# Appelable estimé par le sélectionneur : sa lettre vient de sa fourchette de Niveau, pas de ses attributs.
+	var l: Variant = k.get("qualitesLargeur") if k is Dictionary and k.get("estime", false) != true else null
 	return float(l) if K.number(l) else 0.0
 
 ## Lettre d'une note sur l'échelle du Niveau : {bas, haut} (indices de LETTRES, -1 si inconnue ; bas == haut

@@ -151,9 +151,13 @@ class Courbe extends Control:
 
 # --- Petite fenêtre : la lettre et ses bilans ---------------------------------------------------------------------------
 
+const FAMILLES := [["A", 78, "78 et plus"], ["B", 65, "65 à 77"], ["C", 40, "40 à 64"], ["D", 10, "10 à 39"], ["E", 0, "moins de 10"]]
+
 static func fenetre_lettre(app: Control, confiance: Variant, historique: Array, lier: Callable = Callable()) -> Control:
+	# Aucun bilan rendu : le président, l'échelle, la date du premier bilan et les domaines jugés (conseil_attente.gd).
+	if historique.is_empty(): return Visuel.petite_fenetre(app, "ConseilFenetreLettre", "Note du conseil · %s" % lettre(confiance), [load("res://ui/immersive08/conseil_attente.gd").bloc(app, confiance, FAMILLES, DOMAINES)])
 	var tuiles: Array = []
-	for famille: Array in [["A", 78, "78 et plus"], ["B", 65, "65 à 77"], ["C", 40, "40 à 64"], ["D", 10, "10 à 39"], ["E", 0, "moins de 10"]]:
+	for famille: Array in FAMILLES:
 		var actuelle := lettre(confiance).begins_with(str(famille[0]))
 		var t := Pastilles.tuile(str(famille[0]), str(famille[2]), couleur(int(famille[1]) + 1) if actuelle else Charte.IVOIRE_2, Charte.PANNEAU_2, 44 if actuelle else 30, "ConseilFamille_" + str(famille[0]))
 		t.size_flags_horizontal = Control.SIZE_EXPAND_FILL

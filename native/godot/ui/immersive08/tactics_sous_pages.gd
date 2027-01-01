@@ -75,10 +75,11 @@ static func build(app: Control, page: Control, kind: String) -> void:
 			fermer(app))
 		return
 	# Les pages courtes (espoir, renforts) n'ont pas à dérouler un grand panneau vide : hauteur au contenu.
-	var hauteur_bloc := 640.0 if kind == "roles" else _hauteur_jeunes(app) if avec_jeunes else HAUTEUR_COURTE
+	var hauteur_bloc := Roles.hauteur(app.model) if kind == "roles" else _hauteur_jeunes(app) if avec_jeunes else HAUTEUR_COURTE
 	page.custom_minimum_size.y = maxf(page.custom_minimum_size.y, C.px(hauteur_bloc + 146.0))
-	# Feuille incomplète : pleine largeur, les cartes portent leur propre fond.
-	var bloc := D.rect(page, Rect2(0, 146, 2248 if avec_jeunes else 1500, hauteur_bloc), Color.TRANSPARENT if avec_jeunes else Charte.PANNEAU, Charte.RAYON_PANNEAU)
+	# Feuille incomplète, tireurs : pleine largeur, les cartes portent leur propre fond.
+	var cartes := avec_jeunes or kind == "roles"
+	var bloc := D.rect(page, Rect2(0, 146, 2248 if cartes else 1500, hauteur_bloc), Color.TRANSPARENT if cartes else Charte.PANNEAU, Charte.RAYON_PANNEAU)
 	bloc.name = "CompositionSubpage_" + kind
 	bloc.mouse_filter = Control.MOUSE_FILTER_PASS
 	match kind:
@@ -99,12 +100,12 @@ static func _paragraphe(corps: Control, texte: String, couleur: Color = Charte.I
 	corps.add_child(label)
 	return label
 
-## Tireurs et lanceur : une liste déroulante par rôle (choix du staff par défaut) ; chaque choix part au moteur.
+## Tireurs et lanceur : une grande carte par rôle (choix du staff par défaut) ; chaque choix part au moteur.
 static func _roles(app: Control, bloc: Control) -> void:
-	var corps := _corps(bloc)
 	var contenu := Roles.body(app.model, func(data: Dictionary): app._command("set_tactics", data))
 	contenu.name = "TacticsRoles"
-	corps.add_child(contenu)
+	bloc.add_child(contenu)
+	D.place(contenu, Rect2(0, 0, 2248, Roles.hauteur(app.model)))
 
 ## Appel d'un espoir du centre (feuille incomplète) : choix du jeune, puis la commande espoir_appeler.
 static func _espoir(app: Control, bloc: Control) -> void:

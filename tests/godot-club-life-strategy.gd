@@ -200,13 +200,28 @@ func run() -> void:
 			await click_at(ruler.get_global_rect().position + ruler.call("centre_cran", notch))
 			await applied_on_click()
 			check(int(app.model.clubLife.clubStrategy.finance.academyInvestment) == [0, 4000, 12000][notch], "Cran de la relève appliqué au clic")
-	# Signature réelle depuis la pilule, appliquée au clic.
+	# Signature réelle depuis la pilule, après la petite confirmation (Léo, 01/01/2027) : rien avant « Signer ».
 	await open_tab(0)
 	before = app.model.finance.cash
 	var offer := find("club_sponsor_sign_avance") as Button
 	await scroll_to(offer)
 	await click(offer)
-	await applied_on_click()
+	await settle()
+	var dialog := app.find_child("PartenaireConfirmation", true, false) as ConfirmationDialog
+	check(dialog != null and dialog.visible, "La pilule ouvre la petite fenêtre")
+	check(not app.waiting and app.model.finance.cash == before, "Rien d'encaissé avant « Signer »")
+	if dialog != null: dialog.get_cancel_button().pressed.emit()
+	await settle()
+	await wait_model()
+	check(app.find_child("PartenaireConfirmation", true, false) == null, "« Annuler » ferme la fenêtre")
+	check(app.model.finance.cash == before, "Rien d'encaissé après « Annuler »")
+	offer = find("club_sponsor_sign_avance") as Button
+	await click(offer)
+	await settle()
+	dialog = app.find_child("PartenaireConfirmation", true, false) as ConfirmationDialog
+	check(dialog != null and dialog.visible and app.model.finance.cash == before, "La petite fenêtre revient, rien d'encaissé")
+	if dialog != null: dialog.get_ok_button().pressed.emit()
+	await wait_model()
 	check(app.model.finance.cash == before + 120000, "Signature réelle et avance unique : " + app.last_error)
 	# Action locale depuis la tuile entière : clic = appliqué (règle du 23/11/2026), sans confirmation.
 	await open_tab(2)

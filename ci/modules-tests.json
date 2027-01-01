@@ -86,6 +86,7 @@
         "tests/diplomes-manager.cjs",
         "tests/attributs-staff.cjs",
         "tests/attributs-reprise.cjs",
+        "tests/attributs-visibles.cjs",
         "tests/passe-manager-reprise.cjs",
         "tests/attributs-manager.cjs",
         "tests/attributs-manager-neutre.cjs",

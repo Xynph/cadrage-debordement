@@ -667,7 +667,8 @@ static func visage(app: Control, parent: Control, zone: Rect2, id: Variant, nom:
 	fond.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
 	var joueur := _joueur(app, id)
 	if joueur.is_empty():
-		ecrire(fond, 0, zone.size.y / 2.0 + 10, nom.left(1).to_upper() if not nom.is_empty() else "—", 28, Charte.IVOIRE_2, 700, zone.size.x, HORIZONTAL_ALIGNMENT_CENTER)
+		var corps := maxi(28, int(zone.size.y * .4))
+		ecrire(fond, 0, zone.size.y / 2.0 + corps * .36, nom.left(1).to_upper() if not nom.is_empty() else "—", corps, Charte.IVOIRE_2, 700, zone.size.x, HORIZONTAL_ALIGNMENT_CENTER)
 	else:
 		var image: TextureRect = G.portrait_lazy(int(joueur.get("portraitIndex", 0)), C.px(zone.size.x), joueur)
 		image.mouse_filter = Control.MOUSE_FILTER_IGNORE
