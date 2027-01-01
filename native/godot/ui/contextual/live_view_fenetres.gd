@@ -342,7 +342,7 @@ func ouvrir_fenetre_joueur(id: String) -> void:
 	var d := Tableau.donnees_joueur(joueur, notes, cartons, feuille)
 	var fond := _ouvrir_fenetre(FENETRE_JOUEUR, str(joueur.get("name", "")).to_upper(), 960, 420)
 	fond.set_meta("player_id", id)
-	var club := _club_complet(S.G.equipe_dirigee(app.model))
+	var club := _club_complet(S.Base.equipe_dirigee(app.model))
 	_bande(fond, 150, [_couleur_club(club, 0)])
 	# Portrait en grand, à cheval sur la bande et les chiffres.
 	_visage_fenetre(fond, Rect2(32, 28, 250, 360), id, club).name = "MatchFenetreJoueurPortrait"
