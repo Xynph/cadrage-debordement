@@ -336,6 +336,9 @@
 // il y prend sa place (club-budget.cjs, gestion.cjs, 31/12/2026) ; sans ce champ, l'ancien choix et l'ancienne feuille.
 // "arriveeSansDepart":true : à la conférence d'arrivée, la question de carrière porte sur la méthode, pas sur un départ
 // (press.cjs, 31/12/2026) ; sans ce champ, les questions d'avant.
+// "jeunesDabord":true : un jeune du centre monté pour un match ne pèse pas sur la paie, et les renforts signés en second choix
+// ne prennent que les places où ils sont nettement meilleurs que lui (club-budget.cjs, gestion.cjs, 31/12/2026) ; sans ce
+// champ, il est payé cette semaine-là et le champ `complement` d'un renfort est ignoré.
 // "salairesSaison":true : un achat ou pré-contrat qui prend effet au 1er juillet est jugé sur la masse salariale prévue de la
 // saison suivante, et une prolongation sur ce qui y reste (budget-salaires.cjs, 30/12/2026) ; sans ce champ, sur les salaires du moment.
 // "recitMatchs":true : un match créé raconte ses courses comme des séquences de temps de jeu (dist/restarts.js recitSequence,
