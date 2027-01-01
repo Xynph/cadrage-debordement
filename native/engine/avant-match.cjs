@@ -147,7 +147,7 @@ function factory(){
   const actifs=gens.filter(p=>p&&p.clubId===own&&Number.isFinite(p.level)&&(p.contractEnd==null||p.contractEnd>=s.season));
   const meilleur=role=>actifs.filter(p=>p.role===role).sort((a,b)=>b.level-a.level||(a.id<b.id?-1:a.id>b.id?1:0))[0];
   const p=meilleur('analyst')||meilleur('assistant');
-  return p?{id:String(p.id),nom:p.name||null,role:p.role==='analyst'?'analyste vidéo':'adjoint',niveau:p.level}:{id:'club:'+own,nom:null,role:'staff',niveau:60};
+  return p?{id:String(p.id),nom:p.name||null,role:p.role==='analyst'?'analyste vidéo':'adjoint',niveau:(typeof CDAttributsStaff!=='undefined'?CDAttributsStaff.niveau(p,'tactique',s):p.level),fiable:(typeof CDAttributsStaff!=='undefined'?CDAttributsStaff.niveau(p,'analyse',s):p.level)}:{id:'club:'+own,nom:null,role:'staff',niveau:60,fiable:60};
  }
  // Passé du manager (passe-manager.cjs) : part gardée du risque d'erreur, 0 contre l'équipe de son ancien coéquipier.
  const duPasse=(s,adv)=>s.passeManager&&typeof nativeSystems!=='undefined'?nativeSystems.domain('passeManager').lecture(s,adv):1;
@@ -199,7 +199,7 @@ function factory(){
     if(top)raison=top[0];
    }
    const C=PLAN.confiance;
-   const confiance=level==='decouverte'||connu||ecart>=C.sur&&(qui.niveau>=C.niveauSur||level==='expert')?'sure':ecart>=C.probable?'probable':'incertaine';
+   const confiance=level==='decouverte'||connu||ecart>=C.sur&&(qui.fiable>=C.niveauSur||level==='expert')?'sure':ecart>=C.probable?'probable':'incertaine';
    const contre=PLAN.contres[annonce];
    const out={style:annonce,titre:PLAN.titres[annonce],raison:PLAN.raisons[annonce][raison],cle:raison,confiance,
     lecteur:{nom:qui.nom,role:qui.role},conseil:contre.conseil,action:contre.action,libelle:contre.libelle};

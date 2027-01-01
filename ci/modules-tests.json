@@ -65,6 +65,8 @@
         "native/engine/passe-manager.json",
         "native/engine/diplomes-manager.cjs",
         "native/engine/diplomes-manager.json",
+        "native/engine/attributs-staff.cjs",
+        "native/engine/attributs-staff.json",
         "native/engine/courrier-souvenirs.cjs"
       ],
       "suites": [
@@ -80,6 +82,8 @@
         "tests/passe-manager.cjs",
         "tests/passe-manager-mots.cjs",
         "tests/diplomes-manager.cjs",
+        "tests/attributs-staff.cjs",
+        "tests/attributs-reprise.cjs",
         "tests/passe-manager-reprise.cjs",
         "tests/jugement-saison-suite.cjs",
         "tests/traitement-courriers.cjs",
