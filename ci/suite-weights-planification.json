@@ -1130,6 +1130,7 @@
     "tests/venue-pack-limite-images.cjs": 2,
     "tests/venue-photo-credit-seul.cjs": 36,
     "tests/visages-clubs.cjs": 91,
+    "tests/visages-partout.cjs": 33,
     "tests/vitesse-estimee-creation.cjs": 2,
     "tests/windows-exe-icon.cjs": 2,
     "tests/windows-publication.cjs": 2,
