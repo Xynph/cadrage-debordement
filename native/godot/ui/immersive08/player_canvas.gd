@@ -1034,7 +1034,7 @@ static func _selection(card:Panel,app:Control,player:Dictionary) -> void:
 static func _contrat_temps_jeu(page:Control,app:Control,player:Dictionary,top:float) -> void:
 	var bas := HAUTEUR-50-top
 	if player.get("pretEntrant") is Dictionary:
-		_emprunt(D.panel(page,Rect2(0,top,1476,bas),"","","","PlayerContractTerms"),app,player)
+		FichePret.emprunt(D.panel(page,Rect2(0,top,1476,bas),"","","","PlayerContractTerms"),app,player)
 		TempsJeu.temps(D.panel(page,Rect2(1492,top,756,bas),"TEMPS DE JEU","calendar","","PlayerPlayingTime"),app,player,756)
 		return
 	TempsJeu.contrat(D.panel(page,Rect2(0,top,730,bas),"CONTRAT","money","","PlayerContractTerms"),app,player,730,64,84)
