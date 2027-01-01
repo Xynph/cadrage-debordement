@@ -175,7 +175,8 @@ static func _ouverture(page, y: float, ligues: Array, avenir: Array) -> float:
 	var f: Dictionary = avenir[0]
 	var col := _couleur_ligue(ligues, f.ligue)
 	_titre(page, 0, y + 30, "PREMIER COUP D’ENVOI" if _rien_commence(page.app.model) else "PROCHAIN COUP D’ENVOI")
-	var h := 430.0
+	# Toute la page tient sans défilement en 16:9 : deux rangées de championnats comprises.
+	var h := 372.0
 	var carte := D.rect(page, Rect2(0, y + 48, GAUCHE, h), Charte.PANNEAU, Charte.RAYON_CARTE)
 	carte.name = "MondeOuverture"
 	_image(carte, "actu-stade-%d" % (1 + posmod(A.jour(page.app.model), A.VARIANTES)), Rect2(0, 0, GAUCHE, h), Charte.RAYON_CARTE)
@@ -185,19 +186,19 @@ static func _ouverture(page, y: float, ligues: Array, avenir: Array) -> float:
 	for k in 2:
 		var club: Dictionary = f.home if k == 0 else f.away
 		var cx := 230.0 if k == 0 else GAUCHE - 230.0
-		_crest(carte, club, Rect2(cx - 100, 52, 200, 214))
-		var nom := D.text(carte, cx, 346, G.club_name(club).to_upper(), 38, Charte.IVOIRE, 800, 420, HORIZONTAL_ALIGNMENT_CENTER)
+		_crest(carte, club, Rect2(cx - 88, 48, 176, 188))
+		var nom := D.text(carte, cx, 306, G.club_name(club).to_upper(), 38, Charte.IVOIRE, 800, 420, HORIZONTAL_ALIGNMENT_CENTER)
 		nom.add_theme_font_override("font", Charte.TITRE_EXTRA)
 		D.fit_title(nom, 420, 92, 2, 24)
 	var large := R.largeur(_nom_ligue(ligues, f.ligue), 19) + 52.0
-	_pastille_ligue(carte, milieu - large / 2.0, 76, ligues, f.ligue, 19)
-	var compte := D.text(carte, milieu, 246, _j_moins(page, f.date), 128, Charte.IVOIRE, 800, 420, HORIZONTAL_ALIGNMENT_CENTER)
+	_pastille_ligue(carte, milieu - large / 2.0, 62, ligues, f.ligue, 19)
+	var compte := D.text(carte, milieu, 200, _j_moins(page, f.date), 112, Charte.IVOIRE, 800, 420, HORIZONTAL_ALIGNMENT_CENTER)
 	compte.add_theme_font_override("font", Charte.TITRE_FICHE)
 	compte.name = "MondeOuvertureJours"
 	var quand := Reprise.day_text(f.date).replace(" 1 ", " 1er ")
-	D.text(carte, milieu, 314, quand.left(1).to_upper() + quand.substr(1), 32, Charte.IVOIRE, 800, 460, HORIZONTAL_ALIGNMENT_CENTER)
+	D.text(carte, milieu, 276, quand.left(1).to_upper() + quand.substr(1), 32, Charte.IVOIRE, 800, 460, HORIZONTAL_ALIGNMENT_CENTER)
 	var stade := str(f.home.get("stadium", ""))
-	if not stade.is_empty() and stade != "<null>": D.text(carte, milieu, 352, stade, 21, Charte.IVOIRE_2, 700, 460, HORIZONTAL_ALIGNMENT_CENTER)
+	if not stade.is_empty() and stade != "<null>": D.text(carte, milieu, 314, stade, 21, Charte.IVOIRE_2, 700, 460, HORIZONTAL_ALIGNMENT_CENTER)
 	_vers_ligue(page, carte, f.ligue, "MondeOuvertureLien", "%s – %s" % [G.club_name(f.home), G.club_name(f.away)])
 	# Championnats pas encore commencés, du plus proche au plus lointain : leur première affiche.
 	var x := GAUCHE + 24
