@@ -8,12 +8,50 @@ const sortie = path.resolve(process.env.CD_ARRIVEE_OUTPUT || 'temp/arrivee');
 fs.mkdirSync(sortie, { recursive: true });
 const profil = fs.mkdtempSync(path.join(os.tmpdir(), 'cd-arrivee-')), dossier = path.join(profil, 'moments');
 fs.mkdirSync(dossier); fs.mkdirSync(path.join(profil, 'jeu'));
-const veut = (process.env.CD_ARRIVEE_CAS || 'ete,veille,poste-ete,renvoi').split(',');
+const veut = (process.env.CD_ARRIVEE_CAS || 'renvoi,ete').split(',');
+// Données des maquettes : lues dans la carrière, rien d'inventé.
+const LIGNES = [['Piliers', /^Pilier/, 2], ['Talonneur', /^Talonneur/, 1], ['Deuxième ligne', /^Deuxième/, 2], ['Troisième ligne', /^(Troisième|Numéro)/, 3], ['Mêlée', /^Demi de m/, 1], ['Ouverture', /ouverture$/, 1], ['Centres', /^Centre/, 2], ['Ailiers, arrière', /^(Ailier|Arrière)/, 3]];
+function donnees(jeu, vm, nom) {
+  const m = jeu.call('snapshot'), l = m.clubLife, ids = m.league.map(r => r.id), moi = m.club.id;
+  const clubs = JSON.parse(vm(`JSON.stringify(${JSON.stringify(ids)}.map(i=>({id:i,j:S.clubs[i].players.map(p=>[p.pos,p.rating])})))`));
+  const force = (c, re, n) => { const r = c.j.filter(x => re.test(x[0])).map(x => x[1]).sort((a, b) => b - a).slice(0, n); return r.reduce((a, b) => a + b, 0) / n; };
+  const lignes = LIGNES.map(([nom, re, n]) => { const notre = force(clubs.find(c => c.id === moi), re, n); return { nom, rang: 1 + clubs.filter(c => force(c, re, n) > notre).length, clubs: clubs.length }; });
+  const niv = p => p.niveauCalcule?.niveau ?? p.rating, pris = new Set(), xv = [];
+  for (const n of [9, 10, 2, 1, 3, 15, 8, 4, 5, 6, 7, 12, 13, 11, 14]) { const p = m.squad.filter(p => !pris.has(p.id) && !(p.injury > 0)).sort((a, b) => b.positionRatings[n] - a.positionRatings[n] || niv(b) - niv(a))[0]; pris.add(p.id); xv.push({ numero: n, joueur: p.id }); }
+  const parNiveau = [...m.squad].sort((a, b) => niv(b) - niv(a)), cadre = parNiveau[0], jeune = parNiveau.find(p => p.age <= 21 && p !== cadre);
+  const tri = [...lignes].sort((a, b) => a.rang - b.rang), fort = tri[0], faible = tri.at(-1), staff = m.staff.teams.find(t => String(t.id) === String(moi)).members;
+  const P = l.clubStrategy, pres = P.board.people.find(x => x.key === 'pres'), pal = m.club.palmares, supp = P.fans, cat = m.meta.catalogue.find(c => c.id === moi);
+  const rel = l.relationships.players, cap = vm("nativeSystems.domain('clubMail')?0:0") || l.relationships.leaderId, chef = m.squad.find(p => p.id === cap) ? cap : rel[0].id;
+  const info = id => { const p = m.squad.find(x => x.id === id), fin = p.contractEnd <= (m.meta.season ?? 1); return { joueur: id, detail: fin ? 'contrat : juin' : p.age + ' ans', alerte: fin }; };
+  const rang = h => rel.filter(r => r.discussion?.hierarchie === h).sort((a, b) => b.personality.leadership - a.personality.leadership).map(r => r.id);
+  const cadres = rang('cadre').slice(0, 5).map(info), relais = rang('relais').slice(0, 5).map(info), finC = cadres.filter(c => c.alerte).length;
+  const guide = staff.find(s => s.roleLabel === 'Intendant') || staff[0], r = m.club.rank, joue = m.league.find(x => x.id === moi).played > 0;
+  const base = { date: m.meta.calendarToday };
+  const titres = pal.totalTitles;
+  const out = [
+    { type: 'arrivee_club', expediteur: pres.name, sujet: 'Bienvenue au ' + m.club.name, ecran: 'Club', categorie: 'direction', arrivee: { accroche: 'Bienvenue, coach', stade: { nom: m.club.stadium, places: supp.capacity }, fonde: pal.founded, president: { id: pres.id, nom: pres.name },
+      mot: joue ? `On est ${r}e et le banc était vide : tu tombes bien. Je n’ai pas de gros moyens à te promettre. De la patience, si.` : 'La maison est petite mais elle tient debout depuis longtemps. Je te demande une équipe qui nous ressemble, pas un miracle.',
+      rang: joue ? r : null, clubs: clubs.length, objectif: { rang: P.board.objectives.find(o => o.type === 'rank').target }, cap: { court: l.capPresident.court, annee: l.capPresident.annee },
+      palmares: { texte: titres ? titres + ' titre' + (titres > 1 ? 's' : '') : 'À écrire', detail: titres ? 'Le dernier en ' + Math.max(...pal.titles.map(t => t.lastYear)) : 'Aucun titre pour l’instant' }, supporters: { abonnes: supp.subscribers, detail: supp.expectedAttendance.toLocaleString('fr-FR') + ' au stade d’habitude' },
+      transferts: m.finance.transferBudget.reste, proprietaire: m.finance.health.proprietaire.libelle, sante: { etiquette: m.finance.health.etiquette, libelle: m.finance.health.libelle, caisse: m.finance.cash } } },
+    { type: 'arrivee_effectif', expediteur: 'Gabi, ton adjoint', sujet: 'Ce que vaut le groupe', ecran: 'Effectif', categorie: 'staff', arrivee: { mot: `Notre force : ${fort.nom.toLowerCase()}, ${fort.rang === 1 ? 'les meilleurs' : fort.rang + 'es'} du championnat. Le chantier : ${faible.nom.toLowerCase()}. Et un nom à retenir, ${cadre.name.split(' ').slice(1).join(' ')}.`, lignes, xv,
+      noms: [{ titre: 'Le patron', joueur: cadre.id, nom: cadre.name, poste: cadre.pos, age: cadre.age, detail: cadre.contractLabel }, { titre: 'Le jeune à suivre', joueur: jeune.id, nom: jeune.name, poste: jeune.pos, age: jeune.age, detail: jeune.contractLabel },
+        { titre: 'À renforcer', joueur: null, nom: faible.nom, detail: `${faible.rang}e sur ${faible.clubs}. C’est là qu’un renfort change tout.` }] } },
+    { type: 'arrivee_vestiaire', expediteur: m.squad.find(p => p.id === chef).name + ', capitaine', sujet: 'Le vestiaire, vu de l’intérieur', ecran: 'Vestiaire', categorie: 'vestiaire', joueur: chef, arrivee: { capitaine: chef, mot: joue ? 'On sort d’un mauvais début. Personne ne lâche, mais les gars veulent savoir où on va. Parle aux anciens d’abord, le reste suivra.' : 'Les gars reprennent et ils parlent déjà de toi. Commence par les anciens : ici, c’est eux qui donnent le ton.',
+      cadres, relais, moral: l.relationships.morale, moralCause: l.relationships.moraleCause?.texte || 'Le groupe t’attend', mecontents: rel.filter(r => r.score < 40).length, mecontentsDetail: 'Aucune demande de départ', cadresFin: finC, cadresFinDetail: finC ? 'À voir avant l’hiver' : 'Rien ne presse' } },
+    { type: 'arrivee_visite', expediteur: guide.name + ', intendant', sujet: 'Le tour de la maison', ecran: 'Club', categorie: 'moments', arrivee: { stade: { nom: m.club.stadium, places: supp.capacity }, ville: l.enfantsPays?.bassins?.find(b => b.id === l.enfantsPays.bassin)?.nom || l.enfantsPays?.bassins?.find(b => b.id === l.enfantsPays.bassin)?.name || 'Notre ville', installations: P.finance.facility.level,
+      guide: { id: guide.id, name: guide.name, age: guide.age, appearanceId: guide.appearanceId }, mot: 'Ta clé ouvre tout, sauf la machine à café : celle-là a son caractère. Passe me voir pour ta tenue, je l’ai préparée à ta taille.', blesses: m.squad.filter(p => p.injury > 0).length, jeunes: l.academyFollowUp.total } },
+    { type: 'arrivee_promesse', expediteur: pres.name, sujet: 'Ta première parole', ecran: 'Club', categorie: 'direction', status: 'nouveau', corps: 'Les supporters vont me demander ce qui change avec toi. Donne-moi une chose, une seule, que je puisse leur répéter.\n\nOn en reparle dans trente jours.',
+      reponses: [{ id: 'ecoute', libelle: 'Je verrai chaque cadre', effets: 'Tenue : moral +2 · sinon −2', genre: 'accepter' }, { id: 'jeunes', libelle: 'Un jeune du centre jouera', effets: 'Tenue : supporters +2 · sinon −2', genre: 'accepter' }, { id: 'cadres', libelle: 'Je garde nos meilleurs', effets: 'Tenue : confiance +2 · sinon −2', genre: 'accepter' }] },
+  ].map(x => ({ ...base, ...x }));
+  fs.writeFileSync(path.join(dossier, nom + '.mails'), JSON.stringify(out));
+  fs.writeFileSync(path.join(sortie, 'mails-' + nom + '.json'), JSON.stringify(out, null, 1));
+}
 const essai = (nom, f) => { if (!veut.includes(nom)) return; const t = Date.now(); try { f(nom); console.log('ARRIVEE cas', nom, Math.round((Date.now() - t) / 1000) + ' s'); } catch (e) { console.log('ARRIVEE-ECHEC', nom, e.stack); } };
 const avec = f => { const jeu = M.ouvrir({ testVm: true, renvoiManager: true, jugementSaison: true, presseArrivee: true }); try { f(jeu, c => jeu.bridge.vm.run(c)); } finally { jeu.fermer(); } };
 const garder = (jeu, nom) => fs.writeFileSync(path.join(dossier, nom + '.json'), jeu.call('export').meta.exportText);
 const jours = (jeu, n) => { for (let j = 0; j < n; j++) { jeu.regler(jeu.call('snapshot')); const d = jeu.call('snapshot').meta.calendarToday; const r = jeu.brut('advance_day', { fromDate: d }); if (!r.ok) { console.log('ARRIVEE arrêt', d, r.error); break; } } };
-essai('ete', n => avec(jeu => { jeu.call('new_career', { mode: 'world-champ', club: 102, start: 'premiers-clubs' }); garder(jeu, n + '-j0'); jours(jeu, 7); garder(jeu, n + '-j7'); }));
+essai('ete', n => avec((jeu, vm) => { jeu.call('new_career', { mode: 'world-champ', club: 102, start: 'premiers-clubs' }); garder(jeu, n + '-j0'); donnees(jeu, vm, n + '-j0'); }));
 essai('veille', n => avec(jeu => { jeu.call('new_career', { mode: 'world-champ', club: 29, start: 'veille' }); garder(jeu, n + '-j0'); jours(jeu, 7); garder(jeu, n + '-j7'); }));
 essai('poste-ete', n => avec((jeu, vm) => {
   jeu.regler(jeu.call('new_career', { mode: 'world-champ', club: 18, start: 'veille', detailedLeagues: [] }));
@@ -37,7 +75,7 @@ essai('renvoi', n => avec((jeu, vm) => {
   vm('nativeRenvoiReglages.postes.chance=100');
   let id; for (let j = 0; j < 9 && !(id = vm("S.clubMail.mails.find(x=>x.type==='renvoi_poste')?.id")); j++) jeu.regler(jeu.call('advance_day', { fromDate: jeu.call('snapshot').meta.calendarToday }));
   jeu.call('club_mail_reply', { id, choice: 'prendre_poste' });
-  garder(jeu, n + '-j0'); jours(jeu, 7); garder(jeu, n + '-j7');
+  garder(jeu, n + '-j0'); donnees(jeu, vm, n + '-j0');
 }));
 const godot = process.env.CD_GODOT_EXECUTABLE || process.env.CD_GODOT_EXE;
 const r = spawnSync(godot, ['--rendering-method', 'gl_compatibility', '--windowed', '--resolution', '1920x1080', '--audio-driver', 'Dummy', '--max-fps', '120',

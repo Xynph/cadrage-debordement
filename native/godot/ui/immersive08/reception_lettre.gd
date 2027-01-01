@@ -221,6 +221,7 @@ static func _detail(card: Panel, app: Control, state: Dictionary, message: Dicti
 			if fiche == null: fiche = Bilan.bloc_mail(app, message.club_mail, content_width - 12.0, str(message.get("subject", "")))
 			if fiche == null: fiche = Crise.bloc_mail(app, message.club_mail, content_width - 12.0, str(message.get("subject", "")))
 			if fiche == null: fiche = Recit.bloc_mail(app, message.club_mail, content_width - 12.0, str(message.get("subject", "")))
+			if fiche == null: fiche = load("res://ui/immersive08/reception_arrivee.gd").bloc_mail(app, message.club_mail, content_width - 12.0, str(message.get("subject", "")))
 			titre_propre = fiche != null
 	_entete(card, app, state, message, mark, titre_propre)
 	# Contenu puis, juste dessous, pièces liées, « TA RÉPONSE » et actions ; rappel Espace en bas du mail.

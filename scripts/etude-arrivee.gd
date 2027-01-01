@@ -24,6 +24,7 @@ func degager() -> void:
 	if is_instance_valid(app.coach):
 		app.coach.close()
 		if app.coach.get("profile") != null: load("res://guide/gabi_premiers_pas.gd").masquer(app.coach.profile)
+		if "visible" in app.coach: app.coach.visible = false
 	var guidage := app.get_node_or_null("GabiGuidage")
 	if guidage != null and guidage.has_method("lever_spot"): guidage.lever_spot()
 
@@ -42,6 +43,7 @@ func run() -> void:
 	await settle(60)
 	await attendre()
 	var fichiers := Array(DirAccess.get_files_at(moments))
+	fichiers = fichiers.filter(func(n: String): return n.ends_with(".json"))
 	fichiers.sort()
 	for f: String in fichiers:
 		app._command("import", {"text": FileAccess.get_file_as_string(moments.path_join(f))})
@@ -51,21 +53,24 @@ func run() -> void:
 		degager()
 		app._navigate("Réception", false)
 		await settle(20)
-		var Canvas: Script = load("res://ui/immersive08/reception_canvas.gd")
-		var liste: Array = []
-		for m: Dictionary in Canvas._messages(app):
-			liste.append({"jour": Canvas._day(m), "heure": m.get("heure", m.get("hour", "")), "de": Canvas._sender(app, m), "objet": m.get("subject", Canvas._subject(str(m.get("text", "")))), "texte": m.get("text", ""),
-				"cat": m.get("category", ""), "type": m.club_mail.get("type", "") if m.get("club_mail") is Dictionary else "", "statut": m.club_mail.get("status", "") if m.get("club_mail") is Dictionary else ""})
-		var w := FileAccess.open(sortie.path_join("reception-" + nom + ".json"), FileAccess.WRITE)
-		w.store_string(JSON.stringify(liste, " "))
-		w.close()
-		if nom.ends_with("-j0"):
-			var brut := JSON.stringify(app.model)
-			for i in ceili(brut.length() / 300000.0):
-				w = FileAccess.open(sortie.path_join("modele-%s-%03d.txt" % [nom, i]), FileAccess.WRITE)
-				w.store_string(brut.substr(i * 300000, 300000))
-				w.close()
-		await prendre("reception-" + nom)
+		var mails: Array = JSON.parse_string(FileAccess.get_file_as_string(moments.path_join(nom + ".mails")))
+		for brut: Dictionary in mails:
+			var boite: Dictionary = app.model.clubLife.clubMail if app.model.clubLife.get("clubMail") is Dictionary else {}
+			if not boite.get("mails") is Array: boite["mails"] = []
+			app.model.clubLife.clubMail = boite
+			var mail := {"id": "mail-" + str(brut.type), "categorieLabel": "Club", "corps": "", "arret": false, "nature": "info", "importance": 90, "status": "info", "choice": null, "reponses": [], "delegue": false, "reponse": null, "adjoint": null, "joueur": null}
+			mail.merge(brut, true)
+			boite.mails.push_front(mail)
+			for v: Vector2i in [Vector2i(1920, 1080), Vector2i(1280, 720)]:
+				root.size = v
+				DisplayServer.window_set_size(v)
+				await settle(12)
+				app._reset_reception(str(mail.id))
+				app._navigate("Réception", false)
+				await settle(10)
+				app._render()
+				await settle(30)
+				await prendre("%s-%s" % [nom, str(brut.type)])
 	print("ARRIVEE : ", prises, " captures")
 	app.closing = true
 	app.bridge.stop()
