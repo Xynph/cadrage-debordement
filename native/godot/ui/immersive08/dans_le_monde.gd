@@ -174,7 +174,7 @@ static func _vers_ligue(page, cible: Control, lid: String, id: String, aide: Str
 static func _ouverture(page, y: float, ligues: Array, avenir: Array) -> float:
 	var f: Dictionary = avenir[0]
 	var col := _couleur_ligue(ligues, f.ligue)
-	_titre(page, 0, y + 30, "PREMIER COUP D’ENVOI" if A.affiches(page.app.model).is_empty() else "PROCHAIN COUP D’ENVOI")
+	_titre(page, 0, y + 30, "PREMIER COUP D’ENVOI" if _rien_commence(page.app.model) else "PROCHAIN COUP D’ENVOI")
 	var h := 430.0
 	var carte := D.rect(page, Rect2(0, y + 48, GAUCHE, h), Charte.PANNEAU, Charte.RAYON_CARTE)
 	carte.name = "MondeOuverture"
@@ -227,6 +227,11 @@ static func _ouverture(page, y: float, ligues: Array, avenir: Array) -> float:
 		D.text(ligne, lw - 16, c + 8, _j_moins(page, g.date), 21, Charte.IVOIRE_2, 800, 92, HORIZONTAL_ALIGNMENT_RIGHT)
 		_vers_ligue(page, ligne, g.ligue, "MondeCoupEnvoiLien%d" % i, "%s · %s – %s" % [_nom_ligue(ligues, g.ligue), G.club_name(g.home), G.club_name(g.away)])
 	return y + 48 + h
+
+## Aucun championnat n'a encore passé sa date d'ouverture (les résultats du week-end n'arrivent que le lundi).
+static func _rien_commence(model: Dictionary) -> bool:
+	var aujourdhui := A._aujourdhui(model)
+	return A.affiches(model).is_empty() and not model.get("leagues", []).any(func(l): return l is Dictionary and l.get("openingDate") is String and str(l.openingDate) < aujourdhui)
 
 static func _commence(ligues: Array, lid: String) -> bool:
 	for l: Dictionary in ligues:

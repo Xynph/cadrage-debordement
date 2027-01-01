@@ -493,7 +493,8 @@ func _affiche_attente(section: Control, rectangle: Rect2, rencontre: Dictionary)
 	var carte := Prochain.affiche(app, section, rectangle, rencontre, "PreparationUnknownOpponent", "PreparationKnownOpponent")
 	var pied := rectangle.size.y - 34.0
 	if not Amicaux.est(rencontre):
-		D.rect(carte, Rect2(20, pied - 20, _largeur_pill("Dossier adverse la semaine du match", "clock", 19) + 8, 40), Color(Charte.NUIT, .8), 10)
+		var voile := D.rect(carte, Rect2(24, pied - 16, _largeur_pill("Dossier adverse la semaine du match", "clock", 19), 32), Color(Charte.NUIT, .8), 8)
+		Charte.sans_ombre(voile.get_theme_stylebox("panel"))
 		_pill(carte, 24, pied, "Dossier adverse la semaine du match", R.BLEU, "clock", "PreparationUnknownState", 19)
 	_lien_entete(carte, rectangle.size.x - 12, pied, "Voir le calendrier", "calendar", func(): app._navigate("Calendrier"), "PreparationOpenCalendar", 21, true)
 
