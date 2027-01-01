@@ -133,6 +133,33 @@ func capture(nom: String) -> void:
 	DisplayServer.window_set_size(root.size)
 	await settle(10)
 
+func lettre_resultat(fixture: String) -> void:
+	for cas: String in ["reel", "charge", "score-seul"]:
+		for mail: Dictionary in app.model.international.mail:
+			if str(mail.get("id", "")) != "result/" + fixture: continue
+			print("DIAG resultat ", JSON.stringify(mail.get("resultat", {})).left(1800))
+			if not mail.has("resultat"): continue
+			if cas == "charge":
+				var e: Array = mail.resultat.essais
+				while e.size() < 12 and not e.is_empty():
+					var x: Dictionary = (e[e.size() % 3 % e.size()] as Dictionary).duplicate()
+					x.nation = mail.resultat.home if e.size() % 3 else mail.resultat.away
+					e.append(x)
+			elif cas == "score-seul": mail.resultat.compteRendu = false
+		for taille: Vector2i in [Vector2i(1280, 720), Vector2i(1440, 900), Vector2i(1920, 1080)]:
+			DisplayServer.window_set_size(taille)
+			root.size = taille
+			for i in 20: await process_frame
+			app._reset_reception("international:result/" + fixture)
+			app._navigate("Réception", false)
+			app._render()
+			await settle(20)
+			await degager()
+			if is_instance_valid(app.coach) and app.coach.has_method("fermer_bulle"): app.coach.fermer_bulle()
+			await create_timer(1.2).timeout
+			await RenderingServer.frame_post_draw
+			root.get_texture().get_image().save_png(OS.get_environment("CD_SELECTION_DIRECT_CAPTURES").path_join("resultat-%s-%dx%d.png" % [cas, taille.x, taille.y]))
+
 ## Tous les textes à l'écran.
 func textes(sous: Node) -> Array[String]:
 	var out: Array[String] = []
@@ -553,6 +580,7 @@ func direct_et_apres() -> void:
 	var courrier: Array = app.model.international.get("mail", []).filter(func(m: Dictionary): return str(m.get("id", "")) == "result/" + fixture)
 	check(not courrier.is_empty() and str(courrier[0].get("body", "")).contains("Homme du match"), "Compte rendu au courrier (%s)" % fixture)
 	check(bool(app.model.meta.calendarCadence.get("canAdvance", false)), "Jour suivant permis après la sélection")
+	await lettre_resultat(fixture)
 
 ## Colonne de droite du direct sans classement ni autres matchs : récap du match et chiffres, jamais vide, dans l'écran.
 func colonne_de_droite(taille: String) -> void:
