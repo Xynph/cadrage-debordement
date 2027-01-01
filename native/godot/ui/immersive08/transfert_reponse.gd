@@ -35,6 +35,11 @@ static func construire(app: Control, cadre: Control, titre: Label, courant: Dict
 	var statut := str(a.get("statut", ""))
 	var zones := T.squelette(app, cadre, titre, "Réponse du club", maxi(etape, 2) if statut != "refuse" else 2, a, joueur, player_id, club_id, nom_club)
 	var corps: Rect2 = zones.corps
+	# Affaire perdue : le fil se resserre, ceux qui jouent déjà à son poste prennent la place libre.
+	if statut == "perdu":
+		var fil := cadre.get_node_or_null("Transfert_commun_fil")
+		if fil != null: fil.free()
+		load("res://ui/immersive08/transfert_accord.gd")._colonne_gauche(app, cadre, a, joueur, nom_club, T.FIL.size.y + T.hauteur - T.HAUTEUR)
 	var demande: Variant = club.get("demandeMin")
 	var offre := notre_offre(a)
 	# La place en plus d'un grand écran est partagée : carte de la demande (contenu centré) et rangées du contexte.
