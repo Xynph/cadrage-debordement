@@ -226,25 +226,25 @@ func _stage() -> void:
 		var style: Array = STAGES.get(id, ["calendar", AVOIR, ""])
 		var choisi := id == retenu
 		var carte := _tuile(rangee, Rect2(i * (w + ecart), 0, w, h), "RepriseStage_" + id, choisi)
-		_photo(carte, Rect2(4, 4, w - 8, 300), str(style[2]), Charte.PANNEAU.lerp(PRET, .14) if choisi else Charte.PANNEAU)
+		_photo(carte, Rect2(4, 4, w - 8, 290), str(style[2]), Charte.PANNEAU.lerp(PRET, .14) if choisi else Charte.PANNEAU)
 		# Posée dans la rangée, sur la carte : l'option est un enfant direct des options, comme pour les autres décisions.
 		var zone := _zone_carte(rangee, Rect2(i * (w + ecart), 0, w, h), choisir.bind(id), "RepriseDecisionOption_stage_" + id)
 		zone.accessibility_name = ("Retenu · " if choisi else "Choisir · ") + str(o.get("label", ""))
 		Ferme.si(zone, not editable and not choisi, "trop_tard", "", Ferme.ECRAN)
-		var rond := D.rect(carte, Rect2(24, 252, 76, 76), Charte.PANNEAU.lerp(style[1], .22), 999, style[1])
+		var rond := D.rect(carte, Rect2(24, 242, 76, 76), Charte.PANNEAU.lerp(style[1], .22), 999, style[1])
 		_icone(rond, 16, 38, 44, str(style[0]), style[1])
-		var titre := D.text(carte, 116, 304, str(o.get("label", "")), 36, Charte.IVOIRE, 800, w - 132)
+		var titre := D.text(carte, 116, 294, str(o.get("label", "")), 36, Charte.IVOIRE, 800, w - 132)
 		titre.add_theme_font_override("font", Charte.TITRE_EXTRA)
 		var detail := C.label(str(o.get("detail", "")), 24, Charte.IVOIRE_2, false, 500)
 		detail.name = "RepriseStageDetail_" + id
 		detail.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		carte.add_child(detail)
-		D.place(detail, Rect2(24, 344, w - 48, 76))
+		D.place(detail, Rect2(24, 332, w - 48, 92))
 		detail.clip_text = true
 		detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		detail.custom_minimum_size = Vector2.ZERO
-		detail.size = Vector2(C.px(w - 48), C.px(76))
-		_jauges(carte, Rect2(24, 436, w - 48, h - 456), id, str(o.get("summary", "")), sommets)
+		detail.size = Vector2(C.px(w - 48), C.px(92))
+		_jauges(carte, Rect2(24, 436, w - 48, h - 444), id, str(o.get("summary", "")), sommets)
 		if choisi: _pastille_photo(carte, "Confié à Gabi" if bool(decision.get("staff", false)) else "Retenu", PRET, "check", "RepriseStageRetenu")
 		elif str(conseil.get("option", "")) == id and editable: _pastille_photo(carte, "Conseillé par Gabi", AVOIR, "star", "RepriseStageConseil")
 	if pied > 0.0:
@@ -308,11 +308,10 @@ func _jauges(carte: Control, zone: Rect2, id: String, resume: String, sommets: A
 		var rang := _rang_effet(effet)
 		if rang >= 0: par_rang[rang] = effet
 		else: hors.append(effet)
+	# Ce qui n'a pas de jauge (« Aucun écart… ») s'écrit sous elles : les six lignes restent alignées d'une carte à l'autre.
 	var y := zone.position.y
-	for i in hors.size():
-		_ligne_effet(carte, zone.position.x, y + 28, hors[i], Charte.IVOIRE, zone.size.x, "RepriseStageEffet_%s_h%d" % [id, i])
-		y += 44.0
-	var pas := (zone.end.y - y) / EFFETS.size()
+	var pas := (zone.size.y - 44.0) / EFFETS.size()
+	for i in hors.size(): _ligne_effet(carte, zone.position.x, zone.end.y - 16.0 - 30.0 * (hors.size() - 1 - i), hors[i], Charte.IVOIRE, zone.size.x, "RepriseStageEffet_%s_h%d" % [id, i])
 	for i in EFFETS.size():
 		var effet := str(par_rang.get(i, ""))
 		var present := not effet.is_empty()
@@ -332,6 +331,8 @@ func _jauges(carte: Control, zone: Rect2, id: String, resume: String, sommets: A
 
 func _ligne_effet(carte: Control, x: float, baseline: float, effet: String, couleur: Color, place: float, id: String) -> void:
 	var mot := effet.left(1).to_upper() + effet.substr(1)
+	# Petite fenêtre : la fin de phrase commune part avant que le texte ne soit coupé.
+	if _largeur(mot, 14) + 4.0 > place: mot = mot.trim_suffix(" en début de saison").replace("préparation habituelle", "préparation")
 	var taille := 25
 	while taille > 14 and _largeur(mot, taille) + 4.0 > place: taille -= 1
 	_texte(carte, x, baseline, mot, taille, couleur, place).name = id
