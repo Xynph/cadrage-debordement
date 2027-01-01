@@ -168,7 +168,8 @@ static func _tuile(app: Control, carte: Control, zone: Rect2, id: String, r: Dic
 	var large := zone.size.x
 	D.rect(tuile, Rect2(16, 14, 44, 44), Color(couleur, .16), 999)
 	V.picto(tuile, Rect2(26, 24, 24, 24), str(meta[1]), couleur)
-	var libelle := str(meta[0]).to_upper()
+	# Libellé entier dans une tuile étroite : la rangée « Équipe » dit déjà qui marque.
+	var libelle := "POINTS SUR UNE SAISON" if id == "pointsMarques" else str(meta[0]).to_upper()
 	_n(V.ecrire(tuile, 72, 45, libelle, V.taille_pour(libelle, 26, large - 88), Charte.IVOIRE, 700, large - 84), "ClubRecordLabel_" + id)
 	var approche: Variant = r.get("approche")
 	var pied := zone.size.y - 44.0
@@ -228,7 +229,7 @@ static func _tuile_record(app: Control, tuile: Control, zone: Rect2, id: String,
 	else:
 		V.visage(app, corps, Rect2(milieu - cote / 2.0, y, cote, cote), tenant.get("id"), nom, ROSE if toi else Charte.IVOIRE_2)
 		if tenant.get("id") != null and EntityLink.available(app, "player", tenant.get("id")): cible = EntityLink.target("player", tenant.get("id"))
-	if nom.is_empty(): nom = "–"
+	nom = Kit.casse(nom) if not nom.is_empty() else "–"
 	var place := minf(large - 16, V.largeur_texte(nom, V.taille_pour(nom, 24, large - 24, 700, 14)) + 16)
 	_nom(app, corps, Rect2(milieu - place / 2.0, ligne + 18, place, 34), nom, cible, "ClubRecordName_%s_aujourdhui" % id, 24)
 	if not periode.is_empty(): V.ecrire(corps, 8, ligne + 76, periode, 20, Charte.IVOIRE_2, 600, large - 16, HORIZONTAL_ALIGNMENT_CENTER)
@@ -267,7 +268,7 @@ static func _premier(app: Control, corps: Control, zone: Rect2, id: String, coul
 			"pointsMarques", "victoires":
 				var reste: int = app.model.get("calendar", []).filter(func(f: Variant) -> bool: return f is Dictionary and not f.get("played", false)).size()
 				haut = "%d match%s à jouer" % [reste, "s" if reste > 1 else ""]
-				if not faits.is_empty(): bas = str(faits.jour)
+				if not faits.is_empty() and not str(faits.jour).is_empty(): bas = "dès le " + str(faits.jour)
 			_: haut = "En fin de saison"
 	if not haut.is_empty(): V.ecrire(corps, 8, ligne + 42, haut, V.taille_pour(haut, 25, large - 20, 700, 16), Charte.IVOIRE, 700, large - 16, HORIZONTAL_ALIGNMENT_CENTER)
 	if not bas.is_empty(): V.ecrire(corps, 8, ligne + 74, bas, V.taille_pour(bas, 21, large - 20, 600, 16), Charte.IVOIRE_2, 600, large - 16, HORIZONTAL_ALIGNMENT_CENTER)
@@ -318,7 +319,7 @@ static func _tuile_approche(app: Control, tuile: Control, zone: Rect2, id: Strin
 	else:
 		V.visage(app, boite, Rect2(16, 11, 54, 54), approche.get("id"), nom, Color(Charte.VERT_CLAIR, .7))
 		if approche.get("id") != null and EntityLink.available(app, "player", approche.get("id")): cible = EntityLink.target("player", approche.get("id"))
-		if nom.is_empty(): nom = "–"
+		nom = Kit.casse(nom) if not nom.is_empty() else "–"
 	var ecart := "à " + V.milliers(approche.get("ecart", 0))
 	var a_portee := bool(approche.get("aPortee", false))
 	var large := V.largeur_texte(ecart, 20) + 30
