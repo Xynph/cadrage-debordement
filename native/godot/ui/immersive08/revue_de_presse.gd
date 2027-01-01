@@ -551,7 +551,7 @@ static func _numero_mince(feuille: Control, ctx: Dictionary, y: float) -> float:
 	var droite := y + _programme(feuille, ctx, x3, y, col_w, 5) + 14.0
 	droite = _signatures(feuille, ctx, x3, droite, col_w)
 	# Le texte d'abord, mesuré sous la photo : elle prend la hauteur laissée par la colonne de droite.
-	var h_texte := 150.0
+	var h_texte := 125.0
 	var h_photo := clampf(droite - y - h_texte - 40.0, 300.0, 620.0)
 	_image(feuille, str(une.image), Rect2(MARGE, y, large, h_photo), true, "UneImage")
 	_zone(feuille, Rect2(MARGE, y, large, h_photo), func(): _ouvrir(ctx, une), "RevueUnePhoto", "Ouvrir l'article : " + str(une.titre))
@@ -561,7 +561,8 @@ static func _numero_mince(feuille: Control, ctx: Dictionary, y: float) -> float:
 	hy += 12
 	var gauche := hy
 	for k in (une.corps as Array).size():
-		if k == 0: gauche += _lettrine(feuille, MARGE, gauche, col_w, str(une.corps[0]), 25.0)
+		if k == 0 and str(une.corps[0]).length() >= 120: gauche += _lettrine(feuille, MARGE, gauche, col_w, str(une.corps[0]), 25.0)
+		elif k == 0: gauche += _t(feuille, MARGE, gauche, col_w - 20, str(une.corps[0]), _police_texte(400), 30, ENCRE, HORIZONTAL_ALIGNMENT_LEFT, 0, 1.3, "UneCorps1") + 10
 		else: gauche += _t(feuille, MARGE, gauche, col_w, str(une.corps[k]), _police_texte(400), 22, ENCRE, HORIZONTAL_ALIGNMENT_LEFT, 0, 1.34) + 10
 	var jn: Dictionary = une.get("journaliste", {})
 	var x2 := MARGE + col_w + 24.0
@@ -1237,7 +1238,8 @@ static func _article(ctx: Dictionary, a: Dictionary, lecture: Array) -> void:
 		if bas_court >= bas: break  # c'est la colonne de gauche qui fait la hauteur
 		a = court
 		bas = bas_court
-	var lh := clampf(bas + 150.0, 620.0, 1060.0)
+	# Seul article du numéro : aucun pied (précédent, suivant) à loger.
+	var lh := clampf(bas + (150.0 if lecture.size() > 1 else 36.0), 620.0, 1060.0)
 	var jn: Dictionary = a.get("journaliste", {})
 	var fond := Fenetre.ouvrir(page, "RevueArticle", str(a.rubrique).to_upper(), "globe", lw, lh)
 	_composer_article(fond, ctx, a, lecture, lw, lh, true)
@@ -1292,7 +1294,7 @@ static func _composer_article(fond: Control, ctx: Dictionary, a: Dictionary, lec
 		var pleine := lw - 2 * marge
 		_image(fond, str(a.image), Rect2(marge, y, pleine, 340), false, "ArticleImage")
 		y += 356.0
-		y += maxf(_lettrine_sombre(fond, marge, y, pleine, str(a.corps[0]), 26.0), 70.0) + 6.0
+		y += _t(fond, marge, y, pleine, str(a.corps[0]), _police_texte(400), 30, Color("ebe6d6"), HORIZONTAL_ALIGNMENT_LEFT, 0, 1.35) + 14.0
 		_filet(fond, marge, y, pleine, 1, Color(Charte.IVOIRE, 0.22))
 		y += 12.0
 		var xc := marge
