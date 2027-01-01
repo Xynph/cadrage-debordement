@@ -106,6 +106,7 @@ func run() -> void:
 	for index in 4:
 		for poste in range(1, 4):
 			check(found("TacticsRotation_%d_%d" % [index, poste]) != null, "Poste %d affiché à l’échéance %d" % [poste, index])
+	check(found("TacticsRotationFiche_0_1_starter") != null, "Visage du titulaire : lien vers sa fiche")
 	check(app.model.get("selection", {}).get("slots") == feuille and not app.waiting, "Ouverture en lecture seule")
 	if not captures.is_empty():
 		await RenderingServer.frame_post_draw

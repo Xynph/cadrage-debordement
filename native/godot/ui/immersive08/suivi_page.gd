@@ -15,6 +15,7 @@ const Identity = preload("res://ui/player_identity.gd")
 const Portraits = preload("res://ui/game_skin.gd")
 const Connaissance = preload("res://ui/player_knowledge_text.gd")
 const FocusLater = preload("res://ui/focus_later.gd")
+const Propositions = preload("res://ui/immersive08/suivi_propositions.gd")
 
 const ROUTE := "Suivi"
 const LARGEUR := 2248.0
@@ -22,6 +23,8 @@ const HAUTEUR := 1250.0
 const HAUT_TABLEAU := 262.0
 const BAS_TABLEAU := 1110.0
 const BARRE_Y := 1136.0
+## Jusqu’à ce nombre de lignes, la place qui reste sous le tableau montre des joueurs à suivre.
+const PEU := 5
 const FOCUS_CHAMP := ["JOUEUR", "POSTE", "CLUB", "ÂGE", "NIV.", "CATÉGORIE", "CONTRAT", "DERNIER MOUVEMENT"]
 const TRIS := ["joueur", "poste", "club", "age", "niveau", "categorie", "contrat", "mouvement"]
 ## Colonnes (x, largeur) en unités : étoile et visage devant, « Fiche » à droite.
@@ -57,24 +60,84 @@ static func _poste(ligne: Dictionary) -> int:
 		if p.begins_with(mot): return 1
 	return 2 if p.begins_with("Demi") else 3
 
+## Un des nôtres : la même lettre que sur la feuille et la fiche (le moteur marque la ligne `own`).
+static func _notre(ligne: Dictionary) -> bool:
+	return bool(ligne.get("own", false)) or Connaissance.owned(ligne)
+
 static func _niveau(ligne: Dictionary) -> int:
-	return int(Notation.lettre_champ(ligne, "rating", Connaissance.owned(ligne)).get("bas", -1))
+	return int(_lettre(ligne).get("bas", -1))
+
+static func _lettre(ligne: Dictionary) -> Dictionary:
+	return Notation.lettre_champ(ligne.get("fiche", ligne), "rating", _notre(ligne))
+
+## La ligne du moteur n'a ni visage ni connaissance du staff : on lui joint le joueur que les autres écrans montrent (effectif,
+## libres, marché entre clubs), pour le même visage et la même lettre partout.
+func _completer(brutes: Array) -> Array:
+	if brutes.is_empty(): return []
+	var connus := {}
+	for l: Dictionary in brutes: connus[str(l.get("id", ""))] = {}
+	var vie: Dictionary = app.model.get("clubLife", {})
+	for source: Variant in [app.model.get("squad"), app.model.get("market"), vie.get("interclubMarket", {}).get("candidates")]:
+		if not source is Array: continue
+		for p: Variant in source:
+			if p is Dictionary and connus.has(str(p.get("id", ""))) and (connus[str(p.id)] as Dictionary).is_empty(): connus[str(p.id)] = p
+	return brutes.map(func(l: Dictionary) -> Dictionary:
+		var fiche: Dictionary = connus[str(l.get("id", ""))]
+		if fiche.is_empty(): return l
+		var complete := l.duplicate()
+		complete["fiche"] = fiche
+		return complete)
 
 func _construire() -> void:
 	if not app.management_ui.get("suivi") is Dictionary: app.management_ui.suivi = {"cat": "", "poste": 0, "tri": "", "sens": 1, "choisi": ""}
 	etat = app.management_ui.suivi
 	h_ligne = C.reach(32.0)
-	lignes = Etoile.lignes(app)
+	lignes = _completer(Etoile.lignes(app))
 	var titre := Kit.titre_page(self, 0, 52, "Suivi", 58, 600)
 	titre.name = "SuiviTitre"
 	var compteur := D.text(self, LARGEUR, 48, "%d / %d" % [Etoile.ids(app).size(), int(Etoile.donnees(app).get("max", 60))], 30, Charte.IVOIRE, 800, 300, HORIZONTAL_ALIGNMENT_RIGHT)
 	compteur.name = "SuiviCompte"
 	_onglets()
+	_base()
 	_filtres()
 	_filtrer()
-	_tableau()
+	if visibles.is_empty() and _propositions(HAUT_TABLEAU, BARRE_Y + 100.0, "SuiviVide"):
+		_rendre_focus()
+		return
+	var peu := visibles.size() <= PEU and not visibles.is_empty()
+	var bas := HAUT_TABLEAU + C.reach(36.0) + visibles.size() * h_ligne + 8.0 if peu else BAS_TABLEAU
+	if peu and not _propositions(bas + 16.0, BAS_TABLEAU, "SuiviSuite"): bas = BAS_TABLEAU
+	_tableau(bas)
 	_barre()
 	_rendre_focus()
+
+## Joueurs à suivre entre `haut` et `bas`, dans la catégorie ouverte. Faux si le club n’a personne à proposer.
+func _propositions(haut: float, bas: float, nom: String) -> bool:
+	var bloc := Control.new()
+	bloc.name = nom
+	bloc.mouse_filter = Control.MOUSE_FILTER_PASS
+	add_child(bloc)
+	D.place(bloc, Rect2(0, haut, LARGEUR, bas - haut))
+	var poste := int(etat.poste)
+	if Propositions.construire(app, bloc, Rect2(0, 0, LARGEUR, bas - haut), str(etat.cat), func(p: Dictionary) -> bool: return poste == 0 or _poste(p) == poste) > 0: return true
+	remove_child(bloc)
+	bloc.queue_free()
+	return false
+
+## Le chemin vers tous les autres joueurs du Monde.
+func _base() -> void:
+	var b := Button.new()
+	b.name = "SuiviBase"
+	b.text = "Base des joueurs"
+	C.style_bouton_ivoire_plein(b, 25)
+	b.pressed.connect(func():
+		app.management_ui.market.immersive_tab = load("res://ui/immersive08/recrutement_onglets.gd").BASE
+		app.management_ui.market.navigation_id = ""
+		app.management_ui.erase("recrutement_page")
+		app._navigate("Recrutement"))
+	add_child(b)
+	var h := C.reach(56.0)
+	D.place(b, Rect2(LARGEUR - 300, 152 - h / 2.0, 300, h))
 
 func _compte(cat: String) -> int:
 	var n := 0
@@ -158,8 +221,8 @@ func _valeur(l: Dictionary, tri: String) -> Variant:
 		_: return int(l.get("mouvement", {}).get("season", 0)) * 1000 + int(l.get("mouvement", {}).get("week", 0)) if l.get("mouvement") is Dictionary else 0
 	return 0
 
-func _tableau() -> void:
-	var panneau := D.rect(self, Rect2(0, HAUT_TABLEAU, LARGEUR, BAS_TABLEAU - HAUT_TABLEAU), Charte.PANNEAU, Charte.RAYON_PANNEAU)
+func _tableau(bas: float) -> void:
+	var panneau := D.rect(self, Rect2(0, HAUT_TABLEAU, LARGEUR, bas - HAUT_TABLEAU), Charte.PANNEAU, Charte.RAYON_PANNEAU)
 	panneau.name = "SuiviTableau"
 	panneau.mouse_filter = Control.MOUSE_FILTER_PASS
 	var h_entete := C.reach(36.0)
@@ -195,7 +258,7 @@ func _tableau() -> void:
 	defile.follow_focus = true
 	defile.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	panneau.add_child(defile)
-	D.place(defile, Rect2(0, h_entete, LARGEUR, BAS_TABLEAU - HAUT_TABLEAU - h_entete))
+	D.place(defile, Rect2(0, h_entete, LARGEUR, bas - HAUT_TABLEAU - h_entete))
 	table_rows = Control.new()
 	table_rows.name = "SuiviLignes"
 	table_rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -227,8 +290,9 @@ func _ligne(l: Dictionary, index: int) -> void:
 	var dispo: bool = l.get("available", false)
 	var gris := Charte.IVOIRE_2
 	# Visage + drapeau + nom.
-	var portrait: Variant = l.get("portraitIndex")
-	var visage := Portraits.portrait_lazy(int(portrait) if portrait != null else int(abs(hash(id)) % 16), C.px(31), l)
+	var tete: Dictionary = l.get("fiche", l)
+	var portrait: Variant = tete.get("portraitIndex")
+	var visage := Portraits.portrait_lazy(int(portrait) if portrait != null else int(abs(hash(id)) % 16), C.px(31), tete)
 	if visage is Control:
 		row.add_child(visage)
 		D.place(visage, Rect2(COL.joueur[0], 2 + dy, 28, 28))
@@ -248,7 +312,7 @@ func _ligne(l: Dictionary, index: int) -> void:
 		D.text(row, COL.poste[0], 22 + dy, str(l.get("pos", "—")), 20, Charte.IVOIRE, 500, COL.poste[1])
 		D.text(row, COL.club[0], 22 + dy, str(l.get("club", "")) if not l.get("libre", false) else "Libre", 20, gris, 500, COL.club[1])
 		D.text(row, COL.age[0], 22 + dy, str(int(l.get("age", 0))), 20, Charte.IVOIRE, 500, COL.age[1], HORIZONTAL_ALIGNMENT_RIGHT)
-		Notation.pastille_note(row, COL.niveau[0] + 14.0, 16.0 + dy, Notation.lettre_champ(l, "rating", Connaissance.owned(l)), 26.0, "SuiviNiveau")
+		Notation.pastille_note(row, COL.niveau[0] + 14.0, 16.0 + dy, _lettre(l), 26.0, "SuiviNiveau")
 		var fin: Variant = l.get("contractEnd")
 		D.text(row, COL.contrat[0], 22 + dy, Portraits.contract_year(fin) if fin != null else "—", 20, gris, 500, COL.contrat[1])
 	var cat := str(l.get("categorie", "cibles"))
@@ -295,6 +359,7 @@ func _rendre_focus() -> void:
 	for ligne: Node in table_rows.get_children():
 		if ligne is Button and str(ligne.get_meta("player_id", "")) == voulu and not voulu.is_empty(): cible = ligne
 	if cible == null: cible = find_child("SuiviTri_joueur", true, false) as Control
+	if cible == null: cible = find_child("SuiviOnglet_tous", true, false) as Control
 	if cible != null: FocusLater.grab(cible)
 
 func _fiche(id: String) -> void:

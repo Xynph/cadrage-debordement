@@ -235,10 +235,11 @@ function factory(){
  // Qualités des joueurs des autres clubs (décision de Léo du 25/11/2026, « comme FM ») :
  //  • « Précises » (défaut) : qualités de TOUS les joueurs visibles (notes au poste des seuls joueurs observés), autres clubs compris
  //    (knowledge.exact) ; Niveau et Potentiel restent cachés (précision de Léo, 25/11) : jamais un chiffre.
- //  • « En fourchette » : aucun chiffre exact hors de notre club ; joueur pas observé = qualités inconnues ; observé =
- //    qualités en fourchette de 9 points ; suivi en profondeur = fourchette de 5 (knowledge.qualitesLargeur).
+ //  • « En fourchette » : aucun chiffre exact hors de notre club ; joueur pas observé = qualités en fourchette de 11 points
+ //    (Léo, 01/01/2027 : les attributs se voient toujours, seuls Niveau et Potentiel attendent l'observation) ; observé =
+ //    fourchette de 9 points ; suivi en profondeur = fourchette de 5 (knowledge.qualitesLargeur).
  const fourchette=s=>object(s?.qualitesJoueurs)&&s.qualitesJoueurs.mode==='fourchette';
- // « Précises », joueur d'un autre club jamais observé (Léo, 09/12/2026, comme Football Manager) : qualités et poste
+ // Joueur d'un autre club jamais observé, dans les deux options (Léo, 09/12/2026, comme Football Manager) : qualités et poste
  // visibles ; Niveau, Potentiel et notes au poste inconnus (`sansNiveau`, interne, jamais envoyé à l'écran) jusqu'à
  // l'observation. La note au poste est masquée depuis le 10/12/2026 (Léo : elle trahissait le Niveau).
  // Convoqués du rassemblement en cours de SA sélection : le sélectionneur les connaît, ils ne sont jamais « jamais observés »
@@ -261,8 +262,8 @@ function factory(){
     potentialRange:owned?fourchetteClub(s,p.id,p.potential):r?.potentialRange??null,
     knowledge:{version:VERSION,owned,stage,observedAt:owned?null:r?{season:r.season,week:r.week,date:null}:null},scouting:scouting(s,p,staff,cout)};
    if(exact&&!owned)out[p.id].knowledge.exact=true;
-   const largeur=owned?suivi(s,p):masque?(stage==='deep'?5:stage==='observed'?9:0):0;if(largeur>0)out[p.id].knowledge.qualitesLargeur=largeur;
-   if(!owned&&!masque&&!r&&!convoques.has(p.id))out[p.id].sansNiveau=true;
+   const largeur=owned?suivi(s,p):masque?(stage==='deep'?5:stage==='observed'?9:11):0;if(largeur>0)out[p.id].knowledge.qualitesLargeur=largeur;
+   if(!owned&&!r&&(masque||!convoques.has(p.id)))out[p.id].sansNiveau=true;
   }
   for(const [pid,r]of known)if(!out[pid]){out[pid]={rating:null,ratingRange:r.ratingRange,potential:null,potentialRange:r.potentialRange,knowledge:{version:VERSION,owned:false,stage:r.stage,observedAt:{season:r.season,week:r.week,date:null}}};}
   return out;
@@ -333,8 +334,10 @@ function factory(){
    if(value.connuSelection===true){
     delete value.connuSelection;
     if(ownPerson&&(pid&&hasPlayerData||looksLikePlayer)&&!ownPerson.knowledge.owned){
-     const {sansNiveau,...connu}=ownPerson;
-     ownPerson={...connu,rating:number(value.rating)?value.rating:ownPerson.rating,knowledge:{...ownPerson.knowledge,exact:true,selection:true}};
+     const {sansNiveau,...connu}=ownPerson,knowledge={...ownPerson.knowledge,exact:true,selection:true};
+     // Jamais observé par le club, il reste connu précisément du sélectionneur, sans la fourchette du marché.
+     if(knowledge.stage==='unobserved')delete knowledge.qualitesLargeur;
+     ownPerson={...connu,rating:number(value.rating)?value.rating:ownPerson.rating,knowledge};
     }
    }
    // Joueur appelable de la sélection dirigée (marque estimeSelection, international-native.cjs groupe, 22/12/2026) : le
@@ -344,14 +347,19 @@ function factory(){
     delete value.estimeSelection;
     if(ownPerson&&(pid&&hasPlayerData||looksLikePlayer)&&!ownPerson.knowledge.owned&&!ownPerson.ratingRange&&number(value.rating)&&value.rating>=0&&value.rating<=100)
      ownPerson={...ownPerson,sansNiveau:true,ratingRange:interval(value.rating,5,(pid??unknownId)+':selection:rating'),
-      knowledge:{...ownPerson.knowledge,stage:ownPerson.knowledge.stage==='unobserved'?'observed':ownPerson.knowledge.stage}};
+      knowledge:{...ownPerson.knowledge,stage:ownPerson.knowledge.stage==='unobserved'?'observed':ownPerson.knowledge.stage,
+       // Option « En fourchette » : ses attributs restent larges, sa lettre vient de l'estimation ci-dessus (notation_staff.gd).
+       ...(ownPerson.knowledge.qualitesLargeur>0?{estime:true}:{})}};
    }
    if(pid&&hasPlayerData||looksLikePlayer){
     Object.assign(value,plainCopy(ownPerson));delete value.sansNiveau;
     // Qualités en fourchette (option de carrière) : nos joueurs encore peu suivis par le staff, joueurs des autres
     // clubs observés (9 points) ou suivis en profondeur (5 points).
     const largeur=ownPerson.knowledge.qualitesLargeur??0;
-    if(largeur>0&&object(value.attributesV2))value.attributesV2Range=Object.fromEntries(Object.entries(value.attributesV2).filter(([,v])=>number(v)&&v>=0&&v<=100).map(([k,v])=>[k,interval(v,largeur,pid+':qualite:'+k)]));
+    // Ligne déjà projetée (bornes de la même largeur, qualités à leur milieu) : inchangée, jamais une seconde fourchette.
+    const faite=largeur>0&&object(value.attributesV2)&&object(value.attributesV2Range)&&Object.keys(value.attributesV2).every(k=>{const r=value.attributesV2Range[k];return object(r)&&r.max-r.min===largeur-1&&value.attributesV2[k]===(r.min+r.max)/2;});
+    if(faite);
+    else if(largeur>0&&object(value.attributesV2))value.attributesV2Range=Object.fromEntries(Object.entries(value.attributesV2).filter(([,v])=>number(v)&&v>=0&&v<=100).map(([k,v])=>[k,interval(v,largeur,pid+':qualite:'+k)]));
     else if(Object.hasOwn(value,'attributesV2Range'))delete value.attributesV2Range;
     for(const k of levels)if(Object.hasOwn(value,k)&&!ownPerson.knowledge.owned&&!ownPerson.knowledge.selection)value[k]=null;
     if(!voit(ownPerson.knowledge)){if(Object.hasOwn(value,'positionRatings'))value.positionRatings={};for(const k of ['_familyNotes','positionNotes'])if(Object.hasOwn(value,k))value[k]={};}

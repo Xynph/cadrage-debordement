@@ -64,7 +64,7 @@ static func _reading_area(app: Control, parent: Control, rectangle: Rect2, targe
 	button.name = id
 	button.flat = true
 	button.add_theme_stylebox_override("normal", C.box(Color.TRANSPARENT, Color.TRANSPARENT, 0, 0))
-	button.add_theme_stylebox_override("hover", C.box(Charte.PANNEAU_2, Color.TRANSPARENT, 0, 0))
+	button.add_theme_stylebox_override("hover", C.box(Color(Charte.IVOIRE, .08), Color.TRANSPARENT, 0, 0))
 	var focus := C.box(Color.TRANSPARENT, Charte.IVOIRE, 0, 0)
 	focus.set_border_width_all(2)
 	button.add_theme_stylebox_override("focus", focus)

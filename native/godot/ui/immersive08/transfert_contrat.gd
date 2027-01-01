@@ -41,6 +41,8 @@ const ICONE_REFUS := {"match": "clock", "calendrier": "lock", "ferme": "lock", "
 const Y_SUJETS := 166.0
 const FIL_Y := 228.0
 const H_BARRE := 254.0
+## Affaire perdue : bandeau du rival en tête, le fil des échanges dessous.
+const H_PERDU := 316.0
 
 static func discussion() -> Rect2:
 	return Rect2(24, 8, 1640, T.hauteur - 100.0)
@@ -321,7 +323,9 @@ static func construire(app: Control, cadre: Control, titre: Label, courant: Dict
 	var echanges: Array = a.get("echanges", []) if a.get("echanges") is Array else []
 	var ctx := {"nom_agent": nom_agent, "visage": fiche_visage, "nom_club": str(club_joueur.get("nom", "")) if not blesse.is_empty() else str(club.get("nom", "")), "club_id": a.get("clubId"), "reaction": reaction, "rival": T.rival_de(a)}
 	var fin_joker := str(joker.get("fin", ""))
-	Dc.fil(app, M, Rect2(24, FIL_Y, W - 48, barre_y() - FIL_Y - 14.0), echanges, ctx, _replique_agent(cadre, d, a, voulue, proposee, str(c.sujet), r_info, str(cond.get("role", "")), fin_joker) if discussion_ouverte else {})
+	var zone_fil := Rect2(24, FIL_Y, W - 48, barre_y() - FIL_Y - 14.0)
+	if statut == "perdu": zone_fil = Rect2(24, FIL_Y + H_PERDU + 20.0, W - 48, discussion().size.y - FIL_Y - H_PERDU - 40.0)
+	Dc.fil(app, M, zone_fil, echanges, ctx, _replique_agent(cadre, d, a, voulue, proposee, str(c.sujet), r_info, str(cond.get("role", "")), fin_joker) if discussion_ouverte else {})
 	var barre := Rect2(24, barre_y(), W - 48, discussion().size.y - barre_y() - 16)
 	var etat_page := {}
 	if discussion_ouverte:
@@ -333,13 +337,14 @@ static func construire(app: Control, cadre: Control, titre: Label, courant: Dict
 	elif en_lice:
 		T.bandeau_rival(app, M, barre, a, "contrat")
 	elif statut == "perdu":
-		T.ferme_perdu(app, M, Rect2(barre.position.x, barre.position.y, barre.size.x, minf(200.0, barre.size.y)), a, "contrat")
+		T.ferme_perdu(app, M, Rect2(24, FIL_Y, W - 48, H_PERDU), a, "contrat")
 	else:
 		_ferme(app, M, barre, a, statut, libre, raison_ferme, not blesse.is_empty())
 	# --- Récapitulatif (droite) ---
 	_recap(app, cadre, a, d, bool(lu.frais), c, player_id, libre, statut, etape, en_lice, discussion_ouverte, prop, voulue, proposee, cond, offre, choisir, etat_page, joker)
 	var abandon: Callable = (func(): T.envoyer(app, "affaire_abandonner", {"id": id})) if statut == "a_traiter" and not id.is_empty() else Callable()
 	var gauche := T.pied(app, cadre, "contrat", func(): Pages.retour(app), abandon, "Se retirer" if en_lice else "Abandonner")
+	if statut == "perdu": T.chercher_un_autre(app, cadre, a, "contrat")
 	if (etape >= 4 or statut == "conclu") and statut not in ["perdu", "abandonne"]:
 		T.action(cadre, Rect2(gauche - 340, T.pied_y(), 320, 52), "Accord à signer →", "Transfert_contrat_suite", func(): T.ouvrir_affaire(app, a), true)
 	var refus: Array = d.get("refus", []) if d.get("refus") is Array else []

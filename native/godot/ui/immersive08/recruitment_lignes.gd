@@ -122,7 +122,7 @@ func _row(item: Dictionary, index: int, selected: bool) -> void:
 		if not attributs.is_empty():
 			for pair: Array in [["touche", "lineoutThrow"], ["melee", "scrumTechnique"], ["gratt", "jackal"], ["plaq", "tackling"]]:
 				var valeur: Variant = attributs.get(pair[1])
-				if valeur is int or valeur is float: _cellule(row, pair[0], Echelle.texte(valeur), Echelle.couleur(valeur), true)
+				if valeur is int or valeur is float: _cellule(row, pair[0], Attributs.caption_joueur(item, pair[1], valeur), Echelle.couleur(valeur), true)
 		var fin: Variant = item.get("contractEnd")
 		if fin is int or fin is float: _cellule(row, "fin", G.contract_year(fin), Charte.IVOIRE_2)
 		# Indemnité : montant entier dès 1080p, court (« 1,2 M€ ») à 720p pour tenir dans la colonne.

@@ -192,26 +192,41 @@ test('Précises (défaut) : joueur jamais observé, qualités exactes, Niveau et
   } finally { jeu.fermer(); }
 });
 
-test('En fourchette : aucune qualité exacte chez les autres clubs (non observés vides, observés en fourchette de 9)', () => {
+// Jamais observé (Léo, 01/01/2027) : les 36 qualités en fourchettes de 11 points, milieu montré ; Niveau et Potentiel inconnus.
+function fourchetteDeOnze(p, vrais) {
+  assert.equal(p.knowledge.stage, 'unobserved', p.id);
+  assert.equal(Object.keys(p.attributesV2).length, 36, p.id);
+  assert.equal(Object.keys(p.attributesV2Range).length, 36, p.id);
+  const vrai = vrais.get(String(p.id))?.attributesV2;
+  for (const [cle, r] of Object.entries(p.attributesV2Range)) {
+    assert.equal(r.max - r.min, 10, cle);
+    assert.equal(p.attributesV2[cle], (r.min + r.max) / 2, cle);
+    if (vrai) assert.ok(r.min <= vrai[cle] && r.max >= vrai[cle], cle);
+  }
+  assert.equal(p.rating, null);
+  assert.equal(p.ratingRange, null);
+  assert.equal(p.potential, null);
+  assert.equal(p.potentialRange, null);
+}
+
+test('En fourchette : aucune qualité exacte chez les autres clubs (non observés en fourchette de 11, observés de 9)', () => {
   const jeu = ouvrir({ hebdomadaire: true, testVm: true });
   try {
     const model = jeu.regler(jeu.call('new_career', { mode: 'world-champ', club: 102, qualites: 'fourchette' }));
     const vrais = vraisJoueurs(jeu);
     for (const m of model.market.slice(0, 5)) {
       assert.equal(m.knowledge.exact, undefined);
-      assert.deepEqual(m.attributesV2, {}, 'marché non observé : aucune qualité');
+      fourchetteDeOnze(m, vrais);
       assert.deepEqual(m.positionRatings, {});
       assert.equal(m.niveauCalcule, undefined);
-      assert.equal(m.rating, null);
     }
     const adverse = autreClub(model);
     const fiche = jeu.call('club_sheet', { club: adverse }).clubSheet;
     assert.ok(fiche.squad.length > 20);
     for (const p of fiche.squad) {
-      assert.deepEqual(p.attributesV2 || {}, {}, 'fiche adverse non observée : aucune qualité');
+      fourchetteDeOnze(p, vrais);
       assert.deepEqual(p.positionRatings || {}, {});
       assert.equal(p.niveauCalcule, undefined);
-      assert.equal(p.attributesV2Range, undefined);
     }
     // Un joueur de ce club observé (rapport de mission) : fourchette de 9, milieu montré, jamais la vraie valeur seule.
     const cible = fiche.squad[0].id;
