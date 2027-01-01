@@ -326,85 +326,9 @@ static func _suivre_ajouts(zone: Control) -> void:
 
 # --- Dossier (relève, marché entre clubs) ------------------------------------------------------------------------------
 
-## Dossier d'une piste : identité, onglets Profil / Observation / Contrat / Ton effectif (mêmes lectures que l'ancienne
-## fenêtre `prospect_profile.gd`). Lecture seule : aucune commande. Nom = fiche complète quand la piste est aussi sur le marché.
+## Dossier d'une piste ou d'un joueur d'un autre club : la fiche est dessinée par dossier_piste.gd (lecture seule).
 static func _dossier(app: Control, cadre: Control, titre: Label, courant: Dictionary) -> void:
-	var Prospect: Variant = load("res://ui/prospect_profile.gd")
-	var G = load("res://ui/carnet_skin.gd")
-	var source := str(courant.get("source", ""))
-	var id := str(courant.get("id", ""))
-	var personne: Dictionary = Prospect.projected_person(app, source, id)
-	if personne.is_empty():
-		D.text(cadre, 24, 60, "Ce dossier n’est plus disponible.", 22, Charte.IVOIRE_2, 600, 1200)
-		return
-	titre.text = ("Dossier · " + str(personne.get("name", ""))).to_upper()
-	var portrait: Control = G.portrait(0, C.px(96), personne)
-	portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	cadre.add_child(portrait)
-	D.place(portrait, Rect2(24, 24, 96, 96))
-	var sur_le_marche: bool = not load("res://ui/immersive08/fiche_commune.gd").trouver(app, id, "market").is_empty()
-	var nom_texte := str(personne.get("name", "—"))
-	if sur_le_marche:
-		Kit.nom(app, cadre, Rect2(148, 30, 700, 44), nom_texte, id, "ProspectProfileName", Charte.IVOIRE, 30)
-	else:
-		var nom_label := D.text(cadre, 148, 62, nom_texte, 30, Charte.IVOIRE, 700, 900)
-		nom_label.name = "ProspectProfileName"
-	Kit.texte(cadre, 148, 104, "%s · %s ans" % [str(personne.get("pos", "—")), G.n(personne.get("age", "—"))], Charte.IVOIRE_2, 800, 19)
-	if sur_le_marche:
-		var fiche := Kit.lien(cadre, Rect2(1180, 98 if source == "interclub" else 36, 0, 38), "Ouvrir la fiche complète →", func(): app.navigation_controller.open_entity({"kind":"market", "id":id}), "ProspectOpenSheet", 19, true)
-		fiche.tooltip_text = ""
-	# Joueur d'un autre club : « Faire une offre » ouvre l'écran de l'offre au club (ou de l'affaire déjà ouverte).
-	if source == "interclub" and personne.get("clubId") != null:
-		var Transfert: Script = load("res://ui/immersive08/transfert_kit.gd")
-		var ouverte: Dictionary = Transfert.affaire_du_joueur(app, id, true)
-		var retour := {"kind": "dossier", "source": source, "id": id, "retour": str(courant.get("retour", "interclub"))}
-		# Vrai bouton (contour ivoire marqué, grand), dans la tête du dossier près du nom et du contrat : l'entrée de l'achat.
-		var offrir: Button = Transfert.action(cadre, Rect2(LARGEUR - 24 - 400, 28, 400, 64), "Suivre l’affaire" if not ouverte.is_empty() else "Faire une offre", "TransfertFaireUneOffre", func():
-				if ouverte.is_empty(): Transfert.ouvrir(app, "offre_club", {"player_id": id, "seller_id": int(float(str(personne.clubId))), "retour_page": retour})
-				else: Transfert.ouvrir_affaire(app, ouverte, retour), true)
-		offrir.add_theme_font_size_override("font_size", maxi(16, C.px(25)))
-		offrir.set_meta("style_charte", true)
-		offrir.tooltip_text = ""
-		# Vedette qui refuse notre club : pas d’offre à monter pour rien.
-		if ouverte.is_empty() and personne.get("vedette", false):
-			offrir.disabled = true
-			offrir.text = "Refuse de venir"
-			offrir.tooltip_text = str(personne.get("reason", ""))
-	var onglets := TabContainer.new()
-	onglets.name = "ProspectProfileTabs"
-	cadre.add_child(onglets)
-	D.place(onglets, Rect2(24, 140, LARGEUR - 48, 820))
-	var profil: VBoxContainer = G.scroll(onglets)
-	profil.get_parent().name = "Profil"
-	Prospect._profile(profil, personne, source)
-	var observation: VBoxContainer = G.scroll(onglets)
-	observation.get_parent().name = "Observation"
-	Prospect._observation(observation, personne)
-	# Marché entre clubs : qualités lues dans la fiche du club vendeur (demandée à l'ouverture, la réponse reconstruit la page).
-	if source == "interclub":
-		if Prospect.qualites_visibles(personne):
-			var qualites: VBoxContainer = G.scroll(onglets)
-			qualites.get_parent().name = "Qualités"
-			Prospect.qualites(app, qualites, personne)
-		else: Prospect.demander_qualites(app, personne)
-	var contrat: VBoxContainer = G.scroll(onglets)
-	contrat.get_parent().name = "Contrat"
-	Prospect._contract(contrat, personne, source)
-	var effectif: VBoxContainer = G.scroll(onglets)
-	effectif.get_parent().name = "Ton effectif"
-	Prospect._squad(effectif, app.model.get("squad", []), personne)
-	_encre_claire(onglets)
-	_charte(cadre)
-
-## Le dossier est posé sur le panneau sombre de la page, mais ses lignes sont écrites avec l'encre du carnet (feuille claire) :
-## sombre sur sombre, illisibles (Indemnité au club, Salaire proposé…). Encre → ivoire, encre secondaire → ivoire secondaire.
-static func _encre_claire(racine: Node) -> void:
-	for noeud: Node in racine.find_children("*", "Label", true, false):
-		var etiquette := noeud as Label
-		if not etiquette.has_theme_color_override("font_color"): continue
-		var couleur := etiquette.get_theme_color("font_color")
-		if couleur == Charte.ENCRE: etiquette.add_theme_color_override("font_color", Charte.IVOIRE)
-		elif couleur == Charte.ENCRE_2: etiquette.add_theme_color_override("font_color", Charte.IVOIRE_2)
+	load("res://ui/immersive08/dossier_piste.gd").construire(app, cadre, titre, courant)
 
 ## Hôte du contenu adopté pour cette page : créé au premier affichage (construit la fenêtre d'origine puis l'adopte).
 static func _hote(app: Control, kind: String) -> Control:
