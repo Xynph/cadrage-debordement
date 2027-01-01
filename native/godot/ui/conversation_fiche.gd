@@ -194,6 +194,8 @@ static func _tete(model: Dictionary, identite: Dictionary, index: int, anneau: C
 	disque.offset_right = cote_px / 2.0
 	disque.offset_top = C.px(22)
 	disque.offset_bottom = C.px(22) + cote_px
+	disque.size = Vector2.ONE * cote_px
+	disque._poser()
 	var visage := G.portrait(index, C.px(PORTRAIT), identite)
 	visage.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	visage.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
@@ -402,16 +404,18 @@ static func _tuile(debut: Control, milieu: Control, fin: Control, nom: String, c
 	tuile.add_child(ligne)
 	return tuile
 
-static func _petit_visage(j: Dictionary, cote: float) -> Control:
+static func petit_visage(j: Dictionary, cote: float, index: int = -1) -> Control:
 	var rond: Control = load("res://ui/immersive08/avant_match_delegation.gd").Disque.new()
 	rond.couleur = Charte.IVOIRE_3
 	rond.custom_minimum_size = Vector2.ONE * C.px(cote)
-	var visage := G.portrait(int(j.get("portraitIndex", 0)), C.px(cote), j)
+	var visage := G.portrait(index if index >= 0 else int(j.get("portraitIndex", 0)), C.px(cote), j)
 	visage.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	visage.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	rond.fond.add_child(visage)
 	visage.position = Vector2.ZERO
 	visage.size = rond.custom_minimum_size
+	rond.size = rond.custom_minimum_size
+	rond._poser()
 	return rond
 
 static func _nom_ligne(texte: String, taille: int = 28) -> Label:
@@ -442,7 +446,7 @@ static func _devant(model: Dictionary, p: Dictionary) -> Control:
 	col.add_child(_nom_ligne(str(noms(str(devant.get("name", "")))[1]).to_upper()))
 	var lettre := Staff.lettre_niveau(model, devant, true)
 	var note: Control = Staff.porte_pastille(lettre, 46, "ConversationNoteDevant") if int(lettre.get("bas", -1)) >= 0 else null
-	return _tuile(_petit_visage(devant, 60), col, note, "ConversationFaitDevant", Charte.IVOIRE_2, "Devant lui : " + str(devant.get("name", "")))
+	return _tuile(petit_visage(devant, 60), col, note, "ConversationFaitDevant", Charte.IVOIRE_2, "Devant lui : " + str(devant.get("name", "")))
 
 ## Ses dernières notes de match, la plus récente à droite. null sans match noté.
 static func _notes(model: Dictionary, p: Dictionary) -> Control:
@@ -465,13 +469,21 @@ static func _derniers(model: Dictionary) -> Control:
 	if not model.get("calendar") is Array: return null
 	var resultats: Array = load("res://ui/immersive08/office_affiche.gd")._nos_resultats(model)
 	if resultats.is_empty(): return null
+	if resultats.size() == 1:
+		var seul: Dictionary = resultats[0]
+		var texte := _colonne_fait("Dernier match")
+		texte.add_child(_nom_ligne(str(seul.adversaire.get("name", ""))))
+		var ecusson := Base.crest(seul.adversaire, C.px(60), 7.5)
+		ecusson.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var ton: Color = Pastilles.VERT if str(seul.issue) == "V" else Pastilles.ROUGE if str(seul.issue) == "D" else Charte.IVOIRE_2
+		return _tuile(ecusson, texte, Pastilles.pastille("%s %s" % [str(seul.issue), str(seul.score)], ton, "", "Résultat", 24), "ConversationFaitDerniers", ton)
 	var tuile := PanelContainer.new()
 	tuile.name = "ConversationFaitDerniers"
 	tuile.add_theme_stylebox_override("panel", _fond(Charte.PANNEAU_2, 12, 14, 12))
 	tuile.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var pile := C.v(8)
 	pile.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	pile.add_child(C.label("DERNIER MATCH" if resultats.size() == 1 else "DERNIERS MATCHS", 19, Charte.IVOIRE_2, true, 700))
+	pile.add_child(C.label("DERNIERS MATCHS", 19, Charte.IVOIRE_2, true, 700))
 	var rangee := C.h(8)
 	rangee.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for r: Dictionary in resultats:
@@ -579,7 +591,7 @@ static func dossier_staff(model: Dictionary, c: Dictionary) -> Control:
 			_fait("people", Pastilles.BLEU, "Disponibles", "%d / %d" % [squad.size() - blesses - suspendus, squad.size()], "ConversationFaitDisponibles")]))
 	var prochain := _prochain(model)
 	if prochain != null: pile.add_child(prochain)
-	_liste(pile, model, blesses > 0, 4)
+	_liste(pile, model, blesses > 0, 5)
 	return pile
 
 ## Les joueurs dont on parle : à l'infirmerie, ou les plus entamés du groupe.
@@ -594,7 +606,7 @@ static func _liste(pile: Control, model: Dictionary, medical: bool, combien: int
 	else: joueurs.sort_custom(func(a, b): return float(a.condition) < float(b.condition))
 	joueurs = joueurs.slice(0, combien)
 	if joueurs.is_empty(): return
-	var titre := C.label("À L'INFIRMERIE" if medical else "LES PLUS ENTAMÉS", 24, Charte.IVOIRE_2, true, 800)
+	var titre := C.label("À L'INFIRMERIE" if medical else "LES PLUS ENTAMÉS" if float(joueurs[0].condition) < 90.0 else "LE GROUPE EST FRAIS", 24, Charte.IVOIRE_2, true, 800)
 	titre.name = "ConversationDossierTitre"
 	pile.add_child(titre)
 	for j: Dictionary in joueurs: pile.add_child(_ligne_joueur(j, medical))
@@ -615,4 +627,4 @@ static func _ligne_joueur(j: Dictionary, medical: bool) -> Control:
 		barre.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		barre.tooltip_text = "Condition"
 		fin = barre
-	return _tuile(_petit_visage(j, 60), col, fin, "ConversationDossierJoueur", Pastilles.ROUGE if medical else Charte.IVOIRE_2)
+	return _tuile(petit_visage(j, 60), col, fin, "ConversationDossierJoueur", Pastilles.ROUGE if medical else Charte.IVOIRE_2)

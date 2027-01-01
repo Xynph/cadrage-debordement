@@ -306,7 +306,7 @@ static func _confirmer_partenaire(app: Control, offre: Dictionary, signer: Calla
 	var montants: Array[String] = ["%s par semaine" % G.euros(offre.weekly)]
 	if float(offre.signing) > 0: montants.append("%s à la signature" % G.euros(offre.signing))
 	if float(offre.win) > 0: montants.append("%s par victoire" % G.euros(offre.win))
-	d.dialog_text = " · ".join(montants) + "\nEngagement pour toute la saison : un seul partenaire."
+	d.dialog_text = "\n".join(montants) + "\nPour toute la saison, sans retour possible."
 	d.get_ok_button().text = "SIGNER"
 	d.get_cancel_button().text = "ANNULER"
 	load("res://ui/immersive08/petite_confirmation.gd").habiller(d, app)

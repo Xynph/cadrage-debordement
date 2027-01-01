@@ -64,7 +64,7 @@ static func construire(app: Control, cadre: Control, titre: Label, courant: Dict
 	titre.text = libelle.to_upper()
 	T.frise(cadre.get_parent() as Control, T.etapes_de(a), T.rang_frise(a, etape) if libre else etape)
 	T.bandeau_budget(app, cadre, Rect2(24, 18, T.LARGEUR - 48, 62))
-	T.fil(app, cadre, Rect2(T.FIL.position, T.FIL.size + Vector2(0, plus)), a, "" if libre else nom_club)
+	_colonne_gauche(app, cadre, a, joueur, "" if libre else nom_club, T.FIL.size.y + plus)
 	_bandeau(app, cadre, Rect2(T.CORPS_X, 96, T.CORPS_L, H_JOUEUR), a, joueur, conclu, libre, club.get("id", seller_id), nom_club)
 	var haut := 96.0 + H_JOUEUR + ECART
 	var zone := Rect2(T.CORPS_X, haut, T.CORPS_L, T.pied_y() - ECART - haut)
@@ -87,7 +87,9 @@ static func construire(app: Control, cadre: Control, titre: Label, courant: Dict
 	else: haute.append(["arrow", "Arrivée", 1.0])
 	var basse: Array = [["shield", LF.libelle("budget_transferts"), 1.0], ["rating", _titre_salaires(accord), 1.0], ["people", "Effectif", 1.0]]
 	if libre: basse.push_front(["arrow", "Arrivée", 1.0])
-	else: basse.append(["flag", "Clubs écartés", 1.0])
+	# Club écarté : seul le rival battu à la surenchère l'est vraiment (les clubs « en embuscade » du devis n'ont rien tenté).
+	var ecarte := not libre and str(T.rival_de(a).get("statut", "")) == "ecarte"
+	if ecarte: basse.append(["flag", "Club écarté", 1.0])
 	var h := _rangees(fond)
 	var cases := _cases(fond, haute, 0.0, h)
 	_contrat(cases[0], accord, conclu)
@@ -102,13 +104,43 @@ static func construire(app: Control, cadre: Control, titre: Label, courant: Dict
 		_effectif(app, suite[2], accord, joueur, player_id)
 	else:
 		for vide: Control in [arrivee, suite[0], suite[1], suite[2]]: _valeur(vide, "—", Charte.IVOIRE_3)
-	if not libre: _ecartes(app, suite[3], a)
+	if ecarte: _ecarte(app, suite[3], a)
 	if conclu and not bilan.is_empty(): Bilan.ajouter(cadre, fond, zone, bilan, libre)
 	_pied(app, cadre, a, accord, conclu, id, player_id)
 	# Accord à signer : la barre montre « avant › après » (masse et joueurs formés).
 	if statut == "a_traiter" and accord.get("salaire") != null and accord.get("saisons") != null:
 		Jauges.apres_signature(app, float(accord.salaire), int(accord.saisons), Jauges.local_de(app, player_id), str(accord.get("arrivee", "immediate")) != "immediate")
 	cadre.set_meta("page", {"etape": "accord", "joueur": player_id, "conclu": conclu})
+
+## Colonne de gauche : le fil des échanges à sa taille, puis ceux qui jouent déjà à son poste chez nous.
+static func _colonne_gauche(app: Control, cadre: Control, a: Dictionary, joueur: Dictionary, nom_club: String, hauteur: float) -> void:
+	var echanges: Array = a.get("echanges", []) if a.get("echanges") is Array else []
+	var h_fil := 100.0 + clampi(echanges.size(), 1, 4) * 92.0
+	var poste := str(joueur.get("poste", ""))
+	var siens := famille(poste)
+	var id := str(a.get("playerId", ""))
+	var rivaux: Array = (app.model.get("squad", []) as Array).filter(func(p: Variant) -> bool: return p is Dictionary and str(p.get("id", "")) != id and famille(str(p.get("pos", ""))) == siens)
+	rivaux.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return Notation.avant_lettre(Notation.rang_lettre(Notation.lettre_niveau(app.model, x, true)), Notation.rang_lettre(Notation.lettre_niveau(app.model, y, true)), x, y))
+	var reste := hauteur - h_fil - ECART
+	var places := int((reste - 82.0) / 88.0)
+	if poste.is_empty() or places < 1:
+		T.fil(app, cadre, Rect2(T.FIL.position, Vector2(T.FIL.size.x, hauteur)), a, nom_club)
+		return
+	T.fil(app, cadre, Rect2(T.FIL.position, Vector2(T.FIL.size.x, h_fil)), a, nom_club)
+	var fond := D.rect(cadre, Rect2(T.FIL.position.x, T.FIL.position.y + h_fil + ECART, T.FIL.size.x, reste), Charte.PANNEAU_2, Charte.RAYON_CARTE)
+	fond.name = "Transfert_accord_a_son_poste"
+	Kit.titre(fond, 24, 46, "Chez nous à son poste", 22, 400)
+	D.line(fond, Vector2(16, 66), Vector2(T.FIL.size.x - 16, 66), Charte.FILET)
+	if rivaux.is_empty():
+		T.pastille(fond, 24, 90, "Personne", Pieces.ORANGE, "warning", "Transfert_accord_poste_vide")
+		return
+	for i in mini(places, rivaux.size()):
+		var p: Dictionary = rivaux[i]
+		var y := 78.0 + i * 88.0
+		T.visage(app, fond, Rect2(20, y + 6, 70, 70), str(p.id), p)
+		T.nom(app, fond, Rect2(106, y + 4, 300, 42), nom_casse(str(p.get("name", ""))), str(p.id), "Transfert_accord_rival_%d" % i, 23)
+		T.texte(fond, 106, y + 68, "%s · %d ans" % [str(p.get("pos", "")), int(p.get("age", 0))], Charte.IVOIRE_2, 18, 310)
+		Notation.pastille_note(fond, T.FIL.size.x - 76, y + 41, Notation.lettre_niveau(app.model, p, true), 46, "Transfert_accord_rival_note_%d" % i)
 
 static func _titre_salaires(accord: Dictionary) -> String:
 	return LF.libelle("salaires_apres") if not accord.has("masseSaison") else "Salaires " + str(accord.masseSaison)
@@ -133,6 +165,7 @@ static func _cases(fond: Control, liste: Array, y: float, h: float) -> Array:
 		carte.add_child(support)
 		D.place(support, Rect2(0, maxf(0.0, (h - 236.0) / 2.0), l, 236))
 		support.set_meta("largeur", l)
+		support.set_meta("corps", clampf(50.0 * h / 236.0, 50.0, 62.0))
 		var icone := C.icon(str(c[0]), 26, Charte.IVOIRE_2)
 		support.add_child(icone)
 		D.place(icone, Rect2(26, 28, 26, 26))
@@ -147,7 +180,7 @@ static func _large(support: Control) -> float:
 ## Valeur principale d'une carte ; elle rétrécit pour rester entière.
 static func _valeur(support: Control, mot: String, couleur: Color = Charte.IVOIRE, place: float = 0.0, x: float = 26.0) -> Label:
 	var limite := place if place > 0.0 else _large(support) - x - 18.0
-	var taille := 50
+	var taille := int(support.get_meta("corps", 50.0))
 	while taille > 26 and _mesure(mot, taille) > limite: taille -= 2
 	return T.chiffre(support, x, 130, mot, couleur, taille, limite)
 
@@ -322,12 +355,8 @@ static func _masse(app: Control, support: Control, y: float, accord: Dictionary)
 		D.rect(barre, Rect2(0, 0, maxf(12.0, longueur * clampf(apres / total, 0.0, 1.0)), 12), Pieces.VERT if plafond >= apres else Pieces.ROUGE, Charte.RAYON_PILULE)
 		T.texte(support, 26, y + 220, LF.libelle("plafond") + " " + LF.montant_ligue(plafond_annuel), Charte.IVOIRE_2, 19, longueur)
 
-## Club écarté : seul le rival battu à la surenchère l'est vraiment (les clubs « en embuscade » du devis n'ont rien tenté).
-static func _ecartes(app: Control, support: Control, a: Dictionary) -> void:
+static func _ecarte(app: Control, support: Control, a: Dictionary) -> void:
 	var r := T.rival_de(a)
-	if str(r.get("statut", "")) != "ecarte":
-		_valeur(support, "Aucun", Charte.IVOIRE_3).name = "Transfert_accord_ecartes_aucun"
-		return
 	var nom := str(r.get("nom", ""))
 	T.ecusson_lien(app, support, Rect2(26, 74, 78, 78), r.get("clubId"), nom, "Transfert_accord_ecarte_ecusson_%s" % str(r.get("clubId", "")))
 	T.pastille(support, 24, 170, nom, Pieces.ROUGE, "glyphe:×", "Transfert_accord_ecarte_%s" % str(r.get("clubId", "")))
@@ -336,8 +365,8 @@ static func _effectif(app: Control, support: Control, _accord: Dictionary, joueu
 	var taille: int = (app.model.get("squad", []) as Array).size()
 	var inclus := T.notre_joueur(app, player_id)
 	var mot := str(taille + (0 if inclus else 1))
-	_valeur(support, mot, Charte.IVOIRE, 90).name = "Transfert_accord_effectif_apres"
-	T.chiffre(support, 26 + _mesure(mot, 50) + 14, 128, "▲ 1", Pieces.VERT, 30, 100).name = "Transfert_accord_effectif_delta"
+	_valeur(support, mot, Charte.IVOIRE, 120).name = "Transfert_accord_effectif_apres"
+	T.chiffre(support, 26 + _mesure(mot, int(support.get_meta("corps", 50.0))) + 14, 128, "▲ 1", Pieces.VERT, 30, 100).name = "Transfert_accord_effectif_delta"
 	var famille_joueur := famille(str(joueur.get("poste", "")))
 	if famille_joueur.is_empty(): return
 	var nombre := int(effectif_par_poste(app).get(famille_joueur, 0)) + (0 if inclus else 1)
