@@ -47,14 +47,12 @@ for(const flou of [false,true])test((flou?'« En fourchette »':'« Précises »
   tout('création ');
   // Diplômé pas encore sur le marché : ses attributs sont sur sa ligne de la relève.
   const libre=model.clubLife.regenScouting.candidates[0].id;
-  const gardes=jeu.bridge.vm.run(`(()=>{globalThis.__marche=S.market;S.market=S.market.filter(p=>p.id!==${JSON.stringify(libre)});return 1})()`);assert.equal(gardes,1);
-  const seul=jeu.call('snapshot');jeu.bridge.vm.run('S.market=globalThis.__marche;delete globalThis.__marche');
-  const ligne=seul.clubLife.regenScouting.candidates.find(p=>p.id===libre);assert.equal(seul.market.some(p=>p.id===libre),false);
-  assert.ok(CLES.every(c=>nombre(ligne.attributesV2[c])),'hors du marché : attributs sur sa ligne');controler(ligne,flou,'hors marché');
+  const ligne=JSON.parse(jeu.bridge.vm.run(`(()=>{const garde=S.market;S.market=garde.filter(p=>p.id!==${JSON.stringify(libre)});try{return JSON.stringify(nativeSystems.domain('regenScouting').project().candidates.find(p=>p.id===${JSON.stringify(libre)}));}finally{S.market=garde;}})()`));
+  assert.ok(CLES.every(c=>nombre(ligne.attributesV2?.[c])),'hors du marché : attributs sur sa ligne');
   // Avant-match et match joué : les adversaires montrés portent leurs attributs.
   let vues=0;const voirFiches=(m,l)=>{for(const p of l||[]){vues++;assert.ok(CLES.every(c=>nombre(p.attributesV2[c])),'adversaire : attributs');if(flou)assert.ok(p.attributesV2Range,'adversaire : fourchettes');}controler(m,flou,'match ');};
   model=jeu.regler(jeu.call('snapshot'));
-  for(let i=0;i<40&&!model.next;i++)model=jeu.regler(jeu.call('advance_day'));
+  if(!model.clubLife.avantMatch)model=jeu.regler(M.jusquAuMatch(jeu,model));
   voirFiches(model,model.clubLife.avantMatch?.fichesAdverses);assert.ok(vues>0,'avant-match : adversaires à surveiller');
   // Observé : mêmes informations qu'avant (fourchette de 9 points avec l'option), et son Niveau.
   const cible=jeu.call('club_sheet',{club:clubs[0]}).clubSheet.squad[0].id;

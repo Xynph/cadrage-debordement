@@ -95,12 +95,16 @@ func run() -> void:
 	await attendre()
 	if DisplayServer.get_name() != "headless": RenderingServer.render_loop_enabled = false
 	var flou := OS.get_environment("CD_VISIBLES_MODE") == "fourchette"
-	var creation := {"mode": "world-champ", "club": 102, "start": "premiers-clubs"}
+	var veille := OS.get_environment("CD_VISIBLES_MODE") == "veille"
+	var creation := {"mode": "world-champ", "club": 102, "start": "veille" if veille else "premiers-clubs"}
 	if flou: creation.qualites = "fourchette"
 	await Flow.command_wait(app, self, dire, "new_career", creation)
 	await attendre()
 	await Flow.settle_club_meetings(app, self, dire)
 	gabi()
+	if veille:
+		await avant_match()
+		return
 	var prefixe := "visibles-fourchette-" if flou else "visibles-"
 	var Pages: Script = load("res://ui/immersive08/recruitment_pages.gd")
 	var vendeurs: Array = app.model.get("clubLife", {}).get("interclubMarket", {}).get("candidates", [])
@@ -136,6 +140,24 @@ func run() -> void:
 		app._navigate("Recrutement")
 		await attendre()
 		if load("res://ui/carte_joueur_survol.gd").montrer(app, piste, "market", app.root_content) == null: print("VISIBLES-ALERTE : carte refusée"))
+	print("VISIBLES : ", prises, " captures")
+	app.closing = true
+	app.bridge.stop()
+	quit(0)
+
+## Avant-match : mini-fiche d'un adversaire à surveiller, ouverte comme le joueur, par le (i) à droite de son nom.
+func avant_match() -> void:
+	await planche("visibles-adversaire", func():
+		app._navigate("Bureau")
+		await attendre()
+		app._navigate("Match")
+		await attendre()
+		for info: Node in app.find_children("CarteJoueurInfo_adverse_*", "", true, false):
+			if not (info as Control).is_visible_in_tree(): continue
+			(info as Control).mouse_entered.emit()
+			await create_timer(.8).timeout
+			break
+		if app.find_children("MiniFicheAttribut_*", "Label", true, false).size() != 36: print("VISIBLES-ALERTE : mini-fiche adverse sans ses 36 attributs"))
 	print("VISIBLES : ", prises, " captures")
 	app.closing = true
 	app.bridge.stop()

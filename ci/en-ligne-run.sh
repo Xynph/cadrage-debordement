@@ -241,7 +241,7 @@ if [[ "${CD_EL_CAPTURES:-false}" == "true" ]]; then
   fi
   if veut visibles; then
     # Attributs d'un joueur jamais observé (01/01/2027), options « Précises » et « En fourchette » ; 720p et 1080p.
-    for m in precises fourchette; do
+    for m in precises fourchette veille; do
       phase "captures attributs visibles ($m)" "captures-visibles-$m.log" \
         env CD_VISIBLES_MODE="$m" CD_HARNAIS_PRESSE_ARRIVEE=0 CD_VISIBLES_OUTPUT="$cap/visibles" node scripts/captures-attributs-visibles.cjs
     done
