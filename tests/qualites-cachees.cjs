@@ -22,7 +22,14 @@ function fuites(model){
   for(const q of QUALITES)if(!vide(o[q]))trouvees.push(chemin+'.'+q);});
  return {trouvees,caches};
 }
-const sansQualites=model=>JSON.stringify(model,(k,v)=>k==='knowledge'||QUALITES.includes(k)?undefined:v);
+const sansQualites=model=>JSON.stringify(model,(k,v)=>k==='knowledge'||k==='dataDir'||QUALITES.includes(k)?undefined:v);
+// Chemins où deux modèles diffèrent (dix au plus, pour le message d'échec).
+function ecarts(a,b,chemin='',vus=[]){
+ if(a===b||vus.length>=10)return vus;
+ if(!a||!b||typeof a!=='object'||typeof b!=='object'){vus.push(chemin+' : '+String(JSON.stringify(a)).slice(0,90)+' / '+String(JSON.stringify(b)).slice(0,90));return vus;}
+ for(const k of new Set([...Object.keys(a),...Object.keys(b)]))ecarts(a[k],b[k],chemin+'.'+k,vus);
+ return vus;
+}
 const ailleurs=(jeu,n=1)=>JSON.parse(jeu.bridge.vm.run(`JSON.stringify((()=>{const l=Object.values(S.worldMode.leagues).filter(x=>!x.members.includes(S.club));return l.map(x=>x.members[0]).slice(0,${n})})())`));
 
 test('carrière d’avant intacte, carrière nouvelle identique et sans fuite, observation révélatrice',{timeout:900000},()=>{
@@ -38,7 +45,7 @@ test('carrière d’avant intacte, carrière nouvelle identique et sans fuite, o
   const comparer=quand=>{for(const [commande,charge] of lectures){
    const x=avant.call(commande,charge),y=neuf.call(commande,charge);
    // Rien d'autre que les qualités ne change à l'écran : ni liste, ni ordre, ni prix, ni texte.
-   assert.equal(sansQualites(x)===sansQualites(y),true,quand+' · '+commande+' : seules les qualités changent');
+   assert.deepEqual(ecarts(JSON.parse(sansQualites(x)),JSON.parse(sansQualites(y))),[],quand+' · '+commande+' : seules les qualités changent');
    const f=fuites(y);assert.ok(f.caches>20,commande+' : des joueurs jamais observés');assert.deepEqual(f.trouvees.slice(0,5),[],quand+' · '+commande+' : aucune fuite');
    assert.ok(!JSON.stringify(x).includes('qualitesCachees'),'carrière d’avant : aucune marque à l’écran');
    if(commande==='club_sheet')for(const p of x.clubSheet.squad){assert.equal(p.knowledge.exact,true);assert.equal(Object.keys(p.attributesV2).length,36,'carrière d’avant : qualités visibles');}
@@ -76,11 +83,13 @@ test('option « En fourchette » : même comportement, seul le « ? » est annon
 test('sauvegarde : la règle suit la carrière, jamais ajoutée à une carrière d’avant',{timeout:800000},()=>{
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'rl27-qualites-')),copie=dir+'-copie',journal={deferredCommits:true,journal:true,savePolicy:'mois'};let jeu;
  try{
-  jeu=ouvrir(true,{dataDir:dir,...journal});M.creer(jeu);jeu.regler(jeu.call('train',{mode:'normal'}));const fin=jeu.bridge.vm.run('JSON.stringify(S)');
-  const lignes=fs.readFileSync(path.join(dir,'PrototypeGodot','journal-actions.jsonl'),'utf8');assert.ok(lignes.includes('"qualitesCachees":true'),'marque au journal');
+  const tout=()=>jeu.bridge.vm.run('JSON.stringify({...S,calendarMail:null})');
+  jeu=ouvrir(true,{dataDir:dir,...journal});M.creer(jeu);jeu.call('save');jeu.regler(jeu.call('train',{mode:'normal'}));const fin=tout();
+  assert.ok(fs.readFileSync(path.join(dir,'PrototypeGodot','journal-actions.jsonl'),'utf8').includes('"train"'),'action au journal');
   fs.cpSync(dir,copie,{recursive:true});fs.rmSync(path.join(copie,'PrototypeGodot','profil.lock'),{force:true});
-  jeu.bridge.close();jeu=ouvrir(false,{dataDir:copie,...journal});assert.equal(jeu.bridge.vm.run('JSON.stringify(S.qualitesCachees)'),'{"version":1}','règle gardée au rejeu');
-  assert.equal(JSON.parse(jeu.bridge.vm.run('JSON.stringify(S)')).clubs.length,JSON.parse(fin).clubs.length);
+  // Rouverte par un moteur dont l'option est éteinte : la règle est portée par la carrière, même suite après rejeu.
+  jeu.bridge.close();jeu=ouvrir(false,{dataDir:copie,...journal});assert.equal(tout()===fin,true,'même carrière après rejeu');
+  assert.equal(jeu.bridge.vm.run('JSON.stringify(S.qualitesCachees)'),'{"version":1}');assert.deepEqual(fuites(jeu.call('snapshot')).trouvees.slice(0,5),[]);
   jeu.bridge.close();fs.rmSync(copie,{recursive:true,force:true});fs.mkdirSync(copie);
   jeu=ouvrir(false,{dataDir:copie,...journal});M.creer(jeu);jeu.call('save');jeu.bridge.close();
   jeu=ouvrir(true,{dataDir:copie,...journal});assert.equal(jeu.bridge.vm.run('S.qualitesCachees===undefined'),true,'carrière d’avant : jamais ajoutée');

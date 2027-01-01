@@ -10,7 +10,7 @@ fs.mkdirSync(sortie, { recursive: true });
 const profil = fs.mkdtempSync(path.join(os.tmpdir(), 'cd-captures-qualites-'));
 const r = spawnSync(godot, ['--rendering-method', 'gl_compatibility', '--windowed', '--resolution', '1920x1080', '--audio-driver', 'Dummy', '--max-fps', '120',
   '--path', path.resolve(__dirname, '../native/godot'), '--script', path.resolve(__dirname, 'captures-qualites.gd')], {
-  env: { ...process.env, CD_NODE_EXECUTABLE: process.execPath, CD_GODOT_SELF_TEST: '0', CD_GODOT_SEED: '4242', CD_HARNAIS_COURRIER_LU: '1', CD_HARNAIS_FEUILLE_HISTORIQUE: '1',
+  env: { ...process.env, CD_NODE_EXECUTABLE: process.execPath, CD_GODOT_SELF_TEST: '0', CD_GODOT_SEED: '4242', CD_HARNAIS_COURRIER_LU: '1',
     CD_HARNAIS_ACCUEIL_GABI: '0', CD_GODOT_DATA_DIR: profil, CD_QUALITES_OUTPUT: sortie },
   encoding: 'utf8', windowsHide: true, timeout: 2700000, maxBuffer: 1 << 28,
 });
