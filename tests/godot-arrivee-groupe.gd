@@ -55,6 +55,28 @@ func controler(bloc: Control, ou: String) -> void:
 	for p: Control in bloc.get_children():
 		check(p.position.x >= -1.0 and p.position.y >= -1.0 and p.position.x + p.size.x <= bloc.size.x + 2.0 and p.position.y + p.size.y <= bloc.size.y + 2.0, "%s : %s déborde" % [ou, p.name])
 
+## Autres situations : championnat pas commencé, infirmerie pleine, textes au plus long.
+func variantes(mails: Array) -> Array:
+	var par := {}
+	for m: Dictionary in mails: par[m.type] = m.arrivee
+	var ete: Dictionary = par.arrivee_saison.duplicate(true)
+	ete.merge({"voisins": [], "passee": {"saison": "2025-26", "nom": "Deuxième division française", "rang": 11, "clubs": 14, "titre": false}}, true)
+	var deux: Dictionary = par.arrivee_saison.duplicate(true)
+	deux.passee = ete.passee
+	var pleine: Dictionary = par.arrivee_sante.duplicate(true)
+	for i in 3: pleine.blesses.append({"joueur": app.model.squad[i].id, "nom": app.model.squad[i].name, "poste": "", "age": 25, "semaines": 3 + i * 4})
+	var calme: Dictionary = par.arrivee_sante.duplicate(true)
+	calme.merge({"blesses": [], "anciens": [], "condition": 97}, true)
+	var froide: Dictionary = par.arrivee_accueil.duplicate(true)
+	froide.merge({"humeur": 22, "reputation": "Très controversé", "journal": "La Gazette de la Bresse et du Revermont"}, true)
+	var out := [["arrivee_saison", ete, "saison d'été"], ["arrivee_saison", deux, "saison et passé"], ["arrivee_sante", pleine, "infirmerie pleine"], ["arrivee_sante", calme, "personne de blessé"], ["arrivee_accueil", froide, "accueil froid"]]
+	for m: Dictionary in mails:
+		if m.arrivee.get("mot") == null: continue
+		var long: Dictionary = m.arrivee.duplicate(true)
+		long.mot = "Ici, tout le monde a un avis sur toi, et personne ne le garde pour lui. Alors parle clair, travaille dur et laisse le terrain répondre."
+		out.append([m.type, long, str(m.type) + " au mot long"])
+	return out
+
 func vider(v: Variant) -> Variant:
 	if v is Dictionary:
 		var out := {}
@@ -77,7 +99,7 @@ func run() -> void:
 			var bloc := fiche(mail.type, mail.arrivee)
 			await process_frame
 			controler(bloc, ou)
-			var liens := bloc.find_children("ArriveeOuvrir_*", "Button", true, false)
+			var liens := bloc.find_children("ArriveeOuvrir*", "Button", true, false)
 			check(liens.size() > 0 or mail.type == "arrivee_accueil", ou + " : rien à ouvrir")
 			if not liens.is_empty():
 				app.navigation_controller.ouverts.clear()
@@ -96,6 +118,11 @@ func run() -> void:
 				await process_frame
 				for l: Label in bloc.find_children("*", "Label", true, false): check(not l.text.contains("null") and not l.text.contains("Nil"), "%s sans %s : « %s »" % [ou, cle, l.text])
 				bloc.free()
+		for x: Array in variantes(donnees.mails):
+			var autre := fiche(x[0], x[1])
+			await process_frame
+			controler(autre, "%s %d" % [x[2], v.y])
+			autre.free()
 	# Joueur sans club jamais observé : « ? », jamais une lettre devinée.
 	var contrats := fiche("arrivee_contrats", donnees.mails[2].arrivee)
 	await process_frame
