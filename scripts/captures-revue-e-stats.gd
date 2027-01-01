@@ -49,6 +49,9 @@ func run() -> void:
 		return
 	while app.waiting: await process_frame
 	for i in 8: await process_frame
+	print("ETAT apres import route=", app.route, " director=", app.contextual_director.kind, " talk=", app.model.get("clubLife", {}).get("matchTalks", {}).get("scene") != null)
+	app._navigate("Match")
+	app.timer.start()
 	var view := surface()
 	var voulu := int(OS.get_environment("CD_STATS_ENTRACTE")) if OS.get_environment("CD_STATS_ENTRACTE").is_valid_int() else 1
 	var png_entracte := OS.get_environment("CD_STATS_PNG_ENTRACTE")
@@ -63,7 +66,7 @@ func run() -> void:
 	var fin_faite := false
 	dossier = png_fin.get_base_dir()
 	RenderingServer.render_loop_enabled = false
-	var limite := 30 * 3000
+	var limite := 30 * 1200
 	while image < limite:
 		await process_frame
 		image += 1
@@ -74,7 +77,7 @@ func run() -> void:
 		var talk: Variant = app.model.get("clubLife", {}).get("matchTalks", {}).get("scene")
 		# Ce qu'un joueur ferait : passer les causeries, relancer après la mi-temps ou un arrêt.
 		var minute := float(live.get("minute", 0.0))
-		if image % 900 == 0: print("ETAT image=", image, " minute=", minute, " regie=", -1 if regie == null else regie.etat, " pause=", live.get("paused", false))
+		if image % 900 == 0: print("ETAT image=", image, " minute=", minute, " regie=", -1 if regie == null else regie.etat, " pause=", live.get("paused", false), " route=", app.route, " dir=", app.contextual_director.kind, " talk=", talk != null, " err=", app.last_error, " wait=", app.waiting)
 		if talk is Dictionary and str(talk.get("phase", "")) != "before" and app.contextual_director.kind == "locker" and hold >= 1.5: prendre("causerie-" + str(talk.get("phase", "")))
 		if minute >= 39.5 and minute < 41.5 and live.get("paused", false) and talk == null and view != null and hold >= 1.5: prendre("mi-temps")
 		if app.waiting or not str(app.last_error).is_empty(): hold = 0.0
