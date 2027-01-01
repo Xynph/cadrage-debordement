@@ -93,10 +93,10 @@ static func club_de(app: Control, id: int) -> Dictionary:
 
 # ---- Comparer ---------------------------------------------------------------------------------------
 
-const COMPARER := Vector2(1120, 632)
+const COMPARER := Vector2(1120, 646)
 const COL := [290.0, 403.0, 403.0]
 const AXE := 12.0
-const TETE_DUEL := 128.0
+const TETE_DUEL := 142.0
 const RANGEE := 72.0
 
 ## `lignes` : [libellé, notre texte, leur texte, notre part, leur part, sens]. Part de 0 à 1 (barre) ou -1 (pas de barre) ;
@@ -117,7 +117,9 @@ static func comparer(app: Control, titre: String, nous: Dictionary, eux: Diction
 	for i in 2:
 		var club: Dictionary = [nous, eux][i]
 		var tete := _case(grille, G.club_name(club) if i == 0 else nom_eux, i + 1, TETE_DUEL, 28, Charte.IVOIRE)
-		tete.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+		var marge := StyleBoxEmpty.new()
+		marge.content_margin_top = C.px(88)
+		tete.add_theme_stylebox_override("normal", marge)
 		if club.is_empty(): continue
 		var ecusson: Control = G.crest(club, C.px(82), 7.5)
 		ecusson.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -250,7 +252,9 @@ static func rangee_match(app: Control, parent: Control, zone: Rect2, f: Dictiona
 	var avec_competition: bool = options.get("competition", true)
 	var x_resultat := large - (458.0 if avec_competition else 166.0)
 	var notre: bool = id == int(app.model.get("club", {}).get("id", -2))
-	var zone_nom := Rect2(290, milieu - 20, x_resultat - 306, 40)
+	# Un bouton ne descend pas sous la hauteur de son texte : zone centrée sur la ligne même quand le plancher de 12 px joue.
+	var demi := maxf(20.0, Charte.TITRE_GRAS.get_height(C.font_px(26)) / C.density / 2.0 + 1.0)
+	var zone_nom := Rect2(290, milieu - demi, x_resultat - 306, demi * 2.0)
 	var nom := G.club_name(adversaire)
 	var encre := Charte.VERT_CLAIR if notre else Charte.IVOIRE
 	var bouton := Link.name_link(app, ligne, zone_nom, "club", id, nom, 26, encre, str(options.get("lien", "")))
@@ -283,7 +287,7 @@ static func tenue(app: Control, club: Dictionary) -> void:
 	var d := cadre(app, "ClubKitDialog", "Tenue · " + nom, "Tenue complète", nom, club, TENUE)
 	var corps := _contenu(d, "ClubKitBoard")
 	var pieces := planche.get_children()
-	var larges: Array[float] = [370.0, 370.0, 300.0, 160.0]
+	var larges: Array[float] = [360.0, 360.0, 290.0, 190.0]
 	var legendes := ["Maillot, face", "Maillot, dos", "Short", "Chaussettes"]
 	var x := 0.0
 	for i in mini(pieces.size(), 4):
@@ -293,7 +297,9 @@ static func tenue(app: Control, club: Dictionary) -> void:
 		planche.remove_child(piece)
 		piece.custom_minimum_size = Vector2.ZERO
 		carte.add_child(piece)
-		D.place(piece, Rect2(18, 22, larges[i] - 36, TENUE.y - 90))
+		# Images carrées à marges transparentes : même côté pour les quatre, sinon les chaussettes rétrécissent dans leur carte étroite.
+		var cote := TENUE.y - 76.0
+		D.place(piece, Rect2((larges[i] - cote) / 2.0, 10, cote, cote))
 		D.text(carte, larges[i] / 2.0, TENUE.y - 24, legendes[i], 24, Charte.IVOIRE_2, 700, larges[i] - 16, HORIZONTAL_ALIGNMENT_CENTER)
 		x += larges[i] + 20.0
 	planche.free()
