@@ -116,7 +116,8 @@ func _ligne_marche(carte: Control, zone: Rect2, entree: Dictionary, couleur: Col
 		app.navigation_controller.open_entity(cible)
 	var nom := Kit.casse(str(p.get("name", "Joueur")))
 	var ligne := Briques.zone_ligne(carte, zone, "AcademyMarche%d_%d" % [marche, rang], nom, ouvrir, Color.TRANSPARENT, Charte.RAYON_PETIT)
-	if rang > 0: D.line(ligne, Vector2(12, 0), Vector2(zone.size.x - 12, 0), Charte.FILET)
+	# Une ligne sur deux plus claire et survol commun, comme toutes les listes.
+	load("res://ui/survol_ligne.gd").appliquer(ligne).rang_fixe = rang
 	var h := zone.size.y
 	var m := h / 2.0
 	var cote := 74.0

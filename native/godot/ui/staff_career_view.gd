@@ -188,10 +188,12 @@ static func styler_rangee(ligne: Button, liste: bool = true) -> void:
 	pied.offset_top = -maxf(1.0, C.px(1))
 	pied.offset_bottom = 0.0
 
-## Carte cliquable d'un membre : fond de tuile, arrondi et ombre des cartes.
-static func styler_carte(carte: Button) -> void:
-	carte.add_theme_stylebox_override("normal", C.box(Charte.PANNEAU_2, Color.TRANSPARENT, Charte.RAYON_CARTE, 0))
-	for etat in ["hover", "pressed", "hover_pressed"]: carte.add_theme_stylebox_override(etat, C.box(Charte.PANNEAU_3, Color.TRANSPARENT, Charte.RAYON_CARTE, 0))
+## Carte cliquable d'un membre : fond de tuile, arrondi et ombre des cartes ; une rangée de cartes sur deux plus claire et
+## survol commun (ui/survol_ligne.gd), comme toutes les listes.
+static func styler_carte(carte: Button, rangee_: int) -> void:
+	var fond := C.box(Charte.PANNEAU_2, Color.TRANSPARENT, Charte.RAYON_CARTE, 0)
+	for etat in ["normal", "hover", "pressed", "hover_pressed"]: carte.add_theme_stylebox_override(etat, fond)
+	load("res://ui/survol_ligne.gd").poser(carte).rang_fixe = rangee_
 	carte.add_theme_stylebox_override("focus", anneau_focus(Charte.RAYON_CARTE))
 	carte.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	carte.focus_mode = Control.FOCUS_ALL
@@ -467,7 +469,7 @@ static func _person(app: Control, parent: Container, person: Dictionary, data: D
 	ligne.name = "StaffRow_" + staff_id.validate_node_name()
 	ligne.set_meta("staff_id", person.get("id", ""))
 	if vue_attributs(app): styler_rangee(ligne)
-	else: styler_carte(ligne)
+	else: styler_carte(ligne, floori(parent.get_child_count() / 2.0))
 	ligne.custom_minimum_size.y = C.px(LIGNE)
 	ligne.accessibility_name = "Fiche · " + str(person.get("name", ""))
 	ligne.pressed.connect(func(): app.navigation_controller.open_entity({"kind":"staff", "id":staff_id}))
@@ -592,6 +594,8 @@ static func _place(row: Container, largeur: float, hauteur: float) -> Control:
 ## côte à côte (candidats, dont « Recruter » est la raison d'être).
 static func _gestes_au_survol(ligne: Button, droite: Control, infos: Control, actions: Control, toujours: bool) -> void:
 	actions.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	# Plus large que les informations au repos : la rangée déborde vers le nom, jamais hors de la carte.
+	actions.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	var gestes: bool = actions.get_child_count() > 0
 	if not toujours: actions.modulate.a = 0.0
 	# Largeurs relues à chaque fois : hors de l'arbre, un texte n'a pas encore sa vraie taille.
