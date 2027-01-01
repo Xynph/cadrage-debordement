@@ -17,7 +17,9 @@ const Notation = preload("res://ui/notation_staff.gd")
 const Prochain = preload("res://ui/immersive08/prochain_match.gd")
 const Visages = preload("res://ui/immersive08/tactics_visages.gd")
 
-const AGE_JEUNE := 21
+## Jeunes : les nôtres jusqu’à cet âge, puis les libres jusqu’à l’autre.
+const AGE_JEUNE := 23
+const AGE_LIBRE := 21
 const TETE := 92.0
 const CARTE := 200.0
 const ICONES := {"cibles": "search", "jeunes": "school", "a_vendre": "calendar", "adversaires": "shield"}
@@ -34,6 +36,14 @@ static func joueurs(app: Control, cat: String, garder: Callable) -> Array:
 			for p: Variant in app.model.get("squad", []):
 				if p is Dictionary and not p.get("calledUp", false) and int(p.get("age", 99)) <= AGE_JEUNE: out.append({"p": p, "notre": true})
 			_par_niveau(app, out)
+			# Les libres déjà montrés en « Cibles » restent là-bas ; les autres par salaire demandé, chiffre affiché.
+			var ailleurs: Array = Vides.pistes(app, 24).map(func(e: Dictionary) -> String: return str(e.p.id))
+			var libres: Array = (app.model.get("market", []) as Array).filter(func(p: Variant) -> bool:
+				return p is Dictionary and p.get("id") != null and bool(p.get("available", false)) and int(p.get("age", 99)) <= AGE_LIBRE and not str(p.id) in ailleurs)
+			libres.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+				if float(a.get("salary", 0)) != float(b.get("salary", 0)): return float(a.get("salary", 0)) > float(b.get("salary", 0))
+				return str(a.get("name", "")) < str(b.get("name", "")))
+			for p: Dictionary in libres.slice(0, 24): out.append({"p": p, "notre": false})
 		"a_vendre":
 			for e: Dictionary in Vides.partants(app, 24): out.append({"p": e.p, "notre": true, "en_vente": e.en_vente})
 		"adversaires":
@@ -59,7 +69,7 @@ static func adversaire(app: Control) -> Dictionary:
 static func _sous_titre(app: Control, cat: String) -> String:
 	match cat:
 		"cibles": return "Libres aux postes à renforcer" if Vides.titre_besoins(app) == "Postes à renforcer" else "Libres aux postes à surveiller"
-		"jeunes": return "%d ans et moins au club" % AGE_JEUNE
+		"jeunes": return "Au club, puis parmi les libres"
 		"a_vendre": return "Mis en vente ou en fin de contrat"
 	var club := adversaire(app)
 	return G.club_name(club) if not club.is_empty() else "Prochain adversaire inconnu"
@@ -91,13 +101,12 @@ static func _colonne(app: Control, page: Control, zone: Rect2, cat: String, list
 	var par_ligne := maxi(1, int(zone.size.x / 540.0))
 	var dispo := zone.size.y - TETE - Esp.BLOC
 	var rangs := maxi(1, int((dispo + Esp.CARTE) / (CARTE + Esp.CARTE)))
-	var haut := minf(248.0, (dispo - Esp.CARTE * (rangs - 1)) / rangs)
+	var haut := minf(290.0, (dispo - Esp.CARTE * (rangs - 1)) / rangs)
 	var large := (zone.size.x - 2 * Esp.BLOC - Esp.CARTE * (par_ligne - 1)) / par_ligne
 	if liste.is_empty():
-		var mot := {"cibles": "Personne de libre à ces postes", "jeunes": "Aucun jeune dans l’effectif", "a_vendre": "Aucun contrat ne finit cette saison", "adversaires": "Aucun joueur à suivre"}
 		var centre := TETE + minf(dispo, 420.0) / 2.0
 		B.texte(panneau, zone.size.x / 2.0, centre, "☆", 64, Charte.IVOIRE_3, 800, 200, HORIZONTAL_ALIGNMENT_CENTER)
-		Visages.serrer(B.texte(panneau, zone.size.x / 2.0, centre + 52, str(mot[cat]), 27, Charte.IVOIRE_2, 700, zone.size.x - 48, HORIZONTAL_ALIGNMENT_CENTER))
+		Visages.serrer(B.texte(panneau, zone.size.x / 2.0, centre + 52, "Personne d’autre à suivre", 27, Charte.IVOIRE_2, 700, zone.size.x - 48, HORIZONTAL_ALIGNMENT_CENTER))
 		return 0
 	var n := mini(liste.size(), rangs * par_ligne)
 	for i in n:

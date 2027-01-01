@@ -19,9 +19,9 @@ const Teintes = preload("res://ui/relationships_visuals.gd")
 const Caractere = preload("res://ui/caractere.gd")
 const TETE := 72.0
 
-static func _bloc(carte: Control, zone: Rect2) -> Control:
+static func _bloc(carte: Control, zone: Rect2, suite: bool) -> Control:
 	var bloc := Control.new()
-	bloc.name = "LockerCarnetVide"
+	bloc.name = "LockerCarnetSuiteDebut" if suite else "LockerCarnetVide"
 	bloc.mouse_filter = Control.MOUSE_FILTER_PASS
 	carte.add_child(bloc)
 	D.place(bloc, zone)
@@ -54,12 +54,14 @@ static func candidats(app: Control, data: Dictionary, n: int) -> Array:
 	for p: Dictionary in reste: liste.append([p, ""])
 	return liste.slice(0, n)
 
-static func engagements(app: Control, carte: Control, data: Dictionary, zone: Rect2) -> void:
-	var bloc := _bloc(carte, zone)
+## `suite` : sous une liste courte (d'autres joueurs à qui promettre) ; sinon la liste est vide.
+static func engagements(app: Control, carte: Control, data: Dictionary, zone: Rect2, suite: bool = false) -> void:
+	var bloc := _bloc(carte, zone, suite)
 	var large := zone.size.x
 	var n := int((zone.size.y - TETE + Esp.CARTE) / (138.0 + Esp.CARTE))
 	var liste := candidats(app, data, n)
-	B.texte(bloc, 8, 46, "Personne n’a encore ta parole" if not liste.is_empty() else "Aucune promesse possible aujourd’hui", 34, Charte.IVOIRE, 800, large - 16)
+	if suite and liste.is_empty(): return
+	B.texte(bloc, 8, 46, "Aucune promesse possible aujourd’hui" if liste.is_empty() else "Promettre aussi à" if suite else "Personne n’a encore ta parole", 34, Charte.IVOIRE, 800, large - 16)
 	if liste.is_empty(): return
 	var h := minf(170.0, (zone.size.y - TETE - Esp.CARTE * (n - 1)) / n)
 	for i in liste.size():
@@ -86,31 +88,33 @@ static func engagements(app: Control, carte: Control, data: Dictionary, zone: Re
 		else: Visages.etiquette(ligne, 720, m - 21, "Pas encore joué", Charte.IVOIRE)
 		Vides.bouton(ligne, Rect2(large - 276, m - 34, 256, 68), "Promettre", "LockerDebutPromettre_%d" % i, i == 0, func(): _ouvrir(app, id))
 
-static func journal(app: Control, carte: Control, data: Dictionary, zone: Rect2) -> void:
-	var bloc := _bloc(carte, zone)
+static func journal(app: Control, carte: Control, data: Dictionary, zone: Rect2, suite: bool = false) -> void:
+	var bloc := _bloc(carte, zone, suite)
 	var large := zone.size.x
 	var y := 0.0
 	var event: Variant = data.get("event")
 	if event is Dictionary and not Liens._suivi(data, str(event.get("playerId", ""))).is_empty():
 		var id := str(event.playerId)
-		B.texte(bloc, 8, 46, "Première décision à prendre", 34, Charte.IVOIRE, 800, large - 16)
+		B.texte(bloc, 8, 46, "Décision à prendre" if suite else "Première décision à prendre", 34, Charte.IVOIRE, 800, large - 16)
 		var ligne := B.zone_ligne(bloc, Rect2(0, TETE, large, 150), "LockerDebutDecision", Liens._nom(app, id), func(): _ouvrir(app, id), Charte.PANNEAU_2, Charte.RAYON_CARTE)
 		Visuel.portrait(ligne, Rect2(16, 15, 120, 120), Liens._identite(app, id), Charte.DORE, true)
-		var titre := B.texte(ligne, 160, 56, str(event.get("title", "Entretien")), 29, Charte.IVOIRE, 800, large - 180)
+		var titre := B.texte(ligne, 160, 56, str(event.get("title", "Entretien")), 29, Charte.IVOIRE, 800, large - 400)
 		Visages.serrer(titre)
-		Visages.serrer(B.texte(ligne, 160, 92, Kit.casse(Liens._nom(app, id)), 26, Charte.IVOIRE_2, 600, large - 180))
+		Vides.bouton(ligne, Rect2(large - 216, 42, 196, 66), "Décider", "LockerDebutDecider", false, func(): _ouvrir(app, id))
+		Visages.serrer(B.texte(ligne, 160, 92, Kit.casse(Liens._nom(app, id)), 26, Charte.IVOIRE_2, 600, large - 400))
 		y = TETE + 150.0 + Esp.BORD
 	var voix: Array = data.get("players", []).filter(func(p: Variant) -> bool: return p is Dictionary and p.get("personality") is Dictionary and (p.personality.get("leadership") is int or p.personality.get("leadership") is float))
 	voix.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		if float(a.personality.leadership) != float(b.personality.leadership): return float(a.personality.leadership) > float(b.personality.leadership)
 		return str(a.id) < str(b.id))
 	if voix.is_empty():
-		if y == 0.0: B.texte(bloc, 8, 46, "Aucune décision pour l’instant", 34, Charte.IVOIRE, 800, large - 16)
+		if y == 0.0 and not suite: B.texte(bloc, 8, 46, "Aucune décision pour l’instant", 34, Charte.IVOIRE, 800, large - 16)
 		return
-	B.texte(bloc, 8, y + 46, "Les voix du groupe", 34 if y == 0.0 else 30, Charte.IVOIRE, 800, large - 16)
+	var base := y + 46.0
 	y += TETE
 	var n := mini(voix.size(), int((zone.size.y - y + Esp.CARTE) / (122.0 + Esp.CARTE)))
 	if n < 1: return
+	B.texte(bloc, 8, base, "Les voix du groupe", 34, Charte.IVOIRE, 800, large - 16)
 	var h := minf(170.0, (zone.size.y - y - Esp.CARTE * (n - 1)) / n)
 	for i in n:
 		var p: Dictionary = voix[i]

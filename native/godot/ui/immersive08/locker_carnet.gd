@@ -177,6 +177,9 @@ static func _engagements(app: Control, racine: Control, data: Dictionary, lignes
 	var page := _page(app, carte, "engagements", ranges.size(), LIGNES, Rect2(1180, 112 + (LIGNES - 1) * 70 + 12, 130, 44))
 	for i in page.size():
 		_ligne_engagement(app, carte, ranges[page[i]], 112 + i * 70, i)
+	# Liste courte : la place qui reste montre à qui d'autre promettre.
+	var fin := 112.0 + page.size() * 70.0 + 12.0
+	if page.size() <= 4: Debut.engagements(app, carte, data, Rect2(16, fin, 1296, 1244 - haut - 16 - fin), true)
 
 ## Lignes de la page en cours ; s'il y en a trop, la dernière place devient « +N » (page suivante), puis « ‹ » au bout
 ## pour revenir à la première. Rend les indices à montrer.
@@ -280,6 +283,8 @@ static func _journal(app: Control, racine: Control, data: Dictionary, haut: floa
 		_visage(carte, app, id, Vector2(858, y + h / 2.0), 44, Charte.FILET)
 		_lien_fiche(app, carte, Rect2(596, y + 4, 290, h - 8), id, "LockerCarnetJournalJoueur_%d" % i, true)
 		D.line(carte, Vector2(16, y + h - 2), Vector2(888, y + h - 2), Color(C.LINE, .55))
+	var fin := 112.0 + page.size() * h + 12.0
+	if page.size() <= 4: Debut.journal(app, carte, data, Rect2(16, fin, 872, 1244 - haut - 16 - fin), true)
 
 ## Choix fait, puis sa suite en ▲ / ▼ ; à 1280 × 720 la flèche seule, le mot en infobulle.
 static func _suite(choix: String, serre: bool) -> HBoxContainer:
