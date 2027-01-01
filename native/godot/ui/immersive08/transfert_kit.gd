@@ -606,7 +606,8 @@ static func ferme_perdu(app: Control, cadre: Control, zone: Rect2, a: Dictionary
 		pastille(fond, 32, 32, "Perdu", Charte.PERTE, "glyphe:×", "Transfert_%s_perdu_etat" % page)
 		return fond
 	var h := zone.size.y
-	var cote := minf(260.0, h - 40.0)
+	var cote := minf(340.0, h - 40.0)
+	var k := clampf(cote / 260.0, .8, 1.25)
 	var haut := (h - cote) / 2.0
 	var joueur: Dictionary = a.get("joueur", {}) if a.get("joueur") is Dictionary else {}
 	var x := 28.0 + maillot_et_visage(app, fond, Vector2(28, haut), cote, club, str(a.get("playerId", "")), joueur, Charte.PERTE) + 40.0
@@ -614,13 +615,13 @@ static func ferme_perdu(app: Control, cadre: Control, zone: Rect2, a: Dictionary
 	ecusson_lien(app, fond, Rect2(zone.size.x - cote - 36.0, haut, cote, cote), r.get("clubId"), str(r.get("nom", "")), "Transfert_%s_perdu_ecusson" % page)
 	var place := zone.size.x - cote - 72.0 - x
 	var milieu := h / 2.0
-	var etat := D.rect(fond, Rect2(x, milieu - 92.0, 150, 44), Charte.PERTE, Charte.RAYON_PILULE)
+	var etat := D.rect(fond, Rect2(x, milieu - 92.0 * k, 150, 44), Charte.PERTE, Charte.RAYON_PILULE)
 	etat.name = "Transfert_%s_perdu_etat" % page
 	D.text(etat, 75, 32, "× PERDU", 26, Charte.ENCRE, 800, 150, HORIZONTAL_ALIGNMENT_CENTER).name = etat.name + "Texte"
 	var nom_joueur := Kit.casse(str(joueur.get("nom", a.get("nom", ""))))
-	texte(fond, x + 2, milieu - 2.0, "%s signe à" % nom_joueur, Charte.IVOIRE, 28, place, HORIZONTAL_ALIGNMENT_LEFT, 600)
+	texte(fond, x + 2, milieu - 2.0, "%s signe à" % nom_joueur, Charte.IVOIRE, roundi(28 * k), place, HORIZONTAL_ALIGNMENT_LEFT, 600)
 	var nom_rival := str(r.get("nom", ""))
-	var taille := 54
+	var taille := roundi(54 * k)
 	while taille > 30 and Charte.TITRE_FICHE.get_string_size(nom_rival.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(taille))).x / C.density + 12.0 > place: taille -= 2
 	var largeur := minf(place, Charte.TITRE_FICHE.get_string_size(nom_rival.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(taille))).x / C.density + 12.0)
 	var lien := Kit.lien(fond, Rect2(x, milieu + 10.0, largeur, 84), nom_rival.to_upper(), func(): ouvrir_club(app, r.get("clubId")), "Transfert_%s_perdu_nom" % page, taille)

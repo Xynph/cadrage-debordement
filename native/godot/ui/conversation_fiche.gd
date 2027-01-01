@@ -21,8 +21,8 @@ const Role = preload("res://ui/role_contrat.gd")
 const Base = preload("res://ui/game_skin.gd")
 const Tenue = preload("res://ui/tenue_club.gd")
 ## Dossier (01/01/2027) : grand visage rond posé sur un bandeau aux couleurs du club, nom centré dessous.
-const PORTRAIT := 300
-const BANDEAU := 236
+## Côté du visage en unités (300 au plus : 225 px en 1080p, les visages du jeu en ont 256), réglé par le panneau selon la hauteur.
+static var visage := 300.0
 ## Rangées de faits sous la fiche : au-delà, le dossier dépasserait l'écran.
 const RANGEES := 6
 
@@ -143,7 +143,7 @@ static func _tete(model: Dictionary, identite: Dictionary, index: int, anneau: C
 	var scene := Control.new()
 	scene.name = "ConversationTete"
 	scene.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	scene.custom_minimum_size.y = C.px(PORTRAIT + 30)
+	scene.custom_minimum_size.y = C.px(visage + 30)
 	var club: Dictionary = model.get("club", {}) if model.get("club") is Dictionary else {}
 	var fond := Panel.new()
 	fond.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -155,7 +155,7 @@ static func _tete(model: Dictionary, identite: Dictionary, index: int, anneau: C
 	fond.add_theme_stylebox_override("panel", style)
 	scene.add_child(fond)
 	fond.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
-	fond.offset_bottom = C.px(BANDEAU)
+	fond.offset_bottom = C.px(visage * .79)
 	var teinte: Color = Tenue.couleurs(club)[0] if not club.is_empty() else Charte.BANDEAU
 	var degrade := Gradient.new()
 	degrade.set_color(0, Charte.NOIR_PANNEAU.lerp(teinte, .62))
@@ -187,7 +187,7 @@ static func _tete(model: Dictionary, identite: Dictionary, index: int, anneau: C
 	disque.name = "ConversationPortrait"
 	disque.couleur = anneau
 	scene.add_child(disque)
-	var cote_px := float(C.px(PORTRAIT))
+	var cote_px := float(C.px(visage))
 	disque.anchor_left = .5
 	disque.anchor_right = .5
 	disque.offset_left = -cote_px / 2.0
@@ -196,12 +196,12 @@ static func _tete(model: Dictionary, identite: Dictionary, index: int, anneau: C
 	disque.offset_bottom = C.px(22) + cote_px
 	disque.size = Vector2.ONE * cote_px
 	disque._poser()
-	var visage := G.portrait(index, C.px(PORTRAIT), identite)
-	visage.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	visage.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	disque.fond.add_child(visage)
-	visage.position = Vector2.ZERO
-	visage.size = Vector2.ONE * cote_px
+	var image := G.portrait(index, C.px(visage), identite)
+	image.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	disque.fond.add_child(image)
+	image.position = Vector2.ZERO
+	image.size = Vector2.ONE * cote_px
 	return scene
 
 static func _couleur_attitude(c: Dictionary) -> Color:
@@ -408,12 +408,12 @@ static func petit_visage(j: Dictionary, cote: float, index: int = -1) -> Control
 	var rond: Control = load("res://ui/immersive08/avant_match_delegation.gd").Disque.new()
 	rond.couleur = Charte.IVOIRE_3
 	rond.custom_minimum_size = Vector2.ONE * C.px(cote)
-	var visage := G.portrait(index if index >= 0 else int(j.get("portraitIndex", 0)), C.px(cote), j)
-	visage.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	visage.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	rond.fond.add_child(visage)
-	visage.position = Vector2.ZERO
-	visage.size = rond.custom_minimum_size
+	var image := G.portrait(index if index >= 0 else int(j.get("portraitIndex", 0)), C.px(cote), j)
+	image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	image.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rond.fond.add_child(image)
+	image.position = Vector2.ZERO
+	image.size = rond.custom_minimum_size
 	rond.size = rond.custom_minimum_size
 	rond._poser()
 	return rond

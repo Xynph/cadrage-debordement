@@ -538,11 +538,23 @@ static func rendre(app: Control, ecran) -> void:
 	dossier.add_theme_stylebox_override("panel", _carte_style())
 	dossier.custom_minimum_size.x = large_dossier
 	dossier.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# Écran bas : le visage cède de la place ; les faits qui ne tiennent pas défilent (molette), le panneau ne dépasse jamais.
+	Fiche.visage = clampf(300.0 - (1300.0 - taille.y / C.density) * .5, 190.0, 300.0)
 	var pile := C.v(20)
 	pile.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	pile.add_child(Fiche.fiche_staff(app.model, c, p) if staff else Fiche.fiche(app.model, c, p))
 	var faits := Fiche.dossier_staff(app.model, c) if staff else Fiche.dossier_joueur(app.model, c, p, groupe)
-	if faits.get_child_count() > 0: pile.add_child(_marge(faits, 20, 0))
+	if faits.get_child_count() > 0:
+		var defile := ScrollContainer.new()
+		defile.name = "ConversationDossierDefile"
+		defile.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		defile.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+		defile.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		defile.mouse_filter = Control.MOUSE_FILTER_PASS
+		var cadre_faits := _marge(faits, 20, 0)
+		cadre_faits.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		defile.add_child(cadre_faits)
+		pile.add_child(defile)
 	else: faits.free()
 	dossier.add_child(_marge(pile, 2, 2))
 	corps.add_child(dossier)
