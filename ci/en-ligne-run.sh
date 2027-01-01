@@ -69,11 +69,41 @@ if [[ "${CD_EL_CAPTURES:-false}" == "true" ]]; then
   # « toutes » = vraiment toutes, sauf match-rendu (57 min sous llvmpipe : à demander à part).
   [[ "$quoi" == *" toutes "* ]] && quoi=" intro finitions fiche-club feuille-espoir reception reception-medicale presse meteo pilotage equipe vestiaire banque-images avis-staff prolongations-staff investissements sante proprietaire regles-financieres dilemmes comparateur creation centre derby audio "
   for q in $quoi; do
-    case "$q" in gabi-signe|attributs|negociation|decor-match|decor-joueurs|intro|finitions|fiche-club|feuille-espoir|match-rendu|comparateur|audio|reception|reception-medicale|creation|derby|avis-staff|meteo|presse|banque-images|prolongations-staff|investissements|sante|proprietaire|regles-financieres|equipe|pilotage|vestiaire|dilemmes|centre|centres|mobilite|retour-club|menu-selection|groupe-selection|direct-seul|direct-fin|renvoi|frise-selections|plancher-pot|strategie-finances|mots-finances|precedemment|filet|coque|sauvegardes|ecrans|finances-recrutement|recrutement-vides|espacements|genes|presaison|oublies|contacts|contacts-maul|vente|salaires-saison|promu|banc-contacts|saison-deux|bilan-seance|fin-saison|medical-encadrement) ;;
+    case "$q" in gabi-signe|attributs|negociation|decor-match|decor-joueurs|intro|finitions|fiche-club|feuille-espoir|match-rendu|comparateur|audio|reception|reception-medicale|creation|derby|avis-staff|meteo|presse|banque-images|prolongations-staff|investissements|sante|proprietaire|regles-financieres|equipe|pilotage|vestiaire|dilemmes|centre|centres|mobilite|retour-club|menu-selection|groupe-selection|direct-seul|direct-fin|renvoi|frise-selections|plancher-pot|strategie-finances|mots-finances|precedemment|filet|coque|sauvegardes|ecrans|finances-recrutement|recrutement-vides|espacements|genes|presaison|oublies|contacts|contacts-maul|vente|salaires-saison|promu|banc-contacts|saison-deux|bilan-seance|fin-saison|medical-encadrement|revue-e-lancement|revue-e-match|revue-e-saison|revue-e-resultats) ;;
       *) echo "Capture inconnue : $q" >> "$out/echecs.txt"; echo "- ECHEC : capture inconnue $q" >> "$out/resume.md"; failed=1 ;; esac
   done
   veut() { [[ "$quoi" == *" $1 "* ]]; }
   cap="$out/captures"; mkdir -p "$cap"
+  # Jetable : revue des écrans, agent E.
+  revue_e() { local nom="$1" s="$2"; shift 2; phase "revue E $nom" "revue-$nom.log" bash -c '. ci/suite-tmp.sh >/dev/null 2>&1; cd_feuille_harnais "tests/godot-$0.cjs"; env "$@" node "tests/godot-$0.cjs"' "$s" "$@"; }
+  e="$cap/revue-e"
+  if veut revue-e-lancement; then
+    mkdir -p "$e/gabi" "$e/credits" "$e/identite" "$e/intro"
+    d="$(mktemp -d)/PrototypeGodot"
+    phase "revue E accueil de Gabi" revue-gabi.log env CD_ACCUEIL_PHASE=premier CD_ACCUEIL_CAPTURES="$e/gabi" CD_HARNAIS_ACCUEIL_GABI=1 CD_GODOT_DATA_DIR="$d" CD_NODE_EXECUTABLE="$(command -v node)" timeout 600 "$CD_GODOT_EXECUTABLE" --rendering-method gl_compatibility --windowed --resolution 1920x1080 --audio-driver Dummy --path native/godot --script "$root/tests/godot-accueil-gabi.gd"
+    phase "revue E création et packs" revue-creation.log env CD_REVUEE_PARTIE=creation CD_REVUEE_OUTPUT="$e/creation" node scripts/captures-revue-e.cjs
+    revue_e identite creation-identite CD_CREATION_IDENTITE_CAPTURES="$e/identite"
+    revue_e credits credits CD_CREDITS_CAPTURES="$e/credits"
+    revue_e intro intro CD_INTRO_GRAPHICS=1 CD_INTRO_CAPTURES="$e/intro"
+  fi
+  if veut revue-e-match; then
+    mkdir -p "$e/stats" "$e/pause" "$e/multiplex" "$e/cris" "$e/selection"
+    revue_e stats match-stats-capture CD_STATS_PNG_ENTRACTE="$e/stats/entracte.png" CD_STATS_PNG_FIN="$e/stats/fin.png"
+    revue_e cris cris-banc CD_PLANCHE_DIRECT_2D="$e/cris"
+    revue_e pause match-pause-barre CD_CAPTURES_PAUSE="$e/pause"
+    revue_e multiplex multiplex-b CD_MULTIPLEX_B_CAPTURES="$e/multiplex"
+    revue_e selection selection-direct CD_SELECTION_DIRECT_CAPTURES="$e/selection"
+  fi
+  if veut revue-e-saison; then
+    mkdir -p "$e/renvoi" "$e/tirage" "$e/recap" "$e/reprise"
+    phase "revue E reprise" revue-reprise.log env CD_REVUEE_PARTIE=reprise CD_REVUEE_OUTPUT="$e/reprise" node scripts/captures-revue-e.cjs
+    revue_e tirage tirage-ceremonie CD_TIRAGE_CAPTURES="$e/tirage"
+    revue_e renvoi renvoi-parcours CD_RENVOI_CAPTURES="$e/renvoi"
+    revue_e recap recap-saison CD_RECAP_CAPTURES="$e/recap"
+  fi
+  if veut revue-e-resultats; then
+    phase "revue E après-match gagné et perdu" revue-resultats.log env CD_REVUEE_PARTIE=resultats CD_REVUEE_OUTPUT="$e/resultats" node scripts/captures-revue-e.cjs
+  fi
   if veut attributs; then
     phase "captures attributs du staff (720p, 1080p, 1440p)" captures-attributs.log \
       env CD_ATTRIBUTS_CAPTURES="$cap/attributs" node tests/godot-attributs-staff.cjs
