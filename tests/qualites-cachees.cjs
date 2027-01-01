@@ -46,8 +46,8 @@ test('carrière d’avant intacte, carrière nouvelle identique et sans fuite, o
    assert.ok(y.squad.every(p=>p.knowledge.owned&&Object.keys(p.attributesV2).length===36),'nos joueurs : comme avant');}};
   comparer('création');
   // Semaines jouées : match compris, mêmes tirages, mêmes transferts.
-  for(const jeu of [avant,neuf]){let m=jeu.regler(jeu.call('snapshot'));m=M.jusquAuMatch?M.jusquAuMatch(jeu,m):m;}
-  memes('préparation');
+  for(const jeu of [avant,neuf])M.jouer(jeu,jeu.regler(jeu.call('snapshot')),1);
+  memes('premier match joué');comparer('après un match');
   // Une qualité changée chez deux joueurs jamais observés (niveau inchangé) ne se voit nulle part ; témoin : la carrière d'avant la montre.
   const cible=neuf.call('club_sheet',{club:clubs[0]}).clubSheet.squad.find(p=>p.knowledge.stage==='unobserved').id,libre=neuf.call('snapshot').market.find(p=>p.knowledge.stage==='unobserved').id;
   const lire=jeu=>lectures.map(([c,p])=>JSON.stringify(jeu.call(c,p)));
