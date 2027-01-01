@@ -990,7 +990,11 @@ static func _carte_poste(app: Control, c: Dictionary) -> Control:
 		affinite.add_child(_t(str(int(c.aff)), 28, Mobilite.aff_couleur(float(c.aff)), 800))
 	for n: Node in carte.find_children("*", "Control", true, false):
 		# Rangées centrées : un libellé extensible les collerait au bord gauche.
-		if n.get_parent() is HBoxContainer: (n as Control).size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		if n.get_parent() is HBoxContainer:
+			(n as Control).size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+			if n is Label:
+				(n as Label).clip_text = false
+				(n as Label).text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 		(n as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
 		(n as Control).tooltip_text = ""
 	Visuel._cliquable(carte, _ouvrir_poste.bind(app, int(c.id), bool(c.lettre)), "AgendaPosteLien_%d" % c.id, str(c.nom))
