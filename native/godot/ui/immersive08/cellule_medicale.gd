@@ -24,7 +24,7 @@ const GAUCHE := 1600.0
 const DROITE_X := 1616.0
 const TETE := 64.0
 const RANG := 108.0
-const L_SOIN := 242.0
+const L_SOIN := 246.0
 
 ## Visage cerclé : l'arc dit la condition, la croix dit le blessé.
 class Cercle extends Control:
@@ -245,7 +245,7 @@ static func _infirmerie(app: Control, page: Control, zone: Rect2, medical: Dicti
 	var plein := zone.size.x > GAUCHE
 	var colonne := 460.0 if plein else 310.0
 	var x_jauge := 800.0 if plein else 566.0
-	var l_jauge := 420.0 if plein else 222.0
+	var l_jauge := 420.0 if plein else 212.0
 	var y := 0.0
 	for c: Dictionary in commotions:
 		var carte := _carte(liste, y, large, "Concussion_" + str(c.id).replace(":", "_"))

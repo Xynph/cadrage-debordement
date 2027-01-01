@@ -149,6 +149,7 @@ static func _serrer(b: Button, couleur: Color) -> void:
 		b.add_theme_stylebox_override(etat, style)
 	b.add_theme_font_size_override("font_size", Cc.font_px(19))
 	b.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	b.clip_text = true
 	for etat: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: b.add_theme_color_override(etat, couleur)
 
 static func _agents(tabs: TabContainer, app: Control, data: Dictionary, vers_semaine: Callable) -> void:
