@@ -948,8 +948,9 @@ static func _carte_poste(app: Control, c: Dictionary) -> Control:
 	for l: Dictionary in app.model.get("leagues", []):
 		if str(l.get("id", "")) != str(c.ligue): continue
 		ligue = str(l.get("name", ""))
-		for r: Dictionary in l.get("rows", []):
-			if r.get("id") != null and int(r.id) == int(c.id) and int(r.get("played", 0)) > 0: rang = int(r.get("rank", -1))
+		var rows: Array = l.get("rows", [])
+		for i in rows.size():
+			if rows[i].get("id") != null and int(rows[i].id) == int(c.id) and int(rows[i].get("played", 0)) > 0: rang = i + 1
 	var ou := C.h(8)
 	ou.alignment = BoxContainer.ALIGNMENT_CENTER
 	pile.add_child(ou)

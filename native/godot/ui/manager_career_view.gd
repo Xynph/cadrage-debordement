@@ -47,9 +47,10 @@ static func _identite(app: Control, id: Variant) -> Dictionary:
 ## Championnat et rang du club rejoint (« Division fédérale française · 12e ») ; rang seulement une fois le championnat lancé.
 static func _situation(app: Control, id: Variant) -> String:
 	for league: Dictionary in app.model.get("leagues", []):
-		for club: Dictionary in league.get("rows", []):
-			if club.get("id") != id: continue
-			var rang := int(club.get("rank", 0)) if int(club.get("played", 0)) > 0 else 0
+		var rows: Array = league.get("rows", [])
+		for i in rows.size():
+			if rows[i].get("id") == null or int(rows[i].id) != int(id): continue
+			var rang := i + 1 if int(rows[i].get("played", 0)) > 0 else 0
 			return str(league.get("name", "")) + (" · " + ("1er" if rang == 1 else "%de" % rang) if rang > 0 else "")
 	return ""
 
