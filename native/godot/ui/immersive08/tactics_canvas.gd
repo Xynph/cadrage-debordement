@@ -47,8 +47,8 @@ class PageComposition extends Control:
 
 static func hauteur(app: Control) -> float:
 	var composition := Selection.nation(app) or (SousPages.actuelle(app).is_empty() and Onglets.actuel(app) == 0)
-	# Finisseurs tient aussi sans défilement en petite fenêtre.
-	return HAUTEUR_COMPACTE if (composition or Onglets.actuel(app) == 5) and C.dense() else HAUTEUR
+	# Finisseurs, les tireurs et la rotation tiennent aussi sans défilement en petite fenêtre.
+	return HAUTEUR_COMPACTE if (composition or Onglets.actuel(app) == 5 or SousPages.actuelle(app) in ["roles", "rotation"]) and C.dense() else HAUTEUR
 
 static func build(app: Control, canvas: Control = null) -> Control:
 	var page := PageComposition.new()

@@ -60,8 +60,12 @@ static func _poste(ligne: Dictionary) -> int:
 		if p.begins_with(mot): return 1
 	return 2 if p.begins_with("Demi") else 3
 
+## Un des nôtres : la même lettre que sur la feuille et la fiche (le moteur marque la ligne `own`).
+static func _notre(ligne: Dictionary) -> bool:
+	return bool(ligne.get("own", false)) or Connaissance.owned(ligne)
+
 static func _niveau(ligne: Dictionary) -> int:
-	return int(Notation.lettre_champ(ligne, "rating", Connaissance.owned(ligne)).get("bas", -1))
+	return int(Notation.lettre_champ(ligne, "rating", _notre(ligne)).get("bas", -1))
 
 func _construire() -> void:
 	if not app.management_ui.get("suivi") is Dictionary: app.management_ui.suivi = {"cat": "", "poste": 0, "tri": "", "sens": 1, "choisi": ""}
@@ -286,7 +290,7 @@ func _ligne(l: Dictionary, index: int) -> void:
 		D.text(row, COL.poste[0], 22 + dy, str(l.get("pos", "—")), 20, Charte.IVOIRE, 500, COL.poste[1])
 		D.text(row, COL.club[0], 22 + dy, str(l.get("club", "")) if not l.get("libre", false) else "Libre", 20, gris, 500, COL.club[1])
 		D.text(row, COL.age[0], 22 + dy, str(int(l.get("age", 0))), 20, Charte.IVOIRE, 500, COL.age[1], HORIZONTAL_ALIGNMENT_RIGHT)
-		Notation.pastille_note(row, COL.niveau[0] + 14.0, 16.0 + dy, Notation.lettre_champ(l, "rating", Connaissance.owned(l)), 26.0, "SuiviNiveau")
+		Notation.pastille_note(row, COL.niveau[0] + 14.0, 16.0 + dy, Notation.lettre_champ(l, "rating", _notre(l)), 26.0, "SuiviNiveau")
 		var fin: Variant = l.get("contractEnd")
 		D.text(row, COL.contrat[0], 22 + dy, Portraits.contract_year(fin) if fin != null else "—", 20, gris, 500, COL.contrat[1])
 	var cat := str(l.get("categorie", "cibles"))

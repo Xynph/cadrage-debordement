@@ -98,6 +98,20 @@ func run() -> void:
 	check(app.route == "Suivi" and node("SuiviPage") != null, "Entrée Suivi : page ouverte")
 	check(node("SuiviVide") != null and node("SuiviLigne_" + "x") == null, "Liste vide au départ")
 	await capture("suivi-vide-1920")
+	# Liste vide : des joueurs à suivre par catégorie, suivis d'un clic dans la bonne catégorie, puis rendus.
+	for cat: String in Etoile.CATEGORIES: check(node("SuiviPropositions_" + cat) != null, "Liste vide : colonne " + cat)
+	check(node("SuiviTableau") == null and node("SuiviBase") != null, "Liste vide : pas de tableau vide, la Base des joueurs à portée")
+	var ventes := node("SuiviPropositions_a_vendre")
+	var suivre := ventes.find_children("SuiviSuivre_*", "Button", true, false) if ventes != null else []
+	check(not suivre.is_empty(), "Liste vide : au moins un des nôtres en fin de contrat à suivre")
+	if not suivre.is_empty():
+		var propose := str(suivre[0].get_meta("player_id"))
+		await press(str(suivre[0].name))
+		check(Etoile.ids(app) == [propose] and str(Etoile.lignes(app)[0].categorie) == "a_vendre", "« Suivre » : joueur rangé dans « À vendre »")
+		check(node("SuiviLigne_" + propose.replace(":", "_")) != null and node("SuiviSuite") != null and node("SuiviPiste_" + propose.replace(":", "_")) == null, "Liste courte : sa ligne, d'autres joueurs dessous, lui n'est plus proposé")
+		Etoile.basculer(app, propose, "a_vendre")
+		await wait_engine()
+		check(Etoile.ids(app).is_empty() and node("SuiviVide") != null, "Retiré : liste vide de nouveau")
 	# Épingler : trois des nôtres, trois joueurs d'autres clubs, dans des catégories différentes.
 	var siens: Array = app.model.squad.slice(0, 3).map(func(p: Dictionary): return str(p.id))
 	var autres: Array = (app.model.clubLife.interclubMarket.candidates as Array).slice(0, 3).map(func(p: Dictionary): return str(p.id))
