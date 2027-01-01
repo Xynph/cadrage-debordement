@@ -175,6 +175,13 @@ for (const c of commandes) {
   const orphelines = [...documentees].filter(d => !MARQUES.some(m => m.marque === d) && !HORS_TABLE.includes(d));
   assert.deepStrictEqual(orphelines, [], 'marques documentées absentes de la table');
 }
+// Une marque lue au rejeu doit aussi être écrite : sinon la partie jouée avec la nouvelle règle est reprise avec l'ancienne, et la
+// suite du journal est perdue (arriveeSansDepart et jokerQualifie, #2194, réparées le 01/01/2027).
+{
+  const moteur = require('node:fs').readFileSync(require('node:path').join(__dirname, '../native/engine/worker.cjs'), 'utf8').replace(/^\s*\/\/.*$/gm, '');
+  const jamaisEcrites = marques.filter(m => !new RegExp('[{,]\\s*' + m + ':|\\.' + m + '=(?!=)').test(moteur));
+  assert.deepStrictEqual(jamaisEcrites, [], 'marques lues au rejeu mais jamais écrites par worker.cjs');
+}
 // Rejeux de juillet (bases figées du 16/12/2026) : chaque marque est d'avant la base (liste figée ci-dessous, relevée dans
 // l'historique de worker.cjs) ou déclarée après elle, avec sa date, dans tests/helpers/mouvements-juillet.cjs (MARQUES_APRES_BASE) ;
 // jamais les deux. Une marque nouvelle oubliée, ou une ancienne règle coupée par erreur à la bascule de ces rejeux, échoue ici.
