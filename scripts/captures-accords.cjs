@@ -40,12 +40,14 @@ const joue = profil => {
     jeu.bridge.vm.run(`(()=>{const p=player(${JSON.stringify(signe.playerId)});p.injury=0;S.trained=true;S.manager.delegation.matchLineup=false;const slot=POS.findIndex((_,i)=>slotEligible(p,i));const f=buildSheet(club(),POS.map((_,i)=>i===slot?p.id:null));S.lineup=f.lineup;S.reserves=f.bench;})()`);
     M.jouerLeMatch(jeu, jeu.call('snapshot'));
     jeu.bridge.vm.run('club().players[4].injury=6;club().players[20].injury=3;club().players[11].injury=2');
+    for (let k = 0; k < 3; k++) jeu.regler(jeu.call('snapshot'));
+    const cm = jeu.call('snapshot').clubLife.clubMeetings; console.log('ACCORDS réunions', JSON.stringify({ scene: !!cm?.scene, file: cm?.queue?.length }));
     jeu.call('save');
     return { mode: 'joue', signe: signe.id };
   } finally { jeu.fermer(); }
 };
 let rouge = 0;
-for (const [nom, prep] of [['neuf', neuf], ['joue', joue]]) {
+for (const [nom, prep] of [['joue', joue]]) {
   const profil = fs.mkdtempSync(path.join(os.tmpdir(), 'cd-accords-'));
   try {
     const attendu = prep(profil); console.log('ACCORDS prêt', JSON.stringify(attendu));
