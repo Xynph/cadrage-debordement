@@ -8,6 +8,8 @@ const Charte = preload("res://ui/charte.gd")
 const Pieces = preload("res://ui/immersive08/petites_pieces.gd")
 const Kit = preload("res://ui/immersive08/tactics_kit.gd")
 const T = preload("res://ui/immersive08/transfert_kit.gd")
+const Vides = preload("res://ui/immersive08/recrutement_etats_vides.gd")
+const Onglets = preload("res://ui/immersive08/recrutement_onglets.gd")
 
 const LIGNE := 96.0
 const HAUT_LISTE := 186.0
@@ -62,14 +64,34 @@ static func construire(app: Control, cadre: Control, titre: Label, _courant: Dic
 	var visibles := toutes.filter(func(a: Variant): return a is Dictionary and _garde(a, sens, statut))
 	cadre.set_meta("page", {"etape": "affaires", "total": toutes.size(), "visibles": visibles.size()})
 	if visibles.is_empty():
-		var vide := D.rect(cadre, Rect2(24, 150, T.LARGEUR - 48, 150), Charte.NOIR_PANNEAU, Charte.RAYON_CARTE)
-		vide.name = "Transfert_affaires_vide"
-		var large := T.pastille(vide, 24, 58, "Aucune affaire", Charte.IVOIRE_3, "mail", "Transfert_affaires_vide_pastille")
-		Kit.lien(vide, Rect2(maxf(260.0, 28.0 + large + 10.0), 58, 0, 36), "Marché entre clubs →", func(): load("res://ui/immersive08/recruitment_pages.gd").ouvrir(app, "interclub"), "Transfert_affaires_marche", 20)
+		_vide(app, cadre, sens)
 		return
 	_entete(cadre)
 	for i in mini(visibles.size(), maximum): _ligne(app, cadre, visibles[i], i)
 	if visibles.size() > maximum: T.pastille(cadre, 24, HAUT_LISTE + maximum * LIGNE + 12, "+ %d autres" % (visibles.size() - maximum), Charte.IVOIRE_2, "", "Transfert_affaires_reste")
+
+## Rien en cours : des libres aux postes à renforcer (achats) ou nos joueurs en vente et en fin de contrat (offres reçues), puis les
+## portes vers le marché. Sans piste, les postes à renforcer et leur recherche.
+static func _vide(app: Control, cadre: Control, sens: String) -> void:
+	var haut := T.hauteur - 150.0 - 24.0
+	var large := T.LARGEUR - 48.0
+	var vide := D.rect(cadre, Rect2(24, 150, large, haut), Color.TRANSPARENT, 0)
+	vide.name = "Transfert_affaires_vide"
+	var ventes := sens == "vente"
+	var mot := "Aucune offre reçue" if ventes else "Aucune affaire"
+	T.pastille(vide, large - Pieces.largeur_pastille(mot, "mail"), 8, mot, Charte.IVOIRE_2, "mail", "Transfert_affaires_vide_pastille")
+	var place := Rect2(0, 64, large, haut - 64 - 100)
+	var liste := Vides.partants(app, 4) if ventes else Vides.pistes(app, 4)
+	var titre := "Tes joueurs en vente ou en fin de contrat" if ventes else "Joueurs libres · " + Vides.titre_besoins(app)
+	if not liste.is_empty(): Vides.lignes_joueurs(app, vide, place, liste, "fiche" if ventes else "approcher")
+	elif Vides.lignes_besoins(app, vide, place) > 0: titre = Vides.titre_besoins(app)
+	else: titre = mot
+	D.text(vide, 4, 42, titre.to_upper(), 36, Charte.IVOIRE, 800, 1700).name = "Transfert_affaires_vide_titre"
+	var y := haut - 76.0
+	var premier := not liste.is_empty()
+	Vides.bouton(vide, Rect2(0, y, 420, 68), "Marché entre clubs", "Transfert_affaires_marche", premier, func(): load("res://ui/immersive08/recruitment_pages.gd").ouvrir(app, "interclub"))
+	Vides.bouton(vide, Rect2(436, y, 420, 68), "Lancer une recherche", "Transfert_affaires_recherche", false, func(): Onglets.aller(app, Onglets.RECHERCHES, "MarketTabRecherches"))
+	Vides.bouton(vide, Rect2(872, y, 420, 68), "Base des joueurs", "Transfert_affaires_base", false, func(): Onglets.aller(app, Onglets.BASE, "MarketTabBase"))
 
 ## Filtres en pastilles : sens (tous, achats, ventes) puis état (tous, à traiter, en attente, conclues) ; chacun avec son compte.
 static func _filtres(app: Control, cadre: Control, toutes: Array, sens: String, statut: String) -> void:
