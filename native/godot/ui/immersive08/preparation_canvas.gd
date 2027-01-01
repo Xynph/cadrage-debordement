@@ -474,9 +474,19 @@ func _match_loin(section: Control) -> void:
 	var rencontre := Prochain.rencontre(app)
 	_affiche_attente(section, Rect2(0, 0, 1514, 540), rencontre)
 	_a_faire(section, Rect2(1532, 0, 716, 232))
-	_suite(section, Rect2(1532, 246, 716, 294), rencontre, 3)
-	if Prochain.amicaux(app).is_empty(): return
-	_amicaux(section, Rect2(0, 554, 2248, 1006.0 + supplement - 554.0), 4, "PreparationAmicaux")
+	var bas := Rect2(0, 554, 2248, 1006.0 + supplement - 554.0)
+	var joues := Prochain.joues(app, 3)
+	if joues.is_empty(): _suite(section, Rect2(1532, 246, 716, 294), rencontre, 3)
+	else: _suite(section, Rect2(1532, 246, 716, 294), {}, 0, "Derniers matchs", joues)
+	if not Prochain.amicaux(app).is_empty():
+		_amicaux(section, bas, 4, "PreparationAmicaux")
+		return
+	# Trêve : les rencontres suivantes en grandes cartes (après celles de droite avant tout match joué).
+	var liste := Prochain.suite(app, rencontre, 4 if not joues.is_empty() else 7).slice(0 if not joues.is_empty() else 3)
+	if liste.is_empty(): return
+	var panneau := _carte(section, bas, "PreparationEnsuite")
+	_intitule(panneau, 24, 50, "La suite" if not joues.is_empty() else "Ensuite")
+	Prochain.cartes_suite(app, panneau, Rect2(20, 80, 2208, bas.size.y - 100), liste)
 
 ## Amicaux de la reprise en cartes ; tant que le programme n'est pas arrêté, le bouton doré mène à « La reprise ».
 func _amicaux(section: Control, rectangle: Rect2, par_ligne: int, id: String) -> void:
@@ -498,12 +508,12 @@ func _affiche_attente(section: Control, rectangle: Rect2, rencontre: Dictionary)
 		_pill(carte, 24, pied, "Dossier adverse la semaine du match", R.BLEU, "clock", "PreparationUnknownState", 19)
 	_lien_entete(carte, rectangle.size.x - 12, pied, "Voir le calendrier", "calendar", func(): app._navigate("Calendrier"), "PreparationOpenCalendar", 21, true)
 
-## « La suite » : les rencontres officielles qui viennent après l'affiche.
-func _suite(section: Control, rectangle: Rect2, rencontre: Dictionary, nombre: int) -> void:
-	var liste := Prochain.suite(app, rencontre, nombre)
+## « La suite » : les rencontres officielles qui viennent après l'affiche (ou la liste donnée, sous son titre).
+func _suite(section: Control, rectangle: Rect2, rencontre: Dictionary, nombre: int, titre: String = "La suite", donnees: Array = []) -> void:
+	var liste := donnees if not donnees.is_empty() else Prochain.suite(app, rencontre, nombre)
 	if liste.is_empty(): return
 	var panneau := _carte(section, rectangle, "PreparationSuite")
-	_intitule(panneau, 24, 42, "La suite", 28)
+	_intitule(panneau, 24, 42, titre, 28)
 	Prochain.lignes_suite(app, panneau, Rect2(14, 56, rectangle.size.x - 28, rectangle.size.y - 68), liste)
 
 ## ---- Onglet « Consignes » ----------------------------------------------------------------------------
