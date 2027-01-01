@@ -60,9 +60,11 @@ func run() -> void:
 		w.store_string(JSON.stringify(liste, " "))
 		w.close()
 		if nom.ends_with("-j0"):
-			w = FileAccess.open(sortie.path_join("modele-" + nom + ".json"), FileAccess.WRITE)
-			w.store_string(JSON.stringify(app.model))
-			w.close()
+			var brut := JSON.stringify(app.model)
+			for i in ceili(brut.length() / 300000.0):
+				w = FileAccess.open(sortie.path_join("modele-%s-%03d.txt" % [nom, i]), FileAccess.WRITE)
+				w.store_string(brut.substr(i * 300000, 300000))
+				w.close()
 		await prendre("reception-" + nom)
 	print("ARRIVEE : ", prises, " captures")
 	app.closing = true
