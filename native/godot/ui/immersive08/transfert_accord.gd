@@ -294,8 +294,9 @@ static func _contrat(support: Control, accord: Dictionary, conclu: bool) -> void
 	T.chiffre(support, 26, 196, str(saisons), Pieces.BLEU, 34, 30).name = "Transfert_accord_saisons"
 	var mot := "saison%s" % ("s" if saisons > 1 else "")
 	var fin: Variant = accord.get("fin")
-	if conclu and fin != null: mot += " · jusqu’en " + G.contract_year(fin)
-	T.texte(support, 56, 194, mot, Charte.IVOIRE, 24, _large(support) - 74, HORIZONTAL_ALIGNMENT_LEFT, 600)
+	var duree := T.texte(support, 56, 194, mot, Charte.IVOIRE, 24, 0, HORIZONTAL_ALIGNMENT_LEFT, 600)
+	var x_fin := 56.0 + duree.get_theme_font("font").get_string_size(mot, HORIZONTAL_ALIGNMENT_LEFT, -1, duree.get_theme_font_size("font_size")).x / C.density + 18.0
+	if conclu and fin != null: T.texte(support, x_fin, 194, "jusqu’en " + G.contract_year(fin), Charte.IVOIRE, 24, _large(support) - x_fin - 18.0, HORIZONTAL_ALIGNMENT_LEFT, 600)
 
 static func _arrivee(app: Control, support: Control, accord: Dictionary, conclu: bool, bilan: Dictionary) -> void:
 	if conclu and not bilan.is_empty():
