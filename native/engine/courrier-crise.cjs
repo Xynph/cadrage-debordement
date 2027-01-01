@@ -4,7 +4,7 @@
 // (`crise.toString()`), donc sans `require` ; tout ce qu'il lit vient de `outils` ou des globaux de la VM.
 
 function crise(outils) {
-  const { C, D, TYPES, captain, clampN, conditionOf, date, facts, hash, obj, pick, sanitize, shift, todayOf } = outils;
+  const { C, placeBoite, D, TYPES, captain, clampN, conditionOf, date, facts, hash, obj, pick, sanitize, shift, todayOf } = outils;
   // ------------------------------------------------------------------ point de crise (choix C de Léo, 16/12/2026)
   // Après la 3e défaite officielle de suite, une fois par série (clé : sa première défaite ; une victoire ou un nul la
   // ferme), Gabi écrit le lendemain du match à la place du débrief : ce qui cloche, tiré des chiffres réels des matchs
@@ -187,7 +187,7 @@ function crise(outils) {
   // (receive) ; seuls restent les délais de repos des types. Version 1 (carrières créées entre les deux) : ces deux règles restent, le
   // plafond par semaine pour les seuls courriers sans décision (aDecision). Carrière sans ce marqueur (commencée avant) : cadence.maxParJour, comme avant.
   const plafondJour = s => obj(s?.courrierSansLimite) ? Infinity : (C.maxParJour ?? 3);
-  const mailsDuJour = (st, d) => st.mails.filter(m => m.date === d).length;
+  const mailsDuJour = (st, d) => st.mails.filter(m => m.date === d && m.arrivee === undefined).length;
   function genreDefaite(F, r, blesse) {
     const ecart = r.them - r.us;
     if (F.derby(r.opp)) return 'rival';
@@ -231,7 +231,7 @@ function crise(outils) {
       vars: sanitize({ genre, role, auteur: auteur?.name || t.expediteurStaff || 'Le service médical', joueur: concerne?.name || '', adversaire, score, pour: r.us, contre: r.them, club: s.club, adv: r.opp }) });
     const memoire = nativeSystems.domain('memoireClub');
     if (memoire?.souvenir) memoire.souvenir(s, { saison: s.season, date: r.date, adversaire: r.opp, pour: r.us, contre: r.them, genre, joueur: concerne ? { id: String(concerne.id), nom: String(concerne.name || '').slice(0, 120) } : null, mail: crise ? '' : id });
-    const max = C.boite ?? 160;
+    const max = placeBoite(st);
     while (st.mails.length > max) { const i = st.mails.findIndex(m => m.status !== 'nouveau'); st.mails.splice(i < 0 ? 0 : i, 1); }
     return true;
   }

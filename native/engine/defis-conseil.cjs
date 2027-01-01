@@ -106,7 +106,7 @@ function factory(){
   const boite=s.clubMail;let d=null;try{d=CDWorldCareer.calendarToday(s);}catch(e){d=null;}
   if(!obj(boite)||!boite.last||typeof d!=='string'){delete st.attente;return 1;}
   const max=obj(s.courrierSansLimite)?Infinity:typeof nativeClubMailData!=='undefined'?nativeClubMailData.cadence?.maxParJour??3:3;
-  let n=boite.mails.filter(m=>m.date===d).length,k=0;
+  let n=boite.mails.filter(m=>m.date===d&&m.arrivee===undefined).length,k=0;
   while(st.attente.length&&n<max){const c=st.attente.shift();let ok=false;try{ok=nativeSystems.domain('clubMail').deposer(s,c.type,c.cle,c.vars);}catch(e){ok=false;}if(ok)n++;k++;}
   if(!st.attente.length)delete st.attente;
   return k;

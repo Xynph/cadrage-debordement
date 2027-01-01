@@ -321,7 +321,7 @@ function factory(){
   const club=(s.clubs||[]).find(c=>c&&c.id===s.club);
   for(const p of club?.players||[])noter(p.id,p.age);
   for(const p of Array.isArray(s.market)?s.market:[])if(p)noter(p.id,p.age);
-  for(const m of Array.isArray(s.clubMail?.mails)?s.clubMail.mails.slice(-80):[])if(m&&m.type==='agent'&&typeof m.player==='string')noter(m.player);
+  for(const m of Array.isArray(s.clubMail?.mails)?s.clubMail.mails.filter(m=>m?.arrivee===undefined).slice(-80):[])if(m&&m.type==='agent'&&typeof m.player==='string')noter(m.player);
   const agents={};
   for(const id of Object.keys(agentsVus)){const a=agent(id,s);if(a)agents[id]=fiche(a,map,s);}
   return {joueurs:joueursVus,agents};
