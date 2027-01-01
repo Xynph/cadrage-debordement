@@ -1,6 +1,6 @@
 extends SceneTree
 ## Manager renvoyé dans le vrai jeu (tests/godot-renvoi-parcours.cjs) : lettres du conseil, vie sans club, nouveau poste.
-const TAILLES := [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(2560, 1440)]
+const TAILLES := [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(1440, 900)]
 var app: Control
 var checks := 0
 var failures: Array[String] = []
@@ -198,6 +198,7 @@ func run() -> void:
 	check(tuile_poste != null and textes(tuile_poste).has("Prise de poste aujourd’hui"), "« Prendre le poste » : le jour est écrit sur le bouton")
 	var page := found("InboxDetail")
 	check(page == null or not textes(page).any(func(t: String): return t.to_lower().contains("lundi")), "Lettre du lundi : « lundi » n'est écrit nulle part")
+	await ecran("Calendrier", "calendrier-lettre")
 	# Fenêtre « Prise de poste » d'une candidature (Carrière › Mobilité).
 	var mc: Dictionary = app.model.clubLife.managerCareer
 	for v: Vector2i in TAILLES:
