@@ -10,6 +10,8 @@ const G = preload("res://ui/game_skin.gd")
 const V = preload("res://ui/immersive08/histoire_visuels.gd")
 const EntityLink = preload("res://ui/entity_link.gd")
 const Competition = preload("res://ui/immersive08/competition_canvas.gd")
+const Notation = preload("res://ui/notation_staff.gd")
+const Kit = preload("res://ui/immersive08/tactics_kit.gd")
 
 const KEY := "club_history_sub"
 ## Sous-onglets existants, dans l'ordre de la barre : [clé, libellé]. Les suivants s'ajoutent ici.
@@ -29,6 +31,10 @@ const FLECHE_X := 980.0
 const AUJ_X := 1030.0
 const APP_X := 1576.0
 const APP_W := 648.0
+## Club sans aucun record connu à ton arrivée : deux rangées de tuiles au lieu de la colonne vide « À ton arrivée ».
+const TUILE_GAP := 16.0
+const TUILES := [["joueurs", "Joueurs", "people", ["matchs", "essais", "points", "pointsSaison", "essaisSaison"]],
+	["equipe", "Équipe", "shield", ["largeVictoire", "affluence", "pointsMarques", "victoires", "moinsEncaisses", "affluenceMoyenne"]]]
 ## [libellé, pictogramme, couleur] par record (ordre du contrat).
 const LIBELLES := {
 	"matchs": ["Matchs", "people", Color("5cb0f0")],
@@ -121,13 +127,16 @@ static func construire(app: Control, canvas: Control) -> void:
 	D.place(page, Rect2(0, 214, LARGEUR, HAUTEUR))
 	var data: Dictionary = app.model.get("recordsClub") if app.model.get("recordsClub") is Dictionary else {}
 	var carte := V.panneau(page, Rect2(0, 0, LARGEUR, HAUTEUR), "ClubRecordsTable")
-	_entete(carte, data.get("compteurs", {}), str(data.get("libelleTombes", "")))
 	var parId := {}
 	for r: Variant in data.get("records", []):
 		if r is Dictionary: parId[str(r.get("id", ""))] = r
+	var sans_passe := not parId.is_empty() and parId.values().all(func(r: Dictionary) -> bool: return r.get("arrivee") == null)
+	_entete(carte, data.get("compteurs", {}), str(data.get("libelleTombes", "")), sans_passe)
+	if sans_passe:
+		_tuiles(app, carte, parId)
+		return
 	var y := ENTETE_H
-	for groupe: Array in [["joueurs", "Joueurs", "people", ["matchs", "essais", "points", "pointsSaison", "essaisSaison"]],
-			["equipe", "Équipe", "shield", ["largeVictoire", "affluence", "pointsMarques", "victoires", "moinsEncaisses", "affluenceMoyenne"]]]:
+	for groupe: Array in TUILES:
 		D.line(carte, Vector2(LIB_X, y), Vector2(LARGEUR - 24, y), Charte.FILET)
 		V.picto(carte, Rect2(LIB_X + 4, y + 9, 18, 18), str(groupe[2]), Charte.DORE)
 		_n(V.ecrire(carte, LIB_X + 32, y + 25, str(groupe[1]).to_upper(), 18, Charte.DORE, 700, 300), "ClubRecordsGroup_" + str(groupe[0]))
@@ -136,11 +145,194 @@ static func construire(app: Control, canvas: Control) -> void:
 			_ligne(app, carte, y, id, parId.get(id, {}))
 			y += LIGNE_H
 
-static func _entete(carte: Control, compteurs: Dictionary, tombes: String) -> void:
+# --- Tuiles (aucun record connu à l'arrivée) ----------------------------------------------------------------------------
+
+static func _tuiles(app: Control, carte: Control, par_id: Dictionary) -> void:
+	var y := ENTETE_H + 8.0
+	var h := (HAUTEUR - y - 24.0 - 2 * 46.0 - 10.0) / 2.0
+	for groupe: Array in TUILES:
+		V.picto(carte, Rect2(LIB_X, y + 12, 24, 24), str(groupe[2]), Charte.IVOIRE_2)
+		_n(V.ecrire(carte, LIB_X + 36, y + 34, str(groupe[1]).to_upper(), 26, Charte.IVOIRE, 800, 400), "ClubRecordsGroup_" + str(groupe[0]))
+		y += 46.0
+		var ids: Array = groupe[3]
+		var large := (LARGEUR - 48.0 - TUILE_GAP * (ids.size() - 1)) / ids.size()
+		for i in ids.size(): _tuile(app, carte, Rect2(24 + i * (large + TUILE_GAP), y, large, h), ids[i], par_id.get(ids[i], {}), str(groupe[0]) == "equipe")
+		y += h + 10.0
+
+static func _tuile(app: Control, carte: Control, zone: Rect2, id: String, r: Dictionary, equipe: bool) -> void:
+	var meta: Array = LIBELLES.get(id, [id, "star", Charte.IVOIRE])
+	var couleur: Color = meta[2]
+	var tuile := D.rect(carte, zone, Charte.PANNEAU_2, Charte.RAYON_CARTE)
+	tuile.name = "ClubRecordRow_" + id
+	tuile.mouse_filter = Control.MOUSE_FILTER_PASS
+	var large := zone.size.x
+	D.rect(tuile, Rect2(16, 14, 44, 44), Color(couleur, .16), 999)
+	V.picto(tuile, Rect2(26, 24, 24, 24), str(meta[1]), couleur)
+	var libelle := str(meta[0]).to_upper()
+	_n(V.ecrire(tuile, 72, 45, libelle, V.taille_pour(libelle, 26, large - 88), Charte.IVOIRE, 700, large - 84), "ClubRecordLabel_" + id)
+	var approche: Variant = r.get("approche")
+	var pied := zone.size.y - 44.0
+	var bas := pied - (76.0 if approche is Dictionary else 0.0)
+	_tuile_record(app, tuile, Rect2(8, 66, large - 16, bas - 70), id, r, equipe, couleur)
+	if approche is Dictionary: _tuile_approche(app, tuile, Rect2(0, bas, large, 76), id, approche, equipe)
+	# Rien d'écrit avant toi : la ligne reste, pour comparer plus tard.
+	D.line(tuile, Vector2(16, pied), Vector2(large - 16, pied), Charte.FILET)
+	var avant := Control.new()
+	avant.name = "ClubRecord_%s_arrivee" % id
+	avant.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tuile.add_child(avant)
+	D.place(avant, Rect2(0, pied, large, 44))
+	V.ecrire(avant, 18, 30, "À ton arrivée", 20, Charte.IVOIRE_3, 600, large - 80)
+	_n(V.ecrire(avant, large - 18, 30, "–", 22, Charte.IVOIRE_3, 700, 40, HORIZONTAL_ALIGNMENT_RIGHT), "ClubRecordUnknown")
+
+## Le tenant (visage ou blason, chiffre géant, nom) ; sans tenant, celui ou ce qui peut l'écrire en premier.
+static func _tuile_record(app: Control, tuile: Control, zone: Rect2, id: String, r: Dictionary, equipe: bool, couleur: Color) -> void:
+	var tenant: Variant = r.get("aujourdhui")
+	var toi := str(r.get("etat", "")) == "avecToi"
+	var corps := D.rect(tuile, zone, Color(ROSE, .10) if tenant is Dictionary and toi else Color.TRANSPARENT, Charte.RAYON_PETIT)
+	corps.name = "ClubRecord_%s_aujourdhui" % id
+	corps.mouse_filter = Control.MOUSE_FILTER_PASS
+	var large := zone.size.x
+	var milieu := large / 2.0
+	var cote := clampf(zone.size.y - 158.0, 90.0, 176.0)
+	var y := 8.0
+	var ligne := y + cote + 56.0
+	if not tenant is Dictionary:
+		_premier(app, corps, Rect2(milieu - cote / 2.0, y, cote, cote), id, couleur, ligne, large)
+		return
+	corps.set_meta("etat", "avecToi" if toi else "avant")
+	var valeur := valeur_texte(id, tenant)
+	_n(V.ecrire(corps, 8, ligne + 8, valeur, V.taille_pour(valeur, 64, large - 20, 800, 28), ROSE if toi else Charte.IVOIRE, 800, large - 16, HORIZONTAL_ALIGNMENT_CENTER), "ClubRecordValue")
+	var periode := str(tenant.get("periode")) if tenant.get("periode") != null else ""
+	# « 2023- » : toujours au club.
+	if periode.ends_with("-"): periode = "depuis " + periode.trim_suffix("-")
+	var adverse: Variant = tenant.get("adversaire")
+	if id in ["largeVictoire", "affluence"] and (not adverse is Dictionary or (adverse.get("nom") == null and Competition._target_club(app, str(adverse.get("id", ""))).is_empty())):
+		# Sans adversaire connu : ni nom ni blason, seulement la saison et la valeur.
+		corps.set_meta("sans_adversaire", true)
+		D.rect(corps, Rect2(milieu - cote / 2.0, y, cote, cote), Color(couleur, .16), 999)
+		V.ecrire(corps, 8, y + cote / 2.0 + 13, "RECORD", 36, couleur, 800, large - 16, HORIZONTAL_ALIGNMENT_CENTER)
+		_n(V.ecrire(corps, 8, ligne + 46, periode if not periode.is_empty() else "–", 26, Charte.IVOIRE_2, 700, large - 16, HORIZONTAL_ALIGNMENT_CENTER), "ClubRecordYear")
+		return
+	var nom := str(tenant.get("nom")) if tenant.get("nom") != null else ""
+	var cible := {}
+	if equipe:
+		var club: Dictionary = app.model.get("club", {})
+		if adverse is Dictionary:
+			var autre := Competition._target_club(app, str(adverse.get("id", "")))
+			if not autre.is_empty(): club = autre
+			nom = str(adverse.get("nom")) if adverse.get("nom") != null else (G.club_name(autre) if not autre.is_empty() else "–")
+			if EntityLink.available(app, "club", adverse.get("id")): cible = EntityLink.target("club", adverse.get("id"))
+		else: nom = G.club_name(club)
+		_blason(corps, Rect2(milieu - cote / 2.0, y, cote, cote), club)
+	else:
+		V.visage(app, corps, Rect2(milieu - cote / 2.0, y, cote, cote), tenant.get("id"), nom, ROSE if toi else Charte.IVOIRE_2)
+		if tenant.get("id") != null and EntityLink.available(app, "player", tenant.get("id")): cible = EntityLink.target("player", tenant.get("id"))
+	if nom.is_empty(): nom = "–"
+	var place := minf(large - 16, V.largeur_texte(nom, V.taille_pour(nom, 24, large - 24, 700, 14)) + 16)
+	_nom(app, corps, Rect2(milieu - place / 2.0, ligne + 18, place, 34), nom, cible, "ClubRecordName_%s_aujourdhui" % id, 24)
+	if not periode.is_empty(): V.ecrire(corps, 8, ligne + 76, periode, 20, Charte.IVOIRE_2, 600, large - 16, HORIZONTAL_ALIGNMENT_CENTER)
+
+static func _blason(parent: Control, zone: Rect2, club: Dictionary) -> void:
+	var ecusson := G.crest(club, C.px(zone.size.x), 7.5)
+	ecusson.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ecusson.custom_minimum_size = Vector2.ZERO
+	parent.add_child(ecusson)
+	D.place(ecusson, zone)
+
+## Record encore à établir : le joueur du groupe le mieux placé pour l'écrire, le prochain adversaire, ou ce que dit le calendrier.
+static func _premier(app: Control, corps: Control, zone: Rect2, id: String, couleur: Color, ligne: float, large: float) -> void:
+	_n(V.ecrire(corps, 8, ligne + 4, "À ÉTABLIR", 38, couleur, 800, large - 16, HORIZONTAL_ALIGNMENT_CENTER), "ClubRecordUnknown")
+	var faits := _prochain(app)
+	var haut := ""
+	var bas := ""
+	var p := _pretendant(app, id)
+	if not p.is_empty():
+		V.visage(app, corps, zone, p.joueur.get("id"), str(p.joueur.get("name", "")), couleur)
+		haut = Kit.casse(str(p.joueur.get("name", "")))
+		bas = str(p.mot)
+	elif id == "largeVictoire" and not faits.is_empty():
+		_blason(corps, zone, faits.adverse)
+		haut = G.club_name(faits.adverse)
+		bas = str(faits.jour)
+	else:
+		var disque := D.rect(corps, zone, Color(couleur, .16), 999)
+		var cote := zone.size.x * .5
+		V.picto(disque, Rect2((zone.size.x - cote) / 2.0, (zone.size.x - cote) / 2.0, cote, cote), str(LIBELLES[id][1]), couleur)
+		match id:
+			"affluence":
+				haut = str(app.model.get("club", {}).get("stadium", ""))
+				var places: Variant = app.model.get("clubLife", {}).get("clubStrategy", {}).get("fans", {}).get("capacity")
+				if places != null: bas = V.milliers(places) + " places"
+			"pointsMarques", "victoires":
+				var reste: int = app.model.get("calendar", []).filter(func(f: Variant) -> bool: return f is Dictionary and not f.get("played", false)).size()
+				haut = "%d match%s à jouer" % [reste, "s" if reste > 1 else ""]
+				if not faits.is_empty(): bas = str(faits.jour)
+			_: haut = "En fin de saison"
+	if not haut.is_empty(): V.ecrire(corps, 8, ligne + 42, haut, V.taille_pour(haut, 25, large - 20, 700, 16), Charte.IVOIRE, 700, large - 16, HORIZONTAL_ALIGNMENT_CENTER)
+	if not bas.is_empty(): V.ecrire(corps, 8, ligne + 74, bas, V.taille_pour(bas, 21, large - 20, 600, 16), Charte.IVOIRE_2, 600, large - 16, HORIZONTAL_ALIGNMENT_CENTER)
+
+static func _prochain(app: Control) -> Dictionary:
+	var Prochain: Script = load("res://ui/immersive08/prochain_match.gd")
+	var f: Dictionary = Prochain.rencontre(app)
+	if f.is_empty(): return {}
+	return {"adverse": Prochain._adverse(app, f), "jour": Prochain._jour(str(f.get("date", "")))}
+
+## Buteurs et ailiers du groupe (attributs et lettres déjà à l'écran dans l'Effectif) ; {} = personne à montrer.
+static func _pretendant(app: Control, id: String) -> Dictionary:
+	var groupe: Array = app.model.get("squad", []).filter(func(p: Variant) -> bool: return p is Dictionary)
+	if groupe.is_empty(): return {}
+	match id:
+		"matchs":
+			var doyen: Dictionary = groupe.reduce(func(a: Dictionary, b: Dictionary) -> Dictionary: return b if int(b.get("age", 0)) > int(a.get("age", 0)) else a)
+			return {"joueur": doyen, "mot": "le doyen"}
+		"points", "pointsSaison":
+			var pied := func(p: Dictionary) -> float: return float(p.get("attributesV2", {}).get("goalAccuracy", 0))
+			groupe.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return pied.call(a) > pied.call(b) if pied.call(a) != pied.call(b) else str(a.name) < str(b.name))
+			var tireur := str(app.model.get("kicker"))
+			var premiers := groupe.filter(func(p: Dictionary) -> bool: return str(p.get("id", "")) == tireur)
+			premiers.append_array(groupe.filter(func(p: Dictionary) -> bool: return str(p.get("id", "")) != tireur))
+			if id == "points": return {"joueur": premiers[0], "mot": "ton buteur"}
+			return {"joueur": premiers[1], "mot": "l’autre buteur"} if premiers.size() > 1 else {}
+		"essais", "essaisSaison":
+			var ailiers := groupe.filter(func(p: Dictionary) -> bool: return str(p.get("pos", "")) == "Ailier")
+			var rangs := {}
+			for p: Dictionary in ailiers: rangs[str(p.id)] = Notation.rang_tri(p, "rating", true, app.model)
+			ailiers.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return rangs[str(a.id)] > rangs[str(b.id)] if rangs[str(a.id)] != rangs[str(b.id)] else str(a.name) < str(b.name))
+			var i := 0 if id == "essais" else 1
+			return {"joueur": ailiers[i], "mot": "ton meilleur ailier" if i == 0 else "ton autre ailier"} if ailiers.size() > i else {}
+	return {}
+
+static func _tuile_approche(app: Control, tuile: Control, zone: Rect2, id: String, approche: Dictionary, equipe: bool) -> void:
+	var boite := Control.new()
+	boite.name = "ClubRecordChaser_" + id
+	boite.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tuile.add_child(boite)
+	D.place(boite, zone)
+	D.line(boite, Vector2(16, 0), Vector2(zone.size.x - 16, 0), Charte.FILET)
+	var nom := str(approche.get("nom")) if approche.get("nom") != null else ""
+	var cible := {}
+	if equipe or approche.get("id") == null and nom.is_empty():
+		_blason(boite, Rect2(16, 13, 50, 50), app.model.get("club", {}))
+		nom = str(approche.get("periode")) if approche.get("periode") != null else "–"
+	else:
+		V.visage(app, boite, Rect2(16, 11, 54, 54), approche.get("id"), nom, Color(Charte.VERT_CLAIR, .7))
+		if approche.get("id") != null and EntityLink.available(app, "player", approche.get("id")): cible = EntityLink.target("player", approche.get("id"))
+		if nom.is_empty(): nom = "–"
+	var ecart := "à " + V.milliers(approche.get("ecart", 0))
+	var a_portee := bool(approche.get("aPortee", false))
+	var large := V.largeur_texte(ecart, 20) + 30
+	var puce := V.puce(boite, zone.size.x - 14 - large / 2.0, 21, ecart, Color(ORANGE, .16) if a_portee else Charte.PANNEAU_3, ORANGE if a_portee else Charte.IVOIRE_2, "", 20, 34, "ClubRecordGap_" + id)
+	puce.set_meta("a_portee", a_portee)
+	_nom(app, boite, Rect2(78, 21, zone.size.x - 78 - large - 24, 34), nom, cible, "ClubRecordChaserName_" + id, 21)
+
+static func _entete(carte: Control, compteurs: Dictionary, tombes: String, sans_passe: bool = false) -> void:
 	D.rect(carte, Rect2(0, 0, LARGEUR, ENTETE_H), Charte.BANDEAU_ENTETE, 24)
 	D.rect(carte, Rect2(0, ENTETE_H / 2.0, LARGEUR, ENTETE_H / 2.0), Charte.BANDEAU_ENTETE, 0)
-	for col: Array in [[LIB_X, "Record", Charte.IVOIRE_3], [ARR_X + 14, "À ton arrivée", GRIS], [AUJ_X + 14, "Aujourd’hui", ROSE], [APP_X + 8, "Qui s’en approche", ORANGE]]:
-		V.ecrire(carte, float(col[0]), 37, str(col[1]).to_upper(), 19, col[2], 700, 300)
+	if sans_passe: V.ecrire(carte, LIB_X, 39, "LES RECORDS DU CLUB", 26, Charte.IVOIRE, 800, 700)
+	else:
+		for col: Array in [[LIB_X, "Record", Charte.IVOIRE_3], [ARR_X + 14, "À ton arrivée", GRIS], [AUJ_X + 14, "Aujourd’hui", ROSE], [APP_X + 8, "Qui s’en approche", ORANGE]]:
+			V.ecrire(carte, float(col[0]), 37, str(col[1]).to_upper(), 19, col[2], 700, 300)
 	# Compteurs : à droite de la colonne « Qui s'en approche ».
 	var droite := LARGEUR - 24.0
 	for c: Array in [["aPortee", "%s à portée" % G.n(int(compteurs.get("aPortee", 0))), "target", ORANGE, Color(ORANGE, .16)], ["tombes", tombes, "trophy", ROSE, Color(ROSE, .16)]]:
