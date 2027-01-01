@@ -186,15 +186,18 @@ func division() -> void:
 	await commande("reprise_youth", {"playerIds": y.candidates.slice(0, int(y.max)).map(func(p): return p.id)})
 	await vue("date-complet", "date")
 	for cible: String in ["reprise", "saison"]:
-		for n in 14:
+		for n in 60:
 			await Flow.settle_club_meetings(app, self, dire)
 			await Flow.settle_reprise_decisions(app, self, dire)
 			if app.model.clubLife.reprise.get("today") == null: break
 			if cible == "reprise" and str(app.model.meta.calendarToday) >= str(app.model.clubLife.reprise.club.date): break
 			await Flow.settle_dilemme(app, self, dire)
 			await Flow.settle_mandatory_actions(app, self, dire)
+			await Flow.pass_friendly(app, self, dire)
+			await fermer()
+			if app.model.clubLife.reprise.get("today") == null: break
 			await commande("reprise_advance", {"fromDate": str(app.model.clubLife.reprise.calendarToday), "until": cible})
-		await Flow.settle_dilemme(app, self, dire)
+		await fermer()
 		print("BR-ETAT ", cible, " ", app.model.meta.calendarToday, " options ", app.model.clubLife.reprise.options.size(), " bilan ", app.model.clubLife.reprise.report != null)
 		await vue("date-pendant" if cible == "reprise" else "date-bilan", "date")
 
@@ -207,3 +210,11 @@ func identifies() -> void:
 	await carriere(6)
 	await vue("date-photos", "date")
 	identites("fichier complet")
+
+func fermer() -> void:
+	await Flow.settle_dilemme(app, self, dire)
+	for n: Node in root.find_children("*", "Button", true, false):
+		if (n as Button).text == "Fermer" and (n as Button).is_visible_in_tree():
+			(n as Button).pressed.emit()
+			await settle()
+			return
