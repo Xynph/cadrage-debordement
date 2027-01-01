@@ -583,9 +583,11 @@ static func _lieu(c: Dictionary, staff: bool, groupe: bool) -> Control:
 	var photo := C.photo(id, Vector2.ZERO, true, .5)
 	photo.tooltip_text = ""
 	fond.add_child(photo)
+	# Le mobilier est à droite sur ces photos : on garde le bord droit, le mur nu à gauche passe hors cadre.
 	photo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	photo.anchor_left = -.34
 	var voile := ColorRect.new()
-	voile.color = Color(Charte.NOIR_PANNEAU, .42)
+	voile.color = Color(Charte.NOIR_PANNEAU, .26)
 	voile.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	fond.add_child(voile)
 	voile.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -737,19 +739,11 @@ static func _fil(app: Control, c: Dictionary, p: Dictionary, largeur: float, env
 	return defile
 
 static func _visage(p: Dictionary, c: Dictionary, cote: float) -> Control:
-	var rond := PanelContainer.new()
-	rond.add_theme_stylebox_override("panel", _fond(Charte.PANNEAU_3, 999))
-	rond.custom_minimum_size = Vector2(C.px(cote), C.px(cote))
-	rond.size_flags_vertical = Control.SIZE_SHRINK_END
-	rond.clip_contents = true
-	rond.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var identite: Dictionary = p if not p.is_empty() else {"id": str(c.get("playerId", "")), "name": str(c.get("nom", ""))}
 	# Staff (portraitRole « staff ») : même visage que sa fiche (index 0, l'apparence décide).
 	var index := 0 if str(identite.get("portraitRole", "")) == "staff" else int(identite.get("portraitIndex", posmod(str(c.get("playerId", "")).hash(), 32)))
-	var visage := G.portrait(index, C.px(cote), identite)
-	visage.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	visage.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	rond.add_child(visage)
+	var rond := Fiche.petit_visage(identite, cote, index)
+	rond.size_flags_vertical = Control.SIZE_SHRINK_END
 	return rond
 
 static func _bulle_lui(c: Dictionary, p: Dictionary, m: Dictionary, rang: int, derniere: bool, max_px: float) -> Control:
