@@ -42,7 +42,9 @@ func appuyer(motif: String) -> bool:
 
 func gabi() -> void:
 	if not is_instance_valid(app.coach): return
+	if app.coach.has_method("fermer_bulle"): app.coach.fermer_bulle()
 	app.coach.close()
+	if app.coach.get("profile") != null: app.coach.profile.data.enabled = false
 	if app.coach.get("profile") != null: load("res://guide/gabi_premiers_pas.gd").masquer(app.coach.profile)
 	var guidage := app.get_node_or_null("GabiGuidage")
 	if guidage != null and guidage.has_method("lever_spot"): guidage.lever_spot()
@@ -81,8 +83,11 @@ func rivalites(onglet: int) -> Callable:
 func archives() -> void:
 	app._clear_dialogs()
 	app.management_ui.erase("competition_archives")
-	app.management_ui.competition_page = {"kind": "archives"}
+	app.management_ui.erase("competition_page")
+	app.management_ui.competition = {"tab": "league"}
 	app._navigate("Classements")
+	await settle()
+	await appuyer("OpenArchives")
 
 func revue() -> void:
 	app._clear_dialogs()
