@@ -9,6 +9,7 @@ var failures: Array[String] = []
 
 class Navigation extends Node:
 	var opened: Array = []
+	func nouvelle_navigation() -> void: pass
 	func entity_available(target: Dictionary) -> bool: return str(target.get("kind", "")) == "player"
 	func open_entity(target: Dictionary, _source: Window = null) -> bool:
 		opened.append(target.duplicate(true))
