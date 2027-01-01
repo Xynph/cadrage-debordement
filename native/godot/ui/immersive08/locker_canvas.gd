@@ -31,7 +31,8 @@ static func build(app: Control, canvas: Control) -> void:
 
 static func _hero(app: Control, canvas: Control, data: Dictionary) -> void:
 	var hero := D.panel(canvas,Rect2(0,0,2248,227),"","","","LockerHero")
-	hero.clip_contents = true
+	# La photo suit les coins arrondis du bandeau.
+	hero.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
 	var art := _art(app.model)
 	var photo := D.photo(hero,art,Rect2(986,1,1261,225))
 	var identite := G.identity(app.model.get("club", {}))

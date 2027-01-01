@@ -3,7 +3,8 @@ extends RefCounted
 ## captures/audit-esthetique-20261207/maquettes/vestiaire-historique/B.png et B-vide.png).
 ## Trois compteurs (tenus, en cours, rompus) et « Parole tenue » en anneau ; puis deux listes façon Effectif :
 ## les engagements (rôles confiés au vestiaire et promesses de temps de jeu) avec leur barre d'échéance, et le journal des
-## décisions avec leur suite en ▲ / ▼ (après coup seulement). Vide : compteurs à 0, icône et lignes fantômes.
+## décisions avec leur suite en ▲ / ▼ (après coup seulement). Rien d'écrit : locker_carnet_debut.gd
+## (joueurs à qui promettre, décision à prendre, voix du groupe).
 ## Affichage seul : tout vient de la projection du moteur (`clubLife.relationships`).
 const SemaineDate = preload("res://ui/semaine_date.gd")
 const C = preload("res://ui/immersive08/components.gd")
@@ -14,6 +15,7 @@ const Charte = preload("res://ui/charte.gd")
 const Pastilles = preload("res://ui/immersive08/pastilles_club.gd")
 const Link = preload("res://ui/entity_link.gd")
 const CarteSurvol = preload("res://ui/carte_joueur_survol.gd")
+const Debut = preload("res://ui/immersive08/locker_carnet_debut.gd")
 
 const TRI := "locker_carnet_tri"
 const LIGNES := 8
@@ -34,9 +36,12 @@ static func build(app: Control, canvas: Control, data: Dictionary) -> void:
 	canvas.add_child(racine)
 	D.place(racine, Rect2(0, 0, 2248, 1244))
 	var lignes := engagements(data, app.model)
-	_compteurs(racine, lignes)
-	_engagements(app, racine, data, lignes)
-	_journal(app, racine, data)
+	# Rien d'écrit : ni compteurs à zéro ni lignes fantômes, les deux listes prennent toute la place.
+	var neuf: bool = lignes.is_empty() and (data.get("history", []) as Array).is_empty()
+	if not neuf: _compteurs(racine, lignes)
+	var haut := 441.0 if neuf else 561.0
+	_engagements(app, racine, data, lignes, haut)
+	_journal(app, racine, data, haut)
 	for label: Label in racine.find_children("*", "Label", true, false): _tenir(label)
 
 # ---- Données ------------------------------------------------------------------------------------------------------
@@ -140,8 +145,11 @@ static func _compteurs(racine: Control, lignes: Array) -> void:
 
 # ---- Engagements --------------------------------------------------------------------------------------------------
 
-static func _engagements(app: Control, racine: Control, data: Dictionary, lignes: Array) -> void:
-	var carte := D.panel(racine, Rect2(0, 561, 1328, 683), "Engagements", "calendar", str(lignes.size()), "LockerCommitmentHistory")
+static func _engagements(app: Control, racine: Control, data: Dictionary, lignes: Array, haut: float) -> void:
+	var carte := D.panel(racine, Rect2(0, haut, 1328, 1244 - haut), "Engagements", "calendar", str(lignes.size()) if not lignes.is_empty() else "", "LockerCommitmentHistory")
+	if lignes.is_empty():
+		Debut.engagements(app, carte, data, Rect2(16, 60, 1296, 1244 - haut - 76))
+		return
 	var tri := str(app.management_ui.get(TRI, ""))
 	var ranges := lignes.duplicate()
 	var comparer := func(a, b) -> bool:
@@ -166,9 +174,6 @@ static func _engagements(app: Control, racine: Control, data: Dictionary, lignes
 			_zone(carte, Rect2(col[1] - 8, 68, 160, 36), "LockerCarnetTri_" + cle, "Trier : " + str(col[0]), trier)
 		etiquette.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	D.line(carte, Vector2(16, 108), Vector2(1312, 108), Color(C.LINE, .8))
-	if ranges.is_empty():
-		_vide(carte, Rect2(16, 108, 1296, 560), "calendar", 5)
-		return
 	var page := _page(app, carte, "engagements", ranges.size(), LIGNES, Rect2(1180, 112 + (LIGNES - 1) * 70 + 12, 130, 44))
 	for i in page.size():
 		_ligne_engagement(app, carte, ranges[page[i]], 112 + i * 70, i)
@@ -227,16 +232,16 @@ static func _ligne_engagement(app: Control, carte: Control, l: Dictionary, y: fl
 
 # ---- Journal ------------------------------------------------------------------------------------------------------
 
-static func _journal(app: Control, racine: Control, data: Dictionary) -> void:
+static func _journal(app: Control, racine: Control, data: Dictionary, haut: float) -> void:
 	var events: Array = data.get("history", [])
-	var carte := D.panel(racine, Rect2(1344, 561, 904, 683), "Journal du vestiaire", "clock", str(events.size()), "LockerDecisionHistory")
+	var carte := D.panel(racine, Rect2(1344, haut, 904, 1244 - haut), "Journal du vestiaire", "clock", str(events.size()) if not events.is_empty() else "", "LockerDecisionHistory")
+	if events.is_empty():
+		Debut.journal(app, carte, data, Rect2(16, 60, 872, 1244 - haut - 76))
+		return
 	D.text(carte, 24, 94, "SEM.", 17, C.MUTED, 700, 80)
 	D.text(carte, 126, 94, "DÉCISION · CHOIX · SUITE", 17, C.MUTED, 700, 500)
 	D.text(carte, 882, 94, "JOUEUR", 17, C.MUTED, 700, 120, HORIZONTAL_ALIGNMENT_RIGHT)
 	D.line(carte, Vector2(16, 108), Vector2(888, 108), Color(C.LINE, .8))
-	if events.is_empty():
-		_vide(carte, Rect2(16, 108, 872, 560), "clock", 5)
-		return
 	# Hauteur de ligne selon la vraie hauteur des pastilles (à 1280 × 720 le plancher de police les grandit) : les filets
 	# et le titre suivant ne les touchent jamais ; moins de lignes par page si besoin.
 	var serre := C.density < .6
@@ -293,22 +298,6 @@ static func _court(nom: String) -> String:
 	return "%s. %s" % [mots[0].substr(0, 1), " ".join(mots.slice(1))]
 
 # ---- Outils -------------------------------------------------------------------------------------------------------
-
-## État vide : grande icône et lignes fantômes.
-static func _vide(carte: Control, zone: Rect2, icone_id: String, lignes: int) -> void:
-	var icone := C.icon(icone_id, 76, Color(Charte.IVOIRE_2, .55))
-	icone.name = "LockerCarnetVide"
-	icone.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	carte.add_child(icone)
-	D.place(icone, Rect2(zone.position.x + zone.size.x / 2 - 38, zone.position.y + 44, 76, 76))
-	D.line(carte, Vector2(zone.position.x, zone.position.y + 172), Vector2(zone.end.x, zone.position.y + 172), Color(C.LINE, .8))
-	for i in lignes - 1:
-		var y := zone.position.y + 180 + i * 70
-		D.rect(carte, Rect2(zone.position.x + 12, y + 12, 44, 44), Color.TRANSPARENT, Charte.RAYON_PILULE, Color(Charte.IVOIRE_2, .25))
-		D.rect(carte, Rect2(zone.position.x + 72, y + 30, 150 + (i % 3) * 30, 10), Color(Charte.IVOIRE_2, .12), 5)
-		D.rect(carte, Rect2(zone.end.x - 290, y + 30, 160, 10), Color(Charte.IVOIRE_2, .12), 5)
-		D.rect(carte, Rect2(zone.end.x - 110, y + 30, 90, 10), Color(Charte.IVOIRE_2, .12), 5)
-		D.line(carte, Vector2(zone.position.x, y + 68), Vector2(zone.end.x, y + 68), Color(C.LINE, .45))
 
 static func _visage(parent: Control, app: Control, id: String, centre: Vector2, taille: float, anneau: Color) -> void:
 	var cadre := Rect2(centre - Vector2(taille / 2, taille / 2), Vector2(taille, taille))
