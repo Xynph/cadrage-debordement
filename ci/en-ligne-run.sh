@@ -69,7 +69,7 @@ if [[ "${CD_EL_CAPTURES:-false}" == "true" ]]; then
   # « toutes » = vraiment toutes, sauf match-rendu (57 min sous llvmpipe : à demander à part).
   [[ "$quoi" == *" toutes "* ]] && quoi=" intro finitions fiche-club feuille-espoir reception reception-medicale presse meteo pilotage equipe vestiaire banque-images avis-staff prolongations-staff investissements sante proprietaire regles-financieres dilemmes comparateur creation centre derby audio "
   for q in $quoi; do
-    case "$q" in gabi-signe|attributs|negociation|decor-match|decor-joueurs|intro|finitions|fiche-club|feuille-espoir|match-rendu|comparateur|audio|reception|reception-medicale|creation|derby|avis-staff|meteo|presse|banque-images|prolongations-staff|investissements|sante|proprietaire|regles-financieres|equipe|pilotage|vestiaire|dilemmes|centre|centres|mobilite|retour-club|menu-selection|groupe-selection|direct-seul|direct-fin|renvoi|frise-selections|plancher-pot|strategie-finances|mots-finances|precedemment|filet|coque|sauvegardes|ecrans|finances-recrutement|recrutement-vides|espacements|genes|presaison|oublies|contacts|contacts-maul|vente|salaires-saison|promu|banc-contacts|saison-deux|bilan-seance|fin-saison|medical-encadrement|revue-e-lancement|revue-e-match|revue-e-saison|revue-e-resultats) ;;
+    case "$q" in gabi-signe|attributs|negociation|decor-match|decor-joueurs|intro|finitions|fiche-club|feuille-espoir|match-rendu|comparateur|audio|reception|reception-medicale|creation|derby|avis-staff|meteo|presse|banque-images|prolongations-staff|investissements|sante|proprietaire|regles-financieres|equipe|pilotage|vestiaire|dilemmes|centre|centres|mobilite|retour-club|menu-selection|groupe-selection|direct-seul|direct-fin|renvoi|frise-selections|plancher-pot|strategie-finances|mots-finances|precedemment|filet|coque|sauvegardes|ecrans|finances-recrutement|recrutement-vides|espacements|genes|presaison|oublies|contacts|contacts-maul|vente|salaires-saison|promu|banc-contacts|saison-deux|bilan-seance|fin-saison|medical-encadrement|revue-e-lancement|revue-e-match|revue-e-saison|revue-e-resultats|revue-e-mitemps) ;;
       *) echo "Capture inconnue : $q" >> "$out/echecs.txt"; echo "- ECHEC : capture inconnue $q" >> "$out/resume.md"; failed=1 ;; esac
   done
   veut() { [[ "$quoi" == *" $1 "* ]]; }
@@ -100,6 +100,10 @@ if [[ "${CD_EL_CAPTURES:-false}" == "true" ]]; then
     revue_e tirage tirage-ceremonie CD_TIRAGE_CAPTURES="$e/tirage"
     revue_e renvoi renvoi-parcours CD_RENVOI_CAPTURES="$e/renvoi"
     revue_e recap recap-saison CD_RECAP_CAPTURES="$e/recap"
+  fi
+  if veut revue-e-mitemps; then
+    mkdir -p "$e/stats"
+    CD_EL_PHASE_MIN=50 phase "revue E mi-temps et fin" revue-mitemps.log bash -c '. ci/suite-tmp.sh >/dev/null 2>&1; cd_feuille_harnais tests/godot-match-stats-capture.cjs; env CD_STATS_PNG_ENTRACTE="$0/entracte.png" CD_STATS_PNG_FIN="$0/fin.png" node scripts/captures-revue-e-stats.cjs' "$e/stats"
   fi
   if veut revue-e-resultats; then
     phase "revue E après-match gagné et perdu" revue-resultats.log env CD_REVUEE_PARTIE=resultats CD_REVUEE_OUTPUT="$e/resultats" node scripts/captures-revue-e.cjs
