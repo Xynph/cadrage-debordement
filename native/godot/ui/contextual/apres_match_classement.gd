@@ -120,7 +120,7 @@ func _ligne_club(r: Dictionary, total: int) -> PanelContainer:
 		style.border_width_bottom = 1
 		style.border_color = Charte.IVOIRE_3
 	ligne.add_theme_stylebox_override("panel", style)
-	ligne.custom_minimum_size.y = _d(24)
+	ligne.custom_minimum_size.y = _d(23)
 	var rangee := _h(6)
 	ligne.add_child(rangee)
 	var case_zone := _h(0)
@@ -145,7 +145,7 @@ func _ligne_club(r: Dictionary, total: int) -> PanelContainer:
 	var case_club := _h(8)
 	C.fill(case_club)
 	# Petites hauteurs : sans le sigle, le nom du club garde sa place (la forme a sa largeur minimale).
-	if _e >= 0.8: case_club.add_child(_sigle(club if not club.is_empty() else {"abbr": r.get("abbr", "")}, 28, 20, 12))
+	if _e >= 0.8: case_club.add_child(_blason(club if not club.is_empty() else {"abbr": r.get("abbr", "")}, 22, club.is_empty()))
 	var nom := str(r.get("nom", "")) if club.is_empty() else G.club_name(club)
 	var lien := _lien(nom, {"kind": "club", "id": _cle_id(r.get("clubId"))}, 13)
 	lien.name = "ApresMatchClubLigne%d" % rang
@@ -247,7 +247,7 @@ func _autres_matchs(sigles: bool = false) -> Control:
 		C.fill(b)
 		var rang := _h(6)
 		rang.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		rang.add_child(_sigle(c1 if not c1.is_empty() else {"abbr": dom.get("abbr", "")}, 28, 20, 12))
+		_cote_autre_match(rang, c1, str(dom.get("abbr", "")), sigles, false)
 		if not sigles:
 			var nom1 := _texte(n1, 13)
 			C.fill(nom1)
@@ -261,7 +261,7 @@ func _autres_matchs(sigles: bool = false) -> Control:
 			nom2.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 			C.fill(nom2)
 			rang.add_child(nom2)
-		rang.add_child(_sigle(c2 if not c2.is_empty() else {"abbr": ext.get("abbr", "")}, 28, 20, 12))
+		_cote_autre_match(rang, c2, str(ext.get("abbr", "")), sigles, true)
 		# Le bouton ne mesure pas ses enfants : la rangée est posée dessus et lui donne sa taille minimale.
 		b.add_child(rang)
 		rang.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -270,6 +270,21 @@ func _autres_matchs(sigles: bool = false) -> Control:
 		grille.add_child(b)
 		n += 1
 	return cadre
+
+## Blason d'un club dans « les autres matchs », son sigle écrit à côté (vers le bord) quand le nom n'est pas montré.
+func _cote_autre_match(rang: HBoxContainer, club: Dictionary, abbr: String, sigle: bool, droite: bool) -> void:
+	if club.is_empty():
+		rang.add_child(_blason({"abbr": abbr}, 28))
+		return
+	var blason := _blason(club, 22, false)
+	var mot: Label = null
+	if sigle:
+		mot = _texte(G.club_abbr(club), 13, Charte.IVOIRE, Charte.TITRE_GRAS)
+		mot.custom_minimum_size.x = _d(34)
+		mot.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if droite else HORIZONTAL_ALIGNMENT_RIGHT
+	if mot != null and not droite: rang.add_child(mot)
+	rang.add_child(blason)
+	if mot != null and droite: rang.add_child(mot)
 
 ## Seul aplat doré de l'écran (charte : le bouton principal d'une page sans Continuer), en pilule : valide le résultat.
 func _bloc_valider() -> Control:
