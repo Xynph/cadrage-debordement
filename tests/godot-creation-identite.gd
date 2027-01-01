@@ -400,7 +400,7 @@ func ta_fiche() -> void:
 	check(pilule("CreationIdentityNext") == "CHOISIR MON CLUB  →" and pilule("CreationIdentityBack") == "←  TON PASSÉ", "Pied : club et retour (%s / %s)" % [pilule("CreationIdentityNext"), pilule("CreationIdentityBack")])
 	var lignes: Array = app.root_content.find_children("CreationSheetRow_*", "PanelContainer", true, false).map(func(n: Node) -> String: return str(n.name).trim_prefix("CreationSheetRow_"))
 	check(lignes == ["titre", "passe", "poste", "rugby", "caractere", "diplome"], "Sans club de cœur : cinq lignes (%s)" % [lignes])
-	check(mots_de("CreationSheetRow_passe") == [Mots.PASSES.pro[1].to_upper(), Mots.PASSES.pro[7], Mots.PASSES.pro[8], Mots.PASSES.pro[9]], "Ligne du passé (%s)" % [mots_de("CreationSheetRow_passe")])
+	check(mots_de("CreationSheetRow_passe") == [Mots.PASSES.pro[1].to_upper(), Mots.PASSES.pro[7], Mots.PASSES.pro[8]], "Ligne du passé (%s)" % [mots_de("CreationSheetRow_passe")])
 	check(mots_de("CreationSheetRow_poste")[1].contains("demi de mêlée"), "Ligne du poste (%s)" % [mots_de("CreationSheetRow_poste")])
 	for l: Label in app.root_content.find_children("*", "Label", true, false):
 		check(not l.text.to_lower().contains("plus tard") and not l.text.to_lower().contains("et ensuite"), "Rien n'est promis pour plus tard (%s)" % l.text)

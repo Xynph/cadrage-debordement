@@ -61,13 +61,14 @@ function factory(){
  // La tâche est-elle confiée ? (les avis montrés au manager, eux, ne changent pas)
  const confiee=(s,tache)=>tache==='officiels'?enMatch():tache==='feuille'?true:tache==='billets'?s.billetterie?.delegue===true:delegation(s)?.[tache]===true;
  const acteur=tache=>{const s=state();return delegation(s)&&confiee(s,tache)?choisi(s,tache):null;};
- const niveau=tache=>acteur(tache)?.level??null;
+ // Fatigue (charge, avis joueur par joueur) : lue selon « Analyse » du préparateur choisi ; le reste, selon son niveau.
+ const niveau=tache=>{const p=acteur(tache);return p?['training','charges'].includes(tache)&&typeof CDAttributsStaff!=='undefined'?CDAttributsStaff.niveau(p,'analyse',state()):p.level:null;};
  // Écart au préparateur moyen : de -10 (niveau le plus bas) à +10 (le plus haut) ; il voit la fatigue plus tard ou plus tôt.
  const ecart=lv=>Math.max(-10,Math.min(10,Math.round((lv-65)/2)));
  const empreinte=x=>{let h=2166136261;for(const c of String(x))h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0;};
- const bref=p=>({id:p.id,level:p.level,name:p.name,roleLabel:p.roleLabel?completion.titreChezMoi(p.roleLabel):null});
+ const bref=p=>({id:p.id,level:typeof CDAttributsStaff!=='undefined'?CDAttributsStaff.niveau(p,'niveau',state()):p.level,...(typeof CDAttributsStaff!=='undefined'&&CDAttributsStaff.actif(state())?{lettre:p.level}:{}),name:p.name,roleLabel:p.roleLabel?completion.titreChezMoi(p.roleLabel):null});
  // Chance de se tromper d'un membre choisi : nulle au niveau 85, une fois sur trois vers 52. Aucun tirage.
- const trompe=(p,cle,facteur=1)=>empreinte(p.id+'|'+cle)%100<Math.max(0,Math.min(90,(85-p.level)*facteur));
+ const trompe=(p,cle,facteur=1)=>empreinte(p.id+'|'+cle)%100<Math.max(0,Math.min(90,(85-(typeof CDAttributsStaff!=='undefined'?CDAttributsStaff.niveau(p,'discipline',state()):p.level))*facteur));
  // Un adjoint choisi moins bon laisse certaines semaines sans le détail par camp (calendar-planning.cjs).
  const brouillon=lundi=>{const p=acteur('seances');return !!p&&trompe(p,lundi,2);};
  let juge=null;
@@ -298,7 +299,7 @@ function factory(){
   }
   return {responsabilite:{key,value}};
  }
- const resume=j=>j&&j.name?{id:String(j.id),name:j.name,level:j.level,roleLabel:j.roleLabel&&completion.titreChezMoi(j.roleLabel)}:null;
+ const resume=j=>j&&j.name?{id:String(j.id),name:j.name,level:j.lettre??j.level,roleLabel:j.roleLabel&&completion.titreChezMoi(j.roleLabel)}:null;
  function project(){
   const s=state(),d=delegation(s);
   if(!d)return {available:false};

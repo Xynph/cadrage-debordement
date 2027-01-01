@@ -754,7 +754,8 @@ function pilotageTraits(p){
  return {pro:v(t.professionalism,45+h%25),amb:v(t.ambition,45+(h>>>5)%25),sf:typeof sangFroid==='function'?sangFroid(p):55,sens:(h>>>10)%100};
 }
 // Confiance du joueur envers le manager (0-100), conservée dans la carrière.
-function confianceManager(id){const v=S?.pilotage?.confiance?.[id];return Number.isFinite(v)?v:45+pilotageHash(id+':confiance')%21}
+// Joueur qui ne t'a encore jamais entendu : « Adaptation » du manager pèse sur sa confiance (attributs-manager.cjs, ±3).
+function confianceManager(id){const v=S?.pilotage?.confiance?.[id];return Number.isFinite(v)?v:45+pilotageHash(id+':confiance')%21+(S?.attributsManager&&typeof nativeSystems!=='undefined'?nativeSystems.domain('attributsManager').confiance(S):0)}
 function tonsRecents(){return Array.isArray(S?.pilotage?.tons)?S.pilotage.tons:[]}
 function situationCauserie(phase,c){
  if(phase==='pre')return 'pre:'+(c.pronostic||'neutral');
@@ -776,7 +777,8 @@ function reactionAttendue(p,tone,phase,c,banc){
  const n=(banc?.tons||tonsRecents()).slice(-4).filter(x=>x===tone).length;
  // Passé et caractère du manager (passe-manager.cjs), pour son vestiaire seulement ; rien sans S.passeManager.
  const m=!banc&&typeof S!=='undefined'&&S?.passeManager&&typeof nativeSystems!=='undefined'?nativeSystems.domain('passeManager').causerie(p,tone,tonsRecents().length,t):null;
- r-=n*(tone==='furious'?1:.6)*(m?m.usure:1);if(m)r+=m.ecart;
+ const at=!banc&&typeof S!=='undefined'&&S?.attributsManager&&typeof nativeSystems!=='undefined'?nativeSystems.domain('attributsManager').causerie(S,tone):null;
+ r-=n*(tone==='furious'?1:.6)*(m?m.usure:1)*(at?at.usure:1);if(m)r+=m.ecart;if(at)r+=at.ecart;
  return r;
 }
 function reactionJoueur(p,tone,phase,c,key,seul,ctx){
@@ -816,13 +818,19 @@ function niveauStaff(clubId=S.club,repli){
  const lv=j?Math.max(...Object.values(j).map(x=>Number(x?.level)||0)):0;
  return lv>0?lv:(typeof STAFF_JUDGEMENT!=='undefined'?STAFF_JUDGEMENT.niveau.defaut:60);
 }
+// Causerie confiée au staff : « Motivation » de l'entraîneur qui la mène (attributs-staff.cjs) ; sans attributs, son niveau.
+function niveauCauserie(){
+ const lv=niveauStaff();if(typeof CDAttributsStaff==='undefined'||!CDAttributsStaff.actif(S)||typeof staffJudges!=='function')return lv;
+ const j=Object.values(staffJudges(S.club)).sort((a,b)=>b.level-a.level||(a.id<b.id?-1:1))[0],p=S.staffCareer.people.flat().find(x=>x.id===j?.id);
+ return p?CDAttributsStaff.niveau(p,'motivation',S):lv;
+}
 // Banc adverse sans entraîneur réel : niveau tiré du réglage « niveau adverse » du match.
 const NIVEAU_ADVERSE={decouverte:50,classique:60,expert:72};
 // Banc de l'ancien coéquipier du manager : il lit ses consignes un peu plus vite (passe-manager.cjs ; rien sans S.passeManager).
 function niveauAdverse(l){const n=niveauStaff(l.pair[1-l.userSide],NIVEAU_ADVERSE[l.aiLevel||S?.difficulty]||NIVEAU_ADVERSE.classique);return S?.passeManager&&typeof nativeSystems!=='undefined'?nativeSystems.domain('passeManager').banc(n,l.pair[1-l.userSide]):n}
 function tonDuStaff(joueurs,phase,c,key,tons=TONS_CAUSERIE,ctx){
  const classes=tons.map(tone=>({tone,v:joueurs.reduce((n,p)=>n+reactionAttendue(p,tone,phase,c,ctx),0)})).sort((a,b)=>b.v-a.v||(a.tone<b.tone?-1:1));
- const lv=Number.isFinite(ctx?.niveau)?ctx.niveau:niveauStaff(),juste=Math.max(0,Math.min(1,(lv-45)/40))*.65+.25;
+ const lv=Number.isFinite(ctx?.niveau)?ctx.niveau:niveauCauserie(),juste=Math.max(0,Math.min(1,(lv-45)/40))*.65+.25;
  const h=pilotageHash(key+'|'+phase+'|staff');
  if((h%1000)/1000<juste)return classes[0].tone;
  // Erreur d'appréciation : le deuxième choix le plus souvent, parfois un ton au hasard.
