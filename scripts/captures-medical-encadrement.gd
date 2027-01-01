@@ -108,32 +108,49 @@ func run() -> void:
 	await Flow.command_wait(app, self, discret, "new_career", {"mode": "world-champ", "club": 102, "start": "premiers-clubs"})
 	await attendre()
 	await Flow.settle_club_meetings(app, self, discret)
-	var m: Dictionary = app.model
-	var pw: Dictionary = m.clubLife.academyPathways
-	var court := pw.duplicate()
-	court.players = pw.get("players", []).slice(0, 2)
-	court.seniors = pw.get("seniors", []).slice(0, 2)
-	court.loanClubs = pw.get("loanClubs", []).slice(0, 2)
-	for k: String in court.keys():
-		var t := JSON.stringify(court[k])
-		if t.length() > 1500: court[k] = t.left(1500)
-	montrer("pathways", court)
-	montrer("academie", m.get("academy", []).slice(0, 1))
-	montrer("effectif", m.squad.slice(0, 1))
-	montrer("records", m.get("recordsClub"))
-	montrer("devenus", m.get("devenusClub"))
-	montrer("cles", m.keys())
-	montrer("cles-vie", m.clubLife.keys())
-	montrer("club", m.club)
-	montrer("staff", m.staff.teams.filter(func(t: Dictionary): return int(t.id) == int(m.club.id))[0].members.slice(0, 3))
-	montrer("candidat", m.clubLife.staffCareer.candidates.slice(0, 1))
-	montrer("emploi", str(m.clubLife.get("staffEmployment")).left(900))
-	montrer("services", str(m.clubLife.get("staffServices")).left(1500))
-	montrer("calendrier", str(m.get("calendar", m.get("fixtures", []))).left(1500))
+	await planche("passerelles-inactif", passerelles, "AcademyPathwayPane")
+	var ctx: Dictionary = app.model.clubLife.academyPathways.context.duplicate()
+	ctx["confirmed"] = true
+	await Flow.command_wait(app, self, discret, "academy_activate", ctx)
+	await attendre()
 	await planche("passerelles-juillet", passerelles, "AcademyPathwayPane")
+	var pw: Dictionary = app.model.clubLife.academyPathways
+	pw.erase("players_")
+	var sq: Array = app.model.squad
+	pw.loans = [{"id": "pret:1", "name": "Morgan Tasker", "to": 113, "from": 102, "season": 1}, {"id": "pret:2", "name": "Ellis Wadham", "to": 110, "from": 102, "season": 1}]
+	pw.promotions = [{"playerId": sq[4].id, "name": sq[4].name, "pos": sq[4].pos, "season": 1, "age": sq[4].age}, {"playerId": sq[9].id, "name": sq[9].name, "pos": sq[9].pos, "season": 1, "age": sq[9].age}]
+	pw.juniorRound = 9
+	pw.results = [{"round": 4, "score": [24, 17], "home": 102, "away": 113}, {"round": 5, "score": [31, 12], "home": 110, "away": 102}, {"round": 6, "score": [20, 20], "home": 102, "away": 111}, {"round": 7, "score": [15, 27], "home": 112, "away": 102}, {"round": 8, "score": [33, 10], "home": 102, "away": 109}]
+	await planche("passerelles-rempli", passerelles, "AcademyPathwayPane")
 	await planche("histoire-devenus-neuve", histoire("devenus"), "ClubFormer")
 	await planche("histoire-records-neuve", histoire("records"), "ClubRecords")
+	# Records après quelques matchs, posés dans la lecture seulement.
+	var rc: Dictionary = app.model.recordsClub
+	rc.compteurs = {"aPortee": 2, "tombes": 0}
+	for r: Dictionary in rc.records:
+		var t := {}
+		match str(r.id):
+			"matchs": r.approche = {"id": sq[6].id, "nom": sq[6].name, "valeur": 160, "ecart": 24, "ratio": .87, "aPortee": true}
+			"essais", "essaisSaison":
+				t = {"id": sq[20].id, "nom": sq[20].name, "valeur": 9, "periode": "2026-"}
+				r.approche = {"id": sq[21].id, "nom": "Maximilien-Alexandre VANDERSCHELDEN", "valeur": 4, "ecart": 5, "ratio": .44, "aPortee": false}
+			"points", "pointsSaison": t = {"id": sq[17].id, "nom": sq[17].name, "valeur": 112, "periode": "2026-27"}
+			"largeVictoire": t = {"valeur": 41, "pour": 48, "contre": 7, "periode": "2026-27", "adversaire": {"id": 113, "nom": "Meadowbridge Rovers"}}
+			"affluence": t = {"valeur": 3320, "periode": "2026-27"}
+			"pointsMarques": t = {"valeur": 287, "periode": "2026-27"}
+			"victoires": t = {"valeur": 8, "periode": "2026-27"}
+		if not t.is_empty():
+			r.aujourdhui = t
+			r.etat = "avecToi"
+	await planche("histoire-records-rempli", histoire("records"), "ClubRecords")
 	await planche("staff-equipe", staff(0, ""), "ClubStaffTable")
+	await staff(0, "").call()
+	await settle(30)
+	var carte := noeud("StaffRow_*")
+	carte.grab_focus()
+	await settle(20)
+	for passe in 2: RenderingServer.force_draw(false)
+	root.get_texture().get_image().save_jpg(sortie.path_join("staff-gestes-1080.jpg"), .92)
 	await planche("staff-candidats", staff(1, ""), "ClubStaffTable")
 	await planche("staff-attributs", staff(1, "attributs"), "ClubStaffTable")
 	suite()
