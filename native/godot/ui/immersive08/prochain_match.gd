@@ -63,12 +63,11 @@ static func _club(app: Control, id: Variant, nom: String) -> Dictionary:
 	return {"id": id, "name": nom}
 
 static func _teinte(club: Dictionary) -> Color:
-	var c := Color.from_string(str(G.identity(club).get("color", club.get("color", ""))), Charte.CLUB)
-	return Charte.club_trait(c)
+	return Color.from_string(str(G.identity(club).get("color", club.get("color", ""))), Charte.CLUB)
 
 static func _jour(iso: String, complet: bool = false) -> String:
 	if iso.length() < 10: return ""
-	return Reprise.day_text(iso.substr(0, 10), complet)
+	return Reprise.day_text(iso.substr(0, 10), complet).replace(" 1 ", " 1er ")
 
 # ---- Briques ---------------------------------------------------------------------------------------------------------
 
@@ -86,6 +85,10 @@ static func _mot(parent: Control, x: float, base: float, texte: String, taille: 
 	while taille > mini_corps and _large(texte, police, taille) > place: taille -= 1
 	var l := D.text(parent, x, base, texte, taille, couleur, 800, place, alignement)
 	l.add_theme_font_override("font", police)
+	# Ligne de base de la police qui dessine (Anton monte plus haut que Barlow).
+	var corps := l.get_theme_font_size("font_size")
+	l.position.y = C.px(base) - police.get_ascent(corps)
+	l.size.y = police.get_height(corps)
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return l
 
@@ -159,9 +162,9 @@ static func affiche(app: Control, parent: Control, zone: Rect2, f: Dictionary, i
 	var jours := Rebours.jours(str(app.model.get("meta", {}).get("calendarToday", "")), date)
 	var grand := roundi(h * .34)
 	if jours > 0:
-		var nombre := _mot(carte, milieu, h * .5, str(jours), grand, Charte.IVOIRE, centre, HORIZONTAL_ALIGNMENT_CENTER, Charte.TITRE_FICHE)
+		var nombre := _mot(carte, milieu, h * .485, str(jours), grand, Charte.IVOIRE, centre, HORIZONTAL_ALIGNMENT_CENTER, Charte.TITRE_FICHE)
 		nombre.name = id + "Jours"
-		_mot(carte, milieu, h * .595, "JOUR" if jours == 1 else "JOURS", 30, Charte.IVOIRE_2, centre, HORIZONTAL_ALIGNMENT_CENTER)
+		_mot(carte, milieu, h * .585, "JOUR" if jours == 1 else "JOURS", 30, Charte.IVOIRE_2, centre, HORIZONTAL_ALIGNMENT_CENTER)
 	elif jours == 0:
 		_mot(carte, milieu, h * .5, "AUJOURD’HUI", roundi(h * .2), Charte.IVOIRE, centre, HORIZONTAL_ALIGNMENT_CENTER, Charte.TITRE_FICHE).name = id + "Jours"
 	var quand := _jour(date, true)
@@ -198,19 +201,23 @@ static func _zone(parent: Control, zone: Rect2, action: Callable, id: String, ai
 
 ## Rangée de cartes des amicaux dans `zone` ; clic : « La reprise ». Date, écusson, nom, terrain, puis le niveau estimé par le
 ## staff, ou le score une fois joué.
-static func cartes_amicaux(app: Control, parent: Control, zone: Rect2, ouvrir: Callable) -> void:
+static func cartes_amicaux(app: Control, parent: Control, zone: Rect2, ouvrir: Callable, par_ligne: int = 4) -> void:
 	var liste := amicaux(app)
 	if liste.is_empty(): return
 	var ecart := 14.0
-	var large := (zone.size.x - ecart * (liste.size() - 1)) / liste.size()
+	var colonnes := mini(liste.size(), par_ligne)
+	var rangs := ceili(liste.size() / float(colonnes))
+	var large := (zone.size.x - ecart * (colonnes - 1)) / colonnes
+	var haut := (zone.size.y - ecart * (rangs - 1)) / rangs
+	var aujourdhui := str(app.model.get("meta", {}).get("calendarToday", ""))
 	for i in liste.size():
 		var m: Dictionary = liste[i]
 		var choix: Dictionary = m.get("selected", {})
 		var club := _club(app, choix.get("adv", m.get("adv")), str(choix.get("name", "")))
 		var dom := bool(choix.get("dom", m.get("dom", false)))
-		var carte := D.rect(parent, Rect2(zone.position.x + i * (large + ecart), zone.position.y, large, zone.size.y), Charte.PANNEAU_2, Charte.RAYON_CARTE)
+		var carte := D.rect(parent, Rect2(zone.position.x + (i % colonnes) * (large + ecart), zone.position.y + (i / colonnes) * (haut + ecart), large, haut), Charte.PANNEAU_2, Charte.RAYON_CARTE)
 		carte.name = "ProchainAmical%d" % i
-		_fond(carte, Vector2(large, zone.size.y), _teinte(club), Charte.PANNEAU, .42)
+		_fond(carte, Vector2(large, haut), _teinte(club), Charte.PANNEAU, .42)
 		var score: Variant = m.get("score")
 		var bas: Array = []
 		if score is Array:
@@ -219,8 +226,10 @@ static func cartes_amicaux(app: Control, parent: Control, zone: Rect2, ouvrir: C
 		else:
 			var niveau: Array = RepriseEcran.NIVEAUX[clampi(int(choix.get("level", 0)), -2, 2) + 2]
 			bas = ["%s  %s" % [niveau[0], niveau[1]], niveau[2]]
-		carte_match(carte, Vector2(large, zone.size.y), club, _jour(str(m.get("date", "")), true), dom, bas)
-		_zone(carte, Rect2(Vector2.ZERO, Vector2(large, zone.size.y)), ouvrir, "ProchainAmicalLien%d" % i, "La reprise · amical contre " + G.club_name(club))
+		var jour := _jour(str(m.get("date", "")), true)
+		if not score is Array: jour += " · " + Rebours.texte(Rebours.jours(aujourdhui, str(m.get("date", ""))))
+		carte_match(carte, Vector2(large, haut), club, jour, dom, bas)
+		_zone(carte, Rect2(Vector2.ZERO, Vector2(large, haut)), ouvrir, "ProchainAmicalLien%d" % i, "La reprise · amical contre " + G.club_name(club))
 
 ## Contenu d'une carte de match : écusson à gauche ; date, nom, terrain et une pastille à droite.
 static func carte_match(carte: Control, taille: Vector2, club: Dictionary, jour: String, dom: bool, bas: Array) -> void:
@@ -243,7 +252,7 @@ static func lignes_suite(app: Control, parent: Control, zone: Rect2, liste: Arra
 		var ligne := D.rect(parent, Rect2(zone.position.x, zone.position.y + i * pas + 2, zone.size.x, pas - 4), Charte.PANNEAU_2, 12)
 		ligne.name = "ProchainSuite%d" % i
 		var h := pas - 4.0
-		var cote := h - 14.0
+		var cote := minf(h - 14.0, 84.0)
 		D.rect(ligne, Rect2(0, 0, 6, h), Actus.couleur(str(f.get("competitionId", ""))), 3)
 		_crest(ligne, club, Rect2(20, (h - cote * 1.07) / 2.0, cote, cote * 1.07))
 		var ou := lieu(app, f)

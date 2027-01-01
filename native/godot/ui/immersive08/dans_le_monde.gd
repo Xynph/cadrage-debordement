@@ -179,7 +179,7 @@ static func _ouverture(page, y: float, ligues: Array, avenir: Array) -> float:
 	var carte := D.rect(page, Rect2(0, y + 48, GAUCHE, h), Charte.PANNEAU, Charte.RAYON_CARTE)
 	carte.name = "MondeOuverture"
 	_image(carte, "actu-stade-%d" % (1 + posmod(A.jour(page.app.model), A.VARIANTES)), Rect2(0, 0, GAUCHE, h), Charte.RAYON_CARTE)
-	D.rect(carte, Rect2(0, 0, GAUCHE, h), Color(Charte.NUIT, .66), Charte.RAYON_CARTE)
+	D.rect(carte, Rect2(0, 0, GAUCHE, h), Color(Charte.NUIT, .5), Charte.RAYON_CARTE)
 	D.rect(carte, Rect2(0, 0, 10, h), col, 4)
 	var milieu := GAUCHE / 2.0
 	for k in 2:
@@ -194,7 +194,7 @@ static func _ouverture(page, y: float, ligues: Array, avenir: Array) -> float:
 	var compte := D.text(carte, milieu, 246, _j_moins(page, f.date), 128, Charte.IVOIRE, 800, 420, HORIZONTAL_ALIGNMENT_CENTER)
 	compte.add_theme_font_override("font", Charte.TITRE_FICHE)
 	compte.name = "MondeOuvertureJours"
-	var quand := Reprise.day_text(f.date)
+	var quand := Reprise.day_text(f.date).replace(" 1 ", " 1er ")
 	D.text(carte, milieu, 314, quand.left(1).to_upper() + quand.substr(1), 32, Charte.IVOIRE, 800, 460, HORIZONTAL_ALIGNMENT_CENTER)
 	var stade := str(f.home.get("stadium", ""))
 	if not stade.is_empty() and stade != "<null>": D.text(carte, milieu, 352, stade, 21, Charte.IVOIRE_2, 700, 460, HORIZONTAL_ALIGNMENT_CENTER)

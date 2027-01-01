@@ -420,15 +420,19 @@ func _dossier() -> float:
 		"xv": return HAUT + _sous_xv(section)
 		"adversaire": return HAUT + Rapport.construire(self, section)
 	var opponent := _opponent()
+	var suite_seule := false
 	if reports.is_empty() and not Prochain.rencontre(app).is_empty() and not SeasonPreparation.is_japan(app.model.meta):
 		if opponent.is_empty():
 			_match_loin(section)
 			if sous == "reperes": _fenetre_reperes()
 			return HAUT + 1006.0 + supplement
-		# Adversaire connu, dossier pas encore rendu (amical) : son affiche, puis la suite du calendrier à droite.
-		_affiche_attente(section, Rect2(0, 0, 1514, 440), fixture)
+		# Adversaire connu, pas de dossier du staff (amical) : le bandeau porte déjà l'affiche ; ici les amicaux de la reprise,
+		# puis la suite du calendrier à droite (sur toute la colonne quand leur XV n'a aucun absent à montrer).
+		if Amicaux.est(fixture) and not Prochain.amicaux(app).is_empty(): _amicaux(section, Rect2(0, 0, 1514, 440), 2, "PreparationUnknownOpponent")
+		else: _affiche_attente(section, Rect2(0, 0, 1514, 440), fixture)
 		_a_faire(section, Rect2(1532, 0, 716, 232))
-		_suite(section, Rect2(1532, 246, 716, 194), fixture, 2)
+		suite_seule = _xv_adverse(int(opponent.get("id", -1))).get("absents", []).is_empty() and not Prochain.suite(app, fixture, 1).is_empty()
+		if not suite_seule: _suite(section, Rect2(1532, 246, 716, 194), fixture, 2)
 	elif reports.is_empty():
 		var vide := _carte(section, Rect2(0, 0, 1514, 440), "PreparationUnknownOpponent")
 		if not opponent.is_empty():
@@ -458,7 +462,8 @@ func _dossier() -> float:
 			large_barre = 1514.0
 	if not opponent.is_empty():
 		_xv_bande(section, Rect2(0, 454, 1514, bande), opponent)
-		_surveiller(section, Rect2(1532, 454, 716, colonne))
+		if suite_seule: _suite(section, Rect2(1532, 246, 716, 208.0 + colonne), fixture, 6)
+		else: _surveiller(section, Rect2(1532, 454, 716, colonne))
 	_qui_mene(section, large_barre)
 	if sous == "reperes": _fenetre_reperes()
 	return HAUT + 1006.0 + supplement
@@ -471,19 +476,25 @@ func _match_loin(section: Control) -> void:
 	_a_faire(section, Rect2(1532, 0, 716, 232))
 	_suite(section, Rect2(1532, 246, 716, 294), rencontre, 3)
 	if Prochain.amicaux(app).is_empty(): return
-	var haut := 554.0
-	var panneau := _carte(section, Rect2(0, haut, 2248, minf(1006.0 + supplement - haut, 400.0)), "PreparationAmicaux")
+	_amicaux(section, Rect2(0, 554, 2248, 1006.0 + supplement - 554.0), 4, "PreparationAmicaux")
+
+## Amicaux de la reprise en cartes ; tant que le programme n'est pas arrêté, le bouton doré mène à « La reprise ».
+func _amicaux(section: Control, rectangle: Rect2, par_ligne: int, id: String) -> void:
+	var panneau := _carte(section, rectangle, id)
 	_intitule(panneau, 24, 50, "Amicaux de la reprise")
 	var ouvrir := func(): load("res://ui/reprise_dialog.gd").open(app)
 	if Prochain.a_arreter(app):
-		_bouton_or(panneau, Rect2(2248 - 20 - 380, 12, 380, 54), "Choisir les amicaux", ouvrir, "PreparationChoisirAmicaux", false, 24)
-	Prochain.cartes_amicaux(app, panneau, Rect2(20, 80, 2208, panneau.size.y / C.density - 100), ouvrir)
+		_bouton_or(panneau, Rect2(rectangle.size.x - 400, 12, 380, 54), "Choisir les amicaux", ouvrir, "PreparationChoisirAmicaux", false, 24)
+	else: _lien_entete(panneau, rectangle.size.x - 12, 38, "Voir le calendrier", "calendar", func(): app._navigate("Calendrier"), "PreparationAmicauxCalendrier", 21, true)
+	Prochain.cartes_amicaux(app, panneau, Rect2(20, 80, rectangle.size.x - 40, rectangle.size.y - 100), ouvrir, par_ligne)
 
 ## Affiche du prochain match, l'état du dossier et le lien vers le calendrier en pied.
 func _affiche_attente(section: Control, rectangle: Rect2, rencontre: Dictionary) -> void:
 	var carte := Prochain.affiche(app, section, rectangle, rencontre, "PreparationUnknownOpponent", "PreparationKnownOpponent")
 	var pied := rectangle.size.y - 34.0
-	if not Amicaux.est(rencontre): _pill(carte, 24, pied, "Dossier adverse la semaine du match", R.BLEU, "clock", "PreparationUnknownState", 19)
+	if not Amicaux.est(rencontre):
+		D.rect(carte, Rect2(20, pied - 20, _largeur_pill("Dossier adverse la semaine du match", "clock", 19) + 8, 40), Color(Charte.NUIT, .8), 10)
+		_pill(carte, 24, pied, "Dossier adverse la semaine du match", R.BLEU, "clock", "PreparationUnknownState", 19)
 	_lien_entete(carte, rectangle.size.x - 12, pied, "Voir le calendrier", "calendar", func(): app._navigate("Calendrier"), "PreparationOpenCalendar", 21, true)
 
 ## « La suite » : les rencontres officielles qui viennent après l'affiche.
