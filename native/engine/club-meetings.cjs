@@ -30,7 +30,7 @@ module.exports={
   const reponseCommands=['club_mail_reply','dilemme_decider','dilemme_revenir','imprevu_decider'];
   // Composer sa feuille et régler ses consignes : ni temps ni match (saison jouée du 27/12/2026 : Gabi montrait « Proposition du
   // staff », et le jeu la refusait tant que la conférence de presse d'arrivée attendait). Même garde que les réponses.
-  const feuilleCommands=['auto_lineup','set_lineup','set_tactics','finisseurs_plan','espoir_appeler','playbook_combo'];
+  const feuilleCommands=['auto_lineup','set_lineup','set_tactics','finisseurs_plan','espoir_appeler','espoirs_monter','playbook_combo'];
   const passive=command=>readCommands.includes(command)||presentationCommands.includes(command);
   // Refus d'une action pendant un rendez-vous obligatoire : nommer CE rendez-vous et dire où le trouver (recette native
   // du 16/11/2026 : le message générique laissait le joueur sans piste en début de carrière).

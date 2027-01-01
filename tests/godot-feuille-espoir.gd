@@ -117,6 +117,11 @@ func run() -> void:
 	var appel := app.find_child("LineupCallEspoirLien", true, false) as Button
 	check(appel != null and appel.is_visible_in_tree(), "Composition : lien « Appeler un espoir »")
 	if appel == null: fin(); return
+	if app.coach != null: app.coach.close()
+	await au_repos()
+	for id: String in ["LineupYouthLien", "LineupCallEspoirLien"]:
+		var commande := app.find_child(id, true, false) as Button
+		check(commande != null and commande.get_global_rect().end.x <= root.get_visible_rect().size.x, "Composition : %s entier à l'écran" % id)
 	await capture("composition-espoir")
 	appel.pressed.emit()
 	await settle(30)
