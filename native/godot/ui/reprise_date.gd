@@ -49,7 +49,7 @@ static func build(e: Control, parent: Control, hauteur: float) -> void:
 	bas = _phases(e, panel, bas)
 	var conseil: Dictionary = r.get("advice", {}) if r.get("advice") is Dictionary and not options.is_empty() else {}
 	var bande := 94.0 + ECART if not conseil.is_empty() else 0.0
-	var h := clampf(bas - HAUT - bande - ECART - 372.0, 360.0, 460.0) if not options.is_empty() else 250.0
+	var h := clampf(bas - HAUT - bande - ECART - 430.0, 360.0, 500.0) if not options.is_empty() else 250.0
 	if options.is_empty(): _arretee(e, panel, Rect2(0, HAUT, LARGE, h), r, club)
 	else: _lundis(e, panel, Rect2(0, HAUT, LARGE, h), options, str(club.get("date", "")), conseil, bool(club.get("finalShift", false)))
 	var y := HAUT + h + ECART
@@ -60,7 +60,7 @@ static func build(e: Control, parent: Control, hauteur: float) -> void:
 			if not hit.is_empty(): _choisir(app, hit[0])
 		e._conseil(panel, y, str(conseil.get("text", "")), Callable() if suivi else suivre, "RepriseGabi", "RepriseFollowAdvice")
 		y += bande
-	_groupe(e, panel, Rect2(0, y, LARGE, minf(bas - y, 460.0)), r, editable)
+	_groupe(e, panel, Rect2(0, y, LARGE, minf(bas - y, 600.0)), r, editable)
 
 static func _calque(parent: Node, zone: Rect2, id: String) -> Control:
 	var calque := Control.new()
@@ -97,7 +97,7 @@ static func _effets(e: Control, carte: Control, zone: Rect2, fx: Dictionary) -> 
 		e._icone(carte, zone.position.x, zone.position.y + 18, 26, "check", e.PRET)
 		_mot(carte, zone.position.x + 40, zone.position.y + 27, "Préparation équilibrée", 26, Charte.IVOIRE, zone.size.x - 40)
 		return
-	var pas := minf(44.0, zone.size.y / liste.size())
+	var pas := minf(52.0, zone.size.y / liste.size())
 	for i in liste.size():
 		var couleur: Color = e.PRET if liste[i][2] else e.ALERTE
 		var cy := zone.position.y + (i + .5) * pas
@@ -121,12 +121,12 @@ static func _lundis(e: Control, panel: Control, zone: Rect2, options: Array, cho
 		var etat: Array = ["Retenue", e.PRET, "check"] if retenue else ["Conseillée", e.AVOIR, "star"] if date == str(conseil.get("date", "")) else []
 		if not etat.is_empty(): e._pill(carte, w - 16 - e._largeur_pill(etat[0], etat[2], 20), 38, etat[0], etat[1], etat[2], "RepriseEtat_" + date, 20)
 		_grande_date(carte, date, ("Habituelle après finale" if apres_finale else "Date habituelle") if bool(option.get("habitual", false)) else "", w - 16)
-		e._icone(carte, 24, 188, 24, "calendar", Charte.IVOIRE_2)
-		_mot(carte, 56, 197, Textes.weeks_text(float(option.get("weeks", 0))), 26, Charte.IVOIRE, w * .5 - 60)
-		e._icone(carte, w * .5, 188, 24, "ball", Charte.IVOIRE_2)
-		_mot(carte, w * .5 + 32, 197, amicaux_text(n), 26, Charte.IVOIRE, w * .5 - 44)
-		D.rect(carte, Rect2(24, 220, w - 48, 1), Color(Charte.IVOIRE, .14))
-		_effets(e, carte, Rect2(24, 236, w - 40, zone.size.y - 252), option.get("effects", {}))
+		e._icone(carte, 24, 198, 24, "calendar", Charte.IVOIRE_2)
+		_mot(carte, 56, 207, Textes.weeks_text(float(option.get("weeks", 0))), 26, Charte.IVOIRE, w * .5 - 60)
+		e._icone(carte, w * .5, 198, 24, "ball", Charte.IVOIRE_2)
+		_mot(carte, w * .5 + 32, 207, amicaux_text(n), 26, Charte.IVOIRE, w * .5 - 44)
+		D.rect(carte, Rect2(24, 230, w - 48, 1), Color(Charte.IVOIRE, .14))
+		_effets(e, carte, Rect2(24, 244, w - 40, zone.size.y - 258), option.get("effects", {}))
 
 ## Date qui ne se choisit plus : la reprise en chiffres, puis le bilan quand la préparation est finie.
 static func _arretee(e: Control, panel: Control, zone: Rect2, r: Dictionary, club: Dictionary) -> void:
@@ -204,7 +204,7 @@ static func _groupe(e: Control, panel: Control, zone: Rect2, r: Dictionary, edit
 ## Cases d'une grille ; plus de cases que de place : la grille défile.
 static func _grille(carte: Control, zone: Rect2, n: int, colonnes: int, id: String, dessiner: Callable) -> void:
 	var rangs := ceili(n / float(colonnes))
-	var pas := clampf(zone.size.y / rangs, 72.0, 92.0)
+	var pas := clampf(zone.size.y / rangs, 72.0, 124.0)
 	var porte: Control = carte
 	var origine := zone.position
 	var large := zone.size.x
@@ -226,7 +226,7 @@ static func _grille(carte: Control, zone: Rect2, n: int, colonnes: int, id: Stri
 static func _personne(e: Control, grille: Control, zone: Rect2, id: String, rangee: Dictionary, valeur: String, a_choisir: bool, choisi: bool) -> void:
 	var fiche := personne(e.app, id, "academy")
 	if fiche.is_empty(): fiche = personne(e.app, id, "")
-	var d := minf(64.0, zone.size.y - 12.0)
+	var d := minf(92.0, zone.size.y - 12.0)
 	var cy := zone.position.y + zone.size.y / 2.0
 	var x := zone.position.x + 14.0
 	e._visage(grille, Rect2(x, cy - d / 2.0, d, d), fiche, e.PRET if choisi else Color(Charte.IVOIRE, .3)).name = "RepriseVisage_" + id
@@ -246,11 +246,17 @@ static func _personne(e: Control, grille: Control, zone: Rect2, id: String, rang
 		fin -= large_v
 		e._pill(grille, fin, cy, valeur, e.ATTAQUE, "", "", 22)
 		fin -= 10.0
-	_mot(grille, xt, cy - 4, str(fiche.get("name", rangee.get("name", ""))), 27, Charte.IVOIRE, fin - xt).name = "RepriseNom_" + id
+	var nom := str(fiche.get("name", rangee.get("name", "")))
+	# Au plancher de 12 px (petite fenêtre) : « M. Espinasse » plutôt qu'un nom coupé.
+	if C.font(700).get_string_size(nom, HORIZONTAL_ALIGNMENT_LEFT, -1, C.font_px(14)).x / C.density + 2.0 > fin - xt and nom.contains(" "): nom = nom.left(1) + ". " + nom.substr(nom.find(" ") + 1)
+	_mot(grille, xt, cy - 4, nom, 27, Charte.IVOIRE, fin - xt).name = "RepriseNom_" + id
 	var poste := str(rangee.get("pos", ""))
 	var age := int(rangee.get("age", 0))
-	var detail := "%s · %d ans" % [poste, age]
-	if C.font(600).get_string_size(detail, HORIZONTAL_ALIGNMENT_LEFT, -1, C.font_px(18)).x / C.density > fin - xt: detail = "%s · %d" % [poste, age]
+	var detail := poste
+	for forme: String in ["%s · %d ans" % [poste, age], "%s · %d" % [poste, age]]:
+		if C.font(600).get_string_size(forme, HORIZONTAL_ALIGNMENT_LEFT, -1, C.font_px(18)).x / C.density + 2.0 <= fin - xt:
+			detail = forme
+			break
 	_mot(grille, xt, cy + 24, detail, 22, Charte.IVOIRE_2, fin - xt, C.font(600))
 
 ## Présents le jour de la reprise, et les internationaux encore en congés avec leur date de retour.
@@ -262,19 +268,21 @@ static func _attendus(e: Control, panel: Control, zone: Rect2, group: Dictionary
 	_mot(carte, 24, 50, compte, 42, Charte.IVOIRE, 200, Charte.TITRE_EXTRA).name = "RepriseGroupeCompte"
 	var x := 24.0 + Charte.TITRE_EXTRA.get_string_size(compte, HORIZONTAL_ALIGNMENT_LEFT, -1, C.font_px(42)).x / C.density + 14.0
 	_mot(carte, x, 48, "à la reprise", 26, Charte.IVOIRE_2, zone.size.x - x - 24)
-	if attendus.is_empty():
-		var cy := 70.0 + (zone.size.y - 80.0) / 2.0
-		var rond := D.rect(carte, Rect2(zone.size.x / 2.0 - 46, cy - 66, 92, 92), Color(e.PRET, .16), 999)
-		e._icone(rond, 22, 46, 48, "check", e.PRET)
-		D.text(carte, zone.size.x / 2.0, cy + 66, "Aucun international en congés", 27, Charte.IVOIRE, 700, zone.size.x - 48, HORIZONTAL_ALIGNMENT_CENTER)
-		return
-	_grille(carte, Rect2(12, 70, zone.size.x - 24, zone.size.y - 80), attendus.size(), maxi(1, int(zone.size.x / 370.0)), "RepriseInternationals", func(grille: Control, i: int, cellule: Rect2) -> void:
+	var colonnes := maxi(1, int(zone.size.x / 370.0))
+	var rangs := ceili(attendus.size() / float(colonnes))
+	var haut := zone.size.y - 80.0
+	# De la place sous les absents : les présents, en petits visages.
+	if haut - rangs * 84.0 >= 90.0:
+		haut = rangs * 84.0
+		_presents(e, carte, Rect2(24, 82.0 + haut, zone.size.x - 48, zone.size.y - 98.0 - haut), attendus)
+	if attendus.is_empty(): return
+	_grille(carte, Rect2(12, 70, zone.size.x - 24, haut), attendus.size(), colonnes, "RepriseInternationals", func(grille: Control, i: int, cellule: Rect2) -> void:
 		var p: Dictionary = attendus[i]
 		var id := str(p.get("id", ""))
 		var fiche := personne(e.app, id, "squad")
 		var conges := str(p.get("status", "")).begins_with("en congés")
 		var cy := cellule.position.y + cellule.size.y / 2.0
-		var d := minf(64.0, cellule.size.y - 12.0)
+		var d := minf(84.0, cellule.size.y - 12.0)
 		var gx := cellule.position.x + 14.0
 		e._visage(grille, Rect2(gx, cy - d / 2.0, d, d), fiche, e.AVOIR if conges else e.PRET).name = "RepriseVisage_" + id
 		gx += d + 14.0
@@ -284,6 +292,29 @@ static func _attendus(e: Control, panel: Control, zone: Rect2, group: Dictionary
 		if e._drapeau(grille, Rect2(xs, cy + 7, 32, 22), str(p.get("nation", ""))): xs += 42.0
 		var retour := "Retour le " + Textes.day_text(str(p.get("returnDate", "")), false) if conges else "Programme allégé" if str(p.get("status", "")).contains("allégé") else "De retour"
 		_mot(grille, xs, cy + 26, retour, 22, e.AVOIR if conges else e.PRET, cellule.end.x - xs - 10.0))
+
+## Visages des présents ; ceux qui ne tiennent pas sont comptés (« +6 »). Un clic ouvre la fiche.
+static func _presents(e: Control, carte: Control, zone: Rect2, attendus: Array) -> void:
+	var absents := {}
+	for p: Dictionary in attendus: absents[str(p.get("id", ""))] = true
+	var presents: Array = e.app.model.get("squad", []).filter(func(p: Dictionary) -> bool: return not absents.has(str(p.get("id", ""))) and not p.get("calledUp", false))
+	if presents.is_empty(): return
+	# Plus grand visage qui montre tout le monde, sans descendre sous 46.
+	var d := 84.0
+	while d > 46.0 and int((zone.size.x + 8.0) / (d + 8.0)) * int((zone.size.y + 8.0) / (d + 8.0)) < presents.size(): d -= 1.0
+	var par_rang := int((zone.size.x + 8.0) / (d + 8.0))
+	var places := par_rang * int((zone.size.y + 8.0) / (d + 8.0))
+	var pas := (zone.size.x - d) / maxf(1.0, par_rang - 1)
+	for i in mini(places, presents.size()):
+		var case := Rect2(zone.position + Vector2((i % par_rang) * pas, (i / par_rang) * (d + 8.0)), Vector2(d, d))
+		if i == places - 1 and presents.size() > places:
+			_mot(carte, case.position.x + 4, case.position.y + d / 2.0 + 9, "+%d" % (presents.size() - places + 1), 26, Charte.IVOIRE_2, d)
+			return
+		e._visage(carte, case, presents[i], Color(Charte.IVOIRE, .22))
+		var clic: Button = e._zone_joueur(carte, case, presents[i], int(e.app.model.club.get("id", -1)), "ReprisePresent_%d" % i)
+		clic.tooltip_text = ""
+		clic.focus_mode = Control.FOCUS_NONE
+		e._rond_cliquable(clic)
 
 # ---- Programme et avance ----
 

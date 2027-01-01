@@ -304,9 +304,9 @@ func date_de_reprise() -> void:
 		for p: Dictionary in groupe[0]:
 			var fiche: Dictionary = fiches.trouver(app,str(p.id),groupe[1]).get("joueur",{})
 			check(not fiche.is_empty(),"Fiche de « %s »" % p.name)
-			var nom := app.find_child("RepriseNom_"+str(p.id),true,false)
+			var nom := app.find_child("RepriseNom_"+str(p.id).validate_node_name(),true,false)
 			check(nom!=null and str(nom.text)==str(fiche.get("name","")),"Nom de la fiche « %s » : %s" % [fiche.get("name",""),nom.text if nom!=null else "absent"])
-			var visage := app.find_child("RepriseVisage_"+str(p.id),true,false)
+			var visage := app.find_child("RepriseVisage_"+str(p.id).validate_node_name(),true,false)
 			var image := visage.find_children("*","TextureRect",true,false)[0] as TextureRect if visage!=null else null
 			var fin := Time.get_ticks_msec()+20000
 			while image!=null and image.texture==null and Time.get_ticks_msec()<fin: await process_frame
@@ -332,9 +332,10 @@ func date_de_reprise() -> void:
 	var libre: Array = app.model.clubLife.reprise.youth.candidates.filter(func(p): return not choisis.has(p.id))
 	if libre.is_empty() or choisis.size()>=int(app.model.clubLife.reprise.youth.max): return
 	var id := str(libre[0].id)
-	await press(app.find_child("RepriseYouth_"+id,true,false) as Button); await response()
+	var bouton := "RepriseYouth_"+id.validate_node_name()
+	await press(app.find_child(bouton,true,false) as Button); await response()
 	check((app.model.clubLife.reprise.youth.selected as Array).has(id),"Un clic convoque le jeune")
-	await press(app.find_child("RepriseYouth_"+id,true,false) as Button); await response()
+	await press(app.find_child(bouton,true,false) as Button); await response()
 	check(app.model.clubLife.reprise.youth.selected==choisis,"Un second clic le retire")
 func finish() -> void:
 	var result := FileAccess.open(output.path_join("report.json"),FileAccess.WRITE)
