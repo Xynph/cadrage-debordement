@@ -232,6 +232,8 @@ static func _duel(app: Control, page: Control, r: Dictionary, zone: Rect2) -> vo
 	var carte := _carte(page, zone, "FACE À NOTRE MEILLEUR", "ProspectDuel")
 	var nous: Dictionary = r.autres[0].joueur if not r.autres.is_empty() else {}
 	var notres: Dictionary = Commune.valeurs(nous, "squad") if not nous.is_empty() else {}
+	# Option « En fourchette » : nos joueurs aussi n'ont que des bornes, jamais le milieu comme un chiffre sûr.
+	var bornes: Dictionary = Commune.fourchettes(nous) if not nous.is_empty() else {}
 	var moitie := zone.size.x / 2.0
 	_tete_duel(carte, r.piste, Rect2(24, 66, moitie - 36, 84), Charte.DORE)
 	if nous.is_empty(): Kit.texte(carte, moitie + 12, 116, "Personne à ce poste chez nous", Charte.IVOIRE_2, moitie - 30, 21)
@@ -254,7 +256,10 @@ static func _duel(app: Control, page: Control, r: Dictionary, zone: Rect2) -> vo
 			var plage: bool = q[1] != q[2]
 			_barre(carte, Rect2(x_barre, milieu - 22, large, 16), float(q[1]) if plage else 0.0, float(q[2]), Echelle.couleur((float(q[1]) + float(q[2])) / 2.0), Rapport._texte_qualite(q), nom, 30)
 		var v: Variant = notres.get(cle)
-		if v is int or v is float: _barre(carte, Rect2(x_barre, milieu + 12, large, 8), 0.0, float(v), Charte.IVOIRE_2, Echelle.texte(v), nom + "_nous", 21)
+		var b: Variant = bornes.get(cle)
+		if b is Dictionary and b.has("min") and b.has("max"):
+			_barre(carte, Rect2(x_barre, milieu + 12, large, 8), float(b.min), float(b.max), Charte.IVOIRE_2, Echelle.texte_plage(float(b.min), float(b.max)).replace("-", "–"), nom + "_nous", 21)
+		elif v is int or v is float: _barre(carte, Rect2(x_barre, milieu + 12, large, 8), 0.0, float(v), Charte.IVOIRE_2, Echelle.texte(v), nom + "_nous", 21)
 		y += pas
 
 static func _tete_duel(carte: Control, p: Dictionary, zone: Rect2, couleur: Color) -> void:
