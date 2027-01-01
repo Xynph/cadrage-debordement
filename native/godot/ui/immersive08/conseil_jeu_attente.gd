@@ -9,7 +9,6 @@ const Charte = preload("res://ui/charte.gd")
 const Kit = preload("res://ui/immersive08/tactics_kit.gd")
 const G = preload("res://ui/game_skin.gd")
 const Pastilles = preload("res://ui/immersive08/pastilles_club.gd")
-const Visuel = preload("res://ui/immersive08/centre_visuel.gd")
 const Notation = preload("res://ui/notation_staff.gd")
 const Style = preload("res://ui/style_lecture.gd")
 const P = preload("res://ui/immersive08/projection.gd")
@@ -29,7 +28,7 @@ static func construire(app: Control, panneau: Control) -> void:
 	_plan(app, _carte(panneau, Rect2(0, 0, 1112, 470), "NOTRE PLAN DE JEU", "ConseilJeuAttentePlan"))
 	var prochain: Dictionary = load("res://ui/immersive08/office_bureau_socle.gd").prochain_match(app.model)
 	var officiel := premier_championnat(app.model)
-	_match(app, _carte(panneau, Rect2(1136, 0, 1112, 470), "PROCHAIN MATCH", "ConseilJeuAttenteMatch"), prochain, officiel)
+	_match(app, _carte(panneau, Rect2(1136, 0, 1112, 470), "PROCHAIN MATCH", "ConseilJeuAttenteMatch"), prochain)
 	_conseil(app, _carte(panneau, Rect2(0, 494, 2248, 536), "", "ConseilJeuAttenteConseil"), officiel)
 
 static func _carte(parent: Control, zone: Rect2, titre: String, id: String) -> Panel:
@@ -81,7 +80,7 @@ static func _plan(app: Control, carte: Control) -> void:
 
 # --- Prochain match -------------------------------------------------------------------------------------------------------
 
-static func _match(app: Control, carte: Control, f: Dictionary, officiel: Dictionary) -> void:
+static func _match(app: Control, carte: Control, f: Dictionary) -> void:
 	if f.is_empty():
 		D.text(carte, 28, 130, "Calendrier à venir", 26, Charte.IVOIRE_2, 600, 900)
 		return
@@ -101,15 +100,23 @@ static func _match(app: Control, carte: Control, f: Dictionary, officiel: Dictio
 	var lieu := P.fixture_venue(f)
 	if not lieu.is_empty(): D.text(carte, 556, 310, lieu, 22, Charte.IVOIRE_2, 600, 1000, HORIZONTAL_ALIGNMENT_CENTER)
 	D.line(carte, Vector2(28, 342), Vector2(1084, 342), Charte.FILET)
-	# Le premier match qui compte pour le conseil, quand une préparation passe avant lui.
-	if officiel.is_empty(): return
-	var adversaire := Office.fixture_opponent(app.model, officiel)
-	_blason(app, carte, adversaire, Rect2(28, 364, 80, 80), "ConseilJeuAttenteChampionnat")
-	D.text(carte, 128, 396, "Premier match de championnat", 21, Charte.IVOIRE_2, 600, 560, HORIZONTAL_ALIGNMENT_LEFT, true)
-	D.text(carte, 128, 434, G.club_name(adversaire), 29, Charte.IVOIRE, 700, 560)
-	D.text(carte, 1084, 396, P.fixture_date(officiel), 23, Charte.IVOIRE, 700, 380, HORIZONTAL_ALIGNMENT_RIGHT)
-	var kind := P.fixture_location_kind(officiel, app.model.club.id)
-	D.text(carte, 1084, 432, {"home": "À domicile", "away": "À l’extérieur", "neutral": "Terrain neutre"}.get(kind, ""), 21, Charte.IVOIRE_2, 600, 380, HORIZONTAL_ALIGNMENT_RIGHT)
+	_ensuite(app, carte, f)
+
+## Les trois rencontres qui suivent, écusson, adversaire et date.
+static func _ensuite(app: Control, carte: Control, prochain: Dictionary) -> void:
+	var suite: Array = load("res://ui/amicaux.gd").avec(app.model, app.model.get("calendar", [])).filter(func(f: Variant):
+		return f is Dictionary and not f.get("played", false) and f.get("id") != prochain.get("id") and str(f.get("date", "")) > str(prochain.get("date", "")))
+	var l := 1056.0 / 3.0
+	for i in mini(3, suite.size()):
+		var f: Dictionary = suite[i]
+		var adversaire := Office.fixture_opponent(app.model, f)
+		var x := 28.0 + i * l
+		_blason(app, carte, adversaire, Rect2(x, 366, 72, 72), "ConseilJeuAttenteEnsuite_%d" % i)
+		var nom := D.text(carte, x + 84, 396, G.club_name(adversaire), 24, Charte.IVOIRE, 700, l - 96)
+		nom.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var lieu: String = {"home": "domicile", "away": "extérieur", "neutral": "terrain neutre"}.get(P.fixture_location_kind(f, app.model.club.id), "")
+		var jour: String = load("res://ui/immersive08/transfert_kit.gd").date_courte(f.get("date"))
+		D.text(carte, x + 84, 428, jour + (" · " + lieu if not lieu.is_empty() else ""), 20, Charte.IVOIRE_2, 600, l - 96)
 
 static func _blason(app: Control, parent: Control, club: Dictionary, zone: Rect2, id: String) -> void:
 	var image: Control = G.crest(club, C.px(zone.size.x), 7.5)
@@ -124,24 +131,24 @@ static func _blason(app: Control, parent: Control, club: Dictionary, zone: Rect2
 static func _conseil(app: Control, carte: Control, officiel: Dictionary) -> void:
 	var president: Dictionary = load("res://ui/immersive08/organigramme_donnees.gd").president(app).p.duplicate()
 	president["portraitRole"] = "staff"
-	Visuel.portrait(carte, Rect2(110, 40, 190, 190), president, Charte.DORE, true)
+	load("res://ui/immersive08/office_priorites_groupe.gd")._portrait_cercle(carte, Rect2(103, 36, 194, 194), president, Charte.DORE)
 	var nom := str(president.get("name", ""))
-	D.text(carte, 205, 282, "Le président" if nom == "Président" else Kit.casse(nom), 31, Charte.IVOIRE, 700, 380, HORIZONTAL_ALIGNMENT_CENTER)
-	if nom != "Président": D.text(carte, 205, 316, "Président", 22, Charte.IVOIRE_2, 600, 380, HORIZONTAL_ALIGNMENT_CENTER)
-	D.line(carte, Vector2(60, 346), Vector2(350, 346), Charte.FILET)
-	D.text(carte, 205, 388, "Son premier avis", 22, Charte.IVOIRE_2, 600, 380, HORIZONTAL_ALIGNMENT_CENTER)
+	D.text(carte, 200, 282, "Le président" if nom == "Président" else Kit.casse(nom), 31, Charte.IVOIRE, 700, 380, HORIZONTAL_ALIGNMENT_CENTER)
+	if nom != "Président": D.text(carte, 200, 316, "Président", 22, Charte.IVOIRE_2, 600, 380, HORIZONTAL_ALIGNMENT_CENTER)
+	D.line(carte, Vector2(55, 346), Vector2(345, 346), Charte.FILET)
+	D.text(carte, 200, 388, "Son premier avis", 22, Charte.IVOIRE_2, 600, 380, HORIZONTAL_ALIGNMENT_CENTER)
 	var apres := "après notre premier match"
 	if not officiel.is_empty(): apres = "après " + G.club_name(Office.fixture_opponent(app.model, officiel))
-	var l := D.text(carte, 205, 426, apres, 26, Charte.DORE, 700, 370, HORIZONTAL_ALIGNMENT_CENTER, true)
+	var l := D.text(carte, 200, 426, apres, 26, Charte.DORE, 700, 360, HORIZONTAL_ALIGNMENT_CENTER, true)
 	l.name = "ConseilJeuVide"
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 	l.size.y = C.px(90)
-	D.text(carte, 434, 60, "CE QUE LE CONSEIL REGARDERA", 30, Charte.IVOIRE, 800, 1200).add_theme_font_override("font", Charte.TITRE_FICHE)
-	var large := (2248.0 - 434.0 - 28.0 - 5.0 * 14.0) / 6.0
+	D.text(carte, 396, 60, "CE QUE LE CONSEIL REGARDERA", 30, Charte.IVOIRE, 800, 1200).add_theme_font_override("font", Charte.TITRE_FICHE)
+	var large := (2248.0 - 396.0 - 28.0 - 5.0 * 14.0) / 6.0
 	for i in FAMILLES.size():
 		var f: Array = FAMILLES[i]
-		var bloc := D.rect(carte, Rect2(434 + i * (large + 14), 88, large, 420), Charte.PANNEAU_2, Charte.RAYON_CARTE)
+		var bloc := D.rect(carte, Rect2(396 + i * (large + 14), 88, large, 420), Charte.PANNEAU_2, Charte.RAYON_CARTE)
 		bloc.name = "ConseilJeuAttenteFamille_%d" % i
 		bloc.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var image := C.icon(str(f[1]), 34, Charte.IVOIRE)
@@ -153,5 +160,5 @@ static func _conseil(app: Control, carte: Control, officiel: Dictionary) -> void
 		var y := 236.0
 		for chiffre: String in f[2]:
 			D.line(bloc, Vector2(20, y - 24), Vector2(large - 20, y - 24), Charte.FILET)
-			D.text(bloc, 20, y + 9, chiffre, 21, Charte.IVOIRE_2, 600, large - 34, HORIZONTAL_ALIGNMENT_LEFT, true)
+			D.text(bloc, 16, y + 9, chiffre, 21, Charte.IVOIRE_2, 600, large - 22, HORIZONTAL_ALIGNMENT_LEFT, true)
 			y += 50.0

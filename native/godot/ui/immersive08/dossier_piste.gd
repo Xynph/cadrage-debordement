@@ -18,6 +18,7 @@ const Prospect = preload("res://ui/prospect_profile.gd")
 const Commune = preload("res://ui/immersive08/fiche_commune.gd")
 const Sort = preload("res://ui/recruitment_sort.gd")
 const Copy = preload("res://ui/management_copy.gd")
+const Ferme = preload("res://ui/ferme.gd")
 
 const LARGEUR := 2248.0
 const HAUTEUR := 1000.0
@@ -46,7 +47,7 @@ static func construire(app: Control, cadre: Control, titre: Label, courant: Dict
 	cadre.add_child(onglets)
 	D.place(onglets, Rect2(24, Y_ONGLETS, L, H))
 	_profil(app, _onglet(onglets, "Profil"), r, entre_clubs)
-	_observation(_onglet(onglets, "Observation"), r)
+	_observation(app, _onglet(onglets, "Observation"), r)
 	if entre_clubs and Prospect.qualites_visibles(p): _qualites(_onglet(onglets, "Qualités"), p)
 	_contrat(_onglet(onglets, "Contrat"), r, entre_clubs)
 	_liste(app, _onglet(onglets, "Ton effectif"), r, Rect2(0, 0, L, H), true)
@@ -96,6 +97,7 @@ static func _pilules(cadre: Control, onglets: TabContainer) -> void:
 static func _bandeau(app: Control, cadre: Control, r: Dictionary, courant: Dictionary, entre_clubs: bool) -> void:
 	var p: Dictionary = r.piste
 	var id := str(courant.get("id", ""))
+	D.rect(cadre, Rect2(24, 22, 140, 140), Charte.PANNEAU_3).mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var portrait: Control = load("res://ui/carnet_skin.gd").portrait(0, C.px(140), p)
 	portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	cadre.add_child(portrait)
@@ -103,7 +105,8 @@ static func _bandeau(app: Control, cadre: Control, r: Dictionary, courant: Dicti
 	var sur_le_marche: bool = not Commune.trouver(app, id, "market").is_empty()
 	var nom := str(p.get("name", "—"))
 	if sur_le_marche:
-		var lien := Kit.nom(app, cadre, Rect2(190, 18, 620, 56), nom, id, "ProspectProfileName", Charte.IVOIRE, 38) as Control
+		var large := minf(620.0, Charte.TITRE_FICHE.get_string_size(nom, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(38))).x / C.density + 14.0)
+		var lien := Kit.nom(app, cadre, Rect2(190, 18, large, 56), nom, id, "ProspectProfileName", Charte.IVOIRE, 38) as Control
 		lien.add_theme_font_override("font", Charte.TITRE_FICHE)
 	else:
 		var libelle := D.text(cadre, 190, 60, nom, 38, Charte.IVOIRE, 700, 620)
@@ -118,26 +121,21 @@ static func _bandeau(app: Control, cadre: Control, r: Dictionary, courant: Dicti
 	else: Pieces.pastille(cadre, 190, 122, _provenance(p), "school", "ProspectOrigine", "", Pieces.TURQUOISE)
 	# Lettres du staff : niveau, puis potentiel.
 	var niveau: Dictionary = Notation.lettre_niveau(app.model, p, false)
-	_lettre(cadre, 850, 108, niveau, "NIVEAU", "ProspectNiveau")
-	Kit.etiquette(cadre, 1038, 50, "POTENTIEL", 160)
-	Notation.pastille(cadre, 1038, 102, int(r.notation.potentiel), 76, "ProspectPotentiel")
-	Kit.etiquette(cadre, 1180, 50, "AU POSTE", 160)
-	Notation.pastille_note(cadre, 1180, 102, r.lettre_poste, 76, "ProspectAuPoste")
-	_connaissance(cadre, p, 1330, 60)
+	for bloc: Array in [[870.0, "NIVEAU"], [1030.0, "POTENTIEL"], [1190.0, "AU POSTE"]]: Kit.etiquette(cadre, bloc[0], 46, bloc[1], 150)
+	Notation.pastille_note(cadre, 870, 110, niveau, 96, "ProspectNiveau")
+	Notation.pastille(cadre, 1030, 110, int(r.notation.potentiel), 96, "ProspectPotentiel")
+	Notation.pastille_note(cadre, 1190, 110, r.lettre_poste, 96, "ProspectAuPoste")
+	_connaissance(cadre, p, 1340, 66)
 	if float(r.note) >= 0 and int(r.numero) > 0:
-		Kit.texte(cadre, 1332, 128, ("%d%s à son poste chez nous" % [int(r.rang), "er" if int(r.rang) == 1 else "e"]), Charte.IVOIRE, 400, 21).name = "ProspectRang"
+		Kit.texte(cadre, 1344, 134, ("%d%s à son poste chez nous" % [int(r.rang), "er" if int(r.rang) == 1 else "e"]), Charte.IVOIRE, 400, 21).name = "ProspectRang"
 	if entre_clubs and p.get("clubId") != null: _offre(app, cadre, p, id, courant)
 	if sur_le_marche:
-		var fiche := Kit.lien(cadre, Rect2(LARGEUR - 24 - 400, 112 if entre_clubs else 36, 0, 38), "Ouvrir la fiche complète →", func(): app.navigation_controller.open_entity({"kind":"market", "id":id}), "ProspectOpenSheet", 20, true)
+		var fiche := Kit.lien(cadre, Rect2(LARGEUR - 24, 112 if entre_clubs else 36, 0, 38), "Ouvrir la fiche complète →", func(): app.navigation_controller.open_entity({"kind":"market", "id":id}), "ProspectOpenSheet", 20, true)
 		fiche.tooltip_text = ""
 
 static func _provenance(p: Dictionary) -> String:
 	var origine: Dictionary = p.get("origin", {}) if p.get("origin") is Dictionary else {}
 	return Copy.notice("scouting", origine.get("label", "Origine non précisée"))
-
-static func _lettre(parent: Control, x: float, centre_y: float, lettre: Dictionary, legende: String, id: String) -> void:
-	Kit.etiquette(parent, x + 4, 36, legende, 160)
-	Notation.pastille_note(parent, x, centre_y, lettre, 112, id)
 
 static func _connaissance(parent: Control, p: Dictionary, x: float, y: float) -> float:
 	var stade := str(p.get("knowledge", {}).get("stage", "")) if p.get("knowledge") is Dictionary else ""
@@ -167,10 +165,7 @@ static func _offre(app: Control, cadre: Control, p: Dictionary, id: String, cour
 	cadre.add_child(b)
 	D.place(b, Rect2(LARGEUR - 24 - 400, 30, 400, 66))
 	# Vedette qui refuse notre club : pas d'offre à monter pour rien.
-	if ouverte.is_empty() and p.get("vedette", false):
-		b.disabled = true
-		b.text = "Refuse de venir"
-		b.tooltip_text = str(p.get("reason", ""))
+	Ferme.si(b, ouverte.is_empty() and bool(p.get("vedette", false)), "refus_joueur", str(p.get("reason", "")))
 
 # --- Profil ---------------------------------------------------------------------------------------------------------------
 
@@ -185,7 +180,7 @@ static func _carte(parent: Control, zone: Rect2, titre: String, id: String) -> P
 
 static func _valeur(parent: Control, x: float, y: float, legende: String, valeur: String, couleur: Color, large: float, taille := 40) -> void:
 	D.text(parent, x, y, legende, 20, Charte.IVOIRE_2, 600, large)
-	var v := D.text(parent, x, y + 46, valeur, taille, couleur, 800, large)
+	var v := D.text(parent, x, y + taille + 6, valeur, taille, couleur, 800, large)
 	v.add_theme_font_override("font", Charte.TITRE_EXTRA)
 
 static func _profil(app: Control, page: Control, r: Dictionary, entre_clubs: bool) -> void:
@@ -197,17 +192,34 @@ static func _profil(app: Control, page: Control, r: Dictionary, entre_clubs: boo
 		y += 116.0
 	_valeur(carte, 24, y, "Salaire attendu", _salaire(p.get("salary")), Pieces.BLEU, 450)
 	y += 116.0
-	_valeur(carte, 24, y, "À verser à son club" if entre_clubs else "À la signature", _argent(p.get("fee")), Pieces.ORANGE, 450)
+	var cout := _cout(p, entre_clubs)
+	_valeur(carte, 24, y, cout[0], cout[1], Pieces.ORANGE, 450)
 	y += 116.0
 	if not entre_clubs:
 		var origine: Dictionary = p.get("origin", {}) if p.get("origin") is Dictionary else {}
 		if origine.get("season") != null:
 			_valeur(carte, 24, y, "Disponible depuis", G.season_label(origine.get("availableSince", origine.season)), Charte.IVOIRE, 450)
 			y += 116.0
+		if p.get("maxYears") != null:
+			_valeur(carte, 24, y, "Durée possible", "%d à %d saisons" % [int(p.get("minYears", 1)), int(p.maxYears)], Charte.IVOIRE, 450)
+			y += 116.0
 	D.line(carte, Vector2(24, y - 14), Vector2(476, y - 14), Charte.FILET)
 	_situation(carte, p, entre_clubs, Rect2(24, y + 4, 452, H - y - 20))
 	_duel(app, page, r, Rect2(520, 0, 860, H))
 	_liste(app, page, r, Rect2(1400, 0, 800, H), false)
+
+static func _precontrat(p: Dictionary) -> Dictionary:
+	return p.preContract if p.get("preContract") is Dictionary else {}
+
+## Ce qu'il faut payer pour l'avoir : [légende, montant ou date]. En fin de contrat, pas d'indemnité : un pré-contrat.
+static func _cout(p: Dictionary, entre_clubs: bool) -> Array:
+	if not entre_clubs: return ["À la signature", _argent(p.get("fee"))]
+	var pre := _precontrat(p)
+	if not pre.is_empty():
+		var prime: int = load("res://ui/immersive08/marche_entre_clubs.gd").prime_pre(p)
+		return ["Prime du pré-contrat", G.euros(prime)] if prime >= 0 else ["Pré-contrat dès le", str(pre.get("opensLabel", "—"))]
+	if p.get("clauseRequise", false): return ["Clause libératoire", _argent(p.get("clause"))]
+	return ["À verser à son club", _argent(p.get("fee"))]
 
 static func _salaire(v: Variant) -> String:
 	return G.salary(v) if v is int or v is float else "Non communiqué"
@@ -219,12 +231,19 @@ static func _argent(v: Variant) -> String:
 static func _situation(carte: Control, p: Dictionary, entre_clubs: bool, zone: Rect2) -> void:
 	var raison := str(p.get("reason", ""))
 	var ouvert := raison.is_empty()
-	var mot := "Transfert possible" if ouvert else (Prospect.motif_court(raison) if entre_clubs else Copy.notice("scouting", raison))
-	if raison.begins_with("Son contrat s’achève cette saison"):
-		mot = "Fin cette saison · pré-contrat dès le " + raison.get_slice(" à partir du ", 1) if raison.contains(" à partir du ") else "Fin de contrat cette saison"
-		ouvert = true
+	var mot := ("Transfert possible" if entre_clubs else "Prêt à signer") if ouvert else (Prospect.motif_court(raison) if entre_clubs else Copy.notice("scouting", raison))
+	var forme := "check" if ouvert else "lock"
 	var couleur := Pieces.VERT if ouvert else Pieces.ORANGE
-	var image := C.icon("check" if ouvert else "lock", 26, couleur)
+	var pre := _precontrat(p) if entre_clubs else {}
+	if raison.begins_with("Son contrat s’achève cette saison"):
+		# Fin de contrat : ouvert au pré-contrat, sinon ce qui l'empêche, sinon la date d'ouverture.
+		var motif := Prospect.motif_court(str(pre.get("reason", "")))
+		if bool(pre.get("available", false)):
+			mot = "Pré-contrat possible"; forme = "check"; couleur = Pieces.VERT
+		elif motif != "Indisponible": mot = motif
+		else:
+			mot = "Fin de contrat cette saison"; forme = "calendar"; couleur = Pieces.BLEU
+	var image := C.icon(forme, 26, couleur)
 	image.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	carte.add_child(image)
 	D.place(image, Rect2(zone.position.x, zone.position.y + 6, 26, 26))
@@ -290,7 +309,7 @@ static func _liste(app: Control, page: Control, r: Dictionary, zone: Rect2, comp
 			place = true
 		lignes.append(l)
 	if not lignes.any(func(l: Dictionary): return l.has("piste")): lignes.append({"joueur": r.piste, "lettre": r.lettre_poste, "piste": true})
-	var colonnes: Array = [["NIVEAU", 84.0, "niveau"], ["POT.", 120.0, "potentiel"], ["AU POSTE", 240.0, "familiarite"], ["ÂGE", 90.0, "age"], ["CONTRAT", 150.0, "contrat"], ["SALAIRE", 200.0, "salaire"]] if complet \
+	var colonnes: Array = [["NIVEAU", 150.0, "niveau"], ["POTENTIEL", 170.0, "potentiel"], ["AU POSTE", 300.0, "familiarite"], ["CONDITION", 170.0, "condition"], ["ÂGE", 140.0, "age"], ["CONTRAT", 190.0, "contrat"], ["SALAIRE", 260.0, "salaire"]] if complet \
 		else [["NIV.", 72.0, "niveau"], ["ÂGE", 62.0, "age"], ["FIN", 78.0, "contrat"], ["SALAIRE", 150.0, "salaire"]]
 	var somme := 0.0
 	for c: Array in colonnes: somme += float(c[1])
@@ -302,7 +321,7 @@ static func _liste(app: Control, page: Control, r: Dictionary, zone: Rect2, comp
 		x += float(c[1])
 	var y := 104.0
 	var libre := zone.size.y - y - 12.0
-	var pas := clampf(libre / lignes.size(), 62.0, 96.0)
+	var pas := clampf(libre / lignes.size(), 62.0, 112.0 if complet else 96.0)
 	var visibles := mini(lignes.size(), int(libre / pas))
 	# Le joueur étudié reste toujours visible, même loin dans la liste.
 	var rang_piste := 0
@@ -343,6 +362,7 @@ static func _ligne(app: Control, carte: Control, zone: Rect2, l: Dictionary, col
 			"niveau": Notation.pastille_note(b, x, h / 2.0, l.get("lettre", {}), 46, "ProspectLigneNiveau" + suffixe)
 			"potentiel": Notation.pastille(b, x, h / 2.0, int(Notation.resume(app.model, joueur, not piste).potentiel), 46, "ProspectLignePotentiel" + suffixe)
 			"familiarite": Familiarite.poser(b, x, base, Familiarite.niveau(joueur, numero), 19, "ProspectLigneFamiliarite" + suffixe)
+			"condition": _chiffre(b, x, base, "%d %%" % roundi(float(joueur.condition)) if not piste and (joueur.get("condition") is int or joueur.get("condition") is float) else "—", Charte.CONDITION if not piste else Charte.IVOIRE_3, large)
 			"age": _chiffre(b, x, base, G.n(joueur.get("age", "—")), Charte.IVOIRE, large)
 			"contrat": _chiffre(b, x, base, G.contract_year(joueur.get("contractEnd")), Charte.IVOIRE, large)
 			"salaire": _chiffre(b, x, base, G.salary_amount(joueur.get("salary")), Pieces.BLEU, large)
@@ -355,7 +375,7 @@ static func _chiffre(parent: Control, x: float, base: float, texte: String, coul
 
 # --- Observation, qualités, contrat -----------------------------------------------------------------------------------------
 
-static func _observation(page: Control, r: Dictionary) -> void:
+static func _observation(app: Control, page: Control, r: Dictionary) -> void:
 	var p: Dictionary = r.piste
 	var note: Dictionary = r.notation
 	var carte := _carte(page, Rect2(0, 0, 860, H), "L’ŒIL DU STAFF", "ProspectObservation")
@@ -367,13 +387,16 @@ static func _observation(page: Control, r: Dictionary) -> void:
 		else: D.text(carte, 176, y + 56, str(note.phrase.texte), 28, note.phrase.couleur, 700, 640)
 		y += 170.0
 	D.line(carte, Vector2(24, y - 30), Vector2(836, y - 30), Charte.FILET)
-	D.text(carte, 24, y + 14, str(r.poste), 24, Charte.IVOIRE, 700, 300)
-	Familiarite.poser(carte, 330, y + 14, Familiarite.niveau(p, int(r.numero)), 22, "ProspectObsFamiliarite")
-	y += 74.0
+	var aisance := Familiarite.niveau(p, int(r.numero))
+	if aisance > 0:
+		D.text(carte, 24, y + 14, str(r.poste), 24, Charte.IVOIRE, 700, 300)
+		Familiarite.poser(carte, 330, y + 14, aisance, 22, "ProspectObsFamiliarite")
+		y += 74.0
 	_connaissance(carte, p, 24, y)
 	var vu: Variant = p.get("knowledge", {}).get("observedAt") if p.get("knowledge") is Dictionary else null
 	var suite := Sort.report_label(p)
 	if vu is Dictionary and vu.get("season") != null: suite = "Saison %s · semaine %s" % [G.season_label(vu.season), G.n(vu.get("week", "—"))]
+	elif Sort.report_label(p) == "À observer": suite = _mission(p) if Prospect.qualites_visibles(p) else ""
 	D.text(carte, 24, y + 74, suite, 21, Charte.IVOIRE_2, 600, 800)
 	if p.get("evidence") is Dictionary and p.evidence.get("stale", false): Pieces.pastille(carte, 24, y + 96, "Rapport ancien", "warning", "ProspectRapportAncien", "", Pieces.ORANGE)
 	# À droite : ce que le recruteur a relevé ; sans rapport écrit, les points forts et faibles lus dans les qualités connues.
@@ -384,8 +407,32 @@ static func _observation(page: Control, r: Dictionary) -> void:
 		_textes(_carte(page, Rect2(880, 0, 650, H), "FAITS RELEVÉS", "ProspectFaits"), faits, 602)
 		_textes(_carte(page, Rect2(1550, 0, 650, H), "AVIS DU RECRUTEUR", "ProspectAvis"), avis, 602)
 		return
-	_points(_carte(page, Rect2(880, 0, 650, H), "POINTS FORTS", "ProspectForts"), p, true)
-	_points(_carte(page, Rect2(1550, 0, 650, H), "POINTS FAIBLES", "ProspectFaibles"), p, false)
+	if not Prospect.qualites_visibles(p):
+		_a_decouvrir(app, _carte(page, Rect2(880, 0, 1320, H), "À DÉCOUVRIR", "ProspectADecouvrir"), r)
+		return
+	_points(_carte(page, Rect2(880, 0, 650, H), "CE QU’IL FAIT LE MIEUX", "ProspectForts"), p, true)
+	_points(_carte(page, Rect2(1550, 0, 650, H), "SES LIMITES", "ProspectFaibles"), p, false)
+
+## Jamais observé : les qualités qui comptent à son poste, à « ? », et ce que coûte la mission qui les révèle.
+static func _a_decouvrir(app: Control, carte: Control, r: Dictionary) -> void:
+	var cles: Array = Rapport.QUALITES.get(Rapport.FAMILLE_QUALITES.get(int(r.numero), 0), [])
+	var large := (1320.0 - 48.0 - 2.0 * 16.0) / 3.0
+	for i in cles.size():
+		var bloc := D.rect(carte, Rect2(24 + (i % 3) * (large + 16), 80 + (i / 3) * 236, large, 220), Charte.PANNEAU_3, Charte.RAYON_CARTE)
+		bloc.name = "ProspectADecouvrir_" + str(cles[i])
+		Notation.pastille(bloc, (large - 104.0) / 2.0, 80, -1, 104)
+		D.text(bloc, large / 2.0, 186, str(Rapport.NOMS_QUALITES.get(cles[i], cles[i])), 25, Charte.IVOIRE, 700, large - 30, HORIZONTAL_ALIGNMENT_CENTER)
+	D.text(carte, 24, 626, _mission(r.piste), 24, Charte.IVOIRE, 600, 760, HORIZONTAL_ALIGNMENT_LEFT, true)
+	var id := str(r.piste.get("id", ""))
+	if not Commune.trouver(app, id, "market").is_empty():
+		Kit.bouton_ivoire(carte, Rect2(876, 588, 420, 62), "Voir sa fiche", func(): app.navigation_controller.open_entity({"kind": "market", "id": id}), "ProspectVersFiche")
+
+static func _mission(p: Dictionary) -> String:
+	var m: Variant = p.get("scouting")
+	if not m is Dictionary or m.get("cost") == null: return ""
+	if bool(m.get("pending", false)): return "Observation en cours"
+	var semaines := int(m.get("workCycles", 0))
+	return "Mission d’observation : " + ("%d semaine%s · " % [semaines, "s" if semaines > 1 else ""] if semaines > 0 else "") + G.euros(m.cost)
 
 static func _textes(carte: Control, entrees: Array, large: float) -> void:
 	var y := 70.0
@@ -398,12 +445,18 @@ static func _textes(carte: Control, entrees: Array, large: float) -> void:
 		y += l.get_minimum_size().y / C.density + 22.0
 		if y > H - 60.0: break
 
+const HORS_ARRIERES := ["scrumTechnique", "hooking", "lineoutThrow", "lineoutJump", "lineoutLift", "maul"]
+const HORS_AVANTS := ["hooking", "lineoutThrow", "kickDistance", "kickAccuracy", "goalAccuracy", "kickChase"]
+
 ## Huit qualités les plus hautes (ou les plus basses) parmi celles que le staff connaît, au milieu de leur fourchette.
 static func _points(carte: Control, p: Dictionary, forts: bool) -> void:
 	var valeurs: Dictionary = load("res://ui/player_attributes.gd").detail(p, false)
 	var plages: Dictionary = Commune.fourchettes(p)
 	var liste: Array = []
+	var numero := Rapport._poste(p)
 	for cle: String in Rapport.NOMS_QUALITES:
+		# Ses limites à son poste : on ne reproche pas la mêlée à un ailier ni le but à un pilier.
+		if not forts and cle in (HORS_ARRIERES if numero >= 9 else HORS_AVANTS) and not (numero == 2 and cle in ["hooking", "lineoutThrow"]): continue
 		var plage: Variant = plages.get(cle)
 		if plage is Dictionary and plage.has("min") and plage.has("max"): liste.append([cle, float(plage.min), float(plage.max)])
 		elif valeurs.get(cle) is int or valeurs.get(cle) is float: liste.append([cle, float(valeurs[cle]), float(valeurs[cle])])
@@ -419,8 +472,8 @@ static func _points(carte: Control, p: Dictionary, forts: bool) -> void:
 	var pas := (H - y - 12.0) / 8.0
 	for q: Array in liste.slice(0, 8):
 		D.line(carte, Vector2(24, y), Vector2(626, y), Charte.FILET)
-		D.text(carte, 24, y + pas / 2.0 + 8, str(Rapport.NOMS_QUALITES[q[0]]), 23, Charte.IVOIRE, 600, 230, HORIZONTAL_ALIGNMENT_LEFT, true)
-		_barre(carte, Rect2(262, y + pas / 2.0 - 7, 250, 14), float(q[1]) if q[1] != q[2] else 0.0, float(q[2]), Echelle.couleur((float(q[1]) + float(q[2])) / 2.0), Rapport._texte_qualite(q), str(carte.name) + "_" + str(q[0]), 30)
+		D.text(carte, 24, y + pas / 2.0 + 8, str(Rapport.NOMS_QUALITES[q[0]]), 23, Charte.IVOIRE, 600, 258, HORIZONTAL_ALIGNMENT_LEFT, true)
+		_barre(carte, Rect2(288, y + pas / 2.0 - 7, 226, 14), float(q[1]) if q[1] != q[2] else 0.0, float(q[2]), Echelle.couleur((float(q[1]) + float(q[2])) / 2.0), Rapport._texte_qualite(q), str(carte.name) + "_" + str(q[0]), 30)
 		y += pas
 
 static func _qualites(page: Control, p: Dictionary) -> void:
@@ -443,13 +496,13 @@ static func _contrat(page: Control, r: Dictionary, entre_clubs: bool) -> void:
 		var large := (1320.0 - 48.0 - 20.0 * (termes.size() - 1)) / termes.size()
 		for i in termes.size():
 			var t: Dictionary = termes[i]
-			var bloc := D.rect(droite, Rect2(24 + i * (large + 20), 80, large, 420), Charte.PANNEAU_3, Charte.RAYON_CARTE)
+			var bloc := D.rect(droite, Rect2(24 + i * (large + 20), 80, large, H - 104), Charte.PANNEAU_3, Charte.RAYON_CARTE)
 			bloc.name = "ProspectDuree_%d" % i
 			var ans := int(t.get("years", 0))
-			D.text(bloc, 20, 52, "%d %s" % [ans, "saison" if ans == 1 else "saisons"], 30, Charte.IVOIRE, 800, large - 40)
-			_valeur(bloc, 20, 110, "Prime", _argent(t.get("fee")), Pieces.ORANGE, large - 40, 34)
-			_valeur(bloc, 20, 210, "Salaire", _salaire(t.get("salary")), Pieces.BLEU, large - 40, 34)
-			_valeur(bloc, 20, 310, "Total engagé", _argent(t.get("knownCommitment")), Charte.IVOIRE, large - 40, 34)
+			D.text(bloc, 20, 60, "%d %s" % [ans, "saison" if ans == 1 else "saisons"], 30, Charte.IVOIRE, 800, large - 40)
+			_valeur(bloc, 20, 150, "Prime", _argent(t.get("fee")), Pieces.ORANGE, large - 40, 44)
+			_valeur(bloc, 20, 310, "Salaire", _salaire(t.get("salary")), Pieces.BLEU, large - 40, 44)
+			_valeur(bloc, 20, 470, "Total engagé", _argent(t.get("knownCommitment")), Charte.IVOIRE, large - 40, 44)
 		return
 	# Son salaire à côté de ceux du poste : ce qu'il changerait dans le vestiaire.
 	_titre(droite, "LES SALAIRES DU POSTE")
