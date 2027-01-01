@@ -73,9 +73,9 @@ static func amount(value: Variant) -> String:
 
 static func art_fade(parent: Control, rectangle: Rect2) -> void:
 	var gradient := Gradient.new()
-	gradient.set_color(0, Charte.PANNEAU)
-	gradient.set_color(1, Color(Charte.PANNEAU, 0.0))
-	gradient.add_point(.34, Color(Charte.PANNEAU, .82))
+	gradient.set_color(0, C.Charte.PANNEAU)
+	gradient.set_color(1, Color(C.Charte.PANNEAU, 0.0))
+	gradient.add_point(.34, Color(C.Charte.PANNEAU, .82))
 	var texture := GradientTexture2D.new()
 	texture.gradient = gradient
 	texture.fill_to = Vector2.RIGHT
