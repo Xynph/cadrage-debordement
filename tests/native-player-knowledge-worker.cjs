@@ -16,7 +16,10 @@ test('canonical worker (mode fourchette): exact internals, pure reads, paid targ
  // Keep the two-week observation contract with the club's actual level-69 recruiter.
  const scouts=raw.staffCareer.people.flat().filter(p=>p.clubId===4&&p.role==='scout');assert.ok(scouts.length&&scouts.every(p=>p.level<70));
  const foreign=raw.clubs[29].players[0],target=foreign.id;assert.ok(Number.isFinite(foreign.rating));assert.ok(Number.isFinite(foreign.dev.potential));
- const source=model.market[0];assert.equal(source.rating,null);assert.equal(source.ratingRange,null);assert.deepEqual(source.attributesV2,{});assert.deepEqual(source.positionRatings,{});
+ const source=model.market[0];assert.equal(source.rating,null);assert.equal(source.ratingRange,null);assert.equal(source.potential,null);assert.equal(source.potentialRange,null);assert.equal(source.niveauCalcule,undefined);
+ // Jamais observé (Léo, 01/01/2027) : ses 36 attributs sont là, en fourchettes de 11 points ; Niveau et notes restent inconnus.
+ assert.equal(source.knowledge.stage,'unobserved');assert.equal(Object.keys(source.attributesV2).length,36);assert.equal(Object.keys(source.attributesV2Range).length,36);
+ for(const [cle,r] of Object.entries(source.attributesV2Range)){assert.equal(r.max-r.min,10,cle);assert.equal(source.attributesV2[cle],(r.min+r.max)/2,cle);}assert.deepEqual(source.positionRatings,{});
  const unchanged=bytes();good('snapshot');good('export');assert.deepEqual(bytes(),unchanged);assert.equal(JSON.parse(good('export').meta.exportText).state.clubs[29].players[0].dev.potential,foreign.dev.potential);
  model=advanceToNextMatch(model,good);// Monde : la première semaine de rencontre du club, après la préparation.
  const context={season:model.meta.season,week:model.meta.week,club:4};const beforeBad=bytes();assert.equal(request('observe_player',{playerId:target,confirmed:false,context}).ok,false);assert.deepEqual(bytes(),beforeBad);

@@ -45,8 +45,7 @@ func _lien_joueur(id: String, nom: String, camp: int, taille: float = 13, police
 	else: _lier_fiche_adverse(b, id, nom, club, camp)
 	return b
 
-## Adversaire inconnu du jeu : la mini-fiche de ce match (poste, club, niveau et attributs « — » tant que le joueur n'est
-## pas observé) s'ouvre au clic sur le nom (bascule) ou après 0,5 s sur le (i) ; rien au survol du nom. Un Control posé dans
+## Adversaire inconnu du jeu : la mini-fiche de ce match (poste, club) s'ouvre au clic sur le nom (bascule) ou après 0,5 s sur le (i) ; rien au survol du nom. Un Control posé dans
 ## l'écran, jamais une fenêtre.
 func _lier_fiche_adverse(b: Button, id: String, nom: String, club: Dictionary, camp: int) -> void:
 	b.tooltip_text = ""
@@ -110,7 +109,7 @@ func montrer_fiche_adverse(ancre: Control, id: String, nom: String, club: Dictio
 	var poste := str(connu.get("poste", ""))
 	col.add_child(_texte(" · ".join(PackedStringArray(([poste] if not poste.is_empty() else []) + [G.club_name(club)])), 13, Charte.IVOIRE_2))
 	col.add_child(_texte("CE QUE LE JEU CONNAÎT", 12, Charte.IVOIRE_3, Charte.TITRE))
-	for ligne: Array in [["Niveau", "—"], ["Attributs", "— (joueur non observé)"]]:
+	for ligne: Array in [["Niveau", "—"], ["Attributs", "indisponibles"]]:
 		var r := _h(8)
 		r.add_child(_texte(str(ligne[0]), 13, Charte.IVOIRE_2))
 		r.add_child(_texte(str(ligne[1]), 13, Charte.IVOIRE, texte_gras()))

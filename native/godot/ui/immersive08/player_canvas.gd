@@ -149,7 +149,7 @@ static func build(app:Control,player:Dictionary,source:String="squad") -> Contro
 				_valeur(D.panel(page,Rect2(DROITE_X,top+516,DROITE,210),"","","","PlayerValueCard"),detailed,Commune.fourchettes(player))
 			else:
 				_disponibilite(D.panel(page,Rect2(DROITE_X,top,DROITE,300),"","","","PlayerAvailabilityCard"),app,player,source)
-				_valeur(D.panel(page,Rect2(DROITE_X,top+316,DROITE,210),"","","","PlayerValueCard"),detailed,Commune.fourchettes(player),app.navigation_controller.entity_available({"kind":"menu","route":"Recrutement"}))
+				_valeur(D.panel(page,Rect2(DROITE_X,top+316,DROITE,210),"","","","PlayerValueCard"),detailed,Commune.fourchettes(player))
 				if source=="squad" and player.get("pretEntrant") is Dictionary: _emprunt(D.panel(page,Rect2(DROITE_X,top+542,DROITE,HAUTEUR-top-542-50),"","","","PlayerContractCard"),app,player)
 				elif source=="squad": _contrat_resume(D.panel(page,Rect2(DROITE_X,top+542,DROITE,bas-top-542-(bande+16 if bande > 0.0 else 0.0)),"","","","PlayerContractCard"),app,player)
 				elif source=="academy": _formation(D.panel(page,Rect2(DROITE_X,top+542,DROITE,HAUTEUR-top-542-50),"","","","PlayerAcademyCard"),app,player)
@@ -579,7 +579,8 @@ static func onglet(page: Control, zone: Rect2, texte: String, choisi: bool, id: 
 
 static func _attributs(card: Panel, app: Control, player: Dictionary, source: String, values: Dictionary) -> void:
 	_titre(card,"ATTRIBUTS")
-	Commune.legende(card,1110,40,20)
+	# Attributs pas encore lus : la légende des couleurs laisse sa place à la phrase, entière aux trois tailles.
+	if not values.is_empty(): Commune.legende(card,1110,40,20)
 	# Sélectionneur seul (pas de Recrutement) : aucune action d'observation ; en double poste, elle reste (04/12/2026).
 	if values.is_empty() and app.navigation_controller.entity_available({"kind":"menu","route":"Recrutement"}):
 		var bouton := Button.new()
@@ -592,16 +593,16 @@ static func _attributs(card: Panel, app: Control, player: Dictionary, source: St
 		# Après l’habillage : fermé, le bouton montre le cadenas et le mot, pas la phrase.
 		Observation.configure(bouton,app,player)
 		bouton.name = "PlayerObserveAttributes"
-		if not bouton.has_meta("ferme_mot"): bouton.text = "Fais-le observer pour connaître ses attributs"
+		if not bouton.has_meta("ferme_mot"): bouton.text = "Fais-le observer pour connaître son niveau et son potentiel"
 		if not bouton.visible:
 			# Aucune mission possible (joueur sans dossier d'observation) : la phrase reste lisible et mène au recrutement.
 			bouton.visible = true
 			Ferme.si(bouton,not app.navigation_controller.entity_available({"kind":"menu","route":"Recrutement"}),Ferme.periode(app) if Ferme.periode(app) != "ferme" else "indisponible")
 			bouton.pressed.connect(func(): app.navigation_controller.open_entity({"kind":"menu","route":"Recrutement"}))
 		card.add_child(bouton)
-		D.place(bouton,Rect2(1120,14,280,36))
+		D.place(bouton,Rect2(700,14,700,36))
 		bouton.custom_minimum_size = Vector2.ZERO
-		bouton.size = Vector2(280,36)*C.density
+		bouton.size = Vector2(700,36)*C.density
 		bouton.clip_text = true
 		bouton.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	else:
@@ -709,13 +710,13 @@ static func _ligne(card: Panel, y: float, libelle: String, valeur: String, coule
 	texte.name = id
 	return texte
 
-## Trois points forts et trois points à travailler sur les 36 attributs. `observable` : Recrutement accessible (sinon,
-## sélectionneur seul : aucune invitation à faire observer, 04/12/2026).
-static func _valeur(card: Panel, values: Dictionary, fourchettes: Dictionary = {}, observable: bool = true) -> void:
+## Trois points forts et trois points à travailler sur les 36 attributs.
+## Jamais une invitation à faire observer : les attributs se voient sans observation (Léo, 01/01/2027).
+static func _valeur(card: Panel, values: Dictionary, fourchettes: Dictionary = {}) -> void:
 	_titre(card,"VALEUR","SUR 36 ATTRIBUTS")
 	var paires := Commune.points(values)
 	if values.is_empty():
-		D.text(card,24,110,"Attributs inconnus : fais-le observer." if observable else "Attributs inconnus",20,Charte.IVOIRE_3,500,700,HORIZONTAL_ALIGNMENT_LEFT,true).name = "PlayerValueUnknown"
+		D.text(card,24,110,"Attributs indisponibles pour l’instant",20,Charte.IVOIRE_3,500,700,HORIZONTAL_ALIGNMENT_LEFT,true).name = "PlayerValueUnknown"
 		return
 	for k in 2:
 		var x := 24.0 + k * 392

@@ -400,10 +400,12 @@ func recrutement_couleur() -> void:
 	etat.position = "Tous"
 	etat.position_libre = true
 	etat.observation = "Toutes"
-	# Le marché de cette carrière n'a encore aucun Niveau lisible (« ? ») : le staff en donne un à 16 pistes, de E à S+.
+	# Jamais observées, les pistes ont un Niveau « ? » : le staff en observe 16 (fourchette de 9) et leur en donne un, de E à S+.
 	var marche: Array = app.model.get("market", [])
 	for i in mini(16, marche.size()):
-		if marche[i] is Dictionary: (marche[i] as Dictionary)["niveauCalcule"] = {"niveau": 40.0 + i * 3.6}
+		if marche[i] is Dictionary:
+			(marche[i] as Dictionary)["knowledge"] = {"owned": false, "stage": "observed", "qualitesLargeur": 9}
+			(marche[i] as Dictionary)["niveauCalcule"] = {"niveau": 40.0 + i * 3.6}
 	app._render(false)
 	await poser(30)
 	var lignes: Array = app.root_content.find_children("MarketPlayer_*", "Button", true, false)
