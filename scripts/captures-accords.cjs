@@ -40,7 +40,8 @@ const joue = profil => {
     jeu.bridge.vm.run(`(()=>{const p=player(${JSON.stringify(signe.playerId)});p.injury=0;S.trained=true;S.manager.delegation.matchLineup=false;const slot=POS.findIndex((_,i)=>slotEligible(p,i));const f=buildSheet(club(),POS.map((_,i)=>i===slot?p.id:null));S.lineup=f.lineup;S.reserves=f.bench;})()`);
     M.jouerLeMatch(jeu, jeu.call('snapshot'));
     jeu.bridge.vm.run('club().players[4].injury=6;club().players[20].injury=3;club().players[11].injury=2');
-    for (let k = 0; k < 3; k++) jeu.regler(jeu.call('snapshot'));
+    try { negocier(libres[1]); } catch (e) { console.log('note', e.message); }
+    jeu.bridge.vm.run("for(const p of club().players)if(/BOOTH/i.test(p.name))p.injury=0");
     const cm = jeu.call('snapshot').clubLife.clubMeetings; console.log('ACCORDS réunions', JSON.stringify({ scene: !!cm?.scene, file: cm?.queue?.length }));
     jeu.call('save');
     return { mode: 'joue', signe: signe.id };

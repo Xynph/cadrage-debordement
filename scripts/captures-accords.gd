@@ -81,10 +81,7 @@ func finir(staff: bool) -> void:
 		await attendre()
 	dire(bool(Panneau.actuelle(app).get("fini", false)), "entretien fini")
 func entretiens(prefixe: String) -> void:
-	await Flow.settle_club_meetings(app, self, discret)
-	app._navigate("Bureau")
-	await attendre()
-	await Flow.settle_club_meetings(app, self, discret)
+	print("ACCORDS-réunions ", JSON.stringify(app.model.clubLife.get("clubMeetings", {})).left(600), " ", app.contextual_director.get("current"))
 	var vus := {}
 	for d: Dictionary in app.model.clubLife.conversationsStaff.discussions.duplicate(true):
 		if vus.has(d.role): continue
