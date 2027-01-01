@@ -73,10 +73,24 @@ func run() -> void:
 	app._command("reprise_decide", {"decision": "amicaux", "option": "staff"})
 	await settle(20)
 	await vues("amical", ["prepa", "face"])
-	for n in ["m2", "m3", "m4"]:
-		var chemin := modeles.path_join(n + ".json")
-		if not FileAccess.file_exists(chemin): continue
-		app.model = JSON.parse_string(FileAccess.get_file_as_string(chemin))
-		await vues(n)
+	var faits := {}
+	for i in 75:
+		var j := str(app.model.meta.calendarToday)
+		if j >= "2026-08-23" and not faits.has("a"):
+			faits.a = 1
+			await vues("aout23")
+		if j >= "2026-09-13" and not faits.has("b"):
+			faits.b = 1
+			await vues("sept13")
+		if app.model.meta.get("calendarCadence", {}).get("matchReady", false) and j > "2026-09-15":
+			await vues("match", ["prepa", "face"])
+			break
+		await Flow.settle_club_meetings(app, self, check, "")
+		await Flow.settle_dilemme(app, self, check)
+		await Flow.settle_mandatory_actions(app, self, check, "")
+		app._command("advance_day", {"fromDate": j})
+		await settle(4)
+		app.timer.stop()
+		if str(app.model.meta.calendarToday) == j: print("BLOQUE ", j, " ", app.last_error)
 	app.bridge.stop()
 	quit(0)

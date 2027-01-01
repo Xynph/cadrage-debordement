@@ -137,7 +137,6 @@ if [[ "${CD_EL_CAPTURES:-false}" == "true" ]]; then
   fi
   if veut ecrans; then
     mkdir -p "$cap/ecrans" /tmp/capm
-    phase "modeles" captures-modeles.log env CAP_MODELES=/tmp/capm CD_HARNAIS_COURRIER_LU=1 CD_HARNAIS_PRESSE_ARRIVEE=0 CD_HARNAIS_FEUILLE_HISTORIQUE=1 node scripts/tmp-dump.cjs
     phase "captures" captures-cap.log env CAP_MODELES=/tmp/capm CAP_SORTIE="$cap/ecrans" CD_NODE_EXECUTABLE="$(command -v node)" CD_GODOT_SELF_TEST=0 CD_GODOT_SEED=12345 CD_HARNAIS_COURRIER_LU=1 CD_HARNAIS_PRESSE_ARRIVEE=0 CD_HARNAIS_ACCUEIL_GABI=0 CD_HARNAIS_FEUILLE_HISTORIQUE=1 CD_GODOT_DATA_DIR=/tmp/capd "$CD_GODOT_EXECUTABLE" --rendering-method gl_compatibility --windowed --resolution 1920x1080 --audio-driver Dummy --max-fps 120 --path native/godot --script "$PWD/tests/tmp-cap.gd"
   fi
   if veut finances-recrutement; then
