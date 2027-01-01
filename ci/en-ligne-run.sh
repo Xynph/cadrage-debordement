@@ -69,11 +69,39 @@ if [[ "${CD_EL_CAPTURES:-false}" == "true" ]]; then
   # « toutes » = vraiment toutes, sauf match-rendu (57 min sous llvmpipe : à demander à part).
   [[ "$quoi" == *" toutes "* ]] && quoi=" intro finitions fiche-club feuille-espoir reception reception-medicale presse meteo pilotage equipe vestiaire banque-images avis-staff prolongations-staff investissements sante proprietaire regles-financieres dilemmes comparateur creation centre derby audio "
   for q in $quoi; do
-    case "$q" in gabi-signe|attributs|negociation|decor-match|decor-joueurs|intro|finitions|fiche-club|feuille-espoir|match-rendu|comparateur|audio|reception|reception-medicale|creation|derby|avis-staff|meteo|presse|banque-images|prolongations-staff|investissements|sante|proprietaire|regles-financieres|equipe|pilotage|vestiaire|dilemmes|centre|centres|mobilite|retour-club|menu-selection|groupe-selection|direct-seul|direct-fin|renvoi|frise-selections|plancher-pot|strategie-finances|mots-finances|precedemment|filet|coque|sauvegardes|ecrans|finances-recrutement|recrutement-vides|espacements|genes|presaison|oublies|contacts|contacts-maul|vente|salaires-saison|promu|banc-contacts|saison-deux|bilan-seance|fin-saison|medical-encadrement) ;;
+    case "$q" in gabi-signe|attributs|negociation|decor-match|decor-joueurs|intro|finitions|fiche-club|feuille-espoir|match-rendu|comparateur|audio|reception|reception-medicale|creation|derby|avis-staff|meteo|presse|banque-images|prolongations-staff|investissements|sante|proprietaire|regles-financieres|equipe|pilotage|vestiaire|dilemmes|centre|centres|mobilite|retour-club|menu-selection|groupe-selection|direct-seul|direct-fin|renvoi|frise-selections|plancher-pot|strategie-finances|mots-finances|precedemment|filet|coque|sauvegardes|ecrans|finances-recrutement|recrutement-vides|espacements|genes|presaison|oublies|contacts|contacts-maul|vente|salaires-saison|promu|banc-contacts|saison-deux|bilan-seance|fin-saison|medical-encadrement|revue-da|revue-db|revue-dc) ;;
       *) echo "Capture inconnue : $q" >> "$out/echecs.txt"; echo "- ECHEC : capture inconnue $q" >> "$out/resume.md"; failed=1 ;; esac
   done
   veut() { [[ "$quoi" == *" $1 "* ]]; }
   cap="$out/captures"; mkdir -p "$cap"
+  # Revue des écrans (branche jetable, agent D) : suites existantes en rendu fenêtré, une phase par écran.
+  revue() { # revue <suite> <VAR=val...>
+    local t="$1"; shift; mkdir -p "$cap/$t"
+    ( . "$root/ci/suite-tmp.sh"; cd_feuille_harnais "tests/godot-$t.cjs"
+      CD_EL_PHASE_MIN=16 phase "$t" "captures-$t.log" env "$@" node "tests/godot-$t.cjs" )
+  }
+  if veut revue-da; then
+    revue vente-joueurs CD_VENTE_GRAPHICS=1 CD_VENTE_OUTPUT="$cap/vente-joueurs"
+    revue entre-clubs-accord CD_ACCORD_CAPTURES="$cap/entre-clubs-accord"
+    revue transferts-rival CD_TRANSFERTS_CAPTURES="$cap/transferts-rival"
+    revue joker-medical CD_JOKER_CAPTURES="$cap/joker-medical"
+    revue prets CD_PRETS_CAPTURES="$cap/prets"
+    revue prets-entrants CD_PRETS_ENTRANTS_CAPTURES="$cap/prets-entrants"
+    revue dernier-jour-transferts CD_DJ_GRAPHICS=1 CD_DJ_OUTPUT="$cap/dernier-jour-transferts"
+    revue recherche-ciblee-ecran CD_RECHERCHE_CAPTURES="$cap/recherche-ciblee-ecran"
+    revue transfert-bilan CD_BILAN_CAPTURES="$cap/transfert-bilan" CD_BILAN_RESOLUTIONS=1920x1080
+  fi
+  if veut revue-db; then
+    revue dilemme-fenetre CD_DILEMME_CAPTURES="$cap/dilemme-fenetre"
+    revue imprevu-fenetre CD_IMPREVU_CAPTURES="$cap/imprevu-fenetre"
+    revue courrier-adieux CD_ADIEUX_CAPTURES="$cap/courrier-adieux"
+    revue courrier-arbitre CD_ARBITRE_CAPTURES="$cap/courrier-arbitre"
+    revue courrier-bilan CD_BILAN_CAPTURES="$cap/courrier-bilan"
+    revue point-de-crise CD_CRISE_CAPTURES="$cap/point-de-crise"
+    revue debuts-jeune CD_DEBUTS_CAPTURES="$cap/debuts-jeune"
+    revue courrier-depart-suivi CD_DEPART_SUIVI_CAPTURES="$cap/courrier-depart-suivi"
+    revue strategie-supporters CD_SUPPORTERS_GRAPHICS=1 CD_SUPPORTERS_OUTPUT="$cap/strategie-supporters"
+  fi
   if veut attributs; then
     phase "captures attributs du staff (720p, 1080p, 1440p)" captures-attributs.log \
       env CD_ATTRIBUTS_CAPTURES="$cap/attributs" node tests/godot-attributs-staff.cjs
