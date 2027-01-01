@@ -579,7 +579,8 @@ static func onglet(page: Control, zone: Rect2, texte: String, choisi: bool, id: 
 
 static func _attributs(card: Panel, app: Control, player: Dictionary, source: String, values: Dictionary) -> void:
 	_titre(card,"ATTRIBUTS")
-	Commune.legende(card,1110,40,20)
+	# Aucune qualité connue : la légende des couleurs laisse sa place à l’invitation à observer, entière aux trois tailles.
+	if not values.is_empty(): Commune.legende(card,1110,40,20)
 	# Sélectionneur seul (pas de Recrutement) : aucune action d'observation ; en double poste, elle reste (04/12/2026).
 	if values.is_empty() and app.navigation_controller.entity_available({"kind":"menu","route":"Recrutement"}):
 		var bouton := Button.new()
@@ -599,9 +600,9 @@ static func _attributs(card: Panel, app: Control, player: Dictionary, source: St
 			Ferme.si(bouton,not app.navigation_controller.entity_available({"kind":"menu","route":"Recrutement"}),Ferme.periode(app) if Ferme.periode(app) != "ferme" else "indisponible")
 			bouton.pressed.connect(func(): app.navigation_controller.open_entity({"kind":"menu","route":"Recrutement"}))
 		card.add_child(bouton)
-		D.place(bouton,Rect2(1120,14,280,36))
+		D.place(bouton,Rect2(700,14,700,36))
 		bouton.custom_minimum_size = Vector2.ZERO
-		bouton.size = Vector2(280,36)*C.density
+		bouton.size = Vector2(700,36)*C.density
 		bouton.clip_text = true
 		bouton.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	else:
