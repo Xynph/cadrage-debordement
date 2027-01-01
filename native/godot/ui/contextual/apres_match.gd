@@ -67,7 +67,7 @@ func _reconstruire() -> void:
 	_gauche = gauche
 	C.fill(gauche, true, 1112)
 	corps.add_child(gauche)
-	_droite = _v(10 if _e >= 0.8 else 8)
+	_droite = _v(8)
 	_droite.name = "ApresMatchDroite"
 	C.fill(_droite, true, 736)
 	corps.add_child(_droite)
