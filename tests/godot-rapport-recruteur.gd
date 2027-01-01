@@ -198,7 +198,13 @@ func avis_avant_signature() -> bool:
 	var recruteur := texte_avis("Recruteur")
 	var adjoint := texte_avis("Adjoint")
 	check(recruteur.contains("Pas encore observé") and adjoint.contains("Piste à suivre"), "Désaccord : un besoin réel du club, une piste encore à observer")
-	check(node("RapportRecruteurQualitesInconnues") != null, "Qualités masquées avant la première observation")
+	# Jamais observée (Léo, 01/01/2027) : ses qualités clés sont là, en fourchettes de 11 points.
+	var vues: Array[Node] = app.root_content.find_children("RapportRecruteurQualite_*", "Label", true, false)
+	check(vues.size() > 0 and node("RapportRecruteurQualitesInconnues") == null, "Qualités visibles avant la première observation")
+	for valeur: Label in vues:
+		var plage: Dictionary = piste().get("attributesV2Range", {}).get(str(valeur.name).trim_prefix("RapportRecruteurQualite_"), {})
+		check(not plage.is_empty() and int(plage.get("max", 0)) - int(plage.get("min", 0)) == 10 and valeur.text == "%d–%d" % [plage.get("min", 0), plage.get("max", 0)], "Fourchette de 11 points avant observation · " + str(valeur.name))
+	check(piste().get("rating") == null and piste().get("potential") == null and piste().get("ratingRange") == null and piste().get("potentialRange") == null and not piste().has("niveauCalcule"), "Niveau et Potentiel cachés avant la première observation")
 	var rang_inconnu := node("RapportRecruteurRangPiste") as Label
 	check(rang_inconnu != null and rang_inconnu.text == "—", "Aucun rang annoncé avant observation")
 	shot("avis-piste-a-observer")

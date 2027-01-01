@@ -7,8 +7,10 @@ function fixture(){return {season:1,round:0,club:0,careerVariation:{version:1,se
 function fixturePrecise(){const s=fixture();delete s.qualitesJoueurs;return s;}
 const mission=(s,n)=>s.manager.reports.unshift({playerId:'foreign',mission:'mission-'+n,note:74,potential:86,season:1,week:s.round});
 function external(s){return k.visibility(s).foreign;}
+// Jamais observé en « fourchette » (Léo, 01/01/2027) : chaque qualité en fourchette de 11 points qui contient la vraie, milieu montré.
+function onze(p,vrais,quand){assert.deepEqual(Object.keys(p.attributesV2Range),Object.keys(vrais),quand);for(const [c,r] of Object.entries(p.attributesV2Range)){assert.equal(r.max-r.min,10,quand+' '+c);assert.ok(r.min<=vrais[c]&&r.max>=vrais[c],quand+' '+c);assert.equal(p.attributesV2[c],(r.min+r.max)/2,quand+' '+c+' : milieu');}}
 test('club exact rating, five inclusive potential values, unknown foreign and pure reads',()=>{
- const s=fixture(),before=JSON.stringify(s),v=k.visibility(s);assert.equal(v.own.rating,76);assert.equal(v.own.potential,null);assert.equal(v.own.potentialRange.max-v.own.potentialRange.min,4);assert.deepEqual({...v.foreign,scouting:undefined},{rating:null,ratingRange:null,potential:null,potentialRange:null,knowledge:{version:1,owned:false,stage:'unobserved',observedAt:null},scouting:undefined});assert.equal(JSON.stringify(s),before);assert.deepEqual(k.visibility(s),v);
+ const s=fixture(),before=JSON.stringify(s),v=k.visibility(s);assert.equal(v.own.rating,76);assert.equal(v.own.potential,null);assert.equal(v.own.potentialRange.max-v.own.potentialRange.min,4);assert.deepEqual({...v.foreign,scouting:undefined},{rating:null,ratingRange:null,potential:null,potentialRange:null,knowledge:{version:1,owned:false,stage:'unobserved',observedAt:null,qualitesLargeur:11},sansNiveau:true,scouting:undefined});assert.equal(JSON.stringify(s),before);assert.deepEqual(k.visibility(s),v);
 });
 test('inclusive asymmetric bounded intervals contain truth and deep subset',()=>{
  let asym=0;for(let value=0;value<=100;value++)for(let n=0;n<30;n++){for(const width of [5,9,11]){const r=k.interval(value,width,'p'+n);assert.equal(r.max-r.min,width-1);assert.ok(r.min>=0&&r.max<=100&&r.min<=value&&r.max>=value);if(r.min+r.max!==2*value)asym++;const deep=k.interval(value,5,'deep'+n,r);assert.ok(deep.min>=r.min&&deep.max<=r.max);}}assert.ok(asym>8000);
@@ -30,12 +32,12 @@ test('departure converts previous own exact to last-known deep intervals, recrui
 });
 test('all player copies, report prose, aliases, nested potential, international and preview extras masked',()=>{
  const s=fixture(),v=k.visibility(s);const raw={squad:[{id:'own',rating:76,potential:91,positionRatings:{1:66},dev:{potential:88}}],market:[{id:'foreign',rating:74,potential:86,note:72,roleNote:71,positionRatings:{1:70},attributesV2:{tackling:74},skills:{power:73},rosterProfile:{rating:74},dev:{potential:86,rating:74},evidence:{noteMin:70,noteMax:76,potentialMin:80,potentialMax:90,label:'foo'}}],international:{players:[{id:'foreign',rating:74}]},meta:{preview:{playerId:'foreign',note:74,potential:86}},reports:[{playerId:'foreign',note:74,potential:86,assessment:{observed:['Niveau au poste relevé : 74 / 100 à cette date.','Prime relevée : 3000 € à cette date.'],estimates:['Potentiel au poste : 86 / 100.']}}]};
- k.project(raw,v);assert.equal(raw.squad[0].rating,76);assert.equal(raw.squad[0].potential,null);assert.equal(raw.squad[0].dev.potential,null);assert.equal(raw.market[0].rating,null);assert.equal(raw.market[0].note,null);assert.deepEqual(raw.market[0].positionRatings,{});assert.deepEqual(raw.market[0].attributesV2,{});assert.equal(raw.market[0].dev.rating,null);assert.equal(raw.international.players[0].rating,null);assert.equal(raw.meta.preview.note,null);assert.ok(!JSON.stringify(raw.reports).includes('74 / 100'));assert.equal(raw.market[0].evidence.noteMin,null);const once=clone(raw);k.project(raw,v);assert.deepEqual(raw,once,'final boundary is idempotent');
+ k.project(raw,v);assert.equal(raw.squad[0].rating,76);assert.equal(raw.squad[0].potential,null);assert.equal(raw.squad[0].dev.potential,null);assert.equal(raw.market[0].rating,null);assert.equal(raw.market[0].note,null);assert.deepEqual(raw.market[0].positionRatings,{});onze(raw.market[0],{tackling:74},'marché');assert.equal(raw.market[0].dev.rating,null);assert.equal(raw.international.players[0].rating,null);assert.equal(raw.meta.preview.note,null);assert.ok(!JSON.stringify(raw.reports).includes('74 / 100'));assert.equal(raw.market[0].evidence.noteMin,null);const once=clone(raw);k.project(raw,v);assert.deepEqual(raw,once,'final boundary is idempotent');
 });
-test('mode fourchette : qualités cachées tant que non observé, fourchette de 9 si observé, de 5 si suivi en profondeur, jamais la vraie valeur',()=>{
+test('mode fourchette : fourchette de 11 tant que non observé, de 9 si observé, de 5 si suivi en profondeur, jamais la vraie valeur',()=>{
  const s=fixture();const vrai=70,doc=()=>({players:[{id:'foreign',rating:74,attributesV2:{tackling:vrai,passing:vrai,kicking:vrai,speed:vrai},positionRatings:{1:60},nativeAttributesV1:{a:1},fleches:{n:1},releve:'x'}]});
  const largeurs=p=>Object.values(p.attributesV2Range).map(r=>r.max-r.min);
- let m=doc();k.project(m,k.visibility(s));assert.deepEqual(m.players[0].attributesV2,{},'non observé : aucune qualité');assert.equal(m.players[0].attributesV2Range,undefined);assert.deepEqual(m.players[0].positionRatings,{});assert.equal(m.players[0].rating,null);
+ let m=doc();k.project(m,k.visibility(s));onze(m.players[0],doc().players[0].attributesV2,'non observé');assert.deepEqual(m.players[0].positionRatings,{});assert.equal(m.players[0].rating,null);assert.equal(m.players[0].potential,null);assert.equal(m.players[0].niveauCalcule,undefined);for(const x of ['nativeAttributesV1','fleches','releve'])assert.equal(m.players[0][x],undefined,x);
  let b=k.before(s);mission(s,1);k.observe(s,b,'advance_day');m=doc();k.project(m,k.visibility(s));let p=m.players[0];
  assert.equal(k.visibility(s).foreign.knowledge.qualitesLargeur,9);assert.ok(largeurs(p).length===4&&largeurs(p).every(w=>w===8),'observé : fourchettes de 9 valeurs');
  for(const [c,r] of Object.entries(p.attributesV2Range)){assert.ok(r.min<=vrai&&r.max>=vrai,c);assert.equal(p.attributesV2[c],(r.min+r.max)/2,c+' : milieu');}
@@ -73,7 +75,7 @@ test('mode Précises (défaut) : qualités et notes au poste des autres clubs ex
 });
 // Léo, 09/12/2026 (comme Football Manager) : par défaut les qualités se voient sans observation, le Niveau et le
 // Potentiel non ; l'option « fourchette » ne change pas.
-test('jamais observé : « Précises » = qualités exactes sans Niveau ni Potentiel ; « fourchette » = rien',()=>{
+test('jamais observé : « Précises » = qualités exactes sans Niveau ni Potentiel ; « fourchette » = fourchettes de 11',()=>{
  const qualites=Object.fromEntries(require('../native/engine/niveau-calcule.cjs').CLES.map(c=>[c,64]));
  const doc=()=>({players:[{id:'foreign',name:'A',pos:'Pilier gauche',primaryPositions:[1],rating:74,potential:86,attributesV2:{...qualites},positionRatings:{1:70},niveauCalcule:{niveau:74,role:'x',roles:{x:74}}}]});
  const precis=fixturePrecise(),avant=JSON.stringify(precis);let m=doc();k.project(m,k.visibility(precis));let p=m.players[0];
@@ -88,7 +90,7 @@ test('jamais observé : « Précises » = qualités exactes sans Niveau ni Poten
  assert.ok(p.ratingRange&&p.potentialRange&&p.niveauCalcule,'observé : Niveau et Potentiel connus du staff');assert.deepEqual(Object.keys(p.positionRatings),['1'],'observé : note au poste connue');
  // Comme le moteur dans ce mode, la ligne n'arrive avec aucun Niveau calculé.
  m=doc();delete m.players[0].niveauCalcule;k.project(m,k.visibility(fixture()));p=m.players[0];
- assert.deepEqual(p.attributesV2,{},'fourchette, jamais observé : aucune qualité');assert.equal(p.knowledge.exact,undefined);assert.equal(p.niveauCalcule,undefined);assert.equal(p.ratingRange,null);
+ onze(p,qualites,'fourchette, jamais observé');assert.equal(p.knowledge.exact,undefined);assert.equal(p.niveauCalcule,undefined);for(const x of ['rating','ratingRange','potential','potentialRange'])assert.equal(p[x],null,x);assert.deepEqual(p.positionRatings,{});
 });
 test('mode Précises : joueur parti ou revenu et archive inconnue ; l’ID inconnu reste masqué',()=>{
  const s=fixturePrecise(),b=k.before(s),p=s.clubs[0].players.pop();s.clubs[1].players.push(p);k.observe(s,b,'interclub_accept');const v=k.visibility(s).own;assert.equal(v.rating,null,'joueur d’un autre club : Niveau caché');assert.equal(v.knowledge.owned,false);assert.equal(v.knowledge.exact,true);assert.equal(v.potential,null);
