@@ -594,27 +594,103 @@ static func bandeau_rival(app: Control, cadre: Control, zone: Rect2, a: Dictiona
 			pastille(carte, 16, y_pastille, "Bloqué", Pieces.ROUGE, "lock", nom_carte + "_bloque", Callable(), sans_mutations(str(bloque)))
 	return fond
 
-## Affaire perdue (le rival a pris le joueur) : état fermé à la façon de `_ferme`, écusson du rival et « Perdu ».
+## Affaire perdue (le rival a pris le joueur) : grand bandeau aux couleurs du rival, le joueur sous son nouveau maillot,
+## écusson et nom du club (fiche du club), « PERDU ». `zone` basse (page Réponse du club) : mêmes pièces, plus petites.
 static func ferme_perdu(app: Control, cadre: Control, zone: Rect2, a: Dictionary, page: String) -> Control:
 	var r := rival_de(a)
-	var fond := D.rect(cadre, zone, Charte.BANDEAU_ENTETE, Charte.RAYON_CARTE)
+	var club: Dictionary = club_vue(app, r.get("clubId"), str(r.get("nom", ""))) if not r.is_empty() else {}
+	var fond := bandeau_club(cadre, zone, club)
 	fond.name = "Transfert_%s_perdu" % page
 	fond.set_meta("rival", r.get("clubId"))
-	var cote := minf(136.0, zone.size.y - 48.0)
 	if r.is_empty():
 		pastille(fond, 32, 32, "Perdu", Charte.PERTE, "glyphe:×", "Transfert_%s_perdu_etat" % page)
 		return fond
-	# Écusson du club qui a pris le joueur, son nom (fiche du club), puis « PERDU » en grand, couleur perte.
-	ecusson_lien(app, fond, Rect2(32, 24, cote, cote), r.get("clubId"), str(r.get("nom", "")), "Transfert_%s_perdu_ecusson" % page)
-	var nom_rival := str(r.get("nom", ""))
-	var x_nom := 32.0 + cote + 32.0
-	var lien := Kit.lien(fond, Rect2(x_nom, 24, minf(Kit.largeur(nom_rival, 30) + 16, zone.size.x - x_nom - 24), 52), nom_rival, func(): ouvrir_club(app, r.get("clubId")), "Transfert_%s_perdu_nom" % page, 30)
-	lien.add_theme_color_override("font_color", Charte.IVOIRE)
-	var etat := D.rect(fond, Rect2(x_nom, 24 + cote - 64, 220, 64), Charte.PANNEAU_3.lerp(Charte.PERTE, .18), Charte.RAYON_PILULE)
+	var h := zone.size.y
+	var cote := minf(260.0, h - 40.0)
+	var haut := (h - cote) / 2.0
+	var joueur: Dictionary = a.get("joueur", {}) if a.get("joueur") is Dictionary else {}
+	var x := 28.0 + maillot_et_visage(app, fond, Vector2(28, haut), cote, club, str(a.get("playerId", "")), joueur, Charte.PERTE) + 40.0
+	# Écusson du club qui a pris le joueur, à droite.
+	ecusson_lien(app, fond, Rect2(zone.size.x - cote - 36.0, haut, cote, cote), r.get("clubId"), str(r.get("nom", "")), "Transfert_%s_perdu_ecusson" % page)
+	var place := zone.size.x - cote - 72.0 - x
+	var milieu := h / 2.0
+	var etat := D.rect(fond, Rect2(x, milieu - 92.0, 150, 44), Charte.PERTE, Charte.RAYON_PILULE)
 	etat.name = "Transfert_%s_perdu_etat" % page
-	D.text(etat, 24, 47, "×", 34, Charte.PERTE, 800, 0)
-	D.text(etat, 62, 46, "PERDU", 32, Charte.PERTE, 800, 150).name = etat.name + "Texte"
+	D.text(etat, 75, 32, "× PERDU", 26, Charte.ENCRE, 800, 150, HORIZONTAL_ALIGNMENT_CENTER).name = etat.name + "Texte"
+	var nom_joueur := Kit.casse(str(joueur.get("nom", a.get("nom", ""))))
+	texte(fond, x + 2, milieu - 2.0, "%s signe à" % nom_joueur, Charte.IVOIRE, 28, place, HORIZONTAL_ALIGNMENT_LEFT, 600)
+	var nom_rival := str(r.get("nom", ""))
+	var taille := 54
+	while taille > 30 and Charte.TITRE_FICHE.get_string_size(nom_rival.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(taille))).x / C.density + 12.0 > place: taille -= 2
+	var largeur := minf(place, Charte.TITRE_FICHE.get_string_size(nom_rival.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(taille))).x / C.density + 12.0)
+	var lien := Kit.lien(fond, Rect2(x, milieu + 10.0, largeur, 84), nom_rival.to_upper(), func(): ouvrir_club(app, r.get("clubId")), "Transfert_%s_perdu_nom" % page, taille)
+	lien.add_theme_font_override("font", Charte.TITRE_FICHE)
+	lien.add_theme_color_override("font_color", Charte.IVOIRE)
 	return fond
+
+## Sortie d'une affaire perdue : le Recrutement, sur la base des joueurs au même poste.
+static func chercher_un_autre(app: Control, cadre: Control, a: Dictionary, page: String) -> void:
+	var poste := str((a.get("joueur", {}) as Dictionary).get("poste", "")) if a.get("joueur") is Dictionary else ""
+	doree(action(cadre, Rect2(LARGEUR - 24.0 - 480.0, pied_y(), 480, 52), "Chercher un autre joueur", "Transfert_%s_chercher" % page, func():
+		app.management_ui.erase("recrutement_page")
+		load("res://ui/immersive08/recruitment_pages.gd")._vider_hote(app)
+		if poste.is_empty() or not app.management_ui.get("market") is Dictionary: app._navigate("Recrutement", true, true)
+		else:
+			app.management_ui.market["position_libre"] = true
+			load("res://ui/decision_views.gd").open_market_position(app, poste)))
+
+## Carte aux couleurs d'un club : dégradé de sa couleur vers le panneau, coins et ombre des cartes.
+static func bandeau_club(parent: Control, zone: Rect2, club: Dictionary) -> Panel:
+	var carte := D.rect(parent, zone, Charte.PANNEAU, Charte.RAYON_CARTE)
+	var decoupe := Panel.new()
+	decoupe.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	decoupe.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
+	decoupe.add_theme_stylebox_override("panel", Charte.sans_ombre((carte.get_theme_stylebox("panel") as StyleBoxFlat).duplicate() as StyleBoxFlat))
+	carte.add_child(decoupe)
+	D.place(decoupe, Rect2(Vector2.ZERO, zone.size))
+	var teinte: Color = load("res://ui/tenue_club.gd").couleurs(club)[0] if not club.is_empty() else Charte.BANDEAU
+	# Club clair (blanc, jaune) : moins de couleur, le texte crème doit rester lisible.
+	var force := .34 if teinte.get_luminance() > .45 else .58
+	var degrade := Gradient.new()
+	degrade.set_color(0, Charte.PANNEAU.lerp(teinte, force))
+	degrade.set_color(1, Charte.PANNEAU.lerp(teinte, force * .45))
+	degrade.add_point(.55, Charte.PANNEAU.lerp(teinte, force * .3))
+	var texture := GradientTexture2D.new()
+	texture.gradient = degrade
+	var image := TextureRect.new()
+	image.texture = texture
+	image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	image.stretch_mode = TextureRect.STRETCH_SCALE
+	image.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	decoupe.add_child(image)
+	D.place(image, Rect2(Vector2.ZERO, zone.size))
+	return carte
+
+## Maillot du club et, devant, le grand visage rond du joueur. Renvoie la largeur posée.
+static func maillot_et_visage(app: Control, parent: Control, origine: Vector2, cote: float, club: Dictionary, id: String, base: Dictionary, anneau: Color) -> float:
+	var x := origine.x
+	var tunique: TextureRect = load("res://ui/tenue_club.gd").maillot(club, Vector2.ONE * C.px(cote)) if not club.is_empty() else null
+	if tunique != null:
+		tunique.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		parent.add_child(tunique)
+		D.place(tunique, Rect2(x, origine.y, cote, cote))
+		x += cote * .86
+	var disque: Control = load("res://ui/immersive08/avant_match_delegation.gd").Disque.new()
+	disque.couleur = anneau
+	parent.add_child(disque)
+	D.place(disque, Rect2(x, origine.y, cote, cote))
+	disque._poser()
+	visage(app, disque.fond, Rect2(0, 0, cote, cote), id, base)
+	return x + cote - origine.x
+
+## Bouton principal de la page : seul aplat doré avec Continuer.
+static func doree(bouton: Button, taille: int = 24) -> Button:
+	C.style_bouton_ivoire_plein(bouton, taille)
+	var focus := C.box(Charte.OR, Charte.IVOIRE, Charte.RAYON_PILULE, 18)
+	focus.set_border_width_all(3)
+	focus.set_expand_margin_all(3)
+	bouton.add_theme_stylebox_override("focus", Charte.sans_ombre(focus))
+	return bouton
 
 ## Période des transferts : « Ouverts jusqu'au 30 juin » ou « Fermés », puis l'arrivée du joueur. Renvoie la largeur posée.
 static func pastilles_periode(parent: Node, x: float, y: float, periode: Dictionary, id: String = "Transfert_commun_periode") -> float:

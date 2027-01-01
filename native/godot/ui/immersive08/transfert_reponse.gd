@@ -41,12 +41,14 @@ static func construire(app: Control, cadre: Control, titre: Label, courant: Dict
 	# Tout le corps est occupé : 60 % de la place libre à la carte, le reste aux rangées du contexte (hauteurs du gabarit : 250 et 150).
 	var libre := maxf(0.0, corps.size.y - (250.0 + 16.0 + 150.0))
 	var haut_carte := 250.0 + roundf(libre * 0.6)
-	var zone_bas := Rect2(corps.position.x, corps.position.y + haut_carte + 16.0, corps.size.x, 150.0 + libre - roundf(libre * 0.6))
+	# Affaire perdue : la place va au bandeau du rival.
+	if statut == "perdu": haut_carte = 250.0
+	var zone_bas := Rect2(corps.position.x, corps.position.y + haut_carte + 16.0, corps.size.x, 150.0 + libre - (haut_carte - 250.0))
 	_demande(app, cadre, Rect2(corps.position.x, corps.position.y, corps.size.x, haut_carte), a, club_id, nom_club, demande, offre, statut)
 	cadre.set_meta("page", {"etape": "reponse", "affaire": str(a.get("id", "")), "statut": statut, "rival": str(T.rival_de(a).get("statut", ""))})
 	# Rival en lice : surenchérir (léger / fort) ou se retirer ; perdue : état fermé avec l'écusson du rival.
 	if T.rival_en_lice(a): T.bandeau_rival(app, cadre, zone_bas, a, "reponse")
-	elif statut == "perdu": T.ferme_perdu(app, cadre, Rect2(zone_bas.position, Vector2(zone_bas.size.x, 200)), a, "reponse")
+	elif statut == "perdu": T.ferme_perdu(app, cadre, zone_bas, a, "reponse")
 	elif statut != "abandonne":
 		# Autres clubs et période : lus dans le devis (consultation, rien n'est écrit).
 		var d := T.devis_offre(app, player_id, int(float(str(club_id))))
@@ -116,6 +118,7 @@ static func _pied(app: Control, cadre: Control, a: Dictionary, demande: Variant,
 	var prop: Dictionary = a.get("propositions", {"n": 0, "max": 3}) if a.get("propositions") is Dictionary else {"n": 0, "max": 3}
 	if statut in ["perdu", "abandonne"]:
 		T.pied(app, cadre, "reponse", func(): Pages.retour(app))
+		if statut == "perdu": T.chercher_un_autre(app, cadre, a, "reponse")
 		return
 	# Rival en lice : seules les surenchères (bandeau) et « Se retirer » ; offre, demande et revoir attendent.
 	if T.rival_en_lice(a):

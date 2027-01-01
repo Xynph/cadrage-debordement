@@ -1,6 +1,6 @@
 extends RefCounted
 ## Club › Direction › Stratégie, onglet Finances « Le bureau financier » (maquette A choisie par Léo, 08/12/2026) : cinq
-## chiffres en bandeau, les trois partenaires comparés ligne à ligne (« Signer » sur la ligne), la trésorerie prévue
+## chiffres en bandeau, les trois partenaires comparés ligne à ligne (« Signer » sur la ligne, puis une petite confirmation), la trésorerie prévue
 ## jusqu'à la fin de saison ; à droite la relève, les installations et ce que veut la direction. Sans défilement.
 ## Lecture seule : tout vient de `clubLife.clubStrategy` et du modèle ; la courbe relie les relevés de la saison à la
 ## prévision du moteur (`finance.previsionSaison`, semaine par semaine ; sans elle, la seule fin prévue `baseForecast`),
@@ -265,7 +265,7 @@ static func _partenaires(app: Control, parent: Container, data: Dictionary, lock
 		var raison := "Un partenaire est déjà signé" if signe else "Signature close après la quatrième journée" if not ouverte else ""
 		# Le partenaire signé n'a plus de bouton : sa pastille le dit.
 		var pilule: Button = null
-		if not choisi: pilule = Tuile.pilule("Signer", "club_sponsor_sign_" + str(offre.id), not (locked or not offre.available), raison, func(): (actions.appliquer as Callable).call("club_sponsor_sign", {"key": offre.id}, true))
+		if not choisi: pilule = Tuile.pilule("Signer", "club_sponsor_sign_" + str(offre.id), not (locked or not offre.available), raison, func(): _confirmer_partenaire(app, offre, func(): (actions.appliquer as Callable).call("club_sponsor_sign", {"key": offre.id}, true)))
 		if pilule != null:
 			if not offre.available: Ferme.si(pilule, true, "deja_fait" if signe else "trop_tard" if not ouverte else "indisponible", raison)
 			else: Ferme.si(pilule, locked and not app.waiting, Ferme.periode(app), "", Ferme.ECRAN)
@@ -294,6 +294,29 @@ static func _partenaires(app: Control, parent: Container, data: Dictionary, lock
 	var pied := C.h(14)
 	panneau.add_child(pied)
 	_lien(pied, "Recettes de la saison →", "StrategieRecettes", _finances(app, "budget"))
+
+## Petite confirmation avant de signer un partenaire (accord de Léo, 01/01/2027) : le choix vaut pour toute la saison et ne se
+## reprend pas. Exception voulue à « un clic suffit » ; la signature elle-même ne change pas.
+static func _confirmer_partenaire(app: Control, offre: Dictionary, signer: Callable) -> void:
+	app._clear_dialogs()
+	var d := ConfirmationDialog.new()
+	d.name = "PartenaireConfirmation"
+	app._prepare_dialog(d, 650)
+	d.title = str(offre.label)
+	var montants: Array[String] = ["%s par semaine" % G.euros(offre.weekly)]
+	if float(offre.signing) > 0: montants.append("%s à la signature" % G.euros(offre.signing))
+	if float(offre.win) > 0: montants.append("%s par victoire" % G.euros(offre.win))
+	d.dialog_text = " · ".join(montants) + "\nEngagement pour toute la saison : un seul partenaire."
+	d.get_ok_button().text = "SIGNER"
+	d.get_cancel_button().text = "ANNULER"
+	load("res://ui/immersive08/petite_confirmation.gd").habiller(d, app)
+	app.add_child(d)
+	load("res://main_dialogues.gd").garder_focus(d)
+	d.confirmed.connect(func():
+		signer.call()
+		d.queue_free())
+	d.canceled.connect(d.queue_free)
+	load("res://ui/immersive08/dialogs.gd").show_scaled(d, Vector2i(650, 180))
 
 # --- Trésorerie prévue -------------------------------------------------------------------------------------------
 
