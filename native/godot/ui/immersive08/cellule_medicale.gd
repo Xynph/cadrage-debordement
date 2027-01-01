@@ -34,7 +34,7 @@ class Cercle extends Control:
 	func _draw() -> void:
 		var r := size.x * .5
 		var e := maxf(2.5, size.x * .06)
-		draw_arc(Vector2(r, r), r - e * .5, 0.0, TAU, 48, Charte.PANNEAU_3, e, true)
+		if part < 1.0: draw_arc(Vector2(r, r), r - e * .5, 0.0, TAU, 48, Charte.PANNEAU_3, e, true)
 		draw_arc(Vector2(r, r), r - e * .5, -PI * .5, -PI * .5 + TAU * clampf(part, 0.0, 1.0), 48, couleur, e, true)
 		if not croix: return
 		var b := size.x * .17
@@ -43,6 +43,23 @@ class Cercle extends Control:
 		draw_circle(centre, b, Charte.PERTE)
 		draw_rect(Rect2(centre - Vector2(b * .6, b * .18), Vector2(b * 1.2, b * .36)), Charte.IVOIRE)
 		draw_rect(Rect2(centre - Vector2(b * .18, b * .6), Vector2(b * .36, b * 1.2)), Charte.IVOIRE)
+
+## Visage rond dans son cercle entier (le cercle passe devant l'image, jamais coupé).
+static func visage(parent: Control, zone: Rect2, p: Dictionary, couleur: Color, part: float = 1.0, croix: bool = false) -> void:
+	var retrait := maxf(4.0, zone.size.x * .045)
+	Visuel.portrait(parent, zone.grow(-retrait), p, Color.TRANSPARENT, true)
+	var cercle := Cercle.new()
+	cercle.part = part
+	cercle.couleur = couleur
+	cercle.croix = croix
+	cercle.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(cercle)
+	D.place(cercle, zone)
+
+static func visage_staff(parent: Control, zone: Rect2, p: Dictionary) -> void:
+	var image := p.duplicate()
+	image.portraitRole = "staff"
+	visage(parent, zone, image, Charte.VERT_CLAIR)
 
 ## Mêmes seuils que « sous 65 » et « sous 85 » de la semaine.
 static func teinte(condition: float) -> Color:
@@ -75,9 +92,13 @@ static func construire(app: Control, page: Control, data: Dictionary, pieces: Di
 	var n := commotions.size() + suivis.size()
 	# Jusqu'à cinq cartes entières ; au-delà, la liste défile et le groupe garde sa première rangée.
 	var milieu := clampf(TETE + n * RANG + 8.0, 392.0, TETE + 5 * RANG + 8.0)
-	if n == 0: _vide(page, Rect2(0, Y_MILIEU, GAUCHE, milieu), sains.size())
-	else: _infirmerie(app, page, Rect2(0, Y_MILIEU, GAUCHE, milieu), medical, pieces.soins)
-	_surveiller(app, page, Rect2(DROITE_X, Y_MILIEU, W - DROITE_X, milieu), sains, surveilles, medical.get("antecedents", []))
+	# Personne à surveiller ni antécédent : l'infirmerie prend toute la largeur, pas de colonne de remplissage.
+	var antecedents: Array = medical.get("antecedents", [])
+	var entames := sains.filter(func(p: Dictionary): return _condition(p) < 85.0 or _charge(p) >= 45.0)
+	var gauche := GAUCHE if not entames.is_empty() or not antecedents.is_empty() else W
+	if n == 0: _vide(page, Rect2(0, Y_MILIEU, gauche, milieu), sains.size())
+	else: _infirmerie(app, page, Rect2(0, Y_MILIEU, gauche, milieu), medical, pieces.soins)
+	if gauche < W: _surveiller(app, page, Rect2(DROITE_X, Y_MILIEU, W - DROITE_X, milieu), entames, surveilles, antecedents)
 	var y := Y_MILIEU + milieu + 16.0
 	_groupe(app, page, Rect2(0, y, W, H - y), groupe, arretes)
 
@@ -106,8 +127,9 @@ static func _tete(page: Control, data: Dictionary, pieces: Dictionary) -> void:
 	var retour: Button = pieces.retour
 	page.add_child(retour)
 	D.place(retour, Rect2(0, 4, 176, 52))
-	var titre := Kit.titre_page(page, 200, 46, "Cellule médicale", 40, 460)
-	var x := 200.0 + titre.get_theme_font("font").get_string_size(titre.text, HORIZONTAL_ALIGNMENT_LEFT, -1, titre.get_theme_font_size("font_size")).x / C.density + 28.0
+	var debut := maxf(176.0, retour.get_combined_minimum_size().x / C.density) + 24.0
+	var titre := Kit.titre_page(page, debut, 46, "Cellule médicale", 40, 460)
+	var x := debut + titre.get_theme_font("font").get_string_size(titre.text, HORIZONTAL_ALIGNMENT_LEFT, -1, titre.get_theme_font_size("font_size")).x / C.density + 28.0
 	if data.get("delegation", {}).get("medical", false):
 		x += Reperes.pastille(page, x, 42, "Confié au médecin", Charte.CONDITION, "check", "MedicalConfie").size.x / C.density + 12.0
 	var ferme: Control = pieces.ferme
@@ -122,11 +144,6 @@ static func _tete(page: Control, data: Dictionary, pieces: Dictionary) -> void:
 	charges.pressed.connect(pieces.charges)
 	page.add_child(charges)
 	D.place(charges, Rect2(W - 330, 0, 330, 60))
-
-static func _visage_staff(parent: Control, zone: Rect2, p: Dictionary) -> void:
-	var visage := p.duplicate()
-	visage.portraitRole = "staff"
-	Visuel.portrait(parent, zone, visage, Charte.VERT_CLAIR, true)
 
 ## Le médecin en grand, ses kinés à côté ; chacun ouvre sa fiche.
 static func _medecin(app: Control, page: Control) -> void:
@@ -148,7 +165,7 @@ static func _medecin(app: Control, page: Control) -> void:
 	else:
 		var m: Dictionary = medecins[0]
 		StaffServices._lier(app, b, m)
-		_visage_staff(b, Rect2(14, 12, 128, 128), m)
+		visage_staff(b, Rect2(14, 8, 136, 136), m)
 		D.text(b, 166, 72, Kit.casse(str(m.get("name", ""))), 36, Charte.IVOIRE, 700, 350)
 		D.text(b, 166, 110, Semaine._casse(str(m.get("roleLabel", "Médecin"))), 22, Charte.IVOIRE_2, 500, 350, HORIZONTAL_ALIGNMENT_LEFT, true)
 		StaffServices._lettre(b, 536, (H_CARTES - 16) / 2.0, m, 60, "MedicalMedecinNiveau")
@@ -161,9 +178,9 @@ static func _medecin(app: Control, page: Control) -> void:
 		p.add_child(bk)
 		D.place(bk, Rect2(x, 8, 164, H_CARTES - 16))
 		StaffServices._lier(app, bk, k)
-		_visage_staff(bk, Rect2(40, 8, 84, 84), k)
+		visage_staff(bk, Rect2(38, 4, 88, 88), k)
 		D.text(bk, 82, 114, Kit.casse(str(k.get("name", "")), true), 20, Charte.IVOIRE, 700, 158, HORIZONTAL_ALIGNMENT_CENTER)
-		D.text(bk, 82, 140, Semaine._casse(str(k.get("roleLabel", "Kiné"))), 17, Charte.IVOIRE_2, 500, 158, HORIZONTAL_ALIGNMENT_CENTER, true)
+		D.text(bk, 82, 140, "Kiné", 17, Charte.IVOIRE_2, 500, 158, HORIZONTAL_ALIGNMENT_CENTER, true)
 		x += 170.0
 
 static func _chiffres(page: Control, data: Dictionary, total: int, prets: int, surveilles: int, suivis: int) -> void:
@@ -189,7 +206,7 @@ static func _vide(page: Control, zone: Rect2, sains: int) -> void:
 	var photo := D.photo(p, "club-salle-recuperation-bains" if BanqueImages.existe("club-salle-recuperation-bains") else "medical-recovery", Rect2(560, 0, zone.size.x - 560, zone.size.y), .4)
 	D.fade_photo_edges(photo)
 	photo.modulate = Color(1, 1, 1, .8)
-	var rond := D.rect(p, Rect2(56, zone.size.y / 2.0 - 60, 120, 120), Color(Charte.CONDITION, .18), 999, Charte.CONDITION)
+	var rond := D.rect(p, Rect2(56, zone.size.y / 2.0 - 60, 120, 120), Charte.PANNEAU.lerp(Charte.CONDITION, .2), 999)
 	var coche := C.icon("check", 64, Charte.CONDITION)
 	rond.add_child(coche)
 	D.place(coche, Rect2(28, 28, 64, 64))
@@ -204,14 +221,19 @@ static func _jauge(parent: Control, x: float, centre: float, largeur: float, mot
 static func _couleur_charge(charge: float) -> Color:
 	return Charte.PERTE if charge >= 70.0 else Charte.INTENSIF if charge >= 45.0 else Charte.CONDITION
 
-## Visage rond, nom (fiche au clic), poste et âge. `cote` : diamètre.
-static func _identite(app: Control, carte: Control, p: Dictionary, id: String, cote: float, h: float, largeur: float, bord: Color, prefixe: String) -> void:
-	Visuel.portrait(carte, Rect2(12, (h - cote) / 2.0, cote, cote), p, bord, true)
-	var x := cote + 32.0
-	var nom := Kit.nom(app, carte, Rect2(x, h / 2.0 - 38, largeur - 40, 38), str(p.get("name", id)), id, "%sNom_%s" % [prefixe, id.replace(":", "_")], Charte.IVOIRE, 24)
+## Visage cerclé, nom (fiche au clic ; prénom en initiale s'il ne tient pas), puis `detail`. `cote` : diamètre.
+static func _identite(app: Control, carte: Control, p: Dictionary, id: String, cote: float, h: float, largeur: float, bord: Color, prefixe: String, detail: String, part: float = 1.0) -> void:
+	visage(carte, Rect2(10, (h - cote) / 2.0, cote, cote), p, bord, part)
+	var x := cote + 30.0
+	var complet := Kit.casse(str(p.get("name", id)))
+	if Kit.largeur(complet, 24) > largeur - 56.0: complet = Kit.casse(str(p.get("name", id)), true)
+	var nom := Kit.nom(app, carte, Rect2(x, h / 2.0 - 38, largeur - 48, 38), complet, id, "%sNom_%s" % [prefixe, id.replace(":", "_")], Charte.IVOIRE, 24)
 	nom.clip_text = true
+	D.text(carte, x, h / 2.0 + 28, detail, 20, Charte.IVOIRE_2, 500, largeur, HORIZONTAL_ALIGNMENT_LEFT, true)
+
+static func _age_poste(p: Dictionary) -> String:
 	var age: Variant = p.get("age")
-	D.text(carte, x, h / 2.0 + 26, ("%d ans · " % int(age) if age != null else "") + str(p.get("pos", "")).to_lower(), 20, Charte.IVOIRE_2, 500, largeur, HORIZONTAL_ALIGNMENT_LEFT, true)
+	return ("%d ans · " % int(age) if age != null else "") + str(p.get("pos", "")).to_lower()
 
 static func _infirmerie(app: Control, page: Control, zone: Rect2, medical: Dictionary, soins: Callable) -> void:
 	var p := _panneau(page, zone, "MedicalInfirmerie", "À l’infirmerie")
@@ -219,25 +241,30 @@ static func _infirmerie(app: Control, page: Control, zone: Rect2, medical: Dicti
 	var suivis: Array = medical.players
 	var liste := _defile(p, Rect2(12, TETE, zone.size.x - 16, zone.size.y - TETE - 4), (commotions.size() + suivis.size()) * RANG)
 	var large := zone.size.x - 32.0
+	# Pleine largeur : les noms et les jauges prennent la place libre, les boutons restent à droite.
+	var plein := zone.size.x > GAUCHE
+	var colonne := 460.0 if plein else 310.0
+	var x_jauge := 800.0 if plein else 566.0
+	var l_jauge := 420.0 if plein else 222.0
 	var y := 0.0
 	for c: Dictionary in commotions:
 		var carte := _carte(liste, y, large, "Concussion_" + str(c.id).replace(":", "_"))
-		_identite(app, carte, Semaine._joueur(app, c.id), str(c.id), 80, RANG - 8, 310, Charte.PERTE, "Medical")
-		Reperes.pastille(carte, 440, 58, "Commotion", Charte.PERTE)
+		_identite(app, carte, Semaine._joueur(app, c.id), str(c.id), 84, RANG - 8, colonne, Charte.PERTE, "Medical", _age_poste(Semaine._joueur(app, c.id)))
+		Reperes.pastille(carte, colonne + 130, 58, "Commotion", Charte.PERTE)
 		var reste: Variant = c.get("joursRestants")
 		var encore := " · encore %d jour%s" % [int(reste), "s" if int(reste) > 1 else ""] if reste != null and int(reste) > 0 else ""
-		D.text(carte, 640, 44, "Retour possible le %s%s" % [Semaine._date(c.retour), encore], 26, Charte.IVOIRE, 700, large - 660)
-		D.text(carte, 640, 78, _exception(c), 19, Charte.IVOIRE_2, 500, large - 660, HORIZONTAL_ALIGNMENT_LEFT, true)
+		D.text(carte, x_jauge + 60, 44, "Retour possible le %s%s" % [Semaine._date(c.retour), encore], 26, Charte.IVOIRE, 700, large - x_jauge - 72)
+		D.text(carte, x_jauge + 60, 78, _exception(c), 19, Charte.IVOIRE_2, 500, large - x_jauge - 72, HORIZONTAL_ALIGNMENT_LEFT, true)
 		carte.accessibility_description = "Commotion du %s · %s" % [Semaine._date(c.date), str(c.motif)]
 		y += RANG
 	for j: Dictionary in suivis:
 		var carte := _carte(liste, y, large, "MedicalSuivi_" + str(j.id).replace(":", "_"))
 		var blesse := int(j.injury) > 0
 		var bord := Charte.PERTE if blesse else Charte.INTENSIF
-		_identite(app, carte, Semaine._joueur(app, j.id), str(j.id), 80, RANG - 8, 310, bord, "Medical")
-		Reperes.pastille(carte, 440, 58, "%d sem." % int(j.injury) if blesse else "Reprise", bord)
-		_jauge(carte, 572, 34, 226, "Condition", float(j.condition), teinte(float(j.condition)))
-		_jauge(carte, 572, 68, 226, "Charge", float(j.fatigue), _couleur_charge(float(j.fatigue)))
+		_identite(app, carte, Semaine._joueur(app, j.id), str(j.id), 84, RANG - 8, colonne, bord, "Medical", _age_poste(Semaine._joueur(app, j.id)))
+		Reperes.pastille(carte, colonne + 130, 58, "%d sem." % int(j.injury) if blesse else "Reprise", bord)
+		_jauge(carte, x_jauge, 34, l_jauge, "Condition", float(j.condition), teinte(float(j.condition)))
+		_jauge(carte, x_jauge, 68, l_jauge, "Charge", float(j.fatigue), _couleur_charge(float(j.fatigue)))
 		var boutons: Array = soins.call(j)
 		var x := large - 12.0 - boutons.size() * (L_SOIN + 8.0) + 8.0
 		for b: Button in boutons:
@@ -254,7 +281,7 @@ static func _carte(liste: Control, y: float, largeur: float, id: String) -> Pane
 
 static func _exception(c: Dictionary) -> String:
 	match str(c.exception):
-		"possible": return "Retour à 7 jours possible : demande l’avis du spécialiste dans le courrier du médecin."
+		"possible": return "Retour à 7 jours possible : demande l’avis du spécialiste (courrier du médecin)."
 		"accordee": return "Le spécialiste est favorable : retour au 7e jour."
 		"refusee": return "Le spécialiste n’est pas favorable : 12 jours."
 		"non":
@@ -263,24 +290,25 @@ static func _exception(c: Dictionary) -> String:
 	return ""
 
 ## Ceux dont la condition ou la charge alerte ; sinon les plus entamés du moment. Puis les antécédents de commotion.
-static func _surveiller(app: Control, page: Control, zone: Rect2, sains: Array, surveilles: Array, antecedents: Array) -> void:
-	var gens := (surveilles if not surveilles.is_empty() else sains).duplicate()
+static func _surveiller(app: Control, page: Control, zone: Rect2, entames: Array, surveilles: Array, antecedents: Array) -> void:
+	var gens := (surveilles if not surveilles.is_empty() else entames).duplicate()
 	gens.sort_custom(func(a: Dictionary, b: Dictionary): return maxf(_charge(a), 100.0 - _condition(a)) > maxf(_charge(b), 100.0 - _condition(b)))
 	if surveilles.is_empty(): gens = gens.slice(0, 3)
-	var p := _panneau(page, zone, "MedicalSurveiller", "À surveiller" if not surveilles.is_empty() else "Les plus entamés")
+	var p := _panneau(page, zone, "MedicalSurveiller", "À surveiller" if not surveilles.is_empty() else "Les plus entamés" if not gens.is_empty() else "Antécédents de commotion")
 	var hauteur := gens.size() * RANG + (0.0 if antecedents.is_empty() else 48.0 + antecedents.size() * 64.0)
 	var liste := _defile(p, Rect2(12, TETE, zone.size.x - 16, zone.size.y - TETE - 4), hauteur)
 	var large := zone.size.x - 32.0
 	var y := 0.0
 	for j: Dictionary in gens:
 		var carte := _carte(liste, y, large, "MedicalRisque_" + str(j.id).replace(":", "_"))
-		_identite(app, carte, j, str(j.id), 76, RANG - 8, 250, teinte(_condition(j)), "MedicalRisque")
+		_identite(app, carte, j, str(j.id), 84, RANG - 8, 250, teinte(_condition(j)), "MedicalRisque", str(j.get("pos", "")).to_lower(), _condition(j) / 100.0)
 		_jauge(carte, large - 244, 34, 230, "Condition", _condition(j), teinte(_condition(j)))
 		_jauge(carte, large - 244, 68, 230, "Charge", _charge(j), _couleur_charge(_charge(j)))
 		y += RANG
 	if antecedents.is_empty(): return
-	Kit.titre(liste, 12, y + 32, "Antécédents de commotion", 22, large - 24)
-	y += 48.0
+	if not gens.is_empty():
+		Kit.titre(liste, 12, y + 32, "Antécédents de commotion", 22, large - 24)
+		y += 48.0
 	for a: Dictionary in antecedents:
 		var ligne := Control.new()
 		ligne.name = "MedicalAntecedent_" + str(a.id).replace(":", "_")
@@ -331,14 +359,7 @@ static func _groupe(app: Control, page: Control, zone: Rect2, groupe: Array, arr
 		b.pressed.connect(func(): app.navigation_controller.open_entity({"kind": "player", "id": id}))
 		liste.add_child(b)
 		D.place(b, Rect2((i % colonnes) * large, floorf(float(i) / colonnes) * rang, large - 4, rang - 4))
-		Visuel.portrait(b, Rect2(16, 10, 72, 72), j, Color.TRANSPARENT, true)
-		var cercle := Cercle.new()
-		cercle.part = condition / 100.0
-		cercle.couleur = teinte(condition)
-		cercle.croix = malade
-		cercle.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		b.add_child(cercle)
-		D.place(cercle, Rect2(8, 2, 88, 88))
+		visage(b, Rect2(8, 2, 88, 88), j, teinte(condition), condition / 100.0, malade)
 		D.text(b, 102, 56, str(roundi(condition)), 26, teinte(condition), 700, large - 106)
 		D.text(b, 8, 116, _patronyme(str(j.get("name", ""))), 20, Charte.IVOIRE, 600, large - 16)
 

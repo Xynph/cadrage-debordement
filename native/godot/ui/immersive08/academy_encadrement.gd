@@ -3,8 +3,10 @@ extends "res://ui/immersive08/academy_passerelles.gd"
 ## leur mentor ; à droite les trois niveaux du centre et l'action de la page (gérer le centre, ou activer les parcours
 ## dans une carrière où ils ne le sont pas encore).
 const Visuel = preload("res://ui/immersive08/centre_visuel.gd")
+const Cellule = preload("res://ui/immersive08/cellule_medicale.gd")
 const Services = preload("res://ui/immersive08/staff_services.gd")
 const Semaine = preload("res://ui/immersive08/travail_semaine.gd")
+const BanqueImages = preload("res://ui/banque_images.gd")
 const Parcours = preload("res://ui/academy_pathways_view.gd")
 
 # --- Encadrement -------------------------------------------------------------------------------------------------------
@@ -62,9 +64,7 @@ func _educateurs(panel: Panel) -> float:
 			role = role.left(1).to_upper() + role.substr(1)
 			var carte := _carte_enc(panel, zone, "AcademyStaffRow%d" % i, "%s · %s" % [str(p.get("name", "")), role], Callable())
 			Services._lier(app, carte, p)
-			var visage := p.duplicate()
-			visage.portraitRole = "staff"
-			Visuel.portrait(carte, Rect2(20, 16, cote, cote), visage, Charte.VERT_CLAIR, true)
+			Cellule.visage_staff(carte, Rect2(20, 16, cote, cote), p)
 			D.text(carte, x, h / 2.0 + 2, Kit.casse(str(p.get("name", ""))), grand, Charte.IVOIRE, 700, ENC_COLONNE - x - 150)
 			var fin: Variant = p.get("contractEnd")
 			D.text(carte, x, h / 2.0 + 40, role + (" · jusqu’en juin %s" % G.contract_year(fin) if fin != null else ""), 24, Charte.IVOIRE_2, 500, ENC_COLONNE - x - 150, HORIZONTAL_ALIGNMENT_LEFT, true)
@@ -98,7 +98,7 @@ func _proteges(panel: Panel, y: float, actif: bool) -> void:
 		var action := (func(): _ouvrir_parcours(id)) if actif else func(): app.navigation_controller.open_entity({"kind": "academy", "id": id})
 		var ligne := _carte_enc(panel, Rect2(24, y, ENC_COLONNE, h), "AcademyProtege%d" % i, str(p.get("name", "")), action)
 		var cote := h - 16.0
-		Visuel.portrait(ligne, Rect2(16, 8, cote, cote), p, Charte.ROLE_ESPOIR, true)
+		Cellule.visage(ligne, Rect2(16, 8, cote, cote), p, Charte.ROLE_ESPOIR)
 		var x := cote + 40.0
 		var place := 400.0 if actif else 760.0
 		D.text(ligne, x, h / 2.0, Kit.casse(str(p.get("name", ""))), 28, Charte.IVOIRE, 700, place)
@@ -121,7 +121,7 @@ func _mentor(ligne: Control, p: Dictionary, h: float, cote: float) -> void:
 		D.place(image, Rect2(x + cote / 2.0 - 16, h / 2.0 - 16, 32, 32))
 		D.text(ligne, x + cote + 20, h / 2.0 + 9, "Choisir un mentor →", 24, Charte.IVOIRE, 600, 320)
 		return
-	Visuel.portrait(ligne, Rect2(x, 8, cote, cote), senior, Charte.VERT_CLAIR, true)
+	Cellule.visage(ligne, Rect2(x, 8, cote, cote), senior, Charte.VERT_CLAIR)
 	D.text(ligne, x + cote + 20, h / 2.0, Kit.casse(str(senior.get("name", ""))), 26, Charte.IVOIRE, 700, 320)
 	D.text(ligne, x + cote + 20, h / 2.0 + 30, "son mentor", 21, Charte.IVOIRE_2, 500, 320, HORIZONTAL_ALIGNMENT_LEFT, true)
 
@@ -136,7 +136,7 @@ func _ouvrir_parcours(id: String) -> void:
 
 func _niveaux(panel: Panel, actif: bool) -> void:
 	Kit.titre(panel, ENC_DROITE, 48, "Le centre de formation", 30, 900)
-	var tuiles := [["Éducateurs", "coaches", "Staff", "AcademyTileCoaches", "people"], ["Installations", "facilities", "Club", "AcademyTileFacilities", "home"], ["Cohésion", "cohesion", "Centre", "AcademyTileCohesion", "heart"]]
+	var tuiles := [["Niveau des éducateurs", "coaches", "Staff", "AcademyTileCoaches", "people"], ["Niveau des installations", "facilities", "Club", "AcademyTileFacilities", "home"], ["Cohésion du centre", "cohesion", "Centre", "AcademyTileCohesion", "heart"]]
 	var large := WIDTH - 24.0 - ENC_DROITE
 	var h := 148.0
 	for i in tuiles.size():
@@ -156,9 +156,10 @@ func _niveaux(panel: Panel, actif: bool) -> void:
 		if i == 2: D.bar(tuile, Rect2(140, 88, large - 140 - 220, 16), float(valeur) if connu else 0.0, teinte)
 		else: Visuel.crans(tuile, 140, 88, int(valeur) if connu else 0, 3, teinte, (large - 140 - 220 - 10) / 3.0, 16)
 		if connu:
+			var largeur_total := 62.0 if sur == 100 else 34.0
 			var total := D.text(tuile, large - 32, h / 2.0 + 20, "/ %d" % sur, 28, Charte.IVOIRE_2, 600, 74, HORIZONTAL_ALIGNMENT_RIGHT)
 			total.name = "Total"
-			var gros := D.text(tuile, large - 112, h / 2.0 + 20, G.n(valeur), 64, Charte.IVOIRE, 800, 110, HORIZONTAL_ALIGNMENT_RIGHT)
+			var gros := D.text(tuile, large - 40 - largeur_total, h / 2.0 + 20, G.n(valeur), 64, Charte.IVOIRE, 800, 120, HORIZONTAL_ALIGNMENT_RIGHT)
 			gros.add_theme_font_override("font", Charte.TITRE_EXTRA_ITALIQUE)
 		else:
 			var cadenas := C.icon("lock", 40, Charte.IVOIRE_3)
@@ -174,13 +175,13 @@ func _action_centre(panel: Panel, actif: bool) -> void:
 	zone.clip_contents = true
 	zone.mouse_filter = Control.MOUSE_FILTER_PASS
 	var h := ENC_HAUTEUR - 24.0 - haut
-	var photo := D.photo(zone, "academy-training", Rect2(large * .3, 0, large * .7, h), .4)
+	var photo := D.photo(zone, "fond-jeunes" if BanqueImages.existe("fond-jeunes") else "academy-training", Rect2(large * .3, 0, large * .7, h), .4)
 	D.fade_photo_edges(photo)
 	photo.modulate = Color(1, 1, 1, .7)
 	var jeunes: int = pathway.get("players", []).size()
 	var gerer: Button
 	if actif or not pathway.get("available", false):
-		Kit.titre_page(zone, 32, 84, "%d jeunes à faire grandir" % jeunes, 44, large - 64)
+		Kit.titre_page(zone, 32, 110, "%d jeunes à faire grandir" % jeunes, 44, large - 64)
 		gerer = Button.new()
 		gerer.name = "AcademyManageCentre"
 		gerer.text = "Gérer le centre"
@@ -188,14 +189,14 @@ func _action_centre(panel: Panel, actif: bool) -> void:
 		zone.add_child(gerer)
 		C.style_bouton_ivoire_plein(gerer, 26)
 	else:
-		Kit.titre_page(zone, 32, 84, "Détection, mentorat, matchs juniors", 44, large - 64)
+		Kit.titre_page(zone, 32, 110, "Détection, mentorat, matchs juniors", 44, large - 64)
 		gerer = Parcours._action(zone, app, pathway, "Activer les parcours", "academy_activate", {}, 0)
 		gerer.autowrap_mode = TextServer.AUTOWRAP_OFF
 		if not gerer.disabled: C.style_bouton_ivoire_plein(gerer, 26)
-		Kit.lien(zone, Rect2(440, 133, 0, 40), "Gérer le centre →", func(): app._navigate("Centre"), "AcademyManageCentre", 22)
+		Kit.lien(zone, Rect2(440, 163, 0, 40), "Gérer le centre →", func(): app._navigate("Centre"), "AcademyManageCentre", 22)
 	gerer.custom_minimum_size = Vector2.ZERO
 	gerer.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	D.place(gerer, Rect2(32, 120, 380, 66))
-	var suivi := Kit.bouton_ivoire(zone, Rect2(32, h - 88, 380, 56), "Suivi des jeunes", func(): Pages.ouvrir(app, "suivi"), "AcademyFollowUp")
-	var equipe := Kit.bouton_ivoire(zone, Rect2(436, h - 88, 380, 56), "Ouvrir le staff", func(): app._navigate("Staff"), "AcademyOpenStaff")
+	D.place(gerer, Rect2(32, 150, 380, 66))
+	var suivi := Kit.bouton_ivoire(zone, Rect2(32, 240, 380, 56), "Suivi des jeunes", func(): Pages.ouvrir(app, "suivi"), "AcademyFollowUp")
+	var equipe := Kit.bouton_ivoire(zone, Rect2(436, 240, 380, 56), "Ouvrir le staff", func(): app._navigate("Staff"), "AcademyOpenStaff")
 	for b: Button in [suivi, equipe]: b.tooltip_text = ""
