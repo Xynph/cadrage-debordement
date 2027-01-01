@@ -905,7 +905,15 @@ function createInternationalCareer(competitions, callups, playerFacts = {}, nomm
   }) };
  }
 
- return Object.freeze({ initial, upgrade, repairCallups, group, swapCallup, validate, advance, play, sheets, project, probableSheet, currentFixture, archivedEdition,
+ // Joueurs entrés en jeu d'une rencontre jouée, par sélection : identifiant, et nom pour ceux du vivier (absents des clubs).
+ function feuilleJouee(state, fixtureId, players = []) {
+  return Object.fromEntries((state.appearances ?? []).filter(row => row.fixtureId === fixtureId).map(row => {
+   const reserves = row.playedIds.some(id => isReserve(id, row.nation)) ? new Map(pool(row.nation, players).map(p => [p.id, p])) : new Map();
+   return [row.nation, row.playedIds.map(id => reserves.has(id) ? { id, name: reserves.get(id).name, pos: reserves.get(id).pos, age: reserves.get(id).age } : { id })];
+  }));
+ }
+
+ return Object.freeze({ initial, upgrade, feuilleJouee, repairCallups, group, swapCallup, validate, advance, play, sheets, project, probableSheet, currentFixture, archivedEdition,
   rankingPoints: (state, ids) => rankingPoints(state, ids) });
 }
 

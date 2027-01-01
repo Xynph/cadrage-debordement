@@ -13,6 +13,7 @@ const Link = preload("res://ui/entity_link.gd")
 const Canvas = preload("res://ui/immersive08/reception_canvas.gd")
 const Messages = preload("res://ui/immersive08/reception_messages.gd")
 const PortraitGabi = preload("res://guide/coach_portrait.gd")
+const Conseil = preload("res://ui/immersive08/reception_conseil.gd")
 
 const Tableau = preload("res://ui/immersive08/reception_tableau.gd")
 
@@ -337,6 +338,9 @@ static func largeur_breve(largeur: float) -> float:
 ## De qui parle un courrier court : {joueur} (invité à un entretien, ou seul joueur cité), {personne, role} (membre du
 ## staff invité, signataire du service), sinon {} et la carte porte le pictogramme du service.
 static func sujet_bref(app: Control, message: Dictionary, cites: Array) -> Dictionary:
+	# Lettre du conseil ou d'un club : le président d'alors, même sans club ou dans un autre depuis.
+	var conseil := Conseil.sujet(app, message)
+	if not conseil.is_empty(): return conseil
 	if message.has("scene_invitation"):
 		var scene: Dictionary = message.scene_invitation
 		if str(scene.get("kind", "")) in ["private_player", "private_staff"]:
@@ -380,7 +384,7 @@ static func carte_breve(app: Control, message: Dictionary, sujet: Dictionary, la
 	fond.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var x0 := 50.0 + COTE_BREVE
 	var h_texte := float(texte.get_meta("hauteur_px")) / C.density
-	var nom := "Gabi" if sujet.has("gabi") else str(sujet.get("personne", {}).get("name", ""))
+	var nom := "Gabi" if sujet.has("gabi") else str(sujet.titre) if sujet.has("ecusson") else str(sujet.get("personne", {}).get("name", ""))
 	var identite := 0.0
 	var haut_texte := 0.0
 	var titre: Label = null
@@ -409,6 +413,14 @@ static func carte_breve(app: Control, message: Dictionary, sujet: Dictionary, la
 	if nom.is_empty():
 		visage_service(carte, message, zone).name = "InboxSenderCardFace"
 		return carte
+	if sujet.has("ecusson"):
+		var ecusson := G.crest(sujet.ecusson, C.px(COTE_BREVE - 30.0))
+		ecusson.name = "InboxSenderCardFace"
+		ecusson.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		ecusson.tooltip_text = ""
+		carte.add_child(ecusson)
+		D.place(ecusson, zone.grow(-15.0))
+		return carte
 	var visage := D.rect(carte, zone, C.Charte.PANNEAU_3, ceili(COTE_BREVE / 2.0), Messages.couleur(Canvas._service(message)))
 	C.Charte.sans_ombre(visage.get_theme_stylebox("panel") as StyleBoxFlat)
 	visage.name = "InboxSenderCardFace"
@@ -430,6 +442,7 @@ static func carte_breve(app: Control, message: Dictionary, sujet: Dictionary, la
 	visage.add_child(image)
 	D.place(image, Rect2(0, 0, COTE_BREVE, COTE_BREVE * 1.1))
 	_anneau(visage, COTE_BREVE, Messages.couleur(Canvas._service(message)))
+	if sujet.has("club"): Conseil.badge(carte, sujet.club, zone)
 	return carte
 
 ## Carte d'un joueur suivi parti du circuit (lettre du responsable du recrutement, `club_mail.cartes`) : même carte que le

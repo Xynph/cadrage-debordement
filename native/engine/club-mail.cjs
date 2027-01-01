@@ -1873,6 +1873,33 @@ const MAX_CARTES_DEPART = 60;
     } catch (e) { return true; }
     return true;
   }
+  // Lettres du conseil et des clubs (renvoi-manager.cjs, reputation-manager.cjs) : ce que la lettre dit déjà, en chiffres, pour
+  // l'écran (rang, objectif, échéance…), la confiance du bilan jugé ce jour-là, et le président du club au moment de la lettre
+  // (null s'il a changé depuis : jamais le visage d'un autre). Lecture seule.
+  function conseilDuMail(s, m) {
+    if (!/^renvoi_|^banc_ete$/.test(m.type)) return null;
+    const v = m.vars || {}, sent = s.clubMail.sent || {}, prefixe = m.type + ':';
+    const cles = Object.keys(sent).filter(k => k.startsWith(prefixe)), cle = cles.find(k => sent[k] === m.date) ?? (cles.length === 1 ? cles[0] : null);
+    const morceaux = cle ? cle.slice(prefixe.length).split(':').map(Number) : [];
+    const club = Number.isInteger(m.club) ? m.club : morceaux.length ? morceaux.at(-1) : s.clubs.find(c => c.name === v.club)?.id ?? null;
+    if (!Number.isInteger(club) || !s.clubs[club]) return null;
+    const saison = morceaux[0] ?? null, semaine = morceaux.length === 3 ? morceaux[1] : null;
+    const place = x => { const r = /(\d+)(?:er|e)\b/.exec(String(x ?? '')); return r ? Number(r[1]) : /première place/.test(String(x ?? '')) ? 1 : null; };
+    const nombre = x => { const r = /\d+/.exec(String(x ?? '')); return r ? Number(r[0]) : null; };
+    const total = /sur (\d+)/.exec(String(v.classement ?? ''));
+    const pr = s.clubDirections?.clubs?.[club]?.president, depuis = Number(String(pr?.since ?? '').split(':')[0]);
+    let confiance = typeof v.confiance === 'number' ? v.confiance : null;
+    if (confiance === null && semaine !== null && m.type !== 'renvoi_poste') {
+      const u = s.renvoi?.ultimatum;
+      const bilans = club === s.club ? s.careerManagement?.boardHistory : s.managerMobility?.archives?.find(a => a.clubId === club)?.boardHistory;
+      confiance = m.type === 'renvoi_ultimatum' && club === s.club && u?.semaine === semaine && Number.isFinite(u.confiance) ? u.confiance
+        : (bilans || []).find(b => b.season === saison && b.round <= semaine)?.after ?? null;
+    }
+    return { club, nom: String(v.club ?? ''), president: pr?.name && saison !== null && depuis <= saison ? { id: pr.id, nom: pr.name } : null,
+      rang: place(v.classement), total: total ? Number(total[1]) : null, objectif: place(v.objectif), avant: place(v.avant), aAtteindre: place(v.placeMini),
+      confiance, echeance: v.echeance ? String(v.echeance).replace(/^le /, '') : null, semaines: nombre(v.semaines), duree: v.duree ? String(v.duree) : null,
+      journees: nombre(v.journees), matchs: nombre(v.matchs), championnat: v.championnat ? String(v.championnat) : null };
+  }
   function project() {
     if (typeof S === 'undefined' || !S || !obj(S.clubMail)) return { mails: medecinPreparation(), reponses: {}, delegues: {}, attente: 0, pointCrise: null, blessures: Object.fromEntries(Object.entries(BL.types || {}).map(([k, t]) => [k, t.libelle])) };
     const st = S.clubMail, list = sansAdieuxAnnules(S, st.mails.slice(-(C.projection ?? 80))).reverse();
@@ -1893,6 +1920,8 @@ const MAX_CARTES_DEPART = 60;
         if (m.type === 'defaite_recit') { mail.recit = { genre: m.vars.genre, role: m.vars.role, joueur: m.vars.joueur || '', adversaire: m.vars.adversaire, pour: m.vars.pour, contre: m.vars.contre, club: m.vars.adv }; mail.ecran = m.player !== null && ['jeune', 'staff'].includes(m.vars.role) ? 'parcours' : 'histoire'; }
         if (m.crise) mail.crise = { defaites: m.crise.defaites, gabi: m.crise.gabi, indicateurs: copy(m.crise.indicateurs), actions: actionsCrise(S, m.crise) };
         if (m.cartes) mail.cartes = cartesDuMail(S, m);
+        const conseil = conseilDuMail(S, m);
+        if (conseil) mail.conseil = conseil;
         // Veille du derby : faits du duel pour l'écran (écussons, dernier score, cinq derniers, bilan), tels que le moteur les a lus.
         if (m.type === 'veille_derby' && obj(m.vars)) mail.vars = copy(m.vars);
         const agent = agentDuMail(m);
