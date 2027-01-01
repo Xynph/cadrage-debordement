@@ -18,6 +18,7 @@ const Etoile = preload("res://ui/immersive08/etoile_suivi.gd")
 const Plan = preload("res://ui/immersive08/planificateur.gd")
 const PlanPage = preload("res://ui/immersive08/recrutement_plan_page.gd")
 const Roles = preload("res://ui/immersive08/fiche_roles.gd")
+const Vides = preload("res://ui/immersive08/recrutement_etats_vides.gd")
 
 const LARGEUR := 2248.0
 const HAUT := preload("res://ui/immersive08/tableau_commun.gd").Y_BANDE  ## même haut que recrutement_onglets.gd HAUT
@@ -249,10 +250,15 @@ static func _liste(page: Control, app: Control, choisie: Dictionary, bas: float)
 		if float(etape[1]) > 0.0: D.rect(carte, Rect2(24, 188, (large - 48) * float(etape[1]), 12), etape[2], 6)
 	corps.custom_minimum_size = Vector2(0, C.px(toutes.size() * 232.0))
 	var y := HAUT + 56 + zone_liste + (4.0 if not toutes.is_empty() else 0.0)
-	var nouvelle := B.pilule(page, Rect2(0, y + 8, GAUCHE, 84), "+  Nouvelle recherche", "RechercheNouvelle", func(): ouvrir_fenetre(app), toutes.is_empty(), 32, Charte.PANNEAU, Charte.IVOIRE, Charte.FILET)
+	var nouvelle := B.pilule(page, Rect2(0, y + 8, GAUCHE, 84), "+  Nouvelle recherche", "RechercheNouvelle", func(): ouvrir_fenetre(app), toutes.is_empty() and Vides.besoins(app, 1).is_empty(), 32, Charte.PANNEAU, Charte.IVOIRE, Charte.FILET)
 	if Ferme.si(nouvelle, pleine(app), "complet"):
 		# Grande commande fermée : le cadenas suit le bord intérieur des cartes, il ne touche pas le cerne de sélection.
 		for etat_style in ["normal", "disabled"]: nouvelle.get_theme_stylebox(etat_style).content_margin_left = C.px(Esp.BORD)
+	# Sous la liste, la place qui reste montre les recruteurs (jamais rognés : rien si la liste est longue).
+	var y_gens := y + 8 + 84 + Esp.SECTION
+	if bas - y_gens >= 190.0:
+		B.intertitre(page, 0, y_gens + 24, "Tes recruteurs")
+		Vides.recruteurs(app, page, Rect2(0, y_gens + 44, GAUCHE, bas - y_gens - 44), false)
 
 static func _resultats(page: Control, app: Control, r: Dictionary, bas: float) -> void:
 	var state: Dictionary = app.management_ui.market
@@ -264,7 +270,9 @@ static func _resultats(page: Control, app: Control, r: Dictionary, bas: float) -
 	B.pilule(panneau, Rect2(zone.size.x - 304, zone.size.y - 74, 280, 50), "Anciens rapports", "RechercheRapports", func():
 		load("res://ui/immersive08/recrutement_onglets.gd").aller(app, 3, "MarketTab3"), false, 23, Color.TRANSPARENT, Charte.IVOIRE_2, Charte.FILET)
 	if r.is_empty():
-		B.texte(panneau, zone.size.x / 2.0, 200, "Aucune recherche", 40, Charte.IVOIRE_2, 800, zone.size.x, HORIZONTAL_ALIGNMENT_CENTER).name = "RechercheVide"
+		var vide := Vides.lignes_besoins(app, panneau, Rect2(Esp.BORD, 136, zone.size.x - 2 * Esp.BORD, zone.size.y - 136 - 96)) == 0
+		B.texte(panneau, 24, 66, "Aucune recherche" if vide else "POSTES À RENFORCER", 46, Charte.IVOIRE, 900, 900).name = "RechercheVide"
+		if not vide: B.texte(panneau, 24, 108, "Une recherche : " + Vides.annonce(app), 27, Charte.IVOIRE_2, 700, 1300).name = "RechercheAnnonce"
 		return
 	var id := str(r.get("id", ""))
 	B.texte(panneau, 24, 70, nom_poste(int(r.get("maillot", 0))).to_upper(), 46, Charte.IVOIRE, 900, 560).name = "RechercheTitre"
@@ -304,8 +312,7 @@ static func _resultats(page: Control, app: Control, r: Dictionary, bas: float) -
 	for i in montres.size():
 		_carte(corps, app, r, montres[i], par_id.get(str(montres[i].get("playerId", "")), {}), i, i * 306.0, large)
 	corps.custom_minimum_size = Vector2(0, C.px(montres.size() * 306.0))
-	if montres.is_empty():
-		B.texte(panneau, zone.size.x / 2.0, 330, "Personne pour l’instant" if statut != "terminee" else "Personne", 36, Charte.IVOIRE_2, 800, zone.size.x, HORIZONTAL_ALIGNMENT_CENTER).name = "RechercheSansResultat"
+	if montres.is_empty(): Vides.attente(app, panneau, Rect2(Esp.BORD, 136, zone.size.x - 2 * Esp.BORD, zone.size.y - 136 - 96), r)
 	var garde := int(state.get("recherche_resultats_scroll", 0))
 	defile.get_v_scroll_bar().value_changed.connect(func(v: float): state.recherche_resultats_scroll = int(v))
 	if garde > 0: defile.set_deferred("scroll_vertical", garde)

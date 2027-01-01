@@ -35,6 +35,12 @@ func _cout() -> void:
 	D.rect(cost, Rect2(0, 0, WIDTH, 172), Charte.PANNEAU, Charte.RAYON_PANNEAU)
 	var player := _selected if tab != 3 else _market_player(str(_selected.get("playerId", "")))
 	var report: Dictionary = _selected if tab == 3 else report_by_player.get(str(_selected.get("id", "")), {})
+	if tab == 3 and player.is_empty() and (data.get("reports", []) as Array).is_empty():
+		# Aucun rapport : ceux qui les écrivent, et la porte vers leurs missions.
+		Kit.etiquette(cost, 24, 34, "Tes recruteurs", 330)
+		Vides.recruteurs(app, cost, Rect2(20, 48, 1900, 112), true)
+		_pastille(cost, 1990, 86, "Missions", "target", "OpenEmptyRecruitmentNeeds", Charte.IVOIRE_2, func(): _recherche())
+		return
 	Kit.etiquette(cost, 24, 34, "Ce que coûte l’offre", 330)
 	if player.is_empty():
 		# Aucune piste choisie : pas de phrase, une pastille vers les besoins, missions et rapports.
