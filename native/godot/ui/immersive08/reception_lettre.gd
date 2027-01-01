@@ -24,6 +24,7 @@ const Recit = preload("res://ui/immersive08/reception_recit.gd")
 const Veille = preload("res://ui/immersive08/reception_veille.gd")
 const Conseil = preload("res://ui/immersive08/reception_conseil.gd")
 const Resultat = preload("res://ui/immersive08/reception_resultat.gd")
+const Arrivee = preload("res://ui/immersive08/reception_arrivee.gd")
 
 ## Hauteur de l'en-tête teinté (expéditeur, objet, outils) ; le contenu commence dessous.
 const ENTETE := 134.0
@@ -221,6 +222,7 @@ static func _detail(card: Panel, app: Control, state: Dictionary, message: Dicti
 			if fiche == null: fiche = Bilan.bloc_mail(app, message.club_mail, content_width - 12.0, str(message.get("subject", "")))
 			if fiche == null: fiche = Crise.bloc_mail(app, message.club_mail, content_width - 12.0, str(message.get("subject", "")))
 			if fiche == null: fiche = Recit.bloc_mail(app, message.club_mail, content_width - 12.0, str(message.get("subject", "")))
+			if fiche == null: fiche = Arrivee.bloc_mail(app, message.club_mail, content_width - 12.0, str(message.get("subject", "")))
 			titre_propre = fiche != null
 	_entete(card, app, state, message, mark, titre_propre)
 	# Contenu puis, juste dessous, pièces liées, « TA RÉPONSE » et actions ; rappel Espace en bas du mail.
@@ -277,6 +279,8 @@ static func _detail(card: Panel, app: Control, state: Dictionary, message: Dicti
 			# Le visage est en grand dans la carte : l'en-tête garde le pictogramme du service.
 			if bool(feuille.get_meta("visage_expediteur", false)): Haut.service_en_entete(card, message)
 			fiche = feuille
+		# Fiche d'arrivée dans un club : son bouton est l'action principale, en doré comme celui d'un courrier court.
+		elif fiche.name == "InboxArrivee": bref = bande <= 0.0
 		support.add_child(fiche)
 		if message.get("category") == "Médical" and not national and tests == null and joker == null: column.add_child(Coupure._infirmary(app, reading_width))
 		content = column
@@ -635,4 +639,5 @@ static func _airy(text: String) -> String:
 ## Courrier de presse du club (catégorie « presse » du moteur) : vide sinon.
 static func _press_mail(message: Dictionary) -> Dictionary:
 	var mail: Dictionary = message.get("club_mail", {})
-	return mail if str(mail.get("categorie", "")) == "presse" else {}
+	# Arrivée dans un club : l'accueil de la presse et des supporters a sa fiche, pas une coupure.
+	return mail if str(mail.get("categorie", "")) == "presse" and not Arrivee.est(mail) else {}
