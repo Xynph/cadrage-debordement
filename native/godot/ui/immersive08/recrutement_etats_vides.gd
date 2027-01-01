@@ -253,9 +253,10 @@ static func _ligne_besoin(app: Control, parent: Control, zone: Rect2, b: Diction
 	else: visages(app, carte, 660, m - 78, 112, 140, gens, 3, "Besoin%d" % i)
 	var cout := int(R.donnees(app).get("cout", 5000))
 	var bx := zone.size.x - 324.0
-	var lancer := bouton(carte, Rect2(bx, m - 76, 300, 72), "Lancer · " + G.euros(cout), "BesoinLancer_%d" % i, i == 0, func():
+	# Onglets du Recrutement : aucun aplat doré (seul « Continuer » l'est), l'action principale est ivoire pleine.
+	var lancer := B.pilule(carte, Rect2(bx, m - 76, 300, 72), "Lancer · " + G.euros(cout), "BesoinLancer_%d" % i, func():
 		app.management_ui.market.immersive_tab = load("res://ui/immersive08/recrutement_onglets.gd").RECHERCHES
-		R._envoyer(app, R.brouillon_neuf(app, {"maillot": numero})))
+		R._envoyer(app, R.brouillon_neuf(app, {"maillot": numero})), i == 0, 27, Color.TRANSPARENT, Charte.IVOIRE, Charte.FILET)
 	lancer.accessibility_name = "Lancer une recherche · %s · %s" % [b.pos, G.euros(cout)]
 	var phase := str(app.model.get("meta", {}).get("phase", ""))
 	var ferme: bool = not bool(R.donnees(app).get("disponible", true)) or R.pleine(app) or not app._live().is_empty()
