@@ -164,12 +164,10 @@ static func lineup(app:Control) -> Control:
 	if not Cover.jeunes(quote).is_empty():
 		var jeunes := G.button("FAIRE MONTER LES JEUNES", func(): Cover.monter(app, quote))
 		jeunes.name = "LineupYouth"
-		jeunes.tooltip_text = Cover.texte_jeunes(quote, str(app.model.get("meta",{}).get("feuilleMode","")))
 		side.add_child(jeunes)
 		if not Cover.renforts(quote).is_empty():
 			var mieux := G.button("Renforts · +%s" % G.salary(Cover.renforts_total(quote)), func(): Cover.signer_renforts(app, quote))
 			mieux.name = "LineupCover"
-			mieux.tooltip_text = Cover.texte_renforts(quote, str(app.model.get("meta",{}).get("feuilleMode","")))
 			side.add_child(mieux)
 	elif not quote.is_empty():
 		var cover := G.button(Cover.caption(quote), func(): Cover.confirm(app, quote))
