@@ -7,6 +7,8 @@ extends Control
 ## Gabarit 2560 × 1440 (C.px) ; sans défilement de 1280 × 720 à 2560 × 1440, seule la liste de droite défile au-delà de 4.
 ## « Sauvegarder sous » (24/12/2026, comme FM) : la colonne de droite devient un nom à écrire et la liste des sauvegardes
 ## nommées à remplacer (confirmation en place) ; une sauvegarde nommée montre son nom, la date du jeu et la date réelle.
+## L'Accueil montre le même écran dans sa page « Mes carrières » (accueil_pages.gd, `Carrieres` : sous-classe, `dans_accueil`) :
+## sans carrière ouverte, la dernière carrière rangée prend la grande place.
 ## Exemple : `load("res://ui/career_slots_view.gd").open(app)`.
 const C = preload("res://ui/immersive08/components.gd")
 const Charte = preload("res://ui/charte.gd")
@@ -36,6 +38,8 @@ var _rendu_prevu := false
 ## Page « Sauvegarder sous » ouverte, et nom en cours de saisie (gardé quand l'écran se redessine).
 var _sous := false
 var _nom_saisi := ""
+## Page de l'Accueil : ni voile ni piège de focus, « Retour » ramène au menu.
+var dans_accueil := false
 
 static func open(app: Control, start_new := false, sous := false) -> Control:
 	app._clear_dialogs()
@@ -146,6 +150,14 @@ static func dernier_score(model: Dictionary) -> Variant:
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
+	_app.bridge.career_slots_changed.connect(_on_slots)
+	_app.bridge.command_failed.connect(_on_failure)
+	get_viewport().size_changed.connect(_rendre_plus_tard)
+	if not dans_accueil: _couvrir()
+	_render()
+
+## Plein écran par-dessus la carrière.
+func _couvrir() -> void:
 	# Même plan que les scènes immersives et le voile d'attente du moteur (z 100) : ajouté après une scène ouverte, l'écran
 	# la couvre ; le voile d'attente, replacé en dernier à chaque commande, reste au-dessus de lui.
 	z_index = 100
@@ -154,10 +166,6 @@ func _ready() -> void:
 	add_to_group(&"ecran_fenetre")
 	var focus := get_viewport().gui_get_focus_owner()
 	if focus != null and not is_ancestor_of(focus): focus.release_focus()
-	_app.bridge.career_slots_changed.connect(_on_slots)
-	_app.bridge.command_failed.connect(_on_failure)
-	get_viewport().size_changed.connect(_rendre_plus_tard)
-	_render()
 
 func _exit_tree() -> void:
 	if not is_instance_valid(_app): return
@@ -177,7 +185,7 @@ func _rendre_plus_tard() -> void:
 
 func _input(event: InputEvent) -> void:
 	if not is_visible_in_tree(): return
-	if _piege_focus(event): return
+	if not dans_accueil and _piege_focus(event): return
 	if not event.is_pressed() or event.is_echo() or _app.waiting: return
 	if event.is_action("ui_cancel"):
 		get_viewport().set_input_as_handled()
@@ -196,8 +204,9 @@ func _input(event: InputEvent) -> void:
 		if _sous: return
 		if focus != null and focus is BaseButton and is_ancestor_of(focus) and focus.name != "CareerSlotsResume": return
 		if find_child("CareerSlotsResume", true, false) == null: return
+		if dans_accueil and focus != null: return
 		get_viewport().set_input_as_handled()
-		_fermer()
+		_reprendre()
 
 ## Le focus reste dans l'écran, comme dans une fenêtre : Tab, Maj+Tab et les flèches passent d'une commande de l'écran à
 ## l'autre (en boucle), Ctrl/Alt+touche et Espace hors de l'écran sont avalés ; rien n'atteint la page cachée dessous.
@@ -248,11 +257,15 @@ func _deplacer_focus(depuis: Control, sens: int) -> void:
 	if defile is ScrollContainer: (defile as ScrollContainer).ensure_control_visible(cible)
 
 func _unhandled_key_input(_event: InputEvent) -> void:
-	if is_visible_in_tree(): get_viewport().set_input_as_handled()
+	if is_visible_in_tree() and not dans_accueil: get_viewport().set_input_as_handled()
 
 func _fermer() -> void:
 	if not _pending.is_empty(): return
 	queue_free()
+
+## « Reprendre » : la carrière en cours est dessous, l'écran se ferme.
+func _reprendre() -> void:
+	_fermer()
 
 # --- Données ------------------------------------------------------------------------------------------------------------
 
@@ -260,6 +273,26 @@ func _actuelle() -> Dictionary:
 	var active: Variant = _app.bridge.career_slots.get("active")
 	if not active is Dictionary: return {}
 	return active
+
+## Carrière rangée montrée en grand quand aucune n'est ouverte (Accueil seulement) ; {} sinon.
+func _en_vedette() -> Dictionary:
+	return {}
+
+## Les autres carrières, sans celle montrée en grand.
+func _autres() -> Array:
+	var vedette := str(_en_vedette().get("id", ""))
+	return (_app.bridge.career_slots.get("saved", []) as Array).filter(func(e: Dictionary) -> bool: return str(e.get("id", "")) != vedette)
+
+## Sélectionneur ou manager sans club : le club simulé derrière ne se montre jamais.
+func _sans_club() -> bool:
+	return _modele_ouvert() and _app.Immersive.Selections.nation_only(_app.model)
+
+## Identité de la carrière en cours (club, ou nom du poste sans club).
+func _club_ouvert() -> Dictionary:
+	if _sans_club():
+		var poste: String = _app.Immersive.Selections.nom_poste(_app.model)
+		return {"name": poste, "abbr": _initiales(poste)}
+	return _app.model.get("club", {}) if _modele_ouvert() else _club(_actuelle())
 
 func _modele_ouvert() -> bool:
 	return _app._has_career() and _app.model.get("club") is Dictionary and not (_app.model.club as Dictionary).is_empty()
@@ -484,23 +517,33 @@ func _gauche(colonne: VBoxContainer, largeur: float) -> void:
 	vide.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	colonne.add_child(vide)
 	var active := _actuelle()
-	if active.is_empty(): return
-	var ouvert := _modele_ouvert()
+	var vedette := _en_vedette() if active.is_empty() else {}
+	if active.is_empty() and vedette.is_empty():
+		_sans_carriere(colonne, largeur)
+		return
+	var ouvert := not active.is_empty() and _modele_ouvert()
+	var national := _sans_club()
+	if active.is_empty(): active = vedette
 	var model: Dictionary = _app.model if ouvert else {}
-	var vue := apercu(model) if ouvert else {}
-	var club: Dictionary = model.get("club", {}) if ouvert else {"name": str(active.get("club", "Carrière")), "abbr": _initiales(str(active.get("club", "")))}
+	var vue: Dictionary = {}
+	if ouvert and not national: vue = apercu(model)
+	elif not ouvert and active.get("apercu") is Dictionary: vue = active.apercu
+	var club: Dictionary = _club_ouvert() if vedette.is_empty() else _club(vedette)
 	# Blason, surtitre, nom, division et saison.
 	var tete := C.h(40)
 	tete.name = "CareerSlotsHero"
 	colonne.add_child(tete)
-	var blason := G.crest(club, C.px(210))
+	var blason: Control = _app.Immersive.Selections.nation_badge(_app.Immersive.Selections.managed_team(model), C.px(210)) if national else G.crest(club, C.px(210))
+	if national: blason.custom_minimum_size = Vector2(C.px(210), C.px(210))
 	blason.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	tete.add_child(blason)
 	var pile := C.v(6)
 	pile.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	C.fill(pile)
 	tete.add_child(pile)
-	pile.add_child(_pastille("▶  Carrière en cours", Charte.OR, 19, .2))
+	var surtitre := "▶  Carrière en cours"
+	if not vedette.is_empty(): surtitre = str(vedette.nom) if est_nommee(vedette) else avant_retour(vedette) + "Dernière carrière"
+	pile.add_child(_pastille(surtitre, Charte.OR, 19, .2))
 	var nom := G.club_name(club).to_upper()
 	var taille := 146.0
 	var budget := largeur - C.px(210) - C.px(40) - C.px(8)
@@ -514,41 +557,29 @@ func _gauche(colonne: VBoxContainer, largeur: float) -> void:
 	if division != null: ligne.add_child(_pastille(str(division), _couleur_division(str(division)), 21))
 	var saison: Array[String] = []
 	if active.get("season") != null: saison.append("Saison " + G.season_label(active.season))
-	if active.get("round") != null: saison.append("Journée %d" % (int(active.round) + 1))
+	if active.get("round") != null and not national: saison.append("Journée %d" % (int(active.round) + 1))
 	var sous_titre := _texte(" · ".join(saison), 26, Charte.IVOIRE_2)
 	sous_titre.name = "CareerSlotsCurrentSeason"
 	ligne.add_child(sous_titre)
 	colonne.add_child(_espace(42))
-	if ouvert: colonne.add_child(_reperes(model, vue))
+	if not vue.is_empty(): colonne.add_child(_reperes(model, vue))
 	colonne.add_child(_espace(36))
+	# Suppression de la carrière montrée en grand : la confirmation s'ouvre au-dessus des boutons.
+	var place := C.v(0)
+	place.name = "CareerSlotsHeroConfirm"
+	colonne.add_child(place)
 	# Reprendre, puis la date d'enregistrement.
 	var bas := C.h(22)
 	colonne.add_child(bas)
-	var reprendre := Button.new()
-	reprendre.name = "CareerSlotsResume"
-	reprendre.text = "▶   Reprendre"
-	reprendre.focus_mode = Control.FOCUS_ALL
-	reprendre.set_meta("style_charte", true)
-	C.style_bouton_ivoire_plein(reprendre, 42)
-	reprendre.add_theme_font_override("font", C.BOLD)
-	for look in ["normal", "hover", "pressed", "focus"]:
-		var style := reprendre.get_theme_stylebox(look).duplicate() as StyleBoxFlat
-		style.content_margin_left = C.px(54)
-		style.content_margin_right = C.px(54)
-		style.content_margin_top = C.px(16)
-		style.content_margin_bottom = C.px(16)
-		if look == "focus":
-			style.border_color = Charte.IVOIRE
-			style.set_border_width_all(maxi(2, C.px(3)))
-		reprendre.add_theme_stylebox_override(look, style)
-	reprendre.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	var reprendre := _bouton_or("CareerSlotsResume", "▶   Reprendre", _reprendre if vedette.is_empty() else _open.bind(str(vedette.get("id", ""))))
 	reprendre.disabled = not _pending.is_empty()
-	reprendre.pressed.connect(_fermer)
 	bas.add_child(reprendre)
 	var entree := _touche("Entrée")
 	entree.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	bas.add_child(entree)
-	if not _sous:
+	if not vedette.is_empty():
+		bas.add_child(_bouton_corbeille("CareerSlotsRemove_" + str(vedette.id), func(): _confirmer_vedette(vedette, place)))
+	elif not _sous and not dans_accueil:
 		var sous := _contour("CareerSlotsSaveAs", "Sauvegarder sous", _ouvrir_sous)
 		sous.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		Ferme.si(sous, _app.match_in_progress(), "match")
@@ -568,6 +599,33 @@ func _gauche(colonne: VBoxContainer, largeur: float) -> void:
 		texte.name = "CareerSlotsSavedAt"
 		sauve.add_child(texte)
 		bas.add_child(sauve)
+
+## Le bouton doré de l'écran : reprendre, ou commencer quand il n'y a aucune carrière.
+func _bouton_or(nom: String, texte: String, appel: Callable) -> Button:
+	var bouton := Button.new()
+	bouton.name = nom
+	bouton.text = texte
+	bouton.focus_mode = Control.FOCUS_ALL
+	bouton.set_meta("style_charte", true)
+	C.style_bouton_ivoire_plein(bouton, 42)
+	bouton.add_theme_font_override("font", C.BOLD)
+	for look in ["normal", "hover", "pressed", "focus"]:
+		var style := bouton.get_theme_stylebox(look).duplicate() as StyleBoxFlat
+		style.content_margin_left = C.px(54)
+		style.content_margin_right = C.px(54)
+		style.content_margin_top = C.px(16)
+		style.content_margin_bottom = C.px(16)
+		if look == "focus":
+			style.border_color = Charte.IVOIRE
+			style.set_border_width_all(maxi(2, C.px(3)))
+		bouton.add_theme_stylebox_override(look, style)
+	bouton.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	bouton.pressed.connect(appel)
+	return bouton
+
+## Aucune carrière : rien à montrer depuis une carrière ; l'Accueil y met le départ (accueil_pages.gd).
+func _sans_carriere(_colonne: VBoxContainer, _largeur: float) -> void:
+	pass
 
 func _espace(hauteur: float) -> Control:
 	var vide := Control.new()
@@ -597,7 +655,15 @@ func _reperes(model: Dictionary, vue: Dictionary) -> PanelContainer:
 		r.add_child(sur)
 	# Dernier match.
 	_cellule(ligne, "Dernier match", "CareerSlotsLast").add_child(_resultat(vue.get("last"), 40))
-	# Prochain match.
+	# Carrière rangée : son calendrier n'est pas lu, la date du jeu dit où elle en est.
+	if model.is_empty():
+		var jour := date_jeu(str(vue.get("jour", "")))
+		_cellule(ligne, "Date du jeu", "CareerSlotsDay").add_child(_texte(jour if not jour.is_empty() else "—", 40, Charte.IVOIRE, Charte.TITRE_EXTRA))
+	else: _prochain_match(ligne, model)
+	_confiance(ligne, vue.get("trust"))
+	return cadre
+
+func _prochain_match(ligne: HBoxContainer, model: Dictionary) -> void:
 	var prochain := _cellule(ligne, "Prochain match", "CareerSlotsNext")
 	var rencontre := P.next_fixture(model)
 	if rencontre.is_empty(): prochain.add_child(_texte("—", 40, Charte.IVOIRE_2))
@@ -623,9 +689,9 @@ func _reperes(model: Dictionary, vue: Dictionary) -> PanelContainer:
 		var detail := _texte(" · ".join(quand), 19, Charte.IVOIRE_2)
 		detail.add_theme_font_override("font", Charte.TEXTE)
 		noms.add_child(detail)
-	# Confiance du conseil.
+
+func _confiance(ligne: HBoxContainer, valeur: Variant) -> void:
 	var confiance := _cellule(ligne, "Confiance du conseil", "CareerSlotsTrust", false)
-	var valeur: Variant = vue.get("trust")
 	if valeur == null: confiance.add_child(_texte("—", 50, Charte.IVOIRE_2))
 	else:
 		var couleur := Charte.GAIN if int(valeur) >= 65 else Charte.INTENSIF if int(valeur) >= 40 else Charte.PERTE
@@ -641,7 +707,6 @@ func _reperes(model: Dictionary, vue: Dictionary) -> PanelContainer:
 		barre.custom_minimum_size = Vector2(0, maxf(4.0, C.px(9)))
 		barre.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		confiance.add_child(barre)
-	return cadre
 
 func _cellule(ligne: HBoxContainer, titre: String, nom: String, filet := true) -> VBoxContainer:
 	var marge := MarginContainer.new()
@@ -664,22 +729,22 @@ func _cellule(ligne: HBoxContainer, titre: String, nom: String, filet := true) -
 
 ## Colonne de droite : les autres carrières, Nouvelle carrière, parcours du manager, Retour.
 func _droite(colonne: VBoxContainer) -> void:
-	var rangees: Array = _app.bridge.career_slots.get("saved", [])
+	var rangees := _autres()
 	var tete := C.h(16)
 	colonne.add_child(tete)
 	var icone := C.icon("folder", 32, Charte.IVOIRE)
 	icone.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	tete.add_child(icone)
-	var titre := _texte("AUTRES SAUVEGARDES", 50, Charte.IVOIRE, Charte.TITRE_FICHE)
+	var titre := _texte(_titre_autres(rangees), 50, Charte.IVOIRE, Charte.TITRE_FICHE)
 	C.fill(titre)
 	tete.add_child(titre)
 	var compte := _pastille(str(rangees.size()), Charte.IVOIRE_2, 19, .16)
 	compte.name = "CareerSlotsCount"
+	compte.visible = not dans_accueil or not rangees.is_empty()
 	tete.add_child(compte)
 	colonne.add_child(_espace(16))
 	colonne.add_child(C.rule())
-	if rangees.is_empty():
-		for i in 2: colonne.add_child(_silhouette(i))
+	if rangees.is_empty(): _sans_autres(colonne)
 	else:
 		_liste_defilante(colonne, rangees, LIGNES_MAX)
 	colonne.add_child(_espace(34))
@@ -687,8 +752,14 @@ func _droite(colonne: VBoxContainer) -> void:
 	colonne.add_child(_espace(34))
 	colonne.add_child(C.rule())
 	colonne.add_child(_espace(26))
-	colonne.add_child(_parcours(rangees))
+	colonne.add_child(_parcours(_app.bridge.career_slots.get("saved", [])))
 	_pied(colonne)
+
+func _titre_autres(_rangees: Array) -> String: return "AUTRES SAUVEGARDES"
+
+## Aucune autre carrière : deux emplacements libres.
+func _sans_autres(colonne: VBoxContainer) -> void:
+	for i in 2: colonne.add_child(_silhouette(i))
 
 ## Bas de la colonne de droite : message, puis Retour (Annuler dans « Sauvegarder sous »).
 func _pied(colonne: VBoxContainer) -> void:
@@ -700,7 +771,7 @@ func _pied(colonne: VBoxContainer) -> void:
 	_status.name = "CareerSlotsStatus"
 	colonne.add_child(_status)
 	colonne.add_child(_espace(10))
-	var retour := _contour("CareerSlotsBack", "←  Annuler" if _sous else "←  Retour", _quitter_sous if _sous else _fermer)
+	var retour := _contour(_nom_retour(), "←  Annuler" if _sous else _mot_retour(), _quitter_sous if _sous else _fermer)
 	retour.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	retour.disabled = not _pending.is_empty()
 	var bas := C.h(12)
@@ -709,6 +780,9 @@ func _pied(colonne: VBoxContainer) -> void:
 	echap.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	bas.add_child(echap)
 	colonne.add_child(bas)
+
+func _nom_retour() -> String: return "CareerSlotsBack"
+func _mot_retour() -> String: return "←  Retour"
 
 func _liste_defilante(colonne: VBoxContainer, rangees: Array, lignes: int) -> void:
 	var defile := ScrollContainer.new()
@@ -1036,7 +1110,7 @@ func _parcours(rangees: Array) -> VBoxContainer:
 			connus.append(str(entry.get("club", "")))
 		clubs.push_front(_club(entry))
 	var active := _actuelle()
-	if not active.is_empty(): clubs.append(_app.model.get("club", {}) if _modele_ouvert() else {"name": str(active.get("club", "")), "abbr": _initiales(str(active.get("club", "")))})
+	if not active.is_empty(): clubs.append(_club_ouvert())
 	var chiffres := C.h(10)
 	var n := _texte(str(clubs.size()), 64, Charte.IVOIRE, Charte.TITRE_EXTRA)
 	n.name = "CareerSlotsCareerCount"
@@ -1115,6 +1189,11 @@ func _confirm_remove(entry: Dictionary, ligne: Control) -> void:
 	var defile := _liste.get_parent() as ScrollContainer
 	if bloc != null and defile != null: defile.ensure_control_visible.call_deferred(bloc)
 
+func _confirmer_vedette(entry: Dictionary, place: VBoxContainer) -> void:
+	if _app.waiting or not _pending.is_empty(): return
+	EnPlace.ouvrir(_app, place, "CareerSlotsConfirm", "Supprimer cette sauvegarde ?" if est_nommee(entry) else "Supprimer cette carrière ?",
+		[titre_entree(entry) + " · " + describe(entry)], "Supprimer", func(): _send("delete", {"id":str(entry.id), "confirmed":true}, "Suppression…"))
+
 ## Hauteur de la liste : son contenu (confirmation comprise), au plus LIGNES_MAX lignes ; au-delà, elle seule défile.
 func _ajuster_liste() -> void:
 	if _liste == null or not is_instance_valid(_liste) or not _liste.is_inside_tree(): return
@@ -1130,8 +1209,7 @@ func _on_slots(_slots: Dictionary) -> void:
 	var done := _pending
 	_pending = ""
 	if done in ["open", "new"] and _app.bridge.last_response_ok:
-		queue_free()
-		if done == "new": preload("res://ui/entry_screens.gd").begin_creation(_app, true)
+		_partie_ouverte(done)
 		return
 	if done == "delete": _status_texte = "Sauvegarde supprimée."
 	elif done == "save_as":
@@ -1140,6 +1218,11 @@ func _on_slots(_slots: Dictionary) -> void:
 	elif done.is_empty() and not _status_alerte: _status_texte = ""
 	_status_alerte = false
 	_render()
+
+## Carrière rouverte, ou rangée avant une nouvelle : l'écran laisse la place. `load` : accueil_pages.gd hérite de ce fichier.
+func _partie_ouverte(action: String) -> void:
+	queue_free()
+	if action == "new": load("res://ui/entry_screens.gd").begin_creation(_app, true)
 
 func _on_failure(message: String) -> void:
 	if _pending.is_empty(): return

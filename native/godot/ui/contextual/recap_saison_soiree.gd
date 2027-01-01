@@ -1,165 +1,49 @@
 extends Control
-## Soirée de fin de saison (maquette A « Le Carnet », choix de Léo du 14/12/2026) : première page du récap, dessinée
-## comme la fenêtre « Traitement » de Continuer (grande fenêtre arrondie sur fond voilé, surtitre doré, grand bouton
-## doré). Classement final en grand à gauche ; rang, meilleur joueur, révélation et objectifs du conseil à droite ;
-## départs et arrivées du 1er juillet puis saison suivante en bande basse. Une seule note par joueur (barème de
-## Charte.couleur_note), aucune phrase explicative, aucun survol. Données : `seasonRecap` (season-recap.cjs, `soiree`).
-## « Continuer » (Espace) = page suivante du récap ; un bloc sans donnée n'est pas dessiné.
+## Soirée de fin de saison : première page du récap, dans le même cadre que les suivantes (bandeau des étapes, pied, toise
+## 2560 × 1440). À gauche, la photo de la soirée (trophée levé, vestiaire ou stade du club selon le verdict), le verdict ou
+## le rang en géant, les chiffres de la saison, le meilleur joueur et la révélation, puis les visages du 1er juillet. À
+## droite, en retrait : classement final, objectifs du conseil, saison suivante et « Ce qui t'attend ». Une seule note par
+## joueur (barème de Charte.couleur_note), aucune bulle. Données : `seasonRecap` (season-recap.cjs, `soiree`) ; un bloc
+## sans donnée n'est pas dessiné. Exemple : `var s := Soiree.new(); corps.add_child(s); s.monter(vue, corps)`.
 
 const LF = preload("res://ui/libelles_finance.gd")
 const Charte = preload("res://ui/charte.gd")
 const Outils = preload("res://ui/contextual/recap_saison_outils.gd")
+const Fenetres = preload("res://ui/contextual/recap_saison_fenetres.gd")
 const SalaryDisplay = preload("res://ui/salary_display.gd")
+const Banque = preload("res://ui/banque_images.gd")
 
-signal continuer
+## Verdicts écrits en géant ; les autres (maintenu, non qualifié, qualifié, barragiste…) laissent le géant au rang.
+const GEANTS := ["champion", "finalist", "promoted", "relegated"]
+const LARGE := 1600.0
+const COTE := 960.0
+const MARGE := 72.0
+const CARTE := 712.0
+const ICONES_ATTEND := {"record":"etoile", "succes":"trophee", "jeune":"toque"}
+const LIGNES_MAX := 16
 
-const GRANDE := Vector2(1400, 880)
-const PART_LARGE := 0.922
-const PART_HAUTE := 0.917
-const PLUS_PETIT := 14.0
-const LIGNES_BAS := 3
-
+var v: Control
 var recap: Dictionary = {}
-var card := PanelContainer.new()
-var o1 := Outils.new(1.0)
+var o := Outils.new(1.0)
 
-func monter(r: Dictionary) -> void:
-	recap = r
-	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	mouse_filter = Control.MOUSE_FILTER_STOP
-	var fond := ColorRect.new()
-	fond.color = Charte.FOND
-	fond.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	fond.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(fond)
-	var voile := ColorRect.new()
-	voile.color = Color(0, 0, 0, 0.55)
-	voile.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	voile.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(voile)
-	card.name = "RecapPage_soiree"
-	var st := Charte.style_panneau(Charte.PANNEAU, 22, 0)
-	st.border_color = Charte.FILET
-	st.set_border_width_all(1)
-	card.add_theme_stylebox_override("panel", st)
-	add_child(card)
-	var marge := MarginContainer.new()
-	for bord: String in ["margin_left", "margin_right"]: marge.add_theme_constant_override(bord, 28)
-	for bord: String in ["margin_top", "margin_bottom"]: marge.add_theme_constant_override(bord, 20)
-	card.add_child(marge)
-	var pile := VBoxContainer.new()
-	pile.add_theme_constant_override("separation", 12)
-	marge.add_child(pile)
-	pile.add_child(_tete())
-	var corps := HBoxContainer.new()
-	corps.add_theme_constant_override("separation", 12)
-	corps.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	pile.add_child(corps)
-	var gauche := _classement()
-	gauche.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	gauche.size_flags_stretch_ratio = 1.12
-	corps.add_child(gauche)
-	var droite := _colonne_droite()
-	droite.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	droite.size_flags_stretch_ratio = 1.0
-	corps.add_child(droite)
-	pile.add_child(_bande_basse())
-	var attend := _attend()
-	if attend != null: pile.add_child(attend)
-	# Aucune bulle de survol (règle de Léo) : écussons et portraits n'en portent pas.
-	for c: Node in find_children("*", "Control", true, false): (c as Control).tooltip_text = ""
-	resized.connect(_layout)
-	_layout.call_deferred()
+func monter(vue: Control, page: Control) -> void:
+	v = vue
+	o = vue.o
+	recap = vue.recap
+	position = Vector2.ZERO
+	size = page.size
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_photo()
+	_titre()
+	_chiffres()
+	_cartes()
+	_retrait()
 
-# --- Outils de pose ---
-
-func _lbl(texte: String, taille: int, couleur: Color, police: Font = Charte.TEXTE, align := HORIZONTAL_ALIGNMENT_LEFT) -> Label:
-	var l := Label.new()
-	l.text = texte
-	l.add_theme_font_override("font", police)
-	l.add_theme_font_size_override("font_size", taille)
-	l.add_theme_color_override("font_color", couleur)
-	l.horizontal_alignment = align
-	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	return l
-
-func _carte(nom: String) -> PanelContainer:
-	var c := PanelContainer.new()
-	c.name = nom
-	var st := Charte.sans_ombre(Charte.style_panneau(Charte.PANNEAU_2, Charte.RAYON_CARTE, 0))
-	st.border_color = Charte.FILET
-	st.set_border_width_all(1)
-	st.content_margin_left = 12
-	st.content_margin_right = 12
-	st.content_margin_top = 8
-	st.content_margin_bottom = 8
-	c.add_theme_stylebox_override("panel", st)
-	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	return c
-
-func _pile(nom: String, ecart: int = 4) -> VBoxContainer:
-	var v := VBoxContainer.new()
-	v.name = nom
-	v.add_theme_constant_override("separation", ecart)
-	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	return v
-
-func _etiquette(texte: String, couleur: Color = Charte.OR) -> Label:
-	return _lbl(texte.to_upper(), 14, couleur, Charte.TITRE_GRAS)
-
-func _vide() -> Control:
-	var v := Control.new()
-	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	return v
-
-func _pastille(texte: String, fond: Color, encre: Color) -> Label:
-	var l := _lbl(texte.to_upper(), 14, encre, Charte.TITRE_GRAS, HORIZONTAL_ALIGNMENT_CENTER)
-	var st := StyleBoxFlat.new()
-	st.bg_color = fond
-	st.set_corner_radius_all(Charte.RAYON_PETIT)
-	st.content_margin_left = 8
-	st.content_margin_right = 8
-	st.content_margin_top = 2
-	st.content_margin_bottom = 2
-	l.add_theme_stylebox_override("normal", st)
-	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	return l
-
-## Note d'un joueur : la seule du jeu (moyenne de la saison), couleur du barème, chiffre écrit dedans.
-func _note(valeur: Variant, taille: int = 16) -> Control:
-	if not Outils.est_nombre(valeur): return Control.new()
-	var n := float(valeur)
-	var l := _pastille(("%.1f" % n).replace(".", ","), Charte.couleur_note(n), Charte.encre_note(n))
-	l.add_theme_font_size_override("font_size", taille)
-	l.custom_minimum_size = Vector2(46 if taille < 20 else 62, 0)
-	l.name = "RecapSoireeNote"
-	return l
-
-func _portrait(joueur: Dictionary, cote: float) -> Control:
-	var h := Control.new()
-	h.custom_minimum_size = Vector2(cote, cote)
-	h.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	o1.portrait(h, 0, 0, cote, joueur)
-	return h
-
-func _ecusson(club: Variant, cote: float) -> Control:
-	var h := Control.new()
-	h.custom_minimum_size = Vector2(cote, cote)
-	h.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var e := o1.ecusson(h, 0, 0, cote, club)
-	e.tooltip_text = ""
-	return h
+# --- Lecture ---
 
 static func _mot(texte: String) -> String:
 	var t := texte.to_lower()
 	return t.substr(0, 1).to_upper() + t.substr(1)
-
-static func _virgule(n: float) -> String:
-	return ("%.1f" % n).replace(".", ",")
 
 func _d(cle: String) -> Dictionary:
 	return recap.get(cle, {}) if recap.get(cle) is Dictionary else {}
@@ -167,414 +51,348 @@ func _d(cle: String) -> Dictionary:
 func _a(d: Dictionary, cle: String) -> Array:
 	return d.get(cle, []) if d.get(cle) is Array else []
 
+func _code() -> String:
+	return str(_d("verdict").get("code", ""))
+
+func _rang() -> int:
+	return Outils.ent(_d("verdict").get("regularRank"))
+
 func _poste_age(j: Dictionary) -> String:
 	var morceaux: Array = []
-	if not str(j.get("pos", "")).is_empty(): morceaux.append((load("res://ui/squad_views_socle.gd") as Script).call("position_label", str(j.get("pos", "")), true))
+	var prenom := Outils.prenom(str(j.get("name", "")))
+	if not prenom.is_empty(): morceaux.append(prenom)
+	if not str(j.get("pos", "")).is_empty(): morceaux.append(str((load("res://ui/squad_views_socle.gd") as Script).call("position_label", str(j.get("pos", "")), true)))
 	if Outils.est_nombre(j.get("age")): morceaux.append("%d ans" % int(j.age))
 	return " · ".join(morceaux)
 
-# --- En-tête ---
+## Milieu vertical d'un texte : y du haut de ligne pour centrer `taille` sur `cy`.
+func _cy(cy: float, base: Font, taille: float) -> float:
+	return cy - o.hauteur(base, taille) * 0.5
 
-func _tete() -> Control:
-	var t := HBoxContainer.new()
-	t.name = "RecapSoireeTete"
-	t.add_theme_constant_override("separation", 12)
-	t.add_child(_lbl("FIN DE SAISON", 15, Charte.OR, Charte.TITRE_GRAS))
-	t.add_child(_lbl("SAISON " + str(recap.get("label", "")), 30, Charte.IVOIRE, Charte.TITRE_EXTRA))
-	t.add_child(_vide())
-	t.add_child(_bouton())
-	return t
+# --- Photo ---
 
-## Seul aplat doré de l'écran : « Continuer » (Espace) mène à la page suivante du récap.
-func _bouton() -> Button:
-	var b := Button.new()
-	b.name = "RecapSuivant"
-	b.custom_minimum_size = Vector2(230, 46)
-	b.focus_mode = Control.FOCUS_NONE
-	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	b.set_meta("contextual_enabled", true)
-	for etat in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
-		var st := StyleBoxFlat.new()
-		st.bg_color = Charte.OR_VIF if etat in ["hover", "pressed", "hover_pressed"] else Charte.DORE
-		st.set_corner_radius_all(Charte.RAYON_PILULE)
-		b.add_theme_stylebox_override(etat, st)
-	var ligne := HBoxContainer.new()
-	ligne.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	ligne.alignment = BoxContainer.ALIGNMENT_CENTER
-	ligne.add_theme_constant_override("separation", 8)
-	ligne.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	ligne.add_child(_lbl("Continuer", 22, Charte.ENCRE, Charte.TITRE_EXTRA))
-	ligne.add_child(_lbl("ESPACE", 14, Charte.OR_ENCRE, Charte.TITRE_GRAS))
-	b.add_child(ligne)
-	b.pressed.connect(func() -> void: continuer.emit())
-	return b
+func _photo() -> void:
+	var id := "stade-grand-interieur-plein-soir"
+	var x := 0.5
+	var y := 0.5
+	match _code():
+		"champion":
+			id = "resultat-titre-trophee-leve"
+			x = 0.6
+		"promoted":
+			id = "vestiaire-victoire"
+			x = 0.92
+		"relegated":
+			id = "vestiaire-defaite"
+			x = 0.92
+		"finalist", "semi", "quarter": pass
+		_:
+			var places: Variant = (_d("finances").get("attendance", {}) as Dictionary).get("capacity") if _d("finances").get("attendance") is Dictionary else null
+			var niveau := Banque.niveau_stade(places)
+			if niveau in [1, 2, 3, 4]:
+				id = "club-stade-niveau-%d" % niveau
+				x = 0.8
+	var teinte := Color.TRANSPARENT
+	var brut := str(Outils.G.identity(_d("club")).get("color", ""))
+	if Color.html_is_valid(brut): teinte = Color.html(brut)
+	o.photo(self, 0, 100, LARGE, 1236, id, "normal", 0.9, y, "RecapPhoto", x, teinte)
 
-# --- Classement ---
+# --- Titre géant ---
 
-const COLONNES := [["J", 38], ["V", 34], ["N", 34], ["D", 34], ["PF", 52], ["PC", 52], ["DIFF.", 62], ["BON.", 44], ["PTS", 52]]
-
-func _classement() -> Control:
-	var c := _carte("RecapSoireeClassement")
-	var p := _pile("RecapSoireeClassementCorps", 6)
-	c.add_child(p)
-	var haut := HBoxContainer.new()
-	haut.add_theme_constant_override("separation", 12)
-	haut.add_child(_lbl("CLASSEMENT FINAL", 24, Charte.IVOIRE, Charte.TITRE_EXTRA))
+func _titre() -> void:
+	var club := _d("club")
+	var z := o.zone(self, MARGE - 12, 118, 1180, 116, func() -> void: Fenetres.club(v, club), "RecapSoireeClub")
+	o.ecusson(z, 6, 6, 104, club)
+	o.ombre_texte(o.texte(z, str(club.get("name", "")), Outils.ANTON, 50, Charte.CREME, 128, -2, 1040))
 	var ligue := _d("league")
 	var bout: Array = []
 	if not str(ligue.get("name", "")).is_empty(): bout.append(str(ligue.get("name")))
-	if Outils.est_nombre(ligue.get("rounds")) and int(ligue.rounds) > 0: bout.append("%d journées" % int(ligue.rounds))
-	haut.add_child(_lbl(" · ".join(bout), 15, Charte.IVOIRE_2))
-	haut.add_child(_vide())
-	haut.add_child(_forme())
-	p.add_child(haut)
-	var tete := _ligne_tableau(["#", "CLUB"] + COLONNES.map(func(k: Array) -> String: return str(k[0])), true, false, null)
-	p.add_child(tete)
-	var rangs: Array = _a(recap, "standings")
-	var zone := VBoxContainer.new()
-	zone.add_theme_constant_override("separation", 0)
-	zone.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	zone.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	p.add_child(zone)
-	for r_v: Variant in rangs:
-		var r: Dictionary = r_v
-		var club: Dictionary = r.get("club", {}) if r.get("club") is Dictionary else {}
-		var vals: Array = [str(int(r.get("rank", 0))), str(club.get("name", ""))]
-		var jouees := int(r.get("played", int(r.get("won", 0)) + int(r.get("drawn", 0)) + int(r.get("lost", 0))))
-		vals += [str(jouees), str(int(r.get("won", 0))), str(int(r.get("drawn", 0))), str(int(r.get("lost", 0))),
-			str(int(r.get("pf", 0))), str(int(r.get("pa", 0))), _diff(int(r.get("diff", 0))), str(int(r.get("bonus", 0))), str(int(r.get("points", 0)))]
-		var l := _ligne_tableau(vals, false, bool(r.get("mine", false)), club)
-		l.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		zone.add_child(l)
-	var trophees := _trophees()
-	if trophees != null: p.add_child(trophees)
-	return c
+	if Outils.ent(ligue.get("rounds")) > 0: bout.append("%d journées" % int(ligue.rounds))
+	o.ombre_texte(o.texte(z, " · ".join(bout), Outils.BARLOW, 28, Charte.GRIS_VERT, 128, 70, 1040))
+	var mot := _mot(str(_d("verdict").get("word", "")))
+	var n := _rang()
+	if _code() in GEANTS or n <= 0:
+		var couleur: Color = {"champion":Charte.OR, "promoted":Charte.GAIN, "relegated":Charte.PERTE}.get(_code(), Charte.CREME)
+		# Le trophée levé reste visible à droite du titre de champion.
+		_verdict(mot, couleur, 320, MARGE, 262, 1060.0 if _code() == "champion" else 1440.0)
+		return
+	var x := MARGE
+	var t := o.ombre_texte(o.texte(self, str(n), Outils.ANTON, 340, Charte.CREME, x, 262 - 340 * 0.31))
+	x += t.size.x / o.k + 6.0
+	var s := o.ombre_texte(o.texte(self, "er" if n == 1 else "e", Outils.ANTON, 130, Charte.CREME, x, 262 - 130 * (0.31 if n == 1 else 0.48)))
+	x += s.size.x / o.k + 44.0
+	var total := _a(recap, "standings").size()
+	if total > 1: o.ombre_texte(o.texte(self, "SUR %d CLUBS" % total, Outils.BARLOW, 44, Charte.GRIS_VERT, x, 392))
+	_verdict(mot, Charte.OR, 120, x, 452, LARGE - 60.0 - x)
 
-static func _diff(n: int) -> String:
-	return ("+" if n > 0 else ("−" if n < 0 else "")) + str(absi(n))
+## Verdict du moteur, en capitales à l'écran ; `haut` : sommet des capitales.
+func _verdict(mot: String, couleur: Color, taille: float, x: float, haut: float, w: float) -> void:
+	while taille > 60.0 and o.largeur(mot.to_upper(), Outils.ANTON, taille) > w: taille -= 4.0
+	var l := o.texte(self, mot.to_upper(), Outils.ANTON, taille, couleur, x, haut - taille * 0.31)
+	l.name = "RecapSoireeVerdict"
+	l.uppercase = true
+	l.text = mot
+	o.ombre_texte(l)
 
-func _ligne_tableau(vals: Array, entete: bool, nous: bool, club: Variant) -> Control:
-	var panneau := PanelContainer.new()
-	panneau.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	panneau.custom_minimum_size = Vector2(0, 24 if entete else 26)
-	var st := StyleBoxFlat.new()
-	st.bg_color = Charte.SELECTION if nous else Color.TRANSPARENT
-	st.set_corner_radius_all(Charte.RAYON_PETIT)
-	st.content_margin_left = 6
-	st.content_margin_right = 6
-	panneau.add_theme_stylebox_override("panel", st)
-	if nous: panneau.name = "RecapSoireeNous"
-	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 0)
-	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	panneau.add_child(h)
-	var couleur := Charte.IVOIRE_3 if entete else (Charte.IVOIRE if nous else Charte.IVOIRE_2)
-	var police: Font = Charte.TITRE_GRAS if entete else (Charte.texte_moyen() if nous else Charte.TEXTE)
-	var taille := 14 if entete else 15
-	var rang := _lbl(str(vals[0]), taille, couleur, police, HORIZONTAL_ALIGNMENT_LEFT)
-	rang.custom_minimum_size = Vector2(30, 0)
-	h.add_child(rang)
-	var cell := HBoxContainer.new()
-	cell.add_theme_constant_override("separation", 8)
-	cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	cell.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	if not entete and club is Dictionary: cell.add_child(_ecusson(club, 20))
-	cell.add_child(_lbl(str(vals[1]), taille, couleur, police))
-	h.add_child(cell)
-	for i in COLONNES.size():
-		var gras := i == COLONNES.size() - 1 and not entete
-		var l := _lbl(str(vals[i + 2]), taille, Charte.IVOIRE if gras or nous else couleur, Charte.TITRE_EXTRA if gras else police, HORIZONTAL_ALIGNMENT_RIGHT)
-		if gras: l.add_theme_font_size_override("font_size", 17)
-		l.custom_minimum_size = Vector2(float(COLONNES[i][1]), 0)
-		h.add_child(l)
-	return panneau
+# --- Chiffres de la saison ---
 
-## Dix derniers résultats de la saison régulière (V, N, D).
-func _forme() -> Control:
+func _chiffres() -> void:
+	var rec := _d("record")
+	var x := MARGE
+	var y := 604.0
+	var n := _rang()
+	if _code() in GEANTS and n > 0: x += _chiffre(x, y, "SAISON RÉGULIÈRE", Outils.rang(n), Charte.CREME)
+	if Outils.est_nombre(rec.get("points")): x += _chiffre(x, y, "POINTS", str(int(rec.points)), Charte.CREME)
+	var noms := [["won", "VICTOIRES", Charte.GAIN], ["drawn", "NULS", Charte.GRIS_VERT], ["lost", "DÉFAITES", Charte.PERTE]]
+	for b: Array in noms:
+		if Outils.est_nombre(rec.get(b[0])): x += _chiffre(x, y, Outils.legende(rec[b[0]], str(b[1])), str(int(rec[b[0]])), b[2])
+	_forme(maxf(x + 8.0, MARGE), y)
+	_trophees()
+
+func _chiffre(x: float, y: float, legende: String, valeur: String, couleur: Color) -> float:
+	var a := o.ombre_texte(o.texte(self, valeur, Outils.ANTON, 72, couleur, x, y - 22))
+	var b := o.ombre_texte(o.texte(self, legende, Outils.BARLOW_GRAS, 22, Charte.CREME, x, y + 74))
+	return maxf(a.size.x, b.size.x) / o.k + 40.0
+
+## Dix derniers résultats de la saison régulière (V, N, D), le plus récent à droite.
+func _forme(x: float, y: float) -> void:
 	var tours: Array = _a(recap, "rounds")
-	var h := HBoxContainer.new()
-	h.name = "RecapSoireeForme"
-	h.add_theme_constant_override("separation", 2)
-	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var b := o.boite(self, x, y, LARGE - x, 110, "RecapSoireeForme")
+	var cx := 20.0
 	for r_v: Variant in tours.slice(maxi(0, tours.size() - 10)):
 		var res := str((r_v as Dictionary).get("result", "")) if r_v is Dictionary else ""
 		if res.is_empty(): continue
-		var fond := Charte.V if res == "V" else (Charte.N if res == "N" else Charte.D)
-		var l := _lbl(res, 14, Charte.ENCRE, Charte.TITRE_EXTRA, HORIZONTAL_ALIGNMENT_CENTER)
-		var st := StyleBoxFlat.new()
-		st.bg_color = fond
-		st.set_corner_radius_all(Charte.RAYON_PILULE)
-		l.add_theme_stylebox_override("normal", st)
-		l.custom_minimum_size = Vector2(22, 22)
-		l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		h.add_child(l)
-	return h
+		var fond := Charte.GAIN if res == "V" else (Charte.GRIS_VERT if res == "N" else Charte.PERTE)
+		o.rond(b, cx, 42, 38, fond)
+		o.texte(b, res, Outils.BARLOW, 24, Charte.ENCRE, cx - 19, _cy(42, Outils.BARLOW, 24), 38, HORIZONTAL_ALIGNMENT_CENTER)
+		cx += 44.0
+	if cx > 20.0: o.ombre_texte(o.texte(b, "DERNIERS MATCHS", Outils.BARLOW_GRAS, 22, Charte.CREME, 0, 74))
 
-func _trophees() -> Control:
-	var noms: Array = []
-	var verdict := _d("verdict")
-	if str(verdict.get("code", "")) == "finalist": noms.append(_mot(str(verdict.get("word", ""))))
-	for t: Variant in _a(recap, "trophies"): noms.append(str(t))
-	if noms.is_empty(): return null
-	var h := HBoxContainer.new()
-	h.name = "RecapSoireeTrophees"
-	h.add_theme_constant_override("separation", 6)
-	h.add_child(_etiquette("Trophées"))
+## Trophées gagnés ; le titre écrit en géant n'est pas redit.
+func _trophees() -> void:
+	var noms: Array = _a(recap, "trophies")
+	if noms.is_empty() or (_code() == "champion" and noms.size() == 1): return
+	var b := o.boite(self, MARGE, 736, LARGE - MARGE, 44, "RecapSoireeTrophees")
+	var x := 0.0
 	for n: Variant in noms:
-		var l := _pastille("★ " + str(n), Charte.VOILE_DORE, Charte.OR)
-		h.add_child(l)
-	return h
+		if x + o.largeur(str(n), Outils.BARLOW, 24) + 80.0 > LARGE - MARGE: break
+		x += o.pilule(b, x, 0, str(n), Charte.VOILE_DORE, Charte.OR, 24, "trophee", 44, false, Outils.BARLOW) + 12.0
 
-# --- Colonne de droite ---
+# --- Cartes : joueurs de la saison, visages du 1er juillet ---
 
-func _colonne_droite() -> Control:
-	var v := _pile("RecapSoireeDroite", 10)
-	v.add_child(_rang())
-	var j := _d("players")
-	var meilleur: Variant = j.get("seasonPlayer")
-	if meilleur is Dictionary: v.add_child(_joueur_carte("Meilleur joueur", meilleur, "RecapSoireeMeilleur"))
-	var rev: Variant = _d("soiree").get("revelation")
-	if rev is Dictionary: v.add_child(_joueur_carte("Révélation", rev, "RecapSoireeRevelation"))
-	var obj := _objectifs()
-	if obj != null: v.add_child(obj)
-	return v
-
-func _rang() -> Control:
-	var c := _carte("RecapSoireeRang")
-	var st := Charte.sans_ombre(Charte.style_panneau(Charte.BANDEAU, Charte.RAYON_CARTE, 0))
-	st.border_color = Charte.BANDEAU_BORD
-	st.set_border_width_all(1)
-	st.content_margin_left = 16
-	st.content_margin_right = 16
-	st.content_margin_top = 8
-	st.content_margin_bottom = 8
-	c.add_theme_stylebox_override("panel", st)
-	var verdict := _d("verdict")
-	var n := int(verdict.get("regularRank", 0))
-	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 16)
-	c.add_child(h)
-	var colonne := _pile("RecapSoireeRangBloc", 0)
-	colonne.add_child(_etiquette("Rang final", Charte.IVOIRE_2))
-	var nombre := HBoxContainer.new()
-	nombre.add_theme_constant_override("separation", 2)
-	nombre.add_child(_lbl("1" if n == 1 else str(n), 64, Charte.OR, Charte.TITRE_EXTRA))
-	var suffixe := _lbl("er" if n == 1 else "e", 26, Charte.OR, Charte.TITRE_EXTRA)
-	suffixe.vertical_alignment = VERTICAL_ALIGNMENT_TOP
-	suffixe.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	nombre.add_child(suffixe)
-	if n > 0: colonne.add_child(nombre)
-	h.add_child(colonne)
-	var mot := _pile("RecapSoireeVerdictBloc", 2)
-	mot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	var m := _lbl(_mot(str(verdict.get("word", ""))), 34, Charte.IVOIRE, Charte.TITRE_EXTRA)
-	m.name = "RecapSoireeVerdict"
-	mot.add_child(m)
-	var rec := _d("record")
-	mot.add_child(_lbl("%d pts · %d V · %d N · %d D" % [int(rec.get("points", 0)), int(rec.get("won", 0)), int(rec.get("drawn", 0)), int(rec.get("lost", 0))], 16, Charte.IVOIRE_2))
-	h.add_child(mot)
-	return c
-
-func _joueur_carte(titre: String, joueur: Dictionary, nom: String) -> Control:
-	var c := _carte(nom)
-	# Deux cartes joueur : elles se partagent la hauteur ; une seule : elle garde sa taille, les objectifs remplissent.
-	var deux: bool = _d("players").get("seasonPlayer") is Dictionary and _d("soiree").get("revelation") is Dictionary
-	c.size_flags_vertical = Control.SIZE_EXPAND_FILL if deux else Control.SIZE_SHRINK_BEGIN
-	var p := _pile(nom + "Corps", 4)
-	c.add_child(p)
-	p.add_child(_etiquette(titre))
-	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 12)
-	h.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	h.add_child(_portrait(joueur, 52))
-	var t := _pile(nom + "Texte", 2)
-	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	t.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	t.add_child(_lbl(str(joueur.get("name", "")).to_upper(), 24, Charte.IVOIRE, Charte.TITRE_EXTRA))
-	t.add_child(_lbl(_poste_age(joueur), 15, Charte.IVOIRE_2))
-	var faits: Array = []
-	var m := int(joueur.get("matchs", 0))
-	if m > 0: faits.append(Outils.accord(m, "match"))
-	var e := int(joueur.get("essais", 0))
-	if e > 0: faits.append(Outils.accord(e, "essai"))
-	var hm := int(joueur.get("hommeDuMatch", 0))
-	if hm > 0: faits.append("%d %s" % [hm, "homme du match" if hm == 1 else "hommes du match"])
-	t.add_child(_lbl(" · ".join(faits), 15, Charte.IVOIRE_3))
-	h.add_child(t)
-	var n := _note(joueur.get("moyenne"), 22)
-	n.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	h.add_child(n)
-	p.add_child(h)
-	return c
-
-func _objectifs() -> Control:
-	var liste: Array = _a(_d("board"), "objectives")
-	var cap: Dictionary = _d("soiree").get("cap") if _d("soiree").get("cap") is Dictionary else {}
-	if liste.is_empty() and cap.is_empty(): return null
-	var c := _carte("RecapSoireeObjectifs")
-	c.size_flags_vertical = Control.SIZE_EXPAND_FILL if not (_d("players").get("seasonPlayer") is Dictionary and _d("soiree").get("revelation") is Dictionary) else Control.SIZE_SHRINK_BEGIN
-	var p := _pile("RecapSoireeObjectifsCorps", 2)
-	c.add_child(p)
-	var haut := HBoxContainer.new()
-	haut.add_child(_etiquette("Objectifs du conseil"))
-	haut.add_child(_vide())
-	if not cap.is_empty(): haut.add_child(_cap(cap))
-	p.add_child(haut)
-	for o_v: Variant in liste:
-		var o: Dictionary = o_v
-		var statut := str(o.get("status", ""))
-		var h := HBoxContainer.new()
-		h.add_theme_constant_override("separation", 8)
-		h.custom_minimum_size = Vector2(0, 26)
-		var marque := "✓" if statut == "met" else ("✕" if statut == "missed" else "•")
-		var couleur := Charte.V if statut == "met" else (Charte.ROUGE if statut == "missed" else Charte.IVOIRE_3)
-		var m := _lbl(marque, 16, couleur, Charte.TEXTE, HORIZONTAL_ALIGNMENT_CENTER)
-		m.custom_minimum_size = Vector2(18, 0)
-		h.add_child(m)
-		var nom := _lbl(_objectif_nom(o), 16, Charte.IVOIRE, Charte.texte_moyen())
-		nom.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		h.add_child(nom)
-		h.add_child(_lbl(_objectif_valeur(o), 15, Charte.IVOIRE_2, Charte.TEXTE, HORIZONTAL_ALIGNMENT_RIGHT))
-		p.add_child(h)
-	return c
-
-## Cap du président sur trois saisons (cap-president.cjs), à droite du titre des objectifs.
-func _cap(cap: Dictionary) -> Label:
-	var l := _lbl("Cap %d · %s" % [int(cap.get("annee", 0)), str(cap.get("court", ""))], 15, Charte.IVOIRE, Charte.texte_moyen(), HORIZONTAL_ALIGNMENT_RIGHT)
-	l.name = "RecapSoireeCap"
-	if cap.get("tenu") == true:
-		l.text += " ✓"
-		l.add_theme_color_override("font_color", Charte.V)
-	elif int(cap.get("restantes", 2)) <= 1: l.text += " ✕"
-	return l
-
-func _objectif_nom(o: Dictionary) -> String:
-	var cible := int(o.get("target", 0)) if Outils.est_nombre(o.get("target")) else 0
-	match str(o.get("type", "")):
-		"rank": return "Titre" if cible == 1 else "Top %d" % cible
-		"wins": return Outils.accord(cible, "victoire")
-		"points": return "%d points" % cible
-		"cash": return "Trésorerie " + Outils.euros(cible)
-	return str(o.get("label", ""))
-
-func _objectif_valeur(o: Dictionary) -> String:
-	var v: Variant = o.get("achieved")
-	if not Outils.est_nombre(v): return ""
-	match str(o.get("type", "")):
-		"rank": return "1er" if int(v) == 1 else "%de" % int(v)
-		"cash": return Outils.euros(v)
-	return str(int(v))
-
-# --- Bande basse ---
-
-func _bande_basse() -> Control:
-	var h := HBoxContainer.new()
-	h.name = "RecapSoireeBas"
-	h.add_theme_constant_override("separation", 12)
+func _cartes() -> void:
 	var s := _d("soiree")
 	var departs := _a(s, "departs")
 	var arrivees := _a(s, "arrivees")
-	h.add_child(_mouvements("Départs · 1er juillet", departs, "RecapSoireeDeparts", false))
-	h.add_child(_mouvements("Arrivées · 1er juillet", arrivees, "RecapSoireeArrivees", true))
-	h.add_child(_suivante(s.get("prochaine", {}) if s.get("prochaine") is Dictionary else {}))
-	for e: Node in h.get_children():
-		(e as Control).size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		(e as Control).size_flags_stretch_ratio = 1.0
-	return h
+	var bas := not departs.is_empty() or not arrivees.is_empty()
+	var y := 800.0 if bas else 1066.0
+	var cartes: Array = []
+	var meilleur: Variant = _d("players").get("seasonPlayer")
+	if meilleur is Dictionary: cartes.append(func(x: float, w: float) -> void: _joueur(x, y, w, "MEILLEUR JOUEUR", meilleur, "RecapSoireeMeilleur"))
+	var revelation: Variant = s.get("revelation")
+	if revelation is Dictionary: cartes.append(func(x: float, w: float) -> void: _joueur(x, y, w, "RÉVÉLATION", revelation, "RecapSoireeRevelation"))
+	# Une place reste : le match marquant de la saison.
+	if cartes.size() < 2 and not _d("highlight").is_empty(): cartes.append(func(x: float, w: float) -> void: _match(x, y, w, _d("highlight")))
+	var large := CARTE * 2.0 + 32.0
+	for i in cartes.size():
+		(cartes[i] as Callable).call(MARGE + i * (CARTE + 32.0), CARTE if cartes.size() > 1 else large)
+	if not bas: return
+	if arrivees.is_empty(): _mouvements(MARGE, large, "DÉPARTS AU 1ER JUILLET", departs, "RecapSoireeDeparts", false)
+	elif departs.is_empty(): _mouvements(MARGE, large, "ARRIVÉES AU 1ER JUILLET", arrivees, "RecapSoireeArrivees", true)
+	else:
+		_mouvements(MARGE, CARTE, "DÉPARTS AU 1ER JUILLET", departs, "RecapSoireeDeparts", false)
+		_mouvements(MARGE + CARTE + 32.0, CARTE, "ARRIVÉES AU 1ER JUILLET", arrivees, "RecapSoireeArrivees", true)
 
-func _mouvements(titre: String, liste: Array, nom: String, arrivee: bool) -> Control:
-	var c := _carte(nom)
-	var p := _pile(nom + "Corps", 4)
-	c.add_child(p)
-	var haut := HBoxContainer.new()
-	haut.add_child(_etiquette(titre))
-	haut.add_child(_vide())
-	if liste.size() > LIGNES_BAS:
-		var plus := _lbl("+%d" % (liste.size() - LIGNES_BAS), 15, Charte.IVOIRE_2, Charte.TITRE_GRAS, HORIZONTAL_ALIGNMENT_RIGHT)
+func _joueur(x: float, y: float, w: float, titre: String, j: Dictionary, nom: String) -> void:
+	var z := o.zone(self, x, y, w, 246, func() -> void: v.nom_joueur(j), nom)
+	o.aplat(z, 0, 0, w, 246, Outils.VERRE, 12)
+	o.portrait(z, 28, 29, 188, j, Charte.OR if nom == "RecapSoireeMeilleur" else Charte.REPOS, 4)
+	o.texte(z, titre, Outils.BARLOW, 24, Charte.OR, 248, 22)
+	o.texte(z, Outils.nom_famille(str(j.get("name", ""))), Outils.ANTON, 54, Charte.CREME, 248, 40, w - 400)
+	o.texte(z, _poste_age(j), Outils.DM, 24, Charte.GRIS_VERT, 248, 120, w - 268)
+	if Outils.est_nombre(j.get("moyenne")):
+		var note := o.boite(z, w - 128, 28, 104, 62, "RecapSoireeNote")
+		o.note_match(note, 0, 0, j.moyenne, 104, 62, 44)
+	var cx := 248.0
+	for c: Array in [[Outils.ent(j.get("matchs")), "MATCHS", Charte.CREME], [Outils.ent(j.get("essais")), "ESSAIS", Charte.REPOS], [Outils.ent(j.get("hommeDuMatch")), "HOMME DU MATCH", Charte.ATTRIBUT_55]]:
+		if int(c[0]) <= 0: continue
+		var a := o.texte(z, str(c[0]), Outils.BARLOW, 46, c[2], cx, 154)
+		var b := o.texte(z, Outils.legende(c[0], str(c[1])), Outils.BARLOW_GRAS, 22, Charte.GRIS_VERT, cx, 204)
+		cx += maxf(a.size.x, b.size.x) / o.k + 34.0
+
+func _match(x: float, y: float, w: float, m: Dictionary) -> void:
+	var z := o.zone(self, x, y, w, 246, func() -> void: Fenetres.match(v, m), "RecapSoireeMatch")
+	o.aplat(z, 0, 0, w, 246, Outils.VERRE, 12)
+	var titre := str(m.get("reason", "")) if not str(m.get("reason", "")).is_empty() else str(m.get("label", ""))
+	if not str(m.get("label", "")).is_empty() and str(m.get("label")) != titre: titre += " · " + str(m.label)
+	o.texte(z, titre.to_upper(), Outils.BARLOW, 24, Charte.OR, 24, 22, w - 48, HORIZONTAL_ALIGNMENT_CENTER)
+	var score: Array = m.get("score", [0, 0]) if m.get("score") is Array and (m.score as Array).size() == 2 else [0, 0]
+	var eux: Dictionary = m.get("opponent", {}) if m.get("opponent") is Dictionary else {}
+	var c := w * 0.5
+	o.ecusson(z, c - 290, 70, 110, _d("club"))
+	o.ecusson(z, c + 180, 70, 110, eux)
+	var gagne := int(score[0]) > int(score[1])
+	var nul := int(score[0]) == int(score[1])
+	o.texte(z, "%d - %d" % [int(score[0]), int(score[1])], Outils.ANTON, 92, Charte.CREME if nul else (Charte.GAIN if gagne else Charte.PERTE), c - 170, 50, 340, HORIZONTAL_ALIGNMENT_CENTER)
+	o.texte(z, str(eux.get("name", "")), Outils.BARLOW, 28, Charte.CREME, 24, 196, w - 48, HORIZONTAL_ALIGNMENT_CENTER)
+
+func _mouvements(x: float, w: float, titre: String, liste: Array, nom: String, arrivee: bool) -> void:
+	var c := o.aplat(self, x, 1066, w, 250, Outils.VERRE, 12)
+	c.name = nom
+	o.texte(c, titre, Outils.BARLOW, 24, Charte.OR, 24, 12)
+	var places := int((w - 32.0) / 226.0)
+	var montres := liste.slice(0, places)
+	if liste.size() > places:
+		var plus := o.texte(c, "+%d" % (liste.size() - places), Outils.BARLOW, 26, Charte.CREME, w - 124, 10, 100, HORIZONTAL_ALIGNMENT_RIGHT)
 		plus.name = nom + "Plus"
-		haut.add_child(plus)
-	p.add_child(haut)
-	if liste.is_empty():
-		p.add_child(_lbl("Aucun", 16, Charte.IVOIRE_3))
-	for j_v: Variant in liste.slice(0, LIGNES_BAS):
-		var j: Dictionary = j_v
-		var l := HBoxContainer.new()
-		l.add_theme_constant_override("separation", 8)
-		l.add_child(_portrait(j, 32))
-		var t := _pile(nom + "Joueur", 0)
-		t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		t.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		t.add_child(_lbl(str(j.get("name", "")), 16, Charte.IVOIRE, Charte.texte_moyen()))
-		t.add_child(_lbl(_poste_age(j), 14, Charte.IVOIRE_2))
-		l.add_child(t)
-		l.add_child(_pastille(_raison(j, arrivee), Charte.PANNEAU_3, Charte.IVOIRE_2))
-		l.add_child(_note(j.get("moyenne")))
-		p.add_child(l)
-	return c
+	var pas := (w - 32.0) / float(places)
+	for i in montres.size():
+		var j: Dictionary = montres[i]
+		var z := o.zone(c, 16 + i * pas, 46, pas, 198, func() -> void: v.nom_joueur(j), nom + "Joueur%d" % i)
+		o.portrait(z, pas * 0.5 - 46, 2, 92, j, Charte.FILET, 2)
+		if Outils.est_nombre(j.get("moyenne")): o.note_match(z, pas * 0.5 + 22, 62, j.moyenne, 54, 32, 22)
+		o.texte(z, Outils.nom_famille(str(j.get("name", ""))), Outils.BARLOW, 28, Charte.CREME, 4, 98, pas - 8, HORIZONTAL_ALIGNMENT_CENTER)
+		var r := o.paragraphe(z, _raison(j, arrivee), Outils.BARLOW_GRAS, 23, Charte.GRIS_VERT, 4, 131, pas - 8, 2)
+		r.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 func _raison(j: Dictionary, arrivee: bool) -> String:
 	if arrivee: return str(j.get("de", ""))
 	match str(j.get("raison", "")):
 		"retraite": return "Retraite"
 		"contrat": return "Fin de contrat"
-		"transfert": return str(j.get("vers", "Transfert")) if not str(j.get("vers", "")).is_empty() else "Transfert"
+		"transfert": return str(j.get("vers", "")) if not str(j.get("vers", "")).is_empty() else "Transfert"
 	return ""
 
-func _suivante(p_: Dictionary) -> Control:
-	var c := _carte("RecapSoireeSuivante")
-	var p := _pile("RecapSoireeSuivanteCorps", 4)
-	c.add_child(p)
-	p.add_child(_etiquette("Saison " + str(p_.get("label", ""))))
-	var lignes: Array = []
-	if Outils.est_nombre(p_.get("effectif")): lignes.append(["Effectif", Outils.accord(p_.effectif, "joueur")])
-	if Outils.est_nombre(p_.get("masse")) and float(p_.masse) > 0.0: lignes.append([LF.intitule("salaires_joueurs"), Outils.euros(float(p_.masse) * SalaryDisplay.factor())])
-	for l_v: Variant in lignes:
-		var h := HBoxContainer.new()
-		h.custom_minimum_size = Vector2(0, 28)
-		h.add_child(_etiquette(str(l_v[0]), Charte.IVOIRE_3))
-		h.add_child(_vide())
-		h.add_child(_lbl(str(l_v[1]), 17, Charte.IVOIRE, Charte.texte_moyen(), HORIZONTAL_ALIGNMENT_RIGHT))
-		p.add_child(h)
-	return c
+# --- Colonne de droite, en retrait ---
 
-## « Ce qui t'attend » : trois lignes au plus, écrites par le moteur (ce-qui-attend.cjs) ; rien sans fait vrai.
-func _attend() -> Control:
+func _retrait() -> void:
+	var d := o.aplat(self, LARGE, 100, COTE, 1236, Charte.PANNEAU)
+	d.name = "RecapSoireeRetrait"
+	var y := _classement(d)
+	y = _objectifs(d, y)
+	var suite: Variant = _d("soiree").get("prochaine")
+	if suite is Dictionary:
+		o.filet(d, 40, y, COTE - 80)
+		var s := _suivante(suite)
+		s.position = Vector2(o.pf(40), o.pf(y + 16))
+		d.add_child(s)
+		y += 16.0 + s.size.y / o.k
+	_attend(d, y)
+
+func _classement(d: Control) -> float:
+	var b := o.boite(d, 40, 0, COTE - 80, 700, "RecapSoireeClassement")
+	o.texte(b, "CLASSEMENT FINAL", Outils.ANTON, 38, Charte.CREME, 0, 14)
+	for c: Array in [["V-N-D", 500, 150], ["DIFF.", 660, 100], ["PTS", 780, 100]]:
+		o.texte(b, str(c[0]), Outils.BARLOW_GRAS, 22, Charte.IVOIRE_3, c[1], 40, c[2], HORIZONTAL_ALIGNMENT_RIGHT)
+	var lignes := _a(recap, "standings").filter(func(l: Variant) -> bool: return l is Dictionary)
+	# Poule plus longue que la colonne : les lignes autour du club.
+	if lignes.size() > LIGNES_MAX:
+		var ici := 0
+		for i in lignes.size():
+			if bool(lignes[i].get("mine", false)): ici = i
+		var debut := clampi(ici - LIGNES_MAX / 2, 0, lignes.size() - LIGNES_MAX)
+		lignes = lignes.slice(debut, debut + LIGNES_MAX)
+	var h := clampf(546.0 / maxf(1.0, lignes.size()), 33.0, 46.0)
+	var y := 78.0
+	for l: Dictionary in lignes:
+		var nous := bool(l.get("mine", false))
+		var club: Dictionary = l.get("club", {}) if l.get("club") is Dictionary else {}
+		if nous:
+			var fond := o.aplat(b, -16, y, COTE - 48, h, Charte.SELECTION, 6)
+			fond.name = "RecapSoireeNous"
+		var encre := Charte.CREME if nous else Charte.GRIS_VERT
+		var cy := y + h * 0.5
+		var t := 26.0 if nous else 24.0
+		o.texte(b, str(Outils.ent(l.get("rank"))), Outils.BARLOW, t, encre, 0, _cy(cy, Outils.BARLOW, t), 40)
+		o.ecusson(b, 46, cy - 15, 30, club)
+		o.texte(b, str(club.get("name", "")), Outils.BARLOW if nous else Outils.BARLOW_GRAS, t, encre, 92, _cy(cy, Outils.BARLOW, t), 410)
+		o.texte(b, "%d-%d-%d" % [Outils.ent(l.get("won")), Outils.ent(l.get("drawn")), Outils.ent(l.get("lost"))], Outils.BARLOW_GRAS, t, encre, 500, _cy(cy, Outils.BARLOW, t), 150, HORIZONTAL_ALIGNMENT_RIGHT)
+		o.texte(b, Outils.signe(Outils.ent(l.get("diff"))), Outils.BARLOW_GRAS, t, encre, 660, _cy(cy, Outils.BARLOW, t), 100, HORIZONTAL_ALIGNMENT_RIGHT)
+		o.texte(b, str(Outils.ent(l.get("points"))), Outils.BARLOW, t + 2.0, Charte.CREME, 780, _cy(cy, Outils.BARLOW, t + 2.0), 100, HORIZONTAL_ALIGNMENT_RIGHT)
+		y += h
+	return y + 18.0
+
+func _objectifs(d: Control, y: float) -> float:
+	var liste: Array = _a(_d("board"), "objectives")
+	var cap: Dictionary = _d("soiree").get("cap") if _d("soiree").get("cap") is Dictionary else {}
+	if liste.is_empty() and cap.is_empty(): return y
+	o.filet(d, 40, y, COTE - 80)
+	var b := o.boite(d, 40, y + 12, COTE - 80, 240, "RecapSoireeObjectifs")
+	o.texte(b, "OBJECTIFS DU CONSEIL", Outils.BARLOW, 26, Charte.OR, 0, 0)
+	var w := (COTE - 80.0 - 16.0) * 0.5
+	var yb := 42.0
+	for i in liste.size():
+		var ob: Dictionary = liste[i]
+		var statut := str(ob.get("status", ""))
+		var teinte := Charte.GAIN if statut == "met" else (Charte.PERTE if statut == "missed" else Charte.GRIS_VERT)
+		var c := o.aplat(b, (i % 2) * (w + 16.0), yb + int(i / 2) * 58.0, w, 50, Charte.PANNEAU_2, 6)
+		o.icone(c, "check" if statut == "met" else ("fermer" if statut == "missed" else "egal"), 14, 12, 26, teinte, 2.6)
+		var valeur := _objectif_valeur(ob)
+		var wv := o.largeur(valeur, Outils.BARLOW, 30) + 20.0
+		o.texte(c, _objectif_nom(ob), Outils.BARLOW_GRAS, 26, Charte.CREME, 54, _cy(25, Outils.BARLOW_GRAS, 26), w - 66 - wv)
+		o.texte(c, valeur, Outils.BARLOW, 30, teinte, w - wv - 6, _cy(25, Outils.BARLOW, 30), wv - 8, HORIZONTAL_ALIGNMENT_RIGHT)
+	yb += ceilf(liste.size() / 2.0) * 58.0
+	if not cap.is_empty():
+		_cap(b, cap, yb)
+		yb += 40.0
+	return y + 12.0 + yb + 10.0
+
+## Cap du président sur trois saisons (cap-president.cjs), sous les objectifs de la saison.
+func _cap(b: Control, cap: Dictionary, y: float) -> void:
+	var tenu: bool = cap.get("tenu") == true
+	var rate := not tenu and Outils.ent(cap.get("restantes"), 2) <= 1
+	var teinte := Charte.GAIN if tenu else (Charte.PERTE if rate else Charte.GRIS_VERT)
+	o.icone(b, "check" if tenu else ("fermer" if rate else "haut"), 14, y + 4, 26, teinte, 2.6)
+	var l := o.texte(b, "Cap %d · %s" % [int(cap.get("annee", 0)), str(cap.get("court", ""))], Outils.BARLOW_GRAS, 26, Charte.CREME, 54, y, COTE - 80 - 54)
+	l.name = "RecapSoireeCap"
+
+func _objectif_nom(ob: Dictionary) -> String:
+	var cible := int(ob.get("target", 0)) if Outils.est_nombre(ob.get("target")) else 0
+	match str(ob.get("type", "")):
+		"rank": return "Titre" if cible == 1 else "Top %d" % cible
+		"wins": return Outils.accord(cible, "victoire")
+		"points": return "%d points" % cible
+		"cash": return "Trésorerie " + Outils.euros(cible)
+	return str(ob.get("label", ""))
+
+func _objectif_valeur(ob: Dictionary) -> String:
+	var n: Variant = ob.get("achieved")
+	if not Outils.est_nombre(n): return ""
+	match str(ob.get("type", "")):
+		"rank": return Outils.rang(n)
+		"cash": return Outils.euros(n)
+	return str(int(n))
+
+## Saison suivante : effectif et salaires, avec leur période.
+func _suivante(p: Dictionary) -> Control:
+	var b := Control.new()
+	b.name = "RecapSoireeSuivante"
+	b.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.size = Vector2(o.pf(COTE - 80), o.pf(84))
+	o.texte(b, "SAISON", Outils.BARLOW_GRAS, 22, Charte.OR, 0, 0)
+	o.texte(b, str(p.get("label", "")), Outils.BARLOW, 42, Charte.CREME, 0, 24)
+	if Outils.est_nombre(p.get("effectif")):
+		o.texte(b, "EFFECTIF", Outils.BARLOW_GRAS, 22, Charte.GRIS_VERT, 260, 0)
+		o.texte(b, Outils.accord(p.effectif, "joueur"), Outils.BARLOW, 42, Charte.CREME, 260, 24)
+	if Outils.est_nombre(p.get("masse")) and float(p.masse) > 0.0:
+		o.texte(b, LF.intitule("salaires_joueurs").to_upper(), Outils.BARLOW_GRAS, 22, Charte.GRIS_VERT, 560, 0)
+		o.texte(b, Outils.euros(float(p.masse) * SalaryDisplay.factor()), Outils.BARLOW, 42, Charte.CREME, 560, 24)
+	return b
+
+## « Ce qui t'attend » : trois lignes au plus, écrites par le moteur (ce-qui-attend.cjs) ; celles qui tiennent.
+func _attend(d: Control, y: float) -> void:
 	var lignes := _a(_d("soiree"), "attend")
-	if lignes.is_empty(): return null
-	var c := _carte("RecapSoireeAttend")
-	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 16)
-	c.add_child(h)
-	var titre := _etiquette("Ce qui t’attend")
-	titre.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	h.add_child(titre)
+	if lignes.is_empty(): return
+	var b := o.boite(d, 40, y + 6, COTE - 80, 1226 - y, "RecapSoireeAttend")
+	b.clip_contents = true
+	var yb := 0.0
 	for l_v: Variant in lignes.slice(0, 3):
 		var l: Dictionary = l_v
-		var t := _lbl(str(l.get("texte", "")), 15, Charte.IVOIRE)
+		var t := o.paragraphe(b, str(l.get("texte", "")), Outils.DM, 24, Charte.CREME, 54, yb, COTE - 80 - 54, 2)
 		t.name = "RecapSoireeAttend_" + str(l.get("genre", ""))
-		t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		t.custom_minimum_size = Vector2(300, 0)
-		t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		t.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		h.add_child(t)
-	return c
-
-# --- Mise à l'échelle (même règle que la fenêtre Traitement) ---
-
-func _layout() -> void:
-	if not is_node_ready() or size.x < 10.0: return
-	var s := maxf(minf(size.x / 1920.0, size.y / 1080.0), 12.0 / PLUS_PETIT + 0.002)
-	var base := Vector2(minf(GRANDE.x, size.x * PART_LARGE / s), minf(GRANDE.y, size.y * PART_HAUTE / s))
-	# Petite fenêtre et saison chargée : les textes gardent leur taille, « Ce qui t'attend » laisse la place.
-	var attend := card.find_child("RecapSoireeAttend", true, false) as Control
-	if attend != null: attend.visible = true
-	card.size = Vector2.ZERO
-	var besoin := card.get_combined_minimum_size()
-	if attend != null and besoin.y * s > size.y * 0.95:
-		attend.visible = false
-		besoin = card.get_combined_minimum_size()
-	var dims := Vector2(maxf(base.x, besoin.x), maxf(base.y, besoin.y))
-	s = minf(s, minf(size.x * 0.97 / dims.x, size.y * 0.95 / dims.y))
-	card.scale = Vector2(s, s)
-	card.size = dims
-	card.position = ((size - dims * s) * 0.5).round()
+		var h := t.size.y / o.k
+		if yb + h > b.size.y / o.k:
+			t.free()
+			break
+		o.icone(b, str(ICONES_ATTEND.get(str(l.get("genre", "")), "droite")), 8, yb + 2, 30, Charte.OR, 2.0)
+		yb += h + 12.0
