@@ -10,13 +10,12 @@ const Carte = preload("res://ui/immersive08/club_sheet_carte.gd")
 const Charte = preload("res://ui/charte.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const G = preload("res://ui/game_skin.gd")
-const Club = preload("res://ui/club_views.gd")
 const Link = preload("res://ui/entity_link.gd")
 const Knowledge = preload("res://ui/player_knowledge_text.gd")
 const EquipeType = preload("res://ui/equipe_type_view.gd")
 const Notes = preload("res://ui/notes_match.gd")
 const P = preload("res://ui/immersive08/projection.gd")
-const Tenue = preload("res://ui/tenue_club.gd")
+const Fenetres = preload("res://ui/immersive08/fenetres_club.gd")
 const ROUTE := "Fiche club"
 const WIDTH := 2248
 const HEIGHT := 1240
@@ -248,55 +247,9 @@ func _follow(value: bool) -> void:
 	# optimistic_decisions.gd) et le modèle du moteur le confirme ou l'annule.
 	app._command("club_follow", {"club":club_id, "follow":value})
 
-## Calendrier du club (matchs joués et à venir de la saison), adversaires cliquables.
+## Calendrier du club (matchs joués et à venir de la saison), adversaires cliquables. Dessin : fenetres_club.gd.
 func _calendar() -> void:
-	var dialog := AcceptDialog.new()
-	dialog.name = "ClubCalendarDialog"
-	dialog.title = "Calendrier · " + str(data.get("name", ""))
-	dialog.set_meta("navigation_read_only", true)
-	dialog.set_meta("entity_kind", "club-calendar")
-	dialog.set_meta("entity_id", str(club_id))
-	app._prepare_dialog(dialog, 900)
-	dialog.get_ok_button().text = "FERMER"
-	var scroll := ScrollContainer.new()
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.custom_minimum_size = Vector2(C.px(1100), C.px(760))
-	dialog.add_child(scroll)
-	var list := C.v(6)
-	C.fill(list)
-	scroll.add_child(list)
-	var fixtures: Array = data.get("fixtures", [])
-	if fixtures.is_empty(): list.add_child(C.wrap("Aucun match programmé cette saison.", 22, C.MUTED))
-	for index in fixtures.size():
-		var f: Dictionary = fixtures[index]
-		var row := C.h(14)
-		row.name = "ClubCalendarRow%d" % index
-		list.add_child(row)
-		var date := C.label(_date(f.get("date")), 22, C.MUTED, false)
-		date.custom_minimum_size.x = C.px(170)
-		row.add_child(date)
-		var where := C.label("Neutre" if f.get("neutral", false) else "dom." if f.get("home", false) else "ext.", 22, C.MUTED, false)
-		where.custom_minimum_size.x = C.px(60)
-		row.add_child(where)
-		var opponent := int(f.get("opponent", -1))
-		var name := G.club_name(_identity(opponent))
-		var target := Link.target("club", opponent)
-		var link: Control = Link.button(app, name, target, "ClubCalendarOpponent%d" % index, dialog) if Link.available(app, "club", opponent) else C.label(name, 24, C.IVORY)
-		link.custom_minimum_size.x = C.px(420)
-		if link is Button:
-			(link as Button).clip_text = true
-			(link as Button).pressed.connect(dialog.queue_free)
-		row.add_child(link)
-		var played: bool = f.get("played", false)
-		var code := str(f.get("outcome", ""))
-		var score := C.label("%s %d–%d" % [code, int(f.get("for", 0)), int(f.get("against", 0))] if played else "à jouer", 24, TINTS.get(code, C.GOLD) if played else C.GOLD)
-		score.custom_minimum_size.x = C.px(150)
-		row.add_child(score)
-		row.add_child(C.label(Club.competition_name(str(f.get("competitionId", "")), app.model), 20, C.MUTED, false))
-	app.add_child(dialog)
-	dialog.confirmed.connect(dialog.queue_free)
-	dialog.canceled.connect(dialog.queue_free)
-	dialog.popup_centered(Vector2i(C.px(1180), C.px(900)))
+	Fenetres.calendrier(app, _identity(club_id), str(data.get("name", "")), club_id, data.get("fixtures", []))
 
 func _recruit(name_filter: String) -> void:
 	# Page « Marché entre clubs » filtrée sur ce club (ou sur un nom de joueur).
@@ -306,34 +259,30 @@ func _recruit(name_filter: String) -> void:
 
 func _compare() -> void:
 	var own: Dictionary = app.model.get("club", {})
-	var dialog := AcceptDialog.new()
-	dialog.name = "ClubSheetComparison"
-	dialog.title = "%s · %s" % [G.club_name(own), str(data.get("name", ""))]
-	app._prepare_dialog(dialog, 760)
-	dialog.get_ok_button().text = "FERMER"
-	var grid := GridContainer.new()
-	grid.columns = 3
-	grid.add_theme_constant_override("h_separation", C.px(36))
-	grid.add_theme_constant_override("v_separation", C.px(8))
-	dialog.add_child(grid)
 	var mine := _own_figures()
 	var theirs := _figures(data)
-	for header: String in ["", G.club_name(own), str(data.get("name", ""))]: grid.add_child(C.label(header, 24, C.GOLD, true, 700))
+	var lignes: Array = []
 	for key: String in ["Classement", "Points", "Points pour / contre", "Réputation", "Effectif", "Âge moyen", "Salaires joueurs estimés"]:
-		grid.add_child(C.label(key, 22, C.MUTED, false))
-		grid.add_child(C.label(str(mine.get(key, "—")), 24, C.IVORY))
-		grid.add_child(C.label(str(theirs.get(key, "—")), 24, C.IVORY))
-	app.add_child(dialog)
-	dialog.confirmed.connect(dialog.queue_free)
-	dialog.canceled.connect(dialog.queue_free)
-	dialog.popup_centered(Vector2i(C.px(980), C.px(560)))
+		lignes.append([key, str(mine.get(key, "—")), str(theirs.get(key, "—"))] + _parts(key, mine.mesures.get(key), theirs.mesures.get(key)))
+	Fenetres.comparer(app, "%s · %s" % [G.club_name(own), str(data.get("name", ""))], own, _identity(club_id), str(data.get("name", "")), lignes)
+
+## Barres face à face : [notre part, leur part, qui est devant (1 nous, -1 eux, 0 personne)]. Mesure absente : barre vide.
+static func _parts(key: String, nous: Variant, eux: Variant) -> Array:
+	var a := float(nous) if nous != null else -1.0
+	var b := float(eux) if eux != null else -1.0
+	# Effectif, âge et salaires se comparent sans qu'un club soit « devant ».
+	var sens := 0
+	if nous != null and eux != null and key in ["Classement", "Points", "Points pour / contre", "Réputation"]: sens = 1 if a > b else -1 if a < b else 0
+	var sommet := 1.0
+	if key in ["Points", "Effectif", "Salaires joueurs estimés"]: sommet = maxf(1.0, maxf(a, b))
+	return [a / sommet, b / sommet, sens]
 
 func _figures(sheet: Dictionary) -> Dictionary:
 	var table: Dictionary = sheet.get("table", {})
 	var identity := _identity(int(sheet.get("id", -1)))
 	var rank := int(identity.get("rank", 0))
-	return {"Classement": ("%d" % rank) if rank > 0 and P.standings_open(identity) else "—", "Points": G.n(table.get("points", 0)), "Points pour / contre": "%s / %s" % [G.n(table.get("pf", 0)), G.n(table.get("pa", 0))],
-		"Réputation": str(sheet.get("reputation", "—")), "Effectif": str(sheet.get("squadSize", "—")), "Âge moyen": _decimal(sheet.get("averageAge")), "Salaires joueurs estimés": _wage_text(sheet.get("wageBill"))}
+	return {"mesures": _mesures(identity, table, sheet.get("reputation"), sheet.get("squadSize"), sheet.get("averageAge"), sheet.get("wageBill")), "Classement": ("%d" % rank) if rank > 0 and P.standings_open(identity) else "—", "Points": G.n(table.get("points", 0)), "Points pour / contre": "%s / %s" % [G.n(table.get("pf", 0)), G.n(table.get("pa", 0))],
+		"Réputation": _entier(sheet.get("reputation")), "Effectif": _entier(sheet.get("squadSize")), "Âge moyen": _decimal(sheet.get("averageAge")), "Salaires joueurs estimés": _wage_text(sheet.get("wageBill"))}
 
 func _own_figures() -> Dictionary:
 	var own: Dictionary = app.model.get("club", {})
@@ -345,8 +294,33 @@ func _own_figures() -> Dictionary:
 		ages += float(p.get("age", 0) if p.get("age") != null else 0)
 	var table := _identity(int(own.get("id", -1)))
 	var rank := int(table.get("rank", 0))
-	return {"Classement": str(rank) if rank > 0 and P.standings_open(table) else "—", "Points": G.n(table.get("points", 0)), "Points pour / contre": "%s / %s" % [G.n(table.get("pf", 0)), G.n(table.get("pa", 0))],
-		"Réputation": str(G.identity(own).get("base", "—")), "Effectif": str(squad.size()), "Âge moyen": _decimal(ages / squad.size() if not squad.is_empty() else null), "Salaires joueurs estimés": _wage_text(wages)}
+	var age: Variant = ages / squad.size() if not squad.is_empty() else null
+	return {"mesures": _mesures(table, table, G.identity(own).get("base"), squad.size(), age, wages), "Classement": str(rank) if rank > 0 and P.standings_open(table) else "—", "Points": G.n(table.get("points", 0)), "Points pour / contre": "%s / %s" % [G.n(table.get("pf", 0)), G.n(table.get("pa", 0))],
+		"Réputation": _entier(G.identity(own).get("base")), "Effectif": str(squad.size()), "Âge moyen": _decimal(age), "Salaires joueurs estimés": _wage_text(wages)}
+
+static func _entier(value: Variant) -> String:
+	return str(int(value)) if value is float or value is int else "—"
+
+## Mesures des barres, de 0 à 1 (rang dans son championnat, points marqués sur le total, réputation sur 100, âge de 20 à
+## 35 ans) ; points, effectif et salaires restent bruts et se rapportent au plus grand des deux. Salaires : même arrondi
+## que le texte, jamais le détail exact d'un autre club.
+func _mesures(identity: Dictionary, table: Dictionary, reputation: Variant, squad_size: Variant, age: Variant, wages: Variant) -> Dictionary:
+	var out := {}
+	var clubs := 0
+	for division: Dictionary in app.model.get("leagues", []):
+		var rows: Array = division.get("rows", [])
+		if rows.any(func(r: Dictionary) -> bool: return int(r.get("id", -1)) == int(identity.get("id", -2))): clubs = rows.size()
+	var rank := int(identity.get("rank", 0))
+	if rank > 0 and clubs > 0 and P.standings_open(identity): out["Classement"] = float(clubs + 1 - rank) / clubs
+	out["Points"] = float(table.get("points", 0))
+	var scored := float(table.get("pf", 0))
+	var conceded := float(table.get("pa", 0))
+	if scored + conceded > 0.0: out["Points pour / contre"] = scored / (scored + conceded)
+	if reputation is float or reputation is int: out["Réputation"] = float(reputation) / 100.0
+	if squad_size is float or squad_size is int: out["Effectif"] = float(squad_size)
+	if age is float or age is int: out["Âge moyen"] = clampf((float(age) - 20.0) / 15.0, .03, 1.0)
+	if (wages is float or wages is int) and float(wages) > 0.0: out["Salaires joueurs estimés"] = snappedf(float(wages), maxf(100.0, float(wages) * 0.05))
+	return out
 
 static func _wage_text(weekly: Variant) -> String:
 	if not (weekly is float or weekly is int) or float(weekly) <= 0: return "—"
@@ -361,17 +335,7 @@ func _overview() -> void:
 
 ## Tenue complète du club (maillot face et dos, short, chaussettes) dans une fenêtre.
 func _tenue_complete(identite: Dictionary) -> void:
-	var board := Tenue.planche(identite, 300.0 * C.density)
-	if board == null: return
-	var dialog := AcceptDialog.new()
-	dialog.name = "ClubKitDialog"
-	dialog.title = "Tenue · " + G.club_name(identite)
-	dialog.ok_button_text = "Fermer"
-	dialog.add_child(board)
-	app.add_child(dialog)
-	dialog.confirmed.connect(dialog.queue_free)
-	dialog.canceled.connect(dialog.queue_free)
-	dialog.popup_centered(Vector2i(C.px(1400), C.px(440)))
+	Fenetres.tenue(app, identite)
 
 static func _strategy(value: Variant) -> String:
 	if not value is String or str(value).is_empty(): return "—"
