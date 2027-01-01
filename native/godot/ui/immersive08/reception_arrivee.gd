@@ -14,7 +14,7 @@ const HAUTEUR := 776.0
 const E := 16.0
 ## Place des quinze sur le terrain (part de la largeur et de la hauteur), nos avants en haut.
 const PLACES := [Vector2(.26, .09), Vector2(.5, .075), Vector2(.74, .09), Vector2(.38, .235), Vector2(.62, .235), Vector2(.14, .29), Vector2(.86, .29), Vector2(.5, .375),
-	Vector2(.32, .52), Vector2(.56, .575), Vector2(.1, .74), Vector2(.36, .715), Vector2(.66, .715), Vector2(.9, .74), Vector2(.5, .87)]
+	Vector2(.32, .52), Vector2(.56, .575), Vector2(.13, .74), Vector2(.36, .715), Vector2(.66, .715), Vector2(.86, .74), Vector2(.5, .87)]
 
 static func bloc_mail(app: Control, mail: Variant, largeur: float, sujet: String) -> Control:
 	if not mail is Dictionary or not mail.get("arrivee") is Dictionary: return null
@@ -249,7 +249,7 @@ static func _effectif(app: Control, bloc: Control, d: Dictionary, w: float, _suj
 		var p := _joueur(app, n.joueur)
 		_visage(t, p, Rect2(24, 54, 98, 98), [Charte.DORE, Charte.REPOS, Charte.PERTE][i])
 		_niveau(app, t, p, 116, 138, 42)
-		_petit(t, 152, 92, str(n.poste), C.IVORY, 20, lc - 162)
+		_petit(t, 152, 92, str(n.poste).replace("Deuxième", "2e").replace("Troisième", "3e"), C.IVORY, 20, lc - 162)
 		_petit(t, 152, 122, "%d ans" % int(n.age), C.MUTED, 20, lc - 162)
 		_titre(t, 20, 200, _famille(str(n.nom)), 34, C.IVORY, lc - 40)
 		_petit(t, 20, h3 - 14, str(n.detail), C.MUTED, 19, lc - 40)
@@ -307,20 +307,21 @@ static func _vestiaire(app: Control, bloc: Control, d: Dictionary, w: float, _su
 			D.text(carte, cx, 192, _famille(str(p.name)), 23, C.IVORY, 700, pas - 8, HORIZONTAL_ALIGNMENT_CENTER).tooltip_text = ""
 			_petit(carte, cx, 217, str(liste[k].detail), Charte.INTENSIF if liste[k].get("alerte", false) else C.MUTED, 18, pas - 8, HORIZONTAL_ALIGNMENT_CENTER)
 	var x := wg + E
-	var ht := (h - 2 * E) / 3.0
-	var moral := _carte(bloc, Rect2(x, y, wd, ht))
+	var hm := 176.0
+	var ht := (h - hm - 2 * E) / 2.0
+	var moral := _carte(bloc, Rect2(x, y, wd, hm))
 	_petit(moral, 22, 36, "MORAL DU GROUPE", C.MUTED, 18, wd - 44)
 	_titre(moral, 22, 94, str(int(d.moral)), 46, Charte.MORAL, 100)
 	D.bar(moral, Rect2(104, 70, wd - 128, 14), float(d.moral), Charte.MORAL)
-	_phrase(moral, Rect2(22, 100, wd - 40, ht - 104), str(d.moralCause), 18)
-	var mec := _carte(bloc, Rect2(x, y + ht + E, wd, ht))
-	_petit(mec, 22, 36, "VEULENT PARTIR", C.MUTED, 18, wd - 44)
-	_titre(mec, 22, 94, "Personne" if int(d.mecontents) == 0 else str(int(d.mecontents)), 46, Charte.GAIN if int(d.mecontents) == 0 else Charte.PERTE, wd - 44)
-	_petit(mec, 22, 128, str(d.mecontentsDetail), C.MUTED, 20, wd - 44)
-	var fin := _carte(bloc, Rect2(x, y + 2 * (ht + E), wd, ht))
-	_petit(fin, 22, 36, "CADRES EN FIN DE CONTRAT", C.MUTED, 18, wd - 44)
-	_titre(fin, 22, 94, "%d sur %d" % [int(d.cadresFin), (d.cadres as Array).size()], 46, Charte.INTENSIF if int(d.cadresFin) > 0 else Charte.GAIN, wd - 44)
-	_petit(fin, 22, 128, str(d.cadresFinDetail), C.MUTED, 20, wd - 44)
+	_phrase(moral, Rect2(22, 106, wd - 40, hm - 114), str(d.moralCause), 19)
+	var mec := _carte(bloc, Rect2(x, y + hm + E, wd, ht))
+	_petit(mec, 22, 32, "VEULENT PARTIR", C.MUTED, 18, wd - 44)
+	_titre(mec, 22, 84, "Personne" if int(d.mecontents) == 0 else str(int(d.mecontents)), 46, Charte.GAIN if int(d.mecontents) == 0 else Charte.PERTE, wd - 44)
+	_petit(mec, 22, 114, str(d.mecontentsDetail), C.MUTED, 20, wd - 44)
+	var fin := _carte(bloc, Rect2(x, y + hm + ht + 2 * E, wd, ht))
+	_petit(fin, 22, 32, "CADRES EN FIN DE CONTRAT", C.MUTED, 18, wd - 44)
+	_titre(fin, 22, 84, "%d sur %d" % [int(d.cadresFin), (d.cadres as Array).size()], 46, Charte.INTENSIF if int(d.cadresFin) > 0 else Charte.GAIN, wd - 44)
+	_petit(fin, 22, 114, str(d.cadresFinDetail), C.MUTED, 20, wd - 44)
 
 # --- L'intendant fait visiter --------------------------------------------------------------------------------------------
 
