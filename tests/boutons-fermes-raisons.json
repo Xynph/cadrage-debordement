@@ -68,6 +68,7 @@
  "ui/immersive08/recruitment_lignes.gd": 3,
  "ui/immersive08/recruitment_pages.gd": 3,
  "ui/immersive08/recrutement_base_page.gd": 1,
+ "ui/immersive08/recrutement_etats_vides.gd": 2,
  "ui/immersive08/recrutement_recherches_page.gd": 6,
  "ui/immersive08/reglage_montant.gd": 1,
  "ui/immersive08/seance_effets.gd": 1,

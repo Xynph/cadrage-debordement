@@ -139,11 +139,16 @@ func paper_and_colors() -> void:
 		check(title != null and close(title.get_theme_color("font_color"), Charte.CREME), "Objet en crème sur fond sombre")
 		if body != null: check(body is RichTextLabel and close(body.get_theme_color("default_color"), Charte.CREME), "Texte en crème sur fond sombre")
 	var golds: Array[String] = []
+	var principaux := 0
 	for zone in ["InboxMessages", "InboxDetail"]:
 		var root_zone := node(zone)
 		for item: Node in root_zone.find_children("*", "Control", true, false):
-			if gold_on(item as Control): golds.append(str(item.name))
-	check(golds.is_empty(), "Aucun aplat doré hors Continuer : " + str(golds))
+			if not gold_on(item as Control): continue
+			# Un courrier court a un seul bouton principal doré (accord de Léo du 01/01/2027).
+			if zone == "InboxDetail" and item is Button and item.has_meta("principal_dore"): principaux += 1
+			else: golds.append(str(item.name))
+	check(golds.is_empty(), "Aucun aplat doré hors Continuer et bouton principal : " + str(golds))
+	check(principaux <= 1, "Un seul bouton principal doré par courrier (%d)" % principaux)
 	var rows := node("InboxMessageRows").get_children().filter(func(n: Node) -> bool: return n.has_meta("message_id"))
 	# Comme FM (Léo, 22/12/2026) : la famille se lit à l'étiquette de la ligne, mot et couleur.
 	var with_symbol := rows.filter(func(r: Node) -> bool: return r.find_child("InboxRowTag", true, false) != null)

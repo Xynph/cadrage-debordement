@@ -46,6 +46,23 @@ func controler_fenetre(fenetre: AcceptDialog, base: Vector2i, cle: String) -> vo
 	verifier(Rect2(Vector2.ZERO, ecran).encloses(Rect2(fenetre.position, fenetre.size)), "%s : entièrement dans la fenêtre du jeu" % cle)
 	if base.x == 650: verifier(fenetre.get_label().get_theme_font_size("font_size") > 0, "%s : texte présent" % cle)
 
+## Petite fenêtre du jeu (01/01/2027) : plus de barre de titre grise, titre et visage dedans, texte à droite du visage,
+## boutons dans la fenêtre, voile derrière.
+func controler_habillage(fenetre: AcceptDialog, titre: String, cle: String) -> void:
+	verifier(fenetre.borderless, cle + " : sans barre de titre")
+	var decor: Control = null
+	for i in fenetre.get_child_count(true):
+		if fenetre.get_child(i, true).name == "PetiteConfirmationDecor": decor = fenetre.get_child(i, true)
+	verifier(decor != null, cle + " : habillage présent")
+	if decor == null: return
+	var mot := decor.get_node("PetiteConfirmationTitre") as Label
+	var visage := decor.get_node("PetiteConfirmationVisage") as Control
+	var interieur := Rect2(Vector2.ZERO, Vector2(fenetre.size) / fenetre.content_scale_factor)
+	verifier(mot.text == titre and mot.get_visible_line_count() == mot.get_line_count(), cle + " : titre entier")
+	verifier(interieur.encloses(visage.get_global_rect()) and interieur.encloses(mot.get_global_rect()) and interieur.encloses(fenetre.get_ok_button().get_global_rect()), cle + " : visage, titre et bouton dans la fenêtre")
+	verifier(not visage.get_global_rect().intersects(mot.get_global_rect()) and not visage.get_global_rect().intersects(fenetre.get_ok_button().get_global_rect()), cle + " : rien ne recouvre le visage")
+	verifier(app.find_child("PetiteConfirmationVoile", true, false) != null, cle + " : voile derrière la fenêtre")
+
 func fermer_tout() -> void:
 	for d: Node in ouvertes(): (d as AcceptDialog).hide(); d.queue_free()
 	await poser(4)
@@ -60,12 +77,14 @@ func controler_f2() -> void:
 		var l := ouvertes()
 		verifier(l.size() == 1 and l[0] is ConfirmationDialog, cle + " : une fenêtre de confirmation ouverte")
 		if l.size() == 1: controler_fenetre(l[0], Vector2i(650, 180), cle + " confirmation")
+		if l.size() == 1: controler_habillage(l[0], "Confirmer le test", cle + " confirmation")
 		await fermer_tout()
 		app.notice("Ta décision n'a pas été appliquée", "Essai.")
 		await poser(10)
 		l = ouvertes()
 		verifier(l.size() == 1, cle + " : une alerte ouverte")
 		if l.size() == 1: controler_fenetre(l[0], Vector2i(620, 190), cle + " alerte")
+		if l.size() == 1: controler_habillage(l[0], "Ta décision n'a pas été appliquée", cle + " alerte")
 		await fermer_tout()
 	# La fenêtre du jeu change de taille alors qu'une confirmation est ouverte : elle suit (taille, échelle, centre).
 	await taille_fenetre(Vector2i(1280, 720))

@@ -87,6 +87,7 @@ static func _dress(dialog: AcceptDialog, accent: Color) -> void:
 	message.add_theme_color_override("font_color",C.IVORY)
 	message.add_theme_font_override("font",C.BODY)
 	message.add_theme_font_size_override("font_size",maxi(14,C.px(18)))
+	if dialog.has_meta("petite_confirmation"): load("res://ui/immersive08/petite_confirmation.gd").finir(dialog)
 	_fit.call_deferred(dialog.get_instance_id())
 
 ## Barre de titre et cadre d'une fenêtre intégrée aux couleurs des cartes du jeu (au lieu du gris par défaut de Godot).
