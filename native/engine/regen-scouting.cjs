@@ -25,13 +25,17 @@ function factory(){
   if(!base.available)return base;
   const own=s.clubs[s.club],watched=new Set(s.manager.watch),pool=managerPool().filter(eligible);
   const needs=recruitmentNeeds(copy(own)).map(n=>({slot:n.slot,family:n.family,pos:n.pos,score:n.score,need:n.need,reasons:n.reasons.slice()}));
+  // Qualités toujours visibles (Léo, 01/01/2027) : l'écran lit celles de la fiche du marché ; un candidat qui n'y est pas encore
+  // les porte ici. Lecture seule ; la projection de connaissance les met en fourchette selon l'option de carrière.
+  const auMarche=new Set(s.market.map(p=>p.id));
+  const qualites=p=>{if(auMarche.has(p.id)||typeof nativeAttributeStore==='undefined')return {};try{return nativeAttributeStore.project(p);}catch{return {};}};
   const slots=needs.filter(n=>n.need),weeks=wageForecastWeeks(s),remaining=s.phase==='ended'?weeks:Math.max(0,weeks-week(s));
   const rows=(typeof recrueMemoAvec==='function'?recrueMemoAvec:f=>f())(()=>pool.map(source=>{
    // Existing quote/evidence helpers receive a copy, never a live player.
    const p=copy(source),e=recruitmentEvidence(p),fee=contractFee(p,'recruit'),salary=(typeof negoDemandeLibre==='function'&&negoDemandeLibre(source))||askingWage(p,'recruit'),maxYears=Math.min(3,careerContractYears(p));
    const vedette=typeof vedetteRefus==='function'?vedetteRefus(source):'';
    const reason=s.live?'Match en cours':vedette?vedette.replace(/.$/,''):s.phase==='ended'?'Saison terminée':!s.market.some(q=>q.id===p.id)?'En attente de l’actualisation du marché':professionalPlaces(own)<=0?'Effectif complet':own.cash<fee?'Trésorerie insuffisante':maxYears<1?'Retraite prévue':'';
-   return {id:p.id,playerId:p.id,name:p.name,identity:{id:p.id,name:p.name},pos:p.pos,family:p.fam,age:p.age,...(p.appearanceBankVersion===undefined?{}:{appearanceBankVersion:p.appearanceBankVersion}),...(p.appearanceId===undefined?{}:{appearanceId:p.appearanceId}),origin:origin(s,p),watched:watched.has(p.id),...(vedette?{vedette:true}:{}),matchingSlots:slots.filter(n=>slotEligible(p,n.slot)).map(n=>n.slot),evidence:{seen:e.seen,stale:e.stale,noteMin:e.noteMin,noteMax:e.noteMax,potentialMin:e.potentialMin,potentialMax:e.potentialMax,label:e.label,season:e.report?.season??null,week:e.report?.week??null},fee,salary,minYears:1,maxYears,terms:Array.from({length:Math.max(0,maxYears)},(_,i)=>{const years=i+1,payments=remaining+i*weeks;return {years,payments,salary,fee,knownCommitment:fee+salary*payments};}),available:!reason,reason};
+   return {id:p.id,playerId:p.id,name:p.name,identity:{id:p.id,name:p.name},pos:p.pos,family:p.fam,age:p.age,...(p.appearanceBankVersion===undefined?{}:{appearanceBankVersion:p.appearanceBankVersion}),...(p.appearanceId===undefined?{}:{appearanceId:p.appearanceId}),origin:origin(s,p),watched:watched.has(p.id),...(vedette?{vedette:true}:{}),matchingSlots:slots.filter(n=>slotEligible(p,n.slot)).map(n=>n.slot),...qualites(source),evidence:{seen:e.seen,stale:e.stale,noteMin:e.noteMin,noteMax:e.noteMax,potentialMin:e.potentialMin,potentialMax:e.potentialMax,label:e.label,season:e.report?.season??null,week:e.report?.week??null},fee,salary,minYears:1,maxYears,terms:Array.from({length:Math.max(0,maxYears)},(_,i)=>{const years=i+1,payments=remaining+i*weeks;return {years,payments,salary,fee,knownCommitment:fee+salary*payments};}),available:!reason,reason};
   }).sort((a,b)=>a.age-b.age||a.id.localeCompare(b.id)));
   const byId=new Map(rows.map(p=>[p.id,p]));
   base.shortlist=s.manager.watch.map(id=>byId.get(id)||{id,playerId:id,watched:true,available:false,reason:'Profil absent du vivier de regens adultes ; suivi partagé conservé'});

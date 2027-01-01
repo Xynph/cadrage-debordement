@@ -20,7 +20,17 @@ static func projected_person(app: Control, source: String, id: String) -> Dictio
 	if found.size() != 1 or not found[0].get("name") is String or str(found[0].name).is_empty(): return {}
 	var personne: Dictionary = found[0].duplicate(true)
 	if source == "interclub": enrichir_interclub(app, personne)
+	else: _completer_releve(app, personne, id)
 	return personne
+
+## Relève : le candidat du vivier ne porte pas ses qualités, sa fiche du marché (même joueur) les a toujours, observé ou non
+## (décision de Léo du 01/01/2027) ; Niveau et Potentiel y suivent la même connaissance.
+static func _completer_releve(app: Control, personne: Dictionary, id: String) -> void:
+	for ligne: Variant in app.model.get("market", []):
+		if not ligne is Dictionary or str(ligne.get("id", "")) != id: continue
+		for cle: String in CLES_QUALITES:
+			if ligne.has(cle): personne[cle] = ligne[cle]
+		return
 
 ## Qualités visibles (décision de Léo du 25/11/2026) : les ~5900 candidats du marché entre clubs n'en portent aucune ; la
 ## fiche du club vendeur (commande de lecture seule `club_sheet`, gardée par club_sheet_canvas.gd) les donne avec la
@@ -126,11 +136,10 @@ static func open_target(app: Control, source: String, id: String, owner: Window)
 	var observation := G.scroll(tabs)
 	observation.get_parent().name = "Observation"
 	_observation(observation, person)
-	if source == "interclub":
-		if qualites_visibles(person):
-			var qualites_zone := G.scroll(tabs)
-			qualites_zone.get_parent().name = "Qualités"
-			qualites(app, qualites_zone, person)
+	if qualites_visibles(person):
+		var qualites_zone := G.scroll(tabs)
+		qualites_zone.get_parent().name = "Qualités"
+		qualites(app, qualites_zone, person)
 	var terms := G.scroll(tabs)
 	terms.get_parent().name = "Contrat"
 	_contract(terms, person, source)

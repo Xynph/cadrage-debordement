@@ -67,7 +67,7 @@ func _adversaire(model: Dictionary, next: Dictionary, data: Dictionary, nous: in
 	return _tile_of(column)
 
 ## Mini-fiche d'un joueur adverse : survol du bouton (i) posé près du nom pendant 0,5 s (rien au survol du nom), ou touche I
-## au clavier ; ce que le jeu connaît de lui, sans inventer.
+## au clavier ; ce que le jeu connaît de lui, ses attributs compris (`fichesAdverses`, avant-match.cjs).
 func _lier_mini_adverse(controle: Control, joueur: Dictionary, club: Dictionary) -> void:
 	controle.tooltip_text = ""
 	var info := C.icon("info", 18, Charte.IVOIRE_2)
@@ -103,6 +103,13 @@ func _lier_mini_adverse(controle: Control, joueur: Dictionary, club: Dictionary)
 		if MiniFiche.visible_pour(app, controle): MiniFiche.cacher(app, controle)
 		else: _montrer_mini_adverse(joueur, club, controle)
 		controle.accept_event())
+
+func _fiche_adverse(id: String) -> Dictionary:
+	var vie: Variant = app.model.get("clubLife", {})
+	var avant: Variant = vie.get("avantMatch") if vie is Dictionary else null
+	for fiche: Variant in (avant.get("fichesAdverses", []) if avant is Dictionary else []):
+		if fiche is Dictionary and str(fiche.get("id", "")) == id: return fiche
+	return {}
 
 func _montrer_mini_adverse(joueur: Dictionary, club: Dictionary, ancre: Control) -> void:
 	MiniFiche.cacher(app)
@@ -140,7 +147,16 @@ func _montrer_mini_adverse(joueur: Dictionary, club: Dictionary, ancre: Control)
 	for ligne_connue in connu:
 		var l := lignes(ligne_connue, 14, Charte.IVOIRE, 2, false, 500)
 		colonne.add_child(l)
-	var inconnu := lignes("Âge, niveau et attributs : — (à observer)", 13, Charte.IVOIRE_3, 2, false, 500)
+	var sienne := _fiche_adverse(str(joueur.get("id", "")))
+	var valeurs: Dictionary = Commune.valeurs(sienne, "adverse")
+	if not valeurs.is_empty():
+		var grille := Control.new()
+		grille.name = "MiniFicheAttributs"
+		grille.custom_minimum_size = Vector2(840, 300) * C.density
+		colonne.add_child(grille)
+		Commune.grille_attributs(grille, Vector2.ZERO, Vector2(840, 300), valeurs, "MiniFicheAttribut_", {"titre":15, "libelle":17, "valeur":19, "pas":28, "ecart":16, "corps":false, "mot_moyenne":false, "fourchettes":Commune.fourchettes(sienne)})
+	var Notation: Script = load("res://ui/notation_staff.gd")
+	var inconnu := lignes("Niveau : %s · Potentiel : %s" % [Notation.texte_champ(sienne, "rating", false, app.model), Notation.texte_champ(sienne, "potential", false, app.model)], 13, Charte.IVOIRE_2, 2, false, 500)
 	inconnu.name = "MiniFicheInconnu"
 	colonne.add_child(inconnu)
 	var pied := texte("Clic : le XV de son club", 14, Charte.IVOIRE, false, 700)
