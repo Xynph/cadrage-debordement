@@ -15,6 +15,33 @@ static func caption(quote: Dictionary) -> String:
 		return "Renforts · " + capacity.to_lower()
 	return "Renforts · +%s" % G.salary(quote.totalWeeklySalary)
 
+# --- Les jeunes du centre d'abord (décision de Léo du 31/12/2026) -------------------------------------------------
+
+## Jeunes qui montent le temps du match (vide : seuls les renforts sont proposés).
+static func jeunes(quote: Dictionary) -> Array:
+	return quote.get("jeunes", [])
+
+## Contrats proposés en second choix : les renforts nettement meilleurs, et les places sans jeune.
+static func renforts(quote: Dictionary) -> Array:
+	return quote.get("complement", {}).get("contracts", [])
+
+static func renforts_total(quote: Dictionary) -> int:
+	return int(quote.get("complement", {}).get("totalWeeklySalary", 0))
+
+## La phrase de la page « Feuille incomplète » : les cartes disent le reste.
+static func phrase_jeunes(quote: Dictionary, feuille: String = "") -> String:
+	var suite := "Le jeune monte sans contrat ni salaire et retourne au centre après le match" if jeunes(quote).size() == 1 else "Les jeunes montent sans contrat ni salaire et retournent au centre après le match"
+	if feuille == "manuel": suite += " ; seules les places vides changent sur ta feuille"
+	return suite + "."
+
+static func monter(app: Control, quote: Dictionary) -> void:
+	app._command("espoirs_monter", {"confirmed": true, "expectedIds": jeunes(quote).map(func(j): return j.id)})
+
+## Renforts signés alors que des jeunes sont disponibles : le moteur ne les engage qu'aux places du devis.
+static func signer_renforts(app: Control, quote: Dictionary) -> void:
+	app._command("promote_cover", {"confirmed": true, "complement": true, "expectedSlots": quote.slots.duplicate(),
+		"expectedTotalWeeklySalary": renforts_total(quote), "expectedContracts": renforts(quote).duplicate(true)})
+
 static func configure(button: Button, quote: Dictionary, feuille: String = "") -> void:
 	# Le libellé du lien dit déjà la capacité (caption) : il garde son dessin.
 	Ferme.si(button, int(quote.places) < quote.slots.size(), "complet", "Le groupe professionnel compte trop peu de places libres.", Ferme.ECRAN)

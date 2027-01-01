@@ -350,15 +350,21 @@ static func _suite_feuille(app: Control, page: Control, gauche: float, rappels: 
 	var x := gauche
 	var selection: Dictionary = app.model.get("selection", {})
 	if not bool(selection.get("valid", false)):
+		var devis := Cover.data(app)
+		# Les jeunes du centre d'abord : bouton principal et choix d'un espoir ; la feuille à 22 et les renforts sont sur
+		# la page « Feuille incomplète » (la ligne n'a pas la place pour quatre commandes).
+		var jeunes := not Cover.jeunes(devis).is_empty()
+		if jeunes:
+			var m := _pastille(page, x, y, "Monter les jeunes", "school", "LineupYouth", Pieces.VERT, func(): SousPages.ouvrir(app, "renforts"))
+			x += float(m[1]) + 10
 		if not Espoir.offer(app.model).is_empty():
-			var e := _pastille(page, x, y, "Appeler un espoir", "school", "LineupCallEspoir", Pieces.BLEU, func(): SousPages.ouvrir(app, "espoir"))
+			var e := _pastille(page, x, y, "Choisir" if jeunes else "Appeler un espoir", "school", "LineupCallEspoir", Pieces.BLEU, func(): SousPages.ouvrir(app, "espoir"))
 			(e[0] as Control).tooltip_text = Espoir.vacancy_text(app.model)
 			x += float(e[1]) + 10
-		elif P.reduced_bench_number(app.model) != 0:
+		elif P.reduced_bench_number(app.model) != 0 and not jeunes:
 			var a := _pastille(page, x, y, "Feuille à 22", "calendar", "LineupOpenMatchAt22", Pieces.BLEU, func(): app._navigate("Match"), P.reduced_bench_vacancy(P.reduced_bench_number(app.model)))
 			x += float(a[1]) + 10
-		var devis := Cover.data(app)
-		if not devis.is_empty():
+		if not jeunes and not devis.is_empty():
 			var r := Kit.lien(page, Rect2(x, y - 2, 0, 38), Cover.caption(devis) + " →", func(): SousPages.ouvrir(app, "renforts"), "LineupCover")
 			Cover.configure(r, devis, str(app.model.get("meta", {}).get("feuilleMode", "")))
 			x += r.size.x / C.density + 12

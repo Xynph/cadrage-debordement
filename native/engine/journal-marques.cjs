@@ -138,6 +138,7 @@ const MARQUES = Object.freeze([
   {ancien:"nativeAncienDilemmeVeille",marque:"dilemmeApresMatch",seulement:"new_career",doc:"Avant dilemmeApresMatch : une carrière commencée la veille pouvait recevoir un dilemme avant son premier match (dilemmes-carriere.cjs, S.dilemmesApresMatch, 31/12/2026)."},
   {ancien:"nativeAncienJokerQualifie",marque:"jokerQualifie",seulement:"promote_cover",doc:"Avant jokerQualifie : un renfort pouvait être un joueur libre suspendu ou parti en sélection, et la feuille tenue par le staff restait vide après la signature (club-budget.cjs, gestion.cjs, 31/12/2026)."},
   {ancien:"nativeAncienArriveeSansDepart",marque:"arriveeSansDepart",sauf:"set_tactics",doc:"Avant arriveeSansDepart : dès la conférence d'arrivée au club, un journaliste pouvait demander à quelles conditions le manager resterait (press.cjs, 31/12/2026)."},
+  {ancien:"nativeAncienJeunesDabord",marque:"jeunesDabord",sauf:"set_tactics",doc:"Avant jeunesDabord : un jeune du centre monté pour un match était payé cette semaine-là, et « Signer les renforts » engageait un joueur par place vide (club-budget.cjs, gestion.cjs, 31/12/2026)."},
 ].map(Object.freeze));
 
 // Au rejeu d'une ligne : pose chaque drapeau « ancien » selon les marques de la ligne.
