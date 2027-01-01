@@ -8,6 +8,7 @@ const ClubMail = preload("res://ui/club_mail.gd")
 const Canvas = preload("res://ui/immersive08/reception_canvas.gd")
 const Doublon = preload("res://ui/immersive08/doublon_page.gd")
 const Debut = preload("res://ui/immersive08/reception_debut.gd")
+const Arrivee = preload("res://ui/immersive08/reception_arrivee.gd")
 
 static func _action_rect(index: int, top: int) -> Rect2:
 	var width := minf(520.0, (Canvas._reading_width() - 18) / 2.0)
@@ -42,6 +43,9 @@ static func _actions(card: Panel, app: Control, state: Dictionary, message: Dict
 	# Point de crise : ses actions sont dans sa fiche (reception_crise.gd), pas de bouton « Ouvrir ».
 	elif message.get("club_mail") is Dictionary and str(message.club_mail.get("type", "")) in ["point_crise", "defaite_recit"]:
 		pass
+	# Première parole au président : les trois réponses en pied sont l'action, aucun écran à ouvrir.
+	elif Arrivee.est(message.get("club_mail")) and Arrivee.bouton(message.club_mail).is_empty():
+		pass
 	elif message.has("club_mail"):
 		var mail: Dictionary = message.club_mail
 		var ecran := str(mail.get("ecran",""))
@@ -68,6 +72,13 @@ static func _actions(card: Panel, app: Control, state: Dictionary, message: Dict
 		if ecran == "adieux":
 			var scene: Dictionary = load("res://ui/immersive08/histoire_adieux.gd").scene_de(app.model, joueur)
 			caption = "Voir les Légendes" if scene.is_empty() else "Les adieux"
+		# Arrivée dans un club : bouton au nom de l'écran ; la légende ouvre Club › Histoire › Légendes.
+		if Arrivee.est(mail):
+			caption = Arrivee.bouton(mail)
+			if str(mail.type) == "arrivee_legende":
+				ouverture = func():
+					load("res://ui/immersive08/histoire_adieux.gd").viser_legendes(app)
+					app._navigate("Club")
 		# Poste proposé après un renvoi (renvoi-manager.cjs) : la fiche du club qui écrit.
 		if str(mail.get("type", "")) == "renvoi_poste" and mail.get("club") != null:
 			caption = "Voir le club"
