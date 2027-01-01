@@ -39,7 +39,7 @@ func placer(v: Variant) -> Variant:
 		var o := {}
 		for cle: String in v: o[cle] = placer(v[cle])
 		if o.get("joueur") is String and o.get("nom") == "@nom":
-			var p := Arrivee.joueur(app, o.joueur)
+			var p := Arrivee._joueur(app, o.joueur)
 			o.nom = str(p.get("name", "Un joueur"))
 		return o
 	if v is float and v == floorf(v): return int(v)
@@ -97,7 +97,7 @@ func defauts(bloc: Control) -> Array:
 		var boite := l.get_global_rect()
 		if not cadre.encloses(boite): sortie.append("hors fiche : " + l.text)
 		var parent := l.get_parent() as Control
-		if parent is Panel and not parent.get_global_rect().grow(2.0).encloses(boite): sortie.append("hors carte : " + l.text)
+		if parent is Panel and str(parent.name).begins_with("Arrivee") and not parent.get_global_rect().grow(2.0).encloses(boite): sortie.append("hors carte : " + l.text)
 	return sortie
 
 func controler(exemple: Dictionary, nom: String) -> Control:

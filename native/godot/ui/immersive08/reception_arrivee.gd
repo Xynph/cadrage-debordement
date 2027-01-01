@@ -39,7 +39,8 @@ static func est(mail: Variant) -> bool:
 static func bouton(mail: Variant) -> String:
 	return str(FICHES[str(mail.type)][2]) if est(mail) else ""
 
-## Chaque script de fiche expose `remplir(app, bloc, mail, d, w) -> float` : hauteur dessinée, 0 si la fiche est impossible.
+## Fiches du club : `remplir(app, bloc, mail, d, w) -> float` rend la hauteur dessinée. Fiches du groupe :
+## `dessiner(app, bloc, type, d, w) -> bool`, puis `hauteur(type, d)`. Zéro ou faux : la fiche est impossible, la lettre reste.
 static func bloc_mail(app: Control, mail: Variant, largeur: float, _sujet: String = "") -> Control:
 	if not est(mail) or not mail.get("arrivee") is Dictionary: return null
 	var d: Dictionary = mail.arrivee
@@ -51,7 +52,10 @@ static func bloc_mail(app: Control, mail: Variant, largeur: float, _sujet: Strin
 	var bloc := Control.new()
 	bloc.name = "InboxArrivee"
 	bloc.mouse_filter = Control.MOUSE_FILTER_PASS
-	var hauteur: float = load(fiche[0]).remplir(app, bloc, mail, d, largeur)
+	var script: Script = load(fiche[0])
+	var hauteur: float
+	if fiche[0] == CLUB: hauteur = script.remplir(app, bloc, mail, d, largeur)
+	else: hauteur = script.hauteur(str(mail.type), d) if script.dessiner(app, bloc, str(mail.type), d, largeur) else 0.0
 	if hauteur <= 0.0:
 		bloc.free()
 		return null
@@ -62,7 +66,7 @@ static func bloc_mail(app: Control, mail: Variant, largeur: float, _sujet: Strin
 # --- Textes --------------------------------------------------------------------------------------------------------------
 
 ## Mot ou chiffre en police de titre, réduit jusqu'à tenir dans sa largeur. `base` : ligne de base.
-static func titre(parent: Control, x: float, base: float, texte: String, taille: int, couleur: Color, largeur: float, align := HORIZONTAL_ALIGNMENT_LEFT) -> Label:
+static func _titre(parent: Control, x: float, base: float, texte: String, taille: int, couleur: Color, largeur: float, align := HORIZONTAL_ALIGNMENT_LEFT) -> Label:
 	var police: Font = Charte.TITRE_FICHE
 	while taille > 20 and largeur_titre(texte, taille) > largeur - 4.0: taille -= 1
 	var l := D.text(parent, x, base, texte, taille, couleur, 800, largeur, align)
@@ -76,7 +80,7 @@ static func titre(parent: Control, x: float, base: float, texte: String, taille:
 static func largeur_titre(texte: String, taille: int) -> float:
 	return Charte.TITRE_FICHE.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, C.font_px(taille)).x / C.density
 
-static func petit(parent: Control, x: float, base: float, texte: String, couleur: Color = C.MUTED, taille := 18, largeur := 600.0, align := HORIZONTAL_ALIGNMENT_LEFT) -> Label:
+static func _petit(parent: Control, x: float, base: float, texte: String, couleur: Color = C.MUTED, taille := 18, largeur := 600.0, align := HORIZONTAL_ALIGNMENT_LEFT) -> Label:
 	var l := D.text(parent, x, base, texte, taille, couleur, 700, largeur, align)
 	l.tooltip_text = ""
 	return l
@@ -88,7 +92,7 @@ static func hauteur_phrase(texte: String, taille: int, largeur: float) -> float:
 	return (h + roundf(h / C.BODY.get_height(px)) * 4.0) / C.density + 2.0
 
 ## Texte courant centré en hauteur dans sa zone, réduit s'il le faut pour y tenir.
-static func phrase(parent: Control, zone: Rect2, texte: String, taille := 25, couleur: Color = C.IVORY) -> Label:
+static func _phrase(parent: Control, zone: Rect2, texte: String, taille := 25, couleur: Color = C.IVORY) -> Label:
 	while C.px(taille) > C.plancher and hauteur_phrase(texte, taille, zone.size.x) > zone.size.y: taille -= 1
 	var l := C.wrap(texte, taille, couleur)
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -96,9 +100,9 @@ static func phrase(parent: Control, zone: Rect2, texte: String, taille := 25, co
 	D.place(l, zone)
 	return l
 
-static func ordinal(n: int) -> String: return "1er" if n == 1 else "%de" % n
+static func _ordinal(n: int) -> String: return "1er" if n == 1 else "%de" % n
 
-static func milliers(v: Variant) -> String:
+static func _milliers(v: Variant) -> String:
 	var t := str(absi(int(v)))
 	var out := ""
 	while t.length() > 3:
@@ -107,7 +111,7 @@ static func milliers(v: Variant) -> String:
 	return ("−" if int(v) < 0 else "") + t + out
 
 ## Nom de famille seul, sans ses capitales (« Davit MAISURADZE » → « Maisuradze ») ; traits d'union et apostrophes gardés.
-static func famille(nom: String) -> String:
+static func _famille(nom: String) -> String:
 	var mots := nom.split(" ", false)
 	var seul := nom if mots.size() < 2 else " ".join(mots.slice(1))
 	if seul != seul.to_upper(): return seul
@@ -120,19 +124,19 @@ static func poste_court(poste: String) -> String:
 
 # --- Cartes et photos ------------------------------------------------------------------------------------------------------
 
-static func carte(parent: Control, zone: Rect2, nom := "") -> Panel:
+static func _carte(parent: Control, zone: Rect2, nom := "") -> Panel:
 	var p := D.rect(parent, zone, Charte.PANNEAU_2, Charte.RAYON_CARTE)
 	if not nom.is_empty(): p.name = nom
 	return p
 
 ## Carte d'un chiffre : surtitre, valeur en grand, détail (facultatif).
 static func tuile(parent: Control, zone: Rect2, surtitre: String, valeur: String, detail := "", couleur: Color = C.IVORY, nom := "") -> Panel:
-	var t := carte(parent, zone, nom)
+	var t := _carte(parent, zone, nom)
 	var l := zone.size.x - 44.0
 	var bas := (zone.size.y - (148.0 if not detail.is_empty() else 112.0)) / 2.0
-	petit(t, 22, bas + 30, surtitre, C.MUTED, 18, l)
-	titre(t, 22, bas + 90, valeur, 42, couleur, l)
-	if not detail.is_empty(): petit(t, 22, bas + 130, detail, C.MUTED, 21, l)
+	_petit(t, 22, bas + 30, surtitre, C.MUTED, 18, l)
+	_titre(t, 22, bas + 90, valeur, 42, couleur, l)
+	if not detail.is_empty(): _petit(t, 22, bas + 130, detail, C.MUTED, 21, l)
 	return t
 
 ## Rangée de tuiles [surtitre, valeur, détail, couleur] de même largeur : une valeur absente ne laisse pas de trou.
@@ -149,7 +153,7 @@ static func _cadre(parent: Control, zone: Rect2) -> Panel:
 	return cadre
 
 ## Vue du club (« stadium » ou « city ») dans un cadre arrondi.
-static func photo_club(app: Control, parent: Control, zone: Rect2, genre := "stadium") -> Control:
+static func _photo_club(app: Control, parent: Control, zone: Rect2, genre := "stadium") -> Control:
 	var cadre := _cadre(parent, zone)
 	var vue := G.club_picture(app.model.club, genre, false)
 	for n: Node in [vue] + vue.find_children("*", "Control", true, false):
@@ -161,12 +165,12 @@ static func photo_club(app: Control, parent: Control, zone: Rect2, genre := "sta
 	return cadre
 
 ## Photo de la banque d'images dans un cadre arrondi. `cadrage` : 0 en haut, 1 en bas.
-static func photo(parent: Control, id: String, zone: Rect2, cadrage := .4) -> Control:
+static func _photo(parent: Control, id: String, zone: Rect2, cadrage := .4) -> Control:
 	var cadre := _cadre(parent, zone)
 	D.photo(cadre, id, Rect2(Vector2.ZERO, zone.size), cadrage).tooltip_text = ""
 	return cadre
 
-static func voile(parent: Control, zone: Rect2, debut: Color, fin: Color, vertical := true) -> void:
+static func _voile(parent: Control, zone: Rect2, debut: Color, fin: Color, vertical := true) -> void:
 	var gr := Gradient.new()
 	gr.set_color(0, debut)
 	gr.set_color(1, fin)
@@ -183,12 +187,12 @@ static func voile(parent: Control, zone: Rect2, debut: Color, fin: Color, vertic
 
 ## Surtitre doré et valeur au bas d'une photo.
 static func legende(cadre: Control, w: float, h: float, surtitre: String, valeur: String) -> void:
-	voile(cadre, Rect2(0, h * .3, w, h * .7), Color(Charte.PANNEAU, 0), Color(Charte.PANNEAU, .96))
-	petit(cadre, 20, h - 62, surtitre, Charte.DORE, 18, w - 40)
-	titre(cadre, 20, h - 20, valeur, 32, C.IVORY, w - 40)
+	_voile(cadre, Rect2(0, h * .3, w, h * .7), Color(Charte.PANNEAU, 0), Color(Charte.PANNEAU, .96))
+	_petit(cadre, 20, h - 62, surtitre, Charte.DORE, 18, w - 40)
+	_titre(cadre, 20, h - 20, valeur, 32, C.IVORY, w - 40)
 
 ## Calque libre au-dessus d'une photo découpée : un visage rond ne se découpe pas dans un cadre déjà découpé.
-static func calque(parent: Control, zone: Rect2) -> Control:
+static func _calque(parent: Control, zone: Rect2) -> Control:
 	var c := Control.new()
 	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(c)
@@ -199,7 +203,7 @@ static func calque(parent: Control, zone: Rect2) -> Control:
 
 ## Joueur d'une entrée du contrat (id seul, ou {joueur, nom, poste, age…}) : sa fiche du jour s'il est encore au club (effectif
 ## ou centre), sinon ce que le courrier a gardé de lui (`parti`).
-static func joueur(app: Control, entree: Variant) -> Dictionary:
+static func _joueur(app: Control, entree: Variant) -> Dictionary:
 	var id := str(entree.get("joueur", "")) if entree is Dictionary else str(entree)
 	for liste: Array in [app.model.get("squad", []), app.model.get("clubLife", {}).get("academyPathways", {}).get("players", [])]:
 		for p: Dictionary in liste:
@@ -208,7 +212,7 @@ static func joueur(app: Control, entree: Variant) -> Dictionary:
 	return {"id": id, "name": str(entree.nom), "pos": str(entree.get("poste", "")), "age": entree.get("age"), "parti": true}
 
 ## Visage rond cerclé. Dictionnaire vide : Gabi. `staff` : visage d'adulte de l'organigramme.
-static func visage(parent: Control, personne: Dictionary, zone: Rect2, anneau: Color, staff := false) -> void:
+static func _visage(parent: Control, personne: Dictionary, zone: Rect2, anneau: Color, staff := false) -> void:
 	D.rect(parent, zone.grow(4), anneau, Charte.RAYON_PILULE)
 	var rond := D.rect(parent, zone, Charte.PANNEAU_3, ceili(zone.size.x / 2.0))
 	rond.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
@@ -228,10 +232,10 @@ static func visage(parent: Control, personne: Dictionary, zone: Rect2, anneau: C
 
 ## Président ou directeur sportif {id, nom} : le même visage que dans l'organigramme et les lettres du conseil.
 static func dirigeant(parent: Control, personne: Dictionary, zone: Rect2, anneau: Color) -> void:
-	visage(parent, {"id": str(personne.get("id", "")), "name": str(personne.get("nom", "")), "age": 61}, zone, anneau, true)
+	_visage(parent, {"id": str(personne.get("id", "")), "name": str(personne.get("nom", "")), "age": 61}, zone, anneau, true)
 
 ## Lettre de Niveau habituelle (« ? » si non observé), rien pour un joueur parti.
-static func niveau(app: Control, parent: Control, p: Dictionary, cx: float, cy: float, taille: float) -> void:
+static func _niveau(app: Control, parent: Control, p: Dictionary, cx: float, cy: float, taille: float) -> void:
 	if p.is_empty() or p.get("parti", false): return
 	D.rect(parent, Rect2(cx - taille / 2.0 - 3, cy - taille / 2.0 - 3, taille + 6, taille + 6), Charte.PANNEAU, Charte.RAYON_PILULE)
 	Note.pastille_centree(parent, cx, cy, Note.lettre_niveau(app.model, p, true), taille)
@@ -239,19 +243,19 @@ static func niveau(app: Control, parent: Control, p: Dictionary, cx: float, cy: 
 ## Joueur debout dans une rangée : visage, lettre, nom de famille et détail centrés sur `cx` ; clic = sa fiche.
 ## Rend la hauteur occupée.
 static func pion(app: Control, parent: Control, entree: Variant, cx: float, y: float, diametre: float, largeur: float, anneau: Color, detail := "", ton: Color = C.MUTED) -> float:
-	var p := joueur(app, entree)
+	var p := _joueur(app, entree)
 	if p.is_empty(): return 0.0
 	var h := diametre + 38.0 + (26.0 if not detail.is_empty() else 0.0)
-	var c := calque(parent, Rect2(cx - largeur / 2.0, y, largeur, h))
+	var c := _calque(parent, Rect2(cx - largeur / 2.0, y, largeur, h))
 	c.name = "ArriveeJoueur"
 	var m := largeur / 2.0
-	visage(c, p, Rect2(m - diametre / 2.0, 4, diametre, diametre), anneau)
-	niveau(app, c, p, m + diametre * .42, diametre * .86, diametre * .37)
-	var nom := famille(str(p.name))
+	_visage(c, p, Rect2(m - diametre / 2.0, 4, diametre, diametre), anneau)
+	_niveau(app, c, p, m + diametre * .42, diametre * .86, diametre * .37)
+	var nom := _famille(str(p.name))
 	var taille := 23
 	while C.px(taille) > C.plancher and R.largeur(nom, taille, 700) > largeur - 6: taille -= 1
 	D.text(c, m, diametre + 32, nom, taille, C.IVORY, 700, largeur - 4, HORIZONTAL_ALIGNMENT_CENTER).tooltip_text = ""
-	if not detail.is_empty(): petit(c, m, diametre + 58, detail, ton, 18, largeur - 4, HORIZONTAL_ALIGNMENT_CENTER)
+	if not detail.is_empty(): _petit(c, m, diametre + 58, detail, ton, 18, largeur - 4, HORIZONTAL_ALIGNMENT_CENTER)
 	lien_joueur(app, c, p)
 	return h
 
@@ -289,7 +293,7 @@ static func blason(parent: Control, fiche: Dictionary, zone: Rect2) -> void:
 # --- Repères dessinés ------------------------------------------------------------------------------------------------------
 
 ## Rang parmi `total` en cases : la nôtre pleine, celles de la cible teintées, le reste effacé.
-static func cases(parent: Control, zone: Rect2, rang: int, total: int, couleur: Color, cible := 0) -> void:
+static func _cases(parent: Control, zone: Rect2, rang: int, total: int, couleur: Color, cible := 0) -> void:
 	var pas := (zone.size.x + 4.0) / maxi(1, total)
 	for i in range(1, total + 1):
 		var haut := zone.size.y if i == rang else zone.size.y * .55
@@ -297,5 +301,5 @@ static func cases(parent: Control, zone: Rect2, rang: int, total: int, couleur: 
 		D.rect(parent, Rect2(zone.position.x + (i - 1) * pas, zone.get_center().y - haut / 2.0, pas - 4.0, haut), ton, Charte.RAYON_PILULE)
 
 ## Couleur d'un rang : premier tiers, milieu, dernier tiers.
-static func teinte(rang: int, total: int) -> Color:
+static func _teinte(rang: int, total: int) -> Color:
 	return Charte.GAIN if rang <= ceili(total / 3.0) else Charte.PERTE if rang > floori(total * 2.0 / 3.0) else Charte.INTENSIF
