@@ -262,7 +262,7 @@ static func ligne_attributs(app: Control, row: HBoxContainer, person: Dictionary
 		row.add_child(chiffre)
 
 ## Cartes du staff : hauteur d'une carte, deux colonnes.
-const CARTE := 84.0
+const CARTE := 80.0
 static func grille_cartes() -> GridContainer:
 	var grille := GridContainer.new()
 	grille.columns = 2
@@ -509,7 +509,24 @@ static func _person(app: Control, parent: Container, person: Dictionary, data: D
 	row.add_child(identite)
 	var nom: Button = staff_view.name_link(app, person, 27)
 	nom.add_theme_font_override("font", Charte.TITRE_GRAS)
-	identite.add_child(nom)
+	# Le nom et la fonction partent du même bord.
+	for etat in ["normal", "hover", "pressed", "focus"]:
+		var bord := nom.get_theme_stylebox(etat).duplicate() as StyleBox
+		bord.content_margin_left = 0
+		nom.add_theme_stylebox_override(etat, bord)
+	var age := "%s ans" % G.n(person.age) if person.get("age") != null else ""
+	var candidat: bool = person.get("canHire", false)
+	if candidat and not age.is_empty():
+		# Candidat : l'âge sur la ligne du nom, la place de droite reste à « Recruter ».
+		var ligne_nom := rangee(8)
+		ligne_nom.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		identite.add_child(ligne_nom)
+		nom.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		ligne_nom.add_child(nom)
+		var mot_age := texte(age, 20, Charte.IVOIRE_2, 66, true)
+		mot_age.clip_text = false
+		ligne_nom.add_child(mot_age)
+	else: identite.add_child(nom)
 	identite.add_child(texte(role, 20, Charte.IVOIRE_2))
 	var employment := _employment_person(app, str(person.id))
 	# À droite : fin de contrat et âge (ou salaire) ; les gestes prennent leur place au survol ou au clavier.
@@ -530,7 +547,7 @@ static func _person(app: Control, parent: Container, person: Dictionary, data: D
 		# Salaire réellement payé : le contrat signé, sinon la paie ordinaire du club (même barème).
 		var paie: String = G.salary(employment.get("displayPaidSalary", employment.paidSalary)) if employment.get("employed", false) else G.salary(employment.get("displaySalary", employment.salary)) if employment.has("salary") and employment.get("clubId") != null else ""
 		if not paie.is_empty(): lignes.append([paie, Charte.IVOIRE_2])
-	if lignes.size() < 2 and person.get("age") != null: lignes.append(["%s ans" % G.n(person.age), Charte.IVOIRE_2])
+	if lignes.size() < 2 and not candidat and not age.is_empty(): lignes.append([age, Charte.IVOIRE_2])
 	for l: Array in lignes:
 		var mot := texte(l[0], 20, l[1], 0.0, true)
 		mot.clip_text = false
@@ -560,7 +577,7 @@ static func _person(app: Control, parent: Container, person: Dictionary, data: D
 		actions.add_child(renew)
 	if own and person.get("canRelease", false): _departure(app, actions, person, data, "staff_release", "Libérer", "Le membre du staff redeviendra disponible au recrutement.")
 	if own and person.get("canRetire", false): _departure(app, actions, person, data, "staff_retire", "Retraite", "Cette personne quittera définitivement le marché du staff.")
-	_gestes_au_survol(ligne, droite, infos, actions, person.get("canHire", false))
+	_gestes_au_survol(ligne, droite, infos, actions, candidat)
 
 ## Boîte fixe (unités du gabarit) centrée en hauteur dans une rangée.
 static func _place(row: Container, largeur: float, hauteur: float) -> Control:
@@ -574,24 +591,27 @@ static func _place(row: Container, largeur: float, hauteur: float) -> Control:
 ## Les gestes d'une carte remplacent ses informations quand la souris est dessus ou que le clavier y est ; `toujours` : les deux
 ## côte à côte (candidats, dont « Recruter » est la raison d'être).
 static func _gestes_au_survol(ligne: Button, droite: Control, infos: Control, actions: Control, toujours: bool) -> void:
-	var large_infos := infos.get_combined_minimum_size().x
-	var large_actions := actions.get_combined_minimum_size().x
 	actions.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	if toujours:
-		droite.custom_minimum_size.x = large_infos + large_actions + C.px(16)
-		infos.offset_right = -large_actions - C.px(16)
-		return
-	droite.custom_minimum_size.x = large_infos
-	if actions.get_child_count() == 0: return
-	actions.modulate.a = 0.0
+	var gestes: bool = actions.get_child_count() > 0
+	if not toujours: actions.modulate.a = 0.0
+	# Largeurs relues à chaque fois : hors de l'arbre, un texte n'a pas encore sa vraie taille.
 	var montrer := func():
 		if not is_instance_valid(ligne) or not ligne.is_inside_tree(): return
+		var large_infos := infos.get_combined_minimum_size().x
+		var large_actions := actions.get_combined_minimum_size().x
+		if toujours:
+			droite.custom_minimum_size.x = large_infos + large_actions + C.px(16)
+			infos.offset_right = -large_actions - C.px(16)
+			return
 		var dessus := ligne.get_global_rect().has_point(ligne.get_global_mouse_position())
 		var clavier := ligne.has_focus() or actions.get_children().any(func(b: Node): return b is Control and (b as Control).has_focus())
-		var vu := dessus or clavier
+		var vu := gestes and (dessus or clavier)
 		actions.modulate.a = 1.0 if vu else 0.0
 		infos.visible = not vu
 		droite.custom_minimum_size.x = large_actions if vu else large_infos
+	ligne.ready.connect(montrer)
+	montrer.call()
+	if toujours or not gestes: return
 	var sources: Array = [ligne]
 	sources.append_array(actions.get_children().filter(func(b: Node): return b is Control))
 	for c: Control in sources:

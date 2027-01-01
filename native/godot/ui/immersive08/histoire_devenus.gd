@@ -18,7 +18,7 @@ const Dossier = preload("res://ui/dossier_adverse.gd")
 const Vides = preload("res://ui/immersive08/recrutement_etats_vides.gd")
 const Briques = preload("res://ui/immersive08/recrutement_briques.gd")
 const Onglets = preload("res://ui/immersive08/recrutement_onglets.gd")
-const Visuel = preload("res://ui/immersive08/centre_visuel.gd")
+const Medical = preload("res://ui/immersive08/cellule_medicale.gd")
 const Kit = preload("res://ui/immersive08/tactics_kit.gd")
 
 ## Saison montrée seule ("" = toutes).
@@ -124,7 +124,7 @@ static func _possible(app: Control, bloc: Control, zone: Rect2, entree: Dictiona
 	var m := zone.size.y / 2.0
 	var cote := minf(zone.size.y - 24.0, 140.0)
 	Vides.maillot(app, carte, Rect2(16, m - cote / 2.0, cote, cote), int(entree.maillot))
-	Visuel.portrait(carte, Rect2(cote + 30, m - cote / 2.0, cote, cote), p, Charte.VERT_CLAIR if notre else Charte.IVOIRE_2, true)
+	Medical.visage(carte, Rect2(cote + 30, m - cote / 2.0, cote, cote), p, Charte.VERT_CLAIR if notre else Charte.IVOIRE_2)
 	var x := cote * 2.0 + 54.0
 	var droite := zone.size.x - 124.0
 	var haut := ""

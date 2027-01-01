@@ -5,8 +5,8 @@ extends "res://ui/immersive08/academy_tableau.gd"
 const Briques = preload("res://ui/immersive08/recrutement_briques.gd")
 const Medical = preload("res://ui/immersive08/cellule_medicale.gd")
 const PAS_H := 980.0
-const PAS_COLONNE := 722.0
-const PAS_ECART := 17.0
+const PAS_COLONNE := 722.6
+const PAS_ECART := 16.0
 const PAS_HAUTS := [248.0, 136.0, 24.0]
 const PAS_BAS := 788.0
 const PAS_TETE := 112.0
