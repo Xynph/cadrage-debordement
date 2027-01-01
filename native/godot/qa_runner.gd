@@ -944,7 +944,9 @@ func _systems_reception() -> void:
 	var pathways_open: bool = app.model.clubLife.academyPathways.get("available", false)
 	_check(pathways_open or not app.model.clubLife.academyPathways.get("world", true), "Monde Centre opens pathways for every world club")
 	if pathways_open:
-		_press("ACTIVER LES PARCOURS")
+		# Depuis #2164, les parcours d'une nouvelle carrière sont ouverts d'office : le bouton n'existe que s'ils ne le sont
+		# pas encore (accord de Léo du 01/01/2027). Le contrôle « parcours actifs » reste exigé dans les deux cas.
+		if not app.model.clubLife.academyPathways.get("active", false): _press("ACTIVER LES PARCOURS")
 		await _settle()
 		# Accord du directeur, 04/12 : clic direct sans confirmation (#1412, règle du 23/11) ; l'ancien _confirm() devient
 		# la preuve qu'aucune fenêtre de confirmation ne s'intercale entre le clic et l'activation.
