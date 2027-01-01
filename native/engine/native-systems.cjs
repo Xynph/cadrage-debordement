@@ -29,6 +29,7 @@ function bootstrap(){
  function accordManager(masculin,feminin){return typeof S!=='undefined'&&S&&S.identiteManager&&S.identiteManager.genre==='f'?feminin:masculin;}
  ${accordsManager.prelude}
  ${domains.clubMail.prelude}
+ ${require('./club-world.cjs').prelude}
  ${domains.pretsPros.prelude}
  ${domains.imprevus.prelude}
  ${domains.dilemmes.prelude}
