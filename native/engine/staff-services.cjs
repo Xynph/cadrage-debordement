@@ -88,13 +88,16 @@ function factory(){
   }
   return out;
  }
+ // Bonus des postes en plus : prévention et soins suivent « Physique » et « Soins » de chacun (attributs-staff.cjs, 0,8 à 1,2 fois).
+ const ATTRIBUT={prevention:'physique',soins:'soins'};
+ const apport=(s,sv,gens)=>typeof CDAttributsStaff!=='undefined'&&CDAttributsStaff.actif(s)&&ATTRIBUT[sv.bonus]?gens.reduce((n,p)=>n+sv.parPoste*CDAttributsStaff.poste(p,ATTRIBUT[sv.bonus],s),0):gens.length*sv.parPoste;
  const paye=(s,p)=>(s.staffEmployment?.contracts||[]).some(c=>c.staffId===p.id&&c.clubId===s.club&&c.endSeason>=s.season);
  const postesPayes=(s,service)=>service.enPlus.filter(p=>!paye(s,p));
  // Bonus du club du manager pour un type ('progression', 'prevention', 'soins', 'observation') : fraction (0,05 = 5 %).
  function bonus(type,s=etat()){
   if(!s||!actif(s)||aucuneCible(s)&&!verrous(s).size)return 0;
   const sv=SERVICES.find(x=>x.bonus===type);if(!sv)return 0;
-  return Math.round(repartition(s)[sv.id].enPlus.length*sv.parPoste*1000)/1000;
+  return Math.round(apport(s,sv,repartition(s)[sv.id].enPlus)*1000)/1000;
  }
  function salaireSemaine(s,r=repartition(s)){
   return SERVICES.reduce((n,sv)=>n+postesPayes(s,r[sv.id]).length*sv.salaire,0);
@@ -159,7 +162,7 @@ function factory(){
    const plancher=verrou.filter(v=>v===sv.id).length,cible=Math.max(vise[sv.id],plancher);
    return {id:sv.id,minimum,cible,plancher,max:MAX,candidats:candidats(sv),occupes:couverts+x.enPlus.length,vises:minimum+cible,
     fonctions:sv.fonctions.map(f=>({cle:f,minimum:completion.MINIMUM[f],ids:ids(x.fonctions[f])})),enPlus:ids(x.enPlus),surnombre:ids(x.surnombre),
-    bonus:{type:sv.bonus,parPoste:sv.parPoste,total:Math.round(x.enPlus.length*sv.parPoste*1000)/1000},
+    bonus:{type:sv.bonus,parPoste:sv.parPoste,total:Math.round(apport(s,sv,x.enPlus)*1000)/1000},
     salaire:{parPoste:sv.salaire,semaine:postesPayes(s,x).length*sv.salaire,affiche:{parPoste:salaireAffiche(s,sv.salaire),semaine:salaireAffiche(s,postesPayes(s,x).length*sv.salaire)}},avis:avis(s,sv,x,attendu)};
   });
   // Direction du club (club-directions.cjs) : mêmes noms que la fiche du club et les courriers, pour l'organigramme.

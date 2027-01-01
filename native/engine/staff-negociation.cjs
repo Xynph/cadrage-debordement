@@ -21,6 +21,8 @@ const files=Object.freeze([]),commands=Object.freeze(['staff_nego_offre','staff_
 function factory(){
  const MAX_OFFRES=4,MAX_DOSSIERS=48,CLAUSES=['formation','maintien','relegation'];
  const COUT=Object.freeze({formation:4,maintien:6}),GAIN_FORMATION=2;
+ // Clause de formation : +1 à +3 selon « Détermination » (attributs-staff.cjs) ; +2 sans attributs.
+ const gainFormation=(s,p)=>typeof CDAttributsStaff!=='undefined'?CDAttributsStaff.formation(p,GAIN_FORMATION,s):GAIN_FORMATION;
  const TEMPERAMENTS=['exigeant','pose','ambitieux','loyal'],PRIORITES=['salaire','duree','prime'];
  const PROFILS=Object.freeze({
   exigeant:{marge:1.18,prime:3,saisons:2,seuil:.965,usure:.006,pas:.25,humeur:2},
@@ -134,7 +136,7 @@ function factory(){
   else emploi().signer(s,{staffId:p.id,renew,years:offre.saisons,salary,nego:{prime:offre.prime,clauses:[...offre.clauses],hebdo:offre.salaire}});
   if(offre.prime)ledgerEntry('Prime de signature staff : '+p.name,-offre.prime);
   const membre=people(s).find(q=>q.id===p.id);
-  if(offre.clauses.includes('formation')){ledgerEntry('Formation du staff : '+p.name,-COUT.formation*offre.salaire);membre.level=Math.min(85,membre.level+GAIN_FORMATION);}
+  if(offre.clauses.includes('formation')){ledgerEntry('Formation du staff : '+p.name,-COUT.formation*offre.salaire);membre.level=Math.min(85,membre.level+gainFormation(s,membre));}
   dossier.fil.push(ligne(s,'lui','accord',offre));dossier.statut='accord';
  }
  function execute(command,payload){
@@ -214,7 +216,7 @@ function factory(){
   const c=conseiller.personne;if(c.id===p.id)return 'sans_avis';
   if(conseiller.cle==='intendance')return profile.demande.salaire>profile.bareme*1.2?'trop_cher':profile.demande.salaire<profile.bareme*1.1?'bon_prix':'sans_avis';
   if(conseiller.cle==='medecin'&&p.role!=='medical'&&p.role!=='fitness')return 'sans_avis';
-  const flou=c.level>=75?2:c.level>=60?4:7,lu=p.level+hache('avis:'+graine(s)+':'+s.season+':'+c.id+':'+p.id)%(2*flou+1)-flou;
+  const lv=(typeof CDAttributsStaff!=='undefined'?CDAttributsStaff.niveau(c,'jugeStaff',s):c.level),flou=lv>=75?2:lv>=60?4:7,lu=p.level+hache('avis:'+graine(s)+':'+s.season+':'+c.id+':'+p.id)%(2*flou+1)-flou;
   const best=meilleurs.get(p.role+'|'+(profile.renew?p.id:''));
   return best===undefined||lu>=best+3?'bon_choix':lu<=best-6?'moins_bon':'sans_avis';
  }

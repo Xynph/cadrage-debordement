@@ -1559,6 +1559,7 @@ function createBridge(options={}){
     if(command==='new_career'&&peek('!!S?.parcoursManager'))action.reputationParcours=true;
     if(command==='new_career'&&peek('!!S?.passeManager'))action.passeManager=true;
     if(command==='new_career'&&peek('!!S?.diplomesManager'))action.diplomesManager=true;
+    if(command==='new_career'&&peek('!!S?.attributsStaff'))action.attributsStaff=true;
     if(command==='new_career'&&peek('!!S?.budgetSalaires'))action.budgetSalaires=true;
     if(command==='new_career'&&peek('!!S?.eclosions'))action.eclosionsJeunes=true;
     if(command==='new_career'&&peek('!!S?.poidsLeviers'))action.poidsLeviers=true;
@@ -2437,6 +2438,8 @@ function createBridge(options={}){
       if(replay?replay.passeManager===true:options.passeManager??options.partieJoueur===true)run('nativeSystems.domain("passeManager").activer(S)');
       // Diplômes à passer en carrière (diplomes-manager.cjs, 31/12/2026) : même porte, marque `diplomesManager`. Tests : `diplomesManager: true`.
       if(replay?replay.diplomesManager===true:options.diplomesManager??options.partieJoueur===true)run('nativeSystems.domain("diplomesManager").activer(S)');
+      // Attributs communs du staff (attributs-staff.cjs, 31/12/2026) : même porte, marque `attributsStaff`. Tests : `attributsStaff: true`.
+      if(replay?replay.attributsStaff===true:options.attributsStaff??options.partieJoueur===true)run('nativeSystems.domain("attributsStaff").activer(S)');
       if(payload.qualites==='fourchette')run("S.qualitesJoueurs={version:1,mode:'fourchette',debut:{season:S.season,week:S.worldMode?.week??S.franceMode?.week??S.round??0}}");
       // Budget de saison réaliste (salaires par niveau, budget du club, centre de formation) : activé par défaut
       // pour les carrières créées (décision de Léo du 13 novembre). CD_SALAIRES_PAR_NIVEAU=0 le coupe (tests,

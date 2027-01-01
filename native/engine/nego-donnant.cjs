@@ -696,7 +696,7 @@ function factory() {
  // ------------------------------------------------------------------ projection
  function estimation(s, d) {
   const adj = adjoint(s); if (!adj) return null;
-  const A = R().adjoint, f = adj.level >= A.precis ? A.flou[0] : adj.level >= A.moyen ? A.flou[1] : A.flou[2];
+  const A = R().adjoint, lv = typeof CDAttributsStaff !== 'undefined' ? CDAttributsStaff.niveau(adj, 'nego') : adj.level, f = lv >= A.precis ? A.flou[0] : lv >= A.moyen ? A.flou[1] : A.flou[2];
   const bruit = cle => (((hache('adjoint:' + d.graine + ':' + d.cle + ':' + adj.id + ':' + cle) % 201) / 100) - 1) * f;
   const etoilesVues = x => d.connus[x] ? d.sujets[x].etoiles : 2;
   const base = { ...d.accord }, valeurs = {};
