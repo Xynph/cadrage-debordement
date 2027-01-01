@@ -82,11 +82,11 @@ static func _note(page: Control, Lettre: Script, confiance: Variant, familles: A
 		var debut := float(triees[i][1])
 		var fin := float(triees[i + 1][1]) if i + 1 < triees.size() else 100.0
 		var actuelle: bool = Lettre.lettre(confiance).begins_with(str(triees[i][0]))
-		var ton: Color = Lettre.couleur(int(debut) + 1)
+		var ton: Color = teinte if actuelle else Lettre.couleur(int(debut) + 1)
 		var zone := Rect2(24 + barre * debut / 100.0 + (2 if i > 0 else 0), 106, barre * (fin - debut) / 100.0 - (2 if i > 0 else 0), 56)
 		var part := D.rect(carte, zone, ton if actuelle else Color(ton, .22), Charte.RAYON_PETIT)
 		part.name = "ConseilFamille_" + str(triees[i][0])
-		D.text(part, zone.size.x / 2.0, 41, Lettre.lettre(confiance) if actuelle else str(triees[i][0]), 34, Lettre.encre(int(debut) + 1) if actuelle else ton, 800, zone.size.x, HORIZONTAL_ALIGNMENT_CENTER)
+		D.text(part, zone.size.x / 2.0, 41, Lettre.lettre(confiance) if actuelle else str(triees[i][0]), 34, Lettre.encre(confiance) if actuelle else ton, 800, zone.size.x, HORIZONTAL_ALIGNMENT_CENTER)
 		if debut > 0.0: D.text(carte, 24 + barre * debut / 100.0, 194, str(int(debut)), 22, Charte.IVOIRE_2, 700, 60, HORIZONTAL_ALIGNMENT_CENTER)
 		bas = fin
 	D.text(carte, 24, 194, "0", 22, Charte.IVOIRE_2, 700, 40)

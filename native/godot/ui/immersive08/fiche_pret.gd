@@ -184,7 +184,7 @@ static func _sa_saison(carte: Control, player: Dictionary, l: Dictionary) -> voi
 		var texte := "—"
 		if nombre: texte = ("%.1f" % float(valeur)).replace(".", ",") if tuiles[i][0] == "average" else G.n(int(valeur))
 		var teinte: Color = Charte.IVOIRE if nombre and float(valeur) > 0.0 else Charte.IVOIRE_3
-		if tuiles[i][0] == "average" and nombre: teinte = Color("9fd65c")
+		if tuiles[i][0] == "average" and nombre: teinte = Charte.couleur_note(float(valeur))
 		R.tuile(carte, Rect2(28 + (i % 2) * 298.0, 190 + (i / 2) * 92.0, 286, 80), texte, tuiles[i][1], teinte, "PretsSaison%d" % i, 38)
 	if joue: return
 	# Avant son premier match : ce qu'ils nous ont promis.
@@ -228,7 +228,7 @@ static func _concurrence(carte: Control, app: Control, player: Dictionary, fiche
 		if not sien:
 			var rayure: Variant = load("res://ui/survol_ligne.gd").rayure(ligne, i)
 			if rayure != null: D.place(rayure, Rect2(0, 0, 704, 82))
-		load("res://ui/immersive08/office_priorites_groupe.gd")._portrait_cercle(ligne, Rect2(14, 8, 66, 66), p, Charte.VERT_CLAIR if sien else Color.TRANSPARENT)
+		load("res://ui/immersive08/office_priorites_groupe.gd")._portrait_cercle(ligne, Rect2(14, 8, 66, 66), player if sien else p, Charte.VERT_CLAIR if sien else Color.TRANSPARENT)
 		D.text(ligne, 98, 40, Prets._nom_complet(str(p.get("name", ""))), 27, Charte.VERT_CLAIR if sien else Charte.IVOIRE, 700, 390)
 		var detail := "%d ans" % int(p.get("age", 0))
 		if int(p.get("injury", 0)) > 0: detail += " · blessé"
@@ -331,7 +331,9 @@ static func _partage(parent: Control, zone: Rect2, part: int, salaire: float, eu
 		var x := 24.0 + l if droite else 24.0
 		var sens := HORIZONTAL_ALIGNMENT_RIGHT if droite else HORIZONTAL_ALIGNMENT_LEFT
 		D.text(bloc, x, 100, "%d %%" % int(cotes[i][1]), 46, cotes[i][3], 800, 200, sens)
-		var montant: String = "%s /sem." % G.euros(int(cotes[i][2])) if salaire >= 0.0 else ""
+		# Notre joueur : même arrondi que son salaire affiché, pour que les deux parts fassent le total ; au réel sinon.
+		var arrondi: bool = nous_exact < 0 and nous >= 50
+		var montant: String = (G.salary(cotes[i][2]) if arrondi else "%s /sem." % G.euros(int(cotes[i][2]))) if salaire >= 0.0 else ""
 		var texte := D.text(bloc, x, 206, str(cotes[i][0]) + ("  ·  " + montant if not montant.is_empty() else ""), 25, Charte.IVOIRE, 600, l * .55, sens)
 		if i == 0 and not id_part.is_empty(): texte.name = id_part
 	D.rect(bloc, Rect2(24, 126, l, 36), JAUNE if part < 100 else BLEU, Charte.RAYON_PETIT)
