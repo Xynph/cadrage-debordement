@@ -39,6 +39,12 @@ static func _ecusson(page: Control, parent: Node, id: Variant, zone: Rect2) -> v
 static func _nom(parent: Node, x: float, ligne: float, texte: String, taille: int, largeur: float, hauteur: float, align: HorizontalAlignment = HORIZONTAL_ALIGNMENT_LEFT, couleur: Color = C.IVORY) -> Label:
 	return D.fit_title(D.text(parent, x, ligne, texte, taille, couleur, 800, largeur, align), largeur, hauteur, 2, 24)
 
+## Nom centré en hauteur dans sa zone, sur une ou deux lignes.
+static func _nom_centre(parent: Node, zone: Rect2, texte: String, taille: int, couleur: Color = C.IVORY) -> Label:
+	var nom := _nom(parent, zone.position.x, zone.end.y, texte, taille, zone.size.x, zone.size.y, HORIZONTAL_ALIGNMENT_LEFT, couleur)
+	nom.position.y = C.px(zone.get_center().y) - nom.size.y / 2.0
+	return nom
+
 static func _trophee(parent: Node, competition: String, zone: Rect2) -> void:
 	var image := TextureRect.new()
 	image.texture = load("res://ui/entry_screens.gd")._trophy_texture(competition)
@@ -116,14 +122,14 @@ static func _echo(page: Control, panel: Control, zone: Rect2, event: Dictionary,
 	# À gauche : les deux écussons et le score.
 	for k in 2:
 		var id: Variant = event.get("a") if k == 0 else event.get("b")
-		var cx := 138.0 if k == 0 else 462.0
+		var cx := 130.0 if k == 0 else 424.0
 		_ecusson(page, carte, id, Rect2(cx - 40, 16, 80, 84))
 		var gagne: bool = event.get("winner") == null or Vue.same(event.winner, id)
 		D.text(carte, cx, 138, page._club(id), 25, C.IVORY if gagne else C.MUTED, 800 if gagne else 600, 244, HORIZONTAL_ALIGNMENT_CENTER)
-	var score := D.text(carte, 300, 78, "%s – %s" % [S.count_text(event.get("home")), S.count_text(event.get("away"))], 52, C.IVORY, 800, 230, HORIZONTAL_ALIGNMENT_CENTER)
+	var score := D.text(carte, 277, 78, "%s – %s" % [S.count_text(event.get("home")), S.count_text(event.get("away"))], 52, C.IVORY, 800, 206, HORIZONTAL_ALIGNMENT_CENTER)
 	score.add_theme_font_override("font", Charte.TITRE_EXTRA)
 	# À droite : la rencontre, la réaction du banc, la tension.
-	var x := 622.0
+	var x := 572.0
 	var w := zone.size.x - x - 20
 	var semaine: Variant = event.get("week", event.get("round"))
 	var phase: String = page._phase(event)
@@ -131,9 +137,10 @@ static func _echo(page: Control, panel: Control, zone: Rect2, event: Dictionary,
 	if S.count_text(semaine) != "—": moment += " · Semaine " + G.n(int(semaine) + 1)
 	D.text(carte, x, 36, page._division(ligue) + (" · " + phase if not phase.is_empty() and phase != "Championnat" else ""), 24, teinte, 700, w - 310)
 	D.text(carte, x + w, 36, moment, 24, C.MUTED, 600, 300, HORIZONTAL_ALIGNMENT_RIGHT)
-	var citation := C.wrap("« " + str(event.get("reaction", "")) + " »", 25, C.IVORY)
+	var citation := C.wrap("« " + str(event.get("reaction", "")) + " »", 24, C.IVORY)
 	citation.max_lines_visible = 2
 	citation.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	citation.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	citation.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	carte.add_child(citation)
 	D.place(citation, Rect2(x, 46, w, 68))
@@ -238,7 +245,7 @@ static func _premiers_echos(page: Control) -> void:
 		var ligne := _carte(panel, Rect2(16, 68 + i * pas, w, h), "RivalryFirstEcho%d" % i)
 		D.rect(ligne, Rect2(0, 10, 6, h - 20), Tag.couleur(f.ligue, page.app.model), 3)
 		_trophee(ligne, f.ligue, Rect2(18, c - 34, 68, 68))
-		_nom(ligne, 100, c + 10, page._division(f.ligue), 26, 300, h - 16)
+		_nom_centre(ligne, Rect2(100, 6, 300, h - 12), page._division(f.ligue), 26)
 		Monde._crest(ligne, f.home, Rect2(w - 362, c - 28, 54, 56))
 		D.text(ligne, w - 290, c + 9, "–", 26, C.MUTED, 700, 24, HORIZONTAL_ALIGNMENT_CENTER)
 		Monde._crest(ligne, f.away, Rect2(w - 272, c - 28, 54, 56))
@@ -331,7 +338,7 @@ static func _champions(page: Control, archives: Array, annees: Array) -> void:
 			_trophee(carte, ligue, Rect2(16, 8, 88, 88))
 			_ecusson(page, carte, _cle(page, id), Rect2(116, 18, 66, 68))
 			var club: String = page._club(_cle(page, id))
-			_nom(carte, 200, 76, page._division(ligue if not ligue.is_empty() else null) + " · " + club, 28, w - 216, 80, HORIZONTAL_ALIGNMENT_LEFT, Charte.DORE if notre else C.IVORY)
+			_nom_centre(carte, Rect2(200, 10, w - 216, h - 20), page._division(ligue if not ligue.is_empty() else null) + " · " + club, 28, Charte.DORE if notre else C.IVORY)
 			Pieces.rendre_cliquable(carte, Vector2(w, h), func(): page.app.navigation_controller.open_entity({"kind": "club", "id": str(int(id))}), "RivalryChampionLien_%s_%d" % [G.n(archive.get("season")), i], "Champion, %s" % club, "", Charte.RAYON_CARTE)
 		y += ceili(titres.size() / 2.0) * (h + 12) + 18
 	liste.custom_minimum_size = Vector2(C.px(w * 2 + 16), C.px(y))
@@ -391,14 +398,38 @@ static func _vitrine(page: Control, annees: Array) -> void:
 		D.text(ligne, 108, 74, Palmares.competition(page.app.model, str(fait.get("competition", ""))), 24, C.MUTED, 600, w - 290)
 		D.text(ligne, w - 20, 58, str(fait.get("season", "")), 28, C.IVORY, 700, 150, HORIZONTAL_ALIGNMENT_RIGHT)
 		y += 104
+	_pretendants(page, panel, y, bas)
 	var ouvrir := Vue._pill(panel, Rect2(16, HEIGHT - 80, w, 62), "Ouvrir les archives des championnats  →", false, func(): page.app.ClubViews.season_archives(page.app), "RivalryOpenSeasonArchives", 27)
 	Vue._gold(ouvrir)
+
+## Les autres clubs du championnat, dans la place qui reste : ils visent le même trophée.
+static func _pretendants(page: Control, panel: Control, y: float, bas: float) -> void:
+	var nous := _ligue_du_club(page, page.own.get("id"))
+	var clubs: Array = []
+	for l: Dictionary in Actus.ligues(page.app.model):
+		if l.id == nous: clubs = (l.rows as Array).filter(func(c: Dictionary): return not Vue.same(c.get("id"), page.own.get("id")))
+	if clubs.is_empty() or bas - y < 250.0: return
+	D.text(panel, 24, y + 34, "ILS VISENT LE MÊME TROPHÉE", 26, Charte.DORE, 800, RIGHT - 48)
+	var colonnes := ceili(clubs.size() / 2.0)
+	var pas := (RIGHT - 32.0) / colonnes
+	var h := minf(130.0, (bas - y - 62.0) / 2.0)
+	for i in clubs.size():
+		var club: Dictionary = clubs[i]
+		var case := Control.new()
+		case.name = "RivalryContender%d" % i
+		panel.add_child(case)
+		D.place(case, Rect2(16 + (i % colonnes) * pas, y + 52 + (i / colonnes) * h, pas, h))
+		var cote := minf(pas - 22.0, h - 44.0)
+		Monde._crest(case, club, Rect2((pas - cote) / 2.0, 4, cote, cote))
+		D.text(case, pas / 2.0, h - 14, G.club_abbr(club), 24, C.MUTED, 700, pas - 4, HORIZONTAL_ALIGNMENT_CENTER)
+		Pieces.rendre_cliquable(case, Vector2(pas, h - 4), func(): page.app.navigation_controller.open_entity({"kind": "club", "id": str(int(club.id))}), "RivalryContenderLien%d" % i, G.club_name(club), G.club_name(club), Charte.RAYON_CARTE)
 
 # --- Carnet complet ---------------------------------------------------------------------------------------------
 
 ## Une carte par championnat : son duel le plus chaud, ou sa prochaine affiche tant que personne n'y a joué.
 static func territoires(page: Control) -> void:
 	var panel := D.panel(page.workspace, Rect2(0, 0, WIDTH, HEIGHT), "Carnet des territoires", "flag", "", "RivalryWorldNotebook")
+	D.text(panel, WIDTH - 24, 39, "Le choc de chaque championnat", 25, C.MUTED, 600, 600, HORIZONTAL_ALIGNMENT_RIGHT)
 	var ligues := Actus.ligues(page.app.model).filter(func(l: Dictionary): return not l.id in COUPES)
 	var avenir := {}
 	for f: Dictionary in Actus.a_venir(page.app.model, Actus.ligues(page.app.model)):
