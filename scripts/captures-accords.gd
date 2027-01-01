@@ -54,6 +54,10 @@ func planche(nom: String, ouvrir: Callable, motif: String) -> void:
 		DisplayServer.window_set_size(t)
 		root.size = t
 		await settle(12)
+		if Panneau.ouvert(app) != null:
+			Panneau.fermer(app)
+			app._render()
+			await settle(6)
 		if ouvrir.is_valid(): await ouvrir.call()
 		await attendre()
 		gabi()
@@ -77,7 +81,10 @@ func finir(staff: bool) -> void:
 		await attendre()
 	dire(bool(Panneau.actuelle(app).get("fini", false)), "entretien fini")
 func entretiens(prefixe: String) -> void:
+	var vus := {}
 	for d: Dictionary in app.model.clubLife.conversationsStaff.discussions.duplicate(true):
+		if vus.has(d.role): continue
+		vus[d.role] = true
 		Panneau.parler_staff(app, str(d.staffId), str(d.sujet), str(d.role))
 		await settle()
 		await attendre()
@@ -120,6 +127,12 @@ func run() -> void:
 		await attendre()
 		await appuyer("Transfert_accord_signer")
 		await planche("accord-achat-conclu", affaire(attendu.achat), "RecrutementSubpage_accord")
+		if not str(attendu.libre).is_empty():
+			await planche("accord-libre-a-signer", affaire(attendu.libre), "RecrutementSubpage_accord")
+			await affaire(attendu.libre).call()
+			await attendre()
+			await appuyer("Transfert_accord_signer")
+			await planche("accord-libre-conclu", affaire(attendu.libre), "RecrutementSubpage_accord")
 		for k: String in ["contrat", "reponse"]:
 			await affaire(attendu[k]).call()
 			await attendre()
@@ -136,7 +149,6 @@ func run() -> void:
 			await affaire(attendu.signe).call()
 			await attendre()
 			await appuyer("Transfert_bilan_ouvrir"), "Transfert_bilan_panneau")
-		if not str(attendu.libre).is_empty(): await planche("accord-libre-a-signer", affaire(attendu.libre), "RecrutementSubpage_accord")
 		await entretiens("saison")
 		await reunion()
 	print("ACCORDS : ", prises, " captures")
@@ -154,7 +166,7 @@ func reunion() -> void:
 		"phrases": [{"id": "a", "texte": "Chacun aura sa chance, je te le dis.", "nature": "soutien"}, {"id": "b", "texte": "Le terrain se gagne à l'entraînement.", "nature": "exigence"}, {"id": "c", "texte": "On en parle tous les deux après.", "nature": "ecoute"}]}}
 	await planche("entretien-groupe", conversation(false, true), "ConversationEcranPanneau")
 func strategie() -> void:
-	app.management_ui.strategy_tab = 0
+	app.management_ui.immersive08_strategy_tab = 0
 	app._navigate("Stratégie")
 	await attendre()
 	var o := noeud("StrategyTab_0") as BaseButton

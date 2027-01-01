@@ -23,8 +23,10 @@ const neuf = profil => {
     const r2 = contrat(offre(c[1]));
     conc({ probaBase: { club: 0, contrat: 0 }, probaParRival: 0, probaParBesoin: 0 });
     const achat = contrat(offre(c[2]));
+    let libre = '';
+    for (const p of jeu.call('snapshot').market.filter(p => /Ailier|Centre|ligne/u.test(p.pos))) { try { const d = jeu.brut('affaire_devis_contrat', { playerId: p.id }); if (!d.ok || d.model.meta.devis.refus.length) continue; libre = jeu.call('affaire_contrat', { playerId: p.id, ...d.model.meta.devis.agent.demande }).meta.affaire.id; break; } catch (e) { console.log('note', e.message); } }
     jeu.call('save');
-    return { mode: 'neuf', reponse: r1.id, contrat: r2.id, achat: achat.id, etats: [r1, r2, achat].map(x => [x.statut, x.etape, x.rival?.statut]) };
+    return { mode: 'neuf', libre, reponse: r1.id, contrat: r2.id, achat: achat.id, etats: [r1, r2, achat].map(x => [x.statut, x.etape, x.rival?.statut]) };
   } finally { jeu.fermer(); }
 };
 const joue = profil => {
@@ -38,9 +40,8 @@ const joue = profil => {
     jeu.bridge.vm.run(`(()=>{const p=player(${JSON.stringify(signe.playerId)});p.injury=0;S.trained=true;S.manager.delegation.matchLineup=false;const slot=POS.findIndex((_,i)=>slotEligible(p,i));const f=buildSheet(club(),POS.map((_,i)=>i===slot?p.id:null));S.lineup=f.lineup;S.reserves=f.bench;})()`);
     M.jouerLeMatch(jeu, jeu.call('snapshot'));
     jeu.bridge.vm.run('club().players[4].injury=6;club().players[20].injury=3;club().players[11].injury=2');
-    let accord = ''; try { accord = negocier(libres[1]).id; } catch (e) { console.log('ACCORDS-ALERTE : libre ' + e.message); }
     jeu.call('save');
-    return { mode: 'joue', signe: signe.id, libre: accord };
+    return { mode: 'joue', signe: signe.id };
   } finally { jeu.fermer(); }
 };
 let rouge = 0;
@@ -49,7 +50,7 @@ for (const [nom, prep] of [['neuf', neuf], ['joue', joue]]) {
   try {
     const attendu = prep(profil); console.log('ACCORDS prêt', JSON.stringify(attendu));
     const r = spawnSync(godot, ['--rendering-method', 'gl_compatibility', '--windowed', '--resolution', '1920x1080', '--audio-driver', 'Dummy', '--max-fps', '120', '--path', path.resolve(__dirname, '../native/godot'), '--script', path.resolve(__dirname, 'captures-accords.gd')], {
-      encoding: 'utf8', timeout: 1500000, maxBuffer: 1 << 28, env: { ...process.env, CD_NODE_EXECUTABLE: process.execPath, CD_GODOT_SELF_TEST: '0', CD_GODOT_SEED: '4242', CD_HARNAIS_COURRIER_LU: '1', CD_HARNAIS_FEUILLE_HISTORIQUE: '1', CD_HARNAIS_ACCUEIL_GABI: '0', CD_HARNAIS_PRESSE_ARRIVEE: '0', CD_GODOT_DATA_DIR: profil, CD_ACC_OUTPUT: sortie, CD_ACC_ATTENDU: JSON.stringify(attendu) } });
+      encoding: 'utf8', timeout: 1500000, maxBuffer: 1 << 28, env: { ...process.env, CD_NODE_EXECUTABLE: process.execPath, CD_GODOT_SELF_TEST: '0', CD_GODOT_SEED: '4242', CD_HARNAIS_COURRIER_LU: '1', CD_HARNAIS_FEUILLE_HISTORIQUE: '1', CD_HARNAIS_ACCUEIL_GABI: '0', CD_HARNAIS_PRESSE_ARRIVEE: '0', CD_GODOT_DATA_DIR: profil, CD_HARNAIS_NEGO_CLASSIQUE: '1', CD_ACC_OUTPUT: sortie, CD_ACC_ATTENDU: JSON.stringify(attendu) } });
     const j = (r.stdout || '') + (r.stderr || '');
     console.log(j.split('\n').filter(l => /^ACCORDS|SCRIPT ERROR|Parse Error|^\s+at: /.test(l)).slice(0, 200).join('\n'));
     if (r.error || /SCRIPT ERROR|Parse Error|ACCORDS-ALERTE/.test(j) || !/ACCORDS : [1-9]/.test(j)) rouge = 1;
