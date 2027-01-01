@@ -1,7 +1,6 @@
 extends RefCounted
 ## Travail du club : « Ta semaine en 5 gestes » (ui/immersive08/travail_semaine.gd), puis les deux pages de détail,
-## Médical (cellule, commotions, antécédents) et Agents (devis de prolongation, accords, mandats), ouvertes par ses liens.
-const Copy = preload("res://ui/management_copy.gd")
+## Médical (ui/immersive08/cellule_medicale.gd) et Agents (devis de prolongation, accords, mandats), ouvertes par ses liens.
 const Ferme = preload("res://ui/ferme.gd")
 const Charte = preload("res://ui/charte.gd")
 const G = preload("res://ui/carnet_skin.gd")
@@ -10,6 +9,7 @@ const D = preload("res://ui/immersive08/primitives.gd")
 const Tuile = preload("res://ui/tuile_choix.gd")
 const Etat = preload("res://ui/management_state.gd")
 const Semaine = preload("res://ui/immersive08/travail_semaine.gd")
+const Cellule = preload("res://ui/immersive08/cellule_medicale.gd")
 const TAB_KEY := "immersive08_support_tab"
 
 static func build(app: Control) -> Control:
@@ -52,10 +52,13 @@ static func build(app: Control) -> Control:
 		"signer": func(talk: Dictionary): _confirm(app, data, talk),
 	})
 	Tuile.proteger(semaine)
-	_medical(tabs, app, data, aller.bind(0))
+	var dessiner_medical := _medical(tabs, app, data, aller.bind(0))
 	_agents(tabs, app, data, aller.bind(0))
 	tabs.current_tab = clampi(int(app.management_ui.get(TAB_KEY, 0)), 0, 2)
-	tabs.tab_changed.connect(func(index: int): app.management_ui[TAB_KEY] = index)
+	if tabs.current_tab == 1: dessiner_medical.call()
+	tabs.tab_changed.connect(func(index: int):
+		app.management_ui[TAB_KEY] = index
+		if index == 1: dessiner_medical.call())
 	return page
 
 static func _name(app: Control, id: Variant) -> String:
@@ -93,67 +96,60 @@ static func _vers_groupes(app: Control) -> void:
 	app.management_ui.immersive_training.tab = 1
 	app.Immersive.open_training(app)
 
-static func _medical(tabs: TabContainer, app: Control, data: Dictionary, vers_semaine: Callable) -> void:
-	var list := _tab(tabs, app, "Médical", vers_semaine, Copy.notice("support", data.notice))
-	_concussions(list, app, data.medical)
-	list.add_child(G.section("Disponibilité et retour", "Suivi des autres blessures : les protocoles agissent à la prochaine séance."))
-	# Suivis et reprises fermés : la raison est dite une fois, en tête de la liste ; les commandes gardent leur nom.
-	if not bool(data.medical.available) and not app.waiting and not data.medical.players.is_empty():
-		Ferme.entete(list, Rect2(), Ferme.apres_seance(app), "MedicalClosed").size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	if data.medical.players.is_empty(): list.add_child(G.wrap("Aucun joueur à suivre actuellement.", 18))
-	for p: Dictionary in data.medical.players:
-		var identity: Dictionary = p
-		for candidate: Dictionary in app.model.squad:
-			if candidate.id == p.id: identity = candidate; break
-		G.person(list, identity, _name(app, p.id), "Suivi médical du joueur", 48)
-		list.add_child(G.section(_name(app, p.id), "%d semaine(s) d’indisponibilité · condition %.0f · charge %.0f" % [p.injury, p.condition, p.fatigue]))
-		if p.injury > 0:
-			# Un clic sur le suivi le choisit et le valide (règle de Léo du 23/11 : plus de bouton Confirmer) ; la description reste en infobulle.
-			var suivis := Cc.h(10)
-			list.add_child(suivis)
-			for protocol: Dictionary in data.medical.protocols:
-				var cle := str(protocol.key)
-				var en_cours := cle == str(p.protocol)
-				var suivi := Tuile.pilule(("✓ " if en_cours else "") + str(protocol.label), "MedicalProtocol_" + str(p.id) + "_" + cle, bool(data.medical.available), "Suivi indisponible cette semaine", func(): app._command("medical_protocol", {"context":data.context,"id":p.id,"protocol":cle}))
-				if bool(data.medical.available): suivi.tooltip_text = str(protocol.description)
-				if en_cours: suivi.add_theme_color_override("font_color", Charte.GAIN)
-				suivi.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-				suivis.add_child(suivi)
-		else:
-			var retours := Cc.h(10)
-			list.add_child(retours)
-			var progressif := Tuile.pilule("Reprise progressive", "MedicalReturnProgressive_" + str(p.id), bool(data.medical.available), "Retour indisponible cette semaine", func(): app._command("medical_return", {"context":data.context,"id":p.id,"choice":"progressif"}))
-			var complet := Tuile.pilule("Retour complet à risque", "MedicalReturnFull_" + str(p.id), bool(data.medical.available), "Retour indisponible cette semaine", func(): app._command("medical_return", {"context":data.context,"id":p.id,"choice":"complet"}))
-			for retour: Button in [progressif, complet]:
-				retour.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-				retours.add_child(retour)
-		list.add_child(G.separator())
+## Cellule médicale : la page (ui/immersive08/cellule_medicale.gd) ne se dessine qu'à sa première ouverture, la semaine
+## s'affiche donc sans attendre les visages du groupe. Ici, seulement les commandes et la raison d'une fermeture.
+static func _medical(tabs: TabContainer, app: Control, data: Dictionary, vers_semaine: Callable) -> Callable:
+	var page := Control.new()
+	page.name = "Médical"
+	page.mouse_filter = Control.MOUSE_FILTER_PASS
+	tabs.add_child(page)
+	return func():
+		if page.get_child_count() > 0: return
+		var retour := Tuile.pilule("← Ta semaine", "SupportRetourMedical", true, "", vers_semaine)
+		# Suivis et reprises fermés : la raison est dite une fois, en tête de page ; les commandes gardent leur nom.
+		var ferme: Control = null
+		if not bool(data.medical.available) and not app.waiting and not data.medical.players.is_empty():
+			ferme = Ferme.entete(page, Rect2(), Ferme.apres_seance(app), "MedicalClosed")
+			page.remove_child(ferme)
+		Cellule.construire(app, page, data, {"retour": retour, "ferme": ferme, "charges": _vers_groupes.bind(app), "soins": _soins.bind(app, data)})
+		Tuile.proteger(page)
 
-## Protocole commotion (fédération internationale) : décision du médecin, sans choix du staff ; antécédents de l'effectif.
-static func _date(iso: Variant) -> String:
-	var text := str(iso)
-	return text.substr(8, 2) + "/" + text.substr(5, 2) if text.length() == 10 else text
+## Un clic sur le suivi le choisit et le valide (règle de Léo du 23/11 : plus de bouton Confirmer). « ✓ » : en place ;
+## « ★ » : ce que le médecin conseille.
+static func _soins(p: Dictionary, app: Control, data: Dictionary) -> Array:
+	var boutons: Array = []
+	var ouvert := bool(data.medical.available)
+	var avis: Dictionary = data.get("advice", {})
+	if p.injury > 0:
+		for protocol: Dictionary in data.medical.protocols:
+			var cle := str(protocol.key)
+			var en_cours := cle == str(p.protocol)
+			var marque := "✓ " if en_cours else "★ " if cle == str(avis.get("medical", "")) else ""
+			var suivi := Tuile.pilule(marque + str(protocol.label), "MedicalProtocol_" + str(p.id) + "_" + cle, ouvert, "Suivi indisponible cette semaine", func(): app._command("medical_protocol", {"context":data.context,"id":p.id,"protocol":cle}))
+			if ouvert: suivi.tooltip_text = str(protocol.description)
+			suivi.accessibility_description = str(protocol.description)
+			_serrer(suivi, Charte.GAIN if en_cours else Charte.OR if not marque.is_empty() else Charte.IVOIRE)
+			boutons.append(suivi)
+		return boutons
+	var conseil := str(avis.get("medicalReturn", ""))
+	var progressif := Tuile.pilule(("★ " if conseil == "progressif" else "") + "Reprise progressive", "MedicalReturnProgressive_" + str(p.id), ouvert, "Retour indisponible cette semaine", func(): app._command("medical_return", {"context":data.context,"id":p.id,"choice":"progressif"}))
+	var complet := Tuile.pilule(("★ " if conseil == "complet" else "") + "Retour complet à risque", "MedicalReturnFull_" + str(p.id), ouvert, "Retour indisponible cette semaine", func(): app._command("medical_return", {"context":data.context,"id":p.id,"choice":"complet"}))
+	_serrer(progressif, Charte.OR if conseil == "progressif" else Charte.IVOIRE)
+	_serrer(complet, Charte.PERTE)
+	return [progressif, complet]
 
-static func _concussions(list: VBoxContainer, app: Control, medical: Dictionary) -> void:
-	var cases: Array = medical.get("commotions", [])
-	var history: Array = medical.get("antecedents", [])
-	if cases.is_empty() and history.is_empty(): return
-	list.add_child(G.section("Protocole commotion", "Règle de la fédération internationale : 12 jours de repos au moins, 7 jours seulement sans antécédent et avec l’avis favorable d’un spécialiste indépendant. Décision médicale."))
-	for c: Dictionary in cases:
-		var card := G.card(list, G.ALERT)
-		card.name = "Concussion_" + str(c.id).replace(":", "_")
-		var left: Variant = c.get("joursRestants")
-		var remaining := (" · encore %d jour%s" % [int(left), "s" if int(left) > 1 else ""]) if left != null and int(left) > 0 and int(left) < int(c.jours) else ""
-		card.add_child(G.section(_name(app, c.id), "Commotion du %s · %s" % [_date(c.date), str(c.motif)]))
-		card.add_child(G.wrap("Retour possible le %s (%d jour(s))%s" % [_date(c.retour), int(c.jours), remaining], 16, G.INK))
-		var exception := {"possible":"Exception à 7 jours possible : avis du spécialiste à demander depuis le courrier du médecin.", "accordee":"Avis favorable du spécialiste indépendant : retour au 7e jour.", "refusee":"Avis défavorable du spécialiste indépendant : 12 jours.", "non":"Antécédent ou signes évidents : 12 jours, sans exception." if c.get("antecedent", false) or int(c.get("critere", 0)) == 1 else "Pas de retour à la normale au contrôle du lendemain : 12 jours, sans exception."}
-		card.add_child(G.wrap(str(exception.get(str(c.exception), "")), 14))
-	if not history.is_empty():
-		var lines := PackedStringArray()
-		for h: Dictionary in history:
-			lines.append("%s : %d commotion%s, dernière le %s%s" % [_name(app, h.id), int(h.commotions), "s" if int(h.commotions) > 1 else "", _date(h.derniere), " (en protocole)" if h.get("enCours", false) else ""])
-		list.add_child(G.section("Antécédents de commotion", "\n".join(lines)))
-	list.add_child(G.separator())
+## Libellé entier à 1280 × 720 : marges réduites, et la couleur du choix sur le texte et le contour.
+static func _serrer(b: Button, couleur: Color) -> void:
+	for etat: String in ["normal", "hover", "pressed", "disabled"]:
+		var style := b.get_theme_stylebox(etat).duplicate() as StyleBoxFlat
+		if style == null: continue
+		style.content_margin_left = Cc.px(4)
+		style.content_margin_right = Cc.px(4)
+		if couleur != Charte.IVOIRE: style.border_color = Color(couleur, .6)
+		b.add_theme_stylebox_override(etat, style)
+	b.add_theme_font_size_override("font_size", Cc.font_px(19))
+	b.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	for etat: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: b.add_theme_color_override(etat, couleur)
 
 static func _agents(tabs: TabContainer, app: Control, data: Dictionary, vers_semaine: Callable) -> void:
 	var list := _tab(tabs, app, "Agents", vers_semaine)
