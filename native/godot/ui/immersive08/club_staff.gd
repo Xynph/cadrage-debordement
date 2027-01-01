@@ -6,32 +6,31 @@ extends "res://ui/immersive08/club_installations.gd"
 const STAFF_GAUCHE := 540.0
 
 static func _staff(card: Control, app: Control) -> void:
-	var people := _members(app)
+	# Les quatre meilleurs niveaux du staff : le tableau de droite donne tout le monde, dans l'ordre des métiers.
+	var people := _members(app).duplicate()
+	people.sort_custom(func(a: Dictionary, b: Dictionary):
+		var na := float(a.get("level", 0)) if a.get("level") != null else 0.0
+		var nb := float(b.get("level", 0)) if b.get("level") != null else 0.0
+		if na != nb: return na > nb
+		return str(a.get("name", "")) < str(b.get("name", "")))
 	var largeur := STAFF_GAUCHE
-	var montres := 4
-	for i in mini(montres, people.size()):
+	var Services: Script = load("res://ui/immersive08/staff_services.gd")
+	for i in mini(4, people.size()):
 		var person: Dictionary = people[i]
-		var y := 70.0 + i * 68.0
-		if i > 0: D.line(card, Vector2(12, y), Vector2(largeur - 12, y), Charte.FILET)
-		var visage := person.duplicate(true)
-		visage.portraitRole = "staff"
-		var portrait := G.portrait_lazy(0, C.px(52), visage)
-		portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		card.add_child(portrait)
-		D.place(portrait, Rect2(24, y + 6, 48, 54))
-		Kit.texte(card, 84, y + 26, str(person.get("roleLabel", person.get("role", "Encadrement"))), Charte.IVOIRE_2, largeur - 108, 16)
-		var nom := Kit.texte(card, 84, y + 54, Kit.casse(str(person.get("name", "—"))), Charte.IVOIRE, largeur - 300, 19)
-		nom.add_theme_font_override("font", Kit.texte_gras())
-		if person.get("contractEnd") != null: Kit.texte(card, largeur - 24, y + 54, "fin " + G.season_label(person.contractEnd), Charte.IVOIRE_2, 200, 16, HORIZONTAL_ALIGNMENT_RIGHT)
+		var y := 66.0 + i * 82.0
+		if i > 0: D.line(card, Vector2(24, y), Vector2(largeur - 24, y), Charte.FILET)
+		load("res://ui/immersive08/cellule_medicale.gd").visage_staff(card, Rect2(20, y + 7, 68, 68), person)
+		var nom := Kit.texte(card, 104, y + 37, Kit.casse(str(person.get("name", "—"))), Charte.IVOIRE, largeur - 200, 26)
+		nom.add_theme_font_override("font", Charte.TITRE_GRAS)
+		Kit.texte(card, 104, y + 66, str(person.get("roleLabel", person.get("role", "Encadrement"))), Charte.IVOIRE_2, largeur - 200, 19)
+		Services._lettre(card, largeur - 78, y + 41, person, 54, "ClubStaffNiveau%d" % i)
 		var staff_id := str(person.get("id", ""))
 		var target := {"kind": "staff", "id": staff_id}
-		_reading_area(app, card, Rect2(20, y + 4, 56, 58), target, "ClubStaffPortrait_" + staff_id.validate_node_name(), str(person.get("name", "")))
-		_reading_area(app, card, Rect2(80, y + 34, largeur - 300, 28), target, "ClubStaffName_" + staff_id.validate_node_name(), str(person.get("name", "")))
+		_reading_area(app, card, Rect2(18, y + 5, 72, 72), target, "ClubStaffPortrait_" + staff_id.validate_node_name(), str(person.get("name", "")))
+		_reading_area(app, card, Rect2(100, y + 8, largeur - 196, 64), target, "ClubStaffName_" + staff_id.validate_node_name(), str(person.get("name", "")))
 	if people.is_empty():
 		Kit.texte(card, 24, 100, "Annuaire indisponible pour cette carrière.", Charte.IVOIRE, largeur - 48, 19).name = "ClubStaffNone"
 		Kit.texte(card, 24, 128, "Les responsabilités du staff restent accessibles.", Charte.IVOIRE_2, largeur - 48, 17)
-	elif people.size() > montres:
-		Kit.texte(card, 24, 70 + montres * 68 + 32, "+ %d autres membres dans le tableau" % (people.size() - montres), Charte.IVOIRE_2, largeur - 48, 17).name = "ClubStaffMore"
 
 ## Le compact (shell.gd) habille la page Staff : elle porte déjà ses styles de la charte ; seul le thème par défaut suit.
 static func style_staff(detail: Control, accent: Color) -> void:
@@ -142,7 +141,7 @@ static func _staff_detail(app: Control, canvas: Control) -> void:
 		_tableau_staff(app, canvas, 0.0)
 		return
 	var gauche := STAFF_GAUCHE
-	var blocs := [[214.0, 404.0, "L’encadrement", "ClubStaffPeople"], [634.0, 306.0, "Diagnostic de la semaine", "ClubStaffDiagnostic"], [956.0, 288.0, "Contrats et engagements", "ClubStaffContracts"]]
+	var blocs := [[214.0, 404.0, "Les meilleurs niveaux", "ClubStaffPeople"], [634.0, 306.0, "Diagnostic de la semaine", "ClubStaffDiagnostic"], [956.0, 288.0, "Contrats et engagements", "ClubStaffContracts"]]
 	var panneaux: Array[Panel] = []
 	for bloc: Array in blocs:
 		var panneau := _panneau(canvas, Rect2(0, float(bloc[0]), gauche, float(bloc[1])), str(bloc[2]), str(bloc[3]))
