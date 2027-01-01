@@ -95,5 +95,20 @@ func run() -> void:
 		await settle(4)
 		app.timer.stop()
 		if str(app.model.meta.calendarToday) == j: print("BLOQUE ", j, " ", app.last_error)
-	app.bridge.stop()
+	# Trêve en cours de saison (modèle arrangé) : trois matchs joués, le suivant dans deux semaines, aucun dossier.
+	app.bridge.set_process(false)
+	var m: Dictionary = app.model.duplicate(true)
+	m.next = null
+	m.decisions.preparation = null
+	m.figures.nextFixtureId = m.calendar[3].id
+	m.meta.calendarToday = str(m.calendar[2].date).substr(0, 8) + "13" if int(str(m.calendar[2].date).substr(8, 2)) < 13 else str(m.calendar[2].date)
+	m.clubLife.reprise = {"available": false}
+	for k in 3:
+		m.calendar[k].played = true
+		m.calendar[k].score = [[24, 17], [12, 12], [31, 9]][k]
+	for cote in ["home", "away"]:
+		m.calendar[3][cote].standingsOpen = true
+		m.calendar[3][cote].points = 9
+	app.model = m
+	await vues("treve", ["prepa", "face"])
 	quit(0)
