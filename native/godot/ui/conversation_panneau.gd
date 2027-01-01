@@ -41,6 +41,8 @@ const MAX_ECHANGES := 4
 const MAX_ECHANGES_GROUPE := 2
 ## Part de la largeur utile donnée au dossier de la personne (gauche), le reste à la conversation.
 const DOSSIER := 0.34
+## Visage à côté d'une bulle.
+const VISAGE_BULLE := 76
 const PAGE := Color("121c1e")
 ## Nos bulles : vert du club assombri, texte crème (maquette A).
 const TOI := Color("2b5a44")
@@ -536,12 +538,25 @@ static func rendre(app: Control, ecran) -> void:
 	dossier.add_theme_stylebox_override("panel", _carte_style())
 	dossier.custom_minimum_size.x = large_dossier
 	dossier.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var pile := C.v(18)
+	# Écran bas : le visage cède de la place ; les faits qui ne tiennent pas défilent (molette), le panneau ne dépasse jamais.
+	Fiche.visage = clampf(300.0 - (1300.0 - taille.y / C.density) * .5, 190.0, 300.0)
+	var pile := C.v(20)
 	pile.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	pile.add_child(Fiche.fiche_staff(app.model, c, p) if staff else Fiche.fiche(app.model, c, p))
 	var faits := Fiche.dossier_staff(app.model, c) if staff else Fiche.dossier_joueur(app.model, c, p, groupe)
-	if faits.get_child_count() > 0: pile.add_child(faits)
-	dossier.add_child(_marge(pile, 22, 22))
+	if faits.get_child_count() > 0:
+		var defile := ScrollContainer.new()
+		defile.name = "ConversationDossierDefile"
+		defile.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		defile.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+		defile.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		defile.mouse_filter = Control.MOUSE_FILTER_PASS
+		var cadre_faits := _marge(faits, 20, 0)
+		cadre_faits.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		defile.add_child(cadre_faits)
+		pile.add_child(defile)
+	else: faits.free()
+	dossier.add_child(_marge(pile, 2, 2))
 	corps.add_child(dossier)
 	var echange := PanelContainer.new()
 	echange.name = "ConversationEchange"
@@ -549,23 +564,57 @@ static func rendre(app: Control, ecran) -> void:
 	echange.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	echange.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	corps.add_child(echange)
+	echange.add_child(_lieu(c, staff, groupe))
 	var colonne := VBoxContainer.new()
 	colonne.add_theme_constant_override("separation", 0)
 	colonne.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	echange.add_child(colonne)
-	colonne.add_child(_marge(_jauges(c, groupe), 24, 16))
+	colonne.add_child(_bande(_jauges(c, groupe), 24, 16, true))
 	colonne.add_child(_filet())
 	var fil_largeur := utile - large_dossier - float(C.px(22)) - float(C.px(24 * 2))
 	colonne.add_child(_fil(app, c, p, fil_largeur, envoi))
 	colonne.add_child(_filet())
 	# Pied : quatre réponses (1 à 4), ou, l'entretien fini, le bilan et Fermer.
 	var pied := _bilan(app, c) if fini else _pilules(app, c, envoi)
-	colonne.add_child(_marge(pied, 20, 16))
+	colonne.add_child(_bande(pied, 20, 16, false))
 	# Raccourcis du pied de page, comme sur la maquette (aucune phrase d'aide).
 	var touches := C.label(_rappel_touches(c, envoi, fini), 20, Charte.IVOIRE_3, false, 500)
 	touches.name = "ConversationTouches"
 	page.add_child(touches)
 	_focaliser.call_deferred(ecran, fini)
+
+## Lieu de l'entretien derrière les bulles (salle de soins, vestiaire, salle du staff), assombri : photos du jeu.
+static func _lieu(c: Dictionary, staff: bool, groupe: bool) -> Control:
+	var fond := Panel.new()
+	fond.name = "ConversationLieu"
+	fond.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fond.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
+	fond.add_theme_stylebox_override("panel", _fond(Charte.NOIR_PANNEAU, 12))
+	var id := "vestiaire-avant-match" if groupe else "fond-effectif"
+	if staff: id = "fond-medical" if str(c.get("role", "")) == "medical" else "fond-staff"
+	var photo := C.photo(id, Vector2.ZERO, true, .5)
+	photo.tooltip_text = ""
+	fond.add_child(photo)
+	# Le mobilier est à droite sur ces photos : on garde le bord droit, le mur nu à gauche passe hors cadre.
+	photo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	photo.anchor_left = -.34
+	var voile := ColorRect.new()
+	voile.color = Color(Charte.NOIR_PANNEAU, .26)
+	voile.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fond.add_child(voile)
+	voile.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var marge := _marge(fond, 2, 2)
+	return marge
+
+## Bande pleine du haut (jauges) ou du bas (réponses) : elle couvre la photo du lieu.
+static func _bande(contenu: Control, x: int, y: int, haut: bool) -> Control:
+	var bande := PanelContainer.new()
+	var style := _fond(Color(Charte.NOIR_PANNEAU, .94), 0, x, y)
+	for coin in ([CORNER_TOP_LEFT, CORNER_TOP_RIGHT] if haut else [CORNER_BOTTOM_LEFT, CORNER_BOTTOM_RIGHT]): style.set_corner_radius(coin, C.px(12))
+	bande.add_theme_stylebox_override("panel", style)
+	bande.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bande.add_child(contenu)
+	return bande
 
 ## Bord droit de la barre de gauche (elle reste visible derrière le voile) ; 0 sans barre.
 static func _gauche(app: Control, ecran: Control) -> float:
@@ -668,6 +717,8 @@ static func _fil(app: Control, c: Dictionary, p: Dictionary, largeur: float, env
 	defile.mouse_filter = Control.MOUSE_FILTER_PASS
 	var liste := C.v(18)
 	liste.name = "ConversationFilListe"
+	# Les bulles se posent en bas, près des réponses.
+	liste.alignment = BoxContainer.ALIGNMENT_END
 	liste.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	liste.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var messages: Array = c.get("fil", []) if c.get("fil") is Array else []
@@ -675,7 +726,7 @@ static func _fil(app: Control, c: Dictionary, p: Dictionary, largeur: float, env
 	for i in messages.size():
 		if str(messages[i].get("qui", "")) == "lui": derniere_lui = i
 	var fini := bool(c.get("fini", false))
-	var max_bulle := largeur * 0.82 - float(C.px(48 + 14))
+	var max_bulle := largeur * 0.82 - float(C.px(VISAGE_BULLE + 14))
 	for i in messages.size():
 		var m: Dictionary = messages[i]
 		if str(m.get("qui", "")) == "lui":
@@ -689,8 +740,9 @@ static func _fil(app: Control, c: Dictionary, p: Dictionary, largeur: float, env
 	# La décision finale s'affiche dans le fil, avec ses effets réels (jamais un effet qui n'existe pas).
 	var bandeau := _decision(app, c)
 	if bandeau != null: liste.add_child(bandeau)
-	var marge := _marge(liste, 24, 16)
+	var marge := _marge(liste, 24, 22)
 	marge.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	marge.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	defile.add_child(marge)
 	var barre := defile.get_v_scroll_bar()
 	var descendre := func():
@@ -699,26 +751,18 @@ static func _fil(app: Control, c: Dictionary, p: Dictionary, largeur: float, env
 	return defile
 
 static func _visage(p: Dictionary, c: Dictionary, cote: float) -> Control:
-	var rond := PanelContainer.new()
-	rond.add_theme_stylebox_override("panel", _fond(Charte.PANNEAU_3, 999))
-	rond.custom_minimum_size = Vector2(C.px(cote), C.px(cote))
-	rond.size_flags_vertical = Control.SIZE_SHRINK_END
-	rond.clip_contents = true
-	rond.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var identite: Dictionary = p if not p.is_empty() else {"id": str(c.get("playerId", "")), "name": str(c.get("nom", ""))}
 	# Staff (portraitRole « staff ») : même visage que sa fiche (index 0, l'apparence décide).
 	var index := 0 if str(identite.get("portraitRole", "")) == "staff" else int(identite.get("portraitIndex", posmod(str(c.get("playerId", "")).hash(), 32)))
-	var visage := G.portrait(index, C.px(cote), identite)
-	visage.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	visage.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	rond.add_child(visage)
+	var rond := Fiche.petit_visage(identite, cote, index)
+	rond.size_flags_vertical = Control.SIZE_SHRINK_END
 	return rond
 
 static func _bulle_lui(c: Dictionary, p: Dictionary, m: Dictionary, rang: int, derniere: bool, max_px: float) -> Control:
 	var ligne := C.h(14)
 	ligne.name = "ConversationBulleLui%d" % rang
 	ligne.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	ligne.add_child(_visage(p, c, 48))
+	ligne.add_child(_visage(p, c, VISAGE_BULLE))
 	var bulle := PanelContainer.new()
 	bulle.name = ligne.name + "Bulle"
 	var style := _fond(Charte.CREME if derniere else BULLE_LUI, 22, 24, 16)
@@ -734,17 +778,17 @@ static func _bulle_lui(c: Dictionary, p: Dictionary, m: Dictionary, rang: int, d
 		var qui := C.label(str(Fiche.noms(str(m.nom))[1]).to_upper(), 22, Color(Charte.ENCRE, .72), true, 800)
 		qui.name = ligne.name + "Qui"
 		dedans.add_child(qui)
-	var texte := C.wrap(str(m.get("texte", "")), 28, Charte.ENCRE, false, 500)
+	var texte := C.wrap(str(m.get("texte", "")), 32, Charte.ENCRE, false, 500)
 	texte.name = ligne.name + "Texte"
 	var geste := str(m.get("geste", ""))
-	var corps := C.font_px(28)
+	var corps := C.font_px(32)
 	var utile := max_px - float(C.px(48))
 	var largeur_texte := _largeur_texte(str(m.get("texte", "")), C.BODY, corps, utile)
-	if not geste.is_empty(): largeur_texte = maxf(largeur_texte, _largeur_texte(geste, ITALIQUE, C.font_px(24), utile))
+	if not geste.is_empty(): largeur_texte = maxf(largeur_texte, _largeur_texte(geste, ITALIQUE, C.font_px(26), utile))
 	texte.custom_minimum_size.x = largeur_texte
 	dedans.add_child(texte)
 	if not geste.is_empty():
-		var g := C.wrap(geste, 24, Color(Charte.ENCRE, .62), true, 600)
+		var g := C.wrap(geste, 26, Color(Charte.ENCRE, .62), true, 600)
 		g.name = ligne.name + "Geste"
 		g.add_theme_font_override("font", ITALIQUE)
 		g.custom_minimum_size.x = largeur_texte
@@ -773,9 +817,9 @@ static func _bulle_toi(m: Dictionary, rang: int, max_px: float) -> Control:
 	var etiquette := C.label(_etiquette(m, nat), 20, couleur.lerp(Charte.DORE, .55), true, 800)
 	etiquette.name = ligne.name + "Nature"
 	dedans.add_child(etiquette)
-	var texte := C.wrap(str(m.get("texte", "")), 27, Charte.CREME, false, 500)
+	var texte := C.wrap(str(m.get("texte", "")), 31, Charte.CREME, false, 500)
 	texte.name = ligne.name + "Texte"
-	texte.custom_minimum_size.x = _largeur_texte(str(m.get("texte", "")), C.BODY, C.font_px(27), max_px - float(C.px(48)))
+	texte.custom_minimum_size.x = _largeur_texte(str(m.get("texte", "")), C.BODY, C.font_px(31), max_px - float(C.px(48)))
 	dedans.add_child(texte)
 	bulle.add_child(dedans)
 	ligne.add_child(bulle)
@@ -812,10 +856,17 @@ static func _pilule(app: Control, c: Dictionary, ph: Dictionary, libre: bool, ch
 	var couleur: Color = nat[2]
 	var pile := C.v(6)
 	pile.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var mot := C.label("%d · %s" % [rang, _etiquette(ph, nat)], 22, couleur, true, 800)
+	var mot := C.label("%d · %s" % [rang, _etiquette(ph, nat)], 24, couleur, true, 800)
 	mot.name = "ConversationPhraseNature"
-	pile.add_child(mot)
-	var phrase := C.wrap(str(ph.get("texte", "")), 25, Charte.CREME, false, 600)
+	mot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var tete := C.h(10)
+	tete.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var signe := C.icon(str(nat[1]), 26, couleur)
+	signe.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	tete.add_child(signe)
+	tete.add_child(mot)
+	pile.add_child(tete)
+	var phrase := C.wrap(str(ph.get("texte", "")), 26, Charte.CREME, false, 600)
 	phrase.name = "ConversationPhraseTexte"
 	phrase.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	pile.add_child(phrase)
@@ -823,7 +874,7 @@ static func _pilule(app: Control, c: Dictionary, ph: Dictionary, libre: bool, ch
 	var carte := V.carte(pile, func(): _dire(app, c, ph), "ConversationPhrase_" + id.replace(".", "_"), str(ph.get("texte", "")), couleur, libre, choisi)
 	carte.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	carte.size_flags_stretch_ratio = 1.0
-	carte.custom_minimum_size.y = C.px(118)
+	carte.custom_minimum_size.y = C.px(132)
 	var fond := carte.get_theme_stylebox("panel") as StyleBoxFlat
 	if fond != null:
 		fond.set_border_width_all(maxi(2, C.px(3)) if choisi else maxi(1, C.px(2)))
