@@ -189,6 +189,15 @@ func run() -> void:
 		await attendre()
 		print("BE rotation saison ", court(app.model.selection.frontRowRotation))
 		await vue("rotation-saison", func(): sous("rotation"))
+		# Dessin seul : une sélection et une place non couverte posées dans le modèle affiché.
+		var rot: Dictionary = app.model.selection.frontRowRotation
+		for k in [1, 2]:
+			var l: Dictionary = rot.games[k].positions[1]
+			rot.releases = [{"id": l.starter, "returnDate": "2026-09-15", "dates": ["2026-09-04", "2026-09-11"]}]
+			l.starter = l.reserve
+			l.reserve = null
+		rot.advice = {"position": 2, "kind": "depth"}
+		await vue("rotation-change", func(): sous("rotation"))
 		await vue("tireurs-saison", func(): sous("roles"))
 		app.management_ui.erase("composition_page")
 		await vue("suivi-saison", func(): suivi(""))
