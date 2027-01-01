@@ -53,6 +53,9 @@ func run() -> void:
 	await attendre()
 	await Flow.command_wait(app, self, dire, "new_career", {"mode": "world-champ", "club": 29})
 	await attendre()
+	await Flow.settle_club_meetings(app, self, dire)
+	await Flow.settle_mandatory_actions(app, self, dire)
+	await attendre()
 	RenderingServer.render_loop_enabled = false
 	await call(partie)
 	print("REVUED : ", prises, " captures")
@@ -108,14 +111,16 @@ func conseil() -> void:
 	await prendre("conseil-sans-bilan")
 	await fenetres_fermer()
 	var h: Array = []
-	for i in 6: h.append({"season": 1, "round": 22 - i * 4, "competitionRound": 18 - i * 3, "fixtureId": "x%d" % i, "before": 60, "after": [72, 66, 58, 61, 49, 55][i], "results": 60, "finance": 70, "youth": 50})
+	for i in 6: h.append({"season": 1, "round": 22 - i * 4, "competitionRound": 18 - i * 3, "fixtureId": "x%d" % i, "before": 60, "previous": 60, "after": [72, 66, 58, 61, 49, 55][i], "results": 60, "finance": 70, "youth": 50})
 	Lettre.fenetre_lettre(app, 72, h)
 	await settle(20)
 	await prendre("conseil-bilans")
 
 func ficheclub() -> void:
 	app._navigate("Classements")
+	await settle(30)
 	await attendre()
+	await prendre("classements")
 	var own := int(app.model.club.id)
 	var lien: BaseButton = null
 	for n: Node in app.root_content.find_children("*", "BaseButton", true, false):
