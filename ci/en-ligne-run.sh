@@ -102,6 +102,9 @@ if [[ "${CD_EL_CAPTURES:-false}" == "true" ]]; then
     revue courrier-depart-suivi CD_DEPART_SUIVI_CAPTURES="$cap/courrier-depart-suivi"
     revue strategie-supporters CD_SUPPORTERS_GRAPHICS=1 CD_SUPPORTERS_OUTPUT="$cap/strategie-supporters"
   fi
+  if veut revue-dc; then
+    CD_EL_PHASE_MIN=35 phase "fenêtres (revue D)" captures-revue-dc.log env CD_REVUED_OUTPUT="$cap/revue-dc" node scripts/captures-revue-d.cjs
+  fi
   if veut attributs; then
     phase "captures attributs du staff (720p, 1080p, 1440p)" captures-attributs.log \
       env CD_ATTRIBUTS_CAPTURES="$cap/attributs" node tests/godot-attributs-staff.cjs
