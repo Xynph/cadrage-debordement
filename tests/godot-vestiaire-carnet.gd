@@ -9,6 +9,7 @@ var failures: Array[String] = []
 
 class Navigation extends Node:
 	var opened: Array = []
+	func nouvelle_navigation() -> void: pass
 	func entity_available(target: Dictionary) -> bool: return str(target.get("kind", "")) == "player"
 	func open_entity(target: Dictionary, _source: Window = null) -> bool:
 		opened.append(target.duplicate(true))
@@ -84,6 +85,23 @@ func journal(host: Host, taille: Vector2i) -> void:
 		for info: Control in lien.find_children("CarteJoueurInfo*", "Control", true, false):
 			check(not info.get_global_rect().has_point(visage), "Clic au centre du visage %d %s : pas le (i)" % [i, taille])
 
+## Rien d'écrit encore : les joueurs à qui promettre (le moins content d'abord), les voix du groupe, un clic ouvre le joueur.
+func debut(host: Host, taille: Vector2i) -> void:
+	var joueurs: Array = []
+	for i in 12: joueurs.append({"id": "p%d" % i, "pos": "Centre", "score": 80 - i, "promiseAvailable": i != 11, "promiseHistory": [], "personality": {"trait": "Loyal", "leadership": 50 + i}})
+	host.model.clubLife.relationships = {"players": joueurs, "commitments": [], "history": [], "leaderId": "p3",
+		"event": {"playerId": "p7", "kind": "contrat", "title": "Une échéance contractuelle pèse sur le groupe", "key": "1:1", "choices": []}}
+	host._render(); await settle()
+	geometrie(host, taille, "début")
+	check(host.find_children("LockerCarnetCompteur_*", "", true, false).is_empty(), "Début : pas de compteurs à zéro")
+	var premiers: Array = []
+	for i in 3: premiers.append(str(host.find_child("LockerDebutJoueur_%d" % i, true, false).get_meta("player_id")) if host.find_child("LockerDebutJoueur_%d" % i, true, false) != null else "")
+	check(premiers == ["p7", "p10", "p9"], "Début : celui qui attend une décision, puis les moins contents à qui promettre (%s)" % [premiers])
+	check(host.find_child("LockerDebutVoix_0", true, false) != null and str(host.find_child("LockerDebutVoix_0", true, false).get_meta("player_id")) == "p11", "Début : la plus forte voix du groupe en tête")
+	(host.find_child("LockerDebutPromettre_1", true, false) as Button).pressed.emit(); await settle()
+	check(host.management_ui.get("immersive08_locker_tab") == "people" and host.management_ui.relationships.playerId == "p10", "« Promettre » : ouvre le joueur dans Entretiens et duos")
+	host.management_ui = {}
+
 func texte(host: Host, nom: String) -> String:
 	var n := host.find_child(nom, true, false)
 	if n == null: return ""
@@ -110,6 +128,7 @@ func run() -> void:
 		geometrie(host, taille, "vide")
 		check(host.canvas.find_children("LockerCarnetVide", "", true, false).size() == 2, "Vide : icône dans les deux listes")
 		check(host.find_child("LockerCarnetJoueur_0", true, false) == null, "Vide : aucune ligne")
+		await debut(host, taille)
 		host.model = plein
 	host._render(); await settle()
 	# Compteurs : 3 tenus (2 rôles + 1 promesse), 4 en cours (3 rôles + 1 promesse), 3 rompus (2 rôles + 1 promesse).

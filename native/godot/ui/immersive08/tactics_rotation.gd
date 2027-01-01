@@ -14,13 +14,14 @@ const Visages = preload("res://ui/immersive08/tactics_visages.gd")
 const Visuel = preload("res://ui/immersive08/centre_visuel.gd")
 const Prochain = preload("res://ui/immersive08/prochain_match.gd")
 const TrainingVisuels = preload("res://ui/contextual/training_visuels.gd")
+const Kit = preload("res://ui/immersive08/tactics_kit.gd")
 const PersonName = preload("res://ui/person_name.gd")
 const POSTES := ["Pilier gauche", "Talonneur", "Pilier droit"]
 const DEBUT := 236.0
 const LARGEUR := 485.0
 const PAS_X := 501.0
 const HAUT := 120.0
-const LIGNE := 206.0
+const LIGNE := 222.0
 const BAS := HAUT + 3 * (LIGNE + Esp.CARTE) + 4.0
 const PERSONNE := 72.0
 const TUILE := 541.0
@@ -41,8 +42,8 @@ static func build(app: Control, bloc: Control, donnees: Dictionary, revoir: Call
 	for match_: Dictionary in app.model.get("calendar", []): calendrier[match_.id] = match_
 	for i in POSTES.size():
 		var y := HAUT + i * (LIGNE + Esp.CARTE)
-		Visages.maillot(app.model, bloc, Rect2(54, y + 12, 128, 128), i + 1)
-		B.texte(bloc, 118, y + 180, POSTES[i], 27, Charte.IVOIRE, 700, 212, HORIZONTAL_ALIGNMENT_CENTER)
+		Visages.maillot(app.model, bloc, Rect2(50, y + 14, 136, 136), i + 1)
+		B.texte(bloc, 118, y + 190, POSTES[i], 27, Charte.IVOIRE, 700, 212, HORIZONTAL_ALIGNMENT_CENTER)
 	var aujourd_hui := str(donnees.get("today", ""))
 	var matchs: Array = donnees.get("games", [])
 	var actuel: Array = donnees.get("current", [])
@@ -73,9 +74,9 @@ static func _colonne(app: Control, bloc: Control, index: int, titre: String, dat
 		carte.name = "TacticsRotation_%d_%d" % [index, int(ligne.position)]
 		carte.mouse_filter = Control.MOUSE_FILTER_PASS
 		var jour: Dictionary = actuel[i] if i < actuel.size() else {}
-		D.line(carte, Vector2(120, 120), Vector2(LARGEUR - 16, 120), Charte.FILET, 2)
-		_joueur(app, carte, Rect2(0, 0, LARGEUR, 120), ligne.starter, "Titulaire", "starter", index, ligne, jour, joueurs)
-		_joueur(app, carte, Rect2(0, 120, LARGEUR, LIGNE - 120), ligne.reserve, "Remplacant", "reserve", index, ligne, jour, joueurs)
+		D.line(carte, Vector2(120, 130), Vector2(LARGEUR - 16, 130), Charte.FILET, 2)
+		_joueur(app, carte, Rect2(0, 0, LARGEUR, 130), ligne.starter, "Titulaire", "starter", index, ligne, jour, joueurs)
+		_joueur(app, carte, Rect2(0, 130, LARGEUR, LIGNE - 130), ligne.reserve, "Remplacant", "reserve", index, ligne, jour, joueurs)
 
 ## Titulaire (grand) ou remplaçant d'une carte : visage, nom, condition du jour ou changement par rapport à aujourd'hui.
 static func _joueur(app: Control, carte: Control, zone: Rect2, id: Variant, noeud: String, cle: String, index: int, ligne: Dictionary, jour: Dictionary, joueurs: Dictionary) -> void:
@@ -180,7 +181,7 @@ static func _statut(app: Control, tuile: Control, lignes: Array, vide: String, j
 
 static func _nom(joueurs: Dictionary, id: Variant) -> String:
 	var nom := str((joueurs.get(id, {}) as Dictionary).get("name", ""))
-	return "Place non couverte" if nom.is_empty() else PersonName.initial_and_surname(nom)
+	return "Place non couverte" if nom.is_empty() else Kit.casse(PersonName.initial_and_surname(nom))
 
 static func _date(valeur: String) -> String:
 	return valeur.substr(8, 2) + "/" + valeur.substr(5, 2) if valeur.length() == 10 else "Date inconnue"

@@ -31,7 +31,8 @@ static func _ouvrir(app: Control, id: String) -> void:
 	if not app.management_ui.get("relationships") is Dictionary: app.management_ui["relationships"] = {}
 	app.management_ui.relationships["playerId"] = id
 	app.management_ui.relationships.erase("duo")
-	U.select(app, "immersive08_locker_tab", "people", "RelationshipPortrait_" + id)
+	U.select(app, "immersive08_locker_tab", "people", "")
+	U.focus(app, "RelationshipPortrait_" + id, "LockerAVoir_" + id)
 
 ## À qui promettre : [[joueur suivi, raison]]. Ceux qui demandent à te voir, puis la satisfaction la plus basse ; à égalité, le mieux noté.
 static func candidats(app: Control, data: Dictionary, n: int) -> Array:

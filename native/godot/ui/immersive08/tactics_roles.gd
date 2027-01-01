@@ -133,13 +133,18 @@ static func rivaux(model: Dictionary, role: Dictionary, n: int) -> Array:
 
 const LARGE := 550.0
 const ECART := 16.0
-const RIVAUX := 3
 const HAUT_RIVAL := 92.0
-const HAUT_CARTE := 882.0
+
+## Quatre concurrents, trois quand une mise en garde prend de la place.
+static func _nombre_rivaux(model: Dictionary) -> int:
+	return 4 if warning(model).is_empty() else 3
+
+static func _haut_carte(model: Dictionary) -> float:
+	return 560.0 + _nombre_rivaux(model) * (HAUT_RIVAL + 8.0)
 
 ## Hauteur de la page (unités du gabarit) : le juge, les mises en garde, puis les quatre cartes.
 static func hauteur(model: Dictionary) -> float:
-	return _haut_cartes(model) + HAUT_CARTE
+	return _haut_cartes(model) + _haut_carte(model)
 
 static func _haut_cartes(model: Dictionary) -> float:
 	return 60.0 + (0.0 if warning(model).is_empty() else 76.0) + (0.0 if bool(view(model).get("editable", false)) else 48.0)
@@ -178,7 +183,7 @@ static func body(model: Dictionary, on_choice: Callable) -> VBoxContainer:
 	var bruts: Array = view(model).get("roles", []).filter(func(r: Variant) -> bool: return r is Dictionary)
 	var lignes := rows(model)
 	for i in lignes.size():
-		_carte(model, page, Rect2(i * (LARGE + ECART), y, LARGE, HAUT_CARTE), bruts[i], lignes[i], editable, on_choice)
+		_carte(model, page, Rect2(i * (LARGE + ECART), y, LARGE, _haut_carte(model)), bruts[i], lignes[i], editable, on_choice)
 	return box
 
 static func _carte(model: Dictionary, page: Control, zone: Rect2, role: Dictionary, row: Dictionary, editable: bool, on_choice: Callable) -> void:
@@ -216,7 +221,7 @@ static func _carte(model: Dictionary, page: Control, zone: Rect2, role: Dictiona
 	Visages.serrer(B.texte(carte, 24, 394, Kit.casse(str(tenant.get("name", "Personne"))), 39, Charte.IVOIRE, 800, LARGE - 48))
 	B.texte(carte, 24, 428, str(tenant.get("pos", "")), 25, Charte.IVOIRE_2, 600, LARGE - 48)
 	D.line(carte, Vector2(16, 448), Vector2(LARGE - 16, 448), Color(Charte.FILET, .9), 2)
-	var autres := rivaux(model, role, RIVAUX)
+	var autres := rivaux(model, role, _nombre_rivaux(model))
 	for i in autres.size():
 		_rival(model, carte, Rect2(16, 464 + i * (HAUT_RIVAL + 8.0), LARGE - 32, HAUT_RIVAL), role, autres[i], i, editable, on_choice)
 	var choice := OptionButton.new()
@@ -236,7 +241,7 @@ static func _carte(model: Dictionary, page: Control, zone: Rect2, role: Dictiona
 	var role_id: String = row.id
 	choice.item_selected.connect(func(index: int): on_choice.call(payload(model, role_id, str(ids[index]))))
 	carte.add_child(choice)
-	D.place(choice, Rect2(16, HAUT_CARTE - 84, LARGE - 32, 64))
+	D.place(choice, Rect2(16, zone.size.y - 84, LARGE - 32, 64))
 
 ## Concurrent : un clic lui donne le rôle.
 static func _rival(model: Dictionary, carte: Control, zone: Rect2, role: Dictionary, rival: Array, i: int, editable: bool, on_choice: Callable) -> void:

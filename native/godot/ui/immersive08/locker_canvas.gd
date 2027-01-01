@@ -44,9 +44,8 @@ static func _hero(app: Control, canvas: Control, data: Dictionary) -> void:
 	var stage := "DÉCISIONS OUVERTES" if data.get("available",false) else "DÉCISIONS INDISPONIBLES"
 	D.chip(hero,Rect2(26,146,263,29),stage,C.MINT if data.get("available",false) else C.AMBER)
 
-	var open := 0
-	for item: Dictionary in data.get("commitments",[]):
-		if item.get("status") == "open": open += 1
+	# Rôles confiés et promesses de temps de jeu : le même compte que dans les deux autres onglets.
+	var open: int = load("res://ui/immersive08/locker_semaine.gd").promesses_en_cours(data)
 	var leader := P.player(app.model,str(data.get("leaderId","")))
 	# Confiance des joueurs envers le manager (moteur, 21/11/2026) : celle du conseil reste dans Club › Direction.
 	var tensions: Dictionary = data.get("tensions",{}) if data.get("tensions") is Dictionary else {}
