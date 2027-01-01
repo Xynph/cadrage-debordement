@@ -60,7 +60,7 @@ static func build(e: Control, parent: Control, hauteur: float) -> void:
 			if not hit.is_empty(): _choisir(app, hit[0])
 		e._conseil(panel, y, str(conseil.get("text", "")), Callable() if suivi else suivre, "RepriseGabi", "RepriseFollowAdvice")
 		y += bande
-	_groupe(e, panel, Rect2(0, y, LARGE, minf(bas - y, 600.0)), r, editable)
+	_groupe(e, panel, Rect2(0, y, LARGE, minf(bas - y, 680.0)), r, editable)
 
 static func _calque(parent: Node, zone: Rect2, id: String) -> Control:
 	var calque := Control.new()
@@ -94,8 +94,10 @@ static func _grande_date(carte: Control, iso: String, precision: String, place: 
 static func _effets(e: Control, carte: Control, zone: Rect2, fx: Dictionary) -> void:
 	var liste := effets(fx)
 	if liste.is_empty():
-		e._icone(carte, zone.position.x, zone.position.y + 18, 26, "check", e.PRET)
-		_mot(carte, zone.position.x + 40, zone.position.y + 27, "Préparation équilibrée", 26, Charte.IVOIRE, zone.size.x - 40)
+		var centre := zone.get_center() - Vector2(8, 0)
+		var rond := D.rect(carte, Rect2(centre.x - 40, centre.y - 62, 80, 80), Color(e.PRET, .16), 999)
+		e._icone(rond, 19, 40, 42, "check", e.PRET)
+		D.text(carte, centre.x, centre.y + 56, "Préparation équilibrée", 26, Charte.IVOIRE, 700, zone.size.x, HORIZONTAL_ALIGNMENT_CENTER)
 		return
 	var pas := minf(52.0, zone.size.y / liste.size())
 	for i in liste.size():
@@ -204,7 +206,7 @@ static func _groupe(e: Control, panel: Control, zone: Rect2, r: Dictionary, edit
 ## Cases d'une grille ; plus de cases que de place : la grille défile.
 static func _grille(carte: Control, zone: Rect2, n: int, colonnes: int, id: String, dessiner: Callable) -> void:
 	var rangs := ceili(n / float(colonnes))
-	var pas := clampf(zone.size.y / rangs, 72.0, 124.0)
+	var pas := clampf(zone.size.y / rangs, 72.0, 150.0)
 	var porte: Control = carte
 	var origine := zone.position
 	var large := zone.size.x
@@ -226,7 +228,7 @@ static func _grille(carte: Control, zone: Rect2, n: int, colonnes: int, id: Stri
 static func _personne(e: Control, grille: Control, zone: Rect2, id: String, rangee: Dictionary, valeur: String, a_choisir: bool, choisi: bool) -> void:
 	var fiche := personne(e.app, id, "academy")
 	if fiche.is_empty(): fiche = personne(e.app, id, "")
-	var d := minf(92.0, zone.size.y - 12.0)
+	var d := minf(64.0 if C.dense() else 92.0, zone.size.y - 12.0)
 	var cy := zone.position.y + zone.size.y / 2.0
 	var x := zone.position.x + 14.0
 	e._visage(grille, Rect2(x, cy - d / 2.0, d, d), fiche, e.PRET if choisi else Color(Charte.IVOIRE, .3)).name = "RepriseVisage_" + id
