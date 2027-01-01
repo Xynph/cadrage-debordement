@@ -68,7 +68,21 @@ func parcourir() -> void:
 	await attendre()
 	attendu[buteur] = ""
 	check(app.bridge.last_response_ok and selection(app.model) == attendu, "Nouvelle désignation volontaire enregistrée")
+	await rival_en_un_clic(attendu)
 	await choix_apres_refus(joueurs[0])
+
+## Un clic sur un concurrent de la carte lui donne le rôle ; l'ancien tenant le reprend par la liste.
+func rival_en_un_clic(attendu: Dictionary) -> void:
+	var role: Dictionary = Roles.view(app.model).roles.filter(func(r: Dictionary) -> bool: return r.id == "pied")[0]
+	var rivaux := Roles.rivaux(app.model, role, 3)
+	var bouton := app.root_content.find_child("TacticsRoleRival_pied_0", true, false) as Button
+	if not check(bouton != null and not rivaux.is_empty() and not str(rivaux[0][1]).is_empty(), "Concurrents montrés sous le tenant"): return
+	bouton.pressed.emit()
+	await attendre()
+	check(app.bridge.last_response_ok and selection(app.model).pied == str(rivaux[0][1]), "Concurrent désigné d’un clic")
+	app._command("set_tactics", Roles.payload(app.model, "pied", str(attendu.pied)))
+	await attendre()
+	check(selection(app.model) == attendu, "Rôle rendu")
 
 func choix_apres_refus(joueur: String) -> void:
 	var listes: Array[OptionButton] = []
