@@ -94,7 +94,7 @@ func _photo() -> void:
 				x = 0.8
 	var teinte := Color.TRANSPARENT
 	var brut := str(Outils.G.identity(_d("club")).get("color", ""))
-	if Color.html_is_valid(brut): teinte = Color.html(brut)
+	if Color.html_is_valid(brut): teinte = Color.html(brut).darkened(0.3)
 	o.photo(self, 0, 100, LARGE, 1236, id, "normal", 0.9, y, "RecapPhoto", x, teinte)
 
 # --- Titre géant ---
@@ -114,7 +114,9 @@ func _titre() -> void:
 	if _code() in GEANTS or n <= 0:
 		var couleur: Color = {"champion":Charte.OR, "promoted":Charte.GAIN, "relegated":Charte.PERTE}.get(_code(), Charte.CREME)
 		# Le trophée levé reste visible à droite du titre de champion.
-		_verdict(mot, couleur, 320, MARGE, 262, 1060.0 if _code() == "champion" else 1440.0)
+		# Capitales accentuées : plus bas et un peu plus petites, l'accent ne touche pas le nom du championnat.
+		var accent := "É" in mot.to_upper()
+		_verdict(mot, couleur, 280 if accent else 320, MARGE, 306 if accent else 262, 1016.0 if _code() == "champion" else 1440.0)
 		return
 	var x := MARGE
 	var t := o.ombre_texte(o.texte(self, str(n), Outils.ANTON, 340, Charte.CREME, x, 262 - 340 * 0.31))
@@ -132,6 +134,8 @@ func _verdict(mot: String, couleur: Color, taille: float, x: float, haut: float,
 	l.name = "RecapSoireeVerdict"
 	l.uppercase = true
 	l.text = mot
+	# Le bas de casse de cette police est parfois plus large que ses capitales.
+	l.size.x = maxf(l.size.x, o.pf(o.largeur(mot, Outils.ANTON, taille)) + 4.0)
 	o.ombre_texte(l)
 
 # --- Chiffres de la saison ---
@@ -206,7 +210,7 @@ func _cartes() -> void:
 func _joueur(x: float, y: float, w: float, titre: String, j: Dictionary, nom: String) -> void:
 	var z := o.zone(self, x, y, w, 246, func() -> void: v.nom_joueur(j), nom)
 	o.aplat(z, 0, 0, w, 246, Outils.VERRE, 12)
-	o.portrait(z, 28, 29, 188, j, Charte.OR if nom == "RecapSoireeMeilleur" else Charte.REPOS, 4)
+	o.portrait(z, 28, 29, 188, j, Charte.OR_VIF if nom == "RecapSoireeMeilleur" else Charte.REPOS, 4)
 	o.texte(z, titre, Outils.BARLOW, 24, Charte.OR, 248, 22)
 	o.texte(z, Outils.nom_famille(str(j.get("name", ""))), Outils.ANTON, 54, Charte.CREME, 248, 40, w - 400)
 	o.texte(z, _poste_age(j), Outils.DM, 24, Charte.GRIS_VERT, 248, 120, w - 268)
@@ -245,14 +249,15 @@ func _mouvements(x: float, w: float, titre: String, liste: Array, nom: String, a
 	if liste.size() > places:
 		var plus := o.texte(c, "+%d" % (liste.size() - places), Outils.BARLOW, 26, Charte.CREME, w - 124, 10, 100, HORIZONTAL_ALIGNMENT_RIGHT)
 		plus.name = nom + "Plus"
-	var pas := (w - 32.0) / float(places)
+	# Peu de monde : les visages se répartissent sur la carte.
+	var pas := (w - 32.0) / float(maxi(1, montres.size()))
 	for i in montres.size():
 		var j: Dictionary = montres[i]
 		var z := o.zone(c, 16 + i * pas, 46, pas, 198, func() -> void: v.nom_joueur(j), nom + "Joueur%d" % i)
-		o.portrait(z, pas * 0.5 - 46, 2, 92, j, Charte.FILET, 2)
-		if Outils.est_nombre(j.get("moyenne")): o.note_match(z, pas * 0.5 + 22, 62, j.moyenne, 54, 32, 22)
-		o.texte(z, Outils.nom_famille(str(j.get("name", ""))), Outils.BARLOW, 28, Charte.CREME, 4, 98, pas - 8, HORIZONTAL_ALIGNMENT_CENTER)
-		var r := o.paragraphe(z, _raison(j, arrivee), Outils.BARLOW_GRAS, 23, Charte.GRIS_VERT, 4, 131, pas - 8, 2)
+		o.portrait(z, pas * 0.5 - 52, 0, 104, j, Charte.FILET, 2)
+		if Outils.est_nombre(j.get("moyenne")): o.note_match(z, pas * 0.5 + 28, 72, j.moyenne, 54, 32, 22)
+		o.texte(z, Outils.nom_famille(str(j.get("name", ""))), Outils.BARLOW, 28, Charte.CREME, 4, 107, pas - 8, HORIZONTAL_ALIGNMENT_CENTER)
+		var r := o.paragraphe(z, _raison(j, arrivee), Outils.BARLOW_GRAS, 23, Charte.GRIS_VERT, 4, 139, pas - 8, 2)
 		r.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 func _raison(j: Dictionary, arrivee: bool) -> String:
@@ -273,9 +278,8 @@ func _retrait() -> void:
 	var suite: Variant = _d("soiree").get("prochaine")
 	if suite is Dictionary:
 		o.filet(d, 40, y, COTE - 80)
-		var s := _suivante(suite)
+		var s := _suivante(suite, d)
 		s.position = Vector2(o.pf(40), o.pf(y + 16))
-		d.add_child(s)
 		y += 16.0 + s.size.y / o.k
 	_attend(d, y)
 
@@ -364,19 +368,20 @@ func _objectif_valeur(ob: Dictionary) -> String:
 	return str(int(n))
 
 ## Saison suivante : effectif et salaires, avec leur période.
-func _suivante(p: Dictionary) -> Control:
+func _suivante(p: Dictionary, parent: Node = null) -> Control:
 	var b := Control.new()
+	if parent != null: parent.add_child(b)
 	b.name = "RecapSoireeSuivante"
 	b.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.size = Vector2(o.pf(COTE - 80), o.pf(84))
 	o.texte(b, "SAISON", Outils.BARLOW_GRAS, 22, Charte.OR, 0, 0)
 	o.texte(b, str(p.get("label", "")), Outils.BARLOW, 42, Charte.CREME, 0, 24)
 	if Outils.est_nombre(p.get("effectif")):
-		o.texte(b, "EFFECTIF", Outils.BARLOW_GRAS, 22, Charte.GRIS_VERT, 260, 0)
-		o.texte(b, Outils.accord(p.effectif, "joueur"), Outils.BARLOW, 42, Charte.CREME, 260, 24)
+		o.texte(b, "EFFECTIF", Outils.BARLOW_GRAS, 22, Charte.GRIS_VERT, 230, 0)
+		o.texte(b, Outils.accord(p.effectif, "joueur"), Outils.BARLOW, 42, Charte.CREME, 230, 24)
 	if Outils.est_nombre(p.get("masse")) and float(p.masse) > 0.0:
-		o.texte(b, LF.intitule("salaires_joueurs").to_upper(), Outils.BARLOW_GRAS, 22, Charte.GRIS_VERT, 560, 0)
-		o.texte(b, Outils.euros(float(p.masse) * SalaryDisplay.factor()), Outils.BARLOW, 42, Charte.CREME, 560, 24)
+		o.texte(b, LF.intitule("salaires_joueurs").to_upper(), Outils.BARLOW_GRAS, 22, Charte.GRIS_VERT, 450, 0)
+		o.texte(b, Outils.euros(float(p.masse) * SalaryDisplay.factor()), Outils.BARLOW, 42, Charte.CREME, 450, 24)
 	return b
 
 ## « Ce qui t'attend » : trois lignes au plus, écrites par le moteur (ce-qui-attend.cjs) ; celles qui tiennent.

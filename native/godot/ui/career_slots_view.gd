@@ -697,7 +697,7 @@ func _confiance(ligne: HBoxContainer, valeur: Variant) -> void:
 		var couleur := Charte.GAIN if int(valeur) >= 65 else Charte.INTENSIF if int(valeur) >= 40 else Charte.PERTE
 		var c := C.h(10)
 		confiance.add_child(c)
-		c.add_child(_texte(str(valeur), 50, couleur, Charte.TITRE_EXTRA))
+		c.add_child(_texte(str(int(valeur)), 50, couleur, Charte.TITRE_EXTRA))
 		var sur := _texte("/ 100", 22, Charte.IVOIRE_2)
 		sur.size_flags_vertical = Control.SIZE_SHRINK_END
 		c.add_child(sur)

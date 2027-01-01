@@ -174,6 +174,9 @@ func habiller(r: Dictionary) -> Dictionary:
 		elif k < ligue.size():
 			s.club = ligue[k]
 			k += 1
+	for j: Variant in r.soiree.departs + r.soiree.arrivees:
+		for cle: String in ["vers", "de"]:
+			if j is Dictionary and j.has(cle) and not ligue.is_empty(): j[cle] = str(ligue[hash(str(j.id)) % ligue.size()].get("name", ""))
 	if r.highlight is Dictionary and not ligue.is_empty(): r.highlight.opponent = ligue[0]
 	var effectif: Array = app.model.get("squad", [])
 	var n := 0
@@ -199,6 +202,9 @@ func soirees() -> void:
 	milieu.standings[7].mine = true
 	milieu.record.merge({"won": 11, "drawn": 2, "lost": 13, "points": 53, "diff": -90}, true)
 	milieu.soiree.arrivees = []
+	milieu.board.objectives = [{"type":"rank", "label":"Rang", "target":6, "achieved":8, "status":"missed"}, {"type":"wins", "label":"Victoires", "target":10, "achieved":11, "status":"met"},
+		{"type":"points", "label":"Points", "target":50, "achieved":53, "status":"met"}, {"type":"cash", "label":"Trésorerie", "target":500000, "achieved":612000, "status":"met"}]
+	milieu.highlight = {"label":"Journée 9", "reason":"Plus large victoire", "opponent":{}, "home":true, "neutral":false, "score":[38, 9], "won":true, "venue":""}
 	montee.verdict = {"code": "promoted", "word": "PROMU", "regularRank": 1}
 	montee.trophies = []
 	for s: Dictionary in montee.standings: s.mine = false

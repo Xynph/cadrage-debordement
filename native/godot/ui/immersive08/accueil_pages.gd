@@ -164,7 +164,7 @@ static func _carrieres(app: Control, page: Control) -> void:
 ## carrière ouverte, la dernière rangée prend la grande place ; sans aucune carrière, le départ : Nouvelle carrière, Importer,
 ## et quelques clubs à prendre (un clic mène à la création, ce club déjà choisi).
 class Carrieres extends "res://ui/career_slots_view.gd":
-	const CLUBS_SEULS := 5
+	const CLUBS_SEULS := 6
 	const CLUBS_A_COTE := 3
 	## Départ demandé (club choisi, {} pour aucun), gardé sur l'application : la carrière rangée redessine toute la page
 	## avant la réponse, c'est donc souvent une autre page que celle du clic qui ouvre la création.
