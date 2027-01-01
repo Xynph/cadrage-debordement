@@ -592,6 +592,8 @@ static func dossier_staff(model: Dictionary, c: Dictionary) -> Control:
 	var prochain := _prochain(model)
 	if prochain != null: pile.add_child(prochain)
 	_liste(pile, model, blesses > 0, 5)
+	# Peu de blessés : la place restante montre ceux qu'il surveille.
+	if blesses in [1, 2]: _liste(pile, model, false, 4 - blesses)
 	return pile
 
 ## Les joueurs dont on parle : à l'infirmerie, ou les plus entamés du groupe.
