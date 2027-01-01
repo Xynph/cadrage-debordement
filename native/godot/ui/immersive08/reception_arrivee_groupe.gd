@@ -48,6 +48,7 @@ static func dessiner(app: Control, bloc: Control, type: String, d: Dictionary, w
 
 static func _liste(v: Variant) -> Array: return v if v is Array else []
 static func _dico(v: Variant) -> Dictionary: return v if v is Dictionary else {}
+static func _dit(d: Dictionary, cle: String) -> String: return "" if d.get(cle) == null else str(d[cle])
 
 ## Ligne de texte qui se réduit plutôt que d'être coupée.
 static func _ligne(parent: Control, x: float, base: float, texte: String, taille: int, couleur: Color, largeur: float, align := GAUCHE, police: Font = null) -> Label:
@@ -207,19 +208,21 @@ static func _dessin(parent: Control, zone: Rect2, trace: Callable) -> Control:
 # --- Gabi et l'effectif --------------------------------------------------------------------------------------------------
 
 static func _effectif(app: Control, bloc: Control, d: Dictionary, w: float) -> void:
-	var wt := 500.0
+	var xv := _liste(d.get("xv"))
+	var wt := 500.0 if not xv.is_empty() else -E
 	var wg := w - wt - E
 	var h1 := 156.0
 	var mot := _carte(bloc, Rect2(0, 0, wg, h1), "ArriveeGabi")
 	A._visage(mot, {}, Rect2(22, 18, 120, 120), Charte.DORE)
 	_titre(mot, 170, 50, "L’effectif en un coup d’œil".to_upper(), 36, C.IVORY, wg - 190)
-	_mot(mot, Rect2(170, 60, wg - 190, h1 - 68), str(d.get("mot", "")), 27)
+	_mot(mot, Rect2(170, 60, wg - 190, h1 - 68), _dit(d, "mot"), 27)
 	# Nos lignes contre celles du championnat.
 	var y := h1 + E
 	var h2 := 350.0
 	var lignes := _liste(d.get("lignes"))
-	var carte := _carte(bloc, Rect2(0, y, wg, h2), "ArriveeLignes")
-	_sur(carte, 22, 36, "Nos lignes dans le championnat", C.MUTED, wg - 44)
+	var carte: Control = _carte(bloc, Rect2(0, y, wg, h2), "ArriveeLignes") if not lignes.is_empty() else null
+	if carte == null: h2 = -E
+	else: _sur(carte, 22, 36, "Nos lignes dans le championnat", C.MUTED, wg - 44)
 	var pas := (h2 - 54.0) / maxf(1.0, lignes.size())
 	for i in lignes.size():
 		var l: Dictionary = lignes[i]
@@ -241,15 +244,15 @@ static func _effectif(app: Control, bloc: Control, d: Dictionary, w: float) -> v
 		var p := _fiche(app, n)
 		if p.is_empty():
 			_titre(t, 20, 106, str(n.nom), 38, C.IVORY, lc - 40)
-			_mot(t, Rect2(20, 120, lc - 40, h3 - 132), str(n.get("detail", "")), 25, C.MUTED)
+			_mot(t, Rect2(20, 120, lc - 40, h3 - 132), _dit(n, "detail"), 25, C.MUTED)
 			continue
 		_tete(app, t, p, Vector2(74, 106), 100, teinte, 44)
 		_ligne(t, 146, 98, _poste(p), 25, C.IVORY, lc - 156)
 		_ligne(t, 146, 130, _ans(p), 25, C.MUTED, lc - 156)
 		_titre(t, 20, 206, _nom(p), 36, C.IVORY, lc - 40)
-		_ligne(t, 20, h3 - 14, str(n.get("detail", "")), PETIT, C.MUTED, lc - 40)
+		_ligne(t, 20, h3 - 14, _dit(n, "detail"), PETIT, C.MUTED, lc - 40)
 		_vers_joueur(app, t, Rect2(0, 0, lc, h3), p)
-	_terrain(app, bloc, _liste(d.get("xv")), Rect2(w - wt, 0, wt, H))
+	if not xv.is_empty(): _terrain(app, bloc, xv, Rect2(w - wt, 0, wt, H))
 
 static func _terrain(app: Control, bloc: Control, xv: Array, zone: Rect2) -> void:
 	var t := D.rect(bloc, zone, Charte.PELOUSE, Charte.RAYON_CARTE)
@@ -285,7 +288,7 @@ static func _vestiaire(app: Control, bloc: Control, d: Dictionary, w: float) -> 
 		_sur(haut, x0, 62, "Capitaine", Charte.DORE, 400)
 		_titre(haut, x0, 124, str(cap.name), 56, C.IVORY, w * .62)
 		_vers_joueur(app, haut, Rect2(26, 24, 236, 236), cap)
-	_mot(haut, Rect2(x0, 138, w * .58, 128), str(d.get("mot", "")), 28)
+	_mot(haut, Rect2(x0, 138, w * .58, 128), _dit(d, "mot"), 28)
 	var y := h1 + E
 	var tuiles: Array = []
 	if d.get("moral") != null: tuiles.append("moral")
@@ -348,8 +351,8 @@ static func _contrats(app: Control, bloc: Control, d: Dictionary, w: float) -> v
 	var fins := _connus(app, _dico(d.get("fins")).get("joueurs"), 4)
 	var wm := 348.0
 	if not ds.is_empty():
-		_tete(app, table, {"id": str(ds.get("id", "")), "name": str(ds.get("nom", "")), "age": 50}, Vector2(92, 92), 128, Charte.CONFIANCE, 0.0, true)
-		_titre(table, 174, 92, Nom.surname(str(ds.get("nom", ""))), 36, C.IVORY, wm - 180)
+		_tete(app, table, {"id": _dit(ds, "id"), "name": _dit(ds, "nom"), "age": 50}, Vector2(92, 92), 128, Charte.CONFIANCE, 0.0, true)
+		_titre(table, 174, 92, Nom.surname(_dit(ds, "nom")), 36, C.IVORY, wm - 180)
 		_ligne(table, 174, 124, "Directeur sportif", PETIT, C.MUTED, wm - 170)
 	var mot := str(d.mot) if d.get("mot") != null else "Ceux-là d’abord : le reste peut attendre." if not fins.is_empty() else "Rien ne presse : nos cadres sont liés au club."
 	_mot(table, Rect2(28, 176, wm - 40, h1 - 200), mot, 30, C.IVORY, null, false)
@@ -448,7 +451,7 @@ static func _sante(app: Control, bloc: Control, d: Dictionary, w: float) -> void
 		var qui := _dico(d.get(s[0]))
 		if qui.is_empty(): continue
 		_tete(app, soignants, qui, Vector2(98, y + 66), 136, Charte.REPOS if s[0] == "medecin" else Charte.INTENSIF, 0.0, true)
-		_titre(soignants, 186, y + 66, Nom.surname(str(qui.get("name", ""))), 38, C.IVORY, wg - 200)
+		_titre(soignants, 186, y + 66, Nom.surname(_dit(qui, "name")), 38, C.IVORY, wg - 200)
 		_mot(soignants, Rect2(186, y + 74, wg - 196, 62), str(s[1]), 25, C.MUTED, C.font(700), false)
 		y += 176.0
 	# Le pouls du groupe.
@@ -456,7 +459,7 @@ static func _sante(app: Control, bloc: Control, d: Dictionary, w: float) -> void
 	var wd := w - x
 	var h1 := 262.0
 	var haut := _carte(bloc, Rect2(x, 0, wd, h1), "ArriveeCondition")
-	var mot := "" if d.get("mot") == null else str(d.mot)
+	var mot := _dit(d, "mot")
 	if d.get("condition") != null:
 		var v := clampf(float(d.condition), 0.0, 100.0)
 		var teinte := Charte.CONDITION if v >= 85.0 else Charte.INTENSIF if v >= 70.0 else Charte.PERTE
@@ -551,7 +554,7 @@ static func _centre(app: Control, bloc: Control, d: Dictionary, w: float) -> voi
 	if not resp.is_empty():
 		_tete(app, scene, resp, Vector2(112, 106), 156, Charte.ROLE_ESPOIR, 0.0, true)
 		x0 = 218.0
-		_ligne(scene, x0, 174, "%s · Responsable du centre" % str(resp.get("name", "")), 26, C.MUTED, w * .5)
+		_ligne(scene, x0, 174, "%s · Responsable du centre" % _dit(resp, "name"), 26, C.MUTED, w * .5)
 	_titre(scene, x0, 84, ["", "Une pépite à voir", "Deux pépites à voir", "Trois pépites à voir"][pepites.size()].to_upper() if not pepites.is_empty() else "LE CENTRE", 56, C.IVORY, w * .6)
 	_mot(scene, Rect2(x0, 94, w * .56, 52), str(d.mot) if d.get("mot") != null else "Viens les voir travailler, ils le méritent.", 28)
 	if d.get("installations") != null:
@@ -628,7 +631,7 @@ static func _saison(app: Control, bloc: Control, d: Dictionary, w: float) -> voi
 		var m: Dictionary = prochains[i]
 		var c: Vector2 = points[i]
 		_dessin(tableau, Rect2(c - Vector2(94, 94), Vector2(188, 188)), func(n: Control): n.draw_arc(n.size / 2.0, n.size.x / 2.0 - C.px(5), .2 + i, TAU + .05 + i, 64, craie, maxf(2.0, C.px(5)), true))
-		_blason(tableau, _club(app, int(m.get("club", 0)), str(m.get("nom", ""))), Rect2(c - Vector2(64, 64), Vector2(128, 128)))
+		_blason(tableau, _club(app, int(m.get("club", 0)), _dit(m, "nom")), Rect2(c - Vector2(64, 64), Vector2(128, 128)))
 		var droite := i == 1
 		var tx := c.x - 112.0 if droite else c.x + 112.0
 		# Le texte occupe le côté libre : sous le blason à droite, à côté à gauche.
@@ -641,12 +644,12 @@ static func _saison(app: Control, bloc: Control, d: Dictionary, w: float) -> voi
 			base = c.y + 138.0
 			large = 400.0
 		elif i == 0: base = c.y - 52.0
-		_titre(tableau, tx, base, str(m.get("nom", "")), 34, C.IVORY, large, align)
+		_titre(tableau, tx, base, _dit(m, "nom"), 34, C.IVORY, large, align)
 		var suite: Array = [_jour(m.get("date"))]
 		if m.get("rang") != null: suite.append(_rang(m.rang))
 		_ligne(tableau, tx, base + 34, " · ".join(suite), 26, C.MUTED, large, align)
 		if m.get("domicile") != null: _ligne(tableau, tx, base + 66, "Chez nous" if m.domicile else "Chez eux", 26, Charte.GAIN if m.domicile else Charte.INTENSIF, large, align)
-		_vers(app, tableau, Rect2(c - Vector2(96, 96), Vector2(192, 192)), {"kind": "club", "id": str(int(m.get("club", 0)))}, str(m.get("nom", "")))
+		_vers(app, tableau, Rect2(c - Vector2(96, 96), Vector2(192, 192)), {"kind": "club", "id": str(int(m.get("club", 0)))}, _dit(m, "nom"))
 	# L'analyste et son mot.
 	var x := wt + E
 	var analyste := _dico(d.get("analyste"))
@@ -657,7 +660,7 @@ static func _saison(app: Control, bloc: Control, d: Dictionary, w: float) -> voi
 	var t := _carte(bloc, Rect2(x, 0, wd, h1), "ArriveeAnalyste")
 	if not analyste.is_empty():
 		_tete(app, t, analyste, Vector2(92, 92), 128, Charte.MORAL, 0.0, true)
-		_titre(t, 176, 90, Nom.surname(str(analyste.get("name", ""))), 40, C.IVORY, wd - 196)
+		_titre(t, 176, 90, Nom.surname(_dit(analyste, "name")), 40, C.IVORY, wd - 196)
 		_ligne(t, 176, 124, "Analyste", 26, C.MUTED, wd - 196)
 	_mot(t, Rect2(26, 168, wd - 52, h1 - 180), str(d.mot) if d.get("mot") != null else _mot_saison(prochains), 29)
 	y += h1 + E
@@ -800,7 +803,7 @@ static func _predecesseur(app: Control, bloc: Control, d: Dictionary, w: float) 
 	var y := 34.0
 	for i in conseils.size():
 		var c: Dictionary = conseils[i]
-		match str(c.get("genre", "")):
+		match _dit(c, "genre"):
 			"joueur":
 				var p := _fiche(app, c)
 				if p.is_empty(): continue
@@ -819,15 +822,15 @@ static func _predecesseur(app: Control, bloc: Control, d: Dictionary, w: float) 
 				y += 268.0
 			"match":
 				var billet := _feuille(bureau, Rect2(x, y, l, 176), -2.4, Charte.V_PAPIER, "ArriveeBillet")
-				_blason(billet, _club(app, int(c.get("club", 0)), str(c.get("nom", ""))), Rect2(20, 32, 112, 112))
+				_blason(billet, _club(app, int(c.get("club", 0)), _dit(c, "nom")), Rect2(20, 32, 112, 112))
 				for k in 9: D.rect(billet, Rect2(146, 14 + k * 17.5, 4, 8), Color(C.IVORY, .6), Charte.RAYON_PILULE)
 				_ligne(billet, 168, 46, _jour(c.get("date")).to_upper(), 26, Charte.DORE.lightened(.25), l - 184)
-				_mot(billet, Rect2(168, 56, l - 184, 104), str(c.get("nom", "")), 38, C.IVORY, Charte.TITRE_FICHE)
-				_vers(app, billet, Rect2(0, 0, l, 176), {"kind": "club", "id": str(int(c.get("club", 0)))}, str(c.get("nom", "")))
+				_mot(billet, Rect2(168, 56, l - 184, 104), _dit(c, "nom"), 38, C.IVORY, Charte.TITRE_FICHE)
+				_vers(app, billet, Rect2(0, 0, l, 176), {"kind": "club", "id": str(int(c.get("club", 0)))}, _dit(c, "nom"))
 				y += 194.0
 			"ligne":
 				var croquis := _feuille(bureau, Rect2(x + 24, y, l - 24, 236), 1.8, Charte.PAPIER_CLAIR, "ArriveeCroquis")
-				var postes := _numeros(str(c.get("nom", "")))
+				var postes := _numeros(_dit(c, "nom"))
 				var lt := l - 24.0
 				_dessin(croquis, Rect2(20, 14, lt - 40, 160), func(n: Control):
 					var s := n.size
@@ -841,7 +844,7 @@ static func _predecesseur(app: Control, bloc: Control, d: Dictionary, w: float) 
 						if ici: n.draw_circle(pt, C.px(11), Charte.PERTE)
 						else: n.draw_arc(pt, C.px(8), 0, TAU, 20, Color(encre, .6), ep, true)
 						if ici: n.draw_arc(pt, C.px(20), .3 + k, TAU + .1 + k, 28, Charte.PERTE, ep, true))
-				_ligne(croquis, lt / 2.0, 216, str(c.get("nom", "")), 34, encre, lt - 40, CENTRE, main)
+				_ligne(croquis, lt / 2.0, 216, _dit(c, "nom"), 34, encre, lt - 40, CENTRE, main)
 
 static func _numeros(ligne: String) -> Array:
 	match ligne:
@@ -856,10 +859,10 @@ static func _numeros(ligne: String) -> Array:
 
 static func _conseil(app: Control, c: Dictionary) -> String:
 	if c.get("texte") != null: return str(c.texte)
-	match str(c.get("genre", "")):
+	match _dit(c, "genre"):
 		"joueur":
 			var p := _fiche(app, c)
 			return "Parle vite à %s. Quand lui va bien, les autres suivent." % str(p.name).split(" ")[0] if not p.is_empty() else "Parle-leur un par un. C’est là que tout se joue."
-		"match": return "Entoure le %s. %s, voilà le match à ne pas rater." % [_jour(c.get("date")), str(c.get("nom", ""))]
-		"ligne": return "Regarde bien cette ligne : %s. C’est là que ça coince." % str(c.get("nom", "")).to_lower()
+		"match": return "Entoure le %s. %s, voilà le match à ne pas rater." % [_jour(c.get("date")), _dit(c, "nom")]
+		"ligne": return "Regarde bien cette ligne : %s. C’est là que ça coince." % _dit(c, "nom").to_lower()
 	return ""
