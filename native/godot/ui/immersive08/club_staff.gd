@@ -137,6 +137,10 @@ static func _staff_detail(app: Control, canvas: Control) -> void:
 				for bouton: Button in hauteurs:
 					if is_instance_valid(bouton): bouton.custom_minimum_size.y = maxf(bouton.custom_minimum_size.y, float(hauteurs[bouton]))
 		return
+	# Vue « Attributs » du tableau : les 19 colonnes prennent toute la largeur.
+	if StaffTable.vue_attributs(app):
+		_tableau_staff(app, canvas, 0.0)
+		return
 	var gauche := STAFF_GAUCHE
 	var blocs := [[214.0, 404.0, "L’encadrement", "ClubStaffPeople"], [634.0, 306.0, "Diagnostic de la semaine", "ClubStaffDiagnostic"], [956.0, 288.0, "Contrats et engagements", "ClubStaffContracts"]]
 	var panneaux: Array[Panel] = []
@@ -150,7 +154,9 @@ static func _staff_detail(app: Control, canvas: Control) -> void:
 	_staff(panneaux[0], app)
 	_staff_diagnostic(panneaux[1], app)
 	_staff_contrats(panneaux[2], app)
-	var droite := gauche + 22.0
+	_tableau_staff(app, canvas, gauche + 22.0)
+
+static func _tableau_staff(app: Control, canvas: Control, droite: float) -> void:
 	var fond := D.rect(canvas, Rect2(droite, 214, W - droite, 1030), Charte.PANNEAU, 0)
 	fond.add_theme_stylebox_override("panel", Charte.style_panneau())
 	fond.name = "ClubStaffTable"

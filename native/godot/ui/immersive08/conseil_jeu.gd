@@ -112,8 +112,9 @@ static func build(app: Control, corps: Control) -> void:
 	panneau.name = "ConseilJeu"
 	panneau.mouse_filter = Control.MOUSE_FILTER_PASS
 	if d.is_empty() or d.get("familles", []).is_empty() or d.get("note") == null:
-		Kit.titre(panneau, 24, 40, "Notre jeu", 28)
-		Kit.texte(panneau, 24, 120, "Le conseil donnera son avis après notre premier match de championnat.", Charte.IVOIRE_2, 2200, 28).name = "ConseilJeuVide"
+		# Rien à juger avant le premier match de championnat : plan de jeu, prochain match et ce que le conseil regardera.
+		panneau.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+		load("res://ui/immersive08/conseil_jeu_attente.gd").construire(app, panneau)
 		return
 	_bandeau(app, panneau, d)
 	_tableau(app, panneau, d)

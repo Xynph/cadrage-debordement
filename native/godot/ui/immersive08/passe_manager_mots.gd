@@ -54,10 +54,10 @@ const CARACTERES := {
 }
 ## Diplôme de départ (native/engine/diplomes-manager.cjs) ; le suivant se passe en carrière.
 const DIPLOMES := {
-	"initial": ["Ton président finance plus volontiers la suite", "Rien de plus à l’entraînement", "Le suivant se passe en carrière"],
-	"confirme": ["Ton groupe progresse un peu mieux à l’entraînement", "Il te reste deux diplômes à passer", "Le suivant se passe en carrière"],
-	"avance": ["Ton groupe progresse mieux à l’entraînement", "Une conférence ratée te coûte plus cher", "Toute la carrière"],
-	"elite": ["Ton groupe progresse encore mieux à l’entraînement", "La presse et les joueurs te passent moins de choses", "Toute la carrière"],
+	"initial": ["Ton président finance plus volontiers la suite", "Aucun point d’attribut en plus", "Le suivant se passe en carrière"],
+	"confirme": ["Sept points d’attributs en plus", "Il te reste deux diplômes à passer", "Le suivant se passe en carrière"],
+	"avance": ["Quatorze points d’attributs en plus", "Une conférence ratée te coûte plus cher", "Toute la carrière"],
+	"elite": ["Vingt et un points d’attributs en plus", "La presse et les joueurs te passent moins de choses", "Toute la carrière"],
 }
 ## Club de cœur : dirigé ailleurs, ou celui que l'on dirige.
 const COEUR := {

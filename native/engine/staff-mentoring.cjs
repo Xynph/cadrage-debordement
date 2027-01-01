@@ -105,7 +105,7 @@ function factory(){
  }
  function assignment(s,p){if(!active(s)||!eligible(p))return null;const a=s.staffMentoring.assignments.find(a=>a.playerId===p.id&&a.clubId===s.club);if(!a||!available(s,staff(s).find(m=>m.id===a.staffId))||!players(s).some(q=>q===p)||developmentFocusValue(p)!==a.focus||explicit(s,p))return null;return a;}
  function experience(s,a){return s.staffMentoring.experience.find(e=>e.staffId===a.staffId);}
- function share(s,a){return experience(s,a).sessions.length>=8?.5:.25;}
+ function share(s,a){const n=experience(s,a).sessions.length>=8?.5:.25,m=typeof CDAttributsStaff!=='undefined'&&CDAttributsStaff.actif(s)?staff(s).find(p=>p.id===a.staffId):null;return m?n*CDAttributsStaff.mentorat(m,s):n;}
  function execute(command,p){
   const s=state(),specific=command==='staff_mentor_assign'?['staffId','playerId','focus']:command==='staff_mentor_remove'?['staffId']:[];
   check(s&&['staff_mentoring_enable','staff_mentor_assign','staff_mentor_remove'].includes(command)&&shape(p,['context','confirmed',...specific])&&p.confirmed===true&&shape(p.context,['season','week','club']),'paramètres invalides');

@@ -188,7 +188,7 @@ function factory(){
  // classement de ses propositions) : depuis le 17/12/2026 il ne part plus vers l'écran. Rien d'écrit, aucun tirage.
  function ecartRecruteur(s){
   const {bon,faible}=REGLES.estimation;
-  const niveaux=s.staffCareer?.version===1?s.staffCareer.people.flat().filter(p=>p.role==='scout'&&p.clubId===s.club&&Number.isFinite(p.level)&&p.contractEnd>=s.season).map(p=>p.level):[];
+  const niveaux=s.staffCareer?.version===1?s.staffCareer.people.flat().filter(p=>p.role==='scout'&&p.clubId===s.club&&Number.isFinite(p.level)&&p.contractEnd>=s.season).map(p=>(typeof CDAttributsStaff!=='undefined'?CDAttributsStaff.niveau(p,'niveau',s):p.level)):[];
   const n=Math.min(bon.niveau,Math.max(faible.niveau,...niveaux));
   return faible.erreur+(bon.erreur-faible.erreur)*(n-faible.niveau)/(bon.niveau-faible.niveau);
  }
