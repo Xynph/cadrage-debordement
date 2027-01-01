@@ -229,7 +229,7 @@ static func _tuile_record(app: Control, tuile: Control, zone: Rect2, id: String,
 	else:
 		V.visage(app, corps, Rect2(milieu - cote / 2.0, y, cote, cote), tenant.get("id"), nom, ROSE if toi else Charte.IVOIRE_2)
 		if tenant.get("id") != null and EntityLink.available(app, "player", tenant.get("id")): cible = EntityLink.target("player", tenant.get("id"))
-	nom = Kit.casse(nom) if not nom.is_empty() else "–"
+	nom = "–" if nom.is_empty() else nom if equipe else Kit.casse(nom)
 	var place := minf(large - 16, V.largeur_texte(nom, V.taille_pour(nom, 24, large - 24, 700, 14)) + 16)
 	_nom(app, corps, Rect2(milieu - place / 2.0, ligne + 18, place, 34), nom, cible, "ClubRecordName_%s_aujourdhui" % id, 24)
 	if not periode.is_empty(): V.ecrire(corps, 8, ligne + 76, periode, 20, Charte.IVOIRE_2, 600, large - 16, HORIZONTAL_ALIGNMENT_CENTER)

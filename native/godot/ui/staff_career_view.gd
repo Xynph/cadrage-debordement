@@ -523,7 +523,7 @@ static func _person(app: Control, parent: Container, person: Dictionary, data: D
 		identite.add_child(ligne_nom)
 		nom.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		ligne_nom.add_child(nom)
-		var mot_age := texte(age, 20, Charte.IVOIRE_2, 66, true)
+		var mot_age := texte(age, 20, Charte.IVOIRE_2, 86, true)
 		mot_age.clip_text = false
 		ligne_nom.add_child(mot_age)
 	else: identite.add_child(nom)
