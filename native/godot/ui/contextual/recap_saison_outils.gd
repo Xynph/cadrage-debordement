@@ -124,8 +124,9 @@ static func image(source: String) -> Texture2D:
 	return Banque.texture(source)
 
 ## Plan photo plein cadre, peu voilé (désaturé selon la maquette, jamais teinté) ; sans image : fond nuit uni.
+## `cadrage_x` : part de la photo montrée en largeur (0 gauche, 1 droite) ; `nous` : maillots de la photo à la couleur du club.
 func photo(parent: Node, x: float, y: float, w: float, h: float, source: String, voile_kind: String = "normal",
-		saturation: float = 0.85, cadrage_y: float = 0.5, nom: String = "RecapPhoto") -> Control:
+		saturation: float = 0.85, cadrage_y: float = 0.5, nom: String = "RecapPhoto", cadrage_x: float = 0.5, nous: Color = Color.TRANSPARENT) -> Control:
 	var cadre := boite(parent, x, y, w, h, nom)
 	cadre.clip_contents = true
 	var fond := ColorRect.new()
@@ -143,11 +144,12 @@ func photo(parent: Node, x: float, y: float, w: float, h: float, source: String,
 		var t := tex.get_size()
 		var echelle := maxf(cadre.size.x / t.x, cadre.size.y / t.y)
 		r.size = t * echelle
-		r.position = Vector2((cadre.size.x - r.size.x) * 0.5, (cadre.size.y - r.size.y) * cadrage_y)
+		r.position = Vector2((cadre.size.x - r.size.x) * cadrage_x, (cadre.size.y - r.size.y) * cadrage_y)
 		var m := ShaderMaterial.new()
 		m.shader = _shader("photo", PHOTO)
 		m.set_shader_parameter("saturation", saturation)
 		r.material = m
+		if nous.a > 0.0: Banque.recolorer(r, source, nous)
 		cadre.add_child(r)
 	var arrets: Array = {
 		"normal": [[0.0, 0.55], [0.28, 0.12], [0.6, 0.18], [1.0, 0.86]],
