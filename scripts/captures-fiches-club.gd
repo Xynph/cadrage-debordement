@@ -85,10 +85,10 @@ func prete(id: String, tab: int) -> void:
 	app.management_ui.immersive_player_tab = tab
 	app._render()
 func emprunte(id: String) -> void:
-	app.selected_player = id
-	app.set_meta("immersive08_full_player", true)
+	app.navigation_controller.open_entity({"kind": "player", "id": id})
+	await attendre()
 	app.management_ui.immersive_player_tab = 3
-	app._navigate("Effectif")
+	app._render()
 func conseil() -> void:
 	var v := app.get_node_or_null("ConseilFenetreLettre")
 	if v != null: v.free()
