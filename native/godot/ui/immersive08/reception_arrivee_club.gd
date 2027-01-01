@@ -12,6 +12,8 @@ const ClubMail = preload("res://ui/club_mail.gd")
 const A = preload("res://ui/immersive08/reception_arrivee.gd")
 const E := A.E
 const HAUTEUR := 776.0
+## Hauteur de la rangée de chiffres du club.
+const TUILES := 160.0
 
 const NUMEROS := {"Pilier gauche": 1, "Talonneur": 2, "Pilier droit": 3, "Deuxième ligne": 4, "Troisième ligne": 7, "Numéro 8": 8, "Demi de mêlée": 9,
 	"Demi d’ouverture": 10, "Demi d'ouverture": 10, "Ailier": 11, "Centre": 12, "Arrière": 15}
@@ -33,7 +35,7 @@ static func _n(v: Variant) -> bool: return v is int or v is float
 static func _s(v: Variant) -> String: return str(v) if v is String else ""
 
 ## Carte d'une personne qui parle : visage, nom, fonction, mot. `staff` : {id, name, age…} ; sinon dirigeant {id, nom}.
-static func _hauteur_mot(mot: String, w: float, mini_h: float, cote: float, tete := 112.0) -> float:
+static func _hauteur_mot(mot: String, w: float, mini_h: float, cote: float, tete := 124.0) -> float:
 	return maxf(mini_h, tete + A.hauteur_phrase(mot, 25, w - cote - 84.0) + 28.0)
 
 static func _parole(parent: Control, zone: Rect2, personne: Dictionary, titre: String, role: String, mot: String, cote: float, anneau: Color, nom: String) -> Panel:
@@ -45,36 +47,37 @@ static func _parole(parent: Control, zone: Rect2, personne: Dictionary, titre: S
 	else: x = 28.0
 	var l := zone.size.x - x - 28.0
 	var h_mot := A.hauteur_phrase(mot, 25, l)
-	var haut := maxf(18.0, (zone.size.y - 88.0 - h_mot) / 2.0)
+	var haut := maxf(18.0, (zone.size.y - 102.0 - h_mot) / 2.0)
 	A._titre(t, x, haut + 40, titre, 40, C.IVORY, l)
 	A._petit(t, x, haut + 72, role, C.MUTED, 21, l)
-	A._phrase(t, Rect2(x, haut + 84, l, zone.size.y - haut - 84 - 14), mot, 25).vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	A._phrase(t, Rect2(x, haut + 96, l, zone.size.y - haut - 96 - 10), mot, 25).vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	return t
 
 # --- Le président présente le club -----------------------------------------------------------------------------------------
 
 static func _club(app: Control, bloc: Control, d: Dictionary, w: float) -> float:
-	var h1 := 300.0
-	var photo := A._photo_club(app, bloc, Rect2(0, 0, w, h1))
-	A._voile(photo, Rect2(0, 0, w, h1), Color(Charte.PANNEAU, .15), Color(Charte.PANNEAU, .96))
-	A._voile(photo, Rect2(0, 0, w * .6, h1), Color(Charte.PANNEAU, .75), Color(Charte.PANNEAU, 0), false)
-	var club: Dictionary = app.model.club
-	A.blason(photo, club, Rect2(34, 104, 170, 170))
-	A._petit(photo, 232, 158, (_s(d.get("accroche")) if not _s(d.get("accroche")).is_empty() else "Bienvenue, coach").to_upper(), Charte.DORE, 21, w - 260)
-	A._titre(photo, 230, 228, G.club_name(club).to_upper(), 68, C.IVORY, w - 260)
-	var stade := _dict(d.get("stade"))
-	var faits: Array[String] = []
-	if not _s(stade.get("nom")).is_empty(): faits.append(str(stade.nom))
-	if _n(stade.get("places")): faits.append(A._milliers(stade.places) + " places")
-	if _n(d.get("fonde")): faits.append("fondé en %d" % int(d.fonde))
-	A._petit(photo, 232, 270, "  ·  ".join(faits), C.IVORY, 24, w - 260)
-	# Le président et son mot, puis ce qu'il attend.
-	var y := h1 + E
 	var objectif: int = int(d.objectif.rang) if _n(_dict(d.get("objectif")).get("rang")) else 0
 	var cap := _dict(d.get("cap"))
 	var seul := objectif < 1 and cap.is_empty()
 	var wg := w if seul else floorf(w * .56)
 	var h2 := _hauteur_mot(str(d.mot), wg, 268.0, 200.0)
+	# Le bandeau cède sa hauteur au mot du président : la fiche tient dans la page en petite fenêtre.
+	var h1 := clampf(HAUTEUR - 2 * E - h2 - TUILES, 220.0, 300.0)
+	var photo := A._photo_club(app, bloc, Rect2(0, 0, w, h1))
+	A._voile(photo, Rect2(0, 0, w, h1), Color(Charte.PANNEAU, .15), Color(Charte.PANNEAU, .96))
+	A._voile(photo, Rect2(0, 0, w * .6, h1), Color(Charte.PANNEAU, .75), Color(Charte.PANNEAU, 0), false)
+	var club: Dictionary = app.model.club
+	A.blason(photo, club, Rect2(34, h1 - 196, 170, 170))
+	A._petit(photo, 232, h1 - 142, (_s(d.get("accroche")) if not _s(d.get("accroche")).is_empty() else "Bienvenue, coach").to_upper(), Charte.DORE, 21, w - 260)
+	A._titre(photo, 230, h1 - 72, G.club_name(club).to_upper(), 68, C.IVORY, w - 260)
+	var stade := _dict(d.get("stade"))
+	var faits: Array[String] = []
+	if not _s(stade.get("nom")).is_empty(): faits.append(str(stade.nom))
+	if _n(stade.get("places")): faits.append(A._milliers(stade.places) + " places")
+	if _n(d.get("fonde")): faits.append("fondé en %d" % int(d.fonde))
+	A._petit(photo, 232, h1 - 30, "  ·  ".join(faits), C.IVORY, 24, w - 260)
+	# Le président et son mot, puis ce qu'il attend.
+	var y := h1 + E
 	_parole(bloc, Rect2(0, y, wg, h2), d.president, str(d.president.get("nom", "")), "Président", str(d.mot), 200.0, Charte.CONFIANCE, "ArriveePresident")
 	if not seul: _attentes(bloc, Rect2(wg + E, y, w - wg - E, h2), d, objectif, cap)
 	y += h2 + E
@@ -89,7 +92,7 @@ static func _club(app: Control, bloc: Control, d: Dictionary, w: float) -> float
 		var ton: Color = Charte.GAIN if _s(sante.get("etiquette")) in ["solide", "saine", "riche"] else Charte.PERTE if _n(sante.get("caisse")) and float(sante.caisse) < 0.0 else Charte.INTENSIF
 		tuiles.append(["CAISSE DU CLUB", str(sante.libelle), G.euros(sante.caisse) if _n(sante.get("caisse")) else "", ton])
 	if tuiles.is_empty(): return y - E
-	var h3 := maxf(168.0, HAUTEUR - y)
+	var h3 := maxf(TUILES, HAUTEUR - y)
 	A.rangee(bloc, Rect2(0, y, w, h3), tuiles)
 	return y + h3
 
@@ -168,12 +171,14 @@ static func _legende(app: Control, bloc: Control, d: Dictionary, w: float) -> fl
 	if _s(legende.get("nom")).is_empty(): return 0.0
 	var autres := _liste(d.get("autres")).filter(func(a: Variant) -> bool: return a is Dictionary and not _s(a.get("nom")).is_empty()).slice(0, 3)
 	var mot := _s(d.get("mot"))
-	var h1 := 440.0 if not autres.is_empty() or not mot.is_empty() else 560.0
+	var guide := _dict(d.get("guide"))
+	var hm := 0.0 if mot.is_empty() else _hauteur_mot(mot, w, 176.0, 128.0)
+	var h1 := clampf(HAUTEUR - (0.0 if mot.is_empty() else hm + E) - (0.0 if autres.is_empty() else 236.0), 340.0, 560.0)
 	var photo := A._photo_club(app, bloc, Rect2(0, 0, w, h1))
 	A._voile(photo, Rect2(0, 0, w, h1), Color(Charte.PANNEAU, .9), Color(Charte.PANNEAU, .55), false)
 	A._voile(photo, Rect2(0, h1 * .5, w, h1 * .5), Color(Charte.PANNEAU, 0), Color(Charte.PANNEAU, .9))
 	var cote := h1 - 50.0
-	var ancien := A._joueur(app, legende)
+	var ancien := A._joueur(app, legende) if not _s(legende.get("joueur")).is_empty() else {}
 	if ancien.is_empty(): _maillot(app, photo, Rect2(30, 25, cote, cote), _s(legende.get("poste")))
 	else: A._visage(A._calque(bloc, Rect2(0, 0, w, h1)), ancien, Rect2(50, 65, h1 - 130, h1 - 130), Charte.DORE)
 	var x := cote + 64.0
@@ -182,25 +187,23 @@ static func _legende(app: Control, bloc: Control, d: Dictionary, w: float) -> fl
 	if not _s(legende.get("poste")).is_empty(): faits.append(str(legende.poste))
 	if not _s(legende.get("periode")).is_empty(): faits.append(str(legende.periode).replace("-", " – "))
 	var matchs := _n(legende.get("matchs")) and int(legende.matchs) > 0
-	var haut := (h1 - (226.0 if matchs else 120.0) - (40.0 if not faits.is_empty() else 0.0)) / 2.0
+	var haut := (h1 - (236.0 if matchs else 130.0) - (40.0 if not faits.is_empty() else 0.0)) / 2.0
 	A._petit(photo, x, haut + 24, "UN NOM QU’ON N’OUBLIE PAS ICI", Charte.DORE, 21, l)
-	A._titre(photo, x, haut + 104, str(legende.nom).to_upper(), 76, C.IVORY, l)
+	A._titre(photo, x, haut + 116, str(legende.nom).to_upper(), 76, C.IVORY, l)
 	if not faits.is_empty():
 		haut += 40.0
-		A._petit(photo, x, haut + 106, "  ·  ".join(faits), C.IVORY, 24, l)
+		A._petit(photo, x, haut + 118, "  ·  ".join(faits), C.IVORY, 24, l)
 	if matchs:
 		var nombre := A._milliers(legende.matchs)
-		A._titre(photo, x, haut + 216, nombre, 84, Charte.DORE, l)
-		A._petit(photo, x + A.largeur_titre(nombre, 84) + 16, haut + 216, "match" + ("s" if int(legende.matchs) > 1 else "") + " sous nos couleurs", C.IVORY, 26, l - 180)
+		A._titre(photo, x, haut + 228, nombre, 84, Charte.DORE, l)
+		A._petit(photo, x + A.largeur_titre(nombre, 84) + 16, haut + 228, "match" + ("s" if int(legende.matchs) > 1 else "") + " sous nos couleurs", C.IVORY, 26, l - 180)
 	var y := h1
-	var guide := _dict(d.get("guide"))
 	if not mot.is_empty():
 		y += E
-		var hm := _hauteur_mot(mot, w, 176.0, 128.0)
 		_parole(bloc, Rect2(0, y, w, hm), guide, str(guide.get("name", "La mémoire du club")), "Intendant" if not guide.is_empty() else "Racontée par l’intendant", mot, 128.0, Charte.REPOS, "ArriveeGuide")
 		y += hm
 	if autres.is_empty(): return y
-	A._petit(bloc, 4, y + 44, "ILS ONT COMPTÉ AUSSI", C.MUTED, 18, w)
+	A._petit(bloc, 4, y + 44, "ILS ONT COMPTÉ AUSSI", C.MUTED, 18, w - 8)
 	y += 60.0
 	var lc := (w - E * (autres.size() - 1)) / autres.size()
 	var h3 := 176.0
@@ -233,13 +236,13 @@ static func _maillot(app: Control, parent: Control, zone: Rect2, poste: String) 
 # --- La première parole ----------------------------------------------------------------------------------------------------
 
 static func _promesse(app: Control, bloc: Control, mail: Dictionary, d: Dictionary, w: float) -> float:
-	var h1 := _hauteur_mot(str(d.mot), w, 236.0, 184.0)
-	_parole(bloc, Rect2(0, 0, w, h1), d.president, "TA PREMIÈRE PAROLE", str(d.president.get("nom", "")) + " · Président", str(d.mot), 184.0, Charte.CONFIANCE, "ArriveePromesse")
+	var h1 := _hauteur_mot(str(d.mot), w, 248.0, 196.0)
+	_parole(bloc, Rect2(0, 0, w, h1), d.president, "TA PREMIÈRE PAROLE", str(d.president.get("nom", "")) + " · Président", str(d.mot), 196.0, Charte.CONFIANCE, "ArriveePromesse")
 	var options := _liste(d.options).filter(func(o: Variant) -> bool: return o is Dictionary).slice(0, 3)
 	var choix: String = ClubMail.answer(app.model, mail)
 	var lc := (w - E * (options.size() - 1)) / options.size()
 	var y := h1 + E
-	var h := 384.0
+	var h := 436.0
 	for i in options.size():
 		var o: Dictionary = options[i]
 		var teinte: Color = [Charte.MORAL, Charte.REPOS, Charte.DORE][i]
@@ -247,12 +250,12 @@ static func _promesse(app: Control, bloc: Control, mail: Dictionary, d: Dictiona
 		var pris := not choix.is_empty() and str(o.get("id", "")) == choix
 		if pris: D.rect(bloc, zone.grow(3), Charte.DORE, Charte.RAYON_CARTE + 3)
 		var t := A._carte(bloc, zone, "ArriveeOption_" + str(o.get("id", i)))
-		A._titre(t, 24, 58, _s(o.get("titre")), 34, C.IVORY, lc - 48)
-		A._petit(t, 24, 94, _s(o.get("mesure")), C.MUTED, 20, lc - 48)
-		_concernes(app, t, o, Rect2(12, 116, lc - 24, 184), teinte)
-		D.line(t, Vector2(24, 316), Vector2(lc - 24, 316), Charte.FILET)
-		if not _s(o.get("tenue")).is_empty(): A._petit(t, 24, 358, "Tenue : " + str(o.tenue), Charte.GAIN, 21, lc * .6)
-		if not _s(o.get("rompue")).is_empty(): A._petit(t, lc - 24, 358, "sinon " + str(o.rompue), Charte.PERTE, 21, lc * .36, HORIZONTAL_ALIGNMENT_RIGHT)
+		A._titre(t, 24, 64, _s(o.get("titre")), 34, C.IVORY, lc - 48)
+		A._petit(t, 24, 102, _s(o.get("mesure")), C.MUTED, 20, lc - 48)
+		_concernes(app, t, o, Rect2(12, 138, lc - 24, 206), teinte)
+		D.line(t, Vector2(24, 360), Vector2(lc - 24, 360), Charte.FILET)
+		if not _s(o.get("tenue")).is_empty(): A._petit(t, 24, 408, "Tenue : " + str(o.tenue), Charte.GAIN, 21, lc * .6)
+		if not _s(o.get("rompue")).is_empty(): A._petit(t, lc - 24, 408, "sinon " + str(o.rompue), Charte.PERTE, 21, lc * .36, HORIZONTAL_ALIGNMENT_RIGHT)
 		if not choix.is_empty() and not pris: t.modulate.a = .45
 	return y + h
 
@@ -261,7 +264,7 @@ static func _concernes(app: Control, t: Control, o: Dictionary, zone: Rect2, tei
 	var joueurs := _liste(o.get("joueurs")).filter(func(j: Variant) -> bool: return not A._joueur(app, j).is_empty()).slice(0, 3)
 	if not joueurs.is_empty():
 		var l := zone.size.x / joueurs.size()
-		for k in joueurs.size(): A.pion(app, t, joueurs[k], zone.position.x + l * (k + .5), zone.position.y, 112.0, minf(l, 170.0), teinte)
+		for k in joueurs.size(): A.pion(app, t, joueurs[k], zone.position.x + l * (k + .5), zone.position.y, 124.0, minf(l, 170.0), teinte)
 		return
 	var rival := _match(o)
 	if not _adversaire(app, t, rival, zone): A._photo_club(app, t, zone.grow_individual(-12, 0, -12, -12))
@@ -294,15 +297,15 @@ static func _bilan(app: Control, bloc: Control, d: Dictionary, w: float) -> floa
 	if mot.is_empty(): mot = "Tu avais dit que tu le ferais, tu l’as fait. Ici, ça compte." if tenue else "Tu t’étais engagé. Je ne peux pas faire comme si c’était réglé."
 	var we := 330.0 if avec_effet else 0.0
 	var wg := w - (we + E if avec_effet else 0.0)
-	var h1 := _hauteur_mot(mot, wg, 264.0, 200.0, 124.0)
+	var h1 := _hauteur_mot(mot, wg, 276.0, 200.0, 140.0)
 	var t := A._carte(bloc, Rect2(0, 0, wg, h1), "ArriveeVerdict")
 	D.rect(t, Rect2(0, 20, 6, h1 - 40), ton, Charte.RAYON_PILULE)
 	A.dirigeant(t, d.president, Rect2(32, (h1 - 200) / 2.0, 200, 200), ton)
 	var l := wg - 284.0
-	var haut := maxf(16.0, (h1 - 108.0 - A.hauteur_phrase(mot, 25, l)) / 2.0)
+	var haut := maxf(16.0, (h1 - 122.0 - A.hauteur_phrase(mot, 25, l)) / 2.0)
 	A._titre(t, 256, haut + 56, "PAROLE TENUE" if tenue else "PAROLE NON TENUE", 58, ton, l)
 	A._petit(t, 256, haut + 90, str(d.president.get("nom", "")) + " · Président", C.MUTED, 21, l)
-	A._phrase(t, Rect2(256, haut + 102, l, h1 - haut - 114), mot, 25).vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	A._phrase(t, Rect2(256, haut + 114, l, h1 - haut - 124), mot, 25).vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	if avec_effet:
 		var j: Array = JAUGES[str(effet.jauge)]
 		var e := A._carte(bloc, Rect2(wg + E, 0, we, h1), "ArriveeEffet")
@@ -311,7 +314,7 @@ static func _bilan(app: Control, bloc: Control, d: Dictionary, w: float) -> floa
 		A._petit(e, we / 2.0, h1 / 2.0 + 74, str(j[0]), C.IVORY, 24, we - 24, HORIZONTAL_ALIGNMENT_CENTER)
 	# Ce qui était promis, et pour qui.
 	var y := h1 + E
-	var h2 := 268.0
+	var h2 := 276.0
 	var p := A._carte(bloc, Rect2(0, y, w, h2), "ArriveeParole")
 	var lt := 380.0
 	var fait := _liste(d.get("detail")).filter(func(x: Variant) -> bool: return x is Dictionary)
@@ -319,7 +322,7 @@ static func _bilan(app: Control, bloc: Control, d: Dictionary, w: float) -> floa
 	A._petit(p, 28, h2 / 2.0 - 40, "TU AVAIS PROMIS", C.MUTED, 18, lt)
 	A._titre(p, 28, h2 / 2.0 + 14, _s(d.get("titre")) if not _s(d.get("titre")).is_empty() else str(PAROLES.get(str(d.choix), "Ta première parole")), 42, C.IVORY, lt)
 	if fait.size() > 1: A._petit(p, 28, h2 / 2.0 + 54, "%d sur %d" % [reussis, fait.size()], ton, 24, lt)
-	var zone := Rect2(lt + 50, 30, w - lt - 74, h2 - 50)
+	var zone := Rect2(lt + 50, 38, w - lt - 74, h2 - 50)
 	var joueurs := fait.filter(func(x: Dictionary) -> bool: return not A._joueur(app, x).is_empty()).slice(0, 4)
 	for k in joueurs.size():
 		var pas := minf(zone.size.x / joueurs.size(), 240.0)

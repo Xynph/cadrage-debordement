@@ -639,4 +639,5 @@ static func _airy(text: String) -> String:
 ## Courrier de presse du club (catégorie « presse » du moteur) : vide sinon.
 static func _press_mail(message: Dictionary) -> Dictionary:
 	var mail: Dictionary = message.get("club_mail", {})
-	return mail if str(mail.get("categorie", "")) == "presse" else {}
+	# Arrivée dans un club : l'accueil de la presse et des supporters a sa fiche, pas une coupure.
+	return mail if str(mail.get("categorie", "")) == "presse" and not Arrivee.est(mail) else {}

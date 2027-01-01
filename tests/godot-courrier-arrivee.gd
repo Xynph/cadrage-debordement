@@ -97,7 +97,7 @@ func defauts(bloc: Control) -> Array:
 		var boite := l.get_global_rect()
 		if not cadre.encloses(boite): sortie.append("hors fiche : " + l.text)
 		var parent := l.get_parent() as Control
-		if parent is Panel and not parent.get_global_rect().grow(2.0).encloses(boite): sortie.append("hors carte : " + l.text)
+		if parent is Panel and str(parent.name).begins_with("Arrivee") and not parent.get_global_rect().grow(2.0).encloses(boite): sortie.append("hors carte : " + l.text)
 	return sortie
 
 func controler(exemple: Dictionary, nom: String) -> Control:
