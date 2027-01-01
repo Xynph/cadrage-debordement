@@ -142,16 +142,6 @@ func _dessiner() -> void:
 	nuit.color = Outils.NUIT_PHOTO
 	nuit.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	ui.add_child(nuit)
-	if cle_page() == "soiree":
-		# Première page : la soirée de fin de saison (fenêtre unique, son « Continuer » = page suivante), sans bandeau ni pied.
-		var soiree: Control = Soiree.new()
-		ui.add_child(soiree)
-		soiree.name = "RecapToile"
-		soiree.monter(recap)
-		soiree.continuer.connect(suivant)
-		toile = soiree
-		if is_instance_valid(director) and director.has_method("_refresh_controls"): director._refresh_controls()
-		return
 	toile = Control.new()
 	toile.name = "RecapToile"
 	toile.size = Vector2(2560.0, 1440.0) * k
@@ -159,9 +149,17 @@ func _dessiner() -> void:
 	toile.clip_contents = true
 	ui.add_child(toile)
 	var corps := o.boite(toile, 0, 0, 2560, 1440, "RecapPage_" + cle_page())
-	if ECRANS.has(cle_page()): (load(ECRANS[cle_page()]) as Script).call(FONCTIONS[cle_page()], self, corps)
+	if cle_page() == "soiree":
+		var soiree: Control = Soiree.new()
+		soiree.name = "RecapSoiree"
+		corps.add_child(soiree)
+		soiree.monter(self, corps)
+	elif ECRANS.has(cle_page()): (load(ECRANS[cle_page()]) as Script).call(FONCTIONS[cle_page()], self, corps)
 	_bandeau()
 	_pied()
+	# Soirée : aucune bulle de survol (règle de Léo), bandeau compris.
+	if cle_page() == "soiree":
+		for c: Node in toile.find_children("*", "Control", true, false): (c as Control).tooltip_text = ""
 	if is_instance_valid(director) and director.has_method("_refresh_controls"): director._refresh_controls()
 
 func _bandeau() -> void:
@@ -197,14 +195,15 @@ func _bandeau() -> void:
 
 func _pied() -> void:
 	o.aplat(toile, 0, 1336, 2560, 104, Outils.BANDEAU)
+	# Première page : rien avant elle, « Continuer » est son seul bouton.
 	var premier := page == 0
-	var prec := o.zone(toile, 40, 1356, 228, 64, precedent, "RecapPrecedent", 999)
-	prec.disabled = premier
-	prec.set_meta("contextual_enabled", not premier)
-	prec.modulate.a = 0.3 if premier else 1.0
-	o.aplat(prec, 0, 0, 228, 64, Color.TRANSPARENT, 999, false, Outils.CONTOUR, 2)
-	o.icone(prec, "gauche", 36, 18, 28, Charte.CREME, 2.2)
-	o.texte(prec, "Précédent", Outils.BARLOW, 30, Charte.CREME, 76, 32 - o.hauteur(Outils.BARLOW, 30) * 0.5)
+	if not premier:
+		var prec := o.zone(toile, 40, 1356, 228, 64, precedent, "RecapPrecedent", 999)
+		prec.disabled = premier
+		prec.set_meta("contextual_enabled", not premier)
+		o.aplat(prec, 0, 0, 228, 64, Color.TRANSPARENT, 999, false, Outils.CONTOUR, 2)
+		o.icone(prec, "gauche", 36, 18, 28, Charte.CREME, 2.2)
+		o.texte(prec, "Précédent", Outils.BARLOW, 30, Charte.CREME, 76, 32 - o.hauteur(Outils.BARLOW, 30) * 0.5)
 	var n := etapes.size()
 	var x := 1280.0 - (n * 46.0 + (n - 1) * 14.0) * 0.5
 	for i in n:
@@ -239,7 +238,7 @@ func _pied() -> void:
 	suivant_b.size = Vector2(o.pf(420), o.pf(68))
 	suivant_b.pressed.connect(suivant)
 	toile.add_child(suivant_b)
-	var libelle := "Nouvelle saison" if dernier else "Suivant"
+	var libelle := "Continuer" if premier else "Suivant"
 	var wl := o.largeur(libelle, Outils.BARLOW, 34)
 	var x0 := (420.0 - wl - 16.0 - 30.0) * 0.5
 	o.texte(suivant_b, libelle, Outils.BARLOW, 34, Color("2a1f08"), x0, 34 - o.hauteur(Outils.BARLOW, 34) * 0.5)
