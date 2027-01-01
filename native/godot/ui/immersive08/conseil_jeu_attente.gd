@@ -72,11 +72,15 @@ static func _plan(app: Control, carte: Control) -> void:
 	var b := Button.new()
 	b.name = "ConseilJeuAttenteRegler"
 	b.text = "Régler le plan de jeu"
+	# Page du Club : aucun or (Continuer porte le seul aplat doré), le bouton est une pilule pleine ivoire.
 	C.style_bouton_ivoire_plein(b, 25)
-	var focus := b.get_theme_stylebox("focus").duplicate() as StyleBoxFlat
-	focus.border_color = Charte.IVOIRE
-	focus.set_border_width_all(2)
-	b.add_theme_stylebox_override("focus", focus)
+	for etat in ["normal", "hover", "pressed", "focus"]:
+		var fond := b.get_theme_stylebox(etat).duplicate() as StyleBoxFlat
+		fond.bg_color = Charte.PAPIER_SURVOL if etat in ["hover", "pressed"] else Charte.IVOIRE
+		if etat == "focus":
+			fond.border_color = Charte.VERT_FRANC
+			fond.set_border_width_all(3)
+		b.add_theme_stylebox_override(etat, fond)
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	b.pressed.connect(func(): app._navigate("Plan de jeu"))
 	carte.add_child(b)
@@ -97,7 +101,7 @@ static func _match(app: Control, carte: Control, f: Dictionary) -> void:
 	var Transfert: Script = load("res://ui/immersive08/transfert_kit.gd")
 	var jours: int = Transfert.jours_avant(app, f.get("date"))
 	var compte := "J-%d" % jours if jours > 1 else "DEMAIN" if jours == 1 else "AUJOURD’HUI" if jours == 0 else "VS"
-	D.text(carte, 556, 168, compte, 70, Charte.DORE, 800, 360, HORIZONTAL_ALIGNMENT_CENTER).add_theme_font_override("font", Charte.TITRE_FICHE)
+	D.text(carte, 556, 168, compte, 70, Charte.IVOIRE, 800, 360, HORIZONTAL_ALIGNMENT_CENTER).add_theme_font_override("font", Charte.TITRE_FICHE)
 	D.text(carte, 556, 212, P.fixture_date(f), 23, Charte.IVOIRE, 600, 400, HORIZONTAL_ALIGNMENT_CENTER)
 	var amical: bool = load("res://ui/immersive08/office_bureau_socle.gd").est_amical(app.model, f)
 	D.text(carte, 556, 246, "Match amical" if amical else Office.fixture_competition(app.model, f), 21, Charte.IVOIRE_2, 600, 380, HORIZONTAL_ALIGNMENT_CENTER)
@@ -135,7 +139,7 @@ static func _blason(app: Control, parent: Control, club: Dictionary, zone: Rect2
 static func _conseil(app: Control, carte: Control, officiel: Dictionary) -> void:
 	var president: Dictionary = load("res://ui/immersive08/organigramme_donnees.gd").president(app).p.duplicate()
 	president["portraitRole"] = "staff"
-	load("res://ui/immersive08/office_priorites_groupe.gd")._portrait_cercle(carte, Rect2(103, 36, 194, 194), president, Charte.DORE)
+	load("res://ui/immersive08/office_priorites_groupe.gd")._portrait_cercle(carte, Rect2(103, 36, 194, 194), president, Charte.VERT_CLAIR)
 	var nom := str(president.get("name", ""))
 	D.text(carte, 200, 282, "Le président" if nom == "Président" else Kit.casse(nom), 31, Charte.IVOIRE, 700, 380, HORIZONTAL_ALIGNMENT_CENTER)
 	if nom != "Président": D.text(carte, 200, 316, "Président", 22, Charte.IVOIRE_2, 600, 380, HORIZONTAL_ALIGNMENT_CENTER)
@@ -143,7 +147,7 @@ static func _conseil(app: Control, carte: Control, officiel: Dictionary) -> void
 	D.text(carte, 200, 388, "Son premier avis", 22, Charte.IVOIRE_2, 600, 380, HORIZONTAL_ALIGNMENT_CENTER)
 	var apres := "après notre premier match"
 	if not officiel.is_empty(): apres = "après " + G.club_name(Office.fixture_opponent(app.model, officiel))
-	var l := D.text(carte, 200, 426, apres, 26, Charte.DORE, 700, 360, HORIZONTAL_ALIGNMENT_CENTER, true)
+	var l := D.text(carte, 200, 426, apres, 26, Charte.VERT_CLAIR, 700, 360, HORIZONTAL_ALIGNMENT_CENTER, true)
 	l.name = "ConseilJeuVide"
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
