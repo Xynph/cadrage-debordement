@@ -196,7 +196,9 @@ function factory() {
   const m = R().marges[d.caractere] || R().marges[''];
   const relation = typeof tonAgentRelationCran === 'function' && agentDe(d.playerId) ? (2 - tonAgentRelationCran(agentDe(d.playerId).id)) * R().relationParCran : 0;
   const bruit = ((hache('marge:' + d.cle + ':' + d.graine) % 21) - 10) / 1000;
-  return Math.max(0, (m.ouverture + relation + bruit) * Math.max(0.25, 1 - tour * m.recul));
+  // Attribut « Négociation » du manager (attributs-manager.cjs) ; 1 sans S.attributsManager.
+  const agent = vm()?.attributsManager ? nativeSystems.domain('attributsManager').agent(vm()) : 1;
+  return Math.max(0, (m.ouverture + relation + bruit) * Math.max(0.25, 1 - tour * m.recul)) * agent;
  }
  // Valeur (€/semaine) d'un paquet pour le joueur, au-delà du salaire : sujets accordés selon leurs étoiles.
  function valeurSujet(d, sujet, a, etoiles) {
@@ -696,7 +698,7 @@ function factory() {
  // ------------------------------------------------------------------ projection
  function estimation(s, d) {
   const adj = adjoint(s); if (!adj) return null;
-  const A = R().adjoint, f = adj.level >= A.precis ? A.flou[0] : adj.level >= A.moyen ? A.flou[1] : A.flou[2];
+  const A = R().adjoint, lv = typeof CDAttributsStaff !== 'undefined' ? CDAttributsStaff.niveau(adj, 'nego') : adj.level, f = lv >= A.precis ? A.flou[0] : lv >= A.moyen ? A.flou[1] : A.flou[2];
   const bruit = cle => (((hache('adjoint:' + d.graine + ':' + d.cle + ':' + adj.id + ':' + cle) % 201) / 100) - 1) * f;
   const etoilesVues = x => d.connus[x] ? d.sujets[x].etoiles : 2;
   const base = { ...d.accord }, valeurs = {};

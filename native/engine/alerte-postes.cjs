@@ -65,7 +65,7 @@ const VEILLE=[
 const JEUNES=[
  ['Le meilleur espoir du centre de formation à ce poste montera pour ce match seulement, sauf si tu complètes l’effectif d’ici là.','Les meilleurs espoirs du centre de formation à ces postes monteront pour ce match seulement, sauf si tu complètes l’effectif d’ici là.'],
  ['Sans recrue, un jeune du centre dépannera le temps du match.','Sans recrue, des jeunes du centre dépanneront le temps du match.'],
- ['Un renfort, ou c’est un espoir du centre qui prend le maillot pour ce match.','Des renforts, ou ce sont des espoirs du centre qui prennent les maillots pour ce match.'],
+ ['Un espoir du centre prend le maillot pour ce match, à moins qu’un renfort arrive.','Des espoirs du centre prennent les maillots pour ce match, à moins que des renforts arrivent.'],
  ['Le centre a un jeune pour ce match, si tu ne recrutes pas.','Le centre a des jeunes pour ce match, si tu ne recrutes pas.']
 ];
 const SANS=[

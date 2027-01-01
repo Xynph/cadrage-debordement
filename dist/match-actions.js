@@ -198,7 +198,7 @@ function staffJudges(clubId){
  const coaches=people.filter(p=>p&&p.clubId===clubId&&(p.role==='coach'||p.role==='assistant')&&Number.isFinite(p.level)&&(p.contractEnd==null||p.contractEnd>=S.season));
  const best=list=>list.sort((a,b)=>b.level-a.level||(a.id<b.id?-1:a.id>b.id?1:0))[0];
  const fallback=best(coaches.filter(p=>p.role==='assistant'))||best([...coaches]);
- const brief=p=>p?{id:p.id,level:p.level,name:p.name,roleLabel:p.roleLabel||null}:{id:'club:'+clubId,level:STAFF_JUDGEMENT.niveau.defaut,name:null,roleLabel:null};
+ const brief=p=>p?{id:p.id,level:typeof CDAttributsStaff!=='undefined'?CDAttributsStaff.niveau(p,'niveau',S):p.level,name:p.name,roleLabel:p.roleLabel||null,...(typeof CDAttributsStaff!=='undefined'&&CDAttributsStaff.actif(S)?{lettre:p.level}:{})}:{id:'club:'+clubId,level:STAFF_JUDGEMENT.niveau.defaut,name:null,roleLabel:null};
  const out={};for(const [k,re] of Object.entries(SJ_SPECIALITES))out[k]=brief(best(coaches.filter(p=>re.test(sjNorm(p.roleLabel))))||fallback);
  return out;
 }

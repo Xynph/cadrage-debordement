@@ -155,13 +155,15 @@ function factory(donnees,outils){
   if(k.commande==='medical_protocol')return soinsLibres(s,k.charge.id);
   return false;
  }
+ // Part d'imprévu d'une réponse, selon « Gestion des hommes » de ce membre (attributs-staff.cjs).
+ const imprevu=(c,cle)=>{const x=[-1,0,0,1][hache(cle+':imprevu')%4],s=vm();return typeof CDAttributsStaff!=='undefined'&&CDAttributsStaff.actif(s)?CDAttributsStaff.entretien(membres(s).find(p=>p.id===c.staffId),x,s):x;};
  // --- Réaction (pure) -------------------------------------------------------------------------------------------------
  function reaction(c,nature,cle,conseil=false){
   let r=(BASE[nature]||0)+(TEMP[c.temperament]?.[nature]||0);
   // Suivre son propre conseil ne le vexe jamais : au moins « bien ».
-  if(conseil)return Math.max(1,borne(r+[-1,0,0,1][hache(cle+':imprevu')%4],-BORNE,BORNE));
+  if(conseil)return Math.max(1,borne(r+imprevu(c,cle),-BORNE,BORNE));
   if(nature!=='conclure'&&c.tours.some(t=>phrase(t.p)?.nature===nature))r--;
-  r+=[-1,0,0,1][hache(cle+':imprevu')%4]+duPasse(c,nature);
+  r+=imprevu(c,cle)+duPasse(c,nature);
   return borne(r,-BORNE,BORNE);
  }
  // Un ancien préparateur qui corrige le sien (passe-manager.cjs) ; 0 sans S.passeManager.
@@ -169,7 +171,7 @@ function factory(donnees,outils){
  // Trancher contre son conseil : une exigence, un cran plus dure, adoucie s'il est déjà d'accord avec toi.
  function reactionImpose(c,cle){
   let r=BASE.exigence+(TEMP[c.temperament]?.exigence||0)-1+(c.effet>=3?1:0);
-  r+=[-1,0,0,1][hache(cle+':imprevu')%4]+duPasse(c,'exigence');
+  r+=imprevu(c,cle)+duPasse(c,'exigence');
   return borne(r,-BORNE,BORNE);
  }
  const degreDe=r=>J().degreDe(r);

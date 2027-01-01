@@ -46,7 +46,8 @@ function factory(){
  function progression(s,lundi){
   if(!present(s))return 0;const d=s.diplomesManager,f=d.formation;
   const absent=!!f&&date(lundi)&&f.seances.some(x=>x>=lundi&&x<=plus(lundi,6));
-  return R().progression[d.niveau]-(absent?R().absence:0);
+  // Avec les attributs du manager (attributs-manager.cjs), le diplôme passe par eux.
+  return (s.attributsManager?0:R().progression[d.niveau])-(absent?R().absence:0);
  }
  const patience=s=>present(s)?R().patience[s.diplomesManager.depart]:0;
  // Relation avec la presse après une conférence qui tourne mal.

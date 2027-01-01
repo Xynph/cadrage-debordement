@@ -114,7 +114,7 @@ function factory(){
   const ordre=(a,b)=>b.level-a.level||(a.id<b.id?-1:a.id>b.id?1:0);
   const docteurs=actifs.filter(p=>/m[ée]decin|doct/i.test(String(p.roleLabel||''))).sort(ordre);
   const p=docteurs[0]||actifs.sort(ordre)[0];
-  return p?{id:String(p.id),nom:typeof p.name==='string'?p.name:null,niveau:p.level}:{id:null,nom:null,niveau:NIVEAU_DEFAUT};
+  return p?{id:String(p.id),nom:typeof p.name==='string'?p.name:null,niveau:(typeof CDAttributsStaff!=='undefined'?CDAttributsStaff.niveau(p,'soins',s):p.level)}:{id:null,nom:null,niveau:NIVEAU_DEFAUT};
  }
  // Vraie tolérance (minutes) : blessure, jours depuis le retour, fragilité, forme, hasard.
  function tolerance(s,f,p,e,jour){

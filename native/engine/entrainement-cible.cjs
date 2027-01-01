@@ -245,6 +245,6 @@ function factory(){
  function validate(){return true;}
  function execute(){throw Error('Entraînement ciblé : aucune commande.');}
  function installHooks(){return true;}
- return {project,validate,execute,installHooks,poids,tirages,qualitesSeance,groupe,individuel,roleJeu,GROUPES,STANDARD,CLES,ROLES_JEU};
+ return {project,validate,execute,installHooks,poids,tirages,qualitesSeance,groupe,individuel,roleJeu,GROUPES,COTE,STANDARD,CLES,ROLES_JEU};
 }
 module.exports={files,commands,factory};
