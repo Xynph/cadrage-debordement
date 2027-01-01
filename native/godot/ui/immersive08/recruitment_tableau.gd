@@ -245,6 +245,7 @@ func _refresh() -> void:
 	if selected_index >= 0: built = maxi(built, mini(results.size(), selected_index + VISIBLE_MARGIN))
 	_build_rows(results, current, 0, built)
 	if built < results.size(): _build_remaining(results, current, built, _generation)
+	(get_node("ImmersiveMarketTable/MarketHeader") as Control).visible = tab != 3 or not results.is_empty()
 	if results.is_empty() and tab == 3: _sans_rapport()
 	elif results.is_empty():
 		var caption := "Aucune piste"
@@ -265,8 +266,10 @@ func _refresh() -> void:
 func _sans_rapport() -> void:
 	var haut := table_scroll.size.y / C.density - 8.0
 	var liste := Vides.pistes(app, 3, true)
-	Kit.texte(table_rows, 24, 42, "Aucun rapport conservé" if liste.is_empty() else "Aucun rapport conservé · à faire observer", Charte.IVOIRE, WIDTH - 50, 28)
-	Vides.lignes_joueurs(app, table_rows, Rect2(16, 62, WIDTH - 32, haut - 62 - 8), liste, "observer")
+	var sans := "Aucun rapport conservé"
+	D.text(table_rows, 24, 34, sans.to_upper() if liste.is_empty() else "JOUEURS LIBRES À FAIRE OBSERVER", 34, Charte.IVOIRE, 800, 1400)
+	if not liste.is_empty(): Pieces.pastille(table_rows, WIDTH - 24 - Pieces.largeur_pastille(sans, "mail"), 2, sans, "mail", "MarketSansRapport", "", Charte.IVOIRE_2)
+	Vides.lignes_joueurs(app, table_rows, Rect2(16, 52, WIDTH - 32, haut - 52 - 8), liste, "observer")
 	table_rows.custom_minimum_size.y = C.px(haut)
 
 func _build_rows(items: Array, current: String, from: int, to: int) -> void:

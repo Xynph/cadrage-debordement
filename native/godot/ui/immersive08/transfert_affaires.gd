@@ -82,9 +82,9 @@ static func _vide(app: Control, cadre: Control, sens: String) -> void:
 	T.pastille(vide, large - Pieces.largeur_pastille(mot, "mail"), 8, mot, Charte.IVOIRE_2, "mail", "Transfert_affaires_vide_pastille")
 	var place := Rect2(0, 64, large, haut - 64 - 100)
 	var liste := Vides.partants(app, 4) if ventes else Vides.pistes(app, 4)
-	var titre := "Tes joueurs en vente ou en fin de contrat" if ventes else "Des joueurs libres pour tes postes à renforcer"
+	var titre := "Tes joueurs en vente ou en fin de contrat" if ventes else "Joueurs libres · " + Vides.titre_besoins(app)
 	if not liste.is_empty(): Vides.lignes_joueurs(app, vide, place, liste, "fiche" if ventes else "approcher")
-	elif Vides.lignes_besoins(app, vide, place) > 0: titre = "Tes postes à renforcer"
+	elif Vides.lignes_besoins(app, vide, place) > 0: titre = Vides.titre_besoins(app)
 	else: titre = mot
 	D.text(vide, 4, 42, titre.to_upper(), 36, Charte.IVOIRE, 800, 1700).name = "Transfert_affaires_vide_titre"
 	var y := haut - 76.0

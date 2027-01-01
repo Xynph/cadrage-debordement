@@ -271,7 +271,7 @@ static func _resultats(page: Control, app: Control, r: Dictionary, bas: float) -
 		load("res://ui/immersive08/recrutement_onglets.gd").aller(app, 3, "MarketTab3"), false, 23, Color.TRANSPARENT, Charte.IVOIRE_2, Charte.FILET)
 	if r.is_empty():
 		var vide := Vides.lignes_besoins(app, panneau, Rect2(Esp.BORD, 136, zone.size.x - 2 * Esp.BORD, zone.size.y - 136 - 96)) == 0
-		B.texte(panneau, 24, 66, "Aucune recherche" if vide else "POSTES À RENFORCER", 46, Charte.IVOIRE, 900, 900).name = "RechercheVide"
+		B.texte(panneau, 24, 66, "Aucune recherche" if vide else Vides.titre_besoins(app).to_upper(), 46, Charte.IVOIRE, 900, 900).name = "RechercheVide"
 		if not vide: B.texte(panneau, 24, 108, "Une recherche : " + Vides.annonce(app), 27, Charte.IVOIRE_2, 700, 1300).name = "RechercheAnnonce"
 		return
 	var id := str(r.get("id", ""))

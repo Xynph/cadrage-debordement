@@ -9,6 +9,7 @@ const Charte = preload("res://ui/charte.gd")
 const Ferme = preload("res://ui/ferme.gd")
 const G = preload("res://ui/game_skin.gd")
 const B = preload("res://ui/immersive08/recrutement_briques.gd")
+const Kit = preload("res://ui/immersive08/tactics_kit.gd")
 const T = preload("res://ui/immersive08/transfert_kit.gd")
 const Notation = preload("res://ui/notation_staff.gd")
 const Familiarite = preload("res://ui/familiarite_poste.gd")
@@ -31,21 +32,31 @@ static func besoins(app: Control, n: int) -> Array:
 		if out.size() == n: break
 	return out
 
-## Raisons d'un besoin en mots courts : [[mot, couleur]].
-static func raisons(b: Dictionary) -> Array:
+## « Postes à renforcer », ou « à surveiller » quand aucun n'est pressant (mêmes mots que les besoins du Recrutement).
+static func titre_besoins(app: Control) -> String:
+	return "Postes à renforcer" if besoins(app, 4).any(func(b: Dictionary) -> bool: return bool(b.get("need", false))) else "Postes à surveiller"
+
+## Raisons d'un besoin en mots courts : [[mot, couleur]], comptées sur nos joueurs montrés en face (le moteur donne un total de club).
+static func raisons(app: Control, b: Dictionary, gens: Array) -> Array:
 	var out: Array = []
-	match int(b.get("healthy", 2)):
-		0: out.append(["Personne d’apte", Charte.PERTE])
-		1: out.append(["Un seul joueur apte", B.ORANGE])
+	var saison := int(app.model.get("meta", {}).get("season", 0))
+	var blesses := gens.filter(func(p: Dictionary) -> bool: return float(p.get("injury", 0)) > 0.0).size()
+	var fins := gens.filter(func(p: Dictionary) -> bool: return p.get("contractEnd") != null and int(p.contractEnd) == saison).size()
+	if gens.size() - blesses == 1: out.append(["Un seul joueur apte", B.ORANGE])
+	elif gens.size() > 0 and gens.size() == blesses: out.append(["Personne d’apte", Charte.PERTE])
+	if blesses > 0: out.append(["%d blessé%s" % [blesses, "s" if blesses > 1 else ""], Charte.PERTE])
+	if fins > 0: out.append(["%d fin%s de contrat" % [fins, "s" if fins > 1 else ""], B.ORANGE])
 	for r: Variant in b.get("reasons", []):
 		var mot := str(r)
-		var n := mot.to_int()
-		if mot.contains("fin(s) de contrat"): out.append(["%d fin%s de contrat" % [n, "s" if n > 1 else ""], B.ORANGE])
-		elif mot.contains("blessé"): out.append(["%d blessé%s" % [n, "s" if n > 1 else ""], Charte.PERTE])
-		elif mot.contains("relève contractuelle"): out.append(["Relève à assurer", Charte.IVOIRE])
-		elif mot.contains("titulaire expérimenté"): out.append(["Titulaire expérimenté", Charte.IVOIRE])
+		if mot.contains("relève contractuelle"): out.append(["Relève à assurer", Charte.IVOIRE])
+		elif mot == "titulaire expérimenté": out.append(["Titulaire expérimenté", Charte.IVOIRE])
 		elif mot == "niveau à renforcer": out.append(["Niveau à renforcer", B.ORANGE])
+	if out.is_empty() and not gens.is_empty(): out.append(["%d joueur%s au poste" % [gens.size(), "s" if gens.size() > 1 else ""], Charte.IVOIRE])
 	return out
+
+static func nom_famille(p: Dictionary) -> String:
+	var mots := Kit.casse(str(p.get("name", ""))).split(" ", false)
+	return mots[-1] if not mots.is_empty() else ""
 
 ## Nos joueurs confirmés à ce maillot, la meilleure lettre d'abord.
 static func nos_joueurs(app: Control, maillot: int) -> Array:
@@ -146,7 +157,7 @@ static func visages(app: Control, parent: Control, x: float, y: float, cote: flo
 		var cx := x + pas * (i + .5)
 		Visuel.portrait(parent, Rect2(cx - cote / 2.0, y, cote, cote), p, Charte.VERT_CLAIR, true)
 		pastille(app, parent, Vector2(cx + cote * .40, y + cote * .84), p, true, 46, "%sNiveau_%d" % [prefixe, i])
-		B.texte(parent, cx, y + cote + 32, str(p.get("name", "")).get_slice(" ", str(p.get("name", "")).get_slice_count(" ") - 1), 25, Charte.IVOIRE, 700, pas - 8, HORIZONTAL_ALIGNMENT_CENTER)
+		B.texte(parent, cx, y + cote + 32, nom_famille(p), 25, Charte.IVOIRE, 700, pas - 8, HORIZONTAL_ALIGNMENT_CENTER)
 	var fin := x + pas * mini(maximum, joueurs.size())
 	if joueurs.size() > maximum:
 		B.texte(parent, fin + 6, y + cote / 2.0 + 10, "+%d" % (joueurs.size() - maximum), 28, Charte.IVOIRE_2, 800, 60)
@@ -173,8 +184,9 @@ static func _ligne_joueur(app: Control, parent: Control, zone: Rect2, entree: Di
 	maillot(app, carte, Rect2(20, m - cote / 2.0, cote, cote), int(entree.maillot))
 	Visuel.portrait(carte, Rect2(cote + 44, m - cote / 2.0, cote, cote), p, Charte.VERT_CLAIR if notre else Charte.DORE, true)
 	var x := cote * 2.0 + 72.0
-	var nom := str(p.get("name", ""))
-	T.nom(app, carte, Rect2(x, m - 58, minf(B.largeur(nom, 40) + 12.0, 620.0), 54), nom, id, "PisteNom_%d" % i, 40, Charte.IVOIRE, Charte.TITRE_GRAS)
+	var nom := Kit.casse(str(p.get("name", "")))
+	var large_nom := Charte.TITRE_GRAS.get_string_size(nom, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(40))).x / C.density + 12.0
+	T.nom(app, carte, Rect2(x, m - 58, minf(large_nom, 620.0), 54), nom, id, "PisteNom_%d" % i, 40, Charte.IVOIRE, Charte.TITRE_GRAS)
 	B.texte(carte, x, m + 38, "%s ans · %s" % [G.n(p.get("age", "—")), str(p.get("pos", "")).to_lower()], 27, Charte.IVOIRE_2, 600, 620)
 	var droite := zone.size.x - 300.0
 	if notre:
@@ -233,10 +245,10 @@ static func _ligne_besoin(app: Control, parent: Control, zone: Rect2, b: Diction
 	var x := cote + 48.0
 	B.texte(carte, x, m - 12, str(b.pos), 40, Charte.IVOIRE, 800, 430)
 	var px := x
-	for r: Array in raisons(b):
+	var gens := nos_joueurs(app, numero)
+	for r: Array in raisons(app, b, gens):
 		if px + B.largeur(str(r[0]), 24) + 36.0 > 650.0 and px > x: break
 		px += etiquette(carte, px, m + 14, r[0], r[1]) + 8.0
-	var gens := nos_joueurs(app, numero)
 	if gens.is_empty(): B.texte(carte, 690, m + 10, "Personne à ce poste", 28, Charte.IVOIRE_2, 700, 400)
 	else: visages(app, carte, 660, m - 78, 112, 140, gens, 3, "Besoin%d" % i)
 	var cout := int(R.donnees(app).get("cout", 5000))
@@ -296,29 +308,39 @@ static func recruteurs(app: Control, parent: Control, zone: Rect2, colonnes: boo
 static func attente(app: Control, parent: Control, zone: Rect2, r: Dictionary) -> void:
 	var R := _recherches()
 	var finie := str(r.get("statut", "")) == "terminee"
-	var haut := 300.0
+	var haut := floorf((zone.size.y - ECART) * .42)
+	var rond := minf(haut - 80.0, 280.0)
 	var carte := D.rect(parent, Rect2(zone.position.x, zone.position.y, zone.size.x, haut), Charte.PANNEAU_2, Charte.RAYON_CARTE)
 	var partis: Array = r.get("criteres", {}).get("scouts", [])
 	var x := 28.0
 	var noms: Array[String] = []
 	for g: Dictionary in _gens(app):
 		if not g.id in partis: continue
-		Visuel.portrait(carte, Rect2(x, 50, 200, 200), g.membre, Charte.VERT_CLAIR if finie else Charte.DORE, true)
+		Visuel.portrait(carte, Rect2(x, (haut - rond) / 2.0, rond, rond), g.membre, Charte.VERT_CLAIR if finie else Charte.DORE, true)
 		noms.append(str(g.nom))
-		x += 216.0
+		x += rond + 16.0
 	x += 16.0
-	B.texte(carte, x, 134, "Personne pour l’instant" if not finie else "Personne", 44, Charte.IVOIRE, 800, zone.size.x - x - 340).name = "RechercheSansResultat"
-	B.texte(carte, x, 184, " et ".join(noms), 29, Charte.IVOIRE_2, 700, zone.size.x - x - 340)
+	B.texte(carte, x, haut / 2.0 - 4, "Personne pour l’instant" if not finie else "Personne", 44, Charte.IVOIRE, 800, zone.size.x - x - 340).name = "RechercheSansResultat"
+	B.texte(carte, x, haut / 2.0 + 46, " et ".join(noms), 29, Charte.IVOIRE_2, 700, zone.size.x - x - 340)
 	var quand: Variant = r.get("recu") if finie else r.get("retour")
 	if quand != null:
-		B.texte(carte, zone.size.x - 40, 126, "Reçu le" if finie else "Retour le", 29, Charte.IVOIRE_2, 700, 300, HORIZONTAL_ALIGNMENT_RIGHT)
-		B.texte(carte, zone.size.x - 40, 192, R.date_courte(quand), 60, Charte.DORE if not finie else Charte.IVOIRE, 900, 320, HORIZONTAL_ALIGNMENT_RIGHT)
+		B.texte(carte, zone.size.x - 40, haut / 2.0 - 22, "Reçu le" if finie else "Retour le", 29, Charte.IVOIRE_2, 700, 300, HORIZONTAL_ALIGNMENT_RIGHT)
+		B.texte(carte, zone.size.x - 40, haut / 2.0 + 48, R.date_courte(quand), 60, Charte.DORE if not finie else Charte.IVOIRE, 900, 320, HORIZONTAL_ALIGNMENT_RIGHT)
 	var numero := maxi(1, int(r.get("maillot", 1)))
 	var gens := nos_joueurs(app, numero)
 	var y := zone.position.y + haut + ECART
-	var nous := D.rect(parent, Rect2(zone.position.x, y, zone.size.x, 320), Charte.PANNEAU_2, Charte.RAYON_CARTE)
+	var reste := zone.end.y - y
+	var nous := D.rect(parent, Rect2(zone.position.x, y, zone.size.x, reste), Charte.PANNEAU_2, Charte.RAYON_CARTE)
 	nous.name = "RechercheNosJoueurs"
 	B.intertitre(nous, 28, 48, "Tes joueurs au poste")
-	maillot(app, nous, Rect2(28, 90, 180, 180), numero)
-	if gens.is_empty(): B.texte(nous, 250, 190, "Personne à ce poste", 34, Charte.IVOIRE_2, 800, 700)
-	else: visages(app, nous, 240, 84, 160, 226, gens, 5, "RechercheNous")
+	var milieu := (reste + 48.0) / 2.0
+	var cote := minf(reste - 190.0, 220.0)
+	maillot(app, nous, Rect2(28, milieu - cote / 2.0, cote, cote), numero)
+	if gens.is_empty():
+		B.texte(nous, cote + 76, milieu + 12, "Personne à ce poste", 34, Charte.IVOIRE_2, 800, 700)
+		return
+	var haut_visage := milieu - cote / 2.0 - 32.0
+	visages(app, nous, cote + 60.0, haut_visage, cote, 276, gens, 4, "RechercheNous")
+	for i in mini(4, gens.size()):
+		var fin := " · fin " + G.contract_year(gens[i].get("contractEnd")) if gens[i].get("contractEnd") != null else ""
+		B.texte(nous, cote + 60.0 + 276.0 * (i + .5), haut_visage + cote + 68, "%s ans%s" % [G.n(gens[i].get("age", "—")), fin], 25, Charte.IVOIRE_2, 600, 268, HORIZONTAL_ALIGNMENT_CENTER)
