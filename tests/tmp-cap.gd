@@ -75,6 +75,9 @@ func run() -> void:
 	await vues("amical", ["prepa", "face"])
 	var faits := {}
 	for i in 75:
+		await Flow.settle_club_meetings(app, self, check, "")
+		await Flow.settle_dilemme(app, self, check)
+		await Flow.settle_mandatory_actions(app, self, check, "")
 		var j := str(app.model.meta.calendarToday)
 		if j >= "2026-08-23" and not faits.has("a"):
 			faits.a = 1
