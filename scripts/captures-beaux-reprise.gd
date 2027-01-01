@@ -134,8 +134,8 @@ func identites(nom: String) -> void:
 	for g: Array in [[r.youth.candidates, "academy"], [r.internationals, "squad"]]:
 		for p: Dictionary in g[0]:
 			var f: Dictionary = fiches.trouver(app, str(p.id), g[1]).get("joueur", {})
-			var n: Node = app.root_content.find_child("RepriseNom_" + str(p.id), true, false)
-			var v: Node = app.root_content.find_child("RepriseVisage_" + str(p.id), true, false)
+			var n: Node = app.root_content.find_child("RepriseNom_" + str(p.id).validate_node_name(), true, false)
+			var v: Node = app.root_content.find_child("RepriseVisage_" + str(p.id).validate_node_name(), true, false)
 			if n == null or v == null or f.is_empty():
 				print("BR-ALERTE identite absente ", p.id)
 				continue
@@ -186,12 +186,15 @@ func division() -> void:
 	await commande("reprise_youth", {"playerIds": y.candidates.slice(0, int(y.max)).map(func(p): return p.id)})
 	await vue("date-complet", "date")
 	for cible: String in ["reprise", "saison"]:
-		for n in 6:
+		for n in 14:
 			await Flow.settle_club_meetings(app, self, dire)
 			await Flow.settle_reprise_decisions(app, self, dire)
 			if app.model.clubLife.reprise.get("today") == null: break
 			if cible == "reprise" and str(app.model.meta.calendarToday) >= str(app.model.clubLife.reprise.club.date): break
+			await Flow.settle_dilemme(app, self, dire)
+			await Flow.settle_mandatory_actions(app, self, dire)
 			await commande("reprise_advance", {"fromDate": str(app.model.clubLife.reprise.calendarToday), "until": cible})
+		await Flow.settle_dilemme(app, self, dire)
 		print("BR-ETAT ", cible, " ", app.model.meta.calendarToday, " options ", app.model.clubLife.reprise.options.size(), " bilan ", app.model.clubLife.reprise.report != null)
 		await vue("date-pendant" if cible == "reprise" else "date-bilan", "date")
 
