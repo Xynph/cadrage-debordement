@@ -1,5 +1,5 @@
 'use strict';
-module.exports={files:['interclub-world-v124-v130.js'],commands:[],factory:function nativeClubWorld(){
+module.exports={files:['interclub-world-v124-v130.js'],commands:[],prelude:require('./echos-varies.cjs').prelude,factory:function nativeClubWorld(){
  const object=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
  const integer=(x,a=0,b=1000000)=>Number.isSafeInteger(x)&&x>=a&&x<=b;
  const text=(x,max=200)=>typeof x==='string'&&x.length>0&&x.length<=max&&!/[\u0000-\u001f]/.test(x);
@@ -112,6 +112,8 @@ module.exports={files:['interclub-world-v124-v130.js'],commands:[],factory:funct
   if(world(S)){
    const cumuls=nativeSystems.domain('clubSheet').cumulsConfrontations(S,Object.keys(w.pairs));
    completerDuels(S,pairs);
+   // Phrases des échos : variées à l'affichage (echos-varies.cjs), la réaction enregistrée ne change pas.
+   CDEchosVaries.varier(S,events,r=>CDInterclubWorld.matchWinner(r,r.phase),(a,b)=>typeof derbySeed==='function'&&derbySeed(a,b)>0);
    for(const p of pairs){
     const {dernier,...cumul}=cumuls.get(p.a+':'+p.b);
     Object.assign(p,cumul);

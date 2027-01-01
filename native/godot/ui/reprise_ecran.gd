@@ -2,10 +2,11 @@ extends "res://ui/immersive08/preparation_socle.gd"
 ## La reprise en trois onglets : date de reprise, matchs amicaux, stage. Matchs amicaux (maquette B, 08/12/2026) : une
 ## colonne par date, l'affiche choisie puis quatre propositions ; un clic choisit et valide. Les « ≈ » sont les estimations
 ## du staff (reprise.cjs). Lecture du modèle seulement : chaque choix passe par une commande du moteur.
-const Reprise = preload("res://ui/reprise_view.gd")
+const DateReprise = preload("res://ui/reprise_date.gd")
 const Ferme = preload("res://ui/ferme.gd")
 const Tag = preload("res://ui/competition_tag.gd")
 const Delegation = preload("res://ui/immersive08/avant_match_delegation.gd")
+const Identity = preload("res://ui/player_identity.gd")
 
 ## Écart de niveau estimé, de -2 à 2 : signe, mot, couleur.
 const NIVEAUX := [["▼▼", "Bien plus faible", Color("8fdc8f")], ["▼", "Plus faible", Color("d2e05a")], ["=", "Notre niveau", Color("6db7ff")], ["▲", "Plus fort", Color("ffab4a")], ["▲▲", "Bien plus fort", Color("ff6f61")]]
@@ -18,6 +19,8 @@ const MOIS := ["JANV.", "FÉVR.", "MARS", "AVRIL", "MAI", "JUIN", "JUIL.", "AOÛ
 
 var hauteur := 1230.0
 var corps: Control
+## Bord droit du dernier onglet (unités du gabarit) : les commandes de l'en-tête commencent après.
+var fin_onglets := 0.0
 
 ## Pose la reprise dans `parent` (unités du gabarit : 2248 de large, `haut` de haut).
 static func embed(application: Control, parent: Control, haut: float) -> Control:
@@ -92,7 +95,7 @@ func _dessiner() -> void:
 	_onglets(onglet)
 	if onglet == "amicaux": _amicaux()
 	elif onglet == "stage" and not _decision("stage").is_empty(): _stage()
-	else: _atelier(onglet)
+	else: DateReprise.build(self, corps, hauteur)
 	if not focus.is_empty():
 		var retrouve := corps.find_child(focus, true, false) as Control
 		if retrouve != null: FocusLater.grab(retrouve)
@@ -123,28 +126,71 @@ func _onglets(actif: String) -> void:
 		var bouton := _bouton(corps, Rect2(x, 20, large, 56), libelle, _ouvrir_onglet.bind(ligne[0]), "onglet", "", "RepriseOnglet_" + str(ligne[0]), ligne[0] == actif)
 		bouton.alignment = HORIZONTAL_ALIGNMENT_CENTER
 		x += large + 8.0
+	fin_onglets = x
 
-## Onglets « Date de reprise » et « Stage » : l'atelier existant, défilant.
-func _atelier(onglet: String) -> void:
-	var fond := _panneau(corps, Rect2(0, 104, 2248, hauteur - 104), "", "RepriseAtelier")
-	var scroll := ScrollContainer.new()
-	scroll.name = "RepriseScroll"
-	scroll.follow_focus = true
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	fond.add_child(scroll)
-	D.place(scroll, Rect2(24, 16, 2200, hauteur - 136))
-	var contenu := VBoxContainer.new()
-	contenu.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	contenu.add_theme_constant_override("separation", 8)
-	scroll.add_child(contenu)
-	Reprise.build(app, contenu, onglet)
+## Carte de « Date de reprise » et de « Stage » : coins et ombre des tuiles ; retenue : voile et contour verts.
+func _tuile(parent: Node, rectangle: Rect2, id: String, retenue: bool) -> Panel:
+	var carte := D.rect(parent, rectangle, Charte.PANNEAU.lerp(PRET, .14) if retenue else Charte.PANNEAU, Charte.RAYON_CARTE, PRET if retenue else Color.TRANSPARENT)
+	carte.name = id
+	if retenue: (carte.get_theme_stylebox("panel") as StyleBoxFlat).set_border_width_all(maxi(2, C.px(3)))
+	return carte
+
+## Carte entière cliquable : survol en voile, aux coins de la carte.
+func _zone_carte(parent: Node, rectangle: Rect2, action: Callable, id: String, rayon: int = Charte.RAYON_CARTE) -> Button:
+	var zone := _zone(parent, rectangle, action, id, "")
+	zone.add_theme_stylebox_override("hover", Charte.sans_ombre(C.box(Color(Charte.IVOIRE, .06), Color.TRANSPARENT, rayon, 0)))
+	zone.add_theme_stylebox_override("pressed", Charte.sans_ombre(C.box(Color(Charte.IVOIRE, .1), Color.TRANSPARENT, rayon, 0)))
+	return zone
+
+## Conseil de Gabi en bande : son visage, sa phrase et, s'il n'est pas déjà suivi, le bouton doré.
+func _conseil(parent: Control, y: float, texte: String, suivre: Callable, id: String, id_bouton: String) -> void:
+	var bande := _tuile(parent, Rect2(0, y, 2248, 94), id, false)
+	Delegation._visage_gabi(_disque(bande, Rect2(20, 12, 70, 70)), float(C.px(70)))
+	var large := 1760.0 if suivre.is_valid() else 2110.0
+	var parole := C.label("« %s »" % texte, 24, Charte.IVOIRE, false, 500)
+	parole.name = id + "Parole"
+	parole.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bande.add_child(parole)
+	D.place(parole, Rect2(112, 8, large, 78))
+	parole.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	parole.clip_text = true
+	parole.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	parole.custom_minimum_size = Vector2.ZERO
+	parole.size = Vector2(C.px(large), C.px(78))
+	if suivre.is_valid(): _bouton_or(bande, Rect2(2248 - 324, 20, 300, 54), "Suivre le conseil", suivre, id_bouton, false)
+
+func _disque(parent: Node, rectangle: Rect2) -> Panel:
+	var disque := D.rect(parent, rectangle, Charte.PANNEAU_3, 999)
+	disque.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
+	return disque
+
+## Drapeau d'une nation (code de l'équipe) ; faux s'il n'y en a pas.
+func _drapeau(parent: Node, zone: Rect2, nation: String) -> bool:
+	var international: Variant = app.model.get("international")
+	for equipe: Variant in international.get("teams", []) if international is Dictionary else []:
+		if not equipe is Dictionary or str(equipe.get("id", "")) != nation: continue
+		var texture := Identity.flag_texture(str(equipe.get("flagCode", "")).to_lower())
+		if texture == null: return false
+		var image := TextureRect.new()
+		image.texture = texture
+		image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		image.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		parent.add_child(image)
+		D.place(image, zone)
+		return true
+	return false
 
 # ------------------------------------------------------------------------------------------------------- stage
 
-const STAGES := {"physique": ["train", ATTAQUE], "cohesion": ["people", PRET], "technique": ["tactic", DEFENSE], "equilibre": ["calendar", AVOIR]}
+## Pictogramme, couleur et photo de chaque stage (photos du jeu ; la partie vide de l'image est à gauche, on garde la droite).
+const STAGES := {"physique": ["train", ATTAQUE, "res://art/actus/actu-entrainement-3.webp"], "cohesion": ["people", PRET, "lockerroom"],
+	"technique": ["tactic", DEFENSE, "analysis-room"], "equilibre": ["calendar", AVOIR, "club-centre-entrainement-niveau-4"]}
+## Les six effets possibles, toujours à la même place d'une carte à l'autre : [début du texte du moteur, mot sans effet].
+const EFFETS := [["condition", "Condition aux premiers matchs"], ["risque", "Risque de blessure"], ["charge", "Charge physique"], ["automatismes", "Automatismes"], ["moral", "Moral"], ["cohésion", "Cohésion du vestiaire"]]
 
-## Une colonne par orientation, comme les amicaux : ses effets sont écrits avant le choix (la bande d'avant laissait l'écran vide
-## et ne les donnait qu'après). Un clic choisit ; Gabi conseille ou décide.
+## Une carte par orientation : sa photo, son programme et ses effets en jauges, écrits avant le choix. Un clic choisit ; Gabi
+## conseille ou décide.
 func _stage() -> void:
 	var decision := _decision("stage")
 	var racine := Control.new()
@@ -169,64 +215,127 @@ func _stage() -> void:
 	rangee.name = "RepriseDecisionOptions_stage"
 	rangee.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bloc.add_child(rangee)
-	# 900 au plus : en 1280 × 720 le conseil de Gabi reste entier sous les colonnes, sans défiler.
-	var h := minf(900.0, hauteur - 104 - pied)
+	var h := minf(1010.0, hauteur - 104 - pied)
 	D.place(rangee, Rect2(0, 104, 2248, h))
 	var ecart := 24.0
 	var w := (2248.0 - ecart * (options.size() - 1)) / maxf(1.0, options.size())
+	var sommets := _sommets(options)
 	for i in options.size():
 		var o: Dictionary = options[i]
 		var id := str(o.get("id", ""))
-		var style: Array = STAGES.get(id, ["calendar", AVOIR])
+		var style: Array = STAGES.get(id, ["calendar", AVOIR, ""])
 		var choisi := id == retenu
-		var carte := _panneau(rangee, Rect2(i * (w + ecart), 0, w, h), "", "RepriseStage_" + id)
-		D.rect(carte, Rect2(14, 0, w - 28, 6), style[1], 3).mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var carte := _tuile(rangee, Rect2(i * (w + ecart), 0, w, h), "RepriseStage_" + id, choisi)
+		_photo(carte, Rect2(4, 4, w - 8, 290), str(style[2]), Charte.PANNEAU.lerp(PRET, .14) if choisi else Charte.PANNEAU)
 		# Posée dans la rangée, sur la carte : l'option est un enfant direct des options, comme pour les autres décisions.
-		var zone := _zone(rangee, Rect2(i * (w + ecart), 0, w, h), choisir.bind(id), "RepriseDecisionOption_stage_" + id, "")
+		var zone := _zone_carte(rangee, Rect2(i * (w + ecart), 0, w, h), choisir.bind(id), "RepriseDecisionOption_stage_" + id)
 		zone.accessibility_name = ("Retenu · " if choisi else "Choisir · ") + str(o.get("label", ""))
-		zone.add_theme_stylebox_override("hover", _style(Color(Charte.IVOIRE, .06)))
 		Ferme.si(zone, not editable and not choisi, "trop_tard", "", Ferme.ECRAN)
-		_icone(carte, 24, 60, 44, str(style[0]), style[1])
-		var titre := D.text(carte, 84, 72, str(o.get("label", "")), 34, Charte.IVOIRE, 800, w - 108)
+		var rond := D.rect(carte, Rect2(24, 242, 76, 76), Charte.PANNEAU.lerp(style[1], .22), 999, style[1])
+		_icone(rond, 16, 38, 44, str(style[0]), style[1])
+		var titre := D.text(carte, 116, 294, str(o.get("label", "")), 36, Charte.IVOIRE, 800, w - 132)
 		titre.add_theme_font_override("font", Charte.TITRE_EXTRA)
 		var detail := C.label(str(o.get("detail", "")), 24, Charte.IVOIRE_2, false, 500)
 		detail.name = "RepriseStageDetail_" + id
 		detail.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		carte.add_child(detail)
-		D.place(detail, Rect2(24, 108, w - 48, 104))
+		D.place(detail, Rect2(24, 332, w - 48, 92))
 		detail.clip_text = true
 		detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		detail.custom_minimum_size = Vector2.ZERO
-		detail.size = Vector2(C.px(w - 48), C.px(104))
-		_etiquette(carte, 24, 252, "Effets", w - 48)
-		var y := 296.0
-		for effet: String in str(o.get("summary", "")).trim_suffix(".").split(", ", false):
-			var mot := effet.left(1).to_upper() + effet.substr(1)
-			var couleur := _couleur_effet(effet)
-			var taille := 25
-			while taille > 14 and _largeur(mot, taille) + 4.0 > w - 72.0: taille -= 1
-			D.rect(carte, Rect2(26, y - 6, 12, 12), couleur, 999).mouse_filter = Control.MOUSE_FILTER_IGNORE
-			_texte(carte, 52, y + 7, mot, taille, Charte.IVOIRE if couleur == Charte.IVOIRE_2 else couleur, w - 72).name = "RepriseStageEffet_%s_%d" % [id, roundi(y)]
-			y += 52.0
-		if choisi: _pill(carte, 24, h - 44, "Confié à Gabi" if bool(decision.get("staff", false)) else "Retenu", PRET, "check", "RepriseStageRetenu", 24)
-		elif str(conseil.get("option", "")) == id and editable: _pill(carte, 24, h - 44, "Conseillé par Gabi", AVOIR, "star", "RepriseStageConseil", 24)
+		detail.size = Vector2(C.px(w - 48), C.px(92))
+		_jauges(carte, Rect2(24, 436, w - 48, h - 444), id, str(o.get("summary", "")), sommets)
+		if choisi: _pastille_photo(carte, "Confié à Gabi" if bool(decision.get("staff", false)) else "Retenu", PRET, "check", "RepriseStageRetenu")
+		elif str(conseil.get("option", "")) == id and editable: _pastille_photo(carte, "Conseillé par Gabi", AVOIR, "star", "RepriseStageConseil")
 	if pied > 0.0:
-		var bande := _panneau(bloc, Rect2(0, 104 + h + 24, 2248, 94), "", "RepriseDecisionGabi_stage")
-		Delegation._visage_gabi(D.rect(bande, Rect2(20, 12, 70, 70), Charte.PANNEAU_3, 999), float(C.px(70)))
 		var avis := str(conseil.get("option", "")) != retenu
-		var parole := C.label("« %s »" % str(conseil.get("text", "")), 22, Charte.IVOIRE, false, 500)
-		parole.name = "RepriseStageParole"
-		parole.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		bande.add_child(parole)
-		D.place(parole, Rect2(112, 10, 1760 if avis else 2110, 74))
-		parole.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		parole.clip_text = true
-		parole.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		parole.custom_minimum_size = Vector2.ZERO
-		parole.size = Vector2(C.px(1760 if avis else 2110), C.px(74))
-		if avis:
-			var suivre := _bouton(bande, Rect2(2248 - 324, 20, 300, 54), "Suivre le conseil", choisir.bind(str(conseil.get("option", ""))), "ivoire", "", "RepriseDecisionFollow_stage")
-			suivre.alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_conseil(bloc, 104 + h + 24, str(conseil.get("text", "")), choisir.bind(str(conseil.get("option", ""))) if avis else Callable(), "RepriseDecisionGabi_stage", "RepriseDecisionFollow_stage")
+
+## Pastille posée sur la photo : fond plein pour rester lisible.
+func _pastille_photo(carte: Control, texte: String, couleur: Color, icone: String, id: String) -> void:
+	D.rect(carte, Rect2(20, 20, _largeur_pill(texte, icone, 24), 37), Charte.PANNEAU, Charte.RAYON_PETIT)
+	_pill(carte, 20, 38, texte, couleur, icone, id, 24)
+
+## Photo en tête de carte : recadrée à droite, aux coins de la carte, fondue dans son fond.
+func _photo(carte: Control, zone: Rect2, id: String, fond: Color) -> void:
+	var source: Texture2D = load(id) if id.begins_with("res://") else C.texture(id)
+	if source == null: return
+	var cadre := D.rect(carte, zone, fond, Charte.RAYON_PETIT)
+	cadre.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
+	var taille := source.get_size()
+	var coupe := Vector2(minf(taille.x, taille.y * zone.size.x / zone.size.y), 0)
+	coupe.y = coupe.x * zone.size.y / zone.size.x
+	var decoupe := AtlasTexture.new()
+	decoupe.atlas = source
+	decoupe.region = Rect2(Vector2(taille.x - coupe.x, (taille.y - coupe.y) / 2.0) if not id.begins_with("res://") else (taille - coupe) / 2.0, coupe)
+	var image := TextureRect.new()
+	image.name = "RepriseStagePhoto"
+	image.texture = decoupe
+	image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	image.stretch_mode = TextureRect.STRETCH_SCALE
+	image.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cadre.add_child(image)
+	D.place(image, Rect2(Vector2.ZERO, zone.size))
+	var voile := _degrade(cadre, Rect2(Vector2.ZERO, zone.size), [[0.0, Color(fond, 0.0)], [.45, Color(fond, 0.0)], [1.0, fond]], 0.0)
+	voile.vertical = true
+
+static func _rang_effet(effet: String) -> int:
+	for i in EFFETS.size():
+		if effet.to_lower().begins_with(EFFETS[i][0]): return i
+	return -1
+
+## Valeur écrite dans l'effet (« moral +4 » → 4) ; sans chiffre (risque), 0.
+static func _valeur_effet(effet: String) -> float:
+	for mot: String in effet.replace("−", "-").split(" ", false):
+		if (mot.begins_with("+") or mot.begins_with("-")) and mot.substr(1).replace(",", ".").is_valid_float(): return mot.replace(",", ".").to_float()
+	return 0.0
+
+## Plus grand effet de chaque sorte parmi les stages : la jauge pleine.
+static func _sommets(options: Array) -> Array:
+	var sommets: Array = EFFETS.map(func(_e): return 0.0)
+	for o: Dictionary in options:
+		for effet: String in str(o.get("summary", "")).trim_suffix(".").split(", ", false):
+			var rang := _rang_effet(effet)
+			if rang >= 0: sommets[rang] = maxf(sommets[rang], absf(_valeur_effet(effet)))
+	return sommets
+
+## Six jauges partant du milieu : à droite ce qui monte, à gauche ce qui baisse ; vert un plus, rouge un moins. Le texte du
+## moteur reste écrit en entier au-dessus de sa jauge ; sans effet, le mot est estompé et la jauge vide.
+func _jauges(carte: Control, zone: Rect2, id: String, resume: String, sommets: Array) -> void:
+	var par_rang := {}
+	var hors: Array[String] = []
+	for effet: String in resume.trim_suffix(".").split(", ", false):
+		var rang := _rang_effet(effet)
+		if rang >= 0: par_rang[rang] = effet
+		else: hors.append(effet)
+	# Ce qui n'a pas de jauge (« Aucun écart… ») s'écrit sous elles : les six lignes restent alignées d'une carte à l'autre.
+	var y := zone.position.y
+	var pas := (zone.size.y - 44.0) / EFFETS.size()
+	for i in hors.size(): _ligne_effet(carte, zone.position.x, zone.end.y - 16.0 - 30.0 * (hors.size() - 1 - i), hors[i], Charte.IVOIRE, zone.size.x, "RepriseStageEffet_%s_h%d" % [id, i])
+	for i in EFFETS.size():
+		var effet := str(par_rang.get(i, ""))
+		var present := not effet.is_empty()
+		var couleur := _couleur_effet(effet) if present else Charte.IVOIRE_3
+		if present: _ligne_effet(carte, zone.position.x, y + 30, effet, couleur, zone.size.x, "RepriseStageEffet_%s_%d" % [id, i])
+		else: _ligne_effet(carte, zone.position.x, y + 30, EFFETS[i][1], couleur, zone.size.x, "RepriseStageNeutre_%s_%d" % [id, i])
+		var rail := D.rect(carte, Rect2(zone.position.x, y + 44, zone.size.x, 12), Charte.PANNEAU_3, 999)
+		var milieu := zone.size.x / 2.0
+		if present:
+			var valeur := _valeur_effet(effet)
+			var part := absf(valeur) / float(sommets[i]) if valeur != 0.0 and float(sommets[i]) > 0.0 else .5
+			var monte := valeur > 0.0 or effet.to_lower().contains("en hausse")
+			var long := maxf(14.0, milieu * part)
+			D.rect(rail, Rect2(milieu if monte else milieu - long, 0, long, 12), couleur, 999)
+		D.rect(rail, Rect2(milieu - 2, -4, 4, 20), Charte.IVOIRE if present else Charte.IVOIRE_3, 2)
+		y += pas
+
+func _ligne_effet(carte: Control, x: float, baseline: float, effet: String, couleur: Color, place: float, id: String) -> void:
+	var mot := effet.left(1).to_upper() + effet.substr(1)
+	# Petite fenêtre : la fin de phrase commune part avant que le texte ne soit coupé.
+	if _largeur(mot, 14) + 4.0 > place: mot = mot.trim_suffix(" en début de saison").replace("préparation habituelle", "préparation")
+	var taille := 25
+	while taille > 14 and _largeur(mot, taille) + 4.0 > place: taille -= 1
+	_texte(carte, x, baseline, mot, taille, couleur, place).name = id
 
 ## Vert : un plus pour le groupe ; rouge : un moins (condition en retard, risque ou charge en hausse).
 static func _couleur_effet(effet: String) -> Color:

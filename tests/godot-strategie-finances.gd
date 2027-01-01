@@ -145,13 +145,27 @@ func executer() -> void:
 	verifier(int(app.model.clubLife.clubStrategy.finance.academyInvestment) == 4000, "relève appliquée au clic : " + str(app.model.clubLife.clubStrategy.finance.academyInvestment))
 	await ouvrir()
 	verifier((trouver("club_academy_investment_4000") as Button).disabled, "montant actuel grisé")
-	# Partenaire : « Signer » sur la ligne, un seul clic, avance encaissée une fois.
+	# Partenaire : « Signer » sur la ligne ouvre une petite fenêtre (Léo, 01/01/2027) ; avance encaissée une fois, à « Signer ».
 	await ouvrir()
 	var fin_avant := prevision("avant signature")
 	var avant: float = app.model.finance.cash
 	await cliquer("club_sponsor_sign_avance")
+	await poser(10)
+	var fenetre := app.find_child("PartenaireConfirmation", true, false) as ConfirmationDialog
+	verifier(fenetre != null and fenetre.visible, "« Signer » sur la ligne ouvre la petite fenêtre")
+	verifier(not app.waiting and app.model.finance.cash == avant, "rien d'encaissé avant « Signer » : %s -> %s" % [avant, app.model.finance.cash])
+	if fenetre != null: fenetre.get_cancel_button().pressed.emit()
+	await poser(10)
 	await attendre_moteur()
-	verifier(app.model.finance.cash == avant + 120000, "signature en un clic : %s -> %s" % [avant, app.model.finance.cash])
+	verifier(app.find_child("PartenaireConfirmation", true, false) == null, "« Annuler » ferme la fenêtre")
+	verifier(app.model.finance.cash == avant, "rien d'encaissé après « Annuler » : %s -> %s" % [avant, app.model.finance.cash])
+	await cliquer("club_sponsor_sign_avance")
+	await poser(10)
+	fenetre = app.find_child("PartenaireConfirmation", true, false) as ConfirmationDialog
+	verifier(fenetre != null and fenetre.visible and app.model.finance.cash == avant, "la petite fenêtre revient, rien d'encaissé")
+	if fenetre != null: fenetre.get_ok_button().pressed.emit()
+	await attendre_moteur()
+	verifier(app.model.finance.cash == avant + 120000, "signature confirmée : %s -> %s" % [avant, app.model.finance.cash])
 	await ouvrir()
 	verifier(trouver("club_sponsor_sign_avance") == null and (trouver("club_sponsor_sign_prudent") as Button).disabled, "une seule signature : les autres offres sont grisées")
 	var fin_apres := prevision("après signature")

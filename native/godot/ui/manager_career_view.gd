@@ -44,6 +44,16 @@ static func _identite(app: Control, id: Variant) -> Dictionary:
 		if club.get("id") == id: return club
 	return {}
 
+## Championnat et rang du club rejoint (« Division fédérale française · 12e ») ; rang seulement une fois le championnat lancé.
+static func _situation(app: Control, id: Variant) -> String:
+	for league: Dictionary in app.model.get("leagues", []):
+		var rows: Array = league.get("rows", [])
+		for i in rows.size():
+			if rows[i].get("id") == null or int(rows[i].id) != int(id): continue
+			var rang := i + 1 if int(rows[i].get("played", 0)) > 0 else 0
+			return str(league.get("name", "")) + (" · " + ("1er" if rang == 1 else "%de" % rang) if rang > 0 else "")
+	return ""
+
 static func _couleur(nom: String) -> Color:
 	return {"vert": Pastilles.VERT, "bleu": Pastilles.BLEU, "rouge": Pastilles.ROUGE, "orange": Pastilles.ORANGE}.get(nom, Charte.IVOIRE_2)
 
@@ -82,10 +92,13 @@ static func _confirm(app: Control, context: Dictionary, offer: Dictionary, refus
 	if page == null:
 		accepter.call()
 		return
-	var fond := Fenetre.ouvrir(page, FENETRE_OFFRE, "PRISE DE POSTE", "flag", 1000, 540)
 	var mien: Dictionary = app.model.get("club", {})
 	# Sélectionneur seul : la sélection dirigée remplace l'ancien club, qu'il a quitté.
 	var seul := Selections.nation_only(app.model)
+	# Sans pastilles d'effectif, la fenêtre se resserre : aucun vide au-dessus des boutons.
+	var hauteur := 500.0 if seul else 540.0
+	var y_boutons := hauteur - 100.0
+	var fond := Fenetre.ouvrir(page, FENETRE_OFFRE, "PRISE DE POSTE", "flag", 1000, hauteur)
 	var nation: Dictionary = Selections.managed_team(app.model) if seul else {}
 	var autre := _identite(app, offer.clubId)
 	for i in 2:
@@ -102,10 +115,15 @@ static func _confirm(app: Control, context: Dictionary, offer: Dictionary, refus
 		var texte_nom: String = Selections.nom_poste(app.model) if i == 0 and seul else (G.club_name(club) if not club.is_empty() else _club(app, offer.clubId))
 		var nom := D.text(fond, x + 100, 296, texte_nom, 28, Charte.IVOIRE, 700, 300, HORIZONTAL_ALIGNMENT_CENTER)
 		nom.name = "CareerOfferClub" + str(i)
+		if i == 1 and seul:
+			var situation := _situation(app, offer.clubId)
+			if not situation.is_empty(): D.text(fond, x + 100, 332, situation, 21, Charte.IVOIRE_2, 600, 390, HORIZONTAL_ALIGNMENT_CENTER).name = "CareerOfferSituation"
 	var fleche := C.icon("arrow", 44, Charte.IVOIRE_2)
 	fond.add_child(fleche)
 	D.place(fleche, Rect2(478, 150, 44, 44))
-	Pieces.tuile(fond, Rect2(400, 206, 200, 84), saison, "prise de poste" if lundi else "saison", Charte.IVOIRE, "CareerOfferSaison", 34)
+	var quand := Pieces.tuile(fond, Rect2(390, 200, 220, 98), saison, "prise de poste" if lundi else "saison", Charte.IVOIRE, "CareerOfferSaison", 34)
+	# Le jambage de « Aujourd’hui » ne touche plus la légende.
+	(quand.find_child("CareerOfferSaisonValeur", false, false) as Control).position.y -= C.px(12)
 	var x := 28.0
 	# Sélectionneur seul : ni effectif ni dossiers de recrutement à mentionner (aucun club quitté).
 	for pastille: Array in ([] if seul else [["Effectif inchangé", "people", "Les comptes, joueurs et centres restent dans leur club.", "Effectif"], ["Suivis clos", "search", "Les dossiers de recrutement actifs seront clos au changement de bureau.", "Suivis"], ["Sans salaire", "money", "Aucun salaire personnel ni indemnité de manager.", "Salaire"]]):
@@ -113,11 +131,13 @@ static func _confirm(app: Control, context: Dictionary, offer: Dictionary, refus
 	# Avec `refuser` : trois boutons ; « Refuser l'offre » au milieu, en rouge, distinct de « Rester sur le carnet ».
 	var trois := refuser.is_valid()
 	var lb := 300.0 if trois else 450.0
-	D.button(fond, Rect2(24, 430, lb, 62), "Annuler" if seul else "Rester sur le carnet", func():
+	var rester := D.button(fond, Rect2(24, y_boutons, lb, 64), "Annuler" if seul else "Rester sur le carnet", func():
 		Fenetre.fermer(page, FENETRE_OFFRE), false, "", false, Color("176e49"), "CareerOfferAnnuler")
+	C.style_bouton_contour(rester, 22)
+	rester.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	if trois:
 		var rouge := Color("e0605a")
-		var r := D.button(fond, Rect2(350, 430, lb, 62), "Refuser l’offre", func():
+		var r := D.button(fond, Rect2(350, y_boutons, lb, 64), "Refuser l’offre", func():
 			Fenetre.fermer(page, FENETRE_OFFRE)
 			refuser.call(), false, "", false, rouge, "CareerOfferRefuser")
 		r.alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -131,9 +151,12 @@ static func _confirm(app: Control, context: Dictionary, offer: Dictionary, refus
 			r.add_theme_stylebox_override(etat, st)
 		for couleur: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
 			r.add_theme_color_override(couleur, rouge)
-	D.button(fond, Rect2(672.0 if trois else 522.0, 430, lb, 62), "Confirmer" if trois or lundi else "Confirmer la saison suivante", func():
+	# Seul bouton doré de la fenêtre, comme les confirmations du jeu (petite_confirmation.gd).
+	var confirmer := D.button(fond, Rect2(676.0 if trois else 526.0, y_boutons, lb, 64), "Prendre le poste" if trois or lundi else "Confirmer la saison suivante", func():
 		Fenetre.fermer(page, FENETRE_OFFRE)
-		accepter.call(), false, "arrow", false, Color("176e49"), "CareerOfferConfirmer")
+		accepter.call(), false, "", false, Color("176e49"), "CareerOfferConfirmer")
+	C.style_bouton_ivoire_plein(confirmer, 24)
+	confirmer.alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 ## Candidatures fermées : vitrine « Clubs à l’écoute » (choix de Léo, 21/11), grisée tant que c'est fermé.
 ## Trois pastilles en tête, puis huit cartes club ; chaque carte ouvre la fiche du club.
