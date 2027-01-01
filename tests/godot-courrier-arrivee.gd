@@ -39,7 +39,7 @@ func placer(v: Variant) -> Variant:
 		var o := {}
 		for cle: String in v: o[cle] = placer(v[cle])
 		if o.get("joueur") is String and o.get("nom") == "@nom":
-			var p := Arrivee.joueur(app, o.joueur)
+			var p := Arrivee._joueur(app, o.joueur)
 			o.nom = str(p.get("name", "Un joueur"))
 		return o
 	if v is float and v == floorf(v): return int(v)
