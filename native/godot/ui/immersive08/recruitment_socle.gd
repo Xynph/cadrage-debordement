@@ -46,6 +46,7 @@ const COST_TOP := 1020.0
 ## Bandeau des filtres (demande de Léo du 21/11/2026) : sous les onglets, filtres puis pastilles de poste, détouré.
 const Y_BANDEAU := 294.0
 const Y_FILTRES := Y_BANDEAU + 10.0
+const Vides = preload("res://ui/immersive08/recrutement_etats_vides.gd")
 const TABS := ["Besoins du club", "Recherche", "Joueurs suivis", "Rapports"]
 const WEEKS_PER_YEAR := 52
 

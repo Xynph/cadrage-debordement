@@ -53,6 +53,7 @@ func run() -> void:
 	for taille: Vector2 in [Vector2(2560, 1440), Vector2(1920, 1080)]:
 		C.configure(taille.y, taille.x)
 		await ecran(model, int(taille.x), true)
+		await avant_saison(int(taille.x))
 	C.configure(1440, 2560)
 	var dossier := OS.get_environment("CD_DANS_LE_MONDE_SEMAINE")
 	if not dossier.is_empty(): await semaine(dossier)
@@ -135,6 +136,48 @@ func ecran(model: Dictionary, largeur: int, cliquer: bool) -> void:
 		check(str(journal.derniere.get("theme", "")) == "transfert", "%d : dernière minute = transfert" % largeur)
 	check(page.find_children("*Confirmer*", "", true, false).is_empty() and page.find_children("*Valider*", "", true, false).is_empty(), "%d : aucun bouton de confirmation" % largeur)
 	if cliquer: await clics(app, page, nav, largeur)
+	app.queue_free()
+	await process_frame
+
+## Avant le premier résultat : les prochaines affiches et les coups d'envoi, jamais « aucun résultat » ; clic → la ligue.
+func avant_saison(largeur: int) -> void:
+	var model := monde("2026-08-01")
+	model.history = []
+	model.monde.transferts = []
+	model.monde.blessures = []
+	var suites := {}
+	for l: Dictionary in model.leagues:
+		for k in (l.rows as Array).size():
+			var c: Dictionary = l.rows[k]
+			c.played = 0
+			c.points = 0
+			c.form = []
+			var autre: Dictionary = l.rows[k + 1 if k % 2 == 0 else k - 1]
+			suites[str(c.id)] = {"opponent": autre, "home": k % 2 == 0, "neutral": false, "date": "2026-09-0%d" % (1 + k / 2), "week": 1}
+	model.clubNext = suites
+	var app := ReadingApp.new()
+	app.model = model
+	app.management_ui = {"competition": {"tab": "monde", "club_league": str(model.meta.leagueId)}}
+	app.table_division = str(model.meta.leagueId)
+	app.navigation_controller = NavStub.new()
+	app.add_child(app.navigation_controller)
+	root.add_child(app)
+	var canvas := Control.new()
+	app.add_child(canvas)
+	Competition.build(app, canvas)
+	await process_frame
+	var page: Control = canvas.get_child(0)
+	for nom in ["MondeAVenir0", "MondeAVenir9", "MondeOuverture", "MondeCoupEnvoi0", "MondeLigue0"]:
+		check(page.find_child(nom, true, false) != null, "%d avant-saison : %s présent" % [largeur, nom])
+	check(page.find_child("MondeAffichesVide", true, false) == null and page.find_child("MondeUneVide", true, false) == null, "%d avant-saison : pas de page vide" % largeur)
+	var dates: Array = A.a_venir(model, A.ligues(model)).map(func(f): return f.date)
+	var triees := dates.duplicate()
+	triees.sort()
+	check(dates == triees and dates.size() == suites.size() / 2, "%d avant-saison : chaque rencontre une fois, par date (%d)" % [largeur, dates.size()])
+	var b := bouton(page, "MondeCoupEnvoiLien0")
+	if b != null:
+		b.pressed.emit()
+		check(app.route == "Classements" and app.table_division == str(A.a_venir(model, A.ligues(model))[0].ligue), "%d avant-saison : coup d'envoi → la ligue" % largeur)
 	app.queue_free()
 	await process_frame
 

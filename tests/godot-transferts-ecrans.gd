@@ -269,6 +269,13 @@ func liste_vide() -> void:
 	var existantes := T.affaires(app)
 	if existantes.is_empty():
 		check(node("Transfert_affaires_vide") != null and node("Transfert_affaires_vide_pastille") != null, "Aucune affaire : pastille dédiée")
+		check(node("Transfert_affaires_marche") is Button and node("PisteLigne_0") != null, "Aucune affaire : pistes et bouton vers le marché entre clubs")
+		for i in 4:
+			var piste := node("PisteLigne_%d" % i)
+			if piste == null: continue
+			var fiche := T.personne(app, str(piste.get_meta("player_id", "")))
+			if str(fiche.get("knowledge", {}).get("stage", "")) in ["observed", "deep"]: continue
+			check(node("PisteNiveau_%d" % i) is Label and (node("PisteNiveau_%d" % i) as Label).text == "—", "Piste jamais observée : aucune note")
 		shot("transferts-0-affaires-vide")
 	else:
 		# Offre reçue pour un de nos joueurs : une affaire de vente existe déjà (3 étapes, page V1).
