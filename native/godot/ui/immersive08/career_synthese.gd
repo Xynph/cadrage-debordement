@@ -20,6 +20,7 @@ const Identity = preload("res://ui/player_identity.gd")
 const Accord = preload("res://ui/accord_manager.gd")
 const Objectif = preload("res://ui/immersive08/office_priorites_groupe.gd")
 const Ferme = preload("res://ui/ferme.gd")
+const Attributs = preload("res://ui/immersive08/attributs_manager.gd")
 const Diplome = preload("res://ui/immersive08/diplome_manager.gd")
 const KEY := "immersive08_career_tab"
 const PLAN_KEY := "immersive08_career_plan_index"
@@ -73,6 +74,11 @@ static func _titre(app: Control, canvas: Control) -> void:
 	var titre := D.text(canvas, 4, 52, Accord.a(app.model, "LE PARCOURS DU MANAGER", "LE PARCOURS DE LA MANAGER"), 56, Charte.IVOIRE, 700, 1120)
 	titre.name = "CareerTitre"
 	titre.add_theme_font_override("font", Charte.TITRE_FICHE)
+	# « Tes attributs » (attributs-manager.cjs) : la fiche chiffrée du manager.
+	if not Attributs.donnees(app).is_empty():
+		var b := D.button(canvas, Rect2(820, 8, 300, 56), "Tes attributs", func(): Attributs.ouvrir(app, canvas), false, "", false, Color("176e49"), "CareerAttributs")
+		C.style_bouton_contour(b, 22)
+		b.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var x := LARGEUR - 1076.0
 	for onglet: Array in [["summary", "Synthèse", 240.0], ["plan", "Plan sur trois saisons", 400.0], ["details", "Mobilité et recrutement", 412.0]]:
 		var cle: String = onglet[0]

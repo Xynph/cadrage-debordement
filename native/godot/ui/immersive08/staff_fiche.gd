@@ -331,12 +331,21 @@ static func _attributs(card: Panel, app: Control, infos: Dictionary) -> void:
 		if str(m.id) == str(etat.autre):
 			autre = m
 			liste.select(liste.item_count - 1)
+	# Toi aussi : même grille, même place.
+	var toi: Variant = app.model.get("clubLife", {}).get("attributsManager")
+	var valeurs_autre: Array = Attributs.valeurs(autre)
+	if toi is Dictionary and infos.notre or toi is Dictionary and infos.candidat:
+		liste.add_item("Toi")
+		liste.set_item_metadata(liste.item_count - 1, "manager")
+		if str(etat.autre) == "manager":
+			liste.select(liste.item_count - 1)
+			valeurs_autre = Attributs.LISTE.map(func(a: Array) -> Array: return [int(toi.valeurs.get(a[0], 1)), int(toi.valeurs.get(a[0], 1))])
 	liste.accessibility_name = "Comparer à un autre membre du staff"
 	_carriere().styler_liste(liste, 420)
 	liste.item_selected.connect(func(i: int): changer.call("autre", str(liste.get_item_metadata(i)), "StaffCompare"))
 	card.add_child(liste)
 	D.place(liste, Rect2(GAUCHE - 24 - 420, 5, 420, 40))
-	Attributs.grille(card, Rect2(338, 74, GAUCHE - 24 - 338, 348), Attributs.valeurs(personne), str(etat.metier), Attributs.EFFETS, Attributs.valeurs(autre))
+	Attributs.grille(card, Rect2(338, 74, GAUCHE - 24 - 338, 348), Attributs.valeurs(personne), str(etat.metier), Attributs.EFFETS, valeurs_autre)
 
 ## Personnes à comparer pour ce métier : les nôtres d'abord, puis les candidats, du meilleur niveau au moins bon.
 static func _comparables(app: Control, infos: Dictionary, metier: String) -> Array:

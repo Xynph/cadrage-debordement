@@ -7,6 +7,7 @@ const Entry = preload("res://ui/entry_screens.gd")
 const Identite = preload("res://ui/immersive08/creation_identite.gd")
 const Mots = preload("res://ui/immersive08/passe_manager_mots.gd")
 const Visage = preload("res://ui/visage_manager.gd")
+const Attributs = preload("res://ui/immersive08/attributs_manager.gd")
 var app: Control
 var checks := 0
 var failures: Array[String] = []
@@ -51,7 +52,7 @@ func entier(contexte: String) -> void:
 			if (c as Label).autowrap_mode == TextServer.AUTOWRAP_OFF and not (c as Label).clip_text:
 				check(c.get_combined_minimum_size().x <= c.size.x + 1, "Entier « %s » · %s" % [(c as Label).text, contexte])
 	# Deux panneaux ne se touchent pas.
-	for duo in [["CreationSheetFields", "CreationPastEffects"], ["CreationIdentityPortrait", "CreationSheetTable"]]:
+	for duo in [["CreationSheetFields", "CreationPastEffects"], ["CreationIdentityPortrait", "CreationSheetTable"], ["CreationSheetTable", "CreationSheetAttributes"]]:
 		var a := node(duo[0]); var b := node(duo[1])
 		if a != null and b != null: check(not a.get_global_rect().intersects(b.get_global_rect()), "%s et %s séparés · %s" % [duo[0], duo[1], contexte])
 
@@ -101,6 +102,12 @@ func run() -> void:
 				entier("fiche " + contexte)
 				check(texte("CreationSheetRow_passe").contains(Mots.PASSES[passe][7]) and texte("CreationSheetRow_passe").contains(Mots.PASSES[passe][8]), "Ligne du passé · " + contexte)
 				check(texte("CreationSheetRow_rugby").contains(Mots.RUGBY[e.rugby][0]) and texte("CreationSheetRow_caractere").contains(Mots.CARACTERES[e.caractere][0]), "Lignes du rugby et du caractère · " + contexte)
+				var profil: Dictionary = Attributs.profil(e, Identite.passe_joueur(passe))
+				var total := 0
+				for a: String in profil:
+					if not a in Attributs.reglages().sansEffet: total += int(profil[a])
+				check(total == 153 + int(Attributs.reglages().diplome[e.diplome]), "Même total pour tous les passés · " + contexte)
+				for a: String in profil: check((node("Attribut_" + a) as Label).text == str(profil[a]), "Attribut %s · %s" % [a, contexte])
 				check((node("CreationSheetRow_poste") != null) == Identite.passe_joueur(passe) and (node("CreationSheetRow_coeur") != null) == (k % 2 == 0), "Lignes facultatives · " + contexte)
 				if taille.x != 2560 or k == 1: await shot("manager-fiche-%s-%s-%d" % [passe, genre, taille.y])
 				k += 1

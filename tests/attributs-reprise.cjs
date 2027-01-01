@@ -1,13 +1,14 @@
 'use strict';
-// Attributs et sauvegarde (attributs-staff.cjs) : la carrière rouverte est la même et son journal se rejoue à l'identique ; à la
+// Attributs et sauvegarde (attributs-staff.cjs, attributs-manager.cjs) : la carrière rouverte est la même et son journal se rejoue à l'identique ; à la
 // veille du premier match, seuls les joueurs et les jeunes du centre portent déjà l'effet (été joué) ; une carrière d'avant rouverte aujourd'hui ne la reçoit jamais.
 const {test}=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
 const M=require('./helpers/carriere-monde.cjs');
-const REGLES=['attributsStaff'];
+const REGLES=['attributsStaff','attributsManager'];
+const manager={genre:'h',prenom:'Bastien',nom:'Orvalle',naissance:'1981-03-14',nation:'FRA',visage:{type:'banque',id:'manager-h15'},passe:'pro',poste:5,diplome:'initial',rugby:'equilibre',caractere:'calme',clubCoeur:null};
 const ouvrir=(dataDir,regle)=>M.ouvrir({testVm:true,mandatoryPress:false,dataDir,deferredCommits:true,journal:true,savePolicy:'mois',...Object.fromEntries(REGLES.map(k=>[k,regle]))});
 const etat=(jeu,sans=[])=>jeu.bridge.vm.run(`JSON.stringify({...S,calendarMail:null},(k,v)=>${JSON.stringify(sans)}.includes(k)?undefined:v)`);
-const creer=jeu=>jeu.regler(jeu.call('new_career',{mode:'world-champ',club:18,start:'veille',detailedLeagues:[]}));
+const creer=jeu=>jeu.regler(jeu.call('new_career',{mode:'world-champ',club:18,start:'veille',detailedLeagues:[],manager}));
 
 test('attributs : réouverture, rejeu et carrière d’avant',{timeout:800000},()=>{
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'rl27-attributs-')),copie=dir+'-copie';let jeu;
