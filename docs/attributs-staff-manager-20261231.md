@@ -143,12 +143,12 @@ En ligne, club 29, `scripts/mesure-attributs.cjs --vite`. Une même graine bouge
 | Écart fort − faible | 1re saison | 2e saison |
 | --- | --- | --- |
 | Effectif (76,9 contre 68,9 de note, 2 graines) | +35 points, 12,5 places | non comparable (montée ou descente) |
-| Staff (niveau 80 contre 56 : le meilleur et le pire du Monde, 4 graines) | +3,3 points | +8,8 points |
+| Staff (niveau 80 contre 56 : le meilleur et le pire du Monde, 8 graines) | −0,6 point, 0 place | +5,9 points, 2 places |
 | Séances de notre club à +3 % contre −3 %, sans autre effet (2 graines) | 0 | +2,5 points |
 
-- Staff, deux saisons ensemble : +6 points ± 3, 0,9 place, l'effet du niveau (qui existait) compris. Les 22-25 ans gagnent environ 0,25 point de
-  note de plus par saison ; blessures et masse salariale : pas d'écart net.
-- Première borne des effets de jugement (±8 points de niveau) : +8,8 points dès la 1re saison. Ramenée à **±4**.
+- Staff, deux saisons ensemble : **+2,6 points ± 2,7 et 1 place**. Le même échange sans la règle : −2,5 points ± 2,5 (12 saisons comparables).
+  Les 22-25 ans gagnent environ 0,3 point de note de plus par saison ; blessures et masse salariale : pas d'écart net.
+- Première borne des effets de jugement (±8 points de niveau) : +8,8 points la 1re saison (4 graines). Ramenée à **±4**.
 - Monde avec et sans la règle : mêmes nombres de joueurs par tranche à moins de 3 % près, même domination, 0 à 3 clubs en dette.
 - Non mesuré ainsi : causeries, plan adverse, négociation (le mode rapide ne les joue pas) ; leurs bornes sont testées.
 
