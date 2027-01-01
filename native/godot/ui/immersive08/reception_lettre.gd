@@ -87,7 +87,8 @@ static func linked_text(text: String, found: Array) -> String:
 
 ## Le contenu du courrier, sur le fond sombre (« le tableau ») : convocations en lignes de joueurs, carte du joueur
 ## concerné, texte avec liens (absent quand le tableau dit tout), échéances de contrats ou comparaison au poste.
-static func _letter(app: Control, message: Dictionary, width: float) -> PanelContainer:
+## `bref` permis : si le courrier n'a que son texte, il passe dans la carte de la personne citée ou de l'expéditeur.
+static func _letter(app: Control, message: Dictionary, width: float, bref_permis: bool = false) -> PanelContainer:
 	var feuille := PanelContainer.new()
 	feuille.name = "InboxLetter"
 	var vide := StyleBoxFlat.new()
@@ -124,6 +125,19 @@ static func _letter(app: Control, message: Dictionary, width: float) -> PanelCon
 	var echeances := Tableau.echeances(app, message, width)
 	if echeances != null: blocs.append(echeances)
 	if poste != null and not decision: blocs.append(poste)
+	if bref_permis and blocs.size() == 1 and blocs[0] is RichTextLabel and str(message.get("text", "")).length() <= Haut.BREVE_MAX:
+		var plain := (blocs[0] as RichTextLabel).get_parsed_text()
+		(blocs[0] as Control).free()
+		var sujet := Haut.sujet_bref(app, message, entities(app, plain))
+		# Le nom est déjà en tête de la carte : la dernière ligne « Entretien avec … » ne le répète pas.
+		var court := message.duplicate()
+		if message.has("scene_invitation") and sujet.has("personne"): court.text = str(message.text).trim_suffix("\n\nEntretien avec %s." % str(sujet.personne.get("name", "")))
+		blocs = [Haut.carte_breve(app, message, sujet, width, _texte(app, court, {}, Haut.largeur_breve(width), 29))]
+		if message.has("scene_invitation"):
+			var reperes := Haut.reperes(app, sujet, width)
+			if reperes != null: blocs.append(reperes)
+		feuille.set_meta("bref", true)
+		feuille.set_meta("visage_expediteur", (blocs[0] as Control).name == "InboxSenderCard")
 	var total := 0.0
 	for bloc: Control in blocs:
 		column.add_child(bloc)
@@ -137,14 +151,15 @@ static func _table_selection(app: Control, message: Dictionary, selection: Dicti
 	return Tableau.table(app, message, "%d JOUEUR%s" % [n, "S" if n > 1 else ""], Tableau.COL_CONVOCATION, selection.lignes, width, Messages.couleur(Canvas._service(message)), "InboxCallupTable", "InboxCallup_")
 
 ## Texte du courrier : noms de joueurs et de clubs en liens ; le clic ouvre la fiche.
-static func _texte(app: Control, message: Dictionary, joueur: Dictionary, width: float) -> RichTextLabel:
+static func _texte(app: Control, message: Dictionary, joueur: Dictionary, width: float, taille: int = 24) -> RichTextLabel:
 	var lu := Messages.texte_sans_avis(message) if Messages.attend(app, message) else str(message.get("text", ""))
 	var plain := Tableau.texte_en_lettres(app, joueur, lu)
-	var pixels := maxi(C.plancher, C.px(24))
+	var pixels := maxi(C.plancher, C.px(taille))
 	var flags := TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE | TextServer.BREAK_MANDATORY
 	var measured := C.BODY.get_multiline_string_size(plain, HORIZONTAL_ALIGNMENT_LEFT, float(C.px(width)), pixels, -1, flags)
 	var line_height := C.BODY.get_height(pixels)
-	var lines := maxi(1, roundi(measured.y / maxf(1.0, line_height))) + 1
+	# Une ligne de réserve sous le texte ; dans la carte d'un courrier court, seulement de quoi loger les jambages.
+	var lines := maxf(1.0, roundf(measured.y / maxf(1.0, line_height))) + (1.0 if taille == 24 else .1)
 	var body := RichTextLabel.new()
 	body.name = "InboxMessageText"
 	body.bbcode_enabled = true
@@ -225,6 +240,7 @@ static func _detail(card: Panel, app: Control, state: Dictionary, message: Dicti
 	# Veille du derby : remplace la lettre dans la place restante, l'en-tête garde l'objet.
 	if fiche == null and press.is_empty(): fiche = Veille.bloc_mail(app, message, content_width - 12.0, room)
 	var content: Control
+	var bref := false
 	if not press.is_empty():
 		content = Coupure._clipping(app, message, press, Canvas._w-2*Canvas.PAD-14)
 	else:
@@ -234,7 +250,6 @@ static func _detail(card: Panel, app: Control, state: Dictionary, message: Dicti
 		var support := MarginContainer.new()
 		support.name = "InboxLetterSupport"
 		for cote: String in ["left", "right", "top", "bottom"]: support.add_theme_constant_override("margin_" + cote, marge)
-		support.add_child(fiche if fiche != null else _letter(app, message, content_width - 12.0))
 		column.add_child(support)
 		# Tests de reprise du médecin (idée FM27 n° 36) : la liste des joueurs testés sous sa lettre.
 		var tests: Control = TestsPhysiques.bloc_mail(app, message.get("club_mail", {}), content_width - 12.0) if message.get("club_mail") is Dictionary else null
@@ -242,10 +257,29 @@ static func _detail(card: Panel, app: Control, state: Dictionary, message: Dicti
 		# Courrier du médecin « joker médical » : le blessé et les compteurs sous la lettre.
 		var joker: Control = load("res://ui/immersive08/joker_medical_page.gd").bloc_mail(app, message.get("club_mail", {}), content_width - 12.0) if message.get("club_mail") is Dictionary else null
 		if joker != null: column.add_child(joker)
+		if fiche == null:
+			var feuille := _letter(app, message, content_width - 12.0, bande <= 0.0 and tests == null and joker == null)
+			bref = bool(feuille.get_meta("bref", false))
+			# Le visage est en grand dans la carte : l'en-tête garde le pictogramme du service.
+			if bool(feuille.get_meta("visage_expediteur", false)): Haut.service_en_entete(card, message)
+			fiche = feuille
+		support.add_child(fiche)
 		if message.get("category") == "Médical" and not national and tests == null and joker == null: column.add_child(Coupure._infirmary(app, reading_width))
 		content = column
 	C.fill(content)
+	# Courrier court : ses actions sont plus hautes.
+	var h_actions := Canvas._h(Reponses.HAUTEUR_BREVE if bref else 46.0)
+	room = maxf(80.0, room - (h_actions - Canvas._h(46)))
 	var natural := _clipping_height(content, C.px(Canvas._w-2*Canvas.PAD-14)) if not press.is_empty() else _column_height(content, C.px(content_width))
+	# Courrier court : l'action vient d'abord, puis les priorités en grandes cartes sur toute la largeur, si la place y est.
+	var larges := 0.0
+	var avec_priorites := attachments > 0.0 or message.has("scene_invitation")
+	if bref and avec_priorites and message.get("calendar_notice", {}).is_empty():
+		probe = Panel.new()
+		larges = Concerne._attachments(probe, app, state, message, 0, false, false, content_width, true)
+		probe.free()
+		if natural / C.density + 26.0 + larges - attachments > room: larges = 0.0
+		else: room -= larges - attachments
 	var body_height := clampf(natural / C.density + 26, 80.0, room)
 	var scroll := ScrollContainer.new()
 	scroll.name = "InboxReadingScroll"
@@ -261,11 +295,18 @@ static func _detail(card: Panel, app: Control, state: Dictionary, message: Dicti
 	bottom.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	card.add_child(bottom)
 	var y := 0.0
-	if attachments > 0:
+	if larges > 0.0:
+		Reponses._actions(bottom, app, state, message, 0)
+		Reponses.agrandir(bottom, h_actions)
+		y = h_actions + 34.0
+		y += Concerne._attachments(bottom, app, state, message, y, false, true, content_width, true)
+	elif attachments > 0:
 		Concerne._attachments(bottom,app,state,message,y,focused,true,reading_width)
 		y += attachments + 12
-	Reponses._actions(bottom,app,state,message,int(y))
-	y += Canvas._h(46)
+	if larges <= 0.0:
+		Reponses._actions(bottom,app,state,message,int(y))
+		if bref: Reponses.agrandir(bottom, h_actions)
+		y += h_actions
 	if not concerned.is_empty():
 		y += 14.0
 		Concerne._concerned_row(bottom, app, message, concerned, Canvas.PAD, y, reading_width)
