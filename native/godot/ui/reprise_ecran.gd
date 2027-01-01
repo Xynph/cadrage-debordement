@@ -129,7 +129,7 @@ func _onglets(actif: String) -> void:
 	fin_onglets = x
 
 ## Carte de « Date de reprise » et de « Stage » : coins et ombre des tuiles ; retenue : voile et contour verts.
-func _carte(parent: Node, rectangle: Rect2, id: String, retenue: bool) -> Panel:
+func _tuile(parent: Node, rectangle: Rect2, id: String, retenue: bool) -> Panel:
 	var carte := D.rect(parent, rectangle, Charte.PANNEAU.lerp(PRET, .14) if retenue else Charte.PANNEAU, Charte.RAYON_CARTE, PRET if retenue else Color.TRANSPARENT)
 	carte.name = id
 	if retenue: (carte.get_theme_stylebox("panel") as StyleBoxFlat).set_border_width_all(maxi(2, C.px(3)))
@@ -144,7 +144,7 @@ func _zone_carte(parent: Node, rectangle: Rect2, action: Callable, id: String, r
 
 ## Conseil de Gabi en bande : son visage, sa phrase et, s'il n'est pas déjà suivi, le bouton doré.
 func _conseil(parent: Control, y: float, texte: String, suivre: Callable, id: String, id_bouton: String) -> void:
-	var bande := _carte(parent, Rect2(0, y, 2248, 94), id, false)
+	var bande := _tuile(parent, Rect2(0, y, 2248, 94), id, false)
 	Delegation._visage_gabi(_disque(bande, Rect2(20, 12, 70, 70)), float(C.px(70)))
 	var large := 1760.0 if suivre.is_valid() else 2110.0
 	var parole := C.label("« %s »" % texte, 24, Charte.IVOIRE, false, 500)
@@ -225,7 +225,7 @@ func _stage() -> void:
 		var id := str(o.get("id", ""))
 		var style: Array = STAGES.get(id, ["calendar", AVOIR, ""])
 		var choisi := id == retenu
-		var carte := _carte(rangee, Rect2(i * (w + ecart), 0, w, h), "RepriseStage_" + id, choisi)
+		var carte := _tuile(rangee, Rect2(i * (w + ecart), 0, w, h), "RepriseStage_" + id, choisi)
 		_photo(carte, Rect2(4, 4, w - 8, 300), str(style[2]), Charte.PANNEAU.lerp(PRET, .14) if choisi else Charte.PANNEAU)
 		# Posée dans la rangée, sur la carte : l'option est un enfant direct des options, comme pour les autres décisions.
 		var zone := _zone_carte(rangee, Rect2(i * (w + ecart), 0, w, h), choisir.bind(id), "RepriseDecisionOption_stage_" + id)

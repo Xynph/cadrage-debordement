@@ -208,7 +208,7 @@ static func _lundis(e: Control, panel: Control, zone: Rect2, options: Array, cho
 		var option: Dictionary = options[i]
 		var date := str(option.get("date", ""))
 		var retenue := date == choisie
-		var carte: Panel = e._carte(rangee, Rect2(i * (w + ECART), 0, w, zone.size.y), "RepriseDate_" + date, retenue)
+		var carte: Panel = e._tuile(rangee, Rect2(i * (w + ECART), 0, w, zone.size.y), "RepriseDate_" + date, retenue)
 		var bouton: Button = e._zone_carte(rangee, Rect2(i * (w + ECART), 0, w, zone.size.y), func() -> void:
 			if not retenue: _choisir(e.app, option), "RepriseOption_" + date)
 		var n := int(option.get("friendlies", 0))
@@ -228,7 +228,7 @@ static func _lundis(e: Control, panel: Control, zone: Rect2, options: Array, cho
 static func _arretee(e: Control, panel: Control, zone: Rect2, r: Dictionary, club: Dictionary) -> void:
 	var report: Dictionary = r.get("report", {}) if r.get("report") is Dictionary else {}
 	var bilan := not report.is_empty()
-	var carte: Panel = e._carte(panel, zone, "RepriseReport" if bilan else "RepriseArretee", false)
+	var carte: Panel = e._tuile(panel, zone, "RepriseReport" if bilan else "RepriseArretee", false)
 	var date := str(report.get("date", "")) if bilan else str(club.get("date", "")) if club.get("date") != null else ""
 	e._etiquette(carte, 24, 44, "Bilan de la préparation" if bilan else "Reprise du groupe", 420)
 	_grande_date(carte, date, "Gérée par le staff" if bool(report.get("auto", false)) else "", 420)
@@ -264,7 +264,7 @@ static func _groupe(e: Control, panel: Control, zone: Rect2, r: Dictionary, edit
 	var gauche := zone.size.x if jeunes.is_empty() else 560.0 if attendus.size() <= 4 else 760.0
 	_attendus(e, panel, Rect2(zone.position, Vector2(gauche, zone.size.y)), r.get("group", {}), attendus)
 	if jeunes.is_empty(): return
-	var carte: Panel = e._carte(panel, Rect2(gauche + ECART, zone.position.y, zone.size.x - gauche - ECART, zone.size.y), "RepriseJeunes", false)
+	var carte: Panel = e._tuile(panel, Rect2(gauche + ECART, zone.position.y, zone.size.x - gauche - ECART, zone.size.y), "RepriseJeunes", false)
 	var w := zone.size.x - gauche - ECART
 	var titre := "Jeunes lancés en amical" if not report.is_empty() else "Jeunes du centre en préparation"
 	_mot(carte, 24, 48, titre, 32, Charte.IVOIRE, 620, Charte.TITRE_EXTRA)
@@ -351,7 +351,7 @@ static func _personne(e: Control, grille: Control, zone: Rect2, id: String, rang
 
 ## Présents le jour de la reprise, et les internationaux encore en congés avec leur date de retour.
 static func _attendus(e: Control, panel: Control, zone: Rect2, group: Dictionary, attendus: Array) -> void:
-	var carte: Panel = e._carte(panel, zone, "RepriseGroupe", false)
+	var carte: Panel = e._tuile(panel, zone, "RepriseGroupe", false)
 	var present := int(group.get("atReprise", 0))
 	var total := int(group.get("total", 0))
 	var compte := "%d / %d" % [present, total]
@@ -396,7 +396,7 @@ static func _phases(e: Control, panel: Control, bas: float) -> float:
 	for i in phases.size():
 		var phase: Dictionary = phases[i]
 		var etat := str(phase.get("etat", ""))
-		var carte: Panel = e._carte(rangee, Rect2(i * (w + ecart), 0, w, h), "ReprisePhase_" + str(phase.get("id", "")), false)
+		var carte: Panel = e._tuile(rangee, Rect2(i * (w + ecart), 0, w, h), "ReprisePhase_" + str(phase.get("id", "")), false)
 		if etat == "encours": D.rect(carte, Rect2(14, 0, w - 28, 5), e.AVOIR, 2)
 		_mot(carte, 18, 38, str(phase.get("court", phase.get("nom", ""))), 26, e.AVOIR if etat == "encours" else Charte.IVOIRE, w - 30, Charte.TITRE_EXTRA)
 		_mot(carte, 18, 66, "%s – %s" % [e._court(str(phase.get("debut", ""))), e._court(str(phase.get("fin", "")))], 22, Charte.IVOIRE_2, w - 30, C.font(600))
