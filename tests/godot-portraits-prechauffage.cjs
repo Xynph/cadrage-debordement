@@ -9,7 +9,8 @@ const assert = require('node:assert/strict');
 const {spawnSync} = require('node:child_process');
 const godot = process.env.CD_GODOT_EXE || process.env.CD_GODOT_EXECUTABLE;
 if (!godot) { console.log('SKIP godot-portraits-prechauffage.cjs : SDK Godot absent (CD_GODOT_EXE ou CD_GODOT_EXECUTABLE).'); process.exit(0); }
-// Chronos (1re Composition < 250 ms, étape < 50 ms) : seuils inchangés, mais mesurés sur le MEILLEUR de 3 passes.
+// Chronos (1re Composition < 250 ms, ou 45 % de la même ouverture sans portraits prêts sur une machine lente ; étape < 50 ms),
+// mesurés sur le MEILLEUR de 3 passes.
 // La charge d'un runner ne fait qu'ajouter du temps ; une vraie régression (335 ms sans préchauffage) échoue aux 3 passes.
 // Un échec fonctionnel (code 1, crash) n'est jamais relancé : seul le code 2 (chronos seuls hors budget) l'est.
 const PASSES = 3;
