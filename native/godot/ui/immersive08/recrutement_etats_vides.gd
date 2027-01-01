@@ -41,7 +41,7 @@ static func raisons(app: Control, b: Dictionary, gens: Array) -> Array:
 	var out: Array = []
 	var saison := int(app.model.get("meta", {}).get("season", 0))
 	var blesses := gens.filter(func(p: Dictionary) -> bool: return float(p.get("injury", 0)) > 0.0).size()
-	var fins := gens.filter(func(p: Dictionary) -> bool: return p.get("contractEnd") != null and int(p.contractEnd) == saison).size()
+	var fins := gens.filter(func(p: Dictionary) -> bool: return str(p.get("pos", "")) == str(b.pos) and p.get("contractEnd") != null and int(p.contractEnd) <= saison).size()
 	if gens.size() - blesses == 1: out.append(["Un seul joueur apte", B.ORANGE])
 	elif gens.size() > 0 and gens.size() == blesses: out.append(["Personne d’apte", Charte.PERTE])
 	if blesses > 0: out.append(["%d blessé%s" % [blesses, "s" if blesses > 1 else ""], Charte.PERTE])
