@@ -17,7 +17,24 @@ static func view(model: Dictionary) -> Dictionary:
 	var tactics: Variant = model.get("tactics", {})
 	if not tactics is Dictionary: return {}
 	var roles: Variant = tactics.get("roles", {})
-	return roles if roles is Dictionary else {}
+	return _au_lancer(model, roles) if roles is Dictionary else {}
+
+## La « Touche » du moteur mêle saut et lancer (un deuxième ligne à 88 peut lancer à 27) : la carte du lanceur
+## montre le lancer de la fiche, meilleurs lanceurs d'abord. Affichage seul.
+static func _au_lancer(model: Dictionary, projete: Dictionary) -> Dictionary:
+	var vue: Dictionary = projete.duplicate(true)
+	for role: Variant in vue.get("roles", []):
+		if not role is Dictionary or str(role.get("id", "")) != "lanceur": continue
+		role["attributeLabel"] = "Lancer"
+		var lignes: Array = [role.get("staff"), role.get("chosen")]
+		lignes.append_array(role.get("candidates", []))
+		for p: Variant in lignes:
+			if not p is Dictionary: continue
+			p.erase("estimation")
+			var q: Variant = _joueur(model, str(p.get("id", ""))).get("attributesV2")
+			p["value"] = q.get("lineoutThrow") if q is Dictionary else null
+		(role.get("candidates", []) as Array).sort_custom(func(a, b): return float(a.get("value") if a.get("value") != null else -1) > float(b.get("value") if b.get("value") != null else -1))
+	return vue
 
 static func _name(person: Variant) -> String:
 	if not person is Dictionary or person.is_empty(): return "—"
