@@ -176,11 +176,10 @@ static func bandeau_joueur(app: Control, message: Dictionary, player: Dictionary
 	bandeau.name = "InboxPlayerBanner"
 	bandeau.set_meta("player_id", str(player.get("id", "")))
 	var id := str(player.get("id", ""))
-	var fond := D.rect(bandeau, Rect2(0, 0, 10, 10), C.Charte.PANNEAU_2, 12)
+	var fond := D.rect(bandeau, Rect2(0, 0, 100, 100), C.Charte.PANNEAU_2, C.Charte.RAYON_CARTE)
 	fond.name = "InboxPlayerBannerFond"
-	C.Charte.sans_ombre(fond.get_theme_stylebox("panel") as StyleBoxFlat)
 	var couleur: Color = Messages.couleur(Canvas._service(message))
-	var visage := D.rect(bandeau, Rect2(24, 0, cote, cote), C.Charte.PANNEAU_3, floori(cote / 2.0) - 1, couleur)
+	var visage := D.rect(bandeau, Rect2(24, 0, cote, cote), C.Charte.PANNEAU_3, ceili(cote / 2.0), couleur)
 	C.Charte.sans_ombre(visage.get_theme_stylebox("panel") as StyleBoxFlat)
 	visage.name = "InboxPlayerFace"
 	visage.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
@@ -319,9 +318,8 @@ static func reperes(app: Control, sujet: Dictionary, largeur: float) -> Control:
 	var w := (largeur - ecart * (faits_connus.size() - 1)) / faits_connus.size()
 	for i in faits_connus.size():
 		var fait: Array = faits_connus[i]
-		var tuile := D.rect(rang, Rect2(i * (w + ecart), 0, w, TUILE_H), C.Charte.PANNEAU_2, 12)
+		var tuile := D.rect(rang, Rect2(i * (w + ecart), 0, w, TUILE_H), C.Charte.PANNEAU_2, C.Charte.RAYON_CARTE)
 		tuile.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		C.Charte.sans_ombre(tuile.get_theme_stylebox("panel") as StyleBoxFlat)
 		D.text(tuile, 24, 36, fait[0], 17, C.MUTED, 800, w - 40)
 		D.text(tuile, 24, 80, fait[1], 32, fait[3] if fait.size() > 3 else C.IVORY, 800, w - 40)
 		if float(fait[2]) >= 0.0: D.bar(tuile, Rect2(128, 66, w - 152, 8), float(fait[2]), C.Charte.CONDITION)
@@ -377,10 +375,9 @@ static func carte_breve(app: Control, message: Dictionary, sujet: Dictionary, la
 	var carte := Control.new()
 	carte.name = "InboxSenderCard"
 	carte.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var fond := D.rect(carte, Rect2(0, 0, 10, 10), C.Charte.PANNEAU_2, 12)
+	var fond := D.rect(carte, Rect2(0, 0, 100, 100), C.Charte.PANNEAU_2, C.Charte.RAYON_CARTE)
 	fond.name = "InboxSenderCardFond"
 	fond.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	C.Charte.sans_ombre(fond.get_theme_stylebox("panel") as StyleBoxFlat)
 	var x0 := 50.0 + COTE_BREVE
 	var h_texte := float(texte.get_meta("hauteur_px")) / C.density
 	var nom := "Gabi" if sujet.has("gabi") else str(sujet.get("personne", {}).get("name", ""))
@@ -412,7 +409,7 @@ static func carte_breve(app: Control, message: Dictionary, sujet: Dictionary, la
 	if nom.is_empty():
 		visage_service(carte, message, zone).name = "InboxSenderCardFace"
 		return carte
-	var visage := D.rect(carte, zone, C.Charte.PANNEAU_3, floori(COTE_BREVE / 2.0) - 1, Messages.couleur(Canvas._service(message)))
+	var visage := D.rect(carte, zone, C.Charte.PANNEAU_3, ceili(COTE_BREVE / 2.0), Messages.couleur(Canvas._service(message)))
 	C.Charte.sans_ombre(visage.get_theme_stylebox("panel") as StyleBoxFlat)
 	visage.name = "InboxSenderCardFace"
 	visage.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
