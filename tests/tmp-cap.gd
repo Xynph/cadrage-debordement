@@ -101,7 +101,7 @@ func run() -> void:
 	m.next = null
 	m.decisions.preparation = null
 	m.figures.nextFixtureId = m.calendar[3].id
-	m.meta.calendarToday = str(m.calendar[2].date).substr(0, 8) + "13" if int(str(m.calendar[2].date).substr(8, 2)) < 13 else str(m.calendar[2].date)
+	m.meta.calendarToday = "2026-10-03"
 	m.clubLife.reprise = {"available": false}
 	for k in 3:
 		m.calendar[k].played = true
