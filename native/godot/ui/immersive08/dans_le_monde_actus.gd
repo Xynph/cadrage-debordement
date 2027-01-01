@@ -146,6 +146,31 @@ static func affiches(model: Dictionary) -> Array:
 	out.sort_custom(func(a, b): return str(a.date) > str(b.date) or (str(a.date) == str(b.date) and str(a.get("fixtureId", "")) < str(b.get("fixtureId", ""))))
 	return out
 
+## Prochaines rencontres des championnats, une seule fois chacune, dans l'ordre des dates : {date, ligue, home, away}.
+## Source : le prochain match de chaque club (`clubNext`), déjà montré au survol d'un écusson. Deux clubs d'un même
+## championnat seulement : `clubNext` ne nomme pas la compétition, une affiche de coupe n'est pas devinée.
+static func a_venir(model: Dictionary, ligs: Array) -> Array:
+	var suites: Variant = model.get("clubNext")
+	if not suites is Dictionary: return []
+	var ligue_de := {}
+	var clubs := index_clubs(model)
+	for l: Dictionary in ligs:
+		if l.id in ["champions", "challenge"]: continue
+		for c: Dictionary in l.rows: ligue_de[_cle_id(c.get("id"))] = l.id
+	var aujourdhui := _aujourdhui(model)
+	var out: Array = []
+	for cle: Variant in suites:
+		var s: Variant = suites[cle]
+		if not s is Dictionary or not s.get("opponent") is Dictionary or str(s.get("date", "")) < aujourdhui or str(s.get("date", "")).is_empty(): continue
+		var moi := _cle_id(cle)
+		var autre := _cle_id(s.opponent.get("id"))
+		if not clubs.has(moi) or not ligue_de.has(moi) or ligue_de[moi] != ligue_de.get(autre): continue
+		# Chaque rencontre est publiée par ses deux clubs : on garde celle du club qui reçoit (terrain neutre : le premier id).
+		if not s.get("home", false) and not (s.get("neutral", false) and moi < autre): continue
+		out.append({"date": str(s.date), "ligue": ligue_de[moi], "home": clubs[moi], "away": clubs.get(autre, s.opponent)})
+	out.sort_custom(func(a, b): return str(a.date) < str(b.date) or (str(a.date) == str(b.date) and int(_n(a.home.get("id"))) < int(_n(b.home.get("id")))))
+	return out
+
 # ---- Journalistes ---------------------------------------------------------------------------------------------------
 
 ## Journaliste qui signe : un des médias du jeu couvrant la compétition, au style adapté au thème, tiré de façon stable.

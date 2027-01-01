@@ -1,6 +1,7 @@
 extends "res://ui/immersive08/preparation_xv.gd"
 const RepriseEcran = preload("res://ui/reprise_ecran.gd")
 const Ferme = preload("res://ui/ferme.gd")
+const Prochain = preload("res://ui/immersive08/prochain_match.gd")
 ## Dossier adverse, consignes et entraînement.
 ## Fichier public de l'écran (construction, compact, bandeau, onglets, dossier, restauration) ; le reste vit dans la chaîne
 ## preparation_socle.gd ← preparation_dossier.gd ← preparation_xv.gd ; rapport adverse : preparation_rapport.gd.
@@ -419,7 +420,16 @@ func _dossier() -> float:
 		"xv": return HAUT + _sous_xv(section)
 		"adversaire": return HAUT + Rapport.construire(self, section)
 	var opponent := _opponent()
-	if reports.is_empty():
+	if reports.is_empty() and not Prochain.rencontre(app).is_empty() and not SeasonPreparation.is_japan(app.model.meta):
+		if opponent.is_empty():
+			_match_loin(section)
+			if sous == "reperes": _fenetre_reperes()
+			return HAUT + 1006.0 + supplement
+		# Adversaire connu, dossier pas encore rendu (amical) : son affiche, puis la suite du calendrier à droite.
+		_affiche_attente(section, Rect2(0, 0, 1514, 440), fixture)
+		_a_faire(section, Rect2(1532, 0, 716, 232))
+		_suite(section, Rect2(1532, 246, 716, 194), fixture, 2)
+	elif reports.is_empty():
 		var vide := _carte(section, Rect2(0, 0, 1514, 440), "PreparationUnknownOpponent")
 		if not opponent.is_empty():
 			_crest(vide, opponent, Rect2(40, 60, 150, 156))
@@ -452,6 +462,37 @@ func _dossier() -> float:
 	_qui_mene(section, large_barre)
 	if sous == "reperes": _fenetre_reperes()
 	return HAUT + 1006.0 + supplement
+
+## Match encore loin (avant-saison, trêve) : grande affiche et compte à rebours, à faire, suite du calendrier, puis les amicaux
+## de la reprise à arrêter ou à venir ; sans amical, les rencontres suivantes prennent leur place.
+func _match_loin(section: Control) -> void:
+	var rencontre := Prochain.rencontre(app)
+	_affiche_attente(section, Rect2(0, 0, 1514, 540), rencontre)
+	_a_faire(section, Rect2(1532, 0, 716, 232))
+	_suite(section, Rect2(1532, 246, 716, 294), rencontre, 3)
+	if Prochain.amicaux(app).is_empty(): return
+	var haut := 554.0
+	var panneau := _carte(section, Rect2(0, haut, 2248, minf(1006.0 + supplement - haut, 400.0)), "PreparationAmicaux")
+	_intitule(panneau, 24, 50, "Amicaux de la reprise")
+	var ouvrir := func(): load("res://ui/reprise_dialog.gd").open(app)
+	if Prochain.a_arreter(app):
+		_bouton_or(panneau, Rect2(2248 - 20 - 380, 12, 380, 54), "Choisir les amicaux", ouvrir, "PreparationChoisirAmicaux", false, 24)
+	Prochain.cartes_amicaux(app, panneau, Rect2(20, 80, 2208, panneau.size.y / C.density - 100), ouvrir)
+
+## Affiche du prochain match, l'état du dossier et le lien vers le calendrier en pied.
+func _affiche_attente(section: Control, rectangle: Rect2, rencontre: Dictionary) -> void:
+	var carte := Prochain.affiche(app, section, rectangle, rencontre, "PreparationUnknownOpponent", "PreparationKnownOpponent")
+	var pied := rectangle.size.y - 34.0
+	if not Amicaux.est(rencontre): _pill(carte, 24, pied, "Dossier adverse la semaine du match", R.BLEU, "clock", "PreparationUnknownState", 19)
+	_lien_entete(carte, rectangle.size.x - 12, pied, "Voir le calendrier", "calendar", func(): app._navigate("Calendrier"), "PreparationOpenCalendar", 21, true)
+
+## « La suite » : les rencontres officielles qui viennent après l'affiche.
+func _suite(section: Control, rectangle: Rect2, rencontre: Dictionary, nombre: int) -> void:
+	var liste := Prochain.suite(app, rencontre, nombre)
+	if liste.is_empty(): return
+	var panneau := _carte(section, rectangle, "PreparationSuite")
+	_intitule(panneau, 24, 42, "La suite", 28)
+	Prochain.lignes_suite(app, panneau, Rect2(14, 56, rectangle.size.x - 28, rectangle.size.y - 68), liste)
 
 ## ---- Onglet « Consignes » ----------------------------------------------------------------------------
 

@@ -13,6 +13,8 @@ const R = preload("res://ui/immersive08/reperes.gd")
 const G = preload("res://ui/game_skin.gd")
 const Charte = preload("res://ui/charte.gd")
 const A = preload("res://ui/immersive08/dans_le_monde_actus.gd")
+const Rebours = preload("res://ui/rebours_match.gd")
+const Reprise = preload("res://ui/reprise_view.gd")
 const Fenetre = preload("res://ui/immersive08/fenetre_visuelle.gd")
 
 const W := 2248.0
@@ -114,8 +116,9 @@ static func _ouvrir_cible(page, cible: Dictionary) -> void:
 
 # ---- Bandeau des affiches ------------------------------------------------------------------------------------------
 
-static func _bandeau(page, y: float, ligues: Array) -> float:
+static func _bandeau(page, y: float, ligues: Array, avenir: Array) -> float:
 	var res := A.affiches(page.app.model)
+	if res.is_empty() and not avenir.is_empty(): return _bandeau_a_venir(page, y, ligues, avenir)
 	_titre(page, 0, y + 30, "AFFICHES DU JOUR")
 	var n := mini(res.size(), 10)
 	var tw := (W - 9 * 10.0) / 10.0
@@ -138,13 +141,108 @@ static func _bandeau(page, y: float, ligues: Array) -> float:
 	if n == 0: D.text(page, 0, y + 100, "Aucun résultat pour l’instant", 24, Charte.IVOIRE_2, 800, 900).name = "MondeAffichesVide"
 	return y + 170.0
 
+## Avant les premiers résultats : les mêmes tuiles pour les dix prochaines rencontres (date et jours restants). Clic : la ligue.
+static func _bandeau_a_venir(page, y: float, ligues: Array, avenir: Array) -> float:
+	_titre(page, 0, y + 30, "PROCHAINES AFFICHES")
+	var tw := (W - 9 * 10.0) / 10.0
+	for i in mini(avenir.size(), 10):
+		var f: Dictionary = avenir[i]
+		var col := _couleur_ligue(ligues, f.ligue)
+		var tuile := D.rect(page, Rect2(i * (tw + 10), y + 48, tw, 104), Charte.PANNEAU, 10)
+		tuile.name = "MondeAVenir%d" % i
+		_survol(tuile)
+		D.rect(tuile, Rect2(0, 0, tw, 6), col, 3)
+		for k in 2:
+			var club: Dictionary = f.home if k == 0 else f.away
+			_crest(tuile, club, Rect2(12, 18 + k * 40, 28, 28))
+			D.text(tuile, 48, 40 + k * 40, G.club_abbr(club), 19, Charte.IVOIRE, 800, tw - 130)
+		D.text(tuile, tw - 14, 42, _jj_mm(f.date), 22, col, 800, 80, HORIZONTAL_ALIGNMENT_RIGHT)
+		D.text(tuile, tw - 14, 80, _j_moins(page, f.date), 19, Charte.IVOIRE_2, 800, 80, HORIZONTAL_ALIGNMENT_RIGHT)
+		_vers_ligue(page, tuile, f.ligue, "MondeAVenirLien%d" % i, "%s · %s – %s" % [_nom_ligue(ligues, f.ligue), G.club_name(f.home), G.club_name(f.away)])
+	return y + 170.0
+
+static func _jj_mm(date: String) -> String:
+	return date.substr(8, 2) + "/" + date.substr(5, 2)
+
+static func _j_moins(page, date: String) -> String:
+	return Rebours.texte(Rebours.jours(A._aujourdhui(page.app.model), date))
+
+static func _vers_ligue(page, cible: Control, lid: String, id: String, aide: String) -> void:
+	_cliquable(cible, func(): page.open_target(page.app, "competition", lid), id, aide)
+
+## Aucun article : le premier coup d'envoi du monde en grande affiche, et la date d'ouverture de chaque championnat à droite.
+static func _ouverture(page, y: float, ligues: Array, avenir: Array) -> float:
+	var f: Dictionary = avenir[0]
+	var col := _couleur_ligue(ligues, f.ligue)
+	_titre(page, 0, y + 30, "PREMIER COUP D’ENVOI" if A.affiches(page.app.model).is_empty() else "PROCHAIN COUP D’ENVOI")
+	var h := 430.0
+	var carte := D.rect(page, Rect2(0, y + 48, GAUCHE, h), Charte.PANNEAU, Charte.RAYON_CARTE)
+	carte.name = "MondeOuverture"
+	_image(carte, "actu-stade-%d" % (1 + posmod(A.jour(page.app.model), A.VARIANTES)), Rect2(0, 0, GAUCHE, h), Charte.RAYON_CARTE)
+	D.rect(carte, Rect2(0, 0, GAUCHE, h), Color(Charte.NUIT, .66), Charte.RAYON_CARTE)
+	D.rect(carte, Rect2(0, 0, 10, h), col, 4)
+	var milieu := GAUCHE / 2.0
+	for k in 2:
+		var club: Dictionary = f.home if k == 0 else f.away
+		var cx := 230.0 if k == 0 else GAUCHE - 230.0
+		_crest(carte, club, Rect2(cx - 100, 52, 200, 214))
+		var nom := D.text(carte, cx, 346, G.club_name(club).to_upper(), 38, Charte.IVOIRE, 800, 420, HORIZONTAL_ALIGNMENT_CENTER)
+		nom.add_theme_font_override("font", Charte.TITRE_EXTRA)
+		D.fit_title(nom, 420, 92, 2, 24)
+	var large := R.largeur(_nom_ligue(ligues, f.ligue), 19) + 52.0
+	_pastille_ligue(carte, milieu - large / 2.0, 76, ligues, f.ligue, 19)
+	var compte := D.text(carte, milieu, 246, _j_moins(page, f.date), 128, Charte.IVOIRE, 800, 420, HORIZONTAL_ALIGNMENT_CENTER)
+	compte.add_theme_font_override("font", Charte.TITRE_FICHE)
+	compte.name = "MondeOuvertureJours"
+	var quand := Reprise.day_text(f.date)
+	D.text(carte, milieu, 314, quand.left(1).to_upper() + quand.substr(1), 32, Charte.IVOIRE, 800, 460, HORIZONTAL_ALIGNMENT_CENTER)
+	var stade := str(f.home.get("stadium", ""))
+	if not stade.is_empty() and stade != "<null>": D.text(carte, milieu, 352, stade, 21, Charte.IVOIRE_2, 700, 460, HORIZONTAL_ALIGNMENT_CENTER)
+	_vers_ligue(page, carte, f.ligue, "MondeOuvertureLien", "%s – %s" % [G.club_name(f.home), G.club_name(f.away)])
+	# Championnats pas encore commencés, du plus proche au plus lointain : leur première affiche.
+	var x := GAUCHE + 24
+	var lw := W - x
+	_titre(page, x, y + 30, "LES COUPS D’ENVOI")
+	var vues := {}
+	var lignes: Array = []
+	for g: Dictionary in avenir:
+		if vues.has(g.ligue) or _commence(ligues, g.ligue): continue
+		vues[g.ligue] = true
+		lignes.append(g)
+	var pas := h / maxf(6.0, lignes.size())
+	for i in lignes.size():
+		var g: Dictionary = lignes[i]
+		var teinte := _couleur_ligue(ligues, g.ligue)
+		var ligne := D.rect(page, Rect2(x, y + 48 + i * pas, lw, pas - 5), Charte.PANNEAU, 10)
+		ligne.name = "MondeCoupEnvoi%d" % i
+		_survol(ligne)
+		var c := (pas - 5) / 2.0
+		D.rect(ligne, Rect2(0, 0, 7, pas - 5), teinte, 3)
+		var cote := minf(38.0, pas - 13)
+		D.text(ligne, 22, c + 8, _nom_ligue(ligues, g.ligue), 22, Charte.IVOIRE, 800, lw - 440)
+		_crest(ligne, g.home, Rect2(lw - 400, c - cote / 2.0, cote, cote))
+		D.text(ligne, lw - 400 + cote + 21, c + 7, "–", 20, Charte.IVOIRE_2, 700, 24, HORIZONTAL_ALIGNMENT_CENTER)
+		_crest(ligne, g.away, Rect2(lw - 400 + cote + 42, c - cote / 2.0, cote, cote))
+		D.text(ligne, lw - 120, c + 8, _jj_mm(g.date), 23, teinte, 800, 110, HORIZONTAL_ALIGNMENT_RIGHT)
+		D.text(ligne, lw - 16, c + 8, _j_moins(page, g.date), 21, Charte.IVOIRE_2, 800, 92, HORIZONTAL_ALIGNMENT_RIGHT)
+		_vers_ligue(page, ligne, g.ligue, "MondeCoupEnvoiLien%d" % i, "%s · %s – %s" % [_nom_ligue(ligues, g.ligue), G.club_name(g.home), G.club_name(g.away)])
+	return y + 48 + h
+
+static func _commence(ligues: Array, lid: String) -> bool:
+	for l: Dictionary in ligues:
+		if l.id == lid: return l.rows.any(func(c): return _n(c.get("played")) > 0)
+	return false
+
 # ---- Page ----------------------------------------------------------------------------------------------------------
 
 static func construire(page) -> float:
 	var ligues := A.ligues(page.app.model)
-	var y := _bandeau(page, 150.0, ligues)
+	var avenir := A.a_venir(page.app.model, ligues)
+	var y := _bandeau(page, 150.0, ligues, avenir)
 	var journal := A.page(page.app.model)
 	page.set_meta("dans_le_monde", journal)
+	if (journal.tous as Array).is_empty() and not avenir.is_empty():
+		return _championnats(page, _ouverture(page, y, ligues, avenir) + 48.0, ligues, avenir)
 	_une(page, y, ligues, journal.une)
 	_cartes(page, y + 494, ligues, journal.cartes)
 	var yy := y + 48.0
@@ -154,7 +252,7 @@ static func construire(page) -> float:
 		_titre(page, GAUCHE + 24, yy + 34, "PLUS D'ACTUS")
 		yy += 52.0
 	_liste(page, yy, y + 794.0, ligues, journal.liste)
-	return _championnats(page, y + 830.0, ligues)
+	return _championnats(page, y + 830.0, ligues, avenir)
 
 # ---- La une et les cartes ------------------------------------------------------------------------------------------
 
@@ -301,7 +399,7 @@ static func _liste(page, y: float, bas: float, ligues: Array, liste: Array) -> v
 
 # ---- Tous les championnats -----------------------------------------------------------------------------------------
 
-static func _championnats(page, yv: float, ligues: Array) -> float:
+static func _championnats(page, yv: float, ligues: Array, avenir: Array) -> float:
 	_titre(page, 0, yv, "TOUS LES CHAMPIONNATS")
 	var par_ligne := 6
 	var vw := (W - (par_ligne - 1) * 14.0) / par_ligne
@@ -315,7 +413,11 @@ static func _championnats(page, yv: float, ligues: Array) -> float:
 		_survol(v)
 		var tete := D.rect(v, Rect2(0, 0, vw, 50), l.couleur, Charte.RAYON_CARTE)
 		D.text(tete, 16, 34, str(l.nom).to_upper(), 18, Charte.ENCRE, 800, vw - 32)
-		for j in mini(4, (l.rows as Array).size()):
+		# Pas encore commencé : ses premières affiches, pas un classement à zéro.
+		var premieres: Array = avenir.filter(func(g): return g.ligue == str(l.id)) if not _commence(ligues, str(l.id)) else []
+		for j in mini(4, premieres.size()):
+			_ligne_affiche(v, premieres[j], 60.0 + j * 40.0, vw, l.couleur)
+		for j in mini(4, (l.rows as Array).size()) if premieres.is_empty() else 0:
 			var club: Dictionary = l.rows[j]
 			var ly := 60.0 + j * 40.0
 			D.text(v, 16, ly + 26, str(j + 1), 17, l.couleur if j == 0 else Charte.IVOIRE_2, 800, 30)
@@ -331,6 +433,16 @@ static func _championnats(page, yv: float, ligues: Array) -> float:
 		_cliquable(v, func(): page.open_target(page.app, "competition", lid), "MondeLigueLien%d" % k, str(l.nom))
 	var rangs := ceili(ligues.size() / float(par_ligne))
 	return yv + 18 + rangs * (h + 14) + 20.0
+
+## Une affiche dans une vignette : écusson et sigle de chaque côté, la date à droite.
+static func _ligne_affiche(v: Control, g: Dictionary, ly: float, vw: float, couleur: Color) -> void:
+	var moitie := (vw - 92.0) / 2.0
+	for k in 2:
+		var club: Dictionary = g.home if k == 0 else g.away
+		var x := 16.0 + k * moitie
+		_crest(v, club, Rect2(x, ly + 6, 28, 28))
+		D.text(v, x + 38, ly + 27, G.club_abbr(club), 19, Charte.IVOIRE, 800, moitie - 42)
+	D.text(v, vw - 16, ly + 27, _jj_mm(g.date), 18, couleur, 800, 70, HORIZONTAL_ALIGNMENT_RIGHT)
 
 # ---- Petite fenêtre de l'article -----------------------------------------------------------------------------------
 

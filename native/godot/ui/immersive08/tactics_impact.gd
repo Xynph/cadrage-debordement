@@ -14,6 +14,7 @@ const Kit = preload("res://ui/immersive08/tactics_kit.gd")
 const Selection = preload("res://ui/immersive08/tactics_selection.gd")
 const PersonName = preload("res://ui/person_name.gd")
 const Notation = preload("res://ui/notation_staff.gd")
+const Prochain = preload("res://ui/immersive08/prochain_match.gd")
 const PORTRAIT = preload("res://guide/coach_portrait.gd")
 ## Duels dans l'ordre de la maquette : [clé du moteur, libellé, libellé court].
 const DUELS := [["scrum", "Mêlée", "mêlée"], ["lineout", "Touche", "touche"], ["power", "Puissance des avants", "puissance"],
@@ -39,6 +40,9 @@ static func build(app: Control, page: Control, zone: Rect2, adversaire: String, 
 	var y := 74.0
 	var large := w > 1000
 	var colonne := (700.0 if C.dense() else 760.0) if large else w
+	var rencontre := Prochain.rencontre(app) if valeurs.is_empty() and large else {}
+	if not rencontre.is_empty():
+		return _attente(app, bloc, zone.size, rencontre, choisir)
 	if valeurs.is_empty():
 		var attente := Kit.texte(bloc, 24, y, "Projection livrée la semaine du match", Charte.IVOIRE_2, colonne - 48)
 		attente.name = "TacticsNoReport"
@@ -53,6 +57,26 @@ static func build(app: Control, page: Control, zone: Rect2, adversaire: String, 
 	_lignes(app, bloc, y, colonne, valeurs)
 	if large: _gabi(app, bloc, Rect2(colonne, 70, w - colonne - 22, 270), choisir)
 	else: _gabi(app, bloc, Rect2(22, zone.size.y - 210, w - 44, 196), choisir)
+	return bloc
+
+## Match encore loin, projection du staff pas encore rendue : l'affiche et son compte à rebours, la vigilance et l'avis du
+## staff, puis les amicaux de la reprise (ou la suite du calendrier).
+static func _attente(app: Control, bloc: Panel, taille: Vector2, rencontre: Dictionary, choisir: Callable) -> Panel:
+	var w := taille.x
+	var carte := Prochain.affiche(app, bloc, Rect2(20, 68, w - 40, 420), rencontre, "TacticsAffiche")
+	var mot := "Projection livrée la semaine du match"
+	D.text(carte, 24, 394, mot, 20, Charte.IVOIRE_2, 700, 420).name = "TacticsNoReport"
+	var colonne := 700.0 if C.dense() else 760.0
+	_lignes(app, bloc, 506, colonne, {})
+	_gabi(app, bloc, Rect2(colonne, 502, w - colonne - 22, 196), choisir)
+	var haut := 716.0
+	var reste := minf(taille.y - haut - 20.0, 300.0)
+	if reste < 150.0: return bloc
+	var amicaux := Prochain.amicaux(app)
+	Kit.titre(bloc, 24, haut + 28, "Amicaux de la reprise" if not amicaux.is_empty() else "La suite", 26, w - 48).add_theme_font_override("font", Charte.TITRE_FICHE)
+	var corps := Rect2(20, haut + 46, w - 40, reste - 46)
+	if amicaux.is_empty(): Prochain.lignes_suite(app, bloc, corps, Prochain.suite(app, rencontre, 3))
+	else: Prochain.cartes_amicaux(app, bloc, corps, func(): load("res://ui/reprise_dialog.gd").open(app))
 	return bloc
 
 static func _nombre(valeur: Variant) -> Variant:
