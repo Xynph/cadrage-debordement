@@ -102,8 +102,7 @@ if [[ "${CD_EL_CAPTURES:-false}" == "true" ]]; then
     revue_e recap recap-saison CD_RECAP_CAPTURES="$e/recap"
   fi
   if veut revue-e-mitemps; then
-    mkdir -p "$e/stats"
-    CD_EL_PHASE_MIN=50 phase "revue E mi-temps et fin" revue-mitemps.log bash -c '. ci/suite-tmp.sh >/dev/null 2>&1; cd_feuille_harnais tests/godot-match-stats-capture.cjs; env CD_STATS_PNG_ENTRACTE="$0/entracte.png" CD_STATS_PNG_FIN="$0/fin.png" node scripts/captures-revue-e-stats.cjs' "$e/stats"
+    phase "revue E mi-temps et fin" revue-mitemps.log env CD_REVUEE_PARTIE=mitemps CD_REVUEE_OUTPUT="$e/mitemps" node scripts/captures-revue-e.cjs
   fi
   if veut revue-e-resultats; then
     phase "revue E après-match gagné et perdu" revue-resultats.log env CD_REVUEE_PARTIE=resultats CD_REVUEE_OUTPUT="$e/resultats" node scripts/captures-revue-e.cjs

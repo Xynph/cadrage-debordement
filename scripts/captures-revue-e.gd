@@ -64,6 +64,7 @@ func run() -> void:
 	if partie == "creation": await creation()
 	elif partie == "resultats": await resultats()
 	elif partie == "reprise": await reprise()
+	elif partie == "mitemps": await mitemps()
 	print("REVUE : ", prises, " captures")
 	app.closing = true
 	app.bridge.stop()
@@ -152,3 +153,73 @@ func reprise() -> void:
 	for onglet: String in ["date", "amicaux", "stage"]:
 		await appuyer("RepriseOnglet_" + onglet)
 		await prendre("reprise-" + onglet)
+
+var pris := {}
+func image_match(nom: String) -> void:
+	if pris.has(nom): return
+	pris[nom] = true
+	for passe in 2: RenderingServer.force_draw(false)
+	if root.get_texture().get_image().save_jpg(sortie.path_join(nom + ".jpg"), .92) == OK:
+		prises += 1
+		print("REVUE prise ", nom)
+
+func mitemps() -> void:
+	await Flow.command_wait(app, self, dire, "new_career", {"mode": "world-champ", "club": 102, "start": "premiers-clubs"})
+	gabi()
+	if not await Flow.prepare_match_day(app, self, dire): return
+	await Flow.command_wait(app, self, dire, "auto_lineup")
+	await Flow.command_wait(app, self, dire, "begin_match")
+	app._navigate("Match")
+	app.timer.start()
+	RenderingServer.render_loop_enabled = false
+	var hold := 0.0
+	var fin := Time.get_ticks_msec() + 1500000
+	var image := 0
+	var delegue := false
+	var apres := 0
+	while Time.get_ticks_msec() < fin:
+		await process_frame
+		image += 1
+		var live: Dictionary = app.model.get("live", {}) if app.model.get("live") is Dictionary else {}
+		var director: Node = app.contextual_director
+		var view: Control = director.view if director.active() and director.kind == "live" else null
+		var regie: Node = view.regie if view != null else null
+		var talk: Variant = app.model.get("clubLife", {}).get("matchTalks", {}).get("scene")
+		var minute := float(live.get("minute", 0.0))
+		var delta: float = root.get_process_delta_time()
+		if image % 600 == 0: print("REVUE etat minute=", minute, " regie=", -1 if regie == null else regie.etat, " pause=", live.get("paused", false), " dir=", director.kind, " talk=", str(talk.get("phase", "")) if talk is Dictionary else "-")
+		if app.waiting: hold = 0.0
+		elif talk is Dictionary:
+			hold += delta
+			if hold >= 2.0:
+				if str(talk.get("phase", "")) != "before": image_match("causerie-" + str(talk.get("phase", "")))
+				hold = 0.0
+				app._command("match_talk_continue", {"key": talk.key, "phase": talk.phase, "skip": true})
+		elif live.get("finished", false):
+			apres += 1
+			hold += delta
+			if hold >= 5.0:
+				image_match("fin-direct")
+				return
+		elif regie != null and live.get("paused", false) and regie.etat != regie.JEU:
+			hold += delta
+			if minute >= 39.5 and minute < 42.0 and hold >= 2.0: image_match("mi-temps")
+			if hold >= 3.0:
+				hold = 0.0
+				app._command("pause", {"paused": false})
+		elif live.get("paused", false) and view != null:
+			hold += delta
+			if hold >= 3.0:
+				if minute >= 39.5 and minute < 42.0: image_match("mi-temps")
+				hold = 0.0
+				app._command("pause", {"paused": false})
+		else: hold = 0.0
+		if regie != null:
+			if not regie.arret.is_empty() and not app.waiting: regie.between.reprise_demandee.emit()
+			if regie.etat == regie.INTER:
+				apres += 1
+				if apres == 40: image_match("entracte")
+		if minute >= 45.0 and not delegue and not app.waiting and not live.get("finished", false):
+			delegue = true
+			image_match("seconde-mi-temps")
+			app._command("delegate", {})
