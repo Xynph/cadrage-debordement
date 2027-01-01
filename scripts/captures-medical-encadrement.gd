@@ -73,21 +73,30 @@ func planche(nom: String, ouvrir: Callable, motif: String) -> void:
 		for passe in 2: RenderingServer.force_draw(false)
 		if root.get_texture().get_image().save_jpg(sortie.path_join("%s-%d.jpg" % [nom, t.y]), .92) == OK: prises += 1
 
-func medical() -> void:
-	app.management_ui["immersive08_support_tab"] = 1
-	app._navigate("Travail du club")
-
-func encadrement() -> void:
+func passerelles() -> void:
 	app._navigate("Formation")
 	await settle()
-	app.management_ui.immersive_academy.tab = 3
+	app.management_ui.immersive_academy.tab = 2
 	app._render()
 
-func importer(fichier: String) -> void:
-	await Flow.command_wait(app, self, discret, "import", {"text": FileAccess.get_file_as_string(textes.path_join(fichier))})
-	await attendre()
-	await Flow.settle_club_meetings(app, self, discret)
-	gabi()
+func histoire(sous: String) -> Callable:
+	return func() -> void:
+		app.management_ui.erase("club_page")
+		app.management_ui["immersive_club_tab"] = "history"
+		app.management_ui[load("res://ui/immersive08/club_canvas.gd").KEY] = "history"
+		app.management_ui["club_history_sub"] = sous
+		app._navigate("Club")
+		app._render()
+
+func staff(onglet: int, vue: String) -> Callable:
+	return func() -> void:
+		app.management_ui["staff_services_vue"] = "tous"
+		app.management_ui.staff = {"tab": onglet, "vue": vue}
+		app._navigate("Staff")
+		app._render()
+
+func montrer(cle: String, v: Variant) -> void:
+	print("MEDENC-DONNEE ", cle, " ", JSON.stringify(v).left(6000))
 
 func run() -> void:
 	root.size = Vector2i(1920, 1080)
@@ -99,52 +108,37 @@ func run() -> void:
 	await Flow.command_wait(app, self, discret, "new_career", {"mode": "world-champ", "club": 102, "start": "premiers-clubs"})
 	await attendre()
 	await Flow.settle_club_meetings(app, self, discret)
-	await planche("medical-juillet", medical, "MedicalGroupe")
-	await planche("encadrement-avant", encadrement, "AcademyStaffPane")
-	await appuyer("academy_activate_action")
-	dire(app.model.clubLife.academyPathways.active, "parcours activés depuis l’Encadrement")
-	await planche("encadrement-apres", encadrement, "AcademyStaffPane")
-	await appuyer("AcademyProtege0")
-	dire(app.route == "Centre", "un jeune mène au Centre")
-	await encadrement()
-	await settle()
-	await appuyer("AcademyManageCentre")
-	dire(app.route == "Centre", "Gérer le centre")
-	# Deux mentors posés dans la lecture seulement : l'affichage des paires.
-	var jeunes: Array = app.model.clubLife.academyPathways.players
-	for i in 2: jeunes[i].mentor = app.model.squad[i + 3].id
-	await planche("encadrement-mentors", encadrement, "AcademyStaffPane")
-	await importer("sain.txt")
-	await planche("medical-sain", medical, "MedicalVide")
-	await importer("blesses.txt")
-	await planche("medical-blesses", medical, "MedicalInfirmerie")
-	await medical()
-	await settle()
-	await appuyer("MedicalProtocol_*_prudent")
-	dire(app.model.clubLife.clubSupport.medical.players.any(func(p: Dictionary): return p.protocol == "prudent"), "suivi choisi d’un clic")
-	await Flow.settle_club_meetings(app, self, discret)
-	# Ouverture depuis la semaine, puis retour.
-	app.management_ui["immersive08_support_tab"] = 0
-	app._navigate("Travail du club")
-	await settle()
-	dire(noeud("MedicalGroupe") == null, "page dessinée à l’ouverture seulement")
-	await appuyer("SemaineCellule")
-	dire(noeud("MedicalGroupe") != null, "ouverte depuis la semaine")
-	await appuyer("SupportRetourMedical")
-	dire(noeud("SemaineGestes") != null, "retour à la semaine")
-	# Infirmerie pleine, commotions et antécédents, suivi fermé : posés dans la lecture seulement.
-	var m: Dictionary = app.model.clubLife.clubSupport.medical
-	var gens: Array = app.model.squad
-	m.available = false
-	m.commotions = [{"id": gens[7].id, "date": "2026-09-05", "retour": "2026-09-17", "jours": 12, "joursRestants": 9, "critere": 2, "motif": "évaluation HIA non concluante pendant le match", "exception": "possible", "antecedent": false, "commotions": 1},
-		{"id": gens[9].id, "date": "2026-09-05", "retour": "2026-09-17", "jours": 12, "joursRestants": 1, "critere": 1, "motif": "signes évidents de commotion, sortie définitive", "exception": "non", "antecedent": true, "commotions": 2}]
-	m.antecedents = [{"id": gens[7].id, "commotions": 1, "derniere": "2026-09-05", "enCours": true}, {"id": gens[9].id, "commotions": 2, "derniere": "2026-09-05", "enCours": true}]
-	for i in [14, 15, 16]: m.players.append({"id": gens[i].id, "injury": i - 12, "condition": 61.0, "fatigue": 48.0, "protocol": "standard", "stage": "blesse", "chosen": false})
-	await planche("medical-plein", medical, "MedicalInfirmerie")
-	await medical()
-	await settle()
-	await appuyer("MedicalCharges")
-	dire(app.route == "Préparation", "Régler les charges")
+	var m: Dictionary = app.model
+	var pw: Dictionary = m.clubLife.academyPathways
+	var court := pw.duplicate()
+	court.players = pw.get("players", []).slice(0, 2)
+	court.seniors = pw.get("seniors", []).slice(0, 2)
+	court.loanClubs = pw.get("loanClubs", []).slice(0, 2)
+	for k: String in court.keys():
+		var t := JSON.stringify(court[k])
+		if t.length() > 1500: court[k] = t.left(1500)
+	montrer("pathways", court)
+	montrer("academie", m.get("academy", []).slice(0, 1))
+	montrer("effectif", m.squad.slice(0, 1))
+	montrer("records", m.get("recordsClub"))
+	montrer("devenus", m.get("devenusClub"))
+	montrer("cles", m.keys())
+	montrer("cles-vie", m.clubLife.keys())
+	montrer("club", m.club)
+	montrer("staff", m.staff.teams.filter(func(t: Dictionary): return int(t.id) == int(m.club.id))[0].members.slice(0, 3))
+	montrer("candidat", m.clubLife.staffCareer.candidates.slice(0, 1))
+	montrer("emploi", str(m.clubLife.get("staffEmployment")).left(900))
+	montrer("services", str(m.clubLife.get("staffServices")).left(1500))
+	montrer("calendrier", str(m.get("calendar", m.get("fixtures", []))).left(1500))
+	await planche("passerelles-juillet", passerelles, "AcademyPathwayPane")
+	await planche("histoire-devenus-neuve", histoire("devenus"), "ClubFormer")
+	await planche("histoire-records-neuve", histoire("records"), "ClubRecords")
+	await planche("staff-equipe", staff(0, ""), "ClubStaffTable")
+	await planche("staff-candidats", staff(1, ""), "ClubStaffTable")
+	await planche("staff-attributs", staff(1, "attributs"), "ClubStaffTable")
+	suite()
+
+func suite() -> void:
 	print("MEDENC : ", prises, " captures")
 	app.closing = true
 	app.bridge.stop()

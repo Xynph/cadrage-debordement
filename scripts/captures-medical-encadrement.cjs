@@ -21,8 +21,6 @@ const d=JSON.parse(m),p=d.state.clubs[29].players;p[25].injury=2;p[4].injury=6;p
 const env = { ...process.env, CD_NODE_EXECUTABLE: process.execPath, CD_GODOT_SELF_TEST: '0', CD_GODOT_SEED: '4242', CD_HARNAIS_COURRIER_LU: '1', CD_HARNAIS_FEUILLE_HISTORIQUE: '1',
   CD_HARNAIS_ACCUEIL_GABI: '0', CD_HARNAIS_PRESSE_ARRIVEE: '0', CD_GODOT_DATA_DIR: profil, CD_MEDENC_OUTPUT: sortie };
 const textes = fs.mkdtempSync(path.join(os.tmpdir(), 'cd-medenc-textes-'));
-const avant = spawnSync(process.execPath, ['-e', prepare, textes], { cwd: path.resolve(__dirname, '..'), encoding: 'utf8', timeout: 1200000, maxBuffer: 1 << 26 });
-if (avant.status !== 0) { console.error(avant.stderr); process.exit(1); }
 const r = spawnSync(godot, ['--rendering-method', 'gl_compatibility', '--windowed', '--resolution', '1920x1080', '--audio-driver', 'Dummy', '--max-fps', '120',
   '--path', path.resolve(__dirname, '../native/godot'), '--script', path.resolve(__dirname, 'captures-medical-encadrement.gd')],
   { env: { ...env, CD_MEDENC_TEXTES: textes }, encoding: 'utf8', windowsHide: true, timeout: 2100000, maxBuffer: 1 << 28 });
