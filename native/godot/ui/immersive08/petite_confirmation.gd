@@ -141,7 +141,7 @@ static func _visage(app: Control, sujet: Dictionary, refus: bool) -> Control:
 	if sujet.has("personne"):
 		image = G.portrait_lazy(int(sujet.personne.get("portraitIndex", 0)), VISAGE, sujet.personne)
 		disque.fond.add_child(image)
-		image.position = Vector2(0, VISAGE * .03)
+		image.position = Vector2(0, -VISAGE * .05)
 		image.size = Vector2(VISAGE, VISAGE * 1.1)
 	else:
 		var gabi := Gabi.new()

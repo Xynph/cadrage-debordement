@@ -92,11 +92,13 @@ static func _concerned_row(card: Panel, app: Control, message: Dictionary, layou
 
 ## Pièces liées sous le texte (rencontre concernée, dossier de préparation, priorités de la semaine).
 ## Rend la hauteur occupée ; rien n'est dessiné si `draw` est faux (mesure avant placement).
-static func _attachments(card: Panel, app: Control, state: Dictionary, message: Dictionary, top: float, focused: bool, draw: bool, width: float) -> float:
+static func _attachments(card: Panel, app: Control, state: Dictionary, message: Dictionary, top: float, focused: bool, draw: bool, width: float, larges: bool = false) -> float:
 	var national: bool = app.Immersive.Selections.nation_only(app.model)
 	if message.is_empty() or national: return 0.0
 	var y := top
-	var x := Canvas.PAD
+	# Grandes cartes : alignées sur la carte de la lettre (marge de 6 autour d'elle).
+	var x := Canvas.PAD + (6.0 if larges else 0.0)
+	if larges: width -= 12.0
 	var link_width := minf(520.0, (width - 16) / 2.0)
 	var notice: Dictionary = message.get("calendar_notice",{})
 	var next: Variant = app.model.get("next")
@@ -113,7 +115,7 @@ static func _attachments(card: Panel, app: Control, state: Dictionary, message: 
 				C.style_bouton_lien(link, 18)
 				card.add_child(link); D.place(link,Rect2(x,y,link_width,Canvas._h(40)))
 			drew = true
-	elif not focused and next is Dictionary and not next.is_empty():
+	elif not larges and not focused and next is Dictionary and not next.is_empty():
 		if draw:
 			var prep := D.button(card,Rect2(x,y,link_width,Canvas._h(40)),"Dossier de préparation · "+str(next.get("label","Prochain match")),Callable(Canvas, "_open_related").bind(app,message,Callable(app,"_navigate").bind("Préparation")),false,"tactic",true,app.accent,"InboxPreparation")
 			# Le nom de la compétition se lit en entier : le bouton prend la place de son texte et garde celle de sa flèche.
@@ -130,33 +132,40 @@ static func _attachments(card: Panel, app: Control, state: Dictionary, message: 
 			if draw: D.text(card,x,y+18,"PRIORITÉS DE LA SEMAINE",17,C.GOLD,700,400)
 			# 1280 × 720 : intervalle resserré, le libellé le plus long tient en entier au plancher de 12 px.
 			var ecart := 6.0 if C.dense() else 16.0
-			var cell := (width - 2.0 * ecart) / 3.0
-			var h_carte := Canvas._h(64)
+			var par_rang := maxi(2, tasks.size()) if larges else 3
+			var cell := (width - (par_rang - 1) * ecart) / par_rang
+			var h_carte := Canvas._h(112 if larges else 40)
 			for index in tasks.size():
 				if not draw: break
 				var task: Array = tasks[index]
-				var action := D.button(card,Rect2(x+index*(cell+ecart),y+32,cell,h_carte),task[0],func():
+				var action := D.button(card,Rect2(x+index*(cell+ecart),y+(32 if larges else 30),cell,h_carte),task[0],func():
 					if task[1]=="Entraînement": app.Immersive.open_training(app)
 					else: app._navigate(task[1]),false,"arrow",true,app.accent,"InboxRecommendation"+str(index))
 				action.tooltip_text = task[0]
-				_carte_priorite(action)
-			y += h_carte + 36
+				if larges: _carte_priorite(action, str(task[1]))
+				else: C.style_bouton_lien(action, 17)
+			y += h_carte + (36 if larges else 34)
 	return y - top
 
-## Priorité de la semaine en carte : aplat, libellé entier à gauche, flèche dorée à droite.
-static func _carte_priorite(action: Button) -> void:
+## Priorité de la semaine en grande carte : pictogramme de l'écran où elle mène, libellé, flèche.
+const PICTOS := {"Composition": "tactic", "Entraînement": "train", "Effectif": "people", "Recrutement": "search"}
+static func _carte_priorite(action: Button, ecran: String) -> void:
 	action.begin_bulk_theme_override()
 	for etat: String in ["normal", "hover", "pressed", "focus"]:
 		var fond := C.box(C.Charte.PANNEAU_3 if etat in ["hover", "pressed"] else C.Charte.PANNEAU_2, C.Charte.OR if etat == "focus" else Color.TRANSPARENT, C.Charte.RAYON_CARTE, 0)
 		C.Charte.sans_ombre(fond)
-		fond.content_margin_left = C.px(18)
-		fond.content_margin_right = C.px(14)
+		fond.content_margin_left = C.px(100)
+		fond.content_margin_right = C.px(24)
 		action.add_theme_stylebox_override(etat, fond)
 	for cle: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: action.add_theme_color_override(cle, C.IVORY)
 	action.add_theme_font_override("font", C.BOLD)
-	action.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(20)))
+	action.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(25)))
 	action.end_bulk_theme_override()
-	action.icon = C.icon_texture("arrow", C.GOLD)
+	action.icon = C.icon_texture("arrow", C.Charte.DORE)
+	var rond := D.rect(action, Rect2(24, (action.size.y / C.density - 56.0) / 2.0, 56, 56), C.Charte.VOILE_DORE, 28)
+	C.Charte.sans_ombre(rond.get_theme_stylebox("panel") as StyleBoxFlat)
+	rond.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	Canvas._icon(rond, PICTOS.get(ecran, "arrow"), Rect2(13, 13, 30, 30), C.Charte.DORE)
 
 ## Ce que la rangée « Concerné » montre pour un mail : joueur lié, joueurs en fin de contrat, échéance ({} : rien).
 static func _concerned(app: Control, message: Dictionary) -> Dictionary:

@@ -128,7 +128,14 @@ static func _letter(app: Control, message: Dictionary, width: float, bref_permis
 	if bref_permis and blocs.size() == 1 and blocs[0] is RichTextLabel and str(message.get("text", "")).length() <= Haut.BREVE_MAX:
 		var plain := (blocs[0] as RichTextLabel).get_parsed_text()
 		(blocs[0] as Control).free()
-		blocs = [Haut.carte_breve(app, message, Haut.sujet_bref(app, message, entities(app, plain)), width, _texte(app, message, {}, Haut.largeur_breve(width), 27))]
+		var sujet := Haut.sujet_bref(app, message, entities(app, plain))
+		# Le nom est déjà en tête de la carte : la dernière ligne « Entretien avec … » ne le répète pas.
+		var court := message.duplicate()
+		if message.has("scene_invitation") and sujet.has("personne"): court.text = str(message.text).trim_suffix("\n\nEntretien avec %s." % str(sujet.personne.get("name", "")))
+		blocs = [Haut.carte_breve(app, message, sujet, width, _texte(app, court, {}, Haut.largeur_breve(width), 29))]
+		if message.has("scene_invitation"):
+			var reperes := Haut.reperes(app, sujet, width)
+			if reperes != null: blocs.append(reperes)
 		feuille.set_meta("bref", true)
 		feuille.set_meta("visage_expediteur", (blocs[0] as Control).name == "InboxSenderCard")
 	var total := 0.0
@@ -264,6 +271,15 @@ static func _detail(card: Panel, app: Control, state: Dictionary, message: Dicti
 	var h_actions := Canvas._h(Reponses.HAUTEUR_BREVE if bref else 46.0)
 	room = maxf(80.0, room - (h_actions - Canvas._h(46)))
 	var natural := _clipping_height(content, C.px(Canvas._w-2*Canvas.PAD-14)) if not press.is_empty() else _column_height(content, C.px(content_width))
+	# Courrier court : l'action vient d'abord, puis les priorités en grandes cartes sur toute la largeur, si la place y est.
+	var larges := 0.0
+	var avec_priorites := attachments > 0.0 or message.has("scene_invitation")
+	if bref and avec_priorites and message.get("calendar_notice", {}).is_empty():
+		probe = Panel.new()
+		larges = Concerne._attachments(probe, app, state, message, 0, false, false, content_width, true)
+		probe.free()
+		if natural / C.density + 26.0 + larges - attachments > room: larges = 0.0
+		else: room -= larges - attachments
 	var body_height := clampf(natural / C.density + 26, 80.0, room)
 	var scroll := ScrollContainer.new()
 	scroll.name = "InboxReadingScroll"
@@ -279,12 +295,18 @@ static func _detail(card: Panel, app: Control, state: Dictionary, message: Dicti
 	bottom.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	card.add_child(bottom)
 	var y := 0.0
-	if attachments > 0:
+	if larges > 0.0:
+		Reponses._actions(bottom, app, state, message, 0)
+		Reponses.agrandir(bottom, h_actions)
+		y = h_actions + 34.0
+		y += Concerne._attachments(bottom, app, state, message, y, false, true, content_width, true)
+	elif attachments > 0:
 		Concerne._attachments(bottom,app,state,message,y,focused,true,reading_width)
 		y += attachments + 12
-	Reponses._actions(bottom,app,state,message,int(y))
-	if bref: Reponses.agrandir(bottom, h_actions)
-	y += h_actions
+	if larges <= 0.0:
+		Reponses._actions(bottom,app,state,message,int(y))
+		if bref: Reponses.agrandir(bottom, h_actions)
+		y += h_actions
 	if not concerned.is_empty():
 		y += 14.0
 		Concerne._concerned_row(bottom, app, message, concerned, Canvas.PAD, y, reading_width)

@@ -158,10 +158,10 @@ static func _est_action(n: Node) -> bool:
 	return str(n.name).begins_with("InboxOpen") or str(n.name) in ["InboxClubMailOpen", "InboxClubMailRecevoir", "InboxTirageOpen", "InboxRecalibratePreparation", "InboxKeepPreparation", "InboxDeclineSceneInvitation"]
 
 ## Chaque action à la largeur de son libellé, côte à côte.
-static func _serrer(card: Panel) -> void:
+static func _serrer(card: Panel, depart: float = Canvas.PAD) -> void:
 	var actions: Array = card.get_children().filter(func(n: Node) -> bool: return n is Button and _est_action(n))
 	actions.sort_custom(func(a: Button, b: Button) -> bool: return a.position.x < b.position.x)
-	var x := float(C.px(Canvas.PAD))
+	var x := float(C.px(depart))
 	for action: Button in actions:
 		var texte := action.get_theme_font("font").get_string_size(action.text, HORIZONTAL_ALIGNMENT_LEFT, -1, action.get_theme_font_size("font_size")).x
 		action.alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -170,7 +170,7 @@ static func _serrer(card: Panel) -> void:
 		x += action.size.x + C.px(14)
 
 ## Courrier court : actions plus hautes et plus lisibles, la première est l'action principale.
-const HAUTEUR_BREVE := 62.0
+const HAUTEUR_BREVE := 68.0
 ## Bouton principal doré demandé par la refonte du 01/01/2027. Éteint : deux contrôles exigent encore « Continuer » seul
 ## doré (tests/godot-courrier-club.gd, tests/godot-reception-da.gd) ; Léo décide, puis cette ligne passe à `true`.
 static var principal_dore := false
@@ -184,7 +184,7 @@ static func agrandir(card: Panel, hauteur: float) -> void:
 		else: bouton.add_theme_font_size_override("font_size", maxi(bouton.get_theme_font_size("font_size"), C.px(24)))
 		bouton.size.y = C.px(hauteur)
 		premiere = false
-	_serrer(card)
+	_serrer(card, Canvas.PAD + 6.0)
 
 static func _art_fade(parent: Node, area: Rect2, horizontal: bool = true) -> GradientTexture2D:
 	var fade := Control.new()

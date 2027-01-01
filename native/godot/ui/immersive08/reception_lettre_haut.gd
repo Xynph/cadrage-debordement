@@ -187,7 +187,9 @@ static func bandeau_joueur(app: Control, message: Dictionary, player: Dictionary
 	var image: Control = G.portrait_lazy(int(player.get("portraitIndex", 0)), C.px(cote), player)
 	image.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	visage.add_child(image)
-	D.place(image, Rect2(0, cote / 32.0, cote, cote * 1.1))
+	# Le portrait laisse une fine marge vide au-dessus des cheveux : remonté, il remplit le rond.
+	D.place(image, Rect2(0, -cote * .05, cote, cote * 1.1))
+	_anneau(visage, cote, couleur)
 	# Niveau et Potentiel, à droite.
 	var notre: bool = Tableau._notre(app, id)
 	var resume: Dictionary = Notation.resume(app.model, player, notre)
@@ -271,8 +273,8 @@ static func bandeau_joueur(app: Control, message: Dictionary, player: Dictionary
 
 ## Courrier court (une ou deux phrases, ni tableau, ni fiche, ni réponse à donner) : côté du grand visage, filet entre
 ## l'identité et le texte, longueur au-delà de laquelle la lettre garde sa mise en page ordinaire.
-const COTE_BREVE := 196.0
-const FILET_TEXTE := 42.0
+const COTE_BREVE := 250.0
+const FILET_TEXTE := 46.0
 const BREVE_MAX := 420
 ## Responsable de chaque service dans l'organigramme, pour les courriers signés d'un service.
 const SIGNATAIRES := {"direction du club": "president", "centre de formation": "formation", "cellule de recrutement": "scout", "service médical": "doctor",
@@ -280,6 +282,50 @@ const SIGNATAIRES := {"direction du club": "president", "centre de formation": "
 	"le responsable de la formation": "formation", "le centre de formation": "formation", "la cellule de recrutement": "scout", "le staff": "assistant",
 	"le médecin du club": "doctor", "le service médical": "doctor", "le kiné": "physio", "le kiné du club": "physio",
 	"le préparateur physique": "fitnessLead", "l'analyste vidéo": "analyst", "l’analyste vidéo": "analyst"}
+
+## Anneau du visage, tracé par-dessus le portrait (qui recouvre le contour de son cadre).
+static func _anneau(visage: Control, cote: float, couleur: Color) -> void:
+	var cercle := Control.new()
+	cercle.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	visage.add_child(cercle)
+	D.place(cercle, Rect2(0, 0, cote, cote))
+	cercle.draw.connect(func():
+		var epais := maxf(2.0, cercle.size.x * .016)
+		cercle.draw_arc(cercle.size / 2.0, (cercle.size.x - epais) / 2.0, 0.0, TAU, 96, couleur, epais, true))
+
+## Repères sous la carte d'un invité : ce que le club sait déjà de lui (Effectif, Staff). Hauteur connue (« hauteur_px »).
+const TUILE_H := 104.0
+static func reperes(app: Control, sujet: Dictionary, largeur: float) -> Control:
+	var faits_connus: Array = []
+	if sujet.has("joueur"):
+		var p: Dictionary = P.player(app.model, str(sujet.joueur.get("id", "")))
+		if p.is_empty(): return null
+		var role: Dictionary = p.get("roleContrat", {}) if p.get("roleContrat") is Dictionary else {}
+		if not str(role.get("role", "")).is_empty(): faits_connus.append(["RÔLE", str(role.role).capitalize(), -1.0])
+		if not str(p.get("contractLabel", "")).is_empty(): faits_connus.append(["FIN DE CONTRAT", str(p.contractLabel).trim_prefix("Fin saison ").get_slice(" · ", 0), -1.0, C.Charte.DORE if str(p.contractLabel).contains("prolonger") else C.IVORY])
+		if p.get("appearances") is int or p.get("appearances") is float: faits_connus.append(["MATCHS", str(int(p.appearances)), -1.0])
+		if p.get("condition") is int or p.get("condition") is float: faits_connus.append(["CONDITION", "%d %%" % roundi(float(p.condition)), float(p.condition)])
+	elif sujet.has("personne"):
+		var p: Dictionary = sujet.personne
+		if (p.get("age") is int or p.get("age") is float) and int(p.age) > 0: faits_connus.append(["ÂGE", "%d ans" % int(p.age), -1.0])
+		if (p.get("contractEnd") is int or p.get("contractEnd") is float) and int(p.contractEnd) > 0: faits_connus.append(["FIN DE CONTRAT", load("res://ui/season_label.gd").label(int(p.contractEnd)), -1.0])
+	if faits_connus.size() < 2: return null
+	var rang := Control.new()
+	rang.name = "InboxGuestFacts"
+	rang.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rang.custom_minimum_size.y = C.px(TUILE_H)
+	rang.set_meta("hauteur_px", float(C.px(TUILE_H)))
+	var ecart := 16.0
+	var w := (largeur - ecart * (faits_connus.size() - 1)) / faits_connus.size()
+	for i in faits_connus.size():
+		var fait: Array = faits_connus[i]
+		var tuile := D.rect(rang, Rect2(i * (w + ecart), 0, w, TUILE_H), C.Charte.PANNEAU_2, 12)
+		tuile.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		C.Charte.sans_ombre(tuile.get_theme_stylebox("panel") as StyleBoxFlat)
+		D.text(tuile, 24, 36, fait[0], 17, C.MUTED, 800, w - 40)
+		D.text(tuile, 24, 80, fait[1], 32, fait[3] if fait.size() > 3 else C.IVORY, 800, w - 40)
+		if float(fait[2]) >= 0.0: D.bar(tuile, Rect2(128, 66, w - 152, 8), float(fait[2]), C.Charte.CONDITION)
+	return rang
 
 static func _poser_texte(carte: Control, texte: Control, x: float, y: float, largeur: float) -> void:
 	D.rect(carte, Rect2(x, y + 20.0, largeur, 1), C.Charte.FILET).mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -300,7 +346,7 @@ static func sujet_bref(app: Control, message: Dictionary, cites: Array) -> Dicti
 			var invite: Dictionary = skin.person(app.model, scene.get("participantId"))
 			if invite.is_empty() and scene.has("participantSourceId"): invite = skin.person(app.model, scene.participantSourceId)
 			if not invite.is_empty():
-				return {"joueur": invite} if not Tableau.par_id(app, str(invite.get("id", ""))).is_empty() else {"personne": invite, "role": str(invite.get("roleLabel", ""))}
+				return {"joueur": invite} if not Tableau.par_id(app, str(invite.get("id", ""))).is_empty() else {"personne": invite, "role": _metier(invite, "")}
 	var ids := {}
 	for cite: Dictionary in cites:
 		if cite.kind == "player": ids[str(cite.id)] = true
@@ -316,8 +362,14 @@ static func sujet_bref(app: Control, message: Dictionary, cites: Array) -> Dicti
 	for membre: Dictionary in load("res://ui/immersive08/organigramme_donnees.gd").membres(app):
 		var nom := str(membre.p.get("name", ""))
 		if (not cle.is_empty() and str(membre.cle) == cle) or (nom.length() >= 5 and expediteur.contains(nom)):
-			return {"personne": membre.p, "role": str(membre.role)}
+			return {"personne": membre.p, "role": _metier(membre.p, str(membre.role))}
 	return {}
+
+## Métier en toutes lettres (« Responsable de la formation ») plutôt que le mot court de l'organigramme.
+static func _metier(personne: Dictionary, repli: String) -> String:
+	var mot := str(personne.get("roleLabel", "")).strip_edges()
+	if mot.is_empty(): return repli
+	return mot.left(1) + mot.substr(1).to_lower() if mot == mot.to_upper() else mot
 
 ## Carte d'un courrier court : le grand visage de la personne citée ou de l'expéditeur, son nom, puis le texte.
 static func carte_breve(app: Control, message: Dictionary, sujet: Dictionary, largeur: float, texte: Control) -> Control:
@@ -337,11 +389,11 @@ static func carte_breve(app: Control, message: Dictionary, sujet: Dictionary, la
 	var titre: Label = null
 	var role: Label = null
 	if not nom.is_empty():
-		titre = _etiquette(carte, nom, 36, C.IVORY, 800, "InboxSenderCardName")
+		titre = _etiquette(carte, nom, 42, C.IVORY, 800, "InboxSenderCardName")
 		titre.add_theme_font_override("font", C.Charte.TITRE_FICHE)
 		identite = C.Charte.TITRE_FICHE.get_height(titre.get_theme_font_size("font_size")) / C.density
 		if not str(sujet.get("role", "")).is_empty():
-			role = _etiquette(carte, str(sujet.role), 20, C.MUTED, 600, "InboxSenderCardRole")
+			role = _etiquette(carte, str(sujet.role), 23, C.MUTED, 600, "InboxSenderCardRole")
 			identite += 4.0 + _dim(role).y / C.density
 		haut_texte = FILET_TEXTE
 	var hauteur := maxf(COTE_BREVE + 48.0, identite + haut_texte + h_texte + 56.0)
@@ -370,6 +422,7 @@ static func carte_breve(app: Control, message: Dictionary, sujet: Dictionary, la
 		gabi.framing = "visage"
 		visage.add_child(gabi)
 		D.place(gabi, Rect2(0, 0, COTE_BREVE, COTE_BREVE))
+		_anneau(visage, COTE_BREVE, Messages.couleur(Canvas._service(message)))
 		return carte
 	# Même visage d'adulte que dans l'organigramme (président et directeur sportif compris).
 	var personne: Dictionary = (sujet.personne as Dictionary).duplicate()
@@ -378,7 +431,8 @@ static func carte_breve(app: Control, message: Dictionary, sujet: Dictionary, la
 	image.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	image.tooltip_text = ""
 	visage.add_child(image)
-	D.place(image, Rect2(0, COTE_BREVE * .04, COTE_BREVE, COTE_BREVE * 1.1))
+	D.place(image, Rect2(0, 0, COTE_BREVE, COTE_BREVE * 1.1))
+	_anneau(visage, COTE_BREVE, Messages.couleur(Canvas._service(message)))
 	return carte
 
 ## Carte d'un joueur suivi parti du circuit (lettre du responsable du recrutement, `club_mail.cartes`) : même carte que le
