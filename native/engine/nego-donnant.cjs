@@ -196,7 +196,9 @@ function factory() {
   const m = R().marges[d.caractere] || R().marges[''];
   const relation = typeof tonAgentRelationCran === 'function' && agentDe(d.playerId) ? (2 - tonAgentRelationCran(agentDe(d.playerId).id)) * R().relationParCran : 0;
   const bruit = ((hache('marge:' + d.cle + ':' + d.graine) % 21) - 10) / 1000;
-  return Math.max(0, (m.ouverture + relation + bruit) * Math.max(0.25, 1 - tour * m.recul));
+  // Attribut « Négociation » du manager (attributs-manager.cjs) ; 1 sans S.attributsManager.
+  const agent = vm()?.attributsManager ? nativeSystems.domain('attributsManager').agent(vm()) : 1;
+  return Math.max(0, (m.ouverture + relation + bruit) * Math.max(0.25, 1 - tour * m.recul)) * agent;
  }
  // Valeur (€/semaine) d'un paquet pour le joueur, au-delà du salaire : sujets accordés selon leurs étoiles.
  function valeurSujet(d, sujet, a, etoiles) {

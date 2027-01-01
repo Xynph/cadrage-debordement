@@ -754,7 +754,8 @@ function pilotageTraits(p){
  return {pro:v(t.professionalism,45+h%25),amb:v(t.ambition,45+(h>>>5)%25),sf:typeof sangFroid==='function'?sangFroid(p):55,sens:(h>>>10)%100};
 }
 // Confiance du joueur envers le manager (0-100), conservée dans la carrière.
-function confianceManager(id){const v=S?.pilotage?.confiance?.[id];return Number.isFinite(v)?v:45+pilotageHash(id+':confiance')%21}
+// Joueur qui ne t'a encore jamais entendu : « Adaptation » du manager pèse sur sa confiance (attributs-manager.cjs, ±3).
+function confianceManager(id){const v=S?.pilotage?.confiance?.[id];return Number.isFinite(v)?v:45+pilotageHash(id+':confiance')%21+(S?.attributsManager&&typeof nativeSystems!=='undefined'?nativeSystems.domain('attributsManager').confiance(S):0)}
 function tonsRecents(){return Array.isArray(S?.pilotage?.tons)?S.pilotage.tons:[]}
 function situationCauserie(phase,c){
  if(phase==='pre')return 'pre:'+(c.pronostic||'neutral');
@@ -776,7 +777,8 @@ function reactionAttendue(p,tone,phase,c,banc){
  const n=(banc?.tons||tonsRecents()).slice(-4).filter(x=>x===tone).length;
  // Passé et caractère du manager (passe-manager.cjs), pour son vestiaire seulement ; rien sans S.passeManager.
  const m=!banc&&typeof S!=='undefined'&&S?.passeManager&&typeof nativeSystems!=='undefined'?nativeSystems.domain('passeManager').causerie(p,tone,tonsRecents().length,t):null;
- r-=n*(tone==='furious'?1:.6)*(m?m.usure:1);if(m)r+=m.ecart;
+ const at=!banc&&typeof S!=='undefined'&&S?.attributsManager&&typeof nativeSystems!=='undefined'?nativeSystems.domain('attributsManager').causerie(S,tone):null;
+ r-=n*(tone==='furious'?1:.6)*(m?m.usure:1)*(at?at.usure:1);if(m)r+=m.ecart;if(at)r+=at.ecart;
  return r;
 }
 function reactionJoueur(p,tone,phase,c,key,seul,ctx){
