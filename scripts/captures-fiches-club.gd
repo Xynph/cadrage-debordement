@@ -57,7 +57,7 @@ func planche(nom: String, ouvrir: Callable, motif: String) -> void:
 		if page is Window:
 			if t.y == 720:
 				var e := InputEventKey.new(); e.keycode = KEY_ESCAPE; e.pressed = true
-				(page as Window).push_input(e)
+				root.push_input(e)
 			else: (page.find_child(str(page.name) + "Fermer", true, false) as Button).pressed.emit()
 			await settle(6)
 			dire(app.get_node_or_null(motif) == null, "%s %s : fermée" % [nom, t])
