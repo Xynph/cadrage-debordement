@@ -1831,7 +1831,7 @@ const MAX_CARTES_DEPART = 60;
     if (e.specialiste || e.plan === 'repos' || e.plan === 'normal' || e.entrainement === 'repos' || (Number.isFinite(e.fatigue) && e.fatigue < 0) || (Number.isFinite(e.rechute) && e.rechute < 0)) return 'soin';
     if (e.entrainement === 'intense' || e.plan === 'collective' || e.plan === 'intense' || pos('fatigue') || pos('rechute')) return 'effort';
     if (e.focus) return 'jeu';
-    if (e.promesse) return 'promesse';
+    if (e.promesse || r.arrivee) return 'promesse';
     if (e.role === 'revoir' || e.role === 'laisser') return 'direction';
     if (e.role === 'patienter') return 'attente';
     if (e.orientation || e.a2r || e.reprise || e.pret || e.contratDS || e.consigneDS || e.promouvoir || e.fideliser || pos('confiance') || (Number.isFinite(e.pression) && e.pression < 0)) return 'direction';
