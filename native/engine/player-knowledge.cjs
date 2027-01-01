@@ -74,6 +74,7 @@ function factory(){
   s.playerKnowledge={version:VERSION,records:blocks,...(s.playerKnowledge?.jobs?{jobs:s.playerKnowledge.jobs}:{})};validate(s);
  }
  function validate(s){
+  check(s?.qualitesCachees===undefined||shape(s.qualitesCachees,['version'])&&s.qualitesCachees.version===1,'règle des qualités cachées invalide');
   const st=s?.playerKnowledge;if(st===undefined)return true;
   check((shape(st,['version','records'])||shape(st,['version','records','jobs']))&&st.version===VERSION&&Array.isArray(st.records)&&st.records.length<=16&&st.records.every(b=>Array.isArray(b)&&b.length<=BLOCK&&b.every(r=>Array.isArray(r)&&r.length===11)),'manifeste invalide ou capacité dépassée');
   const jobs=st.jobs||[];check(Array.isArray(jobs)&&jobs.length<=24,'missions ciblées invalides');const jobIds=new Set();
@@ -241,6 +242,11 @@ function factory(){
  // « Précises », joueur d'un autre club jamais observé (Léo, 09/12/2026, comme Football Manager) : qualités et poste
  // visibles ; Niveau, Potentiel et notes au poste inconnus (`sansNiveau`, interne, jamais envoyé à l'écran) jusqu'à
  // l'observation. La note au poste est masquée depuis le 10/12/2026 (Léo : elle trahissait le Niveau).
+ // Qualités cachées (décision de Léo, 01/01/2027) : S.qualitesCachees = {version:1}, posé à la création seulement (worker.cjs,
+ // marque de journal `qualitesCachees`). Jamais observé = aucune qualité ne part, quelle que soit l'option ; l'écran montre
+ // « ? » (knowledge.qualitesCachees). Affichage seul : l'état, l'IA, les prix et les matchs lisent toujours les vraies valeurs.
+ const qualitesCachees=s=>s?.qualitesCachees?.version===1;
+ function cacherQualites(s){if(typeof CDWorldCareer!=='undefined'&&CDWorldCareer.active(s)&&!s.qualitesCachees)s.qualitesCachees={version:1};}
  // Convoqués du rassemblement en cours de SA sélection : le sélectionneur les connaît, ils ne sont jamais « jamais observés »
  // (une seule note, sur sa feuille comme sur la fiche de leur club).
  function convoquesSelection(s){
@@ -254,13 +260,14 @@ function factory(){
  const largeurPotentiel=s=>{const v=s?.attributsManager?.valeurs?.potentiel;return integer(v,1,20)?v>=15?4:v<=5?6:5:5;};
  const fourchetteClub=(s,pid,plafond)=>interval(plafond,largeurPotentiel(s),salt(s)+':'+pid+':club:potential:'+plafond);
  function visibility(s){
-  const known=records(s),out=Object.create(null),staff=scout(s),masque=fourchette(s),cout=coutObservation(s),convoques=convoquesSelection(s);
+  const known=records(s),out=Object.create(null),staff=scout(s),masque=fourchette(s),cout=coutObservation(s),convoques=convoquesSelection(s),regle=qualitesCachees(s);
   for(const p of players(s).values()){
-   const r=known.get(p.id),owned=p.owned,stage=owned?'club':r?.stage??'unobserved',exact=owned||!masque;
+   const r=known.get(p.id),owned=p.owned,stage=owned?'club':r?.stage??'unobserved',cachees=regle&&!owned&&!r&&!convoques.has(p.id),exact=owned||!masque&&!cachees;
    out[p.id]={rating:owned?p.rating:null,ratingRange:owned?null:r?.ratingRange??null,potential:null,
     potentialRange:owned?fourchetteClub(s,p.id,p.potential):r?.potentialRange??null,
     knowledge:{version:VERSION,owned,stage,observedAt:owned?null:r?{season:r.season,week:r.week,date:null}:null},scouting:scouting(s,p,staff,cout)};
    if(exact&&!owned)out[p.id].knowledge.exact=true;
+   if(cachees)out[p.id].knowledge.qualitesCachees=true;
    const largeur=owned?suivi(s,p):masque?(stage==='deep'?5:stage==='observed'?9:0):0;if(largeur>0)out[p.id].knowledge.qualitesLargeur=largeur;
    if(!owned&&!masque&&!r&&!convoques.has(p.id))out[p.id].sansNiveau=true;
   }
@@ -400,7 +407,7 @@ function factory(){
  }
  // Étape de l'estimation du staff par joueur (lecture seule) : 'observed', 'deep', ou absente.
  const stages=s=>{const out=new Map();for(const [k,r] of records(s))out.set(k,r.stage);return out;};
- return {VERSION,LIMIT,hash,interval,fourchetteClub,potentiel:potential,players,validate,before,observe,stages,captureMatch,visibility,project,scouting,plan,advanceJobs,installHooks,reports};
+ return {VERSION,LIMIT,cacherQualites,hash,interval,fourchetteClub,potentiel:potential,players,validate,before,observe,stages,captureMatch,visibility,project,scouting,plan,advanceJobs,installHooks,reports};
 }
 // Hors VM seulement (la projection détachée du worker) : le module du Niveau calculé.
 const niveauCalculeModule=require('./niveau-calcule.cjs');

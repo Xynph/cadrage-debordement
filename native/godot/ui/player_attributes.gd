@@ -53,15 +53,24 @@ static func plage(player: Dictionary, key: String) -> Dictionary:
 	var p: Variant = plages.get(key) if plages is Dictionary else null
 	return p if p is Dictionary and (p.get("min") is int or p.get("min") is float) and (p.get("max") is int or p.get("max") is float) else {}
 
+## Jamais observé, carrière où ses qualités sont cachées (player-knowledge.cjs, décision de Léo du 01/01/2027) : « ? » partout.
+static func cachees(player: Dictionary) -> bool:
+	var savoir: Variant = player.get("knowledge")
+	return savoir is Dictionary and savoir.get("qualitesCachees", false) == true
+
+## Texte d'une qualité inconnue de ce joueur : « ? » si elle est cachée jusqu'à l'observation, « — » sinon.
+static func inconnue(player: Dictionary) -> String:
+	return "?" if cachees(player) else "—"
+
 ## Texte d'une qualité d'un joueur : « 45-49 » tant que le staff n'est pas sûr (même format que la fiche), sinon le chiffre.
 static func caption_joueur(player: Dictionary, key: String, value: Variant) -> String:
 	var p := plage(player, key)
 	if not p.is_empty(): return Echelle.texte_plage(float(p.min), float(p.max))
-	return caption_qualite(value)
+	return caption_qualite(value, inconnue(player))
 
-## Une qualité (jamais une note calculée) dans l'échelle choisie, « — » si inconnue.
-static func caption_qualite(value: Variant) -> String:
-	return Echelle.texte(value)
+## Une qualité (jamais une note calculée) dans l'échelle choisie, `inconnu` si elle manque.
+static func caption_qualite(value: Variant, inconnu: String = "—") -> String:
+	return Echelle.texte(value) if value is int or value is float else inconnu
 
 static func caption(value: Variant) -> String:
 	# Le moteur garde les qualités au dixième (progression étalée, #1196) : l'écran n'affiche que l'entier.

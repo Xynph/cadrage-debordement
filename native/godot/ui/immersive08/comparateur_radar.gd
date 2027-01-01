@@ -4,7 +4,8 @@ extends RefCounted
 ## double toujours la couleur). Chaque axe est la moyenne d'attributs existants du moteur (attributesV2, 36 clés,
 ## chacune dans un seul axe), rien de nouveau n'est calculé par le moteur.
 ## Toile au centre de l'écran, entre les colonnes de comparateur_colonnes.gd (maquette A du 07/12/2026) ; clic sur un
-## axe = petite fenêtre visuelle des attributs de l'axe en barres miroir. Valeur inconnue : « — », jamais « ? ».
+## axe = petite fenêtre visuelle des attributs de l'axe en barres miroir. Valeur inconnue : « — » ; « ? » pour un joueur jamais
+## observé dont les qualités sont cachées (Léo, 01/01/2027).
 const C = preload("res://ui/immersive08/components.gd")
 const Echelle = preload("res://ui/echelle_attributs.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
@@ -74,9 +75,13 @@ static func plage_axe(joueur: Dictionary, indice: int) -> Dictionary:
 	return {"min": roundi(bas / cles.size()), "max": roundi(haut / cles.size())}
 
 ## Texte d'une valeur : « 45-49 » si le staff n'est pas encore sûr (même format que la fiche), le chiffre sinon.
-static func texte_valeur(v: Variant, plage: Dictionary) -> String:
+static func texte_valeur(v: Variant, plage: Dictionary, inconnu: String = "—") -> String:
 	if not plage.is_empty(): return Echelle.texte_plage(float(plage.min), float(plage.max))
-	return _texte(v)
+	return _texte(v) if v != null else inconnu
+
+## Texte d'une valeur inconnue de chacun des deux joueurs comparés.
+static func _inconnus(joueurs: Array) -> Array:
+	return range(2).map(func(k: int): return Attributs.inconnue(joueurs[k]) if joueurs.size() > k else "—")
 
 static func axes(joueur: Dictionary) -> Array:
 	var sortie: Array = []
@@ -194,7 +199,8 @@ static func construire(_app: Control, page: Control, joueurs: Array, centre: Vec
 		var gagnant := _meilleur(a, b)
 		var pa := plage_axe(joueurs[0], i) if joueurs.size() > 0 else {}
 		var pb := plage_axe(joueurs[1], i) if joueurs.size() > 1 else {}
-		var morceaux := [[texte_valeur(a, pa) + (" ▲" if gagnant == 0 else ""), COULEURS[0]], [texte_valeur(b, pb) + (" ▲" if gagnant == 1 else ""), COULEURS[1]]]
+		var vides := _inconnus(joueurs)
+		var morceaux := [[texte_valeur(a, pa, vides[0]) + (" ▲" if gagnant == 0 else ""), COULEURS[0]], [texte_valeur(b, pb, vides[1]) + (" ▲" if gagnant == 1 else ""), COULEURS[1]]]
 		var largeurs := [Kit.largeur(morceaux[0][0], 26) + 8.0, Kit.largeur(morceaux[1][0], 26)]
 		var total: float = largeurs[0] + 18.0 + largeurs[1]
 		var depart := tx - total / 2.0 if aligne == HORIZONTAL_ALIGNMENT_CENTER else (tx if aligne == HORIZONTAL_ALIGNMENT_LEFT else tx - total)
@@ -233,11 +239,11 @@ static func fenetre_axe(page: Control, joueurs: Array, i: int, retour: Control) 
 		if n == lignes.size() - 1:
 			D.line(fond, Vector2(40, y + 2), Vector2(1000, y + 2), Charte.FILET, 2)
 			y += 10.0
-		_ligne_miroir(fond, Rect2(40, y, 960, 56), str(ligne[0]), ligne[1], ligne[2], str(ligne[3]), n == lignes.size() - 1, ligne[4], ligne[5], entre)
+		_ligne_miroir(fond, Rect2(40, y, 960, 56), str(ligne[0]), ligne[1], ligne[2], str(ligne[3]), n == lignes.size() - 1, ligne[4], ligne[5], entre, _inconnus(joueurs))
 		y += 64.0
 
 ## Ligne miroir : libellé au centre, barre du premier joueur vers la gauche, du second vers la droite.
-static func _ligne_miroir(parent: Control, zone: Rect2, titre: String, a: Variant, b: Variant, nom: String, gras: bool, pa: Dictionary = {}, pb: Dictionary = {}, entre: float = 110.0) -> void:
+static func _ligne_miroir(parent: Control, zone: Rect2, titre: String, a: Variant, b: Variant, nom: String, gras: bool, pa: Dictionary = {}, pb: Dictionary = {}, entre: float = 110.0, vides: Array = ["—", "—"]) -> void:
 	var milieu := zone.position.x + zone.size.x / 2.0
 	var demi := 360.0 - entre
 	var hb := 14.0
@@ -253,9 +259,9 @@ static func _ligne_miroir(parent: Control, zone: Rect2, titre: String, a: Varian
 		D.rect(parent, Rect2(milieu + entre, yb, lb, hb), Color(COULEURS[1], 1.0 if gagnant != 0 else .55), 4)
 	var etiquette := D.text(parent, milieu, zone.position.y + 36, titre, 20 if not gras else 22, Charte.IVOIRE if gras else Charte.IVOIRE_2, 700 if gras else 500, 2.0 * entre - 10.0, HORIZONTAL_ALIGNMENT_CENTER, not gras)
 	etiquette.name = nom
-	var va := D.text(parent, milieu - entre - demi - 14, zone.position.y + 38, ("▲ " if gagnant == 0 else "") + texte_valeur(a, pa), 26, Echelle.couleur(a) if a != null else Charte.IVOIRE_3, 800, 120, HORIZONTAL_ALIGNMENT_RIGHT)
+	var va := D.text(parent, milieu - entre - demi - 14, zone.position.y + 38, ("▲ " if gagnant == 0 else "") + texte_valeur(a, pa, vides[0]), 26, Echelle.couleur(a) if a != null else Charte.IVOIRE_3, 800, 120, HORIZONTAL_ALIGNMENT_RIGHT)
 	va.add_theme_font_override("font", C.EXTRA_BOLD)
 	va.name = nom + "_0"
-	var vb := D.text(parent, milieu + entre + demi + 14, zone.position.y + 38, texte_valeur(b, pb) + (" ▲" if gagnant == 1 else ""), 26, Echelle.couleur(b) if b != null else Charte.IVOIRE_3, 800, 120)
+	var vb := D.text(parent, milieu + entre + demi + 14, zone.position.y + 38, texte_valeur(b, pb, vides[1]) + (" ▲" if gagnant == 1 else ""), 26, Echelle.couleur(b) if b != null else Charte.IVOIRE_3, 800, 120)
 	vb.add_theme_font_override("font", C.EXTRA_BOLD)
 	vb.name = nom + "_1"

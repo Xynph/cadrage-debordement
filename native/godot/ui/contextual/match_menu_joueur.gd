@@ -439,6 +439,7 @@ static func _colonne_fiche(view: Control, fond: Panel, d: Dictionary, p: Diction
 				# Qualités en fourchette : « 45-49 » (pilule plus large), jamais le milieu comme un chiffre sûr.
 				var en_plage := not PlayerAttributes.plage(j, cle).is_empty()
 				if v is int or v is float: _plein(ligne, Rect2(229 - (72 if en_plage else 52), 4, 66 if en_plage else 46, 30), PlayerAttributes.caption_joueur(j, cle, v), Echelle.couleur(float(v)), 16 if en_plage else 18, "Valeur")
+				elif PlayerAttributes.cachees(j): D.text(ligne, 200, 26, "?", 18, p.encre2, 800, 46, HORIZONTAL_ALIGNMENT_CENTER).name = "Valeur"
 	# Responsabilités en direct (buteur, lanceur, botteur…) : au prochain arrêt.
 	_surtitre(fond, x1, 554, "En charge", p)
 	var resp: Array = []

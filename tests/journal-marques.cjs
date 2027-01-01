@@ -65,6 +65,7 @@ const ANCIEN = [
   ["nativeAncienJugementSaison", "replay.jugementSaison!==true&&replay.c==='new_career'"],
   ["nativeAncienReputationParcours", "replay.reputationParcours!==true&&replay.c==='new_career'"],
   ["nativeAncienAttributsStaff", "replay.attributsStaff!==true&&replay.c==='new_career'"],
+  ["nativeAncienQualitesCachees", "replay.qualitesCachees!==true&&replay.c==='new_career'"],
   ["nativeAncienAttributsManager", "replay.attributsManager!==true&&replay.c==='new_career'"],
   ["nativeAncienDiplomesManager", "replay.diplomesManager!==true&&replay.c==='new_career'"],
   ["nativeAncienPasseManager", "replay.passeManager!==true&&replay.c==='new_career'"],

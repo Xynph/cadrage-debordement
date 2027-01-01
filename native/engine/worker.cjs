@@ -1561,6 +1561,7 @@ function createBridge(options={}){
     if(command==='new_career'&&peek('!!S?.diplomesManager'))action.diplomesManager=true;
     if(command==='new_career'&&peek('!!S?.attributsStaff'))action.attributsStaff=true;
     if(command==='new_career'&&peek('!!S?.attributsManager'))action.attributsManager=true;
+    if(command==='new_career'&&peek('!!S?.qualitesCachees'))action.qualitesCachees=true;
     if(command==='new_career'&&peek('!!S?.budgetSalaires'))action.budgetSalaires=true;
     if(command==='new_career'&&peek('!!S?.eclosions'))action.eclosionsJeunes=true;
     if(command==='new_career'&&peek('!!S?.poidsLeviers'))action.poidsLeviers=true;
@@ -2443,6 +2444,8 @@ function createBridge(options={}){
       if(replay?replay.attributsStaff===true:options.attributsStaff??options.partieJoueur===true)run('nativeSystems.domain("attributsStaff").activer(S)');
       // Attributs du manager (attributs-manager.cjs, 31/12/2026) : même porte, marque `attributsManager`. Tests : `attributsManager: true`.
       if(replay?replay.attributsManager===true:options.attributsManager??options.partieJoueur===true)run('nativeSystems.domain("attributsManager").activer(S)');
+      // Qualités d'un joueur jamais observé cachées (player-knowledge.cjs, 01/01/2027) : même porte, marque `qualitesCachees`. Tests : `qualitesCachees: true`.
+      if(replay?replay.qualitesCachees===true:options.qualitesCachees??options.partieJoueur===true)run('nativeKnowledge.cacherQualites(S)');
       if(payload.qualites==='fourchette')run("S.qualitesJoueurs={version:1,mode:'fourchette',debut:{season:S.season,week:S.worldMode?.week??S.franceMode?.week??S.round??0}}");
       // Budget de saison réaliste (salaires par niveau, budget du club, centre de formation) : activé par défaut
       // pour les carrières créées (décision de Léo du 13 novembre). CD_SALAIRES_PAR_NIVEAU=0 le coupe (tests,

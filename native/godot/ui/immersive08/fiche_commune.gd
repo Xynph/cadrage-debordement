@@ -193,9 +193,11 @@ static func points(values: Dictionary) -> Array:
 ## Grille 4 familles × 9 attributs, en unités du gabarit (2560 × 1440) relatives à `parent`.
 ## Chaque valeur est un Label nommé `prefixe + clé` : chiffre coloré au barème, « — » en ivoire-3 si inconnu.
 ## `tailles` : {titre, libelle, valeur, pas} (unités) ; `fourchettes` (facultatif) : {clé: {min, max}} des qualités encore
-## en fourchette (option de carrière « En fourchette tant que pas observé ») : « 58-66 » et moyenne de famille « ~62 ».
+## en fourchette (option de carrière « En fourchette tant que pas observé ») : « 58-66 » et moyenne de famille « ~62 » ;
+## `inconnu` (facultatif) : texte d'une qualité inconnue (PlayerAttributes.inconnue), « — » par défaut.
 static func grille_attributs(parent: Control, origine: Vector2, dimension: Vector2, values: Dictionary, prefixe: String, tailles: Dictionary = {}) -> void:
 	var fourchettes: Dictionary = tailles.get("fourchettes", {}) if tailles.get("fourchettes") is Dictionary else {}
+	var inconnu := str(tailles.get("inconnu", "—"))
 	var titre := int(tailles.get("titre", 20))
 	var libelle := int(tailles.get("libelle", 21))
 	var valeur := int(tailles.get("valeur", 25))
@@ -247,7 +249,7 @@ static func grille_attributs(parent: Control, origine: Vector2, dimension: Vecto
 				en_plage.set_meta("fourchette", true)
 				en_plage.tooltip_text = "%s · %s / %s" % [pair[1], texte_plage, Echelle.unite()]
 				continue
-			var number := D.text(parent, x + colonne - retrait, y, PlayerAttributes.caption_qualite(value), valeur, Echelle.couleur(value), 700, 46, HORIZONTAL_ALIGNMENT_RIGHT)
+			var number := D.text(parent, x + colonne - retrait, y, PlayerAttributes.caption_qualite(value, inconnu), valeur, Echelle.couleur(value), 700, 46, HORIZONTAL_ALIGNMENT_RIGHT)
 			number.name = prefixe + str(pair[0])
 			number.tooltip_text = "%s · %s / %s" % [pair[1], PlayerAttributes.caption_qualite(value), Echelle.unite()] if value != null else "%s · inconnu" % pair[1]
 			# Pastille de tendance sur 12 mois à droite du chiffre, petite carte au survol (choix du 07/12/2026).

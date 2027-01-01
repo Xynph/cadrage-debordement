@@ -480,6 +480,16 @@ static func _raisons(cadre: Control, x: float, y: float, l: float, titre: String
 static func _qualites(cadre: Control, r: Dictionary, x: float, y: float, l: float) -> float:
 	Kit.etiquette(cadre, x, y + 20, "QUALITÉS CLÉS · " + str(r.poste).to_upper(), l)
 	var ly := y + 40
+	# Jamais observé, qualités cachées : mêmes lignes, rail vide et « ? » (décision de Léo, 01/01/2027).
+	if r.qualites.is_empty() and load("res://ui/player_attributes.gd").cachees(r.piste):
+		for cle: String in QUALITES.get(FAMILLE_QUALITES.get(int(r.numero), 0), []):
+			Kit.texte(cadre, x, ly + 26, str(NOMS_QUALITES.get(cle, cle)), Charte.IVOIRE, 220, 20)
+			D.rect(cadre, Rect2(x + 232, ly + 12, l - 340.0, 12), Charte.PANNEAU_3, Charte.RAYON_PILULE)
+			var cache := D.text(cadre, x + l, ly + 30, "?", 28, Charte.IVOIRE_3, 800, 100, HORIZONTAL_ALIGNMENT_RIGHT)
+			cache.name = "RapportRecruteurQualite_" + cle
+			cache.add_theme_font_override("font", Charte.TITRE_EXTRA_ITALIQUE)
+			ly += 58
+		return ly
 	if r.qualites.is_empty():
 		Pieces.pastille(cadre, x, ly, "À observer", "search", "RapportRecruteurQualitesInconnues", "", Pieces.ORANGE)
 		return ly + 50

@@ -13,7 +13,7 @@ func _columns_for(players: Array) -> Array:
 	var avec_club := players.any(func(p: Dictionary): return not _club(p).is_empty())
 	# Attributs et fin de contrat toujours visibles (charte : attributs visibles par défaut) ; à 720p (texte au plancher de
 	# 12 px), ce sont le club, la forme et les noms qui se resserrent.
-	var avec_attributs := players.any(func(p: Dictionary): return not Attributs.detail(p, false).is_empty())
+	var avec_attributs := players.any(func(p: Dictionary): return Attributs.cachees(p) or not Attributs.detail(p, false).is_empty())
 	var avec_fin := players.any(func(p: Dictionary): return p.get("contractEnd") is int or p.get("contractEnd") is float)
 	# Forme récente (5 dernières notes de match) dès qu'une piste a joué un match noté.
 	var avec_forme := players.any(func(p: Dictionary): return p.get("formeRecente") is Dictionary)

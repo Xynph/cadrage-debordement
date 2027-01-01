@@ -47,6 +47,10 @@ static func enrichir_interclub(app: Control, personne: Dictionary) -> void:
 static func qualites_visibles(personne: Dictionary) -> bool:
 	return not load("res://ui/player_attributes.gd").detail(personne, false).is_empty()
 
+## Onglet Qualités du dossier : qualités connues, ou cachées derrière des « ? » jusqu'à l'observation (Léo, 01/01/2027).
+static func qualites_montrables(personne: Dictionary) -> bool:
+	return qualites_visibles(personne) or load("res://ui/player_attributes.gd").cachees(personne)
+
 static func qualites_chargees(app: Control, personne: Dictionary) -> bool:
 	return not _ligne_fiche_club(app, personne).is_empty()
 
@@ -127,7 +131,7 @@ static func open_target(app: Control, source: String, id: String, owner: Window)
 	observation.get_parent().name = "Observation"
 	_observation(observation, person)
 	if source == "interclub":
-		if qualites_visibles(person):
+		if qualites_montrables(person):
 			var qualites_zone := G.scroll(tabs)
 			qualites_zone.get_parent().name = "Qualités"
 			qualites(app, qualites_zone, person)
@@ -265,7 +269,7 @@ static func qualites(app: Control, parent: Container, person: Dictionary) -> boo
 	var D: Variant = load("res://ui/immersive08/primitives.gd")
 	var Notation: Variant = load("res://ui/notation_staff.gd")
 	var valeurs: Dictionary = load("res://ui/player_attributes.gd").detail(person, false)
-	if valeurs.is_empty(): return false
+	if not qualites_montrables(person): return false
 	var zone := Control.new()
 	zone.name = "ProspectQualites"
 	zone.custom_minimum_size = Vector2(C.px(1480.0), C.px(420.0))
@@ -275,5 +279,5 @@ static func qualites(app: Control, parent: Container, person: Dictionary) -> boo
 	if numero >= 1 and numero <= 15:
 		D.text(zone, 0, 34, "Au poste", 21, load("res://ui/charte.gd").IVOIRE_2, 600, 160)
 		Notation.pastille_note(zone, 170.0, 24.0, Notation.lettre_poste(app.model, person, numero, false), 34.0, "ProspectNotePoste")
-	Commune.grille_attributs(zone, Vector2(0, 52), Vector2(1480, 340), valeurs, "ProspectAttribute_", {"fourchettes": Commune.fourchettes(person)})
+	Commune.grille_attributs(zone, Vector2(0, 52), Vector2(1480, 340), valeurs, "ProspectAttribute_", {"fourchettes": Commune.fourchettes(person), "inconnu": load("res://ui/player_attributes.gd").inconnue(person)})
 	return true

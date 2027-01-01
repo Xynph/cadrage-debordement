@@ -119,10 +119,11 @@ func _row(item: Dictionary, index: int, selected: bool) -> void:
 			# Cinq cases à la largeur de la colonne (plus étroite à 720p, où les attributs restent visibles).
 			Listes.dessiner_forme(self, row, Rect2(forme.x, 1 + dy, forme.w, ROW_HEIGHT - 2), item.formeRecente, str(item.get("name", "")), minf(34.0, (forme.w + 6.0) / 5.0 - 6.0)).name = "MarketForm"
 		var attributs := Attributs.detail(item, false)
-		if not attributs.is_empty():
+		if not attributs.is_empty() or Attributs.cachees(item):
 			for pair: Array in [["touche", "lineoutThrow"], ["melee", "scrumTechnique"], ["gratt", "jackal"], ["plaq", "tackling"]]:
 				var valeur: Variant = attributs.get(pair[1])
 				if valeur is int or valeur is float: _cellule(row, pair[0], Echelle.texte(valeur), Echelle.couleur(valeur), true)
+				elif Attributs.cachees(item): _cellule(row, pair[0], "?", Charte.IVOIRE_3, true)
 		var fin: Variant = item.get("contractEnd")
 		if fin is int or fin is float: _cellule(row, "fin", G.contract_year(fin), Charte.IVOIRE_2)
 		# Indemnité : montant entier dès 1080p, court (« 1,2 M€ ») à 720p pour tenir dans la colonne.

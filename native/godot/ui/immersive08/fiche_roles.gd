@@ -201,10 +201,10 @@ static func _bouton(parent: Control, zone: Rect2, id: String, choisi: bool, acti
 	return b
 
 ## `plage` : {min, max} quand la qualité est encore en fourchette (option de carrière) : « 58-66 », jamais la valeur.
-static func _qualite(parent: Control, x: float, y: float, cle: String, valeur: Variant, couleur: Color, largeur: float, plage: Variant = null) -> void:
+static func _qualite(parent: Control, x: float, y: float, cle: String, valeur: Variant, couleur: Color, largeur: float, plage: Variant = null, inconnu: String = "—") -> void:
 	D.rect(parent, Rect2(x, y - 13, 12, 12), couleur, 6)
 	var en_plage: bool = plage is Dictionary and plage.has("min") and plage.has("max")
-	var texte := Echelle.texte_plage(float(plage.min), float(plage.max)) if en_plage else PlayerAttributes.caption_qualite(valeur)
+	var texte := Echelle.texte_plage(float(plage.min), float(plage.max)) if en_plage else PlayerAttributes.caption_qualite(valeur, inconnu)
 	var taille := 17 if en_plage else 20
 	# Case du chiffre mesurée sur le texte réel (police plancher comprise, 1280 × 720) : une fourchette « 64-66 » n'est
 	# jamais coupée ; le libellé prend le reste (points de suspension s'il le faut).
@@ -281,7 +281,7 @@ static func carte(card: Control, app: Control, player: Dictionary, values: Dicti
 		for k in 2:
 			var ligne := 116.0
 			for cle: String in r[3 + k]:
-				_qualite(card, COL_X + k * COL_PAS, ligne, cle, values.get(cle), CLE if k == 0 else UTILE, COL_LARGEUR, plages.get(cle))
+				_qualite(card, COL_X + k * COL_PAS, ligne, cle, values.get(cle), CLE if k == 0 else UTILE, COL_LARGEUR, plages.get(cle), PlayerAttributes.inconnue(player))
 				ligne += 30
 		D.rect(card, Rect2(COL_X, 254, 12, 12), CLE, 6)
 		D.text(card, COL_X + 18, 266, "Clé", 16, CLE, 700, 60)

@@ -610,7 +610,7 @@ static func _attributs(card: Panel, app: Control, player: Dictionary, source: St
 	var propre := source=="squad" or source=="academy"
 	if propre and not Tendances.donnees(app,player).get("qualites",{}).is_empty(): Tendances.legende(card,300,34)
 	FicheRoles.bandes(card,Vector2(24,72),Vector2(1372,340),FicheRoles.role(str(FicheRoles.etat(app,player,values).role)))
-	Commune.grille_attributs(card,Vector2(24,72),Vector2(1372,340),values,"PlayerDetailedAttribute_",({"app":app,"joueur":player} if propre else {}).merged({"fourchettes":Commune.fourchettes(player)}))
+	Commune.grille_attributs(card,Vector2(24,72),Vector2(1372,340),values,"PlayerDetailedAttribute_",({"app":app,"joueur":player} if propre else {}).merged({"fourchettes":Commune.fourchettes(player),"inconnu":PlayerAttributes.inconnue(player)}))
 
 ## Carte Postes et rôles : rôles des postes du joueur (note du rôle + familiarité au poste), qualités du rôle choisi,
 ## terrain des 15 postes coloré par familiarité (fiche_roles.gd), puis courbe des notes de match.

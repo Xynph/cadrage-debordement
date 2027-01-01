@@ -317,7 +317,7 @@ static func _qualites(ligne: Control, p: Dictionary, notre: bool) -> void:
 	for q: Array in QUALITES:
 		var valeur: Variant = attributs.get(q[1])
 		var connu: bool = valeur is int or valeur is float
-		_texte(ligne, q[0] + 38.0, 46, Attributs.caption_joueur(p, q[1], valeur) if connu else "—", 22 if connu else 20, Echelle.couleur(valeur) if connu else Charte.IVOIRE_3, 800, 76, HORIZONTAL_ALIGNMENT_CENTER)
+		_texte(ligne, q[0] + 38.0, 46, Attributs.caption_joueur(p, q[1], valeur) if connu else Attributs.inconnue(p), 22 if connu else 20, Echelle.couleur(valeur) if connu else Charte.IVOIRE_3, 800, 76, HORIZONTAL_ALIGNMENT_CENTER)
 
 static func _identite(ligne: Control, app: Control, p: Dictionary, nom: String, age: Variant, notre: bool) -> void:
 	_visage(ligne, p, Rect2(16, 9, 56, 56))
