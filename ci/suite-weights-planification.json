@@ -1012,7 +1012,7 @@
     "tests/diplomes-manager.cjs": 22,
     "tests/attributs-staff.cjs": 15,
     "tests/attributs-reprise.cjs": 55,
-    "tests/qualites-cachees.cjs": 248,
+    "tests/qualites-cachees.cjs": 323,
     "tests/godot-attributs-staff.cjs": 100,
     "tests/passe-manager-reprise.cjs": 77,
     "tests/attributs-manager.cjs": 19,
