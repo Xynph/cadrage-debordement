@@ -158,20 +158,18 @@ static func _annuaire(app: Control, page: Container, career: Dictionary) -> void
 	outils.add_child(search)
 	var count := Career.texte("", 17, Charte.IVOIRE_2, 0.0, true)
 	count.name = "StaffCount"
-	outils.add_child(count)
 	var acces := Career.rangee(18)
 	acces.name = "StaffAccess"
 	page.add_child(acces)
 	acces.add_child(Career.texte("Les membres de l’encadrement et leurs fonctions.", 17, Charte.IVOIRE_2))
 	Career.enable(app, acces, career)
-	Career.entete(page, false)
+	Career.entete_cartes(page, "Équipe du club", count)
 	var scroll := ScrollContainer.new()
 	scroll.name = "StaffList"
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	page.add_child(scroll)
-	var list := VBoxContainer.new()
-	list.add_theme_constant_override("separation", 0)
+	var list := Career.grille_cartes()
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(list)
 	scroll.set_deferred("scroll_vertical", int(reading(app).get("scroll", 0)))
@@ -189,5 +187,5 @@ static func _annuaire(app: Control, page: Container, career: Dictionary) -> void
 	search.text_changed.connect(func(query: String): reading(app).search = query; redraw.call(query))
 	redraw.call(search.text)
 
-static func _person(app: Control, parent: VBoxContainer, person: Dictionary) -> void:
+static func _person(app: Control, parent: Container, person: Dictionary) -> void:
 	Career._person(app, parent, person, {"role_publie": true}, false)

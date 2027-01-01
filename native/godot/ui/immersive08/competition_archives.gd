@@ -19,6 +19,8 @@ const World = preload("res://ui/immersive08/world_archive.gd")
 const NationaleArchive = preload("res://ui/immersive08/nationale_archive.gd")
 const FocusLater = preload("res://ui/focus_later.gd")
 const Club = preload("res://ui/club_views.gd")
+const Monde = preload("res://ui/immersive08/dans_le_monde.gd")
+const Actus = preload("res://ui/immersive08/dans_le_monde_actus.gd")
 
 const W := 2248.0
 const GAUCHE := 1500.0
@@ -199,7 +201,8 @@ static func construire(page) -> float:
 	D.place(conteneur, Rect2(0, 0, W, FIN))
 	var cadre = D.rect(conteneur, Rect2(0, HAUT, W, COURBE_H), Charte.PANNEAU, Charte.RAYON_PANNEAU)
 	cadre.name = "CompetitionArchivesPage"
-	_courbe(page, cadre, liste, debut, choisie, club_id)
+	if total == 1 and liste[0].kind == "courante": _premiere(page, cadre, liste[0], club_id)
+	else: _courbe(page, cadre, liste, debut, choisie, club_id)
 	var saison: Dictionary = liste[choisie] if choisie >= 0 else {}
 	var precedente: Dictionary = liste[choisie - 1] if choisie >= 1 else {}
 	# Le bas suit le championnat choisi (classements et phases finales de chaque championnat sont archivés) ;
@@ -255,6 +258,95 @@ static func _club_lien(page, parent: Control, zone: Rect2, id: int, taille: int,
 	label.name = nom_noeud + "_Nom"
 	var bouton = page._entity_area(parent, zone, {"kind": "club", "id": str(id)}, nom_noeud, "Ouvrir le club · " + nom)
 	if bouton != null: bouton.tooltip_text = nom
+
+# ---- Première saison -----------------------------------------------------------------------------------------------
+
+## Rien n'est archivé : la saison en cours en grand (stade, club, rang) et le trophée à gagner ; les suivantes, à venir, sur un fil.
+static func _premiere(page, cadre: Control, s: Dictionary, club_id: int) -> void:
+	var saison_id: int = int(s.season)
+	var ligue: String = ligue_du_club(s, club_id)
+	var h: float = 262.0
+	var gauche: float = 1452.0
+	var carte = D.rect(cadre, Rect2(20, 18, gauche, h), Charte.PANNEAU_3, Charte.RAYON_CARTE)
+	carte.name = "ArchiveSaison_%d" % saison_id
+	Monde._image(carte, "actu-stade-%d" % (1 + posmod(saison_id, Actus.VARIANTES)), Rect2(0, 0, gauche, h), Charte.RAYON_CARTE)
+	D.rect(carte, Rect2(0, 0, gauche, h), Color(Charte.NUIT, .55), Charte.RAYON_CARTE)
+	var club = _club(page, club_id)
+	if not club.is_empty(): Monde._crest(carte, club, Rect2(40, 32, 186, 198))
+	var titre = D.text(carte, 262, 112, G.season_label(saison_id), 84, C.IVORY, 800, 620)
+	titre.add_theme_font_override("font", Charte.TITRE_FICHE)
+	D.fit_title(D.text(carte, 264, 176, _nom(page, club_id), 38, C.IVORY, 800, 620), 620, 50, 1, 26)
+	D.chip(carte, Rect2(264, 196, 150, 40), "EN COURS", Charte.OR).name = "ArchiveEnCours"
+	var club_data: Dictionary = page.app.model.get("club", {})
+	var fait: String = str(club_data.get("goal", ""))
+	if not fait.is_empty() and fait.length() <= 24: D.text(carte, 434, 225, fait, 26, Charte.IVOIRE_2, 700, 450)
+	# Le rang, ou le premier coup d'envoi tant que personne n'a joué.
+	var r: int = rang(s, ligue, club_id) if not ligue.is_empty() else 0
+	var cx: float = gauche - 260.0
+	if r > 0:
+		var rond = D.rect(carte, Rect2(cx - 76, 34, 152, 152), Charte.PANNEAU, Charte.RAYON_PILULE, Charte.OR)
+		rond.name = "ArchiveRang_%d" % saison_id
+		var cerne = rond.get_theme_stylebox("panel") as StyleBoxFlat
+		if cerne != null: cerne.set_border_width_all(maxi(3, C.px(6)))
+		var chiffre = D.text(rond, 76, 106, str(r), 84, C.IVORY, 800, 140, HORIZONTAL_ALIGNMENT_CENTER)
+		chiffre.name = "ArchiveRangChiffre_%d" % saison_id
+		chiffre.add_theme_font_override("font", Charte.TITRE_GRAS)
+		D.text(carte, cx, 232, "RANG ACTUEL", 26, C.IVORY, 800, 320, HORIZONTAL_ALIGNMENT_CENTER)
+	else:
+		var attente = Control.new()
+		attente.name = "ArchiveRangAttente"
+		attente.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		carte.add_child(attente)
+		D.place(attente, Rect2(cx - 220, 20, 440, 222))
+		var date: String = _ouverture(page, club_id)
+		D.text(attente, 220, 42, "PREMIER COUP D’ENVOI", 26, Charte.OR, 800, 430, HORIZONTAL_ALIGNMENT_CENTER)
+		if not date.is_empty():
+			D.text(attente, 220, 148, Monde._j_moins(page, date), 100, C.IVORY, 800, 430, HORIZONTAL_ALIGNMENT_CENTER).add_theme_font_override("font", Charte.TITRE_FICHE)
+			var jour: String = Monde.Reprise.day_text(date).replace(" 1 ", " 1er ")
+			D.text(attente, 220, 200, jour.left(1).to_upper() + jour.substr(1), 32, C.IVORY, 800, 430, HORIZONTAL_ALIGNMENT_CENTER)
+	_bouton_saison(page, carte, Rect2(0, 0, gauche, h), saison_id, ligue, r)
+	# Le trophée du championnat.
+	var x: float = gauche + 36.0
+	var w: float = W - x - 20.0
+	var coupe = D.rect(cadre, Rect2(x, 18, w, h), Charte.PANNEAU_2, Charte.RAYON_CARTE)
+	coupe.name = "ArchiveTrophee"
+	if not ligue.is_empty():
+		_image_trophee(coupe, ligue, Rect2(24, 14, 236, h - 28))
+		var champion: int = s.champions.get(ligue, -1)
+		var nom: String = _nom(page, champion) if champion >= 0 else Club.competition_name(ligue, page.app.model)
+		var grand = D.fit_title(D.text(coupe, 290, 176, nom, 40, C.IVORY, 800, w - 310), w - 310, 88, 2, 26)
+		D.text(coupe, 290, 124.0 - 42.0 * (int(grand.get_meta("fit_title_lines", 1)) - 1), "À GAGNER" if champion < 0 else "À NOUS" if champion == club_id else "GAGNÉ PAR", 26, Charte.OR, 800, w - 310)
+		D.text(coupe, 290, 220, "%d clubs en course" % (s.standings[ligue] as Array).size(), 25, Charte.IVOIRE_2, 600, w - 310)
+		page._entity_area(coupe, Rect2(0, 0, w, h), {"kind": "competition", "id": ligue}, "ArchiveTropheeLien", "Voir le classement")
+	# Les saisons à venir : un fil, sans case vide.
+	var pas: float = (W - 220.0) / (COLONNES - 1)
+	D.rect(cadre, Rect2(110, 306, W - 220, 3), Charte.PANNEAU_3)
+	for k in COLONNES:
+		var px: float = 110.0 + k * pas
+		var point = D.rect(cadre, Rect2(px - 10, 297, 20, 20), Charte.OR if k == 0 else Charte.PANNEAU, Charte.RAYON_PILULE, Charte.OR if k == 0 else Charte.IVOIRE_3)
+		if k > 0: point.name = "ArchiveFantome_%d" % k
+		D.text(cadre, px, 348, court(saison_id + k), 26, C.IVORY if k == 0 else Charte.IVOIRE_3, 700, 180, HORIZONTAL_ALIGNMENT_CENTER)
+
+static func _image_trophee(parent: Control, competition: String, zone: Rect2) -> void:
+	var image = TextureRect.new()
+	image.texture = load("res://ui/entry_screens.gd")._trophy_texture(competition)
+	image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	image.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(image)
+	D.place(image, zone)
+
+## Prochaines rencontres de championnat, par club : {id: {date, adversaire, domicile}}.
+static func _premieres_affiches(page) -> Dictionary:
+	var out: Dictionary = {}
+	for f: Dictionary in Actus.a_venir(page.app.model, Actus.ligues(page.app.model)):
+		for k in 2:
+			var moi: int = _i(f.home if k == 0 else f.away)
+			if not out.has(moi): out[moi] = {"date": str(f.date), "adversaire": _i(f.away if k == 0 else f.home), "domicile": k == 0}
+	return out
+
+static func _ouverture(page, club_id: int) -> String:
+	return str(_premieres_affiches(page).get(club_id, {}).get("date", ""))
 
 # ---- Courbe --------------------------------------------------------------------------------------------------------
 
@@ -327,27 +419,7 @@ static func _courbe(page, cadre: Control, liste: Array, debut: int, choisie: int
 		else:
 			points.append({"x": x + largeur / 2.0, "y": y_rang.call(r) if r > 0 else 0.0, "rang": r, "courante": s.kind == "courante", "saison": s, "ligue": ligue})
 		# La saison entière est un bouton : un clic la choisit.
-		var bouton = Button.new()
-		bouton.name = "ArchiveChoisir_%d" % int(s.season)
-		bouton.flat = true
-		bouton.focus_mode = Control.FOCUS_ALL
-		bouton.set_meta("immersive_style_applied", true)
-		for look in ["normal", "hover", "pressed", "focus"]:
-			var st = StyleBoxFlat.new()
-			st.bg_color = Color(Charte.IVOIRE, .05) if look == "hover" else Color(0, 0, 0, 0)
-			st.set_corner_radius_all(Charte.RAYON_CARTE)
-			if look == "focus":
-				st.border_color = Charte.IVOIRE
-				st.set_border_width_all(maxi(2, C.px(2)))
-			bouton.add_theme_stylebox_override(look, st)
-		bouton.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		var lu = "Saison " + G.season_label(s.season) + (" · " + Club.competition_name(ligue, page.app.model) + " · " + str(r) + "e" if r > 0 else "")
-		bouton.accessibility_name = lu
-		bouton.tooltip_text = lu
-		var saison_id = int(s.season)
-		bouton.pressed.connect(func(): _choisir(page, saison_id))
-		cadre.add_child(bouton)
-		D.place(bouton, zone_col)
+		_bouton_saison(page, cadre, zone_col, int(s.season), ligue, r)
 	# Lignes entre les points, puis les points par-dessus.
 	for k in range(1, points.size()):
 		var a: Dictionary = points[k - 1]
@@ -404,6 +476,28 @@ static func _courbe(page, cadre: Control, liste: Array, debut: int, choisie: int
 		var apres = page._lien(cadre, Rect2(W - 56, boite_y + boite_h / 2.0 - 30, 40, 60), "›", func(): _decaler(page, 1), "ArchivesCourbeNext", 40)
 		apres.disabled = debut >= liste.size() - COLONNES
 		apres.tooltip_text = "Saisons suivantes"
+
+static func _bouton_saison(page, cadre: Control, zone: Rect2, saison_id: int, ligue: String, r: int) -> void:
+	var bouton = Button.new()
+	bouton.name = "ArchiveChoisir_%d" % int(saison_id)
+	bouton.flat = true
+	bouton.focus_mode = Control.FOCUS_ALL
+	bouton.set_meta("immersive_style_applied", true)
+	for look in ["normal", "hover", "pressed", "focus"]:
+		var st = StyleBoxFlat.new()
+		st.bg_color = Color(Charte.IVOIRE, .05) if look == "hover" else Color(0, 0, 0, 0)
+		st.set_corner_radius_all(Charte.RAYON_CARTE)
+		if look == "focus":
+			st.border_color = Charte.IVOIRE
+			st.set_border_width_all(maxi(2, C.px(2)))
+		bouton.add_theme_stylebox_override(look, st)
+	bouton.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	var lu = "Saison " + G.season_label(saison_id) + (" · " + Club.competition_name(ligue, page.app.model) + " · " + str(r) + "e" if r > 0 else "")
+	bouton.accessibility_name = lu
+	bouton.tooltip_text = lu
+	bouton.pressed.connect(func(): _choisir(page, saison_id))
+	cadre.add_child(bouton)
+	D.place(bouton, zone)
 
 static func _deja(parent: Node, nom: String) -> bool:
 	return parent.find_child(nom, true, false) != null
@@ -494,8 +588,15 @@ static func _classement(page, parent: Control, saison: Dictionary, precedente: D
 	var y = 77.0 if C.plancher > C.px(18) else 74.0
 	D.text(panneau, 40, y, "#", 18, Charte.IVOIRE_3, 700, 40)
 	D.text(panneau, 140, y, "CLUB", 18, Charte.IVOIRE_3, 700, 200)
-	D.text(panneau, 780, y, "ÉVOL.", 18, Charte.IVOIRE_3, 700, 110, HORIZONTAL_ALIGNMENT_RIGHT)
-	if chiffres:
+	var attente: bool = courante and not classee(saison)
+	var affiches: Dictionary = _premieres_affiches(page) if attente else {}
+	if attente:
+		# Personne n'a joué : la première affiche de chaque club remplace un tableau de zéros.
+		D.text(panneau, 620, y, "PREMIER MATCH", 18, Charte.IVOIRE_3, 700, 320)
+		D.text(panneau, 1210, y, "DATE", 18, Charte.IVOIRE_3, 700, 120, HORIZONTAL_ALIGNMENT_RIGHT)
+		D.text(panneau, 1450, y, "PTS", 18, Charte.IVOIRE_3, 700, 90, HORIZONTAL_ALIGNMENT_RIGHT)
+	else: D.text(panneau, 780, y, "ÉVOL.", 18, Charte.IVOIRE_3, 700, 110, HORIZONTAL_ALIGNMENT_RIGHT)
+	if chiffres and not attente:
 		for c: Array in COLS: D.text(panneau, float(c[1]), y, c[0], 18, Charte.IVOIRE_3, 700, 90, HORIZONTAL_ALIGNMENT_RIGHT)
 	var hauteur = minf(44.0, (FIN - BAS - 100.0) / maxf(1.0, float(table.size())))
 	var taille = 21 if hauteur >= 40 else 19
@@ -520,8 +621,9 @@ static func _classement(page, parent: Control, saison: Dictionary, precedente: D
 		var nom = D.text(panneau, 140, base, _nom(page, id), taille, Charte.OR if nous else C.IVORY, 700, 400)
 		nom.name = "ArchiveNom_%d" % id
 		if saison.champions.get(ligue) == id: page._icon(panneau, "trophy", Rect2(140 + minf(400.0, nom.get_theme_font("font").get_string_size(nom.text, HORIZONTAL_ALIGNMENT_LEFT, -1, nom.get_theme_font_size("font_size")).x / C.density) + 10, top + (hauteur - 24) / 2.0, 24, 24), Charte.OR)
-		_evolution(panneau, Rect2(560, top, 220, hauteur), id, i + 1, avant_table, ligue, avant_ligue, precedente)
-		if chiffres:
+		if attente: _premier_match(page, panneau, top, hauteur, base, taille, id, affiches.get(id, {}))
+		else: _evolution(panneau, Rect2(560, top, 220, hauteur), id, i + 1, avant_table, ligue, avant_ligue, precedente)
+		if chiffres and not attente:
 			var v: Array = []
 			if courante and i < vivantes.size():
 				var r: Dictionary = vivantes[i]
@@ -542,6 +644,17 @@ static func _classement(page, parent: Control, saison: Dictionary, precedente: D
 		elif saison.champions.get(ligue) == id:
 			D.chip(panneau, Rect2(900, top + (hauteur - 30) / 2.0, 130, 30), "CHAMPION", Charte.OR)
 		page._entity_area(panneau, bande, {"kind": "club", "id": str(id)}, "ArchiveLigne_%d" % id, "Ouvrir le club · " + _nom(page, id))
+
+## Avant le premier match : adversaire, lieu et date de la première affiche du club, points encore à prendre.
+static func _premier_match(page, panneau: Control, top: float, hauteur: float, base: float, taille: int, id: int, affiche: Dictionary) -> void:
+	D.text(panneau, 1450, base, "–", taille, Charte.IVOIRE_3, 800, 60, HORIZONTAL_ALIGNMENT_RIGHT)
+	if affiche.is_empty(): return
+	var adverse: Dictionary = _club(page, int(affiche.adversaire))
+	if not adverse.is_empty(): page._crest(panneau, adverse, Rect2(620, top + (hauteur - 32) / 2.0, 32, 32))
+	D.text(panneau, 664, base, _nom(page, int(affiche.adversaire)), taille, C.IVORY, 600, 320).name = "ArchiveAffiche_%d_Nom" % id
+	D.text(panneau, 1010, base, "Dom." if affiche.domicile else "Ext.", taille, Charte.GAIN if affiche.domicile else Charte.IVOIRE_2, 700, 80)
+	D.text(panneau, 1210, base, Monde._jj_mm(affiche.date), taille, C.IVORY, 800, 110, HORIZONTAL_ALIGNMENT_RIGHT)
+	D.text(panneau, 1330, base, Monde._j_moins(page, affiche.date), taille, Charte.IVOIRE_2, 700, 100, HORIZONTAL_ALIGNMENT_RIGHT)
 
 static func _ligue_courte(page, ligue: String) -> String:
 	for l: Variant in page.app.model.get("leagues", []):
@@ -614,6 +727,9 @@ static func _droite(page, parent: Control, saison: Dictionary, ligue: String, cl
 	# Petite finale jouée (Japon) : un seul troisième.
 	for k: Array in ko:
 		if str(k[0]) == ligue and str(k[1]) == "third-place" and k[6] != null: demis = [_i(k[6])]
+	if courante and champion < 0 and not ko.any(func(k: Array): return str(k[0]) == ligue and str(k[1]) in PHASES):
+		_a_prendre(page, panneau, saison, ligue, club_id)
+		return
 	var marches = [[1, 250.0, 150.0, [champion]], [0, 250.0, 110.0, [finaliste]], [2, 250.0, 80.0, demis]]
 	var pied = 300.0
 	for m: Array in marches:
@@ -704,6 +820,66 @@ static func _droite(page, parent: Control, saison: Dictionary, ligue: String, cl
 		if k == 1 and lignes.size() > 2: l.tooltip_text = "\n".join(lignes)
 	# Titres de la saison : logo de chaque compétition et écusson de son champion.
 	_titres(page, panneau, saison, ligue)
+
+## Aucun titre encore : le podium à prendre, trophée sur la plus haute marche, et ce que vaut chaque place du classement.
+static func _a_prendre(page, panneau: Control, saison: Dictionary, ligue: String, club_id: int) -> void:
+	var pied: float = 372.0
+	for m: Array in [[1, 1, 148.0, Charte.OR, "Champion"], [2, 0, 108.0, Color("c9ccc6"), "Finaliste"], [3, 2, 78.0, Color("c98a52"), "Demi-finaliste"]]:
+		var mx: float = 24.0 + int(m[1]) * 225.0
+		var haut: float = pied - float(m[2])
+		var marche = D.rect(panneau, Rect2(mx, haut, 210, float(m[2])), m[3], Charte.RAYON_PETIT)
+		marche.name = "ArchivePodium_%d" % int(m[0])
+		D.text(marche, 105, 56, str(m[0]), 52, Charte.NUIT, 800, 80, HORIZONTAL_ALIGNMENT_CENTER).add_theme_font_override("font", Charte.TITRE_GRAS)
+		if int(m[0]) == 1: _image_trophee(panneau, ligue, Rect2(mx + 20, 66, 170, haut - 70))
+		else: D.text(panneau, mx + 105, haut - 16, str(m[4]), 26, Charte.IVOIRE_2, 700, 216, HORIZONTAL_ALIGNMENT_CENTER)
+	var zones = _zones(page, ligue)
+	var coupe = parcours_coupe(saison, club_id, page)
+	var lignes = mouvements(page, saison, ligue)
+	var titres: bool = not saison.champions.is_empty()
+	var fond: float = (700.0 if titres else FIN - BAS - 12.0) - (0.0 if coupe.is_empty() else 52.0) - mini(lignes.size(), 2) * 30.0
+	var y: float = 436.0
+	if not zones.is_empty(): D.text(panneau, 24, 420, "CE QUE VAUT CHAQUE PLACE", 24, Charte.IVOIRE_2, 800, DROITE - 48)
+	var pas: float = clampf((fond - y) / maxf(1.0, zones.size()), 58.0, 68.0)
+	for z: Variant in zones:
+		if not z is Dictionary or y + pas > fond + 1.0: continue
+		var teinte: Color = Zones.tint(str(z.kind))
+		var ligne = D.rect(panneau, Rect2(24, y, DROITE - 48, pas - 8), Charte.PANNEAU_2, Charte.RAYON_CARTE)
+		ligne.name = "ArchiveZone_%d" % int(z.get("from", 0))
+		var c: float = (pas - 8) / 2.0
+		Zones.mark(ligne, str(z.kind), Rect2(20, c - 12, 24, 24), teinte)
+		D.text(ligne, 64, c + 12, Zones.span_text(z), 36, teinte, 800, 110).add_theme_font_override("font", Charte.TITRE_GRAS)
+		D.text(ligne, 190, c + 10, str(z.get("label", "")), 27, C.IVORY, 700, DROITE - 270)
+		y += pas
+	if not coupe.is_empty():
+		Tag.build(panneau, Rect2(24, y + 6, 300, 36), coupe.cup, page.app.model, {"court": true, "pastille": true, "taille": 18, "ajuste": true, "nom": "ArchiveCoupe"})
+		D.text(panneau, DROITE - 24, y + 33, str(coupe.libelle), 24, C.IVORY, 700, 260, HORIZONTAL_ALIGNMENT_RIGHT).name = "ArchiveCoupeTour"
+		y += 52.0
+	y = _rendez_vous(page, panneau, ligue, y + 10.0, fond)
+	for k in mini(lignes.size(), 2):
+		var l = D.text(panneau, 24, y + 24 + k * 30, lignes[k], 17, Charte.IVOIRE_2, 600, DROITE - 48)
+		l.name = "ArchiveMouvementLigne_%d" % k
+		_raccourcir(page, l)
+	_titres(page, panneau, saison, ligue)
+
+## Dates des phases finales du championnat (trois derniers tours), si la place le permet ; rend le bas.
+static func _rendez_vous(page, panneau: Control, ligue: String, y: float, fond: float) -> float:
+	var tours: Array = []
+	for l: Variant in page.app.model.get("leagues", []):
+		if not l is Dictionary or str(l.get("id")) != ligue or not l.get("bracket") is Dictionary: continue
+		for tour: Variant in l.bracket.get("stages", []):
+			if not tour is Dictionary or (tour.get("matches", []) as Array).is_empty() or not tour.matches[0].get("date") is String: continue
+			tours.append([str(COURT.get(str(tour.get("phase", "")), "")), str(tour.matches[0].date)])
+	tours = tours.slice(maxi(0, tours.size() - 3))
+	if tours.is_empty() or fond - y < 110.0: return y - 10.0
+	var h: float = minf(fond - y, 140.0)
+	var w: float = (DROITE - 48.0 - (tours.size() - 1) * 12.0) / tours.size()
+	for k in tours.size():
+		var finale: bool = k == tours.size() - 1
+		var carte = D.rect(panneau, Rect2(24 + k * (w + 12), y, w, h), Charte.PANNEAU_2, Charte.RAYON_CARTE)
+		carte.name = "ArchiveRendezVous_%d" % k
+		D.text(carte, w / 2.0, h / 2.0 - 12, str(tours[k][0]).to_upper(), 24, Charte.OR if finale else Charte.IVOIRE_2, 800, w - 16, HORIZONTAL_ALIGNMENT_CENTER)
+		D.text(carte, w / 2.0, h / 2.0 + 36, Monde._jj_mm(tours[k][1]), 42, C.IVORY, 800, w - 16, HORIZONTAL_ALIGNMENT_CENTER).add_theme_font_override("font", Charte.TITRE_GRAS)
+	return y + h
 
 ## Compétitions dont les matchs à élimination concernent la division (mêmes règles que la page Phases finales).
 static func _competitions(ligue: String) -> Array:

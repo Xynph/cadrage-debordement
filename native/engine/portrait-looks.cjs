@@ -80,26 +80,47 @@ function createLooks(facts) {
   // son image : la banque ne sert qu'aux joueurs sans photo réelle, et on ne touche à aucun de leurs champs de portrait.
   const hasRealPhoto = o => (typeof o.portraitPath === 'string' && o.portraitPath !== '') || (typeof o.identity?.portraitPath === 'string' && o.identity.portraitPath !== '');
   const isPlayer = o => o && typeof o === 'object' && typeof o.id === 'string' && typeof o.pos === 'string' && typeof o.name === 'string' && Number.isFinite(o.age) && typeof o.role !== 'string' && o.sourcePlayerId === undefined;
-  function patch(player, upgrade = false) {
-    if (hasRealPhoto(player)) return;
-    upgrade = upgrade && player.appearanceBankVersion === undefined;
-    const key = [upgrade, player.id, player.pos, player.age, player.appearanceId ?? '', player.appearanceBankVersion ?? 1, player.playerFacts?.weightKg ?? '', player.playerFacts?.heightCm ?? ''].join('|');
+  // `source` : le joueur de la carrière quand la ligne en est un relevé. Le visage se calcule sur lui, jamais sur la ligne,
+  // qui n'en reprend souvent qu'une partie (apparence absente ou vide, poste tenu ce jour-là) : un joueur, un visage.
+  function patch(player, upgrade = false, source = player) {
+    if (hasRealPhoto(player) || hasRealPhoto(source)) return;
+    upgrade = upgrade && (source.appearanceBankVersion === undefined || source.appearanceBankVersion === null);
+    const key = [upgrade, source.id, source.pos, source.age, source.appearanceId ?? '', source.appearanceBankVersion ?? 1, source.playerFacts?.weightKg ?? '', source.playerFacts?.heightCm ?? ''].join('|');
     let r = memo.get(key);
-    if (!r) { r = resolve(player, upgrade); if (memo.size > 50000) memo.clear(); memo.set(key, r); }
+    if (!r) { r = resolve(source, upgrade); if (memo.size > 50000) memo.clear(); memo.set(key, r); }
+    if (source !== player) {
+      player.appearanceId = r.appearanceId;
+      if (r.appearanceBuild !== null) player.appearanceBuild = r.appearanceBuild; else delete player.appearanceBuild;
+      if (r.bank === 2) player.appearanceBankVersion = 2; else delete player.appearanceBankVersion;
+      return;
+    }
     if (r.appearanceId !== (player.appearanceId ?? player.id)) player.appearanceId = r.appearanceId;
     if (r.appearanceBuild !== null) player.appearanceBuild = r.appearanceBuild;
     if (upgrade) player.appearanceBankVersion = 2;
   }
+  // Ligne d'un joueur de la carrière, même réduite à son nom et son poste.
+  const isRow = o => typeof o.name === 'string' && (typeof o.pos === 'string' || o.appearanceId !== undefined) && o.sourcePlayerId === undefined;
   // Parcourt un modèle projeté (lecture seule de l'état : on ne modifie que la copie envoyée à l'interface).
-  function walk(node, seen, upgrade) {
+  function walk(node, seen, upgrade, known) {
     if (!node || typeof node !== 'object' || seen.has(node)) return node;
     seen.add(node);
-    if (Array.isArray(node)) { for (const x of node) walk(x, seen, upgrade); return node; }
-    if (isPlayer(node)) patch(node, upgrade);
-    for (const key of Object.keys(node)) { const v = node[key]; if (v && typeof v === 'object') walk(v, seen, upgrade); }
+    if (Array.isArray(node)) { for (const x of node) walk(x, seen, upgrade, known); return node; }
+    let source = typeof node.id === 'string' ? known(node.id) : undefined;
+    // Visage rangé à part (`look` : carte d'un joueur suivi parti, marqueur d'un compte rendu) : le même que sur la ligne.
+    // Joueur disparu : ce que la carte a gardé de lui.
+    const look = typeof node.id === 'string' && node.look && typeof node.look === 'object' ? node.look : null;
+    if (look && !source && typeof node.pos === 'string') source = { ...look, id: node.id, pos: node.pos, age: node.age };
+    if (look && source) {
+      // Le pack pose la photo sur la ligne, pas sur le visage rangé à part : la photo le suit.
+      if (hasRealPhoto(node) && !hasRealPhoto(look) && node.portraitPath) look.portraitPath = node.portraitPath;
+      patch(look, upgrade, source);
+    }
+    if (source && isRow(node)) patch(node, upgrade, source);
+    else if (isPlayer(node)) patch(node, upgrade);
+    for (const key of Object.keys(node)) { const v = node[key]; if (v && typeof v === 'object') walk(v, seen, upgrade, known); }
     return node;
   }
-  const apply = (model, upgrade = /^world/.test(String(model?.meta?.mode ?? ''))) => walk(model, new Set(), upgrade);
+  const apply = (model, upgrade = /^world/.test(String(model?.meta?.mode ?? '')), known = () => undefined) => walk(model, new Set(), upgrade, known);
   return { resolve, apply, patch, hasRealPhoto };
 }
 module.exports = { createLooks, expectedScore, postScore, fits, far, wantedTone, TONES, CARRURES, CENTRES, WINDOW, LOOKS };
