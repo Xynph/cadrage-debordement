@@ -22,6 +22,8 @@ const Tableau = preload("res://ui/immersive08/reception_tableau.gd")
 const Crise = preload("res://ui/immersive08/reception_crise.gd")
 const Recit = preload("res://ui/immersive08/reception_recit.gd")
 const Veille = preload("res://ui/immersive08/reception_veille.gd")
+const Conseil = preload("res://ui/immersive08/reception_conseil.gd")
+const Resultat = preload("res://ui/immersive08/reception_resultat.gd")
 
 ## Hauteur de l'en-tête teinté (expéditeur, objet, outils) ; le contenu commence dessous.
 const ENTETE := 134.0
@@ -113,7 +115,10 @@ static func _letter(app: Control, message: Dictionary, width: float, bref_permis
 	if decision: blocs.append(poste)
 	# Débuts d'un jeune : le moment, le score et le Niveau disent tout le texte.
 	var debut: Control = load("res://ui/immersive08/reception_debut.gd").bloc_mail(app, message, width)
+	# Résultat de la sélection : le score, les drapeaux et les marqueurs disent tout le texte.
+	var resultat := Resultat.bloc_mail(app, message, width)
 	if debut != null: blocs.append(debut)
+	elif resultat != null: blocs.append(resultat)
 	elif selection.is_empty() or not bool(selection.complet):
 		blocs.append(_texte(app, message, joueur, width))
 		if not selection.is_empty(): blocs.append(_table_selection(app, message, selection, width))
@@ -125,19 +130,27 @@ static func _letter(app: Control, message: Dictionary, width: float, bref_permis
 	var echeances := Tableau.echeances(app, message, width)
 	if echeances != null: blocs.append(echeances)
 	if poste != null and not decision: blocs.append(poste)
-	if bref_permis and blocs.size() == 1 and blocs[0] is RichTextLabel and str(message.get("text", "")).length() <= Haut.BREVE_MAX:
+	# Lettre du conseil ou d'un club : la carte du président aussi quand elle attend une réponse.
+	var conseil := not Conseil.donnees(message).is_empty()
+	if (bref_permis or conseil) and blocs.size() == 1 and blocs[0] is RichTextLabel and (conseil or str(message.get("text", "")).length() <= Haut.BREVE_MAX):
 		var plain := (blocs[0] as RichTextLabel).get_parsed_text()
 		(blocs[0] as Control).free()
 		var sujet := Haut.sujet_bref(app, message, entities(app, plain))
 		# Le nom est déjà en tête de la carte : la dernière ligne « Entretien avec … » ne le répète pas.
 		var court := message.duplicate()
 		if message.has("scene_invitation") and sujet.has("personne"): court.text = str(message.text).trim_suffix("\n\nEntretien avec %s." % str(sujet.personne.get("name", "")))
-		blocs = [Haut.carte_breve(app, message, sujet, width, _texte(app, court, {}, Haut.largeur_breve(width), 29))]
+		# Lettre du conseil : la carte nomme déjà le signataire ; paragraphes serrés, pour que les chiffres tiennent dessous.
+		if conseil: court.text = str(court.text).replace("\n\n— " + str(message.club_mail.get("expediteur", "")), "").replace("\n\n", "\n")
+		blocs = [Haut.carte_breve(app, message, sujet, width, _texte(app, court, {}, Haut.largeur_breve(width), 27 if conseil else 29))]
+		if conseil:
+			var tuiles := Conseil.tuiles(message, width)
+			if tuiles != null: blocs.append(tuiles)
 		if message.has("scene_invitation"):
 			var reperes := Haut.reperes(app, sujet, width)
 			if reperes != null: blocs.append(reperes)
 		feuille.set_meta("bref", true)
 		feuille.set_meta("visage_expediteur", (blocs[0] as Control).name == "InboxSenderCard")
+	if resultat != null: feuille.set_meta("bref", true)
 	var total := 0.0
 	for bloc: Control in blocs:
 		column.add_child(bloc)
@@ -259,7 +272,8 @@ static func _detail(card: Panel, app: Control, state: Dictionary, message: Dicti
 		if joker != null: column.add_child(joker)
 		if fiche == null:
 			var feuille := _letter(app, message, content_width - 12.0, bande <= 0.0 and tests == null and joker == null)
-			bref = bool(feuille.get_meta("bref", false))
+			# Réponse attendue : les réponses en pied sont l'action principale, le lien vers l'écran reste discret.
+			bref = bool(feuille.get_meta("bref", false)) and bande <= 0.0
 			# Le visage est en grand dans la carte : l'en-tête garde le pictogramme du service.
 			if bool(feuille.get_meta("visage_expediteur", false)): Haut.service_en_entete(card, message)
 			fiche = feuille

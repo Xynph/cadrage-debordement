@@ -868,27 +868,142 @@ static func _page_a(app: Control, lignes: Array, ajouts: Array) -> Control:
 		corps.add_child(cote)
 	return page
 
-## Manager sans club ni sélection : aucun match à lister. La page le dit et mène aux postes ouverts (24/12/2026).
+## Manager sans club ni sélection : aucun match à lister. La page montre les postes ouverts (24/12/2026 ; en cartes, 01/01/2027) :
+## clubs qui lui ont écrit d'abord, puis meilleures affinités, comme la liste de Carrière. Aucun avis sur les chances.
+const POSTES_LIBRES := 8
+
 static func _page_libre(app: Control, competitions: Control) -> Control:
 	var page := _page("InternationalCalendar")
 	var haut := C.h(12)
 	page.add_child(haut)
 	haut.add_child(competitions)
-	var panneau := _panneau_a("AgendaSansClub", 28)
+	var panneau := _panneau_a("AgendaSansClub", 24)
 	C.fill(panneau, true)
 	page.add_child(panneau)
-	var pile := C.v(14)
-	pile.alignment = BoxContainer.ALIGNMENT_CENTER
+	var pile := C.v(20)
 	panneau.add_child(pile)
-	for ligne: Array in [["Aucun match à diriger", 34, Charte.IVOIRE, 800], ["Ton calendrier se remplira avec ton prochain poste.", 22, Charte.IVOIRE_2, 600]]:
-		var t := _t(ligne[0], ligne[1], ligne[2], ligne[3])
-		t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		pile.add_child(t)
-	var postes := Visuel._pilule("Voir les postes ouverts", Charte.GAIN, func(): app._navigate("Carrière"), "AgendaPostesOuverts", "flag", 21)
-	postes.custom_minimum_size.y = maxi(25, C.px(C.reach(44)))
-	postes.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	pile.add_child(postes)
+	var tete := C.h(16)
+	pile.add_child(tete)
+	var mots := C.v(2)
+	mots.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tete.add_child(mots)
+	mots.add_child(_t("Aucun match à diriger", 36, Charte.IVOIRE, 800))
+	var clubs := _clubs_libres(app)
+	mots.add_child(_t("Les postes ouverts les plus proches de toi" if not clubs.is_empty() else "Ton calendrier se remplira avec ton prochain poste.", 22, Charte.IVOIRE_2, 600))
+	var postes := Visuel._pilule("Voir tous les postes", Charte.GAIN, func(): app._navigate("Carrière"), "AgendaPostesOuverts", "", 24)
+	C.style_bouton_ivoire_plein(postes, 24)
+	postes.custom_minimum_size = Vector2(C.px(300), maxi(25, C.px(C.reach(60))))
+	postes.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	tete.add_child(postes)
+	if clubs.is_empty(): return page
+	var grille := GridContainer.new()
+	grille.name = "AgendaPostesCartes"
+	grille.columns = 4
+	grille.add_theme_constant_override("h_separation", C.px(16))
+	grille.add_theme_constant_override("v_separation", C.px(16))
+	C.fill(grille, true)
+	pile.add_child(grille)
+	for club: Dictionary in clubs: grille.add_child(_carte_poste(app, club))
 	return page
+
+static func _clubs_libres(app: Control) -> Array:
+	var vie: Dictionary = app.model.get("clubLife", {})
+	var carriere: Variant = vie.get("managerCareer")
+	if not carriere is Dictionary: return []
+	var Mobilite: Script = load("res://ui/immersive08/career_mobilite.gd")
+	var liste: Array = Mobilite.clubs(app, carriere)
+	var renvoi: Dictionary = vie.get("renvoiManager") if vie.get("renvoiManager") is Dictionary else {}
+	var lettres: Array = (renvoi.get("postes", []) as Array).map(func(id: Variant) -> int: return int(id))
+	var attendu := int(renvoi.attendu) if renvoi.get("attendu") != null else -1
+	for c: Dictionary in liste:
+		c["lettre"] = c.id in lettres
+		c["attendu"] = c.id == attendu
+	var place := func(c: Dictionary) -> int: return 0 if c.attendu else 1 if c.lettre else 2
+	var tries: Array = []
+	for rang in 3: tries.append_array(liste.filter(func(c: Dictionary) -> bool: return place.call(c) == rang))
+	return tries.slice(0, POSTES_LIBRES)
+
+## Une carte par poste : blason, nom, championnat et rang, affinité. Le clic mène au poste (ou à la lettre du club).
+static func _carte_poste(app: Control, c: Dictionary) -> Control:
+	var Mobilite: Script = load("res://ui/immersive08/career_mobilite.gd")
+	var carte := PanelContainer.new()
+	carte.name = "AgendaPoste_%d" % c.id
+	carte.add_theme_stylebox_override("panel", Charte.ombrer(Visuel._boite(Charte.PANNEAU_2, Color.TRANSPARENT, Charte.RAYON_CARTE, 18), Charte.RAYON_CARTE))
+	C.fill(carte, true)
+	var pile := C.v(8)
+	pile.alignment = BoxContainer.ALIGNMENT_CENTER
+	carte.add_child(pile)
+	var cote := C.px(128)
+	var blason: Control = GameSkin.crest(c.ident, cote) if not (c.ident as Dictionary).is_empty() else C.icon("shield", 128, Charte.IVOIRE_2)
+	blason.custom_minimum_size = Vector2(cote, cote)
+	blason.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	pile.add_child(blason)
+	var nom := _t(str(c.nom), 30, Charte.IVOIRE, 800)
+	nom.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	nom.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	nom.clip_text = true
+	pile.add_child(nom)
+	var rang := -1
+	var ligue := ""
+	for l: Dictionary in app.model.get("leagues", []):
+		if str(l.get("id", "")) != str(c.ligue): continue
+		ligue = str(l.get("name", ""))
+		for r: Dictionary in l.get("rows", []):
+			if r.get("id") != null and int(r.id) == int(c.id) and int(r.get("played", 0)) > 0: rang = int(r.get("rank", -1))
+	var ou := C.h(8)
+	ou.alignment = BoxContainer.ALIGNMENT_CENTER
+	pile.add_child(ou)
+	var pays: Array = Mobilite.PAYS.get(str(c.pays), [])
+	var drapeau: Texture2D = load("res://ui/player_identity.gd").flag_texture(str(pays[2])) if pays.size() > 2 else null
+	if drapeau != null:
+		var image := TextureRect.new()
+		image.texture = drapeau
+		image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		image.custom_minimum_size = Vector2(C.px(30), C.px(20))
+		ou.add_child(image)
+	ou.add_child(_t(ligue + (" · %s" % _ordinal(rang) if rang > 0 else ""), 20, Charte.IVOIRE_2, 600))
+	var etat := ""
+	var teinte: Color = Charte.INTENSIF
+	if c.attendu: etat = "Tu prends ce poste"
+	elif c.lettre: etat = "Le président t’a écrit"
+	elif c.candidature is Dictionary:
+		var fiche: Array = Mobilite.ETATS.get(str(c.candidature.get("reason", "")), [])
+		if not fiche.is_empty():
+			etat = "Candidature : " + str(fiche[0]).to_lower()
+			teinte = fiche[2]
+	if not etat.is_empty():
+		var puce := Visuel._puce(etat, teinte, "mail" if c.lettre else "flag", 20)
+		puce.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		pile.add_child(puce)
+	else:
+		var affinite := C.h(12)
+		affinite.alignment = BoxContainer.ALIGNMENT_CENTER
+		pile.add_child(affinite)
+		affinite.add_child(_t("AFFINITÉ", 17, Charte.IVOIRE_2, 800))
+		var rail := Control.new()
+		rail.custom_minimum_size = Vector2(C.px(130), C.px(12))
+		rail.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		load("res://ui/immersive08/primitives.gd").bar(rail, Rect2(0, 0, 130, 12), float(c.aff), Mobilite.aff_couleur(float(c.aff)))
+		affinite.add_child(rail)
+		affinite.add_child(_t(str(int(c.aff)), 28, Mobilite.aff_couleur(float(c.aff)), 800))
+	for n: Node in carte.find_children("*", "Control", true, false):
+		(n as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
+		(n as Control).tooltip_text = ""
+	Visuel._cliquable(carte, _ouvrir_poste.bind(app, int(c.id), bool(c.lettre)), "AgendaPosteLien_%d" % c.id, str(c.nom))
+	return carte
+
+static func _ouvrir_poste(app: Control, id: int, lettre: bool) -> void:
+	if lettre:
+		for mail: Dictionary in app.model.get("clubLife", {}).get("clubMail", {}).get("mails", []):
+			if str(mail.get("type", "")) != "renvoi_poste" or str(mail.get("status", "")) != "nouveau" or mail.get("club") == null or int(mail.club) != id: continue
+			app._reset_reception(str(mail.id))
+			app._navigate("Réception")
+			return
+	var etat: Dictionary = load("res://ui/immersive08/career_mobilite.gd")._etat(app)
+	etat.sel = id
+	etat.montrer = true
+	app._navigate("Carrière")
 
 ## Trait « Aujourd'hui » dans la liste : pastille dorée datée puis ligne.
 static func _trait_aujourdhui(today: String) -> Control:

@@ -1101,6 +1101,44 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
   }
   const withTables = edition => ({ ...edition, tables: edition.standings });
 
+  // Courrier « Résultat international » : la rencontre et ses marqueurs en données (score, sélections, essais, homme du match),
+  // tirés du compte rendu écrit à la clôture (directClore) et de la feuille jouée. Affichage seul : copies, rien n'est gardé.
+  const APPARENCE = ['pos','age','appearanceId','appearanceAge','appearanceBuild','appearanceBankVersion','sourcePlayerId','portraitPath'];
+  function avecResultats(profile, mails, editions, players) {
+    if (!mails.some(mail => mail.kind === 'international_result')) return mails;
+    const rencontres = new Map(editions.flatMap(edition => edition.fixtures.map(f => [f.id, { edition, f }])));
+    return mails.map(mail => {
+      const trouvee = mail.kind === 'international_result' ? rencontres.get(mail.id.slice('result/'.length)) : null;
+      if (!trouvee?.f.result || !trouvee.f.homeId || !trouvee.f.awayId) return mail;
+      const { edition, f } = trouvee, camps = [f.homeId, f.awayId], body = String(mail.body);
+      const feuille = career.feuilleJouee(profile.career, f.id, players), noms = new Map(players.map(p => [p.id, p.name]));
+      const joueur = (nom, possibles) => {
+        for (const nation of possibles) {
+          const p = (feuille[nation] ?? []).find(x => (x.name ?? noms.get(x.id)) === nom);
+          if (p) return { nom, nation, joueur: p.id, ...(p.name ? { pos: p.pos, age: p.age } : {}) };
+        }
+        return { nom, nation: possibles.length === 1 ? possibles[0] : null, joueur: null };
+      };
+      const texte = /Essais — (.+?)\.(?= Qualification de | Homme du match : |$)/.exec(body)?.[1] ?? '';
+      const essais = texte ? texte.split(' ; ').flatMap(part => {
+        const nation = camps.find(id => part.startsWith(teamNames[id] + ' : '));
+        return nation ? part.slice(teamNames[nation].length + 3).split(', ').map(x => {
+          const n = / \((\d+)\)$/.exec(x);
+          return { ...joueur(n ? x.slice(0, n.index) : x, [nation]), n: n ? Number(n[1]) : 1 };
+        }) : [];
+      }) : [];
+      const homme = / Homme du match : (.+)\.$/.exec(body)?.[1] ?? null;
+      const resultat = { home: f.homeId, away: f.awayId, score: [f.result.home, f.result.away], vainqueur: f.result.winnerId ?? null, tirs: !!f.result.decidedBy,
+        competition: edition.name, compteRendu: /Essais — |Aucun essai\./.test(body), essais, homme: homme ? joueur(homme, camps) : null };
+      const ids = [...new Set([...essais, resultat.homme].filter(x => x?.joueur && !x.pos).map(x => x.joueur))];
+      if (ids.length) {
+        const fiches = JSON.parse(run(`(()=>{const ids=new Set(${JSON.stringify(ids)}),cles=${JSON.stringify(APPARENCE)},o={};for(const c of S.clubs)for(const p of c.players)if(ids.has(p.id))o[p.id]=Object.fromEntries(cles.filter(k=>p[k]!==undefined&&p[k]!==null).map(k=>[k,p[k]]));return JSON.stringify(o);})()`));
+        for (const x of [...essais, resultat.homme]) if (x?.joueur && fiches[x.joueur]) Object.assign(x, fiches[x.joueur]);
+      }
+      return { ...mail, resultat };
+    });
+  }
+
   // Partie lourde de project : {international, date, current (rencontre dirigée du jour), managedClub}.
   function projectCareer(profile, options) {
     const model = {};
@@ -1121,7 +1159,7 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
     const current = overview.currentFixture?.result === null ? overview.currentFixture : null;
     model.international = {
       role:managed.mode,nation:managed.nation,teams,teamNames,
-      mail:profile.mail.filter(mail=>shown===date||mail.date<=shown).reverse(),
+      mail:avecResultats(profile,profile.mail.filter(mail=>shown===date||mail.date<=shown).reverse(),overview.competitions,players),
       jobs:manager.nationalOffers(profile.role,teamIds).map(nation => ({nation,name:teamNames[nation]})),
       editions:overview.competitions.map(withTables),archivedEditions:overview.archivedEditions,
       callups:overview.callups.filter(camp=>camp.from<=shown&&shown<=camp.through).map(camp=>({...camp,
