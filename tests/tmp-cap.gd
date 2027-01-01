@@ -1,0 +1,82 @@
+extends SceneTree
+const Flow = preload("helpers/contextual_flow.gd")
+var app: Control
+var sortie := OS.get_environment("CAP_SORTIE")
+var modeles := OS.get_environment("CAP_MODELES")
+func _initialize() -> void: call_deferred("run")
+func check(ok: bool, m: String) -> void:
+	if not ok: print("FAIL ", m)
+func settle(n := 8) -> void:
+	for i in n: await process_frame
+	var u := Time.get_ticks_msec() + 60000
+	while app.waiting and Time.get_ticks_msec() < u: await process_frame
+	for i in 4: await process_frame
+func gabi() -> void:
+	if is_instance_valid(app.coach):
+		if app.coach.has_method("fermer_bulle"): app.coach.fermer_bulle()
+		if app.coach.get("expanded") == true: app.coach.close()
+func clic(nom: String) -> void:
+	var b := app.root_content.find_child(nom, true, false) as BaseButton
+	if b == null: print("ABSENT ", nom)
+	else: b.pressed.emit()
+	await settle()
+func photo(nom: String) -> void:
+	gabi()
+	await create_timer(.4).timeout
+	RenderingServer.render_loop_enabled = true
+	await process_frame
+	await process_frame
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_png(sortie.path_join(nom + ".png"))
+	RenderingServer.render_loop_enabled = false
+	print("PHOTO ", nom)
+func vues(etat: String, lesquelles: Array = ["prepa", "face", "monde"]) -> void:
+	for t: Vector2i in [Vector2i(1920, 1080), Vector2i(1280, 720), Vector2i(1440, 900)]:
+		root.size = t
+		DisplayServer.window_set_size(t)
+		await settle()
+		app._render()
+		if "prepa" in lesquelles:
+			app.management_ui.erase("preparation")
+			app._navigate("Préparation")
+			await settle(40)
+			await photo("%s-prepa-%d" % [etat, t.y])
+		if "face" in lesquelles:
+			app._navigate("Composition")
+			await settle()
+			await clic("TacticsTab0")
+			await clic("TacticsVue_face")
+			await photo("%s-face-%d" % [etat, t.y])
+		if "monde" in lesquelles:
+			app._navigate("Classements")
+			await settle()
+			await clic("CompetitionMonde")
+			await photo("%s-monde-%d" % [etat, t.y])
+			if app.body_scroll != null:
+				app.body_scroll.scroll_vertical = 9999
+				await settle()
+				await photo("%s-monde-bas-%d" % [etat, t.y])
+func run() -> void:
+	root.size = Vector2i(1920, 1080)
+	app = load("res://main.tscn").instantiate()
+	root.add_child(app)
+	if is_instance_valid(app.coach): app.coach.speech.set_muted(true)
+	var u := Time.get_ticks_msec() + 120000
+	while app.model.is_empty() and Time.get_ticks_msec() < u: await process_frame
+	app.timer.stop()
+	RenderingServer.render_loop_enabled = false
+	app._command("new_career", {"mode": "world-champ", "club": 102, "start": "premiers-clubs"})
+	await settle(20)
+	app.timer.stop()
+	await Flow.settle_club_meetings(app, self, check, "")
+	await vues("jour1")
+	app._command("reprise_decide", {"decision": "amicaux", "option": "staff"})
+	await settle(20)
+	await vues("amical", ["prepa", "face"])
+	for n in ["m2", "m3", "m4"]:
+		var chemin := modeles.path_join(n + ".json")
+		if not FileAccess.file_exists(chemin): continue
+		app.model = JSON.parse_string(FileAccess.get_file_as_string(chemin))
+		await vues(n)
+	app.bridge.stop()
+	quit(0)
