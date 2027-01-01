@@ -109,7 +109,8 @@ func _voile_clubs(parent: Control) -> void:
 func _serre(label: Label, hauteur: float, nom: String) -> Control:
 	var cadre := Control.new()
 	cadre.name = nom
-	cadre.custom_minimum_size = Vector2(label.get_minimum_size().x, _d(hauteur))
+	# Hors de l'arbre, un Label ne connaît pas encore sa largeur : elle est lue dans sa police.
+	cadre.custom_minimum_size = Vector2(ceilf(label.get_theme_font("font").get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size("font_size")).x), _d(hauteur))
 	cadre.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	cadre.add_child(label)
 	label.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
@@ -147,7 +148,7 @@ func _centre_score() -> VBoxContainer:
 	verdict.add_child(_pastille(lettre, 40, 28, 18))
 	var mot := _texte({"victoire": "Victoire", "defaite": "Défaite", "nul": "Match nul"}.get(issue(), "Match nul").to_upper(), 50, teintes_issue().mot, Charte.TITRE_FICHE)
 	mot.name = "ApresMatchVerdict"
-	verdict.add_child(_serre(mot, 54, "ApresMatchVerdictCadre"))
+	verdict.add_child(_serre(mot, 50, "ApresMatchVerdictCadre"))
 	var departage := texte_departage()
 	if not departage.is_empty():
 		var d := _texte(departage, 16, Charte.OR, Charte.TITRE_GRAS)
@@ -158,7 +159,7 @@ func _centre_score() -> VBoxContainer:
 	var chiffres := _texte("%d – %d" % [int(score[0]) if score.size() > 0 else 0, int(score[1]) if score.size() > 1 else 0], 92, Charte.IVOIRE, Charte.TITRE_EXTRA)
 	chiffres.name = "ApresMatchScoreChiffres"
 	chiffres.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	centre.add_child(_serre(chiffres, 70, "ApresMatchScoreCadre"))
+	centre.add_child(_serre(chiffres, 64, "ApresMatchScoreCadre"))
 	var phrase := phrase_titre()
 	if not phrase.is_empty():
 		var recit := _texte(phrase, 24, Charte.IVOIRE, Charte.TITRE_GRAS)
@@ -343,6 +344,9 @@ func _grand_visage(id: String, club: Dictionary) -> Control:
 func _joueur_connu(id: String) -> Dictionary:
 	for p: Variant in model.get("squad", []):
 		if p is Dictionary and str(p.get("id", "")) == id: return p
+	# Adversaire désigné homme du match : le moteur joint son visage au résultat.
+	var homme: Variant = _direct().get("hommeDuMatch")
+	if homme is Dictionary and str(homme.get("joueur", "")) == id and homme.get("visage") is Dictionary: return homme.visage
 	if app == null or not app.get("model") is Dictionary: return {}
 	var trouve: Dictionary = load("res://ui/immersive08/fiche_commune.gd").trouver(app, id, "adverse")
 	return trouve.get("joueur", {})
