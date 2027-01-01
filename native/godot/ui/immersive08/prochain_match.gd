@@ -43,11 +43,24 @@ static func suite(app: Control, f: Dictionary, nombre: int) -> Array:
 	liste.sort_custom(func(a: Dictionary, b: Dictionary): return str(a.date) < str(b.date))
 	return liste.slice(0, nombre)
 
-## Amicaux de la reprise (arrêtés, proposés ou joués) ; [] hors de la reprise.
+## Derniers matchs officiels joués, le plus récent d'abord.
+static func joues(app: Control, nombre: int) -> Array:
+	var liste: Array = app.model.get("calendar", []).filter(func(x: Variant): return x is Dictionary and x.get("played", false) and x.get("score") is Array and x.get("date") is String)
+	liste.sort_custom(func(a: Dictionary, b: Dictionary): return str(a.date) > str(b.date))
+	return liste.slice(0, nombre)
+
+## Amicaux de la reprise (proposés, arrêtés ou joués), jusqu'au premier match officiel ; [] ensuite.
 static func amicaux(app: Control) -> Array:
-	if not Reprise.relevant(app.model): return []
-	var bloc: Variant = app.model.get("clubLife", {}).get("reprise", {}).get("amicaux")
-	return bloc.get("matches", []) if bloc is Dictionary and bloc.get("matches") is Array else []
+	if not joues(app, 1).is_empty(): return []
+	if Reprise.relevant(app.model):
+		var bloc: Variant = app.model.get("clubLife", {}).get("reprise", {}).get("amicaux")
+		if bloc is Dictionary and bloc.get("matches") is Array and not (bloc.matches as Array).is_empty(): return bloc.matches
+	# La reprise est refermée : les amicaux du calendrier, avec leur score (le nôtre d'abord, comme ci-dessus).
+	return Amicaux.liste(app.model).map(func(a: Dictionary):
+		var dom := Amicaux.cote_nous(app.model, a) == 0
+		var score: Variant = a.get("score")
+		if score is Array and not dom: score = [score[1], score[0]]
+		return {"date": a.get("date"), "adv": _adverse(app, a).get("id"), "dom": dom, "score": score, "selected": {}})
 
 ## Programme des amicaux encore à arrêter par le manager.
 static func a_arreter(app: Control) -> bool:
@@ -225,11 +238,25 @@ static func cartes_amicaux(app: Control, parent: Control, zone: Rect2, ouvrir: C
 			bas = ["%s %d - %d" % ["Victoire" if ecart_score > 0 else "Défaite" if ecart_score < 0 else "Nul", int(score[0]), int(score[1])], DOMICILE if ecart_score > 0 else R.ROUGE if ecart_score < 0 else Charte.IVOIRE]
 		else:
 			var niveau: Array = RepriseEcran.NIVEAUX[clampi(int(choix.get("level", 0)), -2, 2) + 2]
-			bas = ["%s  %s" % [niveau[0], niveau[1]], niveau[2]]
+			if choix.has("level"): bas = ["%s  %s" % [niveau[0], niveau[1]], niveau[2]]
 		var jour := _jour(str(m.get("date", "")), true)
 		if not score is Array: jour += " · " + Rebours.texte(Rebours.jours(aujourdhui, str(m.get("date", ""))))
 		carte_match(carte, Vector2(large, haut), club, jour, dom, bas)
 		_zone(carte, Rect2(Vector2.ZERO, Vector2(large, haut)), ouvrir, "ProchainAmicalLien%d" % i, "La reprise · amical contre " + G.club_name(club))
+
+## Rangée de cartes des prochaines rencontres officielles ; clic : le calendrier.
+static func cartes_suite(app: Control, parent: Control, zone: Rect2, liste: Array) -> void:
+	var ecart := 14.0
+	var large := (zone.size.x - ecart * (liste.size() - 1)) / maxf(1.0, liste.size())
+	for i in liste.size():
+		var f: Dictionary = liste[i]
+		var club := _adverse(app, f)
+		var carte := D.rect(parent, Rect2(zone.position.x + i * (large + ecart), zone.position.y, large, zone.size.y), Charte.PANNEAU_2, Charte.RAYON_CARTE)
+		carte.name = "ProchainCarte%d" % i
+		_fond(carte, Vector2(large, zone.size.y), _teinte(club), Charte.PANNEAU, .42)
+		var etape := str(f.get("label", "")).get_slice(" · ", str(f.get("label", "")).get_slice_count(" · ") - 1)
+		carte_match(carte, Vector2(large, zone.size.y), club, _jour(str(f.date), true), P.fixture_location_kind(f, _nous(app)) != "away", [etape, Actus.couleur(str(f.get("competitionId", "")))])
+		_zone(carte, Rect2(Vector2.ZERO, Vector2(large, zone.size.y)), func(): app._navigate("Calendrier"), "ProchainCarteLien%d" % i, "%s · %s" % [str(f.get("label", "")), G.club_name(club)])
 
 ## Contenu d'une carte de match : écusson à gauche ; date, nom, terrain et une pastille à droite.
 static func carte_match(carte: Control, taille: Vector2, club: Dictionary, jour: String, dom: bool, bas: Array) -> void:
@@ -283,9 +310,17 @@ static func lignes_suite(app: Control, parent: Control, zone: Rect2, liste: Arra
 		var ou := lieu(app, f)
 		var date := str(f.get("date", ""))
 		var jour := "%s/%s" % [date.substr(8, 2), date.substr(5, 2)]
+		var encre: Color = Charte.IVOIRE
+		# Match joué : son score (le nôtre d'abord) à la place de la date, V / N / D dit par le mot.
+		var score: Variant = f.get("score")
+		if score is Array:
+			var k := Amicaux.cote_nous(app.model, f)
+			var ecart := int(score[k]) - int(score[1 - k])
+			jour = "%s %d-%d" % ["V" if ecart > 0 else "D" if ecart < 0 else "N", int(score[k]), int(score[1 - k])]
+			encre = DOMICILE if ecart > 0 else R.ROUGE if ecart < 0 else Charte.IVOIRE
 		var droite := zone.size.x - 16.0
-		_mot(ligne, droite, h / 2.0 + 9, jour, 26, Charte.IVOIRE, 90, HORIZONTAL_ALIGNMENT_RIGHT)
-		droite -= 92.0
+		_mot(ligne, droite, h / 2.0 + 9, jour, 26, encre, 120 if score is Array else 90, HORIZONTAL_ALIGNMENT_RIGHT)
+		droite -= 122.0 if score is Array else 92.0
 		var image := C.icon(str(ou[1]), 26, ou[2])
 		ligne.add_child(image)
 		D.place(image, Rect2(droite - 26, h / 2.0 - 13, 26, 26))
