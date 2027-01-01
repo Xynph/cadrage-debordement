@@ -423,7 +423,7 @@ func run() -> void:
 		if page != null:
 			check_grid(page, "PlayerDetailedAttribute_", {}, "Piste inconnue")
 			var observe := page.find_child("PlayerObserveAttributes", true, false) as Button
-			check(observe != null and observe.text == "Fais-le observer pour connaître ses attributs", "Phrase cliquable « Fais-le observer… »")
+			check(observe != null and observe.text == "Fais-le observer pour connaître son niveau et son potentiel", "Phrase cliquable « Fais-le observer… »")
 		var back := app.find_child("PlayerBackToSquad", true, false) as Button
 		if back != null:
 			back.pressed.emit()

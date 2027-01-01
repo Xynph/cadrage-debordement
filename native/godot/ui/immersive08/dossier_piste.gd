@@ -47,7 +47,7 @@ static func construire(app: Control, cadre: Control, titre: Label, courant: Dict
 	D.place(onglets, Rect2(24, Y_ONGLETS, L, H))
 	_profil(app, _onglet(onglets, "Profil"), r, entre_clubs)
 	_observation(app, _onglet(onglets, "Observation"), r)
-	if entre_clubs and Prospect.qualites_visibles(p): _qualites(_onglet(onglets, "Qualités"), p)
+	if Prospect.qualites_visibles(p): _qualites(_onglet(onglets, "Qualités"), p)
 	_contrat(_onglet(onglets, "Contrat"), r, entre_clubs)
 	_liste(app, _onglet(onglets, "Ton effectif"), r, Rect2(0, 0, L, H), true)
 	_pilules(cadre, onglets)
@@ -227,7 +227,7 @@ static func _situation(carte: Control, p: Dictionary, entre_clubs: bool, zone: R
 	l.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 	l.size.y = C.px(zone.size.y)
 
-## Qualités du poste : les siennes face à celles de notre meilleur joueur à ce poste. Non observé : rail vide et « ? ».
+## Qualités du poste : les siennes face à celles de notre meilleur joueur à ce poste, observé ou non. « — » le temps que la fiche de son club arrive.
 static func _duel(app: Control, page: Control, r: Dictionary, zone: Rect2) -> void:
 	var carte := _carte(page, zone, "FACE À NOTRE MEILLEUR", "ProspectDuel")
 	var nous: Dictionary = r.autres[0].joueur if not r.autres.is_empty() else {}
@@ -251,7 +251,7 @@ static func _duel(app: Control, page: Control, r: Dictionary, zone: Rect2) -> vo
 		D.text(carte, 24, milieu + 8, str(Rapport.NOMS_QUALITES.get(cle, cle)), 23, Charte.IVOIRE, 600, 220, HORIZONTAL_ALIGNMENT_LEFT, true)
 		var q: Array = siennes.get(cle, [])
 		var nom := "ProspectQualite_" + cle
-		if q.is_empty(): _barre(carte, Rect2(x_barre, milieu - 22, large, 16), 0.0, 0.0, Charte.IVOIRE_3, "?", nom, 30)
+		if q.is_empty(): _barre(carte, Rect2(x_barre, milieu - 22, large, 16), 0.0, 0.0, Charte.IVOIRE_3, "—", nom, 30)
 		else:
 			var plage: bool = q[1] != q[2]
 			_barre(carte, Rect2(x_barre, milieu - 22, large, 16), float(q[1]) if plage else 0.0, float(q[2]), Echelle.couleur((float(q[1]) + float(q[2])) / 2.0), Rapport._texte_qualite(q), nom, 30)
@@ -375,7 +375,7 @@ static func _observation(app: Control, page: Control, r: Dictionary) -> void:
 	var vu: Variant = p.get("knowledge", {}).get("observedAt") if p.get("knowledge") is Dictionary else null
 	var suite := Sort.report_label(p)
 	if vu is Dictionary and vu.get("season") != null: suite = "Saison %s · semaine %s" % [G.season_label(vu.season), G.n(vu.get("week", "—"))]
-	elif Sort.report_label(p) == "À observer": suite = _mission(p) if Prospect.qualites_visibles(p) else ""
+	elif Sort.report_label(p) == "À observer": suite = _mission(p)
 	D.text(carte, 24, y + 74, suite, 21, Charte.IVOIRE_2, 600, 800)
 	if p.get("evidence") is Dictionary and p.evidence.get("stale", false): Pieces.pastille(carte, 24, y + 96, "Rapport ancien", "warning", "ProspectRapportAncien", "", Pieces.ORANGE)
 	# À droite : ce que le recruteur a relevé ; sans rapport écrit, les points forts et faibles lus dans les qualités connues.
@@ -386,26 +386,10 @@ static func _observation(app: Control, page: Control, r: Dictionary) -> void:
 		_textes(_carte(page, Rect2(880, 0, 650, H), "FAITS RELEVÉS", "ProspectFaits"), faits, 602)
 		_textes(_carte(page, Rect2(1550, 0, 650, H), "AVIS DU RECRUTEUR", "ProspectAvis"), avis, 602)
 		return
-	if not Prospect.qualites_visibles(p):
-		_a_decouvrir(app, _carte(page, Rect2(880, 0, 1320, H), "À DÉCOUVRIR", "ProspectADecouvrir"), r)
-		return
 	_points(_carte(page, Rect2(880, 0, 650, H), "CE QU’IL FAIT LE MIEUX", "ProspectForts"), p, true)
 	_points(_carte(page, Rect2(1550, 0, 650, H), "SES LIMITES", "ProspectFaibles"), p, false)
 
-## Jamais observé : les qualités qui comptent à son poste, à « ? », et ce que coûte la mission qui les révèle.
-static func _a_decouvrir(app: Control, carte: Control, r: Dictionary) -> void:
-	var cles: Array = Rapport.QUALITES.get(Rapport.FAMILLE_QUALITES.get(int(r.numero), 0), [])
-	var large := (1320.0 - 48.0 - 2.0 * 16.0) / 3.0
-	for i in cles.size():
-		var bloc := D.rect(carte, Rect2(24 + (i % 3) * (large + 16), 80 + (i / 3) * 236, large, 220), Charte.PANNEAU_3, Charte.RAYON_CARTE)
-		bloc.name = "ProspectADecouvrir_" + str(cles[i])
-		Notation.pastille(bloc, (large - 104.0) / 2.0, 80, -1, 104)
-		D.text(bloc, large / 2.0, 186, str(Rapport.NOMS_QUALITES.get(cles[i], cles[i])), 25, Charte.IVOIRE, 700, large - 30, HORIZONTAL_ALIGNMENT_CENTER)
-	D.text(carte, 24, 626, _mission(r.piste), 24, Charte.IVOIRE, 600, 760, HORIZONTAL_ALIGNMENT_LEFT, true)
-	var id := str(r.piste.get("id", ""))
-	if not Commune.trouver(app, id, "market").is_empty():
-		Kit.bouton_ivoire(carte, Rect2(876, 588, 420, 62), "Voir sa fiche", func(): app.navigation_controller.open_entity({"kind": "market", "id": id}), "ProspectVersFiche")
-
+## Ce que coûte la mission d’observation : elle donne son niveau et son potentiel (ses attributs se voient déjà).
 static func _mission(p: Dictionary) -> String:
 	var m: Variant = p.get("scouting")
 	if not m is Dictionary or m.get("cost") == null: return ""
@@ -440,7 +424,7 @@ static func _points(carte: Control, p: Dictionary, forts: bool) -> void:
 		if plage is Dictionary and plage.has("min") and plage.has("max"): liste.append([cle, float(plage.min), float(plage.max)])
 		elif valeurs.get(cle) is int or valeurs.get(cle) is float: liste.append([cle, float(valeurs[cle]), float(valeurs[cle])])
 	if liste.is_empty():
-		Pieces.pastille(carte, 24, 74, "À observer", "search", str(carte.name) + "Inconnus", "", Pieces.ORANGE)
+		D.text(carte, 24, 100, "—", 24, Charte.IVOIRE_3, 600, 100).name = str(carte.name) + "Inconnus"
 		return
 	liste.sort_custom(func(a: Array, b: Array):
 		var ea := float(a[1]) + float(a[2])

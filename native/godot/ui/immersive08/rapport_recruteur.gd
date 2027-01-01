@@ -481,7 +481,7 @@ static func _qualites(cadre: Control, r: Dictionary, x: float, y: float, l: floa
 	Kit.etiquette(cadre, x, y + 20, "QUALITÉS CLÉS · " + str(r.poste).to_upper(), l)
 	var ly := y + 40
 	if r.qualites.is_empty():
-		Pieces.pastille(cadre, x, ly, "À observer", "search", "RapportRecruteurQualitesInconnues", "", Pieces.ORANGE)
+		Pieces.pastille(cadre, x, ly, "Indisponibles", "search", "RapportRecruteurQualitesInconnues", "", Pieces.ORANGE)
 		return ly + 50
 	for q: Array in r.qualites:
 		var plage: bool = q[1] != q[2]
@@ -596,7 +596,7 @@ static func _cellule(colonne: Array, j: Dictionary, l: Dictionary, p: bool) -> A
 # --- Dans notre jeu (maquette R du 07/12/2026) ---------------------------------------------------------------------
 
 ## Quatre lignes de style : la recrue (signe contre le niveau habituel de notre XV), ses qualités pour ce style, notre
-## titulaire au poste. Ni chiffre ni phrase ; qualités non observées : « — ».
+## titulaire au poste. Ni chiffre ni phrase ; qualités pas encore lues : « — ».
 static func _notre_jeu(app: Control, cadre: Control, r: Dictionary, zone: Rect2) -> void:
 	var fond := D.rect(cadre, zone, Charte.PANNEAU_2, Charte.RAYON_CARTE, Color(Charte.CREME, .2))
 	fond.name = "RapportRecruteurNotreJeu"

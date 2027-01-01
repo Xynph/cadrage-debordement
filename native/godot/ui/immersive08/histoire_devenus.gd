@@ -15,6 +15,11 @@ const Competition = preload("res://ui/immersive08/competition_canvas.gd")
 const Notation = preload("res://ui/notation_staff.gd")
 const EntityLink = preload("res://ui/entity_link.gd")
 const Dossier = preload("res://ui/dossier_adverse.gd")
+const Vides = preload("res://ui/immersive08/recrutement_etats_vides.gd")
+const Briques = preload("res://ui/immersive08/recrutement_briques.gd")
+const Onglets = preload("res://ui/immersive08/recrutement_onglets.gd")
+const Medical = preload("res://ui/immersive08/cellule_medicale.gd")
+const Kit = preload("res://ui/immersive08/tactics_kit.gd")
 
 ## Saison montrée seule ("" = toutes).
 const FILTRE := "club_devenus_saison"
@@ -33,6 +38,8 @@ const ECART := 8.0
 const MARGE := 12.0
 ## Hauteur d'une saison étirée quand la liste ne remplit pas la page.
 const RANGEE_MAX := 190.0
+## Première saison sans mouvement : ligne basse, la place va aux prochains mouvements possibles.
+const RANGEE_VIDE := 108.0
 const JAUNE := Color("e8bd4f")
 const VIOLET := Color("b08cff")
 ## [libellé, couleur, tracé du pictogramme] par verdict.
@@ -67,7 +74,75 @@ static func construire(app: Control, canvas: Control) -> void:
 	if vues.is_empty():
 		V.ecrire(carte, 0, HAUTEUR / 2.0 + 20, "–", 44, Charte.IVOIRE_3, 700, LARGEUR, HORIZONTAL_ALIGNMENT_CENTER).name = "ClubFormerEmpty"
 		return
-	_liste(app, carte, vues)
+	var premiere := saisons.size() == 1 and (saisons[0].get("arrives", []) as Array).is_empty() and (saisons[0].get("partis", []) as Array).is_empty()
+	_liste(app, carte, vues, RANGEE_VIDE if premiere else RANGEE_MAX)
+	if premiere: _premiers_mouvements(app, carte)
+
+## Rien n'a encore bougé : qui pourrait arriver (joueurs libres aux postes à renforcer) et qui pourrait partir (contrats qui
+## finissent cette saison), sous leur colonne. Une carte ouvre la fiche.
+static func _premiers_mouvements(app: Control, carte: Control) -> void:
+	var y := ENTETE_H + RANGEE_VIDE + 8.0
+	D.line(carte, Vector2(24, y - 8), Vector2(LARGEUR - 24, y - 8), Charte.FILET)
+	var h := HAUTEUR - y - 24.0
+	var pistes := Vides.pistes(app, 4)
+	var partants := Vides.partants(app, 4)
+	_possibles(app, carte, Rect2(24, y, MIL_X - 48, h), "Arrivees", "Joueurs libres · " + Vides.titre_besoins(app).to_lower() if not pistes.is_empty() else "Arrivées", pistes, "Aucune piste pour l’instant",
+		[["Lancer une recherche", func(): _recrutement(app, Onglets.RECHERCHES, "MarketTabRecherches")], ["Base des joueurs", func(): _recrutement(app, Onglets.BASE, "MarketTabBase")]])
+	_possibles(app, carte, Rect2(PAR_X, y, LARGEUR - 24 - PAR_X, h), "Departs", "En fin de contrat ou en vente", partants, "Aucun contrat ne finit cette saison", [["Voir l’effectif", func(): app._navigate("Effectif")]])
+
+static func _recrutement(app: Control, onglet: int, bouton: String) -> void:
+	app._navigate("Recrutement")
+	Onglets.aller(app, onglet, bouton)
+
+static func _possibles(app: Control, carte: Control, zone: Rect2, cle: String, titre: String, liste: Array, vide: String, actions: Array) -> void:
+	var bloc := Control.new()
+	bloc.name = "ClubFormerPossible" + cle
+	bloc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	carte.add_child(bloc)
+	D.place(bloc, zone)
+	Briques.texte(bloc, 0, 44, titre.to_upper(), V.taille_pour(titre.to_upper(), 30, zone.size.x, 800), Charte.IVOIRE, 800, zone.size.x)
+	var haut := 64.0
+	var place := zone.size.y - haut - 84.0
+	var h := minf(190.0, (place - 3 * 14.0) / 4.0)
+	for i in liste.size(): _possible(app, bloc, Rect2(0, haut + i * (h + 14.0), zone.size.x, h), liste[i], "ClubFormerPossible%s_%d" % [cle, i])
+	if liste.is_empty():
+		var rien := D.rect(bloc, Rect2(0, haut, zone.size.x, h), Charte.PANNEAU_2, Charte.RAYON_CARTE)
+		Briques.texte(rien, zone.size.x / 2.0, h / 2.0 + 11, vide, 30, Charte.IVOIRE_2, 700, zone.size.x - 40, HORIZONTAL_ALIGNMENT_CENTER)
+	var x := 0.0
+	for i in actions.size():
+		# Onglets du Club : aucun aplat doré (seul « Continuer » l'est), l'action principale est ivoire pleine.
+		var principal: bool = cle == "Arrivees" and i == 0
+		Briques.pilule(bloc, Rect2(x, zone.size.y - 66.0, 380, 66), actions[i][0], "ClubFormerAction%s_%d" % [cle, i], actions[i][1], principal, 27, Color.TRANSPARENT, Charte.IVOIRE, Charte.FILET)
+		x += 396.0
+
+static func _possible(app: Control, bloc: Control, zone: Rect2, entree: Dictionary, id: String) -> void:
+	var p: Dictionary = entree.p
+	var notre := bool(entree.get("notre", false))
+	var pid := str(p.get("id", ""))
+	var nom := Kit.casse(str(p.get("name", "")))
+	var carte := Briques.zone_ligne(bloc, zone, id, nom, func(): Vides.T.ouvrir_fiche(app, pid), Charte.PANNEAU_2, Charte.RAYON_CARTE)
+	var m := zone.size.y / 2.0
+	var cote := minf(zone.size.y - 24.0, 140.0)
+	Vides.maillot(app, carte, Rect2(16, m - cote / 2.0, cote, cote), int(entree.maillot))
+	Medical.visage(carte, Rect2(cote + 30, m - cote / 2.0, cote, cote), p, Charte.VERT_CLAIR if notre else Charte.IVOIRE_2)
+	var x := cote * 2.0 + 54.0
+	var droite := zone.size.x - 124.0
+	var haut := ""
+	var bas := ""
+	if notre:
+		haut = "En vente" if entree.get("en_vente", false) else "Juin " + G.contract_year(p.get("contractEnd"))
+		bas = G.salary(p.get("salary", 0))
+	else:
+		haut = G.salary(p.get("salary", 0))
+		bas = "prime " + G.euros(int(p.get("fee", 0))) if int(p.get("fee", 0)) > 0 else "sans prime"
+	var large := maxf(V.largeur_texte(haut, 30, 800), V.largeur_texte(bas, 23, 600)) + 8.0
+	Briques.texte(carte, droite, m - 4, haut, 30, Charte.IVOIRE, 800, large, HORIZONTAL_ALIGNMENT_RIGHT)
+	Briques.texte(carte, droite, m + 32, bas, 23, Charte.IVOIRE_2, 600, large, HORIZONTAL_ALIGNMENT_RIGHT)
+	var place := droite - large - 16.0 - x
+	Briques.texte(carte, x, m - 4, nom, V.taille_pour(nom, 36, place, 800), Charte.IVOIRE, 800, place)
+	var detail := "%s ans · %s" % [G.n(p.get("age", "—")), str(p.get("pos", "")).to_lower()]
+	Briques.texte(carte, x, m + 34, detail, V.taille_pour(detail, 25, place, 600), Charte.IVOIRE_2, 600, place)
+	Vides.pastille(app, carte, Vector2(zone.size.x - 62, m), p, notre, 68, id + "_niveau")
 
 static func _entete(app: Control, carte: Control, saisons: Array, choix: String) -> void:
 	D.rect(carte, Rect2(0, 0, LARGEUR, ENTETE_H), Charte.BANDEAU_ENTETE, 24)
@@ -138,7 +213,7 @@ static func hauteur_saison(s: Dictionary) -> float:
 	var lignes := maxi(1, ceili(n / float(par_ligne())))
 	return MARGE * 2 + lignes * TUILE_H + (lignes - 1) * ECART
 
-static func _liste(app: Control, carte: Control, saisons: Array) -> void:
+static func _liste(app: Control, carte: Control, saisons: Array, rangee_max: float = RANGEE_MAX) -> void:
 	var place := HAUTEUR - ENTETE_H - 12.0
 	var hauteurs: Array[float] = []
 	var total := 0.0
@@ -148,7 +223,7 @@ static func _liste(app: Control, carte: Control, saisons: Array) -> void:
 	var bonus := maxf(0.0, (place - total) / saisons.size())
 	total = 0.0
 	for i in hauteurs.size():
-		hauteurs[i] = maxf(hauteurs[i], minf(RANGEE_MAX, hauteurs[i] + bonus))
+		hauteurs[i] = maxf(hauteurs[i], minf(rangee_max, hauteurs[i] + bonus))
 		total += hauteurs[i]
 	var fond := Legendes._liste(carte, Rect2(0, ENTETE_H, LARGEUR - 4, place), "ClubFormerList", total)
 	var y := 0.0
@@ -182,7 +257,7 @@ static func _saison(app: Control, fond: Control, i: int, y: float, h: float, s: 
 static func _cote(app: Control, rangee: Control, x: float, h: float, joueurs: Array, arrivee: bool, saison: int) -> void:
 	var sens := "In" if arrivee else "Out"
 	if joueurs.is_empty():
-		V.ecrire(rangee, x, h / 2.0 + 10, "–", 28, Charte.IVOIRE_3, 700, 40).name = "ClubFormerNone" + sens
+		V.ecrire(rangee, x, h / 2.0 + 10, "Aucune arrivée" if arrivee else "Aucun départ", 26, Charte.IVOIRE_2, 700, 400).name = "ClubFormerNone" + sens
 		return
 	var n := par_ligne()
 	var largeur := (COTE_W - ECART * (n - 1)) / n

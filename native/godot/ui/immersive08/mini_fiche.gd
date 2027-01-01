@@ -194,7 +194,7 @@ static func construire(app: Control, player: Dictionary, source: String) -> Pane
 	D.line(fiche, Vector2(24, 566), Vector2(LARGEUR - 24, 566), Charte.FILET)
 	# Aucune phrase d'aide (règle du 21/11) : ni « 36 attributs, note de 1 à 100 », ni « Clic : … », ni « I : aperçu… ».
 	if valeurs.is_empty():
-		D.text(fiche, 26, 596, "À observer", 17, Charte.IVOIRE_3, 500, 380, HORIZONTAL_ALIGNMENT_LEFT, true).name = "MiniFicheLecture"
+		D.text(fiche, 26, 596, "Attributs indisponibles", 17, Charte.IVOIRE_3, 500, 380, HORIZONTAL_ALIGNMENT_LEFT, true).name = "MiniFicheLecture"
 	commune.legende(fiche, 834, 596, 16)
 	_ignorer_souris(fiche)
 	return fiche

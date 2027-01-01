@@ -92,6 +92,12 @@ func run() -> void:
 	var avec := Profile.projected_person(app,"interclub","seller:one")
 	check(Profile.qualites_visibles(avec) and PlayerAttributes.detail(avec).size() == 36,"Interclubs (Précises) : les 36 qualités du joueur d'un autre club sont lues dans la fiche du club vendeur")
 	check(Profile.projected_person(app,"regen-candidates","known:one").get("attributesV2") == null,"Les autres sources ne reçoivent aucune qualité")
+	# Relève jamais observée (Léo, 01/01/2027) : ses attributs viennent de sa fiche du marché ; Niveau et Potentiel restent à « ? ».
+	app.model.market = [{"id":"known:one","attributesV2":attributs,"knowledge":{"owned":false,"stage":"unobserved","exact":true},"rating":null,"potential":null}]
+	var releve := Profile.projected_person(app,"regen-candidates","known:one")
+	check(PlayerAttributes.detail(releve).size() == 36,"Relève jamais observée : les 36 attributs de sa fiche du marché")
+	check(Notation.texte_champ(releve,"rating",false,app.model) == "?" and Notation.texte_champ(releve,"potential",false,app.model) == "?","Relève jamais observée : Niveau et Potentiel à « ? »")
+	app.model.erase("market")
 	var zone := VBoxContainer.new()
 	root.add_child(zone)
 	check(Profile.qualites(app,zone,avec),"Onglet Qualités construit")

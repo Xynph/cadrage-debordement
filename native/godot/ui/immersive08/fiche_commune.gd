@@ -50,11 +50,18 @@ static func trouver(app: Control, id: String, source: String = "") -> Dictionary
 	return {}
 
 ## Joueur d'un club adverse lu dans la fiche du club déjà chargée (commande de lecture seule « club_sheet ») : seulement
-## ce que le jeu en connaît (poste, âge, niveau selon le brouillard, club) ; les attributs restent « — ».
+## ce que le jeu en connaît (poste, âge, attributs, club ; niveau selon le brouillard). Fiche du club pas chargée : adversaires
+## du match fini (`live.fichesAdverses`).
 static func adverse(app: Control, id: String) -> Dictionary:
 	var cache: Variant = app.get_meta("club_sheet_cache", {})
-	if not (cache is Dictionary and cache.get("sheets") is Dictionary): return {}
-	for fiche: Variant in cache.sheets.values():
+	var fiches: Array = cache.sheets.values() if cache is Dictionary and cache.get("sheets") is Dictionary else []
+	var live: Variant = app.model.get("live")
+	if live is Dictionary and live.get("fichesAdverses") is Array:
+		var equipes: Array = live.get("teams", [])
+		var nous := int(app.model.get("club", {}).get("id", -1))
+		var eux: Array = equipes.filter(func(t: Variant) -> bool: return t is Dictionary and int(t.get("id", -1)) != nous)
+		fiches = fiches + [{"name": str(eux[0].get("name", "")) if not eux.is_empty() else "", "squad": live.fichesAdverses}]
+	for fiche: Variant in fiches:
 		if not fiche is Dictionary: continue
 		for person: Variant in fiche.get("squad", []):
 			if not person is Dictionary or str(person.get("id", "")) != id: continue
