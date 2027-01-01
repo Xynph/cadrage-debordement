@@ -933,12 +933,12 @@ static func _carte_poste(app: Control, c: Dictionary) -> Control:
 	var pile := C.v(8)
 	pile.alignment = BoxContainer.ALIGNMENT_CENTER
 	carte.add_child(pile)
-	var cote := C.px(128)
-	var blason: Control = GameSkin.crest(c.ident, cote) if not (c.ident as Dictionary).is_empty() else C.icon("shield", 128, Charte.IVOIRE_2)
+	var cote := C.px(184)
+	var blason: Control = GameSkin.crest(c.ident, cote) if not (c.ident as Dictionary).is_empty() else C.icon("shield", 184, Charte.IVOIRE_2)
 	blason.custom_minimum_size = Vector2(cote, cote)
 	blason.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	pile.add_child(blason)
-	var nom := _t(str(c.nom), 30, Charte.IVOIRE, 800)
+	var nom := _t(str(c.nom), 33, Charte.IVOIRE, 800)
 	nom.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	nom.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	nom.clip_text = true
@@ -989,6 +989,8 @@ static func _carte_poste(app: Control, c: Dictionary) -> Control:
 		affinite.add_child(rail)
 		affinite.add_child(_t(str(int(c.aff)), 28, Mobilite.aff_couleur(float(c.aff)), 800))
 	for n: Node in carte.find_children("*", "Control", true, false):
+		# Rangées centrées : un libellé extensible les collerait au bord gauche.
+		if n.get_parent() is HBoxContainer: (n as Control).size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		(n as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
 		(n as Control).tooltip_text = ""
 	Visuel._cliquable(carte, _ouvrir_poste.bind(app, int(c.id), bool(c.lettre)), "AgendaPosteLien_%d" % c.id, str(c.nom))

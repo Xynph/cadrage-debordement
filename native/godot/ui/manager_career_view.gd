@@ -121,7 +121,7 @@ static func _confirm(app: Control, context: Dictionary, offer: Dictionary, refus
 	var fleche := C.icon("arrow", 44, Charte.IVOIRE_2)
 	fond.add_child(fleche)
 	D.place(fleche, Rect2(478, 150, 44, 44))
-	Pieces.tuile(fond, Rect2(400, 206, 200, 84), saison, "prise de poste" if lundi else "saison", Charte.IVOIRE, "CareerOfferSaison", 34)
+	Pieces.tuile(fond, Rect2(390, 200, 220, 98), saison, "prise de poste" if lundi else "saison", Charte.IVOIRE, "CareerOfferSaison", 34)
 	var x := 28.0
 	# Sélectionneur seul : ni effectif ni dossiers de recrutement à mentionner (aucun club quitté).
 	for pastille: Array in ([] if seul else [["Effectif inchangé", "people", "Les comptes, joueurs et centres restent dans leur club.", "Effectif"], ["Suivis clos", "search", "Les dossiers de recrutement actifs seront clos au changement de bureau.", "Suivis"], ["Sans salaire", "money", "Aucun salaire personnel ni indemnité de manager.", "Salaire"]]):

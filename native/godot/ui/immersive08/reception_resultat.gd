@@ -115,9 +115,8 @@ static func _marqueurs(app: Control, bloc: Control, r: Dictionary, largeur: floa
 		var carte := D.rect(bloc, Rect2(w + ECART, y, milieu, hauteur), Charte.PANNEAU_2, Charte.RAYON_CARTE)
 		carte.name = "InboxResultatHomme"
 		var c := milieu / 2.0
-		var decale := (hauteur - 292.0) / 2.0
 		_texte(carte, c, 38, "Homme du match", 22, Charte.DORE, 800, milieu - 24, HORIZONTAL_ALIGNMENT_CENTER)
-		_visage(carte, homme, Rect2(c - 78, 56 + decale, 156, 156), Charte.DORE)
-		_titre(carte, c, 250 + decale, str(homme.nom), 30, C.IVORY, milieu - 24, "InboxResultatHommeNom")
-		if homme.get("nation") != null: _texte(carte, c, 278 + decale, str(_equipe(app, homme.nation).get("name", "")), 20, C.MUTED, 600, milieu - 24, HORIZONTAL_ALIGNMENT_CENTER)
+		_visage(carte, homme, Rect2(c - 78, 56, 156, 156), Charte.DORE)
+		_titre(carte, c, 250, str(homme.nom), 30, C.IVORY, milieu - 24, "InboxResultatHommeNom")
+		if homme.get("nation") != null: _texte(carte, c, 278, str(_equipe(app, homme.nation).get("name", "")), 20, C.MUTED, 600, milieu - 24, HORIZONTAL_ALIGNMENT_CENTER)
 	return hauteur
