@@ -233,15 +233,40 @@ static func cartes_amicaux(app: Control, parent: Control, zone: Rect2, ouvrir: C
 
 ## Contenu d'une carte de match : écusson à gauche ; date, nom, terrain et une pastille à droite.
 static func carte_match(carte: Control, taille: Vector2, club: Dictionary, jour: String, dom: bool, bas: Array) -> void:
-	var cote := minf(taille.y * .62, taille.x * .3)
-	_crest(carte, club, Rect2(22, (taille.y - cote * 1.07) / 2.0, cote, cote * 1.07))
-	var x := 22.0 + cote + 22.0
-	var place := taille.x - x - 14.0
+	var terrain := "Domicile" if dom else "Extérieur"
+	var lieu_couleur := DOMICILE if dom else EXTERIEUR
+	jour = jour.left(1).to_upper() + jour.substr(1)
+	# Carte haute (fenêtre 16:10) : écusson en haut, tout centré.
+	if taille.y > 430.0:
+		var grand := minf(taille.y * .4, taille.x * .5)
+		var m := taille.x / 2.0
+		var b := (taille.y - grand * 1.07 - 190.0) / 2.0
+		_crest(carte, club, Rect2(m - grand / 2.0, b, grand, grand * 1.07))
+		b += grand * 1.07
+		_mot(carte, m, b + 48, jour, 24, Charte.IVOIRE_2, taille.x - 28, HORIZONTAL_ALIGNMENT_CENTER, C.font(700))
+		_mot(carte, m, b + 92, G.club_name(club).to_upper(), 36, Charte.IVOIRE, taille.x - 28, HORIZONTAL_ALIGNMENT_CENTER)
+		R.pastille(carte, m - _large_pastille(terrain, "bus", 19) / 2.0, b + 134, terrain, lieu_couleur, "home" if dom else "bus", "", 19)
+		if not bas.is_empty(): R.pastille(carte, m - _large_pastille(bas[0], "", 19) / 2.0, b + 176, bas[0], bas[1], "", "", 19)
+		return
+	# Carte étroite (panneau de la Composition) : écusson réduit, date courte, le nom garde la place.
+	var etroite := taille.x < 420.0
+	var bord := 14.0 if etroite else 22.0
+	var cote := minf(taille.y * .62, taille.x * (.2 if etroite else .3))
+	var nom := G.club_name(club)
+	if etroite:
+		jour = jour.get_slice(" ", 1) + " " + jour.substr(jour.find(" ", jour.find(" ") + 1) + 1)
+		if C.dense(): nom = nom.trim_suffix(" XV").trim_suffix(" Rugby")
+	_crest(carte, club, Rect2(bord, (taille.y - cote * 1.07) / 2.0, cote, cote * 1.07))
+	var x := bord + cote + bord
+	var place := taille.x - x - (6.0 if etroite else 14.0)
 	var c := taille.y / 2.0
-	_mot(carte, x, c - 50, jour.left(1).to_upper() + jour.substr(1), 22, Charte.IVOIRE_2, place, HORIZONTAL_ALIGNMENT_LEFT, C.font(700))
-	_mot(carte, x, c - 10, G.club_name(club).to_upper(), 32, Charte.IVOIRE, place)
-	R.pastille(carte, x, c + 32, "Domicile" if dom else "Extérieur", DOMICILE if dom else EXTERIEUR, "home" if dom else "bus", "", 18)
-	if not bas.is_empty(): R.pastille(carte, x, c + 72, bas[0], bas[1], "", "", 18)
+	# Carte basse : les deux pastilles côte à côte, le bloc reste centré.
+	var basse := taille.y < 190.0 and not bas.is_empty() and _large_pastille(terrain, "bus", 18) + 12.0 + _large_pastille(bas[0], "", 18) <= place
+	if basse: c += 18.0
+	_mot(carte, x, c - 50, jour, 22, Charte.IVOIRE_2, place, HORIZONTAL_ALIGNMENT_LEFT, C.font(700))
+	_mot(carte, x, c - 10, nom.to_upper(), 32, Charte.IVOIRE, place)
+	R.pastille(carte, x, c + 32, terrain, lieu_couleur, "home" if dom else "bus", "", 18)
+	if not bas.is_empty(): R.pastille(carte, x + (_large_pastille(terrain, "bus", 18) + 12.0 if basse else 0.0), c + (32 if basse else 72), bas[0], bas[1], "", "", 18)
 
 ## Lignes « la suite du calendrier » : journée, écusson, nom, terrain, date. Clic : le calendrier.
 static func lignes_suite(app: Control, parent: Control, zone: Rect2, liste: Array) -> void:
