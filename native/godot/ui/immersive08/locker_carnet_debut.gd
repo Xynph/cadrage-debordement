@@ -32,7 +32,9 @@ static func _ouvrir(app: Control, id: String) -> void:
 	app.management_ui.relationships["playerId"] = id
 	app.management_ui.relationships.erase("duo")
 	U.select(app, "immersive08_locker_tab", "people", "")
-	U.focus(app, "RelationshipPortrait_" + id, "LockerAVoir_" + id)
+	# Un nom de nœud ne garde pas les « : » des identifiants.
+	var noeud := id.validate_node_name()
+	U.focus(app, "RelationshipPortrait_" + noeud, "LockerAVoir_" + noeud)
 
 ## À qui promettre : [[joueur suivi, raison]]. Ceux qui demandent à te voir, puis la satisfaction la plus basse ; à égalité, le mieux noté.
 static func candidats(app: Control, data: Dictionary, n: int) -> Array:
