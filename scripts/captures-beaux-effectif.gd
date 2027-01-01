@@ -116,8 +116,7 @@ func suivi(cat: String) -> void:
 	app._navigate("Suivi", false)
 
 func sous(page: String) -> void:
-	app.management_ui.composition_page = page
-	app._navigate("Composition", false)
+	Sous.ouvrir(app, page)
 
 func vestiaire(onglet: String) -> void:
 	app.management_ui["immersive08_locker_tab"] = onglet
@@ -194,7 +193,10 @@ func run() -> void:
 		app.management_ui.erase("composition_page")
 		await vue("suivi-saison", func(): suivi(""))
 		await vue("vestiaire-saison", func(): vestiaire("history"))
-	await vue("carriere", func(): app._navigate("Carrière", false))
+	await vue("carriere-plan", func():
+		app._navigate("Carrière", false)
+		await settle()
+		await appuyer("CareerTab_plan"))
 	print("BE : ", prises, " captures")
 	app.closing = true
 	app.bridge.stop()
