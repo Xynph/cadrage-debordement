@@ -65,13 +65,34 @@ static func _notre(ligne: Dictionary) -> bool:
 	return bool(ligne.get("own", false)) or Connaissance.owned(ligne)
 
 static func _niveau(ligne: Dictionary) -> int:
-	return int(Notation.lettre_champ(ligne, "rating", _notre(ligne)).get("bas", -1))
+	return int(_lettre(ligne).get("bas", -1))
+
+static func _lettre(ligne: Dictionary) -> Dictionary:
+	return Notation.lettre_champ(ligne.get("fiche", ligne), "rating", _notre(ligne))
+
+## La ligne du moteur n'a ni visage ni connaissance du staff : on lui joint le joueur que les autres écrans montrent (effectif,
+## libres, marché entre clubs), pour le même visage et la même lettre partout.
+func _completer(brutes: Array) -> Array:
+	if brutes.is_empty(): return []
+	var connus := {}
+	for l: Dictionary in brutes: connus[str(l.get("id", ""))] = {}
+	var vie: Dictionary = app.model.get("clubLife", {})
+	for source: Variant in [app.model.get("squad"), app.model.get("market"), vie.get("interclubMarket", {}).get("candidates")]:
+		if not source is Array: continue
+		for p: Variant in source:
+			if p is Dictionary and connus.has(str(p.get("id", ""))) and (connus[str(p.id)] as Dictionary).is_empty(): connus[str(p.id)] = p
+	return brutes.map(func(l: Dictionary) -> Dictionary:
+		var fiche: Dictionary = connus[str(l.get("id", ""))]
+		if fiche.is_empty(): return l
+		var complete := l.duplicate()
+		complete["fiche"] = fiche
+		return complete)
 
 func _construire() -> void:
 	if not app.management_ui.get("suivi") is Dictionary: app.management_ui.suivi = {"cat": "", "poste": 0, "tri": "", "sens": 1, "choisi": ""}
 	etat = app.management_ui.suivi
 	h_ligne = C.reach(32.0)
-	lignes = Etoile.lignes(app)
+	lignes = _completer(Etoile.lignes(app))
 	var titre := Kit.titre_page(self, 0, 52, "Suivi", 58, 600)
 	titre.name = "SuiviTitre"
 	var compteur := D.text(self, LARGEUR, 48, "%d / %d" % [Etoile.ids(app).size(), int(Etoile.donnees(app).get("max", 60))], 30, Charte.IVOIRE, 800, 300, HORIZONTAL_ALIGNMENT_RIGHT)
@@ -269,8 +290,9 @@ func _ligne(l: Dictionary, index: int) -> void:
 	var dispo: bool = l.get("available", false)
 	var gris := Charte.IVOIRE_2
 	# Visage + drapeau + nom.
-	var portrait: Variant = l.get("portraitIndex")
-	var visage := Portraits.portrait_lazy(int(portrait) if portrait != null else int(abs(hash(id)) % 16), C.px(31), l)
+	var tete: Dictionary = l.get("fiche", l)
+	var portrait: Variant = tete.get("portraitIndex")
+	var visage := Portraits.portrait_lazy(int(portrait) if portrait != null else int(abs(hash(id)) % 16), C.px(31), tete)
 	if visage is Control:
 		row.add_child(visage)
 		D.place(visage, Rect2(COL.joueur[0], 2 + dy, 28, 28))
@@ -290,7 +312,7 @@ func _ligne(l: Dictionary, index: int) -> void:
 		D.text(row, COL.poste[0], 22 + dy, str(l.get("pos", "—")), 20, Charte.IVOIRE, 500, COL.poste[1])
 		D.text(row, COL.club[0], 22 + dy, str(l.get("club", "")) if not l.get("libre", false) else "Libre", 20, gris, 500, COL.club[1])
 		D.text(row, COL.age[0], 22 + dy, str(int(l.get("age", 0))), 20, Charte.IVOIRE, 500, COL.age[1], HORIZONTAL_ALIGNMENT_RIGHT)
-		Notation.pastille_note(row, COL.niveau[0] + 14.0, 16.0 + dy, Notation.lettre_champ(l, "rating", _notre(l)), 26.0, "SuiviNiveau")
+		Notation.pastille_note(row, COL.niveau[0] + 14.0, 16.0 + dy, _lettre(l), 26.0, "SuiviNiveau")
 		var fin: Variant = l.get("contractEnd")
 		D.text(row, COL.contrat[0], 22 + dy, Portraits.contract_year(fin) if fin != null else "—", 20, gris, 500, COL.contrat[1])
 	var cat := str(l.get("categorie", "cibles"))
