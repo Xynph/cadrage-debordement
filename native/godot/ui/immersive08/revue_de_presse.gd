@@ -548,7 +548,8 @@ static func _numero_mince(feuille: Control, ctx: Dictionary, y: float) -> float:
 	var col_w := (INT - 48.0) / 3.0
 	var large := col_w * 2.0 + 24.0
 	var x3 := MARGE + large + 24.0
-	var droite := y + _programme(feuille, ctx, x3, y, col_w, 5) + 14.0
+	# Petites fenêtres : textes au plancher de 12 px, lignes plus hautes ; moins de rencontres pour tenir sans défiler.
+	var droite := y + _programme(feuille, ctx, x3, y, col_w, 5 if C.px(17) >= C.plancher else 3) + 14.0
 	droite = _signatures(feuille, ctx, x3, droite, col_w)
 	# Le texte d'abord, mesuré sous la photo : elle prend la hauteur laissée par la colonne de droite.
 	var h_texte := 125.0
