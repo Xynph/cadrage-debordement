@@ -397,6 +397,12 @@ static func _journal(page: Control, ctx: Dictionary) -> float:
 	var h_une := maxf(hc + hcl, hs)
 	_zone(feuille, Rect2(MARGE, y - ht - 4, 1640, ht + 4 + hc), func(): _ouvrir(ctx, une), "RevueUne", "Ouvrir l'article : " + str(une.titre))
 	y += h_une + 12
+	# Un seul article (avant-saison) : photo en grand et programme du club, sans colonne blanche.
+	if (n.ordre as Array).size() == 1:
+		y = _numero_mince(feuille, ctx, y)
+		feuille.size.y = C.px(y)
+		ContinuerArrivee.marquer_journal(ctx.app, n.ordre, n.eligibles)
+		return y0 + y + 10.0
 	# Trois colonnes
 	var col_w := (INT - 48.0) / 3.0
 	var x1 := MARGE
@@ -474,18 +480,11 @@ static func _journal(page: Control, ctx: Dictionary) -> float:
 	var sep4 := _filet_v(feuille, x2 - 12, y, 150)
 	if not b1.is_empty(): h1 = _article_papier(feuille, ctx, b1, x2, y, col_w, false, "bas1")
 	var sep5 := _filet_v(feuille, x3 - 12, y, 150)
-	var sy := y
-	sy += _t(feuille, x3, sy, col_w, "LES SIGNATURES", C.BOLD, 16, ENCRE, HORIZONTAL_ALIGNMENT_LEFT, 1, 1.2) + 6
-	var gens: Array = ctx.gens
-	for g: Dictionary in gens.slice(0, 4):
-		_silhouette(feuille, g, Rect2(x3, sy + 6, 38, 38))
-		var ha := _t(feuille, x3 + 52, sy + 4, col_w - 60, str(g.name).to_upper(), C.BOLD, 18, ENCRE, HORIZONTAL_ALIGNMENT_LEFT, 1, 1.15)
-		var hb2 := _t(feuille, x3 + 52, sy + 4 + ha, col_w - 60, str(g.outlet), _police_texte(400), 15, ENCRE_2, HORIZONTAL_ALIGNMENT_LEFT, 1, 1.15)
-		var pas_g := maxf(52.0, ha + hb2 + 10.0)
-		_filet(feuille, x3, sy + pas_g - 1, col_w, 1, FILET)
-		var gg := g
-		_zone(feuille, Rect2(x3, sy, col_w, pas_g - 2), func(): _ouvrir_journaliste(ctx, gg), "RevueSignature_" + str(g.id).validate_node_name(), "Journaliste : " + str(g.name))
-		sy += pas_g
+	# Pas assez d'articles pour le rang du bas : le programme du club prend la place libre.
+	if b0.is_empty(): h0 = _programme(feuille, ctx, x1, y, col_w, 4)
+	if b1.is_empty() and not b0.is_empty(): h1 = _programme(feuille, ctx, x2, y, col_w, 4)
+	elif b1.is_empty(): h1 = _programme(feuille, ctx, x2, y, col_w, 4, 4)
+	var sy := _signatures(feuille, ctx, x3, y, col_w)
 	var fin_bas := maxf(y + maxf(h0, h1), sy)
 	sep4.size.y = C.px(fin_bas - y)
 	sep5.size.y = C.px(fin_bas - y)
@@ -493,6 +492,89 @@ static func _journal(page: Control, ctx: Dictionary) -> float:
 	feuille.size.y = C.px(y)
 	ContinuerArrivee.marquer_journal(ctx.app, n.ordre.slice(0, 2 + Donnees.BAS) + breves_affichees, n.eligibles)
 	return y0 + y + 10.0
+
+## Colonne des signatures : chaque nom ouvre la fiche du journaliste ; rend le bas de la colonne.
+static func _signatures(feuille: Control, ctx: Dictionary, x: float, y: float, col_w: float) -> float:
+	var sy := y
+	sy += _t(feuille, x, sy, col_w, "LES SIGNATURES", C.BOLD, 16, ENCRE, HORIZONTAL_ALIGNMENT_LEFT, 1, 1.2) + 6
+	var gens: Array = ctx.gens
+	for g: Dictionary in gens.slice(0, 4):
+		_silhouette(feuille, g, Rect2(x, sy + 6, 38, 38))
+		var ha := _t(feuille, x + 52, sy + 4, col_w - 60, str(g.name).to_upper(), C.BOLD, 18, ENCRE, HORIZONTAL_ALIGNMENT_LEFT, 1, 1.15)
+		var hb2 := _t(feuille, x + 52, sy + 4 + ha, col_w - 60, str(g.outlet), _police_texte(400), 15, ENCRE_2, HORIZONTAL_ALIGNMENT_LEFT, 1, 1.15)
+		var pas_g := maxf(52.0, ha + hb2 + 10.0)
+		_filet(feuille, x, sy + pas_g - 1, col_w, 1, FILET)
+		var gg := g
+		_zone(feuille, Rect2(x, sy, col_w, pas_g - 2), func(): _ouvrir_journaliste(ctx, gg), "RevueSignature_" + str(g.id).validate_node_name(), "Journaliste : " + str(g.name))
+		sy += pas_g
+	return sy
+
+## Prochaines rencontres du club au calendrier, de la plus proche à la plus lointaine.
+static func _a_jouer(ctx: Dictionary) -> Array:
+	var aujourdhui := A._aujourdhui(ctx.app.model)
+	var out: Array = (ctx.app.model.get("calendar", []) as Array).filter(func(f): return f is Dictionary and not f.get("played", false) and f.get("home") is Dictionary and f.get("away") is Dictionary and str(f.get("date", "")) >= aujourdhui)
+	out.sort_custom(func(a, b): return str(a.date) < str(b.date))
+	return out
+
+## Encadré « Le programme » : une ligne par rencontre à venir ; clic = la fiche de l'adversaire. Rend sa hauteur.
+static func _programme(feuille: Control, ctx: Dictionary, x: float, y: float, w: float, nombre: int, depuis: int = 0) -> float:
+	var matchs := _a_jouer(ctx).slice(depuis, depuis + nombre)
+	if matchs.is_empty(): return 0.0
+	var page: Control = ctx.page
+	var nous := A._cle_id(ctx.app.model.club.get("id"))
+	var h := _t(feuille, x, y, w, "LE PROGRAMME" if depuis == 0 else "ET ENSUITE", C.BOLD, 18, ENCRE, HORIZONTAL_ALIGNMENT_LEFT, 1, 1.2) + 6
+	for i in matchs.size():
+		var f: Dictionary = matchs[i]
+		var chez_nous := A._cle_id(f.home.get("id")) == nous
+		var adverse: Dictionary = f.away if chez_nous else f.home
+		var cle := A._cle_id(adverse.get("id"))
+		var ecusson := G.crest(adverse, C.px(44))
+		ecusson.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		feuille.add_child(ecusson)
+		D.place(ecusson, Rect2(x + 4, y + h + 7, 44, 46))
+		var haut := _t(feuille, x + 62, y + h + 5, w - 190, G.club_name(adverse), C.BOLD, 22, ENCRE, HORIZONTAL_ALIGNMENT_LEFT, 1, 1.12, "ProgrammeNom%d" % (depuis + i))
+		var lieu := "Terrain neutre" if f.get("neutral", false) else "À domicile" if chez_nous else "À l’extérieur"
+		var bas := _t(feuille, x + 62, y + h + 5 + haut, w - 190, lieu, _police_texte(400), 17, ENCRE_2, HORIZONTAL_ALIGNMENT_LEFT, 1, 1.15)
+		_t(feuille, x + w - 124, y + h + 14, 120, str(f.date).substr(8, 2) + "/" + str(f.date).substr(5, 2), _police_titre(800), 27, ENCRE, HORIZONTAL_ALIGNMENT_RIGHT, 1, 1.15)
+		var pas := maxf(61.0, haut + bas + 12.0)
+		_filet(feuille, x, y + h + pas - 1, w, 1, FILET)
+		_zone(feuille, Rect2(x, y + h, w, pas - 2), func(): page.open_target(page.app, "club", cle), "RevueProgramme%d" % (depuis + i), "Fiche du club : " + G.club_name(adverse))
+		h += pas
+	return h
+
+## Numéro à un seul article : photo sur deux colonnes, texte et citation dessous ; à droite le programme puis les signatures.
+static func _numero_mince(feuille: Control, ctx: Dictionary, y: float) -> float:
+	var une: Dictionary = ctx.numero.une
+	var col_w := (INT - 48.0) / 3.0
+	var large := col_w * 2.0 + 24.0
+	var x3 := MARGE + large + 24.0
+	# Petites fenêtres : textes au plancher de 12 px, lignes plus hautes ; moins de rencontres pour tenir sans défiler.
+	var droite := y + _programme(feuille, ctx, x3, y, col_w, 5 if C.px(17) >= C.plancher else 3) + 14.0
+	droite = _signatures(feuille, ctx, x3, droite, col_w)
+	# Le texte d'abord, mesuré sous la photo : elle prend la hauteur laissée par la colonne de droite.
+	var h_texte := 125.0
+	var h_photo := clampf(droite - y - h_texte - 40.0, 300.0, 620.0)
+	_image(feuille, str(une.image), Rect2(MARGE, y, large, h_photo), true, "UneImage")
+	_zone(feuille, Rect2(MARGE, y, large, h_photo), func(): _ouvrir(ctx, une), "RevueUnePhoto", "Ouvrir l'article : " + str(une.titre))
+	var hy := y + h_photo + 6.0
+	hy += _t(feuille, MARGE, hy, large, _legende(une), _police_texte(400), 15, ENCRE_2, HORIZONTAL_ALIGNMENT_LEFT, 1, 1.2, "UneLegende") + 4
+	_filet(feuille, MARGE, hy, large, 1, FILET)
+	hy += 12
+	var gauche := hy
+	for k in (une.corps as Array).size():
+		if k == 0 and str(une.corps[0]).length() >= 120: gauche += _lettrine(feuille, MARGE, gauche, col_w, str(une.corps[0]), 25.0)
+		elif k == 0: gauche += _t(feuille, MARGE, gauche, col_w - 20, str(une.corps[0]), _police_texte(400), 30, ENCRE, HORIZONTAL_ALIGNMENT_LEFT, 0, 1.3, "UneCorps1") + 10
+		else: gauche += _t(feuille, MARGE, gauche, col_w, str(une.corps[k]), _police_texte(400), 22, ENCRE, HORIZONTAL_ALIGNMENT_LEFT, 0, 1.34) + 10
+	var jn: Dictionary = une.get("journaliste", {})
+	var x2 := MARGE + col_w + 24.0
+	_filet(feuille, x2, hy, col_w, 4)
+	var cite := hy + 12
+	cite += _t(feuille, x2, cite, col_w, "« %s »" % str(une.citation), _police_titre(700), 34, ENCRE, HORIZONTAL_ALIGNMENT_LEFT, 0, 1.15, "UneCitation") + 4
+	cite += _t(feuille, x2, cite, col_w, ("%s, %s" % [str(jn.get("name", "")), str(jn.get("outlet", ""))]).to_upper(), C.BOLD, 17, ENCRE_2, HORIZONTAL_ALIGNMENT_LEFT, 1, 1.2)
+	_zone(feuille, Rect2(x2, hy, col_w, cite - hy), func(): _ouvrir(ctx, une), "RevueCitation", "Ouvrir l'article : " + str(une.titre))
+	var fin := maxf(droite, maxf(gauche, cite)) + 14.0
+	_filet_v(feuille, x3 - 12, y, fin - y - 14.0)
+	return fin
 
 static func _manchette_media(feuille: Control, ctx: Dictionary, j: Dictionary, x: float, y: float, droite: bool) -> void:
 	var genre := str(j.genre)
@@ -1157,7 +1239,8 @@ static func _article(ctx: Dictionary, a: Dictionary, lecture: Array) -> void:
 		if bas_court >= bas: break  # c'est la colonne de gauche qui fait la hauteur
 		a = court
 		bas = bas_court
-	var lh := clampf(bas + 150.0, 620.0, 1060.0)
+	# Seul article du numéro : aucun pied (précédent, suivant) à loger.
+	var lh := clampf(bas + (150.0 if lecture.size() > 1 else 36.0), 620.0, 1060.0)
 	var jn: Dictionary = a.get("journaliste", {})
 	var fond := Fenetre.ouvrir(page, "RevueArticle", str(a.rubrique).to_upper(), "globe", lw, lh)
 	_composer_article(fond, ctx, a, lecture, lw, lh, true)
@@ -1207,6 +1290,22 @@ static func _composer_article(fond: Control, ctx: Dictionary, a: Dictionary, lec
 	_filet(fond, marge, y, lw - 2 * marge, 1, Color(Charte.IVOIRE, 0.22))
 	y += 16
 	y += _t(fond, marge, y, lw - 2 * marge, str(a.chapo), _police_texte(650), 28, Charte.IVOIRE, HORIZONTAL_ALIGNMENT_LEFT, 0, 1.28, "ArticleChapo") + 18
+	# Article d'une phrase : photo pleine largeur, puis le texte et les deux clubs côte à côte.
+	if (a.corps as Array).size() == 1 and str(a.corps[0]).length() < 120:
+		var pleine := lw - 2 * marge
+		_image(fond, str(a.image), Rect2(marge, y, pleine, 340), false, "ArticleImage")
+		y += 356.0
+		y += _t(fond, marge, y, pleine, str(a.corps[0]), _police_texte(400), 30, Color("ebe6d6"), HORIZONTAL_ALIGNMENT_LEFT, 0, 1.35) + 14.0
+		_filet(fond, marge, y, pleine, 1, Color(Charte.IVOIRE, 0.22))
+		y += 12.0
+		var xc := marge
+		for kc in mini(2, a.clubs.size()):
+			_club_lien(fond, ctx, a.clubs[kc], xc, y, 420.0, true)
+			xc += 440.0
+		for j: Dictionary in _joueurs_lies(ctx, a).slice(0, 1): _joueur_lien(fond, ctx, j, xc, y, 360.0, true)
+		y += 56.0
+		if avec_nav: _pied_article(fond, ctx, a, lecture, lw, lh, marge)
+		return y
 	var iw := 360.0
 	var h_image := 290.0
 	_image(fond, str(a.image), Rect2(marge, y, iw, h_image), false, "ArticleImage")
@@ -1226,6 +1325,10 @@ static func _composer_article(fond: Control, ctx: Dictionary, a: Dictionary, lec
 		yc += _joueur_lien(fond, ctx, j, marge, yc, iw, true)
 	var bas := maxf(cy, yc)
 	if not avec_nav: return bas
+	_pied_article(fond, ctx, a, lecture, lw, lh, marge)
+	return bas
+
+static func _pied_article(fond: Control, ctx: Dictionary, a: Dictionary, lecture: Array, lw: float, lh: float, marge: float) -> void:
 	# Navigation : précédent, suivant, rang ; à lire aussi
 	var idx := -1
 	for k in lecture.size():
@@ -1253,7 +1356,6 @@ static func _composer_article(fond: Control, ctx: Dictionary, a: Dictionary, lec
 			var cible := cand
 			_zone(fond, Rect2(lx, by - 4, lbw - 6, 62), func(): _article(ctx, cible, lecture), "ArticleLireAussi%d" % n, "Lire : " + str(cand.titre), true)
 			lx -= 14.0
-	return bas
 
 ## Le voile de la petite fenêtre couvre toute la page (la feuille dépasse le gabarit 2248 × 1230 en petites fenêtres).
 static func _voile_plein(page: Control, nom: String) -> void:

@@ -195,17 +195,21 @@ static func construire(_app: Control, page: Control, joueurs: Array, centre: Vec
 		var pa := plage_axe(joueurs[0], i) if joueurs.size() > 0 else {}
 		var pb := plage_axe(joueurs[1], i) if joueurs.size() > 1 else {}
 		var morceaux := [[texte_valeur(a, pa) + (" ▲" if gagnant == 0 else ""), COULEURS[0]], [texte_valeur(b, pb) + (" ▲" if gagnant == 1 else ""), COULEURS[1]]]
-		var largeurs := [Kit.largeur(morceaux[0][0], 26) + 8.0, Kit.largeur(morceaux[1][0], 26)]
-		var total: float = largeurs[0] + 18.0 + largeurs[1]
+		# Deux fourchettes côte à côte : un peu plus serrées, pour ne jamais toucher les colonnes des joueurs.
+		var serre := not pa.is_empty() and not pb.is_empty()
+		var corps := 22 if serre else 26
+		var vide := 8.0 if serre else 18.0
+		var largeurs := [Kit.largeur(morceaux[0][0], corps) + (2.0 if serre else 8.0), Kit.largeur(morceaux[1][0], corps)]
+		var total: float = largeurs[0] + vide + largeurs[1]
 		var depart := tx - total / 2.0 if aligne == HORIZONTAL_ALIGNMENT_CENTER else (tx if aligne == HORIZONTAL_ALIGNMENT_LEFT else tx - total)
 		for k in 2:
 			if joueurs.size() <= k or (joueurs[k] as Dictionary).is_empty(): continue
-			var chiffre := D.text(bouton, depart, 66, morceaux[k][0], 26, morceaux[k][1], 800)
+			var chiffre := D.text(bouton, depart, 66, morceaux[k][0], corps, morceaux[k][1], 800)
 			chiffre.name = "RadarAxe%dValeur%d" % [i, k]
 			if not (pa if k == 0 else pb).is_empty(): chiffre.set_meta("fourchette", true)
 			chiffre.add_theme_font_override("font", C.EXTRA_BOLD)
 			chiffre.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			depart += largeurs[k] + 18.0
+			depart += largeurs[k] + vide
 
 ## Petite fenêtre visuelle d'un axe : un attribut par ligne, barres miroir aux couleurs des deux joueurs.
 static func fenetre_axe(page: Control, joueurs: Array, i: int, retour: Control) -> void:

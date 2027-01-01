@@ -862,7 +862,7 @@ func dossier_page() -> void:
 	if onglets != null:
 		for i in onglets.get_tab_count(): noms.append(onglets.get_tab_title(i))
 	var retour := node("RecrutementRetour") as Button
-	check(onglets != null and noms == ["Profil", "Observation", "Contrat", "Ton effectif"] and retour != null, "Dossier : onglets et retour au catalogue (%s)" % str(noms))
+	check(onglets != null and noms == ["Profil", "Observation", "Qualités", "Contrat", "Ton effectif"] and retour != null, "Dossier : onglets et retour au catalogue (%s)" % str(noms))
 	await contrat_lisible(["Prime à la signature", "Salaire demandé"], "piste de la relève")
 	if retour != null: retour.pressed.emit()
 	await settle(10)

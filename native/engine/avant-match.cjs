@@ -296,6 +296,9 @@ function factory(){
   const data={fixtureId:f.id,forme:pair.map(id=>forme(s,id)),forces:forces(s,pair),confrontations:confrontations(s,own,adv),aSurveiller:aSurveiller(s,adv),rangs:rangs(s,pair)};
   // Les cinq derniers matchs de chaque club : identifiant, date, adversaire et score de son point de vue (pour, contre) ; chaque pastille de forme ouvre son match.
   data.formeMatchs=pair.map(id=>matchs(s,id,s.season).slice(-5).map(r=>{const i=r.pair.indexOf(id);return {fixtureId:r.fixtureId==null?null:String(r.fixtureId),date:r.date||null,issue:issue(r,id),adversaire:r.pair[1-i],pour:Number(r.score[i])||0,contre:Number(r.score[1-i])||0,domicile:i===0&&!r.neutral,neutre:!!r.neutral};}));
+  // Leurs attributs se voient toujours (Léo, 01/01/2027) : même ligne que la fiche de leur club, sous la connaissance du joueur.
+  const fiches=typeof nativeSystems!=='undefined'?nativeSystems.domain('clubSheet')?.lignesNiveau?.(s,data.aSurveiller.joueurs.map(j=>[j.id,adv])):null;
+  if(fiches&&Object.keys(fiches).length)data.fichesAdverses=Object.values(fiches);
   data.arbitre=arbitre(f);
   data.planAdverse=planAdverse(s,f);
   data.gabi=gabi(s,f,own,adv,data);
