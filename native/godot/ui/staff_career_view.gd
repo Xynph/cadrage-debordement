@@ -592,6 +592,8 @@ static func _place(row: Container, largeur: float, hauteur: float) -> Control:
 ## côte à côte (candidats, dont « Recruter » est la raison d'être).
 static func _gestes_au_survol(ligne: Button, droite: Control, infos: Control, actions: Control, toujours: bool) -> void:
 	actions.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	# Plus large que les informations au repos : la rangée déborde vers le nom, jamais hors de la carte.
+	actions.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	var gestes: bool = actions.get_child_count() > 0
 	if not toujours: actions.modulate.a = 0.0
 	# Largeurs relues à chaque fois : hors de l'arbre, un texte n'a pas encore sa vraie taille.
