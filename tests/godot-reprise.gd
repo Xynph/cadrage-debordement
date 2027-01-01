@@ -219,6 +219,7 @@ func run() -> void:
 	await settle()
 	check(app.find_child("RepriseDialog",true,false)!=null,"La sous-page de reprise reste ouverte après le choix")
 	await capture("reprise-decision")
+	await date_de_reprise()
 	# Décisions de la préparation (16/11/2026) : « Continuer » s'arrête le jour de la reprise et ouvre la fenêtre.
 	var onglet := app.find_child("RepriseOnglet_amicaux",true,false) as Button
 	check(onglet!=null and onglet.text.contains("AVANT LE 20/07"),"Échéance du programme sur l’onglet : "+(onglet.text if onglet else ""))
@@ -292,6 +293,49 @@ func run() -> void:
 	await settle()
 	await capture("reprise-decisions-preparation")
 	await finish()
+## « Date de reprise » (01/01/2027) : chaque visage et chaque nom sont ceux de la fiche du joueur (Léo, 30/12/2026 : mauvais
+## visages et mauvais noms), un clic convoque ou retire un jeune, rien n'est coupé ni hors de sa carte à chaque taille.
+func date_de_reprise() -> void:
+	var fiches: Script = load("res://ui/immersive08/fiche_commune.gd")
+	var skin: Script = load("res://ui/game_skin.gd")
+	var reprise: Dictionary = app.model.clubLife.reprise
+	for groupe: Array in [[reprise.youth.candidates, "academy"], [reprise.internationals, "squad"]]:
+		check(not (groupe[0] as Array).is_empty(),"Des joueurs à montrer ("+str(groupe[1])+")")
+		for p: Dictionary in groupe[0]:
+			var fiche: Dictionary = fiches.trouver(app,str(p.id),groupe[1]).get("joueur",{})
+			check(not fiche.is_empty(),"Fiche de « %s »" % p.name)
+			var nom := app.find_child("RepriseNom_"+str(p.id),true,false)
+			check(nom!=null and str(nom.text)==str(fiche.get("name","")),"Nom de la fiche « %s » : %s" % [fiche.get("name",""),nom.text if nom!=null else "absent"])
+			var visage := app.find_child("RepriseVisage_"+str(p.id),true,false)
+			var image := visage.find_children("*","TextureRect",true,false)[0] as TextureRect if visage!=null else null
+			var fin := Time.get_ticks_msec()+20000
+			while image!=null and image.texture==null and Time.get_ticks_msec()<fin: await process_frame
+			var attendu: TextureRect = skin.portrait(int(fiche.get("portraitIndex",0)),60,fiche)
+			check(image!=null and image.texture==attendu.texture and image.material==attendu.material,"Visage de la fiche « %s »" % p.name)
+			attendu.free()
+	var avant := root.size
+	for taille: Vector2i in [Vector2i(1280,720),Vector2i(1440,900),Vector2i(1920,1080)]:
+		root.size = taille; root.content_scale_size = taille
+		await create_timer(.5).timeout; await settle()
+		var page := app.find_child("RepriseDecision",true,false) as Control
+		check(page!=null,"Date de reprise à %s" % taille)
+		if page==null: continue
+		for l: Label in page.find_children("*","Label",true,false):
+			if not l.is_visible_in_tree() or l.text.is_empty(): continue
+			if l.autowrap_mode==TextServer.AUTOWRAP_OFF: check(l.get_theme_font("font").get_string_size(l.text,HORIZONTAL_ALIGNMENT_LEFT,-1,l.get_theme_font_size("font_size")).x<=l.size.x+1.5,"Date %s : « %s » non coupé" % [taille,l.text])
+			else: check(l.get_line_count()<=l.get_visible_line_count(),"Date %s : « %s » entier" % [taille,l.text])
+		for carte: Control in page.find_children("RepriseDate_*","Panel",true,false):
+			for l: Label in carte.find_children("*","Label",true,false): check(carte.get_global_rect().grow(1).encloses(l.get_global_rect()),"Date %s : « %s » dans sa carte" % [taille,l.text])
+	root.size = avant; root.content_scale_size = avant
+	await create_timer(.5).timeout; await settle()
+	var choisis: Array = app.model.clubLife.reprise.youth.selected
+	var libre: Array = app.model.clubLife.reprise.youth.candidates.filter(func(p): return not choisis.has(p.id))
+	if libre.is_empty() or choisis.size()>=int(app.model.clubLife.reprise.youth.max): return
+	var id := str(libre[0].id)
+	await press(app.find_child("RepriseYouth_"+id,true,false) as Button); await response()
+	check((app.model.clubLife.reprise.youth.selected as Array).has(id),"Un clic convoque le jeune")
+	await press(app.find_child("RepriseYouth_"+id,true,false) as Button); await response()
+	check(app.model.clubLife.reprise.youth.selected==choisis,"Un second clic le retire")
 func finish() -> void:
 	var result := FileAccess.open(output.path_join("report.json"),FileAccess.WRITE)
 	result.store_string(JSON.stringify({"checks":checks,"failures":failures,"display":DisplayServer.get_name(),"size":[root.size.x,root.size.y]},"  ")); result.close()
