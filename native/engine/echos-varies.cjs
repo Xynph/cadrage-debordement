@@ -104,7 +104,8 @@ function fabrique(T) {
         .map(e => ({ id: e.id, pair: [e.a, e.b], score: [e.home, e.away], winner: e.winner, phase: e.phase }));
       for (const [id, t] of choisir(matchs, () => true, derby)) phrases.set(id, t);
     }
-    for (const e of events) if (phrases.has(e.id)) e.reaction = phrases.get(e.id);
+    // Nul d'une manche de barrage : rien n'est joué, la réaction d'origine reste (memoire-japon-echo).
+    for (const e of events) if (phrases.has(e.id) && !(e.phase === 'promotion' && e.winner === null)) e.reaction = phrases.get(e.id);
     return events;
   }
   return Object.freeze({ varier, choisir, situations });
