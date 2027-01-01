@@ -159,7 +159,7 @@ func _centre_score() -> VBoxContainer:
 	var chiffres := _texte("%d – %d" % [int(score[0]) if score.size() > 0 else 0, int(score[1]) if score.size() > 1 else 0], 92, Charte.IVOIRE, Charte.TITRE_EXTRA)
 	chiffres.name = "ApresMatchScoreChiffres"
 	chiffres.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	centre.add_child(_serre(chiffres, 64, "ApresMatchScoreCadre"))
+	centre.add_child(_serre(chiffres, 67, "ApresMatchScoreCadre"))
 	var phrase := phrase_titre()
 	if not phrase.is_empty():
 		var recit := _texte(phrase, 24, Charte.IVOIRE, Charte.TITRE_GRAS)
