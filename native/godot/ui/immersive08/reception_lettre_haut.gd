@@ -66,6 +66,19 @@ static func visage_expediteur(parent: Control, app: Control, message: Dictionary
 		D.place(image, Rect2(0, zone.size.y * .04, zone.size.x, zone.size.y * 1.12))
 		cadre.set_meta("person_id", str(personne.get("id", "")))
 		return cadre
+	return visage_service(parent, message, zone)
+
+## L'en-tête montre le pictogramme du service au lieu du visage (déjà en grand dans la carte du courrier court).
+static func service_en_entete(card: Control, message: Dictionary) -> void:
+	var ancien := card.get_node_or_null("InboxSenderFace") as Control
+	if ancien == null: return
+	var rang := ancien.get_index()
+	card.remove_child(ancien)
+	ancien.queue_free()
+	card.move_child(visage_service(card, message, Rect2(Canvas.PAD, 26, 82, 82)), rang)
+
+## Pictogramme du service, dans un rond de sa couleur.
+static func visage_service(parent: Control, message: Dictionary, zone: Rect2) -> Control:
 	var service := Canvas._service(message)
 	var couleur: Color = Messages.couleur(service)
 	var tuile := D.rect(parent, zone, Color.TRANSPARENT)
@@ -157,7 +170,8 @@ static func _pastille_fait(parent: Control, fait: Array) -> Array:
 
 ## Carte du joueur concerné, en tête du courrier : hauteur connue (meta « hauteur_px »). Visage, numéro, nom en lien,
 ## drapeau, poste, âge, faits en pastilles ; à droite Niveau et Potentiel du staff (masquages compris).
-static func bandeau_joueur(app: Control, message: Dictionary, player: Dictionary, largeur: float) -> Control:
+## Courrier court : `cote` agrandit le visage et `texte` (le corps du courrier, « hauteur_px » connue) passe dans la carte.
+static func bandeau_joueur(app: Control, message: Dictionary, player: Dictionary, largeur: float, cote: float = 128.0, texte: Control = null) -> Control:
 	var bandeau := Control.new()
 	bandeau.name = "InboxPlayerBanner"
 	bandeau.set_meta("player_id", str(player.get("id", "")))
@@ -166,19 +180,19 @@ static func bandeau_joueur(app: Control, message: Dictionary, player: Dictionary
 	fond.name = "InboxPlayerBannerFond"
 	C.Charte.sans_ombre(fond.get_theme_stylebox("panel") as StyleBoxFlat)
 	var couleur: Color = Messages.couleur(Canvas._service(message))
-	var visage := D.rect(bandeau, Rect2(24, 0, 128, 128), C.Charte.PANNEAU_3, 63, couleur)
+	var visage := D.rect(bandeau, Rect2(24, 0, cote, cote), C.Charte.PANNEAU_3, floori(cote / 2.0) - 1, couleur)
 	C.Charte.sans_ombre(visage.get_theme_stylebox("panel") as StyleBoxFlat)
 	visage.name = "InboxPlayerFace"
 	visage.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
-	var image: Control = G.portrait_lazy(int(player.get("portraitIndex", 0)), C.px(128), player)
+	var image: Control = G.portrait_lazy(int(player.get("portraitIndex", 0)), C.px(cote), player)
 	image.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	visage.add_child(image)
-	D.place(image, Rect2(0, 4, 128, 141))
+	D.place(image, Rect2(0, cote / 32.0, cote, cote * 1.1))
 	# Niveau et Potentiel, à droite.
 	var notre: bool = Tableau._notre(app, id)
 	var resume: Dictionary = Notation.resume(app.model, player, notre)
 	var droite := largeur - 360.0
-	var x0 := 178.0
+	var x0 := 50.0 + cote
 	var nom := str(player.get("name", ""))
 	var numero: Variant = player.get("shirtNumber")
 	var n_label: Label = _etiquette(bandeau, str(int(numero)), 30, C.MUTED, 800, "InboxPlayerNumber") if (numero is int or numero is float) else null
@@ -212,13 +226,15 @@ static func bandeau_joueur(app: Control, message: Dictionary, player: Dictionary
 	for p: Array in pastilles: h_pastille = maxf(h_pastille, float(p[2]))
 	var h_faits := lignes.size() * h_pastille + (lignes.size() - 1) * 8.0
 	var contenu := ligne1 + 6.0 + ligne2 + 12.0 + h_faits
-	var hauteur := maxf(BANDEAU, contenu + 36.0)
+	var h_texte := 0.0 if texte == null else float(texte.get_meta("hauteur_px")) / C.density + FILET_TEXTE
+	var hauteur := maxf(maxf(BANDEAU, cote + 48.0), contenu + h_texte + (36.0 if texte == null else 56.0))
 	# Placement.
 	bandeau.custom_minimum_size = Vector2(0, C.px(hauteur))
 	bandeau.set_meta("hauteur_px", float(C.px(hauteur)))
 	D.place(fond, Rect2(0, 0, largeur, hauteur))
-	D.place(visage, Rect2(24, (hauteur - 128) / 2.0, 128, 128))
-	var haut := (hauteur - contenu) / 2.0
+	D.place(visage, Rect2(24, (hauteur - cote) / 2.0, cote, cote))
+	var haut := (hauteur - contenu - h_texte) / 2.0
+	if texte != null: _poser_texte(bandeau, texte, x0, haut + contenu, largeur - x0 - 32.0)
 	if n_label != null: n_label.position = Vector2(C.px(x0), C.px(haut) + (C.px(ligne1) - _dim(n_label).y) / 2.0)
 	var lien := _nom_joueur(app, message, bandeau, Rect2(nx - 6, haut, nom_w, ligne1), player, nom)
 	CarteSurvol.lier_info(app, lien, id, "squad", Callable(), false)
@@ -240,7 +256,7 @@ static func bandeau_joueur(app: Control, message: Dictionary, player: Dictionary
 			(p[0] as Control).position = Vector2(C.px(fx), C.px(y + (h_pastille - float(p[2])) / 2.0))
 			fx += float(p[1]) + 10.0
 		y += h_pastille + 8.0
-	var milieu := hauteur / 2.0
+	var milieu := hauteur / 2.0 if texte == null else haut + contenu / 2.0
 	D.text(bandeau, droite + 70, milieu - 42, "NIVEAU", 17, C.MUTED, 800, 130, HORIZONTAL_ALIGNMENT_CENTER)
 	var note: Dictionary = resume.niveau_note
 	var t_note := Notation.taille_note(68.0)
@@ -252,6 +268,118 @@ static func bandeau_joueur(app: Control, message: Dictionary, player: Dictionary
 	potentiel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return bandeau
 
+
+## Courrier court (une ou deux phrases, ni tableau, ni fiche, ni réponse à donner) : côté du grand visage, filet entre
+## l'identité et le texte, longueur au-delà de laquelle la lettre garde sa mise en page ordinaire.
+const COTE_BREVE := 196.0
+const FILET_TEXTE := 42.0
+const BREVE_MAX := 420
+## Responsable de chaque service dans l'organigramme, pour les courriers signés d'un service.
+const SIGNATAIRES := {"direction du club": "president", "centre de formation": "formation", "cellule de recrutement": "scout", "service médical": "doctor",
+	"staff technique": "assistant", "le président": "president", "le directeur sportif": "director", "le directeur du centre de formation": "formation",
+	"le responsable de la formation": "formation", "le centre de formation": "formation", "la cellule de recrutement": "scout", "le staff": "assistant",
+	"le médecin du club": "doctor", "le service médical": "doctor", "le kiné": "physio", "le kiné du club": "physio",
+	"le préparateur physique": "fitnessLead", "l'analyste vidéo": "analyst", "l’analyste vidéo": "analyst"}
+
+static func _poser_texte(carte: Control, texte: Control, x: float, y: float, largeur: float) -> void:
+	D.rect(carte, Rect2(x, y + 20.0, largeur, 1), C.Charte.FILET).mouse_filter = Control.MOUSE_FILTER_IGNORE
+	carte.add_child(texte)
+	D.place(texte, Rect2(x, y + FILET_TEXTE, largeur, float(texte.get_meta("hauteur_px")) / C.density))
+
+## Largeur du texte dans la carte d'un courrier court.
+static func largeur_breve(largeur: float) -> float:
+	return largeur - (50.0 + COTE_BREVE) - 32.0
+
+## De qui parle un courrier court : {joueur} (invité à un entretien, ou seul joueur cité), {personne, role} (membre du
+## staff invité, signataire du service), sinon {} et la carte porte le pictogramme du service.
+static func sujet_bref(app: Control, message: Dictionary, cites: Array) -> Dictionary:
+	if message.has("scene_invitation"):
+		var scene: Dictionary = message.scene_invitation
+		if str(scene.get("kind", "")) in ["private_player", "private_staff"]:
+			var skin: GDScript = load("res://ui/contextual/skin.gd")
+			var invite: Dictionary = skin.person(app.model, scene.get("participantId"))
+			if invite.is_empty() and scene.has("participantSourceId"): invite = skin.person(app.model, scene.participantSourceId)
+			if not invite.is_empty():
+				return {"joueur": invite} if not Tableau.par_id(app, str(invite.get("id", ""))).is_empty() else {"personne": invite, "role": str(invite.get("roleLabel", ""))}
+	var ids := {}
+	for cite: Dictionary in cites:
+		if cite.kind == "player": ids[str(cite.id)] = true
+	if ids.size() == 1:
+		var cite := Tableau.par_id(app, str(ids.keys()[0]))
+		if not cite.is_empty(): return {"joueur": cite}
+	if app.Immersive.Selections.nation_only(app.model): return {}
+	var expediteur := Canvas._sender(app, message)
+	if expediteur.begins_with("Gabi,"): return {"gabi": true, "role": "Ton adjoint"}
+	var signataire := Canvas._sender_player(app, message)
+	if not signataire.is_empty(): return {"joueur": signataire}
+	var cle := str(SIGNATAIRES.get(expediteur.to_lower(), ""))
+	for membre: Dictionary in load("res://ui/immersive08/organigramme_donnees.gd").membres(app):
+		var nom := str(membre.p.get("name", ""))
+		if (not cle.is_empty() and str(membre.cle) == cle) or (nom.length() >= 5 and expediteur.contains(nom)):
+			return {"personne": membre.p, "role": str(membre.role)}
+	return {}
+
+## Carte d'un courrier court : le grand visage de la personne citée ou de l'expéditeur, son nom, puis le texte.
+static func carte_breve(app: Control, message: Dictionary, sujet: Dictionary, largeur: float, texte: Control) -> Control:
+	if sujet.has("joueur"): return bandeau_joueur(app, message, sujet.joueur, largeur, COTE_BREVE, texte)
+	var carte := Control.new()
+	carte.name = "InboxSenderCard"
+	carte.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var fond := D.rect(carte, Rect2(0, 0, 10, 10), C.Charte.PANNEAU_2, 12)
+	fond.name = "InboxSenderCardFond"
+	fond.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	C.Charte.sans_ombre(fond.get_theme_stylebox("panel") as StyleBoxFlat)
+	var x0 := 50.0 + COTE_BREVE
+	var h_texte := float(texte.get_meta("hauteur_px")) / C.density
+	var nom := "Gabi" if sujet.has("gabi") else str(sujet.get("personne", {}).get("name", ""))
+	var identite := 0.0
+	var haut_texte := 0.0
+	var titre: Label = null
+	var role: Label = null
+	if not nom.is_empty():
+		titre = _etiquette(carte, nom, 36, C.IVORY, 800, "InboxSenderCardName")
+		titre.add_theme_font_override("font", C.Charte.TITRE_FICHE)
+		identite = C.Charte.TITRE_FICHE.get_height(titre.get_theme_font_size("font_size")) / C.density
+		if not str(sujet.get("role", "")).is_empty():
+			role = _etiquette(carte, str(sujet.role), 20, C.MUTED, 600, "InboxSenderCardRole")
+			identite += 4.0 + _dim(role).y / C.density
+		haut_texte = FILET_TEXTE
+	var hauteur := maxf(COTE_BREVE + 48.0, identite + haut_texte + h_texte + 56.0)
+	carte.custom_minimum_size = Vector2(0, C.px(hauteur))
+	carte.set_meta("hauteur_px", float(C.px(hauteur)))
+	D.place(fond, Rect2(0, 0, largeur, hauteur))
+	var haut := (hauteur - identite - haut_texte - h_texte) / 2.0
+	if titre != null:
+		titre.position = Vector2(C.px(x0), C.px(haut))
+		if role != null: role.position = Vector2(C.px(x0), C.px(haut + identite) - _dim(role).y)
+		_poser_texte(carte, texte, x0, haut + identite, largeur_breve(largeur))
+	else:
+		carte.add_child(texte)
+		D.place(texte, Rect2(x0, haut, largeur_breve(largeur), h_texte))
+	var zone := Rect2(24, (hauteur - COTE_BREVE) / 2.0, COTE_BREVE, COTE_BREVE)
+	if nom.is_empty():
+		visage_service(carte, message, zone).name = "InboxSenderCardFace"
+		return carte
+	var visage := D.rect(carte, zone, C.Charte.PANNEAU_3, floori(COTE_BREVE / 2.0) - 1, Messages.couleur(Canvas._service(message)))
+	C.Charte.sans_ombre(visage.get_theme_stylebox("panel") as StyleBoxFlat)
+	visage.name = "InboxSenderCardFace"
+	visage.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
+	visage.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if sujet.has("gabi"):
+		var gabi := PortraitGabi.new()
+		gabi.framing = "visage"
+		visage.add_child(gabi)
+		D.place(gabi, Rect2(0, 0, COTE_BREVE, COTE_BREVE))
+		return carte
+	# Même visage d'adulte que dans l'organigramme (président et directeur sportif compris).
+	var personne: Dictionary = (sujet.personne as Dictionary).duplicate()
+	personne.portraitRole = "staff"
+	var image: Control = G.portrait_lazy(0, C.px(COTE_BREVE), personne)
+	image.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	image.tooltip_text = ""
+	visage.add_child(image)
+	D.place(image, Rect2(0, COTE_BREVE * .04, COTE_BREVE, COTE_BREVE * 1.1))
+	return carte
 
 ## Carte d'un joueur suivi parti du circuit (lettre du responsable du recrutement, `club_mail.cartes`) : même carte que le
 ## bandeau du joueur concerné (visage, nom en police de fiche, poste et âge, pastille de Niveau du staff), sans lien, sans

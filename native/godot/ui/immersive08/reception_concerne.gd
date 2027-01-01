@@ -131,16 +131,32 @@ static func _attachments(card: Panel, app: Control, state: Dictionary, message: 
 			# 1280 × 720 : intervalle resserré, le libellé le plus long tient en entier au plancher de 12 px.
 			var ecart := 6.0 if C.dense() else 16.0
 			var cell := (width - 2.0 * ecart) / 3.0
+			var h_carte := Canvas._h(64)
 			for index in tasks.size():
 				if not draw: break
 				var task: Array = tasks[index]
-				var action := D.button(card,Rect2(x+index*(cell+ecart),y+30,cell,Canvas._h(40)),task[0],func():
+				var action := D.button(card,Rect2(x+index*(cell+ecart),y+32,cell,h_carte),task[0],func():
 					if task[1]=="Entraînement": app.Immersive.open_training(app)
 					else: app._navigate(task[1]),false,"arrow",true,app.accent,"InboxRecommendation"+str(index))
 				action.tooltip_text = task[0]
-				C.style_bouton_lien(action, 17)
-			y += Canvas._h(40) + 34
+				_carte_priorite(action)
+			y += h_carte + 36
 	return y - top
+
+## Priorité de la semaine en carte : aplat, libellé entier à gauche, flèche dorée à droite.
+static func _carte_priorite(action: Button) -> void:
+	action.begin_bulk_theme_override()
+	for etat: String in ["normal", "hover", "pressed", "focus"]:
+		var fond := C.box(C.Charte.PANNEAU_3 if etat in ["hover", "pressed"] else C.Charte.PANNEAU_2, C.Charte.OR if etat == "focus" else Color.TRANSPARENT, C.Charte.RAYON_CARTE, 0)
+		C.Charte.sans_ombre(fond)
+		fond.content_margin_left = C.px(18)
+		fond.content_margin_right = C.px(14)
+		action.add_theme_stylebox_override(etat, fond)
+	for cle: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: action.add_theme_color_override(cle, C.IVORY)
+	action.add_theme_font_override("font", C.BOLD)
+	action.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(20)))
+	action.end_bulk_theme_override()
+	action.icon = C.icon_texture("arrow", C.GOLD)
 
 ## Ce que la rangée « Concerné » montre pour un mail : joueur lié, joueurs en fin de contrat, échéance ({} : rien).
 static func _concerned(app: Control, message: Dictionary) -> Dictionary:
