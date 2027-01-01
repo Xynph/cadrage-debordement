@@ -891,6 +891,14 @@ function createBridge(options={}){
   // reparcouru et comparé au texte mémorisé.
   const KNOWLEDGE_MEMO=['interclubMarket','staffCareer','coachNotebook','regenScouting','managerCareer','youthDevelopment'];
   const knowledgeMemo=new Map(),knowledgeMemoOn=memoDomains,knowledgeVerify=options.verifyMemo===true||process.env.CD_VERIFIER_MEMO==='1';
+  // Joueurs de la carrière par identifiant (lus en place, jamais modifiés) : le visage de chaque ligne projetée vient d'eux.
+  // Index bâti à la première ligne cherchée de la projection.
+  const careerPlayers=()=>{let index=null;return id=>{
+    if(!index){index=new Map();const S=peek("typeof S==='undefined'?null:S");
+      for(const list of [...(S?.clubs??[]).map(c=>c?.players),S?.economy?.freeAgents,S?.market,S?.development?.academy])
+        for(const p of list??[])if(p&&typeof p.id==='string'&&!index.has(p.id))index.set(p.id,p);}
+    return index.get(id);
+  };};
   // Modèle réduit des simulations (harnais testVm, option leanModel) : la frontière de connaissance (portraits, fourchettes,
   // tendances, planification) n'est pas appliquée au modèle rendu, ni la présentation faite hors de la VM (carrière
   // internationale, staff, packs d'identité, préparation européenne). Le reste de la projection est gardé tel quel : le relevé
@@ -924,7 +932,7 @@ function createBridge(options={}){
    if(targets)notebook.targets=[];
    try{
    // Portraits cohérents avec la carrure et l'origine (copie projetée seulement : la sauvegarde n'est pas touchée).
-   if(process.env.CD_PORTRAIT_CARRURE!=='0')sub('portraits',()=>portraitLooks.apply(model));
+   if(process.env.CD_PORTRAIT_CARRURE!=='0')sub('portraits',()=>portraitLooks.apply(model,undefined,careerPlayers()));
    sub('knowledge',()=>knowledgeProjection.project(model,JSON.parse(visibilityText)));
    }finally{if(targets)notebook.targets=targets;for(const [key,value] of aside)life[key]=value;}
    for(const [key,text] of before){
@@ -946,7 +954,7 @@ function createBridge(options={}){
    const notebook=process.env.CD_CARNET_CIBLES!=='complet'?model?.clubLife?.coachNotebook:null,targets=Array.isArray(notebook?.targets)?notebook.targets:null;
    if(targets)notebook.targets=[];
    try{
-    if(process.env.CD_PORTRAIT_CARRURE!=='0')sub('portraits',()=>portraitLooks.apply(model));
+    if(process.env.CD_PORTRAIT_CARRURE!=='0')sub('portraits',()=>portraitLooks.apply(model,undefined,careerPlayers()));
     sub('knowledge',()=>knowledgeProjection.project(model,visibleOf(state.visibility)));
    }finally{if(targets)notebook.targets=targets;}
    const trends=readProjection('Object.fromEntries((S?.clubs[S.club]?.players||[]).map(p=>[p.id,nativePotentialEvolution.project(S,p.id)]))');
