@@ -65,7 +65,7 @@ static func _attente(app: Control, bloc: Panel, taille: Vector2, rencontre: Dict
 	var w := taille.x
 	var carte := Prochain.affiche(app, bloc, Rect2(20, 68, w - 40, 420), rencontre, "TacticsAffiche")
 	var mot := "Projection livrée la semaine du match"
-	D.text(carte, 24, 394, mot, 20, Charte.IVOIRE_2, 700, 420).name = "TacticsNoReport"
+	D.text(carte, (w - 40) / 2.0, 404, mot, 20, Charte.IVOIRE_2, 700, 460, HORIZONTAL_ALIGNMENT_CENTER).name = "TacticsNoReport"
 	var colonne := 700.0 if C.dense() else 760.0
 	_lignes(app, bloc, 506, colonne, {})
 	_gabi(app, bloc, Rect2(colonne, 502, w - colonne - 22, 196), choisir)
