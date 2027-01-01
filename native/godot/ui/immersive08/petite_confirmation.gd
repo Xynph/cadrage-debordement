@@ -11,9 +11,9 @@ const Gabi = preload("res://guide/coach_portrait.gd")
 const Ardoise = preload("res://ui/contextual/match_menu_joueur.gd")
 
 const CLE := "petite_confirmation"
-const MARGE := 22
+const MARGE := 24
 const VISAGE := 116
-const ECART := 22
+const ECART := 24
 const TITRE_MAX := 30
 const TITRE_MIN := 22
 const INTERLIGNE := 6
