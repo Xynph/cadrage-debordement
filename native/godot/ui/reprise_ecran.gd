@@ -2,7 +2,7 @@ extends "res://ui/immersive08/preparation_socle.gd"
 ## La reprise en trois onglets : date de reprise, matchs amicaux, stage. Matchs amicaux (maquette B, 08/12/2026) : une
 ## colonne par date, l'affiche choisie puis quatre propositions ; un clic choisit et valide. Les « ≈ » sont les estimations
 ## du staff (reprise.cjs). Lecture du modèle seulement : chaque choix passe par une commande du moteur.
-const Reprise = preload("res://ui/reprise_view.gd")
+const DateReprise = preload("res://ui/reprise_date.gd")
 const Ferme = preload("res://ui/ferme.gd")
 const Tag = preload("res://ui/competition_tag.gd")
 const Delegation = preload("res://ui/immersive08/avant_match_delegation.gd")
@@ -95,7 +95,7 @@ func _dessiner() -> void:
 	_onglets(onglet)
 	if onglet == "amicaux": _amicaux()
 	elif onglet == "stage" and not _decision("stage").is_empty(): _stage()
-	else: Reprise.build(self, corps, hauteur)
+	else: DateReprise.build(self, corps, hauteur)
 	if not focus.is_empty():
 		var retrouve := corps.find_child(focus, true, false) as Control
 		if retrouve != null: FocusLater.grab(retrouve)
