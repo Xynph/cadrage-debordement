@@ -54,6 +54,14 @@ func run() -> void:
 		app._navigate("Réception", false)
 		await settle(20)
 		var mails: Array = JSON.parse_string(FileAccess.get_file_as_string(moments.path_join(nom + ".mails")))
+		if not app.model.meta.get("identiteManager") is Dictionary: app.model.meta["identiteManager"] = {"visage": {"type": "banque", "id": "manager-h12"}}
+		var ete: Dictionary = {}
+		for brut: Dictionary in mails:
+			if brut.type == "arrivee_saison": ete = brut.duplicate(true)
+		if not ete.is_empty():
+			ete.arrivee.merge({"voisins": [], "passee": {"nom": "Deuxième division française", "rang": 11, "clubs": 14, "titre": false}}, true)
+			ete["cas"] = "saison-ete"
+			mails.append(ete)
 		for brut: Dictionary in mails:
 			var boite: Dictionary = app.model.clubLife.clubMail if app.model.clubLife.get("clubMail") is Dictionary else {}
 			if not boite.get("mails") is Array: boite["mails"] = []
@@ -70,7 +78,7 @@ func run() -> void:
 				await settle(10)
 				app._render()
 				await settle(30)
-				await prendre("%s-%s" % [nom, str(brut.type)])
+				await prendre("arrivee-%s" % str(brut.get("cas", str(brut.type).trim_prefix("arrivee_"))))
 	print("ARRIVEE : ", prises, " captures")
 	app.closing = true
 	app.bridge.stop()
