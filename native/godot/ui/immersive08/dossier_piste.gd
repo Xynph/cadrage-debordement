@@ -47,7 +47,7 @@ static func construire(app: Control, cadre: Control, titre: Label, courant: Dict
 	D.place(onglets, Rect2(24, Y_ONGLETS, L, H))
 	_profil(app, _onglet(onglets, "Profil"), r, entre_clubs)
 	_observation(app, _onglet(onglets, "Observation"), r)
-	if entre_clubs and Prospect.qualites_visibles(p): _qualites(_onglet(onglets, "Qualités"), p)
+	if entre_clubs and Prospect.qualites_montrables(p): _qualites(_onglet(onglets, "Qualités"), p)
 	_contrat(_onglet(onglets, "Contrat"), r, entre_clubs)
 	_liste(app, _onglet(onglets, "Ton effectif"), r, Rect2(0, 0, L, H), true)
 	_pilules(cadre, onglets)
@@ -458,7 +458,7 @@ static func _points(carte: Control, p: Dictionary, forts: bool) -> void:
 static func _qualites(page: Control, p: Dictionary) -> void:
 	var carte := _carte(page, Rect2(0, 0, L, H), "", "ProspectQualites")
 	Commune.grille_attributs(carte, Vector2(28, 22), Vector2(L - 56, H - 40), load("res://ui/player_attributes.gd").detail(p, false), "ProspectAttribute_",
-		{"fourchettes": Commune.fourchettes(p), "titre": 25, "libelle": 24, "valeur": 30, "pas": 70, "ecart": 56})
+		{"fourchettes": Commune.fourchettes(p), "inconnu": load("res://ui/player_attributes.gd").inconnue(p), "titre": 25, "libelle": 24, "valeur": 30, "pas": 70, "ecart": 56})
 
 static func _contrat(page: Control, r: Dictionary, entre_clubs: bool) -> void:
 	var p: Dictionary = r.piste
