@@ -69,7 +69,7 @@ if [[ "${CD_EL_CAPTURES:-false}" == "true" ]]; then
   # « toutes » = vraiment toutes, sauf match-rendu (57 min sous llvmpipe : à demander à part).
   [[ "$quoi" == *" toutes "* ]] && quoi=" intro finitions fiche-club feuille-espoir reception reception-medicale presse meteo pilotage equipe vestiaire banque-images avis-staff prolongations-staff investissements sante proprietaire regles-financieres dilemmes comparateur creation centre derby audio "
   for q in $quoi; do
-    case "$q" in qualites|gabi-signe|attributs|negociation|decor-match|decor-joueurs|intro|finitions|fiche-club|feuille-espoir|match-rendu|comparateur|audio|reception|reception-medicale|creation|derby|avis-staff|meteo|presse|banque-images|prolongations-staff|investissements|sante|proprietaire|regles-financieres|equipe|pilotage|vestiaire|dilemmes|centre|centres|mobilite|retour-club|menu-selection|groupe-selection|direct-seul|direct-fin|renvoi|frise-selections|plancher-pot|strategie-finances|mots-finances|precedemment|filet|coque|sauvegardes|ecrans|finances-recrutement|espacements|genes|presaison|oublies|contacts|contacts-maul|vente|salaires-saison|promu|banc-contacts|saison-deux|bilan-seance) ;;
+    case "$q" in qualites|gabi-signe|attributs|negociation|decor-match|decor-joueurs|intro|finitions|fiche-club|feuille-espoir|match-rendu|comparateur|audio|reception|reception-medicale|creation|derby|avis-staff|meteo|presse|banque-images|prolongations-staff|investissements|sante|proprietaire|regles-financieres|equipe|pilotage|vestiaire|dilemmes|centre|centres|mobilite|retour-club|menu-selection|groupe-selection|direct-seul|direct-fin|renvoi|frise-selections|plancher-pot|strategie-finances|mots-finances|precedemment|filet|coque|sauvegardes|ecrans|finances-recrutement|recrutement-vides|espacements|genes|presaison|oublies|contacts|contacts-maul|vente|salaires-saison|promu|banc-contacts|saison-deux|bilan-seance|fin-saison) ;;
       *) echo "Capture inconnue : $q" >> "$out/echecs.txt"; echo "- ECHEC : capture inconnue $q" >> "$out/resume.md"; failed=1 ;; esac
   done
   veut() { [[ "$quoi" == *" $1 "* ]]; }
@@ -165,6 +165,16 @@ if [[ "${CD_EL_CAPTURES:-false}" == "true" ]]; then
         node scripts/captures-ecrans.cjs
     done
   fi
+  if veut recrutement-vides; then
+    # Recrutement sans affaire, sans offre, sans rapport, sans recherche, puis une recherche lancée d'un clic.
+    for t in 720 900 1080; do
+      mkdir -p "$cap/recrutement-vides"
+      phase "captures Recrutement sans rien en cours (hauteur $t)" "captures-recrutement-vides-$t.log" \
+        env CD_ECRANS_TAILLE="$t" CD_ECRANS_OUTPUT="$cap/recrutement-vides" \
+        CD_ECRANS_VUES=recrutement-encours,recrutement-recherches,recrutement-vide-offres,recrutement-vide-rapports,recrutement-vide-attente \
+        node scripts/captures-ecrans.cjs
+    done
+  fi
   if veut espacements; then
     # Tous les écrans, le direct et l'après-match : planche avant/après des écarts.
     for t in 720 900 1080; do
@@ -235,6 +245,10 @@ if [[ "${CD_EL_CAPTURES:-false}" == "true" ]]; then
       phase "captures qualités cachées (règle $m)" "captures-qualites-$m.log" \
         env CD_HARNAIS_QUALITES_CACHEES="$m" CD_HARNAIS_PRESSE_ARRIVEE=0 CD_QUALITES_OUTPUT="$cap/qualites" node scripts/captures-qualites.cjs
     done
+  fi
+  if veut fin-saison; then
+    phase "captures fin de saison (page 1) et Mes carrières (1280×720, 1440×900, 1920×1080)" captures-fin-saison.log \
+      env CD_SAISON_OUTPUT="$cap/fin-saison" node scripts/captures-saison.cjs
   fi
   if veut coque; then
     mkdir -p "$cap/coque"

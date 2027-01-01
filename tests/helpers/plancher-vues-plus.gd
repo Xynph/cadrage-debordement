@@ -75,6 +75,9 @@ const VUES_DEMANDE := [
 	"recrutement-plein-filtres|r:Recrutement;b:MarketTabBase;b:BaseFiltrePoste_0;b:BaseFiltrePoste_1;b:BaseFiltreFin_2027;b:BaseFiltre_apte",
 	"recrutement-plein-puces|r:Recrutement;b:MarketTabBase;b:BaseVoir",
 	"recrutement-plein-recherches|r:Recrutement;b:MarketTabRecherches;o:recherche;b:NouvellePoste_11;b:NouvelleEnvoyer;o:recherche;b:NouvellePoste_3;b:NouvelleEnvoyer;o:recherche;b:NouvellePoste_10;b:NouvelleEnvoyer;o:recherche;b:NouvellePoste_6;b:NouvelleEnvoyer",
+	"recrutement-vide-offres|r:Recrutement;b:MarketTabBase;b:BaseOffres",
+	"recrutement-vide-rapports|r:Recrutement;b:MarketTabRecherches;b:RechercheRapports",
+	"recrutement-vide-attente|r:Recrutement;b:MarketTabRecherches;b:BesoinLancer_0",
 ]
 
 ## Vues écrites d'après les boutons relevés à l'écran mais PAS encore vues ouvertes (un seul essai a pu tourner) : à passer

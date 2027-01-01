@@ -245,8 +245,10 @@ func _refresh() -> void:
 	if selected_index >= 0: built = maxi(built, mini(results.size(), selected_index + VISIBLE_MARGIN))
 	_build_rows(results, current, 0, built)
 	if built < results.size(): _build_remaining(results, current, built, _generation)
-	if results.is_empty():
-		var caption := "Aucun rapport conservé" if tab == 3 else "Aucune piste"
+	(get_node("ImmersiveMarketTable/MarketHeader") as Control).visible = tab != 3 or not results.is_empty()
+	if results.is_empty() and tab == 3: _sans_rapport()
+	elif results.is_empty():
+		var caption := "Aucune piste"
 		if tab == 0 and str(state.get("position", "Tous")) != "Tous": caption = "Aucune piste pour ce poste"
 		Kit.texte(table_rows, 24, 40, caption, Charte.IVOIRE_2, WIDTH - 50, 20)
 		if tab == 0 and str(state.get("position", "Tous")) != "Tous":
@@ -259,6 +261,16 @@ func _refresh() -> void:
 	_tuiles()
 	_cout()
 	table_scroll.set_deferred("scroll_vertical", scroll)
+
+## Aucun rapport : à qui envoyer le recruteur (libres aux postes à renforcer, jamais observés), le prix sur chaque bouton.
+func _sans_rapport() -> void:
+	var haut := table_scroll.size.y / C.density - 8.0
+	var liste := Vides.pistes(app, 3, true)
+	var sans := "Aucun rapport conservé"
+	D.text(table_rows, 24, 34, sans.to_upper() if liste.is_empty() else "JOUEURS LIBRES À FAIRE OBSERVER", 34, Charte.IVOIRE, 800, 1400)
+	if not liste.is_empty(): Pieces.pastille(table_rows, WIDTH - 24 - Pieces.largeur_pastille(sans, "mail"), 2, sans, "mail", "MarketSansRapport", "", Charte.IVOIRE_2)
+	Vides.lignes_joueurs(app, table_rows, Rect2(16, 52, WIDTH - 32, haut - 52 - 8), liste, "observer")
+	table_rows.custom_minimum_size.y = C.px(haut)
 
 func _build_rows(items: Array, current: String, from: int, to: int) -> void:
 	for i in range(from, to):

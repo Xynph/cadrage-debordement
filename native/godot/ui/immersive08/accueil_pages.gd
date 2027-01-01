@@ -6,12 +6,11 @@ extends RefCounted
 const Charte = preload("res://ui/charte.gd")
 const C = preload("res://ui/immersive08/components.gd")
 const Credits = preload("res://ui/credits_view.gd")
-const EnPlace = preload("res://ui/confirmation_en_place.gd")
 const Entry = preload("res://ui/entry_screens.gd")
 const Lecture = preload("res://ui/management_state.gd")
 const Apercu = preload("res://ui/creation_options/kit.gd")
 const Preferences = preload("res://ui/preferences_dialog.gd")
-const Slots = preload("res://ui/career_slots_view.gd")
+const Club = preload("res://ui/club_views.gd")
 const META := "accueil_sub"
 const RETOUR_CREATION := "creation_parametres"
 const TITRES := {"parametres": "Paramètres", "credits": "Crédits et licences", "carrieres": "Mes carrières"}
@@ -96,6 +95,9 @@ static func remplir(app: Control, page: Control, quoi: String) -> void:
 	if quoi == "credits":
 		_credits(app, page)
 		return
+	if quoi == "carrieres":
+		_carrieres(app, page)
+		return
 	var marge := MarginContainer.new()
 	marge.name = "AccueilSousPage_" + quoi
 	marge.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -134,16 +136,7 @@ static func remplir(app: Control, page: Control, quoi: String) -> void:
 	surface.add_theme_stylebox_override("panel", Charte.ombrer(fond))
 	C.fill(surface, true)
 	colonne.add_child(surface)
-	if quoi == "parametres":
-		surface.add_child(Preferences.page(app, app.user_preferences, true))
-	else:
-		var defile := ScrollContainer.new()
-		defile.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-		defile.follow_focus = true
-		surface.add_child(defile)
-		var contenu: Control = Carrieres.new(app)
-		C.fill(contenu)
-		defile.add_child(contenu)
+	surface.add_child(Preferences.page(app, app.user_preferences, true))
 	if not depuis_creation(app):
 		var echap := Echap.new()
 		echap.retour = func(): fermer(app)
@@ -159,105 +152,215 @@ static func _credits(app: Control, page: Control) -> void:
 	if app.user_preferences != null: generique.en_lecture = not app.user_preferences.data.reduced_motion
 	page.add_child(generique)
 
-## « Mes carrières » (native/engine/career-slots.cjs) : la carrière en cours, les carrières rangées, ouvrir ou supprimer
-## (confirmation en place), nouvelle carrière. Le moteur enregistre la carrière ouverte avant chaque changement.
-class Carrieres extends VBoxContainer:
-	var _app: Control
-	var _pending := ""
-	var _etat: Label
+static func _carrieres(app: Control, page: Control) -> void:
+	var cadre := Control.new()
+	cadre.name = "AccueilSousPage_carrieres"
+	cadre.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	page.add_child(cadre)
+	cadre.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	cadre.add_child(Carrieres.new(app))
+
+## « Mes carrières » de l'Accueil : l'écran « Reprendre » du menu de la carrière (career_slots_view.gd), dans la page. Sans
+## carrière ouverte, la dernière rangée prend la grande place ; sans aucune carrière, le départ : Nouvelle carrière, Importer,
+## et quelques clubs à prendre (un clic mène à la création, ce club déjà choisi).
+class Carrieres extends "res://ui/career_slots_view.gd":
+	const CLUBS_SEULS := 6
+	const CLUBS_A_COTE := 3
+	## Départ demandé (club choisi, {} pour aucun), gardé sur l'application : la carrière rangée redessine toute la page
+	## avant la réponse, c'est donc souvent une autre page que celle du clic qui ouvre la création.
+	const DEPART := "accueil_nouvelle_carriere"
+
 	func _init(app: Control) -> void:
 		_app = app
+		dans_accueil = true
 		name = "AccueilCarrieres"
-		add_theme_constant_override("separation", C.px(16))
+
 	func _ready() -> void:
-		_app.bridge.career_slots_changed.connect(_on_slots)
-		_app.bridge.command_failed.connect(_on_failure)
-		_render()
+		super._ready()
 		# Page reconstruite par la réponse « career_slots » elle-même : la liste reçue est à jour. La redemander relançait une
 		# réponse, donc une reconstruction, sans fin quand une carrière est ouverte ; un clic (Supprimer) tombait alors à côté.
 		if str(_app.last_command) == "career_slots" and _app.bridge.last_response_ok and not _app.bridge.career_slots.is_empty(): return
 		_app._command("career_slots", {"action": "list"})
-	func _exit_tree() -> void:
-		if is_instance_valid(_app) and _app.bridge != null:
-			if _app.bridge.career_slots_changed.is_connected(_on_slots): _app.bridge.career_slots_changed.disconnect(_on_slots)
-			if _app.bridge.command_failed.is_connected(_on_failure): _app.bridge.command_failed.disconnect(_on_failure)
-	func _lien(parent: Container, texte: String, nom: String, appel: Callable) -> Button:
-		var bouton := Button.new()
-		bouton.name = nom
-		bouton.text = texte + " →"
-		bouton.focus_mode = Control.FOCUS_ALL
-		bouton.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-		bouton.pressed.connect(appel)
-		load("res://ui/reglages_images.gd").habiller_action(bouton)
-		bouton.disabled = _app.waiting or not _pending.is_empty()
-		parent.add_child(bouton)
-		return bouton
-	func _carte(entry: Dictionary, en_cours: bool) -> VBoxContainer:
-		var cadre := PanelContainer.new()
-		cadre.set_meta("immersive_style_applied", true)
-		var style := StyleBoxFlat.new()
-		style.bg_color = Charte.PANNEAU_2
-		style.set_corner_radius_all(Charte.RAYON_CARTE)
-		if en_cours:
-			style.border_color = Charte.IVOIRE
-			style.border_width_left = maxi(2, C.px(4))
-		for bord in ["left", "right", "top", "bottom"]: style.set("content_margin_" + bord, C.px(22))
-		cadre.add_theme_stylebox_override("panel", Charte.ombrer(style))
-		add_child(cadre)
-		var pile := C.v(8)
-		cadre.add_child(pile)
-		var titre := C.label("", 40, Charte.IVOIRE, true, 700)
-		titre.text = Slots.titre_entree(entry) + ("  ·  en cours" if en_cours else "")
-		titre.name = "CareerSlotsName"
-		pile.add_child(titre)
-		pile.add_child(C.wrap(Slots.describe(entry), 22, Charte.IVOIRE_2, false, 500))
-		return pile
-	func _render() -> void:
-		for enfant in get_children():
-			remove_child(enfant)
-			enfant.queue_free()
-		var slots: Dictionary = _app.bridge.career_slots
-		var actuelle: Variant = slots.get("active")
-		if actuelle is Dictionary: _carte(actuelle, true)
-		var rangees: Array = slots.get("saved", [])
-		for entry: Dictionary in rangees:
-			var pile := _carte(entry, false)
-			var actions := C.h(28)
-			pile.add_child(actions)
-			var id := str(entry.id)
-			_lien(actions, "Ouvrir cette sauvegarde" if Slots.est_nommee(entry) else "Ouvrir cette carrière", "CareerSlotsOpen_" + id, func(): _envoyer("open", {"id": id}, "Enregistrement de ta carrière en cours, puis ouverture…", "Réception"))
-			_lien(actions, "Supprimer", "CareerSlotsRemove_" + id, func(): _confirmer(pile, entry))
-		if not actuelle is Dictionary and rangees.is_empty() and not slots.is_empty():
-			add_child(C.wrap("Aucune carrière enregistrée pour l'instant.", 24, Charte.IVOIRE_2, false, 500))
-		_lien(self, "Nouvelle carrière", "CareerSlotsNew", func(): _envoyer("new", {}, "Enregistrement de ta carrière en cours…")).tooltip_text = "Ta carrière en cours est enregistrée avant."
-		_etat = C.wrap("", 22, Charte.IVOIRE_2, false, 500)
-		_etat.name = "CareerSlotsStatus"
-		add_child(_etat)
-	func _envoyer(action: String, charge: Dictionary, message: String, route := "") -> void:
-		if _app.waiting or not _pending.is_empty(): return
-		_pending = action
-		for bouton in find_children("*", "Button", true, false): (bouton as Button).disabled = true
-		_etat.text = message
-		var demande := charge.duplicate()
-		demande["action"] = action
-		if not _app._command("career_slots", demande, route): _on_failure("Commande non transmise ; rien n'a changé.")
-	func _confirmer(pile: Control, entry: Dictionary) -> void:
-		if _app.waiting or not _pending.is_empty(): return
-		EnPlace.ouvrir(_app, pile, "CareerSlotsConfirm", "Supprimer cette sauvegarde ?" if Slots.est_nommee(entry) else "Supprimer cette carrière ?", [
-			"%s (%s) sera supprimée définitivement." % [Slots.titre_entree(entry), Slots.describe(entry)],
-			"Tes autres carrières sont conservées."], "Supprimer", func(): _envoyer("delete", {"id": str(entry.id), "confirmed": true}, "Suppression…"))
-	func _on_slots(_slots: Dictionary) -> void:
-		if _app.waiting and str(_app.last_command) == "career_slots" and _app.bridge.last_response_ok: _app.waiting = false
-		var fait := _pending
-		_pending = ""
-		if fait in ["open", "new"] and _app.bridge.last_response_ok:
-			if fait == "new": Entry.begin_creation(_app, true)
+
+	func _pages() -> GDScript: return load("res://ui/immersive08/accueil_pages.gd")
+
+	func _on_slots(slots: Dictionary) -> void:
+		_pages().liberer(_app)
+		if not _app.has_meta(DEPART) or not _app.bridge.last_response_ok:
+			super._on_slots(slots)
 			return
-		_render()
-		if fait == "delete": _etat.text = "Sauvegarde supprimée."
+		var club: Dictionary = _app.get_meta(DEPART)
+		_app.remove_meta(DEPART)
+		Entry.preparer_creation(_app, true)
+		if not club.is_empty():
+			_app.club_division = str(club.get("division", ""))
+			_app.selected_club = int(club.id)
+			_app.management_ui[Entry.CREATION_SELECTION] = int(club.id)
+		_app._navigate("Création")
+
 	func _on_failure(message: String) -> void:
-		if _pending.is_empty(): return
-		_pending = ""
-		_render()
-		_etat.text = message
-		_etat.add_theme_color_override("font_color", Charte.D)
+		if _app.has_meta(DEPART): _app.remove_meta(DEPART)
+		super._on_failure(message)
+
+	## Carrière rouverte : la réponse du moteur a déjà changé d'écran.
+	func _partie_ouverte(_action: String) -> void:
+		pass
+
+	func _start_new() -> void:
+		_partir({})
+
+	func _partir(club: Dictionary) -> void:
+		if _app.waiting or not _pending.is_empty(): return
+		_app.set_meta(DEPART, club)
+		super._start_new()
+
+	func _fermer() -> void:
+		if _pending.is_empty(): _pages().fermer(_app)
+
+	## La carrière s'ouvre : un second clic pendant le changement d'écran ne fait plus rien.
+	func _reprendre() -> void:
+		for bouton in find_children("*", "Button", true, false): (bouton as Button).disabled = true
+		_app._navigate("Réception")
+
+	func _nom_retour() -> String: return "AccueilRetour"
+	func _mot_retour() -> String: return "←  Accueil"
+
+	func _vide() -> bool:
+		var slots: Dictionary = _app.bridge.career_slots
+		return not slots.is_empty() and _actuelle().is_empty() and (slots.get("saved", []) as Array).is_empty()
+
+	func _en_vedette() -> Dictionary:
+		var rangees: Array = _app.bridge.career_slots.get("saved", [])
+		return rangees[0] if _actuelle().is_empty() and not rangees.is_empty() else {}
+
+	func _titre_autres(rangees: Array) -> String:
+		return super._titre_autres(rangees) if not rangees.is_empty() else "UN AUTRE DÉPART"
+
+	func _sans_autres(colonne: VBoxContainer) -> void:
+		colonne.add_child(_espace(16))
+		_clubs(colonne, CLUBS_A_COTE)
+
+	func _droite(colonne: VBoxContainer) -> void:
+		if not _vide():
+			super._droite(colonne)
+			return
+		var tete := C.h(16)
+		colonne.add_child(tete)
+		var icone := C.icon("shield", 32, Charte.IVOIRE)
+		icone.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		tete.add_child(icone)
+		tete.add_child(_texte("UN CLUB POUR COMMENCER", 50, Charte.IVOIRE, Charte.TITRE_FICHE))
+		colonne.add_child(_espace(16))
+		colonne.add_child(C.rule())
+		colonne.add_child(_espace(16))
+		_clubs(colonne, CLUBS_SEULS)
+		_pied(colonne)
+
+	## Aucune carrière : le départ, avec ce que le monde propose vraiment.
+	func _sans_carriere(colonne: VBoxContainer, largeur: float) -> void:
+		if not _vide(): return
+		colonne.add_child(_pastille("Première carrière", Charte.OR, 19, .2))
+		colonne.add_child(_espace(8))
+		var taille := 146.0
+		while taille > 56.0 and Charte.TITRE_FICHE.get_string_size("UNE SAISON À ÉCRIRE", HORIZONTAL_ALIGNMENT_LEFT, -1, C.px(taille)).x > largeur: taille -= 4.0
+		var titre := _texte("UNE SAISON À ÉCRIRE", taille, Charte.IVOIRE, Charte.TITRE_FICHE)
+		titre.name = "CareerSlotsCurrentName"
+		colonne.add_child(titre)
+		colonne.add_child(_espace(32))
+		var jouables := _jouables()
+		if not jouables.is_empty():
+			var divisions := {}
+			for club: Dictionary in jouables: divisions[str(club.get("division", ""))] = true
+			var base: Dictionary = _app.pack_manager.database("creation")
+			var joueurs := int(base.get("startingPlayerCount", base.get("playerCount", 0)))
+			var chiffres := [["Clubs à diriger", str(jouables.size())], ["Championnats", str(divisions.size())]]
+			if joueurs > 0: chiffres.append(["Joueurs en club", G.euros(joueurs).trim_suffix(" €")])
+			colonne.add_child(_monde(chiffres))
+			colonne.add_child(_espace(36))
+		var bas := C.h(22)
+		colonne.add_child(bas)
+		var commencer := _bouton_or("CareerSlotsNew", "Nouvelle carrière", _start_new)
+		Ferme.occupe(commencer, _app.waiting or not _pending.is_empty())
+		bas.add_child(commencer)
+		var importer := _contour("CareerSlotsImport", "Importer une carrière", func(): _app.open_file(true))
+		importer.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		bas.add_child(importer)
+
+	func _monde(chiffres: Array) -> PanelContainer:
+		var cadre := PanelContainer.new()
+		cadre.name = "CareerSlotsWorld"
+		cadre.set_meta("immersive_style_applied", true)
+		var style := C.box(Color(Charte.PANNEAU, .86), Color(Charte.IVOIRE, .14), 18, 0)
+		style.content_margin_top = C.px(24)
+		style.content_margin_bottom = C.px(24)
+		cadre.add_theme_stylebox_override("panel", style)
+		var ligne := C.h(0)
+		cadre.add_child(ligne)
+		for i in chiffres.size():
+			_cellule(ligne, str(chiffres[i][0]), "CareerSlotsWorld%d" % i, i < chiffres.size() - 1).add_child(_texte(str(chiffres[i][1]), 50, Charte.IVOIRE, Charte.TITRE_EXTRA))
+		return cadre
+
+	func _jouables() -> Array:
+		return _app.pack_manager.creation_catalogue().filter(func(c: Dictionary) -> bool: return bool(c.get("playable", true)))
+
+	## Un club par championnat ; d'un jour à l'autre, ce ne sont pas les mêmes.
+	func _propositions(nombre: int) -> Array:
+		var divisions := {}
+		for club: Dictionary in _jouables():
+			var division := str(club.get("division", ""))
+			if not divisions.has(division): divisions[division] = []
+			divisions[division].append(club)
+		var cles := divisions.keys()
+		var jour := int(Time.get_unix_time_from_system() / 86400.0)
+		var sortie: Array = []
+		for i in mini(nombre, cles.size()):
+			var clubs: Array = divisions[cles[(jour + i) % cles.size()]]
+			sortie.append(clubs[(jour * 7 + i) % clubs.size()])
+		return sortie
+
+	func _clubs(colonne: VBoxContainer, nombre: int) -> void:
+		var pile := C.v(12)
+		pile.name = "CareerSlotsClubs"
+		colonne.add_child(pile)
+		for club: Dictionary in _propositions(nombre): pile.add_child(_club_ligne(club))
+
+	func _club_ligne(club: Dictionary) -> Button:
+		var bouton := Button.new()
+		bouton.name = "CareerSlotsClub_%d" % int(club.id)
+		bouton.focus_mode = Control.FOCUS_ALL
+		bouton.custom_minimum_size.y = C.px(136)
+		bouton.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		bouton.accessibility_name = "Nouvelle carrière avec " + G.club_name(club)
+		bouton.set_meta("style_charte", true)
+		for look in ["normal", "hover", "pressed", "focus", "disabled"]:
+			var style := C.box(Color(Charte.IVOIRE, .08 if look in ["hover", "pressed"] else .035), Charte.IVOIRE if look == "focus" else Color.TRANSPARENT, 12, 0)
+			style.shadow_size = 0
+			if look == "focus": style.set_border_width_all(2)
+			bouton.add_theme_stylebox_override(look, style)
+		bouton.disabled = _app.waiting or not _pending.is_empty()
+		bouton.pressed.connect(_partir.bind(club))
+		var marge := MarginContainer.new()
+		marge.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		for bord in ["left", "right"]: marge.add_theme_constant_override("margin_" + bord, C.px(24))
+		bouton.add_child(marge)
+		var ligne := C.h(24)
+		marge.add_child(ligne)
+		var blason := G.crest(club, C.px(96))
+		blason.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		ligne.add_child(blason)
+		var pile := C.v(8)
+		pile.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		C.fill(pile)
+		ligne.add_child(pile)
+		var nom := G.club_name(club).to_upper()
+		var taille := 38.0
+		while taille > 22.0 and Charte.TITRE_FICHE.get_string_size(nom, HORIZONTAL_ALIGNMENT_LEFT, -1, C.px(taille)).x > C.px(COLONNE - 260): taille -= 2.0
+		pile.add_child(_texte(nom, taille, Charte.IVOIRE, Charte.TITRE_FICHE))
+		var division := str(club.get("division", ""))
+		var titre := str(_app.pack_manager.competition(division, "creation").get("name", Club.competition_name(division)))
+		pile.add_child(_pastille(titre, _couleur_division(titre), 18))
+		var fleche := C.icon("arrow", 30, Charte.IVOIRE_2)
+		fleche.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		ligne.add_child(fleche)
+		_transparent(bouton)
+		return bouton
