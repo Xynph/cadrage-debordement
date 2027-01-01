@@ -356,7 +356,10 @@ function factory(){
     // Qualités en fourchette (option de carrière) : nos joueurs encore peu suivis par le staff, joueurs des autres
     // clubs observés (9 points) ou suivis en profondeur (5 points).
     const largeur=ownPerson.knowledge.qualitesLargeur??0;
-    if(largeur>0&&object(value.attributesV2))value.attributesV2Range=Object.fromEntries(Object.entries(value.attributesV2).filter(([,v])=>number(v)&&v>=0&&v<=100).map(([k,v])=>[k,interval(v,largeur,pid+':qualite:'+k)]));
+    // Ligne déjà projetée (bornes de la même largeur, qualités à leur milieu) : inchangée, jamais une seconde fourchette.
+    const faite=largeur>0&&object(value.attributesV2)&&object(value.attributesV2Range)&&Object.keys(value.attributesV2).every(k=>{const r=value.attributesV2Range[k];return object(r)&&r.max-r.min===largeur-1&&value.attributesV2[k]===(r.min+r.max)/2;});
+    if(faite);
+    else if(largeur>0&&object(value.attributesV2))value.attributesV2Range=Object.fromEntries(Object.entries(value.attributesV2).filter(([,v])=>number(v)&&v>=0&&v<=100).map(([k,v])=>[k,interval(v,largeur,pid+':qualite:'+k)]));
     else if(Object.hasOwn(value,'attributesV2Range'))delete value.attributesV2Range;
     for(const k of levels)if(Object.hasOwn(value,k)&&!ownPerson.knowledge.owned&&!ownPerson.knowledge.selection)value[k]=null;
     if(!voit(ownPerson.knowledge)){if(Object.hasOwn(value,'positionRatings'))value.positionRatings={};for(const k of ['_familyNotes','positionNotes'])if(Object.hasOwn(value,k))value[k]={};}
