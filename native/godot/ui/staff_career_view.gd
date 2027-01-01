@@ -200,7 +200,9 @@ static func rangee(gap: float = 14.0) -> HBoxContainer:
 ## Vue « Attributs » du tableau : les 19 colonnes de la grille commune, toujours dans le même ordre, pour comparer d'un coup d'œil.
 const LARGEUR_ATTRIBUT := 72.0
 static func vue_attributs(app: Control) -> bool:
-	var lecture: Variant = app.management_ui.get("staff")
+	# Ligne du staff montée hors de l'écran Club (sans mémoire d'écran) : vue ordinaire.
+	var ecrans: Variant = app.get("management_ui")
+	var lecture: Variant = ecrans.get("staff") if ecrans is Dictionary else null
 	return lecture is Dictionary and lecture.get("vue", "") == "attributs" and app.model.get("clubLife", {}).get("attributsStaff") is Dictionary and int(lecture.get("tab", 0)) != 2
 
 ## Métier dont les colonnes sont en surbrillance : celui choisi, sinon celui de chaque personne.

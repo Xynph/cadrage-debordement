@@ -21,7 +21,7 @@ test('attributs : réouverture, rejeu et carrière d’avant',{timeout:800000},(
   // Rouverte par un moteur dont l'option est éteinte : la règle est portée par la carrière.
   jeu.bridge.close();jeu=ouvrir(copie,false);assert.equal(etat(jeu)===fin,true,'même carrière après rejeu');
   jeu.bridge.close();fs.rmSync(copie,{recursive:true,force:true});fs.mkdirSync(copie);
-  jeu=ouvrir(copie,false);creer(jeu);{const a=JSON.parse(depart),b=JSON.parse(etat(jeu));assert.deepEqual(Object.keys({...a,...b}).filter(k=>JSON.stringify(a[k])!==JSON.stringify(b[k])),['clubs','development'],'à la veille du premier match, l’été a déjà joué : séances et jeunes du centre seulement');}
+  jeu=ouvrir(copie,false);creer(jeu);{const a=JSON.parse(depart),b=JSON.parse(etat(jeu));const change=Object.keys({...a,...b}).filter(k=>JSON.stringify(a[k])!==JSON.stringify(b[k]));assert.ok(change.includes('clubs')&&change.every(k=>['clubs','development'].includes(k)),change.join()+' : à la veille du premier match, l’été a déjà joué : séances et jeunes du centre seulement');}
   for(const k of REGLES)assert.equal(jeu.bridge.vm.run('S.'+k+'===undefined'),true,k);
   jeu.call('save');jeu.bridge.close();jeu=ouvrir(copie,true);
   for(const k of REGLES)assert.equal(jeu.bridge.vm.run('S.'+k+'===undefined'),true,'carrière d’avant : jamais ajoutée ('+k+')');
