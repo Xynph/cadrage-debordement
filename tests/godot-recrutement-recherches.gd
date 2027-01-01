@@ -13,6 +13,15 @@ func scenario() -> void:
 	await attendre_lecture()
 	await click_id("MarketTabRecherches")
 	check(node("RechercheNouvelle") != null and node("RechercheResultats") != null, "Page des recherches")
+	# Aucune recherche : les postes à renforcer, le coût écrit sur « Lancer », « Régler » qui ouvre la fenêtre au bon poste, les recruteurs.
+	var lancer := node("BesoinLancer_0") as Button
+	check(liste().is_empty() and lancer != null and lancer.text.contains("5") and lancer.text.contains("€"), "Recherche en un clic : coût sur le bouton (%s)" % (lancer.text if lancer != null else "absent"))
+	check(node("RecruteurCarte_0") != null, "Recruteurs montrés en visage")
+	lisible("Recherches vides")
+	var maillot_vise := int(node("BesoinLigne_0").get_meta("maillot", 0))
+	await click_id("BesoinRegler_0")
+	check(node("RechercheFenetre") != null and int(app.management_ui.market.recherche_brouillon.maillot) == maillot_vise and liste().is_empty(), "« Régler » : fenêtre ouverte au poste, rien d'envoyé")
+	await click_id("RechercheFermer")
 	await click_id("RechercheNouvelle")
 	for n in range(1, 16): check(node("NouvellePoste_%d" % n) != null, "Maillot %d à choisir" % n)
 	for id: String in ["NouvelleRole_0", "NouvelleAge", "NouvelleNiveau_10", "NouvellePot_10", "NouvelleSalaire", "NouvellePrix", "NouvelleType_transfert",

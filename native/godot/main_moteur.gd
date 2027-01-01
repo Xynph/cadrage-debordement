@@ -612,6 +612,7 @@ static func failed(m: Control, message: String) -> void:
 	m._prepare_dialog(d, 590)
 	d.title = "Jeu déjà ouvert" if deja_ouvert else "Moteur arrêté" if decision_unknown else "Ta décision n'a pas été appliquée"
 	d.dialog_text = message
+	d.get_ok_button().text = "COMPRIS"
 	# Filet anti-blocage : actions annulées ou journée rejouée par le moteur (meta.annulation, worker.cjs) ; il donne le titre et le texte.
 	var annulation: Variant = m.model.get("meta", {}).get("annulation")
 	if annulation is Dictionary and annulation.get("erreur") == message:
@@ -625,6 +626,7 @@ static func failed(m: Control, message: String) -> void:
 		d.get_ok_button().text = "Relancer"
 		d.confirmed.connect(m.reconnect)
 		d.canceled.connect(d.queue_free)
+	MainDialogues.PetiteConfirmation.habiller(d, m, true)
 	m.add_child(d)
 	if is_instance_valid(m.navigation_controller): d.visibility_changed.connect(m.navigation_controller._refresh_controls)
 	preload("res://ui/immersive08/dialogs.gd").show_scaled(d, Vector2i(590, 180))

@@ -4,6 +4,7 @@ extends RefCounted
 ## Fonctions statiques ; `m` est la coque (main.gd), qui garde l’état et les noms appelés de l’extérieur.
 const G = preload("res://ui/game_skin.gd")
 const ImmersiveDialogs = preload("res://ui/immersive08/dialogs.gd")
+const PetiteConfirmation = preload("res://ui/immersive08/petite_confirmation.gd")
 
 # Recettes Godot seulement (ancien mode France 30, moteur lancé avec CD_MODES_HERITES=1).
 static func create_career(m: Control, id: int) -> void:
@@ -45,6 +46,7 @@ static func confirm(m: Control, title: String, text: String, callback: Callable,
 	d.dialog_text = text
 	d.get_ok_button().text = "CONFIRMER"
 	d.get_cancel_button().text = "ANNULER"
+	PetiteConfirmation.habiller(d, m)
 	m.add_child(d)
 	garder_focus(d)
 	d.confirmed.connect(func(): callback.call(); d.queue_free())
@@ -191,6 +193,8 @@ static func notice(m: Control, title: String, text: String, acquitter: Callable 
 	m._prepare_dialog(d, 620)
 	d.title=title
 	d.dialog_text=text
+	d.get_ok_button().text = "COMPRIS"
+	PetiteConfirmation.habiller(d, m, acquitter.is_valid())
 	m.add_child(d)
 	if is_instance_valid(m.navigation_controller): d.visibility_changed.connect(m.navigation_controller._refresh_controls)
 	d.confirmed.connect(d.queue_free)
