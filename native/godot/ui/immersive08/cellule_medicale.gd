@@ -33,7 +33,7 @@ class Cercle extends Control:
 	var croix := false
 	func _draw() -> void:
 		var r := size.x * .5
-		var e := maxf(2.5, size.x * .06)
+		var e := clampf(size.x * .06, 2.5, maxf(2.5, C.px(7)))
 		if part < 1.0: draw_arc(Vector2(r, r), r - e * .5, 0.0, TAU, 48, Charte.PANNEAU_3, e, true)
 		draw_arc(Vector2(r, r), r - e * .5, -PI * .5, -PI * .5 + TAU * clampf(part, 0.0, 1.0), 48, couleur, e, true)
 		if not croix: return
@@ -281,7 +281,7 @@ static func _carte(liste: Control, y: float, largeur: float, id: String) -> Pane
 
 static func _exception(c: Dictionary) -> String:
 	match str(c.exception):
-		"possible": return "Retour à 7 jours possible : demande l’avis du spécialiste (courrier du médecin)."
+		"possible": return "Retour à 7 jours possible : demande-le par le courrier du médecin."
 		"accordee": return "Le spécialiste est favorable : retour au 7e jour."
 		"refusee": return "Le spécialiste n’est pas favorable : 12 jours."
 		"non":

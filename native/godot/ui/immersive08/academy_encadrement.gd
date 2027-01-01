@@ -175,7 +175,7 @@ func _action_centre(panel: Panel, actif: bool) -> void:
 	zone.clip_contents = true
 	zone.mouse_filter = Control.MOUSE_FILTER_PASS
 	var h := ENC_HAUTEUR - 24.0 - haut
-	var photo := D.photo(zone, "fond-jeunes" if BanqueImages.existe("fond-jeunes") else "academy-training", Rect2(large * .3, 0, large * .7, h), .4)
+	var photo := D.photo(zone, "mail-jeunes" if BanqueImages.existe("mail-jeunes") else "academy-training", Rect2(large * .3, 0, large * .7, h), .4)
 	D.fade_photo_edges(photo)
 	photo.modulate = Color(1, 1, 1, .7)
 	var jeunes: int = pathway.get("players", []).size()

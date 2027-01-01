@@ -140,8 +140,8 @@ static func _soins(p: Dictionary, app: Control, data: Dictionary) -> Array:
 
 ## Libellé entier à 1280 × 720 : marges réduites, et la couleur du choix sur le texte et le contour.
 static func _serrer(b: Button, couleur: Color) -> void:
-	for etat: String in ["normal", "hover", "pressed", "disabled", "focus"]:
-		var style := b.get_theme_stylebox(etat).duplicate() as StyleBoxFlat
+	for etat: String in ["normal", "hover", "pressed", "disabled", "hover_pressed", "focus"]:
+		var style := b.get_theme_stylebox("hover" if etat == "hover_pressed" else etat).duplicate() as StyleBoxFlat
 		if style == null: continue
 		style.content_margin_left = Cc.px(4)
 		style.content_margin_right = Cc.px(4)
