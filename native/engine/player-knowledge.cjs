@@ -347,7 +347,9 @@ function factory(){
     delete value.estimeSelection;
     if(ownPerson&&(pid&&hasPlayerData||looksLikePlayer)&&!ownPerson.knowledge.owned&&!ownPerson.ratingRange&&number(value.rating)&&value.rating>=0&&value.rating<=100)
      ownPerson={...ownPerson,sansNiveau:true,ratingRange:interval(value.rating,5,(pid??unknownId)+':selection:rating'),
-      knowledge:{...ownPerson.knowledge,stage:ownPerson.knowledge.stage==='unobserved'?'observed':ownPerson.knowledge.stage}};
+      knowledge:{...ownPerson.knowledge,stage:ownPerson.knowledge.stage==='unobserved'?'observed':ownPerson.knowledge.stage,
+       // Option « En fourchette » : ses attributs restent larges, sa lettre vient de l'estimation ci-dessus (notation_staff.gd).
+       ...(ownPerson.knowledge.qualitesLargeur>0?{estime:true}:{})}};
    }
    if(pid&&hasPlayerData||looksLikePlayer){
     Object.assign(value,plainCopy(ownPerson));delete value.sansNiveau;

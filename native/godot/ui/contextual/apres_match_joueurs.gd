@@ -109,7 +109,7 @@ func montrer_fiche_adverse(ancre: Control, id: String, nom: String, club: Dictio
 	var poste := str(connu.get("poste", ""))
 	col.add_child(_texte(" · ".join(PackedStringArray(([poste] if not poste.is_empty() else []) + [G.club_name(club)])), 13, Charte.IVOIRE_2))
 	col.add_child(_texte("CE QUE LE JEU CONNAÎT", 12, Charte.IVOIRE_3, Charte.TITRE))
-	for ligne: Array in [["Niveau", "?"], ["Attributs", "indisponibles"]]:
+	for ligne: Array in [["Niveau", "—"], ["Attributs", "indisponibles"]]:
 		var r := _h(8)
 		r.add_child(_texte(str(ligne[0]), 13, Charte.IVOIRE_2))
 		r.add_child(_texte(str(ligne[1]), 13, Charte.IVOIRE, texte_gras()))

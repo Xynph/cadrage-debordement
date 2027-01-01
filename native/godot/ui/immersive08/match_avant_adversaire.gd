@@ -152,9 +152,9 @@ func _montrer_mini_adverse(joueur: Dictionary, club: Dictionary, ancre: Control)
 	if not valeurs.is_empty():
 		var grille := Control.new()
 		grille.name = "MiniFicheAttributs"
-		grille.custom_minimum_size = Vector2(840, 300) * C.density
+		grille.custom_minimum_size = Vector2(840, 312) * C.density
 		colonne.add_child(grille)
-		Commune.grille_attributs(grille, Vector2.ZERO, Vector2(840, 300), valeurs, "MiniFicheAttribut_", {"titre":15, "libelle":17, "valeur":19, "pas":28, "ecart":16, "corps":false, "mot_moyenne":false, "fourchettes":Commune.fourchettes(sienne)})
+		Commune.grille_attributs(grille, Vector2(0, 10), Vector2(840, 300), valeurs, "MiniFicheAttribut_", {"titre":15, "libelle":17, "valeur":19, "pas":28, "ecart":16, "corps":false, "mot_moyenne":false, "fourchettes":Commune.fourchettes(sienne)})
 	var Notation: Script = load("res://ui/notation_staff.gd")
 	var inconnu := lignes("Niveau : %s · Potentiel : %s" % [Notation.texte_champ(sienne, "rating", false, app.model), Notation.texte_champ(sienne, "potential", false, app.model)], 13, Charte.IVOIRE_2, 2, false, 500)
 	inconnu.name = "MiniFicheInconnu"
@@ -166,6 +166,11 @@ func _montrer_mini_adverse(joueur: Dictionary, club: Dictionary, ancre: Control)
 	MiniFiche._ignorer_souris(fiche)
 	fiche.set_meta("ancre", ancre)
 	app.add_child(fiche)
+	fiche.size = fiche.get_combined_minimum_size()
+	MiniFiche.placer(fiche, ancre, app.get_viewport_rect().size)
+	# Lignes repliées mesurées à la largeur de la grille une fois la mise en page faite : la fiche reprend sa vraie hauteur.
+	await app.get_tree().process_frame
+	if not is_instance_valid(fiche) or not is_instance_valid(ancre) or not ancre.is_inside_tree(): return
 	fiche.size = fiche.get_combined_minimum_size()
 	MiniFiche.placer(fiche, ancre, app.get_viewport_rect().size)
 

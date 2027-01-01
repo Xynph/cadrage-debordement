@@ -61,3 +61,12 @@ for(const flou of [false,true])test((flou?'« En fourchette »':'« Précises »
   assert.equal(vu.knowledge.stage,'observed');assert.equal(vu.knowledge.qualitesLargeur,flou?9:undefined);assert.ok(vu.ratingRange&&vu.potentialRange&&vu.niveauCalcule);
  }finally{jeu.fermer();}
 });
+
+test('« En fourchette » : convoqué et appelable de la sélection gardent ce que leur sélectionneur en sait',()=>{
+ const k=require('../native/engine/player-knowledge.cjs').factory(),q=Object.fromEntries(CLES.map(c=>[c,64])),p=(id,n)=>({id,name:n,pos:'Centre',rating:70,attributesV2:{...q}});
+ const s={season:1,round:0,club:0,careerVariation:{seed:1},worldMode:{week:0},qualitesJoueurs:{version:1,mode:'fourchette',debut:{season:1,week:0}},clubs:[{id:0,players:[]},{id:1,players:[p('a','A'),p('b','B'),p('c','C')]}]};
+ const m={players:[{...p('a','A'),connuSelection:true},{...p('b','B'),estimeSelection:true},p('c','C')]};k.project(m,k.visibility(s));const [a,b,c]=m.players;
+ assert.equal(a.rating,70);assert.deepEqual(a.attributesV2,q,'convoqué : exact, comme avant');assert.equal(a.attributesV2Range,undefined);
+ assert.ok(b.ratingRange&&b.knowledge.estime&&b.attributesV2Range.passing.max-b.attributesV2Range.passing.min===10,'appelable : lettre estimée, attributs en fourchettes');assert.equal(b.rating,null);assert.equal(b.niveauCalcule,undefined);
+ assert.equal(c.ratingRange,null);assert.equal(c.knowledge.estime,undefined);assert.ok(c.attributesV2Range);
+});
