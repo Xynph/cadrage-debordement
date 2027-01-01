@@ -193,6 +193,7 @@ func apres() -> void:
 				vus["nul"] = true
 				var m: Dictionary = app.model.duplicate(true)
 				m.live.score = [20, 20]
+				m.live.decision = null
 				m.live.direct.pourquoi.issue = "nul"
 				m.live.direct.recit = {"titre": {"cle": "nul", "texte": "Personne n’a voulu lâcher"}}
 				await tailles_apres("beau4-apres-nul", m)
