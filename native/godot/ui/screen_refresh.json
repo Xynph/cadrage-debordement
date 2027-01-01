@@ -60,7 +60,8 @@
         "Staff",
         "Match",
         "Effectif",
-        "Club"
+        "Club",
+        "Travail du club"
       ],
       "lecteurs": [
         "ui/contextual/match_between.gd",
@@ -73,6 +74,7 @@
         "ui/delegation_dialog.gd",
         "ui/immersive08/avant_match_delegation.gd",
         "ui/immersive08/avant_match_pages.gd",
+        "ui/immersive08/cellule_medicale.gd",
         "ui/immersive08/intensite_auto.gd",
         "ui/immersive08/match_avant.gd",
         "ui/immersive08/match_avant_bandeau.gd",
