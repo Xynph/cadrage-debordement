@@ -116,7 +116,7 @@ vec4 contrat() {
 	f = mix(f, club, (1.0 - smoothstep(4.0, 5.0, abs(q.y - 132.0))) * step(52.0, q.x) * step(q.x, t.x - 52.0) * 0.9);
 	if (q.y > 340.0 && q.y < 340.0 + pas_clause * float(clauses) + 2.0) f = mix(f, gris, 0.16 * (1.0 - smoothstep(0.4, 1.2, abs(mod(q.y - 340.0 + pas_clause * 0.5, pas_clause) - pas_clause * 0.5))) * step(52.0, q.x) * step(q.x, t.x - 46.0));
 	float trait = (1.0 - smoothstep(0.5, 1.4, abs(q.y - 735.0))) * (step(52.0, q.x) * step(q.x, 262.0) + step(300.0, q.x) * step(q.x, t.x - 46.0));
-	if (tuteur) trait = max(trait, (1.0 - smoothstep(0.5, 1.4, abs(q.y - 640.0))) * step(52.0, q.x) * step(q.x, 262.0));
+	if (tuteur) trait = max(trait, (1.0 - smoothstep(0.5, 1.4, abs(q.y - 614.0))) * step(52.0, q.x) * step(q.x, 262.0));
 	f = mix(f, gris, 0.55 * trait);
 	c = dessus(c, f, couvre(d));
 	if (genre == 2) {
