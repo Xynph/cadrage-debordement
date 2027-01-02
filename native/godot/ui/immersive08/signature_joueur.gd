@@ -74,6 +74,7 @@ var _paraphe: Paraphe
 var _legendes: Array = []
 var _cote := 1.0
 var _cible := Rect2()
+var _vise := false
 
 class Paraphe extends Control:
 	var points := PackedVector2Array()
@@ -270,7 +271,6 @@ func _batir() -> void:
 	_cote = 1.0 if variante % 2 == 0 else -1.0
 	_fond = Control.new()
 	_fond.name = "SignatureScene"
-	_fond.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_fond.size = ecran
 	_fond.clip_contents = true
 	_fond.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -299,11 +299,9 @@ func _batir() -> void:
 	_stylo.pivot_offset = Vector2(130, 150) * u
 	_eclair = ColorRect.new()
 	_eclair.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_eclair.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_eclair.size = ecran
 	_eclair.color = Color(1, .98, .94, 0)
 	_fond.add_child(_eclair)
-	_viser()
 
 func _contenu_contrat(club: Dictionary) -> void:
 	_piece(_contrat, 1, Rect2(-CONTRAT / 2.0 - Vector2(60, 90), CONTRAT + Vector2(120, 180)))
@@ -565,7 +563,7 @@ func _piece(parent: Control, quoi: int, zone: Rect2, nom := "") -> ColorRect:
 	var club := Color.from_hsv(c.h, c.s, clampf(c.v, .16, .72)) if c.s > .14 else Color("3a4350")
 	# Nappe : plus sombre, pour que le contrat et la photo ressortent.
 	if quoi == 0: club = _sombre(_club()).lightened(.10)
-	for reglage: Array in [["piece", quoi], ["genre", genre], ["origine", zone.position], ["u", u], ["club", club], ["papier", Charte.PAPIER], ["lampe_ou", Vector2(430.0 * _cote, -430.0)],
+	for reglage: Array in [["piece", quoi], ["genre", genre], ["origine", zone.position], ["u", u], ["club", club], ["papier", Charte.PAPIER], ["lampe_ou", Vector2(230.0 * _cote, -110.0)],
 		["blason", G.crest_surface_texture(_club()) if quoi == 0 and genre == 3 else null], ["t", CONTRAT if quoi == 1 else TIRAGES[genre]]]:
 		if reglage[1] != null: m.set_shader_parameter(reglage[0], reglage[1])
 	return r
@@ -626,6 +624,7 @@ func _degrade(parent: Control, zone: Rect2, couleur: Color) -> void:
 
 ## Où la photo s'en va : le visage du joueur sur la page qui revient.
 func _viser() -> void:
+	_vise = true
 	_cible = Rect2()
 	for paire: Array in [["Transfert_accord_bandeau", .92], ["NegoDonnantBandeau", .42]]:
 		var n := app.find_child(paire[0], true, false) as Control
@@ -717,7 +716,7 @@ func _tomber(t: float) -> void:
 	var voile := minf(1.0, x * 5.0)
 	var part := _cub2(_part(t, T_SORTIE[0], T_SORTIE[1]))
 	if part > 0.0 and not reduit:
-		_fond.self_modulate.a = 1.0
+		if not _vise: _viser()
 		for n: Node in _monde.get_children():
 			if n != _tirage: (n as CanvasItem).modulate.a = 1.0 - _part(part, 0.0, .55)
 		if _cible.size.x > 0.0:
