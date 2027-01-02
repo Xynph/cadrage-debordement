@@ -186,10 +186,10 @@ func key(code: Key, unicode := 0) -> void:
 
 func find(list: Array, name_re: String, text_re := "") -> Control:
 	var rn := RegEx.create_from_string(name_re) if not name_re.is_empty() else null
-	var rt := RegEx.create_from_string("(?i)" + text_re) if not text_re.is_empty() else null
+	var rt := RegEx.create_from_string(text_re) if not text_re.is_empty() else null
 	for c: Control in list:
 		if rn != null and rn.search(str(c.name)) == null: continue
-		if rt != null and rt.search(label_of(c)) == null: continue
+		if rt != null and rt.search(label_of(c).to_lower()) == null: continue
 		return c
 	return null
 
@@ -261,7 +261,7 @@ func creation_step(list: Array) -> bool:
 		return true
 	var choix := find(list, "", "^(homme|femme)$") if page == "identite" else null
 	if page == "identite": choix = find(list, "", "femme")
-	if page == "visage": choix = find(list.filter(func(c: Control) -> bool: return node("CreationFacesGrid") != null and node("CreationFacesGrid").is_ancestor_of(c)), "")
+	if page == "visage": choix = find(list, "^CreationFace_")
 	if page == "parcours": choix = find(list, "^CreationPast_")
 	if choix != null and not clicked_here.has(page):
 		clicked_here[page] = true
@@ -308,7 +308,7 @@ func club_step(list: Array) -> bool:
 		return true
 	return false
 
-const PASSER := "(?i)accueil|retour|fermer|annuler|quitter|réglages|paramètres|sauvegard|importer|recommencer|repartir|supprimer|plus tard|masquer|revoir|personnalis|crédits"
+const PASSER := "accueil|retour|fermer|annuler|quitter|réglages|paramètres|sauvegard|importer|recommencer|repartir|supprimer|plus tard|masquer|revoir|personnalis|crédits"
 
 func route_rail(nom: String, list: Array) -> Control:
 	for c: Control in list:
@@ -323,7 +323,7 @@ func decide(list: Array) -> Control:
 	var content: Array = list.filter(func(c: Control) -> bool:
 		var s := label_of(c)
 		if str(c.name).begins_with("Immersive") or c.get_global_rect().position.x < 240 and subwindow() == null: return false
-		return RegEx.create_from_string(PASSER).search(s) == null)
+		return RegEx.create_from_string(PASSER).search(s.to_lower()) == null)
 	for re in ["^GabiVestiaire_", "^AccueilGabiCommencer", "^ConversationContinue", "^TalkContinue", "^ConversationChoice_", "^TalkChoice_", "^DilemmeChoix|^Dilemma", "Choix|Choice|Reply|Reponse|Réponse|Answer|Option[_0-9]"]:
 		var c := find(list, re)
 		if c != null: return c
@@ -366,7 +366,7 @@ func run() -> void:
 			await shot("gabi-bulle")
 			await click(guide, "bulle de Gabi")
 			continue
-		var nouvelle := find(list, "", "^nouvelle carrière")
+		var nouvelle := find(list, "^EntryNewCareer$")
 		if nouvelle != null and str(app.route) == "Accueil":
 			await shot("menu-principal")
 			await click(nouvelle, "nouvelle carrière")
@@ -472,12 +472,12 @@ func run() -> void:
 			var d := decide(list)
 			if d != null and not tried.has(str(d.name) + label_of(d)): b = d
 			if b == null:
-				var contenu: Array = list.filter(func(c: Control) -> bool: return not str(c.name).begins_with("Immersive") and (subwindow() != null or c.get_global_rect().position.x > 300 and c.get_global_rect().position.y > 110) and not tried.has(str(c.name) + label_of(c)) and not str(c.name).begins_with("Guide") and RegEx.create_from_string(PASSER).search(label_of(c)) == null)
+				var contenu: Array = list.filter(func(c: Control) -> bool: return not str(c.name).begins_with("Immersive") and (subwindow() != null or c.get_global_rect().position.x > 300 and c.get_global_rect().position.y > 110) and not tried.has(str(c.name) + label_of(c)) and not str(c.name).begins_with("Guide") and RegEx.create_from_string(PASSER).search(label_of(c).to_lower()) == null)
 				if stuck >= 2 and not contenu.is_empty(): b = contenu[-1]
 			if b == null: b = prim
 		if b == null and stuck >= 3: b = find(list, "", "fermer|retour|plus tard")
 		if b == null:
-			var autres: Array = list.filter(func(c: Control) -> bool: return not str(c.name).begins_with("Guide") and RegEx.create_from_string(PASSER).search(label_of(c)) == null)
+			var autres: Array = list.filter(func(c: Control) -> bool: return not str(c.name).begins_with("Guide") and RegEx.create_from_string(PASSER).search(label_of(c).to_lower()) == null)
 			if not autres.is_empty(): b = autres[-1]
 		if b == null or stuck > 9:
 			print("HEURE-BLOQUE arrêt stuck=%d route=%s" % [stuck, app.route])
