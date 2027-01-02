@@ -1133,6 +1133,7 @@
     "tests/v90-v94-espoirs-dynamics.cjs": 2,
     "tests/v95-v100-espoirs-strategy.cjs": 2,
     "tests/veille-derby.cjs": 79,
+    "tests/un-visage-par-personne.cjs": 200,
     "tests/venue-pack-limite-images.cjs": 2,
     "tests/venue-photo-credit-seul.cjs": 36,
     "tests/visages-clubs.cjs": 91,

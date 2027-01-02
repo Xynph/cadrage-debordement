@@ -8,6 +8,7 @@ const StaffServices = preload("res://ui/immersive08/staff_services.gd")
 const ClubSheet = preload("res://ui/immersive08/club_sheet_canvas.gd")
 const U = preload("res://ui/immersive08/club_ui.gd")
 const G = preload("res://ui/game_skin.gd")
+const Visages = preload("res://ui/visages.gd")
 const Kit = preload("res://ui/immersive08/tactics_kit.gd")
 
 ## Services : clé, titre, couleur franche, icône (ordre autour du centre).
@@ -69,9 +70,13 @@ static func service_du_role(role: String) -> String:
 		"medical": return "medical"
 	return "club"
 
+## Identifiant du dirigeant en poste (un successeur a le sien), pour son visage.
+static func _dirigeant_id(cle: String, app: Control) -> String:
+	return str(Visages.dirigeant(cle).get("id", "%s-%d" % [cle, int(app.model.club.id)]))
+
 static func president(app: Control) -> Dictionary:
 	var nom: String = direction(app).president
-	return {"p": {"id": "pres-%d" % int(app.model.club.id), "name": nom if not nom.is_empty() else "Président", "age": 61},
+	return {"p": {"id": _dirigeant_id("pres", app), "name": nom if not nom.is_empty() else "Président", "age": 61},
 		"cle": "president", "service": "direction", "role": "Président", "rang": 0, "tags": [], "direction": true}
 
 ## Membres de l'organigramme (président compris, en tête de la Direction) : {p, cle, service, role, rang, tags}.
@@ -79,7 +84,7 @@ static func membres(app: Control) -> Array:
 	var out: Array = [president(app)]
 	var directeur: String = direction(app).director
 	if not directeur.is_empty():
-		out.append({"p": {"id": "ds-%d" % int(app.model.club.id), "name": directeur, "age": 52}, "cle": "director", "service": "direction", "role": "Directeur sportif", "rang": 1, "tags": [], "direction": true})
+		out.append({"p": {"id": _dirigeant_id("ds", app), "name": directeur, "age": 52}, "cle": "director", "service": "direction", "role": "Directeur sportif", "rang": 1, "tags": [], "direction": true})
 	var billet := billetterie_id(app)
 	var vus := {}
 	var ajouter := func(p: Dictionary, cle: String, sid: String, role: String, tags: Array) -> void:

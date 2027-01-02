@@ -12,6 +12,7 @@ const Art = preload("res://ui/art_widgets.gd")
 const Charte = preload("res://ui/charte.gd")
 const Accord = preload("res://ui/accord.gd")
 const Blason = preload("res://ui/blason.gd")
+const Visages = preload("res://ui/visages.gd")
 const BG = Charte.FOND
 const PANEL = Charte.PANNEAU
 const LINE = Charte.FILET
@@ -338,18 +339,26 @@ static func _portrait_rect(width: int, player: Dictionary) -> TextureRect:
 	return r
 
 static func _pack_path(player: Dictionary) -> String:
-	var identity_data: Dictionary = player.get("identity", {})
-	return str(player.get("portraitPath", identity_data.get("portraitPath", "")))
+	return Visages.photo(player)
 
+## Apparence demandée à la source commune (ui/visages.gd) : la même personne a le même visage sur tous les écrans.
 ## Applique la photo du pack, sinon le visage composé, sinon la planche
 ## éditoriale, sinon l'initiale. Même résultat qu'un portrait créé d'un coup.
 static func fill_portrait(r: TextureRect, index: int, player: Dictionary) -> void:
+	player = Visages.de(player)
+	r.set_meta("visage", [str(player.get("id", "")), Visages.dessin(player)])
 	var caption := str(player.get("name", "Portrait"))
 	if caption.is_empty(): caption = "Portrait"
 	var path := _pack_path(player)
 	var texture := _pack_portrait_texture(path)
 	if texture != null:
 		r.texture = texture
+	elif str(player.get("id", "")).is_empty() and not player.has("portraitPath"):
+		# Personne (place vide) ou quelqu'un que la carrière ne connaît pas : initiales ou « ? », jamais le visage d'un autre.
+		var lettres := _initial_label(str(player.get("name", "")))
+		lettres.add_theme_font_size_override("font_size", 20)
+		r.add_child(lettres)
+		r.remove_meta("visage")
 	elif str(player.get("id", "")).is_empty() or not preload("res://ui/regen_portrait.gd").apply(r, player):
 		index = posmod(index, 32)
 		var atlas_path := "res://assets/editorial/portraits-%d.webp" % (index / 16)
@@ -371,6 +380,7 @@ static func fill_portrait(r: TextureRect, index: int, player: Dictionary) -> voi
 ## du dernier repli est une ressource déjà gardée par Godot : rien à préparer.
 ## Exemple : `G.warm_portrait(player)` puis `G._portrait_ready(player)` est vrai.
 static func warm_portrait(player: Dictionary) -> void:
+	player = Visages.de(player)
 	if _pack_portrait_texture(_pack_path(player)) != null: return
 	if str(player.get("id", "")).is_empty(): return
 	if preload("res://ui/regen_portrait.gd").texture(player) != null: preload("res://ui/regen_portrait.gd").material(player)
@@ -384,6 +394,7 @@ static func portrait_lazy(index: int, width: int = 60, player: Dictionary = {}) 
 	return r
 
 static func _portrait_ready(player: Dictionary) -> bool:
+	player = Visages.de(player)
 	var path := _pack_path(player)
 	if not path.is_empty() and portrait_textures.has(path): return true
 	if not path.is_empty() and path.is_absolute_path() and FileAccess.file_exists(path): return false

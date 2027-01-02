@@ -1739,6 +1739,8 @@ func _avatar(c: Dictionary, cle: String) -> Control:
 	elif regle.has("portrait"):
 		fonction = str(regle.portrait)
 		image = _image(load("res://ui/banque_images.gd").texture(fonction), TextureRect.STRETCH_KEEP_ASPECT_COVERED)
+		var homme: Dictionary = load("res://ui/visages.gd").fonction("doctor") if fonction == ExpediteurCourrier.MEDECIN else {}
+		if not homme.is_empty(): load("res://ui/game_skin.gd").fill_portrait(image, 0, homme)
 		source = "portrait"
 	var marge := 0
 	if image == null:

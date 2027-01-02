@@ -620,7 +620,7 @@ static func _joueurs_lies(ctx: Dictionary, a: Dictionary) -> Array:
 
 ## Portrait et nom d'un joueur de l'article : clic = sa fiche (même navigation que les fiches des autres écrans).
 static func _joueur_lien(feuille: Control, ctx: Dictionary, j: Dictionary, x: float, y: float, w: float, sombre: bool = false) -> float:
-	var fiche := {}
+	var fiche := j
 	for p: Variant in ctx.app.model.get("squad", []):
 		if p is Dictionary and str(p.get("id")) == str(j.id): fiche = p
 	var portrait := G.portrait_lazy(int(fiche.get("portraitIndex", 0)), C.px(36), fiche)

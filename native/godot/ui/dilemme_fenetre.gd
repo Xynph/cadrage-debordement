@@ -155,22 +155,13 @@ func _entete(o: Dictionary) -> Control:
 	rangee.add_child(quand)
 	return rangee
 
-func _acteur_joueur(model_acteur: Dictionary) -> Dictionary:
-	var club: Variant = app.model.get("club")
-	var liste: Variant = club.get("players") if club is Dictionary else null
-	if liste is Array:
-		for p: Variant in liste:
-			if p is Dictionary and str(p.get("id", "")) == str(model_acteur.get("id", "")): return p
-	return {"name": str(model_acteur.get("name", "")), "portraitIndex": int(model_acteur.get("portraitIndex", 0))}
-
 ## Portraits et noms des personnes du dilemme (rôles : joueur, autre).
 func _acteurs(o: Dictionary, cote: int) -> Control:
 	var rangee := C.h(22)
 	for a: Variant in o.get("acteurs", []):
 		if not (a is Dictionary): continue
-		var fiche := _acteur_joueur(a)
 		var bloc_ := C.h(14)
-		var photo := GameSkin.portrait(int(fiche.get("portraitIndex", 0)), C.px(cote), fiche)
+		var photo := GameSkin.portrait(int(a.get("portraitIndex", 0)), C.px(cote), a)
 		photo.name = NOM + "Portrait_" + str(a.role)
 		photo.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		bloc_.add_child(photo)

@@ -65,8 +65,12 @@ static func poser(parent: Control, zone: Rect2, v: Dictionary, prefixe: String) 
 		D.place(image, Rect2(-zone.size.x * .04, 0, zone.size.x * 1.08, zone.size.y * 1.12))
 	else:
 		cadre.name = prefixe + "Doctor"
+		# Le médecin du club, comme dans la lettre ouverte ; sans lui, le portrait de fonction.
 		image = TextureRect.new()
-		image.texture = BanqueImages.texture(str(v.get("portrait", MEDECIN)))
+		var homme: Dictionary = load("res://ui/visages.gd").fonction("doctor") if str(v.get("portrait", MEDECIN)) == MEDECIN else {}
+		if homme.is_empty(): image.texture = BanqueImages.texture(str(v.get("portrait", MEDECIN)))
+		else: G.fill_portrait(image, 0, homme)
+		image.tooltip_text = ""
 		image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 		cadre.add_child(image)

@@ -11,6 +11,7 @@ extends RefCounted
 const SemaineDate = preload("res://ui/semaine_date.gd")
 const Charte = preload("res://ui/charte.gd")
 const RegenPortrait = preload("res://ui/regen_portrait.gd")
+const Visages = preload("res://ui/visages.gd")
 
 ## Ordre de la table, de gauche à droite.
 const SIEGES := ["tres", "com", "pres", "ds", "form"]
@@ -142,11 +143,15 @@ static func visages(gens: Dictionary, club: String) -> Dictionary:
 	var out := {}
 	var pris := {}
 	for k: String in ["pres", "ds"]:
-		var v := {"id": ("pres-" if k == "pres" else "ds-") + club, "name": nom(gens.get(k, {"key": k})), "age": 61 if k == "pres" else 52, "portraitRole": "staff"}
+		var v := {"id": str(Visages.dirigeant(k).get("id", ("pres-" if k == "pres" else "ds-") + club)), "name": nom(gens.get(k, {"key": k})), "age": 61 if k == "pres" else 52, "portraitRole": "staff"}
 		out[k] = v
-		pris[_cellule(v)] = true
+		pris[_cellule(Visages.de(v))] = true
 	for k: String in ["tres", "com", "form"]:
 		var base := visage(gens.get(k, {"key": k}))
+		# Carrière où chacun garde son visage (visages-personnes.cjs) : rien à chercher ici.
+		if not Visages.dirigeant(k).is_empty():
+			out[k] = base
+			continue
 		for essai in 24:
 			var v := base.duplicate()
 			if essai > 0: v["id"] = "%s:%d" % [base.id, essai]

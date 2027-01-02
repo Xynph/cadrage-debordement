@@ -750,12 +750,14 @@ static func _fait(parent: Node, id: String, fait: Array, i: int) -> void:
 static func _bloc_president(app: Control, parent: Node, selected: Dictionary, data: Dictionary, state: String) -> void:
 	var col := _bloc(parent, "CreationPresidentWord", "Le président")
 	var r := _rangee(col, "CreationPresidentLigne", 72, 1)
-	var visage := C.texture("mail-direction")
+	# Le visage qu'il aura dans la carrière ; silhouette tant que l'aperçu du club n'est pas arrivé.
+	var homme: Variant = data.get("president")
 	var portrait: Control
-	if visage == null: portrait = President.Silhouette.new()
+	if not homme is Dictionary or str(homme.get("id", "")).is_empty(): portrait = President.Silhouette.new()
 	else:
 		var disque := President.PhotoDisc.new()
-		disque.show_texture(visage)
+		load("res://ui/game_skin.gd").fill_portrait(disque.image, 0, homme.merged({"visageFixe": true}))
+		disque.image.tooltip_text = ""
 		portrait = disque
 	portrait.custom_minimum_size = Vector2(C.px(60), C.px(60))
 	portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1108,7 +1110,7 @@ static func _visage(col: VBoxContainer, role: Array, visage: Variant, reference:
 		r.add_child(_t("—", 22, Charte.IVOIRE_3))
 		return
 	var p: Dictionary = visage
-	var portrait := G.portrait(int(p.get("portraitIndex", p.get("id", 0))), C.px(58), p)
+	var portrait := G.portrait(int(p.get("portraitIndex", p.get("id", 0))), C.px(58), p.merged({"visageFixe": true}))
 	portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	r.add_child(_centrer(portrait))
 	var noms := C.v(0)

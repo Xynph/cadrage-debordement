@@ -102,6 +102,9 @@ function createLooks(facts) {
   }
   // Ligne d'un joueur de la carrière, même réduite à son nom et son poste.
   const isRow = o => typeof o.name === 'string' && (typeof o.pos === 'string' || o.appearanceId !== undefined) && o.sourcePlayerId === undefined;
+  // Lignes qui nomment le joueur sous `nom` (piste d'une recherche, transfert, joueur cité par une lettre) : l'écran n'a qu'elles pour
+  // dessiner un joueur qui n'est pas dans l'effectif.
+  const citation = o => typeof o.nom !== 'string' || typeof o.name === 'string' ? null : [o.id, o.joueur, o.playerId].find(x => typeof x === 'string') ?? null;
   // Parcourt un modèle projeté (lecture seule de l'état : on ne modifie que la copie envoyée à l'interface).
   function walk(node, seen, upgrade, known) {
     if (!node || typeof node !== 'object' || seen.has(node)) return node;
@@ -119,6 +122,7 @@ function createLooks(facts) {
     }
     if (source && isRow(node)) patch(node, upgrade, source);
     else if (isPlayer(node)) patch(node, upgrade);
+    else { const cite = citation(node), p = cite === null ? undefined : known(cite); if (p) patch(node, upgrade, p); }
     for (const key of Object.keys(node)) { const v = node[key]; if (v && typeof v === 'object') walk(v, seen, upgrade, known); }
     return node;
   }
