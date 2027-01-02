@@ -1035,7 +1035,7 @@ function createBridge(options={}){
    for(const l of clubPalmares.fromArchives(model.archives,id))if(l.kind==='titre'&&Number.isSafeInteger(l.year))titres.set(l.year-2026,(titres.get(l.year-2026)??0)+1);
    const records=model.clubLife?.recordsClubReleve??null,memoire=model.clubLife?.memoireClub??null;
    const feuille=Array.isArray(model.lineup)?model.lineup:[];
-   const cle=JSON.stringify([releve,records,memoire?.saisons??null,[...titres],feuille]);
+   const cle=JSON.stringify([releve,records,memoire?.saisons??null,memoire?.moments??null,[...titres],feuille]);
    if(memoireJoueursMemo?.cle!==cle){
     let noms=[];try{noms=JSON.parse(run('JSON.stringify((S.clubs||[]).map(c=>c?.name??null))'));}catch{noms=[];}
     const nomClub=i=>Number.isSafeInteger(i)?noms[i]??null:null;

@@ -9,6 +9,7 @@
 //  - les capitaines (clubLife.memoireClub) et les titres de chaque saison (archives du Monde).
 // Un joueur du jeu déjà légende avant la carrière (même identifiant) cumule, comme les records. Rien n'est inventé.
 const { seasonLabel } = require('./club-palmares.cjs');
+const { hommages } = require('./hommage-retraite.cjs');
 
 const ANNEE_CARRIERE = 2026; // saison 1 = 2026-27 (année de fin 2027)
 // Un joueur de la carrière n'est une légende (XV, Panthéon) qu'à partir de ce nombre de matchs officiels pour le club (total
@@ -227,6 +228,10 @@ function build({ releve = null, records = null, memoire = null, historiques = nu
   const dom = releve.dernierDomicile;
   const rang = x => x.matchs === null ? null : 1 + tous.filter(y => y !== x && (y.matchs ?? -1) > x.matchs).length;
   const carrieres = new Map(array(releve.carrieres).map(c => [c[0], c[1]]));
+  // Retraite d'un joueur qui a compté avec le manager : haie d'honneur, maillot, souvenirs communs (hommage-retraite.cjs). Le
+  // numéro : celui de la feuille du moment, sinon le premier de son poste.
+  const numero = a => { const i = array(feuille).slice(0, 15).indexOf(a.id); return i >= 0 ? i + 1 : FAMILLES[famille(a.poste)]?.[0][0] ?? null; };
+  const marquants = dom?.dernier ? hommages({ partants: adieux, releve, memoire, libelle, nomClub, numero }) : new Map();
   const scenes = dom?.dernier ? adieux.map(a => {
     const x = parId.get(a.id), minutes = array(dom.minutes).find(m => m[0] === a.id)?.[1] ?? null;
     return {
@@ -237,6 +242,7 @@ function build({ releve = null, records = null, memoire = null, historiques = nu
       saisons: array(carrieres.get(a.id)).map(([s, matchs, essais, points]) => ({ saison: libelle(s), matchs, essais, points, titre: (titres.get(s) ?? 0) > 0 })),
       // Pas aligné : pas de « dernier match » (jamais « 0′ »).
       match: minutes === 0 ? null : { pour: dom.pour, contre: dom.contre, adversaire: dom.adversaire === null ? null : { id: dom.adversaire, nom: nomClub(dom.adversaire) ?? null }, affluence: dom.affluence, minutes },
+      ...(marquants.has(a.id) ? { hommage: marquants.get(a.id) } : {}),
     };
   }) : [];
 
