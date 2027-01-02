@@ -889,9 +889,9 @@ static func _predecesseur(app: Control, bloc: Control, d: Dictionary, w: float) 
 	auteur.pivot_offset = auteur.size
 	auteur.rotation_degrees = -1.6
 	_encrer(auteur, 5.0)
-	_plume(f, Rect2(lf - 44 - long * .96, pose.haut + (sous - 1) * pas + 9.0, long * .96, 12), encre).name = "SignatureTrait"
+	_plume(f, Rect2(lf - 44 - long * .96, pose.haut + (sous - 1) * pas + 5.0, long * .96, 11), encre).name = "SignatureTrait"
 	if not ici.is_empty():
-		var club := _ligne(f, lf - 48, pose.haut + sous * pas, ici, 36, encre, lf - 150, DROITE, main)
+		var club := _ligne(f, lf - 48, pose.haut + sous * pas + 1.0, ici, 32, encre, lf - 150, DROITE, main)
 		club.name = "SignatureClub"
 		_encrer(club, 9.0)
 	# Ce qu'il a laissé avec : une photo, un billet, une vue du stade (ou un croquis).
@@ -916,9 +916,9 @@ static func _predecesseur(app: Control, bloc: Control, d: Dictionary, w: float) 
 				_vers_joueur(app, photo, Rect2(0, 0, 250, 272), p)
 				y += 276.0
 			"match":
-				var billet := _billet(app, bureau, Rect2(x, y, l, 166), c, encre)
+				var billet := _billet(app, bureau, Rect2(x, y, l, 170), c, encre)
 				_vers(app, billet, Rect2(0, 0, l, 166), {"kind": "club", "id": str(int(c.get("club", 0)))}, _dit(c, "nom"))
-				y += 162.0
+				y += 166.0
 			"stade":
 				var vue := _papier(bureau, Rect2(x + 30, y, l - 34, 244), 2.0, Charte.PAPIER_CLAIR, "FeuilleStade")
 				var lv := l - 34.0
@@ -969,8 +969,8 @@ static func _billet(app: Control, bureau: Control, zone: Rect2, c: Dictionary, e
 		for k in 10: n.draw_rect(Rect2(0, n.size.y * k / 10.0, n.size.x, n.size.y * .055), Color(encre, .45)))
 	var lt := l - souche - 34.0
 	_ligne(b, souche + 18, 42, _jour(c.get("date")).to_upper(), 25, encre, lt)
-	_mot(b, Rect2(souche + 18, 50, lt, 76), "contre " + _dit(c, "nom"), 32, encre, Charte.TITRE_FICHE)
-	_ligne(b, souche + 18, 148, "Tribune, place %d" % (1 + absi(hash(_dit(c, "nom"))) % 88), 24, Color(encre, .75), lt)
+	_mot(b, Rect2(souche + 18, 47, lt, 76), "contre " + _dit(c, "nom"), 30, encre, Charte.TITRE_FICHE)
+	_ligne(b, souche + 18, 149, "Tribune, place %d" % (1 + absi(hash(_dit(c, "nom"))) % 88), 24, Color(encre, .75), lt)
 	return b
 
 ## Papier posé sous la lampe : lumière commune, grain, deux ombres opposées à la lampe (contact et portée).
@@ -1049,8 +1049,9 @@ static func _plume(parent: Control, zone: Rect2, encre: Color) -> Control:
 			haut.append(Vector2(x * c.size.x, y - e))
 			bas.append(Vector2(x * c.size.x, y + e))
 		bas.reverse()
-		c.draw_colored_polygon(haut + bas, Color(encre, .82))
-		c.draw_polyline(haut, Color(encre, .5), 1.0, true))
+		for k in 24:
+			var e := maxf(C.px(2.2), (bas[24 - k] - haut[k]).y)
+			c.draw_line((haut[k] + bas[24 - k]) / 2.0, (haut[k + 1] + bas[23 - k]) / 2.0, Color(encre, .86), e, true))
 
 ## Manuscrite du jeu à la graisse voulue ; un signe qu'elle n'a pas (nom étranger) est pris dans le texte de la presse.
 static func _manuscrite(graisse: int) -> FontVariation:
@@ -1070,7 +1071,8 @@ static func _mise_en_page(main: Font, textes: Array, lf: float, hf: float) -> Di
 		var n := 0
 		for i in textes.size(): n += _lignes(main, (pose.alinea if i > 0 else "") + str(textes[i]), lf, pose.corps)
 		n += textes.size() - 1 if essai[3] else mini(2, textes.size() - 1)
-		if n <= int(pose.rangs) - 1: break
+		# Une ligne vide au moins avant la signature.
+		if n <= int(pose.rangs) - 2: break
 	return pose
 
 static func _lignes(main: Font, texte: String, lf: float, corps: int) -> int:

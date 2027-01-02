@@ -131,8 +131,12 @@ func _batir(bloc: Control) -> void:
 	_poche.add_child(_ouvrir)
 	D.place(_ouvrir, Rect2(Vector2.ZERO, T))
 	_ouvrir.pressed.connect(ouvrir)
-	_invite = D.button(self, Rect2(largeur / 2.0 - 130, 692, 260, 48), "Ouvrir la lettre", ouvrir, false, "", true, Color.WHITE, "EnveloppeInvite")
+	_invite = D.button(self, Rect2(largeur / 2.0 - 125, 660, 250, 48), "Ouvrir la lettre", ouvrir, false, "", true, Color.WHITE, "EnveloppeInvite")
 	C.style_bouton_contour(_invite, 22)
+	var repos := _invite.get_theme_stylebox("normal").duplicate() as StyleBoxFlat
+	repos.bg_color = Color(Charte.PANNEAU, .88)
+	repos.border_color = Color(C.IVORY, .62)
+	_invite.add_theme_stylebox_override("normal", repos)
 	_invite.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_invite.focus_mode = Control.FOCUS_NONE
 	# Pendant l'ouverture, un clic n'importe où sur la scène la termine ; il ne touche rien d'autre.
@@ -147,7 +151,9 @@ func _batir(bloc: Control) -> void:
 	if Memoire.enveloppe_ouverte(app, mail): _finir()
 	else: _fermer()
 
-func _ready() -> void: _boutons.call_deferred()
+func _ready() -> void:
+	set_process(etat != POSEE)
+	_boutons.call_deferred()
 
 # --- États ----------------------------------------------------------------------------------------------------------------
 
@@ -165,6 +171,10 @@ func _fermer() -> void:
 func ouvrir() -> void:
 	if etat != FERMEE: return
 	Memoire.ouvrir_enveloppe(app, mail)
+	# Ouverte, donc lue : elle ne retient plus « Continuer ».
+	var ui: Variant = app.get("management_ui")
+	var reception: Variant = ui.get("reception") if ui != null else null
+	if reception is Dictionary and reception.get("marks") is Dictionary: reception.marks.get_or_add(str(mail.get("id", "")), {})["read"] = true
 	_lancer(0.0)
 
 func rejouer() -> void:
@@ -269,7 +279,7 @@ func _peindre(t: float) -> void:
 	# L'enveloppe : au fond du tiroir, un peu de travers ; elle descend pour laisser la place au rabat, puis glisse sous la lettre.
 	var descend := _sin(_part(t, .06, .46))
 	var range_ := _cub2(_part(t, 1.0, LISIBLE))
-	var centre := Vector2(largeur / 2.0, lerpf(376.0, 522.0, descend) + 10.0 * _cub(_part(t, .50, .90)) - 7.0 * _leve).lerp(Vector2(468, 556), range_)
+	var centre := Vector2(largeur / 2.0, lerpf(376.0, 522.0, descend) + 10.0 * _cub(_part(t, .50, .90)) - 7.0 * _leve).lerp(Vector2(468, 519), range_)
 	var tourne := deg_to_rad(lerpf(lerpf(-2.6, -1.4, descend), 2.4, range_))
 	var appui := _part(t, 0.0, .07) * (1.0 - _part(t, .07, .18))
 	var ech := 1.0 - .016 * appui + .010 * _leve
@@ -297,7 +307,7 @@ func _peindre(t: float) -> void:
 	# La lettre pliée monte derrière la poche, passe devant une fois sortie, se déplie et prend sa place.
 	var monte := _cub2(_part(t, .48, .90))
 	var sortie := Transform2D(tourne, centre) * (Vector2(0, lerpf(150.0, -128.0, monte) - T.y / 2.0) * ech)
-	var va := _cub2(_part(t, .96, LISIBLE))
+	var va := _sin(_part(t, .90, 1.40))
 	var dim := _dim_feuille()
 	var but := (Vector2(_place_feuille[0]) + _feuille.size / 2.0) / C.density
 	var ou := sortie.lerp(but, va)
@@ -309,10 +319,10 @@ func _peindre(t: float) -> void:
 	_lettre.pivot_offset = (dim / 2.0 + Vector2(150, 90)) * C.density
 	_lettre.rotation = penche
 	_caler(_lettre, ou, penche, 1.0, dim)
-	_regle(_lettre, "plis", Vector2(PI * (1.0 - _sin(_part(t, 1.0, 1.36))), PI * (1.0 - _sin(_part(t, .90, 1.24)))))
+	_regle(_lettre, "plis", Vector2(PI * (1.0 - _sin(_part(t, 1.08, LISIBLE))), PI * (1.0 - _sin(_part(t, .90, 1.26)))))
 	_regle(_lettre, "hauteur", sin(PI * _part(t, .55, LISIBLE)))
 	# Le tiroir s'efface sous la lettre qui s'ouvre.
-	var ferme := _sin(_part(t, .92, 1.36))
+	var ferme := _sin(_part(t, .96, 1.40))
 	_tiroir.visible = ferme < 1.0
 	_tiroir.modulate.a = 1.0 - ferme
 	_invite.modulate.a = 1.0 - _part(t, 0.0, .12)

@@ -127,7 +127,7 @@ func run() -> void:
 func premiere(mail: Dictionary) -> void:
 	check(str(mail.expediteur) == "L’ancien coach" and str(mail.sujet).to_lower().contains("l’ancien coach"), "Expéditeur et sujet le disent : %s, %s" % [mail.expediteur, mail.sujet])
 	var attente: Array = Regle.non_lus(app).map(func(m: Dictionary): return str(m.get("club_mail", {}).get("type", "")))
-	check(attente.find(Enveloppe.TYPE) >= 0 and attente.find(Enveloppe.TYPE) == attente.find("arrivee_club") + 1, "Juste après le mot du président : " + str(attente))
+	check(attente.size() > 2 and attente[0] == "arrivee_club" and attente[1] == Enveloppe.TYPE, "Juste après le mot du président : " + str(attente))
 	for v: Vector2i in TAILLES:
 		root.size = v
 		await settle(6)

@@ -49,7 +49,13 @@ static func non_lus(app: Control) -> Array:
 		# Express : un courrier sans décision à prendre arrive en Réception sans retenir « Continuer ».
 		if str(message.get("club_mail", {}).get("type", "")) in TOUJOURS_VUS: return true
 		return not express or exige_decision(app.model, message.get("club_mail", {})) or message.get("calendar_notice", {}).get("status") == "pending")
-	result.sort_custom(func(a: Dictionary, b: Dictionary): return reception._plus_recent(b, a))
+	# Premier jour dans un club : le mot du président, puis la lettre de l'ancien coach, avant le reste du jour.
+	var accueil := func(m: Dictionary) -> int: return [Enveloppe.TYPE, "arrivee_club"].find(str(m.get("club_mail", {}).get("type", "")))
+	result.sort_custom(func(a: Dictionary, b: Dictionary):
+		var rang_a: int = accueil.call(a)
+		var rang_b: int = accueil.call(b)
+		if rang_a != rang_b and reception._day(a) == reception._day(b): return rang_a > rang_b
+		return reception._plus_recent(b, a))
 	return result
 
 static func compte(app: Control) -> int:
