@@ -316,11 +316,15 @@ func route_rail(nom: String, list: Array) -> Control:
 	return null
 
 func decide(list: Array) -> Control:
+	# Gabi parle : un nouveau joueur suit ses bulles (« Suivant », « Terminer »…), jamais ses options.
+	var bulle := find(list, "", "^(terminer|suivant|continuer|compris|c.est parti|j.ai compris)$")
+	if bulle != null and str(bulle.name).begins_with("Guide"): return bulle
+	list = list.filter(func(c: Control) -> bool: return not str(c.name).begins_with("Guide"))
 	var content: Array = list.filter(func(c: Control) -> bool:
 		var s := label_of(c)
 		if str(c.name).begins_with("Immersive") or c.get_global_rect().position.x < 240 and subwindow() == null: return false
 		return RegEx.create_from_string(PASSER).search(s) == null)
-	for re in ["^GabiVestiaire_", "^AccueilGabiCommencer", "^ConversationContinue", "^TalkContinue", "^ConversationChoice_", "^TalkChoice_", "^DilemmeChoix|^Dilemma", "Choix|Choice|Reply|Reponse|Réponse|Answer|Option"]:
+	for re in ["^GabiVestiaire_", "^AccueilGabiCommencer", "^ConversationContinue", "^TalkContinue", "^ConversationChoice_", "^TalkChoice_", "^DilemmeChoix|^Dilemma", "Choix|Choice|Reply|Reponse|Réponse|Answer|Option[_0-9]"]:
 		var c := find(list, re)
 		if c != null: return c
 	var t := find(content, "", "^(répondre|confirmer|valider|continuer|c.est parti|compris|ok|allons-y|commencer|démarrer|suivant|terminer|signer|accepter|lancer|tenir la conférence|ouvrir la conférence|à la salle de presse)")
@@ -356,6 +360,11 @@ func run() -> void:
 			await shot("accueil-gabi")
 			await scroll_down_shots("accueil-gabi")
 			await click(find(clickables(), "^AccueilGabiCommencer"), "accueil gabi")
+			continue
+		var guide := find(list, "^Guide", "^(terminer|suivant|continuer|compris)$")
+		if guide != null:
+			await shot("gabi-bulle")
+			await click(guide, "bulle de Gabi")
 			continue
 		var nouvelle := find(list, "", "^nouvelle carrière")
 		if nouvelle != null and str(app.route) == "Accueil":
@@ -410,6 +419,12 @@ func run() -> void:
 		var prim := find(list, "^ImmersiveContinue$")
 		if str(app.route) == "Réception": tag = "courrier"
 		if app._has_career() and start_day.is_empty() and prim != null: start_day = day()
+		var cle := str(app.route) + day() + str(words(texts())) + str(texts().size())
+		seen[cle] = int(seen.get(cle, 0)) + 1
+		if int(seen[cle]) > 8:
+			print("HEURE-BLOQUE boucle route=%s" % app.route)
+			await shot("bloque", true)
+			break
 		await shot(tag)
 		if tag == "courrier": await scroll_down_shots(tag)
 		# Après le premier match : bilan puis deux « Continuer », fin.
@@ -457,12 +472,12 @@ func run() -> void:
 			var d := decide(list)
 			if d != null and not tried.has(str(d.name) + label_of(d)): b = d
 			if b == null:
-				var contenu: Array = list.filter(func(c: Control) -> bool: return not str(c.name).begins_with("Immersive") and (subwindow() != null or c.get_global_rect().position.x > 300 and c.get_global_rect().position.y > 110) and not tried.has(str(c.name) + label_of(c)) and RegEx.create_from_string(PASSER).search(label_of(c)) == null)
+				var contenu: Array = list.filter(func(c: Control) -> bool: return not str(c.name).begins_with("Immersive") and (subwindow() != null or c.get_global_rect().position.x > 300 and c.get_global_rect().position.y > 110) and not tried.has(str(c.name) + label_of(c)) and not str(c.name).begins_with("Guide") and RegEx.create_from_string(PASSER).search(label_of(c)) == null)
 				if stuck >= 2 and not contenu.is_empty(): b = contenu[-1]
 			if b == null: b = prim
 		if b == null and stuck >= 3: b = find(list, "", "fermer|retour|plus tard")
 		if b == null:
-			var autres: Array = list.filter(func(c: Control) -> bool: return RegEx.create_from_string(PASSER).search(label_of(c)) == null)
+			var autres: Array = list.filter(func(c: Control) -> bool: return not str(c.name).begins_with("Guide") and RegEx.create_from_string(PASSER).search(label_of(c)) == null)
 			if not autres.is_empty(): b = autres[-1]
 		if b == null or stuck > 9:
 			print("HEURE-BLOQUE arrêt stuck=%d route=%s" % [stuck, app.route])

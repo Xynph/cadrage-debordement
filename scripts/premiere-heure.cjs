@@ -17,4 +17,4 @@ let fin = false;
 const lire = d => { const s = d.toString(); journal.write(s); process.stdout.write(s.split('\n').filter(l => /^HEURE[ -](?!B )|ERROR|WARNING/.test(l)).map(l => l.slice(0, 300) + '\n').join('')); if (s.includes('HEURE-FIN')) fin = true; };
 child.stdout.on('data', lire); child.stderr.on('data', lire);
 const limite = setTimeout(() => child.kill('SIGKILL'), 52 * 60000);
-child.on('close', () => { clearTimeout(limite); journal.end(); process.exit(fin ? 0 : 1); });
+child.on('close', () => { clearTimeout(limite); journal.end(() => { const zlib = require('node:zlib'); for (const f of ['etapes.json', 'godot.log']) { const p = path.join(sortie, f); if (fs.existsSync(p)) { fs.writeFileSync(p + '.gz', zlib.gzipSync(fs.readFileSync(p))); fs.rmSync(p); } } process.exit(fin ? 0 : 1); }); });
