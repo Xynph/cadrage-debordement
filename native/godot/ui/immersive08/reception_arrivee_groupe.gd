@@ -13,6 +13,7 @@ const Nom = preload("res://ui/person_name.gd")
 const Tenue = preload("res://ui/tenue_club.gd")
 const Manager = preload("res://ui/visage_manager.gd")
 const A = preload("res://ui/immersive08/reception_arrivee.gd")
+const Banque = preload("res://ui/banque_images.gd")
 const TRAME := preload("res://ui/immersive08/canvas_presse_trame_papier.gdshader")
 
 const H := 776.0
@@ -842,22 +843,30 @@ static func _predecesseur(app: Control, bloc: Control, d: Dictionary, w: float) 
 	var f := _feuille(bureau, Rect2(52, 26, lf, hf), -1.4, Charte.PAPIER, "FeuilleLettre")
 	var encre := Color("1f2f5c")
 	var main := _manuscrite(500)
-	var conseils := _liste(d.get("conseils")).filter(func(c: Variant): return c is Dictionary).slice(0, 3)
-	var textes: Array = [str(d.mot) if d.get("mot") != null else "À toi qui prends ma place,"]
-	for c: Dictionary in conseils: textes.append(_conseil(app, c))
+	# Une lettre entière, signée (blocs) ; un courrier reçu avant garde son mot et ses trois conseils.
+	var textes: Array = _liste(d.get("blocs")).duplicate()
+	var cotes: Array = []
+	if textes.is_empty():
+		cotes = _liste(d.get("conseils")).filter(func(c: Variant): return c is Dictionary).slice(0, 3)
+		textes = [str(d.mot) if d.get("mot") != null else "À toi qui prends ma place,"]
+		for c: Dictionary in cotes: textes.append(_conseil(app, c))
+	else:
+		for cote: Array in [["joueur", "joueur"], ["match", "nom"]]:
+			var v := _dico(d.get(cote[0]))
+			if v.get(cote[1]) != null: cotes.append(v.merged({"genre": cote[0]}, true))
+		if d.get("stade") is Dictionary: cotes.append(_dico(d.stade).merged({"genre": "stade"}, true))
 	var pose := _mise_en_page(main, textes, lf)
 	var regle: float = pose.regle
 	for n in int((hf - 160.0) / regle) + 1: _trait(f, Vector2(2, 104 + n * regle), Vector2(lf - 2, 104 + n * regle), Color(Charte.MORAL, .24))
 	_trait(f, Vector2(74, 2), Vector2(74, hf - 2), Color(Charte.PERTE, .4))
 	var rang: int = pose.depart
-	for i in textes.size(): rang = _ecrit(f, rang, textes[i], encre, main, lf, pose.corps, regle) + (0 if i == 0 and pose.depart < 0 else 1)
-	_ligne(f, lf - 44, hf - 30, str(d.auteur) if d.get("auteur") != null else "Celui d’avant", 58, encre, 400, DROITE, _manuscrite(700))
+	for i in textes.size(): rang = _ecrit(f, rang, textes[i], encre, main, lf, pose.corps, regle) + (1 if i in pose.blancs else 0)
+	_ligne(f, lf - 44, hf - 30, str(d.auteur) if d.get("auteur") != null else "Celui d’avant", 64, encre, 520, DROITE, _manuscrite(700))
 	# Ce qu'il a laissé avec : une photo, un billet, un croquis.
 	var x := lf + 92.0
 	var l := w - x - 44.0
 	var y := 34.0
-	for i in conseils.size():
-		var c: Dictionary = conseils[i]
+	for c: Dictionary in cotes:
 		match _dit(c, "genre"):
 			"joueur":
 				var p := _fiche(app, c)
@@ -890,6 +899,19 @@ static func _predecesseur(app: Control, bloc: Control, d: Dictionary, w: float) 
 				_mot(billet, Rect2(168, 56, l - 184, 98), _dit(c, "nom"), 38, C.IVORY, Charte.TITRE_FICHE)
 				_vers(app, billet, Rect2(0, 0, l, 166), {"kind": "club", "id": str(int(c.get("club", 0)))}, _dit(c, "nom"))
 				y += 188.0
+			"stade":
+				var vue := _feuille(bureau, Rect2(x + 24, y, l - 24, 236), 1.8, Charte.PAPIER_CLAIR, "FeuilleStade")
+				var lv := l - 24.0
+				var niveau := Banque.niveau_stade(c.get("places"))
+				var id := Banque.choisir("infrastructures", {"categorie_image": "stade", "niveau_infrastructure": niveau}) if niveau > 0 else ""
+				var image := TextureRect.new()
+				image.texture = Banque.texture(id if not id.is_empty() else "stade-pelouse-sec-jour")
+				image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+				image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+				image.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				vue.add_child(image)
+				D.place(image, Rect2(14, 14, lv - 28, 166))
+				_ligne(vue, lv / 2.0, 218, str(c.nom) if c.get("nom") != null else "Notre pelouse", MAIN, encre, lv - 32, CENTRE, main)
 			"ligne":
 				var croquis := _feuille(bureau, Rect2(x + 24, y, l - 24, 236), 1.8, Charte.PAPIER_CLAIR, "FeuilleCroquis")
 				var postes := _numeros(_dit(c, "nom"))
@@ -917,21 +939,23 @@ static func _manuscrite(graisse: int) -> FontVariation:
 	v.fallbacks = repli
 	return v
 
-## Corps, interligne et première ligne : aérée tant qu'elle tient au-dessus de la signature, puis resserrée.
+## Corps, interligne, première ligne et paragraphes suivis d'une ligne blanche : la plus aérée qui tient au-dessus de la signature.
 static func _mise_en_page(main: Font, textes: Array, lf: float) -> Dictionary:
+	var n := textes.size()
+	var tous := range(n - 1)
+	var bords := [0, n - 2]
 	var pose := {}
-	for essai: Array in [[MAIN, REGLE, 0], [MAIN, REGLE, -1], [MAIN - 3, REGLE - 4.0, -1], [MAIN - 6, REGLE - 7.0, -1]]:
-		pose = {"corps": essai[0], "regle": essai[1], "depart": essai[2]}
+	for essai: Array in [[MAIN, REGLE, 0, tous], [MAIN, REGLE - 5.0, 0, tous], [MAIN - 2, REGLE - 7.0, 0, tous], [MAIN, REGLE, 0, bords],
+			[MAIN - 2, REGLE - 7.0, 0, bords], [MAIN - 2, REGLE - 7.0, -1, []], [MAIN - 6, REGLE - 10.0, -1, []]]:
+		pose = {"corps": essai[0], "regle": essai[1], "depart": essai[2], "blancs": essai[3]}
 		var dernier: int = pose.depart - 1
-		for t: String in textes: dernier += _lignes(main, t, lf, pose.corps) + 1
-		# Serrée : pas de ligne blanche après le mot d'accueil. La signature prend le bas de la feuille.
-		dernier -= 1 if pose.depart == 0 else 2
+		for i in n: dernier += _lignes(main, textes[i], lf, pose.corps) + (1 if i in pose.blancs and i < n - 1 else 0)
 		if 96.0 + dernier * pose.regle <= 630.0: break
 	return pose
 
 static func _lignes(main: Font, texte: String, lf: float, corps: int) -> int:
 	var px := C.font_px(corps)
-	return clampi(roundi(main.get_multiline_string_size(texte, GAUCHE, C.px(lf - 130.0) - 1.0, px).y / main.get_height(px)), 1, 4)
+	return clampi(roundi(main.get_multiline_string_size(texte, GAUCHE, C.px(lf - 130.0) - 1.0, px).y / main.get_height(px)), 1, 6)
 
 ## Texte posé sur les lignes de la feuille à partir de la ligne `depuis` ; rend la ligne suivante.
 static func _ecrit(f: Control, depuis: int, texte: String, encre: Color, main: FontVariation, lf: float, corps: int, regle: float) -> int:

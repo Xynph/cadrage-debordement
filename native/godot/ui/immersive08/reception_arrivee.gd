@@ -30,7 +30,7 @@ const FICHES := {
 	"arrivee_centre": [GROUPE, ["responsable", "pepites"], "Voir la formation"],
 	"arrivee_saison": [GROUPE, ["analyste"], "Voir les classements"],
 	"arrivee_accueil": [GROUPE, ["attentes"], "Lire la revue de presse"],
-	"arrivee_predecesseur": [GROUPE, ["conseils"], "Voir le calendrier"],
+	"arrivee_predecesseur": [GROUPE, ["mot"], "Voir le calendrier"],
 }
 
 static func est(mail: Variant) -> bool:

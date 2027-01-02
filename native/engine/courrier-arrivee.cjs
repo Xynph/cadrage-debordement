@@ -99,23 +99,15 @@ function factory() {
   const graine = (s, cle) => [s.careerVariation?.seed ?? 0, s.club, s.arriveeClub?.jour, cle].join('|');
   const mot = (s, type, situation, vars = {}) => choisir(D.textes[type]?.[situation] ?? D.textes[type]?.ordinaire, vars, graine(s, type + ':' + situation));
 
-  // Lettre du prédécesseur (02/01/2027, marque `voixPredecesseur`) : une voix par carrière et par club, tous les morceaux et la signature
-  // viennent d'elle ; choix par empreinte, aucun tirage. Un morceau sans fait connu est omis. Trop longue : la fin la plus courte.
+  // Lettre du prédécesseur (02/01/2027, marque `voixPredecesseur`) : une voix par carrière et par club, puis une de ses lettres ENTIÈRES
+  // (celle du retour si l'on revient), signée par la voix ; choix par empreinte, aucun tirage. Sans joueur ou sans match : le repli du paragraphe.
   const JOURS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'], MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
   const dateEntiere = iso => { const d = new Date(iso + 'T00:00:00Z'); return JOURS[d.getUTCDay()] + ' ' + (d.getUTCDate() === 1 ? '1er' : d.getUTCDate()) + ' ' + MOIS[d.getUTCMonth()]; };
-  const PLUSIEURS = ['Piliers', 'Centres', 'Trois du fond'];
-  function composer(cle, { joueur = null, match = null, ligne = null }) {
+  function composer(cle, { retour = false, nom = null, adv = null, date = null }) {
     const noms = Object.keys(D.lettre.voix), voix = noms[hash(cle('voix')) % noms.length], v = D.lettre.voix[voix];
-    const tire = (liste, piece) => liste[hash(cle(piece)) % liste.length];
-    const dit = (liste, piece, vars = {}) => accorder(tire(liste, piece)).replace(/\{([a-z]+)\}/g, (_, k) => String(vars[k]));
-    const l = { voix, salut: dit(v.salut, 'salut'), mot: dit(v.ouverture, 'ouverture'),
-      joueur: joueur ? dit(v.joueur, 'joueur', { nom: joueur }) : null,
-      match: match ? dit(v.match[match.derby ? 'derby' : match.domicile ? 'domicile' : 'exterieur'], 'match', { adv: match.adv, date: dateEntiere(match.date) }) : null,
-      ligne: ligne ? dit(v.ligne[SITUATIONS.ligne(ligne.rang, ligne.clubs)][PLUSIEURS.includes(ligne.nom) ? 'plusieurs' : 'un'], 'ligne', { ligne: LES[ligne.nom] }) : null,
-      fin: dit(v.fin, 'fin'), signature: v.signature };
-    const signes = () => ['salut', 'mot', 'joueur', 'match', 'ligne', 'fin', 'signature'].reduce((n, k) => n + (l[k]?.length ?? 0), 0);
-    if (signes() > D.lettre.signes) l.fin = accorder(v.fin.reduce((a, b) => b.length < a.length ? b : a));
-    return l;
+    const rang = retour ? null : hash(cle('lettre')) % v.lettres.length, vars = { nom, adv, date: date ? dateEntiere(date) : null }, existe = { joueur: !!vars.nom, match: !!(vars.adv && vars.date) };
+    const blocs = (retour ? v.retour : v.lettres[rang]).blocs.map(b => accorder(typeof b === 'string' ? b : existe[b.selon] ? b.texte : b.repli).replace(/\{([a-z]+)\}/g, (_, k) => String(vars[k])));
+    return { voix, rang, blocs, signature: v.signature };
   }
 
   // Situation d'où part chaque tournure qui juge : seuils en un seul endroit, lus sur les vrais chiffres.
@@ -218,6 +210,20 @@ function factory() {
   const place = x => x.rang === null ? null : ordinal(x.rang);
   const phrase = l => l.filter(Boolean).join(' ');
 
+  // Lettre d'avant les voix (trois conseils), gardée pour le rejeu des lignes sans `voixPredecesseur`.
+  function conseilsAvant(x, chef) {
+    const { s } = x, conseils = [];
+    if (chef) conseils.push({ genre: 'joueur', ...fiche(chef), texte: mot(s, 'conseil_joueur', 'leader', { nom: propre(chef.name) }) });
+    const avenir = x.F.own.filter(f => f.date > x.jour && !f.neutral).slice(0, 12), adv = f => f.homeId === s.club ? f.awayId : f.homeId;
+    const m = avenir.find(f => x.F.derby(adv(f))) ?? avenir[1] ?? avenir[0];
+    if (m) conseils.push({ genre: 'match', club: adv(m), nom: nomClub(s, adv(m)), date: m.date, domicile: m.homeId === s.club, derby: !!x.F.derby(adv(m)),
+      texte: mot(s, 'conseil_match', x.F.derby(adv(m)) ? 'derby' : m.homeId === s.club ? 'domicile' : 'exterieur', { adv: nomClub(s, adv(m)) }) });
+    // Une autre ligne que celle de Gabi.
+    const l = triLignes(x).at(-2);
+    if (l) conseils.push({ genre: 'ligne', nom: l.nom, rang: l.rang, clubs: l.clubs, texte: mot(s, 'conseil_ligne', SITUATIONS.ligne(l.rang, l.clubs), { ligne: LES[l.nom] }) });
+    return conseils.length ? { de: 'Lettre non signée', arrivee: { auteur: null, mot: mot(s, 'arrivee_predecesseur', 'ordinaire'), conseils }, faits: conseils.map(c => '— ' + c.texte).join(' ') } : null;
+  }
+
   // ------------------------------------------------------------------ les lettres : {de, arrivee, faits, joueur?, sujet?} ou null (rien à dire)
   const LETTRES = {
     arrivee_club(x) {
@@ -265,26 +271,16 @@ function factory() {
         faits: 'Je te laisse choisir. On en reparle dans trente jours. Sans réponse d’ici une semaine, on n’en parle plus.' };
     },
     arrivee_predecesseur(x) {
-      const { s } = x, dits = new Set([x.parNiveau[0]?.id, x.parNiveau.find(p => p.age <= 21 && p !== x.parNiveau[0])?.id, x.captain?.id]), conseils = [];
+      const { s } = x, dits = new Set([x.parNiveau[0]?.id, x.parNiveau.find(p => p.age <= 21 && p !== x.parNiveau[0])?.id, x.captain?.id]);
       const chef = cadres(x).liste.find(p => !dits.has(p.id)) ?? cadres(x).liste[0];
-      if (chef) conseils.push({ genre: 'joueur', ...fiche(chef), texte: mot(s, 'conseil_joueur', 'leader', { nom: propre(chef.name) }) });
-      const avenir = x.F.own.filter(f => f.date > x.jour && !f.neutral).slice(0, 12), adv = f => f.homeId === s.club ? f.awayId : f.homeId;
-      const m = avenir.find(f => x.F.derby(adv(f))) ?? avenir[1] ?? avenir[0];
-      if (m) conseils.push({ genre: 'match', club: adv(m), nom: nomClub(s, adv(m)), date: m.date, domicile: m.homeId === s.club, derby: !!x.F.derby(adv(m)),
-        texte: mot(s, 'conseil_match', x.F.derby(adv(m)) ? 'derby' : m.homeId === s.club ? 'domicile' : 'exterieur', { adv: nomClub(s, adv(m)) }) });
-      // Une autre ligne que celle de Gabi.
-      const l = triLignes(x).at(-2);
-      if (l) conseils.push({ genre: 'ligne', nom: l.nom, rang: l.rang, clubs: l.clubs, texte: mot(s, 'conseil_ligne', SITUATIONS.ligne(l.rang, l.clubs), { ligne: LES[l.nom] }) });
-      if (!conseils.length) return null;
-      // Une ligne de journal d'avant les voix (`voixPredecesseur` absente) se rejoue avec les anciens textes, au mot près.
-      // Tant que les voix (`lettre` dans courrier-arrivee.json) ne sont pas écrites, la lettre reste celle d'avant.
-      if (!D.lettre || globalThis.nativeAncienVoixPredecesseur === true) return { de: 'Lettre non signée', arrivee: { auteur: null, mot: mot(s, 'arrivee_predecesseur', 'ordinaire'), conseils }, faits: conseils.map(c => '— ' + c.texte).join(' ') };
-      const par = g => conseils.find(c => c.genre === g), j = par('joueur'), r = par('match'), g = par('ligne');
-      const t = composer(k => k === 'voix' ? [s.careerVariation?.seed ?? 0, s.club, 'voix'].join('|') : graine(s, 'predecesseur:' + k), { joueur: j ? propre(chef.name) : null,
-        match: r ? { adv: r.nom, date: r.date, derby: r.derby, domicile: r.domicile } : null, ligne: g ? { nom: g.nom, rang: g.rang, clubs: g.clubs } : null });
-      for (const c of conseils) c.texte = t[c.genre];
-      return { de: 'Lettre non signée', arrivee: { voix: t.voix, salut: t.salut, mot: t.mot, conseils, fin: t.fin, auteur: t.signature },
-        faits: [...conseils.map(c => c.texte), t.fin, '— ' + t.signature].join(' ') };
+      // Une ligne de journal d'avant les voix (`voixPredecesseur` absente) se rejoue avec les trois conseils, au mot près.
+      if (globalThis.nativeAncienVoixPredecesseur === true) return conseilsAvant(x, chef);
+      const adv = f => f.homeId === s.club ? f.awayId : f.homeId, m = aDomicile(x), nomAdv = m ? nomClub(s, adv(m)) : '';
+      const t = composer(k => k === 'voix' ? [s.careerVariation?.seed ?? 0, s.club, 'voix'].join('|') : graine(s, 'predecesseur:' + k),
+        { retour: s.arriveeClub.retour, nom: chef ? propre(chef.name) : null, adv: nomAdv || null, date: m?.date ?? null });
+      return { de: 'Ton prédécesseur', sujet: 'arrivee_predecesseur_voix',
+        arrivee: { voix: t.voix, auteur: t.signature, mot: t.blocs[0], blocs: t.blocs, joueur: chef ? fiche(chef) : null, match: nomAdv ? { club: adv(m), nom: nomAdv, date: m.date } : null, stade: stade(x) },
+        faits: [...t.blocs.slice(1), '— ' + t.signature].join(' ') };
     },
     arrivee_visite(x) {
       const { s } = x, g = intendant(x), st = stade(x), blesses = club(s).players.filter(p => p.injury > 0).length, niv = x.strat.finance?.facility?.level ?? null, form = role(x, /responsable de la formation/i);
