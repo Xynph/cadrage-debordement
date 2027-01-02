@@ -436,8 +436,15 @@ static func _contrats(app: Control, bloc: Control, d: Dictionary, w: float) -> v
 					var ph := minf(pc, (h - 226.0) / ceilf(n / float(col)))
 					for i in n: D.rect(t, Rect2(24 + (i % col) * pc, 214 + floorf(i / float(col)) * ph, ph * .68, ph * .68), Charte.CONFIANCE if i < pris else Charte.PANNEAU_3.lightened(.12), Charte.RAYON_PILULE)
 			"libres":
-				_sur(t, 24, 38, "Sans club, libres tout de suite", C.MUTED, l - 48)
 				var besoins := _liste(d.get("besoins"))
+				# Aucune piste libre : les postes à renforcer prennent la carte.
+				if libres.is_empty():
+					_sur(t, 24, 38, "Les postes à renforcer", C.MUTED, l - 48)
+					for i in mini(2, besoins.size()):
+						D.rect(t, Rect2(24, 84 + i * 96.0, 6, 64), Charte.PERTE, Charte.RAYON_PILULE)
+						_titre(t, 48, 131 + i * 96.0, str(besoins[i]), 42, C.IVORY, l - 72)
+					continue
+				_sur(t, 24, 38, "Sans club, libres tout de suite", C.MUTED, l - 48)
 				var bx := 24.0
 				for i in besoins.size():
 					var large := R.largeur(str(besoins[i]), PETIT, 700) + 36.0

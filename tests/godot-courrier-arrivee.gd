@@ -48,6 +48,7 @@ func placer(v: Variant) -> Variant:
 	if v.begins_with("@effectif"): return str(effectif[int(v.trim_prefix("@effectif")) % effectif.size()].id)
 	var jeunes: Array = app.model.clubLife.academyPathways.players
 	if v.begins_with("@centre"): return str(jeunes[int(v.trim_prefix("@centre")) % jeunes.size()].id)
+	if v.begins_with("@libre"): return str(app.model.market[int(v.trim_prefix("@libre"))].id)
 	if v.begins_with("@club"):
 		for l: Dictionary in app.model.leagues:
 			if (l.rows as Array).any(func(r: Dictionary): return int(r.id) == int(app.model.club.id)):
