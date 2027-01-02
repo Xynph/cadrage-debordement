@@ -150,6 +150,12 @@ static func ligne(rows: Control, app: Control, state: Dictionary, message: Dicti
 	if not Liste.call("_sender_badge", row, app, message, rond):
 		var agent := Canvas._mail_agent(app, message)
 		if not agent.is_empty(): AgentJoueur.poser_portrait(row, rond, agent, "InboxRowAgentFace").mouse_filter = Control.MOUSE_FILTER_IGNORE
+		elif message.get("club_mail") is Dictionary and str(message.club_mail.get("type", "")) == "arrivee_predecesseur":
+			# L'ancien coach n'a pas de visage : sa lettre, crème tant qu'elle est cachetée.
+			var pli := C.icon("mail", 22, C.Charte.CREME if load("res://ui/immersive08/reception_enveloppe.gd").attend(app, message.club_mail) else C.MUTED)
+			pli.name = "InboxRowLettre"
+			row.add_child(pli)
+			D.place(pli, rond.grow(-2))
 	# Deuxième rangée : objet et heure. Objet déjà accordé par le moteur (courrier du club, pack) : posé tel quel.
 	var y2 := MARGE_Y + haut1 + 4.0
 	var objet_deja_accorde := message.has("club_mail") or message.has("pack_subject")

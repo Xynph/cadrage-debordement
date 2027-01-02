@@ -61,7 +61,9 @@ test('Textes : quatre tournures par situation, courtes, sans mot interdit ; type
   const gd = fs.readFileSync(path.join(__dirname, '../native/godot/ui/regle_courrier.gd'), 'utf8').match(/NON_BLOQUANTS := \[([^\]]*)\]/)[1];
   for (const t of TYPES) {
     const retient = ['arrivee_club', 'arrivee_effectif', 'arrivee_promesse'].includes(t);
-    assert.equal(MAILS[t].sansArret === true, !retient, t); assert.equal(gd.includes('"' + t + '"'), !retient, t + ' : regle_courrier.gd');
+    assert.equal(MAILS[t].sansArret === true, !retient, t);
+    // Lettre de l'ancien coach : le moteur n'arrête pas le temps, mais la Réception la retient jusqu'à l'ouverture (regle_courrier.gd).
+    assert.equal(gd.includes('"' + t + '"'), !retient && t !== 'arrivee_predecesseur', t + ' : regle_courrier.gd');
   }
 });
 
@@ -274,4 +276,20 @@ test('Sans la marque : ni lettre ni état ; une carrière déjà commencée ne r
     for (let i = 0; i < 3; i++) m = jourSuivant(avec, m);
     assert.equal(lire(avec, 'S.arriveeClub??null'), null); assert.equal(lettres(avec).length, 0);
   } finally { avec.fermer(); }
+});
+
+test('Club créé et fondé cette saison : pas de lettre d’un ancien coach, les autres courriers gardent leur jour', { timeout: 600000 }, () => {
+  const { fiche } = require('./helpers/club-cree.cjs');
+  const jours = annee => {
+    const jeu = M.ouvrir({ testVm: true, rapide: true, partieJoueur: true, arriveeClub: true });
+    try {
+      let m = jeu.regler(jeu.call('new_career', { mode: 'world-champ', club: 29, start: 'premiers-clubs', clubCree: fiche(29, { annee }) }));
+      for (let i = 0; i < 4; i++) m = jourSuivant(jeu, m);
+      return Object.fromEntries(lettres(jeu).map(x => [x.type, x.date]));
+    } finally { jeu.fermer(); }
+  };
+  const ancien = jours(1907), neuf = jours(2026);
+  assert.ok(ancien.arrivee_predecesseur, 'club ancien : la lettre arrive');
+  delete ancien.arrivee_predecesseur;
+  assert.deepEqual(neuf, ancien);
 });

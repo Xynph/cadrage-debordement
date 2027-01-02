@@ -15,6 +15,7 @@ const Gabi = preload("res://ui/immersive08/reception_lettre_haut.gd").PortraitGa
 const E := 16.0
 const CLUB := "res://ui/immersive08/reception_arrivee_club.gd"
 const GROUPE := "res://ui/immersive08/reception_arrivee_groupe.gd"
+const ENVELOPPE := "res://ui/immersive08/reception_enveloppe.gd"
 ## Type → script de la fiche, champs sans lesquels elle n'a pas de sens (les autres, absents ou null, retirent leur tuile)
 ## et libellé du bouton principal (vide : pas de bouton, les réponses en pied sont l'action).
 const FICHES := {
@@ -59,6 +60,8 @@ static func bloc_mail(app: Control, mail: Variant, largeur: float, _sujet: Strin
 	if hauteur <= 0.0:
 		bloc.free()
 		return null
+	# La lettre de l'ancien coach arrive sous enveloppe.
+	if str(mail.type) == "arrivee_predecesseur": load(ENVELOPPE).poser(app, bloc, mail, largeur)
 	bloc.custom_minimum_size = Vector2(C.px(largeur), C.px(hauteur))
 	bloc.set_meta("hauteur_px", float(C.px(hauteur)))
 	return bloc

@@ -277,11 +277,13 @@ function factory() {
       const chef = cadres(x).liste.find(p => !dits.has(p.id)) ?? cadres(x).liste[0];
       // Une ligne de journal d'avant les voix (`voixPredecesseur` absente) se rejoue avec les trois conseils, au mot près.
       if (globalThis.nativeAncienVoixPredecesseur === true) return conseilsAvant(x, chef);
+      // Club créé par le joueur et fondé cette saison : il n'y a jamais eu d'ancien coach, donc pas de lettre.
+      if (s.clubCree?.clubId === s.club && s.clubCree.annee >= annee(s.season) - 1) return null;
       const adv = f => f.homeId === s.club ? f.awayId : f.homeId, m = aDomicile(x), nomAdv = m ? nomClub(s, adv(m)) : '';
       const t = composer(k => k === 'voix' ? [s.careerVariation?.seed ?? 0, s.club, 'voix'].join('|') : graine(s, 'predecesseur:' + k),
         { retour: s.arriveeClub.retour, nom: chef ? propre(chef.name) : null, adv: nomAdv || null, date: m?.date ?? null });
-      return { de: 'Ton prédécesseur', sujet: 'arrivee_predecesseur_voix',
-        arrivee: { voix: t.voix, auteur: t.signature, mot: t.blocs[0], blocs: t.blocs, joueur: chef ? fiche(chef) : null, match: nomAdv ? { club: adv(m), nom: nomAdv, date: m.date } : null, stade: stade(x) },
+      return { de: 'L’ancien coach', sujet: 'arrivee_predecesseur_voix',
+        arrivee: { voix: t.voix, auteur: t.signature, ici: nomClub(s, s.club), mot: t.blocs[0], blocs: t.blocs, joueur: chef ? fiche(chef) : null, match: nomAdv ? { club: adv(m), nom: nomAdv, date: m.date } : null, stade: stade(x) },
         faits: [...t.blocs.slice(1), '— ' + t.signature].join(' ') };
     },
     arrivee_visite(x) {

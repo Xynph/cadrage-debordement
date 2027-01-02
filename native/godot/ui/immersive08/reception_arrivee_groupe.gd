@@ -15,15 +15,16 @@ const Manager = preload("res://ui/visage_manager.gd")
 const A = preload("res://ui/immersive08/reception_arrivee.gd")
 const Banque = preload("res://ui/banque_images.gd")
 const TRAME := preload("res://ui/immersive08/canvas_presse_trame_papier.gdshader")
+const LUMIERE := preload("res://ui/immersive08/lettre_papier.gdshader")
+const ENCRE := preload("res://ui/immersive08/lettre_encre.gdshader")
+const FLOU := preload("res://ui/immersive08/lettre_fond.gdshader")
 
 const H := 776.0
 const E := 16.0
 ## Plus petit texte : 24 unités = 12 px à 1280 × 720, la mise en page reste la même à toutes les tailles.
 const PETIT := 24
-## Interligne de la lettre du prédécesseur.
-const REGLE := 47.0
-## Corps de son écriture : la manuscrite a de petites minuscules, il lui en faut plus qu'à un texte imprimé.
-const MAIN := 42
+## Retrait du premier mot d'un paragraphe de la lettre (espaces insécables).
+const ALINEA := "\u00a0\u00a0\u00a0\u00a0\u00a0"
 const GAUCHE := HORIZONTAL_ALIGNMENT_LEFT
 const CENTRE := HORIZONTAL_ALIGNMENT_CENTER
 const DROITE := HORIZONTAL_ALIGNMENT_RIGHT
@@ -836,13 +837,16 @@ static func _trame() -> ShaderMaterial:
 # --- Le prédécesseur : une lettre dans le tiroir ----------------------------------------------------------------------------
 
 static func _predecesseur(app: Control, bloc: Control, d: Dictionary, w: float) -> void:
-	_photo(bloc, "fond-reglages", Rect2(0, 0, w, H), 1.0)
+	var fond := _photo(bloc, "fond-reglages", Rect2(0, 0, w, H), 1.0)
+	var flou := ShaderMaterial.new()
+	flou.shader = FLOU
+	(fond.get_child(0) as Control).material = flou
 	var bureau := _calque(bloc, Rect2(0, 0, w, H), "ArriveeBureau")
 	var lf := 800.0
 	var hf := H - 52.0
-	var f := _feuille(bureau, Rect2(52, 26, lf, hf), -1.4, Charte.PAPIER, "FeuilleLettre")
 	var encre := Color("1f2f5c")
 	var main := _manuscrite(500)
+	var f := _papier(bureau, Rect2(52, 26, lf, hf), -1.0, Charte.PAPIER, "FeuilleLettre", true)
 	# Une lettre entière, signée (blocs) ; un courrier reçu avant garde son mot et ses trois conseils.
 	var textes: Array = _liste(d.get("blocs")).duplicate()
 	var cotes: Array = []
@@ -855,73 +859,86 @@ static func _predecesseur(app: Control, bloc: Control, d: Dictionary, w: float) 
 			var v := _dico(d.get(cote[0]))
 			if v.get(cote[1]) != null: cotes.append(v.merged({"genre": cote[0]}, true))
 		if d.get("stade") is Dictionary: cotes.append(_dico(d.stade).merged({"genre": "stade"}, true))
-	var pose := _mise_en_page(main, textes, lf)
-	var regle: float = pose.regle
-	var base := 96.0
-	var rangees: Array[float] = []
-	for texte: String in textes:
-		var lignes := _ecrit(f, base, texte, encre, main, lf, pose.corps, regle)
-		for k in lignes: rangees.append(base + k * regle)
-		base += lignes * regle + pose.blanc
-	# La feuille est réglée sous chaque ligne écrite, puis jusqu'en bas.
-	while rangees[-1] + regle + 8.0 < hf - 40.0: rangees.append(rangees[-1] + regle)
-	for y: float in rangees: _trait(f, Vector2(2, y + 8.0), Vector2(lf - 2, y + 8.0), Color(Charte.MORAL, .24))
-	_trait(f, Vector2(74, 2), Vector2(74, hf - 2), Color(Charte.PERTE, .4))
-	_ligne(f, lf - 44, hf - 30, str(d.auteur) if d.get("auteur") != null else "Celui d’avant", 64, encre, 520, DROITE, _manuscrite(700))
-	# Ce qu'il a laissé avec : une photo, un billet, un croquis.
+	# La feuille est réglée d'abord, à pas fixe jusqu'en bas ; l'écriture se pose sur ses lignes.
+	var pose := _mise_en_page(main, textes, lf, hf)
+	var pas: float = pose.pas
+	for k in int(pose.rangs) + 2:
+		var y: float = pose.haut + k * pas + 3.0
+		if y < hf - 6.0: _trait(f, Vector2(2, y), Vector2(lf - 2, y), Color(Charte.MORAL, .22), 1.6)
+	_trait(f, Vector2(74, 2), Vector2(75, hf - 2), Color(Charte.PERTE, .38), 1.6)
+	# Les deux plis qu'elle a pris dans l'enveloppe.
+	for k: float in [1.0, 2.0]:
+		_dessin(f, Rect2(0, hf * k / 3.0 - 15.0, lf, 30), func(c: Control):
+			for b in 10: c.draw_rect(Rect2(0, c.size.y * (.5 + b * .05), c.size.x, c.size.y * .05 + .6), Color(0, 0, 0, .05 * (1.0 - b / 10.0)))
+			c.draw_line(Vector2(0, c.size.y * .5), Vector2(c.size.x, c.size.y * .5), Color(0, 0, 0, .10), maxf(1.0, C.px(2)))
+			c.draw_line(Vector2(0, c.size.y * .5 - C.px(2)), Vector2(c.size.x, c.size.y * .5 - C.px(2)), Color(1, 1, 1, .35), maxf(1.0, C.px(2))))
+	var rang := 0
+	for i in textes.size():
+		var lignes := _ecrit(f, pose.haut + rang * pas, pose.alinea + str(textes[i]) if i > 0 else str(textes[i]), encre, main, lf, pose.corps, pas)
+		rang += lignes
+		if pose.aere or i == 0 or i == textes.size() - 2: rang += 1
+	# Signature à part, sur ses propres lignes, puis le club en plus petit.
+	var ici := _dit(d, "ici")
+	var sous := int(pose.rangs)
+	var signe := str(d.auteur) if d.get("auteur") != null else "Celui d’avant"
+	var gras := _manuscrite(600)
+	var auteur := _ligne(f, lf - 44, pose.haut + (sous - 1) * pas + 2.0, signe, 54, encre, lf - 150, DROITE, gras)
+	auteur.name = "SignatureLettre"
+	var long := gras.get_string_size(signe, GAUCHE, -1, auteur.get_theme_font_size("font_size")).x / C.density
+	auteur.set_meta("encre", long)
+	auteur.pivot_offset = auteur.size
+	auteur.rotation_degrees = -1.6
+	_encrer(auteur, 5.0)
+	_plume(f, Rect2(lf - 44 - long * .96, pose.haut + (sous - 1) * pas + 9.0, long * .96, 12), encre).name = "SignatureTrait"
+	if not ici.is_empty():
+		var club := _ligne(f, lf - 48, pose.haut + sous * pas, ici, 36, encre, lf - 150, DROITE, main)
+		club.name = "SignatureClub"
+		_encrer(club, 9.0)
+	# Ce qu'il a laissé avec : une photo, un billet, une vue du stade (ou un croquis).
 	var x := lf + 92.0
-	var l := w - x - 44.0
+	var l := w - x - 40.0
 	var y := 34.0
 	for c: Dictionary in cotes:
 		match _dit(c, "genre"):
 			"joueur":
 				var p := _fiche(app, c)
 				if p.is_empty(): continue
-				var photo := _feuille(bureau, Rect2(x + 90, 16, 250, 270), 3.2, Charte.PAPIER_CLAIR, "FeuillePhoto")
-				var cadre := D.rect(photo, Rect2(14, 14, 222, 200), Charte.PANNEAU_3)
-				cadre.clip_contents = true
-				var image := G.portrait_lazy(int(p.get("portraitIndex", 0)), C.px(222), p)
-				image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-				image.tooltip_text = ""
-				image.mouse_filter = Control.MOUSE_FILTER_IGNORE
-				cadre.add_child(image)
-				D.place(image, Rect2(0, 0, 222, 222))
+				var photo := _papier(bureau, Rect2(x + 84, 20, 250, 272), 5.0, Charte.PAPIER_CLAIR, "FeuillePhoto")
 				# Le même nom que dans la phrase ; trop long pour une ligne, la photo se raccourcit et il en prend deux.
 				var nom := _entier(p)
-				if main.get_string_size(nom, GAUCHE, -1, C.font_px(30)).x <= C.px(230) or not " " in nom:
-					_ligne(photo, 125, 253, nom, 36, encre, 230, CENTRE, main)
-				else:
-					cadre.size.y = C.px(176)
-					_ligne(photo, 125, 222, nom.get_slice(" ", 0), 32, encre, 230, CENTRE, main)
-					_ligne(photo, 125, 256, nom.substr(nom.find(" ") + 1), 32, encre, 230, CENTRE, main)
-				_lettre(app, photo, p, Vector2(222, 196 if cadre.size.y > C.px(190) else 172), 48)
-				_vers_joueur(app, photo, Rect2(0, 0, 250, 270), p)
-				y += 272.0
+				var long_nom: bool = main.get_string_size(nom, GAUCHE, -1, C.font_px(32)).x > C.px(218) and " " in nom
+				var image := G.portrait_lazy(int(p.get("portraitIndex", 0)), C.px(222), p)
+				_image(photo, image, Rect2(14, 14, 222, 172 if long_nom else 200))
+				if long_nom:
+					_ligne(photo, 125, 222, nom.get_slice(" ", 0), 30, encre, 218, CENTRE, main)
+					_ligne(photo, 125, 254, nom.substr(nom.find(" ") + 1), 30, encre, 218, CENTRE, main)
+				else: _ligne(photo, 125, 252, nom, 34, encre, 218, CENTRE, main)
+				_vers_joueur(app, photo, Rect2(0, 0, 250, 272), p)
+				y += 276.0
 			"match":
-				var billet := _feuille(bureau, Rect2(x, y, l, 166), -2.2, Charte.V_PAPIER, "FeuilleBillet")
-				_blason(billet, _club(app, int(c.get("club", 0)), _dit(c, "nom")), Rect2(20, 27, 112, 112))
-				for k in 9: D.rect(billet, Rect2(146, 14 + k * 16.5, 4, 8), Color(C.IVORY, .6), Charte.RAYON_PILULE)
-				_ligne(billet, 168, 46, _jour(c.get("date")).to_upper(), 26, Charte.DORE.lightened(.25), l - 184)
-				_mot(billet, Rect2(168, 56, l - 184, 98), _dit(c, "nom"), 38, C.IVORY, Charte.TITRE_FICHE)
+				var billet := _billet(app, bureau, Rect2(x, y, l, 166), c, encre)
 				_vers(app, billet, Rect2(0, 0, l, 166), {"kind": "club", "id": str(int(c.get("club", 0)))}, _dit(c, "nom"))
-				y += 188.0
+				y += 162.0
 			"stade":
-				var vue := _feuille(bureau, Rect2(x + 24, y, l - 24, 236), 1.8, Charte.PAPIER_CLAIR, "FeuilleStade")
-				var lv := l - 24.0
-				var niveau := Banque.niveau_stade(c.get("places"))
-				var id := Banque.choisir("infrastructures", {"categorie_image": "stade", "niveau_infrastructure": niveau}) if niveau > 0 else ""
+				var vue := _papier(bureau, Rect2(x + 30, y, l - 34, 244), 2.0, Charte.PAPIER_CLAIR, "FeuilleStade")
+				var lv := l - 34.0
+				# La même vue que dans les mots du président et de l'intendant.
 				var image := TextureRect.new()
-				image.texture = Banque.texture(id if not id.is_empty() else "stade-pelouse-sec-jour")
-				image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-				image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-				image.mouse_filter = Control.MOUSE_FILTER_IGNORE
-				vue.add_child(image)
-				D.place(image, Rect2(14, 14, lv - 28, 166))
-				_ligne(vue, lv / 2.0, 218, str(c.nom) if c.get("nom") != null else "Notre pelouse", MAIN, encre, lv - 32, CENTRE, main)
+				var source := G.club_picture(app.model.club, "stadium", false) if app.model.get("club") is Dictionary else null
+				if source != null:
+					for n: Node in source.find_children("*", "TextureRect", true, false):
+						if (n as TextureRect).texture != null:
+							image.texture = (n as TextureRect).texture
+							break
+					source.free()
+				if image.texture == null: image.texture = Banque.texture("stade-pelouse-sec-jour")
+				_image(vue, image, Rect2(14, 14, lv - 28, 176))
+				_ligne(vue, lv / 2.0, 226, str(c.nom) if c.get("nom") != null else "Notre pelouse", 34, encre, lv - 40, CENTRE, main)
+				y += 250.0
 			"ligne":
-				var croquis := _feuille(bureau, Rect2(x + 24, y, l - 24, 236), 1.8, Charte.PAPIER_CLAIR, "FeuilleCroquis")
+				var croquis := _papier(bureau, Rect2(x + 30, y, l - 34, 236), 2.0, Charte.PAPIER_CLAIR, "FeuilleCroquis")
 				var postes := _numeros(_dit(c, "nom"))
-				var lt := l - 24.0
+				var lt := l - 34.0
 				_dessin(croquis, Rect2(20, 14, lt - 40, 160), func(n: Control):
 					var s := n.size
 					var ep := maxf(1.5, C.px(3))
@@ -930,11 +947,110 @@ static func _predecesseur(app: Control, bloc: Control, d: Dictionary, w: float) 
 					for k in 15:
 						# Le terrain couché : nos avants à droite.
 						var pt := Vector2(1.0 - PLACES[k].y * .96, PLACES[k].x) * s
-						var ici: bool = k + 1 in postes
-						if ici: n.draw_circle(pt, C.px(11), Charte.PERTE)
+						var la: bool = k + 1 in postes
+						if la: n.draw_circle(pt, C.px(11), Charte.PERTE)
 						else: n.draw_arc(pt, C.px(8), 0, TAU, 20, Color(encre, .6), ep, true)
-						if ici: n.draw_arc(pt, C.px(20), .3 + k, TAU + .1 + k, 28, Charte.PERTE, ep, true))
-				_ligne(croquis, lt / 2.0, 218, _dit(c, "nom"), MAIN, encre, lt - 40, CENTRE, main)
+						if la: n.draw_arc(pt, C.px(20), .3 + k, TAU + .1 + k, 28, Charte.PERTE, ep, true))
+				_ligne(croquis, lt / 2.0, 218, _dit(c, "nom"), 36, encre, lt - 40, CENTRE, main)
+
+## Billet du match : souche à nos couleurs et à notre blason, deux encoches, le reste à l'encre.
+static func _billet(app: Control, bureau: Control, zone: Rect2, c: Dictionary, encre: Color) -> Panel:
+	var b := _papier(bureau, zone, -3.5, Charte.PAPIER_CLAIR, "FeuilleBillet")
+	var l := zone.size.x
+	var souche := 122.0
+	var nous := _dico(app.model.get("club"))
+	var teinte: Color = Tenue.couleurs(nous)[0] if not nous.is_empty() else Charte.V_PAPIER
+	var m := b.material as ShaderMaterial
+	m.set_shader_parameter("bande", teinte)
+	m.set_shader_parameter("bande_l", souche)
+	m.set_shader_parameter("taille", b.size)
+	if not nous.is_empty(): _blason(b, nous, Rect2(17, 39, 88, 88))
+	_dessin(b, Rect2(souche - 1.5, 14, 3, zone.size.y - 28), func(n: Control):
+		for k in 10: n.draw_rect(Rect2(0, n.size.y * k / 10.0, n.size.x, n.size.y * .055), Color(encre, .45)))
+	var lt := l - souche - 34.0
+	_ligne(b, souche + 18, 42, _jour(c.get("date")).to_upper(), 25, encre, lt)
+	_mot(b, Rect2(souche + 18, 50, lt, 76), "contre " + _dit(c, "nom"), 32, encre, Charte.TITRE_FICHE)
+	_ligne(b, souche + 18, 148, "Tribune, place %d" % (1 + absi(hash(_dit(c, "nom"))) % 88), 24, Color(encre, .75), lt)
+	return b
+
+## Papier posé sous la lampe : lumière commune, grain, deux ombres opposées à la lampe (contact et portée).
+static func _papier(bureau: Control, zone: Rect2, angle: float, couleur: Color, nom: String, grand := false) -> Panel:
+	var p := D.rect(bureau, zone, couleur, 0)
+	p.name = nom
+	var style := p.get_theme_stylebox("panel") as StyleBoxFlat
+	style.set_corner_radius_all(C.px(2))
+	style.shadow_color = Color(0, 0, 0, .5)
+	style.shadow_size = C.px(5)
+	style.shadow_offset = Vector2(-2, 3) * C.density
+	style.anti_aliasing = true
+	p.pivot_offset = p.size / 2.0
+	p.rotation_degrees = angle
+	p.material = _lumiere(p, zone, angle)
+	var ombre := Panel.new()
+	ombre.name = "OmbrePortee"
+	ombre.show_behind_parent = true
+	ombre.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var o := StyleBoxFlat.new()
+	o.bg_color = Color(0, 0, 0, .0)
+	o.draw_center = false
+	o.set_corner_radius_all(C.px(4))
+	o.shadow_color = Color(0, 0, 0, .34 if grand else .38)
+	o.shadow_size = C.px(26 if grand else 15)
+	o.shadow_offset = (Vector2(-12, 14) if grand else Vector2(-7, 9)) * C.density
+	ombre.add_theme_stylebox_override("panel", o)
+	p.add_child(ombre)
+	ombre.size = p.size
+	return p
+
+static func _lumiere(c: Control, zone: Rect2, angle: float, dans := Vector2.ZERO) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = LUMIERE
+	var axe := Vector2.from_angle(deg_to_rad(angle))
+	var coin := dans - zone.size / 2.0
+	m.set_shader_parameter("org", zone.get_center() + Vector2(axe.x * coin.x - axe.y * coin.y, axe.y * coin.x + axe.x * coin.y))
+	m.set_shader_parameter("axe", axe)
+	m.set_shader_parameter("u", C.density)
+	c.set_meta("pose", [zone, angle])
+	return m
+
+## Image d'un tirage : remplit sa place, bords lissés même de travers, même lampe que son papier.
+static func _image(papier: Control, image: TextureRect, place: Rect2) -> void:
+	image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	image.custom_minimum_size = Vector2.ZERO
+	image.tooltip_text = ""
+	image.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	papier.add_child(image)
+	D.place(image, place)
+	var pose: Array = papier.get_meta("pose")
+	var m := _lumiere(image, pose[0], pose[1], place.position)
+	m.set_shader_parameter("taille", image.size)
+	m.set_shader_parameter("grain", .0)
+	image.material = m
+
+## L'encre de la plume : chaque ligne un peu décalée, plus ou moins chargée.
+static func _encrer(l: Label, graine: float, pas := 0.0) -> void:
+	var m := ShaderMaterial.new()
+	m.shader = ENCRE
+	m.set_shader_parameter("u", C.density)
+	m.set_shader_parameter("graine", graine)
+	m.set_shader_parameter("pas", float(C.px(pas)) if pas > 0.0 else 1000.0)
+	l.material = m
+
+## Trait de plume sous un mot, plus épais au milieu.
+static func _plume(parent: Control, zone: Rect2, encre: Color) -> Control:
+	return _dessin(parent, zone, func(c: Control):
+		var haut := PackedVector2Array()
+		var bas := PackedVector2Array()
+		for k in 25:
+			var x := k / 24.0
+			var y := c.size.y * (.45 + .22 * sin(x * 3.4 + .5) - .10 * x)
+			var e := maxf(.6, c.size.y * .11 * sin(PI * clampf(x * .94 + .04, 0.0, 1.0)))
+			haut.append(Vector2(x * c.size.x, y - e))
+			bas.append(Vector2(x * c.size.x, y + e))
+		bas.reverse()
+		c.draw_colored_polygon(haut + bas, Color(encre, .82))
+		c.draw_polyline(haut, Color(encre, .5), 1.0, true))
 
 ## Manuscrite du jeu à la graisse voulue ; un signe qu'elle n'a pas (nom étranger) est pris dans le texte de la presse.
 static func _manuscrite(graisse: int) -> FontVariation:
@@ -945,19 +1061,21 @@ static func _manuscrite(graisse: int) -> FontVariation:
 	v.fallbacks = repli
 	return v
 
-## Corps, interligne et blanc entre deux paragraphes (le même partout) : le plus large qui tient au-dessus de la signature.
-static func _mise_en_page(main: Font, textes: Array, lf: float) -> Dictionary:
+## Mise en page d'une lettre : pas des lignes, corps, blanc entre les paragraphes. Une ligne sautée partout si tout tient au-dessus
+## de la signature ; sinon un alinéa par paragraphe, et la ligne sautée reste après le salut et avant la formule finale.
+static func _mise_en_page(main: Font, textes: Array, lf: float, hf: float) -> Dictionary:
 	var pose := {}
-	for essai: Array in [[MAIN, REGLE, 22.0], [MAIN, REGLE - 4.0, 18.0], [MAIN - 2, REGLE - 7.0, 16.0], [MAIN - 4, REGLE - 9.0, 14.0], [MAIN - 6, REGLE - 11.0, 12.0]]:
-		pose = {"corps": essai[0], "regle": essai[1], "blanc": essai[2]}
-		var lignes := 0
-		for t: String in textes: lignes += _lignes(main, t, lf, pose.corps)
-		if 96.0 + (lignes - 1) * pose.regle + (textes.size() - 1) * pose.blanc <= 630.0: break
+	for essai: Array in [[40, 42.0, 84.0, true], [38, 38.0, 78.0, true], [40, 42.0, 84.0, false], [38, 38.0, 78.0, false], [34, 34.0, 74.0, false]]:
+		pose = {"corps": essai[0], "pas": essai[1], "haut": essai[2], "aere": essai[3], "alinea": "" if essai[3] else ALINEA, "rangs": floori((hf - 24.0 - essai[2]) / essai[1])}
+		var n := 0
+		for i in textes.size(): n += _lignes(main, (pose.alinea if i > 0 else "") + str(textes[i]), lf, pose.corps)
+		n += textes.size() - 1 if essai[3] else mini(2, textes.size() - 1)
+		if n <= int(pose.rangs) - 1: break
 	return pose
 
 static func _lignes(main: Font, texte: String, lf: float, corps: int) -> int:
 	var px := C.font_px(corps)
-	return clampi(roundi(main.get_multiline_string_size(texte, GAUCHE, C.px(lf - 130.0) - 1.0, px).y / main.get_height(px)), 1, 6)
+	return clampi(roundi(main.get_multiline_string_size(texte, GAUCHE, C.px(lf - 136.0) - 1.0, px).y / main.get_height(px)), 1, 6)
 
 ## Texte dont la première ligne repose à `base` ; rend son nombre de lignes.
 static func _ecrit(f: Control, base: float, texte: String, encre: Color, main: FontVariation, lf: float, corps: int, regle: float) -> int:
@@ -967,16 +1085,18 @@ static func _ecrit(f: Control, base: float, texte: String, encre: Color, main: F
 	var lignes := _lignes(main, texte, lf, corps)
 	# La hauteur propre de la police dépasse l'interligne : on la ramène à la réglure, sinon la boîte enfle.
 	var serree := main.duplicate() as FontVariation
-	var trop := maxi(0, ceili(main.get_height(px)) - C.px(regle))
+	var trop := maxi(0, ceili(main.get_height(px)) - floori(regle * C.density))
 	serree.spacing_top = -(trop / 2)
 	serree.spacing_bottom = -(trop - trop / 2)
 	l.add_theme_font_override("font", serree)
-	l.add_theme_constant_override("line_spacing", roundi(C.px(regle) - serree.get_height(px)))
-	var large := float(C.px(lf - 130.0))
+	var interligne := roundi(regle * C.density - serree.get_height(px))
+	l.add_theme_constant_override("line_spacing", interligne)
+	var large := float(C.px(lf - 136.0))
 	l.size.x = large
 	f.add_child(l)
-	l.position = Vector2(C.px(100), C.px(base) - serree.get_ascent(px))
-	l.size = Vector2(large, C.px(lignes * regle))
+	l.position = Vector2(C.px(100), roundf(base * C.density - serree.get_ascent(px)))
+	l.size = Vector2(large, ceilf(lignes * regle * C.density))
+	_encrer(l, base, regle)
 	return lignes
 
 static func _numeros(ligne: String) -> Array:
