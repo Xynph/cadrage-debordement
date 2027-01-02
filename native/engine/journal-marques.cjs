@@ -140,6 +140,7 @@ const MARQUES = Object.freeze([
   {ancien:"nativeAncienArriveeSansDepart",marque:"arriveeSansDepart",sauf:"set_tactics",doc:"Avant arriveeSansDepart : dès la conférence d'arrivée au club, un journaliste pouvait demander à quelles conditions le manager resterait (press.cjs, 31/12/2026)."},
   {ancien:"nativeAncienJeunesDabord",marque:"jeunesDabord",sauf:"set_tactics",doc:"Avant jeunesDabord : un jeune du centre monté pour un match était payé cette semaine-là, et « Signer les renforts » engageait un joueur par place vide (club-budget.cjs, gestion.cjs, 31/12/2026)."},
   {ancien:"nativeAncienArriveeClub",marque:"arriveeClub",sauf:"set_tactics",doc:"Avant arriveeClub : rien ne présentait le club au manager qui arrive, et aucune promesse n'était demandée (courrier-arrivee.cjs, S.arriveeClub, 02/01/2027)."},
+  {ancien:"nativeAncienVoixPredecesseur",marque:"voixPredecesseur",sauf:"set_tactics",doc:"Avant voixPredecesseur : la lettre du prédécesseur tirait un mot et trois conseils de textes sans voix ni signature (courrier-arrivee.cjs, 02/01/2027)."},
 ].map(Object.freeze));
 
 // Au rejeu d'une ligne : pose chaque drapeau « ancien » selon les marques de la ligne.
