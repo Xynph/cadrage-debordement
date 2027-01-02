@@ -15,6 +15,8 @@ extends "res://ui/contextual/match_between_adjoint.gd"
 ## par-dessus le match (joueur, club, fait, chiffre, match du multiplex). Il n'affiche que la projection `live.direct`
 ## du moteur et le modèle : aucun calcul sportif, aucune écriture d'état.
 
+const PremierMatch = preload("res://ui/contextual/premier_match.gd")
+
 ## Multiplex de la journée en plein écran (match_multiplex_b.gd), ouvert par le menu « Plus ».
 var multiplex_b: Control
 
@@ -29,7 +31,7 @@ func _ready() -> void:
 	_densite = densite_pour(get_viewport_rect().size)
 	_fenetre_compacte = compacte_pour(get_viewport_rect().size)
 	if reglages != null:
-		vue_terrain = str(reglages.data.get("vue_direct", "")) == "terrain"
+		vue_terrain = PremierMatch.grand_terrain(_app(), reglages)
 		reglages.changed.connect(_suivre_vue)
 	_construire()
 	resized.connect(_a_l_echelle)
@@ -50,7 +52,7 @@ func _apparaitre() -> void:
 
 ## La vue choisie dans les réglages a changé : l'écran est reconstruit (affichage seulement).
 func _suivre_vue() -> void:
-	var voulue: bool = str(reglages.data.get("vue_direct", "")) == "terrain"
+	var voulue: bool = PremierMatch.grand_terrain(_app(), reglages)
 	if voulue == vue_terrain: return
 	vue_terrain = voulue
 	_construire()

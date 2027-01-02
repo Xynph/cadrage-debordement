@@ -1,0 +1,21 @@
+{
+  "_note": "Mots du soir du premier amical de la saison (premier_soir.gd). Voix de Gabi et du vestiaire : faits du match seulement, rien d'inventé. {nom}, {ancien}, {age}, {note}, {n} remplis à l'écran. La saison décale le départ : jamais la même phrase deux étés de suite.",
+  "titre": "Ce soir",
+  "gabi": {
+    "victoire_large": ["Pour une première, tu les as fait voyager. Bien joué, coach.", "Ils chantent encore sous la douche. C’est ton équipe, coach.", "Tu entends le couloir ? C’est pour ça qu’on fait ce métier."],
+    "victoire": ["Première sortie, première victoire. Savoure, coach.", "Ça se remarque, une équipe qui a envie. Bien joué.", "On commence par gagner. Je connais pire façon de faire connaissance."],
+    "victoire_serree": ["Gagner de peu en plein été : il y a du caractère là-dedans.", "J’ai eu chaud, et ce n’était pas le soleil. Bien joué, coach.", "Ça s’est joué à rien, et ils n’ont pas lâché. Ça me plaît."],
+    "nul": ["Un nul pour commencer. Il y a de quoi bâtir.", "Personne n’a gagné, mais j’ai vu des choses qui me plaisent.", "Dos à dos. On saura vite lesquels ont mal dormi."],
+    "defaite": ["On perd, et c’est le bon soir pour ça. Rien n’a commencé.", "L’été sert à ça : se tromper quand ça ne coûte rien.", "Ne range pas ta veste. Il y a du bon à garder."],
+    "defaite_large": ["Ça pique. Mieux vaut maintenant qu’en championnat, coach.", "On a pris la leçon. Personne ne l’oubliera, et c’est tant mieux.", "Dur à regarder. Mais lundi, ils écouteront tous."]
+  },
+  "envie": {
+    "blesse": ["{ancien} est sorti touché. La place est ouverte, et {nom} a déjà levé la main.", "Sans {ancien}, il faudra quelqu’un. {nom} n’attend que ça."],
+    "jeune": ["À {age} ans, {nom} a joué comme un grand. Tu le relances ?", "{nom}, {age} ans, n’a pas tremblé. Il regarde déjà la prochaine feuille."],
+    "banc": ["{nom} est entré et tout le monde l’a vu. Il va vouloir commencer.", "{nom} a marqué des points en sortant du banc. Titulaire la prochaine fois ?"],
+    "revanche": ["Le vestiaire veut effacer ça. Le prochain arrive vite.", "Ils ont demandé la date du prochain avant même la douche."],
+    "essais": ["Il reste {n} matchs pour choisir tes hommes avant le championnat.", "{n} matchs encore avant que ça compte. Chacun joue sa place."],
+    "dernier": ["La prochaine fois, ça compte pour de vrai.", "Fini les essais : le prochain, c’est le championnat."],
+    "suite": ["Le prochain arrive. Chacun joue déjà sa place.", "On se retrouve au prochain. Le groupe en redemande."]
+  }
+}

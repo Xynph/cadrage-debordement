@@ -10,6 +10,7 @@ const Meteo = preload("res://ui/contextual/meteo_texte.gd")
 const Pilotage = preload("res://ui/contextual/match_consignes.gd")
 const FenetreEquipe = preload("res://ui/contextual/match_equipe.gd")
 const ApresMatch = preload("res://ui/contextual/apres_match.gd")
+const PremierSoir = preload("res://ui/contextual/premier_soir.gd")
 
 ## Tailles écrites pour 1080p (maquette 13-match-direct-1), agrandies avec la hauteur de l'écran (×1,33
 ## en 1440p), jamais réduites en dessous : horloge 32, période 16, noms 22, score 40 (charte §7), sigle 15,

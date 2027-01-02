@@ -499,6 +499,37 @@ func _message(centre: VBoxContainer, decision: Dictionary) -> void:
 	phrase.custom_minimum_size.x = maxi(250, u(380))
 	phrase.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	centre.add_child(phrase)
+	var pourquoi := raison_reaction(scene.get("raison"), tone_label(decision))
+	if pourquoi.is_empty(): return
+	var raison := _wrap_text(pourquoi, f(16), Charte.OR)
+	raison.name = "TalkDecisionReason"
+	raison.add_theme_font_override("font", Charte.TITRE_GRAS)
+	raison.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	raison.custom_minimum_size.x = phrase.custom_minimum_size.x
+	raison.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	centre.add_child(raison)
+
+## Pourquoi le vestiaire s'est braqué (moteur, match-talks.cjs `raison`), dit en une phrase ; "" sans raison.
+const RAISONS_MOMENT := {
+	"pre:favorite:protective": "Ils se savent favoris : ils n’avaient pas besoin d’être rassurés.", "pre:favorite:furious": "Ils sont favoris et on leur crie dessus : ils ne comprennent pas.",
+	"pre:favorite:warm": "Ils sont favoris : ils attendaient une exigence, pas des encouragements.", "pre:underdog:furious": "Face à plus fort qu’eux, ils avaient besoin de soutien.",
+	"half:winning:furious": "Ils mènent et on leur crie dessus : ils ne comprennent pas.", "half:winning:protective": "Ils mènent : ils n’avaient pas besoin d’être rassurés.",
+	"half:losing:warm": "Ils sont menés : ils attendaient plus de poigne.", "half:drawing:furious": "À égalité, les cris ont crispé plus qu’ils n’ont réveillé.",
+	"post:win:furious": "Crier après une victoire : ils ne comprennent pas.", "post:win:demanding": "Après une victoire, ils attendaient d’abord un bravo.",
+	"post:loss:warm": "Après une défaite, les compliments sonnent faux.", "post:draw:furious": "Après un nul, les cris tombent à plat."}
+const RAISONS_CARACTERE := {"calm": "Ces gars-là gardent déjà la tête froide : ils attendaient plus de feu.", "demanding": "Les plus sensibles ont pris l’exigence pour un reproche.",
+	"warm": "Les plus durs à la tâche se méfient des compliments.", "furious": "Les plus sensibles n’ont retenu que les cris.",
+	"protective": "Les plus ambitieux n’avaient pas envie d’être rassurés.", "assertive": "Tout le monde n’est pas à l’aise avec autant d’assurance."}
+static func raison_reaction(valeur: Variant, ton: String) -> String:
+	if not valeur is Dictionary: return ""
+	match str(valeur.get("cle", "")):
+		"usure":
+			var fois := int(valeur.get("fois", 1))
+			return "« %s », ils l’ont déjà entendu %s. Ça ne prend plus." % [ton, {2: "deux fois", 3: "trois fois"}.get(fois, "quatre fois")] if fois > 1 else "« %s », ils viennent déjà de l’entendre : ça porte moins." % ton
+		"moment": return str(RAISONS_MOMENT.get("%s:%s" % [str(valeur.get("moment", "")), str(valeur.get("ton", ""))], "Ce n’était pas le moment pour ce ton-là."))
+		"confiance": return "Ils te connaissent encore peu : ta parole n’a pas tout son poids."
+		"caractere": return str(RAISONS_CARACTERE.get(str(valeur.get("ton", "")), ""))
+	return ""
 
 ## État commun d'un joueur à l'écran (cercle et banc).
 func _etat_joueur(participant: Dictionary) -> Dictionary:

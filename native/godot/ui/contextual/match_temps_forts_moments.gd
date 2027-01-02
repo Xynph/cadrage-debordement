@@ -260,7 +260,7 @@ func _apres_lecture() -> void:
 	# Ni sous une fenêtre (Équipe, menu…) : « Valider et reprendre » le refermerait sans qu'il ait été vu.
 	var cle := str(_arret_attendu.get("cle", ""))
 	var cache: bool = between.couvert.is_valid() and bool(between.couvert.call())
-	if etat == INTER and (cache or (_image_en_retard() and int(cle.get_slice("-", cle.get_slice_count("-") - 1)) >= between.limite_montree(_live))):
+	if etat == INTER and (cache or between.en_fete() or (_image_en_retard() and int(cle.get_slice("-", cle.get_slice_count("-") - 1)) >= between.limite_montree(_live))):
 		if _pause_arret != cle and not _live.get("paused", false) and not _live.get("finished", false):
 			if app._command("pause", {"paused": true}): _pause_arret = cle
 		return
@@ -274,9 +274,18 @@ func _apres_lecture() -> void:
 		# (une seconde demande serait refusée par le jeu, avec son message d'erreur).
 		_pause_envoyee = _pause_en_route() or app._command("pause", {"paused": true})
 
-## Vrai quand le terrain 2D, à l'écran, rejoue encore des faits en retard sur le moteur.
+## Essai aplati sur le terrain 2D : il se fête le temps de le voir (match_essai_fete.gd) ; l'image et l'horloge attendent,
+## rien n'est demandé au moteur. Aucune fête en rythme Express ni à l'horloge Éclair.
+func _feter_essai(item: Dictionary) -> void:
+	if etat != INTER or not between.is_visible_in_tree() or _couvert_moment() or not Fete.voulue(app.get("user_preferences"), horloge): return
+	Fete.lancer(between, item, app.model, vitesse)
+
+func _couvert_moment() -> bool:
+	return between.couvert.is_valid() and bool(between.couvert.call())
+
+## Vrai quand le terrain 2D, à l'écran, rejoue encore des faits en retard sur le moteur, ou qu'un essai se fête.
 func _image_en_retard() -> bool:
-	return between != null and between.is_visible_in_tree() and between.terrain.en_retard()
+	return between != null and between.is_visible_in_tree() and (between.terrain.en_retard() or between.en_fete())
 
 ## Le terrain 2D avance : l'arrêt-décision attendu s'ouvre à son fait ; à jour, la mi-temps ou la fin se montrent.
 func _suivre_rattrapage() -> void:

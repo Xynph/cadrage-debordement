@@ -667,6 +667,7 @@ static func _create(app: Control, selected: Dictionary, mode: String) -> void:
 	var action := func():
 		app.set_meta("creation_connu", connu)
 		app.set_meta("gabi_vestiaire", premiere)
+		if mode == "world-champ" and role != "nation": load("res://ui/contextual/premier_match.gd").armer(app)
 		if app._command("new_career", payload) and is_instance_valid(app.entry_scroll):
 			_show_creation_waiting(app, app.entry_scroll)
 	if app._has_career():

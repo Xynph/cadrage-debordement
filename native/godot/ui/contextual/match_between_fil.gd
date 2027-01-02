@@ -115,6 +115,7 @@ func _fait_joue(item: Dictionary) -> void:
 		_remplir_fil()
 	var marque: Variant = item.get("score")
 	if marque is Array and (marque as Array).size() == 2: score_joue.emit(marque)
+	if str(item.get("kind", "")) == "try": essai_joue.emit(item)
 	image_avancee.emit()
 
 ## Minute à afficher tant que le terrain rejoue des faits en retard sur le moteur (« 1′ »), sinon vide :
@@ -143,6 +144,9 @@ func _remplir_fil() -> void:
 		var i := int(entree.get("i", -1))
 		if prochain >= 0 and i >= prochain: continue
 		visibles.append(entree)
+	# Terrain en retard de plus de faits que le fil n'en porte : la dernière phrase dite reste (jamais un bandeau vide).
+	if visibles.is_empty() and not _derniere_ligne.is_empty() and _brut.size() > 1 and float(_brut[1].get("minute", 0.0)) >= 1.0: visibles.append(_derniere_ligne)
+	if not visibles.is_empty(): _derniere_ligne = visibles[-1]
 	# Il apparaît en fondu (sauf animations réduites).
 	var enjeu := enjeu_montre(visibles)
 	if not enjeu.is_empty():
@@ -155,7 +159,7 @@ func _remplir_fil() -> void:
 		phrase.set_meta("taille_base", phrase.get_theme_font_size("font_size"))
 		phrase.resized.connect(_serrer_fait.bind(phrase))
 		if enjeu != _dernier_enjeu and not _animations_reduites() and is_inside_tree():
-			phrase.modulate.a = 0.0
+			phrase.modulate.a = FONDU_PHRASE
 			create_tween().tween_property(phrase, "modulate:a", 1.0, 0.3).set_trans(Tween.TRANS_SINE)
 	elif not visibles.is_empty():
 		var ligne := _ligne_fil(visibles[-1], true, true, true)
@@ -165,7 +169,7 @@ func _remplir_fil() -> void:
 		texte.resized.connect(_serrer_fait.bind(texte))
 		var i := int(visibles[-1].get("i", -1))
 		if i != _dernier_fait and not _animations_reduites() and is_inside_tree():
-			ligne.modulate.a = 0.0
+			ligne.modulate.a = FONDU_PHRASE
 			create_tween().tween_property(ligne, "modulate:a", 1.0, 0.3).set_trans(Tween.TRANS_SINE)
 		_dernier_fait = i
 	# Seulement avant le coup d'envoi : en cours de match (terrain en retard sur le moteur), pas de phrase d'avant-match.
@@ -177,6 +181,10 @@ func _remplir_fil() -> void:
 	choisir_phrase()
 
 var _dernier_enjeu := ""
+## Dernier fait écrit au bandeau ({} tant que rien n'a été dit).
+var _derniere_ligne: Dictionary = {}
+## Une phrase neuve part déjà lisible : quand les faits s'enchaînent, un fondu parti de zéro laissait la bande blanche.
+const FONDU_PHRASE := 0.45
 
 ## Le fait que le terrain montre appartient à une fin de match serrée (match-commentaire.cjs), au score montré :
 ## rien ne ralentit, et aucun enjeu ne se dit, d'après un fait que le joueur n'a pas encore vu.
@@ -209,6 +217,7 @@ func choisir_phrase() -> void:
 	var live: Dictionary = _brut[1] if _brut.size() > 1 and _brut[1] is Dictionary else {}
 	var fort: bool = (tag != null and not tag.is_queued_for_deletion()) or not etat_force.is_empty() or live.get("finished", false) or live.get("atBreak", false)
 	var commentaire: bool = not fort and fil.get_child_count() > 0
+	if not commentaire and etat.text.strip_edges().is_empty(): etat.text = "Le match"
 	bandeau.visible = commentaire
 	etat.visible = not commentaire
 	if tag == null or tag.is_queued_for_deletion(): etat.add_theme_color_override("font_color", ENCRE_BANDEAU)

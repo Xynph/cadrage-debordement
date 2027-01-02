@@ -24,6 +24,13 @@ signal levier_choisi(route: String)
 signal score_joue(score: Array)
 ## Un fait de plus vient d’être montré sur le terrain 2D.
 signal image_avancee
+## Un essai vient d’être aplati sur le terrain 2D : la régie le fête (match_essai_fete.gd).
+signal essai_joue(item: Dictionary)
+## Fête d’un essai à l’écran, null sinon.
+var fete: Control = null
+
+func en_fete() -> bool:
+	return is_instance_valid(fete) and not fete.is_queued_for_deletion() and fete.active()
 ## Caméra du direct 3D choisie dans le menu Plus (« tv », « tactical », « action »).
 signal camera_demandee(mode: String)
 ## Consigne de fin de match choisie dans la tuile Bonus ({attack, defense, penalty}, commandes existantes).
@@ -358,8 +365,13 @@ class Compo extends Control:
 		return s
 
 	static func _court(nom: String) -> String:
+		# Nom de famille entier (« LE MOAL », « LE GUEN ») : les mots en capitales après le prénom, sinon le dernier mot.
 		var morceaux := nom.strip_edges().split(" ", false)
-		return (morceaux[morceaux.size() - 1] if morceaux.size() > 0 else nom).to_upper()
+		var famille: PackedStringArray = []
+		for i in range(1, morceaux.size()):
+			if morceaux[i] == morceaux[i].to_upper(): famille.append(morceaux[i])
+		if famille.is_empty(): famille.append(morceaux[morceaux.size() - 1] if morceaux.size() > 0 else nom)
+		return " ".join(famille).to_upper()
 
 	func _draw() -> void:
 		_centres.clear()
