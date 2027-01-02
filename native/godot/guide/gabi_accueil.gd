@@ -31,7 +31,7 @@ const ECRANS := {
 	"Composition": {
 		"titre": "LA FEUILLE",
 		"texte": "Quinze titulaires, huit remplaçants, chacun à un poste qu'il sait tenir. Pressé ? Le staff te propose une feuille complète.",
-		"actions": [{"libelle": "Le staff compose pour moi", "type": "commande", "command": "auto_lineup", "message": "Voilà une feuille propre. Change ce que tu veux : c'est toi qui signes."}],
+		"actions": [{"libelle": "Gabi propose, je corrige", "type": "commande", "command": "auto_lineup", "message": "Voilà une feuille propre. Change ce que tu veux : c'est toi qui signes."}],
 	},
 	"Match": {
 		"titre": "LE MATCH",

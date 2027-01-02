@@ -148,6 +148,10 @@ static func _taille_nom(texte: String, largeur: float, taille: int) -> int:
 	while t > 13 and Kit.largeur(texte, t) > largeur: t -= 1
 	return t
 
+## Au moins une place de la feuille est prise.
+static func _entamee(model: Dictionary) -> bool:
+	return model.get("selection", {}).get("slots", []).any(func(s: Dictionary): return s.get("playerId") != null)
+
 ## Carte d'une place du XV : portrait rond (anneau = condition) et niveau au poste en grand, ovale du numéro aux
 ## couleurs du club, nom entier (clic = fiche, (i) = carte joueur), puis condition, « 2e » / « Dép. » et moral.
 ## Le (i) suit le nom quand les deux tiennent dans la carte ; sinon (toujours en petite fenêtre) il ferme la ligne du
@@ -160,12 +164,17 @@ static func carte(app: Control, page: Control, zone: Rect2, slot: int, choisir: 
 	bouton.name = "LineupSlot%02d" % (slot + 1)
 	var w := zone.size.x
 	var h := zone.size.y
+	var remplacer := Selection.a_remplacer(app.model, slot)
+	# Place qui bloque la feuille : contour rouge (pas sur une feuille toute vide, où toutes le seraient).
+	var alerte := remplacer or (person.is_empty() and _entamee(app.model))
+	var bord := Charte.DORE if choisi else Charte.PERTE if alerte else Color.TRANSPARENT
+	bouton.set_meta("a_revoir", alerte)
 	# Carte transparente : seule la plaque du nom est pleine (le gazon reste visible autour du portrait).
-	var normal := C.box(Color.TRANSPARENT, Charte.DORE if choisi else Color.TRANSPARENT, Charte.RAYON_CARTE, 0)
-	normal.set_border_width_all(3 if choisi else 0)
+	var normal := C.box(Color.TRANSPARENT, bord, Charte.RAYON_CARTE, 0)
+	normal.set_border_width_all(3 if choisi or alerte else 0)
 	# Voile de survol sur une carte transparente : pas une tuile, donc sans ombre (celle de la plaque suffit).
-	var survol := Charte.sans_ombre(C.box(Color(1, 1, 1, .1), Charte.DORE if choisi else Color.TRANSPARENT, Charte.RAYON_CARTE, 0))
-	survol.set_border_width_all(3 if choisi else 0)
+	var survol := Charte.sans_ombre(C.box(Color(1, 1, 1, .1), bord, Charte.RAYON_CARTE, 0))
+	survol.set_border_width_all(3 if choisi or alerte else 0)
 	var focus := C.box(Color.TRANSPARENT, Charte.IVOIRE, Charte.RAYON_CARTE, 0)
 	focus.set_border_width_all(2)
 	for etat in ["normal", "pressed", "disabled"]: bouton.add_theme_stylebox_override(etat, normal)
@@ -220,8 +229,15 @@ static func carte(app: Control, page: Control, zone: Rect2, slot: int, choisir: 
 		var forme: Variant = person.get("condition")
 		var texte_forme := "%d %%" % roundi(float(forme)) if forme is int or forme is float else ""
 		var palier: Variant = null if C.dense() or Selection.nation(app) else palier_moral(_relation(app, id))
+		# Blessé, suspendu ou absent : sa forme et son sourire n'apprennent rien, la place est à remplacer.
+		var mot_remplacer := ("Remplacer" if C.dense() else "À remplacer") if remplacer else ""
+		if remplacer:
+			texte_forme = ""
+			palier = null
+			familiarite = -1
 		var marque_l := Poste.largeur_marque(familiarite, true) if familiarite in [1, 2] else 0.0
 		var morceaux: Array[float] = []
+		if remplacer: morceaux.append(Kit.largeur(mot_remplacer, 17) + 6)
 		if not texte_forme.is_empty(): morceaux.append(Kit.largeur(texte_forme, 17) + 6)
 		if marque_l > 0: morceaux.append(marque_l)
 		if palier != null: morceaux.append(22.0)
@@ -230,6 +246,12 @@ static func carte(app: Control, page: Control, zone: Rect2, slot: int, choisir: 
 		for l: float in morceaux: total += l
 		var x := (w - total) / 2.0
 		var y := bas_y + (32.0 if C.dense() else 30.0)  # petite fenêtre : la condition ne colle pas au nom
+		if remplacer:
+			var lr := Kit.largeur(mot_remplacer, 17) + 6
+			var a_faire := D.text(bouton, x, y + 18, mot_remplacer, 17, Charte.PERTE, 700, lr, HORIZONTAL_ALIGNMENT_LEFT, true)
+			a_faire.name = "TacticsRemplacer%02d" % (slot + 1)
+			a_faire.add_theme_font_override("font", Kit.texte_gras())
+			x += lr + 6
 		if not texte_forme.is_empty():
 			var lf := Kit.largeur(texte_forme, 17) + 6
 			var cond := D.text(bouton, x, y + 18, texte_forme, 17, Visuels.couleur_condition(float(forme)), 700, lf, HORIZONTAL_ALIGNMENT_LEFT, true)
@@ -262,6 +284,7 @@ static func carte(app: Control, page: Control, zone: Rect2, slot: int, choisir: 
 			if not capitaine: puce_b.add_theme_stylebox_override("panel", C.box(Charte.PANNEAU_3, Charte.IVOIRE, Charte.RAYON_PETIT, 0))
 			accessible += " · capitaine" if capitaine else " · vice-capitaine"
 		if not sante.is_empty(): accessible += " · " + Sante.mot(sante[0]).to_lower()
+		if remplacer: accessible += " · à remplacer"
 		if not texte_forme.is_empty(): accessible += " · condition " + texte_forme
 		if palier != null: accessible += " · moral : " + mot_moral(int(palier)).to_lower()
 	if avis.has(slot):
