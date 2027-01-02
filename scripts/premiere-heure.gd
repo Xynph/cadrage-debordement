@@ -412,6 +412,26 @@ func run() -> void:
 			else: await pause(15.0)
 			if tours_match > 120: break
 			continue
+		var env := find(list, "^EnveloppeOuvrir$")
+		if env != null:
+			await shot("enveloppe-fermee", true)
+			var c := env.get_viewport().get_visible_rect().intersection(env.get_global_rect()).get_center()
+			hovered_at(env.get_viewport(), c)
+			for down in [true, false]:
+				var ev := InputEventMouseButton.new()
+				ev.button_index = MOUSE_BUTTON_LEFT
+				ev.pressed = down
+				ev.position = c
+				ev.global_position = c
+				root.push_input(ev, true)
+				await frames(2)
+			clicks += 1
+			var a := Time.get_ticks_msec()
+			for k in [2, 5, 9, 14]:
+				await pause(maxf(0.0, k - (Time.get_ticks_msec() - a) / 1000.0))
+				await shot("enveloppe-%ds-apres-clic" % k, true)
+			print("HEURE-ENVELOPPE ouverte")
+			continue
 		var s := sig_now()
 		stuck = stuck + 1 if s == last else 0
 		last = s
