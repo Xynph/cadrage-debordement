@@ -83,6 +83,9 @@ static func _mot(parent: Control, zone: Rect2, texte: String, taille := 28, coul
 	var f := l.get_theme_font("font")
 	var px := l.get_theme_font_size("font_size")
 	while px > C.plancher and f.get_multiline_string_size(l.text, GAUCHE, C.px(zone.size.x) - 2, px).y + C.px(2) * 5.0 > C.px(zone.size.y): px -= 1
+	# Le mot le plus long tient aussi dans la largeur.
+	for m: String in l.text.split(" ", false):
+		while px > C.plancher and f.get_string_size(m, GAUCHE, -1, px).x > C.px(zone.size.x) - 2: px -= 1
 	l.add_theme_font_size_override("font_size", px)
 	# Largeur posée avant l'ajout : sinon le retour à la ligne se calcule sur une largeur nulle et grandit la boîte.
 	D.place(l, zone)
@@ -232,8 +235,10 @@ static func _effectif(app: Control, bloc: Control, d: Dictionary, w: float) -> v
 	var h1 := 196.0
 	var mot := _carte(bloc, Rect2(0, 0, wg, h1), "ArriveeGabi")
 	A._visage(mot, {}, Rect2(22, 34, 128, 128), Charte.DORE)
-	_titre(mot, 174, 48, "L’effectif en un coup d’œil".to_upper(), 36, C.IVORY, wg - 190)
-	_mot(mot, Rect2(174, 52, wg - 192, h1 - 54), _dit(d, "mot"), 27)
+	# Mot très long : il prend la place du titre.
+	var long := _dit(d, "mot").length() > 140
+	if not long: _titre(mot, 174, 48, "L’EFFECTIF EN UN COUP D’ŒIL", 36, C.IVORY, wg - 190)
+	_mot(mot, Rect2(174, 8 if long else 52, wg - 192, h1 - (16 if long else 54)), _dit(d, "mot"), 27)
 	# Nos lignes contre celles du championnat.
 	var y := h1 + E
 	var h2 := 310.0
@@ -575,9 +580,8 @@ static func _centre(app: Control, bloc: Control, d: Dictionary, w: float) -> voi
 	if not resp.is_empty():
 		_tete(app, scene, _equipe(app, resp), Vector2(112, 106), 156, Charte.ROLE_ESPOIR, 0.0, true)
 		x0 = 218.0
-		_ligne(scene, x0, 180, "%s · Responsable du centre" % _dit(resp, "name"), 26, C.MUTED, w * .5)
 	_titre(scene, x0, 78, ["", "Une pépite à voir", "Deux pépites à voir", "Trois pépites à voir"][pepites.size()].to_upper() if not pepites.is_empty() else "LE CENTRE", 56, C.IVORY, w * .6)
-	_mot(scene, Rect2(x0, 86, w * .52, 68), str(d.mot) if d.get("mot") != null else "Viens les voir travailler, ils le méritent.", 28)
+	_mot(scene, Rect2(x0, 88, w * .52, 104), str(d.mot) if d.get("mot") != null else "Viens les voir travailler, ils le méritent.", 28)
 	if d.get("installations") != null:
 		D.rect(scene, Rect2(w - 372, 30, 340, 116), Color(Charte.PANNEAU, .85), Charte.RAYON_PETIT)
 		_sur(scene, w - 52, 70, "Installations", C.MUTED, 200, DROITE)
@@ -822,7 +826,10 @@ static func _predecesseur(app: Control, bloc: Control, d: Dictionary, w: float) 
 	var encre := Color("1f2f5c")
 	var main := _penche(Charte.JOURNAL_TEXTE, .24)
 	var conseils := _liste(d.get("conseils")).filter(func(c: Variant): return c is Dictionary).slice(0, 3)
-	var suivante := _ecrit(f, 0, str(d.mot) if d.get("mot") != null else "À toi qui prends ma place,", encre, main, lf) + 1
+	# Lettre trop longue pour la feuille : elle commence une ligne plus haut.
+	var total := conseils.size() + _lignes(main, str(d.get("mot")), lf)
+	for c: Dictionary in conseils: total += _lignes(main, _conseil(app, c), lf)
+	var suivante := _ecrit(f, -1 if total > 12 else 0, str(d.mot) if d.get("mot") != null else "À toi qui prends ma place,", encre, main, lf) + 1
 	for c: Dictionary in conseils: suivante = _ecrit(f, suivante, _conseil(app, c), encre, main, lf) + 1
 	_ligne(f, lf - 44, hf - 30, str(d.auteur) if d.get("auteur") != null else "Celui d’avant", 46, encre, 400, DROITE, _penche(Charte.JOURNAL_TITRE, .3))
 	# Ce qu'il a laissé avec : une photo, un billet, un croquis.
@@ -874,6 +881,10 @@ static func _predecesseur(app: Control, bloc: Control, d: Dictionary, w: float) 
 						if ici: n.draw_arc(pt, C.px(20), .3 + k, TAU + .1 + k, 28, Charte.PERTE, ep, true))
 				_ligne(croquis, lt / 2.0, 216, _dit(c, "nom"), 34, encre, lt - 40, CENTRE, main)
 
+static func _lignes(main: Font, texte: String, lf: float) -> int:
+	var px := C.font_px(34)
+	return clampi(roundi(main.get_multiline_string_size(texte, GAUCHE, C.px(lf - 130.0) - 1.0, px).y / main.get_height(px)), 1, 4)
+
 ## Texte posé sur les lignes de la feuille à partir de la ligne `depuis` ; rend la ligne suivante.
 static func _ecrit(f: Control, depuis: int, texte: String, encre: Color, main: Font, lf: float) -> int:
 	var l := C.wrap(texte, 34, encre)
@@ -882,7 +893,7 @@ static func _ecrit(f: Control, depuis: int, texte: String, encre: Color, main: F
 	var px := l.get_theme_font_size("font_size")
 	var large := float(C.px(lf - 130.0))
 	l.add_theme_constant_override("line_spacing", roundi(C.px(REGLE) - main.get_height(px)))
-	var lignes := clampi(roundi(main.get_multiline_string_size(texte, GAUCHE, large - 1.0, px).y / main.get_height(px)), 1, 4)
+	var lignes := _lignes(main, texte, lf)
 	l.size.x = large
 	f.add_child(l)
 	l.position = Vector2(C.px(100), C.px(104 + depuis * REGLE - 8.0) - main.get_ascent(px))
