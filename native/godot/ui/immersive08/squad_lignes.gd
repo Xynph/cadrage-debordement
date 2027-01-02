@@ -88,21 +88,20 @@ func _caler_cap(row: Control) -> void:
 	for n: Node in row.get_children():
 		var t := n as Label
 		if t == null or t.text.is_empty() or not t.visible or t.position.x >= cap.position.x: continue
-		# La ligne n'est pas encore dans l'arbre : sans police posée sur le libellé, Godot rendrait sa police par défaut,
-		# plus étroite que celle du jeu, et la colonne paraîtrait plus courte qu'à l'écran.
-		var police := t.get_theme_font("font") if t.has_theme_font_override("font") else C.BODY
-		var large := police.get_string_size(t.text, HORIZONTAL_ALIGNMENT_LEFT, -1, t.get_theme_font_size("font_size")).x
+		var large := t.get_theme_font("font").get_string_size(t.text, HORIZONTAL_ALIGNMENT_LEFT, -1, t.get_theme_font_size("font_size")).x
 		var droite := t.position.x + minf(large, t.size.x)
 		if t.horizontal_alignment == HORIZONTAL_ALIGNMENT_RIGHT: droite = t.position.x + t.size.x
 		fin = maxf(fin, droite)
+	# Un blanc net après le texte voisin (« 2E L·3E L ») : un pixel d'écart se lit comme un recouvrement.
+	var voulu := fin + C.px(8)
 	var au_plus_pres := maxf(cap.position.x, float(cap.get_meta("au_plus_pres")))
-	cap.position.x = clampf(fin + 1.0, cap.position.x, au_plus_pres)
-	if fin + 1.0 <= au_plus_pres: return
+	cap.position.x = clampf(voulu, cap.position.x, au_plus_pres)
+	if voulu <= au_plus_pres: return
 	# Pas assez de place : la marge de la pilule fond côté colonne voisine, son bord côté lettre ne bouge pas.
 	var texte := cap.get_child(0) as Label
 	var mini_w := ceilf(texte.get_theme_font("font").get_string_size(texte.text, HORIZONTAL_ALIGNMENT_LEFT, -1, texte.get_theme_font_size("font_size")).x) + C.px(8)
 	var droite := au_plus_pres + cap.size.x
-	cap.position.x = clampf(fin + 1.0, au_plus_pres, maxf(au_plus_pres, droite - mini_w))
+	cap.position.x = clampf(voulu, au_plus_pres, maxf(au_plus_pres, droite - mini_w))
 	cap.size.x = droite - cap.position.x
 
 func _row(player:Dictionary,index:int) -> void:
