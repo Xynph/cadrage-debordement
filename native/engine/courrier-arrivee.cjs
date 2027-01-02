@@ -1,5 +1,5 @@
 'use strict';
-// Arrivée dans un club (décision de Léo du 01/01/2027 ; étude et contrat de données : docs/arrivee-club.md) : treize lettres qui
+// Arrivée dans un club (décision de Léo du 01/01/2027) : treize lettres qui
 // présentent le club au manager, à la nouvelle carrière et à chaque changement de club. Elles s'AJOUTENT au courrier du jour :
 // aucune autre lettre n'est retirée, changée ni décalée (identifiants à part, hors des plafonds de club-mail.cjs).
 //

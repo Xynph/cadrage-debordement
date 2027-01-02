@@ -96,10 +96,11 @@ test('Nouveau club l’été, puis retour dans un ancien club : calendrier long,
     // Retour : un club déjà dirigé, ses installations ont changé depuis.
     const r = lire(jeu, `(()=>{const g=JSON.stringify(S),A=nativeSystems.domain('arriveeClub');try{S.managerMobility.history.unshift({fromClub:S.club,toClub:${ancien}});A.arriver(S);
       S.arriveeClub.clubs[S.club]={saison:1,places:1000,installations:1};S.arriveeClub.jour='2000-01-01';S.arriveeClub.mode='longue';S.clubMail.mails=[];
-      S.worldMode.fixtures=S.worldMode.fixtures.filter(f=>f.homeId!==S.club&&f.awayId!==S.club||f.date>'2028-01-01');
-      for(let i=0;i<8;i++){S.arriveeClub.vu=null;A.observe('advance_day');}return {mails:S.clubMail.mails,etat:S.arriveeClub};}finally{S=JSON.parse(g);}})()`);
+      S.worldMode.fixtures=S.worldMode.fixtures.filter(f=>f.homeId!==S.club&&f.awayId!==S.club||f.date>'2028-01-01');if(S.reprise)S.reprise.amicaux=null;
+      for(let i=0;i<8;i++){S.arriveeClub.vu=null;A.observe('advance_day');}return {mails:S.clubMail.mails,etat:S.arriveeClub,jour:CDPreseason.pending(S)?.today||CDWorldCareer.calendarToday(S),phase:S.phase,live:!!S.live&&!S.live.finished};}finally{S=JSON.parse(g);}})()`);
     assert.equal(r.etat.retour, true);
     const f = t => r.mails.find(x => x.type === t)?.arrivee;
+    assert.ok(f('arrivee_club'), JSON.stringify({ ...r, mails: r.mails.length }));
     assert.equal(f('arrivee_club').situation, 'retour'); assert.match(f('arrivee_visite').changement, /1 000 à ton départ/);
   } finally { jeu.fermer(); }
 });
