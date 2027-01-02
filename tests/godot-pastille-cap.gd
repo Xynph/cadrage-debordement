@@ -152,6 +152,16 @@ func effectif(nom: String) -> void:
 		assigner([1, 3, 5, 8], [[1, "B+"], [-1, "B+"], [1, "C"], [-1, "D-"]])
 		app._render(false)
 		await settle(12)
+	var doubles: Array = []
+	var toutes := lignes_effectif()
+	for i in toutes.size():
+		var a := toutes[i].get_node_or_null("RosterSecondaryPositions") as Label
+		if a != null and a.text == "2E L·3E L": doubles.append(i)
+	print("DOUBLES ", doubles)
+	if not doubles.is_empty():
+		assigner(doubles, doubles.map(func(_i): return [-1, "C+"]))
+		app._render(false)
+		await settle(12)
 	await settle(4)
 	verifier_effectif(nom, false)
 	for ligne: Button in lignes_effectif():
