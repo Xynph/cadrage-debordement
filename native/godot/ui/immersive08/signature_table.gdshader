@@ -9,7 +9,7 @@ uniform float u = 1.0;
 uniform vec2 org; // centre de la pièce sur la table
 uniform vec2 axe = vec2(1.0, 0.0);
 uniform vec2 t = vec2(600.0, 800.0);
-uniform vec2 lampe_ou = vec2(430.0, -430.0);
+uniform vec2 lampe_ou = vec2(230.0, -110.0);
 uniform float hauteur = 0.0;
 uniform vec3 club : source_color = vec3(0.2, 0.3, 0.35);
 uniform vec3 papier : source_color = vec3(0.949, 0.925, 0.863);
@@ -129,7 +129,7 @@ vec4 contrat() {
 	vec3 gris = vec3(0.23, 0.22, 0.22);
 	// Filet du club en tête, articles, cadres des signatures.
 	f = mix(f, club, (1.0 - smoothstep(4.0, 5.0, abs(q.y - 132.0))) * step(52.0, q.x) * step(q.x, t.x - 52.0) * 0.9);
-	if (q.y > 372.0 && q.y < 582.0) f = mix(f, gris, 0.62 * mots(q - vec2(52.0, 372.0), t.x - 104.0));
+	if (q.y > 372.0 && q.y < 582.0) f = mix(f, gris, 0.46 * mots(q - vec2(52.0, 372.0), t.x - 104.0));
 	float trait = (1.0 - smoothstep(0.5, 1.4, abs(q.y - 735.0))) * (step(52.0, q.x) * step(q.x, 262.0) + step(300.0, q.x) * step(q.x, t.x - 46.0));
 	f = mix(f, gris, 0.55 * trait);
 	c = dessus(c, f, couvre(d));
@@ -242,8 +242,8 @@ void fragment() {
 		c = vec4(vec3(0.0), max(mix(0.50, 0.34, hauteur) * (1.0 - smoothstep(-large, large, loin)), mix(0.50, 0.0, hauteur) * (1.0 - smoothstep(-3.0, 7.0, pres))));
 	} else c = tirage();
 	vec2 ou = org + vec2(axe.x * p.x - axe.y * p.y, axe.y * p.x + axe.x * p.y);
-	float k = smoothstep(220.0, 1250.0, distance(ou, lampe_ou));
-	vec3 lumiere = mix(vec3(1.06, 1.0, 0.90), vec3(0.40, 0.42, 0.45), k);
+	float k = smoothstep(300.0, 1250.0, distance(ou, lampe_ou));
+	vec3 lumiere = mix(vec3(1.06, 1.0, 0.90), vec3(0.44, 0.45, 0.47), k);
 	if (piece == 0) lumiere *= mix(1.0, 0.72, k);
 	COLOR = vec4(c.rgb * lumiere, c.a * voile);
 }

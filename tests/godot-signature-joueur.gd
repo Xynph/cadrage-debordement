@@ -133,8 +133,10 @@ func prolongation() -> void:
 		check(s != null, "prolongation du cadre : la scène s'ouvre")
 		if s == null: return
 		vraies["cadre"] = s.s
+		await settle(6)
 		check(s.genre == 3 and str(s.s.id) == str(p.id) and s.s.fin != null, "cadre prolongé, fin du contrat connue : " + str(s.s.get("fin")))
 		check(app.root_content.find_child("NegoDonnantFin", true, false) != null, "« Contrat signé » est déjà derrière")
+		s._viser()
 		check(s._cible.size.x > 0.0, "la photo sait où aller")
 		fermer()
 		# Le moins bien payé des joueurs à prolonger : rien.
@@ -166,6 +168,9 @@ func jeune() -> void:
 	var vrai: int = int(seuils.potentiel)
 	seuils["potentiel"] = -1
 	var ap: Dictionary = app.model.clubLife.get("academyPathways", {})
+	if not bool(ap.get("active", false)):
+		check(await commande("academy_activate", (ap.get("context", {}) as Dictionary).duplicate()), "formation ouverte : " + str(app.last_error))
+		ap = app.model.clubLife.get("academyPathways", {})
 	for p: Dictionary in ap.get("players", []):
 		if not await commande("academy_promote", (ap.context as Dictionary).merged({"playerId": p.id, "years": 1, "confirmed": true})):
 			app._clear_dialogs()
@@ -276,7 +281,7 @@ func images() -> void:
 		for g: String in Scene.GENRES:
 			for rang in 2:
 				# D'autres visages : autant de photos à regarder.
-				var signe: Dictionary = (vraies[g] as Dictionary).duplicate()
+				var signe: Dictionary = (vraies.get(g, vraies.cadre) as Dictionary).duplicate()
 				if rang == 1:
 					var autre: Dictionary = app.model.squad[5 + 3 * Scene.GENRES.find(g)]
 					signe = Scene._fiche(autre, {"genre": g, "saisons": 2, "fin": 2, "arrivee": "immediate"})
@@ -302,7 +307,7 @@ func images() -> void:
 	# Film : 30 images par seconde.
 	for g: String in Scene.GENRES:
 		DirAccess.make_dir_recursive_absolute(captures.path_join("film-" + g))
-		var s := Scene.ouvrir(app, vraies[g], 0)
+		var s := Scene.ouvrir(app, (vraies.get(g, vraies.cadre) as Dictionary).merged({"genre": g}, true), 0)
 		s.set_process(false)
 		await settle(6)
 		for i in int(Scene.FIN * 30.0):
