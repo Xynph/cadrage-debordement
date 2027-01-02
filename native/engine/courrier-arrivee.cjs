@@ -65,7 +65,8 @@ function factory() {
   function arriver(s) {
     if (!actif() || !monde(s)) return false;
     const avant = obj(s.arriveeClub) ? s.arriveeClub : null;
-    const retour = arr(s.managerMobility?.history).some(h => h.fromClub === s.club);
+    // Un sélectionneur sans club au départ n'a jamais dirigé le club de fond de sa carrière : ce n'est pas un retour.
+    const jamais = s.national?.role?.history?.[0]?.club === false, retour = arr(s.managerMobility?.history).some((h, i) => h.fromClub === s.club && (i > 0 || !jamais));
     s.arriveeClub = { version: 1, club: s.club, saison: s.season, jour: null, mode: null, retour, vu: null, seq: avant?.seq ?? 0, envoyes: {}, promesse: null, clubs: avant?.clubs ?? {} };
     return true;
   }
@@ -74,7 +75,7 @@ function factory() {
   function installHooks() {
     if (typeof managerMobilityOnSeasonStart !== 'function' || managerMobilityOnSeasonStart.__arriveeClub) return true;
     const prior = managerMobilityOnSeasonStart, wrapped = function () {
-      const s = etat(), ancien = s?.club, note = s && actif() && s.managerMobility?.pending && aUnClub(s) && s.managerMobility.pending.toClub !== ancien
+      const s = etat(), ancien = s?.club, note = s && actif() && s.managerMobility?.pending && (aUnClub(s) || s.arriveeClub?.club === ancien) && s.managerMobility.pending.toClub !== ancien
         ? { saison: s.season, places: places(s), installations: installations(s) } : null;
       const pris = prior.apply(this, arguments);
       // Vrai : un poste vient d'être pris (autre club, ou le club de fond d'un sélectionneur qui n'en dirigeait aucun).

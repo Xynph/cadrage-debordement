@@ -47,7 +47,7 @@ function renvoyerPuisReprendre(jeu) {
 
 test('Après un renvoi : rien avant le nouveau poste, puis le calendrier court ; autres courriers inchangés', { timeout: 900000 }, () => {
   const debut = M.ouvrir({ ...OPTIONS, arriveeClub: false }); let texte;
-  try { debut.regler(debut.call('new_career', { mode: 'world-champ', club: 29, start: 'veille', detailedLeagues: [] })); jours(debut, 3); texte = debut.call('export').meta.exportText; } finally { debut.fermer(); }
+  try { debut.regler(debut.call('new_career', { mode: 'world-champ', club: 29, start: 'veille', detailedLeagues: [] })); texte = debut.call('export').meta.exportText; } finally { debut.fermer(); }
   const jouer = arriveeClub => {
     const jeu = M.ouvrir({ ...OPTIONS, arriveeClub });
     try {
@@ -88,14 +88,14 @@ test('Nouveau club l’été, puis retour dans un ancien club : calendrier long,
     assert.ok(e.clubs[ancien].places > 0, 'club quitté gardé en mémoire');
     jours(jeu, 11);
     const nouvelles = lettres(jeu).filter(x => x.date >= arrivee), types = nouvelles.map(x => x.type);
-    for (const c of D.calendrier) assert.ok(types.includes(c.type) || lire(jeu, 'S.arriveeClub.envoyes')[c.type] === '' || nouvelles.length, c.type);
-    assert.ok(types.length >= 8, types.join(', '));
+    const envoyes = lire(jeu, 'S.arriveeClub.envoyes'), dernier = jourVu(jeu);
+    for (const c of D.calendrier) if (ecart(arrivee, dernier) >= c.long + 3) assert.ok(types.includes(c.type) || envoyes[c.type] === '', c.type);
     assert.equal(nouvelles.find(x => x.type === 'arrivee_saison')?.arrivee.passee?.clubs > 0, true, 'saison passée lue dans la carrière');
     const parJour = {}; for (const x of nouvelles) (parJour[x.date] ??= []).push(x.type);
     for (const [d, l] of Object.entries(parJour)) assert.ok(l.length <= 2 && ![d, plus(d, 1)].some(j => matchs(jeu).includes(j)), d + ' : ' + l);
     // Retour : un club déjà dirigé, ses installations ont changé depuis.
     const r = lire(jeu, `(()=>{const g=JSON.stringify(S),A=nativeSystems.domain('arriveeClub');try{S.managerMobility.history.unshift({fromClub:S.club,toClub:${ancien}});A.arriver(S);
-      S.arriveeClub.clubs[S.club]={saison:1,places:1000,installations:1};const fin=CDWorldCareer.calendarToday(S);S.arriveeClub.jour='2000-01-01';S.arriveeClub.mode='longue';S.clubMail.mails=[];
+      S.arriveeClub.clubs[S.club]={saison:1,places:1000,installations:1};S.arriveeClub.jour='2000-01-01';S.arriveeClub.mode='longue';S.clubMail.mails=[];
       S.worldMode.fixtures=S.worldMode.fixtures.filter(f=>f.homeId!==S.club&&f.awayId!==S.club||f.date>'2028-01-01');
       for(let i=0;i<8;i++){S.arriveeClub.vu=null;A.observe('advance_day');}return {mails:S.clubMail.mails,etat:S.arriveeClub};}finally{S=JSON.parse(g);}})()`);
     assert.equal(r.etat.retour, true);
