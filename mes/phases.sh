@@ -1,12 +1,10 @@
 mkdir -p "$out/m"
 git fetch -q --depth=1 origin main; git worktree add -q /tmp/avant FETCH_HEAD
-M="s/const response=handler(request);mark('reste');/&try{phases.memo=JSON.parse(run('JSON.stringify(nativeSystems.memoStats())'));}catch{}/"; sed -i "$M" /tmp/avant/native/engine/worker.cjs
+for e in s1-milieu s1-fin s3-milieu s3-fin; do n=22; [[ $e == *fin ]] && n=12
 for k in 1 2; do
-phase "avant $k" avant$k.log node mes/attente.cjs /tmp/avant neuf 46 "$out/m/avant$k.json"
-phase "apres $k" apres$k.log node mes/attente.cjs . neuf 46 "$out/m/apres$k.json"
+phase "avant $e $k" av-$e$k.log node mes/attente.cjs /tmp/avant etats/$e $n "$out/m/avant-$e$k.json" --export /tmp/$e.json
+phase "apres $e $k" ap-$e$k.log node mes/attente.cjs . etats/$e $n "$out/m/apres-$e$k.json"
 done
-node mes/compare.cjs "$out"/m/avant[12].json -- "$out"/m/apres[12].json > "$out/compare.txt"
-sed -i 's/	if RegleCourrier.active(): stops.courrier = true/	stops.courrier = true/; s/RegleCourrier.active() and RegleCourrier.compte(m) == 0 and RegleCourrier.decisions(m.model).is_empty()/true/' native/godot/main_moteur.gd
-mkdir /tmp/apres; cp -r native/engine dist /tmp/apres/
-moteur() { rm -rf native/engine dist; if [[ $1 == avant ]]; then cp -r /tmp/avant/native/engine native/engine; cp -r /tmp/avant/dist dist; else cp -r /tmp/apres/engine native/engine; cp -r /tmp/apres/dist dist; fi; }
-for k in 1 2; do for v in avant apres; do moteur $v; phase "ecran $v $k" ecran-$v$k.log node mes/ecran.cjs . neuf 46 "$out/m/ecran-$v$k.json"; done; done
+node mes/compare.cjs "$out"/m/avant-$e[12].json -- "$out"/m/apres-$e[12].json > "$out/compare-$e.txt" 2>&1
+done
+grep -h "BILAN\|empreintes\|DIFF" "$out"/compare-*.txt
