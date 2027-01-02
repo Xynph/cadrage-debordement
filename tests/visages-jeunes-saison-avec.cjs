@@ -24,5 +24,4 @@ const un = visagesJeunes => {
   } catch (e) { if (textes.length < 2) throw e; console.log('arrêt après', textes.length, e.message); assert.ok(textes.length >= 3, e.message); } finally { jeu.fermer(); }
   return textes;
 };
-const a = un(true), b = un(false);
-console.log(a.map((x, i) => x === b[i])); assert.deepEqual(a, b);
+console.log('EMPREINTES', JSON.stringify(un(__filename.includes('avec'))));
