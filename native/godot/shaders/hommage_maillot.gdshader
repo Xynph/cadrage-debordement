@@ -21,7 +21,7 @@ vec4 lire(sampler2D t, vec2 uv) {
 		float v = (uv.y - PLI) / s;
 		if (PLI + v > 1.0) return vec4(0.0);
 		uv.y = PLI + v;
-		ombre *= mix(0.45, 1.0, bas * bas) * mix(0.72, 1.0, smoothstep(0.0, 0.10 * (1.001 - bas) + 0.002, v));
+		ombre *= mix(0.45, 1.0, bas * bas) * mix(mix(0.72, 1.0, smoothstep(0.0, 0.1, v)), 1.0, clamp(bas, 0.0, 1.0));
 	}
 	float g = COTE - uv.x, d = uv.x - (1.0 - COTE), e = max(g, d);
 	if (e > 0.0) {

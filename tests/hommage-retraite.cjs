@@ -27,7 +27,7 @@ test('souvenirs : seulement ce que la carrière a gardé, trois au plus, du plus
   assert.equal(capitaine.nombre, 2, 'la saison en cours n’est pas encore au compte');
   const points = scene(tous[1]).hommage.souvenirs.find(s => s.genre === 'points');
   assert.deepEqual([points.titre, points.detail], ['596 points', 'dont 212 en 2029-30']);
-  assert.equal(scene(tous[2]).hommage.souvenirs.at(-1).detail, 'avec toi', 'aucune saison ne se détache');
+  assert.equal(scene(tous[2]).hommage.souvenirs.at(-1).detail, 'en 4 saisons', 'aucune saison ne se détache');
 });
 
 test('un titre ou une montée sans lui n’est pas un souvenir commun', () => {

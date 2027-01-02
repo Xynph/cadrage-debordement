@@ -33,6 +33,8 @@ const T_MANCHES := [.92, 1.50]
 const T_SOUVENIR := [1.95, .72, .62]
 const T_MOT := [.45, 1.35, .65]
 const FONDU := .55
+## Lenteur voulue du geste et de ce qui suit : 1 = les temps ci-dessus.
+const RYTHME := .84
 const X := 620.0
 const COTE := 1000.0
 const ACCROCHE_Y := 176.0
@@ -42,7 +44,7 @@ const COL := 76.0
 ## Genre de souvenir → photo de la banque, recolorée à la tenue du club, et point regardé (0 à gauche, 1 à droite).
 const PHOTOS := {"debut": ["match-tunnel", .69], "titre": ["resultat-titre-trophee-leve", .74], "montee": ["resultat-victoire", .66],
 	"selection": ["mail-selection-nationale", .80], "blessure": ["club-salle-recuperation-bains", .66], "recrue": ["mail-contrat", .66],
-	"essais": ["action-essai", .74], "points": ["action-coup-de-pied-but", .76], "fidelite": ["vestiaire-avant-match", .44]}
+	"essais": ["action-essai", .74], "points": ["action-coup-de-pied-but", .76], "fidelite": ["vestiaire-avant-match", .58]}
 
 enum { HAIE, ATTENTE, ACCROCHE, POSE }
 ## Suites et captures lancées avec --script : tout est posé d'emblée, sauf demande.
@@ -190,7 +192,7 @@ func _process(delta: float) -> void:
 			if temps > 1.4 and is_equal_approx(_leve, vise) and not _a_poser: return
 			_a_poser = not is_equal_approx(_leve, vise)
 		ACCROCHE:
-			temps += pas
+			temps += pas * RYTHME
 			if temps >= fin_accroche(): _passer_au(POSE); return
 		POSE: return
 	poser()
