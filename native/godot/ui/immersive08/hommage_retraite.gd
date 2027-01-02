@@ -555,6 +555,7 @@ func _dessiner_mot(joueur: Dictionary, phrases: Array) -> void:
 		_mots.append(g)
 		var l := C.label(str(phrases[i]), 54, Charte.IVOIRE, true, 600)
 		l.name = "HommagePhrase"
+		l.clip_text = true  # sans quoi la hauteur reste celle du texte avant retour à la ligne
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		g.add_child(l)
