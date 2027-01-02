@@ -61,7 +61,7 @@ const niveau = (x, moyen = false) => { let m = 0, c = 0; for (const v of x) { m 
 const couches = (...l) => { const x = new Float64Array(l[0][0].length); for (const [y, g, moyen] of l) melanger(x, niveau(y, moyen), g); return x; };
 const SONS = {
   // La cire cède : un craquement en grappe, deux éclats qui suivent, des miettes.
-  'cachet.wav': { crete: 0.26, faire(r) {
+  'cachet.wav': { crete: 0.46, faire(r) {
     const x = piste(0.40);
     choc(x, 0.012, 0.22, [[2100, 0.0022, 0.5], [3900, 0.0012, 0.3]], 0.0012, r);
     for (const [q, f] of [[0.041, 0.45], [0.050, 0.8], [0.054, 0.55], [0.063, 0.65], [0.078, 0.42], [0.104, 0.30], [0.139, 0.24]])
@@ -70,24 +70,24 @@ const SONS = {
     return piece(filtrer(x, 'bas', 7000, 0.7), r, 0.24);
   } },
   // Le rabat se lève : papier épais, des plis francs et espacés, un souffle.
-  'rabat.wav': { crete: 0.15, faire(r) {
+  'rabat.wav': { crete: 0.27, faire(r) {
     return piece(couches([plis(0.70, t => 120 * cloche(t / 0.9, 0.3, 0.6) + 240 * cloche((t - 0.02) / 0.20, 0.3, 0.6) + 150 * cloche((t - 0.5) / 0.3, 0.4, 0.6), r, { bas: 700, haut: 4200, fort: 1.1 }), 1],
       [frottement(0.70, t => cloche(t, 0.45, 0.5), r, [900, 3600], 34), 0.035, true], [souffle(0.70, t => cloche((t - 0.2) / 0.7, 0.35, 0.6), r, 380), 0.07, true]), r, 0.2);
   } },
   // La lettre glisse hors de l'enveloppe : papier contre papier, plus vite au milieu, et le bord qui se libère.
-  'glisse.wav': { crete: 0.15, faire(r) {
+  'glisse.wav': { crete: 0.20, faire(r) {
     const e = t => cloche(t, 0.48, 0.40), x = couches([frottement(0.56, e, r, [900, 4300], 85), 0.16, true], [plis(0.56, t => 240 * e(t), r, { bas: 1100, haut: 5600, fort: 1.3 }), 0.9], [souffle(0.56, e, r, 480), 0.07, true]);
     choc(x, 0.478, 0.45, [[520, 0.008, 0.6], [1250, 0.004, 0.4]], 0.0026, r);
     return piece(x, r, 0.2);
   } },
   // Elle se déplie : deux plis qui s'ouvrent l'un après l'autre, puis la feuille s'aplatit.
-  'deplie.wav': { crete: 0.24, faire(r) {
+  'deplie.wav': { crete: 0.42, faire(r) {
     return piece(couches([plis(0.86, t => 400 * cloche(t / 0.42, 0.2, 0.7) + 540 * cloche((t - 0.26) / 0.42, 0.2, 0.65) + 90 * cloche((t - 0.6) / 0.38, 0.2, 0.8), r, { bas: 800, haut: 6200, fort: 1.0 }), 1],
       [frottement(0.86, t => cloche(t, 0.2, 0.55), r, [1000, 4600], 48), 0.022, true],
       [souffle(0.86, t => cloche((t - 0.06) / 0.32, 0.3, 0.6) + 1.3 * cloche((t - 0.36) / 0.34, 0.25, 0.65), r, 430), 0.06, true]), r, 0.2);
   } },
   // La plume : petits traits inégaux, une pause entre deux mots, puis le long trait sous le nom.
-  'plume.wav': { crete: 0.07, faire(r) {
+  'plume.wav': { crete: 0.13, faire(r) {
     const x = piste(0.66); let t = 0.01;
     for (let k = 0; k < 7; k++) {
       const long = 0.034 + 0.034 * r(), fort = 0.45 + 0.55 * r();
@@ -101,7 +101,7 @@ const SONS = {
 };
 // Photo, billet, vue du stade : le carton touche le bois, un « toc » étouffé, chacun à sa hauteur.
 [[285, 1.0], [330, 0.8], [250, 1.0]].forEach(([f, poids], k) => {
-  SONS['pose-' + (k + 1) + '.wav'] = { crete: 0.19 * poids, faire(r) {
+  SONS['pose-' + (k + 1) + '.wav'] = { crete: 0.34 * poids, faire(r) {
     const x = piste(0.20);
     choc(x, 0.014, 0.9, [[f, 0.011, 0.8], [f * 1.87, 0.0075, 0.5], [f * 3.3, 0.0042, 0.3], [f * 5.9, 0.002, 0.12]], 0.0040, r);
     choc(x, 0.024, 0.22, [[f * 1.3, 0.007, 0.6]], 0.0050, r);
