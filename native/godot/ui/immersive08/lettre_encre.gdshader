@@ -17,6 +17,6 @@ void vertex() {
 void fragment() {
 	vec2 q = p / u;
 	float ligne = floor(p.y / pas) + graine;
-	COLOR.a *= 0.94 - 0.10 * hasard(vec2(ligne, 1.3)) - 0.10 * bruit(q * 1.1);
+	COLOR.a *= 0.98 - 0.08 * hasard(vec2(ligne, 1.3)) - 0.08 * bruit(q * 1.1);
 	COLOR.a *= 1.0 - smoothstep(devoile - 18.0, devoile, q.x + q.y * 0.27);
 }

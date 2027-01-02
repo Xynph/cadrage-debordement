@@ -23,7 +23,7 @@ varying vec2 p;
 
 void vertex() { p = VERTEX / u + origine; }
 
-float couvre(float d) { return 1.0 - smoothstep(-0.5, 0.5, d / max(fwidth(d), 0.0001)); }
+float couvre(float d) { return 1.0 - smoothstep(-0.8, 0.8, d / max(fwidth(d), 0.0001)); }
 
 float rectangle(vec2 q, vec2 dim, float r) {
 	vec2 d = abs(q - dim * 0.5) - dim * 0.5 + r;

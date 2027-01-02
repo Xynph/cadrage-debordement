@@ -20,5 +20,5 @@ float fibres(vec2 q) {
 
 vec3 lampe(vec2 bureau) {
 	float k = smoothstep(250.0, 1250.0, distance(bureau, vec2(1300.0, 285.0)));
-	return mix(vec3(1.0, 0.955, 0.86), vec3(0.90, 0.93, 0.95) * 0.80, k);
+	return mix(vec3(1.0, 0.965, 0.885), vec3(0.945, 0.935, 0.915) * 0.86, k);
 }
