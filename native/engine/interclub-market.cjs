@@ -122,11 +122,13 @@ function factory(){
   const activeLoans=new Map(loans().map(l=>[l.id,l])),budget=typeof budgetTransfertsContexte==='function'?budgetTransfertsContexte():null;
   // Une seule mémoire des demandes par passe (club-budget.cjs, recrueMemoAvec).
   const lire=fn=>typeof recrueMemoAvec==='function'?recrueMemoAvec(fn):fn();
-  base.candidates=lire(()=>S.clubs.filter(c=>c.id!==S.club).flatMap(c=>c.players.map(p=>{
+  // Lignes gardées club par club d'une journée à l'autre (state-versions.cjs, parClub) : un blessé ailleurs ne refait que son club.
+  const parClub=typeof nativeStateVersions!=='undefined'?(c,i,fn)=>nativeStateVersions.parClub('interclub',i,fn):(c,i,fn)=>fn();
+  base.candidates=lire(()=>S.clubs.flatMap((c,i)=>c.id===S.club?[]:parClub(c,i,()=>c.players.map(p=>{
    const candidate=quote(c,p,activeLoans,budget),loan=activeLoans.get(p.id);
    if(loan?.to===c.id)candidate.loanFromClubId=loan.from;
    return candidate;
-  }))).sort((a,b)=>a.clubId-b.clubId||a.contractEnd-b.contractEnd||a.name.localeCompare(b.name));
+  })))).sort((a,b)=>a.clubId-b.clubId||a.contractEnd-b.contractEnd||a.name.localeCompare(b.name));
   return base;
  }
  // Quota de championnat (JIFF, EQP) : un club dont la moyenne est menacée enchérit davantage pour un joueur qui compte

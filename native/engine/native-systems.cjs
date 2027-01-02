@@ -69,8 +69,6 @@ function bootstrap(){
   // Domaines mémorisables : projections coûteuses relues sans changement entre deux décisions (marché entre clubs,
   // carrière du manager, staff…), sans état transitoire ni dépendance au déroulé d'une commande.
   const MEMO_DOMAINS=new Set(['interclubMarket','managerCareer','regenScouting','clubSupport','staffCareer','coachNotebook','youthDevelopment','staffMentoring','clubWorld','performanceAnalysis','staffEmployment','staffNegociation','press','rechercheCiblee','conseilJeu']);
-  // Domaines qui ne lisent pas la santé des joueurs des autres clubs (state-versions.cjs, sansSante) : vérifié par CD_VERIFIER_PROJECTION=1.
-  const SANS_SANTE=new Set(['interclubMarket']);
   // Domaines mémorisables que les simulations du harnais lisent (rendez-vous médicaux, conférence de presse).
   const MINIMAL_GARDES=new Set(['clubSupport','press']);
   // Réglage hors de S dont dépend une projection mémorisée (d.memoKey, ex. presse obligatoire) : un autre réglage périme la mémoire.
@@ -115,7 +113,7 @@ function bootstrap(){
        // manager, joueur par joueur et champ par champ ; manager clé par clé). Sinon, sections de premier niveau.
        const real=S,fine=typeof nativeStateVersions!=='undefined'&&sections===nativeStateVersions.current();
        let read=new Set(),all=false,traced,done=null;
-       if(fine){const t=nativeStateVersions.trace(real,SANS_SANTE.has(key)?{sansSante:true}:null);traced=t.proxy;read=t.read;all=()=>t.all();done=t.done;}
+       if(fine){const t=nativeStateVersions.trace(real);traced=t.proxy;read=t.read;all=()=>t.all();done=t.done;}
        else traced=new Proxy(real,{get(t,k,r){if(typeof k==='string')read.add(k);return Reflect.get(t,k,t);},has(t,k){if(typeof k==='string')read.add(k);return Reflect.has(t,k);},ownKeys(t){all=true;return Reflect.ownKeys(t);},getOwnPropertyDescriptor(t,k){if(typeof k==='string')read.add(k);return Reflect.getOwnPropertyDescriptor(t,k);}});
        S=traced;
        try{text=JSON.stringify(d.project());}finally{S=real;done?.();}
