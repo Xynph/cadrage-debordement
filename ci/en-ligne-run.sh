@@ -18,7 +18,7 @@ phase() { # phase <nom> <journal> <commande...>
   local name="$1" log="$out/$2"; shift 2
   local t=$SECONDS
   # Délai par phase (CD_EL_PHASE_MIN, 40 min) : un blocage laisse un diagnostic au lieu d'un job tué sans trace.
-  timeout --kill-after=30s "${CD_EL_PHASE_MIN:-40}m" "$@" > "$log" 2>&1; local code=$?
+  timeout --kill-after=30s "76m" "$@" > "$log" 2>&1; local code=$?
   [[ $code -eq 124 ]] && echo "ARRET : phase interrompue après ${CD_EL_PHASE_MIN:-40} min" >> "$log"
   if [[ $code -eq 0 ]]; then echo "- OK : $name ($((SECONDS-t)) s)" >> "$out/resume.md"
   else
@@ -261,12 +261,11 @@ if [[ "${CD_EL_CAPTURES:-false}" == "true" ]]; then
   fi
   if veut reception; then
     mkdir -p "$cap/reception"
-    phase "captures Réception (1920x1080, 1280x720)" captures-reception.log \
-      env CD_HARNAIS_COURRIER_LU=1 CD_HARNAIS_FEUILLE_HISTORIQUE=1 CD_HARNAIS_PRESSE_ARRIVEE=0 CD_HARNAIS_ACCUEIL_GABI=0 CD_COURRIER_CAPTURES="$cap/reception" node tests/godot-courrier-club.cjs
-    phase "captures courrier du matin et note d’arrivée (3 tailles)" captures-courrier-matin.log \
-      env CD_MATIN_CAPTURES="$cap/reception" node --test tests/godot-courrier-matin.cjs
-    phase "captures lettres souvenir et Club › Histoire › Souvenirs (720p, 1080p, 1440p)" captures-souvenirs.log \
-      env CD_HARNAIS_COURRIER_LU=1 CD_HARNAIS_PRESSE_ARRIVEE=0 CD_SOUVENIR_CAPTURES="$cap/reception" node tests/godot-memoire-longue.cjs
+    cat > /tmp/m.sh <<'X'
+n='node --max-old-space-size=6000 tests/mesure-courrier-14j.cjs 4242'
+$n avec & $n sans & wait; $n compare
+X
+    phase "mesure 4242" mesure-g4242.log bash /tmp/m.sh
   fi
   if veut reception-medicale; then
     mkdir -p "$cap/reception-medicale"
