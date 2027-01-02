@@ -263,7 +263,7 @@ func filmer(cas: Array) -> void:
 				scene().poser()
 				await process_frame
 				await RenderingServer.frame_post_draw
-				root.get_texture().get_image().save_jpg(images.path_join("%sfilm-%04d.jpg" % [prefixe, n]), .86)
+				root.get_texture().get_image().save_jpg(images.path_join("%sfilm-%04d.jpg" % [prefixe, n]), .74)
 				n += 1
 	check(true, "images")
 
