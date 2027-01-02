@@ -494,6 +494,8 @@ func _scene_titre() -> void:
 		_entre(_sur_photo(_texte(b, Rect2(150, 760, 640, 90), str(liste[0].nom), Charte.TITRE_EXTRA, 72, Charte.IVOIRE, HORIZONTAL_ALIGNMENT_LEFT, "MomentCapitaine")), float(_t.flash) + .4)
 		y = 850.0
 	if not _bilan().is_empty(): _entre(_sur_photo(_texte(b, Rect2(152, y, 640, 60), _bilan(), Charte.TITRE, 42, Charte.IVOIRE, HORIZONTAL_ALIGNMENT_LEFT, "MomentBilan")), float(_t.flash) + .55)
+	for z: Rect2 in [Rect2(300, 88, 620, 110), Rect2(150, y + 4.0, 560, 50)]:
+		_air.epargne.append(Rect2(b.position + z.position * _k, z.size * _k))
 	if _t.has("panneau"): _stade(float(_t.panneau))
 	# La une du lendemain, sur la table du club, devant la vitrine.
 	_plans.table = _photo(self, "fond-palmares", Rect2(), {"clarte": .74, "lampe": Vector4(.84, .2, .34, .5), "zoom": 1.06, "bas": .35, "flou": 15.0})
