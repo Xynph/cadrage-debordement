@@ -106,6 +106,10 @@ func verifier_effectif(nom: String, dev: bool) -> void:
 					if lt.horizontal_alignment == HORIZONTAL_ALIGNMENT_RIGHT: debut = rt.end.x - largeur_texte
 					elif lt.horizontal_alignment == HORIZONTAL_ALIGNMENT_CENTER: debut = rt.position.x + (rt.size.x - largeur_texte) / 2.0
 					var zone := Rect2(debut, rt.position.y, minf(largeur_texte, rt.size.x), rt.size.y)
+					if rect_de(cap).intersects(zone):
+						printerr("FAIL: MESURE cap=%s au_plus_pres=%s ligne=%s" % [rect_de(cap), cap.get_meta("au_plus_pres"), rect_de(ligne)])
+						for z: Node in ligne.find_children("*", "Label", true, false):
+							if not (z as Label).text.is_empty(): printerr("FAIL: MESURE %s « %s » %s" % [z.name, (z as Label).text, rect_de(z as Control)])
 					check(not rect_de(cap).intersects(zone), "Effectif %s : la pastille recouvre « %s » (%s)" % [nom, lt.text, "dév." if dev else "vue"])
 			if dev:
 				verifier_pilule(ligne.get_node_or_null("RosterEvolution") as Control, int(ids_cap[id].sens), str(ids_cap[id].vers), "Évolution %s ligne %s" % [nom, id], taille_min)
