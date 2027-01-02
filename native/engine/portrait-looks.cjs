@@ -5,7 +5,7 @@
 const portraits = require('./portraits.cjs');
 // Copie embarquée avec le moteur des étiquettes du catalogue de la banque v2 (le moteur peut tourner sans les images).
 const bank = require('./portrait-bank-looks.json');
-const TONES = Array.from(bank.tones), CARRURES = Array.from(bank.carrures, Number);
+const TONES = Array.from(bank.tones), CARRURES = Array.from(bank.carrures, Number), AGES = Array.from(bank.ages);
 const CENTRES = [-.8, -.25, .35, .85], WINDOW = .55;
 const EUROPE = [['L', 66], ['T', 27], ['B', 5], ['D', 2]], PACIFIC = [['T', 20], ['B', 45], ['D', 35]], ASIA = [['L', 62], ['T', 38]], AFRICA = [['T', 10], ['B', 45], ['D', 45]];
 // Mêmes tables que YOUTH_LOOKS de dist/development.js, complétées par quelques nations d'Europe des pros.
@@ -61,7 +61,9 @@ function createLooks(facts) {
     // Suffixe « :uN » (visages-clubs.cjs) : visage choisi pour être unique dans l'effectif quand la teinte attendue n'offrait plus de
     // visage libre ; la carrure reste respectée, la teinte n'est plus exigée. Aucun identifiant d'avant ne porte ce suffixe.
     const libre = /:u\d+$/.test(base);
-    if (!(fits(score, cell(base)) && (libre || want === null || TONES[cell(base)] === want))) {
+    // Suffixe « :jN » (visages-jeunes.cjs) : portrait jeune choisi pour un moins de 20 ans, teinte et carrure déjà pesées ; jamais redirigé.
+    const jeune = /:j\d+$/.test(base);
+    if (!jeune && !(fits(score, cell(base)) && (libre || want === null || TONES[cell(base)] === want))) {
       let found = null;
       for (const strict of [true, false]) {
         for (let k = 1; k <= 400 && found === null; k++) {
@@ -121,6 +123,14 @@ function createLooks(facts) {
     return node;
   }
   const apply = (model, upgrade = /^world/.test(String(model?.meta?.mode ?? '')), known = () => undefined) => walk(model, new Set(), upgrade, known);
-  return { resolve, apply, patch, hasRealPhoto };
+  // Pour visages-jeunes.cjs : teinte tirée pour ce joueur (celle du portrait déjà orienté d'un jeune du centre), teintes courantes dans
+  // son pays (null : pays inconnu, toutes), et carrure attendue.
+  function teintes(player) {
+    const nation = facts.origin(player.id, player), table = LOOKS[nation], a = player.appearanceId;
+    const orientee = typeof a === 'string' && /:look\d+$/.test(a) ? TONES[portraits.hash(a) % 160] : null;
+    return { voulue: orientee ?? wantedTone(player.id, nation), possibles: table ? table.map(([tone]) => tone) : null };
+  }
+  const carrure = player => expectedScore({ pos: player.pos, ...(Number.isFinite(player.playerFacts?.heightCm) ? player.playerFacts : facts.project(player.id, null, player)) });
+  return { resolve, apply, patch, hasRealPhoto, teintes, carrure, fits, far, TONES, AGES };
 }
-module.exports = { createLooks, expectedScore, postScore, fits, far, wantedTone, TONES, CARRURES, CENTRES, WINDOW, LOOKS };
+module.exports = { createLooks, expectedScore, postScore, fits, far, wantedTone, TONES, CARRURES, AGES, CENTRES, WINDOW, LOOKS };

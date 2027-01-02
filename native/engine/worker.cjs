@@ -97,6 +97,7 @@ const factHomes=Object.fromEntries(referenceClubs.flatMap(club=>club.players.map
 const nationalFacts=makePlayerFacts(playerFactsCatalogue,factOrigins,factClubs,{regles:eqpEligibilite,homes:factHomes});
 const portraitLooks=makePortraitLooks(nationalFacts);
 const visagesClubs=require('./visages-clubs.cjs');
+const visagesJeunes=require('./visages-jeunes.cjs');
 const MODULES=['season-label.js','storage.js','world-data.js','rugby.js','frontrow.js','restarts.js','matchflow.js','playbook.js','manager.js','manager-squad.js','tactical-plans.js','arbitrage.js','match-actions.js','match-pilotage.js','match2d.js','match-v61-advisor.js','match-cockpit.js','economy.js','development.js','finance-planning.js','board-planning.js','academy-planning.js','transfer-planning.js','career-history.js','career-integration.js','club-ai.js','reputation.js','coach-market.js','coach-opportunities.js','facilities.js','rugby-world.js','financial-recovery.js','world-career.js','ai-roster-cycle.js','v39.js','manager-mobility.js','saves.js','opposition.js','match-preparation.js','france-clubs.js','rugby-common-rosters.js','rugby-roster-foundation.js','lnr-v11-aging.js','france-competition.js','france-knockout.js','france-career.js','france-save-validation.js','match3d/scene-adapter.js','game.js'];
 MODULES.splice(MODULES.indexOf('game.js'),0,...systems.files.filter(name=>!MODULES.includes(name)));
 const SYSTEM_COMMANDS=new Set(systems.commands);
@@ -692,6 +693,9 @@ function createBridge(options={}){
   // Conférence d'arrivée convoquée dès la création (28/12/2026) : carrières de la partie du joueur ; tests : `presseArrivee: true`.
   // CD_HARNAIS_PRESSE_ARRIVEE=0 (ci/suite-tmp.sh) : suites écrites avant la règle.
   const presseArrivee=()=>options.presseArrivee??(options.partieJoueur===true&&process.env.CD_HARNAIS_PRESSE_ARRIVEE!=='0');
+  // Visages jeunes des moins de 20 ans (visages-jeunes.cjs, 02/01/2027) : carrières créées dans la partie du joueur ; marque
+  // `visagesJeunes` sur la ligne de création. Tests : `visagesJeunes: true`.
+  const jeunesVoulus=()=>(options.visagesJeunes??options.partieJoueur===true)&&process.env.CD_VISAGES_JEUNES!=='0';
   // Lettres d'arrivée dans un club (courrier-arrivee.cjs, 02/01/2027) : partie du joueur, y compris une carrière déjà commencée (à son
   // prochain changement de club) ; marque `arriveeClub`. Tests : `arriveeClub: true`. CD_HARNAIS_ARRIVEE_CLUB=0 (ci/suite-tmp.sh) :
   // suites écrites avant la règle.
@@ -899,7 +903,9 @@ function createBridge(options={}){
   // Index bâti à la première ligne cherchée de la projection.
   const careerPlayers=()=>{let index=null;return id=>{
     if(!index){index=new Map();const S=peek("typeof S==='undefined'?null:S");
-      for(const list of [...(S?.clubs??[]).map(c=>c?.players),S?.economy?.freeAgents,S?.market,S?.development?.academy])
+      // Visages jeunes : la génération qui se présente et les autres centres aussi (le visage posé dans la carrière, partout).
+      const centres=S?.visagesJeunes===1?[S.academyIntake?.players,...(S.aiRoster?.academies??[]).map(a=>a?.players),...(S.nativeAcademy?.centers??[]).map(c=>c?.players)]:[];
+      for(const list of [...(S?.clubs??[]).map(c=>c?.players),S?.economy?.freeAgents,S?.market,S?.development?.academy,...centres])
         for(const p of list??[])if(p&&typeof p.id==='string'&&!index.has(p.id))index.set(p.id,p);}
     return index.get(id);
   };};
@@ -1594,6 +1600,7 @@ function createBridge(options={}){
     if(command==='new_career'&&(options.directSelectionSeul??options.partieJoueur===true))action.directSelectionSeul=true;
     if(command==='new_career'&&presseArrivee())action.presseArrivee=true;
     if((command==='new_career'||command==='import')&&centreVoulu())action.centreActif=true;
+    if(command==='new_career'&&peek('S?.visagesJeunes===1'))action.visagesJeunes=true;
     if(command==='train')action.seanceEte=true;
     // La première décision prise après la reprise part de la pause imposée au manager.
     if(pauseReprise)action.pauseReprise=true;
@@ -2405,6 +2412,9 @@ function createBridge(options={}){
       run('nativePotentialEvolution.releveDepart(S)');
       // Visages sans doublon dans un club (visages-clubs.cjs) : carrières créées depuis le 17/12/2026 ; le journal porte la marque `visagesClub`.
       if(replay?replay.visagesClub===true:process.env.CD_VISAGES_CLUB!=='0')run('S.visagesClub=1');
+      // Visages jeunes des moins de 20 ans (visages-jeunes.cjs), avant les autres : les portraits jeunes leur vont d'abord.
+      if(replay?replay.visagesJeunes===true:jeunesVoulus())run('if(CDWorldCareer.active(S))S.visagesJeunes=1');
+      visagesJeunes.assurer(run('S'),portraitLooks);
       visagesClubs.assurer(run('S'),portraitLooks);
       // Défis de période du conseil (defis-conseil.cjs) : carrières créées depuis le 19/12/2026 ; le journal porte la marque `defisConseil`.
       if(replay?replay.defisConseil===true:process.env.CD_DEFIS_CONSEIL!=='0')run('nativeSystems.domain("defisConseil").activer(S)');
@@ -2644,13 +2654,15 @@ function createBridge(options={}){
       else if(command==='import'||command==='new_career'){preMatch=null;matchResumeNotice=legacyMatchNotice();}
      }
      mark('commande');
+     // Jeunes apparus pendant cette commande (nouvelle génération, remplaçants du centre) : leur visage est posé tout de suite.
+     visagesJeunes.assurer(peek("typeof S==='undefined'?null:S"),portraitLooks);
      // Décision regroupée (voir COALESCING) : sa validation stricte n'est pas sautée, même un jour de semaine.
      if(advancesWithinWeek){if(!sessionDay){run('save()');if(coalescing)validerCarriere(coalescing.full,command);if(memoDomains&&coalescing?.full!==true)run('nativeSectionsFresh=true');}}
      // Validation complète (sans reprise des sections) à la création, à l'import et à chaque fin de semaine ou
      // de saison ; entre deux, les sections dont le texte sauvegardé n'a pas changé ne sont pas reparcourues.
      // Joueurs de complément créés ici, après les observateurs : fragilité et familiarité posées tout de suite (sinon la
      // commande suivante, même sans effet sur les joueurs, les ajouterait au document sauvegardé).
-     else{run('budgetAvantProfondeur();nativeProfessionalDepth.fill(S);budgetProfondeur();');visagesClubs.assurer(run('S'),portraitLooks);run('nativeAttributeStore.complete(S,nativeAttributeBaseline,'+liveOnly+');nativeSystems.domain("fragilite").observe();nativeSystems.domain("familiarite").observe();nativeSystems.domain("matchTalks").settle();');mark('completion');
+     else{run('budgetAvantProfondeur();nativeProfessionalDepth.fill(S);budgetProfondeur();');visagesJeunes.assurer(run('S'),portraitLooks);visagesClubs.assurer(run('S'),portraitLooks);run('nativeAttributeStore.complete(S,nativeAttributeBaseline,'+liveOnly+');nativeSystems.domain("fragilite").observe();nativeSystems.domain("familiarite").observe();nativeSystems.domain("matchTalks").settle();');mark('completion');
       // Décision différée : seul l'effet visible de save() sur la projection (indicateur d'échec) est appliqué ici.
       if(defer)peek('if(S&&!validatingStartup)lastSaveError=false;');
       // Jour différé : validation stricte après la réponse ; le texte assemblé ici sert à la projection et à la copie
