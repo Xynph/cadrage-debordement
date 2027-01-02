@@ -4,7 +4,7 @@
 // (`crise.toString()`), donc sans `require` ; tout ce qu'il lit vient de `outils` ou des globaux de la VM.
 
 function crise(outils) {
-  const { C, placeBoite, D, TYPES, captain, clampN, conditionOf, date, facts, hash, obj, pick, sanitize, shift, todayOf } = outils;
+  const { C, elaguer, D, TYPES, captain, clampN, conditionOf, date, facts, hash, obj, pick, sanitize, shift, todayOf } = outils;
   // ------------------------------------------------------------------ point de crise (choix C de Léo, 16/12/2026)
   // Après la 3e défaite officielle de suite, une fois par série (clé : sa première défaite ; une victoire ou un nul la
   // ferme), Gabi écrit le lendemain du match à la place du débrief : ce qui cloche, tiré des chiffres réels des matchs
@@ -231,8 +231,7 @@ function crise(outils) {
       vars: sanitize({ genre, role, auteur: auteur?.name || t.expediteurStaff || 'Le service médical', joueur: concerne?.name || '', adversaire, score, pour: r.us, contre: r.them, club: s.club, adv: r.opp }) });
     const memoire = nativeSystems.domain('memoireClub');
     if (memoire?.souvenir) memoire.souvenir(s, { saison: s.season, date: r.date, adversaire: r.opp, pour: r.us, contre: r.them, genre, joueur: concerne ? { id: String(concerne.id), nom: String(concerne.name || '').slice(0, 120) } : null, mail: crise ? '' : id });
-    const max = placeBoite(st);
-    while (st.mails.length > max) { const i = st.mails.findIndex(m => m.status !== 'nouveau'); st.mails.splice(i < 0 ? 0 : i, 1); }
+    elaguer(st);
     return true;
   }
   // Le soir du match : le récit de la défaite arrive tout de suite (après-match et Réception). La 3e défaite de suite garde le point
