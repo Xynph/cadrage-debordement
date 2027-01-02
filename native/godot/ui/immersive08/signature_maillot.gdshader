@@ -59,6 +59,8 @@ void fragment() {
 			float pres = max(1.0 - smoothstep(0.146, 0.150, abs(j.x - 0.5)), step(0.30, abs(j.x - 0.5)));
 			t = mix(corps, couleur_motif, m * pres);
 		}
+		// Tissu clair : des plis d'un tiers moins marqués, sinon on dirait du plâtre froissé.
+		ombre = mix(ombre, 1.0, 0.34 * smoothstep(0.55, 0.80, dot(t, vec3(0.299, 0.587, 0.114))));
 		vec3 tissu = t * pow(min(ombre, 1.12), 1.25) + max(ombre - 1.0, 0.0) * vec3(0.30);
 		tissu *= 1.0 + 0.05 * (bruit(p * vec2(1.6, 0.8)) - 0.5);
 		if (plie) {
