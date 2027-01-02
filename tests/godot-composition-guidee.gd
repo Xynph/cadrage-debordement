@@ -1,6 +1,7 @@
 extends SceneTree
 ## La Composition ne perd plus personne (moteur Node réel, trois carrières préparées par godot-composition-guidee.cjs).
 const Selection = preload("res://ui/immersive08/tactics_selection.gd")
+const Flow = preload("helpers/contextual_flow.gd")
 const Rebours = preload("res://ui/rebours_match.gd")
 const P = preload("res://ui/immersive08/projection.gd")
 const G = preload("res://ui/game_skin.gd")
@@ -187,6 +188,9 @@ func manques() -> void:
 	if choix.is_empty(): return
 	await appuyer(choix)
 	check(str(app.last_command) == "set_lineup" and app.bridge.last_response_ok and str(Selection.slot(app.model, 9).playerId) != blesse, "Changement accepté (%s, « %s », « %s », %s)" % [app.last_command, app.last_error, str(Selection.state(app).get("message", "")), choix])
+	# Un blessé posé à la main peut ouvrir son point médical : il passe avant la feuille, comme pour le manager.
+	await Flow.settle_club_meetings(app, self, check); await settle()
+	if app.route != "Composition": app._navigate("Composition"); await settle()
 	check(ecrit("TacticsValidityTexte") == "1 blessé à remplacer", "Après un changement : « %s »" % ecrit("TacticsValidityTexte"))
 
 func run() -> void:
