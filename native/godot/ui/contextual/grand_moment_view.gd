@@ -260,7 +260,10 @@ func _texte(parent: Control, zone: Rect2, valeur: String, police: Font, corps: f
 		var t := police.get_multiline_string_size(valeur, cote, place.x if lignes > 1 else -1, px)
 		if t.x <= place.x + 1.0 and t.y <= maxf(place.y, police.get_height(px)) + 1.0 and (lignes > 1 or t.x <= place.x): break
 		px -= 1
-	if lignes > 1: l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	# Sans clip_text, un texte à la ligne garde la hauteur calculée avant d'avoir sa largeur.
+	if lignes > 1:
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.clip_text = true
 	l.add_theme_font_size_override("font_size", px)
 	l.add_theme_constant_override("line_spacing", 0)
 	parent.add_child(l)
