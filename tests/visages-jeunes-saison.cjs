@@ -1,5 +1,5 @@
 'use strict';
-const assert = require('node:assert/strict'), { ouvrir } = require('./helpers/carriere-monde.cjs'), { jouerSaison } = require('./helpers/carriere-reprise.cjs');
+const assert = require('node:assert/strict'), M = require('./helpers/carriere-monde.cjs'), { ouvrir } = M, { jouerSaison } = require('./helpers/carriere-reprise.cjs');
 const V = require('../native/engine/visages-jeunes.cjs'), { AGES } = require('../native/engine/portrait-looks.cjs'), portraits = require('../native/engine/portraits.cjs');
 // Vraie partie (règles du joueur), une saison entière puis la suivante : avec et sans la règle.
 const un = visagesJeunes => {
@@ -18,8 +18,8 @@ const un = visagesJeunes => {
       textes.push(require('node:crypto').createHash('sha256').update(JSON.stringify(S, (k, v) => ['appearanceId', 'appearanceBankVersion', 'visagesJeunes'].includes(k) ? undefined : v)).digest('hex'));
     };
     releve('création'); m = jouerSaison(jeu, m); releve('fin de saison');
-    m = jeu.regler(jeu.call('next_season')); releve('saison 2');
-    for (let i = 0; i < 4; i++) m = jeu.regler(jeu.call('finish_round'));
+    m = jeu.regler(jeu.call('next_season', { confirmed: true })); releve('saison 2');
+    for (let i = 0; i < 4; i++) m = m.next ? M.jouerLeMatch(jeu, m) : jeu.regler(jeu.call('finish_round'));
     releve('saison 2, quatre semaines');
   } catch (e) { if (textes.length < 2) throw e; console.log('arrêt après', textes.length, e.message); assert.ok(textes.length >= 3, e.message); } finally { jeu.fermer(); }
   return textes;
