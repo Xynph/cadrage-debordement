@@ -73,6 +73,9 @@ func run() -> void:
 	# Étoile d'avant la règle : connue de l'écran seul, transmise à la réponse suivante.
 	reception()._state(app).marks.get_or_add(ancienne, {})["favorite"] = true
 	for n in 20: await jour()
+	await Flow.settle_mandatory_actions(app, self, check)
+	var dilemme: Control = load("res://ui/dilemme_fenetre.gd").ouvert(app)
+	if dilemme != null: dilemme.fermer()
 	app._navigate("Réception", false)
 	await settle(10)
 	check(bool(lettre(ancienne).get("etoile", false)), "L'étoile d'avant est transmise au moteur")
