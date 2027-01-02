@@ -228,10 +228,18 @@ function build({ releve = null, records = null, memoire = null, historiques = nu
   const dom = releve.dernierDomicile;
   const rang = x => x.matchs === null ? null : 1 + tous.filter(y => y !== x && (y.matchs ?? -1) > x.matchs).length;
   const carrieres = new Map(array(releve.carrieres).map(c => [c[0], c[1]]));
-  // Retraite d'un joueur qui a compté avec le manager : haie d'honneur, maillot, souvenirs communs (hommage-retraite.cjs). Le
-  // numéro : celui de la feuille du moment, sinon le premier de son poste.
-  const numero = a => { const i = array(feuille).slice(0, 15).indexOf(a.id); return i >= 0 ? i + 1 : FAMILLES[famille(a.poste)]?.[0][0] ?? null; };
-  const marquants = dom?.dernier ? hommages({ partants: adieux, releve, memoire, libelle, nomClub, numero }) : new Map();
+  // Retraite d'un joueur qui a compté avec le manager, une fois la saison du club finie (hommage-retraite.cjs).
+  const avant = id => parId.get(id)?.avant ? parId.get(id).de : null;
+  const tenus = id => {
+    const x = parId.get(id), out = {};
+    for (const k of ['matchs', 'essais', 'points']) {
+      const r = entree?.records?.[k], autres = tous.filter(y => y !== x).map(y => y[k] ?? 0);
+      if (x?.[k] && x[k] > Math.max(0, ...autres) && (!r || String(r.id) === id || x[k] > r.valeur)) out[k] = x[k];
+    }
+    return out;
+  };
+  const marquants = dom?.dernier || releve.finClub ? hommages({ partants: adieux, releve, memoire, libelle, nomClub, avant, records: tenus,
+    joue: id => (array(dom?.minutes).find(m => m[0] === id)?.[1] ?? 0) > 0 }) : new Map();
   const scenes = dom?.dernier ? adieux.map(a => {
     const x = parId.get(a.id), minutes = array(dom.minutes).find(m => m[0] === a.id)?.[1] ?? null;
     return {

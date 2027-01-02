@@ -4,7 +4,7 @@
 // (`moments.toString()`), donc sans `require` ; tout ce qu'il lit vient de `outils` ou des globaux de la VM.
 
 function moments(outils) {
-  const { placeBoite, TYPES, date, hash, obj, sanitize, todayOf } = outils;
+  const { elaguer, TYPES, date, hash, obj, sanitize, todayOf } = outils;
   // Cadres du club du manager sur le départ (même règle que Club › Histoire › Légendes), d'après la mémoire des joueurs
   // et les totaux de carrière pour le club.
   function partants(s) {
@@ -23,26 +23,26 @@ function moments(outils) {
     return n > 1 && globalThis.nativeAncienFormulationDepots !== true && st.mails.findLast(m => m.type === type)?.f === f ? (f + 1) % n : f;
   };
   // Courrier « Les adieux de … » : une fois le dernier match à domicile de la saison joué, un par cadre qui part (la scène
-  // existe alors). Hors quotas, sans tirage ; n'écrit que la boîte. Journal d'avant le marqueur adieuxCourrier : rien.
+  // existe alors) ; pour une retraite, une fois la saison du club finie et la retraite définitive (marque `adieuxRetraite`, 02/01/2027 :
+  // jamais avant un match qu'il peut encore jouer). Hors quotas, sans tirage ; n'écrit que la boîte. Journal d'avant le marqueur adieuxCourrier : rien.
   function annoncerAdieux(s, commande) {
     if (globalThis.nativeAncienAdieux === true || commande === 'set_tactics' || !obj(s.clubMail) || !TYPES.adieux) return false;
     const memoire = nativeSystems.domain('memoireJoueurs'), d = todayOf(s), st = s.clubMail;
     if (!date(d) || s.national?.role?.club === false || memoire?.dernierDomicile?.(s)?.dernier !== true) return false;
-    const { releve, liste } = partants(s);
+    const { releve, liste } = partants(s), attendre = globalThis.nativeAncienAdieuxRetraite !== true;
     let ecrit = false;
     for (const [id, motif] of liste) {
       const key = 'adieux:' + s.season + ':' + id;
       if (st.sent[key] || st.mails.some(m => m.type === 'adieux' && m.player === id && m.vars.saison === s.season)) continue;
       const fiche = releve.fiches.find(f => f[0] === id);
-      if (!fiche) continue;
+      if (!fiche || attendre && motif === 'retraite' && !(releve.finClub && releve.definitives.includes(id))) continue;
       st.sent[key] = d;
       st.mails.push({ id: 'mail-' + (++st.seq), type: 'adieux', date: d, f: formulationSuivante(st, 'adieux', hash(key) % TYPES.adieux.formulations.length),
         vars: sanitize({ joueur: fiche[1], saison: s.season, motif: motif === 'retraite' ? 'Il raccroche les crampons.' : 'Son contrat s’achève.' }),
         player: id, status: 'info', choice: null });
       ecrit = true;
     }
-    const max = placeBoite(st);
-    while (st.mails.length > max) { const i = st.mails.findIndex(m => m.status !== 'nouveau'); st.mails.splice(i < 0 ? 0 : i, 1); }
+    elaguer(st);
     return ecrit;
   }
   // Courrier « Les débuts d'un jeune » (maquette B, 14/12/2026) : un jeune formé au club vit un premier moment (journal
@@ -75,8 +75,7 @@ function moments(outils) {
         player: e[0], status: 'info', choice: null });
       ecrit = true;
     }
-    const max = placeBoite(st);
-    while (st.mails.length > max) { const i = st.mails.findIndex(m => m.status !== 'nouveau'); st.mails.splice(i < 0 ? 0 : i, 1); }
+    elaguer(st);
     return ecrit;
   }
   // Courrier « à savoir » d'un cap (chantier progrès visibles, 19/12/2026) : un joueur de NOTRE club franchit un palier de
@@ -101,8 +100,7 @@ function moments(outils) {
     st.sent['cap:dernier'] = d;
     st.mails.push({ id: 'mail-' + (++st.seq), type: 'cap_joueur', date: d, f: formulationSuivante(st, 'cap_joueur', hash('cap:' + c.id + ':' + c.vers) % TYPES.cap_joueur.formulations.length),
       vars: sanitize({ joueur: p.name, lettre: c.vers, poste: p.fam ?? p.pos ?? '', age: p.age ?? '' }), player: c.id, status: 'info', choice: null });
-    const max = placeBoite(st);
-    while (st.mails.length > max) { const i = st.mails.findIndex(m => m.status !== 'nouveau'); st.mails.splice(i < 0 ? 0 : i, 1); }
+    elaguer(st);
     return true;
   }
   // Un cadre prolongé après l'annonce ne fait plus ses adieux : son courrier de la saison n'est plus montré.

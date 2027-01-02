@@ -3,7 +3,6 @@ extends SceneTree
 ## aucun texte coupé ni hors de la fenêtre à quatre tailles, pour cinq histoires. Scènes : CD_HOMMAGE_SCENES.
 const Flow = preload("helpers/contextual_flow.gd")
 const Hommage = preload("res://ui/immersive08/hommage_retraite.gd")
-const Haie = preload("res://ui/immersive08/hommage_haie.gd")
 const Adieux = preload("res://ui/immersive08/histoire_adieux.gd")
 const Mail = preload("res://ui/club_mail.gd")
 const TAILLES := [Vector2i(1280, 720), Vector2i(1440, 900), Vector2i(1920, 1080), Vector2i(2560, 1440)]
@@ -104,26 +103,34 @@ func controler(cas: Array) -> void:
 	var premier := donner(cas[0])
 	Hommage.forcer = true
 	Hommage._vus.clear()
-	var depart := Time.get_ticks_msec()
 	check(Mail.prepare(app, "adieux", str(premier.joueur.id), false) == "" and scene() != null, "le courrier d'adieux ouvre la scène")
-	check(Haie.possible(), "corps 3D du match présents")
-	check(scene().etat == Hommage.HAIE, "d'abord la haie d'honneur")
-	check(await attendre(func(): return scene()._haie.pret() and scene().temps > .2, 40), "la haie s'anime")
-	print("haie prête en %d ms" % (Time.get_ticks_msec() - depart))
-	check(scene()._haie._haie.size() == Haie.PAIRES * 2, "seize coéquipiers : %d" % scene()._haie._haie.size())
-	check(scene()._haie._monde.find_child("Dos", true, false).get_child_count() == 2, "nom et numéro au dos")
-	check(scene()._haie._haie.all(func(e: Dictionary) -> bool: return e.lecteur != null and str(e.lecteur.current_animation).ends_with("Man_Idle") and _mains(e.rig) < .5), "ils applaudissent, mains devant la poitrine")
+	check(scene().etat == Hommage.STADE, "d'abord le stade vide")
+	check(await attendre(func(): return scene().temps > .6, 20), "le stade s'éclaire")
+	check(scene()._stade.texture != null and scene()._phrases.size() == 2 and scene()._phrases[0].modulate.a > 0, "photo et texte")
 	await clic(Vector2(500, 300))
 	check(scene().etat == Hommage.ATTENTE, "un clic passe au vestiaire")
-	check(scene()._haie == null, "la haie est rendue à la mémoire")
+	# Double-clic : le second ne déclenche rien.
+	await clic(trouver("HommageMaillotZone").get_global_rect().get_center())
+	check(scene().etat == Hommage.ATTENTE, "double-clic : le maillot attend encore")
+	await attendre(func(): return scene()._depuis > Hommage.PAUSE + .1, 5)
 	var avant: Vector2 = scene()._maillot.position
 	check(trouver("HommageHang").is_visible_in_tree() and not trouver("HommageSouvenir_0").visible, "maillot plié, souvenirs dans l'ombre")
 	await clic(trouver("HommageMaillotZone").get_global_rect().get_center())
 	check(scene().etat == Hommage.ACCROCHE, "le maillot répond au clic")
-	check(await attendre(func(): return scene().etat == Hommage.ACCROCHE and scene().temps > .3, 10), "il monte")
+	await clic(trouver("HommageMaillotZone").get_global_rect().get_center())
+	check(scene().etat == Hommage.ACCROCHE and scene().temps < Hommage.T_SOUVENIR[0] - .3, "double-clic sur le maillot : il monte quand même")
+	check(await attendre(func(): return scene().temps > .6 and scene()._depuis > Hommage.PAUSE, 10), "il monte")
 	check(scene()._maillot.position.y < avant.y - 20, "le maillot a quitté le banc")
+	# Coupures par étapes : maillot, souvenirs, tout.
 	await clic(Vector2(1000, 200))
-	check(scene().etat == Hommage.POSE and trouver("HommageMot_1").visible and trouver("HommageActions").visible, "un second clic pose tout")
+	check(scene().etat == Hommage.ACCROCHE and is_equal_approx(scene()._maillot.scale.y, 1.0) and not trouver("HommageSouvenir_2").visible, "premier clic : maillot en place")
+	await attendre(func(): return scene()._depuis > Hommage.PAUSE, 5)
+	await clic(Vector2(1000, 200))
+	check(trouver("HommageSouvenir_2").visible and scene().etat == Hommage.ACCROCHE, "deuxième clic : souvenirs")
+	await attendre(func(): return scene()._depuis > Hommage.PAUSE, 5)
+	await clic(Vector2(1000, 200))
+	check(scene().etat == Hommage.POSE and trouver("HommageMot_1").visible and trouver("HommageActions").visible, "troisième clic : tout")
+	var mots: String = (trouver("HommageMot_0").get_node("HommagePhrase") as Label).text
 	lisible("après coupure")
 	# « Ses chiffres » : la scène d'adieux habituelle, puis retour.
 	(trouver("HommageFigures") as Button).pressed.emit()
@@ -132,41 +139,60 @@ func controler(cas: Array) -> void:
 	(trouver("ClubFarewellSalute") as Button).pressed.emit()
 	await settle(3)
 	check(scene() == null, "« Saluer » referme")
-	# Rouverte : directement le mur ; « Revoir » rejoue.
+	# Rouverte : directement le mur, les mêmes mots ; « Revoir » rejoue.
 	Adieux.ouvrir(app, premier)
 	await settle(3)
 	check(scene().etat == Hommage.POSE, "déjà vue : pas d'animation imposée")
+	check((trouver("HommageMot_0").get_node("HommagePhrase") as Label).text == mots, "les mêmes mots")
 	(trouver("HommageReplay") as Button).pressed.emit()
-	check(scene().etat == Hommage.HAIE, "« Revoir » reprend à la haie")
-	# Au clavier : Entrée passe, Entrée accroche, Espace coupe, Entrée salue.
+	check(scene().etat == Hommage.STADE, "« Revoir » reprend au début")
+	# Au clavier : Entrée passe, Entrée accroche, Espace coupe trois fois, Entrée salue.
 	await settle(3)
+	await pause()
 	await touche(KEY_ENTER)
-	check(scene().etat == Hommage.ATTENTE, "Entrée passe la haie")
+	check(scene().etat == Hommage.ATTENTE, "Entrée passe le stade")
+	await pause()
 	await touche(KEY_ENTER)
 	check(scene().etat == Hommage.ACCROCHE, "Entrée accroche le maillot")
-	await attendre(func(): return scene().temps > .2, 5)
-	await touche(KEY_SPACE)
-	check(scene().etat == Hommage.POSE, "Espace coupe")
+	for i in 3:
+		await pause()
+		await touche(KEY_SPACE)
+	check(scene().etat == Hommage.POSE, "Espace coupe par étapes")
 	await settle(3)
 	await touche(KEY_ENTER)
 	check(scene() == null, "Entrée salue")
 	# Sans toucher à rien après le clic, la scène va seule à son terme.
 	Hommage._vus.clear()
 	Adieux.ouvrir(app, donner(cas[4]))
-	scene().geste(); scene().geste()
-	check(await attendre(func(): return scene().etat == Hommage.POSE, 40), "la scène finit seule")
+	scene()._passer_au(Hommage.ACCROCHE)
+	check(await attendre(func(): return scene().etat == Hommage.POSE, 60), "la scène finit seule")
 	await touche(KEY_ESCAPE)
-	# Animations réduites : image fixe de la haie, puis tout de suite le mur.
+	# Animations réduites : image fixe, puis tout de suite le mur.
 	Hommage._vus.clear()
 	app.user_preferences.data.reduced_motion = true
 	Adieux.ouvrir(app, donner(cas[1]))
-	check(await attendre(func(): return scene()._haie.pret() and scene().temps > .6, 40), "réduites : haie fixe")
+	await attendre(func(): return scene().temps >= 1.0, 10)
 	await settle(20)
-	check(scene().etat == Hommage.HAIE, "réduites : elle attend un geste")
-	await touche(KEY_ENTER); await touche(KEY_ENTER)
+	check(scene().etat == Hommage.STADE, "réduites : l'image attend un geste")
+	await touche(KEY_ENTER)
+	await pause()
+	await touche(KEY_ENTER)
 	check(scene().etat == Hommage.POSE, "réduites : le maillot est accroché sans mouvement")
 	await touche(KEY_ESCAPE)
 	app.user_preferences.data.reduced_motion = false
+	# Depuis Club › Histoire › Légendes, sans courrier : « Les adieux » ouvre la même scène.
+	app.model.legendesClub = cas[2].legendes
+	app.management_ui.erase("club_page")
+	Adieux.viser_legendes(app)
+	app._navigate("Club")
+	await settle(20)
+	var bouton := app.root_content.find_child("ClubFarewellScene_0", true, false) as Button
+	check(bouton != null, "bouton « Les adieux » dans Légendes")
+	if bouton != null:
+		bouton.pressed.emit()
+		await settle(3)
+		check(trouver("HommageMur") != null, "la scène s'ouvre depuis Légendes")
+		await touche(KEY_ESCAPE)
 	# Partant sans hommage : rien ne change.
 	var simple := premier.duplicate(); simple.erase("hommage")
 	Adieux.ouvrir(app, simple)
@@ -174,6 +200,9 @@ func controler(cas: Array) -> void:
 	check(scene() != null and trouver("ClubFarewellStats") != null and trouver("HommageMur") == null, "sans hommage : scène d'adieux d'avant")
 	await touche(KEY_ESCAPE)
 	check(Hommage.nom_de_famille("Jean DE LA TOUR") == "DE LA TOUR" and Hommage.nom_de_famille("Semi Radradra") == "RADRADRA", "nom au dos")
+
+func pause() -> void:
+	await attendre(func(): return scene() == null or scene()._depuis > Hommage.PAUSE, 5)
 
 func photographier(nom: String, large := 0) -> void:
 	await process_frame
@@ -193,42 +222,48 @@ func filmer(cas: Array) -> void:
 	Hommage.forcer = true
 	var gabi: Node = app.get_node_or_null("GabiGuidage")
 	if gabi != null: gabi.free()
-	var quoi := OS.get_environment("CD_HOMMAGE_QUOI")
+	var prefixe := OS.get_environment("CD_HOMMAGE_PREFIXE")
+	var tenue: Script = load("res://ui/tenue_club.gd")
+	print("TENUE ", app.model.club.get("name"), " ", tenue.motif(app.model.club), " ", tenue.couleurs(app.model.club))
+	if OS.get_environment("CD_HOMMAGE_TENUES") == "1":
+		for i in 140:
+			var c: Dictionary = load("res://ui/immersive08/histoire_records.gd").Competition._target_club(app, str(i))
+			if not c.is_empty(): print("CLUB ", i, " ", c.get("name"), " ", tenue.motif(c), " ", tenue.couleurs(c)[0].to_html(false), " ", tenue.couleurs(c)[1].to_html(false))
 	for t: Vector2i in [Vector2i(1920, 1080), Vector2i(1280, 720)]:
 		await taille(t)
 		for k in cas.size():
-			if t.x == 1280 and k > 1: continue
+			if t.x == 1280 and k > 0: continue
 			Hommage._vus.clear()
 			Adieux.ouvrir(app, donner(cas[k]))
 			scene().manuel = true
-			while not scene()._haie.avancer(): await process_frame
-			var cle := "%d-%s-%d" % [k, cas[k].nom, t.y]
-			for s: float in ([1.0, 3.2, 5.2] if t.x == 1920 and k < 3 else [3.2]):
-				await aller(Hommage.HAIE, s)
-				await photographier("%s-haie-%.1f" % [cle, s])
+			var cle := "%s%d-%s-%d" % [prefixe, k, cas[k].nom, t.y]
+			if k < 2:
+				await aller(Hommage.STADE, 2.6)
+				await photographier(cle + "-stade")
 			await aller(Hommage.ATTENTE, 2.0)
 			await photographier(cle + "-plie")
-			if k == 0 and t.x == 1920:
-				for s: float in [.3, .6, .85, 1.0, 1.2, 1.5, 2.3, 3.2]:
-					await aller(Hommage.ACCROCHE, s)
-					await photographier("%s-geste-%.2f" % [cle, s])
 			await aller(Hommage.POSE, 0)
+			await settle(4)
 			await photographier(cle + "-pose")
 			scene().fermer()
 			await settle(2)
-	if quoi.contains("film"):
+	var film := OS.get_environment("CD_HOMMAGE_FILM")
+	if not film.is_empty():
 		await taille(Vector2i(1280, 720))
 		Hommage._vus.clear()
-		Adieux.ouvrir(app, donner(cas[int(OS.get_environment("CD_HOMMAGE_CAS"))]))
+		Adieux.ouvrir(app, donner(cas[int(film)]))
 		scene().manuel = true
-		while not scene()._haie.avancer(): await process_frame
+		await settle(8)
 		var n := 0
-		var ips := 16.0
-		for partie: Array in [[Hommage.HAIE, Haie.DUREE], [Hommage.ATTENTE, 2.2], [Hommage.ACCROCHE, scene().fin_accroche()], [Hommage.POSE, 2.4]]:
-			var pas: float = (Hommage.RYTHME if partie[0] == Hommage.ACCROCHE else 1.0) / ips
-			for i in int(float(partie[1]) / pas):
-				await aller(partie[0], i * pas)
-				await photographier("film-%04d" % n, 1280)
+		var ips := 30.0
+		for partie: Array in [[Hommage.STADE, Hommage.DUREE], [Hommage.ATTENTE, 2.6], [Hommage.ACCROCHE, scene().fin_accroche()], [Hommage.POSE, 1.0]]:
+			for i in int(float(partie[1]) * ips):
+				scene().etat = partie[0]
+				scene().temps = i / ips
+				scene().poser()
+				await process_frame
+				await RenderingServer.frame_post_draw
+				root.get_texture().get_image().save_jpg(images.path_join("%sfilm-%04d.jpg" % [prefixe, n]), .86)
 				n += 1
 	check(true, "images")
 

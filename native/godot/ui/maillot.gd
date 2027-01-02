@@ -136,7 +136,7 @@ static func _motif(cle: String, c: String) -> String:
 static func _miroir(trace: String) -> String:
 	return '<g transform="translate(300 0) scale(-1 1)">%s</g>' % trace
 
-## SVG du maillot de face (`dos` faux) ou de dos (nom et numéro en tracés), sans le blason.
+## SVG du maillot de face (`dos` faux) ou de dos (nom et numéro en tracés ; numéro 0 : aucun), sans le blason.
 static func svg(brut: Dictionary, largeur: float, dos := false, numero := 10, nom := "") -> String:
 	var k := normaliser(brut)
 	var c1: String = k.c1
@@ -161,7 +161,7 @@ static func svg(brut: Dictionary, largeur: float, dos := false, numero := 10, no
 		s += '<path d="M104 22C120 34 180 34 196 22L203 30C182 40 118 40 97 30Z" fill="%s"/>' % c3
 		var encre := Blason.lisible(c1, c3)
 		s += _lettrage(nom.to_upper(), 150, 88, 26.0, encre, 2.0, 156.0, "#000000", 1.0, .35)
-		s += _lettrage(str(numero), 150, 226, 128.0, encre, 0.0, 170.0, Blason.melange(encre, "#000000", .6), 3.0, 1.0)
+		s += _lettrage(str(numero) if numero > 0 else "", 150, 226, 128.0, encre, 0.0, 170.0, Blason.melange(encre, "#000000", .6), 3.0, 1.0)
 		return s + "</svg>"
 	match str(k.col):
 		"polo":
