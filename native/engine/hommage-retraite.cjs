@@ -67,7 +67,7 @@ function souvenirs({ joueur, lignes, releve, memoire, libelle, nomClub }) {
   const toi = joueur.avecToi || {}, total = (genre, k, n, mot) => {
     const l = [...jouees.values()].filter(x => Number.isSafeInteger(x[k])).sort((a, b) => b[k] - a[k]);
     const seule = l.length > 1 && l[0][k] > l[1][k] ? l[0] : null;
-    out.push({ genre, saison: null, rang: releve.saison + 1, titre: nombre(n) + ' ' + mot, detail: seule ? 'dont ' + nombre(seule[k]) + ' en ' + libelle(seule[0]) : 'avec toi', nombre: n });
+    out.push({ genre, saison: null, rang: releve.saison + 1, titre: nombre(n) + ' ' + mot, detail: seule ? 'dont ' + nombre(seule[k]) + ' en ' + libelle(seule[0]) : genre === 'fidelite' ? '' : 'avec toi', nombre: n });
   };
   if ((toi.points ?? 0) >= T.points) total('points', 3, toi.points, 'points');
   else if ((toi.essais ?? 0) >= T.essais) total('essais', 2, toi.essais, 'essais');
