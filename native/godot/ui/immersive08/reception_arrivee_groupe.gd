@@ -497,7 +497,7 @@ static func _sante(app: Control, bloc: Control, d: Dictionary, w: float) -> void
 			c.draw_arc(c.size / 2.0, r - ep / 2.0, -PI / 2.0, -PI / 2.0 + TAU * v / 100.0, 96, teinte, ep, true))
 		_titre(haut, 131, 152, "%d %%" % roundi(v), 58, C.IVORY, 160, CENTRE)
 		_sur(haut, 262, 54, "Condition du groupe", C.MUTED, wd - 290)
-		_titre(haut, 262, 112, "Prêt à jouer" if v >= 90.0 else "Encore un peu court" if v >= 75.0 else "Les jambes sont lourdes", 46, teinte, wd - 290)
+		_titre(haut, 262, 112, "Prêt à jouer" if v >= 90.0 else "En état de jouer" if v >= 75.0 else "Les jambes sont lourdes", 46, teinte, wd - 290)
 		if not mot.is_empty(): _mot(haut, Rect2(262, 120, wd - 290, 74), mot, 26)
 	elif not mot.is_empty(): _mot(haut, Rect2(28, 20, wd - 56, h1 - 40), mot, 32)
 	# À ménager : la fragilité en cinq crans.
@@ -575,9 +575,9 @@ static func _centre(app: Control, bloc: Control, d: Dictionary, w: float) -> voi
 	if not resp.is_empty():
 		_tete(app, scene, _equipe(app, resp), Vector2(112, 106), 156, Charte.ROLE_ESPOIR, 0.0, true)
 		x0 = 218.0
-		_ligne(scene, x0, 174, "%s · Responsable du centre" % _dit(resp, "name"), 26, C.MUTED, w * .5)
-	_titre(scene, x0, 84, ["", "Une pépite à voir", "Deux pépites à voir", "Trois pépites à voir"][pepites.size()].to_upper() if not pepites.is_empty() else "LE CENTRE", 56, C.IVORY, w * .6)
-	_mot(scene, Rect2(x0, 94, w * .56, 52), str(d.mot) if d.get("mot") != null else "Viens les voir travailler, ils le méritent.", 28)
+		_ligne(scene, x0, 180, "%s · Responsable du centre" % _dit(resp, "name"), 26, C.MUTED, w * .5)
+	_titre(scene, x0, 78, ["", "Une pépite à voir", "Deux pépites à voir", "Trois pépites à voir"][pepites.size()].to_upper() if not pepites.is_empty() else "LE CENTRE", 56, C.IVORY, w * .6)
+	_mot(scene, Rect2(x0, 86, w * .52, 68), str(d.mot) if d.get("mot") != null else "Viens les voir travailler, ils le méritent.", 28)
 	if d.get("installations") != null:
 		D.rect(scene, Rect2(w - 372, 30, 340, 116), Color(Charte.PANNEAU, .85), Charte.RAYON_PETIT)
 		_sur(scene, w - 52, 70, "Installations", C.MUTED, 200, DROITE)
@@ -628,7 +628,7 @@ static func _saison(app: Control, bloc: Control, d: Dictionary, w: float) -> voi
 		var pale := Color(craie, .16)
 		c.draw_rect(Rect2(Vector2(24, 104) * u, Vector2(wt - 48, H - 128) * u), pale, false, ep)
 		for part: float in [.33, .66]: c.draw_dashed_line(Vector2(24, 104 + (H - 128) * part) * u, Vector2(wt - 24, 104 + (H - 128) * part) * u, pale, ep, 16.0 * u)
-		for q: Vector2 in [Vector2(740, 150), Vector2(800, 190), Vector2(90, 410), Vector2(150, 445), Vector2(620, 650), Vector2(700, 690)]:
+		for q: Vector2 in [Vector2(740, 150), Vector2(800, 190), Vector2(90, 410), Vector2(150, 445), Vector2(680, 670), Vector2(750, 705)]:
 			c.draw_line((q + Vector2(-13, -13)) * u, (q + Vector2(13, 13)) * u, Color(craie, .3), ep * 1.3, true)
 			c.draw_line((q + Vector2(13, -13)) * u, (q + Vector2(-13, 13)) * u, Color(craie, .3), ep * 1.3, true)
 		for q: Vector2 in [Vector2(780, 236), Vector2(420, 716), Vector2(780, 640)]: c.draw_arc(q * u, 15.0 * u, 0, TAU, 28, Color(craie, .3), ep * 1.3, true)
@@ -844,7 +844,7 @@ static func _predecesseur(app: Control, bloc: Control, d: Dictionary, w: float) 
 				image.mouse_filter = Control.MOUSE_FILTER_IGNORE
 				cadre.add_child(image)
 				D.place(image, Rect2(0, 0, 222, 222))
-				_ligne(photo, 125, 250, _nom(p), 32, encre, 222, CENTRE, main)
+				_ligne(photo, 125, 253, _nom(p), 29, encre, 222, CENTRE, main)
 				_lettre(app, photo, p, Vector2(222, 196), 48)
 				_vers_joueur(app, photo, Rect2(0, 0, 250, 270), p)
 				y += 272.0
