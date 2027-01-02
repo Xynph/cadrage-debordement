@@ -284,7 +284,7 @@ static func _remplir(app: Control, lignes: Control, compte: Label, slot: int, la
 		D.place(bande, Rect2(0, qualifies.size() * LIGNE, largeur, LIGNE))
 		# Première ligne : la raison de la longue liste grise, dite une fois.
 		var mot := "SÉCURITÉ EN MÊLÉE : SEULS LES JOUEURS FORMÉS À CE POSTE Y JOUENT" if Selection.number(app.model, slot) in [1, 2, 3] else "INDISPONIBLES"
-		var large := minf(largeur - 32.0, C.DISPLAY.get_string_size(mot, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(15))).x / C.density + 4.0)
+		var large := minf(largeur - 32.0, C.font(700).get_string_size(mot, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(15))).x / C.density + 4.0)
 		# Le filet s'arrête de part et d'autre du texte.
 		for bout: Array in [[0.0, 14.0], [20.0 + large, largeur - 20.0 - large]]:
 			D.rect(bande, Rect2(bout[0], LIGNE / 2.0 - 1.0, maxf(0.0, bout[1]), 2.0), Color(Charte.IVOIRE_3, .45))

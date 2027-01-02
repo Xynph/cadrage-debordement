@@ -141,6 +141,7 @@ func refus() -> void:
 		vus += 1
 		check(not Selection.eligible(app, id, 0) and not Selection.forme_premiere_ligne(app.model, person, 1), "Refus vrai pour %s (%s)" % [person.name, statut])
 	check(vus > 10, "Refus écrits en mots du club (%d)" % vus)
+	entier(named("TacticsCandidatesSeparateur"), "Séparateur")
 	check(ecrit("TacticsCandidatesRaison").contains("SEULS LES JOUEURS FORMÉS"), "La raison est dite une fois au-dessus de la liste")
 	for index in range(3, 15):
 		for person: Dictionary in app.model.squad:
