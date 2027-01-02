@@ -137,6 +137,15 @@ const MAX_CARTES_DEPART = 60;
   // gardent le leur, donc leurs formulations), hors des plafonds du jour, de la semaine et de la boîte.
   const ARRIVEE = 900000000, MAX_ARRIVEE = 16000;
   const placeBoite = st => (C.boite ?? 160) + st.mails.filter(m => m?.arrivee !== undefined).length;
+  // Boîte pleine : le plus ancien courrier réglé part, jamais une lettre d'arrivée tant qu'il en reste un autre (elle a sa place à
+  // part). Place relue à chaque retrait : une lettre d'arrivée retirée réduit la boîte, qui restait sinon trop pleine d'une unité.
+  const elaguer = st => {
+    while (st.mails.length > placeBoite(st)) {
+      let i = st.mails.findIndex(m => m?.status !== 'nouveau' && m?.arrivee === undefined);
+      if (i < 0) i = st.mails.findIndex(m => m?.status !== 'nouveau');
+      st.mails.splice(i < 0 ? 0 : i, 1);
+    }
+  };
   const STATUS = ['nouveau', 'repondu', 'classe', 'info'];
   const CAUSES = ['match', 'entrainement', 'rechute'];
   const fold = x => String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -1434,8 +1443,7 @@ const MAX_CARTES_DEPART = 60;
     // Mémoire bornée : sujets récents, boîte plafonnée (les demandes en attente restent).
     const horizon = shift(d, -(C.memoire ?? 150));
     for (const [k, v] of Object.entries(st.sent)) if (v < horizon) delete st.sent[k];
-    const max = placeBoite(st);
-    while (st.mails.length > max) { const i = st.mails.findIndex(m => m.status !== 'nouveau'); st.mails.splice(i < 0 ? 0 : i, 1); }
+    elaguer(st);
     st.last = d;
   }
   function sanitize(vars) {
@@ -2111,8 +2119,7 @@ const MAX_CARTES_DEPART = 60;
     st.mails.push({ id: 'mail-' + (++st.seq), type: 'bilan_championnat', date: d, f: hash(d + '|' + s.club + '|' + key) % n,
       vars: sanitize({ ligue: bilan.ligue, champion: bilan.champion?.nom || '', finaliste: bilan.finaliste?.nom || '', rang: bilan.nous.rang }),
       player: null, status: 'info', choice: null, bilan });
-    const max = placeBoite(st);
-    while (st.mails.length > max) { const i = st.mails.findIndex(m => m.status !== 'nouveau'); st.mails.splice(i < 0 ? 0 : i, 1); }
+    elaguer(st);
     return true;
   }
   function armerBilan(s, st) {
@@ -2145,9 +2152,9 @@ const MAX_CARTES_DEPART = 60;
       nous, meilleurs, marqueur, xv };
   }
 
-  const { criseAncienne, defaiteAncienne, plafondAncien, plafondJour, pointCrise, recitDefaite, actionsCrise, criseEnCours, annoncerRecit, lignesDuMatch, LABELS_CRISE } = nativeClubMailCrise({ C, placeBoite, D, TYPES, captain, clampN, conditionOf, date, facts, hash, obj, pick, sanitize, shift, todayOf });
+  const { criseAncienne, defaiteAncienne, plafondAncien, plafondJour, pointCrise, recitDefaite, actionsCrise, criseEnCours, annoncerRecit, lignesDuMatch, LABELS_CRISE } = nativeClubMailCrise({ C, elaguer, D, TYPES, captain, clampN, conditionOf, date, facts, hash, obj, pick, sanitize, shift, todayOf });
 
-  const { annoncerAdieux, annoncerDebuts, annoncerCaps, sansAdieuxAnnules } = nativeClubMailMoments({ placeBoite, TYPES, date, hash, obj, sanitize, todayOf });
+  const { annoncerAdieux, annoncerDebuts, annoncerCaps, sansAdieuxAnnules } = nativeClubMailMoments({ elaguer, TYPES, date, hash, obj, sanitize, todayOf });
 
   const { longueAncienne, noterMoments, souvenirLong, retenirSouvenir } = nativeClubMailSouvenirs({ TYPES, date, facts, hash, obj, semaineMonde, shift, todayOf, lignesDuMatch, MOMENTS_SOUVENIR, MOTIFS_DEPART });
 
@@ -2171,6 +2178,8 @@ const MAX_CARTES_DEPART = 60;
     // Les premiers courriers de signature libre notaient l'absence de vendeur par -1.
     if (!Array.isArray(s?.clubMail?.mails)) return;
     for (const m of s.clubMail.mails) if (m?.type === 'affaire_signature_libre' && m.club === -1) delete m.club;
+    // Carrière avec des lettres d'arrivée laissée trop pleine par l'ancien retrait (elaguer) : remise à sa taille, pas refusée.
+    if (obj(s.arriveeClub)) elaguer(s.clubMail);
   }
 
   function validate(s) {
@@ -2229,7 +2238,7 @@ const MAX_CARTES_DEPART = 60;
     let f = varie ? hash(d + '|' + s.club + '|' + key) % n : Number.isSafeInteger(tournure) ? tournure % n : 0;
     if (varie) { if (n > 1 && st.memo.lastF[type] === f) f = (f + 1) % n; st.memo.lastF[type] = f; }
     st.mails.push({ id: 'mail-' + (++st.seq), type, date: d, f, vars: sanitize(vars), player: joueur, ...(club === null ? {} : { club }), status: attente ? 'nouveau' : 'info', choice: null });
-    while (st.mails.length > placeBoite(st)) { const i = st.mails.findIndex(m => m.status !== 'nouveau'); st.mails.splice(i < 0 ? 0 : i, 1); }
+    elaguer(st);
     return true;
   }
 
@@ -2245,7 +2254,7 @@ const MAX_CARTES_DEPART = 60;
     if (!date(d) || st.sent[key]) return false;
     st.sent[key] = d;
     st.mails.push({ id: 'mail-' + (++st.seq), type: 'jeune_parti', date: d, f: hash(key) % TYPES.jeune_parti.formulations.length, vars: sanitize(vars), player: null, club, status: 'info', choice: null });
-    while (st.mails.length > placeBoite(st)) { const i = st.mails.findIndex(m => m.status !== 'nouveau'); st.mails.splice(i < 0 ? 0 : i, 1); }
+    elaguer(st);
     return true;
   }
 
@@ -2257,7 +2266,7 @@ const MAX_CARTES_DEPART = 60;
     if (st.sent[key]) return false;
     st.sent[key] = d;
     st.mails.push({ id: 'mail-' + (++st.seq), type: 'fenetre_promu', date: d, f: hash(key) % TYPES.fenetre_promu.formulations.length, vars: sanitize(vars), player: null, status: 'info', choice: null });
-    while (st.mails.length > placeBoite(st)) { const i = st.mails.findIndex(m => m.status !== 'nouveau'); st.mails.splice(i < 0 ? 0 : i, 1); }
+    elaguer(st);
     return true;
   }
   // Lettre du responsable du recrutement quand des joueurs suivis quittent le circuit (liste-suivi.cjs) : une seule lettre,
@@ -2276,7 +2285,7 @@ const MAX_CARTES_DEPART = 60;
       vars: sanitize({ joueur: liste[0].name, n: liste.length }), player: null, status: 'info', choice: null,
       cartes: liste.map(c => ({ id: String(c.id), name: String(c.name ?? '').slice(0, 120), pos: String(c.pos ?? '').slice(0, 40), age: Number.isSafeInteger(c.age) && c.age >= 0 && c.age <= 80 ? c.age : 0,
         niveau: Number.isFinite(c.niveau) ? c.niveau : null, look: obj(c.look) ? Object.fromEntries(Object.entries(c.look).filter(([, v]) => typeof v === 'number' ? Number.isFinite(v) : typeof v === 'string' && v.length <= 300).slice(0, 8)) : {} })) });
-    while (st.mails.length > placeBoite(st)) { const i = st.mails.findIndex(m => m.status !== 'nouveau'); st.mails.splice(i < 0 ? 0 : i, 1); }
+    elaguer(st);
     return true;
   }
   // Lettre d'arrivée dans un club (courrier-arrivee.cjs) au jour `d` vu par le manager ; rend son identifiant.
