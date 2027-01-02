@@ -1,50 +1,178 @@
 {
-  "version": 1,
-  "origine": "Synthèse originale écrite pour le jeu (02/01/2027)",
-  "script": "scripts/build-sons-enveloppe.cjs",
-  "enregistrements": false,
-  "tiers": false,
-  "licence": "Original du projet, sans attribution",
+  "version": 2,
+  "origine": "Enregistrements réels (bruitages au micro), découpés pour le jeu (02/01/2027)",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "copie_consultee": "https://github.com/lavenderdotpet/CC0-Public-Domain-Sounds",
+  "traitement": "mono 44,1 kHz 16 bits, passe-haut et passe-bas doux, fondus, niveau",
   "sons": [
     {
       "fichier": "cachet.wav",
-      "duree": 0.4,
-      "sha256": "dd538b2b73dceb85b3a13a0ced810056f294f936a3a1f054c4040ed24d42e6bd"
+      "duree": 0.168,
+      "sha256": "e04b07e2d67f124d97aad875ff6b23f792b2d761ca394aff6613d9186255e471",
+      "auteur": "Kenney Vleugels (kenney.nl)",
+      "ensemble": "Casino Audio",
+      "source": "https://kenney.nl/assets/casino-audio",
+      "fichier_source": "kenney_casinoaudio/Audio/cardOpenPackage1.ogg",
+      "extrait_s": [
+        0.362,
+        0.53
+      ],
+      "filtres_hz": [
+        120,
+        11000
+      ],
+      "fondus_ms": [
+        4,
+        50
+      ]
     },
     {
       "fichier": "rabat.wav",
-      "duree": 0.7,
-      "sha256": "9796d6f0720be5cbda7b3d7d5a3af2b45928b7bedfd14f6f259542f9476f2da9"
+      "duree": 0.375,
+      "sha256": "784a7d37f5ff067438e91ab0c657146ef25b1df1591ea7aacf1c70fb7b026514",
+      "auteur": "rubberduck",
+      "ensemble": "100 CC0 SFX",
+      "source": "https://opengameart.org/content/100-cc0-sfx",
+      "fichier_source": "100-CC0-SFX/paper_01.ogg",
+      "extrait_s": [
+        0.045,
+        0.42
+      ],
+      "filtres_hz": [
+        120,
+        10000
+      ],
+      "fondus_ms": [
+        15,
+        50
+      ]
     },
     {
       "fichier": "glisse.wav",
-      "duree": 0.56,
-      "sha256": "abec0f884146b9d6ee3f1af8b700eb422d877867bf557e0c5bdb503cdf4bae49"
+      "duree": 0.53,
+      "sha256": "696d97b16ea82c1c67900fb22f76552529c3f2c916256b7b5c993e31d919b53d",
+      "auteur": "Kenney Vleugels (kenney.nl)",
+      "ensemble": "Casino Audio",
+      "source": "https://kenney.nl/assets/casino-audio",
+      "fichier_source": "kenney_casinoaudio/Audio/cardTakeOutPackage2.ogg",
+      "extrait_s": [
+        0.03,
+        0.56
+      ],
+      "filtres_hz": [
+        150,
+        9000
+      ],
+      "fondus_ms": [
+        25,
+        80
+      ]
     },
     {
       "fichier": "deplie.wav",
-      "duree": 0.86,
-      "sha256": "3285c84ae5db193dd1add45cfa23d1c5374d337d4023c5e9913c7ec5b0fa5941"
-    },
-    {
-      "fichier": "plume.wav",
-      "duree": 0.66,
-      "sha256": "338c0fc1effe7630c504309c4ed65a5c49436d3604b5ba3732891f41cfb5ae11"
+      "duree": 0.54,
+      "sha256": "833e7cf71e1e009d2346e4fd054dd6cdcd3aecced6477a0f57dfac1ddf9f1b14",
+      "auteur": "rubberduck",
+      "ensemble": "100 CC0 SFX",
+      "source": "https://opengameart.org/content/100-cc0-sfx",
+      "fichier_source": "100-CC0-SFX/paper_04.ogg",
+      "extrait_s": [
+        0.035,
+        0.575
+      ],
+      "filtres_hz": [
+        120,
+        10000
+      ],
+      "fondus_ms": [
+        15,
+        60
+      ]
     },
     {
       "fichier": "pose-1.wav",
       "duree": 0.2,
-      "sha256": "aa56ce9d79cb48e8d29331dda8d9d587785cec4c8da08c3ae68f57431ed53bd9"
+      "sha256": "3b9a846eb3d91bb51f42ca329a36382506578e43ffa581f15117641f3110a93e",
+      "auteur": "Kenney Vleugels (kenney.nl)",
+      "ensemble": "Casino Audio",
+      "source": "https://kenney.nl/assets/casino-audio",
+      "fichier_source": "kenney_casinoaudio/Audio/cardPlace1.ogg",
+      "extrait_s": [
+        0.138,
+        0.338
+      ],
+      "filtres_hz": [
+        90,
+        9000
+      ],
+      "fondus_ms": [
+        5,
+        60
+      ]
     },
     {
       "fichier": "pose-2.wav",
       "duree": 0.2,
-      "sha256": "f2b69924685edf8e3d5a19d14c384e63d19fba204521c7f97caa2e667d79f7bf"
+      "sha256": "11c83de5058e683b76d953ba7a72d61175fdebc5caf7c8cd6031376c2f0c75db",
+      "auteur": "Kenney Vleugels (kenney.nl)",
+      "ensemble": "Casino Audio",
+      "source": "https://kenney.nl/assets/casino-audio",
+      "fichier_source": "kenney_casinoaudio/Audio/cardPlace3.ogg",
+      "extrait_s": [
+        0.436,
+        0.636
+      ],
+      "filtres_hz": [
+        90,
+        9000
+      ],
+      "fondus_ms": [
+        3,
+        60
+      ]
     },
     {
       "fichier": "pose-3.wav",
       "duree": 0.2,
-      "sha256": "e960a82c7ca664b1f172c3eec7ba721e75b2caa6fa625f158b86ddad08b90385"
+      "sha256": "846a32dd8f9677a709da3958dee1a20a28d0f7006231082daddd5691811d415c",
+      "auteur": "Kenney Vleugels (kenney.nl)",
+      "ensemble": "Casino Audio",
+      "source": "https://kenney.nl/assets/casino-audio",
+      "fichier_source": "kenney_casinoaudio/Audio/cardPlace4.ogg",
+      "extrait_s": [
+        0.303,
+        0.503
+      ],
+      "filtres_hz": [
+        90,
+        9000
+      ],
+      "fondus_ms": [
+        4,
+        60
+      ]
+    },
+    {
+      "fichier": "plume.wav",
+      "duree": 0.66,
+      "sha256": "c2ab924367a1c8947a88fa16c04d068331ba1e99f9a5945173089ea34340bbff",
+      "auteur": "Ben Burnes",
+      "ensemble": "bb - Books, Paper, Writing (Jan 2021)",
+      "source": "https://github.com/lavenderdotpet/CC0-Public-Domain-Sounds/tree/main/bb%20-%20Books%2C%20Paper%2C%20Writing%20%28Jan%202021%29",
+      "fichier_source": "bb - Books, Paper, Writing (Jan 2021)/Pen Writing 2.wav",
+      "extrait_s": [
+        0.085,
+        0.745
+      ],
+      "filtres_hz": [
+        250,
+        9000
+      ],
+      "fondus_ms": [
+        15,
+        60
+      ]
     }
   ]
 }

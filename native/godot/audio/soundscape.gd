@@ -30,7 +30,7 @@ const BED_STRONG := "match/ambiance-stade-forte.ogg"
 ## Musique (bus Musique, réglage music_volume / music_on) : liste de lecture partagée par les menus et le Bureau (audio/music_deck.gd),
 ## jamais en match. Les jingles ne jouent que si leur fichier existe.
 const JINGLES := {"fin-saison": "music/jingle-fin-saison.ogg", "titre": "music/jingle-titre.ogg", "saison-ratee": "music/jingle-saison-ratee.ogg"}
-## Gestes de papier de l'enveloppe de l'ancien coach (audio/assets/lettre, scripts/build-sons-enveloppe.cjs) : bus Interface, donc
+## Gestes de papier de l'enveloppe de l'ancien coach (audio/assets/lettre, enregistrements réels CC0, manifest.json) : bus Interface, donc
 ## volume des effets ; écarts aléatoires de hauteur et de volume (± part) pour ne jamais sonner pareil deux fois.
 const GESTES := {"cachet": [.05, .10], "rabat": [.05, .12], "glisse": [.05, .12], "deplie": [.04, .10], "pose-1": [.06, .15], "pose-2": [.06, .15], "pose-3": [.06, .15], "plume": [.05, .12]}
 signal geste_joue(id: String)

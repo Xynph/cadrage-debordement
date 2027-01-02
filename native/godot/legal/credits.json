@@ -60,14 +60,16 @@
       ]
     },
     {
-      "titre": "Voix",
+      "titre": "Voix et sons",
       "style": "voix",
       "paires": {
-        "0": [["Voix de Gabi", "Voix synthétique, timbre de référence ElevenLabs ; aucune voix d'une personne réelle n'est imitée.", ""]]
+        "0": [["Voix de Gabi", "Voix synthétique, timbre de référence ElevenLabs ; aucune voix d'une personne réelle n'est imitée.", ""]],
+        "2": [["Papier, cartes et stylo (lettre de l'ancien coach)", "Kenney, Ben Burnes, rubberduck", "CC0"]]
       },
       "lignes": [
         "Voix de Gabi : voix synthétique, timbre de référence ElevenLabs ; aucune voix d'une personne réelle n'est imitée.",
-        "Détails et conditions dans Licences/voix-coach."
+        "Détails et conditions dans Licences/voix-coach.",
+        "Papier, cartes et stylo de la lettre de l'ancien coach : enregistrements de Kenney, Ben Burnes et rubberduck, CC0."
       ]
     },
     {
