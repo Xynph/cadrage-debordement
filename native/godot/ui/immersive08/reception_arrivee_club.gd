@@ -94,7 +94,7 @@ static func _club(app: Control, bloc: Control, d: Dictionary, w: float) -> float
 	if _n(d.get("transferts")): tuiles.append(["BUDGET TRANSFERTS", G.euros(d.transferts), _s(d.get("proprietaire")), C.IVORY])
 	var sante := _dict(d.get("sante"))
 	if not _s(sante.get("libelle")).is_empty():
-		var ton: Color = Charte.GAIN if _s(sante.get("etiquette")) in ["solide", "saine", "riche"] else Charte.PERTE if _n(sante.get("caisse")) and float(sante.caisse) < 0.0 else Charte.INTENSIF
+		var ton: Color = Charte.GAIN if _s(sante.get("etiquette")) in ["saine", "riche"] else C.IVORY if _s(sante.get("etiquette")) == "correcte" else Charte.PERTE if _n(sante.get("caisse")) and float(sante.caisse) < 0.0 else Charte.INTENSIF
 		tuiles.append(["CAISSE DU CLUB", str(sante.libelle), G.euros(sante.caisse) if _n(sante.get("caisse")) else "", ton])
 	if tuiles.is_empty(): return y - E
 	var h3 := maxf(TUILES, HAUTEUR - y)
