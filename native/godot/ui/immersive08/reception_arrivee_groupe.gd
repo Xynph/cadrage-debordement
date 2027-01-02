@@ -826,10 +826,10 @@ static func _predecesseur(app: Control, bloc: Control, d: Dictionary, w: float) 
 	var encre := Color("1f2f5c")
 	var main := _penche(Charte.JOURNAL_TEXTE, .24)
 	var conseils := _liste(d.get("conseils")).filter(func(c: Variant): return c is Dictionary).slice(0, 3)
-	# Lettre trop longue pour la feuille : elle commence une ligne plus haut.
+	# Lettre trop longue pour la feuille : elle commence une ligne plus haut et se resserre.
 	var total := conseils.size() + _lignes(main, str(d.get("mot")), lf)
 	for c: Dictionary in conseils: total += _lignes(main, _conseil(app, c), lf)
-	var suivante := _ecrit(f, -1 if total > 12 else 0, str(d.mot) if d.get("mot") != null else "À toi qui prends ma place,", encre, main, lf) + 1
+	var suivante := _ecrit(f, -1 if total > 12 else 0, str(d.mot) if d.get("mot") != null else "À toi qui prends ma place,", encre, main, lf) + (0 if total > 12 else 1)
 	for c: Dictionary in conseils: suivante = _ecrit(f, suivante, _conseil(app, c), encre, main, lf) + 1
 	_ligne(f, lf - 44, hf - 30, str(d.auteur) if d.get("auteur") != null else "Celui d’avant", 46, encre, 400, DROITE, _penche(Charte.JOURNAL_TITRE, .3))
 	# Ce qu'il a laissé avec : une photo, un billet, un croquis.
