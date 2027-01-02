@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Repères de tenue des photos des grands moments : qui porte quoi, et dans quel sens.
-Pour chaque photo aux tenues neutres : une image (R = numéro de la pièce x 4, V = bord adouci du masque) et la liste des pièces
+Pour chaque photo aux tenues neutres : une image (R = numéro de la pièce x 4, V = bord adouci du masque, B = bord élargi pour les tissus foncés) et la liste des pièces
 (corps, manches, short, chaussettes) avec leur repère affine. Le shader grand_moment_photo.gdshader y pose le vrai maillot du club.
 Usage : python3 scripts/reperes-tenues.py [--essai <dossier>]   (--essai : aperçus à cerceaux et à rayures)
 Sortie : native/godot/art/moments/<id>.png et reperes.json. Aucune image nouvelle : tout vient des masques de la banque."""
@@ -65,7 +65,7 @@ P = {
         manche((655, 650), (600, 775), 105, MD, [(640, 650), (665, 641), (687, 655), (699, 672), (704, 695), (703, 738), (680, 757), (662, 790), (572, 765), (583, 730), (605, 690)]),
         corps(800, 672, 250, 430, 8, [(790, 672), (800, 660), (900, 665), (900, 887), (620, 887), (620, 840), (655, 820), (666, 790), (680, 757), (700, 743), (720, 722), (740, 713), (777, 700)]),
         corps(1660, 580, 290, 470, 3, [(1497, 641), (1527, 626), (1547, 621), (1577, 627), (1587, 613), (1613, 600), (1677, 585), (1700, 592), (1710, 616), (1743, 622), (1774, 650), (1774, 887), (1480, 887), (1430, 733)]),
-        manche((1600, 650), (1520, 700), 120, MG, [(1497, 641), (1527, 626), (1547, 621), (1580, 628), (1602, 680), (1604, 790), (1540, 760), (1430, 745), (1480, 690)]),
+        manche((1600, 650), (1520, 700), 120, MG, [(1497, 641), (1527, 626), (1547, 621), (1580, 628), (1602, 680), (1604, 735), (1535, 735), (1480, 690)]),
         corps(1028, 625, 330, 540, 0, [(780, 825), (798, 780), (807, 757), (820, 737), (840, 710), (857, 695), (900, 682), (920, 671), (958, 656), (972, 620), (1075, 620), (1090, 657), (1100, 662),
                                       (1123, 672), (1160, 692), (1190, 706), (1214, 734), (1210, 887), (770, 887)]),
         manche((880, 720), (815, 850), 105, MG, [(780, 825), (798, 780), (807, 757), (820, 737), (840, 710), (862, 693), (874, 740), (870, 800), (864, 880), (765, 850)]),
@@ -164,10 +164,14 @@ def construire(essai=None):
     for nom, pieces in P.items():
         masque = np.array(Image.open(os.path.join(RACINE, 'banque', images[nom + '-neutre-masque-nous']['fichier'])).convert('L')) > 127
         photo = np.array(Image.open(os.path.join(RACINE, 'banque', images[nom + '-neutre']['fichier'])).convert('RGB')).astype(int)
+        if nom == 'vestiaire-victoire':
+            # Couture éclairée oubliée par le masque, sur le short de gauche.
+            masque[424:452, 1372:1379] |= photo[424:452, 1372:1379].mean(2) > 95
         # Bord du tissu : trous d'un pixel bouchés, rentré d'un pixel, puis fondu sur deux à trois.
         masque = nd.binary_closing(masque, iterations=2) | masque
         bord = nd.gaussian_filter(nd.binary_erosion(masque, iterations=1).astype(float), 1.15)
         bord = np.clip(bord * 1.12 - .06, 0, 1)
+        large = np.clip(nd.gaussian_filter(nd.binary_dilation(masque, iterations=2).astype(float), .8), 0, 1)
         h, l = masque.shape
         num = Image.new('L', (l, h), 0)
         d = ImageDraw.Draw(num)
@@ -176,8 +180,8 @@ def construire(essai=None):
         num = np.array(num)
         # Un pixel de tissu hors de toute pièce prend la plus proche.
         pres = nd.distance_transform_edt((num == 0) | ~masque, return_distances=False, return_indices=True)
-        num = np.where(nd.binary_dilation(masque, iterations=4), num[pres[0], pres[1]], 0)
-        plans = np.dstack([num * 4, (bord * 255).round().astype(int), np.zeros_like(num)]).astype('uint8')
+        num = np.where(nd.binary_dilation(masque, iterations=5), num[pres[0], pres[1]], 0)
+        plans = np.dstack([num * 4, (bord * 255).round().astype(int), (large * 255).round().astype(int)]).astype('uint8')
         Image.fromarray(plans).save(os.path.join(RACINE, 'moments', nom + '.png'), optimize=True)
         sortie[nom] = []
         for p in pieces:
