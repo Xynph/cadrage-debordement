@@ -258,7 +258,9 @@ static func _promesse(app: Control, bloc: Control, mail: Dictionary, d: Dictiona
 	if not options.any(func(o: Dictionary) -> bool: return str(o.get("id", "")) == choix): choix = ""
 	var lc := (w - E * (options.size() - 1)) / options.size()
 	var y := h1 + E
-	var h := 436.0
+	# Petite fenêtre : cinq réponses sur deux lignes et plus en pied, les cartes se resserrent pour rester entières.
+	var serre := C.density < .55
+	var h := 384.0 if serre else 436.0
 	for i in options.size():
 		var o: Dictionary = options[i]
 		var teinte: Color = [Charte.MORAL, Charte.REPOS, Charte.DORE][i]
@@ -266,12 +268,12 @@ static func _promesse(app: Control, bloc: Control, mail: Dictionary, d: Dictiona
 		var pris := not choix.is_empty() and str(o.get("id", "")) == choix
 		if pris: D.rect(bloc, zone.grow(3), Charte.DORE, Charte.RAYON_CARTE + 3)
 		var t := A._carte(bloc, zone, "ArriveeOption_" + str(o.get("id", i)))
-		A._titre(t, 24, 64, _s(o.get("titre")), 34, C.IVORY, lc - 48)
-		A._petit(t, 24, 102, _s(o.get("mesure")), C.MUTED, 20, lc - 48)
-		_concernes(app, t, o, Rect2(8, 148, lc - 16, 196), teinte)
-		D.line(t, Vector2(24, 360), Vector2(lc - 24, 360), Charte.FILET)
-		if not _s(o.get("tenue")).is_empty(): A._petit(t, 24, 408, "Tenue : " + str(o.tenue), Charte.GAIN, 21, lc * .6)
-		if not _s(o.get("rompue")).is_empty(): A._petit(t, lc - 24, 408, "sinon " + str(o.rompue), Charte.PERTE, 21, lc * .36, HORIZONTAL_ALIGNMENT_RIGHT)
+		A._titre(t, 24, 54 if serre else 64, _s(o.get("titre")), 34, C.IVORY, lc - 48)
+		A._petit(t, 24, 88 if serre else 102, _s(o.get("mesure")), C.MUTED, 20, lc - 48)
+		_concernes(app, t, o, Rect2(8, 116 if serre else 148, lc - 16, 196), teinte)
+		D.line(t, Vector2(24, h - 76), Vector2(lc - 24, h - 76), Charte.FILET)
+		if not _s(o.get("tenue")).is_empty(): A._petit(t, 24, h - 28, "Tenue : " + str(o.tenue), Charte.GAIN, 21, lc * .6)
+		if not _s(o.get("rompue")).is_empty(): A._petit(t, lc - 24, h - 28, "sinon " + str(o.rompue), Charte.PERTE, 21, lc * .36, HORIZONTAL_ALIGNMENT_RIGHT)
 		if not choix.is_empty() and not pris: t.modulate.a = .45
 	return y + h
 
