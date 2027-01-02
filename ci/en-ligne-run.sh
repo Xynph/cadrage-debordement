@@ -112,10 +112,7 @@ if [[ "${CD_EL_CAPTURES:-false}" == "true" ]]; then
   fi
   if veut feuille-espoir; then
     mkdir -p "$cap/feuille-espoir"
-    phase "captures feuille espoir" captures-feuille-espoir.log \
-      env CD_ESPOIR_CAPTURE="$cap/feuille-espoir/ecran-" node tests/godot-feuille-espoir.cjs
-    phase "captures feuille incomplète (jeunes puis renforts)" captures-jeunes-feuille.log \
-      env CD_ESPOIR_CAPTURE="$cap/feuille-espoir/" node tests/godot-jeunes-feuille.cjs
+    phase "composition guidee" captures-guidee.log env CD_HARNAIS_COURRIER_LU=1 CD_HARNAIS_PRESSE_ARRIVEE=0 CD_HARNAIS_ACCUEIL_GABI=0 CD_GUIDEE_CAPTURE="$cap/guidee" node tests/godot-composition-guidee.cjs
   fi
   if veut sauvegardes; then
     mkdir -p "$cap/sauvegardes"
