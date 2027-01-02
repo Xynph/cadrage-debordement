@@ -118,6 +118,7 @@ func run() -> void:
 		await premiere(mail)
 		await gestes(mail)
 		await calme(mail)
+		await sons(mail)
 		await ancienne(mail)
 	print("ENVELOPPE ", JSON.stringify({"checks": checks, "failures": failures}))
 	app.closing = true
@@ -245,6 +246,41 @@ func calme(mail: Dictionary) -> void:
 	e.ouvrir()
 	e.terminer()
 	posee(e, "mémoire perdue")
+
+## Sons des gestes : dans l'ordre et à l'heure, coupés par le second geste, absents quand les effets sont à zéro.
+func sons(mail: Dictionary) -> void:
+	var s: Node = app.soundscape
+	check(s != null and app.soundscape_ready, "Gestionnaire sonore prêt")
+	if s == null: return
+	var entendus: Array = []
+	var ecoute := {"e": null}
+	s.geste_joue.connect(func(id: String): entendus.append([id, ecoute.e.temps if is_instance_valid(ecoute.e) else -1.0]))
+	var garde: int = s.preferences.data.interface_volume
+	s.preferences.data.interface_volume = 35
+	refermer(mail)
+	var e := await ouvrir(mail)
+	ecoute.e = e
+	e.ouvrir()
+	var limite := Time.get_ticks_msec() + 20000
+	while e.etat == Enveloppe.OUVERTURE and Time.get_ticks_msec() < limite: await process_frame
+	check(entendus.map(func(x: Array): return x[0]) == Enveloppe.SONS.map(func(x: Array): return x[0]), "Tous les sons, dans l'ordre : " + str(entendus))
+	for i in mini(entendus.size(), Enveloppe.SONS.size()): check(absf(float(entendus[i][1]) - float(Enveloppe.SONS[i][1])) <= .06, "Son à l'heure du geste : " + str(entendus[i]))
+	# Second geste au milieu : silence aussitôt, et plus rien après.
+	entendus.clear()
+	refermer(mail)
+	e = await ouvrir(mail)
+	ecoute.e = e
+	e.ouvrir()
+	while e.temps < .55: await process_frame
+	check(s._gestes.any(func(p: AudioStreamPlayer): return p.playing), "Un son est en cours")
+	e.terminer()
+	await create_timer(.15).timeout
+	check(not s._gestes.any(func(p: AudioStreamPlayer): return p.playing) and entendus.size() <= 2, "Second geste : plus aucun son")
+	# Effets coupés.
+	entendus.clear()
+	s.preferences.data.interface_volume = 0
+	check(not s.jouer_geste("cachet") and entendus.is_empty(), "Effets à zéro : silence")
+	s.preferences.data.interface_volume = garde
 
 ## Lettre reçue avant cette version : son texte d'avant, la même enveloppe, et elle ne retient jamais « Continuer ».
 func ancienne(mail: Dictionary) -> void:
