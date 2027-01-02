@@ -36,10 +36,10 @@
       "titre": "Polices",
       "style": "polices",
       "paires": {
-        "0": [["DM Sans", "Textes du jeu", "SIL Open Font License 1.1"], ["Barlow Condensed", "Titres et chiffres", "SIL Open Font License 1.1"], ["Anton", "Titres de la fiche joueur", "SIL Open Font License 1.1"]]
+        "0": [["DM Sans", "Textes du jeu", "SIL Open Font License 1.1"], ["Barlow Condensed", "Titres et chiffres", "SIL Open Font License 1.1"], ["Anton", "Titres de la fiche joueur", "SIL Open Font License 1.1"], ["Caveat", "Lettre écrite à la main", "SIL Open Font License 1.1"]]
       },
       "lignes": [
-        "DM Sans, Barlow Condensed et Anton (titres de la fiche joueur) : SIL Open Font License 1.1."
+        "DM Sans, Barlow Condensed, Anton (titres de la fiche joueur) et Caveat (lettre écrite à la main) : SIL Open Font License 1.1."
       ]
     },
     {

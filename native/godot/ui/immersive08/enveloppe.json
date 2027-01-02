@@ -1,0 +1,4 @@
+{
+  "_doc": "Enveloppe de l'ancien coach (reception_enveloppe.gd). vitesse : 1 = ouverture en 3,8 s, lettre à plat à 2,3 s ; 1.5 = une fois et demie plus vite ; 0.8 = plus lent. Tout suit, sons compris.",
+  "vitesse": 1.0
+}
