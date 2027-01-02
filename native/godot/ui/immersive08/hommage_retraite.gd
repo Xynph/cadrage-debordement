@@ -310,7 +310,7 @@ func _dessiner_maillot(club: Dictionary, nom: String) -> void:
 		fonds = [Color(str(k.c1))]
 		voulue = Color(str(k.c3))
 		if k.motif != "uni": fonds.append(Color(str(k.c2)))
-		_lettre(nom, C.font(800), 122, 570, 362, encre(fonds, voulue))
+		_lettre(nom, C.font(800), 122, 500, 362, encre(fonds, voulue))
 	else:
 		var id := "maillot-%s-dos" % Tenue.motif(club)
 		for item: Array in [[_atelier, Tenue.image(id, couleurs[0], couleurs[1], Vector2(1024, 1024))], [_face, Tenue.maillot(club, Vector2(1024, 1024))]]:
@@ -318,7 +318,7 @@ func _dessiner_maillot(club: Dictionary, nom: String) -> void:
 			item[0].add_child(item[1])
 			(item[1] as Control).size = Vector2(1024, 1024)
 		if not Tenue.motif(club) in ["uni", "manches-contrastees", "col-poignets-contrastes"]: fonds.append(couleurs[1])
-		_lettre(nom, C.font(800), 122, 570, 362, encre(fonds, voulue))
+		_lettre(nom, C.font(800), 122, 500, 362, encre(fonds, voulue))
 		var carte := BanqueImages.texture(id)
 		if carte != null:
 			var plis := TextureRect.new()
@@ -643,7 +643,9 @@ func _dessiner_mot(joueur: Dictionary, phrases: Array) -> void:
 		g.add_child(l)
 		var police: Font = l.get_theme_font("font")
 		var corps := l.get_theme_font_size("font_size")
-		var haut := police.get_multiline_string_size(str(phrases[i]), HORIZONTAL_ALIGNMENT_LEFT, C.px(1140), corps).y / C.density
+		# Hauteur de toutes les lignes, interligne compris : il en manque un pixel, la dernière disparaît.
+		var lignes := roundf(police.get_multiline_string_size(str(phrases[i]), HORIZONTAL_ALIGNMENT_LEFT, C.px(1140) - 2, corps).y / police.get_height(corps))
+		var haut := (lignes * (police.get_height(corps) + maxi(0, l.get_theme_constant("line_spacing"))) + 4.0) / C.density
 		D.place(l, Rect2(1316, y, 1140, haut + 4))
 		y += haut + 22
 

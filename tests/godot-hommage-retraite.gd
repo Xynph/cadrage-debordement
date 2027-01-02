@@ -79,6 +79,7 @@ func lisible(cle: String) -> void:
 		var g := trouver("HommageMot_%d" % i)
 		if g == null: continue
 		var l := g.get_node("HommagePhrase") as Label
+		check(l.get_visible_line_count() == l.get_line_count(), "%s : toutes les lignes visibles (%d sur %d)" % [cle, l.get_visible_line_count(), l.get_line_count()])
 		check(l.get_global_rect().position.y >= bas - 1, cle + " : phrases séparées")
 		bas = l.get_global_rect().end.y
 	check(bas < trouver("ClubFarewellSalute").get_global_rect().position.y, cle + " : mot au-dessus des boutons")
