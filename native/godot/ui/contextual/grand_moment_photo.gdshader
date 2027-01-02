@@ -22,9 +22,8 @@ uniform vec4 motif_bas : source_color = vec4(1.0);
 uniform vec4 place_corps = vec4(0.0, 0.0, 1.0, 1.0);
 uniform vec4 place_short = vec4(0.0, 0.0, 1.0, 1.0);
 uniform vec4 place_bas = vec4(0.0, 0.0, 1.0, 1.0);
-uniform vec2 manche_o = vec2(0.2);
-uniform vec2 manche_x = vec2(0.0);
-uniform vec2 manche_y = vec2(0.0);
+uniform vec4 manche_haut = vec4(0.2);              // épaule : bord du dehors, bord du corps
+uniform vec4 manche_bas = vec4(0.2);               // poignet : bord du dehors, bord du corps
 uniform float gris = 0.46;
 uniform vec2 taille = vec2(1920.0, 1080.0);
 uniform vec2 centre = vec2(0.5);
@@ -65,9 +64,11 @@ vec3 tissu(vec2 p, int k, float pli) {
 	}
 	vec2 uv;
 	if (genre == 2 || genre == 3) {
-		uv = manche_o + manche_x * q.x + manche_y * q.y;
+		uv = mix(mix(manche_haut.xy, manche_haut.zw, q.x), mix(manche_bas.xy, manche_bas.zw, q.x), q.y);
 		if (genre == 3) uv.x = 1.0 - uv.x;
 	} else {
+		// Le col ne déborde pas sur les épaules.
+		if (abs(q.x - 0.5) > 0.17) q.y = max(q.y, 0.11);
 		uv = mix(place_corps.xy, place_corps.zw, q);
 		if (genre == 6 && face_miroir) uv.x = 1.0 - uv.x;
 	}
@@ -109,7 +110,7 @@ void fragment() {
 			c = mix(c, c + vec3(0.055), 1.0 - smoothstep(0.0, 0.16, l));
 			float o = lum / (gris * (1.0 + 0.42 * smoothstep(0.35, 0.85, l)));
 			o = pow(max(o, 0.0), 1.45);
-			p = mix(p, c * min(o, 1.0) + clamp(o - 1.0, 0.0, 0.6) * (vec3(0.16) + c * 0.28), n);
+			p = mix(p, c * 0.76 * min(o, 1.25) + clamp(o - 1.0, 0.0, 0.8) * vec3(0.10), n);
 		}
 	}
 	lum = dot(p, vec3(0.299, 0.587, 0.114));

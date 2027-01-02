@@ -154,10 +154,11 @@ func run() -> void:
 				check(not v._passer.get_global_rect().intersects((v.find_child("MomentContinuer", true, false) as Control).get_global_rect()), ou + " : « Clic pour passer » n'est pas sous « Continuer »")
 				var air := v.find_child("MomentAir", true, false) as Control
 				for l: Node in v.find_children("*", "Label", true, false):
-					if air != null and v.get_child(0).get_parent() == v:
+					if air != null:
 						var porteur: Node = l
 						while porteur.get_parent() != v: porteur = porteur.get_parent()
-						check(porteur.get_index() > air.get_index(), ou + " : confettis derrière « %s »" % (l as Label).text)
+						# Le vestiaire est déjà parti quand les confettis de la montée tombent.
+						check(porteur.get_index() > air.get_index() or str(porteur.name) == "MomentVestiaire", ou + " : confettis derrière « %s »" % (l as Label).text)
 				check(defauts(v).is_empty(), ou + " souvenir : " + str(defauts(v)))
 				await fermer()
 				check(vue() == null and app.root_content.visible, ou + " : retour au jeu")
