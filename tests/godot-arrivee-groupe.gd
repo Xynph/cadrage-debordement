@@ -51,6 +51,13 @@ func controler(bloc: Control, ou: String) -> void:
 			check(l.get_line_count() * l.get_line_height() <= l.size.y + 4.0, "%s : « %s » trop haut (%d lignes)" % [ou, l.text, l.get_line_count()])
 		var cadre := l.get_parent() as Control
 		check(l.position.x >= -2.0 and l.position.x + l.size.x <= cadre.size.x + 2.0 and l.position.y >= -2.0 and l.position.y + l.size.y <= cadre.size.y + C.px(8), "%s : « %s » sort de sa carte" % [ou, l.text])
+	# Deux textes d'une même carte ne se touchent pas (encre estimée : hauteur des lignes, largeur écrite).
+	var par := {}
+	for l: Label in bloc.find_children("*", "Label", true, false):
+		if not l.text.is_empty(): par.get_or_add(l.get_parent(), []).append([encre(l), l.text])
+	for groupe: Array in par.values():
+		for i in groupe.size():
+			for j in i: check(not (groupe[i][0] as Rect2).intersects(groupe[j][0]), "%s : « %s » touche « %s »" % [ou, groupe[i][1], groupe[j][1]])
 	check(n >= 6, ou + " : textes présents")
 	for p: Control in bloc.get_children():
 		check(p.position.x >= -1.0 and p.position.y >= -1.0 and p.position.x + p.size.x <= bloc.size.x + 2.0 and p.position.y + p.size.y <= bloc.size.y + 2.0, "%s : %s déborde" % [ou, p.name])
@@ -76,6 +83,20 @@ func variantes(mails: Array) -> Array:
 		long.mot = "Ici, tout le monde a un avis sur toi, et personne ne le garde pour lui. Alors parle clair, travaille dur et laisse le terrain répondre."
 		out.append([m.type, long, str(m.type) + " au mot long"])
 	return out
+
+func encre(l: Label) -> Rect2:
+	var f := l.get_theme_font("font")
+	var px := l.get_theme_font_size("font_size")
+	var h := f.get_height(px)
+	var large := l.size.x
+	if l.autowrap_mode == TextServer.AUTOWRAP_OFF: large = minf(large, f.get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x)
+	else: h = l.get_line_count() * l.get_line_height()
+	var x := l.position.x + (l.size.x - large) * {HORIZONTAL_ALIGNMENT_CENTER: .5, HORIZONTAL_ALIGNMENT_RIGHT: 1.0}.get(l.horizontal_alignment, 0.0)
+	var y := l.position.y + (l.size.y - h) * {VERTICAL_ALIGNMENT_CENTER: .5}.get(l.vertical_alignment, 0.0)
+	# Jambages et accents : un cinquième de ligne en haut et en bas est vide.
+	return Rect2(x, y, large, h).grow_individual(0, -h_ligne(l) * .2, 0, -h_ligne(l) * .2)
+
+func h_ligne(l: Label) -> float: return l.get_theme_font("font").get_height(l.get_theme_font_size("font_size"))
 
 func vider(v: Variant) -> Variant:
 	if v is Dictionary:
