@@ -88,7 +88,10 @@ func _caler_cap(row: Control) -> void:
 	for n: Node in row.get_children():
 		var t := n as Label
 		if t == null or t.text.is_empty() or not t.visible or t.position.x >= cap.position.x: continue
-		var large := t.get_theme_font("font").get_string_size(t.text, HORIZONTAL_ALIGNMENT_LEFT, -1, t.get_theme_font_size("font_size")).x
+		# La ligne n'est pas encore dans l'arbre : sans police posée sur le libellé, Godot rendrait sa police par défaut,
+		# plus étroite que celle du jeu, et la colonne paraîtrait plus courte qu'à l'écran.
+		var police := t.get_theme_font("font") if t.has_theme_font_override("font") else C.BODY
+		var large := police.get_string_size(t.text, HORIZONTAL_ALIGNMENT_LEFT, -1, t.get_theme_font_size("font_size")).x
 		var droite := t.position.x + minf(large, t.size.x)
 		if t.horizontal_alignment == HORIZONTAL_ALIGNMENT_RIGHT: droite = t.position.x + t.size.x
 		fin = maxf(fin, droite)
