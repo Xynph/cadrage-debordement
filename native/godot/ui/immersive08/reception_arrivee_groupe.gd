@@ -26,7 +26,7 @@ const CENTRE := HORIZONTAL_ALIGNMENT_CENTER
 const DROITE := HORIZONTAL_ALIGNMENT_RIGHT
 const JOURS := ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."]
 const MOIS := ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."]
-const COURTS := {"Deuxième ligne": "2e ligne", "Troisième ligne": "3e ligne", "Troisième ligne aile": "3e ligne aile", "Troisième ligne centre": "Numéro 8"}
+const COURTS := {"Deuxième ligne": "2e ligne", "Troisième ligne": "3e ligne", "Troisième ligne aile": "3e ligne aile", "Troisième ligne centre": "Numéro 8", "Demi d’ouverture": "Ouverture", "Demi d'ouverture": "Ouverture", "Demi de mêlée": "Mêlée"}
 ## Place des quinze sur le terrain (part de la largeur et de la hauteur), nos avants en haut.
 const PLACES := [Vector2(.25, .075), Vector2(.5, .065), Vector2(.75, .075), Vector2(.37, .225), Vector2(.63, .225), Vector2(.13, .3), Vector2(.87, .3), Vector2(.5, .375),
 	Vector2(.3, .52), Vector2(.57, .565), Vector2(.12, .745), Vector2(.37, .7), Vector2(.65, .7), Vector2(.88, .745), Vector2(.5, .86)]
@@ -334,10 +334,12 @@ static func _vestiaire(app: Control, bloc: Control, d: Dictionary, w: float) -> 
 			if e.get("detail") != null: _ligne(carte, cx, dy + 208, str(e.detail), PETIT, Charte.INTENSIF if e.get("alerte", false) else C.MUTED, pas - 8, CENTRE)
 			_vers_joueur(app, carte, Rect2(cx - pas / 2.0 + 3, dy + 42, pas - 6, 184), p)
 	var x := wg + E
-	var ht := (h - 2 * E - 44.0) / 3.0
+	# Petite fenêtre : trois lignes pour la cause du moral.
+	var plus := 84.0 if C.density < .6 else 44.0
+	var ht := (h - 2 * E - plus) / 3.0
 	var yy := y
 	for quoi: String in tuiles:
-		var haute := ht + (44.0 if quoi == "moral" else 0.0) if tuiles.size() == 3 else (h - E * (tuiles.size() - 1)) / tuiles.size()
+		var haute := ht + (plus if quoi == "moral" else 0.0) if tuiles.size() == 3 else (h - E * (tuiles.size() - 1)) / tuiles.size()
 		var t := _carte(bloc, Rect2(x, yy, wd, haute), "Arrivee" + quoi.capitalize())
 		yy += haute + E
 		match quoi:
@@ -345,7 +347,7 @@ static func _vestiaire(app: Control, bloc: Control, d: Dictionary, w: float) -> 
 				_sur(t, 22, 36, "Moral du groupe", C.MUTED, wd - 44)
 				_titre(t, 22, 90, str(int(d.moral)), 48, Charte.MORAL, 90)
 				D.bar(t, Rect2(106, 66, wd - 130, 14), float(d.moral), Charte.MORAL)
-				if d.get("moralCause") != null: _mot(t, Rect2(22, 102, wd - 40, haute - 110), str(d.moralCause), 25, C.MUTED)
+				if d.get("moralCause") != null: _mot(t, Rect2(22, 98, wd - 40, haute - 100), str(d.moralCause), 25, C.MUTED)
 			"mecontents":
 				var n := int(d.mecontents)
 				_sur(t, 22, 34, "Veulent partir", C.MUTED, wd - 44)
@@ -726,8 +728,8 @@ static func _saison(app: Control, bloc: Control, d: Dictionary, w: float) -> voi
 		var moi: bool = l.get("nous", false)
 		if moi: D.rect(v, Rect2(12, cy - pas / 2.0 + 4, wd - 24, pas - 8), Charte.CREME, Charte.RAYON_PETIT)
 		_titre(v, 26, cy + 14, _rang(l.rang), 36, Charte.ENCRE if moi else C.MUTED, 74)
-		_blason(v, _club(app, int(l.club), str(l.nom)), Rect2(92, cy - 28, 56, 56))
-		_ligne(v, 158, cy + 10, str(l.nom), 27, Charte.ENCRE if moi else C.IVORY, wd - 158 - 26 - 74)
+		_blason(v, _club(app, int(l.club), str(l.nom)), Rect2(84, cy - 24, 48, 48))
+		_ligne(v, 140, cy + 10, str(l.nom), 27, Charte.ENCRE if moi else C.IVORY, wd - 140 - 26 - 64)
 		if l.get("points") != null: _ligne(v, wd - 26, cy + 10, "%d pt%s" % [int(l.points), "s" if int(l.points) > 1 else ""], 28, Charte.ENCRE if moi else C.IVORY, 70, DROITE)
 		if not moi: _vers(app, v, Rect2(12, cy - pas / 2.0 + 4, wd - 24, pas - 8), {"kind": "club", "id": str(int(l.club))}, str(l.nom))
 
