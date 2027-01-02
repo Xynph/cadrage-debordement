@@ -47,6 +47,9 @@ func ouvrir(mail: Dictionary, nom: String, v: Vector2i) -> void:
 	app._render()
 	await settle(30)
 	degager()
+	# Un dilemme du jour peut couvrir l'écran : masqué pour la photo seulement.
+	for n: Node in root.find_children("*", "CanvasLayer", true, false): if n.visible and not n.find_children("*Dilem*", "", true, false).is_empty(): n.visible = false
+	for n: Node in app.get_children(): if n is Control and n.visible and n.z_index >= 0: print("VRAI enfant ", n.name, " ", n.get_class()) if nom == "saison-promesse" else null
 	await settle(14)
 	await create_timer(1.2).timeout
 	for passe in 2: RenderingServer.force_draw(false)
@@ -79,7 +82,7 @@ func run() -> void:
 			var nom := ("" if cas.begins_with("ete") or type == "bilan" else "saison-") + type
 			for v: Vector2i in [Vector2i(1920, 1080), Vector2i(1280, 720)]: await ouvrir(m, nom, v)
 			if type == "promesse":
-				var choix := "domicile" if cas.begins_with("saison") else str(m.reponses[0].id)
+				var choix := "domicile" if cas.begins_with("saison") else "rien"
 				var b := found("InboxClubMailReply_" + choix) as Button
 				if b == null:
 					print("FAIL bouton ", choix)
