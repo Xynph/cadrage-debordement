@@ -30,6 +30,12 @@ const BED_STRONG := "match/ambiance-stade-forte.ogg"
 ## Musique (bus Musique, réglage music_volume / music_on) : liste de lecture partagée par les menus et le Bureau (audio/music_deck.gd),
 ## jamais en match. Les jingles ne jouent que si leur fichier existe.
 const JINGLES := {"fin-saison": "music/jingle-fin-saison.ogg", "titre": "music/jingle-titre.ogg", "saison-ratee": "music/jingle-saison-ratee.ogg"}
+## Gestes de papier de l'enveloppe de l'ancien coach (audio/assets/lettre, scripts/build-sons-enveloppe.cjs) : bus Interface, donc
+## volume des effets ; écarts aléatoires de hauteur et de volume (± part) pour ne jamais sonner pareil deux fois.
+const GESTES := {"cachet": [.05, .10], "rabat": [.05, .12], "glisse": [.05, .12], "deplie": [.04, .10], "pose-1": [.06, .15], "pose-2": [.06, .15], "pose-3": [.06, .15], "plume": [.05, .12]}
+signal geste_joue(id: String)
+var _gestes: Array[AudioStreamPlayer] = []
+var _geste_rng := RandomNumberGenerator.new()
 const MusicDeck = preload("res://audio/music_deck.gd")
 ## Bruits de match hors foule (bus Stade) : gain relatif, anti-rebond en temps de jeu (ms), écarts aléatoires
 ## de hauteur et de volume (± part) pour que deux plaquages ne sonnent jamais à l'identique.
@@ -297,6 +303,7 @@ func apply_preferences() -> void:
 		_stop_music()
 	if not _profile_ready or preferences.get_value("interface_volume") == 0:
 		_ui.stop()
+		for lecteur in _gestes: lecteur.stop()
 	if not _profile_ready or preferences.get_value("stadium_volume") == 0 or not preferences.get_flag("match_sounds"):
 		_bed.stop()
 		_bed_gain = 0.0
@@ -376,6 +383,35 @@ func _play_ui(id: String) -> bool:
 	_ui.play()
 	cue_played.emit(id)
 	return true
+
+## Un geste de papier ; `allure` suit la vitesse de l'animation. Faux si les effets sont coupés ou le son absent.
+func jouer_geste(id: String, allure := 1.0) -> bool:
+	if not _registered or not _profile_ready or not GESTES.has(id) or preferences.get_value("interface_volume") == 0: return false
+	var cle := "lettre/" + id
+	if not _streams.has(cle): _streams[cle] = _load_optional("lettre/%s.wav" % id)
+	if _streams[cle] == null: return false
+	if _gestes.is_empty():
+		_geste_rng.randomize()
+		for k in 4: _gestes.append(_player("PaperGesture%d" % k, "Interface"))
+	var libres := _gestes.filter(func(p: AudioStreamPlayer): return not p.playing)
+	var lecteur: AudioStreamPlayer = libres[0] if not libres.is_empty() else _gestes[0]
+	lecteur.stream = _streams[cle]
+	lecteur.pitch_scale = clampf(allure, .75, 1.4) * (1.0 + _geste_rng.randf_range(-GESTES[id][0], GESTES[id][0]))
+	lecteur.volume_db = linear_to_db(1.0 + _geste_rng.randf_range(-GESTES[id][1], GESTES[id][1]))
+	lecteur.play()
+	geste_joue.emit(id)
+	return true
+
+## Fin immédiate des gestes : baisse en 40 ms, sans claquement.
+func couper_gestes() -> void:
+	for lecteur in _gestes:
+		if not lecteur.playing: continue
+		if not is_inside_tree():
+			lecteur.stop()
+			continue
+		var t := create_tween()
+		t.tween_property(lecteur, "volume_db", -60.0, .04)
+		t.tween_callback(lecteur.stop)
 
 func set_voice_active(value: bool) -> void:
 	# Atténue seulement le stade : aucun gain/état de Gabi ni de Master modifié.
@@ -815,7 +851,7 @@ func _update_music(_delta: float) -> void:
 
 ## Tous les lecteurs du gestionnaire (tests : suivre la libération des lectures en cours).
 func players() -> Array:
-	return [_ui, _bed, _reaction, _reaction_out, _whistle, _murmur, _clameur, _sifflet, _jingle] + _deck.players() + _impacts
+	return [_ui, _bed, _reaction, _reaction_out, _whistle, _murmur, _clameur, _sifflet, _jingle] + _deck.players() + _impacts + _gestes
 
 func dispose() -> void:
 	if not _registered:
@@ -831,6 +867,7 @@ func dispose() -> void:
 			node.stop()
 			node.stream = null
 			node.queue_free()
+	_gestes.clear()
 	_streams.clear()
 	_music_streams.clear()
 	if _deck != null and is_instance_valid(_deck):
