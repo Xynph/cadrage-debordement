@@ -912,6 +912,7 @@
     "tests/arrivee-club.cjs": 172,
     "tests/arrivee-club-boite-pleine.cjs": 120,
     "tests/arrivee-club-octobre.cjs": 420,
+    "tests/continuer-listes-gardees.cjs": 290,
     "tests/arrivee-club-octobre-2.cjs": 420,
     "tests/arrivee-club-changement.cjs": 443,
     "tests/presse-arrivee.cjs": 57,

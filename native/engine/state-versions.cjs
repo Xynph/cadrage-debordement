@@ -398,28 +398,26 @@ const SOURCE = `const nativeStateVersions=(()=>{
   });
   return {proxy,read:c.read,all:()=>c.all,done:()=>pop(c)};
  }
- // Calcul fait club par club (liste « Entre clubs ») : les lignes d'un autre club sont gardées tant que son texte et tout ce que
- // la liste a lu hors de la santé des autres clubs n'ont pas changé. Les lectures sont relevées pour toute la liste à la fois
- // (des valeurs communes ne sont calculées qu'avec le premier club). Déclaré : les lignes d'un club ne dépendent de la santé
- // d'aucun autre ; en vérification, la lire lève une erreur. Hors relevé fin : calcul direct.
- const groupes=new Map();let clubEnCours=null;
- function parClub(nom,i,fn){
-  if(!fineDepth||!stack.length||!state||autres.clubs[i]===undefined)return fn();
-  let g=groupes.get(nom);
-  if(!g||g.passe!==current){
-   if(!g||![...g.deps].every(([k,v])=>current.get(k)===v))g={deps:new Map(),lignes:new Map()};
-   g.passe=current;g.notes=null;groupes.set(nom,g);
-  }
-  const hit=g.lignes.get(i);
-  if(hit&&hit.version===autres.clubs[i]&&!verifying){
-   const haut=stack[stack.length-1];if(g.notes!==haut){g.notes=haut;for(const k of g.deps.keys())note(k);note('clubs~sante');}
-   return hit.lignes;
-  }
-  const c=push(true),avant=clubEnCours;clubEnCours=i;let lignes;
-  try{lignes=fn();}finally{clubEnCours=avant;pop(c);}
-  if(c.all){groupes.delete(nom);noteAll();return lignes;}
-  for(const k of c.read)if(k!=='clubs~sante')g.deps.set(k,current.get(k));
-  g.lignes.set(i,{version:autres.clubs[i],lignes});
+ // Liste faite club par club (« Entre clubs », native-systems.cjs projectParts). passe.partielle : depuis le dernier calcul de
+ // TOUTE la liste, rien de ce qu'elle avait lu n'a changé sauf « clubs~sante » (budget, prêts, accords, dates, notre club…
+ // compris, lus ou non pendant le calcul d'un club). Alors seulement, les lignes d'un club dont le texte est le même sont
+ // gardées ; au moindre autre changement, tout est refait. Déclaré : les lignes d'un club ne dépendent de la santé d'aucun
+ // autre. En vérification, la lire lève une erreur et chaque ligne gardée est recalculée et comparée. Hors passe : calcul direct.
+ const listes=new Map();let passe=null,clubEnCours=null;
+ function passeListe(nom,partielle,fn){
+  const avant=passe;if(!partielle)listes.delete(nom);
+  passe={lignes:listes.get(nom)||new Map(),partielle:partielle===true};listes.set(nom,passe.lignes);
+  try{return fn();}catch(e){listes.delete(nom);throw e;}finally{passe=avant;}
+ }
+ function parClub(i,fn){
+  const p=passe,version=autres.clubs[i];
+  if(!p||version===undefined||!fineDepth||!stack.length)return fn();
+  const hit=p.partielle?p.lignes.get(i):undefined,garde=hit!==undefined&&hit.version===version;
+  if(garde&&!verifying)return hit.lignes;
+  const avant=clubEnCours;clubEnCours=i;let lignes;
+  try{lignes=fn();}finally{clubEnCours=avant;}
+  if(garde&&JSON.stringify(lignes)!==JSON.stringify(hit.lignes))throw Error('Mémoire de projection périmée : lignes du club '+i+'.');
+  p.lignes.set(i,{version,lignes});
   return lignes;
  }
  // Partie d'un calcul mémorisé (dans un relevé fin en cours) reprise tant que les jetons qu'elle a lus n'ont pas changé ;
@@ -437,7 +435,7 @@ const SOURCE = `const nativeStateVersions=(()=>{
   return text===undefined?undefined:JSON.parse(text);
  }
  return {
-  refresh,trace,part,parClub,derive,
+  refresh,trace,part,passeListe,parClub,derive,
   current(){return current;},
   // Nombre de calculs (hors reprise) de chaque texte mémorisé par memoText (tests).
   computed(){return {...computed};},
@@ -485,7 +483,7 @@ const SOURCE = `const nativeStateVersions=(()=>{
   markDirty(keys){for(const key of keys)dirty.add(key);},
   // Carrière rétablie à l'identique (commande refusée, état relu depuis son texte d'avant) : les textes connus la décrivent.
   adopt(){if(S)state=S;},
-  reset(){state=null;memos.clear();later.clear();partMemos.clear();texts.clear();versions.clear();dirty.clear();partsOf.clear();derives.clear();derivesTextes.clear();autres={liste:null,o:-1,n:autres.n,sante:autres.sante,clubs:[]};groupes.clear();current=new Jetons();}
+  reset(){state=null;memos.clear();later.clear();partMemos.clear();texts.clear();versions.clear();dirty.clear();partsOf.clear();derives.clear();derivesTextes.clear();autres={liste:null,o:-1,n:autres.n,sante:autres.sante,clubs:[]};listes.clear();current=new Jetons();}
  };
 })();`;
 
