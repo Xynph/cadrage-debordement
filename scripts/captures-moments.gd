@@ -88,7 +88,7 @@ func run() -> void:
 		await image("souvenir-%s-720" % genre)
 		await fermer()
 	if OS.get_environment("CD_MOMENTS_FILM") == "1":
-		for x: Array in [["titre", "cerceaux"], ["titre", "rouge"], ["montee", "fonce"], ["finale", "rouge"], ["finale_perdue", "cerceaux"], ["finale_perdue", "fonce"]]:
+		for x: Array in [["titre", "cerceaux"], ["titre", "rouge"], ["montee", "fonce"], ["finale", "rouge"], ["finale", "cerceaux"], ["finale_perdue", "cerceaux"], ["finale_perdue", "fonce"]]:
 			var genre: String = x[0]
 			app.model.club = depart.duplicate(true)
 			habiller(x[1])

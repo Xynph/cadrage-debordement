@@ -11,10 +11,12 @@ console.log(j.split('\n').filter(l => /^CLUB|^CAPTURE|^FILM|FAIL|ERROR|^\s+at: /
 if (film) {
   if (!spawnSync('ffmpeg', ['-version']).stdout) spawnSync('sudo', ['apt-get', 'install', '-y', '--no-install-recommends', 'ffmpeg'], { stdio: 'ignore' });
   for (const g of fs.readdirSync(sortie).filter(x => x.startsWith('film-'))) {
-    for (const crf of ['20', '22', '24', '25', '27', '29', '31']) {
-      const f = spawnSync('ffmpeg', ['-y', '-framerate', '30', '-i', path.join(sortie, g, '%04d.jpg'), '-c:v', 'libx264', ...(crf > 24 ? ['-vf', 'scale=1280:-2'] : []), '-crf', crf, '-preset', 'veryslow', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', path.join(sortie, g + '.mp4')], { encoding: 'utf8' });
-      const o = f.status === 0 ? fs.statSync(path.join(sortie, g + '.mp4')).size : 0;
-      console.log('FFMPEG', g, f.status, 'crf', crf, o);
+    // Plein écran 1920 × 1080, en morceaux de moins d'un Mo (limite de publication), recollés ensuite sans perte.
+    for (const crf of ['20', '23', '26', '29']) {
+      for (const x of fs.readdirSync(sortie)) if (x.startsWith(g + '.p')) fs.rmSync(path.join(sortie, x));
+      const f = spawnSync('ffmpeg', ['-y', '-framerate', '30', '-i', path.join(sortie, g, '%04d.jpg'), '-c:v', 'libx264', '-crf', crf, '-preset', 'slow', '-pix_fmt', 'yuv420p', '-force_key_frames', 'expr:gte(t,n_forced*1)', '-f', 'segment', '-segment_time', '1', '-reset_timestamps', '1', path.join(sortie, g + '.p%02d.mp4')], { encoding: 'utf8' });
+      const o = Math.max(0, ...fs.readdirSync(sortie).filter(x => x.startsWith(g + '.p')).map(x => fs.statSync(path.join(sortie, x)).size));
+      console.log('FFMPEG', g, f.status, 'crf', crf, 'plus gros morceau', o);
       if (f.status || o < 1040000) break;
     }
     fs.rmSync(path.join(sortie, g), { recursive: true });
