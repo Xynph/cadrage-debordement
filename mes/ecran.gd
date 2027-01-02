@@ -37,8 +37,9 @@ func run() -> void:
 	if is_instance_valid(app.coach): app.coach.speech.set_muted(true)
 	while app.model.is_empty(): await process_frame
 	app.timer.stop(); app.bridge.model_changed.connect(fini)
-	var texte := FileAccess.get_file_as_string(OS.get_environment("CD_MES_IMPORT"))
-	app._command("import", {"text": texte, "confirmed": true}); await attendre(); print("import ", app.bridge.last_response_ok, " ", app.last_error)
+	if OS.get_environment("CD_MES_IMPORT").is_empty() or OS.get_environment("CD_MES_IMPORT") == "neuf": await commande("new_career", {"mode": "world-champ", "club": 29, "feuille": "staff", "start": "premiers-clubs", "varyCurrent": true, "detailedLeagues": ["elite", "accession", "nationale"]})
+	else:
+		app._command("import", {"text": FileAccess.get_file_as_string(OS.get_environment("CD_MES_IMPORT")), "confirmed": true}); await attendre(); print("import ", app.bridge.last_response_ok, " ", app.last_error)
 	var lignes: Array = []
 	var n := 0
 	var tours := 0
