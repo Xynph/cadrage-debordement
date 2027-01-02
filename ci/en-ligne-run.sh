@@ -77,7 +77,9 @@ if [[ "${CD_EL_CAPTURES:-false}" == "true" ]]; then
   if veut signature; then
     CD_EL_PHASE_MIN=45 phase "film de la signature" captures-signature.log env CD_HARNAIS_NEGO_CLASSIQUE=0 CD_HARNAIS_COURRIER_LU=1 CD_HARNAIS_FEUILLE_HISTORIQUE=1 CD_HARNAIS_PRESSE_ARRIVEE=0 CD_HARNAIS_ARRIVEE_CLUB=0 CD_HARNAIS_ACCUEIL_GABI=0 CD_SIGNATURE_CAPTURES="$cap/signature" node tests/godot-signature-joueur.cjs
     command -v ffmpeg >/dev/null || sudo apt-get install -y --no-install-recommends ffmpeg >/dev/null 2>&1
-    for d in "$cap"/signature/film-*/; do [[ -d "$d" ]] && ffmpeg -loglevel error -y -framerate 30 -i "$d/%03d.jpg" -c:v libx264 -crf 20 -pix_fmt yuv420p -movflags +faststart "${d%/}.mp4" && rm -rf "$d"; done
+    for d in "$cap"/signature/film-*/; do [[ -d "$d" ]] || continue
+      for q in 22 26 29 32; do ffmpeg -loglevel error -y -framerate 30 -i "$d/%03d.jpg" -c:v libx264 -preset slow -crf $q -pix_fmt yuv420p -movflags +faststart "${d%/}.mp4"; [[ $(stat -c %s "${d%/}.mp4") -lt 1000000 ]] && break; done
+      rm -rf "$d"; done
   fi
   if veut attributs; then
     phase "captures attributs du staff (720p, 1080p, 1440p)" captures-attributs.log \
