@@ -24,8 +24,8 @@ const H := 776.0
 const T := Vector2(880, 490)
 const RABAT := 215.0
 ## Fin de tout ; lettre lisible à LISIBLE. Revoir l'ouverture montre d'abord l'enveloppe fermée un court instant.
-const FIN := 2.25
-const LISIBLE := 1.46
+const FIN := 2.35
+const LISIBLE := 1.54
 const AVANT := .45
 const FONDU := .3
 
@@ -238,7 +238,13 @@ func _boutons() -> void:
 	if page == null: return
 	for nom: String in [BOUTON, "InboxClubMailOpen"]:
 		var b := page.get_parent().find_child(nom, true, false) as Button
-		if b != null: b.visible = etat == POSEE
+		if b == null: continue
+		var vient := etat == POSEE and not b.visible and is_processing() and anime(app) and not Entree.mouvement_reduit(app)
+		b.visible = etat == POSEE
+		b.modulate.a = 1.0
+		if vient:
+			b.modulate.a = 0.0
+			b.create_tween().tween_property(b, "modulate:a", 1.0, .2).set_trans(Tween.TRANS_SINE)
 
 func _process(delta: float) -> void:
 	if etat == FERMEE:
@@ -277,10 +283,10 @@ func _dim_feuille() -> Vector2: return _feuille.size / C.density
 
 func _peindre(t: float) -> void:
 	# L'enveloppe : au fond du tiroir, un peu de travers ; elle descend pour laisser la place au rabat, puis glisse sous la lettre.
-	var descend := _sin(_part(t, .06, .46))
-	var range_ := _cub2(_part(t, 1.0, LISIBLE))
-	var centre := Vector2(largeur / 2.0, lerpf(376.0, 522.0, descend) + 10.0 * _cub(_part(t, .50, .90)) - 7.0 * _leve).lerp(Vector2(468, 519), range_)
-	var tourne := deg_to_rad(lerpf(lerpf(-2.6, -1.4, descend), 2.4, range_))
+	var descend := _sin(_part(t, .10, .56))
+	var range_ := _cub2(_part(t, 1.08, LISIBLE))
+	var centre := Vector2(largeur / 2.0, lerpf(376.0, 496.0, descend) + 5.0 * _cub(_part(t, .58, .96)) - 7.0 * _leve).lerp(Vector2(468, 489), range_)
+	var tourne := deg_to_rad(lerpf(lerpf(-2.6, -1.4, descend), 1.9, range_))
 	var appui := _part(t, 0.0, .07) * (1.0 - _part(t, .07, .18))
 	var ech := 1.0 - .016 * appui + .010 * _leve
 	for n: Control in [_dos, _poche]:
@@ -295,8 +301,8 @@ func _peindre(t: float) -> void:
 	_regle(_ombre, "hauteur", maxf(_leve, .5 * descend * (1.0 - range_)))
 	for r: ColorRect in _envs: _caler(r, centre, tourne, ech, T)
 	# Le cachet casse, puis le rabat bascule ; il change de plan quand on le voit par la tranche.
-	var brisure := _part(t, .03, .13)
-	var angle := PI / 2.0 * pow(_part(t, .10, .25), 2.0) + PI / 2.0 * _cub(_part(t, .25, .47))
+	var brisure := _part(t, .04, .17)
+	var angle := PI / 2.0 * pow(_part(t, .16, .35), 2.0) + PI / 2.0 * _cub(_part(t, .35, .58))
 	_rabat_ferme.visible = angle < PI / 2.0
 	_rabat_ouvert.visible = not _rabat_ferme.visible
 	for r: ColorRect in _envs:
@@ -305,24 +311,24 @@ func _peindre(t: float) -> void:
 	_cachet.position = (Vector2(T.x / 2.0, RABAT - 4.0) + Vector2(-90, -90) + Vector2(-3.0, 7.0) * _cub(brisure)) * C.density
 	_cachet.rotation = -.07 * _cub(brisure)
 	# La lettre pliée monte derrière la poche, passe devant une fois sortie, se déplie et prend sa place.
-	var monte := _cub2(_part(t, .48, .90))
-	var sortie := Transform2D(tourne, centre) * (Vector2(0, lerpf(150.0, -128.0, monte) - T.y / 2.0) * ech)
-	var va := _sin(_part(t, .90, 1.40))
+	var monte := _cub2(_part(t, .58, .96))
+	var sortie := Transform2D(tourne, centre) * (Vector2(0, lerpf(150.0, -123.0, monte) - T.y / 2.0) * ech)
+	var va := _sin(_part(t, .96, 1.48))
 	var dim := _dim_feuille()
 	var but := (Vector2(_place_feuille[0]) + _feuille.size / 2.0) / C.density
 	var ou := sortie.lerp(but, va)
 	var penche := lerp_angle(tourne, float(_place_feuille[1]), va)
-	var devant := t >= .90
+	var devant := t >= .96
 	if devant != (_lettre.get_index() > _poche.get_index()): move_child(_lettre, _poche.get_index())
-	_lettre.visible = t > .25 and etat != POSEE
+	_lettre.visible = t > .35 and etat != POSEE
 	_lettre.position = (ou - dim / 2.0 + Vector2(-150, -90)) * C.density
 	_lettre.pivot_offset = (dim / 2.0 + Vector2(150, 90)) * C.density
 	_lettre.rotation = penche
 	_caler(_lettre, ou, penche, 1.0, dim)
-	_regle(_lettre, "plis", Vector2(PI * (1.0 - _sin(_part(t, 1.08, LISIBLE))), PI * (1.0 - _sin(_part(t, .90, 1.26)))))
-	_regle(_lettre, "hauteur", sin(PI * _part(t, .55, LISIBLE)))
+	_regle(_lettre, "plis", Vector2(PI * (1.0 - _sin(_part(t, 1.12, LISIBLE))), PI * (1.0 - _sin(_part(t, .96, 1.34)))))
+	_regle(_lettre, "hauteur", sin(PI * _part(t, .62, LISIBLE)))
 	# Le tiroir s'efface sous la lettre qui s'ouvre.
-	var ferme := _sin(_part(t, .96, 1.40))
+	var ferme := _sin(_part(t, 1.02, 1.46))
 	_tiroir.visible = ferme < 1.0
 	_tiroir.modulate.a = 1.0 - ferme
 	_invite.modulate.a = 1.0 - _part(t, 0.0, .12)
@@ -330,12 +336,12 @@ func _peindre(t: float) -> void:
 	# Ce qu'il a laissé avec : un objet après l'autre, venu de l'enveloppe.
 	for i in _objets.size():
 		var o: Control = _objets[i][0]
-		var x := _part(t, 1.34 + .13 * i, 1.64 + .13 * i)
+		var x := _part(t, LISIBLE + .02 + .12 * i, LISIBLE + .30 + .12 * i)
 		var e := _cub(x)
 		o.visible = x > 0.0
 		o.modulate.a = minf(1.0, x * 10.0)
-		o.position = Vector2(_objets[i][1]) + Vector2(-100, -16) * C.density * (1.0 - e)
-		o.scale = Vector2.ONE * (1.0 + .14 * (1.0 - e))
+		o.position = Vector2(_objets[i][1]) + Vector2(-100, 24 if i == 0 else -16) * C.density * (1.0 - e)
+		o.scale = Vector2.ONE * (1.0 + .08 * (1.0 - e))
 		o.rotation_degrees = float(_objets[i][2]) + 7.0 * (1.0 - e)
 		var ombre := o.get_node_or_null("OmbrePortee") as ColorRect
 		if ombre != null: _regle(ombre, "hauteur", 1.0 - e)
@@ -348,12 +354,12 @@ func _signer(t: float) -> void:
 	var auteur := _feuille.get_node_or_null("SignatureLettre") as Label
 	if auteur == null: return
 	# La plume ralentit entre deux mots.
-	var x := _part(t, 1.62, 2.10)
+	var x := _part(t, 1.80, 2.22)
 	x += sin(x * TAU * 2.0) * .035
 	var gauche := auteur.size.x / C.density - float(auteur.get_meta("encre", auteur.size.x / C.density))
 	(auteur.material as ShaderMaterial).set_shader_parameter("devoile", 1.0e5 if t >= FIN else lerpf(gauche, auteur.size.x / C.density + 50.0, x))
 	auteur.visible = _feuille.get_parent() == bureau
-	for paire: Array in [["SignatureTrait", 2.02, 2.16], ["SignatureClub", 2.06, 2.22]]:
+	for paire: Array in [["SignatureTrait", 2.16, 2.28], ["SignatureClub", 2.20, 2.34]]:
 		var n := _feuille.get_node_or_null(paire[0]) as Control
 		if n == null: continue
 		n.visible = auteur.visible

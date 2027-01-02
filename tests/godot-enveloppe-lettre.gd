@@ -150,10 +150,26 @@ func premiere(mail: Dictionary) -> void:
 		posee(e, "ouverte %d" % v.y)
 		d = defauts(found("InboxArrivee"))
 		check(d.is_empty(), "ouverte %d : textes %s" % [v.y, str(d)])
+		check(not (found("InboxReadingScroll") as ScrollContainer).get_v_scroll_bar().visible, "ouverte %d : tout tient sans défiler" % v.y)
 		# Réouverture directe, à la même place.
 		posee(await ouvrir(mail), "rouverte %d" % v.y)
 	root.size = Vector2i(1280, 720)
 	await settle(6)
+	# Lettre qui ne nomme pas le joueur ; noms longs, jamais coupés à un trait d'union.
+	var long := mail.duplicate(true)
+	long.id = "mail-990002"
+	long.arrivee.merge({"blocs": ["Bon.", "Le mercredi 30 septembre, contre Saint-Germain-en-Laye Rugby Club, ce sera toi, et c’est très bien comme ça.", "C’est bien que ce soit toi."],
+		"joueur": {"joueur": "inconnu", "nom": "Christophe-Alexandre Vaea-Tuipulotu"}, "match": {"club": 90, "nom": "Saint-Germain-en-Laye Rugby Club", "date": "2026-09-30"}}, true)
+	app.model.clubLife.clubMail.mails.append(long)
+	Memoire.ouvrir_enveloppe(app, long)
+	await ouvrir(long)
+	check(found("PhotoMot") != null, "Joueur absent de la lettre : un mot sous sa photo")
+	for l: Label in found("ArriveeBureau").find_children("*", "Label", true, false):
+		for ligne: String in l.text.split("\n"): check(not ligne.ends_with("-"), "Nom coupé à son trait d'union : " + ligne)
+		check(l.autowrap_mode == TextServer.AUTOWRAP_OFF or l.get_line_count() == l.text.count("\n") + 1, "Lignes comme prévu : " + l.text)
+	var d_long := defauts(found("InboxArrivee"))
+	check(d_long.is_empty(), "Noms longs : textes " + str(d_long))
+	app.model.clubLife.clubMail.mails.erase(long)
 
 func gestes(mail: Dictionary) -> void:
 	var date := aujourdhui()
@@ -191,7 +207,7 @@ func gestes(mail: Dictionary) -> void:
 	while e.etat == Enveloppe.OUVERTURE and Time.get_ticks_msec() < limite:
 		await process_frame
 		if e.temps > .5 and e.temps < .88 and e._lettre.visible: vu["derriere"] = e._lettre.get_index() < e._poche.get_index() and e._rabat_ouvert.visible
-		if e.temps > .95 and e.temps < 1.4 and e._lettre.visible: vu["devant"] = e._lettre.get_index() > e._poche.get_index()
+		if e.temps > 1.0 and e.temps < 1.4 and e._lettre.visible: vu["devant"] = e._lettre.get_index() > e._poche.get_index()
 	check(vu.get("derriere", false) and vu.get("devant", false), "La lettre sort derrière la poche, puis passe devant : " + str(vu))
 	posee(e, "jusqu'au bout")
 	# Quitter en route.
