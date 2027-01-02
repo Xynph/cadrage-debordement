@@ -7,6 +7,7 @@ extends SceneTree
 const Flow = preload("helpers/contextual_flow.gd")
 const PremierMatch = preload("res://ui/contextual/premier_match.gd")
 const Fete = preload("res://ui/contextual/match_essai_fete.gd")
+const Charte = preload("res://ui/charte.gd")
 const Casier = preload("res://ui/contextual/locker_view.gd")
 var app: Control
 var failures: Array[String] = []
@@ -125,7 +126,9 @@ func entre() -> Control:
 func bandeau_vide(b: Control) -> String:
 	if not b.is_visible_in_tree() or not is_instance_valid(b.phrase_fm) or not b.phrase_fm.is_visible_in_tree(): return ""
 	if b.phrase_fm.find_child("MatchChangementCarte", true, false) != null: return ""
-	var lu := ""
+	var cadre: Rect2 = b.phrase_fm.get_global_rect()
+	var fond: Color = (b.phrase_fm.get_theme_stylebox("panel") as StyleBoxFlat).bg_color
+	var lu: Array[String] = []
 	for l: Node in b.phrase_fm.find_children("*", "Label", true, false):
 		var e := l as Label
 		if not e.is_visible_in_tree() or e.text.strip_edges().is_empty(): continue
@@ -134,9 +137,11 @@ func bandeau_vide(b: Control) -> String:
 		while n != b.phrase_fm:
 			if n is CanvasItem: alpha *= (n as CanvasItem).modulate.a
 			n = n.get_parent()
-		if alpha >= 0.4: return ""
-		lu = "« %s » à %.2f" % [e.text, alpha]
-	return lu if not lu.is_empty() else "aucun texte"
+		var vu := cadre.intersection(e.get_global_rect())
+		var contraste: float = Charte.contraste(e.get_theme_color("font_color"), fond)
+		if alpha >= 0.4 and vu.size.x >= 40.0 and vu.size.y >= 8.0 and contraste >= 3.0: return ""
+		lu.append("%s « %s » alpha %.2f place %s contraste %.1f" % [e.name, e.text, alpha, str(e.get_global_rect()), contraste])
+	return "%s dans %s" % [str(lu), str(cadre)]
 
 func controler_fete(b: Control) -> void:
 	var f: Control = b.fete
@@ -154,6 +159,7 @@ func controler_fete(b: Control) -> void:
 			check(not (parent is CanvasItem and (parent as CanvasItem).clip_children != CanvasItem.CLIP_CHILDREN_DISABLED and str(parent.name) != "Carte"), "Visage : aucune seconde découpe ne l'efface")
 			parent = parent.get_parent()
 		check(visage.texture != null, "Visage du marqueur chargé")
+	check(app.contextual_director.view.score.text == "%d — %d" % f.fait.score, "Fête %s : même score que le bandeau (%s, %s)" % [cle, app.contextual_director.view.score.text, str(f.fait.score)])
 	tient(f, cle)
 	if fetes[cle] == 1:
 		await film("essai-" + cle, 62 if cle == "nous" else 48) if OS.get_environment("CD_PREMIER_MATCH_FILM") == "1" else await create_timer(0.3).timeout
@@ -213,6 +219,7 @@ func jouer() -> bool:
 			var vide := bandeau_vide(b)
 			if not vide.is_empty():
 				vides += 1
+				if vides <= 3 or vides % 40 == 0: print("DIAG vide ", int(live.get("minute", 0)), "′ ", vide, " fete=", b.en_fete(), " prochain=", b.terrain.prochain_i(), " lignes=", b._lignes.map(func(x: Dictionary) -> int: return int(x.i)), " enfants=", b.fil.get_child_count(), " bandeau=", b.bandeau.visible, " etat=", b.etat.visible)
 				vide_exemple = "%s, %d′" % [vide, int(live.get("minute", 0))]
 			if b.en_fete() and b.fete != _fete_vue: await controler_fete(b)
 			elif b.en_fete(): check(Array(app.bridge.sent_commands).count("tick") == _ticks, "Aucune minute demandée au moteur pendant la fête") if Engine.get_process_frames() % 15 == 0 else null
