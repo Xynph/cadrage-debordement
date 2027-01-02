@@ -41,8 +41,8 @@ const PARTITIONS := [
 const PLANS := [
 	[[0.0, "signature", 1.22], [2.45, "signature", 1.30], [3.10, Vector2(20, 0), 1.0]],
 	[[0.0, Vector2(150, -40), 1.16], [.85, Vector2(150, -40), 1.20], [1.40, "signature", 1.26], [2.72, "signature", 1.26], [3.35, Vector2(50, 0), 1.0]],
-	[[0.0, "signature", 1.30], [2.05, "signature", 1.24], [3.10, Vector2(230, -10), 1.13]],
-	[[0.0, Vector2(-20, 0), 1.0], [2.80, Vector2(-110, 40), 1.08], [4.60, Vector2(70, 0), 1.14]],
+	[[0.0, "signature", 1.30], [2.05, "signature", 1.24], [3.10, Vector2(150, -10), 1.13]],
+	[[0.0, Vector2(-20, 0), 1.0], [2.80, Vector2(-110, 40), 1.06], [4.60, Vector2(40, 0), 1.08]],
 ]
 const ENTREE := .25
 const SORTIE := [4.60, 5.0]
@@ -63,7 +63,7 @@ const TIRAGES := [Vector2(456, 612), Vector2(440, 556), Vector2(640, 400), Vecto
 const PHOTOS := [Rect2(18, 18, 420, 420), Rect2(20, 20, 400, 400), Rect2(28, 116, 250, 250), Rect2(62, 62, 356, 356)]
 const OU_CONTRAT := Vector2(-356, 14)
 const OU_TIRAGE := [Vector2(186, 30), Vector2(166, -60), Vector2(300, 150), Vector2(186, -10)]
-const OU_MAILLOT := [Vector2(592, -50), Vector2(640, 76), Vector2(530, -200), Vector2(600, 20)]
+const OU_MAILLOT := [Vector2(592, -50), Vector2(684, 76), Vector2(530, -200), Vector2(600, 20)]
 
 ## Suites et captures lancées avec --script : rien, sauf demande.
 static var forcer := false
@@ -145,7 +145,7 @@ static func situation(m: Control, commande: String, avant: Dictionary) -> Dictio
 			return {} if p.is_empty() else _fiche(p, {"genre": "cadre", "role": str(accord.get("role", "")), "salaire": accord.get("salaire"), "saisons": accord.get("saisons"), "fin": p.get("contractEnd"), "arrivee": "immediate"})
 		# Recrue ou joueur libre : l'affaire du Recrutement dit l'indemnité et le jour de l'arrivée.
 		for x: Variant in load("res://ui/immersive08/transfert_kit.gd").affaires(m):
-			if x is Dictionary and str(x.get("playerId", "")) == str(d.get("playerId", "")) and str(x.get("statut", "")) == "conclu": a = x
+			if x is Dictionary and str(x.get("playerId", "")) == str(d.get("playerId", "")) and str(x.get("statut", "")) == "conclu": a = (x as Dictionary).merged({"roleConvenu": accord.get("role")})
 	if not a is Dictionary: return {}
 	# La réponse porte l'affaire signée ; un joker médical (quelques semaines) n'est pas un grand moment.
 	var affaire: Dictionary = a
@@ -155,8 +155,12 @@ static func situation(m: Control, commande: String, avant: Dictionary) -> Dictio
 	var dit: Dictionary = affaire.get("joueur", {}) if affaire.get("joueur") is Dictionary else {}
 	if joueur.is_empty(): joueur = {"id": id, "name": str(dit.get("nom", affaire.get("nom", ""))), "pos": str(dit.get("poste", "")), "age": dit.get("age")}
 	var accord_: Dictionary = affaire.accord
-	var bilan: Dictionary = affaire.get("bilan", {}) if affaire.get("bilan") is Dictionary else {}
-	return _fiche(joueur, {"prevue": bilan.get("prevue"), "genre": "libre" if bool(affaire.get("libre", false)) else "recrue", "salaire": accord_.get("salaire"), "saisons": accord_.get("saisons"), "fin": accord_.get("fin", joueur.get("contractEnd")), "role": str((affaire.contrat as Dictionary).get("role", "")) if affaire.get("contrat") is Dictionary else "", "arrivee": str(accord_.get("arrivee", "immediate")), "indemnite": accord_.get("indemnite")})
+	# Le rôle convenu : dans le contrat de l'affaire (joueur libre), dans la négociation ou le suivi de la recrue (achat).
+	var suivi: Dictionary = affaire.get("bilan", {}) if affaire.get("bilan") is Dictionary else {}
+	var role := ""
+	for v: Variant in [(affaire.contrat as Dictionary).get("role") if affaire.get("contrat") is Dictionary else null, affaire.get("roleConvenu"), suivi.get("role")]:
+		if role.is_empty() and v != null: role = str(v)
+	return _fiche(joueur, {"prevue": suivi.get("prevue"), "genre": "libre" if bool(affaire.get("libre", false)) else "recrue", "salaire": accord_.get("salaire"), "saisons": accord_.get("saisons"), "fin": accord_.get("fin", joueur.get("contractEnd")), "role": role, "arrivee": str(accord_.get("arrivee", "immediate")), "indemnite": accord_.get("indemnite")})
 
 ## Pré-contrat signé à l'instant : arrivé dans les engagements du club entre les deux modèles.
 static func _pre_contrat(m: Control, avant: Dictionary) -> Dictionary:
@@ -427,7 +431,7 @@ func _contenu_contrat(club: Dictionary) -> void:
 	if not president.is_empty(): _deja_signe(feuille, Vector2(60, bas + (72.0 if mineur else 80.0)), _griffe(president), Color("2a2a33"), absi(hash(president)) % 3)
 	if mineur:
 		_mot(feuille, 52, 668, "Son représentant légal", 22, Color(noir, .78), 236, fin).name = "SignatureRepresentant"
-		_deja_signe(feuille, Vector2(64, 726), _griffe(str(s.nom)).get_slice(" ", 1) if " " in _griffe(str(s.nom)) else str(s.nom), Color("23303a"), 1)
+		_deja_signe(feuille, Vector2(64, 726), _famille(str(s.nom)), Color("23303a"), 1)
 	var ecrit := _ecrire(feuille, Vector2(306, 720), _griffe(str(s.nom)), 80.0, ENCRE_BLEUE, 236.0, variante)
 	_lettres = ecrit.lettres
 	_geste_total = ecrit.total
@@ -769,6 +773,11 @@ static func _griffe(nom: String) -> String:
 	if mots.size() < 2: return nom
 	var prenom := "-".join(Array(mots[0].split("-", false)).map(func(x: String) -> String: return x.left(1).to_upper() + "."))
 	return prenom + " " + " ".join(mots.slice(1))
+
+## Nom de famille entier, particule comprise : « de la Tour », « van der Merwe ».
+static func _famille(nom: String) -> String:
+	var mots := nom.strip_edges().split(" ", false)
+	return nom if mots.size() < 2 else " ".join(mots.slice(1))
 
 func _groupe(parent: Control, nom: String) -> Control:
 	var c := Control.new()

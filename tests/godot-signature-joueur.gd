@@ -163,6 +163,7 @@ func recrue() -> void:
 	var s := scene()
 	check(s != null and s.genre == 0, "grosse recrue : la scène s'ouvre")
 	if s == null: return
+	check(s.clauses().any(func(l: Array) -> bool: return l[0] == "Rôle promis" and not str(l[1]) in ["", "—"]), "rôle promis sur le contrat d'une recrue achetée : " + str(s.clauses()))
 	# Un achat entre clubs prend effet au changement de saison : la date se lit sur le contrat et sur la photo, jamais « Officiel ».
 	check(s.differe() and s.date_arrivee().begins_with("1er juillet 20"), "arrivée différée datée : " + s.date_arrivee())
 	for rang in 3:
@@ -250,6 +251,8 @@ func contrat_exact() -> void:
 	check(lignes.size() >= 3 and str(lignes[0][1]).contains("jusqu’en") and str(lignes[1][1]) == str(vraies.cadre.poste), "clauses du contrat : " + str(lignes))
 	for paire: Array in [["Jean-Baptiste Senechal", "J.-B. Senechal"], ["Antoine Leroux", "A. Leroux"], ["Pierre de la Tour", "P. de la Tour"]]:
 		check(Scene._griffe(paire[0]) == paire[1], "signature de " + paire[0] + " : " + Scene._griffe(paire[0]))
+	for paire: Array in [["Pierre de la Tour", "de la Tour"], ["Johan van der Merwe", "van der Merwe"], ["Tom Pickles", "Pickles"]]:
+		check(Scene._famille(paire[0]) == paire[1], "représentant de %s : %s" % [paire[0], Scene._famille(paire[0])])
 	# La plume est sur l'encre : au bout de chaque lettre, elle est dans la case de cette lettre.
 	for k in 12:
 		var fait: float = s._geste_total * k / 11.0
@@ -386,6 +389,7 @@ func images() -> void:
 	var immediat: Dictionary = Scene._fiche(app.model.squad[9], {"genre": "recrue", "saisons": 2, "fin": 2, "arrivee": "immediate", "salaire": 6200, "role": "titulaire"})
 	var mineur: Dictionary = (vraies.jeune as Dictionary).duplicate(true)
 	mineur.joueur["age"] = 17
+	mineur["nom"] = "Johan van der Merwe"
 	var compose: Dictionary = (vraies.cadre as Dictionary).merged({"nom": "Jean-Baptiste Senechal"}, true)
 	await taille(Vector2i(1920, 1080))
 	for cas: Array in [["recrue-differe", vraies.recrue, 0], ["recrue-differe-b", vraies.recrue, 1], ["recrue-immediate", immediat, 0], ["jeune", vraies.jeune, 0], ["jeune-17-ans", mineur, 1], ["libre", vraies.libre, 0], ["libre-b", vraies.libre, 1], ["cadre", vraies.cadre, 0], ["cadre-compose", compose, 1]]:
