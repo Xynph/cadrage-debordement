@@ -156,6 +156,7 @@ func _remplir_fil() -> void:
 		phrase.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		S.G.fill(phrase)
 		fil.add_child(phrase)
+		phrase.clip_text = true
 		phrase.set_meta("taille_base", phrase.get_theme_font_size("font_size"))
 		phrase.resized.connect(_serrer_fait.bind(phrase))
 		if enjeu != _dernier_enjeu and not _animations_reduites() and is_inside_tree():
@@ -165,6 +166,7 @@ func _remplir_fil() -> void:
 		var ligne := _ligne_fil(visibles[-1], true, true, true)
 		fil.add_child(ligne)
 		var texte := ligne.get_child(0).get_child(-1) as Label
+		texte.clip_text = true
 		texte.set_meta("taille_base", texte.get_theme_font_size("font_size"))
 		texte.resized.connect(_serrer_fait.bind(texte))
 		var i := int(visibles[-1].get("i", -1))
@@ -208,6 +210,10 @@ func _serrer_fait(texte: Label) -> void:
 	var taille := int(texte.get_meta("taille_base"))
 	while taille > maxi(12, fpx(18)) and police.get_string_size(texte.text, HORIZONTAL_ALIGNMENT_LEFT, -1, taille).x > texte.size.x: taille -= 1
 	if texte.get_theme_font_size("font_size") != taille: texte.add_theme_font_size_override("font_size", taille)
+	# Hauteur posée ici, d'après la largeur réelle : mesurée par l'étiquette encore large d'un pixel (un mot par ligne), elle
+	# restait parfois à plus de 700 px et la phrase se dessinait sous l'écran, bandeau vide (première heure, 02/01/2027).
+	var large := police.get_string_size(texte.text, HORIZONTAL_ALIGNMENT_LEFT, -1, taille).x
+	texte.custom_minimum_size.y = ceilf(police.get_height(taille)) * (1.0 if large <= texte.size.x else ceilf(large / texte.size.x + 0.1))
 
 ## Une seule phrase dans le bandeau : la phrase forte ou l'état du match (mi-temps, fin, texte imposé), sinon le commentaire.
 func choisir_phrase() -> void:
