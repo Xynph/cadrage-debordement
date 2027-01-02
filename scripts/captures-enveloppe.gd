@@ -65,7 +65,7 @@ func run() -> void:
 		var v: Dictionary = D_.lettre.voix[voix]
 		for l: Dictionary in v.lettres + [v.retour]:
 			k += 1
-			if OS.get_environment("CD_ENVELOPPE_TOUTES").is_empty() and not k in [3, 8]: continue
+			if OS.get_environment("CD_ENVELOPPE_TOUTES").is_empty() and not k in [3, 8, 12, 17, 24]: continue
 			var y := mail.duplicate(true)
 			y.id = "mail-%d" % (990100 + k)
 			var nom := "Christophe-Alexandre Vaea-Tuipulotu"
