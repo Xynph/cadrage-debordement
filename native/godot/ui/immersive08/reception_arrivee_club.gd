@@ -35,8 +35,12 @@ static func _n(v: Variant) -> bool: return v is int or v is float
 static func _s(v: Variant) -> String: return str(v) if v is String else ""
 
 ## Carte d'une personne qui parle : visage, nom, fonction, mot. `staff` : {id, name, age…} ; sinon dirigeant {id, nom}.
+## Corps du mot : un cran plus petit quand il évite une dernière ligne d'un seul mot.
+static func _corps(mot: String, l: float) -> int:
+	return 24 if A.hauteur_phrase(mot, 24, l) < A.hauteur_phrase(mot, 25, l) - 12.0 else 25
+
 static func _hauteur_mot(mot: String, w: float, mini_h: float, cote: float, tete := 124.0) -> float:
-	return maxf(mini_h, tete + A.hauteur_phrase(mot, 25, w - cote - 84.0) + 28.0)
+	return maxf(mini_h, tete + A.hauteur_phrase(mot, _corps(mot, w - cote - 84.0), w - cote - 84.0) + 28.0)
 
 static func _parole(parent: Control, zone: Rect2, personne: Dictionary, titre: String, role: String, mot: String, cote: float, anneau: Color, nom: String) -> Panel:
 	var t := A._carte(parent, zone, nom)
@@ -46,11 +50,12 @@ static func _parole(parent: Control, zone: Rect2, personne: Dictionary, titre: S
 	elif not personne.is_empty(): A.dirigeant(t, personne, rond, anneau)
 	else: x = 28.0
 	var l := zone.size.x - x - 28.0
-	var h_mot := A.hauteur_phrase(mot, 25, l)
+	var corps := _corps(mot, l)
+	var h_mot := A.hauteur_phrase(mot, corps, l)
 	var haut := maxf(18.0, (zone.size.y - 102.0 - h_mot) / 2.0)
 	A._titre(t, x, haut + 40, titre, 40, C.IVORY, l)
 	A._petit(t, x, haut + 72, role, C.MUTED, 21, l)
-	A._phrase(t, Rect2(x, haut + 96, l, zone.size.y - haut - 96 - 10), mot, 25).vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	A._phrase(t, Rect2(x, haut + 96, l, zone.size.y - haut - 96 - 10), mot, corps).vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	return t
 
 # --- Le président présente le club -----------------------------------------------------------------------------------------
@@ -252,7 +257,7 @@ static func _promesse(app: Control, bloc: Control, mail: Dictionary, d: Dictiona
 		var t := A._carte(bloc, zone, "ArriveeOption_" + str(o.get("id", i)))
 		A._titre(t, 24, 64, _s(o.get("titre")), 34, C.IVORY, lc - 48)
 		A._petit(t, 24, 102, _s(o.get("mesure")), C.MUTED, 20, lc - 48)
-		_concernes(app, t, o, Rect2(12, 138, lc - 24, 206), teinte)
+		_concernes(app, t, o, Rect2(8, 148, lc - 16, 196), teinte)
 		D.line(t, Vector2(24, 360), Vector2(lc - 24, 360), Charte.FILET)
 		if not _s(o.get("tenue")).is_empty(): A._petit(t, 24, 408, "Tenue : " + str(o.tenue), Charte.GAIN, 21, lc * .6)
 		if not _s(o.get("rompue")).is_empty(): A._petit(t, lc - 24, 408, "sinon " + str(o.rompue), Charte.PERTE, 21, lc * .36, HORIZONTAL_ALIGNMENT_RIGHT)
@@ -264,7 +269,7 @@ static func _concernes(app: Control, t: Control, o: Dictionary, zone: Rect2, tei
 	var joueurs := _liste(o.get("joueurs")).filter(func(j: Variant) -> bool: return not A._joueur(app, j).is_empty()).slice(0, 3)
 	if not joueurs.is_empty():
 		var l := zone.size.x / joueurs.size()
-		for k in joueurs.size(): A.pion(app, t, joueurs[k], zone.position.x + l * (k + .5), zone.position.y, 124.0, minf(l, 170.0), teinte)
+		for k in joueurs.size(): A.pion(app, t, joueurs[k], zone.position.x + l * (k + .5), zone.position.y, 118.0, minf(l, 170.0), teinte)
 		return
 	var rival := _match(o)
 	if not _adversaire(app, t, rival, zone): A._photo_club(app, t, zone.grow_individual(-12, 0, -12, -12))
@@ -302,10 +307,10 @@ static func _bilan(app: Control, bloc: Control, d: Dictionary, w: float) -> floa
 	D.rect(t, Rect2(0, 20, 6, h1 - 40), ton, Charte.RAYON_PILULE)
 	A.dirigeant(t, d.president, Rect2(32, (h1 - 200) / 2.0, 200, 200), ton)
 	var l := wg - 284.0
-	var haut := maxf(16.0, (h1 - 122.0 - A.hauteur_phrase(mot, 25, l)) / 2.0)
+	var haut := maxf(16.0, (h1 - 122.0 - A.hauteur_phrase(mot, _corps(mot, l), l)) / 2.0)
 	A._titre(t, 256, haut + 56, "PAROLE TENUE" if tenue else "PAROLE NON TENUE", 58, ton, l)
 	A._petit(t, 256, haut + 90, str(d.president.get("nom", "")) + " · Président", C.MUTED, 21, l)
-	A._phrase(t, Rect2(256, haut + 114, l, h1 - haut - 124), mot, 25).vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	A._phrase(t, Rect2(256, haut + 114, l, h1 - haut - 124), mot, _corps(mot, l)).vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	if avec_effet:
 		var j: Array = JAUGES[str(effet.jauge)]
 		var e := A._carte(bloc, Rect2(wg + E, 0, we, h1), "ArriveeEffet")

@@ -89,7 +89,7 @@ func run() -> void:
 	app.model = donnees.model
 	root.add_child(app)
 	app.add_child(app.navigation_controller)
-	check((donnees.mails as Array).map(func(m: Dictionary): return m.type) == TYPES, "Huit exemples, un par type")
+	check(TYPES.all(func(t: String): return (donnees.mails as Array).any(func(m: Dictionary): return m.type == t)) and donnees.mails.size() == TYPES.size(), "Huit exemples, un par type")
 	check(not Groupe.dessiner(app, app, "arrivee_inconnue", {}, LARGEUR), "Type inconnu refusé")
 	for v: Vector2i in TAILLES:
 		root.size = v
