@@ -59,6 +59,11 @@ func run() -> void:
 	await settle(8)
 	# 2. Tous les écrans.
 	var vues: Array = VUES.filter(func(v: String): return not v.begins_with("noms-longs-")) + Plus.VUES_PLUS
+	vues = []
+	root.size = Vector2i(1920, 1080)
+	DisplayServer.window_set_size(root.size)
+	app._navigate("Club")
+	await settle(20)
 	for v: String in vues:
 		var morceaux := v.split("|")
 		await vue(morceaux[0], morceaux[1].split(";"))
@@ -71,6 +76,9 @@ func run() -> void:
 		"acteurs": [acteur.call(a, "joueur"), acteur.call(b, "autre")], "options": [option.merged({"id": "x"}), option.merged({"id": "y"}), option.merged({"id": "z"})]}}
 	Dilemme.ouvrir(app)
 	await settle(8)
+	await create_timer(1.0).timeout
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_png(OS.get_environment("CD_H3") + "/dilemme-149.png")
 	var dessins: Array = []
 	for role: String in ["joueur", "autre"]:
 		var photo := app.find_child("DilemmeFenetrePortrait_" + role, true, false)
