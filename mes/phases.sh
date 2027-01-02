@@ -1,1 +1,4 @@
-CD_EL_PHASE_MIN=75 phase "preparer" preparer.log node --max-old-space-size=5000 mes/preparer.cjs "$out/etats" 7 29
+mkdir -p "$out/m"
+phase "s1 neuf" neuf.log node mes/attente.cjs . neuf 22 "$out/m/neuf.json"
+phase "s1 neuf profil" neuf-prof.log node mes/attente.cjs . neuf 22 "$out/m/neuf-prof.json" --prof /tmp/prof
+node mes/profil.cjs /tmp/prof "$out/m/neuf-profil.txt"
