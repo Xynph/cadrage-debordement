@@ -66,7 +66,7 @@ func controler(bloc: Control, ou: String) -> void:
 func lettre(bloc: Control, ou: String) -> void:
 	var abrege := RegEx.create_from_string("\\b(lun|mar|mer|jeu|ven|sam|dim|janv|févr|avr|juil|sept|oct|nov|déc)\\.|\\b\\d{1,2}/\\d{2}\\b")
 	var texte := ""
-	for l: Label in bloc.find_child("FeuilleLettre", true, false).find_children("*", "Label", true, false): texte += l.text + "\n"
+	for l: Label in bloc.find_child("FeuilleLettre", true, false).find_children("*", "Label", true, false): texte += l.text.replace("\n", " ").replace("\u00a0", " ") + "\n"
 	check(not texte.contains(".."), ou + " : double point dans la lettre\n" + texte)
 	check(abrege.search(texte) == null, ou + " : date abrégée dans la lettre\n" + texte)
 	# Lettre signée : la photo du stade à la place du croquis ; ancienne lettre : inchangée.

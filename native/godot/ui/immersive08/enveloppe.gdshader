@@ -97,12 +97,26 @@ vec2 volet(float lateral, float y, float a, float h) {
 	return vec2(lateral * (f - v * s) / f, v);
 }
 
+// Volet du haut (1) ou du bas (0). Pli en accordéon : le haut se lève vers nous, le bas s'éloigne derrière le milieu.
+vec4 volet_lettre(vec4 fond, bool du_haut) {
+	float h = t.y / 3.0;
+	float cx = t.x * 0.5;
+	float a = du_haut ? plis.x : plis.y;
+	vec2 v = volet(p.x - cx, du_haut ? h - p.y : p.y - 2.0 * h, du_haut ? a : -a, h);
+	vec2 s = vec2(v.x + cx, du_haut ? h - v.y : 2.0 * h + v.y);
+	float d = max(max(-v.y - 0.6, v.y - h), max(-s.x, s.x - t.x));
+	float a_couvre = (v.y < -2.0 || v.y > h + 2.0) ? 0.0 : couvre(d);
+	vec3 c = a < 1.5708 ? texture(page, clamp(s / t, 0.0, 1.0)).rgb * (1.0 - (du_haut ? 0.34 : 0.30) * sin(a))
+		: feuille * (0.955 - 0.26 * sin(a)) * (1.0 - 0.10 * smoothstep(20.0, 0.0, v.y)) * (1.0 - 0.06 * smoothstep(14.0, 0.0, h - v.y));
+	return dessus(fond, c, a_couvre);
+}
+
 vec4 lettre() {
 	float h = t.y / 3.0;
 	float cx = t.x * 0.5;
 	// Ombre : silhouette de ce qui est déplié, plus loin et plus pâle quand la lettre est haute.
 	float kh = FOCALE / (FOCALE - sin(plis.x));
-	float kb = FOCALE / (FOCALE - sin(plis.y));
+	float kb = FOCALE / (FOCALE + sin(plis.y));
 	float haut = h - max(0.0, h * cos(plis.x) * kh);
 	float bas = 2.0 * h + max(0.0, h * cos(plis.y) * kb);
 	float dec = mix(1.0, 2.4, hauteur);
@@ -110,25 +124,15 @@ vec4 lettre() {
 	float de_ = rectangle(p - vec2(-2.0, 3.0) - vec2(0.0, haut), vec2(t.x, bas - haut), 3.0);
 	float large = mix(18.0, 34.0, hauteur);
 	vec4 c = vec4(vec3(0.0), max(mix(0.42, 0.30, hauteur) * (1.0 - smoothstep(-large, large, do_)), 0.4 * (1.0 - smoothstep(-4.0, 5.0, de_))));
+	// Le bas encore replié reste caché sous le milieu, puis descend par-dessous.
+	if (plis.y >= 1.5708) c = volet_lettre(c, false);
 	// Milieu, à plat.
 	float d = max(rectangle(p, t, 2.0), max(h - p.y, p.y - 2.0 * h));
 	vec3 col = texture(page, p / t).rgb;
 	col *= 1.0 - 0.30 * clamp(sin(plis.x), 0.0, 1.0) * smoothstep(h * 0.9, 0.0, p.y - h) - 0.22 * clamp(sin(plis.y), 0.0, 1.0) * smoothstep(h * 0.9, 0.0, 2.0 * h - p.y);
 	c = dessus(c, col, couvre(d));
-	for (int i = 0; i < 2; i++) {
-		// Le bas d'abord : le haut se rabat par-dessus.
-		bool du_haut = i == 1;
-		float a = du_haut ? plis.x : plis.y;
-		float y = du_haut ? h - p.y : p.y - 2.0 * h;
-		vec2 v = volet(p.x - cx, y, a, h);
-		vec2 s = vec2(v.x + cx, du_haut ? h - v.y : 2.0 * h + v.y);
-		float dv = max(max(-v.y - 0.6, v.y - h), max(-s.x, s.x - t.x));
-		if (v.y < -2.0 || v.y > h + 2.0) continue;
-		vec3 cv;
-		if (a < 1.5708) cv = texture(page, clamp(s / t, 0.0, 1.0)).rgb * (1.0 - (du_haut ? 0.34 : 0.20) * sin(a));
-		else cv = feuille * (0.955 - 0.26 * sin(a)) * (1.0 - 0.10 * smoothstep(20.0, 0.0, v.y)) * (1.0 - 0.06 * smoothstep(14.0, 0.0, h - v.y));
-		c = dessus(c, cv, couvre(dv));
-	}
+	if (plis.y < 1.5708) c = volet_lettre(c, false);
+	c = volet_lettre(c, true);
 	return c;
 }
 

@@ -136,7 +136,8 @@ const ANCIEN = [
   ["nativeAncienContrepartieSalaire", "replay.contrepartieSalaire!==true&&replay.c!=='set_tactics'"],
   ["nativeAncienJokerQualifie", "replay.c==='promote_cover'&&replay.jokerQualifie!==true"],
   ["nativeAncienArriveeSansDepart", "replay.arriveeSansDepart!==true&&replay.c!=='set_tactics'"],
-  ["nativeAncienJeunesDabord", "replay.jeunesDabord!==true&&replay.c!=='set_tactics'"]
+  ["nativeAncienJeunesDabord", "replay.jeunesDabord!==true&&replay.c!=='set_tactics'"],
+  ["nativeAncienVisagesJeunes", "replay.c==='new_career'&&replay.visagesJeunes!==true"]
 ];
 assert.strictEqual(MARQUES.length, ANCIEN.length, 'autant de marques que dans le bloc d origine');
 assert.strictEqual(new Set(MARQUES.map(m => m.ancien)).size, MARQUES.length, 'drapeau en double');

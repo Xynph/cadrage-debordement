@@ -430,11 +430,7 @@
        "blocs": [
         "À toi qui arrives,",
         "Jusqu’ici, l’entraîneur, c’était moi. Je restais tard dans ce bureau, la fenêtre ouverte. On entend encore deux ou trois ballons, et on oublie d’aller dîner.",
-        {
-         "selon": "joueur",
-         "texte": "Tu vas connaître {nom}. Quand il parle, le vestiaire écoute.",
-         "repli": "Tu vas connaître le vestiaire juste avant un match. C’est un beau silence."
-        },
+        "Juste avant le match, le vestiaire se tait. C’est un beau silence, tu verras.",
         {
          "selon": "match",
          "texte": "Et puis il y aura {adv}, ici, le {date}. Je t’envie un peu, tu sais.",
@@ -446,11 +442,11 @@
       {
        "blocs": [
         "Bonjour à toi,",
-        "Après mon dernier entraînement, j’ai rendu la clé du bureau. Je l’ai gardée dans la main jusqu’au bout du parking.",
+        "{club}, c’était chez moi. Après mon dernier entraînement, j’ai gardé la clé du bureau dans la main jusqu’au bout du parking.",
         {
          "selon": "match",
-         "texte": "Le {date}, tu reçois {adv}. Du banc, on entend la tribune se remplir. On ne s’y habitue pas, et tant mieux.",
-         "repli": "Un jour de match, du banc, on entend la tribune se remplir. On ne s’y habitue pas, et tant mieux."
+         "texte": "Tu vas recevoir {adv}. Du banc, on entend la tribune se remplir. On ne s’y habitue pas, et tant mieux.",
+         "repli": "Les jours de match, du banc, on entend la tribune se remplir. On ne s’y habitue pas, et tant mieux."
         },
         {
          "selon": "joueur",
@@ -471,7 +467,7 @@
         },
         {
          "selon": "match",
-         "texte": "Le {date}, contre {adv}, tu seras sur ce banc que j’ai tant aimé. Je te chercherai des yeux.",
+         "texte": "Contre {adv}, tu seras sur ce banc que j’ai tant aimé. Je te chercherai des yeux.",
          "repli": "Au prochain match ici, tu seras sur ce banc que j’ai tant aimé. Je te chercherai des yeux."
         },
         "Belle route à vous tous."
@@ -480,17 +476,13 @@
       {
        "blocs": [
         "À toi qui t’installes,",
-        "Après ma dernière victoire avec cette équipe, j’ai attendu que tout le monde parte. Il restait de la boue dans le couloir et une lumière allumée. J’étais bien.",
         {
          "selon": "match",
-         "texte": "La prochaine sera la tienne. Peut-être ici, le {date}, contre {adv}.",
-         "repli": "La prochaine sera la tienne. Peut-être ici, peut-être bientôt."
+         "texte": "Le {date}, tu reçois {adv}. Ce sera peut-être un jour de victoire.",
+         "repli": "Un jour, tu gagneras ici. Peut-être bientôt."
         },
-        {
-         "selon": "joueur",
-         "texte": "{nom} et toute la bande chanteront faux. Je les entendrai de chez moi.",
-         "repli": "Toute la bande chantera faux. Je l’entendrai de chez moi."
-        },
+        "Après ma dernière victoire avec cette équipe, j’ai attendu que tout le monde parte. Il restait de la boue dans le couloir et une lumière allumée. J’étais bien.",
+        "Assieds-toi là cinq minutes, toi aussi. Tu entendras les joueurs chanter faux sous la douche.",
         "Bienvenue chez toi."
        ]
       }
@@ -498,7 +490,7 @@
      "retour": {
       "blocs": [
        "Bonjour à toi,",
-       "Pendant ton absence, c’est moi qui entraînais l’équipe. En apprenant ton retour, j’ai souri toute la journée. Ce bureau t’a [attendu|attendue].",
+       "{club}, tu connais. Pendant ton absence, c’est moi qui entraînais l’équipe. Ton retour m’a fait sourire toute la journée.",
        {
         "selon": "joueur",
         "texte": "{nom} et les autres sont là. Le vestiaire fait toujours autant de bruit.",
@@ -520,7 +512,7 @@
       {
        "blocs": [
         "Bonjour.",
-        "J’entraînais cette équipe avant toi. Les lettres, ce n’est pas mon fort. Celle-là, j’y tenais.",
+        "{club}, c’était mon équipe. Les lettres, ce n’est pas mon fort. Celle-là, j’y tenais.",
         "À ce poste, on a froid, on dort mal, on mange debout. J’ai adoré.",
         {
          "selon": "match",
@@ -547,7 +539,7 @@
         },
         {
          "selon": "match",
-         "texte": "Le {date}, contre {adv}, je serai debout au fond. Sur le banc, je ne criais jamais. Là, je crierai.",
+         "texte": "Contre {adv}, je serai debout au fond. Sur le banc, je ne criais jamais. Là, je crierai.",
          "repli": "Au prochain match ici, je serai debout au fond. Sur le banc, je ne criais jamais. Là, je crierai."
         }
        ]
@@ -557,11 +549,7 @@
         "Bon.",
         "Ma dernière causerie aux joueurs a duré douze secondes. Je fais aussi court : tu vas être bien, ici.",
         "Tôt le matin, le terrain est vide. Juste un ballon oublié.",
-        {
-         "selon": "joueur",
-         "texte": "Et puis {nom} arrive, les autres aussi, et le bruit commence. Tu vas aimer ce bruit.",
-         "repli": "Et puis les joueurs arrivent, et le bruit commence. Tu vas aimer ce bruit."
-        },
+        "Et puis les joueurs arrivent, et le bruit commence. Tu vas aimer ce bruit.",
         {
          "selon": "match",
          "texte": "Le {date}, contre {adv}, j’ai une bonne place. La tienne est meilleure. Je le sais, je l’ai eue.",
@@ -612,17 +600,13 @@
       {
        "blocs": [
         "Ah, te voilà !",
-        "J’étais le coach d’ici, et je t’écris du bord du terrain ! Il y a de la boue sur la feuille, je la laisse, c’est le meilleur passage !",
         {
          "selon": "match",
-         "texte": "Le {date}, tu reçois {adv} ! Les crampons dans le couloir, la porte qui s’ouvre, et ce bruit d’un coup ! J’en tremble !",
-         "repli": "Bientôt, un match ici ! Les crampons dans le couloir, la porte qui s’ouvre, et ce bruit d’un coup ! J’en tremble !"
+         "texte": "Le {date}, tu reçois {adv} ! Moi, l’ancien coach, j’en tremble déjà ! Les crampons dans le couloir, la porte qui s’ouvre, et ce bruit d’un coup !",
+         "repli": "Bientôt, un match ici ! Moi, l’ancien coach, j’en tremble déjà ! Les crampons dans le couloir, la porte qui s’ouvre, et ce bruit d’un coup !"
         },
-        {
-         "selon": "joueur",
-         "texte": "Et tu as {nom} dans ton équipe ! Tu te rends compte ?",
-         "repli": "Et tu as toute une équipe avec toi ! Tu te rends compte ?"
-        },
+        "Je t’écris du bord du terrain ! Il y a de la boue sur la feuille, je la laisse, c’est le meilleur passage !",
+        "Et toute cette équipe avec toi ! Tu te rends compte ?",
         "Régale-toi !"
        ]
       },
@@ -637,7 +621,7 @@
         },
         {
          "selon": "match",
-         "texte": "Le {date}, contre {adv}, si quelqu’un hurle « au large », c’est moi ! L’habitude du banc !",
+         "texte": "Et contre {adv}, si quelqu’un hurle « au large », c’est moi ! L’habitude du banc !",
          "repli": "Au prochain match ici, si quelqu’un hurle « au large », c’est moi ! L’habitude du banc !"
         },
         "Cette équipe, je te la confie avec joie !"
@@ -646,7 +630,7 @@
       {
        "blocs": [
         "Écoute ça !",
-        "J’étais sur ton banc, notre mêlée avançait, et toute la tribune poussait avec elle ! Des gens très sérieux, le sandwich à la main ! Je ne connais rien de plus beau.",
+        "« {club} ! » Toute la tribune criait ça, notre mêlée avançait, et moi, sur ton banc, je poussais aussi ! Je ne connais rien de plus beau.",
         {
          "selon": "match",
          "texte": "Et le {date}, contre {adv}, c’est toi qui auras cette place !",
@@ -664,14 +648,10 @@
        "blocs": [
         "Bienvenue, bienvenue !",
         "Quand j’entraînais l’équipe, je ne tenais pas sur cette chaise ! Je pensais à une touche, je me levais, et je la jouais dans le couloir avec la corbeille !",
-        {
-         "selon": "joueur",
-         "texte": "Un jour, {nom} et les autres joueront la tienne en vrai, et toute la tribune criera !",
-         "repli": "Un jour, les joueurs joueront la tienne en vrai, et toute la tribune criera !"
-        },
+        "Un jour, les joueurs joueront la tienne en vrai, et toute la tribune criera !",
         {
          "selon": "match",
-         "texte": "Si c’est le {date}, contre {adv}, je perds ma voix pour de bon.",
+         "texte": "Si c’est contre {adv}, je perds ma voix pour de bon.",
          "repli": "Si c’est au prochain match, je perds ma voix pour de bon."
         },
         "Allez, ils t’attendent !"
@@ -681,7 +661,7 @@
      "retour": {
       "blocs": [
        "Toi, ici, encore !",
-       "J’entraînais ton équipe en ton absence, et tu la reprends ! J’ai crié si fort que le voisin est venu voir. Il est resté dîner !",
+       "{club}, c’est de nouveau toi ! J’entraînais l’équipe en ton absence, et j’ai crié si fort que le voisin est venu voir. Il est resté dîner !",
        {
         "selon": "joueur",
         "texte": "Tu as {nom} et les autres avec toi, et ce couloir que tu connais par cœur !",
@@ -720,7 +700,7 @@
       {
        "blocs": [
         "Bonjour, je crois.",
-        "Mon discours d’adieu à l’équipe est passé à la machine. On lisait encore « bonheur » et « chaussettes ». J’ai lu ça. Ils ont applaudi.",
+        "Mon discours d’adieu à l’équipe est passé à la machine. On lisait encore « {club} » et « chaussettes ». J’ai lu ça. Ils ont applaudi.",
         {
          "selon": "match",
          "texte": "Le {date}, tu reçois {adv}. Ces jours-là, j’avais le ventre noué et le sourire jusqu’aux oreilles.",
@@ -728,8 +708,8 @@
         },
         {
          "selon": "joueur",
-         "texte": "Tu as {nom}, tu as les autres. Pour le bonheur, c’est bien parti. Pour les chaussettes, on verra.",
-         "repli": "Tu as toute une équipe. Pour le bonheur, c’est bien parti. Pour les chaussettes, on verra."
+         "texte": "Tu as {nom}, tu as les autres. Même sans discours, on est bien avec eux.",
+         "repli": "Tu as toute une équipe. Même sans discours, on est bien avec eux."
         }
        ]
       },
@@ -744,7 +724,7 @@
         },
         {
          "selon": "match",
-         "texte": "Et le {date}, contre {adv}, suis le bruit de la tribune. C’est un très beau bruit.",
+         "texte": "Et contre {adv}, suis le bruit de la tribune. C’est un très beau bruit.",
          "repli": "Et les jours de match, suis le bruit de la tribune. C’est un très beau bruit."
         },
         "Je pense fort à toi."
@@ -753,17 +733,14 @@
       {
        "blocs": [
         "Bonjour, toi.",
-        "En effaçant ma dernière composition du tableau, j’ai eu les yeux qui piquent. C’était la craie. Enfin, non, c’était un feutre.",
-        {
-         "selon": "joueur",
-         "texte": "On s’attache, à cette équipe. Avec {nom} et les autres, tu verras, ça va vite. Ne leur répète pas.",
-         "repli": "On s’attache, à cette équipe. Tu verras, ça va vite. Ne le répète pas aux joueurs."
-        },
         {
          "selon": "match",
-         "texte": "Pour {adv}, le {date}, j’ai acheté une écharpe. Sur le banc, je n’en mettais pas. Elle gratte. Je la mettrai quand même.",
-         "repli": "Pour le prochain match ici, j’ai acheté une écharpe. Sur le banc, je n’en mettais pas. Elle gratte. Je la mettrai quand même."
-        }
+         "texte": "Pour {adv}, le {date}, j’ai acheté une écharpe. Quand j’entraînais l’équipe, je n’en mettais pas. Elle gratte.",
+         "repli": "Pour le prochain match ici, j’ai acheté une écharpe. Quand j’entraînais l’équipe, je n’en mettais pas. Elle gratte."
+        },
+        "En effaçant ma dernière composition du tableau, j’ai eu les yeux qui piquent. C’était la craie. Enfin, non, c’était un feutre.",
+        "On s’attache, à ces joueurs. Tu verras, ça va vite. Ne leur répète pas.",
+        "Je mettrai l’écharpe quand même."
        ]
       }
      ],
@@ -812,21 +789,17 @@
         "Un lendemain de victoire, au marché, on a offert un chou-fleur au coach. Le coach, c’était moi. Il est resté deux jours sur ce bureau. Le chou-fleur, pas moi.",
         {
          "selon": "match",
-         "texte": "Le {date}, contre {adv}, il y a donc un chou-fleur en jeu.",
+         "texte": "Contre {adv}, il y a donc un chou-fleur en jeu.",
          "repli": "Au prochain match, il y a donc un chou-fleur en jeu."
         },
-        {
-         "selon": "joueur",
-         "texte": "Tu le partageras avec {nom} et les autres. Une feuille chacun, ça soude une équipe.",
-         "repli": "Tu le partageras avec les joueurs. Une feuille chacun, ça soude une équipe."
-        },
+        "Tu le partageras avec les joueurs. Une feuille chacun, ça soude une équipe.",
         "J’apporte la sauce."
        ]
       },
       {
        "blocs": [
         "Coucou, c’est le tiroir !",
-        "Enfin, c’est l’ancien coach. Tu cherchais un stylo ? Je l’ai emporté. En échange, je te laisse l’équipe. Tu y gagnes.",
+        "Enfin, c’est l’ancien coach. Tu cherchais le stylo « {club} » ? Je l’ai emporté. En échange, je te laisse l’équipe. Tu y gagnes.",
         {
          "selon": "joueur",
          "texte": "{nom} chante peut-être juste. Avec les autres autour, on ne saura jamais.",
@@ -843,11 +816,7 @@
        "blocs": [
         "Ah, la relève !",
         "En vidant mon bureau de coach, j’ai trouvé neuf chaussettes, un protège-dents et une part de gâteau. J’ai mangé le gâteau. C’est une équipe vivante, tu vas t’y plaire.",
-        {
-         "selon": "joueur",
-         "texte": "Avec {nom} et les autres, même les lundis passent vite.",
-         "repli": "Avec ces joueurs-là, même les lundis passent vite."
-        },
+        "Avec ces joueurs-là, même les lundis passent vite.",
         {
          "selon": "match",
          "texte": "Le {date}, contre {adv}, tu auras ma voix. Le vestiaire la connaît : elle est moche, mais elle porte.",
@@ -859,7 +828,7 @@
      "retour": {
       "blocs": [
        "Tiens, te revoilà !",
-       "J’ai gardé ta place de coach au chaud, et l’équipe avec. Le fauteuil grince toujours. Avec moi, il râlait. Avec toi, il va ronronner.",
+       "{club}, c’est comme la buvette : on y revient toujours. J’ai gardé ta place de coach au chaud. Le fauteuil grince encore, il a dû te reconnaître.",
        {
         "selon": "joueur",
         "texte": "{nom} et les autres ont rangé le vestiaire pour toi. Enfin, ils ont poussé les sacs.",
@@ -867,8 +836,8 @@
        },
        {
         "selon": "match",
-        "texte": "Le {date}, contre {adv}, la première tournée est pour moi. J’ai enfin le droit d’aller à la buvette.",
-        "repli": "Au prochain match ici, la première tournée est pour moi. J’ai enfin le droit d’aller à la buvette."
+        "texte": "Le {date}, contre {adv}, la première tournée est pour moi.",
+        "repli": "Au prochain match ici, la première tournée est pour moi."
        },
        "Quel plaisir !"
       ]

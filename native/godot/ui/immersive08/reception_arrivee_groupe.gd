@@ -875,7 +875,7 @@ static func _predecesseur(app: Control, bloc: Control, d: Dictionary, w: float) 
 			c.draw_line(Vector2(0, c.size.y * .5 - C.px(2)), Vector2(c.size.x, c.size.y * .5 - C.px(2)), Color(1, 1, 1, .35), maxf(1.0, C.px(2)), true))
 	var rang := 0
 	for i in textes.size():
-		var lignes := _ecrit(f, pose.haut + rang * pas, pose.alinea + str(textes[i]) if i > 0 else str(textes[i]), encre, main, lf, pose.corps, pas)
+		var lignes := _ecrit(f, pose.haut + rang * pas, (pose.alinea if i > 0 else "") + str(textes[i]), encre, main, lf, pose.corps, pas)
 		rang += lignes
 		if pose.aere or i == 0 or (i == textes.size() - 2 and pose.finale): rang += 1
 	# Signature à part, sur ses propres lignes, puis le club en plus petit.
@@ -904,7 +904,10 @@ static func _predecesseur(app: Control, bloc: Control, d: Dictionary, w: float) 
 			"joueur":
 				var p := _fiche(app, c)
 				if p.is_empty(): continue
-				var photo := _papier(bureau, Rect2(x + 84, 20, 250, 272), 5.0, Charte.PAPIER_CLAIR, "FeuillePhoto")
+				# La lettre ne parle pas de lui : un mot sous sa photo dit pourquoi elle est là.
+				var cite: bool = not d.get("blocs") is Array or " ".join(textes).contains(_entier(p))
+				var h_photo := 272.0 if cite else 302.0
+				var photo := _papier(bureau, Rect2(x + 84, 20, 250, h_photo), 5.0, Charte.PAPIER_CLAIR, "FeuillePhoto")
 				# Le même nom que dans la phrase ; trop long pour une ligne, la photo se raccourcit et il en prend deux.
 				var nom := _entier(p)
 				var long_nom: bool = main.get_string_size(nom, GAUCHE, -1, C.font_px(32)).x > C.px(218) and " " in nom
@@ -914,12 +917,13 @@ static func _predecesseur(app: Control, bloc: Control, d: Dictionary, w: float) 
 					_ligne(photo, 125, 222, nom.get_slice(" ", 0), 30, encre, 218, CENTRE, main)
 					_ligne(photo, 125, 254, nom.substr(nom.find(" ") + 1), 30, encre, 218, CENTRE, main)
 				else: _ligne(photo, 125, 252, nom, 34, encre, 218, CENTRE, main)
-				_vers_joueur(app, photo, Rect2(0, 0, 250, 272), p)
-				y += 276.0
+				if not cite: _ligne(photo, 125, 284, "tu vas l’aimer, lui", 30, encre, 218, CENTRE, main).name = "PhotoMot"
+				_vers_joueur(app, photo, Rect2(0, 0, 250, h_photo), p)
+				y += h_photo + 8.0
 			"match":
-				var billet := _billet(app, bureau, Rect2(x, y, l, 176), c, encre)
-				_vers(app, billet, Rect2(0, 0, l, 176), {"kind": "club", "id": str(int(c.get("club", 0)))}, _dit(c, "nom"))
-				y += 172.0
+				var billet := _billet(app, bureau, Rect2(x, y, l, 150), c, encre)
+				_vers(app, billet, Rect2(0, 0, l, 150), {"kind": "club", "id": str(int(c.get("club", 0)))}, _dit(c, "nom"))
+				y += 148.0
 			"stade":
 				var vue := _papier(bureau, Rect2(x + 30, y, l - 34, 244), 2.0, Charte.PAPIER_CLAIR, "FeuilleStade")
 				var lv := l - 34.0
@@ -965,13 +969,34 @@ static func _billet(app: Control, bureau: Control, zone: Rect2, c: Dictionary, e
 	m.set_shader_parameter("bande", teinte)
 	m.set_shader_parameter("bande_l", souche)
 	m.set_shader_parameter("taille", b.size)
-	if not nous.is_empty(): _blason(b, nous, Rect2(17, 39, 88, 88))
+	if not nous.is_empty(): _blason(b, nous, Rect2(17, 31, 88, 88))
 	_dessin(b, Rect2(souche - 1.5, 14, 3, zone.size.y - 28), func(n: Control):
 		for k in 10: n.draw_rect(Rect2(0, n.size.y * k / 10.0, n.size.x, n.size.y * .055), Color(encre, .45)))
 	var lt := l - souche - 34.0
-	_ligne(b, souche + 18, 42, _jour(c.get("date")).to_upper(), 25, encre, lt)
-	_mot(b, Rect2(souche + 18, 47, lt, 76), "contre " + _dit(c, "nom"), 30, encre, Charte.TITRE_FICHE)
-	_ligne(b, souche + 18, 154, "Tribune, place %d" % (1 + absi(hash(_dit(c, "nom"))) % 88), 24, Color(encre, .75), lt)
+	_ligne(b, souche + 18, 42, _jour(c.get("date")).to_upper() + " · CONTRE", 25, encre, lt)
+	# Deux lignes au plus, jamais coupées à un trait d'union, serrées l'une sous l'autre.
+	var px := C.font_px(34)
+	var police := Charte.TITRE_FICHE
+	var large := C.px(lt) - 2.0
+	var plie := _plier(police, _dit(c, "nom"), px, large)
+	while px > C.plancher and (plie.count("\n") > 1 or Array(plie.split("\n")).any(func(m: String): return police.get_string_size(m, GAUCHE, -1, px).x > large)):
+		px -= 1
+		plie = _plier(police, _dit(c, "nom"), px, large)
+	var serree := FontVariation.new()
+	serree.base_font = police
+	var trop := maxi(0, ceili(police.get_height(px) - px * 1.14))
+	serree.spacing_top = -(trop / 2)
+	serree.spacing_bottom = -(trop - trop / 2)
+	var titre := C.wrap(plie, 34, encre)
+	titre.name = "ArriveeMot"
+	titre.add_theme_font_override("font", serree)
+	titre.add_theme_font_size_override("font_size", px)
+	titre.add_theme_constant_override("line_spacing", 0)
+	titre.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	var zone_nom := Rect2(souche + 18, 50, lt, 88)
+	D.place(titre, zone_nom)
+	b.add_child(titre)
+	D.place(titre, zone_nom)
 	return b
 
 ## Papier posé sous la lampe : lumière commune, grain, deux ombres opposées à la lampe (contact et portée).
@@ -1061,10 +1086,10 @@ static func _manuscrite(graisse: int) -> FontVariation:
 	return v
 
 ## Mise en page d'une lettre : pas des lignes, corps, blanc entre les paragraphes. Une ligne sautée partout si tout tient au-dessus
-## de la signature ; sinon un alinéa par paragraphe, et la ligne sautée reste après le salut et avant la formule finale.
+## de la signature, quitte à écrire un peu plus petit ; sinon un alinéa par paragraphe, et la ligne sautée reste après le salut et avant la formule finale.
 static func _mise_en_page(main: Font, textes: Array, lf: float, hf: float) -> Dictionary:
 	var pose := {}
-	for essai: Array in [[40, 42.0, 84.0, true], [38, 38.0, 78.0, true], [40, 42.0, 84.0, false], [38, 38.0, 78.0, false], [34, 34.0, 74.0, false]]:
+	for essai: Array in [[40, 42.0, 84.0, true], [38, 38.0, 78.0, true], [36, 35.5, 76.0, true], [34, 33.0, 74.0, true], [38, 38.0, 78.0, false], [34, 33.0, 74.0, false]]:
 		pose = {"corps": essai[0], "pas": essai[1], "haut": essai[2], "aere": essai[3], "alinea": "" if essai[3] else ALINEA, "rangs": floori((hf - 24.0 - essai[2]) / essai[1])}
 		var n := 0
 		for i in textes.size(): n += _lignes(main, (pose.alinea if i > 0 else "") + str(textes[i]), lf, pose.corps)
@@ -1076,15 +1101,29 @@ static func _mise_en_page(main: Font, textes: Array, lf: float, hf: float) -> Di
 	return pose
 
 static func _lignes(main: Font, texte: String, lf: float, corps: int) -> int:
-	var px := C.font_px(corps)
-	return clampi(roundi(main.get_multiline_string_size(texte, GAUCHE, C.px(lf - 136.0) - 1.0, px).y / main.get_height(px)), 1, 6)
+	return _plier(main, texte, C.font_px(corps), C.px(lf - 136.0) - 2.0).count("\n") + 1
+
+## Retours à la ligne aux espaces seulement : un nom n'est jamais coupé à son trait d'union, ni « ? » ou « ! » envoyé seul à la ligne.
+static func _plier(police: Font, texte: String, px: int, large: float) -> String:
+	for signe: String in ["?", "!", ":", ";", "»"]: texte = texte.replace(" " + signe, "\u00a0" + signe)
+	texte = texte.replace("« ", "«\u00a0")
+	var out := ""
+	var ligne := ""
+	for mot: String in texte.split(" ", false):
+		var essai := mot if ligne.is_empty() else ligne + " " + mot
+		if not ligne.is_empty() and police.get_string_size(essai, GAUCHE, -1, px).x > large:
+			out += ligne + "\n"
+			ligne = mot
+		else: ligne = essai
+	return out + ligne
 
 ## Texte dont la première ligne repose à `base` ; rend son nombre de lignes.
 static func _ecrit(f: Control, base: float, texte: String, encre: Color, main: FontVariation, lf: float, corps: int, regle: float) -> int:
+	var px := C.font_px(corps)
+	texte = _plier(main, texte, px, C.px(lf - 136.0) - 2.0)
+	var lignes := texte.count("\n") + 1
 	var l := C.wrap(texte, corps, encre)
 	l.name = "ArriveeMot"
-	var px := l.get_theme_font_size("font_size")
-	var lignes := _lignes(main, texte, lf, corps)
 	# La hauteur propre de la police dépasse l'interligne : on la ramène à la réglure, sinon la boîte enfle.
 	var serree := main.duplicate() as FontVariation
 	var trop := maxi(0, ceili(main.get_height(px)) - floori(regle * C.density))

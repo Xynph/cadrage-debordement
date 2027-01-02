@@ -7,6 +7,7 @@
 // Sans aléa ni horloge : même carrière, même résultat. Actif seulement avec `S.visagesClub===1`, posé à la création d'une
 // carrière (et par la marque `visagesClub` du journal) : les carrières d'avant gardent exactement leurs visages.
 const portraits = require('./portraits.cjs');
+const visagesJeunes = require('./visages-jeunes.cjs');
 const VERSION = 1;
 const ESSAIS = 120; // identifiants essayés par joueur (la banque compte 160 visages, certains écartés par carrure et teinte)
 // Identifiant d'apparence court (la carrière en écrit un par joueur : ~7 octets au lieu de l'identifiant complet du joueur).
@@ -18,14 +19,16 @@ const visage = (looks, p) => looks.resolve(p, true).cell;
 // Attribue les visages manquants de tous les clubs ; renvoie le nombre de joueurs touchés.
 function assurer(s, looks) {
   if (!actif(s) || !Array.isArray(s.clubs)) return 0;
+  // Visages jeunes (visages-jeunes.cjs) : les portraits portés au centre du club comptent comme pris, un pro n'a pas le visage d'un jeune.
+  const jeunes = visagesJeunes.actif(s) ? visagesJeunes.groupes(s) : null;
   let touches = 0;
-  for (const club of s.clubs) {
+  for (const [rang, club] of s.clubs.entries()) {
     const joueurs = club && Array.isArray(club.players) ? club.players : null;
     if (!joueurs) continue;
     const libres = joueurs.filter(p => sansPhoto(looks, p) && !(typeof p.appearanceId === 'string' && p.appearanceId.length > 0));
     if (libres.length === 0) continue;
     const pris = new Map();
-    for (const p of joueurs) if (sansPhoto(looks, p) && typeof p.appearanceId === 'string' && p.appearanceId.length > 0) { const c = visage(looks, p); pris.set(c, (pris.get(c) || 0) + 1); }
+    for (const p of [...joueurs, ...(jeunes ? jeunes[rang][0] : [])]) if (sansPhoto(looks, p) && typeof p.appearanceId === 'string' && p.appearanceId.length > 0) { const c = visage(looks, p); pris.set(c, (pris.get(c) || 0) + 1); }
     for (const p of libres) {
       let choix = null, cellule = -1, rare = Infinity;
       // Deux passes : visages de la teinte attendue (identifiants « :vN »), puis, si tous sont pris, toutes teintes (« :uN »).

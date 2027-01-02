@@ -177,6 +177,7 @@
       "kind": "player",
       "asset": "players-00",
       "cell": 0,
+      "apparentAge": "adulte",
       "carrure": "costaude",
       "observedTraits": {
         "skinTone": "fair"
@@ -189,6 +190,7 @@
       "kind": "player",
       "asset": "players-00",
       "cell": 1,
+      "apparentAge": "adulte",
       "carrure": "tres-costaude",
       "observedTraits": {
         "skinTone": "deep"
@@ -201,6 +203,7 @@
       "kind": "player",
       "asset": "players-00",
       "cell": 2,
+      "apparentAge": "adulte",
       "carrure": "moyenne",
       "observedTraits": {
         "skinTone": "tan"
@@ -213,6 +216,7 @@
       "kind": "player",
       "asset": "players-00",
       "cell": 3,
+      "apparentAge": "adulte",
       "carrure": "costaude",
       "observedTraits": {
         "skinTone": "brown"
@@ -225,6 +229,7 @@
       "kind": "player",
       "asset": "players-00",
       "cell": 4,
+      "apparentAge": "jeune-adulte",
       "carrure": "moyenne",
       "observedTraits": {
         "skinTone": "fair"
@@ -237,6 +242,7 @@
       "kind": "player",
       "asset": "players-00",
       "cell": 5,
+      "apparentAge": "adulte",
       "carrure": "tres-costaude",
       "observedTraits": {
         "skinTone": "fair"
@@ -249,6 +255,7 @@
       "kind": "player",
       "asset": "players-00",
       "cell": 6,
+      "apparentAge": "adulte",
       "carrure": "costaude",
       "observedTraits": {
         "skinTone": "deep"
@@ -261,6 +268,7 @@
       "kind": "player",
       "asset": "players-00",
       "cell": 7,
+      "apparentAge": "adulte",
       "carrure": "fine",
       "observedTraits": {
         "skinTone": "fair"
@@ -273,6 +281,7 @@
       "kind": "player",
       "asset": "players-00",
       "cell": 8,
+      "apparentAge": "adulte",
       "carrure": "costaude",
       "observedTraits": {
         "skinTone": "brown"
@@ -285,6 +294,7 @@
       "kind": "player",
       "asset": "players-00",
       "cell": 9,
+      "apparentAge": "adulte",
       "carrure": "moyenne",
       "observedTraits": {
         "skinTone": "tan"
@@ -297,6 +307,7 @@
       "kind": "player",
       "asset": "players-00",
       "cell": 10,
+      "apparentAge": "adulte",
       "carrure": "tres-costaude",
       "observedTraits": {
         "skinTone": "fair"
@@ -309,6 +320,7 @@
       "kind": "player",
       "asset": "players-00",
       "cell": 11,
+      "apparentAge": "jeune-adulte",
       "carrure": "fine",
       "observedTraits": {
         "skinTone": "deep"
@@ -321,6 +333,7 @@
       "kind": "player",
       "asset": "players-00",
       "cell": 12,
+      "apparentAge": "jeune-adulte",
       "carrure": "fine",
       "observedTraits": {
         "skinTone": "fair"
@@ -333,6 +346,7 @@
       "kind": "player",
       "asset": "players-00",
       "cell": 13,
+      "apparentAge": "adulte",
       "carrure": "tres-costaude",
       "observedTraits": {
         "skinTone": "deep"
@@ -345,6 +359,7 @@
       "kind": "player",
       "asset": "players-00",
       "cell": 14,
+      "apparentAge": "adulte",
       "carrure": "costaude",
       "observedTraits": {
         "skinTone": "brown"
@@ -357,6 +372,7 @@
       "kind": "player",
       "asset": "players-00",
       "cell": 15,
+      "apparentAge": "jeune",
       "carrure": "fine",
       "observedTraits": {
         "skinTone": "fair"
@@ -369,6 +385,7 @@
       "kind": "player",
       "asset": "players-01",
       "cell": 0,
+      "apparentAge": "jeune-adulte",
       "carrure": "costaude",
       "observedTraits": {
         "skinTone": "fair"
@@ -381,6 +398,7 @@
       "kind": "player",
       "asset": "players-01",
       "cell": 1,
+      "apparentAge": "adulte",
       "carrure": "tres-costaude",
       "observedTraits": {
         "skinTone": "brown"
@@ -393,6 +411,7 @@
       "kind": "player",
       "asset": "players-01",
       "cell": 2,
+      "apparentAge": "jeune",
       "carrure": "moyenne",
       "observedTraits": {
         "skinTone": "fair"
@@ -405,6 +424,7 @@
       "kind": "player",
       "asset": "players-01",
       "cell": 3,
+      "apparentAge": "adulte",
       "carrure": "moyenne",
       "observedTraits": {
         "skinTone": "tan"
@@ -417,6 +437,7 @@
       "kind": "player",
       "asset": "players-01",
       "cell": 4,
+      "apparentAge": "adulte",
       "carrure": "costaude",
       "observedTraits": {
         "skinTone": "fair"
@@ -429,6 +450,7 @@
       "kind": "player",
       "asset": "players-01",
       "cell": 5,
+      "apparentAge": "adulte",
       "carrure": "moyenne",
       "observedTraits": {
         "skinTone": "fair"
@@ -441,6 +463,7 @@
       "kind": "player",
       "asset": "players-01",
       "cell": 6,
+      "apparentAge": "adulte",
       "carrure": "costaude",
       "observedTraits": {
         "skinTone": "deep"
@@ -453,6 +476,7 @@
       "kind": "player",
       "asset": "players-01",
       "cell": 7,
+      "apparentAge": "jeune",
       "carrure": "fine",
       "observedTraits": {
         "skinTone": "fair"
@@ -465,6 +489,7 @@
       "kind": "player",
       "asset": "players-01",
       "cell": 8,
+      "apparentAge": "jeune-adulte",
       "carrure": "fine",
       "observedTraits": {
         "skinTone": "tan"
@@ -477,6 +502,7 @@
       "kind": "player",
       "asset": "players-01",
       "cell": 9,
+      "apparentAge": "adulte",
       "carrure": "costaude",
       "observedTraits": {
         "skinTone": "fair"
@@ -489,6 +515,7 @@
       "kind": "player",
       "asset": "players-01",
       "cell": 10,
+      "apparentAge": "adulte",
       "carrure": "moyenne",
       "observedTraits": {
         "skinTone": "tan"
@@ -501,6 +528,7 @@
       "kind": "player",
       "asset": "players-01",
       "cell": 11,
+      "apparentAge": "adulte",
       "carrure": "costaude",
       "observedTraits": {
         "skinTone": "fair"
@@ -513,6 +541,7 @@
       "kind": "player",
       "asset": "players-01",
       "cell": 12,
+      "apparentAge": "jeune-adulte",
       "carrure": "fine",
       "observedTraits": {
         "skinTone": "brown"
@@ -525,6 +554,7 @@
       "kind": "player",
       "asset": "players-01",
       "cell": 13,
+      "apparentAge": "jeune-adulte",
       "carrure": "moyenne",
       "observedTraits": {
         "skinTone": "fair"
@@ -537,6 +567,7 @@
       "kind": "player",
       "asset": "players-01",
       "cell": 14,
+      "apparentAge": "adulte",
       "carrure": "costaude",
       "observedTraits": {
         "skinTone": "brown"
@@ -549,6 +580,7 @@
       "kind": "player",
       "asset": "players-01",
       "cell": 15,
+      "apparentAge": "adulte",
       "carrure": "moyenne",
       "observedTraits": {
         "skinTone": "tan"
@@ -576,6 +608,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "adulte",
       "carrure": "fine"
     },
     {
@@ -597,6 +630,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "adulte",
       "carrure": "moyenne"
     },
     {
@@ -618,6 +652,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "jeune",
       "carrure": "costaude"
     },
     {
@@ -639,6 +674,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "adulte",
       "carrure": "tres-costaude"
     },
     {
@@ -660,6 +696,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "adulte",
       "carrure": "moyenne"
     },
     {
@@ -681,6 +718,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "adulte",
       "carrure": "fine"
     },
     {
@@ -702,6 +740,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "adulte",
       "carrure": "tres-costaude"
     },
     {
@@ -723,6 +762,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "adulte",
       "carrure": "fine"
     },
     {
@@ -744,6 +784,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "adulte",
       "carrure": "costaude"
     },
     {
@@ -765,6 +806,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "jeune",
       "carrure": "tres-costaude"
     },
     {
@@ -786,6 +828,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "adulte",
       "carrure": "fine"
     },
     {
@@ -807,6 +850,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "jeune",
       "carrure": "fine"
     },
     {
@@ -828,6 +872,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "adulte",
       "carrure": "tres-costaude"
     },
     {
@@ -849,6 +894,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "adulte",
       "carrure": "costaude"
     },
     {
@@ -870,6 +916,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "adulte",
       "carrure": "fine"
     },
     {
@@ -891,6 +938,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "adulte",
       "carrure": "moyenne"
     },
     {
@@ -913,6 +961,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "adulte",
       "carrure": "costaude"
     },
     {
@@ -934,6 +983,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "adulte",
       "carrure": "tres-costaude"
     },
     {
@@ -955,6 +1005,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "adulte",
       "carrure": "fine"
     },
     {
@@ -976,6 +1027,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "adulte",
       "carrure": "moyenne"
     },
     {
@@ -997,6 +1049,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "jeune",
       "carrure": "tres-costaude"
     },
     {
@@ -1018,6 +1071,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "adulte",
       "carrure": "fine"
     },
     {
@@ -1039,6 +1093,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "jeune",
       "carrure": "fine"
     },
     {
@@ -1060,6 +1115,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "adulte",
       "carrure": "tres-costaude"
     },
     {
@@ -1081,6 +1137,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "adulte",
       "carrure": "fine"
     },
     {
@@ -1102,6 +1159,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "adulte",
       "carrure": "moyenne"
     },
     {
@@ -1123,6 +1181,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "adulte",
       "carrure": "moyenne"
     },
     {
@@ -1144,6 +1203,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "adulte",
       "carrure": "tres-costaude"
     },
     {
@@ -1165,6 +1225,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "adulte",
       "carrure": "moyenne"
     },
     {
@@ -1186,6 +1247,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "jeune",
       "carrure": "moyenne"
     },
     {
@@ -1207,6 +1269,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "adulte",
       "carrure": "costaude"
     },
     {
@@ -1228,6 +1291,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "jeune-adulte",
       "carrure": "fine"
     },
     {
@@ -1249,6 +1313,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "adulte",
       "carrure": "fine"
     },
     {
@@ -1271,6 +1336,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "jeune",
       "carrure": "fine"
     },
     {
@@ -1292,6 +1358,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "adulte",
       "carrure": "costaude"
     },
     {
@@ -1313,6 +1380,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "jeune",
       "carrure": "tres-costaude"
     },
     {
@@ -1334,6 +1402,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "adulte",
       "carrure": "moyenne"
     },
     {
@@ -1355,6 +1424,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "adulte",
       "carrure": "costaude"
     },
     {
@@ -1376,6 +1446,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "adulte",
       "carrure": "tres-costaude"
     },
     {
@@ -1403,6 +1474,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "adulte",
       "carrure": "moyenne"
     },
     {
@@ -1424,6 +1496,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "jeune",
       "carrure": "fine"
     },
     {
@@ -1445,6 +1518,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "adulte",
       "carrure": "tres-costaude"
     },
     {
@@ -1473,6 +1547,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "jeune-adulte",
       "carrure": "fine"
     },
     {
@@ -1494,6 +1569,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "adulte",
       "carrure": "moyenne"
     },
     {
@@ -1522,6 +1598,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "adulte",
       "carrure": "tres-costaude"
     },
     {
@@ -1543,6 +1620,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "adulte",
       "carrure": "fine"
     },
     {
@@ -1564,6 +1642,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "adulte",
       "carrure": "moyenne"
     },
     {
@@ -1585,6 +1664,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "adulte",
       "carrure": "costaude"
     },
     {
@@ -1606,6 +1686,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "adulte",
       "carrure": "costaude"
     },
     {
@@ -1627,6 +1708,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "adulte",
       "carrure": "tres-costaude"
     },
     {
@@ -1648,6 +1730,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "adulte",
       "carrure": "moyenne"
     },
     {
@@ -1669,6 +1752,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "jeune",
       "carrure": "fine"
     },
     {
@@ -1690,6 +1774,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "adulte",
       "carrure": "costaude"
     },
     {
@@ -1711,6 +1796,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "adulte",
       "carrure": "fine"
     },
     {
@@ -1733,6 +1819,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "adulte",
       "carrure": "tres-costaude"
     },
     {
@@ -1754,6 +1841,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "jeune",
       "carrure": "moyenne"
     },
     {
@@ -1775,6 +1863,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "adulte",
       "carrure": "fine"
     },
     {
@@ -1796,6 +1885,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "adulte",
       "carrure": "moyenne"
     },
     {
@@ -1817,6 +1907,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "adulte",
       "carrure": "tres-costaude"
     },
     {
@@ -1838,6 +1929,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "adulte",
       "carrure": "tres-costaude"
     },
     {
@@ -1859,6 +1951,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "jeune",
       "carrure": "fine"
     },
     {
@@ -1880,6 +1973,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "adulte",
       "carrure": "moyenne"
     },
     {
@@ -1901,6 +1995,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "jeune",
       "carrure": "tres-costaude"
     },
     {
@@ -1922,6 +2017,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "adulte",
       "carrure": "fine"
     },
     {
@@ -1943,6 +2039,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "jeune",
       "carrure": "fine"
     },
     {
@@ -1964,6 +2061,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "adulte",
       "carrure": "costaude"
     },
     {
@@ -1985,6 +2083,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "jeune",
       "carrure": "fine"
     },
     {
@@ -2006,6 +2105,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "adulte",
       "carrure": "moyenne"
     },
     {
@@ -2027,6 +2127,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "adulte",
       "carrure": "costaude"
     },
     {
@@ -2048,6 +2149,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "adulte",
       "carrure": "tres-costaude"
     },
     {
@@ -2069,6 +2171,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "adulte",
       "carrure": "tres-costaude"
     },
     {
@@ -2090,6 +2193,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "adulte",
       "carrure": "fine"
     },
     {
@@ -2111,6 +2215,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "adulte",
       "carrure": "costaude"
     },
     {
@@ -2132,6 +2237,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "jeune",
       "carrure": "tres-costaude"
     },
     {
@@ -2154,6 +2260,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "adulte",
       "carrure": "fine"
     },
     {
@@ -2175,6 +2282,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "jeune",
       "carrure": "moyenne"
     },
     {
@@ -2196,6 +2304,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "adulte",
       "carrure": "tres-costaude"
     },
     {
@@ -2217,6 +2326,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "adulte",
       "carrure": "fine"
     },
     {
@@ -2238,6 +2348,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "jeune-adulte",
       "carrure": "moyenne"
     },
     {
@@ -2259,6 +2370,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "adulte",
       "carrure": "tres-costaude"
     },
     {
@@ -2280,6 +2392,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "adulte",
       "carrure": "costaude"
     },
     {
@@ -2301,6 +2414,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "adulte",
       "carrure": "tres-costaude"
     },
     {
@@ -2322,6 +2436,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "adulte",
       "carrure": "fine"
     },
     {
@@ -2343,6 +2458,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "adulte",
       "carrure": "moyenne"
     },
     {
@@ -2364,6 +2480,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "jeune",
       "carrure": "tres-costaude"
     },
     {
@@ -2385,6 +2502,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "adulte",
       "carrure": "fine"
     },
     {
@@ -2406,6 +2524,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "jeune",
       "carrure": "costaude"
     },
     {
@@ -2427,6 +2546,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "adulte",
       "carrure": "moyenne"
     },
     {
@@ -2448,6 +2568,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "adulte",
       "carrure": "fine"
     },
     {
@@ -2469,6 +2590,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "jeune-adulte",
       "carrure": "moyenne"
     },
     {
@@ -2490,6 +2612,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "adulte",
       "carrure": "costaude"
     },
     {
@@ -2511,6 +2634,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "adulte",
       "carrure": "tres-costaude"
     },
     {
@@ -2532,6 +2656,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "adulte",
       "carrure": "moyenne"
     },
     {
@@ -2553,6 +2678,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "jeune",
       "carrure": "moyenne"
     },
     {
@@ -2574,6 +2700,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "adulte",
       "carrure": "costaude"
     },
     {
@@ -2595,6 +2722,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "jeune-adulte",
       "carrure": "fine"
     },
     {
@@ -2617,6 +2745,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "adulte",
       "carrure": "fine"
     },
     {
@@ -2638,6 +2767,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "jeune",
       "carrure": "fine"
     },
     {
@@ -2659,6 +2789,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "adulte",
       "carrure": "costaude"
     },
     {
@@ -2680,6 +2811,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "jeune",
       "carrure": "tres-costaude"
     },
     {
@@ -2701,6 +2833,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "adulte",
       "carrure": "moyenne"
     },
     {
@@ -2722,6 +2855,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "adulte",
       "carrure": "moyenne"
     },
     {
@@ -2743,6 +2877,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "adulte",
       "carrure": "tres-costaude"
     },
     {
@@ -2764,6 +2899,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "adulte",
       "carrure": "fine"
     },
     {
@@ -2785,6 +2921,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "jeune",
       "carrure": "fine"
     },
     {
@@ -2806,6 +2943,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "adulte",
       "carrure": "costaude"
     },
     {
@@ -2828,6 +2966,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "adulte",
       "carrure": "fine"
     },
     {
@@ -2849,6 +2988,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "adulte",
       "carrure": "moyenne"
     },
     {
@@ -2870,6 +3010,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "adulte",
       "carrure": "moyenne"
     },
     {
@@ -2891,6 +3032,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "adulte",
       "carrure": "fine"
     },
     {
@@ -2912,6 +3054,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "adulte",
       "carrure": "moyenne"
     },
     {
@@ -2933,6 +3076,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "adulte",
       "carrure": "costaude"
     },
     {
@@ -2954,6 +3098,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "adulte",
       "carrure": "costaude"
     },
     {
@@ -2975,6 +3120,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "adulte",
       "carrure": "tres-costaude"
     },
     {
@@ -2996,6 +3142,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "adulte",
       "carrure": "fine"
     },
     {
@@ -3017,6 +3164,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "adulte",
       "carrure": "fine"
     },
     {
@@ -3038,6 +3186,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "adulte",
       "carrure": "tres-costaude"
     },
     {
@@ -3059,6 +3208,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "adulte",
       "carrure": "moyenne"
     },
     {
@@ -3080,6 +3230,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "adulte",
       "carrure": "moyenne"
     },
     {
@@ -3101,6 +3252,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "jeune",
       "carrure": "fine"
     },
     {
@@ -3122,6 +3274,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "adulte",
       "carrure": "fine"
     },
     {
@@ -3143,6 +3296,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "adulte",
       "carrure": "moyenne"
     },
     {
@@ -3164,6 +3318,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "adulte",
       "carrure": "costaude"
     },
     {
@@ -3185,6 +3340,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "adulte",
       "carrure": "costaude"
     },
     {
@@ -3207,6 +3363,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "jeune",
       "carrure": "fine"
     },
     {
@@ -3228,6 +3385,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "adulte",
       "carrure": "costaude"
     },
     {
@@ -3249,6 +3407,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "jeune",
       "carrure": "tres-costaude"
     },
     {
@@ -3270,6 +3429,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
+      "apparentAge": "adulte",
       "carrure": "fine"
     },
     {

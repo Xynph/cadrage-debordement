@@ -105,9 +105,9 @@ function factory() {
   // (celle du retour si l'on revient), signée par la voix ; choix par empreinte, aucun tirage. Sans joueur ou sans match : le repli du paragraphe.
   const JOURS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'], MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
   const dateEntiere = iso => { const d = new Date(iso + 'T00:00:00Z'); return JOURS[d.getUTCDay()] + ' ' + (d.getUTCDate() === 1 ? '1er' : d.getUTCDate()) + ' ' + MOIS[d.getUTCMonth()]; };
-  function composer(cle, { retour = false, nom = null, adv = null, date = null }) {
+  function composer(cle, { retour = false, club = null, nom = null, adv = null, date = null }) {
     const noms = Object.keys(D.lettre.voix), voix = noms[hash(cle('voix')) % noms.length], v = D.lettre.voix[voix];
-    const rang = retour ? null : hash(cle('lettre')) % v.lettres.length, vars = { nom, adv, date: date ? dateEntiere(date) : null }, existe = { joueur: !!vars.nom, match: !!(vars.adv && vars.date) };
+    const rang = retour ? null : hash(cle('lettre')) % v.lettres.length, vars = { club, nom, adv, date: date ? dateEntiere(date) : null }, existe = { joueur: !!vars.nom, match: !!(vars.adv && vars.date) };
     const blocs = (retour ? v.retour : v.lettres[rang]).blocs.map(b => accorder(typeof b === 'string' ? b : existe[b.selon] ? b.texte : b.repli).replace(/\{([a-z]+)\}/g, (_, k) => String(vars[k])));
     return { voix, rang, blocs, signature: v.signature };
   }
@@ -281,7 +281,7 @@ function factory() {
       if (s.clubCree?.clubId === s.club && s.clubCree.annee >= annee(s.season) - 1) return null;
       const adv = f => f.homeId === s.club ? f.awayId : f.homeId, m = aDomicile(x), nomAdv = m ? nomClub(s, adv(m)) : '';
       const t = composer(k => k === 'voix' ? [s.careerVariation?.seed ?? 0, s.club, 'voix'].join('|') : graine(s, 'predecesseur:' + k),
-        { retour: s.arriveeClub.retour, nom: chef ? propre(chef.name) : null, adv: nomAdv || null, date: m?.date ?? null });
+        { retour: s.arriveeClub.retour, club: nomClub(s, s.club), nom: chef ? propre(chef.name) : null, adv: nomAdv || null, date: m?.date ?? null });
       return { de: 'L’ancien coach', sujet: 'arrivee_predecesseur_voix',
         arrivee: { voix: t.voix, auteur: t.signature, ici: nomClub(s, s.club), mot: t.blocs[0], blocs: t.blocs, joueur: chef ? fiche(chef) : null, match: nomAdv ? { club: adv(m), nom: nomAdv, date: m.date } : null, stade: stade(x) },
         faits: [...t.blocs.slice(1), '— ' + t.signature].join(' ') };

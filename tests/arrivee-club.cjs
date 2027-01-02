@@ -76,7 +76,7 @@ test('Lettre du prédécesseur : 25 lettres entières, trous et replis, retour, 
   const avant = [globalThis.nativeArriveeData, globalThis.accordManager];
   globalThis.nativeArriveeData = D; globalThis.accordManager = (m, f) => f;
   try {
-    const { composer } = require('../native/engine/courrier-arrivee.cjs').factory(), V = D.lettre.voix, faits = { nom: 'Mahé Tixier', adv: 'Vienne Rhône Rugby', date: '2026-09-11' };
+    const { composer } = require('../native/engine/courrier-arrivee.cjs').factory(), V = D.lettre.voix, faits = { club: 'Bourg Bresse XV', nom: 'Mahé Tixier', adv: 'Vienne Rhône Rugby', date: '2026-09-11' };
     const vues = new Map(), cles = new Map();
     for (let i = 0; i < 2000 && cles.size < 25; i++) for (const retour of [false, true]) {
       const cle = k => i + '|' + k, l = composer(cle, { retour, ...faits }), id = l.voix + ':' + l.rang;
@@ -87,12 +87,12 @@ test('Lettre du prédécesseur : 25 lettres entières, trous et replis, retour, 
     for (const [id, { cle, retour }] of cles) {
       const v = V[vues.get(id).voix];
       for (const [nom, match] of [[true, true], [false, true], [true, false], [false, false]]) {
-        const l = composer(cle, { retour, nom: nom ? faits.nom : null, adv: match ? faits.adv : null, date: match ? faits.date : null });
+        const l = composer(cle, { retour, club: faits.club, nom: nom ? faits.nom : null, adv: match ? faits.adv : null, date: match ? faits.date : null });
         const source = retour ? v.retour : v.lettres[l.rang];
         assert.equal(l.voix + ':' + l.rang, id); assert.equal(l.signature, v.signature);
         // Une seule lettre, dans l'ordre, sans rien mélanger.
         assert.deepEqual(l.blocs, source.blocs.map(b => (typeof b === 'string' ? b : (b.selon === 'joueur' ? nom : match) ? b.texte : b.repli)
-          .replace('{nom}', faits.nom).replace('{adv}', faits.adv).replace('{date}', 'vendredi 11 septembre').replace(/\[([^|\]]*)\|([^\]]*)\]/g, '$2')), id);
+          .replaceAll('{club}', faits.club).replaceAll('{nom}', faits.nom).replace('{adv}', faits.adv).replace('{date}', 'vendredi 11 septembre').replace(/\[([^|\]]*)\|([^\]]*)\]/g, '$2')), id);
         const t = l.blocs.join(' ');
         assert.doesNotMatch(t, /\{|\}|\[|\]|\||undefined|null/, id);
         assert.doesNotMatch(t, /(?<!\.)\.\.(?!\.)|\b(ven|sam|dim|sept|oct|nov|déc)\.\s+\d|\d{1,2}\/\d{2}/, id);
