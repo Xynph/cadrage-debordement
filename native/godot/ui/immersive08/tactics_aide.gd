@@ -177,8 +177,8 @@ static func _bouton(model: Dictionary, carte: Control, zone: Rect2, texte: Strin
 ## « Faible E D C B A S Fort · B = nos 15 meilleurs », à droite du titre du terrain, du plus faible au plus fort.
 static func echelle(app: Control, page: Control, gauche: float, droite: float, base: float) -> void:
 	if Notation.en_etoiles(): return
-	var rond := 27.0
-	var pas := 34.0 # 3 px réels au moins entre deux ronds en petite fenêtre
+	var rond := 26.0
+	var pas := 35.0 # 3 px réels au moins entre deux ronds en petite fenêtre
 	var fixe := Kit.largeur("Faible", 16) + 8.0 + 6.0 * pas + 4.0 + Kit.largeur("Fort", 16) + 4.0
 	var repere := ""
 	# En sélection la lettre se lit entre convoqués : pas de repère du club.
