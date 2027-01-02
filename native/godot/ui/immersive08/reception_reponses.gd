@@ -105,6 +105,11 @@ static func _actions(card: Panel, app: Control, state: Dictionary, message: Dict
 		if str(mail.get("type", "")) == Debut.TYPE and not Debut.du_club(app, mail):
 			action.visible = false
 			action.queue_free()
+		# Lettre de l'ancien coach : revoir l'enveloppe s'ouvrir (visible une fois la lettre posée, reception_enveloppe.gd).
+		if str(mail.get("type", "")) == "arrivee_predecesseur" and mail.get("arrivee") is Dictionary:
+			D.button(card,_action_rect(1,top),"Revoir l’ouverture",func():
+				var enveloppe: Control = load("res://ui/immersive08/reception_enveloppe.gd").a_l_ecran(app)
+				if enveloppe != null: enveloppe.rejouer(),false,"",true,app.accent,"InboxOpenEnveloppe")
 		# Lot 5 : il demande à te voir -> « Le recevoir » ouvre l'entretien dans le panneau de droite (le moteur répond au courrier à
 		# la fin). Absent si l'entretien n'est pas possible cette semaine : les réponses du courrier restent les seules.
 		var entretien: Dictionary = load("res://ui/conversation_panneau.gd").courrier(app.model, str(mail.get("id", "")))

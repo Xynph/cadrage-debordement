@@ -81,6 +81,11 @@ static func service_en_entete(card: Control, message: Dictionary) -> void:
 	ancien.queue_free()
 	card.move_child(visage_service(card, message, Rect2(Canvas.PAD, 26, 82, 82)), rang)
 
+## Lettre de l'ancien coach : une enveloppe ; sinon le pictogramme du service.
+static func pictogramme(message: Dictionary) -> String:
+	if message.get("club_mail") is Dictionary and str(message.club_mail.get("type", "")) == "arrivee_predecesseur": return "mail"
+	return Canvas.SERVICE_ICONS.get(Canvas._service(message), "home")
+
 ## Pictogramme du service, dans un rond de sa couleur.
 static func visage_service(parent: Control, message: Dictionary, zone: Rect2) -> Control:
 	var service := Canvas._service(message)
@@ -93,7 +98,7 @@ static func visage_service(parent: Control, message: Dictionary, zone: Rect2) ->
 		tuile.draw_circle(centre, centre.x - 1.0, Color(couleur, .14), true, -1.0, true)
 		tuile.draw_arc(centre, centre.x - 1.0, 0.0, TAU, 64, Color(couleur, .6), 1.0, true))
 	tuile.name = "InboxSenderFace"
-	Canvas._icon(tuile, Canvas.SERVICE_ICONS.get(service, "home"), Rect2(zone.size.x * .25, zone.size.y * .25, zone.size.x * .5, zone.size.y * .5), couleur)
+	Canvas._icon(tuile, pictogramme(message), Rect2(zone.size.x * .25, zone.size.y * .25, zone.size.x * .5, zone.size.y * .5), couleur)
 	return tuile
 
 ## Pastille de famille (« MÉDICAL ») dans la couleur de la famille. Rend sa largeur.

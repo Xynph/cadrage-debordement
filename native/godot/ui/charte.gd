@@ -266,6 +266,8 @@ const TEXTE = preload("res://fonts/DMSans.ttf")
 ## Choix de Léo du 30/11/2026 : onglet Revue de presse de Compétitions seulement (titres Playfair Display, corps Source Serif 4), 3e et 4e familles hors Barlow/DM Sans/Anton.
 const JOURNAL_TITRE = preload("res://ui/immersive08/fonts/PlayfairDisplay.ttf")
 const JOURNAL_TEXTE = preload("res://ui/immersive08/fonts/SourceSerif4.ttf")
+## Écriture à la main (02/01/2027) : lettre du prédécesseur seulement. Caveat, SIL OFL 1.1 ; ce qui lui manque (noms étrangers) vient de Source Serif 4.
+const MANUSCRITE = preload("res://ui/immersive08/fonts/Caveat.ttf")
 ## Étiquette OpenType « wght » en entier : la clé texte « wght » est ignorée par FontVariation (vérifié sur Godot 4.7.2).
 const TAG_GRAISSE := 2003265652
 static var _journal_titre: Dictionary = {}
