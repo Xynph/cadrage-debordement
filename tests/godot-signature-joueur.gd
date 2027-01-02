@@ -363,6 +363,9 @@ func lisible() -> void:
 					check(voulu <= l.size.x + 1.5, ou + " : coupé : " + l.text)
 					var reel := l.get_theme_font_size("font_size") / Scene.GROS
 					if reel < 11.5 and rang == 0: check(false, ou + " : petit (%.1f) : %s" % [reel, l.text])
+				for l: Label in s._contrat.find_children("*", "Label", true, false):
+					var z := l.get_global_transform()
+					check(ecran.has_point(z * Vector2(0, l.size.y / 2.0)) and ecran.has_point(z * Vector2(minf(l.size.x, float(l.get_meta("encre", 0.0)) * s.u), l.size.y / 2.0)), ou + " : contrat coupé au bord : " + l.text)
 				check(s._tirage.visible and ecran.encloses(s._tirage.get_node("SignatureTirage/SignatureVisage").get_global_rect().grow(-2)), ou + " : la photo est entière à l'écran")
 				fermer()
 	root.size = Vector2i(1280, 720)

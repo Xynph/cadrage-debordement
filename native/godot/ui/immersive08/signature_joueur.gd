@@ -872,11 +872,15 @@ func _vue(t: float) -> Array:
 	var i := 0
 	while i + 1 < plans.size() and float(plans[i + 1][0]) <= t: i += 1
 	var a: Array = plans[i]
-	if i + 1 >= plans.size(): return [_point(a[1]), float(a[2])]
+	if i + 1 >= plans.size(): return [_point(a[1]), _grossi(a)]
 	var b: Array = plans[i + 1]
 	var k := _part(t, float(a[0]), float(b[0]))
 	k = _sin(k) if genre == 3 or a[1] is String and b[1] is String else _cub2(k)
-	return [_point(a[1]).lerp(_point(b[1]), k), lerpf(float(a[2]), float(b[2]), k)]
+	return [_point(a[1]).lerp(_point(b[1]), k), lerpf(_grossi(a), _grossi(b), k)]
+
+## Écran moins large que 16:9 : les vues de la table entière reculent, le contrat n'est pas coupé.
+func _grossi(plan: Array) -> float:
+	return float(plan[2]) * (1.0 if plan[1] is String else minf(1.0, _ecran().aspect() / 1.777))
 
 func _point(v: Variant) -> Vector2:
 	if v is Vector2: return v * Vector2(_cote, 1)
