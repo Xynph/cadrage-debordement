@@ -179,7 +179,12 @@ function calEtat(ecrire=false){
 }
 const calSupp=()=>{const s=calEtat().supplementaires;return s.saison===S.season?s.ids.length:0;};
 function calLibres(){return nativeCalendrierMutations.libres(calJour(),calSupp(),calR());}
-function calInterclub(){return nativeCalendrierMutations.interclub(calJour(),nativeVenteJoueurs.REGLAGES,calBascule()?calArrivee():null);}
+// Résultats qui dépendent de la date du jour mais ne changent qu'à quelques dates : la mémoire des écrans suit le résultat
+// (state-versions.cjs, derive), sinon la liste « Entre clubs » (des milliers de joueurs) serait refaite à chaque journée.
+const calDerive=(nom,fn)=>typeof nativeStateVersions!=='undefined'?nativeStateVersions.derive(nom,fn):fn();
+function calInterclub(){return calDerive('cal:interclub',()=>nativeCalendrierMutations.interclub(calJour(),nativeVenteJoueurs.REGLAGES,calBascule()?calArrivee():null));}
+// Le jour par rapport à la fenêtre des pré-contrats de la saison : 'avant', 'pendant', 'apres' ; null sans date.
+const calPreMoment=()=>calPasse('cal:moment',()=>calDerive('cal:moment',()=>{const j=calJour();if(!j)return null;const d=calPreDates({contractEnd:S.season});return j<d.debut?'avant':j>d.fin?'apres':'pendant';}));
 // v2 (décision de Léo du 19/11/2026) : transferts entre clubs conclus toute l'année, effectifs à la bascule de saison
 // (« 1er juillet »), pour tous les clubs. Faux avec le réglage « semaines » (ancien comportement, mesure).
 // Lue une fois par passe de lecture (club-budget.cjs, recrueMemoAvec : rien ne change dans la carrière pendant la passe).
@@ -284,11 +289,11 @@ function calRaisonPreContrat(c,p){
  if(S.live)return 'Match en cours : attends la fin de la journée.';
  const rt=calRaisonRetraite(p);if(rt)return rt;
  const vedette=typeof vedetteRefus==='function'?vedetteRefus(p):'';if(vedette)return vedette;
- const j=calPasse('cal:jour',calJour);if(!j)return 'Pré-contrats indisponibles dans cette carrière.';
+ const j=calPreMoment();if(!j)return 'Pré-contrats indisponibles dans cette carrière.';
  if(p.contractEnd!==S.season)return 'Son contrat ne s’achève pas cette saison.';
  const d=calPreDates(p);
- if(j<d.debut)return 'Pré-contrat possible à partir du '+calDateFr(d.debut)+', à moins de '+P.moisAvantFin+' mois de la fin de son contrat.';
- if(j>d.fin)return 'Son contrat est arrivé à échéance.';
+ if(j==='avant')return 'Pré-contrat possible à partir du '+calDateFr(d.debut)+', à moins de '+P.moisAvantFin+' mois de la fin de son contrat.';
+ if(j==='apres')return 'Son contrat est arrivé à échéance.';
  if(typeof careerContractYears==='function'&&careerContractYears(p)<2)return 'Il arrêtera sa carrière à la fin de son contrat.';
  // Place de la saison suivante (même contrôle et même message que les achats, GDD § 3 règle 6) : un pré-contrat ajoute lui aussi
  // un arrivant au 1er juillet. Lue une fois par passe de la liste « Entre clubs » (recrueMemoValeur). Jamais au rejeu du journal :

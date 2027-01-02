@@ -85,9 +85,19 @@ const ADJOINTS=[
  [/Entraîneur adjoint(?= des )/gi,'Entraîneur'],
  [/Entraîneur adjoint/gi,'Entraîneur coordinateur'],
 ];
+const titrer=texte=>ADJOINTS.reduce((t,[motif,titre])=>t.replace(motif,(x,debut)=>{const r=titre.replace('$1',()=>debut);return x.charAt(0)===x.charAt(0).toLowerCase()?r.charAt(0).toLowerCase()+r.slice(1):r;}),texte);
+// Aucun motif ne franchit un guillemet : seuls les textes qui contiennent « djoint » sont réécrits, pas toute la ligne (jusqu'à 15 Mo).
+function titrerMorceau(morceau){
+ const cherche=/djoint/gi;let sortie='',pos=0,trouve;
+ while((trouve=cherche.exec(morceau))){
+  const debut=Math.max(pos,morceau.lastIndexOf('"',trouve.index)),guillemet=morceau.indexOf('"',trouve.index),fin=guillemet<0?morceau.length:guillemet+1;
+  sortie+=morceau.slice(pos,debut)+titrer(morceau.slice(debut,fin));pos=cherche.lastIndex=fin;
+ }
+ return pos?sortie+morceau.slice(pos):morceau;
+}
 function titresAdjoint(ligne){
  if(!/djoint/i.test(ligne))return ligne;
- return horsExport(ligne,morceau=>ADJOINTS.reduce((t,[motif,titre])=>t.replace(motif,(x,debut)=>{const r=titre.replace('$1',()=>debut);return x.charAt(0)===x.charAt(0).toLowerCase()?r.charAt(0).toLowerCase()+r.slice(1):r;}),morceau));
+ return horsExport(ligne,titrerMorceau);
 }
 // Textes de la carrière qui ont pu recopier une fonction : fiches enregistrées, lots du directeur sportif, courriers qui les
 // résument. Évalué dans la VM ; null sans carrière.
@@ -211,18 +221,31 @@ function project(model){
 // tranche d'âge, donc les doublons étaient fréquents. Le premier garde son visage ; le suivant passe à la grande banque,
 // puis, au besoin, change d'identifiant d'apparence (affichage seulement : l'identité et les sauvegardes ne bougent pas).
 function cleVisage(p){const d=portraits.describe(p);return d.bankVersion===2?(d.origin==='staff'&&d.cell%10>=4?'B':'A')+d.assetCell:d.origin==='staff'?'A'+d.cell:'P'+d.cell;}
+const visagesEquipes=new Map();
 function dedoublerVisages(members){
- const vus=new Set();
- for(const p of members||[]){
-  if(!p||typeof p!=='object')continue;
-  let cle=cleVisage(p);
+ // Même équipe, mêmes visages : le résultat dépend seulement des champs lus ici et par portraits.describe. Relu pour chaque club à
+ // chaque semaine (et deux fois par réponse), il est gardé par équipe.
+ const liste=(members||[]).filter(p=>p&&typeof p==='object');
+ const cle=JSON.stringify(liste.map(p=>[p.sourcePlayerId,p.appearanceId,p.id,p.portraitRole==='staff'||p.appearanceRole==='staff'||typeof p.role==='string'&&!p.pos?1:0,p.appearanceAge,p.age,p.appearanceBankVersion===2?1:0]));
+ const connu=visagesEquipes.get(cle);
+ if(connu){for(const [i,banque,apparence,age] of connu){const p=liste[i];p.appearanceBankVersion=banque;p.appearanceAge=age;if(apparence!==undefined)p.appearanceId=apparence;}return;}
+ const avant=liste.map(p=>p.appearanceId),changes=changerVisages(liste);
+ if(visagesEquipes.size>=2000)visagesEquipes.clear();
+ visagesEquipes.set(cle,changes.map(i=>[i,2,liste[i].appearanceId===avant[i]?undefined:liste[i].appearanceId,liste[i].appearanceAge]));
+}
+function changerVisages(members){
+ const vus=new Set(),changes=[];
+ for(let i=0;i<members.length;i++){
+  const p=members[i];let cle=cleVisage(p);
   if(vus.has(cle)){
+   changes.push(i);
    const base=p.appearanceId||p.sourcePlayerId||p.id;
    const age0=Number.isInteger(p.appearanceAge)?p.appearanceAge:Number.isInteger(p.age)?p.age:50;
    for(let n=0;n<300&&vus.has(cle);n++){p.appearanceBankVersion=2;if(n>0)p.appearanceId=base+':v'+n;const t=Math.floor(n/40);p.appearanceAge=age0+[0,-10,10,-20,20,-30,30][t];cle=cleVisage(p);}
   }
   vus.add(cle);
  }
+ return changes;
 }
 function applyCareerPresentation(model){
  const career=model.clubLife?.staffCareer;if(!career?.active)return model;

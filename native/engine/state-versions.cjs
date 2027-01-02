@@ -118,19 +118,43 @@ const playersUntouched = (command, payload) => PLAYERS_STABLE.has(command) || un
 // clé → jeton (« clé#n »), à passer à nativeSystems.projectParts.
 //
 // Parties de sections (jetons « section~partie ») : une lecture ne dépend que de ce qu'elle lit vraiment.
-//   - clubs : `clubs~others` (tous les clubs sauf celui du manager), `clubs~own` (club du manager sans ses joueurs),
+//   - clubs : `clubs~others` (tous les clubs sauf celui du manager, hors santé de leurs joueurs), `clubs~sante` (leur santé), `clubs~own` (club du manager sans ses joueurs),
 //     `clubs~roster` (liste des clés de chaque joueur du club, dans l'ordre), `clubs~p:<champ>` (valeurs d'un champ pour
 //     les joueurs du club). Sans club du manager exploitable, la section garde un seul jeton `clubs`.
 //   - manager : `manager~keys` (clés) et `manager~.<clé>` (valeur de chaque clé).
 //   - national : pareil, et un niveau plus bas pour la carrière internationale (`national~.career~keys`,
 //     `national~.career.<clé>`) : sa date change chaque jour dès la 2e saison, ses convocations rarement. Lue en entier, la
 //     section faisait recalculer toutes les listes du marché à chaque journée.
+//   - worldMode : pareil (un niveau) : le jour de la semaine (`worldMode~.day`) change à chaque journée, les rencontres et
+//     les championnats presque seulement en fin de semaine.
 // Le relevé des lectures (trace) passe par des mandataires sur S, S.clubs, le club du manager, ses joueurs et S.manager.
 // Lire un champ absent rend aussi dépendant de la liste des clés (un champ qui apparaît périme la lecture) ; une
 // énumération (clés, JSON, copie) dépend de la liste des clés et de chaque valeur lue.
 const SOURCE = `const nativeStateVersions=(()=>{
  const HEAVY=new Set(${JSON.stringify(HEAVY)});
- let state=null,counter=0,current=new Map();const texts=new Map(),versions=new Map(),dirty=new Set(),partsOf=new Map();
+ let state=null,counter=0,current=null;const texts=new Map(),versions=new Map(),dirty=new Set(),partsOf=new Map();
+ // Valeur dérivée (derive) : un calcul mémorisé dépend du RÉSULTAT d'une petite fonction de la carrière (fenêtre des transferts
+ // ouverte ou non…), pas de ce qu'elle lit (la date du jour). Jeton « =nom », réévalué une fois par projection, à la demande.
+ const derives=new Map(),derivesTextes=new Map();
+ class Jetons extends Map{get(k){return k.charCodeAt(0)===61?jetonDerive(this,k):super.get(k);}}
+ function jetonDerive(jetons,k){
+  const connu=Map.prototype.get.call(jetons,k);if(connu!==undefined)return connu;
+  const fn=derives.get(k);if(!fn||jetons!==current||!state)return undefined;
+  // Hors de tout relevé et de toute mémoire de passe : sur la carrière elle-même.
+  const pile=stack.splice(0),fines=fineDepth,avant=S;fineDepth=0;resetFast();let text;
+  try{S=state;text=String(JSON.stringify(typeof recrueMemoSans==='function'?recrueMemoSans(fn):fn()));}
+  finally{S=avant;stack.push(...pile);fineDepth=fines;resetFast();}
+  const vu=derivesTextes.get(k);if(!vu||vu.text!==text)derivesTextes.set(k,{text,jeton:k+'#'+(++counter)});
+  const jeton=derivesTextes.get(k).jeton;jetons.set(k,jeton);return jeton;
+ }
+ // fn : fonction pure de la carrière S seule (aucun paramètre capturé). Hors d'un relevé fin : appel direct.
+ function derive(nom,fn){
+  if(!fineDepth||!stack.length||!state)return fn();
+  const k='='+nom;derives.set(k,fn);
+  if(current.get(k)===undefined)return fn();
+  note(k);const text=derivesTextes.get(k).text;return text==='undefined'?undefined:JSON.parse(text);
+ }
+ current=new Jetons();
  let verifying=false;const memos=new Map(),computed=Object.create(null),later=new Map();
  const plain=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
  const isIndex=k=>typeof k==='string'&&/^(0|[1-9][0-9]*)$/.test(k);
@@ -163,13 +187,32 @@ const SOURCE = `const nativeStateVersions=(()=>{
   if(verifying||typeof nativeSectionsFresh==='undefined'||!nativeSectionsFresh||typeof nativeSaveSections==='undefined')return null;
   return nativeSaveSections&&nativeSaveSections.state===s?nativeSaveSections:null;
  }
+ // Autres clubs : deux numéros au lieu de leur texte. « clubs~sante » change dès qu'un de leurs textes change ; « clubs~others »
+ // seulement si autre chose que la santé des joueurs (SANTE) a changé. Un jour ordinaire, seuls quelques blessés bougent ailleurs.
+ const SANTE=new Set(['injury','injuryType','injuryDate','injuryCause','injuryOrigin','injuryRelapse','commotion','suspension']);
+ const sansSante=c=>plain(c)&&Array.isArray(c.players)?JSON.stringify({...c,players:c.players.map(p=>{if(!plain(p))return p;const q={};for(const k of Object.keys(p))if(!SANTE.has(k))q[k]=p[k];return q;})}):JSON.stringify(c);
+ let autres={liste:null,o:-1,n:0,sante:0,clubs:[]};
+ function autresClubs(s,liste,o){
+  const avant=autres.liste;let changes=[],reste=!avant||avant.length!==liste.length||autres.o!==o;
+  if(!reste)for(let i=0;i<liste.length;i++)if(avant[i]!==liste[i])changes.push(i);
+  // Beaucoup de clubs changés (séance, journée) : pas de comparaison fine, la réponse est connue.
+  if(!reste&&changes.length)reste=changes.length>40||changes.some(i=>sansSante(JSON.parse(avant[i]))!==sansSante(JSON.parse(liste[i])));
+  // Version de chaque club (parClub) : change avec son texte.
+  if(!avant||avant.length!==liste.length)autres.clubs=liste.map(()=>++counter);else for(let i=0;i<liste.length;i++)if(avant[i]!==liste[i])autres.clubs[i]=++counter;
+  if(reste)autres.n++;
+  if(reste||changes.length)autres.sante++;
+  autres.liste=liste;autres.o=o;
+  return ['n'+autres.n,'n'+autres.sante];
+ }
  function clubParts(s,c,others){
   const out=new Map(),o=s.club,players=c.players;
   if(others){
    // Textes de la sauvegarde qui vient d'être assemblée (worker.cjs, nativeSaveText) : même carrière, même texte.
-   const saved=savedSections(s);
-   if(saved&&saved.clubs&&saved.clubs.length===s.clubs.length){const list=saved.clubs.slice();list[o]='0';out.set('clubs~others','['+list.join(',')+']');saved.clubs=null;/* servi une fois : ~30 Mo rendus */}
-   else out.set('clubs~others',JSON.stringify(s.clubs.map((x,i)=>i===o?0:x)));
+   const saved=savedSections(s);let list;
+   if(saved&&saved.clubs&&saved.clubs.length===s.clubs.length){list=saved.clubs.slice();saved.clubs=null;/* servi une fois : ~30 Mo rendus */}
+   else list=s.clubs.map((x,i)=>i===o?'0':JSON.stringify(x)??'null');
+   list[o]='0';
+   const [autres,sante]=autresClubs(s,list,o);out.set('clubs~others',autres);out.set('clubs~sante',sante);
   }
   const shell={};for(const k of Object.keys(c))shell[k]=k==='players'?0:c[k];
   out.set('clubs~own',JSON.stringify([o,shell]));
@@ -197,10 +240,10 @@ const SOURCE = `const nativeStateVersions=(()=>{
   }
   return out;
  }
- const SPLIT=new Set(['manager','national']);
+ const SPLIT=new Set(['manager','national','worldMode']);
  const changed=(key,command)=>Error('Section de carrière modifiée par une commande déclarée sans effet sur elle : '+key+' ('+command+').');
  function refresh(trustedList,verify,ownList){
-  const trusted=new Set(trustedList||[]),own=new Set(ownList||[]),same=S===state,out=new Map();verifying=!!verify;
+  const trusted=new Set(trustedList||[]),own=new Set(ownList||[]),same=S===state,out=new Jetons();verifying=!!verify;
   const command=typeof nativeCommand==='string'?nativeCommand:'lecture';
   if(!S){state=null;current=out;return out;}
   const put=(key,parts,check)=>{
@@ -224,12 +267,12 @@ const SOURCE = `const nativeStateVersions=(()=>{
     if(c){
      // Décision sur le club du manager : les autres clubs gardent leur jeton (relus et comparés en vérification).
      const ownOnly=!keep&&same&&own.has(key)&&!dirty.has(key)&&!!known&&known.includes('clubs~others');
-     if(ownOnly&&!verify){out.set('clubs~others',versions.get('clubs~others'));put(key,[['clubs~others',texts.get('clubs~others')],...clubParts(S,c,false)]);}
-     else put(key,clubParts(S,c,true),keep?()=>true:ownOnly?k=>k==='clubs~others':null);
+     if(ownOnly&&!verify)put(key,[...['clubs~others','clubs~sante'].map(k=>[k,texts.get(k)]),...clubParts(S,c,false)]);
+     else put(key,clubParts(S,c,true),keep?()=>true:ownOnly?k=>k==='clubs~others'||k==='clubs~sante':null);
      dirty.delete(key);continue;
     }
    }
-   if(SPLIT.has(key)&&!HEAVY.has(key)){put(key,objectParts(key,S[key]));continue;}
+   if(SPLIT.has(key)){put(key,objectParts(key,S[key]),keep?()=>true:null);dirty.delete(key);continue;}
    const saved=savedSections(S),text=saved&&saved.texts.has(key)?saved.texts.get(key):JSON.stringify(S[key]);
    if(text===undefined){partsOf.delete(key);continue;}
    put(key,[[key,text]],keep?()=>true:null);dirty.delete(key);
@@ -241,16 +284,18 @@ const SOURCE = `const nativeStateVersions=(()=>{
  // Relevé des lectures : pile de collecteurs actifs (un calcul mémorisé, éventuellement imbriqué dans un autre via part) ;
  // chaque jeton lu va dans tous les collecteurs de la pile. « fast » retient les jetons déjà notés depuis le dernier
  // changement de pile (les mandataires sont sur des chemins chauds : salaires, devis…).
- const stack=[];let fast=Object.create(null),fastField=Object.create(null),fineDepth=0;
+ const stack=[];let fast=Object.create(null),fastField=Object.create(null),fastSection=Object.create(null),fineDepth=0;
  const FK=Object.create(null);
  const note=k=>{if(fast[k]===1)return;fast[k]=1;for(const c of stack)c.read.add(k);};
- const resetFast=()=>{fast=Object.create(null);fastField=Object.create(null);};
+ const resetFast=()=>{fast=Object.create(null);fastField=Object.create(null);fastSection=Object.create(null);};
  const push=fine=>{const c={read:new Set(),all:false,fine};stack.push(c);if(fine)fineDepth++;resetFast();return c;};
  const pop=c=>{const i=stack.lastIndexOf(c);if(i>=0)stack.splice(i,1);if(c.fine)fineDepth--;resetFast();};
  const noteAll=()=>{for(const c of stack)c.all=true;};
  // Mandataire de real (S) pour un calcul mémorisé : lectures notées partie par partie si les versions courantes
  // décrivent real (après refresh, dans la même projection), sinon par section de premier niveau. done() referme le relevé.
- function trace(real){
+ // « opts.sansSante » : calcul déclaré indépendant de la santé des joueurs des autres clubs (SANTE) ; il n'est pas refait quand
+ // elle seule change. En vérification, la lire lève une erreur.
+ function trace(real,opts=null){
   const fine=real===state,c=push(fine);
   const clubsKeys=fine?partsOf.get('clubs'):null;
   const own=clubsKeys&&clubsKeys.includes('clubs~others')?ownClub(real):null;
@@ -308,9 +353,11 @@ const SOURCE = `const nativeStateVersions=(()=>{
    has(t,k){note('clubs~own');return k in t;},
    ownKeys(t){note('clubs~own');return Reflect.ownKeys(t);},
    getOwnPropertyDescriptor(t,k){note('clubs~own');if(k==='players')playersAll();return Reflect.getOwnPropertyDescriptor(t,k);}});
-  const o=club?String(real.club):null;
+  const o=club?String(real.club):null,indifferent=opts?.sansSante===true,temoins=new Map();
+  const garde=i=>({get(t,k){if(SANTE.has(k)&&(indifferent||clubEnCours!==null&&clubEnCours!==i))throw Error('Calcul déclaré indépendant de la santé des autres clubs : '+k+' lu.');return t[k];}});
+  const temoin=(c,i)=>{let x=temoins.get(c);if(!x){const g=garde(i),l=plain(c)&&Array.isArray(c.players)&&Object.isExtensible(c)?c.players.map(p=>plain(p)&&Object.isExtensible(p)?new Proxy(p,g):p):null;temoins.set(c,x=l?new Proxy(c,{get:(t,k)=>k==='players'?l:t[k]}):c);}return x;};
   const clubs=()=>clubsP??=new Proxy(real.clubs,{
-   get(t,k){if(k===o)return ownClubP();if(typeof k==='string'&&fast['clubs~others']!==1)note('clubs~others');return t[k];},
+   get(t,k){if(k===o)return ownClubP();if(typeof k==='string'&&fast['clubs~others']!==1){note('clubs~others');if(!indifferent)note('clubs~sante');}return verifying&&(indifferent||clubEnCours!==null)&&isIndex(k)?temoin(t[k],Number(k)):t[k];},
    has(t,k){note('clubs~others');return k in t;},
    ownKeys(t){everything();return Reflect.ownKeys(t);},
    getOwnPropertyDescriptor(t,k){note('clubs~others');if(k===o)everything();return Reflect.getOwnPropertyDescriptor(t,k);}});
@@ -335,11 +382,13 @@ const SOURCE = `const nativeStateVersions=(()=>{
   const section=k=>split(k,real[k],k+'~keys',k+'~.');
   const proxy=new Proxy(real,{
    get(t,k){
+    // Section simple déjà notée par tous les relevés en cours : lecture directe (des millions de lectures par liste).
+    if(fastSection[k]===1)return t[k];
     if(typeof k==='string'){
      if(k==='clubs'){if(club)return clubs();if(own)everything();else note(k);}
      // Section absente ou figée : tous ses jetons (« ~keys » seul si absente : la lecture périme quand elle apparaît).
      else if(fineOf.has(k)){if(fineOf.get(k))return section(k);splitKeys(k);}
-     else note(k);
+     else{note(k);fastSection[k]=1;}
     }
     return Reflect.get(t,k,t);
    },
@@ -348,6 +397,28 @@ const SOURCE = `const nativeStateVersions=(()=>{
    getOwnPropertyDescriptor(t,k){if(typeof k==='string'){if(k==='clubs'&&own)everything();else if(fineOf.has(k))splitKeys(k);else note(k);}return Reflect.getOwnPropertyDescriptor(t,k);}
   });
   return {proxy,read:c.read,all:()=>c.all,done:()=>pop(c)};
+ }
+ // Liste faite club par club (« Entre clubs », native-systems.cjs projectParts). passe.partielle : depuis le dernier calcul de
+ // TOUTE la liste, rien de ce qu'elle avait lu n'a changé sauf « clubs~sante » (budget, prêts, accords, dates, notre club…
+ // compris, lus ou non pendant le calcul d'un club). Alors seulement, les lignes d'un club dont le texte est le même sont
+ // gardées ; au moindre autre changement, tout est refait. Déclaré : les lignes d'un club ne dépendent de la santé d'aucun
+ // autre. En vérification, la lire lève une erreur et chaque ligne gardée est recalculée et comparée. Hors passe : calcul direct.
+ const listes=new Map();let passe=null,clubEnCours=null;
+ function passeListe(nom,partielle,fn){
+  const avant=passe;if(!partielle)listes.delete(nom);
+  passe={lignes:listes.get(nom)||new Map(),partielle:partielle===true};listes.set(nom,passe.lignes);
+  try{return fn();}catch(e){listes.delete(nom);throw e;}finally{passe=avant;}
+ }
+ function parClub(i,fn){
+  const p=passe,version=autres.clubs[i];
+  if(!p||version===undefined||!fineDepth||!stack.length)return fn();
+  const hit=p.partielle?p.lignes.get(i):undefined,garde=hit!==undefined&&hit.version===version;
+  if(garde&&!verifying)return hit.lignes;
+  const avant=clubEnCours;clubEnCours=i;let lignes;
+  try{lignes=fn();}finally{clubEnCours=avant;}
+  if(garde&&JSON.stringify(lignes)!==JSON.stringify(hit.lignes))throw Error('Mémoire de projection périmée : lignes du club '+i+'.');
+  p.lignes.set(i,{version,lignes});
+  return lignes;
  }
  // Partie d'un calcul mémorisé (dans un relevé fin en cours) reprise tant que les jetons qu'elle a lus n'ont pas changé ;
  // ses lectures sont reportées au calcul englobant. Hors relevé fin : calcul direct. Valeur JSON seulement.
@@ -364,7 +435,7 @@ const SOURCE = `const nativeStateVersions=(()=>{
   return text===undefined?undefined:JSON.parse(text);
  }
  return {
-  refresh,trace,part,
+  refresh,trace,part,passeListe,parClub,derive,
   current(){return current;},
   // Nombre de calculs (hors reprise) de chaque texte mémorisé par memoText (tests).
   computed(){return {...computed};},
@@ -372,13 +443,14 @@ const SOURCE = `const nativeStateVersions=(()=>{
   // Fonctions de S seulement : à n'utiliser qu'après refresh, dans la même projection. En vérification, recalcul et
   // comparaison.
   // \`stringify\` (facultatif) : mise en texte de la valeur, identique à JSON.stringify pour elle.
-  memoText(name,compute,stringify=JSON.stringify){
+  // « opts » : voir trace (sansSante).
+  memoText(name,compute,stringify=JSON.stringify,opts=null){
    const hit=memos.get(name);
    if(hit&&!hit.all&&hit.deps.every(([k,v])=>current.get(k)===v)){
     if(verifying){const fresh=stringify(compute(S));if(fresh!==hit.text)throw Error('Mémoire de projection périmée : '+name+'.');}
     return hit.text;
    }
-   const real=S,t=trace(real);computed[name]=(computed[name]||0)+1;
+   const real=S,t=trace(real,opts);computed[name]=(computed[name]||0)+1;
    let text;S=t.proxy;
    try{text=stringify(compute(t.proxy));}finally{S=real;t.done();}
    memos.set(name,{text,all:t.all(),deps:[...t.read].map(k=>[k,current.get(k)])});
@@ -411,7 +483,7 @@ const SOURCE = `const nativeStateVersions=(()=>{
   markDirty(keys){for(const key of keys)dirty.add(key);},
   // Carrière rétablie à l'identique (commande refusée, état relu depuis son texte d'avant) : les textes connus la décrivent.
   adopt(){if(S)state=S;},
-  reset(){state=null;memos.clear();later.clear();partMemos.clear();texts.clear();versions.clear();dirty.clear();partsOf.clear();current=new Map();}
+  reset(){state=null;memos.clear();later.clear();partMemos.clear();texts.clear();versions.clear();dirty.clear();partsOf.clear();derives.clear();derivesTextes.clear();autres={liste:null,o:-1,n:autres.n,sante:autres.sante,clubs:[]};listes.clear();current=new Jetons();}
  };
 })();`;
 
