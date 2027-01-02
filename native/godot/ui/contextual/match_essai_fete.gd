@@ -21,7 +21,7 @@ const DUREE_FORT := 3.0
 const ENTREE := 0.2
 const SORTIE := 0.18
 ## Instant où le score passe de l'ancien au nouveau.
-const BASCULE := 0.45
+const BASCULE := 0.35
 const FIN_DE_MATCH := 78
 
 ## Confettis aux couleurs du club, qui tombent de la tribune.
@@ -120,7 +120,7 @@ static func lire(item: Dictionary, direct: Dictionary, live: Dictionary, model: 
 	var amical: bool = suivant is Dictionary and str(suivant.get("competitionId", "")) == "amical"
 	var premier: bool = nous and notres == 1 and not (suivant is Dictionary and str(suivant.get("competitionId", "")) == "selection") and PremierMatch.premier_de_la_saison(model, not amical)
 	var ligne := ""
-	if tard: ligne = ("Égalité à la %de minute" % minute) if ecart == 0 else ("Devant à la %de minute" % minute)
+	if tard: ligne = ("Égalité à la %de minute" % minute) if ecart == 0 else (("Devant à la %de minute" if nous else "Ils passent devant à la %de") % minute)
 	elif premier: ligne = "Le premier essai de la saison" if amical else "Le premier essai officiel de la saison"
 	elif du_joueur >= 2: ligne = {2: "Son deuxième du match", 3: "Son troisième du match"}.get(du_joueur, "Son %de du match" % du_joueur)
 	elif ecart == 0: ligne = "Égalité"
@@ -216,6 +216,7 @@ func _monter() -> void:
 	_carte = Panel.new()
 	_carte.name = "Carte"
 	_carte.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# Découpe des coins ici seulement : une seconde découpe à l'intérieur effacerait le visage.
 	_carte.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
 	var fond := StyleBoxFlat.new()
 	fond.bg_color = Charte.PANNEAU
@@ -243,7 +244,9 @@ func _monter() -> void:
 	tribune.material = _foule
 	_degrade(Rect2(0, haut * 0.35, l, haut * 0.66), Color(Charte.PANNEAU, 0.0), Color(Charte.PANNEAU, 0.92), true, _carte)
 	_degrade(Rect2(0, haut, l, bas * 0.3), Color(Charte.PANNEAU, 0.92), Color(Charte.PANNEAU, 0.0), true, _carte)
-	_degrade(Rect2(0, haut, l * 0.72, bas), Color(Charte.PANNEAU, 0.94), Color(Charte.PANNEAU, 0.0), false, _carte)
+	# Nom et ligne sur un fond presque plein ; le plongeur et le ballon restent nets à droite.
+	_degrade(Rect2(0, haut, l * 0.46, bas), Color(Charte.PANNEAU, 0.95), Color(Charte.PANNEAU, 0.88), false, _carte)
+	_degrade(Rect2(l * 0.46, haut, l * 0.3, bas), Color(Charte.PANNEAU, 0.88), Color(Charte.PANNEAU, 0.0), false, _carte)
 	if not nous:
 		var ombre := ColorRect.new()
 		ombre.color = Color(Charte.PANNEAU, 0.45)
@@ -272,14 +275,10 @@ func _monter() -> void:
 	_visage.position = Vector2(marge, h - cote - marge)
 	_carte.add_child(_visage)
 	if nous and not (fait.joueur as Dictionary).is_empty():
-		var cadre := Panel.new()
+		var cadre := ColorRect.new()
+		cadre.color = C.readable_primary_fill(teinte)
 		cadre.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		cadre.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
-		var style := StyleBoxFlat.new()
-		style.bg_color = C.readable_primary_fill(teinte)
-		style.set_corner_radius_all(Charte.RAYON_CARTE)
-		style.anti_aliasing = true
-		cadre.add_theme_stylebox_override("panel", style)
+		cadre.clip_contents = true
 		cadre.size = _visage.size
 		_visage.add_child(cadre)
 		var image: TextureRect = G.portrait(int(fait.joueur.get("portraitIndex", 0)), int(cote), fait.joueur)
@@ -297,7 +296,6 @@ func _monter() -> void:
 		bord.draw_center = false
 		bord.border_color = Charte.IVOIRE
 		bord.set_border_width_all(maxi(2, roundi(l * 0.003)))
-		bord.set_corner_radius_all(Charte.RAYON_CARTE)
 		bord.anti_aliasing = true
 		lisere.add_theme_stylebox_override("panel", bord)
 		lisere.size = _visage.size

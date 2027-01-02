@@ -144,8 +144,16 @@ func controler_fete(b: Control) -> void:
 	_ticks = Array(app.bridge.sent_commands).count("tick")
 	var cle := "nous" if f.fait.nous else "eux"
 	fetes[cle] += 1
+	if bool(f.fait.premier): fetes["premier"] = int(fetes.get("premier", 0)) + 1
 	check(f.find_child("Titre", true, false) != null and f.find_child("Score", true, false) != null and not str(f.fait.ligne).is_empty(), "Fête %s : titre, score et ligne (%s)" % [cle, f.fait.ligne])
 	check(not str(f.fait.nom).is_empty() and (f.find_child("Visage", true, false) != null) == (cle == "nous"), "Fête %s : marqueur %s, son visage à nous seulement" % [cle, f.fait.nom])
+	if cle == "nous":
+		var visage := f.find_child("Visage", true, false) as TextureRect
+		var parent := visage.get_parent()
+		while parent != f:
+			check(not (parent is CanvasItem and (parent as CanvasItem).clip_children != CanvasItem.CLIP_CHILDREN_DISABLED and str(parent.name) != "Carte"), "Visage : aucune seconde découpe ne l'efface")
+			parent = parent.get_parent()
+		check(visage.texture != null, "Visage du marqueur chargé")
 	tient(f, cle)
 	if fetes[cle] == 1:
 		await film("essai-" + cle, 62 if cle == "nous" else 48) if OS.get_environment("CD_PREMIER_MATCH_FILM") == "1" else await create_timer(0.3).timeout
@@ -294,6 +302,9 @@ func run() -> void:
 	print("FETES ", fetes, " BANDEAU_VIDE ", vides, " ", vide_exemple)
 	check(vides == 0, "Bandeau du direct jamais vide (%d images : %s)" % [vides, vide_exemple])
 	check(fetes.nous > 0 and fetes.nous + fetes.eux > 1 and fetes.coupee == 1, "Essais fêtés pendant le match (%s)" % str(fetes))
+	var essais: int = app.model.live.direct.marques.filter(func(m: Dictionary) -> bool: return str(m.nature) in ["essai", "essai-transforme"]).size()
+	check(fetes.nous + fetes.eux == essais, "Chaque essai du match est fêté une fois (%d sur %d)" % [fetes.nous + fetes.eux, essais])
+	check(fetes.get("premier", 0) == 1, "Le premier essai de la saison est dit, une seule fois")
 	await soiree()
 	finish()
 
@@ -314,7 +325,12 @@ func soiree() -> void:
 	await cliquer("PremierSoirVue_complete")
 	check(str(app.user_preferences.data.get("vue_direct", "")) == "complete", "La vue choisie le soir est gardée")
 	check(not PremierMatch.grand_terrain(app, app.user_preferences), "Le choix passe devant le grand terrain d'office")
+	noeud("PremierSoir").hide()
+	app.contextual_director.view.apres_match.hide()
 	await variantes(entre())
+	app.contextual_director.view.apres_match.show()
+	app.contextual_director.view.premier_soir.show()
+	await settle()
 	await cliquer("PremierSoirContinuer")
 	await wait_idle()
 	await settle(40)

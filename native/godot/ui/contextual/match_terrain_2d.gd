@@ -212,7 +212,10 @@ func _integrer() -> void:
 		_file.append(item)
 	# Le terrain ne prend jamais plus d'une demi-douzaine de faits de retard sur l'horloge.
 	while _file.size() > 8:
-		_poser(_file.pop_front())
+		var rattrape: Dictionary = _file.pop_front()
+		_poser(rattrape)
+		# Un essai rattrapé d'un coup se dit quand même : il se fête (match_essai_fete.gd).
+		if str(rattrape.get("kind", "")) == "try": fait_joue.emit(rattrape)
 	# Recalé sur la dernière image montrée en 3D : ce fait est joué ; le fil et la ligne d'état le suivent tout de
 	# suite (match filmé du 26/11 : après un essai à la 4′ en 3D, fil resté à la 1′ jusqu'au fait suivant ; l'écran
 	# l'avait rempli quand les faits du temps fort comptaient encore comme en retard, juste avant ce recalage).
