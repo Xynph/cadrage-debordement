@@ -470,7 +470,7 @@ static func _entete(card: Panel, app: Control, state: Dictionary, message: Dicti
 			pastille.resized.connect(ajuster)
 			ajuster.call_deferred()
 	var y := 40.0
-	_outil(card, Rect2(tools_x, y, cote, cote), "star", "InboxToggleFavorite", "Retirer des favoris" if mark.get("favorite", false) else "Favori", bool(mark.get("favorite", false)), func():
+	_outil(card, Rect2(tools_x, y, cote, cote), "star", "InboxToggleFavorite", "Ne plus conserver cette lettre" if mark.get("favorite", false) else "Conserver cette lettre", bool(mark.get("favorite", false)), func():
 		var garder: bool = not mark.get("favorite", false)
 		Canvas._mark_members(state, message, "favorite", garder)
 		Canvas.Memoire.etoiler(app, message, garder)

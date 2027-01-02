@@ -419,7 +419,7 @@ function factory() {
   }
   function bilan(x, p) {
     const { s } = x, pres = siege(s, 'pres'), nom = id => club(s).players.find(q => q.id === id) ?? centre(s).find(q => q.id === id) ?? null;
-    const figes = new Map((lettre(s, p.mail) ? arr(lettre(s, p.mail).arrivee?.options).flatMap(o => arr(o.fiches)) : arr(s.clubMail?.anciens?.fiches?.liste)).map(f => [f.joueur, f])), ligne = (id, fait) => { const q = nom(id); return { ...(q ? fiche(q) : figes.get(id) ?? { joueur: id, nom: '', poste: '', age: null }), fait }; };
+    const figes = new Map(arr(lettre(s, p.mail)?.arrivee?.options).flatMap(o => arr(o.fiches)).map(f => [f.joueur, f])), ligne = (id, fait) => { const q = nom(id); return { ...(q ? fiche(q) : figes.get(id) ?? { joueur: id, nom: '', poste: '', age: null }), fait }; };
     const detail = p.choix === 'ecoute' ? p.joueurs.map(id => ligne(id, p.faits.includes(id))) : p.choix === 'garder' ? p.joueurs.map(id => ligne(id, id !== p.perdu))
       : p.choix === 'jeunes' ? p.jeune ? [{ joueur: p.jeune.joueur, nom: p.jeune.nom, poste: p.jeune.poste, age: p.jeune.age, minutes: p.jeune.minutes, club: p.jeune.club, adversaire: nomClub(s, p.jeune.club), fait: true }] : p.joueurs.map(id => ligne(id, false)) : [{ ...p.match, fait: p.match.pour > p.match.contre }];
     // Un cadre parti entre-temps ne peut plus être reçu : il ne compte pas contre le manager.

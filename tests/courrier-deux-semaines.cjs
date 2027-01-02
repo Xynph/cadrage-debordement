@@ -15,7 +15,8 @@ test('Même carrière avec et sans la règle : mêmes lettres, même suite ; rie
   const avec = H.jouer({ graine: 7, regle: true, jours: 34, chaque: (jeu, model, n) => {
     const run = s => jeu.bridge.vm.run(s), st = boite(run), limite = moins(model.meta.calendarToday, 14);
     if (n === 6) { etoile = st.mails.find(m => m.status === 'info' && !m.arrivee)?.id ?? st.mails[0].id; jeu.call('club_mail_etoile', { id: etoile, etoile: true }); }
-    for (const m of st.mails) assert.ok(m.date >= limite || m.status === 'nouveau' || m.etoile === true || ['offre_transfert', 'precontrat_approche', 'joker_medical'].includes(m.type), model.meta.calendarToday + ' : ' + m.type + ' du ' + m.date);
+    for (const m of st.mails) assert.ok(m.date >= limite || m.status === 'nouveau' || m.etoile === true || m.recu >= limite || m.type === 'arrivee_predecesseur' || ['offre_transfert', 'precontrat_approche', 'joker_medical'].includes(m.type), model.meta.calendarToday + ' : ' + m.type + ' du ' + m.date);
+    assert.doesNotThrow(() => run('validateCareer(S)'), 'carrière enregistrable le ' + model.meta.calendarToday);
     rangees = st.anciens.lettres.length + st.anciens.joueurs.length;
   } });
   // Même geste des deux côtés (toute commande fait attribuer leur portrait aux joueurs arrivés ce jour-là).
@@ -75,6 +76,35 @@ test('Carrière en cours : journal d’avant rejoué à l’identique, vieille b
       assert.ok(st.mails.length < 40); assert.ok(st.anciens.lettres.length > 120);
       assert.ok(ms < 400, 'rangement en une fois : ' + Math.round(ms) + ' ms');
       console.log('boîte pleine rangée en ' + Math.round(ms) + ' ms : ' + JSON.stringify(plein).length + ' -> ' + JSON.stringify(st).length + ' octets');
+      // Gardées : la promesse au président jusqu'à son bilan, l'enveloppe de l'ancien coach tant qu'elle est fermée.
+      const vieux = moins(m.meta.calendarToday, 40), lettre = type => boite(run).mails.find(x => x.type === type);
+      const ranger = () => run("nativeAncienCourrierDeuxSemaines=false;S.clubMail.anciens.jour='2000-01-01';nativeSystems.domain('clubMail').ranger(S)");
+      for (let i = 0; i < 8 && !lettre('arrivee_promesse'); i++) m = jourSuivant(jeu, m);
+      const promesse = lettre('arrivee_promesse'), enveloppe = lettre('arrivee_predecesseur');
+      jeu.call('club_mail_reply', { id: promesse.id, choice: 'ecoute' });
+      run(`for(const x of S.clubMail.mails)if(['arrivee_promesse','arrivee_predecesseur'].includes(x.type))x.date='${vieux}'`); ranger();
+      assert.ok(lettre('arrivee_promesse') && lettre('arrivee_predecesseur'), 'promesse en cours et enveloppe fermée');
+      jeu.call('club_mail_ouverte', { id: enveloppe.id });
+      const avant = run('JSON.stringify(S.arriveeClub.promesse)'); run("S.arriveeClub.promesse.fin='tenue'"); ranger(); run('S.arriveeClub.promesse=JSON.parse(' + JSON.stringify(avant) + ')');
+      assert.ok(!lettre('arrivee_promesse') && !lettre('arrivee_predecesseur'), 'bilan rendu, enveloppe ouverte : elles partent');
+      // Lettre d'été datée de l'ouverture du calendrier, en avance : deux semaines à partir du jour où elle est là.
+      run(`S.clubMail.mails.push({...S.clubMail.mails.find(x=>!x.arrivee),id:'mail-'+(++S.clubMail.seq),date:'2027-12-01',status:'info',choice:null,etoile:undefined})`); ranger();
+      const ete = boite(run).mails.at(-1); assert.equal(ete.recu, jeu.call('snapshot').meta.calendarToday);
+      run(`S.clubMail.mails.at(-1).recu='${vieux}'`); ranger(); assert.ok(!boite(run).mails.some(x => x.id === ete.id), 'lettre d’été partie');
+      // Courriers de sélection : l'étoile garde une copie à part, le courrier d'origine part, rien d'inconnu dans la boîte des sélections.
+      run(`S.national.mail=[...Array.from({length:44},(_,i)=>({id:'essai/'+i,kind:'international_result',title:'Résultat '+i,body:'Texte '+i,date:'${vieux}',action:'international'})),...S.national.mail].slice(0,45)`);
+      const selections = Array.from({ length: 44 }, (_, i) => 'essai/' + i);
+      jeu.call('club_mail_etoile', { ids: selections, etoile: true }); ranger();
+      const nation = JSON.parse(run('JSON.stringify(S.national.mail)'));
+      assert.ok(!nation.some(x => x.id.startsWith('essai/') || 'etoile' in x), 'aucune étoile n’occupe la boîte des sélections');
+      let vue = jeu.call('snapshot').international.mail; assert.equal(vue.filter(x => x.id.startsWith('essai/') && x.etoile === true).length, 44);
+      // Plus de cent étoiles : le surplus d'un envoi groupé est nommé ; une lettre seule est refusée avec la raison.
+      run(`(()=>{const st=S.clubMail;for(let i=0;i<60;i++)st.mails.push({id:'mail-'+(++st.seq),type:'moral_groupe',date:st.mails.at(-1).date,f:0,vars:{capitaine:'X'},player:null,status:'info',choice:null});})()`);
+      const lot = boite(run).mails.slice(-60).map(x => x.id), rep = jeu.call('club_mail_etoile', { ids: lot, etoile: true });
+      const places = 100 - 44 - 2; assert.deepEqual(rep.meta.etoilesRefusees, lot.slice(places));
+      assert.match(jeu.brut('club_mail_etoile', { id: lot.at(-1), etoile: true }).error, /déjà 100 lettres/);
+      jeu.call('club_mail_etoile', { ids: [...lot, ...selections.slice(1)], etoile: false });
+      vue = jeu.call('snapshot'); assert.deepEqual(vue.international.mail.filter(x => x.etoile).map(x => x.id), ['essai/0']); assert.equal(vue.meta.etoilesRefusees, undefined);
       m = jourSuivant(jeu, jeu.call('snapshot'));
       assert.equal(jeu.call('save').meta.saveError ?? false, false);
       // Nouvelles lignes après la sauvegarde, puis coupure : reprise identique, étoiles comprises.
@@ -87,4 +117,24 @@ test('Carrière en cours : journal d’avant rejoué à l’identique, vieille b
       try { assert.equal(etat(reprise), fin, 'rechargée à l’identique'); assert.deepEqual(boite(s => reprise.bridge.vm.run(s)).mails.filter(x => x.etoile).map(x => x.id), [plein.mails[0].id]); } finally { reprise.fermer(); }
     } finally { jeu.fermer(); }
   } finally { for (const d of dossiers) fs.rmSync(d, { recursive: true, force: true }); }
+});
+
+test('Sélectionneur sans club : deux semaines de courrier de sélection, l’étoile garde le sien', { timeout: 600000 }, () => {
+  const jeu = M.ouvrir({ testVm: true, partieJoueur: true }), run = s => jeu.bridge.vm.run(s);
+  try {
+    let m = jeu.regler(jeu.call('new_career', { mode: 'world-champ', club: 102, nationalRole: 'nation', nation: 'ENG' })), etoile = null, vus = 0;
+    m = jeu.call('national_set_feuille_mode', { mode: 'vides' });
+    for (let n = 0; n < 26; n++) {
+      const courrier = JSON.parse(run('JSON.stringify(S.national.mail)')); vus = Math.max(vus, courrier.length);
+      if (!etoile && courrier.length) { etoile = courrier[0]; jeu.call('club_mail_etoile', { id: etoile.id, etoile: true }); }
+      const fromDate = m.meta.calendarToday, match = m.international.currentManagedFixture;
+      m = match && match.date === fromDate ? jeu.call('national_play_match', { fromDate, fixtureId: match.id }) : jeu.regler(jeu.call('advance_day', { fromDate }));
+      assert.doesNotThrow(() => run('validateCareer(S)'));
+    }
+    const jour = m.meta.calendarToday, attente = new Set(JSON.parse(run('JSON.stringify(S.national.offersAnnounced??[])')).filter(o => !o.accepted).map(o => 'national-offer/' + (o.key ?? o)));
+    assert.ok(etoile && vus, 'des courriers de sélection');
+    assert.ok(jour > moins(etoile.date, -15), 'plus de deux semaines jouées : ' + etoile.date + ' -> ' + jour);
+    for (const x of JSON.parse(run('JSON.stringify(S.national.mail)'))) assert.ok(x.date >= moins(jour, 14) || attente.has(x.id), x.id + ' du ' + x.date);
+    assert.equal(boite(run).selections[0].id, etoile.id);
+  } finally { jeu.fermer(); }
 });

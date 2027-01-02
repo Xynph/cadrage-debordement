@@ -53,6 +53,7 @@ static func cle_carriere(model: Dictionary) -> String:
 
 ## Contenu d'un courrier : ce qui ne change pas quand on y répond.
 static func cle(message: Dictionary) -> String:
+	if message.has("cle_garde"): return str(message.cle_garde)
 	var parts: Array = []
 	if message.get("club_mail") is Dictionary:
 		var mail: Dictionary = message.club_mail
@@ -156,7 +157,7 @@ static func recevoir(app: Control, commande: String, reponse_ok: bool) -> void:
 	var recul := _oublier_futur(carriere, aujourd_hui)
 	if str(carriere.get("regle", "")).length() < 10 or str(carriere.regle) > aujourd_hui: carriere.regle = aujourd_hui
 	var Canvas: Variant = app.Immersive.Reception
-	var messages: Array = Canvas._messages(app)
+	var messages: Array = Canvas._messages(app, true)
 	# Courriers sans date : jour d'apparition (à la création de la mémoire d'une carrière déjà en cours : aucun).
 	for message: Dictionary in messages:
 		if not Canvas._day(message).is_empty() and not message.has("jour"): continue
@@ -164,11 +165,17 @@ static func recevoir(app: Control, commande: String, reponse_ok: bool) -> void:
 		if not carriere.vus.has(cle_m): carriere.vus[cle_m] = "" if (creee and not nouvelle) or recul else aujourd_hui
 	# Marques gardées : rendues aux courriers qui n'en ont pas encore dans cette session.
 	var marks: Dictionary = Canvas._state(app).marks
-	# Étoile refusée par le moteur (trop de lettres gardées) : retirée de l'écran.
-	var envoi: Variant = app.get_meta(ENVOI, {})
-	if commande == ETOILE:
-		if not reponse_ok and envoi.has("id"): marks.get_or_add(str(envoi.message), {})["favorite"] = not bool(envoi.etoile)
-		if app.has_meta(ENVOI): app.remove_meta(ENVOI)
+	# Étoiles refusées par le moteur (trop de lettres gardées) : retirées de l'écran et de la mémoire, et dit une fois.
+	if commande == ETOILE and app.has_meta(ENVOI):
+		var envoi: Dictionary = app.get_meta(ENVOI)
+		var refus: Variant = app.model.get("meta", {}).get("etoilesRefusees", []) if reponse_ok else envoi.ids
+		app.remove_meta(ENVOI)
+		if refus is Array and not refus.is_empty():
+			for message: Dictionary in messages:
+				if not str(_source(message).get("id", "")) in refus: continue
+				marks.get_or_add(str(message.get("id", "")), {})["favorite"] = not bool(envoi.etoile) if not reponse_ok else false
+				if reponse_ok and carriere.marques.get(cle(message)) is Dictionary: carriere.marques[cle(message)].erase("f")
+			if reponse_ok: app._refuse_action.call_deferred(PLEIN + (" : %d lettres n’ont pas pu être gardées." % refus.size() if refus.size() > 1 else " : retire d’abord une étoile."))
 	for message: Dictionary in messages:
 		var id := str(message.get("id", ""))
 		var gardee: Variant = carriere.marques.get(cle(message))
@@ -178,62 +185,120 @@ static func recevoir(app: Control, commande: String, reponse_ok: bool) -> void:
 			marks[id] = {"read": bool(gardee.get("r", false)) if gardee is Dictionary else false, "favorite": true, "archived": bool(gardee.get("a", false)) if gardee is Dictionary else false}
 		if not gardee is Dictionary or (marks.get(id) is Dictionary and not marks[id].is_empty()): continue
 		marks[id] = {"read": bool(gardee.get("r", false)), "favorite": bool(gardee.get("f", false)), "archived": bool(gardee.get("a", false))}
-	# Étoiles posées avant que la carrière les connaisse : transmises une fois, avant que les vieilles lettres partent.
+	# Étoiles connues du seul écran (posées avant la règle, ou moteur occupé) : transmises avant que les vieilles lettres partent ;
+	# copie gardée ici pour les messages que la carrière ne garde pas.
 	if Canvas.conservation(app.model) > 0:
 		var connues: Dictionary = app.get_meta(TRANSMISES, {})
 		var attente: Dictionary = app.get_meta(ATTENTE, {})
 		for message: Dictionary in messages:
+			if not bool(marks.get(str(message.get("id", "")), {}).get("favorite", false)): continue
 			var source := _source(message)
-			if source.is_empty() or bool(source.get("etoile", false)) or not bool(marks.get(str(message.get("id", "")), {}).get("favorite", false)): continue
-			if connues.has(cle(message)): continue
+			if source.is_empty():
+				_copier(app, carriere, message)
+				continue
+			if bool(source.get("etoile", false)) or connues.has(cle(message)): continue
 			connues[cle(message)] = true
 			attente[str(source.id)] = true
 		app.set_meta(TRANSMISES, connues)
 		app.set_meta(ATTENTE, attente)
 	_ecrire(memoire)
 
-## Commande du moteur qui garde une lettre au-delà de deux semaines (club-mail.cjs `marquer`).
+## Commandes du moteur : lettre gardée au-delà de deux semaines (club-mail.cjs `marquer`), enveloppe décachetée (`decacheter`).
 const ETOILE := "club_mail_etoile"
+const OUVERTE := "club_mail_ouverte"
 const ENVOI := "reception_etoile_envoi"
 const ATTENTE := "reception_etoiles_attente"
 const TRANSMISES := "reception_etoiles_transmises"
 const CARRIERE := "reception_etoiles_carriere"
+const MAX_COPIES := 100
+const PLEIN := "Tu gardes déjà 100 lettres"
 
-## Courrier que la carrière garde elle-même : courrier du club, courrier de sélection, avis de changement de date. {} pour les autres.
+## Courrier que la carrière garde elle-même : courrier du club, courrier de sélection. {} pour les autres (actualité, rendez-vous, avis
+## de date, mot du médecin composé à l'affichage), dont une copie étoilée est gardée ici.
 static func _source(message: Dictionary) -> Dictionary:
-	for nom: String in ["club_mail", "international_event", "calendar_notice"]:
+	for nom: String in ["club_mail", "international_event"]:
 		var source: Variant = message.get(nom)
 		if source is Dictionary and not str(source.get("id", "")).is_empty() and not str(source.id).begins_with("med-"): return source
 	return {}
 
-## Étoile posée ou retirée sur une ligne de la liste (elle peut réunir plusieurs courriers) : la carrière l'apprend.
+## Étoile de ce message : celle de la carrière, de la session, ou de la mémoire (au lancement, la session est encore vide).
+static func etoilee(app: Control, message: Dictionary) -> bool:
+	if bool(_source(message).get("etoile", false)): return true
+	var marque: Dictionary = app.Immersive.Reception._state(app).marks.get(message.get("id", ""), {})
+	if marque.has("favorite"): return bool(marque.favorite)
+	var gardee: Variant = _carriere(app).get("marques", {}).get(cle(message))
+	return gardee is Dictionary and bool(gardee.get("f", false))
+
+## Copies des messages étoilés dont l'original n'est plus dans `messages`.
+static func copies(app: Control, messages: Array) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var gardees: Variant = _carriere(app).get("copies")
+	if not gardees is Dictionary or gardees.is_empty(): return out
+	var presents := {}
+	for message: Dictionary in messages: presents[str(message.get("id", ""))] = true
+	for cle_m: String in gardees:
+		var copie: Dictionary = gardees[cle_m]
+		if presents.has(str(copie.get("id", ""))): continue
+		var message := copie.duplicate()
+		message.merge({"position": 0, "cle_garde": cle_m})
+		out.append(message)
+	return out
+
+static func _copier(app: Control, carriere: Dictionary, message: Dictionary) -> bool:
+	if not carriere.get("copies") is Dictionary: carriere.copies = {}
+	var cle_m := cle(message)
+	if carriere.copies.has(cle_m): return true
+	if carriere.copies.size() >= MAX_COPIES: return false
+	var Canvas: Variant = app.Immersive.Reception
+	var texte := str(message.get("text", ""))
+	var copie := {"id": str(message.get("id", "")), "subject": str(message.get("subject", Canvas._subject(texte))), "text": texte,
+		"category": str(message.get("category", "Club")), "route": str(message.get("route", "Bureau"))}
+	var jour: String = Canvas._day(message)
+	if jour.is_empty(): jour = str(carriere.vus.get(cle_m, ""))
+	if not jour.is_empty(): copie.jour = jour
+	carriere.copies[cle_m] = copie
+	return true
+
+## Étoile posée ou retirée sur une ligne de la liste (elle peut réunir plusieurs courriers) : la carrière l'apprend, ou la copie est gardée.
 static func etoiler(app: Control, message: Dictionary, garder: bool) -> void:
 	var Canvas: Variant = app.Immersive.Reception
 	if Canvas.conservation(app.model) <= 0: return
 	var vises: Array = Canvas.members(message)
 	var attente: Dictionary = app.get_meta(ATTENTE, {})
-	for item: Dictionary in Canvas._messages(app):
+	var carriere := _carriere(app)
+	for item: Dictionary in Canvas._messages(app, true):
+		if not item.id in vises: continue
 		var source := _source(item)
-		if item.id in vises and not source.is_empty(): attente[str(source.id)] = garder
+		if not source.is_empty(): attente[str(source.id)] = garder
+		elif carriere.is_empty(): continue
+		elif not garder: carriere.get("copies", {}).erase(cle(item))
+		elif not _copier(app, carriere, item):
+			Canvas._state(app).marks.get_or_add(str(item.id), {})["favorite"] = false
+			app._refuse_action(PLEIN + " : retire d’abord une étoile.")
 	app.set_meta(ATTENTE, attente)
 	envoyer_etoiles(app)
 
-## Étoiles en attente envoyées au moteur quand il est libre : au clic, sinon après la réponse en cours (main_moteur.gd).
-static func envoyer_etoiles(app: Control) -> void:
+## Étoiles en attente envoyées au moteur quand il est libre : au clic, après la réponse en cours, et toujours avant une avance du temps
+## (main_moteur.gd), qui dit aussi au moteur les enveloppes décachetées. Vrai si une commande est partie.
+static func envoyer_etoiles(app: Control, avant_avance := false) -> bool:
+	if app.waiting or app.closing or app.connection_error or app.model.get("live") is Dictionary: return false
+	var Canvas: Variant = app.Immersive.Reception
 	var attente: Dictionary = app.get_meta(ATTENTE, {})
-	if attente.is_empty() or app.waiting or app.closing or app.connection_error or app.model.get("live") is Dictionary: return
-	var garder: bool = attente.values().has(true)
-	var ids: Array = attente.keys().filter(func(id: String): return attente[id] == garder).slice(0, 200)
-	for id: String in ids: attente.erase(id)
-	app.set_meta(ATTENTE, attente)
-	if ids.size() > 1:
-		app._command(ETOILE, {"ids": ids, "etoile": garder})
-		return
-	var ligne := ""
-	for message: Dictionary in app.Immersive.Reception._messages(app):
-		if str(_source(message).get("id", "")) == ids[0]: ligne = str(message.id)
-	app.set_meta(ENVOI, {"id": ids[0], "message": ligne, "etoile": garder})
-	app._command(ETOILE, {"id": ids[0], "etoile": garder})
+	if not attente.is_empty():
+		var garder: bool = attente.values().has(true)
+		var ids: Array = attente.keys().filter(func(id: String): return attente[id] == garder).slice(0, 200)
+		for id: String in ids: attente.erase(id)
+		app.set_meta(ATTENTE, attente)
+		app.set_meta(ENVOI, {"ids": ids, "etoile": garder})
+		return app._command(ETOILE, {"ids": ids, "etoile": garder} if ids.size() > 1 else {"id": ids[0], "etoile": garder})
+	if not avant_avance or Canvas.conservation(app.model) <= 0: return false
+	var Enveloppe: Script = load("res://ui/immersive08/reception_enveloppe.gd")
+	for mail: Dictionary in load("res://ui/club_mail.gd").mails(app.model):
+		if not Enveloppe.est(mail) or bool(mail.get("ouverte", false)) or not mail.get("arrivee") is Dictionary or not mail.arrivee.get("blocs") is Array: continue
+		var lue := bool(Canvas._state(app).marks.get(str(mail.id), {}).get("read", false))
+		if Enveloppe.attend(app, mail) and (Enveloppe.anime(app) or not lue): continue
+		return app._command(OUVERTE, {"id": str(mail.id)})
+	return false
 
 ## Marques de la session recopiées dans la mémoire (après chaque affichage de la Réception).
 static func enregistrer(app: Control, messages: Array) -> void:
@@ -260,11 +325,13 @@ static func _oublier_futur(carriere: Dictionary, aujourd_hui: String) -> bool:
 	var recul: bool = aujourd_hui < str(carriere.cree)
 	if recul: carriere.cree = aujourd_hui
 	var limite := Time.get_date_string_from_unix_time(Time.get_unix_time_from_datetime_string(aujourd_hui) - DUREE_JOURS * 86400)
-	for table: Dictionary in [carriere.marques, carriere.vus, carriere.get("enveloppes") if carriere.get("enveloppes") is Dictionary else {}]:
+	for table: Dictionary in [carriere.marques, carriere.vus, carriere.get("enveloppes") if carriere.get("enveloppes") is Dictionary else {},
+			carriere.get("copies") if carriere.get("copies") is Dictionary else {}]:
 		for cle_m: Variant in table.keys():
-			var jour: String = str(table[cle_m].get("j", "")) if table[cle_m] is Dictionary else str(table[cle_m])
+			var jour: String = str(table[cle_m].get("j", table[cle_m].get("jour", ""))) if table[cle_m] is Dictionary else str(table[cle_m])
 			# Sans jour : déjà là à la création de la mémoire ; oublié si l'on rouvre une date antérieure à celle-ci.
-			if (jour.is_empty() and recul) or (not jour.is_empty() and (jour > aujourd_hui or jour < limite)): table.erase(cle_m)
+			var etoile: bool = table[cle_m] is Dictionary and (bool(table[cle_m].get("f", false)) or table[cle_m].has("text"))
+			if (jour.is_empty() and recul) or (not jour.is_empty() and (jour > aujourd_hui or (jour < limite and not etoile))): table.erase(cle_m)
 	# Accroches des jours pas encore vécus : tirées de nouveau.
 	if carriere.get("accroches") is Dictionary:
 		for servies: Variant in carriere.accroches.values():

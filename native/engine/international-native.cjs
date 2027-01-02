@@ -15,7 +15,7 @@ const editionsByFamily = new Map(referenceEditions.map(edition => [edition.id.re
 const dateFormatter = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 const readableDate = date => dateFormatter.format(new Date(date));
 const campKey = camp => [camp.competitionId, camp.nation, camp.from].join('/');
-const mailKeys = ['id','kind','title','body','date','action','nation','players','etoile'];
+const mailKeys = ['id','kind','title','body','date','action','nation','players'];
 // Profil international : carrière, mandat, courriers ; offres annoncées, feuille de match de la sélection, réputation
 // gardée en quittant son club et candidatures aux postes de sélectionneur (07/12/2026) facultatives.
 // `annonce` (22/12/2026) : présent = la carrière annonce ses listes ; liste annoncée du prochain rassemblement, ou null.
@@ -37,7 +37,6 @@ function validSheet(sheet) {
   return new Set(chosen).size === chosen.length;
 }
 const limit = 45;
-const CONSERVATION = require('./club-mail.json').cadence.conservation;
 const offerPrefix = 'national-offer/';
 const frozenFields = ['salaryMin','salaryMax','contractMin','contractMax','tier','reputationRequired'];
 // Chances d'une offre figée : estimation du jour (réputation actuelle face à l'exigence figée), jamais en contradiction avec la jauge.
@@ -239,24 +238,10 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
     finally { delete ctx.nativeNotesSelection; }
   }
 
-  // Deux semaines de courrier (marque `courrierDeuxSemaines`, club-mail.cjs ranger) : un courrier de sélection plus ancien part, sauf
-  // une étoile du manager ou une offre de poste annoncée qui n'est pas encore acceptée (elle attend, et offerAccepted la relit).
-  function deuxSemaines(profile, mails, date) {
-    if (ctx.nativeAncienCourrierDeuxSemaines !== false) return mails;
-    const limite = shiftDays(jourVu({career:{date}}), -CONSERVATION);
-    if (!mails.some(mail => mail.date < limite)) return mails;
-    const offres = new Set((profile.offersAnnounced ?? []).filter(offer => !offer.accepted).map(offer => offerPrefix + (offer.key ?? offer)));
-    return mails.filter(mail => mail.date >= limite || mail.etoile === true || offres.has(mail.id));
-  }
-
   function append(profile, messages) {
     const combined = new Map(profile.mail.map(mail => [mail.id, mail]));
     for (const mail of messages) combined.set(mail.id, mail);
-    // Une lettre marquée d'une étoile reste : la place manque d'abord aux plus anciennes des autres.
-    const mails = [...combined.values()], trop = mails.length - limit;
-    if (trop <= 0 || !mails.some(mail => mail.etoile === true)) return mails.slice(-limit);
-    const sorties = new Set(mails.filter(mail => mail.etoile !== true).slice(0, trop));
-    return mails.filter(mail => !sorties.has(mail)).slice(-limit);
+    return [...combined.values()].slice(-limit);
   }
 
   function competitionName(id) {
@@ -428,7 +413,7 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
       id:'annonce/'+campKey(annonce),kind:'international_callup',title:`Ta liste : ${competitionName(annonce.competitionId)}`,
       body:`${annonce.playerIds.length} joueurs proposés par le staff. Rassemblement le ${readableDate(annonce.from)}.`,
       date:moved.state.date,action:'international',nation:annonce.nation});
-    return suiteOffres({...profile,...(annonce === undefined ? {} : {annonce}),career:moved.state,mail:append({...profile,mail:deuxSemaines(profile,syncMailDates(profile,moved.state),moved.state.date)},messages)});
+    return suiteOffres({...profile,...(annonce === undefined ? {} : {annonce}),career:moved.state,mail:append({...profile,mail:syncMailDates(profile,moved.state)},messages)});
   }
 
   function validAnnonce({ annonce, career: state, role: mandat }) {
@@ -459,7 +444,7 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
       !manager.validateManagerRole(profile.role, { supportedNations: teamIds, date: profile.career.date, libre }) ||
       profile.mail.some(mail => !mail || typeof mail.id !== 'string' || !mail.id.length || mail.id.length > 240 ||
         Object.keys(mail).some(key => !mailKeys.includes(key)) ||
-        (mail.etoile !== undefined && mail.etoile !== true) || ['kind','title','body','date'].some(key => typeof mail[key] !== 'string' || !mail[key].length || mail[key].length > 1000) ||
+        ['kind','title','body','date'].some(key => typeof mail[key] !== 'string' || !mail[key].length || mail[key].length > 1000) ||
         !['international','national_job'].includes(mail.action) || (mail.nation && !teamIds.includes(mail.nation) &&
           !(mail.nation === competitions.LIONS && mail.action === 'international' && ['international_release','international_return'].includes(mail.kind))) ||
         (mail.players !== undefined && !(Array.isArray(mail.players) && mail.players.length <= 80 && mail.players.every(id => typeof id === 'string' && id.length && id.length <= 180)))) ||
@@ -893,6 +878,13 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
     });
     model.international = {...out.international,managerReputation,jobs};
     if (Array.isArray(model.international.mail)) model.international.mail = model.international.mail.map(mail => offerMail(mail,jobs));
+    // Courriers marqués d'une étoile (club-mail.cjs, S.clubMail.selections) : leur copie est montrée quand l'original est parti.
+    const gardes = JSON.parse(run('JSON.stringify(S?.clubMail?.selections??[])'));
+    if (gardes.length && Array.isArray(model.international.mail)) {
+      const ids = new Set(gardes.map(mail => mail.id)), presents = new Set(model.international.mail.map(mail => mail.id));
+      model.international.mail = [...model.international.mail.map(mail => ids.has(mail.id) ? {...mail,etoile:true} : mail),
+        ...gardes.filter(mail => !presents.has(mail.id)).map(mail => ({...offerMail(mail,jobs),etoile:true}))].sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0);
+    }
     const { date, current, managedClub } = out;
     if (ended()) {
       const waiting = attenteReouverture(date);

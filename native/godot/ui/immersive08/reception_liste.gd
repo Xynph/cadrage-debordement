@@ -89,7 +89,7 @@ static func _conservation(rows: Control, app: Control) -> void:
 	var mot := "Une étoile conserve une lettre."
 	var large := minf(Ligne.largeur_texte(mot, corps, 500) + 4.0, largeur - Ligne.MARGE_X * 2.0 - 26.0)
 	var x := (largeur - large - 26.0) / 2.0
-	Canvas._icon(ligne, "star", Rect2(x, 24.0 + haut + (haut - 18.0) / 2.0, 18, 18), C.GOLD)
+	Canvas._icon(ligne, "star-solid", Rect2(x, 24.0 + haut + (haut - 18.0) / 2.0, 18, 18), C.Charte.OR)
 	Ligne.texte(ligne, Rect2(x + 26.0, 24.0 + haut, large, haut), mot, corps, C.MUTED, 500, "InboxConservationEtoile")
 
 ## En-tête de jour (« Mer 13 mars ») : bande des en-têtes de tableau, distincte des lignes rayées ; « Aujourd'hui » ou « Hier » à droite.

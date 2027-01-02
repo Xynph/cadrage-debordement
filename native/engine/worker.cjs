@@ -702,7 +702,7 @@ function createBridge(options={}){
   const arriveeClub=()=>options.arriveeClub??(options.partieJoueur===true&&process.env.CD_HARNAIS_ARRIVEE_CLUB!=='0');
   // Lettre du prédécesseur à six voix (courrier-arrivee.cjs, 02/01/2027) : marque `voixPredecesseur` ; `voixPredecesseur: false` (tests) écrit comme avant.
   const voixPredecesseur=()=>options.voixPredecesseur!==false;
-  // Deux semaines de courrier (club-mail.cjs ranger, international-native.cjs append, 02/01/2027) : partie du joueur, carrière déjà
+  // Deux semaines de courrier (club-mail.cjs ranger, 02/01/2027) : partie du joueur, carrière déjà
   // commencée comprise ; marque `courrierDeuxSemaines`. Tests : `courrierDeuxSemaines: true`.
   const courrierDeuxSemaines=()=>options.courrierDeuxSemaines??options.partieJoueur===true;
   const updatePressPolicy=()=>{ctx.nativeMandatoryPress=options.mandatoryPress===true&&!national.isNationalOnly();};
@@ -1156,7 +1156,9 @@ function createBridge(options={}){
   let nationalMemo=null,nationalRaw=null;
   // La réputation du manager (confiance, classement, parole donnée à la presse) et les chances des postes s'ajoutent à la
   // section après ce calcul (international-native.cjs) : la présentation reprise doit aussi en dépendre.
-  const nationalKey=text=>[text,run("typeof managerMobilityProfile==='function'&&S&&Number.isInteger(S.club)?managerMobilityProfile():null")];
+  const nationalKey=text=>[text,run("typeof managerMobilityProfile==='function'&&S&&Number.isInteger(S.club)?managerMobilityProfile():null"),
+   // Courriers de sélection gardés par une étoile (club-mail.cjs) : ajoutés à la section eux aussi.
+   run("JSON.stringify(S?.clubMail?.selections??null)")];
   const memoNational=compute=>{
    const roster=run('nativeStateVersions.memoText("roster",()=>nativeInternationalRoster())');
    const inputs=run(`JSON.stringify([S?.national??null,S?.club??null,S?.phase??null,S?.manager?.delegation?.feuille??null,(()=>{try{return typeof CDReprise!=='undefined'?CDReprise.absentees(S):null}catch(e){return 'indisponible'}})(),S?.preseason?.today??null])`);

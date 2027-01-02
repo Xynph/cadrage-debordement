@@ -105,7 +105,8 @@ static func new_priority(previous: Dictionary, current: Dictionary) -> String:
 		if id not in before: return id
 	return ""
 
-static func _messages(app: Control) -> Array[Dictionary]:
+## `tout` : aussi les messages de plus de deux semaines que la liste ne montre plus (mémoire de la Réception).
+static func _messages(app: Control, tout := false) -> Array[Dictionary]:
 	var national: bool = app.Immersive.Selections.nation_only(app.model)
 	var source: Array = [] if national else app.model.get("messages", [])
 	var parts: Dictionary = app.model.get("messageParts", {})
@@ -207,6 +208,8 @@ static func _messages(app: Control) -> Array[Dictionary]:
 	for item: Dictionary in load("res://ui/immersive08/tirage_ceremonie.gd").courriers(app.model):
 		item.position = messages.size() + 1
 		messages.push_front(item)
+	# Messages étoilés que le moteur ne garde pas (actualité, rendez-vous passé, avis de date) : leur copie, une fois l'original parti.
+	messages.append_array(Memoire.copies(app, messages))
 	# Courriers sans date (actualités, invitations) : le jour où ils sont apparus, gardé par la mémoire de la Réception.
 	for message: Dictionary in messages:
 		if not _day(message).is_empty(): continue
@@ -216,6 +219,7 @@ static func _messages(app: Control) -> Array[Dictionary]:
 	_assign_hours(messages, horloge.get("courriers", {}) if horloge is Dictionary and horloge.get("courriers") is Dictionary else {}, _today(app), BarreTemps.heure_du_modele(app.model))
 	var duree := conservation(app.model)
 	var limite := _shift(_today(app), -duree) if duree > 0 and _today(app).length() >= 10 else ""
+	if tout or limite.is_empty(): return messages
 	return messages.filter(func(message: Dictionary): return _gardee(app, message, limite))
 
 ## Durée de garde du courrier, en jours (moteur, club-mail.cjs `conservation`) ; 0 : carrière sans cette règle.
@@ -230,7 +234,7 @@ static func _gardee(app: Control, message: Dictionary, limite: String) -> bool:
 	if limite.is_empty() or message.has("club_mail"): return true
 	var jour := _day(message)
 	if jour.is_empty() or jour >= limite: return true
-	return _state(app).marks.get(message.id, {}).get("favorite", false) or Reading.status(message, app.model).key != "info"
+	return Memoire.etoilee(app, message) or Reading.status(message, app.model).key != "info"
 
 ## Ordre d'arrivée dans une journée : les courriers datés hors courrier du club dans leur ordre d'arrivée (`position`,
 ## croissante avec l'arrivée : sélections, presse, avis du calendrier), puis le courrier du club par numéro (stable).

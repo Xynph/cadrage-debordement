@@ -355,6 +355,11 @@ static func send_command(m: Control, command: String, payload: Dictionary, targe
 	# Courrier non lu ou à trancher : aucune avance du temps, quel que soit le chemin ; le courrier s'ouvre à la place.
 	if (command in ["advance_until_event", "advance_day", "preseason_advance", "next_season"] or SeasonPreparation.is_advance(command)) \
 			and (RegleCourrier.ouvrir_plus_ancien(m) or ActionObligatoire.ouvrir(m, m.model)): return false
+	# Étoiles et enveloppe ouverte dites au moteur avant que le temps passe : l'avance part aussitôt après (file d'une action).
+	if (command in ["advance_until_event", "advance_day", "preseason_advance", "next_season"] or SeasonPreparation.is_advance(command)) \
+			and not m.waiting and m.queued_action.is_empty() and Immersive.Reception.Memoire.envoyer_etoiles(m, true):
+		m.queued_action = {"command": command, "payload": payload.duplicate(true), "target_route": target_route}
+		return true
 	# Les avances de préparation (jusqu'à 4 semaines) s'arrêtent aussi à l'arrivée d'un courrier.
 	if SeasonPreparation.is_advance(command) and RegleCourrier.active(): payload = payload.merged({"courrier": true})
 	if m.waiting:

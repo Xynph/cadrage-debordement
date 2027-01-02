@@ -42,51 +42,104 @@ func jour() -> void:
 		await command("advance_day", {"fromDate": app.model.meta.calendarToday})
 	await Flow.settle_club_meetings(app, self, check)
 
-func run() -> void:
-	var taille := OS.get_environment("CD_COURRIER_TAILLE")
-	var parts := (taille if not taille.is_empty() else "1280x720").split("x")
-	root.size = Vector2i(int(parts[0]), int(parts[1]))
+func lancer() -> void:
 	app = load("res://main.tscn").instantiate()
 	root.add_child(app)
 	var until := Time.get_ticks_msec() + 120000
 	while app.model.is_empty() and Time.get_ticks_msec() < until: await process_frame
 	app.timer.stop()
-	await command("new_career", {"mode": "world-champ", "club": 102, "start": "veille", "feuille": "staff"})
+	await wait_engine()
+
+## Le jeu est fermé puis rouvert sur le même profil : la session est vide, la carrière et la mémoire de la Réception restent.
+func relancer() -> void:
+	app._navigate("Réception", false)
+	await settle(10)
+	await command("save")
+	app.bridge.stop()
+	root.remove_child(app)
+	app.free()
+	await settle(4)
+	await lancer()
+
+func message(id: String, tout := false) -> Dictionary:
+	for item: Dictionary in reception()._messages(app, tout):
+		if str(item.id) == id: return item
+	return {}
+
+func sorte(champ: String) -> Array:
+	return reception()._messages(app, true).filter(func(m: Dictionary): return m.has(champ))
+
+func actualites() -> Array:
+	return reception()._messages(app, true).filter(func(m: Dictionary): return str(m.id).length() > 64 and not m.has("club_mail") and not m.has("international_event"))
+
+## Étoile posée au clic sur la lettre ouverte.
+func cliquer(id: String) -> void:
+	reception().open_message(app, id)
+	await settle(10)
+	app.root_content.find_child("InboxToggleFavorite", true, false).pressed.emit()
+	await wait_engine()
+
+func avis(numero: int, adversaire: String) -> Dictionary:
+	return {"id": "calendar-date-%d" % numero, "fixtureId": "essai-%d" % numero, "fromDate": "2026-09-19", "toDate": "2026-09-20", "planFromDate": "2026-09-19", "opponent": adversaire, "status": "kept"}
+
+func run() -> void:
+	var taille := OS.get_environment("CD_COURRIER_TAILLE")
+	var parts := (taille if not taille.is_empty() else "1280x720").split("x")
+	root.size = Vector2i(int(parts[0]), int(parts[1]))
+	await lancer()
+	await command("new_career", {"mode": "world-champ", "club": 102, "start": "veille", "feuille": "staff", "nationalRole": "dual", "nation": "FRA"})
 	await Flow.settle_club_meetings(app, self, check)
 	check(reception().conservation(app.model) == 14, "Le moteur dit la durée de garde")
 	var infos: Array = []
 	for n in 9:
 		await jour()
 		infos = lettres().filter(func(m: Dictionary): return str(m.status) == "info")
-		if infos.size() >= 3: break
-	check(infos.size() >= 3, "Assez de lettres (%d)" % infos.size())
-	if infos.size() < 3: return finish()
-	var cliquee := str(infos[-1].id)
-	var ancienne := str(infos[-2].id)
+		if infos.size() >= 3 and actualites().size() >= 3 and sorte("international_event").size() >= 2: break
+	check(infos.size() >= 3 and actualites().size() >= 3 and sorte("international_event").size() >= 2,
+		"Assez de courrier : %d lettres, %d actualités, %d de sélection" % [infos.size(), actualites().size(), sorte("international_event").size()])
+	if not failures.is_empty(): return finish()
+	# Deux avis de changement de date, tels que le moteur les montre (aucun match n'est déplacé pendant ces quelques jours).
+	app.model.calendarMail = [avis(901, "Essai Clic"), avis(902, "Essai Avant")]
+	var news := actualites()
+	var nation := sorte("international_event")
 	var partie := str(infos[-3].id)
-	# Étoile posée au clic sur la lettre ouverte.
-	reception().open_message(app, cliquee)
+	var clics := {"club": str(infos[-1].id), "sélection": str(nation[0].id), "actualité": str(news[0].id), "avis de date": "calendar-date-901"}
+	var avant := {"club": str(infos[-2].id), "sélection": str(nation[1].id), "actualité": str(news[1].id), "avis de date": "calendar-date-902"}
+	# Étoiles posées avant la mise à jour : dans la mémoire de l'écran seul, le moteur ne les connaît pas.
+	app._navigate("Réception", false)
 	await settle(10)
-	app.root_content.find_child("InboxToggleFavorite", true, false).pressed.emit()
-	await wait_engine()
-	check(bool(lettre(cliquee).get("etoile", false)), "L'étoile du clic est connue du moteur")
-	# Étoile d'avant la règle : connue de l'écran seul, transmise à la réponse suivante.
-	reception()._state(app).marks.get_or_add(ancienne, {})["favorite"] = true
+	for id: String in avant.values(): reception()._state(app).marks.get_or_add(id, {})["favorite"] = true
+	reception().Memoire.enregistrer(app, reception()._messages(app, true))
+	reception().Memoire.recevoir(app, "snapshot", true)
+	for nom: String in clics:
+		await cliquer(str(clics[nom]))
+		check(reception().Memoire.etoilee(app, message(str(clics[nom]), true)), "Étoile au clic : " + nom)
+	await relancer()
+	check(bool(lettre(str(avant["club"])).get("etoile", false)), "Étoile d'avant connue du moteur dès la réouverture")
 	for n in 20: await jour()
+	await relancer()
 	await Flow.settle_mandatory_actions(app, self, check)
 	var dilemme: Control = load("res://ui/dilemme_fenetre.gd").ouvert(app)
 	if dilemme != null: dilemme.fermer()
 	app._navigate("Réception", false)
 	await settle(10)
-	check(bool(lettre(ancienne).get("etoile", false)), "L'étoile d'avant est transmise au moteur")
-	check(not lettre(cliquee).is_empty(), "La lettre étoilée au clic reste")
+	var gardes: Array = clics.values() + avant.values()
+	for table: Dictionary in [clics, avant]:
+		for nom: String in table:
+			var m := message(str(table[nom]))
+			check(not m.is_empty(), "Vingt jours et un redémarrage plus tard, l'étoile garde : %s (%s)" % [nom, "clic" if table == clics else "avant"])
+			check(not m.is_empty() and reception().Memoire.etoilee(app, m) and bool(reception()._state(app).marks.get(m.id, {}).get("favorite", false)), "et l'étoile se voit : " + nom)
 	check(lettre(partie).is_empty(), "La lettre sans étoile est partie")
 	var limite: String = reception()._shift(reception()._today(app), -14)
 	var Reading: Script = load("res://ui/immersive08/reception_reading.gd")
-	for message: Dictionary in reception()._messages(app):
-		var quand: String = reception()._day(message)
-		if quand.is_empty() or quand >= limite or str(message.id) in [cliquee, ancienne]: continue
-		check(Reading.status(message, app.model).key != "info", "Rien de plus de deux semaines : " + str(message.get("subject", message.id)) + " · " + quand)
+	for m: Dictionary in reception()._messages(app):
+		var quand: String = reception()._day(m)
+		if quand.is_empty() or quand >= limite or str(m.id) in gardes or str(m.get("club_mail", {}).get("type", "")).begins_with("arrivee_"): continue
+		check(Reading.status(m, app.model).key != "info", "Rien de plus de deux semaines : " + str(m.get("subject", m.id)) + " · " + quand)
+	# Étoile retirée d'une copie : elle quitte la liste.
+	await cliquer(str(avant["actualité"]))
+	await settle(6)
+	check(message(str(avant["actualité"])).is_empty(), "Étoile retirée : l'actualité ancienne part")
 	# Lien vers une lettre partie (fiche, cloche, Bureau) : la Réception s'ouvre, avec un courrier à lire.
 	reception()._state(app).recherche = "introuvable"
 	reception().open_message(app, partie)

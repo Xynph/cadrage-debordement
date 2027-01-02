@@ -12,6 +12,7 @@ function jouer({ graine, regle, jours = 400, club = 29, chaque = null, options =
   let model = M.creer(jeu, club), n = 0;
   const relever = () => {
     for (const m of JSON.parse(run(`JSON.stringify((S.clubMail?.mails??[]).map(m=>[m.id,m.type,m.date,m.f,m.t??null,m.player,m.club??null,m.affaire??null,m.vars]))`))) if (!lettres.has(m[0])) lettres.set(m[0], JSON.stringify(m));
+    for (const m of JSON.parse(run('JSON.stringify(S.national?.mail??[])'))) lettres.set(m.id, JSON.stringify(m)); // dernier texte vu de chaque courrier de sélection
   };
   for (; n < jours && run('S.phase') !== 'ended'; n++) {
     model = jeu.regler(model); relever();
