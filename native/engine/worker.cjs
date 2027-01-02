@@ -1693,7 +1693,16 @@ function createBridge(options={}){
   function flushTravail(){
    // Journal et projection par sections : copie d'annulation de la dernière décision (texte de la carrière), faite
    // après la réponse plutôt qu'avant.
-   if(!pendingCommit&&undoPending){undoPending=false;if(peek('!!S')){run('nativeSaveCurrent()');cleanSave=typeof store['bdt-v1']==='string'?store['bdt-v1']:null;}return !warmPending;}
+   if(!pendingCommit&&undoPending){
+    // Échec (mémoire insuffisante…) : rien n'est perdu (les actions sont au journal), mais la prochaine réponse le dit et la mise
+    // en texte est retentée.
+    try{undoPending=false;if(peek('!!S')){run('nativeSaveCurrent()');cleanSave=typeof store['bdt-v1']==='string'?store['bdt-v1']:null;}}
+    catch(error){
+     undoPending=true;cleanSave=null;const failure=Error('Ta partie n’a pas pu être préparée pour la sauvegarde ; tes dernières actions restent notées, mais cette nouvelle action n’a pas été appliquée. '+error.message);
+     failure.storageFailure=true;pendingFailure=failure;return true;
+    }
+    return !warmPending;
+   }
    // Relevés différés (rien à écrire) : un échec ne coûte que la reprise de la mémoire, jamais la réponse ni l'écriture.
    if(!pendingCommit&&warmPending){warmPending=false;try{run('nativeStateVersions.warm()');}catch(error){run('nativeStateVersions.dropLater()');if(verifyProjection)throw error;}return true;}
    const pending=pendingCommit;if(!pending)return true;
