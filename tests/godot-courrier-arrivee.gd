@@ -202,6 +202,7 @@ func variantes(exemples: Array) -> void:
 	centre.arrivee.responsableCentre = {"id": "essai-centre", "name": "Axel Castagné", "age": 47, "appearanceId": "essai-centre"}
 	var gagner: Dictionary = par.arrivee_promesse.duplicate(true)
 	gagner.arrivee.options[2] = {"id": "domicile", "titre": "Gagner à la maison", "mesure": "Le prochain match ici", "joueurs": [], "match": {"club": placer("@club3"), "nom": "Marcq Métropole XV", "date": "2026-09-11"}, "tenue": "confiance +2", "rompue": "−2"}
+	gagner.reponses[2].merge({"id": "domicile", "libelle": "On gagnera à la maison"}, true)
 	# Deux options seulement ; match promis perdu ; jeune lancé ; retour dans un ancien club, au texte long.
 	var deux: Dictionary = gagner.duplicate(true)
 	deux.arrivee.options.remove_at(1)
@@ -217,7 +218,8 @@ func variantes(exemples: Array) -> void:
 	for v: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080)]:
 		await taille(v)
 		for cas: Array in [[rompu, "bilan-rompu"], [poste, "legende-poste"], [centre, "visite-centre"], [gagner, "promesse-match"], [deux, "promesse-deux"], [perdu, "bilan-domicile"], [jeune, "bilan-jeune"], [retour, "visite-retour"]]:
-			await controler(cas[0], "%s %d" % [cas[1], v.y])
+			var fiche: Control = await controler(cas[0], "%s %d" % [cas[1], v.y])
+			if cas[1] in ["promesse-match", "bilan-domicile"]: check(fiche != null and fiche.find_child("ArriveeAdversaire", true, false) != null, "%s %d : l'adversaire montré" % [cas[1], v.y])
 			await prendre(cas[1])
 	# Joueur parti depuis : le courrier garde son nom, sans lien.
 	var parti: Dictionary = par.arrivee_bilan.duplicate(true)
