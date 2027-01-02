@@ -284,51 +284,27 @@ func lisible() -> void:
 # --- Images et film ---------------------------------------------------------------------------------------------------------
 
 func images() -> void:
-	for taille: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080)]:
-		root.size = taille
-		DisplayServer.window_set_size(taille)
-		await settle(10)
-		for g: String in Scene.GENRES:
-			for rang in 2:
-				# D'autres visages : autant de photos à regarder.
-				var signe: Dictionary = (vraies.get(g, vraies.cadre) as Dictionary).duplicate()
-				if rang == 1:
-					var autre: Dictionary = app.model.squad[5 + 3 * Scene.GENRES.find(g)]
-					signe = Scene._fiche(autre, {"genre": g, "saisons": 2, "fin": 2, "arrivee": "immediate"})
-				var s := Scene.ouvrir(app, signe, rang)
-				s.set_process(false)
-				await settle(6)
-				for t: float in ([.3, 1.05, 1.6, 2.15, 3.3, 3.85] if taille.x == 1280 else [1.05, 3.3]):
-					s._peindre(t)
-					await settle(3)
-					root.get_texture().get_image().save_jpg(captures.path_join("%s-%d-%d-t%03d.jpg" % [g, rang, taille.y, roundi(t * 100)]), .9)
-				fermer()
-	# Planche de visages dans le maillot du club.
 	root.size = Vector2i(1280, 720)
-	DisplayServer.window_set_size(Vector2i(1280, 720))
-	for i in mini(12, app.model.squad.size()):
-		var s := Scene.ouvrir(app, Scene._fiche(app.model.squad[i * 3 % app.model.squad.size()], {"genre": "recrue", "fin": 2}), i)
-		s.set_process(false)
-		await settle(4)
-		s._peindre(3.3)
-		await settle(3)
-		root.get_texture().get_image().get_region(Rect2i(Vector2i(0, 0), Vector2i(1280, 720))).save_jpg(captures.path_join("visage-%02d.jpg" % i), .9)
-		fermer()
-	# Film : 30 images par seconde.
-	for g: String in Scene.GENRES:
-		# Derrière, la vraie page de la signature.
-		if g != "jeune":
-			app._navigate("Effectif" if g == "cadre" else "Recrutement")
-			app.management_ui["nego_donnant"] = {"cle": ("renew:" if g == "cadre" else "recruit:") + str(vraies[g].id), "route": str(app.route)}
-		else: app._navigate("Centre")
-		app._render()
-		await settle(20)
-		DirAccess.make_dir_recursive_absolute(captures.path_join("film-" + g))
-		var s := Scene.ouvrir(app, (vraies.get(g, vraies.cadre) as Dictionary).merged({"genre": g}, true), 0)
+	DisplayServer.window_set_size(root.size)
+	var club: Dictionary = app.model.club
+	var ident: Dictionary = club.presentation if club.get("presentation") is Dictionary else club
+	for cas: Array in [["echarpe", "polo", "#123f7a", "#f0d050"], ["rayures", "v", "#8f1d2c", "#f2efe6"], ["damier", "rond", "#1d6b45", "#f2efe6"]]:
+		ident["maillots"] = {"domicile": {"motif": cas[0], "col": cas[1], "c1": cas[2], "c2": cas[3], "c3": cas[3], "manches": "corps"}, "exterieur": {"motif": "uni", "c1": "#ffffff", "c2": "#222222", "c3": "#222222"}}
+		var s := Scene.ouvrir(app, vraies.cadre, 0)
 		s.set_process(false)
 		await settle(6)
-		for i in int(Scene.FIN * 30.0):
-			s._peindre(i / 30.0)
-			await settle(2)
-			root.get_texture().get_image().save_jpg(captures.path_join("film-%s/%03d.jpg" % [g, i]), .88)
+		s._peindre(3.3)
+		await settle(3)
+		root.get_texture().get_image().save_jpg(captures.path_join("cree-%s.jpg" % cas[0]), .9)
+		fermer()
+	ident.erase("maillots")
+	for g: String in ["recrue", "libre"]:
+		var signe: Dictionary = (vraies[g] as Dictionary).duplicate(true)
+		signe.joueur["portraitPath"] = captures.path_join("cree-echarpe.jpg")
+		var s := Scene.ouvrir(app, signe, 0)
+		s.set_process(false)
+		await settle(6)
+		s._peindre(3.3)
+		await settle(3)
+		root.get_texture().get_image().save_jpg(captures.path_join("pack-%s.jpg" % g), .9)
 		fermer()
