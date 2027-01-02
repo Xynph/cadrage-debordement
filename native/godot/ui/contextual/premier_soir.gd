@@ -105,9 +105,9 @@ func envie() -> Array:
 	var tous: Array = xv + (_live().get("reserves", []) if _live().get("reserves") is Array else [])
 	var entres := {}
 	for e: Variant in _entres(): entres[str(e.get("id", e.get("inId", ""))) if e is Dictionary else str(e)] = true
-	# Un titulaire touché, et celui de son poste qui a joué.
+	# Un blessé (pas un simple saignement), et celui de son poste qui a joué.
 	for a: Variant in tous:
-		if not a is Dictionary or str(a.get("dispo", "")) != "blesse": continue
+		if not a is Dictionary or int(a.get("injury", 0)) <= 0: continue
 		var relais := {}
 		for b: Variant in tous:
 			if b is Dictionary and str(b.get("id", "")) != str(a.get("id", "")) and str(b.get("pos", "")) == str(a.get("pos", "")) and int(b.get("minutes", 0)) > 0 and str(b.get("dispo", "")) != "blesse" and _note_de(str(b.id)) > _note_de(str(relais.get("id", ""))): relais = b
